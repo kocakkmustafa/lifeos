@@ -934,34 +934,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Why We Sleep (Walker): la luz azul suprime un 50% la melatonina. La ducha caliente dilata los vasos de la piel; baja la temperatura central y se facilita el sueño. Misma hora de acostarse = ritmo circadiano estable.',
     'evening_routine_45.subtitle': 'Higiene del sueño de Matt Walker',
     'evening_routine_45.title': 'Rutina nocturna — Preparación para dormir',
-    'evening_stack.citation.0.finding':
-        '15 ensayos (n=873): ashwagandha redujo significativamente ansiedad (HAM-A −3.52), estrés percibido (PSS −4.88) y cortisol.',
-    'evening_stack.citation.1.finding':
-        'Ensayo n=64 y 60 días: 2×300 mg de KSM-66 redujeron significativamente estrés y cortisol.',
     'evening_stack.description':
-        'Magnesio, glicina y ashwagandha opcional. Apoya estrés y sueño y aumenta sueño REM y profundo.',
-    'evening_stack.duration': 'Continuo',
-    'evening_stack.evidence.caveat':
-        'Los estudios duraron 8-12 semanas con adultos estresados pero sanos; no se generalizan a ansiedad clínica. Es común la financiación industrial; evidencia moderada.',
-    'evening_stack.evidence.safety':
-        'Cuidado con enfermedades autoinmunes (artritis reumatoide, lupus, esclerosis múltiple), embarazo y medicación tiroidea: controlar TSH. Hay hepatotoxicidad idiosincrásica rara; suspende de inmediato ante ictericia o ALT/AST altas. Con sedantes o inmunosupresores, requiere autorización médica.',
-    'evening_stack.item.0.detail': '300-400 mg',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+    'evening_stack.duration': 'Según tu propio plan',
+    'evening_stack.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
     'evening_stack.item.0.name': 'Glicinato de magnesio',
-    'evening_stack.item.0.note': '30 min antes de acostarte.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
     'evening_stack.item.1.name': 'Glicina',
-    'evening_stack.item.1.note': 'En polvo con agua. Para sueño profundo.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Estrés y cortisol. Requiere pausa tras 8 semanas.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-teanina (opcional)',
-    'evening_stack.item.3.note': 'Calma la ansiedad. Para días estresantes.',
+    'evening_stack.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
+    'evening_stack.item.3.name': 'L-teanina',
+    'evening_stack.item.4.detail':
+        'Antes de empezar, cambiar o dejar de tomarlo',
+    'evening_stack.item.4.name': 'Consulta a tu médico o farmacéutico',
+    'evening_stack.item.4.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'evening_stack.rationale':
-        'El glicinato de magnesio apoya receptores GABA. La glicina baja la temperatura corporal y mejora el sueño. Ashwagandha reduce cortisol (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '30-60 min antes de acostarte',
-    'evening_stack.title': 'Combinación nocturna — Sueño y recuperación',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'evening_stack.subtitle': 'Para lo que ya tomas',
+    'evening_stack.title': 'Mis suplementos de la noche',
     'exam_prep_30.citation.0.finding':
         'En una revisión de 10 técnicas, práctica distribuida y autoevaluación obtuvieron la mayor utilidad; el plan combina ambas.',
     'exam_prep_30.description':
@@ -1098,33 +1090,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Investigación del flujo (Csikszentmihalyi): un temporizador puede romperlo. Para creatividad o programación, Pomodoro clásico es contraproducente. El ciclo natural es más eficiente.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexible',
     'flowmodoro.title': 'Flowmodoro — Protege el estado de flujo',
-    'foundational.citation.0.finding':
-        'D3 diaria (400-1,200 IU) reduce el riesgo de infección respiratoria y supera a las dosis en bolo.',
-    'foundational.citation.1.finding':
-        '38 ensayos (n=149,051): omega-3 redujo muerte cardiovascular (RR 0.93) e infarto no mortal (0.87), pero aumentó el riesgo de fibrilación auricular (1.26).',
     'foundational.description':
-        '3 suplementos básicos: el 80% de la población presenta deficiencia. Pocos efectos secundarios y alto nivel de evidencia.',
-    'foundational.duration': 'Continuo',
-    'foundational.evidence.caveat':
-        'El beneficio es claro con deficiencia de vitamina D (<75 nmol/L) y marginal con niveles adecuados. El beneficio cardiovascular de omega-3 es mayor en alto riesgo e incierto en personas sanas de bajo riesgo.',
-    'foundational.evidence.safety':
-        'D3: cuidado con hipercalcemia, sarcoidosis e hiperparatiroidismo; no te automediques con más de 4,000 IU/día. Omega-3: >3 g/día implica riesgo de sangrado con fibrilación auricular y anticoagulantes.',
-    'foundational.item.0.detail': '2000-4000 IU/día',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+    'foundational.duration': 'Según tu propio plan',
+    'foundational.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
     'foundational.item.0.name': 'Vitamina D3',
-    'foundational.item.0.note':
-        'Toma con grasa porque es liposoluble. Combinada con K2 mejora la absorción.',
-    'foundational.item.1.detail': '300-400 mg/noche',
+    'foundational.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
     'foundational.item.1.name': 'Glicinato de magnesio',
-    'foundational.item.1.note':
-        'Glicinato para dormir, citrato para digestión y malato para energía.',
-    'foundational.item.2.detail': '2-3 g/día',
+    'foundational.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Al menos 1g de EPA y 0.5g de DHA. Forma de triglicérido o reesterificada.',
+    'foundational.item.3.detail':
+        'Antes de empezar, cambiar o dejar de tomarlo',
+    'foundational.item.3.name': 'Consulta a tu médico o farmacéutico',
+    'foundational.item.3.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'foundational.rationale':
-        'D3: latitudes del norte y vida de oficina implican poco sol. La norma clínica es 40-80 ng/mL; la mayoría está bajo 20. Magnesio: suelos agrícolas agotados y deficiencia común. Omega-3: antiinflamatorio, protector cardíaco y con evidencia sólida.',
-    'foundational.subtitle': 'D3 · Magnesio · Omega-3: un punto de partida',
-    'foundational.title': 'Combinación básica — Para la mayoría',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'foundational.subtitle': 'Para lo que ya tomas',
+    'foundational.title': 'Mi lista de suplementos',
     'full_body_3x.citation.0.finding':
         'Cuerpo completo 3 días trabaja cada músculo 3×/semana, superando cómodamente la recomendación ACSM de ≥2×.',
     'full_body_3x.description':
@@ -1170,36 +1153,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness): 6 semanas de práctica aumentaron un 25% la felicidad. Estudios de Robert Emmons en UC Davis: reducción clínica de depresión y ansiedad.',
     'gratitude_3.subtitle': 'Clásica · 5 minutos · basada en evidencia',
     'gratitude_3.title': 'Práctica de 3 agradecimientos',
-    'immunity.citation.0.finding':
-        'Revisión sistemática que confirma el efecto de suplementar micronutrientes en el riesgo de infección respiratoria.',
     'immunity.description':
-        'Vitamina C, Zn, D3, quercetina y saúco. Al empezar un resfriado o en la temporada de frío.',
-    'immunity.duration': 'Estacional',
-    'immunity.evidence.caveat':
-        'Los metaanálisis coinciden en que zinc acorta el resfriado 1-2 días, pero la calidad varía. La dosis en pastillas para chupar difiere de la de un suplemento.',
-    'immunity.evidence.safety':
-        'Más de 40 mg/día de zinc a largo plazo puede causar carencia de cobre y neuropatía. Quelación con antibióticos y hierro: separar 2 horas. Toma con comida para evitar náuseas.',
-    'immunity.item.0.detail': '1000-2000 mg',
-    'immunity.item.0.name': 'Vitamina C',
-    'immunity.item.0.note':
-        'Mejor dividir la dosis. Durante enfermedad, 500mg cada 4 horas.',
-    'immunity.item.1.detail': '15-30 mg',
-    'immunity.item.1.name': 'Zinc',
-    'immunity.item.1.note':
-        'Equilibra con cobre (15:1). Se absorbe mejor en ayunas.',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'El nivel óptimo para inmunidad es 50-80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Quercetina',
-    'immunity.item.3.note': 'Sinergia con vitamina C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Saúco (opcional)',
-    'immunity.item.4.note': 'Ante los primeros signos de resfriado.',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'immunity.rationale':
-        'Metaanálisis Cochrane: vitamina C reduce la duración. Zinc es eficaz las primeras 24 horas. D3 reduce riesgo de infección viral. Quercetina: ionóforo que lleva Zn al interior celular.',
-    'immunity.subtitle': 'Protección frente al resfriado y los virus',
-    'immunity.title': 'Combinación para la inmunidad',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'immunity.subtitle': 'Esta plantilla ya no está en la lista',
+    'immunity.title': 'Plantilla eliminada',
     'interleaving.citation.0.finding':
         '59 estudios y 238 efectos: el estudio intercalado tiene un beneficio global moderado (g=0.42), especialmente al distinguir categorías similares.',
     'interleaving.citation.1.finding':
@@ -1298,7 +1257,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Proteínas 25%',
     'keto.item.2.detail': 'Solo verduras de hoja verde',
     'keto.item.2.name': 'Carbohidratos 5%',
-    'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/día',
+    'keto.item.3.detail': 'Sodio, potasio y magnesio de los alimentos',
     'keto.item.3.name': 'Electrolitos',
     'keto.item.4.detail': 'Azúcar, pan, pasta y fruta',
     'keto.item.4.name': 'Prohibidos',
@@ -1330,37 +1289,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Un menor gasto previsto puede reducir el monto objetivo de la cartera. Un plazo de jubilación de 10-15 años es solo ilustrativo, no está asegurado; los resultados dependen del gasto, el ahorro y rendimientos inciertos.',
     'lean_fire.subtitle': 'Minimalismo · necesitas menos',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 ensayos: omega-3 redujo el riesgo de muerte cardiovascular, infarto no mortal y MACE.',
-    'longevity.citation.1.finding':
-        'D3 diaria reduce el riesgo de infección respiratoria y los síntomas depresivos.',
     'longevity.description':
-        'NMN, resveratrol, omega-3, K2 y CoQ10. El consenso actual de investigación antienvejecimiento. Una combinación cara, con evidencia moderada a alta.',
-    'longevity.duration': 'Continuo',
-    'longevity.evidence.caveat':
-        'Omega-3 y D3 tienen la mayor evidencia; para NMN y resveratrol en humanos es débil o preliminar. El beneficio cardiovascular en sanos de bajo riesgo es incierto; no hay un ensayo directo sobre su sinergia.',
-    'longevity.evidence.safety':
-        'Omega-3 >3 g/día implica riesgo de fibrilación auricular; D3 requiere control en enfermedad granulomatosa. Con anticoagulantes, consulta al médico.',
-    'longevity.item.0.detail': '500-1000 mg/mañana',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': 'La forma sublingual se absorbe mejor. Costosa.',
-    'longevity.item.1.detail': '500 mg/mañana',
-    'longevity.item.1.name': 'Resveratrol',
-    'longevity.item.1.note': 'Sinergia con NMN. Toma con grasa.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Omega-3 (alto)',
-    'longevity.item.2.note': 'Mínimo 2g de EPA+DHA.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'Vitamina K2 (MK-7)',
-    'longevity.item.3.note': 'D3 y K2 juntas para manejar el calcio.',
-    'longevity.item.4.detail': '100-200 mg',
-    'longevity.item.4.name': 'CoQ10 (ubiquinol)',
-    'longevity.item.4.note':
-        'La forma ubiquinol es mejor a partir de los 40 años.',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'longevity.rationale':
-        'NMN: precursor de NAD+, que baja con la edad. Resveratrol: activador de sirtuinas. CoQ10: salud mitocondrial. Libro Lifespan de Sinclair y protocolo Blueprint de Bryan Johnson.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Combinación para la longevidad',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'longevity.subtitle': 'Esta plantilla ya no está en la lista',
+    'longevity.title': 'Plantilla eliminada',
     'loving_kindness.citation.0.finding':
         '24 estudios (n=1,759): la bondad amorosa aumenta moderadamente las emociones positivas.',
     'loving_kindness.description':
@@ -1408,32 +1342,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle':
         'Recuperación según el ciclo · dispositivo de seguimiento',
     'luteal_hrv_rest.title': 'Descanso guiado por VFC en la fase lútea',
-    'magnesium.citation.0.finding':
-        '3 ensayos y 151 mayores: inicio del sueño ~17 min más rápido, con evidencia baja o muy baja; la literatura es “insuficiente”.',
-    'magnesium.citation.1.finding':
-        '11 ensayos y 735 personas: un beneficio relevante para calambres es “improbable” en población general o mayor.',
-    'magnesium.citation.2.finding':
-        'Ensayo doble ciego: óxido de magnesio tuvo respuesta de 70.6% en estreñimiento crónico, frente a 25% con placebo.',
-    'magnesium.citation.3.finding':
-        'El límite superior del suplemento de magnesio es 350 mg/día; hay riesgo tóxico con insuficiencia renal.',
     'magnesium.description':
-        'El magnesio ofrece beneficio moderado en ciertas situaciones, no es un “milagro”. El más constante es para estreñimiento con óxido. Pequeño beneficio al dormir (~17 min, baja calidad). Es improbable una mejora relevante en calambres. Importa la forma: citrato y glicinato se absorben mejor que óxido.',
-    'magnesium.duration': 'Según la indicación',
-    'magnesium.evidence.caveat':
-        'El beneficio depende de la indicación, y es más constante para estreñimiento; para sueño o calambres, la evidencia es baja o mixta. No es un “elixir” general sin diagnóstico: hay que evaluar nivel y motivo. El óxido se absorbe poco y por eso es laxante; citrato y glicinato se absorben mejor.',
-    'magnesium.evidence.safety':
-        'El límite del suplemento es 350 mg/día de magnesio elemental, sin contar alimentos. El efecto adverso más común es diarrea. En INSUFICIENCIA o enfermedad RENAL crónica se acumula y puede provocar hipermagnesemia mortal, con hipotensión, debilidad, depresión respiratoria o paro cardíaco. NO se debe usar sin supervisión médica. Separa al menos 2 horas de antibióticos tetraciclinas o quinolonas, bisfosfonatos y medicamentos tiroideos.',
-    'magnesium.item.0.detail': 'El óxido se absorbe poco',
-    'magnesium.item.0.name': 'Forma: citrato/glicinato',
-    'magnesium.item.1.detail': 'No lo superes',
-    'magnesium.item.1.name': 'Límite de suplemento: 350 mg/día',
-    'magnesium.item.2.detail': 'Supervisión médica esencial',
-    'magnesium.item.2.name': 'No uses con enfermedad renal',
-    'magnesium.item.2.note': 'Riesgo de hipermagnesemia.',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+    'magnesium.duration': 'Según tu propio plan',
+    'magnesium.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'magnesium.item.0.name': 'Magnesio',
+    'magnesium.item.1.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
+    'magnesium.item.1.name': 'Consulta a tu médico o farmacéutico',
+    'magnesium.item.1.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'magnesium.rationale':
-        'Para estreñimiento, el óxido supera claramente al placebo (~71% de respuesta frente a 25%). Sueño: un metaanálisis halló inicio ~17 min más rápido, con baja calidad. Para calambres, Cochrane considera improbable un beneficio importante. En prevención de migraña, “probablemente eficaz” (grado C).',
-    'magnesium.subtitle': 'Estreñimiento/sueño · evidencia mixta-moderada',
-    'magnesium.title': 'Suplemento de magnesio',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'magnesium.subtitle': 'Para lo que ya tomas',
+    'magnesium.title': 'Registro de magnesio',
     'maintain_diet.citation.0.finding':
         '49 ensayos: ~1.6 g/kg de proteína basta para músculo y fuerza; no hay beneficio extra por encima.',
     'maintain_diet.description':
@@ -1483,25 +1404,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED (n=7447): reducción del 30% de infartos. Lancet 2021: riesgo de Alzheimer 33% menor. La dieta de longevidad con evidencia clínica más sólida.',
     'mediterranean.subtitle': 'Respaldo clínico · corazón y longevidad',
     'mediterranean.title': 'Dieta mediterránea',
-    'menstrual_iron.citation.0.finding':
-        'Metaanálisis de 22 ensayos: el hierro mejoró significativamente VO2max y rendimiento submáximo en mujeres en edad reproductiva, sobre todo con deficiencia.',
     'menstrual_iron.description':
-        'Mide ferritina sérica una vez al año. Si aplica el umbral de deportistas de <30 ng/mL (el clínico general de WHO es 15 ng/mL), considera suplementar bajo supervisión médica. Toma con vitamina C, lejos de café y té.',
-    'menstrual_iron.duration': 'Control anual',
-    'menstrual_iron.evidence.caveat':
-        'Ferritina <30 ng/mL procede de deportistas; el umbral clínico general de WHO es 15 ng/mL. Sin diagnóstico ni aprobación clínica, una dosis alta (≥100 mg elementales; límite superior 45 mg) no es segura.',
-    'menstrual_iron.evidence.safety':
-        'Con antecedentes de hemocromatosis o hemoglobinopatía, NO uses hierro en absoluto: las dosis altas por cuenta propia pueden ocultar o empeorar hemocromatosis. Toda suplementación requiere autorización médica.',
-    'menstrual_iron.item.0.detail': 'Mide con un análisis de sangre',
-    'menstrual_iron.item.0.name': 'Ferritina anual',
-    'menstrual_iron.item.1.detail': 'Con vitamina C, lejos del té y café',
-    'menstrual_iron.item.1.name': 'Mejora la absorción',
-    'menstrual_iron.item.2.detail': 'Personaliza la dosis según el análisis',
-    'menstrual_iron.item.2.name': 'Supervisión médica',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'menstrual_iron.rationale':
-        'La carencia de hierro reduce el rendimiento aeróbico y la energía en mujeres en edad reproductiva; quienes tienen deficiencia se benefician más de suplementar.',
-    'menstrual_iron.subtitle': 'Vigila la ferritina · energía y rendimiento',
-    'menstrual_iron.title': 'Seguimiento del hierro menstrual',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'menstrual_iron.subtitle': 'Esta plantilla ya no está en la lista',
+    'menstrual_iron.title': 'Plantilla eliminada',
     'mict_cardio.citation.0.finding':
         '25 estudios: MICT y HIIT tienen efectos similares en calidad de vida y salud mental; ambos superaron el 70% de adherencia.',
     'mict_cardio.citation.1.finding':
@@ -1645,34 +1553,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Alrededor del 80% abandona rutinas intensivas como Miracle Morning después de 2 semanas. Esta dura como máximo 60 minutos, es sostenible y cubre los beneficios básicos.',
     'morning_routine_60.subtitle': 'Práctica · sostenible',
     'morning_routine_60.title': 'Rutina matutina — versión mínima de 60 min',
-    'morning_stack.citation.0.finding':
-        '23 ensayos (487 personas): 3-5 g/día de creatina con entrenamiento de resistencia aumentaron fuerza del tren superior ~+4.4 kg y del inferior ~+11.4 kg; sin necesidad de carga.',
     'morning_stack.description':
-        'Vitamina D, complejo B, creatina y rodiola opcional. Toma antes del café o con él.',
-    'morning_stack.duration': 'Continuo',
-    'morning_stack.evidence.caveat':
-        'La creatina es el componente mejor respaldado; complejo B y rodiola tienen evidencia más débil. Los datos en mujeres son limitados (2 estudios, 40 mujeres), por lo que el efecto es incierto. Retener 0.5-1 kg de agua las primeras semanas es normal.',
-    'morning_stack.evidence.safety':
-        'No uses con enfermedad o insuficiencia renal crónica sin consultar al médico. La creatina puede elevar la creatinina sérica: es un efecto en el análisis, no daño renal real.',
-    'morning_stack.item.0.detail': '4000 IU',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+    'morning_stack.duration': 'Según tu propio plan',
+    'morning_stack.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
     'morning_stack.item.0.name': 'Vitamina D3',
-    'morning_stack.item.0.note': 'Con la grasa del desayuno.',
-    'morning_stack.item.1.detail': '1 cápsula',
+    'morning_stack.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
     'morning_stack.item.1.name': 'Complejo B',
-    'morning_stack.item.1.note':
-        'Prioriza B12, B6 y folato. Preferibles las formas metiladas.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
     'morning_stack.item.2.name': 'Monohidrato de creatina',
-    'morning_stack.item.2.note':
-        'Mezcla con leche o agua. No requiere fase de carga.',
-    'morning_stack.item.3.detail': '200-400 mg',
-    'morning_stack.item.3.name': 'Rodiola (opcional)',
-    'morning_stack.item.3.note':
-        'Un adaptógeno para estrés y concentración. Más eficaz en ayunas.',
+    'morning_stack.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
+    'morning_stack.item.3.name': 'Rodiola',
+    'morning_stack.item.4.detail':
+        'Antes de empezar, cambiar o dejar de tomarlo',
+    'morning_stack.item.4.name': 'Consulta a tu médico o farmacéutico',
+    'morning_stack.item.4.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'morning_stack.rationale':
-        'Las vitaminas B son cofactores del metabolismo energético. Tomarlas por la mañana es más eficiente, no para dormir. La creatina funciona igual de mañana o noche, pero es fácil incluirla en la rutina matutina.',
-    'morning_stack.subtitle': '1 hora después de despertar',
-    'morning_stack.title': 'Combinación matutina — Energía y concentración',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'morning_stack.subtitle': 'Para lo que ya tomas',
+    'morning_stack.title': 'Mis suplementos de la mañana',
     'morning_sunlight.citation.0.finding':
         'La luz intensa matutina elevó más del 50% la respuesta de cortisol al despertar; por la tarde, la misma intensidad no tuvo efecto.',
     'morning_sunlight.citation.1.finding':
@@ -1730,32 +1630,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove (Intel) lo creó y John Doerr lo llevó a Google. Hoy es estándar en empresas tecnológicas. Equilibra visión y medición. También puede aplicarse a la vida personal.',
     'okr.subtitle': 'Google · John Doerr · ciclo de 3 meses',
     'okr.title': 'OKR (objetivos y resultados clave)',
-    'omega3.citation.0.finding':
-        '90 ensayos y 72,598 personas: omega-3 baja triglicéridos según dosis, significativamente >2 g/día; DHA tiende a elevar LDL.',
-    'omega3.citation.1.finding':
-        'En alto riesgo y triglicéridos altos, 4 g/día de EPA puro redujeron eventos cardiovasculares mayores 25%, pero se debate el placebo de aceite mineral.',
-    'omega3.citation.2.finding':
-        'EPA+DHA alto (4 g/día) no benefició los eventos cardiovasculares, resultado neutro; aumentó el riesgo de fibrilación auricular.',
-    'omega3.citation.3.finding':
-        'Omega-3 aumenta el riesgo de fibrilación auricular; con dosis >1 g/día, el aumento es de ~49%.',
     'omega3.description':
-        'Omega-3 tiene efecto sólido y dependiente de dosis sobre triglicéridos: significativo >2 g/día; con 4 g/día baja ~20-30%. La protección cardiovascular general es mixta: REDUCE-IT positivo, con placebo debatido; STRENGTH y VITAL neutros. Sin triglicéridos altos, 2 porciones semanales de pescado azul son mejor opción para la mayoría.',
-    'omega3.duration': 'Continuo',
-    'omega3.evidence.caveat':
-        'La evidencia se divide claramente: SÓLIDA para bajar triglicéridos, CONTRADICTORIA para protección cardiovascular general y muy dependiente de un estudio debatido, REDUCE-IT. EPA puro recetado (icosapento de etilo) no equivale a una cápsula comercial de aceite de pescado. La mayor parte del beneficio aparece a dosis altas, pero también aumentan fibrilación auricular y sangrado.',
-    'omega3.evidence.safety':
-        'Para suplementar sin receta, ≤1-2 g/día de EPA+DHA suele ser razonable; 3-4 g/día solo con supervisión. Cuidado o evita con fibrilación auricular previa, pues dosis altas elevan el riesgo ~1.5×; anticoagulantes como warfarina, DOAC o aspirina; cirugía próxima por sangrado, con suspensión aconsejada ~7 días antes; LDL alto, que DHA puede elevar; y alergia al pescado. Prefiere verificación de pureza y frescura por terceros: el aceite rancio es prooxidante.',
-    'omega3.item.0.detail': 'Dosis altas con un médico',
-    'omega3.item.0.name': 'Sin receta: ≤1-2 g/día de EPA+DHA',
-    'omega3.item.1.detail': 'Suspende ~7 días antes de cirugía',
-    'omega3.item.1.name': 'Cuidado con fibrilación auricular y anticoagulantes',
-    'omega3.item.2.detail': 'Verificado por terceros',
-    'omega3.item.2.name': 'Un producto de calidad',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+    'omega3.duration': 'Según tu propio plan',
+    'omega3.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
+    'omega3.item.1.name': 'Consulta a tu médico o farmacéutico',
+    'omega3.item.1.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'omega3.rationale':
-        'Reducir triglicéridos es el beneficio más sólido, con metaanálisis de 90 ensayos. La protección cardiovascular general es contradictoria: EPA puro alto (REDUCE-IT) redujo 25%, pero el placebo de aceite mineral pudo inflar el beneficio; EPA+DHA (STRENGTH/VITAL) fue neutro.',
-    'omega3.subtitle':
-        'Evidencia sólida para triglicéridos · mixta para salud CV general',
-    'omega3.title': 'Omega-3 (EPA+DHA)',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'omega3.subtitle': 'Para lo que ya tomas',
+    'omega3.title': 'Registro de omega-3',
     'pay_yourself_first.citation.0.finding':
         '“Save More Tomorrow”: el aumento automático gradual elevó la tasa media de ahorro de 3.5% a 13.6% en 40 meses.',
     'pay_yourself_first.citation.1.finding':
@@ -1829,91 +1716,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Protección muscular y ósea · 2-3×/semana',
     'perimenopause_resistance.title':
         'Entrenamiento de resistencia en perimenopausia',
-    'period_ginger.citation.0.finding':
-        'Metaanálisis de 4 ensayos: 750-2000 mg/día de jengibre en polvo los primeros 3-4 días redujeron significativamente el dolor (RR -1.85; IC del 95% -2.87, -0.84).',
     'period_ginger.description':
-        'Con dismenorrea: los primeros 3-4 días de sangrado, opcionalmente desde 1-2 días antes, toma 750-2000 mg diarios de jengibre en polvo en dosis divididas, por ejemplo 250-500 mg ×3. Regístralo como suplemento solo en ciclos dolorosos.',
-    'period_ginger.duration': 'Primeros 3-4 días del período',
-    'period_ginger.evidence.caveat':
-        'Los estudios son pequeños y mayormente de Irán; el efecto varía entre preparados de jengibre no estandarizados. Es moderado y puede plantearse como alternativa a AINE, pero no está garantizado.',
-    'period_ginger.evidence.safety':
-        'El jengibre en dosis altas puede causar molestias gástricas e interactuar con anticoagulantes como warfarina. Consulta al médico con trastornos de sangrado, cirugía próxima o anticoagulantes. Evita dosis altas en embarazo. El dolor menstrual intenso o progresivo requiere evaluación ginecológica.',
-    'period_ginger.item.0.detail': 'Dosis dividida (250-500 mg ×3)',
-    'period_ginger.item.0.name': '750-2000 mg/día',
-    'period_ginger.item.1.detail': 'Opcionalmente, empieza 1-2 días antes',
-    'period_ginger.item.1.name': 'Los primeros 3-4 días',
-    'period_ginger.item.2.detail': 'Un hábito activado por el dolor',
-    'period_ginger.item.2.name': 'Solo en un ciclo doloroso',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'period_ginger.rationale':
-        'Metaanálisis de 4 ensayos con placebo: 750-2000 mg/día de jengibre en polvo los primeros 3-4 días redujeron significativamente el dolor. Su mecanismo suprime prostaglandinas y leucotrienos (COX); algunos estudios hallaron eficacia similar a ibuprofeno o ácido mefenámico.',
-    'period_ginger.subtitle': 'Primeros 3-4 días · 750-2000 mg',
-    'period_ginger.title': 'Jengibre para la dismenorrea',
-    'period_heat_therapy.citation.0.finding':
-        'Metaanálisis de 6 ensayos: el calor redujo el dolor menstrual frente a placebo y analgésicos.',
-    'period_heat_therapy.citation.1.finding':
-        'El calor tópico suave continuo (~12 h/día) fue tan eficaz como 400 mg de ibuprofeno en dismenorrea primaria.',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'period_ginger.subtitle': 'Esta plantilla ya no está en la lista',
+    'period_ginger.title': 'Plantilla eliminada',
     'period_heat_therapy.description':
-        'Los días de dolor menstrual (dismenorrea), aplica calor local de ~40°C en la parte baja del abdomen o la espalda: bolsa de agua caliente, parche térmico o almohadilla 8-12 horas diarias, sobre todo los primeros 1-2 días de más dolor. Regístralo como hábito vinculado al ciclo.',
-    'period_heat_therapy.duration': 'Días del período',
-    'period_heat_therapy.evidence.caveat':
-        'El metaanálisis incluye pocos estudios de calidad variable; el efecto suele ser breve, durante la aplicación.',
-    'period_heat_therapy.evidence.safety':
-        'Para evitar quemaduras, coloca el calor sobre una tela fina, no directamente en la piel, y no lo dejes a temperatura alta mientras duermes. Si cada mes el dolor no cede con calor o medicamentos, o hay dolor pélvico fuera del período, sangrado anormal o dolor intenso nuevo, consulta al médico o ginecólogo por causas secundarias como endometriosis.',
-    'period_heat_therapy.item.0.detail':
-        'Abdomen bajo o espalda, sobre una tela fina',
-    'period_heat_therapy.item.0.name': 'Calor local de ~40°C',
-    'period_heat_therapy.item.1.detail': 'Cuando el dolor es más intenso',
-    'period_heat_therapy.item.1.name': 'Prioriza los primeros 1-2 días',
-    'period_heat_therapy.item.2.detail': 'Marca los días con dolor',
-    'period_heat_therapy.item.2.name': 'Vincúlalo con el ciclo',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'period_heat_therapy.rationale':
-        'El calor local reduce significativamente el dolor de dismenorrea primaria frente a placebo; en ensayos fue tan eficaz como el ibuprofeno y superior al paracetamol. Una opción de autocuidado sin fármacos y con muy pocos efectos secundarios.',
-    'period_heat_therapy.subtitle':
-        'Dismenorrea · tan eficaz como el ibuprofeno',
-    'period_heat_therapy.title': 'Calor local para el dolor menstrual',
-    'period_omega3.citation.0.finding':
-        'Revisión de 12 estudios (n=881): omega-3 redujo dolor (d de Cohen -1.02); el 86% de los que midieron analgésicos encontró una reducción.',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'period_heat_therapy.subtitle': 'Esta plantilla ya no está en la lista',
+    'period_heat_therapy.title': 'Plantilla eliminada',
     'period_omega3.description':
-        'Enfoque antiinflamatorio a largo plazo: durante 2-3 meses, come alimentos ricos en omega-3 (EPA+DHA) o toma aceite de pescado (los estudios usaron 300-1800 mg/día de omega-3 de cadena larga). Vincúlalo con un hábito alimentario semanal continuo, no con el ciclo. Sigue el efecto en un diario mensual de dolor y analgésicos.',
-    'period_omega3.duration': '2-3 meses (continuo)',
-    'period_omega3.evidence.caveat':
-        'La mayoría de los estudios tiene calidad “neutral”; algunos comparan antes y después sin control ni placebo, por lo que el efecto puede estar inflado. Se espera en semanas o meses, no días, y no es para dolor agudo.',
-    'period_omega3.evidence.safety':
-        'El aceite de pescado en dosis altas puede prolongar el sangrado e interactuar con anticoagulantes. Consulta al médico ante trastornos de coagulación, cirugía próxima o anticoagulantes. La dismenorrea intensa, progresiva o nueva requiere evaluación ginecológica por causas secundarias.',
-    'period_omega3.item.0.detail': 'Aceite de pescado o pescado azul',
-    'period_omega3.item.0.name': '300-1800 mg/día de EPA+DHA',
-    'period_omega3.item.1.detail':
-        'Vincula a la alimentación semanal, no al ciclo',
-    'period_omega3.item.1.name': '2-3 meses continuos',
-    'period_omega3.item.1.note':
-        'El efecto tarda semanas o meses; no sirve para dolor agudo.',
-    'period_omega3.item.2.detail': 'Registra dolor y analgésicos',
-    'period_omega3.item.2.name': 'Diario mensual',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'period_omega3.rationale':
-        'Metaanálisis de 12 estudios (n=881): 2-3 meses de omega-3 redujeron dolor de dismenorrea (d=-1.02) y la necesidad de analgésicos en el 86% de los estudios. El mecanismo es equilibrar eicosanoides antiinflamatorios. Nota HONESTA: el 83% es de calidad “neutral” y el efecto puede estar inflado.',
-    'period_omega3.subtitle': 'Antiinflamatorio · 2-3 meses',
-    'period_omega3.title': 'Omega-3 para la dismenorrea',
-    'period_zinc.citation.0.finding':
-        'Metaanálisis de 6 ensayos, n=739: zinc redujo significativamente el dolor (g de Hedges -1.54; IC del 95% -2.27, -0.81). ≥8 semanas aporta más beneficio.',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'period_omega3.subtitle': 'Esta plantilla ya no está en la lista',
+    'period_omega3.title': 'Plantilla eliminada',
     'period_zinc.description':
-        'Con dismenorrea, una alternativa o complemento: ~7-50 mg diarios de zinc elemental, como gluconato, durante al menos 8 semanas, idealmente de forma regular antes y durante los primeros días del período. Sigue el efecto con una puntuación de dolor por ciclo.',
-    'period_zinc.duration': '≥8 semanas',
-    'period_zinc.evidence.caveat':
-        'Hay señales de sesgo de publicación, con gráfico de embudo asimétrico, y el efecto puede estar inflado; los estudios son mayormente pequeños. Menos establecido que jengibre: considera una opción secundaria.',
-    'period_zinc.evidence.safety':
-        'Zinc >40 mg/día a largo plazo puede causar carencia de cobre e inmunosupresión; el límite seguro general es 40 mg/día de zinc elemental. Consulta antes de usar dosis altas continuas. El dolor menstrual intenso requiere evaluación ginecológica.',
-    'period_zinc.item.0.detail': 'P. ej., gluconato de zinc',
-    'period_zinc.item.0.name': '~7-50 mg de zinc elemental',
-    'period_zinc.item.1.detail': 'Antes del período y primeros días',
-    'period_zinc.item.1.name': '≥8 semanas regularmente',
-    'period_zinc.item.1.note':
-        'El efecto es acumulativo; no lo esperes en un solo ciclo.',
-    'period_zinc.item.2.detail': 'No lo superes (carencia de cobre)',
-    'period_zinc.item.2.name': 'Límite superior 40 mg/día',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'period_zinc.rationale':
-        'Metaanálisis de 6 ensayos (n=739): zinc redujo significativamente el dolor; incluso ~7 mg/día pueden ser eficaces, y ≥8 semanas ofrecen mejor resultado. Evidencia menos establecida que la del jengibre: opción secundaria.',
-    'period_zinc.subtitle': 'Opción secundaria · ≥8 semanas',
-    'period_zinc.title': 'Zinc para la dismenorrea',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'period_zinc.subtitle': 'Esta plantilla ya no está en la lista',
+    'period_zinc.title': 'Plantilla eliminada',
     'physiological_sigh.citation.0.finding':
         '5 min diarios de “suspiros cíclicos” o suspiro fisiológico mejoraron más el ánimo y la calma que la meditación de atención plena (ensayo, n=114).',
     'physiological_sigh.description':
@@ -1939,20 +1765,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 estudios (2.23M de personas): una dieta vegetal SALUDABLE redujo el riesgo de T2D un 21%, cardiovascular un 15% y de mortalidad un 16%.',
     'plant_based.description':
-        'Proteína animal nula o mínima. Las fuentes principales son legumbres, tofu, tempeh, seitán y frutos secos. Suplementos de B12, D3 y omega-3 obligatorios.',
+        'Proteína animal nula o mínima. Las fuentes principales son legumbres, tofu, tempeh, seitán y frutos secos. Consulta a tu médico sobre B12, D3 y omega-3.',
     'plant_based.duration': 'Estilo de vida',
     'plant_based.evidence.caveat':
         'El beneficio corresponde a un patrón vegetal “saludable”; los productos veganos procesados no lo ofrecen. La evidencia es observacional y puede tener confusores.',
     'plant_based.evidence.safety':
-        'Hay que controlar o suplementar B12, vitamina D, omega-3, hierro y zinc. Con enfermedad renal crónica, los alimentos altos en potasio implican riesgo de hiperpotasemia: consumo planificado y supervisión médica.',
+        'Consulta a tu médico sobre B12, vitamina D, omega-3, hierro y zinc. Con enfermedad renal crónica, los alimentos altos en potasio implican riesgo de hiperpotasemia: consumo planificado y supervisión médica.',
     'plant_based.item.0.detail': 'Lentejas, garbanzos, tofu, tempeh y seitán',
     'plant_based.item.0.name': 'Proteínas',
     'plant_based.item.1.detail': 'Cereales integrales, quinoa y camote',
     'plant_based.item.1.name': 'Carbohidratos',
     'plant_based.item.2.detail': 'Aguacate, aceite de oliva y nueces',
     'plant_based.item.2.name': 'Grasas',
-    'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU y omega-3 de algas',
-    'plant_based.item.3.name': 'Suplementos obligatorios',
+    'plant_based.item.3.detail': 'B12, D3, omega-3',
+    'plant_based.item.3.name': 'Consulta a tu médico o farmacéutico',
     'plant_based.item.4.detail': 'Hierro, zinc, calcio y yodo',
     'plant_based.item.4.name': 'Vigila',
     'plant_based.rationale':
@@ -1998,25 +1824,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'El ejercicio aeróbico regular reduce los síntomas globales del SPM, psicológicos, físicos y conductuales, frente a controles. Nota HONESTA: la mayoría de los estudios tiene alto sesgo y heterogeneidad; el efecto puede estar inflado. Aun así, es una intervención de bajo riesgo beneficiosa para la salud general.',
     'pms_aerobic.subtitle': '3-5 días por semana · 30 min',
     'pms_aerobic.title': 'Ejercicio aeróbico para el SPM',
-    'pms_calcium.citation.0.finding':
-        'Ensayo doble ciego con 466 mujeres: 1200 mg/día de calcio redujeron los síntomas 48% frente a placebo en cuatro factores de SPM.',
     'pms_calcium.description':
-        'Si tienes SPM en fase lútea y no obtienes suficiente calcio de alimentos, toma 1000-1200 mg diarios de carbonato de calcio en dosis divididas (600 mg × 2), al menos durante 3 ciclos. Primero aumenta el calcio alimentario.',
-    'pms_calcium.duration': 'Al menos 3 ciclos',
-    'pms_calcium.evidence.caveat':
-        'Se basa en participantes con SPM moderado a grave; el efecto podría ser menor con síntomas leves. Considera el riesgo cardiovascular (Bolland 2010, en debate) y de cálculos renales (~17%) de suplementar calcio.',
-    'pms_calcium.evidence.safety':
-        'Con hipercalcemia, cálculos renales previos, hiperparatiroidismo o enfermedad o factores de riesgo cardiovascular, consulta antes al médico. Cuidado con diuréticos tiazídicos.',
-    'pms_calcium.item.0.detail': 'Aumenta con lácteos y verduras de hoja',
-    'pms_calcium.item.0.name': 'Primero la alimentación',
-    'pms_calcium.item.1.detail': '600 mg × 2 (total 1000-1200)',
-    'pms_calcium.item.1.name': 'Dosis dividida',
-    'pms_calcium.item.2.detail': 'El efecto es acumulativo',
-    'pms_calcium.item.2.name': 'Al menos 3 ciclos',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'pms_calcium.rationale':
-        'El calcio es una de las pocas intervenciones con efecto positivo constante en síntomas psicológicos y físicos del SPM.',
-    'pms_calcium.subtitle': 'Fase lútea · reducción de síntomas',
-    'pms_calcium.title': 'Calcio para el SPM',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'pms_calcium.subtitle': 'Esta plantilla ya no está en la lista',
+    'pms_calcium.title': 'Plantilla eliminada',
     'ppl_3day.citation.0.finding':
         '22 estudios: aumentar la frecuencia benefició la fuerza (ES 0.74→1.08).',
     'ppl_3day.description':
@@ -2063,73 +1876,45 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Investigaciones de Schoenfeld et al.: 2×/semana con suficiente volumen ofrece la hipertrofia más rápida. Óptimo para avanzados que manejan bien la recuperación.',
     'ppl_6day.subtitle': 'Avanzado — máximo crecimiento muscular',
     'ppl_6day.title': 'PPL de 6 días — Hipertrofia',
-    'pre_workout.citation.0.finding':
-        '23 ensayos: 3-5 g diarios de creatina, sin importar el horario, aumentaron significativamente la fuerza con entrenamiento de resistencia.',
     'pre_workout.description':
-        'Cafeína, beta-alanina y malato de citrulina. Combinación aprobada por ISSN para fuerza, resistencia y congestión muscular.',
-    'pre_workout.duration': 'Días de entrenamiento',
-    'pre_workout.evidence.caveat':
-        'La evidencia corresponde al componente más sólido, la creatina; cafeína, beta-alanina y citrulina se deben evaluar aparte. Tomar creatina antes o después no cambia nada: importa la constancia diaria.',
-    'pre_workout.evidence.safety':
-        'Con enfermedad renal crónica, consulta al médico. Por la cafeína, prefiere dosis baja o sin cafeína al entrenar de noche para proteger el sueño.',
-    'pre_workout.item.0.detail': '200-400 mg',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+    'pre_workout.duration': 'Según tu propio plan',
+    'pre_workout.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
     'pre_workout.item.0.name': 'Cafeína',
-    'pre_workout.item.0.note':
-        '3-6 mg por kg de peso. Si entrenas tarde, dosis baja.',
-    'pre_workout.item.1.detail': '3-5 g',
+    'pre_workout.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.1.note':
-        'El hormigueo o parestesia es normal. 4 semanas de carga.',
-    'pre_workout.item.2.detail': '6-8 g',
+    'pre_workout.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
     'pre_workout.item.2.name': 'Malato de citrulina',
-    'pre_workout.item.2.note':
-        'Congestión y resistencia. Ineficaz por debajo de 6g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
     'pre_workout.item.3.name': 'Creatina',
-    'pre_workout.item.3.note':
-        'Antes o después no cambia nada. Importa tomarla diariamente.',
+    'pre_workout.item.4.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
+    'pre_workout.item.4.name': 'Consulta a tu médico o farmacéutico',
+    'pre_workout.item.4.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'pre_workout.rationale':
-        'Cafeína: 3-6 mg/kg → fuerza +5-10%. Beta-alanina aumenta capacidad anaeróbica. Citrulina: síntesis de NO → flujo sanguíneo, congestión y resistencia.',
-    'pre_workout.subtitle': '30-45 min antes',
-    'pre_workout.title': 'Antes de entrenar — Rendimiento',
-    'prebiotic_fiber.citation.0.finding':
-        'Revisión de 44 ensayos: la fibra aumentó Bifidobacterium de manera constante; la diversidad alfa no cambió significativamente en la mayoría.',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'pre_workout.subtitle': 'Para lo que ya tomas',
+    'pre_workout.title': 'Mis suplementos para días de entrenamiento',
     'prebiotic_fiber.description':
-        'Toma 5-10 g diarios de fibra prebiótica (inulina, FOS o GOS), de alimentos o suplemento. Para reducir molestias digestivas, empieza con 3-5 g/día y aumenta durante 2 semanas.',
-    'prebiotic_fiber.duration': 'Continuo',
-    'prebiotic_fiber.evidence.caveat':
-        'Aumenta Bifidobacterium y Lactobacillus, pero no de forma fiable la diversidad alfa total. FOS/GOS en dosis ≥16 g se ha asociado con dudas sobre metabolismo glucémico; son comunes los perfiles “sin respuesta” y faltan datos a largo plazo.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO es una contraindicación clara: la fermentación prebiótica empeora el sobrecrecimiento bacteriano. Cuidado con SII y usa fuentes bajas en FODMAP; >10 g/día provoca a menudo gases e hinchazón. Evita dosis altas con prediabetes o resistencia a la insulina.',
-    'prebiotic_fiber.item.0.detail': 'Para tolerancia digestiva',
-    'prebiotic_fiber.item.0.name': 'Empieza con 3-5 g',
-    'prebiotic_fiber.item.1.detail': 'Aumenta gradualmente',
-    'prebiotic_fiber.item.1.name': '5-10 g durante 2 semanas',
-    'prebiotic_fiber.item.2.detail': 'Cebolla, ajo, puerro y plátano',
-    'prebiotic_fiber.item.2.name': 'Obtenla también de alimentos',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+    'prebiotic_fiber.duration': 'Según tu propio plan',
+    'prebiotic_fiber.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'prebiotic_fiber.item.0.name': 'Fibra prebiótica',
+    'prebiotic_fiber.item.1.detail':
+        'Antes de empezar, cambiar o dejar de tomarlo',
+    'prebiotic_fiber.item.1.name': 'Consulta a tu médico o farmacéutico',
+    'prebiotic_fiber.item.1.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'prebiotic_fiber.rationale':
-        'La fibra prebiótica alimenta selectivamente bacterias beneficiosas como Bifidobacterium y Lactobacillus, pero no aumenta de forma fiable la diversidad total del microbioma.',
-    'prebiotic_fiber.subtitle': 'Alimenta las bacterias beneficiosas',
-    'prebiotic_fiber.title': 'Fibra prebiótica (inulina/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Metaanálisis de 23 ensayos (n=1,401): los probióticos redujeron síntomas depresivos (SMD -0.96; -0.64 al retirar estudios de alto sesgo) y ansiedad -0.59.',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'prebiotic_fiber.subtitle': 'Para lo que ya tomas',
+    'prebiotic_fiber.title': 'Registro de fibra prebiótica',
     'probiotic_gut_brain.description':
-        'Probióticos multicepa con Lactobacillus y Bifidobacterium (≥10⁹ UFC/día) durante 4-8 semanas, ADEMÁS del tratamiento habitual, pueden mejorar modestamente síntomas de depresión o ansiedad.',
-    'probiotic_gut_brain.duration': '4-8 semanas',
-    'probiotic_gut_brain.evidence.caveat':
-        'El efecto bruto es grande, pero baja ~33% al corregir sesgo; otros metaanálisis dan uno mucho menor (d≈0.24). Hay gran heterogeneidad de cepas y dosis, sesgo de publicación y solo 4-8 semanas de datos. Los probióticos NO son un tratamiento aprobado para trastornos psiquiátricos.',
-    'probiotic_gut_brain.evidence.safety':
-        'Las personas inmunodeprimidas por trasplante, quimioterapia, VIH avanzado o cuidados intensivos NO deben usarlos: hay bacteriemia y fungemia documentadas por probióticos vivos (CDC 2024). Riesgo de endocarditis con cardiopatía estructural; con medicación psiquiátrica, pide autorización médica.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Multicepa',
-    'probiotic_gut_brain.item.1.detail': 'Una dosis suficiente',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ UFC/día',
-    'probiotic_gut_brain.item.2.detail': 'ADEMÁS del tratamiento habitual',
-    'probiotic_gut_brain.item.2.name': '4-8 semanas',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'probiotic_gut_brain.rationale':
-        'Los metaanálisis sugieren que los probióticos pueden reducir depresión y ansiedad, pero el efecto cae mucho al corregir sesgos: son apoyo, no tratamiento.',
-    'probiotic_gut_brain.subtitle': 'Ánimo · no sustituye el tratamiento',
-    'probiotic_gut_brain.title': 'Probiótico — Eje intestino-cerebro',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'probiotic_gut_brain.subtitle': 'Esta plantilla ya no está en la lista',
+    'probiotic_gut_brain.title': 'Plantilla eliminada',
     'savings_reminder.citation.0.finding':
         'Ensayos de campo en tres países: los recordatorios aumentaron el ahorro; uno específico de una meta fue ~2× más eficaz que uno genérico.',
     'savings_reminder.citation.1.finding':
@@ -2313,35 +2098,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Las pausas breves de caminata después de comer reducen el aumento de glucosa e insulina; el efecto destaca en personas con riesgo metabólico.',
     'sitting_breaks.subtitle': 'Cada 30 min sentado · camina 2-5 min',
     'sitting_breaks.title': 'Pausa de movimiento cada 30 minutos',
-    'sleep.citation.0.finding':
-        'Magnesio (300-729 mg/día): resultado favorable en la mayoría de estudios de sueño y ansiedad; ≤100 mg no basta.',
-    'sleep.citation.1.finding':
-        'La melatonina acortó la latencia ~7 min y aumentó la duración ~8 min; no se detectó dependencia.',
     'sleep.description':
-        'Magnesio, glicina, apigenina de manzanilla y melatonina a corto plazo. Recomendaciones de Matt Walker (Why We Sleep) y Huberman.',
-    'sleep.duration': 'Según lo necesites',
-    'sleep.evidence.caveat':
-        'Los efectos son estadísticos, pero modestos; evidencia baja a moderada. Una dosis BAJA de melatonina de 0.3-1 mg es fisiológica: los 5-10 mg habituales NO son más eficaces. El magnesio probablemente beneficia más si hay deficiencia alimentaria.',
-    'sleep.evidence.safety':
-        'Magnesio: contraindicado con insuficiencia renal grave (eGFR<30); separa 2 horas de antibióticos. Melatonina: supervisión médica en embarazo y niños; cuidado con enfermedades autoinmunes y anticoagulantes.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Treonato de magnesio',
-    'sleep.item.0.note':
-        'Cruza la barrera hematoencefálica. Cognición y sueño.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigenina',
-    'sleep.item.1.note': 'Extracto de manzanilla. Modulador de GABA.',
-    'sleep.item.2.detail': '100-200 mg',
-    'sleep.item.2.name': 'L-teanina',
-    'sleep.item.2.note': 'Reduce ansiedad y acelera el sueño.',
-    'sleep.item.3.detail': '0.3-1 mg (BAJA)',
-    'sleep.item.3.name': 'Melatonina (opcional)',
-    'sleep.item.3.note':
-        'La mayoría de los productos tiene 5-10 mg, innecesariamente alto. Solo para desfase horario.',
+        'Eliminamos esta plantilla porque contenía consejos de salud. Las rutinas que ya creaste siguen tal como están.',
     'sleep.rationale':
-        'La melatonina inicia el sueño, pero reduce su calidad: solo para desfase horario. Magnesio, glicina y apigenina mejoran la calidad sin dejar somnolencia matutina.',
-    'sleep.subtitle': 'Mejora el sueño profundo y REM',
-    'sleep.title': 'Combinación para optimizar el sueño',
+        'Si tienes preguntas sobre tu salud, consulta a tu médico o farmacéutico.',
+    'sleep.subtitle': 'Esta plantilla ya no está en la lista',
+    'sleep.title': 'Plantilla eliminada',
     'sleep_alcohol_link.citation.0.finding':
         'Metaanálisis de 27 estudios: incluso dosis bajas de alcohol (~≤3 bebidas) redujeron significativamente la latencia y duración REM (dosis-respuesta).',
     'sleep_alcohol_link.description':
@@ -2617,39 +2379,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Las técnicas de atención plena reducen el deseo; observar el impulso sin juzgarlo, en vez de suprimirlo, facilita esperar a que pase la “ola”.',
     'urge_surfing.subtitle': 'Observa el impulso como una ola',
     'urge_surfing.title': 'Surfear el impulso — Conciencia del deseo',
-    'vegan.citation.0.finding':
-        'La carencia de B12 es común en personas veganas; se recomendaron 50-100 mcg diarios o 2,000 mcg semanales para prevención o tratamiento.',
     'vegan.description':
-        'Suplementos esenciales para reemplazar nutrientes de origen animal en una dieta vegana.',
-    'vegan.duration': 'Continuo',
-    'vegan.evidence.caveat':
-        'En veganismo estricto, la carencia de B12 es real, no hipotética; el daño neurológico puede avanzar silenciosamente durante años, incluida degeneración combinada subaguda. La cianocobalamina es la forma más estable y estudiada.',
-    'vegan.evidence.safety':
-        'Un suplemento CRÍTICO para la seguridad de personas veganas: no debe omitirse. Con neuropatía óptica hereditaria de Leber, la cianocobalamina está contraindicada; usar hidroxocobalamina.',
-    'vegan.item.0.detail': '1000 mcg/día',
+        'Esta lista te ayuda a llevar un registro de los suplementos que ya tomas. No es una recomendación; omite los que no tomes. Tú anotas la cantidad.',
+    'vegan.duration': 'Según tu propio plan',
+    'vegan.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
     'vegan.item.0.name': 'B12 (metilcobalamina)',
-    'vegan.item.0.note': 'ESENCIAL. La carencia causa daño neurológico.',
-    'vegan.item.1.detail': '2000-4000 IU',
+    'vegan.item.1.detail': 'Si lo tomas, anota tu propia cantidad',
     'vegan.item.1.name': 'D3 (de líquenes)',
-    'vegan.item.1.note': 'Busca un producto etiquetado como vegano.',
-    'vegan.item.2.detail': '300 mg de DHA y 100 mg de EPA',
+    'vegan.item.2.detail': 'Si lo tomas, anota tu propia cantidad',
     'vegan.item.2.name': 'Omega-3 de algas',
-    'vegan.item.2.note': 'En lugar de aceite de pescado. La misma eficacia.',
-    'vegan.item.3.detail': '18 mg (mujeres), 8 mg (hombres)',
+    'vegan.item.3.detail': 'Si lo tomas, anota tu propia cantidad',
     'vegan.item.3.name': 'Hierro',
-    'vegan.item.3.note':
-        'La vitamina C mejora la absorción; té y café la reducen.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Si lo tomas, anota tu propia cantidad',
     'vegan.item.4.name': 'Zinc',
-    'vegan.item.4.note':
-        'El ácido fítico de los vegetales reduce la absorción.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'Si lo tomas, anota tu propia cantidad',
     'vegan.item.5.name': 'Yodo',
-    'vegan.item.5.note': 'Salud tiroidea. Esencial si no se usa sal yodada.',
+    'vegan.item.6.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
+    'vegan.item.6.name': 'Consulta a tu médico o farmacéutico',
+    'vegan.item.6.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'vegan.rationale':
-        'EPIC-Oxford y otros estudios: B12 solo está en fuentes animales y su carencia es neurológica. D3 vegana procede de líquenes; omega-3, de algas. Hierro y zinc vegetales se absorben poco.',
-    'vegan.subtitle': 'Prevención de deficiencias: fundamental',
-    'vegan.title': 'Combinación esencial vegana/vegetariana',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'vegan.subtitle': 'Para lo que ya tomas',
+    'vegan.title': 'Mi lista de suplementos vegana/vegetariana',
     'vipassana.citation.0.finding':
         '47 ensayos: los programas de atención plena ofrecen mejoras moderadas en ansiedad, depresión y dolor.',
     'vipassana.description':
@@ -2668,32 +2420,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Técnica tradicional del budismo Theravada. Se aprende en un retiro de 10 días, pero la práctica diaria es para todos. Desarrolla ecuanimidad: baja la reactividad y aumenta la resiliencia.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × dos veces al día',
     'vipassana.title': 'Vipassana — Tradicional',
-    'vitamin_d3.citation.0.finding':
-        '25,871 adultos y 2000 IU/día durante ~5 años: sin selección por deficiencia, no redujo cáncer ni eventos cardiovasculares mayores.',
-    'vitamin_d3.citation.1.finding':
-        'En adultos no seleccionados por deficiencia, D3 no redujo fracturas totales ni de cadera (HR de cadera 1.01).',
-    'vitamin_d3.citation.2.finding':
-        'Calcio y D redujeron ~16% las fracturas de cadera en mayores institucionalizados o con deficiencia; no hubo beneficio en personas de la comunidad y D sola tendió a aumentar las caídas.',
-    'vitamin_d3.citation.3.finding':
-        'El límite superior tolerable en adultos es 4000 IU/día; ≥50,000 IU/día durante semanas causa toxicidad e hipercalcemia.',
     'vitamin_d3.description':
-        'El beneficio de vitamina D depende del nivel inicial. Lo más seguro es medir primero 25-OH-D en sangre; solo si está bajo, corregir con dosis razonables, 800-2000 IU/día para la mayoría de adultos, y hacer seguimiento. No hay respaldo para que “todos tomen dosis altas”.',
-    'vitamin_d3.duration': 'Si hay deficiencia, con seguimiento',
-    'vitamin_d3.evidence.caveat':
-        'Los grandes ensayos como VITAL se hicieron mayormente en personas SIN DEFICIENCIA; el beneficio con deficiencia real, piel oscura o falta de sol puede estar infrarrepresentado. El beneficio en fracturas fue sobre todo con CALCIO y en mayores institucionalizados. “Cuanto más, mejor” es FALSO: bolos muy altos AUMENTARON caídas y fracturas en algunos estudios.',
-    'vitamin_d3.evidence.safety':
-        'El límite es 4000 IU/día: no lo superes habitualmente ni tomes megadosis ≥10,000 IU/día sin recomendación médica. Cuidado con hipercalcemia, hiperparatiroidismo, sarcoidosis o linfoma por hipersensibilidad; cálculos previos porque calcio+D elevó el riesgo ~17%; e interacción con tiazidas o digoxina. Sed excesiva, náuseas, estreñimiento, debilidad o confusión pueden indicar hipercalcemia: suspende y consulta. Lo más seguro es medir primero 25-OH-D y corregir solo niveles bajos.',
-    'vitamin_d3.item.0.detail': 'Nivel en sangre',
-    'vitamin_d3.item.0.name': 'Primero mide 25-OH-D',
-    'vitamin_d3.item.0.note': 'No dosis altas a ciegas: uso dirigido.',
-    'vitamin_d3.item.1.detail': 'Para la mayoría de los adultos',
-    'vitamin_d3.item.1.name': 'Si hay deficiencia, 800-2000 IU/día',
-    'vitamin_d3.item.2.detail': 'No lo superes',
-    'vitamin_d3.item.2.name': 'Límite superior 4000 IU/día',
+        'Esta plantilla te ayuda a llevar un registro de un suplemento que ya tomas. No es una recomendación para empezar a tomarlo. Tú anotas la cantidad.',
+    'vitamin_d3.duration': 'Según tu propio plan',
+    'vitamin_d3.item.0.detail': 'Si lo tomas, anota tu propia cantidad',
+    'vitamin_d3.item.0.name': 'Vitamina D3',
+    'vitamin_d3.item.1.detail': 'Antes de empezar, cambiar o dejar de tomarlo',
+    'vitamin_d3.item.1.name': 'Consulta a tu médico o farmacéutico',
+    'vitamin_d3.item.1.note':
+        'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'vitamin_d3.rationale':
-        'Con deficiencia real, como mayores sin sol, una dosis razonable con calcio reduce el riesgo de fractura de cadera o total ~16%. En población general sin deficiencia, dosis altas habituales no mostraron beneficio para cáncer, salud cardiovascular ni fracturas (VITAL: 2000 IU, 5 años).',
-    'vitamin_d3.subtitle': 'Primero mide; corrige si hay deficiencia',
-    'vitamin_d3.title': 'Vitamina D (D3) — Dirigida',
+        'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
+    'vitamin_d3.subtitle': 'Para lo que ya tomas',
+    'vitamin_d3.title': 'Registro de vitamina D (D3)',
     'whole_life.citation.0.finding':
         'Respalda el concepto de bienestar en varias áreas, pero no prueba directamente la lógica del “EQUILIBRIO entre 8 áreas”.',
     'whole_life.citation.1.finding':
@@ -3749,34 +3488,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Por que Nós Dormimos (Walker): luz azul suprime a melatonina em 50%. Banho quente dilata vasos da pele → temperatura central cai = sono desencadeado. Mesmo horário para deitar = ritmo circadiano estável.',
     'evening_routine_45.subtitle': 'Higiene do sono de Matt Walker',
     'evening_routine_45.title': 'Rotina noturna — preparação para o sono',
-    'evening_stack.citation.0.finding':
-        '15 ECRs (n=873): ashwagandha reduziu significativamente ansiedade (HAM-A −3,52), estresse percebido (PSS −4,88) e cortisol.',
-    'evening_stack.citation.1.finding':
-        'ECR (n=64, 60 dias): 2×300 mg de KSM-66 reduziram significativamente estresse e cortisol.',
     'evening_stack.description':
-        'Magnésio, glicina, Ashwagandha opcional. Apoiam estresse + sono, aumentam REM/sono profundo.',
-    'evening_stack.duration': 'Contínuo',
-    'evening_stack.evidence.caveat':
-        'Estudos de 8-12 semanas em adultos estressados, mas saudáveis; não generalizáveis à ansiedade clínica. Financiamento industrial comum, qualidade moderada.',
-    'evening_stack.evidence.safety':
-        'Cautela em autoimunidade (AR/lúpus/EM), gravidez e medicação tireoidiana (monitorar TSH). Hepatotoxicidade idiossincrática rara: pare imediatamente com icterícia ou ALT/AST alta. Com sedativo/imunossupressor, obtenha aprovação médica.',
-    'evening_stack.item.0.detail': '300-400 mg',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+    'evening_stack.duration': 'Conforme seu próprio plano',
+    'evening_stack.item.0.detail': 'Se você toma, anote sua própria quantidade',
     'evening_stack.item.0.name': 'Glicinato de magnésio',
-    'evening_stack.item.0.note': '30 min antes de dormir.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': 'Se você toma, anote sua própria quantidade',
     'evening_stack.item.1.name': 'Glicina',
-    'evening_stack.item.1.note': 'Pó na água. Para sono profundo.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Estresse + cortisol. É preciso pausar após 8 semanas.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-teanina (opcional)',
-    'evening_stack.item.3.note': 'Alivia ansiedade. Nos dias estressantes.',
+    'evening_stack.item.2.detail': 'Se você toma, anote sua própria quantidade',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail': 'Se você toma, anote sua própria quantidade',
+    'evening_stack.item.3.name': 'L-teanina',
+    'evening_stack.item.4.detail': 'Antes de começar, mudar ou parar',
+    'evening_stack.item.4.name': 'Consulte seu médico ou farmacêutico',
+    'evening_stack.item.4.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'evening_stack.rationale':
-        'Glicinato de magnésio apoia receptores GABA. Glicina reduz temperatura corporal, melhora sono. Ashwagandha reduz cortisol (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '30-60 min antes de dormir',
-    'evening_stack.title': 'Combinação noturna — sono + recuperação',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'evening_stack.subtitle': 'Para o que você já toma',
+    'evening_stack.title': 'Meus suplementos da noite',
     'exam_prep_30.citation.0.finding':
         'Em revisão de 10 técnicas, prática distribuída + testes práticos foram as duas de maior utilidade; este plano combina ambas.',
     'exam_prep_30.description':
@@ -3911,33 +3641,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pesquisa de fluxo (Csikszentmihalyi): cronômetro pode interromper o fluxo. Para criação/programação, Pomodoro clássico é contraproducente. O ciclo natural é mais eficiente.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexível',
     'flowmodoro.title': 'Flowmodoro — fluxo preservado',
-    'foundational.citation.0.finding':
-        'D3 diária (400-1200 UI) reduz risco de infecção respiratória (superior à dose em bolus).',
-    'foundational.citation.1.finding':
-        '38 ECRs (n=149051): ômega-3 reduziu morte cardiovascular (RR 0,93) e infarto não fatal (0,87), mas aumentou risco de fibrilação atrial (1,26).',
     'foundational.description':
-        '3 suplementos centrais: 80% da população apresenta deficiência. Poucos efeitos adversos, alto nível de evidência.',
-    'foundational.duration': 'Contínuo',
-    'foundational.evidence.caveat':
-        'Benefício claro com deficiência de vitamina D (<75 nmol/L); marginal em níveis adequados. Benefício cardiovascular de ômega-3 maior em alto risco, incerto em saudáveis de baixo risco.',
-    'foundational.evidence.safety':
-        'D3: cautela em hipercalcemia/sarcoidose/hiperparatireoidismo; não use por conta própria >4000 UI/dia. Ômega-3: >3 g/dia traz risco de sangramento com FA + anticoagulantes.',
-    'foundational.item.0.detail': '2000-4000 UI/dia',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+    'foundational.duration': 'Conforme seu próprio plano',
+    'foundational.item.0.detail': 'Se você toma, anote sua própria quantidade',
     'foundational.item.0.name': 'Vitamina D3',
-    'foundational.item.0.note':
-        'Tome com gordura (lipossolúvel). Com K2 = melhor absorção.',
-    'foundational.item.1.detail': '300-400 mg/noite',
+    'foundational.item.1.detail': 'Se você toma, anote sua própria quantidade',
     'foundational.item.1.name': 'Glicinato de magnésio',
-    'foundational.item.1.note':
-        'Glicinato para sono. Citrato para digestão, malato para energia.',
-    'foundational.item.2.detail': '2-3 g/dia',
+    'foundational.item.2.detail': 'Se você toma, anote sua própria quantidade',
     'foundational.item.2.name': 'Ômega-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Pelo menos 1g EPA + 0,5g DHA. Forma triglicerídeo ou reesterificada.',
+    'foundational.item.3.detail': 'Antes de começar, mudar ou parar',
+    'foundational.item.3.name': 'Consulte seu médico ou farmacêutico',
+    'foundational.item.3.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'foundational.rationale':
-        'D3: latitudes ao norte + escritório = pouco sol. Norma clínica de 40-80 ng/mL, maioria abaixo de 20. Magnésio: solo agrícola empobrecido, maioria deficiente. Ômega-3: anti-inflamatório, cardioprotetor, evidência forte.',
-    'foundational.subtitle': 'D3 · Magnésio · Ômega-3 — ponto de partida',
-    'foundational.title': 'Combinação básica — para a maioria das pessoas',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'foundational.subtitle': 'Para o que você já toma',
+    'foundational.title': 'Minha lista de suplementos',
     'full_body_3x.citation.0.finding':
         'Corpo inteiro 3 dias treina cada grupo 3×/semana — atende com folga aos ≥2× da ACSM.',
     'full_body_3x.description':
@@ -3983,36 +3703,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness): 6 semanas → felicidade 25% maior. Estudos de Robert Emmons na UC Davis: queda clínica de depressão e ansiedade.',
     'gratitude_3.subtitle': 'Clássica · 5 minutos · baseada em evidências',
     'gratitude_3.title': 'Prática das 3 gratidões',
-    'immunity.citation.0.finding':
-        'Revisão sistemática confirma efeito de suplementar micronutrientes no risco de infecção respiratória.',
     'immunity.description':
-        'Vitamina C, Zn, D3, quercetina, sabugueiro. No início do resfriado ou estação fria.',
-    'immunity.duration': 'Sazonal',
-    'immunity.evidence.caveat':
-        'Zinco encurta resfriados em 1-2 dias consistentemente nas metanálises, mas qualidade varia. Dose de pastilha difere da suplementação.',
-    'immunity.evidence.safety':
-        'Zinco >40 mg/dia prolongado pode causar deficiência de cobre + neuropatia. Quelação com antibióticos/ferro (separar 2 horas); tomar com comida evita náusea.',
-    'immunity.item.0.detail': '1000-2000 mg',
-    'immunity.item.0.name': 'Vitamina C',
-    'immunity.item.0.note':
-        'Dose dividida é melhor. Doente: 500mg a cada 4 horas.',
-    'immunity.item.1.detail': '15-30 mg',
-    'immunity.item.1.name': 'Zinco',
-    'immunity.item.1.note':
-        'Equilibre com cobre (15:1). Melhor absorção em jejum.',
-    'immunity.item.2.detail': '5000 UI',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'Ideal para imunidade: 50-80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Quercetina',
-    'immunity.item.3.note': 'Sinergia com vitamina C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Sabugueiro (opcional)',
-    'immunity.item.4.note': 'Ao primeiro sinal de resfriado.',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'immunity.rationale':
-        'Metanálises Cochrane: vitamina C reduz duração. Zinco funciona nas primeiras 24 horas. D3 reduz risco viral. Quercetina: ionóforo de Zn (leva para a célula).',
-    'immunity.subtitle': 'Proteção contra resfriados + vírus',
-    'immunity.title': 'Combinação para imunidade',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'immunity.subtitle': 'Este modelo não está mais na lista',
+    'immunity.title': 'Modelo removido',
     'interleaving.citation.0.finding':
         '59 estudos, 238 efeitos: estudo intercalado tem benefício geral moderado (g=0,42); melhor para discriminar categorias semelhantes.',
     'interleaving.citation.1.finding':
@@ -4107,7 +3803,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Proteína 25%',
     'keto.item.2.detail': 'Apenas folhas verdes',
     'keto.item.2.name': 'Carboidratos 5%',
-    'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/dia',
+    'keto.item.3.detail': 'Sódio, potássio e magnésio dos alimentos',
     'keto.item.3.name': 'Eletrólitos',
     'keto.item.4.detail': 'Açúcar, pão, massa, frutas',
     'keto.item.4.name': 'Proibidos',
@@ -4138,36 +3834,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Gastos planejados menores podem reduzir a meta da carteira. Um prazo de 10 a 15 anos para a aposentadoria é ilustrativo, não garantido; os resultados dependem dos gastos, da poupança e de retornos incertos.',
     'lean_fire.subtitle': 'Minimalismo · menor valor necessário',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 ECRs: ômega-3 reduziu risco de morte cardiovascular, infarto não fatal e eventos cardiovasculares maiores.',
-    'longevity.citation.1.finding':
-        'D3 diária reduz risco de infecção respiratória e sintomas depressivos.',
     'longevity.description':
-        'NMN, resveratrol, ômega-3, K2, CoQ10. Consenso atual da pesquisa antienvelhecimento. Combinação cara — evidência moderada a alta.',
-    'longevity.duration': 'Contínuo',
-    'longevity.evidence.caveat':
-        'Ômega-3 e D3 têm mais evidência — NMN/resveratrol têm evidência humana fraca/preliminar. Benefício cardiovascular incerto em saudáveis de baixo risco; sem ECR direto de sinergia.',
-    'longevity.evidence.safety':
-        'Ômega-3 >3 g/dia traz risco de FA; D3 precisa de monitoramento em doença granulomatosa; anticoagulantes exigem opinião médica.',
-    'longevity.item.0.detail': '500-1000 mg/manhã',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': 'Forma sublingual tem melhor absorção. Cara.',
-    'longevity.item.1.detail': '500 mg/manhã',
-    'longevity.item.1.name': 'Resveratrol',
-    'longevity.item.1.note': 'Sinergia com NMN. Tome com gordura.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Ômega-3 (alto)',
-    'longevity.item.2.note': 'Mínimo de 2g de EPA+DHA.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'Vitamina K2 (MK-7)',
-    'longevity.item.3.note': 'D3 + K2 para gerenciar cálcio.',
-    'longevity.item.4.detail': '100-200 mg',
-    'longevity.item.4.name': 'CoQ10 (ubiquinol)',
-    'longevity.item.4.note': 'Ubiquinol é melhor após os 40 anos.',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'longevity.rationale':
-        'NMN: precursor de NAD+ (cai com idade). Resveratrol: ativa sirtuínas. CoQ10: saúde mitocondrial. Lifespan de Sinclair + protocolo Blueprint de Bryan Johnson.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Combinação para longevidade',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'longevity.subtitle': 'Este modelo não está mais na lista',
+    'longevity.title': 'Modelo removido',
     'loving_kindness.citation.0.finding':
         '24 estudos (n=1759): bondade amorosa aumenta moderadamente as emoções positivas.',
     'loving_kindness.description':
@@ -4215,32 +3887,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle':
         'Recuperação atenta ao ciclo · dispositivo vestível',
     'luteal_hrv_rest.title': 'Descanso guiado pela VFC na fase lútea',
-    'magnesium.citation.0.finding':
-        '3 ECRs/151 idosos: adormecer ~17 min mais rápido, mas evidência baixa/muito baixa; literatura "insuficiente".',
-    'magnesium.citation.1.finding':
-        '11 ECRs/735 pessoas: benefício relevante para câimbras é "improvável" na população geral/idosa.',
-    'magnesium.citation.2.finding':
-        'ECR duplo-cego: óxido de magnésio teve resposta de 70,6% na constipação crônica (placebo 25%).',
-    'magnesium.citation.3.finding':
-        'Limite superior de magnésio suplementar: 350 mg/dia; risco de toxicidade na insuficiência renal.',
     'magnesium.description':
-        'Magnésio tem benefício moderado em situações específicas, não é "milagre". Mais consistente na constipação (óxido). Pequeno benefício para adormecer (~17 min, baixa qualidade). Benefício relevante para câimbras é improvável. Citrato/glicinato absorvem melhor que óxido.',
-    'magnesium.duration': 'Conforme indicação',
-    'magnesium.evidence.caveat':
-        'Benefício específico por indicação (mais consistente na constipação); para sono/câimbras, evidência baixa/mista. Não é "elixir de saúde" geral sem diagnóstico — avaliar nível e motivo. Óxido absorve mal (por isso laxativo); citrato/glicinato absorvem melhor.',
-    'magnesium.evidence.safety':
-        'Limite de suplemento: 350 mg/dia de magnésio elementar (sem contar alimentos). Efeito mais comum: diarreia. Na INSUFICIÊNCIA RENAL/doença renal crônica, acumula → hipermagnesemia fatal (hipotensão, fraqueza, depressão respiratória, parada cardíaca); NÃO usar sem supervisão médica. Separe pelo menos 2 horas de antibióticos (tetraciclina/quinolona), bisfosfonatos e remédio de tireoide.',
-    'magnesium.item.0.detail': 'Óxido é mal absorvido',
-    'magnesium.item.0.name': 'Forma: citrato/glicinato',
-    'magnesium.item.1.detail': 'Não exceda',
-    'magnesium.item.1.name': 'Limite suplementar de 350 mg/dia',
-    'magnesium.item.2.detail': 'Supervisão médica essencial',
-    'magnesium.item.2.name': 'Não use em doença renal',
-    'magnesium.item.2.note': 'Risco de hipermagnesemia.',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+    'magnesium.duration': 'Conforme seu próprio plano',
+    'magnesium.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'magnesium.item.0.name': 'Magnésio',
+    'magnesium.item.1.detail': 'Antes de começar, mudar ou parar',
+    'magnesium.item.1.name': 'Consulte seu médico ou farmacêutico',
+    'magnesium.item.1.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'magnesium.rationale':
-        'Constipação: óxido supera claramente placebo (resposta ~71% contra 25%). Sono: metanálise encontrou início ~17 min mais rápido, com baixa evidência. Câimbras: Cochrane diz "benefício relevante improvável". Prevenção de enxaqueca "provavelmente eficaz" (Grau C).',
-    'magnesium.subtitle': 'Constipação/sono · evidência mista a moderada',
-    'magnesium.title': 'Suplemento de magnésio',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'magnesium.subtitle': 'Para o que você já toma',
+    'magnesium.title': 'Registro de magnésio',
     'maintain_diet.citation.0.finding':
         '49 ECRs: ~1,6 g/kg basta para músculo/força; sem benefício extra acima.',
     'maintain_diet.description':
@@ -4290,25 +3949,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED (n=7447): redução de 30% nos ataques cardíacos. Lancet 2021: risco de Alzheimer 33% menor. Evidência clínica mais forte entre dietas de longevidade.',
     'mediterranean.subtitle': 'Respaldada clinicamente · coração + longevidade',
     'mediterranean.title': 'Dieta mediterrânea',
-    'menstrual_iron.citation.0.finding':
-        'Metanálise de 22 ECRs: ferro melhorou significativamente VO2max e exercício submáximo em mulheres reprodutivas (sobretudo deficientes).',
     'menstrual_iron.description':
-        'Meça ferritina sérica anualmente. Se aplicável o limiar de atletas <30 ng/mL (OMS geral: 15 ng/mL), considere suplemento com médico. Tome com vitamina C, longe de café/chá.',
-    'menstrual_iron.duration': 'Verificação anual',
-    'menstrual_iron.evidence.caveat':
-        'Limiar de ferritina <30 ng/mL vem de atletas; OMS geral usa 15. Sem diagnóstico/aprovação clínica, dose alta (≥100 mg elementar; limite 45 mg) não é segura.',
-    'menstrual_iron.evidence.safety':
-        'Com histórico de hemocromatose ou hemoglobinopatia, NÃO use — ferro alto por conta própria pode mascarar/piorar hemocromatose. Aprovação médica essencial para qualquer suplemento de ferro.',
-    'menstrual_iron.item.0.detail': 'Meça por exame de sangue',
-    'menstrual_iron.item.0.name': 'Ferritina anual',
-    'menstrual_iron.item.1.detail': 'Com vitamina C, longe de chá/café',
-    'menstrual_iron.item.1.name': 'Melhore a absorção',
-    'menstrual_iron.item.2.detail': 'Personalize a dose pelo exame',
-    'menstrual_iron.item.2.name': 'Supervisão médica',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'menstrual_iron.rationale':
-        'Deficiência de ferro reduz energia e desempenho aeróbico em mulheres em idade reprodutiva; suplementar beneficia mais as deficientes.',
-    'menstrual_iron.subtitle': 'Observe a ferritina · energia e desempenho',
-    'menstrual_iron.title': 'Acompanhamento do ferro menstrual',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'menstrual_iron.subtitle': 'Este modelo não está mais na lista',
+    'menstrual_iron.title': 'Modelo removido',
     'mict_cardio.citation.0.finding':
         '25 estudos: MICT e HIIT têm efeito semelhante em qualidade de vida/saúde mental; ambos com adesão superior a 70%.',
     'mict_cardio.citation.1.finding':
@@ -4450,34 +4096,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Rotinas intensas como Miracle Morning são abandonadas por ~80% após 2 semanas. Esta dura no máximo 60 minutos, é sustentável e abrange os benefícios centrais.',
     'morning_routine_60.subtitle': 'Prática · sustentável',
     'morning_routine_60.title': 'Rotina matinal — mínimo de 60 min',
-    'morning_stack.citation.0.finding':
-        '23 ECRs (487 pessoas): 3-5 g/dia de creatina + treino de resistência aumentaram força dos membros superiores em ~+4,4 kg e inferiores em ~+11,4 kg (sem saturação).',
     'morning_stack.description':
-        'Vitamina D, complexo B, creatina, Rhodiola opcional. Tome antes do café ou junto.',
-    'morning_stack.duration': 'Contínuo',
-    'morning_stack.evidence.caveat':
-        'A creatina é o componente de evidência mais forte; complexo B/Rhodiola têm apoio menor. Dados femininos limitados (2 estudos, 40 mulheres) — efeito incerto. Retenção de 0,5-1 kg de água nas primeiras semanas é normal.',
-    'morning_stack.evidence.safety':
-        'Não use em doença/insuficiência renal crônica sem médico. Creatina pode elevar creatinina sérica — artefato laboratorial, não dano renal real.',
-    'morning_stack.item.0.detail': '4000 UI',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+    'morning_stack.duration': 'Conforme seu próprio plano',
+    'morning_stack.item.0.detail': 'Se você toma, anote sua própria quantidade',
     'morning_stack.item.0.name': 'Vitamina D3',
-    'morning_stack.item.0.note': 'Com a gordura do café da manhã.',
-    'morning_stack.item.1.detail': '1 cápsula',
+    'morning_stack.item.1.detail': 'Se você toma, anote sua própria quantidade',
     'morning_stack.item.1.name': 'Complexo B',
-    'morning_stack.item.1.note':
-        'Prioridade B12, B6 e folato. Preferir formas metiladas.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': 'Se você toma, anote sua própria quantidade',
     'morning_stack.item.2.name': 'Creatina monohidratada',
-    'morning_stack.item.2.note':
-        'Misture no leite/água. Sem necessidade de fase de saturação.',
-    'morning_stack.item.3.detail': '200-400 mg',
-    'morning_stack.item.3.name': 'Rhodiola (opcional)',
-    'morning_stack.item.3.note':
-        'Adaptógeno. Estresse + foco. Mais eficaz em jejum.',
+    'morning_stack.item.3.detail': 'Se você toma, anote sua própria quantidade',
+    'morning_stack.item.3.name': 'Rhodiola',
+    'morning_stack.item.4.detail': 'Antes de começar, mudar ou parar',
+    'morning_stack.item.4.name': 'Consulte seu médico ou farmacêutico',
+    'morning_stack.item.4.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'morning_stack.rationale':
-        'Vitaminas B são cofatores do metabolismo energético. Pela manhã é mais eficiente (não para dormir à noite). Creatina funciona igual de manhã ou à noite, mas é fácil incluí-la na rotina matinal.',
-    'morning_stack.subtitle': '1 hora após acordar',
-    'morning_stack.title': 'Combinação matinal — energia + foco',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'morning_stack.subtitle': 'Para o que você já toma',
+    'morning_stack.title': 'Meus suplementos da manhã',
     'morning_sunlight.citation.0.finding':
         'Luz intensa matinal elevou em >50% a resposta do cortisol ao despertar; luz da mesma intensidade à tarde não teve efeito.',
     'morning_sunlight.citation.1.finding':
@@ -4534,32 +4171,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove (Intel) criou, John Doerr levou ao Google. Hoje é padrão nas empresas de tecnologia. Equilibra visão + medida. Também serve para a vida individual.',
     'okr.subtitle': 'Google · John Doerr · ciclo de 3 meses',
     'okr.title': 'OKR (Objetivos e Resultados-Chave)',
-    'omega3.citation.0.finding':
-        '90 ECRs/72598 pessoas: ômega-3 reduz triglicerídeos por dose (>2 g/dia significativo); DHA tende a elevar LDL.',
-    'omega3.citation.1.finding':
-        'Em alto risco/TG altos, EPA puro 4 g/dia reduziu eventos cardiovasculares maiores em 25% — placebo de óleo mineral debatido.',
-    'omega3.citation.2.finding':
-        'EPA+DHA alto (4 g/dia) não beneficiou eventos cardiovasculares (neutro); aumentou risco de FA.',
-    'omega3.citation.3.finding':
-        'Ômega-3 aumenta risco de fibrilação atrial; em dose alta (>1 g/dia), aumento de ~49%.',
     'omega3.description':
-        'Ômega-3 reduz triglicerídeos de forma forte e dose-dependente (>2 g/dia significativo, 4 g/dia ~20-30%). Proteção cardiovascular geral é mista (REDUCE-IT positivo com placebo debatido; STRENGTH/VITAL neutros). Sem triglicerídeos altos, 2 porções de peixe gorduroso por semana é melhor à maioria.',
-    'omega3.duration': 'Contínuo',
-    'omega3.evidence.caveat':
-        'Evidência divide-se por desfecho: FORTE para triglicerídeos (metanálise), CONTRADITÓRIA para proteção cardiovascular geral, sobretudo um estudo debatido (REDUCE-IT). EPA puro prescrito (icosapenta etila) ≠ cápsula de óleo de peixe de loja. Benefício e riscos (FA, sangramento) maiores em doses altas.',
-    'omega3.evidence.safety':
-        'Sem receita, ≤1-2 g/dia de EPA+DHA é geralmente razoável; 3-4 g/dia só com médico. Cautela/evitar: histórico de FA (dose alta ~1,5× o risco), anticoagulantes (varfarina/DOAC/aspirina), pré-cirurgia (sangramento — suspender ~7 dias antes), LDL alto (DHA pode elevar), alergia a peixe. Prefira teste de terceiros (pureza/frescor); óleo rançoso é pró-oxidante.',
-    'omega3.item.0.detail': 'Doses altas com médico',
-    'omega3.item.0.name': 'Sem receita: ≤1-2 g/dia de EPA+DHA',
-    'omega3.item.1.detail': 'Suspenda ~7 dias antes de cirurgia',
-    'omega3.item.1.name': 'Cautela com FA/anticoagulantes',
-    'omega3.item.2.detail': 'Testado por terceiros',
-    'omega3.item.2.name': 'Produto de qualidade',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+    'omega3.duration': 'Conforme seu próprio plano',
+    'omega3.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'omega3.item.0.name': 'Ômega-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Antes de começar, mudar ou parar',
+    'omega3.item.1.name': 'Consulte seu médico ou farmacêutico',
+    'omega3.item.1.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'omega3.rationale':
-        'Redução de triglicerídeos tem evidência mais robusta (metanálise de 90 ECRs). Proteção cardiovascular geral contraditória: EPA puro alto (REDUCE-IT) reduziu 25%, mas placebo de óleo mineral pode inflar; EPA+DHA (STRENGTH/VITAL) neutro.',
-    'omega3.subtitle':
-        'Forte para triglicerídeos · mista para risco cardiovascular geral',
-    'omega3.title': 'Ômega-3 (EPA+DHA)',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'omega3.subtitle': 'Para o que você já toma',
+    'omega3.title': 'Registro de ômega-3',
     'pay_yourself_first.citation.0.finding':
         '"Save More Tomorrow": o aumento gradual automático elevou a taxa média de poupança de 3,5% para 13,6% em 40 meses.',
     'pay_yourself_first.citation.1.finding':
@@ -4633,88 +4257,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'Proteção muscular + óssea · 2-3×/semana',
     'perimenopause_resistance.title': 'Treino de resistência na perimenopausa',
-    'period_ginger.citation.0.finding':
-        'Metanálise (4 ECRs): 750-2000 mg/dia de gengibre nos primeiros 3-4 dias reduziram dor (RR -1,85; IC 95% -2,87, -0,84).',
     'period_ginger.description':
-        'Na dismenorreia: nos primeiros 3-4 dias de sangramento (opcionalmente 1-2 dias antes), tome 750-2000 mg/dia de gengibre em pó dividido (ex.: 250-500 mg ×3). Marque como hábito de suplemento ativado só nos ciclos dolorosos.',
-    'period_ginger.duration': 'Primeiros 3-4 dias da menstruação',
-    'period_ginger.evidence.caveat':
-        'Estudos pequenos, sobretudo do Irã; preparações não padronizadas variam. Efeito moderado, pode ser alternativa a AINEs, sem garantia.',
-    'period_ginger.evidence.safety':
-        'Gengibre em alta dose pode causar desconforto gástrico e interagir com anticoagulantes (varfarina etc.); em distúrbios hemorrágicos, pré-cirurgia ou anticoagulantes, consulte médico. Evite altas doses na gravidez. Dor menstrual grave/progressiva exige ginecologista.',
-    'period_ginger.item.0.detail': 'Dose dividida (250-500 mg ×3)',
-    'period_ginger.item.0.name': '750-2000 mg/dia',
-    'period_ginger.item.1.detail': 'Opcional: começar 1-2 dias antes',
-    'period_ginger.item.1.name': 'Primeiros 3-4 dias',
-    'period_ginger.item.2.detail': 'Hábito acionado por gatilho',
-    'period_ginger.item.2.name': 'Só em ciclo doloroso',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'period_ginger.rationale':
-        'Metanálise (4 ECRs com placebo): 750-2000 mg/dia nos primeiros 3-4 dias do ciclo reduziram significativamente a dor. Mecanismo: supressão de prostaglandinas/leucotrienos (COX); eficácia parecida com ibuprofeno/ácido mefenâmico em alguns estudos.',
-    'period_ginger.subtitle': 'Primeiros 3-4 dias · 750-2000 mg',
-    'period_ginger.title': 'Gengibre para dismenorreia',
-    'period_heat_therapy.citation.0.finding':
-        'Metanálise de 6 ECRs: termoterapia reduziu dor menstrual comparada a placebo e analgésicos.',
-    'period_heat_therapy.citation.1.finding':
-        'Calor tópico contínuo de baixa intensidade (~12 h/dia) foi tão eficaz quanto 400 mg de ibuprofeno na dismenorreia primária.',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'period_ginger.subtitle': 'Este modelo não está mais na lista',
+    'period_ginger.title': 'Modelo removido',
     'period_heat_therapy.description':
-        'Nos dias de cólica (dismenorreia), aplique calor local de ~40°C no baixo ventre/lombar: bolsa de água quente, faixa térmica ou almofada 8-12 horas por dia, sobretudo nos primeiros 1-2 dias de pico. Acompanhe como hábito ligado ao ciclo.',
-    'period_heat_therapy.duration': 'Dias de menstruação',
-    'period_heat_therapy.evidence.caveat':
-        'Há poucos estudos na metanálise e a qualidade varia; o efeito costuma ser breve (durante a aplicação).',
-    'period_heat_therapy.evidence.safety':
-        'Para evitar queimaduras, aplique sobre tecido fino, não diretamente na pele, e não deixe em alta temperatura ao dormir. Se a dor mensal for intensa demais para aliviar com calor/medicação, ou houver dor pélvica fora da menstruação, sangramento anormal ou dor intensa nova, procure médico/ginecologista para causas secundárias (ex.: endometriose).',
-    'period_heat_therapy.item.0.detail':
-        'Baixo ventre/lombar, sobre tecido fino',
-    'period_heat_therapy.item.0.name': 'Calor local de ~40°C',
-    'period_heat_therapy.item.1.detail': 'Quando a dor é mais intensa',
-    'period_heat_therapy.item.1.name': 'Priorize os primeiros 1-2 dias',
-    'period_heat_therapy.item.2.detail': 'Marque os dias de dor',
-    'period_heat_therapy.item.2.name': 'Vincule ao ciclo',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'period_heat_therapy.rationale':
-        'Calor local reduz significativamente dor de dismenorreia primária versus placebo; em ECRs, foi tão eficaz quanto ibuprofeno e superior ao paracetamol. Autocuidado sem fármacos, com poucos efeitos adversos.',
-    'period_heat_therapy.subtitle':
-        'Dismenorreia · tão eficaz quanto ibuprofeno',
-    'period_heat_therapy.title': 'Calor local para cólica menstrual',
-    'period_omega3.citation.0.finding':
-        'Revisão de 12 estudos (n=881): ômega-3 reduziu dor (Cohen d -1,02); redução em 86% dos estudos que mediram uso de analgésicos.',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'period_heat_therapy.subtitle': 'Este modelo não está mais na lista',
+    'period_heat_therapy.title': 'Modelo removido',
     'period_omega3.description':
-        'Abordagem anti-inflamatória mais longa: por 2-3 meses, coma dieta rica em ômega-3 (EPA+DHA) ou tome óleo de peixe (300-1800 mg/dia de cadeia longa nos estudos). Vincule ao hábito alimentar semanal contínuo, não ao ciclo; acompanhe com diário mensal de dor/analgésicos.',
-    'period_omega3.duration': '2-3 meses (contínuo)',
-    'period_omega3.evidence.caveat':
-        'Maioria dos estudos de qualidade "neutra", alguns antes/depois sem controle/placebo; efeito pode estar inflado. Espera-se em semanas/meses, não dias, e não serve à dor aguda.',
-    'period_omega3.evidence.safety':
-        'Óleo de peixe em alta dose pode prolongar sangramento e interagir com anticoagulantes; em distúrbios hemorrágicos/antes de cirurgia ou com anticoagulante, consulte médico. Dismenorreia intensa, progressiva ou nova exige avaliação ginecológica de causas secundárias.',
-    'period_omega3.item.0.detail': 'Óleo de peixe ou peixe gorduroso',
-    'period_omega3.item.0.name': '300-1800 mg/dia de EPA+DHA',
-    'period_omega3.item.1.detail': 'Vincule à dieta semanal, não ao ciclo',
-    'period_omega3.item.1.name': '2-3 meses contínuos',
-    'period_omega3.item.1.note': 'Efeito em semanas/meses; não para dor aguda.',
-    'period_omega3.item.2.detail': 'Acompanhe dor/analgésicos',
-    'period_omega3.item.2.name': 'Diário mensal',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'period_omega3.rationale':
-        'Metanálise (12 estudos, n=881): 2-3 meses de ômega-3 reduziram dor de dismenorreia (d=-1,02) e necessidade de analgésicos em 86% dos estudos. Mecanismo: equilíbrio de eicosanoides anti-inflamatórios. Nota HONESTA: 83% dos estudos têm qualidade "neutra"; o efeito pode estar inflado.',
-    'period_omega3.subtitle': 'Anti-inflamatório · 2-3 meses',
-    'period_omega3.title': 'Ômega-3 para dismenorreia',
-    'period_zinc.citation.0.finding':
-        'Metanálise de 6 ECRs, n=739: zinco reduziu dor significativamente (Hedges g -1,54; IC 95% -2,27, -0,81). ≥8 semanas oferece mais benefício.',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'period_omega3.subtitle': 'Este modelo não está mais na lista',
+    'period_omega3.title': 'Modelo removido',
     'period_zinc.description':
-        'Alternativa/complemento para dismenorreia: ~7-50 mg de zinco elementar/dia (ex.: gluconato) por ≥8 semanas, idealmente antes e nos primeiros dias da menstruação. Acompanhe dor por ciclo.',
-    'period_zinc.duration': '≥8 semanas',
-    'period_zinc.evidence.caveat':
-        'Há sinal de viés de publicação (funil assimétrico), possível efeito inflado; estudos pequenos. Evidência menos consolidada que gengibre — opção secundária.',
-    'period_zinc.evidence.safety':
-        'Zinco alto prolongado (>40 mg/dia) pode causar deficiência de cobre e imunossupressão; limite seguro geral 40 mg/dia elementar. Consulte médico antes de alta dose contínua. Dor menstrual grave exige ginecologista.',
-    'period_zinc.item.0.detail': 'Ex.: gluconato de zinco',
-    'period_zinc.item.0.name': '~7-50 mg de zinco elementar',
-    'period_zinc.item.1.detail': 'Antes da menstruação + primeiros dias',
-    'period_zinc.item.1.name': '≥8 semanas regularmente',
-    'period_zinc.item.1.note': 'Efeito cumulativo; não espere num ciclo só.',
-    'period_zinc.item.2.detail': 'Não exceda (deficiência de cobre)',
-    'period_zinc.item.2.name': 'Limite superior de 40 mg/dia',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'period_zinc.rationale':
-        'Metanálise (6 ECRs, n=739): zinco reduziu dor; até ~7 mg/dia pode funcionar, ≥8 semanas traz melhor resultado. Evidência menos consolidada que gengibre — opção secundária.',
-    'period_zinc.subtitle': 'Opção secundária · ≥8 semanas',
-    'period_zinc.title': 'Zinco para dismenorreia',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'period_zinc.subtitle': 'Este modelo não está mais na lista',
+    'period_zinc.title': 'Modelo removido',
     'physiological_sigh.citation.0.finding':
         '5 min/dia de "suspiro cíclico" (fisiológico) melhoraram humor e calma mais que meditação de atenção plena (ECR, n=114).',
     'physiological_sigh.description':
@@ -4738,20 +4304,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 estudos (2,23M de pessoas): dieta SAUDÁVEL à base de plantas reduziu risco de diabetes tipo 2 em 21%, doença cardiovascular em 15% e mortalidade em 16%.',
     'plant_based.description':
-        'Proteína animal ausente/mínima. Leguminosas, tofu, tempeh, seitan e castanhas como fontes principais. Suplementos de B12, D3 e ômega-3 obrigatórios.',
+        'Proteína animal ausente/mínima. Leguminosas, tofu, tempeh, seitan e castanhas como fontes principais. Consulte seu médico sobre B12, D3 e ômega-3.',
     'plant_based.duration': 'Estilo de vida',
     'plant_based.evidence.caveat':
         'O benefício é de padrão vegetal "saudável"; produtos veganos processados não o oferecem. Evidência observacional (risco de confundimento).',
     'plant_based.evidence.safety':
-        'B12, vitamina D, ômega-3, ferro e zinco devem ser monitorados/suplementados. Na doença renal crônica, alimentos ricos em potássio trazem risco de hipercalemia (planejamento, supervisão médica).',
+        'Consulte seu médico sobre B12, vitamina D, ômega-3, ferro e zinco. Na doença renal crônica, alimentos ricos em potássio trazem risco de hipercalemia (planejamento, supervisão médica).',
     'plant_based.item.0.detail': 'Lentilha, grão-de-bico, tofu, tempeh, seitan',
     'plant_based.item.0.name': 'Proteína',
     'plant_based.item.1.detail': 'Grãos integrais, quinoa, batata-doce',
     'plant_based.item.1.name': 'Carboidratos',
     'plant_based.item.2.detail': 'Abacate, azeite, nozes',
     'plant_based.item.2.name': 'Gordura',
-    'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 UI, ômega-3 de algas',
-    'plant_based.item.3.name': 'Suplementos obrigatórios',
+    'plant_based.item.3.detail': 'B12, D3, ômega-3',
+    'plant_based.item.3.name': 'Consulte seu médico ou farmacêutico',
     'plant_based.item.4.detail': 'Ferro, zinco, cálcio, iodo',
     'plant_based.item.4.name': 'Acompanhe',
     'plant_based.rationale':
@@ -4797,25 +4363,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Aeróbico regular reduz carga geral da TPM (psicológica, física, comportamental) versus controles. Nota HONESTA: maioria dos estudos com alto viés e heterogeneidade, efeito pode estar inflado — ainda é intervenção de baixo risco benéfica à saúde geral.',
     'pms_aerobic.subtitle': '3-5 dias por semana · 30 min',
     'pms_aerobic.title': 'Exercício aeróbico para TPM',
-    'pms_calcium.citation.0.finding':
-        'ECR duplo-cego com 466 mulheres: 1200 mg/dia de cálcio reduziram sintomas em 48% versus placebo nos quatro fatores da TPM.',
     'pms_calcium.description':
-        'Com sintomas de TPM na fase lútea e cálcio alimentar insuficiente, tome 1000-1200 mg/dia de carbonato de cálcio (dividido: 600 mg × 2) por pelo menos 3 ciclos. Aumente primeiro o cálcio alimentar.',
-    'pms_calcium.duration': 'Pelo menos 3 ciclos',
-    'pms_calcium.evidence.caveat':
-        'Base em TPM moderada a grave; efeito pode ser menor em casos leves. Considerar risco cardiovascular (Bolland 2010, debatido) e de cálculos renais (~17%).',
-    'pms_calcium.evidence.safety':
-        'Em hipercalcemia, histórico de cálculos, hiperparatireoidismo ou doença/risco cardiovascular, consulte médico antes. Cuidado com diuréticos tiazídicos.',
-    'pms_calcium.item.0.detail': 'Aumente com laticínios/folhas verdes',
-    'pms_calcium.item.0.name': 'Alimentação primeiro',
-    'pms_calcium.item.1.detail': '600 mg × 2 (total 1000-1200)',
-    'pms_calcium.item.1.name': 'Dose dividida',
-    'pms_calcium.item.2.detail': 'Efeito cumulativo',
-    'pms_calcium.item.2.name': 'Pelo menos 3 ciclos',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'pms_calcium.rationale':
-        'Cálcio é uma das poucas intervenções com efeito positivo consistente nos sintomas psicológicos e físicos da TPM.',
-    'pms_calcium.subtitle': 'Fase lútea · redução de sintomas',
-    'pms_calcium.title': 'Cálcio para TPM',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'pms_calcium.subtitle': 'Este modelo não está mais na lista',
+    'pms_calcium.title': 'Modelo removido',
     'ppl_3day.citation.0.finding':
         '22 estudos: aumentar frequência beneficiou a força (ES 0,74→1,08).',
     'ppl_3day.description':
@@ -4862,73 +4415,45 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pesquisa de Schoenfeld et al.: 2×/semana + volume suficiente = hipertrofia mais rápida. Ideal para avançados com boa recuperação.',
     'ppl_6day.subtitle': 'Avançado — crescimento muscular máximo',
     'ppl_6day.title': 'PPL 6 dias — hipertrofia',
-    'pre_workout.citation.0.finding':
-        '23 ECRs: 3-5 g diários de creatina (horário irrelevante) aumentaram significativamente ganhos de força com resistência.',
     'pre_workout.description':
-        'Cafeína, beta-alanina, malato de citrulina. Combinação aprovada pela ISSN para força + resistência + congestão muscular.',
-    'pre_workout.duration': 'Dias de treino',
-    'pre_workout.evidence.caveat':
-        'A evidência deste cartão é da creatina, componente mais forte; cafeína/beta-alanina/citrulina exigem avaliação separada. Antes/depois não muda a creatina; constância diária importa.',
-    'pre_workout.evidence.safety':
-        'Em doença renal crônica, consulte médico. Pela cafeína, prefira dose baixa/sem cafeína à noite (preservar sono).',
-    'pre_workout.item.0.detail': '200-400 mg',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+    'pre_workout.duration': 'Conforme seu próprio plano',
+    'pre_workout.item.0.detail': 'Se você toma, anote sua própria quantidade',
     'pre_workout.item.0.name': 'Cafeína',
-    'pre_workout.item.0.note': '3-6 mg por kg. Treino tarde = dose baixa.',
-    'pre_workout.item.1.detail': '3-5 g',
+    'pre_workout.item.1.detail': 'Se você toma, anote sua própria quantidade',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.1.note':
-        'Formigamento é normal (parestesia). Saturação de 4 semanas.',
-    'pre_workout.item.2.detail': '6-8 g',
+    'pre_workout.item.2.detail': 'Se você toma, anote sua própria quantidade',
     'pre_workout.item.2.name': 'Malato de citrulina',
-    'pre_workout.item.2.note':
-        'Congestão + resistência. Ineficaz abaixo de 6g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': 'Se você toma, anote sua própria quantidade',
     'pre_workout.item.3.name': 'Creatina',
-    'pre_workout.item.3.note':
-        'Antes ou depois não muda. O importante é diariamente.',
+    'pre_workout.item.4.detail': 'Antes de começar, mudar ou parar',
+    'pre_workout.item.4.name': 'Consulte seu médico ou farmacêutico',
+    'pre_workout.item.4.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'pre_workout.rationale':
-        'Cafeína: 3-6 mg/kg → força +5-10%. Beta-alanina aumenta capacidade anaeróbica. Citrulina: síntese de NO → fluxo sanguíneo + congestão + resistência.',
-    'pre_workout.subtitle': '30-45 min antes',
-    'pre_workout.title': 'Pré-treino — desempenho',
-    'prebiotic_fiber.citation.0.finding':
-        'Revisão de 44 ECRs: fibras alimentares aumentaram consistentemente Bifidobacterium; diversidade alfa não mudou significativamente na maioria.',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'pre_workout.subtitle': 'Para o que você já toma',
+    'pre_workout.title': 'Meus suplementos para dias de treino',
     'prebiotic_fiber.description':
-        'Tome 5-10 g/dia de fibra prebiótica (inulina, FOS ou GOS) em alimento/suplemento. Para reduzir efeitos intestinais, comece com 3-5 g/dia e aumente em 2 semanas.',
-    'prebiotic_fiber.duration': 'Contínuo',
-    'prebiotic_fiber.evidence.caveat':
-        'Aumenta Bifidobacterium/Lactobacillus, mas não diversidade alfa total confiavelmente. FOS/GOS em dose alta (≥16 g) se associaram a preocupações no metabolismo glicêmico; não respondedores são comuns; dados longos limitados.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO é contraindicação firme — fermentação prebiótica piora supercrescimento bacteriano. Cautela em SII (fontes low-FODMAP); >10 g/dia costuma causar gases/inchaço; evite altas doses em pré-diabetes/resistência à insulina.',
-    'prebiotic_fiber.item.0.detail': 'Para tolerância gastrointestinal',
-    'prebiotic_fiber.item.0.name': 'Comece com 3-5 g',
-    'prebiotic_fiber.item.1.detail': 'Aumente gradualmente',
-    'prebiotic_fiber.item.1.name': '5-10 g ao longo de 2 semanas',
-    'prebiotic_fiber.item.2.detail': 'Cebola, alho, alho-poró, banana',
-    'prebiotic_fiber.item.2.name': 'Obtenha também dos alimentos',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+    'prebiotic_fiber.duration': 'Conforme seu próprio plano',
+    'prebiotic_fiber.item.0.detail':
+        'Se você toma, anote sua própria quantidade',
+    'prebiotic_fiber.item.0.name': 'Fibra prebiótica',
+    'prebiotic_fiber.item.1.detail': 'Antes de começar, mudar ou parar',
+    'prebiotic_fiber.item.1.name': 'Consulte seu médico ou farmacêutico',
+    'prebiotic_fiber.item.1.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'prebiotic_fiber.rationale':
-        'Fibra prebiótica alimenta seletivamente bactérias benéficas (Bifidobacterium, Lactobacillus), mas não aumenta de modo confiável a diversidade total.',
-    'prebiotic_fiber.subtitle': 'Alimente as bactérias benéficas',
-    'prebiotic_fiber.title': 'Fibra prebiótica (inulina/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Metanálise de 23 ECRs (n=1401): probióticos reduziram sintomas depressivos (SMD -0,96; -0,64 sem estudos de alto viés); ansiedade -0,59.',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'prebiotic_fiber.subtitle': 'Para o que você já toma',
+    'prebiotic_fiber.title': 'Registro de fibra prebiótica',
     'probiotic_gut_brain.description':
-        'Probióticos multicepas de Lactobacillus + Bifidobacterium (≥10⁹ UFC/dia) por 4-8 semanas, COMO COMPLEMENTO ao tratamento padrão, podem melhorar modestamente depressão/ansiedade.',
-    'probiotic_gut_brain.duration': '4-8 semanas',
-    'probiotic_gut_brain.evidence.caveat':
-        'Efeito bruto grande cai ~33% com correção de viés; outras metanálises relatam efeito menor (d≈0,24). Heterogeneidade de cepas/doses + viés de publicação altos; só 4-8 semanas de dados. Probióticos NÃO são tratamento aprovado para doenças psiquiátricas.',
-    'probiotic_gut_brain.evidence.safety':
-        'Imunossuprimidos (transplante, quimioterapia, HIV avançado, UTI) NÃO devem usar — bacteremia/fungemia por probióticos vivos documentada (CDC 2024). Risco de endocardite em cardiopatia estrutural; com medicação psiquiátrica, obter aprovação médica.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Multicepas',
-    'probiotic_gut_brain.item.1.detail': 'Dose suficiente',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ UFC/dia',
-    'probiotic_gut_brain.item.2.detail':
-        'COMO COMPLEMENTO ao tratamento padrão',
-    'probiotic_gut_brain.item.2.name': '4-8 semanas',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'probiotic_gut_brain.rationale':
-        'Metanálises sugerem redução de sintomas depressivos/ansiosos, mas o efeito diminui muito após corrigir viés — apoio, não tratamento.',
-    'probiotic_gut_brain.subtitle': 'Humor · não substitui tratamento',
-    'probiotic_gut_brain.title': 'Probiótico — eixo intestino-cérebro',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'probiotic_gut_brain.subtitle': 'Este modelo não está mais na lista',
+    'probiotic_gut_brain.title': 'Modelo removido',
     'savings_reminder.citation.0.finding':
         'ECRs de campo em três países: lembretes aumentaram a economia; os específicos para metas foram ~2× mais eficazes que os genéricos.',
     'savings_reminder.citation.1.finding':
@@ -5111,35 +4636,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pausas curtas para caminhar após refeições reduzem a elevação de glicose e insulina; o efeito é mais forte em quem tem risco metabólico.',
     'sitting_breaks.subtitle': 'A cada 30 min sentado · caminhe 2-5 min',
     'sitting_breaks.title': 'Pausa para se mover a cada 30 minutos',
-    'sleep.citation.0.finding':
-        'Magnésio (300-729 mg/dia) é positivo na maioria dos estudos de sono/ansiedade; ≤100 mg é insuficiente.',
-    'sleep.citation.1.finding':
-        'Melatonina encurtou latência em ~7 min e aumentou duração em ~8; sem dependência detectada.',
     'sleep.description':
-        'Magnésio, glicina, apigenina (camomila), melatonina (curto prazo). Recomendações de Matt Walker (Why We Sleep) + Huberman.',
-    'sleep.duration': 'Conforme necessário',
-    'sleep.evidence.caveat':
-        'Efeitos estatísticos, mas modestos; evidência baixa a moderada. Melatonina em dose BAIXA (0,3-1 mg) é fisiológica — 5-10 mg dos produtos NÃO são mais eficazes. Magnésio beneficia mais quem tem deficiência alimentar.',
-    'sleep.evidence.safety':
-        'Magnésio: contraindicado em insuficiência renal grave (TFGe<30); separar 2 horas dos antibióticos. Melatonina: supervisão médica em gravidez/crianças; cautela com autoimunidade/anticoagulantes.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Treonato de magnésio',
-    'sleep.item.0.note':
-        'Atravessa a barreira hematoencefálica. Cognição + sono.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigenina',
-    'sleep.item.1.note': 'Extrato de camomila. Modulador de GABA.',
-    'sleep.item.2.detail': '100-200 mg',
-    'sleep.item.2.name': 'L-teanina',
-    'sleep.item.2.note': 'Reduz ansiedade, sono mais rápido.',
-    'sleep.item.3.detail': '0,3-1 mg (BAIXA)',
-    'sleep.item.3.name': 'Melatonina (opcional)',
-    'sleep.item.3.note':
-        'Maioria dos produtos tem 5-10 mg, alto sem necessidade. Só para jet lag.',
+        'Removemos este modelo porque ele continha orientações de saúde. As rotinas que você já criou continuam como estão.',
     'sleep.rationale':
-        'Melatonina inicia o sono, mas reduz sua qualidade — só para jet lag. Magnésio + glicina + apigenina melhoram a qualidade sem sonolência pela manhã.',
-    'sleep.subtitle': 'Aumente o sono profundo + REM',
-    'sleep.title': 'Combinação para otimizar o sono',
+        'Se tiver dúvidas sobre sua saúde, consulte seu médico ou farmacêutico.',
+    'sleep.subtitle': 'Este modelo não está mais na lista',
+    'sleep.title': 'Modelo removido',
     'sleep_alcohol_link.citation.0.finding':
         'Metanálise de 27 estudos: mesmo álcool em dose baixa (~≤3 doses) reduziu significativamente latência e duração REM (dose-resposta).',
     'sleep_alcohol_link.description':
@@ -5409,38 +4911,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Técnicas de atenção plena reduzem a vontade; observar sem julgamento, em vez de suprimir, facilita esperar a "onda" passar.',
     'urge_surfing.subtitle': 'Observe a vontade como uma onda',
     'urge_surfing.title': 'Surfar o impulso — consciência da vontade',
-    'vegan.citation.0.finding':
-        'Deficiência de B12 é comum em veganos; prevenção/tratamento recomendado de 50-100 mcg diários ou 2000 mcg semanais.',
     'vegan.description':
-        'Suplementos essenciais para repor nutrientes de origem animal numa dieta vegana.',
-    'vegan.duration': 'Contínuo',
-    'vegan.evidence.caveat':
-        'Em veganos estritos, deficiência de B12 é real; dano neurológico pode surgir silenciosamente por anos (degeneração combinada subaguda). Cianocobalamina é a forma mais estável/estudada.',
-    'vegan.evidence.safety':
-        'Suplemento CRÍTICO para a segurança de veganos — não deve ser pulado. Em neuropatia óptica hereditária de Leber, cianocobalamina é contraindicada → hidroxocobalamina.',
-    'vegan.item.0.detail': '1000 mcg/dia',
+        'Esta lista ajuda você a acompanhar os suplementos que já toma. Não é uma recomendação; pule os que você não toma. Você anota a quantidade.',
+    'vegan.duration': 'Conforme seu próprio plano',
+    'vegan.item.0.detail': 'Se você toma, anote sua própria quantidade',
     'vegan.item.0.name': 'B12 (metilcobalamina)',
-    'vegan.item.0.note': 'ESSENCIAL. Deficiência causa dano neurológico.',
-    'vegan.item.1.detail': '2000-4000 UI',
+    'vegan.item.1.detail': 'Se você toma, anote sua própria quantidade',
     'vegan.item.1.name': 'D3 (de líquen)',
-    'vegan.item.1.note': 'Procure rótulo vegano.',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'Se você toma, anote sua própria quantidade',
     'vegan.item.2.name': 'Ômega-3 de algas',
-    'vegan.item.2.note': 'Em vez de óleo de peixe. Mesma eficácia.',
-    'vegan.item.3.detail': '18 mg (mulheres), 8 mg (homens)',
+    'vegan.item.3.detail': 'Se você toma, anote sua própria quantidade',
     'vegan.item.3.name': 'Ferro',
-    'vegan.item.3.note':
-        'Absorção aumenta com vitamina C e diminui com chá/café.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Se você toma, anote sua própria quantidade',
     'vegan.item.4.name': 'Zinco',
-    'vegan.item.4.note': 'Ácido fítico vegetal reduz absorção.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'Se você toma, anote sua própria quantidade',
     'vegan.item.5.name': 'Iodo',
-    'vegan.item.5.note': 'Saúde tireoidiana. Essencial sem sal iodado.',
+    'vegan.item.6.detail': 'Antes de começar, mudar ou parar',
+    'vegan.item.6.name': 'Consulte seu médico ou farmacêutico',
+    'vegan.item.6.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'vegan.rationale':
-        'EPIC-Oxford e outros: B12 só vem de fontes animais; deficiência é neurológica. D3 (vegana vem de líquen), ômega-3 (algas), ferro e zinco têm baixa absorção vegetal.',
-    'vegan.subtitle': 'Prevenção de deficiências — essencial',
-    'vegan.title': 'Combinação essencial vegana/vegetariana',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'vegan.subtitle': 'Para o que você já toma',
+    'vegan.title': 'Minha lista de suplementos vegana/vegetariana',
     'vipassana.citation.0.finding':
         '47 ECRs: programas de meditação de atenção plena melhoram moderadamente ansiedade, depressão e dor.',
     'vipassana.description':
@@ -5460,33 +4953,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Técnica budista Theravada tradicional. Aprendida em retiro de 10 dias, mas a prática diária é para todos. Desenvolve equanimidade — menos reatividade, mais resiliência.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × duas vezes ao dia',
     'vipassana.title': 'Vipassana — tradicional',
-    'vitamin_d3.citation.0.finding':
-        '25871 adultos, 2000 UI/dia por ~5 anos: sem seleção por deficiência, não reduziu câncer/eventos cardiovasculares maiores.',
-    'vitamin_d3.citation.1.finding':
-        'Em adultos não selecionados por deficiência, D3 não reduziu fraturas totais/de quadril (HR de quadril 1,01).',
-    'vitamin_d3.citation.2.finding':
-        'Cálcio+D em idosos institucionalizados/deficientes reduziu fratura de quadril em ~16%; sem benefício na comunidade, e D sozinha tendeu a aumentar quedas.',
-    'vitamin_d3.citation.3.finding':
-        'Limite superior tolerável adulto é 4000 UI/dia; ≥50000 UI/dia por semanas causa toxicidade/hipercalcemia.',
     'vitamin_d3.description':
-        'O benefício da vitamina D depende do nível inicial. Caminho mais seguro: medir 25-OH-D no sangue; corrigir só se baixo, com dose razoável (800-2000 UI/dia para a maioria) e acompanhamento. "Todos devem tomar dose alta" não tem respaldo.',
-    'vitamin_d3.duration': 'Se houver deficiência, com acompanhamento',
-    'vitamin_d3.evidence.caveat':
-        'Grandes ECRs (VITAL) foram em geral com NÃO DEFICIENTES; benefício nos realmente deficientes, de pele escura ou sem sol pode estar sub-representado. Benefício em fraturas sobretudo com CÁLCIO e em idosos institucionalizados. "Quanto mais, melhor" é ERRADO: bolus muito alto AUMENTOU quedas/fraturas em alguns estudos.',
-    'vitamin_d3.evidence.safety':
-        'Limite 4000 UI/dia — não exceda rotineiramente; NÃO tome megadose (≥10000 UI/dia) sem médico. Cautela: hipercalcemia/hiperparatireoidismo/sarcoidose/linfoma (hipersensibilidade), cálculos (cálcio+D elevou risco ~17%), interação tiazídico/digoxina. Sede excessiva, náusea, constipação, fraqueza, confusão → pare e procure médico. Mais seguro: medir 25-OH-D e corrigir só se baixo.',
-    'vitamin_d3.item.0.detail': 'Nível no sangue',
-    'vitamin_d3.item.0.name': 'Meça 25-OH-D primeiro',
-    'vitamin_d3.item.0.note': 'Não dose alta às cegas — direcionada.',
-    'vitamin_d3.item.1.detail': 'Para a maioria dos adultos',
-    'vitamin_d3.item.1.name': 'Se deficiente, 800-2000 UI/dia',
-    'vitamin_d3.item.2.detail': 'Não exceda',
-    'vitamin_d3.item.2.name': 'Limite de 4000 UI/dia',
+        'Este modelo ajuda você a acompanhar um suplemento que já toma. Não é uma recomendação para começar a tomá-lo. Você anota a quantidade.',
+    'vitamin_d3.duration': 'Conforme seu próprio plano',
+    'vitamin_d3.item.0.detail': 'Se você toma, anote sua própria quantidade',
+    'vitamin_d3.item.0.name': 'Vitamina D3',
+    'vitamin_d3.item.1.detail': 'Antes de começar, mudar ou parar',
+    'vitamin_d3.item.1.name': 'Consulte seu médico ou farmacêutico',
+    'vitamin_d3.item.1.note':
+        'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'vitamin_d3.rationale':
-        'Em deficientes reais (idosos sem sol), dose razoável com cálcio reduz risco de fratura de quadril/total em ~16%. Na população não deficiente, altas doses rotineiras (VITAL, 2000 UI, 5 anos) não beneficiaram câncer/cardiovascular/fraturas.',
-    'vitamin_d3.subtitle':
-        'Faça o exame primeiro, corrija se houver deficiência',
-    'vitamin_d3.title': 'Vitamina D (D3) — direcionada',
+        'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
+    'vitamin_d3.subtitle': 'Para o que você já toma',
+    'vitamin_d3.title': 'Registro de vitamina D (D3)',
     'whole_life.citation.0.finding':
         'Apoia bem-estar multidimensional — mas não comprova diretamente a lógica de "EQUILÍBRIO em 8 áreas".',
     'whole_life.citation.1.finding':
@@ -6549,34 +6028,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '„Why We Sleep“ (Walker): Blaues Licht unterdrückt Melatonin um 50 %. Eine heiße Dusche erweitert die Hautgefäße → die Körperkerntemperatur sinkt = Schlaf wird ausgelöst. Gleiche Schlafenszeit = stabiler zirkadianer Rhythmus.',
     'evening_routine_45.subtitle': 'Schlafhygiene nach Matt Walker',
     'evening_routine_45.title': 'Abendroutine — Schlafvorbereitung',
-    'evening_stack.citation.0.finding':
-        '15 RCTs (n=873): Ashwagandha senkte Angst (HAM-A −3,52), wahrgenommenen Stress (PSS −4,88) und Cortisol deutlich.',
-    'evening_stack.citation.1.finding':
-        'RCT (n=64, 60 Tage): 2×300 mg KSM-66 senkten Stress und Cortisol deutlich.',
     'evening_stack.description':
-        'Magnesium, Glycin, optional Ashwagandha. Unterstützt Stressbewältigung + Schlaf, erhöht REM-/Tiefschlaf.',
-    'evening_stack.duration': 'Fortlaufend',
-    'evening_stack.evidence.caveat':
-        'Studien dauerten 8–12 Wochen und betrafen gestresste, aber gesunde Erwachsene; nicht auf klinische Angst übertragbar. Industriefinanzierung ist häufig, Evidenzqualität mittel.',
-    'evening_stack.evidence.safety':
-        'Vorsicht bei Autoimmunerkrankungen (RA/Lupus/MS), Schwangerschaft und Schilddrüsenmedikamenten (TSH-Kontrolle). Seltene idiosynkratische Leberschädigung: Bei Gelbsucht oder hohen ALT/AST sofort absetzen. Bei Beruhigungs-/Immunsuppressionsmitteln ärztliche Freigabe einholen.',
-    'evening_stack.item.0.detail': '300–400 mg',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+    'evening_stack.duration': 'Nach deinem eigenen Plan',
+    'evening_stack.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'evening_stack.item.0.name': 'Magnesiumglycinat',
-    'evening_stack.item.0.note': '30 Min. vor dem Schlafengehen.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'evening_stack.item.1.name': 'Glycin',
-    'evening_stack.item.1.note': 'Als Pulver in Wasser. Für Tiefschlaf.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Stress + Cortisol. Nach 8 Wochen ist eine Pause nötig.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-Theanin (optional)',
-    'evening_stack.item.3.note': 'Angstlindernd. An stressigen Tagen.',
+    'evening_stack.item.2.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
+    'evening_stack.item.3.name': 'L-Theanin',
+    'evening_stack.item.4.detail':
+        'Bevor du anfängst, etwas änderst oder aufhörst',
+    'evening_stack.item.4.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'evening_stack.item.4.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'evening_stack.rationale':
-        'Magnesiumglycinat: unterstützt GABA-Rezeptoren. Glycin: senkt die Körpertemperatur, verbessert die Schlafqualität. Ashwagandha: senkt Cortisol (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '30–60 Min. vor dem Schlafengehen',
-    'evening_stack.title': 'Abend-Kombination — Schlaf + Erholung',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'evening_stack.subtitle': 'Für das, was du bereits nimmst',
+    'evening_stack.title': 'Meine Supplemente am Abend',
     'exam_prep_30.citation.0.finding':
         'In einer Übersicht aus 10 Techniken wurden verteiltes Üben + Übungstests am höchsten bewertet; dieser Plan verbindet beide.',
     'exam_prep_30.description':
@@ -6712,33 +6187,27 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Flow-Forschung (Csikszentmihalyi): Ein Timer kann den Flow unterbrechen. Bei flowabhängiger Arbeit wie Kreativität/Programmieren ist klassisches Pomodoro kontraproduktiv. Der natürliche Zyklus ist effizienter.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexibel',
     'flowmodoro.title': 'Flowmodoro — Flow bewahren',
-    'foundational.citation.0.finding':
-        'Tägliches D3 (400–1200 IE) senkt das Atemwegsinfektionsrisiko (einer Bolusdosis überlegen).',
-    'foundational.citation.1.finding':
-        '38 RCTs (n=149.051): Omega-3 senkte kardiovaskulären Tod (RR 0,93) und nicht tödlichen Herzinfarkt (0,87), erhöhte aber das Vorhofflimmerrisiko (1,26).',
     'foundational.description':
-        '3 grundlegende Ergänzungen: 80 % der Bevölkerung weisen einen Mangel auf. Geringe Nebenwirkungen, hohes Evidenzniveau.',
-    'foundational.duration': 'Fortlaufend',
-    'foundational.evidence.caveat':
-        'Der Nutzen ist bei Vitamin-D-Mangel (<75 nmol/l) deutlich; bei ausreichenden Werten gering. Der kardiovaskuläre Nutzen von Omega-3 ist bei hohem Risiko am stärksten und bei gesunden Menschen mit niedrigem Risiko unsicher.',
-    'foundational.evidence.safety':
-        'D3: Vorsicht bei Hyperkalzämie/Sarkoidose/Hyperparathyreoidismus; nicht eigenständig über 4000 IE/Tag dosieren. Omega-3: >3 g/Tag birgt ein Blutungsrisiko bei Vorhofflimmern + Gerinnungshemmern.',
-    'foundational.item.0.detail': '2000–4000 IE/Tag',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+    'foundational.duration': 'Nach deinem eigenen Plan',
+    'foundational.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'foundational.item.0.name': 'Vitamin D3',
-    'foundational.item.0.note':
-        'Mit Fett einnehmen (fettlöslich). Mit K2 kombiniert = bessere Aufnahme.',
-    'foundational.item.1.detail': '300–400 mg/Abend',
+    'foundational.item.1.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'foundational.item.1.name': 'Magnesiumglycinat',
-    'foundational.item.1.note':
-        'Glycinat für den Schlaf. Citrat für die Verdauung, Malat für Energie.',
-    'foundational.item.2.detail': '2–3 g/Tag',
+    'foundational.item.2.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Mindestens 1 g EPA + 0,5 g DHA. Triglyzerid- oder reesterifizierte Form.',
+    'foundational.item.3.detail':
+        'Bevor du anfängst, etwas änderst oder aufhörst',
+    'foundational.item.3.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'foundational.item.3.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'foundational.rationale':
-        'D3: Nördliche Breiten + Büroalltag = zu wenig Sonne. Die klinische Norm liegt bei 40–80 ng/ml, die meisten liegen unter 20. Magnesium: ausgelaugte Ackerböden, bei den meisten Mangel. Omega-3: entzündungshemmend, herzschützend, starke Evidenz.',
-    'foundational.subtitle': 'D3 · Magnesium · Omega-3 — ein Ausgangspunkt',
-    'foundational.title': 'Basis-Kombination — für die meisten Menschen',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'foundational.subtitle': 'Für das, was du bereits nimmst',
+    'foundational.title': 'Meine Supplement-Liste',
     'full_body_3x.citation.0.finding':
         'Ganzkörpertraining an 3 Tagen trainiert jede Muskelgruppe 3×/Woche — deutlich über der ACSM-Empfehlung ≥2×.',
     'full_body_3x.description':
@@ -6786,37 +6255,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky („The How of Happiness“): 6 Wochen Praxis → 25 % mehr Glück. Robert Emmons’ Studien an der UC Davis: klinischer Rückgang von Depression und Angst.',
     'gratitude_3.subtitle': 'Klassisch · 5 Minuten · evidenzbasiert',
     'gratitude_3.title': '3-Dinge-Dankbarkeitsübung',
-    'immunity.citation.0.finding':
-        'Eine systematische Übersicht bestätigt die Wirkung von Mikronährstoffergänzungen auf das Atemwegsinfektionsrisiko.',
     'immunity.description':
-        'Vitamin C, Zn, D3, Quercetin, Holunder. Bei beginnender Erkältung oder in der kalten Jahreszeit.',
-    'immunity.duration': 'Saisonal',
-    'immunity.evidence.caveat':
-        'Dass Zink die Erkältungsdauer um 1–2 Tage verkürzt, zeigt sich beständig in Metaanalysen, die Studienqualität variiert jedoch. Die Lutschtablettendosis unterscheidet sich von einer Ergänzungsdosis.',
-    'immunity.evidence.safety':
-        'Langfristig >40 mg/Tag Zink kann Kupfermangel + Neuropathie verursachen. Chelatbildung mit Antibiotika/Eisen (2 Stunden Abstand); gegen Übelkeit mit Nahrung einnehmen.',
-    'immunity.item.0.detail': '1000–2000 mg',
-    'immunity.item.0.name': 'Vitamin C',
-    'immunity.item.0.note':
-        'Eine aufgeteilte Dosis ist besser. Bei Krankheit alle 4 Stunden 500 mg.',
-    'immunity.item.1.detail': '15–30 mg',
-    'immunity.item.1.name': 'Zink',
-    'immunity.item.1.note':
-        'Mit Kupfer ausgleichen (15:1). Nüchtern besser aufgenommen.',
-    'immunity.item.2.detail': '5000 IE',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note':
-        'Das Optimum fürs Immunsystem liegt bei 50–80 ng/ml.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Quercetin',
-    'immunity.item.3.note': 'Synergistisch mit Vitamin C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Holunder (optional)',
-    'immunity.item.4.note': 'Bei den ersten Erkältungsanzeichen.',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'immunity.rationale':
-        'Cochrane-Metaanalysen: Vitamin C verkürzt die Dauer. Zink ist in den ersten 24 Stunden wirksam. D3 senkt das Virusinfektionsrisiko. Quercetin: ein Zn-Ionophor (transportiert Zn in die Zelle).',
-    'immunity.subtitle': 'Schutz vor Erkältungen + Viren',
-    'immunity.title': 'Kombination fürs Immunsystem',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'immunity.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'immunity.title': 'Entfernte Vorlage',
     'interleaving.citation.0.finding':
         '59 Studien, 238 Effekte: Verschachteltes (gemischtes) Lernen hat insgesamt einen mittleren Nutzen (g=0,42); am wirksamsten beim Unterscheiden ähnlicher Kategorien.',
     'interleaving.citation.1.finding':
@@ -6916,7 +6360,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Eiweiß 25 %',
     'keto.item.2.detail': 'Nur grünes Blattgemüse',
     'keto.item.2.name': 'Kohlenhydrate 5 %',
-    'keto.item.3.detail': 'Na 5 g, K 3 g, Mg 400 mg/Tag',
+    'keto.item.3.detail': 'Natrium, Kalium und Magnesium aus Lebensmitteln',
     'keto.item.3.name': 'Elektrolyte',
     'keto.item.4.detail': 'Zucker, Brot, Nudeln, Obst',
     'keto.item.4.name': 'Verboten',
@@ -6947,37 +6391,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Geringere geplante Ausgaben können das Portfolioziel senken. Ein Zeitplan von 10-15 Jahren bis zum Ruhestand ist ein Beispiel, keine Zusicherung; das Ergebnis hängt von Ausgaben, Sparen und ungewissen Renditen ab.',
     'lean_fire.subtitle': 'Minimalismus · weniger erforderlich',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 RCTs: Omega-3 senkte das Risiko für kardiovaskulären Tod, nicht tödlichen Herzinfarkt und MACE.',
-    'longevity.citation.1.finding':
-        'Tägliches D3 senkt das Atemwegsinfektionsrisiko und depressive Symptome.',
     'longevity.description':
-        'NMN, Resveratrol, Omega-3, K2, CoQ10. Der aktuelle Konsens der Anti-Aging-Forschung. Eine teure Kombination — mittleres bis hohes Evidenzniveau.',
-    'longevity.duration': 'Fortlaufend',
-    'longevity.evidence.caveat':
-        'Die am besten belegten Bestandteile sind Omega-3 und D3 — Human-Evidenz für NMN/Resveratrol ist schwach/vorläufig. Bei gesunden Menschen mit niedrigem Risiko ist der kardiovaskuläre Nutzen unsicher; eine direkte RCT zur Synergie fehlt.',
-    'longevity.evidence.safety':
-        'Omega-3 >3 g/Tag birgt ein Vorhofflimmerrisiko; D3 erfordert Kontrolle bei granulomatösen Erkrankungen; bei Gerinnungshemmern ärztlichen Rat einholen.',
-    'longevity.item.0.detail': '500–1000 mg/morgens',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note':
-        'Die sublinguale Form wird besser aufgenommen. Teuer.',
-    'longevity.item.1.detail': '500 mg/morgens',
-    'longevity.item.1.name': 'Resveratrol',
-    'longevity.item.1.note': 'Synergistisch mit NMN. Mit Fett einnehmen.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Omega-3 (hoch dosiert)',
-    'longevity.item.2.note': 'Mindestens 2 g EPA+DHA.',
-    'longevity.item.3.detail': '180 µg',
-    'longevity.item.3.name': 'Vitamin K2 (MK-7)',
-    'longevity.item.3.note': 'D3 + K2 zusammen für den Kalziumhaushalt.',
-    'longevity.item.4.detail': '100–200 mg',
-    'longevity.item.4.name': 'CoQ10 (Ubiquinol)',
-    'longevity.item.4.note': 'Die Ubiquinol-Form ist ab 40 Jahren besser.',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'longevity.rationale':
-        'NMN: NAD+-Vorstufe (nimmt mit dem Alter ab). Resveratrol: Sirtuin-Aktivator. CoQ10: mitochondriale Gesundheit. Sinclairs Buch „Lifespan“ + Bryan Johnsons Blueprint-Protokoll.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Kombination für Langlebigkeit',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'longevity.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'longevity.title': 'Entfernte Vorlage',
     'loving_kindness.citation.0.finding':
         '24 Studien (n=1.759): Die Praxis liebevoller Güte erhöht positive Gefühle mäßig.',
     'loving_kindness.description':
@@ -7025,32 +6444,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'HRV (ein Erholungsmarker) sinkt tendenziell bei hohem Progesteron; du kannst sie als unterstützendes Signal zur Anpassung der Trainingsintensität nutzen — nicht als alleinige Entscheidungsgrundlage.',
     'luteal_hrv_rest.subtitle': 'Zyklusbewusste Erholung · Wearable',
     'luteal_hrv_rest.title': 'HRV-gesteuerte Erholung in der Lutealphase',
-    'magnesium.citation.0.finding':
-        '3 RCTs/151 ältere Menschen: Einschlafzeit um etwa 17 Min. verkürzt, aber Evidenzqualität niedrig/sehr niedrig; die Literatur ist „unzureichend“.',
-    'magnesium.citation.1.finding':
-        '11 RCTs/735 Personen: In allgemeinen/älteren Bevölkerungsgruppen ist ein relevanter Nutzen bei Muskelkrämpfen „unwahrscheinlich“.',
-    'magnesium.citation.2.finding':
-        'Eine doppelblinde RCT: Magnesiumoxid hatte bei chronischer Verstopfung eine Ansprechrate von 70,6 % (Placebo 25 %).',
-    'magnesium.citation.3.finding':
-        'Die Obergrenze (UL) für ergänztes Magnesium beträgt 350 mg/Tag; Toxizitätsrisiko bei Niereninsuffizienz.',
     'magnesium.description':
-        'Magnesium hat in bestimmten Situationen mäßigen Nutzen, ist kein „Wunder“. Am beständigsten hilft es bei Verstopfung (Oxidform). Kleiner Nutzen fürs Einschlafen (etwa 17 Min., niedrige Qualität). Ein relevanter Nutzen bei Krämpfen ist unwahrscheinlich. Die Form zählt: Citrat/Glycinat werden besser aufgenommen als Oxid.',
-    'magnesium.duration': 'Je nach Indikation',
-    'magnesium.evidence.caveat':
-        'Der Nutzen hängt von der Indikation ab (bei Verstopfung am beständigsten); bei Schlaf/Krämpfen ist die Evidenz niedrig/gemischt. Kein allgemeines „Gesundheitselixier“ ohne Diagnose — Wert und Begründung sollten bewertet werden. Die Form zählt: Oxid wird schlecht aufgenommen (daher abführend), Citrat/Glycinat besser.',
-    'magnesium.evidence.safety':
-        'Die Obergrenze für Ergänzungen beträgt 350 mg/Tag elementares Magnesium (ohne Lebensmittel). Häufigste Nebenwirkung ist Durchfall. Bei NIERENINSUFFIZIENZ/chronischer Nierenerkrankung reichert es sich an → lebensbedrohliche Hypermagnesämie (niedriger Blutdruck, Muskelschwäche, Atemdepression, Herzstillstand); diese Gruppe darf es NICHT ohne ärztliche Begleitung verwenden. Mindestens 2 Stunden Abstand zu Antibiotika (Tetracycline/Chinolone), Bisphosphonaten und Schilddrüsenmedikamenten.',
-    'magnesium.item.0.detail': 'Oxid wird schlecht aufgenommen',
-    'magnesium.item.0.name': 'Form: Citrat/Glycinat',
-    'magnesium.item.1.detail': 'Nicht überschreiten',
-    'magnesium.item.1.name': 'UL für Ergänzungen 350 mg/Tag',
-    'magnesium.item.2.detail': 'Ärztliche Begleitung wesentlich',
-    'magnesium.item.2.name': 'Bei Nierenerkrankung nicht verwenden',
-    'magnesium.item.2.note': 'Hypermagnesämierisiko.',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+    'magnesium.duration': 'Nach deinem eigenen Plan',
+    'magnesium.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
+    'magnesium.item.0.name': 'Magnesium',
+    'magnesium.item.1.detail': 'Bevor du anfängst, etwas änderst oder aufhörst',
+    'magnesium.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'magnesium.item.1.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'magnesium.rationale':
-        'Bei Verstopfung ist Magnesiumoxid Placebo klar überlegen (Ansprechen etwa 71 % gegenüber 25 %). Schlaf: In einer Metaanalyse etwa 17 Min. kürzere Einschlafzeit, aber niedrige Evidenzqualität. Krämpfe: Cochrane sagt „relevanter Nutzen unwahrscheinlich“. Bei Migräneprophylaxe „wahrscheinlich wirksam“ (Grad C).',
-    'magnesium.subtitle': 'Verstopfung/Schlaf · gemischte bis mäßige Evidenz',
-    'magnesium.title': 'Magnesium-Ergänzung',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'magnesium.subtitle': 'Für das, was du bereits nimmst',
+    'magnesium.title': 'Magnesium notieren',
     'maintain_diet.citation.0.finding':
         '49 RCTs: Etwa 1,6 g/kg Eiweiß reichen für Muskeln/Kraft; darüber kein Zusatznutzen.',
     'maintain_diet.description':
@@ -7100,27 +6507,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED-Studie (n=7447): 30 % weniger Herzinfarkte. Lancet 2021: 33 % geringeres Alzheimer-Risiko. Unter Ernährungsweisen für Langlebigkeit die stärkste klinische Evidenz.',
     'mediterranean.subtitle': 'Klinisch gestützt · Herz und Langlebigkeit',
     'mediterranean.title': 'Mediterrane Ernährung',
-    'menstrual_iron.citation.0.finding':
-        'Eine Metaanalyse aus 22 RCTs: Eisenergänzungen verbesserten VO2max und submaximale Trainingsleistung bei Frauen im gebärfähigen Alter deutlich (am stärksten bei Eisenmangel).',
     'menstrual_iron.description':
-        'Serumferritin einmal jährlich messen lassen. Gilt die Sportlerschwelle Ferritin <30 ng/ml (allgemeine klinische WHO-Schwelle: 15 ng/ml), eine Ergänzung unter ärztlicher Begleitung erwägen. Mit Vitamin C und zeitlich getrennt von Kaffee/Tee einnehmen.',
-    'menstrual_iron.duration': 'Jährliche Kontrolle',
-    'menstrual_iron.evidence.caveat':
-        'Die Schwelle Ferritin <30 ng/ml stammt aus Sportlerpopulationen; die allgemeine klinische WHO-Schwelle liegt bei 15 ng/ml. Ohne Diagnose/klinische Freigabe ist eine hohe Dosis (≥100 mg elementar; UL 45 mg) nicht sicher.',
-    'menstrual_iron.evidence.safety':
-        'Bei früherer Hämochromatose oder Hämoglobinopathie AUF KEINEN FALL verwenden — eigenständig hoch dosiertes Eisen kann Hämochromatose verdecken/verschlimmern. Jede Eisenergänzung erfordert ärztliche Freigabe.',
-    'menstrual_iron.item.0.detail': 'Per Bluttest messen',
-    'menstrual_iron.item.0.name': 'Jährlich Ferritin',
-    'menstrual_iron.item.1.detail': 'Mit Vitamin C, getrennt von Tee/Kaffee',
-    'menstrual_iron.item.1.name': 'Aufnahme verbessern',
-    'menstrual_iron.item.2.detail':
-        'Dosis nach Blutbefund individuell anpassen',
-    'menstrual_iron.item.2.name': 'Ärztliche Begleitung',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'menstrual_iron.rationale':
-        'Eisenmangel senkt Ausdauerleistung und Energie bei Frauen im gebärfähigen Alter; eine Ergänzung hilft am meisten bei Eisenmangel.',
-    'menstrual_iron.subtitle':
-        'Ferritin im Blick behalten · Energie & Leistung',
-    'menstrual_iron.title': 'Eisenwerte bei Menstruation verfolgen',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'menstrual_iron.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'menstrual_iron.title': 'Entfernte Vorlage',
     'mict_cardio.citation.0.finding':
         '25 Studien: MICT und HIIT wirken ähnlich auf Lebensqualität und psychische Gesundheit; beide hatten mindestens 70 % Einhaltung.',
     'mict_cardio.citation.1.finding':
@@ -7264,34 +6656,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Intensive Routinen wie Miracle Morning werden von etwa 80 % der Menschen nach 2 Wochen aufgegeben. Diese Routine dauert höchstens 60 Minuten, ist durchhaltbar + deckt die wichtigsten Vorteile ab.',
     'morning_routine_60.subtitle': 'Praktisch · nachhaltig',
     'morning_routine_60.title': 'Morgenroutine — minimalistisch in 60 Min.',
-    'morning_stack.citation.0.finding':
-        '23 RCTs (487 Personen): 3–5 g/Tag Kreatin + Krafttraining steigerten Oberkörperkraft um etwa +4,4 kg und Unterkörperkraft um etwa +11,4 kg (keine Ladephase nötig).',
     'morning_stack.description':
-        'Vitamin D, B-Komplex, Kreatin, optional Rosenwurz. Vor oder mit dem Kaffee einnehmen.',
-    'morning_stack.duration': 'Fortlaufend',
-    'morning_stack.evidence.caveat':
-        'Der am stärksten belegte Bestandteil dieser Kombination ist Kreatin; die Evidenz für die anderen (B-Komplex, Rosenwurz) ist schwächer. Daten zu Frauen sind begrenzt (2 Studien, 40 Frauen) — die Wirkung bei Frauen ist unsicher. 0,5–1 kg Wassereinlagerung in den ersten Wochen ist normal.',
-    'morning_stack.evidence.safety':
-        'Bei chronischer Nierenerkrankung/-insuffizienz nicht ohne ärztliche Rücksprache verwenden. Kreatin kann Serumkreatinin erhöhen — das ist ein Laborartefakt, kein echter Nierenschaden.',
-    'morning_stack.item.0.detail': '4000 IE',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+    'morning_stack.duration': 'Nach deinem eigenen Plan',
+    'morning_stack.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'morning_stack.item.0.name': 'Vitamin D3',
-    'morning_stack.item.0.note': 'Mit dem Fett im Frühstück.',
-    'morning_stack.item.1.detail': '1 Kapsel',
+    'morning_stack.item.1.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'morning_stack.item.1.name': 'B-Komplex',
-    'morning_stack.item.1.note':
-        'Schwerpunkt B12, B6, Folat. Methylierte Formen bevorzugt.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'morning_stack.item.2.name': 'Kreatinmonohydrat',
-    'morning_stack.item.2.note':
-        'In Milch/Wasser mischen. Keine Ladephase nötig.',
-    'morning_stack.item.3.detail': '200–400 mg',
-    'morning_stack.item.3.name': 'Rosenwurz (optional)',
-    'morning_stack.item.3.note':
-        'Ein Adaptogen. Stress + Konzentration. Nüchtern wirksamer.',
+    'morning_stack.item.3.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
+    'morning_stack.item.3.name': 'Rosenwurz',
+    'morning_stack.item.4.detail':
+        'Bevor du anfängst, etwas änderst oder aufhörst',
+    'morning_stack.item.4.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'morning_stack.item.4.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'morning_stack.rationale':
-        'B-Vitamine sind Kofaktoren des Energiestoffwechsels. Morgendliche Einnahme ist am effizientesten (nicht für den Schlaf nachts). Bei Kreatin macht morgens oder abends keinen Unterschied, morgens passt jedoch leicht in die Routine.',
-    'morning_stack.subtitle': '1 Stunde nach dem Aufwachen',
-    'morning_stack.title': 'Morgen-Kombination — Energie + Konzentration',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'morning_stack.subtitle': 'Für das, was du bereits nimmst',
+    'morning_stack.title': 'Meine Supplemente am Morgen',
     'morning_sunlight.citation.0.finding':
         'Helles Morgenlicht erhöhte die Cortisol-Aufwachreaktion um >50 %; Nachmittagslicht derselben Intensität hatte keinen Effekt.',
     'morning_sunlight.citation.1.finding':
@@ -7349,32 +6737,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove (Intel) entwickelte es, John Doerr brachte es zu Google. Heute Standard in Technologieunternehmen. Eine Balance aus Vision + Messung. Auch auf das persönliche Leben anwendbar.',
     'okr.subtitle': 'Google · John Doerr · 3-Monats-Zyklus',
     'okr.title': 'OKR (Ziele und Schlüsselergebnisse)',
-    'omega3.citation.0.finding':
-        '90 RCTs/72.598 Personen: Omega-3 senkt Triglyzeride dosisabhängig (>2 g/Tag signifikant); DHA erhöht tendenziell LDL.',
-    'omega3.citation.1.finding':
-        'Bei Patienten mit hohem Risiko/hohen TG senkten 4 g/Tag reines EPA schwere Herz-Kreislauf-Ereignisse um 25 % — das Mineralöl-Placebo ist jedoch umstritten.',
-    'omega3.citation.2.finding':
-        'Hoch dosiertes EPA+DHA (4 g/Tag) zeigte keinen Nutzen bei Herz-Kreislauf-Ereignissen (neutral); das Vorhofflimmerrisiko stieg.',
-    'omega3.citation.3.finding':
-        'Omega-3 erhöht das Vorhofflimmerrisiko; bei hohen Dosen (>1 g/Tag) etwa 49 % Anstieg.',
     'omega3.description':
-        'Omega-3 senkt Triglyzeride stark und dosisabhängig (>2 g/Tag signifikant, 4 g/Tag etwa 20–30 %). Für allgemeinen Herz-Kreislauf-Schutz ist die Evidenz jedoch gemischt (REDUCE-IT positiv, Placebo umstritten; STRENGTH/VITAL neutral). Ohne hohe Triglyzeride sind 2 Portionen fetter Fisch pro Woche für die meisten der bessere Ansatz.',
-    'omega3.duration': 'Fortlaufend',
-    'omega3.evidence.caveat':
-        'Die Evidenz unterscheidet sich scharf nach Ergebnis: STARK für Triglyzeridsenkung (Metaanalyse), WIDERSPRÜCHLICH für allgemeinen Herz-Kreislauf-Schutz und weitgehend auf einer umstrittenen Studie (REDUCE-IT) beruhend. Rezeptpflichtiges reines EPA (Icosapent-Ethyl) ≠ handelsübliche Fischölkapsel. Der größte Nutzen liegt bei hohen Dosen, dort steigen aber auch Risiken (Vorhofflimmern, Blutungen).',
-    'omega3.evidence.safety':
-        'Für rezeptfreie Ergänzungen sind ≤1–2 g/Tag EPA+DHA im Allgemeinen vernünftig; 3–4 g/Tag nur ärztlich begleitet. Vorsicht/meiden: früheres Vorhofflimmern (hohe Dosis etwa 1,5-faches Risiko), Blutverdünner (Warfarin/DOAK/Aspirin) oder vor Operationen (Blutungen — etwa 7 Tage vorher absetzen empfohlen), hohes LDL (DHA-lastige Produkte können LDL leicht erhöhen), Fischallergie. Ein unabhängig auf Reinheit/Frische geprüftes Produkt bevorzugen; ranziges Fischöl wirkt prooxidativ.',
-    'omega3.item.0.detail': 'Hohe Dosen ärztlich begleiten',
-    'omega3.item.0.name': 'Rezeptfrei ≤1–2 g/Tag EPA+DHA',
-    'omega3.item.1.detail': 'Etwa 7 Tage vor Operationen absetzen',
-    'omega3.item.1.name': 'Vorsicht bei Vorhofflimmern/Blutverdünnern',
-    'omega3.item.2.detail': 'Unabhängig geprüft',
-    'omega3.item.2.name': 'Ein Qualitätsprodukt',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+    'omega3.duration': 'Nach deinem eigenen Plan',
+    'omega3.item.0.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
+    'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Bevor du anfängst, etwas änderst oder aufhörst',
+    'omega3.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'omega3.item.1.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'omega3.rationale':
-        'Triglyzeridsenkung ist der am robustesten belegte Nutzen (Metaanalyse aus 90 RCTs). Allgemeiner Herz-Kreislauf-Schutz ist widersprüchlich: Hoch dosiertes reines EPA (REDUCE-IT) zeigte 25 % Reduktion, das Mineralöl-Placebo könnte den Nutzen aber überhöht haben; EPA+DHA (STRENGTH/VITAL) war neutral.',
-    'omega3.subtitle':
-        'Starke Evidenz bei Triglyzeriden · gemischt für das Herz-Kreislauf-System insgesamt',
-    'omega3.title': 'Omega-3 (EPA+DHA)',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'omega3.subtitle': 'Für das, was du bereits nimmst',
+    'omega3.title': 'Omega-3 notieren',
     'pay_yourself_first.citation.0.finding':
         '„Save More Tomorrow“: Eine automatische schrittweise Erhöhung steigerte die durchschnittliche Sparquote in 40 Monaten von 3,5 % auf 13,6 %.',
     'pay_yourself_first.citation.1.finding':
@@ -7451,90 +6826,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'Muskeln + Knochen schützen · 2–3×/Woche',
     'perimenopause_resistance.title': 'Krafttraining in der Perimenopause',
-    'period_ginger.citation.0.finding':
-        'Metaanalyse (4 RCTs): 750–2000 mg/Tag Ingwerpulver an den ersten 3–4 Zyklustagen senkten den Schmerzwert deutlich (RR −1,85; 95-%-KI −2,87, −0,84).',
     'period_ginger.description':
-        'Bei Dysmenorrhö: An den ersten 3–4 Tagen der Menstruationsblutung (optional 1–2 Tage vorher beginnen) täglich 750–2000 mg Ingwerpulver in aufgeteilten Dosen einnehmen (z. B. 250–500 mg ×3). Als Ergänzungsgewohnheit markieren, die nur bei schmerzhaften Zyklen ausgelöst wird.',
-    'period_ginger.duration': 'Erste 3–4 Tage der Periode',
-    'period_ginger.evidence.caveat':
-        'Die Studien sind klein und stammen überwiegend aus dem Iran; die Wirkung kann zwischen nicht standardisierten Ingwerpräparaten variieren. Der Effekt ist mäßig, als NSAR-Alternative einzuordnen, aber nicht garantiert.',
-    'period_ginger.evidence.safety':
-        'Hoch dosierter Ingwer kann Magenbeschwerden verursachen und mit Blutverdünnern (Warfarin usw.) wechselwirken; bei Blutungsstörung, vor Operationen oder Einnahme von Gerinnungshemmern ärztlichen Rat einholen. In Schwangerschaft hohe Dosen meiden. Bei starken/zunehmenden Menstruationsschmerzen ist gynäkologische Abklärung wesentlich.',
-    'period_ginger.item.0.detail': 'Aufgeteilte Dosis (250–500 mg ×3)',
-    'period_ginger.item.0.name': '750–2000 mg/Tag',
-    'period_ginger.item.1.detail': 'Optional 1–2 Tage vorher beginnen',
-    'period_ginger.item.1.name': 'Die ersten 3–4 Tage',
-    'period_ginger.item.2.detail': 'Eine ausgelöste Gewohnheit',
-    'period_ginger.item.2.name': 'Nur bei schmerzhaftem Zyklus',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'period_ginger.rationale':
-        'Metaanalyse (4 placebokontrollierte RCTs): 750–2000 mg/Tag Ingwerpulver an den ersten 3–4 Zyklustagen senkten den Schmerzwert deutlich. Mechanismus: Unterdrückung von Prostaglandinen/Leukotrienen (COX); in manchen Studien ähnlich wirksam wie Ibuprofen/Mefenaminsäure.',
-    'period_ginger.subtitle': 'Erste 3–4 Tage · 750–2000 mg',
-    'period_ginger.title': 'Ingwer bei Dysmenorrhö',
-    'period_heat_therapy.citation.0.finding':
-        'Metaanalyse aus 6 RCTs: Wärmetherapie reduzierte Menstruationsschmerzen gegenüber Placebo und Schmerzmitteln.',
-    'period_heat_therapy.citation.1.finding':
-        'Kontinuierliche milde lokale Wärme (etwa 12 Std./Tag) war bei primärer Dysmenorrhö so wirksam wie 400 mg Ibuprofen.',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'period_ginger.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'period_ginger.title': 'Entfernte Vorlage',
     'period_heat_therapy.description':
-        'An Tagen mit Menstruationsschmerzen (Dysmenorrhö) etwa 40 °C lokale Wärme auf Unterbauch/Rücken anwenden: Wärmflasche, Wärmewickel oder Heizkissen für 8–12 Stunden täglich, besonders an den ersten 1–2 Tagen mit den stärksten Schmerzen. Als zyklusbezogene Gewohnheit verfolgen.',
-    'period_heat_therapy.duration': 'Während der Periode',
-    'period_heat_therapy.evidence.caveat':
-        'Die Metaanalyse umfasst wenige Studien mit unterschiedlicher Qualität; der Effekt ist meist kurzzeitig (während der Anwendung).',
-    'period_heat_therapy.evidence.safety':
-        'Zum Schutz vor Hautverbrennungen die Wärmequelle über ein dünnes Tuch statt direkt auf die Haut legen und beim Schlafen nicht auf hoher Stufe belassen. Lassen sich monatliche starke Schmerzen nicht durch Wärme/Medikamente lindern oder treten zyklusunabhängige Beckenschmerzen, ungewöhnliche Blutungen oder neu auftretende starke Schmerzen auf, ärztlich/gynäkologisch auf sekundäre Ursachen (z. B. Endometriose) untersuchen lassen.',
-    'period_heat_therapy.item.0.detail':
-        'Unterbauch/Rücken, über einem dünnen Tuch',
-    'period_heat_therapy.item.0.name': 'Etwa 40 °C lokale Wärme',
-    'period_heat_therapy.item.1.detail': 'Wenn die Schmerzen am stärksten sind',
-    'period_heat_therapy.item.1.name': 'Die ersten 1–2 Tage priorisieren',
-    'period_heat_therapy.item.2.detail': 'Die schmerzhaften Tage markieren',
-    'period_heat_therapy.item.2.name': 'Mit dem Zyklus verknüpfen',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'period_heat_therapy.rationale':
-        'Lokale Wärmetherapie verringert Schmerzen bei primärer Dysmenorrhö deutlich gegenüber Placebo; in RCTs war die Wirkung so stark wie Ibuprofen und stärker als Paracetamol. Eine medikamentenfreie Selbsthilfeoption mit sehr geringen Nebenwirkungen.',
-    'period_heat_therapy.subtitle': 'Dysmenorrhö · so wirksam wie Ibuprofen',
-    'period_heat_therapy.title': 'Lokale Wärme bei Regelschmerzen',
-    'period_omega3.citation.0.finding':
-        'Übersicht aus 12 Studien (n=881): Omega-3 senkte Schmerzen (Cohen d −1,02); in 86 % der Studien mit erfasstem Schmerzmittelverbrauch sank dieser.',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'period_heat_therapy.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'period_heat_therapy.title': 'Entfernte Vorlage',
     'period_omega3.description':
-        'Ein längerfristiger entzündungshemmender Ansatz: 2–3 Monate omega-3-reich (EPA+DHA) essen oder Fischöl einnehmen (in Studien 300–1800 mg/Tag langkettige Omega-3-Fettsäuren). Mit einer dauerhaften wöchentlichen Ernährungsgewohnheit statt dem Zyklus verknüpfen; die Wirkung mit einem monatlichen Schmerz-/Schmerzmitteltagebuch verfolgen.',
-    'period_omega3.duration': '2–3 Monate (laufend)',
-    'period_omega3.evidence.caveat':
-        'Die meisten eingeschlossenen Studien haben „neutrale“ Qualität, einige sind unkontrollierte Vorher-nachher-Designs ohne Placebo; die Effektgröße kann überschätzt sein. Die Wirkung wird über Wochen/Monate erwartet, nicht über Tage, und eignet sich nicht für akute Schmerzen.',
-    'period_omega3.evidence.safety':
-        'Hoch dosiertes Fischöl kann die Blutungszeit verlängern und mit Gerinnungshemmern wechselwirken; bei Blutungsstörungen/vor Operationen oder Einnahme von Blutverdünnern ärztlichen Rat einholen. Bei schwerer, zunehmender oder neu auftretender Dysmenorrhö ist eine gynäkologische Abklärung sekundärer Ursachen nötig.',
-    'period_omega3.item.0.detail': 'Fischöl oder fetter Fisch',
-    'period_omega3.item.0.name': '300–1800 mg/Tag EPA+DHA',
-    'period_omega3.item.1.detail':
-        'Mit der wöchentlichen Ernährung, nicht dem Zyklus verknüpfen',
-    'period_omega3.item.1.name': '2–3 Monate durchgehend',
-    'period_omega3.item.1.note':
-        'Die Wirkung entsteht über Wochen/Monate; nicht für akute Schmerzen.',
-    'period_omega3.item.2.detail': 'Schmerzen/Schmerzmittel verfolgen',
-    'period_omega3.item.2.name': 'Monatliches Tagebuch',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'period_omega3.rationale':
-        'Metaanalyse (12 Studien, n=881): 2–3 Monate Omega-3 verringerten Dysmenorrhöschmerzen (d=−1,02) und in 86 % der Studien den Schmerzmittelbedarf. Mechanismus ist ein entzündungshemmendes Eicosanoid-Gleichgewicht. EHRLICHER Hinweis: 83 % der Studien haben „neutrale“ Qualität, der Effekt kann überschätzt sein.',
-    'period_omega3.subtitle': 'Entzündungshemmend · 2–3 Monate',
-    'period_omega3.title': 'Omega-3 bei Dysmenorrhö',
-    'period_zinc.citation.0.finding':
-        'Eine Metaanalyse aus 6 RCTs, n=739: Zink reduzierte Schmerzen deutlich (Hedges g −1,54; 95-%-KI −2,27, −0,81). ≥8 Wochen bringen mehr Nutzen.',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'period_omega3.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'period_omega3.title': 'Entfernte Vorlage',
     'period_zinc.description':
-        'Bei Dysmenorrhö als alternative/ergänzende Einnahme: Mindestens 8 Wochen täglich etwa 7–50 mg elementares Zink (z. B. Zinkgluconat), idealerweise regelmäßig vor und während der ersten Periodentage. Die Wirkung anhand eines zyklusbezogenen Schmerzwerts verfolgen.',
-    'period_zinc.duration': '≥8 Wochen',
-    'period_zinc.evidence.caveat':
-        'Es gibt ein Signal für Publikationsverzerrung (asymmetrischer Trichterplot), der Effekt könnte überschätzt sein; die Studien sind meist klein. Weniger etablierte Evidenz als Ingwer — als zweite Option betrachten.',
-    'period_zinc.evidence.safety':
-        'Langfristig hoch dosiertes Zink (>40 mg/Tag) kann Kupfermangel und Immunsuppression verursachen; die sichere Obergrenze beträgt im Allgemeinen 40 mg/Tag elementares Zink. Vor dauerhafter hoher Dosierung ärztlichen Rat einholen. Bei starken Menstruationsschmerzen ist gynäkologische Abklärung wesentlich.',
-    'period_zinc.item.0.detail': 'Z. B. Zinkgluconat',
-    'period_zinc.item.0.name': 'Etwa 7–50 mg elementares Zink',
-    'period_zinc.item.1.detail': 'Vor der Periode + erste Tage',
-    'period_zinc.item.1.name': 'Regelmäßig ≥8 Wochen',
-    'period_zinc.item.1.note':
-        'Die Wirkung summiert sich; nicht in einem einzigen Zyklus erwarten.',
-    'period_zinc.item.2.detail': 'Nicht überschreiten (Kupfermangel)',
-    'period_zinc.item.2.name': 'UL 40 mg/Tag',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'period_zinc.rationale':
-        'Metaanalyse (6 RCTs, n=739): Zink verringerte Schmerzen deutlich; schon niedrige Dosen (etwa 7 mg/Tag) können wirken, ≥8 Wochen Anwendung liefern bessere Ergebnisse. Weniger etablierte Evidenz als Ingwer — eine zweite Option.',
-    'period_zinc.subtitle': 'Zweite Option · ≥8 Wochen',
-    'period_zinc.title': 'Zink bei Dysmenorrhö',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'period_zinc.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'period_zinc.title': 'Entfernte Vorlage',
     'physiological_sigh.citation.0.finding':
         '5 Min./Tag „zyklisches Seufzen“ (physiologischer Seufzer) verbesserten Stimmung und Ruhe stärker als Achtsamkeitsmeditation (RCT, n=114).',
     'physiological_sigh.description':
@@ -7560,20 +6875,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 Studien (2,23 Mio. Personen): Eine GESUNDE pflanzliche Ernährung senkte das Typ-2-Diabetes-Risiko um 21 %, Herz-Kreislauf-Erkrankungen um 15 %, Sterblichkeit um 16 %.',
     'plant_based.description':
-        'Kein/minimales tierisches Eiweiß. Hülsenfrüchte, Tofu, Tempeh, Seitan, Nüsse als Hauptquellen. B12-, D3- und Omega-3-Ergänzungen erforderlich.',
+        'Kein/minimales tierisches Eiweiß. Hülsenfrüchte, Tofu, Tempeh, Seitan, Nüsse als Hauptquellen. Sprich mit deiner Ärztin oder deinem Arzt über B12, D3 und Omega-3.',
     'plant_based.duration': 'Lebensstil',
     'plant_based.evidence.caveat':
         'Der Nutzen gilt speziell für ein „gesundes“ pflanzliches Muster; verarbeitete vegane Produkte bieten ihn nicht. Die Evidenz beruht auf Beobachtungen (Risiko von Störfaktoren).',
     'plant_based.evidence.safety':
-        'B12, Vitamin D, Omega-3, Eisen und Zink sollten kontrolliert/ergänzt werden. Bei chronischer Nierenerkrankung bergen kaliumreiche Lebensmittel ein Hyperkaliämierisiko (geplante Zufuhr, ärztliche Begleitung).',
+        'Sprich mit deiner Ärztin oder deinem Arzt über B12, Vitamin D, Omega-3, Eisen und Zink. Bei chronischer Nierenerkrankung bergen kaliumreiche Lebensmittel ein Hyperkaliämierisiko (geplante Zufuhr, ärztliche Begleitung).',
     'plant_based.item.0.detail': 'Linsen, Kichererbsen, Tofu, Tempeh, Seitan',
     'plant_based.item.0.name': 'Eiweiß',
     'plant_based.item.1.detail': 'Vollkorn, Quinoa, Süßkartoffel',
     'plant_based.item.1.name': 'Kohlenhydrate',
     'plant_based.item.2.detail': 'Avocado, Olivenöl, Walnuss',
     'plant_based.item.2.name': 'Fett',
-    'plant_based.item.3.detail': 'B12 1000 µg, D3 2000 IE, Algen-Omega-3',
-    'plant_based.item.3.name': 'Erforderliche Ergänzungen',
+    'plant_based.item.3.detail': 'B12, D3, Omega-3',
+    'plant_based.item.3.name': 'Frag in der Arztpraxis oder Apotheke nach',
     'plant_based.item.4.detail': 'Eisen, Zink, Kalzium, Jod',
     'plant_based.item.4.name': 'Im Blick behalten',
     'plant_based.rationale':
@@ -7619,25 +6934,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Regelmäßiges Ausdauertraining verringert die gesamte PMS-Symptombelastung (psychisch, körperlich, verhaltensbezogen) gegenüber Kontrollgruppen. EHRLICHER Hinweis: Die meisten Studien haben ein hohes Verzerrungsrisiko und sind heterogen, der Effekt könnte daher überschätzt sein — dennoch eine risikoarme Maßnahme mit allgemeinem Gesundheitsnutzen.',
     'pms_aerobic.subtitle': '3–5 Tage pro Woche · 30 Min.',
     'pms_aerobic.title': 'Ausdauertraining bei PMS',
-    'pms_calcium.citation.0.finding':
-        'Doppelblinde RCT mit 466 Frauen: 1200 mg/Tag Kalzium verringerten Symptome gegenüber Placebo um 48 % über vier PMS-Faktoren hinweg.',
     'pms_calcium.description':
-        'Bei PMS-Symptomen in der Lutealphase und unzureichendem Kalzium aus der Ernährung mindestens 3 Zyklen lang täglich 1000–1200 mg Kalziumcarbonat einnehmen (aufgeteilt: 600 mg × 2). Zuerst die Kalziumzufuhr über Lebensmittel erhöhen.',
-    'pms_calcium.duration': 'Mindestens 3 Zyklen',
-    'pms_calcium.evidence.caveat':
-        'Grundlage sind Teilnehmende mit mäßigem bis schwerem PMS; bei milden Symptomen kann die Wirkung kleiner sein. Das kardiovaskuläre Risiko (Bolland 2010, umstritten) und Nierensteinrisiko (etwa 17 %) von Kalziumergänzungen berücksichtigen.',
-    'pms_calcium.evidence.safety':
-        'Bei Hyperkalzämie, früheren Nierensteinen, Hyperparathyreoidismus oder Herz-Kreislauf-Erkrankung/-Risikofaktoren vor der Anwendung ärztlichen Rat einholen. Bei Thiaziddiuretika ist Vorsicht nötig.',
-    'pms_calcium.item.0.detail': 'Durch Milchprodukte/Blattgemüse erhöhen',
-    'pms_calcium.item.0.name': 'Ernährung zuerst',
-    'pms_calcium.item.1.detail': '600 mg × 2 (insgesamt 1000–1200)',
-    'pms_calcium.item.1.name': 'Aufgeteilte Dosis',
-    'pms_calcium.item.2.detail': 'Die Wirkung summiert sich',
-    'pms_calcium.item.2.name': 'Mindestens 3 Zyklen',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'pms_calcium.rationale':
-        'Kalzium ist eine der wenigen Maßnahmen mit beständig positiver Wirkung auf psychische und körperliche PMS-Symptome.',
-    'pms_calcium.subtitle': 'Lutealphase · Symptome lindern',
-    'pms_calcium.title': 'Kalzium bei PMS',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'pms_calcium.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'pms_calcium.title': 'Entfernte Vorlage',
     'ppl_3day.citation.0.finding':
         '22 Studien: Höhere Trainingshäufigkeit brachte einen Kraftvorteil (ES 0,74 → 1,08).',
     'ppl_3day.description':
@@ -7684,73 +6986,51 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'In Schoenfelds Forschung bedeutet 2×/Woche + genügend Volumen die schnellste Hypertrophie. Optimal für weit Fortgeschrittene mit gutem Erholungsmanagement.',
     'ppl_6day.subtitle': 'Für weit Fortgeschrittene — maximaler Muskelaufbau',
     'ppl_6day.title': 'PPL an 6 Tagen — Hypertrophie',
-    'pre_workout.citation.0.finding':
-        '23 RCTs: Täglich 3–5 g Kreatin (Zeitpunkt unwichtig) steigerten den Kraftzuwachs beim Krafttraining deutlich.',
     'pre_workout.description':
-        'Koffein, Beta-Alanin, Citrullinmalat. Eine ISSN-anerkannte Kombination für Kraft + Ausdauer + Muskelpump.',
-    'pre_workout.duration': 'An Trainingstagen',
-    'pre_workout.evidence.caveat':
-        'Die Evidenz dieser Karte betrifft den stärksten Bestandteil Kreatin; Koffein/Beta-Alanin/Citrullin sollten einzeln bewertet werden. Vorher/nachher macht bei Kreatin keinen Unterschied, tägliche Beständigkeit zählt.',
-    'pre_workout.evidence.safety':
-        'Bei chronischer Nierenerkrankung ärztlichen Rat einholen. Wegen Koffein bei Abendtraining niedrige Dosis/koffeinfrei bevorzugen (zum Schutz des Schlafs).',
-    'pre_workout.item.0.detail': '200–400 mg',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+    'pre_workout.duration': 'Nach deinem eigenen Plan',
+    'pre_workout.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'pre_workout.item.0.name': 'Koffein',
-    'pre_workout.item.0.note':
-        '3–6 mg pro kg Körpergewicht. Training spät am Tag = niedrige Dosis.',
-    'pre_workout.item.1.detail': '3–5 g',
+    'pre_workout.item.1.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'pre_workout.item.1.name': 'Beta-Alanin',
-    'pre_workout.item.1.note':
-        'Kribbeln ist normal (Parästhesie). 4 Wochen Ladephase.',
-    'pre_workout.item.2.detail': '6–8 g',
+    'pre_workout.item.2.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'pre_workout.item.2.name': 'Citrullinmalat',
-    'pre_workout.item.2.note': 'Muskelpump + Ausdauer. Unter 6 g unwirksam.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
     'pre_workout.item.3.name': 'Kreatin',
-    'pre_workout.item.3.note':
-        'Vorher oder nachher macht keinen Unterschied. Täglichkeit zählt.',
+    'pre_workout.item.4.detail':
+        'Bevor du anfängst, etwas änderst oder aufhörst',
+    'pre_workout.item.4.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'pre_workout.item.4.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'pre_workout.rationale':
-        'Koffein: 3–6 mg/kg → Kraft +5–10 %. Beta-Alanin: erhöht anaerobe Kapazität. Citrullin: NO-Synthese → Durchblutung + Muskelpump + Ausdauer.',
-    'pre_workout.subtitle': '30–45 Min. vorher',
-    'pre_workout.title': 'Vor dem Training — Leistung',
-    'prebiotic_fiber.citation.0.finding':
-        'Übersicht aus 44 RCTs: Ballaststoffmaßnahmen erhöhten Bifidobacterium beständig; die Alpha-Diversität änderte sich in den meisten Studien nicht signifikant.',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'pre_workout.subtitle': 'Für das, was du bereits nimmst',
+    'pre_workout.title': 'Meine Supplemente an Trainingstagen',
     'prebiotic_fiber.description':
-        'Täglich 5–10 g präbiotische Ballaststoffe (Inulin, FOS oder GOS) aus Nahrung oder Ergänzungen zuführen. Zur Verringerung von Magen-Darm-Nebenwirkungen mit 3–5 g/Tag beginnen und über 2 Wochen steigern.',
-    'prebiotic_fiber.duration': 'Fortlaufend',
-    'prebiotic_fiber.evidence.caveat':
-        'Erhöht Bifidobacterium/Lactobacillus, aber nicht zuverlässig die gesamte Alpha-Diversität. Hoch dosiertes FOS/GOS (≥16 g) wurde mit Bedenken zum Glukosestoffwechsel verbunden; Profile ohne Ansprechen sind häufig, Langzeitdaten begrenzt.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO ist eine klare Kontraindikation — präbiotische Fermentation verschlimmert die bakterielle Überbesiedlung. Vorsicht bei Reizdarm (FODMAP-arme Quellen); bei >10 g/Tag sind Blähungen häufig; bei Prädiabetes/Insulinresistenz hohe Dosen meiden.',
-    'prebiotic_fiber.item.0.detail': 'Für die Magen-Darm-Verträglichkeit',
-    'prebiotic_fiber.item.0.name': 'Mit 3–5 g beginnen',
-    'prebiotic_fiber.item.1.detail': 'Schrittweise steigern',
-    'prebiotic_fiber.item.1.name': 'Über 2 Wochen auf 5–10 g',
-    'prebiotic_fiber.item.2.detail': 'Zwiebel, Knoblauch, Lauch, Banane',
-    'prebiotic_fiber.item.2.name': 'Auch über Lebensmittel zuführen',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+    'prebiotic_fiber.duration': 'Nach deinem eigenen Plan',
+    'prebiotic_fiber.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
+    'prebiotic_fiber.item.0.name': 'Präbiotische Ballaststoffe',
+    'prebiotic_fiber.item.1.detail':
+        'Bevor du anfängst, etwas änderst oder aufhörst',
+    'prebiotic_fiber.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'prebiotic_fiber.item.1.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'prebiotic_fiber.rationale':
-        'Präbiotische Ballaststoffe ernähren gezielt nützliche Bakterien (Bifidobacterium, Lactobacillus); die gesamte Mikrobiomvielfalt erhöhen sie jedoch nicht zuverlässig.',
-    'prebiotic_fiber.subtitle': 'Nützliche Bakterien ernähren',
-    'prebiotic_fiber.title': 'Präbiotische Ballaststoffe (Inulin/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Eine Metaanalyse aus 23 RCTs (n=1.401): Probiotika senkten depressive Symptome (SMD −0,96; −0,64 nach Ausschluss stark verzerrter Studien); Angst −0,59.',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'prebiotic_fiber.subtitle': 'Für das, was du bereits nimmst',
+    'prebiotic_fiber.title': 'Präbiotische Ballaststoffe notieren',
     'probiotic_gut_brain.description':
-        'Mehrstamm-Probiotika mit Lactobacillus + Bifidobacterium (≥10⁹ KBE/Tag) über 4–8 Wochen können ZUSÄTZLICH zur Standardbehandlung depressive/Angstsymptome geringfügig verbessern.',
-    'probiotic_gut_brain.duration': '4–8 Wochen',
-    'probiotic_gut_brain.evidence.caveat':
-        'Der rohe Effekt ist groß, sinkt nach Verzerrungskorrektur aber um etwa 33 %; andere Metaanalysen berichten deutlich kleinere Effekte (d≈0,24). Hohe Stamm-/Dosisheterogenität + Publikationsverzerrung; nur Daten für 4–8 Wochen. Probiotika sind KEINE zugelassene Behandlung psychiatrischer Erkrankungen.',
-    'probiotic_gut_brain.evidence.safety':
-        'Immungeschwächte Menschen (Transplantation, Chemotherapie, fortgeschrittenes HIV, Intensivstation) sollten sie NICHT verwenden — Bakteriämie/Fungämie durch lebende Probiotika ist dokumentiert (CDC 2024). Endokarditisrisiko bei strukturellen Herzerkrankungen; bei Psychopharmaka ärztliche Freigabe einholen.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Mehrere Stämme',
-    'probiotic_gut_brain.item.1.detail': 'Eine ausreichende Dosis',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ KBE/Tag',
-    'probiotic_gut_brain.item.2.detail': 'ZUSÄTZLICH zur Standardbehandlung',
-    'probiotic_gut_brain.item.2.name': '4–8 Wochen',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'probiotic_gut_brain.rationale':
-        'Metaanalysen zeigen, dass Probiotika depressive/Angstsymptome mindern können; nach Korrektur von Verzerrungen schrumpft der Effekt jedoch deutlich — unterstützend, keine Behandlung.',
-    'probiotic_gut_brain.subtitle':
-        'Stimmung · kein Ersatz für eine Behandlung',
-    'probiotic_gut_brain.title': 'Probiotikum — Darm-Hirn-Achse',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'probiotic_gut_brain.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'probiotic_gut_brain.title': 'Entfernte Vorlage',
     'savings_reminder.citation.0.finding':
         'Feld-RCTs in drei Ländern: Erinnerungen erhöhten die Ersparnisse; eine zielbezogene Erinnerung war etwa doppelt so wirksam wie eine allgemeine.',
     'savings_reminder.citation.1.finding':
@@ -7932,35 +7212,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Kurze Gehpausen nach Mahlzeiten verringern den Anstieg von Blutzucker und Insulin; am stärksten ist der Effekt bei Menschen mit Stoffwechselrisiken.',
     'sitting_breaks.subtitle': 'Nach jeweils 30 Min. Sitzen · 2–5 Min. gehen',
     'sitting_breaks.title': 'Bewegungspause alle 30 Minuten',
-    'sleep.citation.0.finding':
-        'Magnesium (300–729 mg/Tag) zeigt in den meisten Schlaf-/Angststudien positive Ergebnisse; ≤100 mg reicht nicht aus.',
-    'sleep.citation.1.finding':
-        'Melatonin verkürzte die Einschlafzeit um etwa 7 Min. und verlängerte den Schlaf um etwa 8 Min.; keine Abhängigkeit festgestellt.',
     'sleep.description':
-        'Magnesium, Glycin, Apigenin (Kamille), Melatonin (kurzfristig). Empfehlungen von Matt Walker („Why We Sleep“) + Huberman.',
-    'sleep.duration': 'Bei Bedarf',
-    'sleep.evidence.caveat':
-        'Die Effekte sind statistisch, aber bescheiden; Evidenzqualität niedrig bis mittel. Bei Melatonin ist eine NIEDRIGE Dosis (0,3–1 mg) physiologisch — die 5–10 mg vieler Produkte sind NICHT wirksamer. Magnesium hilft eher bei einem ernährungsbedingten Mangel.',
-    'sleep.evidence.safety':
-        'Magnesium: Bei schwerer Niereninsuffizienz (eGFR<30) kontraindiziert; 2 Stunden Abstand zu Antibiotika. Melatonin: Ärztliche Begleitung bei Schwangerschaft/Kindern; Vorsicht bei Autoimmunerkrankungen/Gerinnungshemmern.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Magnesiumthreonat',
-    'sleep.item.0.note':
-        'Überwindet die Blut-Hirn-Schranke. Geistige Leistung + Schlaf.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigenin',
-    'sleep.item.1.note': 'Kamillenextrakt. Ein GABA-Modulator.',
-    'sleep.item.2.detail': '100–200 mg',
-    'sleep.item.2.name': 'L-Theanin',
-    'sleep.item.2.note': 'Verringert Angst, schneller einschlafen.',
-    'sleep.item.3.detail': '0,3–1 mg (NIEDRIG)',
-    'sleep.item.3.name': 'Melatonin (optional)',
-    'sleep.item.3.note':
-        'Die meisten Produkte enthalten unnötig hohe 5–10 mg. Nur bei Jetlag.',
+        'Wir haben diese Vorlage entfernt, weil sie Gesundheitsratschläge enthielt. Routinen, die du bereits erstellt hast, bleiben unverändert.',
     'sleep.rationale':
-        'Melatonin leitet Schlaf ein, senkt aber dessen Qualität — nur bei Jetlag. Die Kombination aus Magnesium + Glycin + Apigenin verbessert Schlafqualität ohne morgendliche Benommenheit.',
-    'sleep.subtitle': 'Tiefschlaf + REM-Schlaf fördern',
-    'sleep.title': 'Kombination zur Schlafoptimierung',
+        'Bei Fragen zu deiner Gesundheit wende dich an deine Arztpraxis oder Apotheke.',
+    'sleep.subtitle': 'Diese Vorlage ist nicht mehr in der Liste',
+    'sleep.title': 'Entfernte Vorlage',
     'sleep_alcohol_link.citation.0.finding':
         'Metaanalyse aus 27 Studien: Selbst niedrig dosierter Alkohol (etwa ≤3 Getränke) verkürzte REM-Latenz und REM-Dauer deutlich (Dosis-Wirkungs-Beziehung).',
     'sleep_alcohol_link.description':
@@ -8233,41 +7490,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Achtsamkeitsbasierte Techniken verringern Verlangen; den Drang wertfrei zu beobachten statt zu unterdrücken macht es leichter, bis zum Abklingen der „Welle“ durchzuhalten.',
     'urge_surfing.subtitle': 'Beobachte das Verlangen wie eine Welle',
     'urge_surfing.title': 'Urge Surfing — Verlangen bewusst wahrnehmen',
-    'vegan.citation.0.finding':
-        'B12-Mangel ist bei vegan lebenden Menschen häufig; zur Vorbeugung/Behandlung wurden täglich 50–100 µg oder wöchentlich 2000 µg empfohlen.',
     'vegan.description':
-        'Wesentliche Ergänzungen zum Ersatz von Nährstoffen tierischen Ursprungs bei veganer Ernährung.',
-    'vegan.duration': 'Fortlaufend',
-    'vegan.evidence.caveat':
-        'Bei streng veganer Ernährung ist B12-Mangel real, nicht hypothetisch; neurologische Schäden können sich über Jahre unbemerkt entwickeln (funikuläre Myelose). Cyanocobalamin ist die stabilste/am besten untersuchte Form.',
-    'vegan.evidence.safety':
-        'Aus Sicherheitssicht eine KRITISCHE Ergänzung für vegan lebende Menschen — nicht auslassen. Bei hereditärer Leber-Optikusneuropathie ist Cyanocobalamin kontraindiziert → Hydroxocobalamin verwenden.',
-    'vegan.item.0.detail': '1000 µg/Tag',
+        'Mit dieser Liste behältst du Supplemente im Blick, die du bereits nimmst. Sie ist keine Empfehlung; überspringe, was du nicht nimmst. Die Menge trägst du selbst ein.',
+    'vegan.duration': 'Nach deinem eigenen Plan',
+    'vegan.item.0.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
     'vegan.item.0.name': 'B12 (Methylcobalamin)',
-    'vegan.item.0.note':
-        'UNVERZICHTBAR. Mangel verursacht neurologische Schäden.',
-    'vegan.item.1.detail': '2000–4000 IE',
+    'vegan.item.1.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
     'vegan.item.1.name': 'D3 (aus Flechten)',
-    'vegan.item.1.note': 'Auf ein als vegan gekennzeichnetes Produkt achten.',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
     'vegan.item.2.name': 'Algen-Omega-3',
-    'vegan.item.2.note': 'Statt Fischöl. Gleiche Wirksamkeit.',
-    'vegan.item.3.detail': '18 mg (Frauen), 8 mg (Männer)',
+    'vegan.item.3.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
     'vegan.item.3.name': 'Eisen',
-    'vegan.item.3.note':
-        'Vitamin C erhöht die Aufnahme. Tee/Kaffee verringern sie.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
     'vegan.item.4.name': 'Zink',
-    'vegan.item.4.note':
-        'Phytinsäure in pflanzlichen Quellen senkt die Aufnahme.',
-    'vegan.item.5.detail': '150 µg',
+    'vegan.item.5.detail': 'Falls du es nimmst, trage deine eigene Menge ein',
     'vegan.item.5.name': 'Jod',
-    'vegan.item.5.note':
-        'Schilddrüsengesundheit. Wesentlich, wenn kein Jodsalz verwendet wird.',
+    'vegan.item.6.detail': 'Bevor du anfängst, etwas änderst oder aufhörst',
+    'vegan.item.6.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'vegan.item.6.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'vegan.rationale':
-        'EPIC-Oxford und andere Studien: B12 kommt nur aus tierischen Quellen, sein Mangel schädigt die Nerven. D3 (vegane Form aus Flechten), Omega-3 (Algen), Eisen und Zink werden aus pflanzlichen Quellen schlecht aufgenommen.',
-    'vegan.subtitle': 'Mangelzuständen vorbeugen — entscheidend',
-    'vegan.title': 'Basis-Kombination bei veganer/vegetarischer Ernährung',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'vegan.subtitle': 'Für das, was du bereits nimmst',
+    'vegan.title': 'Meine vegane/vegetarische Supplement-Liste',
     'vipassana.citation.0.finding':
         '47 RCTs: Achtsamkeitsmeditationsprogramme verbessern Angst, Depression und Schmerzen mäßig.',
     'vipassana.description':
@@ -8287,32 +7532,21 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Eine traditionelle Technik des Theravada-Buddhismus. In einem 10-tägigen Retreat erlernt, die tägliche Praxis ist jedoch für alle. Sie entwickelt Gleichmut — Reaktivität sinkt, Widerstandskraft steigt.',
     'vipassana.subtitle': 'S.N. Goenka · 45 Min. × zweimal täglich',
     'vipassana.title': 'Vipassana — traditionell',
-    'vitamin_d3.citation.0.finding':
-        '25.871 Erwachsene, 2000 IE/Tag über etwa 5 Jahre: Bei nicht nach Mangel ausgewählter Bevölkerung keine Reduktion von Krebs/schweren Herz-Kreislauf-Ereignissen.',
-    'vitamin_d3.citation.1.finding':
-        'Bei nicht nach Mangel ausgewählten Erwachsenen senkte D3 Gesamt-/Hüftfrakturen nicht (Hüfte HR 1,01).',
-    'vitamin_d3.citation.2.finding':
-        'Kalzium+D senkte bei älteren Menschen in Einrichtungen/mit Mangel Hüftfrakturen um etwa 16 %; kein Nutzen bei selbstständig Lebenden, D allein zeigte eine Tendenz zu mehr Stürzen.',
-    'vitamin_d3.citation.3.finding':
-        'Die tolerierbare Obergrenze (UL) für Erwachsene beträgt 4000 IE/Tag; ≥50.000 IE/Tag über Wochen verursachen Toxizität/Hyperkalzämie.',
     'vitamin_d3.description':
-        'Der Nutzen von Vitamin-D-Ergänzungen hängt vom Ausgangswert ab. Am sichersten: Zuerst 25-OH-D im Blut messen lassen; nur bei niedrigem Wert mit einer vernünftigen Zieldosis ausgleichen (für die meisten Erwachsenen 800–2000 IE/Tag) und nachkontrollieren. Die Idee „Alle sollten hohe Dosen nehmen“ ist nicht evidenzgestützt.',
-    'vitamin_d3.duration': 'Bei Mangel, mit Verlaufskontrolle',
-    'vitamin_d3.evidence.caveat':
-        'Große RCTs (VITAL) betrafen meist Bevölkerungsgruppen OHNE MANGEL; der Nutzen bei echtem Mangel, dunkler Haut und wenig Sonne könnte unterrepräsentiert sein. Der Frakturnutzen bestand meist mit KALZIUM und bei älteren Menschen in Einrichtungen. „Mehr ist besser“ ist FALSCH: Sehr hohe Bolusdosen ERHÖHTEN in manchen Studien Stürze/Frakturen.',
-    'vitamin_d3.evidence.safety':
-        'Die Obergrenze beträgt 4000 IE/Tag — nicht routinemäßig überschreiten; KEINE Megadosis (≥10.000 IE/Tag) ohne ärztliche Empfehlung. Vorsicht: Hyperkalzämie/Hyperparathyreoidismus/Sarkoidose/Lymphom (Überempfindlichkeit), frühere Nierensteine (Kalzium+D erhöhte das Steinrisiko um etwa 17 %), Wechselwirkung mit Thiaziden/Digoxin. Hyperkalzämiezeichen (starker Durst, Übelkeit, Verstopfung, Schwäche, Verwirrtheit) → absetzen und ärztlichen Rat einholen. Am sichersten: Zuerst 25-OH-D messen, nur bei niedrigem Wert ausgleichen.',
-    'vitamin_d3.item.0.detail': 'Blutwert',
-    'vitamin_d3.item.0.name': 'Zuerst 25-OH-D messen',
-    'vitamin_d3.item.0.note': 'Keine blinde hohe Dosis — gezielt.',
-    'vitamin_d3.item.1.detail': 'Für die meisten Erwachsenen',
-    'vitamin_d3.item.1.name': 'Bei Mangel 800–2000 IE/Tag',
-    'vitamin_d3.item.2.detail': 'Nicht überschreiten',
-    'vitamin_d3.item.2.name': 'UL 4000 IE/Tag',
+        'Mit dieser Vorlage behältst du ein Supplement im Blick, das du bereits nimmst. Sie ist keine Empfehlung, damit anzufangen. Die Menge trägst du selbst ein.',
+    'vitamin_d3.duration': 'Nach deinem eigenen Plan',
+    'vitamin_d3.item.0.detail':
+        'Falls du es nimmst, trage deine eigene Menge ein',
+    'vitamin_d3.item.0.name': 'Vitamin D3',
+    'vitamin_d3.item.1.detail':
+        'Bevor du anfängst, etwas änderst oder aufhörst',
+    'vitamin_d3.item.1.name': 'Frag in der Arztpraxis oder Apotheke nach',
+    'vitamin_d3.item.1.note':
+        'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'vitamin_d3.rationale':
-        'Bei echtem Mangel (ältere Menschen ohne Sonnenlicht) senkt eine vernünftige Dosis mit Kalzium das Hüft-/Gesamtfrakturrisiko um etwa 16 %. In der Allgemeinbevölkerung ohne Mangel zeigten routinemäßige hohe Dosen (VITAL, 2000 IE, 5 Jahre) jedoch keinen Nutzen für Krebs/Herz-Kreislauf/Frakturen.',
-    'vitamin_d3.subtitle': 'Zuerst testen, bei Mangel ausgleichen',
-    'vitamin_d3.title': 'Vitamin D (D3) — gezielt',
+        'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
+    'vitamin_d3.subtitle': 'Für das, was du bereits nimmst',
+    'vitamin_d3.title': 'Vitamin D (D3) notieren',
     'whole_life.citation.0.finding':
         'Stützt das Konzept des Wohlbefindens in mehreren Lebensbereichen — belegt aber nicht direkt die Logik einer „BALANCE zwischen 8 Bereichen“.',
     'whole_life.citation.1.finding':
@@ -9389,34 +8623,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Why We Sleep (Walker) : la lumière bleue réduit la mélatonine de 50%. Une douche chaude dilate les vaisseaux cutanés, réduit la température interne et déclenche le sommeil. Un coucher régulier stabilise le rythme circadien.',
     'evening_routine_45.subtitle': 'Hygiène du sommeil de Matt Walker',
     'evening_routine_45.title': 'Routine du soir — préparation au sommeil',
-    'evening_stack.citation.0.finding':
-        '15 essais randomisés (n=873) : l’ashwagandha réduisait significativement l’anxiété (HAM-A −3,52), le stress perçu (PSS −4,88) et le cortisol.',
-    'evening_stack.citation.1.finding':
-        'Essai randomisé (n=64, 60 jours) : 2×300 mg de KSM-66 réduisaient significativement stress et cortisol.',
     'evening_stack.description':
-        'Magnésium, glycine et ashwagandha facultative. Soutient stress et sommeil, augmente le sommeil paradoxal et profond.',
-    'evening_stack.duration': 'En continu',
-    'evening_stack.evidence.caveat':
-        'Études de 8 à 12 semaines chez des adultes stressés mais sains, non généralisables à l’anxiété clinique. Financement industriel fréquent ; qualité des preuves modérée.',
-    'evening_stack.evidence.safety':
-        'Prudence avec maladie auto-immune (polyarthrite, lupus, SEP), grossesse et traitement thyroïdien (suivi TSH). Rare toxicité hépatique idiosyncrasique : arrêter immédiatement en cas de jaunisse ou d’ALT/AST élevées. Avec sédatif ou immunosuppresseur, accord médical.',
-    'evening_stack.item.0.detail': '300 à 400 mg',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+    'evening_stack.duration': 'Selon votre propre planning',
+    'evening_stack.item.0.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'evening_stack.item.0.name': 'Glycinate de magnésium',
-    'evening_stack.item.0.note': '30 min avant le coucher.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'evening_stack.item.1.name': 'Glycine',
-    'evening_stack.item.1.note': 'Poudre dans l’eau, pour le sommeil profond.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Stress et cortisol. Pause nécessaire après 8 semaines.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-théanine (facultatif)',
-    'evening_stack.item.3.note': 'Apaise l’anxiété. Pour les jours stressants.',
+    'evening_stack.item.2.detail':
+        'Si vous en prenez, notez votre propre quantité',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail':
+        'Si vous en prenez, notez votre propre quantité',
+    'evening_stack.item.3.name': 'L-théanine',
+    'evening_stack.item.4.detail':
+        'Avant de commencer, de changer ou d’arrêter',
+    'evening_stack.item.4.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'evening_stack.item.4.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'evening_stack.rationale':
-        'Glycinate de magnésium : soutient les récepteurs GABA. Glycine : réduit la température corporelle et améliore le sommeil. Ashwagandha : réduit le cortisol (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '30 à 60 min avant le coucher',
-    'evening_stack.title': 'Compléments du soir — sommeil et récupération',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'evening_stack.subtitle': 'Pour ce que vous prenez déjà',
+    'evening_stack.title': 'Mes compléments du soir',
     'exam_prep_30.citation.0.finding':
         'Dans une revue de dix techniques, pratique distribuée et tests de récupération étaient les deux mieux classés. Ce plan les associe.',
     'exam_prep_30.description':
@@ -9554,33 +8785,27 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Recherche sur le flux (Csikszentmihalyi) : un minuteur peut interrompre le flux. Pour créer ou programmer, le Pomodoro classique est contre-productif. Le cycle naturel est plus efficace.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flexible',
     'flowmodoro.title': 'Flowmodoro — préserver le flux',
-    'foundational.citation.0.finding':
-        'La D3 quotidienne à 400–1 200 UI réduit le risque d’infection respiratoire, mieux qu’une dose massive.',
-    'foundational.citation.1.finding':
-        '38 essais randomisés (n=149051) : les oméga-3 réduisaient le décès cardiovasculaire (RR 0,93) et l’infarctus non mortel (0,87), mais augmentaient la fibrillation atriale (1,26).',
     'foundational.description':
-        'Trois compléments essentiels : 80% de la population présente une carence. Peu d’effets indésirables, niveau de preuve élevé.',
-    'foundational.duration': 'En continu',
-    'foundational.evidence.caveat':
-        'Le bénéfice est clair en cas de carence en vitamine D (<75 nmol/L), marginal avec un taux suffisant. Le bénéfice cardiovasculaire des oméga-3 est surtout marqué à haut risque et incertain chez les personnes saines à faible risque.',
-    'foundational.evidence.safety':
-        'D3 : prudence avec hypercalcémie, sarcoïdose ou hyperparathyroïdie ; pas plus de 4 000 UI/jour en automédication. Oméga-3 : au-delà de 3 g/jour, risque hémorragique avec fibrillation atriale et anticoagulants.',
-    'foundational.item.0.detail': '2 000 à 4 000 UI/jour',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+    'foundational.duration': 'Selon votre propre planning',
+    'foundational.item.0.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'foundational.item.0.name': 'Vitamine D3',
-    'foundational.item.0.note':
-        'Prendre avec des lipides car liposoluble. Association avec K2 pour une meilleure absorption.',
-    'foundational.item.1.detail': '300 à 400 mg/soir',
+    'foundational.item.1.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'foundational.item.1.name': 'Glycinate de magnésium',
-    'foundational.item.1.note':
-        'Glycinate pour le sommeil, citrate pour la digestion, malate pour l’énergie.',
-    'foundational.item.2.detail': '2 à 3 g/jour',
+    'foundational.item.2.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'foundational.item.2.name': 'Oméga-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Au moins 1 g d’EPA et 0,5 g de DHA. Forme triglycéride ou réestérifiée.',
+    'foundational.item.3.detail': 'Avant de commencer, de changer ou d’arrêter',
+    'foundational.item.3.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'foundational.item.3.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'foundational.rationale':
-        'D3 : latitudes nordiques et travail de bureau réduisent le soleil. Norme clinique de 40 à 80 ng/mL, la plupart sous 20. Magnésium : sols agricoles appauvris, carence fréquente. Oméga-3 : anti-inflammatoires, protection cardiaque et preuves solides.',
-    'foundational.subtitle': 'D3 · Magnésium · Oméga-3 — un point de départ',
-    'foundational.title': 'Compléments de base — pour la plupart des personnes',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'foundational.subtitle': 'Pour ce que vous prenez déjà',
+    'foundational.title': 'Ma liste de compléments',
     'full_body_3x.citation.0.finding':
         'Trois jours corps entier sollicitent chaque groupe trois fois par semaine, largement au-dessus de la recommandation ACSM d’au moins deux fois.',
     'full_body_3x.description':
@@ -9628,36 +8853,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness) : 6 semaines de pratique augmentent le bonheur de 25%. Études de Robert Emmons à UC Davis : diminution clinique de la dépression et de l’anxiété.',
     'gratitude_3.subtitle': 'Classique · 5 minutes · étayée par la recherche',
     'gratitude_3.title': 'Pratique des 3 gratitudes',
-    'immunity.citation.0.finding':
-        'Revue systématique confirmant l’effet des compléments de micronutriments sur le risque d’infection respiratoire.',
     'immunity.description':
-        'Vitamine C, zinc, D3, quercétine et sureau. Au début d’un rhume ou pendant la saison froide.',
-    'immunity.duration': 'Saisonnier',
-    'immunity.evidence.caveat':
-        'Les méta-analyses retrouvent une réduction de 1 à 2 jours du rhume par le zinc, avec qualité variable. La dose en pastilles diffère de celle des compléments.',
-    'immunity.evidence.safety':
-        'Plus de 40 mg/jour de zinc au long cours peut provoquer carence en cuivre et neuropathie. Chélation avec antibiotiques ou fer : espacer de 2 heures. Prendre avec un repas pour éviter les nausées.',
-    'immunity.item.0.detail': '1 000 à 2 000 mg',
-    'immunity.item.0.name': 'Vitamine C',
-    'immunity.item.0.note':
-        'Mieux en doses fractionnées. Pendant la maladie : 500 mg toutes les 4 heures.',
-    'immunity.item.1.detail': '15 à 30 mg',
-    'immunity.item.1.name': 'Zinc',
-    'immunity.item.1.note':
-        'Équilibrer avec le cuivre (15:1). Mieux absorbé à jeun.',
-    'immunity.item.2.detail': '5 000 UI',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'L’optimum pour l’immunité est de 50 à 80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Quercétine',
-    'immunity.item.3.note': 'Synergie avec la vitamine C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Sureau (facultatif)',
-    'immunity.item.4.note': 'Aux premiers signes de rhume.',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'immunity.rationale':
-        'Méta-analyses Cochrane : la vitamine C réduit la durée, le zinc agit dans les 24 premières heures et la D3 diminue les infections virales. Quercétine : ionophore du zinc, qu’elle transporte dans la cellule.',
-    'immunity.subtitle': 'Protection contre les rhumes et les virus',
-    'immunity.title': 'Compléments pour l’immunité',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'immunity.subtitle': 'Ce modèle n’est plus dans la liste',
+    'immunity.title': 'Modèle supprimé',
     'interleaving.citation.0.finding':
         '59 études, 238 effets : l’étude entrelacée offre un bénéfice global modéré (g=0,42), surtout pour distinguer des catégories similaires.',
     'interleaving.citation.1.finding':
@@ -9753,7 +8954,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Protéines 25%',
     'keto.item.2.detail': 'Légumes-feuilles verts uniquement',
     'keto.item.2.name': 'Glucides 5%',
-    'keto.item.3.detail': 'Na 5 g, K 3 g, Mg 400 mg/jour',
+    'keto.item.3.detail': 'Sodium, potassium et magnésium issus des aliments',
     'keto.item.3.name': 'Électrolytes',
     'keto.item.4.detail': 'Sucre, pain, pâtes et fruits',
     'keto.item.4.name': 'Interdits',
@@ -9785,37 +8986,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Des dépenses prévues plus faibles peuvent réduire le montant cible du portefeuille. Un départ à la retraite dans 10 à 15 ans est un scénario illustratif, pas un résultat assuré ; les résultats dépendent des dépenses, de l’épargne et de rendements incertains.',
     'lean_fire.subtitle': 'Minimalisme · besoins réduits',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 essais randomisés : les oméga-3 réduisaient les décès cardiovasculaires, infarctus non mortels et événements cardiovasculaires majeurs.',
-    'longevity.citation.1.finding':
-        'La D3 quotidienne réduit le risque d’infection respiratoire et les symptômes dépressifs.',
     'longevity.description':
-        'NMN, resvératrol, oméga-3, K2 et CoQ10. Consensus actuel de la recherche antivieillissement. Une association coûteuse, au niveau de preuve modéré à élevé.',
-    'longevity.duration': 'En continu',
-    'longevity.evidence.caveat':
-        'Les composantes les mieux étayées sont les oméga-3 et la D3. Les preuves humaines sur NMN et resvératrol sont faibles ou préliminaires. Le bénéfice cardiovasculaire reste incertain chez les personnes saines à faible risque ; aucun essai direct sur la synergie.',
-    'longevity.evidence.safety':
-        'Oméga-3 >3 g/jour : risque de fibrillation atriale. D3 à surveiller dans les maladies granulomateuses. Sous anticoagulants, demander un avis médical.',
-    'longevity.item.0.detail': '500 à 1 000 mg/matin',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note':
-        'La forme sublinguale est mieux absorbée. Coûteux.',
-    'longevity.item.1.detail': '500 mg/matin',
-    'longevity.item.1.name': 'Resvératrol',
-    'longevity.item.1.note': 'Synergie avec le NMN. Prendre avec des lipides.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Oméga-3 (dose élevée)',
-    'longevity.item.2.note': 'Au moins 2 g d’EPA+DHA.',
-    'longevity.item.3.detail': '180 µg',
-    'longevity.item.3.name': 'Vitamine K2 (MK-7)',
-    'longevity.item.3.note': 'D3 et K2 ensemble pour la gestion du calcium.',
-    'longevity.item.4.detail': '100 à 200 mg',
-    'longevity.item.4.name': 'CoQ10 (ubiquinol)',
-    'longevity.item.4.note': 'La forme ubiquinol convient mieux après 40 ans.',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'longevity.rationale':
-        'NMN : précurseur du NAD+, qui diminue avec l’âge. Resvératrol : activateur des sirtuines. CoQ10 : santé mitochondriale. Livre Lifespan de Sinclair et protocole Blueprint de Bryan Johnson.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Compléments de longévité',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'longevity.subtitle': 'Ce modèle n’est plus dans la liste',
+    'longevity.title': 'Modèle supprimé',
     'loving_kindness.citation.0.finding':
         '24 études (n=1759) : la pratique de bienveillance augmente modérément les émotions positives.',
     'loving_kindness.description':
@@ -9863,32 +9039,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle':
         'Récupération adaptée au cycle · accessoire connecté',
     'luteal_hrv_rest.title': 'Repos guidé par la VFC en phase lutéale',
-    'magnesium.citation.0.finding':
-        '3 essais/151 personnes âgées : endormissement raccourci d’environ 17 min, mais preuves faibles à très faibles et littérature insuffisante.',
-    'magnesium.citation.1.finding':
-        '11 essais/735 personnes : dans la population générale ou âgée, un bénéfice significatif contre les crampes musculaires est improbable.',
-    'magnesium.citation.2.finding':
-        'Essai en double aveugle : réponse de 70,6% à l’oxyde de magnésium contre 25% au placebo dans la constipation chronique.',
-    'magnesium.citation.3.finding':
-        'La limite supérieure des compléments de magnésium est 350 mg/jour. Risque toxique en cas d’insuffisance rénale.',
     'magnesium.description':
-        'Le magnésium aide modérément dans certaines situations, sans « miracle ». Son effet le plus constant concerne la constipation avec l’oxyde. Petit bénéfice d’endormissement d’environ 17 min, de faible qualité. Bénéfice significatif improbable sur les crampes. Citrate et glycinate sont mieux absorbés que l’oxyde.',
-    'magnesium.duration': 'Selon l’indication',
-    'magnesium.evidence.caveat':
-        'Le bénéfice dépend de l’indication, surtout la constipation. Pour le sommeil ou les crampes, les preuves sont faibles ou mitigées. Ce n’est pas un élixir général sans diagnostic : évaluez le taux et la justification. L’oxyde est mal absorbé, d’où son effet laxatif ; citrate et glycinate le sont mieux.',
-    'magnesium.evidence.safety':
-        'La limite des compléments est de 350 mg/jour de magnésium élémentaire, hors alimentation. La diarrhée est l’effet indésirable le plus fréquent. En cas d’INSUFFISANCE RÉNALE ou de maladie rénale chronique, l’accumulation peut provoquer une hypermagnésémie mortelle : hypotension, faiblesse, dépression respiratoire, arrêt cardiaque. Ce groupe ne doit PAS en prendre sans suivi médical. Espacez d’au moins 2 heures avec tétracyclines/quinolones, bisphosphonates et traitement thyroïdien.',
-    'magnesium.item.0.detail': 'L’oxyde est mal absorbé',
-    'magnesium.item.0.name': 'Forme : citrate/glycinate',
-    'magnesium.item.1.detail': 'Ne pas dépasser',
-    'magnesium.item.1.name': 'Limite des compléments : 350 mg/jour',
-    'magnesium.item.2.detail': 'Supervision médicale essentielle',
-    'magnesium.item.2.name': 'Ne pas utiliser avec une maladie rénale',
-    'magnesium.item.2.note': 'Risque d’hypermagnésémie.',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+    'magnesium.duration': 'Selon votre propre planning',
+    'magnesium.item.0.detail': 'Si vous en prenez, notez votre propre quantité',
+    'magnesium.item.0.name': 'Magnésium',
+    'magnesium.item.1.detail': 'Avant de commencer, de changer ou d’arrêter',
+    'magnesium.item.1.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'magnesium.item.1.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'magnesium.rationale':
-        'Constipation : l’oxyde de magnésium dépasse nettement le placebo, réponse d’environ 71% contre 25%. Sommeil : endormissement raccourci d’environ 17 min, preuves faibles. Crampes : Cochrane juge un bénéfice significatif improbable. Prévention de la migraine : probablement efficace (Grade C).',
-    'magnesium.subtitle': 'Constipation/sommeil · preuves mitigées à modérées',
-    'magnesium.title': 'Complément de magnésium',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'magnesium.subtitle': 'Pour ce que vous prenez déjà',
+    'magnesium.title': 'Suivi du magnésium',
     'maintain_diet.citation.0.finding':
         '49 essais randomisés : environ 1,6 g/kg de protéines suffit pour le muscle et la force, sans bénéfice supplémentaire au-delà.',
     'maintain_diet.description':
@@ -9939,26 +9103,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Étude PREDIMED (n=7447) : réduction de 30% des infarctus. Lancet 2021 : risque d’Alzheimer inférieur de 33%. Les preuves cliniques les plus fortes parmi les régimes de longévité.',
     'mediterranean.subtitle': 'Étayé cliniquement · cœur et longévité',
     'mediterranean.title': 'Régime méditerranéen',
-    'menstrual_iron.citation.0.finding':
-        'Méta-analyse de 22 essais randomisés : le fer améliorait significativement le VO2max et la performance sous-maximale chez les femmes en âge de procréer, surtout carencées.',
     'menstrual_iron.description':
-        'Mesurez la ferritine sanguine une fois par an. Si le seuil sportif <30 ng/mL s’applique, envisagez un complément sous suivi médical ; le seuil clinique général WHO est 15 ng/mL. Prendre avec vitamine C, loin du thé et du café.',
-    'menstrual_iron.duration': 'Contrôle annuel',
-    'menstrual_iron.evidence.caveat':
-        'Le seuil ferritine <30 ng/mL vient des sportifs ; le seuil général WHO est 15 ng/mL. Sans diagnostic et accord clinique, une forte dose ≥100 mg de fer élémentaire n’est pas sûre ; limite supérieure de 45 mg.',
-    'menstrual_iron.evidence.safety':
-        'Avec des antécédents d’hémochromatose ou d’hémoglobinopathie, ne PAS utiliser. Une forte dose autonome peut masquer ou aggraver l’hémochromatose. Un accord médical est essentiel pour tout complément de fer.',
-    'menstrual_iron.item.0.detail': 'Mesurer par prise de sang',
-    'menstrual_iron.item.0.name': 'Ferritine annuelle',
-    'menstrual_iron.item.1.detail': 'Avec vitamine C, loin du thé et du café',
-    'menstrual_iron.item.1.name': 'Améliorer l’absorption',
-    'menstrual_iron.item.2.detail': 'Adapter la dose au résultat sanguin',
-    'menstrual_iron.item.2.name': 'Suivi médical',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'menstrual_iron.rationale':
-        'La carence en fer réduit l’endurance et l’énergie des femmes en âge de procréer. Les femmes carencées bénéficient le plus des compléments.',
-    'menstrual_iron.subtitle':
-        'Surveiller la ferritine · énergie et performance',
-    'menstrual_iron.title': 'Suivi du fer menstruel',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'menstrual_iron.subtitle': 'Ce modèle n’est plus dans la liste',
+    'menstrual_iron.title': 'Modèle supprimé',
     'mict_cardio.citation.0.finding':
         '25 études : MICT et HIIT ont des effets similaires sur la qualité de vie et la santé mentale ; adhésion supérieure à 70% dans les deux.',
     'mict_cardio.citation.1.finding':
@@ -10103,34 +9253,31 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Les routines intensives comme Miracle Morning sont abandonnées par environ 80% des personnes après 2 semaines. Celle-ci dure au maximum 60 minutes, reste durable et couvre les principaux bénéfices.',
     'morning_routine_60.subtitle': 'Pratique · durable',
     'morning_routine_60.title': 'Routine du matin — minimaliste, 60 min',
-    'morning_stack.citation.0.finding':
-        '23 essais randomisés (487 personnes) : 3 à 5 g/jour de créatine avec renforcement augmentaient la force du haut du corps d’environ 4,4 kg et celle du bas de 11,4 kg, sans phase de charge.',
     'morning_stack.description':
-        'Vitamine D, complexe B, créatine et rhodiole facultative. Avant ou avec le café.',
-    'morning_stack.duration': 'En continu',
-    'morning_stack.evidence.caveat':
-        'La créatine est la composante la mieux étayée ; complexe B et rhodiole le sont moins. Les données féminines sont limitées à 2 études et 40 femmes, donc l’effet reste incertain. Une rétention d’eau de 0,5 à 1 kg les premières semaines est normale.',
-    'morning_stack.evidence.safety':
-        'Ne pas utiliser avec une maladie ou insuffisance rénale chronique sans avis médical. La créatine peut accroître la créatinine sanguine : un artefact de laboratoire, pas une véritable lésion rénale.',
-    'morning_stack.item.0.detail': '4 000 UI',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+    'morning_stack.duration': 'Selon votre propre planning',
+    'morning_stack.item.0.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'morning_stack.item.0.name': 'Vitamine D3',
-    'morning_stack.item.0.note': 'Avec les lipides du petit-déjeuner.',
-    'morning_stack.item.1.detail': '1 gélule',
+    'morning_stack.item.1.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'morning_stack.item.1.name': 'Complexe B',
-    'morning_stack.item.1.note':
-        'Priorité à B12, B6 et folates. Formes méthylées préférables.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'morning_stack.item.2.name': 'Créatine monohydrate',
-    'morning_stack.item.2.note':
-        'Mélanger dans du lait ou de l’eau. Sans phase de charge.',
-    'morning_stack.item.3.detail': '200 à 400 mg',
-    'morning_stack.item.3.name': 'Rhodiole (facultatif)',
-    'morning_stack.item.3.note':
-        'Un adaptogène pour le stress et la concentration. Plus efficace à jeun.',
+    'morning_stack.item.3.detail':
+        'Si vous en prenez, notez votre propre quantité',
+    'morning_stack.item.3.name': 'Rhodiole',
+    'morning_stack.item.4.detail':
+        'Avant de commencer, de changer ou d’arrêter',
+    'morning_stack.item.4.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'morning_stack.item.4.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'morning_stack.rationale':
-        'Les vitamines B sont des cofacteurs du métabolisme énergétique. La prise matinale est plus efficace, pas pour dormir le soir. La créatine est équivalente matin ou soir, mais facile à intégrer le matin.',
-    'morning_stack.subtitle': '1 heure après le réveil',
-    'morning_stack.title': 'Compléments du matin — énergie et concentration',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'morning_stack.subtitle': 'Pour ce que vous prenez déjà',
+    'morning_stack.title': 'Mes compléments du matin',
     'morning_sunlight.citation.0.finding':
         'Une lumière vive le matin a augmenté de plus de 50% la réponse de cortisol au réveil. La même intensité l’après-midi n’a eu aucun effet.',
     'morning_sunlight.citation.1.finding':
@@ -10189,33 +9336,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Créé par Andy Grove chez Intel et introduit chez Google par John Doerr. Désormais une référence technologique. Un équilibre entre vision et mesure, applicable aussi à la vie personnelle.',
     'okr.subtitle': 'Google · John Doerr · cycle de 3 mois',
     'okr.title': 'OKR (objectifs et résultats clés)',
-    'omega3.citation.0.finding':
-        '90 essais/72598 personnes : baisse des triglycérides selon la dose, significative au-delà de 2 g/jour. Le DHA tend à augmenter le LDL.',
-    'omega3.citation.1.finding':
-        'Chez les patients à haut risque et triglycérides élevés, 4 g/jour d’EPA pur réduisaient les événements cardiovasculaires majeurs de 25%, mais le placebo à l’huile minérale est débattu.',
-    'omega3.citation.2.finding':
-        'EPA+DHA à forte dose de 4 g/jour : aucun bénéfice cardiovasculaire, résultat neutre, et risque de fibrillation atriale accru.',
-    'omega3.citation.3.finding':
-        'Les oméga-3 augmentent le risque de fibrillation atriale ; au-delà de 1 g/jour, hausse d’environ 49%.',
     'omega3.description':
-        'L’effet des oméga-3 sur les triglycérides est solide et dépend de la dose : significatif au-delà de 2 g/jour, environ 20 à 30% à 4 g/jour. La protection cardiovasculaire générale est mitigée : REDUCE-IT positif avec placebo débattu, STRENGTH/VITAL neutres. Sans triglycérides élevés, deux portions de poisson gras par semaine conviennent mieux à la plupart.',
-    'omega3.duration': 'En continu',
-    'omega3.evidence.caveat':
-        'Les preuves diffèrent fortement selon le résultat : SOLIDES pour les triglycérides, CONTRADICTOIRES pour la protection cardiovasculaire générale, reposant surtout sur REDUCE-IT, une étude débattue. L’EPA pur sur ordonnance, icosapent éthyl, n’est pas une gélule de magasin. Les fortes doses concentrent bénéfices et risques de fibrillation atriale et de saignement.',
-    'omega3.evidence.safety':
-        'Sans ordonnance, ≤1 à 2 g/jour d’EPA+DHA est généralement raisonnable ; 3 à 4 g uniquement sous suivi médical. Prudence ou évitement avec antécédent de fibrillation atriale (risque multiplié par environ 1,5 à forte dose), warfarine/AOD/aspirine, avant chirurgie (saignement, arrêt environ 7 jours avant conseillé), LDL élevé (les produits riches en DHA peuvent l’accroître) ou allergie au poisson. Préférez un contrôle tiers de pureté/fraîcheur ; l’huile rance est pro-oxydante.',
-    'omega3.item.0.detail': 'Fortes doses avec un médecin',
-    'omega3.item.0.name': 'Sans ordonnance : ≤1 à 2 g/jour d’EPA+DHA',
-    'omega3.item.1.detail': 'Arrêter environ 7 jours avant chirurgie',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+    'omega3.duration': 'Selon votre propre planning',
+    'omega3.item.0.detail': 'Si vous en prenez, notez votre propre quantité',
+    'omega3.item.0.name': 'Oméga-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Avant de commencer, de changer ou d’arrêter',
     'omega3.item.1.name':
-        'Prudence avec fibrillation atriale et anticoagulants',
-    'omega3.item.2.detail': 'Testé par un tiers',
-    'omega3.item.2.name': 'Un produit de qualité',
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'omega3.item.1.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'omega3.rationale':
-        'La baisse des triglycérides est le bénéfice le mieux démontré, par une méta-analyse de 90 essais. Protection cardiovasculaire générale contradictoire : EPA pur à forte dose (REDUCE-IT), baisse de 25%, mais placebo à l’huile minérale pouvant gonfler l’effet. EPA+DHA (STRENGTH/VITAL) neutres.',
-    'omega3.subtitle':
-        'Preuves solides pour les triglycérides · mitigées pour la santé cardiovasculaire globale',
-    'omega3.title': 'Oméga-3 (EPA+DHA)',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'omega3.subtitle': 'Pour ce que vous prenez déjà',
+    'omega3.title': 'Suivi des oméga-3',
     'pay_yourself_first.citation.0.finding':
         '« Save More Tomorrow » : une augmentation automatique progressive a fait passer le taux d’épargne moyen de 3,5% à 13,6% en 40 mois.',
     'pay_yourself_first.citation.1.finding':
@@ -10292,91 +9426,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'Protection musculaire et osseuse · 2 à 3×/semaine',
     'perimenopause_resistance.title': 'Renforcement en périménopause',
-    'period_ginger.citation.0.finding':
-        'Méta-analyse de 4 essais : 750 à 2 000 mg/jour de gingembre les 3 à 4 premiers jours diminuaient significativement la douleur (RR -1,85 ; IC 95% -2,87, -0,84).',
     'period_ginger.description':
-        'Pour la dysménorrhée : pendant les 3 à 4 premiers jours des règles, éventuellement dès 1 à 2 jours avant, prendre 750 à 2 000 mg/jour de poudre de gingembre en doses divisées, par exemple 250–500 mg ×3. Habitude de complément déclenchée uniquement lors des cycles douloureux.',
-    'period_ginger.duration': '3 à 4 premiers jours des règles',
-    'period_ginger.evidence.caveat':
-        'Les études sont petites et surtout iraniennes. Les préparations non standardisées peuvent avoir des effets différents. L’effet est modéré : alternative possible aux AINS, sans garantie.',
-    'period_ginger.evidence.safety':
-        'Le gingembre à forte dose peut irriter l’estomac et interagir avec les anticoagulants, dont la warfarine. Consultez en cas de trouble hémorragique, avant chirurgie ou sous anticoagulant. Évitez les fortes doses pendant la grossesse. Une douleur menstruelle sévère ou progressive nécessite un examen gynécologique.',
-    'period_ginger.item.0.detail': 'Dose fractionnée (250–500 mg ×3)',
-    'period_ginger.item.0.name': '750 à 2 000 mg/jour',
-    'period_ginger.item.1.detail': 'Commencer éventuellement 1 à 2 jours avant',
-    'period_ginger.item.1.name': 'Les 3 à 4 premiers jours',
-    'period_ginger.item.2.detail': 'Une habitude déclenchée',
-    'period_ginger.item.2.name': 'Uniquement sur un cycle douloureux',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'period_ginger.rationale':
-        'Méta-analyse de 4 essais avec placebo : 750 à 2 000 mg/jour de gingembre les 3 à 4 premiers jours du cycle diminuaient significativement la douleur. Mécanisme : inhibition des prostaglandines/leucotriènes (COX). Dans certaines études, efficacité proche de l’ibuprofène ou de l’acide méfénamique.',
-    'period_ginger.subtitle': '3 à 4 premiers jours · 750 à 2 000 mg',
-    'period_ginger.title': 'Gingembre pour la dysménorrhée',
-    'period_heat_therapy.citation.0.finding':
-        'Méta-analyse de 6 essais randomisés : la chaleur a réduit les douleurs menstruelles par rapport au placebo et aux antalgiques.',
-    'period_heat_therapy.citation.1.finding':
-        'Une chaleur locale faible et continue, environ 12 h/jour, était aussi efficace que 400 mg d’ibuprofène pour la dysménorrhée primaire.',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'period_ginger.subtitle': 'Ce modèle n’est plus dans la liste',
+    'period_ginger.title': 'Modèle supprimé',
     'period_heat_therapy.description':
-        'Pendant les douleurs menstruelles, appliquez une chaleur locale d’environ 40 °C sur le bas-ventre ou le dos : bouillotte, bande ou coussin chauffant, 8 à 12 heures par jour, surtout les 1 à 2 premiers jours au pic de douleur. Suivez-la comme habitude liée au cycle.',
-    'period_heat_therapy.duration': 'Pendant les règles',
-    'period_heat_therapy.evidence.caveat':
-        'La méta-analyse contient peu d’études, de qualité variable. L’effet dure généralement seulement pendant l’application.',
-    'period_heat_therapy.evidence.safety':
-        'Pour éviter les brûlures, placez un tissu fin entre la peau et la chaleur et ne dormez pas avec une chaleur élevée. Si chaque mois la douleur résiste à la chaleur ou aux médicaments, ou en cas de douleur pelvienne hors règles, de saignement anormal ou de douleur forte nouvelle, consultez un médecin ou gynécologue pour rechercher une cause secondaire, comme l’endométriose.',
-    'period_heat_therapy.item.0.detail': 'Bas-ventre/dos, sur un tissu fin',
-    'period_heat_therapy.item.0.name': 'Chaleur locale à environ 40 °C',
-    'period_heat_therapy.item.1.detail': 'Quand la douleur est la plus forte',
-    'period_heat_therapy.item.1.name': 'Privilégier les 1 à 2 premiers jours',
-    'period_heat_therapy.item.2.detail': 'Marquer les jours douloureux',
-    'period_heat_therapy.item.2.name': 'Relier au cycle',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'period_heat_therapy.rationale':
-        'La chaleur locale réduit significativement la douleur de dysménorrhée primaire face au placebo. Dans les essais, son effet égalait l’ibuprofène et dépassait le paracétamol. Une option sans médicament avec très peu d’effets indésirables.',
-    'period_heat_therapy.subtitle':
-        'Dysménorrhée · aussi efficace que l’ibuprofène',
-    'period_heat_therapy.title':
-        'Chaleur locale pour les douleurs menstruelles',
-    'period_omega3.citation.0.finding':
-        'Revue de 12 études (n=881) : les oméga-3 réduisaient la douleur (Cohen d -1,02) ; 86% des études mesurant les antalgiques rapportaient une réduction.',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'period_heat_therapy.subtitle': 'Ce modèle n’est plus dans la liste',
+    'period_heat_therapy.title': 'Modèle supprimé',
     'period_omega3.description':
-        'Approche anti-inflammatoire à long terme : pendant 2 à 3 mois, alimentation riche en EPA+DHA ou huile de poisson, 300 à 1 800 mg/jour d’oméga-3 à longue chaîne dans les études. Associez-la à une habitude alimentaire hebdomadaire continue, pas au cycle. Suivez l’effet avec un journal mensuel des douleurs et antalgiques.',
-    'period_omega3.duration': '2 à 3 mois (en continu)',
-    'period_omega3.evidence.caveat':
-        'La plupart des études sont de qualité « neutre » et certaines sont des comparaisons avant-après sans placebo ni témoin. L’effet peut être gonflé. Il est attendu sur des semaines ou mois, pas en quelques jours ; ce n’est pas adapté à la douleur aiguë.',
-    'period_omega3.evidence.safety':
-        'L’huile de poisson à forte dose peut prolonger le saignement et interagir avec les anticoagulants. Consultez en cas de trouble hémorragique, avant une chirurgie ou sous fluidifiant du sang. Une dysménorrhée sévère, progressive ou nouvelle nécessite un examen gynécologique pour rechercher des causes secondaires.',
-    'period_omega3.item.0.detail': 'Huile de poisson ou poisson gras',
-    'period_omega3.item.0.name': '300 à 1 800 mg/jour d’EPA+DHA',
-    'period_omega3.item.1.detail':
-        'Associer à l’alimentation hebdomadaire, pas au cycle',
-    'period_omega3.item.1.name': '2 à 3 mois en continu',
-    'period_omega3.item.1.note':
-        'L’effet prend des semaines ou mois ; pas pour la douleur aiguë.',
-    'period_omega3.item.2.detail': 'Suivre douleurs et antalgiques',
-    'period_omega3.item.2.name': 'Journal mensuel',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'period_omega3.rationale':
-        'Méta-analyse de 12 études (n=881) : 2 à 3 mois d’oméga-3 ont réduit la dysménorrhée (d=-1,02) et les besoins d’antalgiques dans 86% des études. Mécanisme : équilibre anti-inflammatoire des eicosanoïdes. Note TRANSPARENTE : 83% des études sont de qualité « neutre » ; l’effet peut être surestimé.',
-    'period_omega3.subtitle': 'Anti-inflammatoire · 2 à 3 mois',
-    'period_omega3.title': 'Oméga-3 pour la dysménorrhée',
-    'period_zinc.citation.0.finding':
-        'Méta-analyse de 6 essais, n=739 : douleur significativement réduite (Hedges g -1,54 ; IC 95% -2,27, -0,81). Au moins 8 semaines apportent plus de bénéfice.',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'period_omega3.subtitle': 'Ce modèle n’est plus dans la liste',
+    'period_omega3.title': 'Modèle supprimé',
     'period_zinc.description':
-        'Pour la dysménorrhée, option complémentaire ou alternative : environ 7 à 50 mg/jour de zinc élémentaire, par exemple gluconate, pendant au moins 8 semaines. Idéalement régulièrement avant et au début des règles. Suivez l’effet avec un score de douleur par cycle.',
-    'period_zinc.duration': '≥8 semaines',
-    'period_zinc.evidence.caveat':
-        'Un signal de biais de publication, avec diagramme en entonnoir asymétrique, peut gonfler l’effet. Les études sont surtout petites. Preuves moins établies que pour le gingembre : option secondaire.',
-    'period_zinc.evidence.safety':
-        'Le zinc à forte dose prolongée >40 mg/jour peut entraîner carence en cuivre et immunodépression. La limite générale est de 40 mg/jour de zinc élémentaire. Consultez avant toute forte dose continue. Une douleur menstruelle sévère nécessite un examen gynécologique.',
-    'period_zinc.item.0.detail': 'Ex. : gluconate de zinc',
-    'period_zinc.item.0.name': 'Environ 7 à 50 mg de zinc élémentaire',
-    'period_zinc.item.1.detail': 'Avant les règles et les premiers jours',
-    'period_zinc.item.1.name': 'Régulièrement pendant ≥8 semaines',
-    'period_zinc.item.1.note':
-        'L’effet est cumulatif : ne l’attendez pas sur un seul cycle.',
-    'period_zinc.item.2.detail': 'Ne pas dépasser : carence en cuivre',
-    'period_zinc.item.2.name': 'Limite supérieure : 40 mg/jour',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'period_zinc.rationale':
-        'Méta-analyse de 6 essais (n=739) : le zinc réduisait significativement la douleur ; même environ 7 mg/jour peut agir et au moins 8 semaines améliorent le résultat. Preuves moins établies que pour le gingembre : option secondaire.',
-    'period_zinc.subtitle': 'Option secondaire · ≥8 semaines',
-    'period_zinc.title': 'Zinc pour la dysménorrhée',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'period_zinc.subtitle': 'Ce modèle n’est plus dans la liste',
+    'period_zinc.title': 'Modèle supprimé',
     'physiological_sigh.citation.0.finding':
         '5 min/jour de soupirs cycliques ou physiologiques ont mieux amélioré l’humeur et le calme que la méditation de pleine conscience (essai randomisé, n=114).',
     'physiological_sigh.description':
@@ -10402,12 +9475,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 études (2,23 millions de personnes) : une alimentation végétale SAINE réduisait le risque de diabète de type 2 de 21%, de maladie cardiovasculaire de 15% et la mortalité de 16%.',
     'plant_based.description':
-        'Protéines animales absentes ou minimales. Légumineuses, tofu, tempeh, seitan et noix comme sources principales. Compléments de B12, D3 et oméga-3 obligatoires.',
+        'Protéines animales absentes ou minimales. Légumineuses, tofu, tempeh, seitan et noix comme sources principales. Demandez conseil à votre médecin pour la B12, la D3 et les oméga-3.',
     'plant_based.duration': 'Mode de vie',
     'plant_based.evidence.caveat':
         'Le bénéfice concerne une alimentation végétale saine, pas les produits véganes transformés. Les preuves sont observationnelles, avec risque de facteurs confondants.',
     'plant_based.evidence.safety':
-        'B12, vitamine D, oméga-3, fer et zinc doivent être surveillés ou supplémentés. Avec une maladie rénale chronique, les aliments riches en potassium exposent à l’hyperkaliémie : apports planifiés et supervision médicale.',
+        'Demandez conseil à votre médecin pour la B12, la vitamine D, les oméga-3, le fer et le zinc. Avec une maladie rénale chronique, les aliments riches en potassium exposent à l’hyperkaliémie : apports planifiés et supervision médicale.',
     'plant_based.item.0.detail':
         'Lentilles, pois chiches, tofu, tempeh et seitan',
     'plant_based.item.0.name': 'Protéines',
@@ -10415,8 +9488,9 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.item.1.name': 'Glucides',
     'plant_based.item.2.detail': 'Avocat, huile d’olive et noix',
     'plant_based.item.2.name': 'Lipides',
-    'plant_based.item.3.detail': 'B12 1 000 µg, D3 2 000 UI, oméga-3 d’algues',
-    'plant_based.item.3.name': 'Compléments obligatoires',
+    'plant_based.item.3.detail': 'B12, D3, oméga-3',
+    'plant_based.item.3.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
     'plant_based.item.4.detail': 'Fer, zinc, calcium et iode',
     'plant_based.item.4.name': 'À surveiller',
     'plant_based.rationale':
@@ -10462,25 +9536,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'L’aérobie régulière réduit la charge globale du SPM, psychologique, physique et comportementale, face aux témoins. Note TRANSPARENTE : études surtout à haut risque de biais et hétérogènes, donc effet possiblement gonflé. Cela reste une intervention peu risquée, bénéfique à la santé générale.',
     'pms_aerobic.subtitle': '3 à 5 jours par semaine · 30 min',
     'pms_aerobic.title': 'Exercice aérobie pour le SPM',
-    'pms_calcium.citation.0.finding':
-        'Essai en double aveugle chez 466 femmes : 1 200 mg/jour de calcium réduisaient les symptômes de 48% face au placebo sur quatre facteurs du SPM.',
     'pms_calcium.description':
-        'Si vous avez un SPM en phase lutéale et un apport alimentaire insuffisant, prenez 1 000 à 1 200 mg/jour de carbonate de calcium en doses divisées, par exemple 600 mg × 2, pendant au moins 3 cycles. Augmentez d’abord le calcium alimentaire.',
-    'pms_calcium.duration': 'Au moins 3 cycles',
-    'pms_calcium.evidence.caveat':
-        'Les participantes avaient un SPM modéré à sévère ; l’effet peut être moindre pour des symptômes légers. Tenez compte du risque cardiovasculaire débattu (Bolland 2010) et de calculs rénaux, environ 17%, des compléments calciques.',
-    'pms_calcium.evidence.safety':
-        'Hypercalcémie, antécédents de calculs, hyperparathyroïdie ou risque/maladie cardiovasculaire : consultez avant utilisation. Prudence sous diurétiques thiazidiques.',
-    'pms_calcium.item.0.detail': 'Augmenter les laitages et légumes verts',
-    'pms_calcium.item.0.name': 'L’alimentation d’abord',
-    'pms_calcium.item.1.detail': '600 mg × 2 (total 1 000–1 200)',
-    'pms_calcium.item.1.name': 'Dose fractionnée',
-    'pms_calcium.item.2.detail': 'L’effet est cumulatif',
-    'pms_calcium.item.2.name': 'Au moins 3 cycles',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'pms_calcium.rationale':
-        'Le calcium fait partie des rares interventions montrant un effet positif constant sur les symptômes psychologiques et physiques du SPM.',
-    'pms_calcium.subtitle': 'Phase lutéale · réduction des symptômes',
-    'pms_calcium.title': 'Calcium pour le SPM',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'pms_calcium.subtitle': 'Ce modèle n’est plus dans la liste',
+    'pms_calcium.title': 'Modèle supprimé',
     'ppl_3day.citation.0.finding':
         '22 études : augmenter la fréquence améliorait la force (ES 0,74→1,08).',
     'ppl_3day.description':
@@ -10528,72 +9589,52 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Selon Schoenfeld et al., deux sollicitations hebdomadaires avec volume suffisant donnent l’hypertrophie la plus rapide. Optimal pour les avancés qui récupèrent bien.',
     'ppl_6day.subtitle': 'Avancé — croissance musculaire maximale',
     'ppl_6day.title': 'PPL 6 jours — hypertrophie',
-    'pre_workout.citation.0.finding':
-        '23 essais randomisés : 3 à 5 g quotidiens de créatine, quel que soit l’horaire, augmentaient significativement les gains de force avec renforcement.',
     'pre_workout.description':
-        'Caféine, bêta-alanine et malate de citrulline. Association approuvée par l’ISSN pour la force, l’endurance et la congestion musculaire.',
-    'pre_workout.duration': 'Jours d’entraînement',
-    'pre_workout.evidence.caveat':
-        'Les preuves de cette fiche concernent surtout la créatine. Caféine, bêta-alanine et citrulline nécessitent une évaluation distincte. Le moment avant/après compte peu ; la régularité quotidienne importe.',
-    'pre_workout.evidence.safety':
-        'Avec une maladie rénale chronique, consultez. Pour protéger le sommeil, préférez une faible dose ou l’absence de caféine lors d’entraînements en soirée.',
-    'pre_workout.item.0.detail': '200 à 400 mg',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+    'pre_workout.duration': 'Selon votre propre planning',
+    'pre_workout.item.0.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'pre_workout.item.0.name': 'Caféine',
-    'pre_workout.item.0.note':
-        '3 à 6 mg/kg de poids. Dose faible pour un entraînement tardif.',
-    'pre_workout.item.1.detail': '3 à 5 g',
+    'pre_workout.item.1.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'pre_workout.item.1.name': 'Bêta-alanine',
-    'pre_workout.item.1.note':
-        'Les picotements sont normaux : paresthésie. Quatre semaines de charge.',
-    'pre_workout.item.2.detail': '6 à 8 g',
+    'pre_workout.item.2.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'pre_workout.item.2.name': 'Malate de citrulline',
-    'pre_workout.item.2.note': 'Congestion et endurance. Inefficace sous 6 g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail':
+        'Si vous en prenez, notez votre propre quantité',
     'pre_workout.item.3.name': 'Créatine',
-    'pre_workout.item.3.note':
-        'Avant ou après, peu importe. C’est la prise quotidienne qui compte.',
+    'pre_workout.item.4.detail': 'Avant de commencer, de changer ou d’arrêter',
+    'pre_workout.item.4.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'pre_workout.item.4.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'pre_workout.rationale':
-        'Caféine : 3 à 6 mg/kg, force accrue de 5 à 10%. Bêta-alanine : capacité anaérobie augmentée. Citrulline : synthèse de NO, débit sanguin, congestion et endurance.',
-    'pre_workout.subtitle': '30 à 45 min avant',
-    'pre_workout.title': 'Avant l’entraînement — performance',
-    'prebiotic_fiber.citation.0.finding':
-        'Revue de 44 essais randomisés : les fibres augmentaient régulièrement Bifidobacterium ; la diversité alpha ne changeait pas significativement dans la plupart des études.',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'pre_workout.subtitle': 'Pour ce que vous prenez déjà',
+    'pre_workout.title': 'Mes compléments des jours d’entraînement',
     'prebiotic_fiber.description':
-        'Prenez 5 à 10 g/jour de fibres prébiotiques, inuline, FOS ou GOS, dans l’alimentation ou un complément. Pour réduire les effets digestifs, commencez à 3–5 g et augmentez sur 2 semaines.',
-    'prebiotic_fiber.duration': 'En continu',
-    'prebiotic_fiber.evidence.caveat':
-        'Augmente Bifidobacterium/Lactobacillus sans hausse fiable de diversité alpha globale. Les FOS/GOS à forte dose ≥16 g ont été associés à des inquiétudes sur le métabolisme glycémique. Les profils non répondeurs sont fréquents ; les données à long terme limitées.',
-    'prebiotic_fiber.evidence.safety':
-        'Le SIBO est une contre-indication ferme : la fermentation aggrave la prolifération bactérienne. Prudence avec le SII et préférence pour des sources pauvres en FODMAP. Au-delà de 10 g/jour, gaz et ballonnements sont fréquents. Éviter les fortes doses en prédiabète ou insulinorésistance.',
-    'prebiotic_fiber.item.0.detail': 'Pour la tolérance digestive',
-    'prebiotic_fiber.item.0.name': 'Commencer par 3 à 5 g',
-    'prebiotic_fiber.item.1.detail': 'Augmenter progressivement',
-    'prebiotic_fiber.item.1.name': 'Atteindre 5 à 10 g sur 2 semaines',
-    'prebiotic_fiber.item.2.detail': 'Oignon, ail, poireau et banane',
-    'prebiotic_fiber.item.2.name': 'En obtenir aussi par l’alimentation',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+    'prebiotic_fiber.duration': 'Selon votre propre planning',
+    'prebiotic_fiber.item.0.detail':
+        'Si vous en prenez, notez votre propre quantité',
+    'prebiotic_fiber.item.0.name': 'Fibres prébiotiques',
+    'prebiotic_fiber.item.1.detail':
+        'Avant de commencer, de changer ou d’arrêter',
+    'prebiotic_fiber.item.1.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'prebiotic_fiber.item.1.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'prebiotic_fiber.rationale':
-        'Les fibres prébiotiques nourrissent sélectivement Bifidobacterium et Lactobacillus, sans accroître de façon fiable la diversité globale du microbiote.',
-    'prebiotic_fiber.subtitle': 'Nourrir les bactéries bénéfiques',
-    'prebiotic_fiber.title': 'Fibres prébiotiques (inuline/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Méta-analyse de 23 essais randomisés (n=1401) : symptômes dépressifs réduits (SMD -0,96, puis -0,64 sans études fortement biaisées) et anxiété -0,59.',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'prebiotic_fiber.subtitle': 'Pour ce que vous prenez déjà',
+    'prebiotic_fiber.title': 'Suivi des fibres prébiotiques',
     'probiotic_gut_brain.description':
-        'Des probiotiques multissouches avec Lactobacillus et Bifidobacterium, ≥10⁹ UFC/jour pendant 4 à 8 semaines, EN COMPLÉMENT du traitement habituel, peuvent améliorer modestement les symptômes dépressifs ou anxieux.',
-    'probiotic_gut_brain.duration': '4 à 8 semaines',
-    'probiotic_gut_brain.evidence.caveat':
-        'L’effet brut est grand mais diminue d’environ 33% après correction des biais. D’autres méta-analyses trouvent d≈0,24. Hétérogénéité des souches/doses et biais de publication élevés ; seulement 4 à 8 semaines de données. Les probiotiques ne sont PAS un traitement psychiatrique approuvé.',
-    'probiotic_gut_brain.evidence.safety':
-        'Les personnes immunodéprimées (greffe, chimiothérapie, VIH avancé, réanimation) ne doivent PAS en prendre : bactériémie/fongémie par probiotiques vivants documentée (CDC 2024). Risque d’endocardite en cas de cardiopathie structurelle. Sous traitement psychiatrique, demander un accord médical.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Multissouches',
-    'probiotic_gut_brain.item.1.detail': 'Une dose suffisante',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ UFC/jour',
-    'probiotic_gut_brain.item.2.detail': 'EN COMPLÉMENT du traitement habituel',
-    'probiotic_gut_brain.item.2.name': '4 à 8 semaines',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'probiotic_gut_brain.rationale':
-        'Les méta-analyses indiquent une réduction possible des symptômes, mais l’effet diminue nettement après correction des biais. Un soutien, pas un traitement.',
-    'probiotic_gut_brain.subtitle': 'Humeur · ne remplace pas un traitement',
-    'probiotic_gut_brain.title': 'Probiotique — axe intestin-cerveau',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'probiotic_gut_brain.subtitle': 'Ce modèle n’est plus dans la liste',
+    'probiotic_gut_brain.title': 'Modèle supprimé',
     'savings_reminder.citation.0.finding':
         'Essais randomisés de terrain dans trois pays : les rappels ont accru l’épargne ; un rappel nommé était environ deux fois plus efficace qu’un rappel général.',
     'savings_reminder.citation.1.finding':
@@ -10777,35 +9818,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'De courtes marches après les repas réduisent la hausse de glycémie et d’insuline ; l’effet est surtout marqué chez les personnes à risque métabolique.',
     'sitting_breaks.subtitle': 'Toutes les 30 min assis · marcher 2 à 5 min',
     'sitting_breaks.title': 'Pause active toutes les 30 minutes',
-    'sleep.citation.0.finding':
-        'Le magnésium à 300–729 mg/jour est positif dans la plupart des études sommeil/anxiété ; ≤100 mg est insuffisant.',
-    'sleep.citation.1.finding':
-        'La mélatonine réduisait le temps d’endormissement d’environ 7 min et augmentait la durée d’environ 8 min, sans dépendance détectée.',
     'sleep.description':
-        'Magnésium, glycine, apigénine (camomille) et mélatonine à court terme. Recommandations de Matt Walker (Why We Sleep) et Huberman.',
-    'sleep.duration': 'Au besoin',
-    'sleep.evidence.caveat':
-        'Les effets sont statistiques mais modestes, avec des preuves faibles à modérées. Une FAIBLE dose de mélatonine de 0,3–1 mg est physiologique ; les 5–10 mg fréquents ne sont PAS plus efficaces. Le bénéfice du magnésium est plus probable en cas d’apport insuffisant.',
-    'sleep.evidence.safety':
-        'Magnésium contre-indiqué avec insuffisance rénale sévère (DFGe<30), à deux heures des antibiotiques. Mélatonine : suivi médical chez l’enfant et pendant la grossesse ; prudence avec maladie auto-immune ou anticoagulants.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Thréonate de magnésium',
-    'sleep.item.0.note':
-        'Traverse la barrière hémato-encéphalique. Cognition et sommeil.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigénine',
-    'sleep.item.1.note': 'Extrait de camomille. Modulateur GABA.',
-    'sleep.item.2.detail': '100 à 200 mg',
-    'sleep.item.2.name': 'L-théanine',
-    'sleep.item.2.note': 'Réduit l’anxiété et accélère l’endormissement.',
-    'sleep.item.3.detail': '0,3 à 1 mg (FAIBLE)',
-    'sleep.item.3.name': 'Mélatonine (facultatif)',
-    'sleep.item.3.note':
-        'La plupart des produits dosent 5 à 10 mg, inutilement haut. Seulement pour le décalage horaire.',
+        'Nous avons supprimé ce modèle car il contenait des conseils de santé. Les routines que vous avez déjà créées restent telles quelles.',
     'sleep.rationale':
-        'La mélatonine déclenche le sommeil mais en réduit la qualité : seulement pour le décalage horaire. L’association magnésium, glycine et apigénine améliore le sommeil sans somnolence matinale.',
-    'sleep.subtitle': 'Renforcer le sommeil profond et paradoxal',
-    'sleep.title': 'Compléments pour optimiser le sommeil',
+        'Pour toute question sur votre santé, demandez conseil à votre médecin ou à votre pharmacien.',
+    'sleep.subtitle': 'Ce modèle n’est plus dans la liste',
+    'sleep.title': 'Modèle supprimé',
     'sleep_alcohol_link.citation.0.finding':
         'Méta-analyse de 27 études : même une faible dose d’alcool, environ 3 verres ou moins, a significativement réduit la latence et la durée du sommeil paradoxal, selon la dose.',
     'sleep_alcohol_link.description':
@@ -11081,40 +10099,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Les techniques de pleine conscience diminuent l’envie. L’observer sans jugement au lieu de la supprimer aide à tenir jusqu’au passage de la « vague ».',
     'urge_surfing.subtitle': 'Regarder l’envie comme une vague',
     'urge_surfing.title': 'Observer l’envie — conscience des pulsions',
-    'vegan.citation.0.finding':
-        'La carence en B12 est fréquente chez les véganes. Prévention/traitement recommandé : 50 à 100 µg/jour ou 2 000 µg/semaine.',
     'vegan.description':
-        'Compléments essentiels remplaçant les nutriments d’origine animale dans une alimentation végane.',
-    'vegan.duration': 'En continu',
-    'vegan.evidence.caveat':
-        'Chez les véganes stricts, la carence en B12 est réelle, pas théorique. Des lésions neurologiques peuvent apparaître silencieusement sur des années : dégénérescence combinée subaiguë. La cyanocobalamine est la forme la plus stable et étudiée.',
-    'vegan.evidence.safety':
-        'Complément CRITIQUE pour la sécurité des véganes, à ne pas négliger. Avec une neuropathie optique héréditaire de Leber, la cyanocobalamine est contre-indiquée : utiliser l’hydroxocobalamine.',
-    'vegan.item.0.detail': '1 000 µg/jour',
+        'Cette liste vous aide à suivre les compléments que vous prenez déjà. Ce n’est pas une recommandation ; ignorez ceux que vous ne prenez pas. Vous notez vous-même la quantité.',
+    'vegan.duration': 'Selon votre propre planning',
+    'vegan.item.0.detail': 'Si vous en prenez, notez votre propre quantité',
     'vegan.item.0.name': 'B12 (méthylcobalamine)',
-    'vegan.item.0.note':
-        'ESSENTIELLE. La carence provoque des lésions neurologiques.',
-    'vegan.item.1.detail': '2 000 à 4 000 UI',
+    'vegan.item.1.detail': 'Si vous en prenez, notez votre propre quantité',
     'vegan.item.1.name': 'D3 issue du lichen',
-    'vegan.item.1.note': 'Chercher un produit étiqueté végane.',
-    'vegan.item.2.detail': '300 mg de DHA et 100 mg d’EPA',
+    'vegan.item.2.detail': 'Si vous en prenez, notez votre propre quantité',
     'vegan.item.2.name': 'Oméga-3 d’algues',
-    'vegan.item.2.note':
-        'Remplace l’huile de poisson, avec la même efficacité.',
-    'vegan.item.3.detail': '18 mg (femmes), 8 mg (hommes)',
+    'vegan.item.3.detail': 'Si vous en prenez, notez votre propre quantité',
     'vegan.item.3.name': 'Fer',
-    'vegan.item.3.note':
-        'Absorption accrue par la vitamine C, réduite par thé et café.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Si vous en prenez, notez votre propre quantité',
     'vegan.item.4.name': 'Zinc',
-    'vegan.item.4.note': 'L’acide phytique des végétaux réduit l’absorption.',
-    'vegan.item.5.detail': '150 µg',
+    'vegan.item.5.detail': 'Si vous en prenez, notez votre propre quantité',
     'vegan.item.5.name': 'Iode',
-    'vegan.item.5.note': 'Santé thyroïdienne. Essentiel sans sel iodé.',
+    'vegan.item.6.detail': 'Avant de commencer, de changer ou d’arrêter',
+    'vegan.item.6.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'vegan.item.6.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'vegan.rationale':
-        'EPIC-Oxford et autres études : la B12 vient uniquement des sources animales et sa carence est neurologique. D3 végane issue du lichen, oméga-3 d’algues ; fer et zinc végétaux sont moins absorbés.',
-    'vegan.subtitle': 'Prévention des carences — essentielle',
-    'vegan.title': 'Compléments essentiels véganes/végétariens',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'vegan.subtitle': 'Pour ce que vous prenez déjà',
+    'vegan.title': 'Ma liste de compléments végane/végétarienne',
     'vipassana.citation.0.finding':
         '47 essais randomisés : les programmes de pleine conscience améliorent modérément l’anxiété, la dépression et la douleur.',
     'vipassana.description':
@@ -11134,32 +10142,21 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Technique bouddhiste Theravada traditionnelle, apprise en retraite de 10 jours ; la pratique quotidienne est accessible à tous. Elle développe l’équanimité : moins de réactivité, davantage de résilience.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × deux fois par jour',
     'vipassana.title': 'Vipassana — traditionnelle',
-    'vitamin_d3.citation.0.finding':
-        '25871 adultes, 2 000 UI/jour pendant environ 5 ans : aucun recul du cancer ou des événements cardiovasculaires majeurs dans une population non sélectionnée pour carence.',
-    'vitamin_d3.citation.1.finding':
-        'Chez des adultes non sélectionnés pour carence, la D3 ne réduisait ni les fractures totales ni celles de hanche (HR 1,01).',
-    'vitamin_d3.citation.2.finding':
-        'Calcium et vitamine D réduisaient d’environ 16% les fractures de hanche chez les personnes âgées carencées en institution. Aucun bénéfice en population générale ; la vitamine D seule tendait à augmenter les chutes.',
-    'vitamin_d3.citation.3.finding':
-        'La limite supérieure tolérable adulte est de 4 000 UI/jour. Au moins 50 000 UI/jour pendant des semaines provoque toxicité et hypercalcémie.',
     'vitamin_d3.description':
-        'Le bénéfice de la vitamine D dépend du taux initial. Le plus sûr : mesurer d’abord la 25-OH-D, corriger uniquement un taux bas avec une dose raisonnable, 800 à 2 000 UI/jour pour la plupart des adultes, puis contrôler. L’idée de fortes doses pour tout le monde n’est pas étayée.',
-    'vitamin_d3.duration': 'En cas de carence, avec suivi',
-    'vitamin_d3.evidence.caveat':
-        'Les grands essais, dont VITAL, portaient généralement sur des personnes NON CARENCÉES. Le bénéfice chez les personnes réellement carencées, à peau foncée ou privées de soleil peut être sous-représenté. Le bénéfice osseux concernait surtout l’association au CALCIUM en institution. « Plus, c’est mieux » est FAUX : certaines fortes doses massives ont AUGMENTÉ chutes et fractures.',
-    'vitamin_d3.evidence.safety':
-        'Limite de 4 000 UI/jour : ne pas dépasser régulièrement. Aucune mégadose ≥10 000 UI/jour sans avis médical. Prudence avec hypercalcémie, hyperparathyroïdie, sarcoïdose, lymphome, calculs rénaux (calcium+D accroît le risque d’environ 17%), thiazidiques ou digoxine. Soif excessive, nausée, constipation, faiblesse ou confusion : arrêter et consulter. Le plus sûr est de mesurer la 25-OH-D et corriger seulement si elle est basse.',
-    'vitamin_d3.item.0.detail': 'Taux sanguin',
-    'vitamin_d3.item.0.name': 'Mesurer d’abord la 25-OH-D',
-    'vitamin_d3.item.0.note': 'Pas de forte dose à l’aveugle : cibler.',
-    'vitamin_d3.item.1.detail': 'Pour la plupart des adultes',
-    'vitamin_d3.item.1.name': 'Si carence, 800 à 2 000 UI/jour',
-    'vitamin_d3.item.2.detail': 'Ne pas dépasser',
-    'vitamin_d3.item.2.name': 'Limite supérieure : 4 000 UI/jour',
+        'Ce modèle vous aide à suivre un complément que vous prenez déjà. Ce n’est pas une recommandation pour commencer à en prendre. Vous notez vous-même la quantité.',
+    'vitamin_d3.duration': 'Selon votre propre planning',
+    'vitamin_d3.item.0.detail':
+        'Si vous en prenez, notez votre propre quantité',
+    'vitamin_d3.item.0.name': 'Vitamine D3',
+    'vitamin_d3.item.1.detail': 'Avant de commencer, de changer ou d’arrêter',
+    'vitamin_d3.item.1.name':
+        'Demandez conseil à votre médecin ou à votre pharmacien',
+    'vitamin_d3.item.1.note':
+        'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'vitamin_d3.rationale':
-        'Chez les personnes réellement carencées, notamment âgées privées de soleil, une dose raisonnable avec calcium réduit le risque de fracture totale/de hanche d’environ 16%. Sans carence, des doses régulières élevées (VITAL, 2 000 UI, 5 ans) n’apportaient aucun bénéfice contre cancer, maladie cardiovasculaire ou fracture.',
-    'vitamin_d3.subtitle': 'Tester d’abord, corriger en cas de carence',
-    'vitamin_d3.title': 'Vitamine D (D3) — ciblée',
+        'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
+    'vitamin_d3.subtitle': 'Pour ce que vous prenez déjà',
+    'vitamin_d3.title': 'Suivi de la vitamine D (D3)',
     'whole_life.citation.0.finding':
         'Soutient le bien-être multidomaine, sans prouver directement la logique d’un ÉQUILIBRE entre 8 domaines.',
     'whole_life.citation.1.finding':
@@ -12165,33 +11162,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Walkerの『Why We Sleep』によると、ブルーライトはメラトニンを50%抑えます。温かいシャワーで皮膚の血管が広がり、深部体温が下がって眠りを促します。同じ就寝時刻が安定した概日リズムにつながります。',
     'evening_routine_45.subtitle': 'Matt Walkerの睡眠衛生',
     'evening_routine_45.title': '夜のルーティン — 睡眠の準備',
-    'evening_stack.citation.0.finding':
-        '15件のRCT（n=873）では、アシュワガンダが不安（HAM-A −3.52）、知覚ストレス（PSS −4.88）、コルチゾールを有意に減らしました。',
-    'evening_stack.citation.1.finding':
-        'RCT（n=64、60日間）では、KSM-66を300 mgずつ2回で、ストレスとコルチゾールが有意に減りました。',
     'evening_stack.description':
-        'マグネシウム、グリシン、任意でアシュワガンダ。ストレスと睡眠を支え、レム睡眠や深い睡眠を増やします。',
-    'evening_stack.duration': '継続',
-    'evening_stack.evidence.caveat':
-        '研究は8～12週間で、ストレスのある健康な成人が対象です。臨床的な不安には一般化できません。企業資金が多く、根拠の質は中程度です。',
-    'evening_stack.evidence.safety':
-        '自己免疫疾患（RA、ループス、MS）、妊娠、甲状腺薬の使用（TSH測定）には注意してください。まれに体質性の肝毒性があり、黄疸やALT/AST上昇で直ちに中止します。鎮静薬や免疫抑制薬の併用は医師の承認を得てください。',
-    'evening_stack.item.0.detail': '300～400 mg',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+    'evening_stack.duration': '自分の予定に合わせて',
+    'evening_stack.item.0.detail': '摂っている場合は、自分の量を入力',
     'evening_stack.item.0.name': 'マグネシウムグリシネート',
-    'evening_stack.item.0.note': '就寝30分前。',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': '摂っている場合は、自分の量を入力',
     'evening_stack.item.1.name': 'グリシン',
-    'evening_stack.item.1.note': '粉末を水に溶かして。深い睡眠のために。',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'アシュワガンダ（KSM-66）',
-    'evening_stack.item.2.note': 'ストレスとコルチゾールのために。8週間後に休止が必要です。',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-テアニン（任意）',
-    'evening_stack.item.3.note': '不安を和らげます。ストレスの多い日に。',
-    'evening_stack.rationale':
-        'マグネシウムグリシネートはGABA受容体を支えます。グリシンは体温を下げ、睡眠の質を高めます。アシュワガンダはコルチゾールを下げます（Chandrasekharほか、2012年）。',
-    'evening_stack.subtitle': '就寝30〜60分前',
-    'evening_stack.title': '夜の組み合わせ — 睡眠と回復',
+    'evening_stack.item.2.detail': '摂っている場合は、自分の量を入力',
+    'evening_stack.item.2.name': 'アシュワガンダ',
+    'evening_stack.item.3.detail': '摂っている場合は、自分の量を入力',
+    'evening_stack.item.3.name': 'L-テアニン',
+    'evening_stack.item.4.detail': '始める前、変える前、やめる前に',
+    'evening_stack.item.4.name': '医師または薬剤師に相談する',
+    'evening_stack.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'evening_stack.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'evening_stack.subtitle': 'すでに摂っているもののために',
+    'evening_stack.title': '夜のサプリメント',
     'exam_prep_30.citation.0.finding':
         '10手法のレビューでは、分散学習と練習テストが有用性の上位2つでした。この計画は両方を組み合わせます。',
     'exam_prep_30.description':
@@ -12320,30 +11307,21 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Csikszentmihalyiのフロー研究では、タイマーはフローを断つ場合があります。創作やプログラミングなどフローに依存する作業では、定番ポモドーロは逆効果です。自然な周期の方が効率的です。',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · 柔軟な方法',
     'flowmodoro.title': 'フローモドーロ — 集中の流れを守る',
-    'foundational.citation.0.finding':
-        '毎日のD3（400～1,200 IU）は、呼吸器感染リスクを減らします（まとめて飲む方法より優れる）。',
-    'foundational.citation.1.finding':
-        '38件のRCT（n=149,051）では、オメガ3が心血管死（RR 0.93）と非致死性心筋梗塞（0.87）を減らしましたが、心房細動のリスクは増えました（1.26）。',
     'foundational.description':
-        '基本のサプリ3つ。人口の80%に不足が見られます。副作用が少なく、根拠レベルが高いものです。',
-    'foundational.duration': '継続',
-    'foundational.evidence.caveat':
-        'ビタミンD不足（<75 nmol/L）では利点が明確ですが、十分な人ではわずかです。オメガ3の心血管への利点は高リスク者で最も強く、健康な低リスク者では不確かです。',
-    'foundational.evidence.safety':
-        'D3：高カルシウム血症、サルコイドーシス、副甲状腺機能亢進症に注意し、自己判断で4,000 IU/日を超えないでください。オメガ3：3 g/日超は、心房細動や抗凝固薬の使用に伴う出血リスクがあります。',
-    'foundational.item.0.detail': '2000～4000 IU/日',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+    'foundational.duration': '自分の予定に合わせて',
+    'foundational.item.0.detail': '摂っている場合は、自分の量を入力',
     'foundational.item.0.name': 'ビタミンD3',
-    'foundational.item.0.note': '脂溶性のため脂質と一緒に。K2との併用で吸収が改善します。',
-    'foundational.item.1.detail': '300～400 mg/夕方',
+    'foundational.item.1.detail': '摂っている場合は、自分の量を入力',
     'foundational.item.1.name': 'マグネシウムグリシネート',
-    'foundational.item.1.note': 'グリシネートは睡眠、クエン酸塩は消化、リンゴ酸塩は活力のために。',
-    'foundational.item.2.detail': '2～3 g/日',
+    'foundational.item.2.detail': '摂っている場合は、自分の量を入力',
     'foundational.item.2.name': 'オメガ3（EPA＋DHA）',
-    'foundational.item.2.note': '少なくともEPA 1gとDHA 0.5g。トリグリセリド型か再エステル化型を。',
-    'foundational.rationale':
-        'D3：北緯の高い地域と屋内勤務では日光不足に。臨床基準は40～80 ng/mLで、多くの人は20未満です。マグネシウム：農地の土壌が痩せ、多くの人が不足しています。オメガ3：抗炎症と心臓保護に強い根拠があります。',
-    'foundational.subtitle': 'D3、マグネシウム、オメガ3 — 出発点',
-    'foundational.title': '基本の組み合わせ — 多くの人向け',
+    'foundational.item.3.detail': '始める前、変える前、やめる前に',
+    'foundational.item.3.name': '医師または薬剤師に相談する',
+    'foundational.item.3.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'foundational.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'foundational.subtitle': 'すでに摂っているもののために',
+    'foundational.title': 'マイサプリメントリスト',
     'full_body_3x.citation.0.finding':
         '週3日の全身法は各筋群を週3回鍛え、ACSMの週2回以上の推奨を十分満たします。',
     'full_body_3x.description': '毎回全身を鍛えます。主要な筋群ごとに複合1種目と補助1～2種目。60分、月・水・金に。',
@@ -12383,32 +11361,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky（『The How of Happiness』）では、6週間の実践で幸福感が25%上がりました。UC DavisのRobert Emmonsの研究では、抑うつと不安が臨床的に低下しました。',
     'gratitude_3.subtitle': '定番 · 5分 · 根拠に基づく方法',
     'gratitude_3.title': '3つの感謝の練習',
-    'immunity.citation.0.finding': '微量栄養素の補給が呼吸器感染リスクに及ぼす効果を確認したシステマティックレビュー。',
-    'immunity.description': 'ビタミンC、Zn、D3、ケルセチン、エルダーベリー。風邪のひき始めや寒い季節に。',
-    'immunity.duration': '季節ごと',
-    'immunity.evidence.caveat':
-        '亜鉛が風邪を1～2日短縮する結果はメタ分析で一貫していますが、研究の質はさまざまです。トローチの量は、サプリメントの量とは異なります。',
-    'immunity.evidence.safety':
-        '長期に40 mg/日を超える亜鉛は、銅欠乏や神経障害を起こします。抗菌薬や鉄とキレート化するため2時間あけ、吐き気を避けるため食事とともに摂取してください。',
-    'immunity.item.0.detail': '1000～2000 mg',
-    'immunity.item.0.name': 'ビタミンC',
-    'immunity.item.0.note': '分割摂取が適しています。体調不良時は4時間ごとに500mg。',
-    'immunity.item.1.detail': '15～30 mg',
-    'immunity.item.1.name': '亜鉛',
-    'immunity.item.1.note': '銅との比率を15:1に。空腹時の方が吸収されます。',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': '免疫に最適なのは50～80 ng/mLです。',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'ケルセチン',
-    'immunity.item.3.note': 'ビタミンCと相乗作用。',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'エルダーベリー（任意）',
-    'immunity.item.4.note': '風邪の最初の兆候で。',
-    'immunity.rationale':
-        'Cochraneのメタ分析では、ビタミンCが罹患期間を短縮。亜鉛は最初の24時間で有効です。D3はウイルス感染リスクを下げます。ケルセチンはZnイオノフォアで、細胞内へZnを運びます。',
-    'immunity.subtitle': '風邪とウイルスへの備え',
-    'immunity.title': '免疫のための組み合わせ',
+    'immunity.description':
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'immunity.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'immunity.subtitle': 'このテンプレートは一覧にありません',
+    'immunity.title': '削除されたテンプレート',
     'interleaving.citation.0.finding':
         '59研究、238効果では、交互・混合学習に中程度の全体効果があります（g=0.42）。似た分類の区別に最も有効です。',
     'interleaving.citation.1.finding':
@@ -12501,7 +11458,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'たんぱく質25%',
     'keto.item.2.detail': '緑の葉野菜のみ',
     'keto.item.2.name': '炭水化物5%',
-    'keto.item.3.detail': '1日あたりNa 5g、K 3g、Mg 400mg',
+    'keto.item.3.detail': '食品に含まれるナトリウム、カリウム、マグネシウム',
     'keto.item.3.name': '電解質',
     'keto.item.4.detail': '砂糖、パン、パスタ、果物',
     'keto.item.4.name': '避けるもの',
@@ -12532,35 +11489,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '予定する支出を減らすと、目標資産額を引き下げられる可能性があります。10～15年での退職という期間は例示であり、確約ではありません。結果は支出、貯蓄、不確実なリターンによって異なります。',
     'lean_fire.subtitle': 'ミニマリズム · 必要額を減らす',
     'lean_fire.title': 'リーンFIRE',
-    'longevity.citation.0.finding':
-        '38件のRCTでは、オメガ3が心血管死、非致死性心筋梗塞、MACEのリスクを減らしました。',
-    'longevity.citation.1.finding': '毎日のD3は、呼吸器感染と抑うつ症状のリスクを減らします。',
     'longevity.description':
-        'NMN、レスベラトロール、オメガ3、K2、CoQ10。抗加齢研究の現在の共通見解です。費用が高く、根拠レベルは中～高程度です。',
-    'longevity.duration': '継続',
-    'longevity.evidence.caveat':
-        'この組み合わせで根拠が最も強いのはオメガ3とD3です。NMNやレスベラトロールのヒトの根拠は弱く予備的です。健康な低リスク者で心血管への利点は不確かで、相乗作用の直接RCTもありません。',
-    'longevity.evidence.safety':
-        'オメガ3の3 g/日超には心房細動リスクがあります。肉芽腫性疾患でのD3は測定が必要です。抗凝固薬の使用中は医師の意見を求めてください。',
-    'longevity.item.0.detail': '500～1000 mg/朝',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': '舌下型は吸収がよく、費用が高めです。',
-    'longevity.item.1.detail': '500 mg/朝',
-    'longevity.item.1.name': 'レスベラトロール',
-    'longevity.item.1.note': 'NMNと相乗作用。脂質と一緒に。',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'オメガ3（高用量）',
-    'longevity.item.2.note': 'EPA+DHAを最低2g。',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'ビタミンK2（MK-7）',
-    'longevity.item.3.note': 'カルシウム管理のためD3とK2を併用。',
-    'longevity.item.4.detail': '100～200 mg',
-    'longevity.item.4.name': 'CoQ10（ユビキノール）',
-    'longevity.item.4.note': '40歳以上ではユビキノール型が適しています。',
-    'longevity.rationale':
-        'NMNは加齢で減るNAD+の前駆体。レスベラトロールはサーチュイン活性化物質。CoQ10はミトコンドリアの健康のために。Sinclairの『Lifespan』とBryan JohnsonのBlueprintを参考にしています。',
-    'longevity.subtitle': 'Bryan Johnson＋Huberman＋Sinclair',
-    'longevity.title': '長寿のための組み合わせ',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'longevity.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'longevity.subtitle': 'このテンプレートは一覧にありません',
+    'longevity.title': '削除されたテンプレート',
     'loving_kindness.citation.0.finding':
         '24研究（n=1,759）では、慈悲の瞑想が肯定的感情を中程度高めます。',
     'loving_kindness.description':
@@ -12603,32 +11536,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '回復指標のHRVは、プロゲステロンが高い時期に下がる傾向があります。強度調整の補助的な手がかりにできますが、判断をそれだけに任せないでください。',
     'luteal_hrv_rest.subtitle': '周期に配慮した回復 · ウェアラブル',
     'luteal_hrv_rest.title': '黄体期のHRVを目安にした休息',
-    'magnesium.citation.0.finding':
-        '3件のRCT・高齢者151人では、入眠が約17分早まりましたが、根拠は低いか非常に低い質で、文献は「不十分」です。',
-    'magnesium.citation.1.finding':
-        '11件のRCT・735人では、一般・高齢者の筋けいれんへの有意義な利点は「考えにくい」とされました。',
-    'magnesium.citation.2.finding':
-        '二重盲検RCTでは、慢性便秘に対する酸化マグネシウムの反応率は70.6%でした（プラセボ25%）。',
-    'magnesium.citation.3.finding':
-        'サプリのマグネシウム上限（UL）は350 mg/日です。腎不全では中毒リスクがあります。',
     'magnesium.description':
-        'マグネシウムは特定の状況で中程度の利点を示しますが、「奇跡」ではありません。最も一貫した利点は便秘（酸化物型）です。入眠には小さな利点（約17分、低品質）があり、筋けいれんへの有意義な利点は考えにくいものです。形が重要で、クエン酸塩やグリシネートは酸化物より吸収されます。',
-    'magnesium.duration': '適応に応じて',
-    'magnesium.evidence.caveat':
-        '利点は適応によります（便秘が最も一貫）。睡眠やけいれんの根拠は弱く混在しています。診断なしに使う一般的な「健康の秘薬」ではなく、値と理由を評価すべきです。形が重要で、酸化物は吸収が低く、それが下剤作用につながります。クエン酸塩やグリシネートはより吸収されます。',
-    'magnesium.evidence.safety':
-        'サプリの上限は、食品分を除く元素マグネシウム350 mg/日です。最も多い副作用は下痢です。腎不全や慢性腎臓病では蓄積し、命に関わる高マグネシウム血症（低血圧、筋力低下、呼吸抑制、心停止）を招きます。この集団は医師の管理なしに使わないでください。抗菌薬（テトラサイクリン・キノロン）、ビスホスホネート、甲状腺薬とは少なくとも2時間あけてください。',
-    'magnesium.item.0.detail': '酸化物は吸収されにくい',
-    'magnesium.item.0.name': '形：クエン酸塩・グリシネート',
-    'magnesium.item.1.detail': '超えない',
-    'magnesium.item.1.name': 'サプリのUL 350 mg/日',
-    'magnesium.item.2.detail': '医師の管理が必須',
-    'magnesium.item.2.name': '腎疾患では使用しない',
-    'magnesium.item.2.note': '高マグネシウム血症のリスク。',
-    'magnesium.rationale':
-        '便秘では、酸化マグネシウムは明確にプラセボより優れます（反応約71%対25%）。睡眠のメタ分析では入眠が約17分早まりましたが、根拠の質は低いものです。筋けいれんではCochraneは「有意義な利点は考えにくい」とし、片頭痛予防は「おそらく有効」（Grade C）です。',
-    'magnesium.subtitle': '便秘・睡眠 · 根拠は混在〜中程度',
-    'magnesium.title': 'マグネシウムのサプリメント',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+    'magnesium.duration': '自分の予定に合わせて',
+    'magnesium.item.0.detail': '摂っている場合は、自分の量を入力',
+    'magnesium.item.0.name': 'マグネシウム',
+    'magnesium.item.1.detail': '始める前、変える前、やめる前に',
+    'magnesium.item.1.name': '医師または薬剤師に相談する',
+    'magnesium.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'magnesium.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'magnesium.subtitle': 'すでに摂っているもののために',
+    'magnesium.title': 'マグネシウムの記録',
     'maintain_diet.citation.0.finding':
         '49件のRCTでは、筋肉や筋力にたんぱく質約1.6 g/kgで十分で、それ以上の追加効果はありません。',
     'maintain_diet.description':
@@ -12677,25 +11595,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED研究（n=7447）では心筋梗塞が30%減少。Lancet 2021ではAlzheimer病のリスクが33%低下しました。長寿を目指す食事法の中で、最も強い臨床的根拠があります。',
     'mediterranean.subtitle': '臨床的根拠 · 心臓と長寿',
     'mediterranean.title': '地中海式食事法',
-    'menstrual_iron.citation.0.finding':
-        '22件のRCTのメタ分析では、鉄補給が生殖年齢の女性のVO2maxと最大下運動能力を有意に改善しました（鉄不足で最大）。',
     'menstrual_iron.description':
-        '年1回、血清フェリチンを測定します。アスリートの基準でフェリチン<30 ng/mLに該当するなら（WHOの一般臨床基準は15 ng/mL）、医師の管理下で補給を検討します。ビタミンCと一緒に、お茶やコーヒーとは離して摂取します。',
-    'menstrual_iron.duration': '年に一度の確認',
-    'menstrual_iron.evidence.caveat':
-        'フェリチン<30 ng/mLはアスリート集団の基準で、WHOの一般臨床基準は15 ng/mLです。診断や医療者の承認なしの高用量（元素鉄100 mg以上、UL 45 mg）は安全ではありません。',
-    'menstrual_iron.evidence.safety':
-        'ヘモクロマトーシスやヘモグロビン異常症の既往では、絶対に使わないでください。自己判断の高用量鉄は、ヘモクロマトーシスを隠したり悪化させたりします。鉄サプリには必ず医師の承認を得てください。',
-    'menstrual_iron.item.0.detail': '血液検査で測定',
-    'menstrual_iron.item.0.name': '毎年のフェリチン',
-    'menstrual_iron.item.1.detail': 'ビタミンCと一緒に、お茶やコーヒーと離す',
-    'menstrual_iron.item.1.name': '吸収を高める',
-    'menstrual_iron.item.2.detail': '検査結果に合わせて用量を調整',
-    'menstrual_iron.item.2.name': '医師の管理',
-    'menstrual_iron.rationale':
-        '鉄不足は、生殖年齢の女性の有酸素運動能力と活力を下げます。補給の利点は、鉄不足の女性で最大です。',
-    'menstrual_iron.subtitle': 'フェリチンを確認 · 活力とパフォーマンス',
-    'menstrual_iron.title': '月経と鉄の記録',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'menstrual_iron.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'menstrual_iron.subtitle': 'このテンプレートは一覧にありません',
+    'menstrual_iron.title': '削除されたテンプレート',
     'mict_cardio.citation.0.finding':
         '25研究では、MICTとHIITは生活の質と心の健康に同程度の効果があり、どちらも継続率70%以上でした。',
     'mict_cardio.citation.1.finding': 'WHOは、週150～300分の中強度有酸素活動を推奨しています。',
@@ -12828,30 +11732,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Miracle Morningのような負荷の高いルーティンは、約80%の人が2週間でやめます。このルーティンは最大60分で、続けやすく、基本的な利点を網羅します。',
     'morning_routine_60.subtitle': '実用的で無理なく続けられる',
     'morning_routine_60.title': '朝のルーティン — シンプルな60分',
-    'morning_stack.citation.0.finding':
-        '23件のRCT（487人）では、クレアチン3～5 g/日と筋力トレーニングで、上半身の筋力が約+4.4 kg、下半身が約+11.4 kg増えました（ローディング不要）。',
-    'morning_stack.description': 'ビタミンD、B群、クレアチン、任意でロディオラ。コーヒーの前か一緒に摂取します。',
-    'morning_stack.duration': '継続',
-    'morning_stack.evidence.caveat':
-        'この組み合わせで根拠が最も強いのはクレアチンです。ほかのB群やロディオラの根拠は弱いものです。女性のデータは限られ（2研究、40人）、女性での効果は不確かです。最初の数週間の0.5～1 kgの水分貯留は通常起こります。',
-    'morning_stack.evidence.safety':
-        '慢性腎臓病や腎不全では、医師に相談せず使わないでください。クレアチンは血清クレアチニンを上げる場合がありますが、これは検査値の見かけの変化で、実際の腎障害ではありません。',
-    'morning_stack.item.0.detail': '4000 IU',
+    'morning_stack.description':
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+    'morning_stack.duration': '自分の予定に合わせて',
+    'morning_stack.item.0.detail': '摂っている場合は、自分の量を入力',
     'morning_stack.item.0.name': 'ビタミンD3',
-    'morning_stack.item.0.note': '朝食の脂質と一緒に。',
-    'morning_stack.item.1.detail': '1カプセル',
+    'morning_stack.item.1.detail': '摂っている場合は、自分の量を入力',
     'morning_stack.item.1.name': 'ビタミンB群',
-    'morning_stack.item.1.note': 'B12、B6、葉酸を重視。メチル化された形を優先します。',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': '摂っている場合は、自分の量を入力',
     'morning_stack.item.2.name': 'クレアチンモノハイドレート',
-    'morning_stack.item.2.note': '牛乳や水に混ぜます。ローディング期は不要です。',
-    'morning_stack.item.3.detail': '200～400 mg',
-    'morning_stack.item.3.name': 'ロディオラ（任意）',
-    'morning_stack.item.3.note': 'アダプトゲン。ストレスと集中力のために。空腹時の方が有効です。',
-    'morning_stack.rationale':
-        'ビタミンB群はエネルギー代謝の補因子です。朝の摂取が最も効率的で、夜の睡眠向けではありません。クレアチンは朝でも夕方でも同じですが、朝の習慣にすると簡単です。',
-    'morning_stack.subtitle': '起床1時間後',
-    'morning_stack.title': '朝の組み合わせ — 活力と集中',
+    'morning_stack.item.3.detail': '摂っている場合は、自分の量を入力',
+    'morning_stack.item.3.name': 'ロディオラ',
+    'morning_stack.item.4.detail': '始める前、変える前、やめる前に',
+    'morning_stack.item.4.name': '医師または薬剤師に相談する',
+    'morning_stack.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'morning_stack.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'morning_stack.subtitle': 'すでに摂っているもののために',
+    'morning_stack.title': '朝のサプリメント',
     'morning_sunlight.citation.0.finding':
         '朝の明るい光は覚醒時のコルチゾール反応を50%超高めました。同じ強さの午後の光では効果がありませんでした。',
     'morning_sunlight.citation.1.finding':
@@ -12904,30 +11801,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove（Intel）が作り、John DoerrがGoogleへ導入しました。現在はテクノロジー企業の標準です。展望と測定を両立し、個人の人生にも使えます。',
     'okr.subtitle': 'Google · John Doerr · 3か月サイクル',
     'okr.title': 'OKR（目標と主要な成果）',
-    'omega3.citation.0.finding':
-        '90件のRCT・72,598人では、オメガ3は量に応じて中性脂肪を下げます（2 g/日超で有意）。DHAはLDLを上げる傾向があります。',
-    'omega3.citation.1.finding':
-        '高リスク・高TG患者では、純EPA 4 g/日が主要心血管イベントを25%減らしました。ただし鉱物油プラセボには議論があります。',
-    'omega3.citation.2.finding':
-        '高用量EPA+DHA（4 g/日）は心血管イベントに利点を示さず、中立でした。心房細動リスクは増しました。',
-    'omega3.citation.3.finding': 'オメガ3は心房細動のリスクを増やし、高用量（1 g/日超）では約49%の増加です。',
     'omega3.description':
-        'オメガ3の中性脂肪低下は強く、量に依存します（2 g/日超で有意、4 g/日で約20～30%）。ただし一般的な心血管保護の根拠は混在しています（REDUCE-ITは肯定的ですがプラセボに議論、STRENGTH/VITALは中立）。中性脂肪が高くない多くの人には、週2サービングの脂の多い魚がよりよい方法です。',
-    'omega3.duration': '継続',
-    'omega3.evidence.caveat':
-        '根拠は結果によって大きく分かれます。中性脂肪低下は強い（メタ分析）一方、一般的な心血管保護は矛盾し、議論のある単一研究（REDUCE-IT）に大きく依存します。処方の純EPA（イコサペント酸エチル）と市販の魚油カプセルは異なります。利点の多くは高用量ですが、心房細動や出血のリスクも高用量で増えます。',
-    'omega3.evidence.safety':
-        '市販の補給ではEPA+DHAを1日1～2 g以下が一般に妥当で、3～4 g/日は医師の管理下だけにしてください。心房細動の既往（高用量でリスク約1.5倍）、血液を固まりにくくする薬（ワルファリン、DOAC、アスピリン）や手術前（出血、約7日前の中止が推奨）、高LDL（DHAが多い製品は少し上げる場合）、魚アレルギーには注意・回避が必要です。純度や鮮度の第三者検査済み製品を優先してください。酸敗した魚油は酸化を促します。',
-    'omega3.item.0.detail': '高用量は医師と相談',
-    'omega3.item.0.name': '市販ではEPA+DHAを1日1～2 g以下',
-    'omega3.item.1.detail': '手術の約7日前に中止',
-    'omega3.item.1.name': '心房細動・血液を固まりにくくする薬に注意',
-    'omega3.item.2.detail': '第三者検査済み',
-    'omega3.item.2.name': '品質のよい製品',
-    'omega3.rationale':
-        '中性脂肪低下は、最も確かな利点です（90件のRCTのメタ分析）。一般的な心血管保護は矛盾しており、高用量の純EPA（REDUCE-IT）は25%低下を示したものの、鉱物油プラセボが効果を過大にした可能性があります。EPA+DHA（STRENGTH/VITAL）は中立でした。',
-    'omega3.subtitle': '中性脂肪には強い根拠 · 心血管全体では混在',
-    'omega3.title': 'オメガ3（EPA＋DHA）',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+    'omega3.duration': '自分の予定に合わせて',
+    'omega3.item.0.detail': '摂っている場合は、自分の量を入力',
+    'omega3.item.0.name': 'オメガ3（EPA＋DHA）',
+    'omega3.item.1.detail': '始める前、変える前、やめる前に',
+    'omega3.item.1.name': '医師または薬剤師に相談する',
+    'omega3.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'omega3.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'omega3.subtitle': 'すでに摂っているもののために',
+    'omega3.title': 'オメガ3の記録',
     'pay_yourself_first.citation.0.finding':
         '「Save More Tomorrow」では、自動的な段階的増額により、40か月で平均貯蓄率が3.5%から13.6%に上がりました。',
     'pay_yourself_first.citation.1.finding':
@@ -12993,86 +11877,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'エストロゲン低下は骨量減少を早めます。十分に難しい負荷（1RMの70%以上）の筋力トレーニングは、骨密度を高め、筋肉減少を遅らせます。',
     'perimenopause_resistance.subtitle': '筋肉と骨の保護 · 週2〜3回',
     'perimenopause_resistance.title': '更年期移行期の筋力トレーニング',
-    'period_ginger.citation.0.finding':
-        'メタ分析（4件のRCT）では、周期最初の3～4日のショウガ粉末750～2000 mg/日が、痛みスコアを有意に下げました（RR -1.85、95% CI -2.87, -0.84）。',
     'period_ginger.description':
-        '月経痛がある人は、出血開始の3～4日間（任意で1～2日前から）、ショウガ粉末を1日750～2000 mg、分割して摂取します（例：250～500 mg ×3）。痛い周期だけに開始するサプリ習慣として記録します。',
-    'period_ginger.duration': '月経開始から3〜4日間',
-    'period_ginger.evidence.caveat':
-        '研究は小規模で、多くがイランのものです。標準化されていない製剤間では効果が変わりえます。効果は中程度で、NSAIDの代替として位置づけられますが、保証はありません。',
-    'period_ginger.evidence.safety':
-        '高用量のショウガは胃の不調を起こし、ワルファリンなどの血液を固まりにくくする薬と相互作用します。出血性疾患、手術前、抗凝固薬の使用中は医師に相談してください。妊娠中は高用量を避けてください。重い、進行する月経痛には婦人科評価が必須です。',
-    'period_ginger.item.0.detail': '分割摂取（250～500 mg ×3）',
-    'period_ginger.item.0.name': '750～2000 mg/日',
-    'period_ginger.item.1.detail': '任意で1～2日前から',
-    'period_ginger.item.1.name': '最初の3～4日',
-    'period_ginger.item.2.detail': '条件で始まる習慣',
-    'period_ginger.item.2.name': '痛みのある周期だけ',
-    'period_ginger.rationale':
-        'メタ分析（プラセボ対照RCT 4件）では、周期最初の3～4日にショウガ粉末750～2000 mg/日を取り、痛みスコアが有意に低下しました。プロスタグランジンやロイコトリエン（COX）抑制が仕組みで、一部研究ではイブプロフェンやメフェナム酸と同程度でした。',
-    'period_ginger.subtitle': '最初の3〜4日 · 750〜2000mg',
-    'period_ginger.title': '月経困難症のためのショウガ',
-    'period_heat_therapy.citation.0.finding':
-        '6件のRCTのメタ分析では、温熱療法がプラセボや鎮痛薬に比べ月経痛を減らしました。',
-    'period_heat_therapy.citation.1.finding':
-        '低温の局所温熱を持続する方法（約12時間/日）は、原発性月経困難症でイブプロフェン400 mgと同程度に有効でした。',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'period_ginger.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'period_ginger.subtitle': 'このテンプレートは一覧にありません',
+    'period_ginger.title': '削除されたテンプレート',
     'period_heat_therapy.description':
-        '月経痛の日には、下腹部や腰を約40°Cで局所的に温めます。湯たんぽ、温熱ラップ、電気パッドなどを1日8～12時間、特に痛みが強い最初の1～2日に使います。周期に結びついた習慣として記録します。',
-    'period_heat_therapy.duration': '月経中',
-    'period_heat_therapy.evidence.caveat':
-        'メタ分析の研究数は少なく、質にもばらつきがあります。通常、効果は短時間で、使用中に限られます。',
-    'period_heat_therapy.evidence.safety':
-        'やけどを防ぐため、熱源を肌に直接当てず、薄い布を挟んでください。睡眠中に高温のまま使わないでください。毎月、温熱や薬でも和らがない強い痛み、月経以外の骨盤痛、異常出血、新たに始まった強い痛みがある場合は、子宮内膜症などの原因を調べるため医師や婦人科を受診してください。',
-    'period_heat_therapy.item.0.detail': '薄い布越しに下腹部や腰へ',
-    'period_heat_therapy.item.0.name': '約40°Cで局所を温める',
-    'period_heat_therapy.item.1.detail': '痛みが最も強い時期',
-    'period_heat_therapy.item.1.name': '最初の1～2日を優先',
-    'period_heat_therapy.item.2.detail': '痛む日を記録',
-    'period_heat_therapy.item.2.name': '周期に結びつける',
-    'period_heat_therapy.rationale':
-        '局所温熱療法は、プラセボに比べ原発性月経困難症の痛みを有意に減らします。RCTではイブプロフェンと同程度で、アセトアミノフェンより有効でした。副作用が非常に少ない、薬を使わないセルフケアです。',
-    'period_heat_therapy.subtitle': '月経困難症 · イブプロフェンと同程度の効果',
-    'period_heat_therapy.title': '月経痛のある部位を温める',
-    'period_omega3.citation.0.finding':
-        '12研究（n=881）のレビューでは、オメガ3が痛みを減らし（Cohen d -1.02）、鎮痛薬使用を測った研究の86%で使用が減りました。',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'period_heat_therapy.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'period_heat_therapy.subtitle': 'このテンプレートは一覧にありません',
+    'period_heat_therapy.title': '削除されたテンプレート',
     'period_omega3.description':
-        '長期的な抗炎症の方法：2～3か月、オメガ3（EPA+DHA）の多い食事か魚油を取り入れます（研究では長鎖オメガ3を300～1800 mg/日）。周期ではなく、毎週続ける食事習慣に結びつけ、月ごとの痛み・鎮痛薬の日記で効果を記録します。',
-    'period_omega3.duration': '2〜3か月（継続）',
-    'period_omega3.evidence.caveat':
-        '含まれる研究の多くは「中立」の質で、一部は対照群やプラセボのない前後比較です。効果量が過大な可能性があります。効果は数日ではなく数週～数か月で期待され、急性の痛みには適しません。',
-    'period_omega3.evidence.safety':
-        '高用量の魚油は出血時間を延ばし、抗凝固薬と相互作用する場合があります。出血性疾患、手術前、血液を固まりにくくする薬の使用中は医師に相談してください。重い、進行する、または新たな月経痛には、原因を調べる婦人科評価が必要です。',
-    'period_omega3.item.0.detail': '魚油または脂の多い魚',
-    'period_omega3.item.0.name': 'EPA+DHAを300～1800 mg/日',
-    'period_omega3.item.1.detail': '周期ではなく、毎週の食事に結びつける',
-    'period_omega3.item.1.name': '2～3か月継続',
-    'period_omega3.item.1.note': '効果は数週～数か月で現れ、急性の痛み向けではありません。',
-    'period_omega3.item.2.detail': '痛みと鎮痛薬を記録',
-    'period_omega3.item.2.name': '月ごとの日記',
-    'period_omega3.rationale':
-        'メタ分析（12研究、n=881）では、2～3か月のオメガ3使用で月経痛が減り（d=-1.02）、研究の86%で鎮痛薬の必要性が減りました。仕組みは抗炎症性のエイコサノイドのバランスです。注意：研究の83%は「中立」の質で、効果が過大な可能性があります。',
-    'period_omega3.subtitle': '抗炎症 · 2〜3か月',
-    'period_omega3.title': '月経困難症のためのオメガ3',
-    'period_zinc.citation.0.finding':
-        '6件のRCT、n=739のメタ分析では、亜鉛が痛みを有意に減らしました（Hedges g -1.54、95% CI -2.27, -0.81）。8週間以上で利点が増します。',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'period_omega3.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'period_omega3.subtitle': 'このテンプレートは一覧にありません',
+    'period_omega3.title': '削除されたテンプレート',
     'period_zinc.description':
-        '月経痛の代替・追加サプリとして、元素亜鉛を約7～50 mg/日（例：グルコン酸亜鉛）、少なくとも8週間、できれば月経前と最初の数日に定期的に摂取します。周期ごとの痛みスコアで効果を記録します。',
-    'period_zinc.duration': '8週間以上',
-    'period_zinc.evidence.caveat':
-        '非対称のファンネルプロットという出版バイアスの兆候があり、効果が過大な可能性があります。多くは小規模研究です。ショウガほど確立しておらず、二次的な選択肢としてください。',
-    'period_zinc.evidence.safety':
-        '長期間の高用量亜鉛（>40 mg/日）は、銅欠乏や免疫抑制を起こします。安全な上限は通常、元素亜鉛40 mg/日です。高用量の継続前に医師へ相談してください。重い月経痛には婦人科評価が必須です。',
-    'period_zinc.item.0.detail': '例：グルコン酸亜鉛',
-    'period_zinc.item.0.name': '元素亜鉛 約7～50 mg',
-    'period_zinc.item.1.detail': '月経前と最初の数日',
-    'period_zinc.item.1.name': '8週間以上、定期的に',
-    'period_zinc.item.1.note': '効果は蓄積します。1周期での効果は期待しないでください。',
-    'period_zinc.item.2.detail': '超えない（銅欠乏のリスク）',
-    'period_zinc.item.2.name': 'UL 40 mg/日',
-    'period_zinc.rationale':
-        'メタ分析（6件のRCT、n=739）では、亜鉛が痛みを有意に減らしました。低用量（約7 mg/日）でも有効な場合があり、8週間以上でよりよい結果になります。ショウガほど確立した根拠ではなく、二次的な選択肢です。',
-    'period_zinc.subtitle': '二次的な選択肢 · 8週間以上',
-    'period_zinc.title': '月経困難症のための亜鉛',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'period_zinc.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'period_zinc.subtitle': 'このテンプレートは一覧にありません',
+    'period_zinc.title': '削除されたテンプレート',
     'physiological_sigh.citation.0.finding':
         '1日5分の「周期的なため息」（生理的ため息）は、マインドフルネス瞑想より気分と落ち着きを改善しました（RCT、n=114）。',
     'physiological_sigh.description':
@@ -13094,20 +11918,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76研究（223万人）では、健康的な植物性食が、2型糖尿病のリスクを21%、心血管疾患を15%、死亡率を16%減らしました。',
     'plant_based.description':
-        '動物性たんぱく質を使わないか、最小限にします。主なたんぱく源は豆類、豆腐、テンペ、セイタン、ナッツ。B12、D3、オメガ3の補給は必須です。',
+        '動物性たんぱく質を使わないか、最小限にします。主なたんぱく源は豆類、豆腐、テンペ、セイタン、ナッツ。B12、D3、オメガ3については医師に相談してください。',
     'plant_based.duration': 'ライフスタイル',
     'plant_based.evidence.caveat':
         '利点は「健康的な」植物性食に限られ、加工されたヴィーガン食品では得られません。根拠は観察的で、交絡のリスクがあります。',
     'plant_based.evidence.safety':
-        'B12、ビタミンD、オメガ3、鉄、亜鉛の測定や補給が必要です。慢性腎臓病では、高カリウム食品に高カリウム血症のリスクがあり、計画的な摂取と医師の管理が必要です。',
+        'B12、ビタミンD、オメガ3、鉄、亜鉛については医師に相談してください。慢性腎臓病では、高カリウム食品に高カリウム血症のリスクがあり、計画的な摂取と医師の管理が必要です。',
     'plant_based.item.0.detail': 'レンズ豆、ひよこ豆、豆腐、テンペ、セイタン',
     'plant_based.item.0.name': 'たんぱく質',
     'plant_based.item.1.detail': '全粒穀物、キヌア、サツマイモ',
     'plant_based.item.1.name': '炭水化物',
     'plant_based.item.2.detail': 'アボカド、オリーブ油、クルミ',
     'plant_based.item.2.name': '脂質',
-    'plant_based.item.3.detail': 'B12 1000mcg、D3 2000 IU、藻類由来オメガ3',
-    'plant_based.item.3.name': '必須のサプリメント',
+    'plant_based.item.3.detail': 'B12、D3、オメガ3',
+    'plant_based.item.3.name': '医師または薬剤師に相談する',
     'plant_based.item.4.detail': '鉄、亜鉛、カルシウム、ヨウ素',
     'plant_based.item.4.name': '注意する栄養素',
     'plant_based.rationale':
@@ -13152,24 +11976,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '定期的な有酸素運動は、対照群よりPMSの全体的な症状負担（精神、身体、行動）を減らします。注意：多くの研究はバイアスのリスクが高く、異質性もあるため、効果が過大な可能性があります。それでも、一般的な健康に役立つ低リスクの介入です。',
     'pms_aerobic.subtitle': '週3～5日 · 30分',
     'pms_aerobic.title': 'PMSのための有酸素運動',
-    'pms_calcium.citation.0.finding':
-        '466人の女性を対象にした二重盲検RCTでは、カルシウム1200 mg/日が、プラセボに比べ4つのPMS因子全体の症状を48%減らしました。',
     'pms_calcium.description':
-        '黄体期にPMS症状があり、食事で十分なカルシウムが取れない場合、炭酸カルシウムを1日1000～1200 mg、分割して（600 mg × 2）少なくとも3周期摂取します。まず食事のカルシウムを増やします。',
-    'pms_calcium.duration': '少なくとも3周期',
-    'pms_calcium.evidence.caveat':
-        '対象は中～重度のPMSで、軽い症状では効果が小さい場合があります。カルシウム補給の心血管リスク（Bolland 2010、議論中）や腎結石リスク（約17%）を考慮する必要があります。',
-    'pms_calcium.evidence.safety':
-        '高カルシウム血症、腎結石の既往、副甲状腺機能亢進症、心血管疾患やリスク因子がある場合、使用前に医師に相談してください。サイアザイド系利尿薬の使用中も注意が必要です。',
-    'pms_calcium.item.0.detail': '乳製品や葉野菜で増やす',
-    'pms_calcium.item.0.name': 'まず食事から',
-    'pms_calcium.item.1.detail': '600 mg × 2（合計1000～1200）',
-    'pms_calcium.item.1.name': '分割摂取',
-    'pms_calcium.item.2.detail': '効果は積み重なる',
-    'pms_calcium.item.2.name': '少なくとも3周期',
-    'pms_calcium.rationale': 'カルシウムは、PMSの精神的・身体的症状に一貫した肯定的効果を示す、数少ない介入です。',
-    'pms_calcium.subtitle': '黄体期 · 症状の軽減',
-    'pms_calcium.title': 'PMSのためのカルシウム',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'pms_calcium.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'pms_calcium.subtitle': 'このテンプレートは一覧にありません',
+    'pms_calcium.title': '削除されたテンプレート',
     'ppl_3day.citation.0.finding':
         '22研究では、トレーニング頻度を増やすと筋力に利点がありました（ES 0.74→1.08）。',
     'ppl_3day.description':
@@ -13213,69 +12024,39 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Schoenfeldらの研究では、週2回と十分な量が、最も速い筋肥大につながります。回復を上手に管理できる上級者に最適です。',
     'ppl_6day.subtitle': '上級者向け — 最大限の筋肉成長',
     'ppl_6day.title': 'PPL週6日 — 筋肥大',
-    'pre_workout.citation.0.finding':
-        '23件のRCTでは、毎日3～5 gのクレアチン（時刻は不問）が、筋力トレーニングによる筋力増加を有意に高めました。',
     'pre_workout.description':
-        'カフェイン、βアラニン、シトルリンマレート。筋力、持久力、パンプのための、ISSNが認める組み合わせです。',
-    'pre_workout.duration': 'トレーニングの日',
-    'pre_workout.evidence.caveat':
-        'このカードの根拠は、最も強い成分のクレアチンについてです。カフェイン、βアラニン、シトルリンは別々に評価する必要があります。クレアチンの運動前後の差はなく、毎日の継続が重要です。',
-    'pre_workout.evidence.safety':
-        '慢性腎臓病では医師に相談してください。カフェインを含むため、夕方の運動では睡眠を守るため低用量やカフェインなしを選んでください。',
-    'pre_workout.item.0.detail': '200～400 mg',
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+    'pre_workout.duration': '自分の予定に合わせて',
+    'pre_workout.item.0.detail': '摂っている場合は、自分の量を入力',
     'pre_workout.item.0.name': 'カフェイン',
-    'pre_workout.item.0.note': '体重1 kgあたり3～6 mg。遅い時間の運動なら低用量に。',
-    'pre_workout.item.1.detail': '3～5 g',
+    'pre_workout.item.1.detail': '摂っている場合は、自分の量を入力',
     'pre_workout.item.1.name': 'βアラニン',
-    'pre_workout.item.1.note': 'ピリピリする感覚は通常起こります（感覚異常）。4週間のローディング。',
-    'pre_workout.item.2.detail': '6～8 g',
+    'pre_workout.item.2.detail': '摂っている場合は、自分の量を入力',
     'pre_workout.item.2.name': 'シトルリンマレート',
-    'pre_workout.item.2.note': 'パンプと持久力。6g未満では効果がありません。',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': '摂っている場合は、自分の量を入力',
     'pre_workout.item.3.name': 'クレアチン',
-    'pre_workout.item.3.note': '運動前後で差はありません。毎日の摂取が重要です。',
-    'pre_workout.rationale':
-        'カフェイン3～6 mg/kgで筋力+5～10%。βアラニンは無酸素能力を高めます。シトルリンはNO合成を通じ、血流、パンプ、持久力を高めます。',
-    'pre_workout.subtitle': '30〜45分前',
-    'pre_workout.title': '運動前 — パフォーマンス',
-    'prebiotic_fiber.citation.0.finding':
-        '44件のRCTのレビューでは、食物繊維介入が一貫してBifidobacteriumを増やしました。多くの研究でα多様性に有意な変化はありませんでした。',
+    'pre_workout.item.4.detail': '始める前、変える前、やめる前に',
+    'pre_workout.item.4.name': '医師または薬剤師に相談する',
+    'pre_workout.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'pre_workout.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'pre_workout.subtitle': 'すでに摂っているもののために',
+    'pre_workout.title': '運動する日のサプリメント',
     'prebiotic_fiber.description':
-        '食事やサプリで、プレバイオティクスの食物繊維（イヌリン、FOS、GOS）を1日5～10 g取ります。胃腸の副作用を減らすため3～5 g/日から始め、2週間かけて増やします。',
-    'prebiotic_fiber.duration': '継続',
-    'prebiotic_fiber.evidence.caveat':
-        'BifidobacteriumやLactobacillusは増えますが、全体のα多様性は確実には上がりません。高用量FOS/GOS（16 g以上）は糖代謝の懸念と関連し、「反応しない人」も多く、長期データは限られます。',
-    'prebiotic_fiber.evidence.safety':
-        'SIBOは明確な禁忌です。プレバイオティクスの発酵が細菌の過剰増殖を悪化させます。IBSでは低FODMAPの供給源に注意してください。10 g/日超では膨満やガスが多く、前糖尿病やインスリン抵抗性では高用量を避けてください。',
-    'prebiotic_fiber.item.0.detail': '胃腸が慣れるために',
-    'prebiotic_fiber.item.0.name': '3～5 gから開始',
-    'prebiotic_fiber.item.1.detail': '徐々に増やす',
-    'prebiotic_fiber.item.1.name': '2週間かけて5～10 gへ',
-    'prebiotic_fiber.item.2.detail': 'タマネギ、ニンニク、ネギ、バナナ',
-    'prebiotic_fiber.item.2.name': '食品からも取る',
-    'prebiotic_fiber.rationale':
-        'プレバイオティクスの食物繊維は、BifidobacteriumやLactobacillusなどの有益な菌を選択的に養います。ただし腸内細菌全体の多様性を確実に高めるわけではありません。',
-    'prebiotic_fiber.subtitle': '有益な細菌に栄養を',
-    'prebiotic_fiber.title': 'プレバイオティクス食物繊維（イヌリン・FOS・GOS）',
-    'probiotic_gut_brain.citation.0.finding':
-        '23件のRCT（n=1,401）のメタ分析では、プロバイオティクスが抑うつ症状を減らしました（SMD -0.96、高バイアス研究の除外後-0.64）。不安は-0.59でした。',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+    'prebiotic_fiber.duration': '自分の予定に合わせて',
+    'prebiotic_fiber.item.0.detail': '摂っている場合は、自分の量を入力',
+    'prebiotic_fiber.item.0.name': 'プレバイオティクス食物繊維',
+    'prebiotic_fiber.item.1.detail': '始める前、変える前、やめる前に',
+    'prebiotic_fiber.item.1.name': '医師または薬剤師に相談する',
+    'prebiotic_fiber.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'prebiotic_fiber.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'prebiotic_fiber.subtitle': 'すでに摂っているもののために',
+    'prebiotic_fiber.title': 'プレバイオティクス食物繊維の記録',
     'probiotic_gut_brain.description':
-        'LactobacillusとBifidobacteriumを含む複数菌株のプロバイオティクス（1日10⁹ CFU以上）を4～8週間、標準治療に追加すると、抑うつや不安症状に控えめな改善が得られる可能性があります。',
-    'probiotic_gut_brain.duration': '4〜8週間',
-    'probiotic_gut_brain.evidence.caveat':
-        '未補正の効果は大きいものの、バイアス補正で約33%減ります。ほかのメタ分析では、はるかに小さい効果です（d≈0.24）。菌株や量の異質性、出版バイアスが大きく、データは4～8週間のみです。プロバイオティクスは精神疾患の承認済み治療ではありません。',
-    'probiotic_gut_brain.evidence.safety':
-        '免疫機能が低い人（移植、化学療法、進行したHIV、ICU）は使わないでください。生きたプロバイオティクスによる菌血症や真菌血症が確認されています（CDC 2024）。構造的心疾患では心内膜炎リスクがあります。精神科の薬の使用中は医師の承認を得てください。',
-    'probiotic_gut_brain.item.0.detail': 'LactobacillusとBifidobacterium',
-    'probiotic_gut_brain.item.0.name': '複数の菌株',
-    'probiotic_gut_brain.item.1.detail': '十分な量',
-    'probiotic_gut_brain.item.1.name': '1日10⁹ CFU以上',
-    'probiotic_gut_brain.item.2.detail': '標準治療に追加して',
-    'probiotic_gut_brain.item.2.name': '4〜8週間',
-    'probiotic_gut_brain.rationale':
-        'メタ分析では、プロバイオティクスが抑うつや不安を減らす可能性がありますが、バイアス補正で効果は大きく縮まります。治療ではなく補助です。',
-    'probiotic_gut_brain.subtitle': '気分 · 治療の代わりではありません',
-    'probiotic_gut_brain.title': 'プロバイオティクス — 腸脳相関',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'probiotic_gut_brain.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'probiotic_gut_brain.subtitle': 'このテンプレートは一覧にありません',
+    'probiotic_gut_brain.title': '削除されたテンプレート',
     'savings_reminder.citation.0.finding':
         '3か国の実地RCTでは、リマインダーで貯蓄が増えました。目標を具体的に示すものは、一般的なものの約2倍有効でした。',
     'savings_reminder.citation.1.finding':
@@ -13448,32 +12229,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '食後の短い歩行休憩は、血糖とインスリンの上昇を抑えます。代謝リスクがある人で最も効果が明確です。',
     'sitting_breaks.subtitle': '30分座ったら2〜5分歩く',
     'sitting_breaks.title': '30分ごとの運動休憩',
-    'sleep.citation.0.finding':
-        'マグネシウム（300～729 mg/日）は、睡眠や不安の研究の多くで肯定的な結果です。100 mg以下では不十分です。',
-    'sleep.citation.1.finding': 'メラトニンは入眠を約7分早め、睡眠時間を約8分増やしました。依存は検出されませんでした。',
     'sleep.description':
-        'マグネシウム、グリシン、アピゲニン（カモミール）、メラトニン（短期）。Matt Walker（『Why We Sleep』）とHubermanの推奨です。',
-    'sleep.duration': '必要に応じて',
-    'sleep.evidence.caveat':
-        '効果は統計的ですが控えめで、根拠の質は低～中程度です。メラトニンは低用量（0.3～1 mg）が生理的で、多くの製品の5～10 mgがより有効なわけではありません。マグネシウムの利点は、食事で不足している人に現れやすくなります。',
-    'sleep.evidence.safety':
-        'マグネシウムは重い腎不全（eGFR<30）で禁忌です。抗菌薬とは2時間あけてください。メラトニンは妊娠中や小児では医師の管理が必要で、自己免疫疾患や抗凝固薬には注意してください。',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'マグネシウムスレオネート',
-    'sleep.item.0.note': '血液脳関門を通過します。認知と睡眠のために。',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'アピゲニン',
-    'sleep.item.1.note': 'カモミール抽出物。GABA調節物質。',
-    'sleep.item.2.detail': '100～200 mg',
-    'sleep.item.2.name': 'L-テアニン',
-    'sleep.item.2.note': '不安を減らし、入眠を早めます。',
-    'sleep.item.3.detail': '0.3～1 mg（低用量）',
-    'sleep.item.3.name': 'メラトニン（任意）',
-    'sleep.item.3.note': '多くの製品の5～10 mgは、必要以上に高用量です。時差ぼけだけに。',
-    'sleep.rationale':
-        'メラトニンは眠りを始めますが、質を下げるため時差ぼけだけに使います。マグネシウム、グリシン、アピゲニンの組み合わせは、翌朝のだるさなしに睡眠の質を高めます。',
-    'sleep.subtitle': '深い睡眠とレム睡眠を増やす',
-    'sleep.title': '睡眠最適化の組み合わせ',
+        '健康に関する助言が含まれていたため、このテンプレートを削除しました。すでに作成したルーティンはそのまま残ります。',
+    'sleep.rationale': '健康について質問があるときは、医師または薬剤師に相談してください。',
+    'sleep.subtitle': 'このテンプレートは一覧にありません',
+    'sleep.title': '削除されたテンプレート',
     'sleep_alcohol_link.citation.0.finding':
         '27研究のメタ分析では、少量のアルコール（約3杯以下）でも、レム睡眠の開始までの時間と持続時間を有意に短くしました（用量反応）。',
     'sleep_alcohol_link.description':
@@ -13732,36 +12492,27 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'マインドフルネスに基づく方法は渇望を減らします。抑え込まず、判断せずに衝動を観察すると、「波」が過ぎるまで待ちやすくなります。',
     'urge_surfing.subtitle': '欲求を波のように見守る',
     'urge_surfing.title': '衝動を波として観察する — アージサーフィン',
-    'vegan.citation.0.finding':
-        'ヴィーガンではB12欠乏が多く、予防や治療に1日50～100 mcg、または週2,000 mcgが推奨されました。',
-    'vegan.description': 'ヴィーガン食で、動物性食品由来の栄養を補う必須サプリメントです。',
-    'vegan.duration': '継続',
-    'vegan.evidence.caveat':
-        '厳格なヴィーガンのB12欠乏は、仮説ではなく現実です。神経障害は、何年も気づかれず進行する場合があります（亜急性連合性脊髄変性症）。シアノコバラミンが最も安定し、研究された形です。',
-    'vegan.evidence.safety':
-        '安全性の観点で、ヴィーガンに極めて重要なサプリです。省かないでください。Leber遺伝性視神経症ではシアノコバラミンは禁忌のため、ヒドロキソコバラミンを使います。',
-    'vegan.item.0.detail': '1000 mcg/日',
+    'vegan.description':
+        'すでに摂っているサプリメントを記録するためのリストです。おすすめではありません。摂っていないものは飛ばしてください。量は自分で入力します。',
+    'vegan.duration': '自分の予定に合わせて',
+    'vegan.item.0.detail': '摂っている場合は、自分の量を入力',
     'vegan.item.0.name': 'B12（メチルコバラミン）',
-    'vegan.item.0.note': '必須。不足は神経障害を起こします。',
-    'vegan.item.1.detail': '2000～4000 IU',
+    'vegan.item.1.detail': '摂っている場合は、自分の量を入力',
     'vegan.item.1.name': 'D3（地衣類由来）',
-    'vegan.item.1.note': 'ヴィーガン表示の製品を選びます。',
-    'vegan.item.2.detail': 'DHA 300 mgとEPA 100 mg',
+    'vegan.item.2.detail': '摂っている場合は、自分の量を入力',
     'vegan.item.2.name': '藻類由来オメガ3',
-    'vegan.item.2.note': '魚油の代わりに。同じ効果があります。',
-    'vegan.item.3.detail': '18 mg（女性）、8 mg（男性）',
+    'vegan.item.3.detail': '摂っている場合は、自分の量を入力',
     'vegan.item.3.name': '鉄',
-    'vegan.item.3.note': 'ビタミンCで吸収が高まり、お茶やコーヒーで下がります。',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': '摂っている場合は、自分の量を入力',
     'vegan.item.4.name': '亜鉛',
-    'vegan.item.4.note': '植物性食品のフィチン酸が吸収を下げます。',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': '摂っている場合は、自分の量を入力',
     'vegan.item.5.name': 'ヨウ素',
-    'vegan.item.5.note': '甲状腺の健康のために。ヨウ素添加塩を使わない場合は必須です。',
-    'vegan.rationale':
-        'EPIC-Oxfordなどの研究：B12は動物性食品にのみ含まれ、不足は神経障害につながります。D3（ヴィーガン型は地衣類由来）、オメガ3（藻類）、鉄、亜鉛は、植物性食品からの吸収が低くなります。',
-    'vegan.subtitle': '不足の予防 — 重要',
-    'vegan.title': 'ヴィーガン・ベジタリアンの基本の組み合わせ',
+    'vegan.item.6.detail': '始める前、変える前、やめる前に',
+    'vegan.item.6.name': '医師または薬剤師に相談する',
+    'vegan.item.6.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'vegan.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'vegan.subtitle': 'すでに摂っているもののために',
+    'vegan.title': 'ヴィーガン・ベジタリアンのサプリメントリスト',
     'vipassana.citation.0.finding':
         '47件のRCTでは、マインドフルネス瞑想のプログラムが、不安、抑うつ、痛みを中程度改善します。',
     'vipassana.description':
@@ -13780,32 +12531,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '上座部仏教の伝統的な方法です。10日間の合宿で学びますが、日々の実践は誰でもできます。平静さを育て、反応の強さを下げ、適応力を高めます。',
     'vipassana.subtitle': 'S.N. Goenka · 45分を一日2回',
     'vipassana.title': '伝統的なヴィパッサナー',
-    'vitamin_d3.citation.0.finding':
-        '25,871人の成人、2000 IU/日、約5年間：不足で選別していない集団で、がんや主要心血管イベントは減りませんでした。',
-    'vitamin_d3.citation.1.finding':
-        '不足で選別していない成人では、D3は全骨折や股関節骨折を減らしませんでした（股関節HR 1.01）。',
-    'vitamin_d3.citation.2.finding':
-        '施設にいる不足した高齢者では、カルシウムとDで股関節骨折が約16%減りました。地域在住者では利点がなく、D単独では転倒増加の傾向がありました。',
-    'vitamin_d3.citation.3.finding':
-        '成人の耐容上限量（UL）は4000 IU/日です。50,000 IU/日以上を数週間続けると、中毒や高カルシウム血症を起こします。',
     'vitamin_d3.description':
-        'ビタミンD補給の利点は開始時の値に左右されます。最も安全なのは、まず血液の25-OH-Dを測り、低い場合だけ妥当な用量（多くの成人で800～2000 IU/日）で補正し、追跡する方法です。「全員が高用量を取るべき」という考えに根拠はありません。',
-    'vitamin_d3.duration': '不足がある場合、経過を確認しながら',
-    'vitamin_d3.evidence.caveat':
-        '大規模RCT（VITAL）の多くは、不足していない集団で行われました。実際に不足する人、肌の色が濃い人、日光を浴びない人の利点が十分反映されていない可能性があります。骨折への利点は主にカルシウム併用と施設高齢者でした。「多いほどよい」は誤りで、極端なまとめ投与は一部研究で転倒や骨折を増やしました。',
-    'vitamin_d3.evidence.safety':
-        '上限は4000 IU/日で、日常的に超えないでください。医師の推奨なく大量投与（10,000 IU/日以上）をしないでください。高カルシウム血症、副甲状腺機能亢進症、サルコイドーシス、リンパ腫（過敏性）、腎結石の既往（カルシウムとDで結石リスク約17%増）、サイアザイドやジゴキシンとの相互作用に注意。強い喉の渇き、吐き気、便秘、脱力、混乱など高カルシウム血症の兆候があれば中止して受診してください。最も安全なのは、先に25-OH-Dを測り、低い場合だけ補正することです。',
-    'vitamin_d3.item.0.detail': '血中濃度',
-    'vitamin_d3.item.0.name': 'まず25-OH-Dを測定',
-    'vitamin_d3.item.0.note': 'やみくもな高用量ではなく、対象を絞って。',
-    'vitamin_d3.item.1.detail': '多くの成人の目安',
-    'vitamin_d3.item.1.name': '不足なら800～2000 IU/日',
-    'vitamin_d3.item.2.detail': '超えない',
-    'vitamin_d3.item.2.name': 'UL 4000 IU/日',
-    'vitamin_d3.rationale':
-        '実際に不足している人（日光を浴びない高齢者）では、適量とカルシウムの併用が股関節骨折や全骨折のリスクを約16%減らします。一方、不足していない一般集団では、日常的な高用量（VITAL、2000 IU、5年間）は、がん、心血管疾患、骨折に利点を示しませんでした。',
-    'vitamin_d3.subtitle': 'まず検査し、不足していれば補正',
-    'vitamin_d3.title': 'ビタミンD（D3） — 必要に合わせて',
+        'すでに摂っているサプリメントを記録するためのテンプレートです。新しく始めることをすすめるものではありません。量は自分で入力します。',
+    'vitamin_d3.duration': '自分の予定に合わせて',
+    'vitamin_d3.item.0.detail': '摂っている場合は、自分の量を入力',
+    'vitamin_d3.item.0.name': 'ビタミンD3',
+    'vitamin_d3.item.1.detail': '始める前、変える前、やめる前に',
+    'vitamin_d3.item.1.name': '医師または薬剤師に相談する',
+    'vitamin_d3.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
+    'vitamin_d3.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
+    'vitamin_d3.subtitle': 'すでに摂っているもののために',
+    'vitamin_d3.title': 'ビタミンD（D3）の記録',
     'whole_life.citation.0.finding':
         '多領域の幸福という考え方を支持しますが、「8領域のバランス」の論理を直接証明しません。',
     'whole_life.citation.1.finding':
@@ -14838,34 +13574,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'كتاب Why We Sleep لـWalker: يثبط الضوء الأزرق الميلاتونين بنسبة 50%. يوسّع الاستحمام الساخن أوعية الجلد ← تنخفض حرارة الجسم الداخلية، فيُحفَّز النوم. موعد النوم الثابت يعني إيقاعًا يوميًا مستقرًا.',
     'evening_routine_45.subtitle': 'عادات النوم الصحية لدى Matt Walker',
     'evening_routine_45.title': 'روتين مسائي — الاستعداد للنوم',
-    'evening_stack.citation.0.finding':
-        '15 تجربة عشوائية (n=873): خفّضت الأشواغاندا القلق (HAM-A −3.52) والضغط المدرك (PSS −4.88) والكورتيزول بدرجة ملحوظة.',
-    'evening_stack.citation.1.finding':
-        'تجربة عشوائية (n=64،60 يومًا): خفّضت 2×300 mg من KSM-66 الضغط والكورتيزول بدرجة ملحوظة.',
     'evening_stack.description':
-        'مغنيسيوم وغليسين وأشواغاندا اختياريًا. تدعم الضغط والنوم وتزيد النوم العميق وREM.',
-    'evening_stack.duration': 'مستمر',
-    'evening_stack.evidence.caveat':
-        'دامت الدراسات 8-12 أسبوعًا على بالغين أصحاء لكن مضغوطين؛ ولا تُعمَّم على القلق السريري. التمويل الصناعي شائع وجودة الأدلة متوسطة.',
-    'evening_stack.evidence.safety':
-        'حذر عند أمراض المناعة الذاتية (RA/الذئبة/MS) والحمل وأدوية الدرق (مراقبة TSH). سمية كبدية نادرة غير متوقعة فرديًا: أوقفها فورًا عند اليرقان أو ارتفاع ALT/AST. احصل على موافقة طبيب مع المهدئات أو مثبطات المناعة.',
-    'evening_stack.item.0.detail': '300-400 mg',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+    'evening_stack.duration': 'وفق خطتك الخاصة',
+    'evening_stack.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'evening_stack.item.0.name': 'غليسينات المغنيسيوم',
-    'evening_stack.item.0.note': 'قبل النوم بـ 30 دقيقة.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'evening_stack.item.1.name': 'غليسين',
-    'evening_stack.item.1.note': 'مسحوق في الماء. للنوم العميق.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'أشواغاندا (KSM-66)',
-    'evening_stack.item.2.note':
-        'الضغط والكورتيزول. تلزم استراحة بعد 8 أسابيع.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-Theanine (اختياري)',
-    'evening_stack.item.3.note': 'مهدّئ للقلق. في الأيام الضاغطة.',
+    'evening_stack.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'evening_stack.item.2.name': 'أشواغاندا',
+    'evening_stack.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'evening_stack.item.3.name': 'L-Theanine',
+    'evening_stack.item.4.detail': 'قبل البدء أو التغيير أو التوقف',
+    'evening_stack.item.4.name': 'استشر طبيبك أو الصيدلي',
+    'evening_stack.item.4.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'evening_stack.rationale':
-        'غليسينات المغنيسيوم: تدعم مستقبلات GABA. الغليسين: يخفض حرارة الجسم ويحسّن جودة النوم. الأشواغاندا: تخفض الكورتيزول (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': 'قبل النوم بـ 30–60 دقيقة',
-    'evening_stack.title': 'مجموعة المساء — النوم والتعافي',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'evening_stack.subtitle': 'لما تستخدمه بالفعل',
+    'evening_stack.title': 'مكمّلاتي المسائية',
     'exam_prep_30.citation.0.finding':
         'في مراجعة 10 تقنيات، نالت الممارسة الموزعة والاختبارات التدريبية أعلى تصنيفين للفائدة؛ وتجمعهما هذه الخطة.',
     'exam_prep_30.description':
@@ -14997,33 +13724,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'أبحاث التدفق (Csikszentmihalyi): قد يقطع المؤقّت التدفق. في العمل المعتمد عليه كالإبداع والبرمجة، يأتي بومودورو الكلاسيكي بنتيجة عكسية. الدورة الطبيعية أكفأ.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · مرن',
     'flowmodoro.title': 'Flowmodoro — حماية التدفّق',
-    'foundational.citation.0.finding':
-        'يقلّل D3 اليومي (400-1,200 IU) خطر عدوى الجهاز التنفسي (أفضل من جرعة دُفعية).',
-    'foundational.citation.1.finding':
-        '38 تجربة عشوائية (n=149,051): خفّضت أوميغا 3 الوفاة القلبية الوعائية (RR 0.93) واحتشاء القلب غير المميت (0.87)؛ لكنها زادت خطر الرجفان الأذيني (1.26).',
     'foundational.description':
-        '3 مكملات أساسية: يظهر نقص لدى 80% من السكان. آثار جانبية قليلة ومستوى أدلة مرتفع.',
-    'foundational.duration': 'مستمر',
-    'foundational.evidence.caveat':
-        'الفائدة واضحة لدى ناقصي فيتامين D (<75 nmol/L)؛ وهامشية لدى ذوي المستويات الكافية. فائدة أوميغا 3 للقلب أقوى لدى مرتفعي الخطر وغير مؤكدة لدى الأصحاء منخفضي الخطر.',
-    'foundational.evidence.safety':
-        'D3: حذر عند فرط كالسيوم الدم أو الساركويد أو فرط جارات الدرق؛ لا تتناول ذاتيًا أكثر من 4,000 IU يوميًا. أوميغا 3: فوق 3 g يوميًا خطر نزف مع الرجفان الأذيني ومضادات التخثر.',
-    'foundational.item.0.detail': '2000-4000 IU يوميًا',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+    'foundational.duration': 'وفق خطتك الخاصة',
+    'foundational.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'foundational.item.0.name': 'فيتامين D3',
-    'foundational.item.0.note':
-        'تناوله مع الدهون (ذائب في الدهون). دمجه مع K2 يعني امتصاصًا أفضل.',
-    'foundational.item.1.detail': '300-400 mg مساءً',
+    'foundational.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'foundational.item.1.name': 'غليسينات المغنيسيوم',
-    'foundational.item.1.note':
-        'صيغة الغليسينات للنوم، والسترات للهضم، والمالات للطاقة.',
-    'foundational.item.2.detail': '2-3 g يوميًا',
+    'foundational.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'foundational.item.2.name': 'أوميغا-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        '1g EPA +0.5g DHA على الأقل. صيغة ثلاثي الغليسريد أو المعاد أسترتها.',
+    'foundational.item.3.detail': 'قبل البدء أو التغيير أو التوقف',
+    'foundational.item.3.name': 'استشر طبيبك أو الصيدلي',
+    'foundational.item.3.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'foundational.rationale':
-        'D3: خطوط العرض الشمالية والحياة المكتبية تعنيان شمسًا غير كافية. المعيار السريري 40-80 ng/mL، ومعظم الناس دون 20. المغنيسيوم: تربة زراعية مستنزفة ومعظم الناس يعانون نقصًا. أوميغا 3: مضادة للالتهاب وحامية للقلب وأدلتها قوية.',
-    'foundational.subtitle': 'D3 · المغنيسيوم · أوميغا-3 — نقطة بداية',
-    'foundational.title': 'المجموعة الأساسية — لمعظم الناس',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'foundational.subtitle': 'لما تستخدمه بالفعل',
+    'foundational.title': 'قائمة مكمّلاتي',
     'full_body_3x.citation.0.finding':
         'يدرّب الجسم الكامل 3 أيام كل مجموعة 3× أسبوعيًا؛ متجاوزًا بارتياح توصية ACSM بـ≥2×.',
     'full_body_3x.description':
@@ -15067,34 +13784,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness):6 أسابيع من الممارسة ← زيادة السعادة 25%. دراسات Robert Emmons في UC Davis: انخفاض سريري في الاكتئاب والقلق.',
     'gratitude_3.subtitle': 'تقليدية · خمس دقائق · قائمة على الأدلة',
     'gratitude_3.title': 'ممارسة ثلاثة أوجه للامتنان',
-    'immunity.citation.0.finding':
-        'مراجعة منهجية تؤكد أثر مكملات المغذيات الدقيقة في خطر عدوى الجهاز التنفسي.',
     'immunity.description':
-        'فيتامين C وZn وD3 وكيرسيتين وبلسان. عند بدء الزكام أو موسم البرد.',
-    'immunity.duration': 'موسمي',
-    'immunity.evidence.caveat':
-        'يتسق تقصير الزنك مدة الزكام بيوم أو يومين عبر التحليلات التلوية، لكن جودة الدراسات متفاوتة. جرعة أقراص المص تختلف عن جرعة المكمل.',
-    'immunity.evidence.safety':
-        'قد يؤدي الزنك طويل الأمد فوق 40 mg يوميًا لنقص النحاس واعتلال عصبي. يتخالب مع المضادات الحيوية والحديد (فاصل ساعتين)؛ تناوله مع الطعام لتجنب الغثيان.',
-    'immunity.item.0.detail': '1000-2000 mg',
-    'immunity.item.0.name': 'فيتامين C',
-    'immunity.item.0.note': 'الجرعة المقسمة أفضل. عند المرض،500mg كل 4 ساعات.',
-    'immunity.item.1.detail': '15-30 mg',
-    'immunity.item.1.name': 'زنك',
-    'immunity.item.1.note': 'وازنه بالنحاس (15:1). يُمتص أفضل على معدة فارغة.',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'المستوى الأمثل للمناعة 50-80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'كيرسيتين',
-    'immunity.item.3.note': 'متآزر مع فيتامين C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'بلسان (اختياري)',
-    'immunity.item.4.note': 'عند أول علامة للزكام.',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'immunity.rationale':
-        'تحليلات Cochrane التلوية: يقلّل فيتامين C المدة. الزنك فعّال خلال أول 24 ساعة. يقلّل D3 خطر العدوى الفيروسية. كيرسيتين: حامل أيونات Zn (ينقل Zn إلى الخلية).',
-    'immunity.subtitle': 'الحماية من الزكام والفيروسات',
-    'immunity.title': 'مجموعة المناعة',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'immunity.subtitle': 'لم يعد هذا القالب في القائمة',
+    'immunity.title': 'قالب محذوف',
     'interleaving.citation.0.finding':
         '59 دراسة و 238 أثرًا: للدراسة المتداخلة (المختلطة) فائدة إجمالية متوسطة (g=0.42)؛ وهي أنفع لتمييز الفئات المتشابهة.',
     'interleaving.citation.1.finding':
@@ -15187,7 +13882,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'بروتين 25%',
     'keto.item.2.detail': 'خضروات ورقية خضراء فقط',
     'keto.item.2.name': 'كربوهيدرات 5%',
-    'keto.item.3.detail': 'Na 5g، K 3g، Mg 400mg يوميًا',
+    'keto.item.3.detail': 'الصوديوم والبوتاسيوم والمغنيسيوم من الطعام',
     'keto.item.3.name': 'الشوارد',
     'keto.item.4.detail': 'سكر وخبز ومعكرونة وفاكهة',
     'keto.item.4.name': 'الممنوع',
@@ -15218,36 +13913,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'قد يقلّل خفض الإنفاق المخطّط من حجم المحفظة المستهدفة. والإطار الزمني للتقاعد خلال 10-15 سنة توضيحي وليس مؤكدًا؛ إذ تعتمد النتائج على الإنفاق والادخار والعوائد غير المؤكدة.',
     'lean_fire.subtitle': 'التبسّط · احتياج أقل',
     'lean_fire.title': 'الاستقلال المالي المقتصد (Lean FIRE)',
-    'longevity.citation.0.finding':
-        '38 تجربة عشوائية: خفّضت أوميغا 3 خطر الوفاة القلبية الوعائية واحتشاء القلب غير المميت وMACE.',
-    'longevity.citation.1.finding':
-        'يقلّل D3 اليومي خطر عدوى الجهاز التنفسي وأعراض الاكتئاب.',
     'longevity.description':
-        'NMN وريسفيراترول وأوميغا 3 وK2 وCoQ10. التوافق الحالي لأبحاث مكافحة الشيخوخة. مجموعة مكلفة؛ مستوى الأدلة متوسط إلى مرتفع.',
-    'longevity.duration': 'مستمر',
-    'longevity.evidence.caveat':
-        'أقوى المكونات دليلًا أوميغا 3 وD3؛ وأدلة البشر لـNMN وريسفيراترول ضعيفة أو أولية. فائدة القلب غير مؤكدة للأصحاء منخفضي الخطر؛ ولا تجربة عشوائية مباشرة للتآزر.',
-    'longevity.evidence.safety':
-        'أوميغا 3 فوق 3 g يوميًا تنطوي على خطر الرجفان الأذيني؛ يحتاج D3 للمراقبة في المرض الحبيبي؛ وينبغي لمستخدمي مضادات التخثر أخذ رأي طبيب.',
-    'longevity.item.0.detail': '500-1000 mg صباحًا',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': 'الصيغة تحت اللسان أفضل امتصاصًا. مكلفة.',
-    'longevity.item.1.detail': '500 mg صباحًا',
-    'longevity.item.1.name': 'ريسفيراترول',
-    'longevity.item.1.note': 'متآزر مع NMN. تناوله مع الدهون.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'أوميغا 3 (عالٍ)',
-    'longevity.item.2.note': 'EPA+DHA بحد أدنى 2g.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'فيتامين K2 (MK-7)',
-    'longevity.item.3.note': 'D3 وK2 معًا لتنظيم الكالسيوم.',
-    'longevity.item.4.detail': '100-200 mg',
-    'longevity.item.4.name': 'CoQ10 (يوبيكوينول)',
-    'longevity.item.4.note': 'صيغة اليوبيكوينول أفضل لمن بلغوا 40 عامًا فأكثر.',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'longevity.rationale':
-        'NMN: سلف NAD+ (ينخفض مع العمر). ريسفيراترول: منشّط للسيرتوين. CoQ10: صحة الميتوكوندريا. كتاب Lifespan لـSinclair وبروتوكول Blueprint لـBryan Johnson.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'مجموعة طول العمر',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'longevity.subtitle': 'لم يعد هذا القالب في القائمة',
+    'longevity.title': 'قالب محذوف',
     'loving_kindness.citation.0.finding':
         '24 دراسة (n=1,759): تزيد ممارسة المحبة واللطف المشاعر الإيجابية بدرجة متوسطة.',
     'loving_kindness.description':
@@ -15293,32 +13964,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'يميل HRV (أحد مؤشرات التعافي) للانخفاض خلال فترات ارتفاع البروجسترون؛ ويمكنك استخدامه إشارة مساعدة لتكييف شدة التدريب، لا أساسًا وحيدًا للقرار.',
     'luteal_hrv_rest.subtitle': 'تعافٍ يراعي الدورة · جهاز قابل للارتداء',
     'luteal_hrv_rest.title': 'راحة موجّهة بـ HRV في المرحلة الأصفرية',
-    'magnesium.citation.0.finding':
-        '3 تجارب عشوائية/151 مسنًا: قصُر زمن بدء النوم بنحو 17 دقيقة لكن جودة الأدلة منخفضة أو منخفضة جدًا؛ والأدبيات «غير كافية».',
-    'magnesium.citation.1.finding':
-        '11 تجربة عشوائية/735 شخصًا: لدى عموم السكان والمسنين، الفائدة المهمة لتشنجات العضلات «غير مرجحة».',
-    'magnesium.citation.2.finding':
-        'تجربة عشوائية مزدوجة التعمية: لأكسيد المغنيسيوم استجابة 70.6% في الإمساك المزمن (العلاج الوهمي 25%).',
-    'magnesium.citation.3.finding':
-        'الحد الأعلى UL لمغنيسيوم المكمل 350 mg يوميًا؛ وخطر سمية في القصور الكلوي.',
     'magnesium.description':
-        'يُظهر المغنيسيوم فائدة متوسطة في حالات معينة، وليس «معجزة». أكثر الفوائد اتساقًا للإمساك (صيغة الأكسيد). فائدة صغيرة للاستغراق بالنوم (نحو 17 دقيقة، جودة منخفضة). لا يُرجَّح نفع مهم للتشنجات. الصيغة مهمة؛ السترات والغليسينات أفضل امتصاصًا من الأكسيد.',
-    'magnesium.duration': 'بحسب داعي الاستخدام',
-    'magnesium.evidence.caveat':
-        'الفائدة بحسب الاستطباب (الإمساك الأكثر اتساقًا)؛ وأدلة النوم والتشنجات منخفضة أو مختلطة. ليس «إكسير صحة» عامًا دون تشخيص؛ وينبغي تقييم المستوى والمبرر. الصيغة مهمة: الأكسيد ضعيف الامتصاص (ومن هنا أثره الملين)، والسترات والغليسينات أفضل امتصاصًا.',
-    'magnesium.evidence.safety':
-        'الحد الأعلى للمكمل 350 mg يوميًا من المغنيسيوم العنصري (دون الغذائي). أشيع أثر جانبي الإسهال. في القصور الكلوي أو المرض الكلوي المزمن يتراكم ← فرط مغنيسيوم الدم المهدد للحياة (انخفاض ضغط وضعف عضلي وتثبيط تنفسي وتوقف قلب)؛ فلا تستخدمه هذه الفئة دون إشراف طبي. افصله ساعتين على الأقل عن المضادات الحيوية (تتراسيكلين/كينولون) والبيسفوسفونات وأدوية الدرق.',
-    'magnesium.item.0.detail': 'امتصاص الأكسيد ضعيف',
-    'magnesium.item.0.name': 'الصيغة: سترات أو غليسينات',
-    'magnesium.item.1.detail': 'لا تتجاوز الحد',
-    'magnesium.item.1.name': 'UL للمكمل 350 mg يوميًا',
-    'magnesium.item.2.detail': 'الإشراف الطبي ضروري',
-    'magnesium.item.2.name': 'لا تستخدمه في مرض الكلى',
-    'magnesium.item.2.note': 'خطر فرط مغنيسيوم الدم.',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+    'magnesium.duration': 'وفق خطتك الخاصة',
+    'magnesium.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'magnesium.item.0.name': 'المغنيسيوم',
+    'magnesium.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
+    'magnesium.item.1.name': 'استشر طبيبك أو الصيدلي',
+    'magnesium.item.1.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'magnesium.rationale':
-        'في الإمساك، يتفوّق أكسيد المغنيسيوم بوضوح على العلاج الوهمي (استجابة نحو 71% مقابل 25%). النوم: في تحليل تلوي، قصُر زمن بدء النوم بنحو 17 دقيقة لكن الأدلة منخفضة الجودة. التشنجات: تقول Cochrane «لا يُرجَّح نفع مهم». الوقاية من الشقيقة: «مرجح الفاعلية» (Grade C).',
-    'magnesium.subtitle': 'الإمساك/النوم · أدلة مختلطة إلى متوسطة',
-    'magnesium.title': 'مكمّل المغنيسيوم',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'magnesium.subtitle': 'لما تستخدمه بالفعل',
+    'magnesium.title': 'سجل المغنيسيوم',
     'maintain_diet.citation.0.finding':
         '49 تجربة عشوائية: يكفي نحو 1.6 g/kg بروتين للعضلات والقوة؛ ولا فائدة إضافية فوقه.',
     'maintain_diet.description':
@@ -15367,25 +14025,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'دراسة PREDIMED (n=7447): انخفاض النوبات القلبية 30%. Lancet 2021: خطر ألزهايمر أقل 33%. أقوى الأدلة السريرية بين حميات إطالة العمر.',
     'mediterranean.subtitle': 'مدعومة سريريًا · القلب وطول العمر',
     'mediterranean.title': 'حمية البحر الأبيض المتوسط',
-    'menstrual_iron.citation.0.finding':
-        'تحليل تلوي لـ 22 تجربة عشوائية: حسّنت مكملات الحديد VO2max وأداء التمرين دون الأقصى لدى النساء في سن الإنجاب بدرجة ملحوظة (أكثر لدى ناقصات الحديد).',
     'menstrual_iron.description':
-        'افحصي فيريتين المصل سنويًا. إن انطبقت عتبة الرياضيين ferritin <30 ng/mL (عتبة WHO السريرية العامة 15 ng/mL)، فانظري في التعويض بإشراف طبي. تناوليه مع فيتامين C وبعيدًا عن القهوة والشاي.',
-    'menstrual_iron.duration': 'فحص سنوي',
-    'menstrual_iron.evidence.caveat':
-        'عتبة ferritin <30 ng/mL من مجموعات الرياضيين؛ والعتبة السريرية العامة لـWHO هي 15 ng/mL. دون تشخيص أو موافقة سريرية، لا تكون الجرعة العالية (≥100 mg عنصري؛ UL 45 mg) آمنة.',
-    'menstrual_iron.evidence.safety':
-        'عند تاريخ داء ترسب الأصبغة الدموية أو اعتلال الهيموغلوبين، لا تستخدميه إطلاقًا؛ فقد تُخفي جرعة حديد عالية ذاتية الداء أو تفاقمه. موافقة الطبيب ضرورية لأي مكمل حديد.',
-    'menstrual_iron.item.0.detail': 'قِيسيه بتحليل دم',
-    'menstrual_iron.item.0.name': 'فحص فيريتين سنوي',
-    'menstrual_iron.item.1.detail': 'مع فيتامين C وبعيدًا عن الشاي والقهوة',
-    'menstrual_iron.item.1.name': 'حسّني الامتصاص',
-    'menstrual_iron.item.2.detail': 'تخصيص الجرعة بحسب نتيجة الدم',
-    'menstrual_iron.item.2.name': 'إشراف طبي',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'menstrual_iron.rationale':
-        'يخفض نقص الحديد الأداء الهوائي والطاقة لدى النساء في سن الإنجاب؛ وتفيد المكملات ناقصات الحديد أكثر.',
-    'menstrual_iron.subtitle': 'مراقبة الفيريتين · الطاقة والأداء',
-    'menstrual_iron.title': 'تتبّع الحديد أثناء الحيض',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'menstrual_iron.subtitle': 'لم يعد هذا القالب في القائمة',
+    'menstrual_iron.title': 'قالب محذوف',
     'mict_cardio.citation.0.finding':
         '25 دراسة: لـMICT وHIIT أثر مشابه في جودة الحياة والصحة النفسية؛ والتزام كليهما أكثر من 70%.',
     'mict_cardio.citation.1.finding':
@@ -15525,33 +14170,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'يتخلّى نحو 80% عن الروتينات المكثفة مثل Miracle Morning بعد أسبوعين. هذا الروتين لا يتجاوز 60 دقيقة، ويستمر ويغطي الفوائد الأساسية.',
     'morning_routine_60.subtitle': 'عملي · قابل للاستمرار',
     'morning_routine_60.title': 'روتين صباحي — الحد الأدنى في 60 دقيقة',
-    'morning_stack.citation.0.finding':
-        '23 تجربة عشوائية (487 شخصًا): زاد كرياتين 3-5 g يوميًا مع تدريب المقاومة قوة الجزء العلوي بنحو+4.4 kg والسفلي بنحو+11.4 kg (لا تلزم مرحلة تحميل).',
     'morning_stack.description':
-        'فيتامين D ومجموعة B والكرياتين والروديولا اختياريًا. تناولها قبل القهوة أو معها.',
-    'morning_stack.duration': 'مستمر',
-    'morning_stack.evidence.caveat':
-        'الكرياتين أقوى مكونات هذه المجموعة دليلًا؛ وأدلة البقية (مجموعة B والروديولا) أضعف. بيانات الإناث محدودة (دراستان و 40 امرأة)؛ فالأثر لديهن غير مؤكد. احتباس 0.5-1 kg من الماء في الأسابيع الأولى طبيعي.',
-    'morning_stack.evidence.safety':
-        'لا تستخدمه في مرض الكلى المزمن أو القصور الكلوي دون استشارة طبيب. قد يرفع الكرياتين كرياتينين المصل؛ وهذه ظاهرة مخبرية لا تلف كلوي فعلي.',
-    'morning_stack.item.0.detail': '4000 IU',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+    'morning_stack.duration': 'وفق خطتك الخاصة',
+    'morning_stack.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'morning_stack.item.0.name': 'فيتامين D3',
-    'morning_stack.item.0.note': 'مع دهون الفطور.',
-    'morning_stack.item.1.detail': 'كبسولة واحدة',
+    'morning_stack.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'morning_stack.item.1.name': 'مجموعة فيتامينات B',
-    'morning_stack.item.1.note':
-        'يركّز على B12 وB6 والفولات. تُفضَّل الصيغ المُمَثيلة.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'morning_stack.item.2.name': 'كرياتين أحادي الهيدرات',
-    'morning_stack.item.2.note': 'اخلطه بالحليب أو الماء. لا تلزم مرحلة تحميل.',
-    'morning_stack.item.3.detail': '200-400 mg',
-    'morning_stack.item.3.name': 'روديولا (اختياري)',
-    'morning_stack.item.3.note':
-        'مادة مساعدة على التكيّف. الضغط والتركيز. أنفع على معدة فارغة.',
+    'morning_stack.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'morning_stack.item.3.name': 'روديولا',
+    'morning_stack.item.4.detail': 'قبل البدء أو التغيير أو التوقف',
+    'morning_stack.item.4.name': 'استشر طبيبك أو الصيدلي',
+    'morning_stack.item.4.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'morning_stack.rationale':
-        'فيتامينات B عوامل مساعدة لاستقلاب الطاقة. تناولها صباحًا أكفأ (لا للنوم ليلًا). الكرياتين سواء صباحًا أو مساءً، لكن دمجه بالروتين صباحًا أسهل.',
-    'morning_stack.subtitle': 'بعد الاستيقاظ بساعة',
-    'morning_stack.title': 'مجموعة الصباح — الطاقة والتركيز',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'morning_stack.subtitle': 'لما تستخدمه بالفعل',
+    'morning_stack.title': 'مكمّلاتي الصباحية',
     'morning_sunlight.citation.0.finding':
         'زاد الضوء الساطع صباحًا استجابة الكورتيزول للاستيقاظ بأكثر من 50%؛ ولم يؤثر ضوء بعد الظهر بالشدة نفسها.',
     'morning_sunlight.citation.1.finding':
@@ -15609,32 +14246,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'ابتكره Andy Grove (Intel) وأدخله John Doerr إلى Google. وهو الآن معيار في شركات التقنية. توازن بين الرؤية والقياس. ويمكن تطبيقه في الحياة الفردية أيضًا.',
     'okr.subtitle': 'Google · John Doerr · دورة من ثلاثة أشهر',
     'okr.title': 'OKR (الأهداف والنتائج الرئيسية)',
-    'omega3.citation.0.finding':
-        '90 تجربة عشوائية/72,598 شخصًا: تخفض أوميغا 3 ثلاثي الغليسريد بحسب الجرعة (>2 g يوميًا دال)؛ ويميل DHA لرفع LDL.',
-    'omega3.citation.1.finding':
-        'لدى مرتفعي الخطر وثلاثي الغليسريد، خفّض 4 g يوميًا من EPA النقي الأحداث القلبية الوعائية الكبرى 25%؛ لكن علاج الزيت المعدني الوهمي محل نقاش.',
-    'omega3.citation.2.finding':
-        'لم تُظهر EPA+DHA عالية الجرعة (4 g يوميًا) فائدة للأحداث القلبية (محايدة)؛ وزاد خطر الرجفان الأذيني.',
-    'omega3.citation.3.finding':
-        'تزيد أوميغا 3 خطر الرجفان الأذيني؛ وعند الجرعات العالية (>1 g يوميًا) زيادة بنحو 49%.',
     'omega3.description':
-        'أوميغا 3 قوية وبحسب الجرعة لخفض ثلاثي الغليسريد (>2 g يوميًا دال، و 4 g يوميًا نحو 20-30%). لكن أدلة الحماية القلبية الوعائية العامة مختلطة (REDUCE-IT إيجابية لكن علاجها الوهمي محل نقاش؛ STRENGTH/VITAL محايدتان). دون ارتفاع ثلاثي الغليسريد، حصتان من السمك الدهني أسبوعيًا نهج أفضل لمعظم الناس.',
-    'omega3.duration': 'مستمر',
-    'omega3.evidence.caveat':
-        'تنقسم الأدلة بشدة حسب النتيجة: قوية لخفض ثلاثي الغليسريد (تحليل تلوي)، ومتناقضة للحماية القلبية الوعائية العامة وتستند بدرجة كبيرة لدراسة واحدة محل نقاش (REDUCE-IT). EPA النقي الموصوف (إيكوسابنت إيثيل) ≠ كبسولة زيت سمك من المتجر. معظم الفائدة عند الجرعات العالية، لكن مخاطر الرجفان والنزف تزيد معها أيضًا.',
-    'omega3.evidence.safety':
-        'للمكمل دون وصفة،≤1-2 g يوميًا EPA+DHA معقول عمومًا؛ و 3-4 g يوميًا بإشراف طبي فقط. حذر أو تجنّب: تاريخ رجفان أذيني (الجرعة العالية نحو 1.5× خطره)، أو مميّعات دم (وارفارين/DOAC/أسبرين) أو قبل الجراحة (نزف؛ يُنصح بالتوقف قبل نحو 7 أيام)، وLDL مرتفع (قد ترفعه المنتجات الغنية بـDHA قليلًا)، وحساسية السمك. فضّل منتجًا مختبَرًا مستقلًا (نقاء وطزاجة)؛ فزيت السمك الزنخ مؤكسِد.',
-    'omega3.item.0.detail': 'الجرعات العالية مع طبيب',
-    'omega3.item.0.name': 'دون وصفة≤1-2 g يوميًا EPA+DHA',
-    'omega3.item.1.detail': 'توقف قبل الجراحة بنحو 7 أيام',
-    'omega3.item.1.name': 'حذر مع الرجفان الأذيني ومميّعات الدم',
-    'omega3.item.2.detail': 'مختبَر من طرف مستقل',
-    'omega3.item.2.name': 'منتج عالي الجودة',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+    'omega3.duration': 'وفق خطتك الخاصة',
+    'omega3.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'omega3.item.0.name': 'أوميغا-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
+    'omega3.item.1.name': 'استشر طبيبك أو الصيدلي',
+    'omega3.item.1.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'omega3.rationale':
-        'خفض ثلاثي الغليسريد الفائدة الأقوى دليلًا (تحليل تلوي لـ 90 تجربة). الحماية القلبية العامة متناقضة: أظهر EPA النقي عالي الجرعة (REDUCE-IT) انخفاضًا 25%، لكن علاج الزيت المعدني الوهمي ربما ضخّم الفائدة؛ وكانت EPA+DHA (STRENGTH/VITAL) محايدة.',
-    'omega3.subtitle':
-        'أدلة قوية للدهون الثلاثية · مختلطة للقلب والأوعية عمومًا',
-    'omega3.title': 'أوميغا-3 (EPA+DHA)',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'omega3.subtitle': 'لما تستخدمه بالفعل',
+    'omega3.title': 'سجل أوميغا-3',
     'pay_yourself_first.citation.0.finding':
         '«Save More Tomorrow»: رفع التصعيد التدريجي الآلي متوسط الادخار من 3.5% إلى 13.6% خلال 40 شهرًا.',
     'pay_yourself_first.citation.1.finding':
@@ -15704,87 +14328,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'حماية العضلات والعظام · مرتان إلى ثلاث أسبوعيًا',
     'perimenopause_resistance.title': 'تمارين المقاومة قبل انقطاع الطمث',
-    'period_ginger.citation.0.finding':
-        'تحليل تلوي (4 تجارب عشوائية): خفّض مسحوق زنجبيل 750-2000 mg يوميًا أول 3-4 أيام من الدورة درجة الألم بوضوح (RR -1.85؛ 95% CI -2.87، -0.84).',
     'period_ginger.description':
-        'لمن لديهن عسر الطمث: في أول 3-4 أيام من النزف (اختياريًا بدءًا قبل يوم أو يومين)، تناولي 750-2000 mg من مسحوق الزنجبيل يوميًا بجرعات مقسمة (مثل 250-500 mg ×3). سجّليه عادة مكمل تُفعَّل في الدورات المؤلمة فقط.',
-    'period_ginger.duration': 'أول ثلاثة إلى أربعة أيام من الحيض',
-    'period_ginger.evidence.caveat':
-        'الدراسات صغيرة وغالبًا من إيران؛ وقد يختلف الأثر بين مستحضرات الزنجبيل غير المعيارية. الأثر متوسط؛ ويمكن طرحه بديلًا لـNSAID لكنه غير مضمون.',
-    'period_ginger.evidence.safety':
-        'قد يسبب الزنجبيل عالي الجرعة اضطراب المعدة ويتداخل مع مميّعات الدم (وارفارين وغيرها)؛ استشيري طبيبًا عند اضطراب نزفي أو قبل الجراحة أو مع مضادات التخثر. تجنّبي الجرعات العالية في الحمل. تقييم نسائي ضروري للألم الشديد أو المتفاقم.',
-    'period_ginger.item.0.detail': 'جرعة مقسمة (250-500 mg ×3)',
-    'period_ginger.item.0.name': '750-2000 mg يوميًا',
-    'period_ginger.item.1.detail': 'اختياريًا ابدئي قبل يوم أو يومين',
-    'period_ginger.item.1.name': 'أول 3-4 أيام',
-    'period_ginger.item.2.detail': 'عادة تُفعَّل عند الحاجة',
-    'period_ginger.item.2.name': 'في الدورة المؤلمة فقط',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'period_ginger.rationale':
-        'تحليل تلوي (4 تجارب مضبوطة بعلاج وهمي): خفّض مسحوق الزنجبيل 750-2000 mg يوميًا أول 3-4 أيام من الدورة درجة الألم بوضوح. الآلية تثبيط البروستاغلاندين واللوكوترين (COX)؛ وفي بعض الدراسات فاعلية شبيهة بالإيبوبروفين وحمض الميفيناميك.',
-    'period_ginger.subtitle': 'أول ثلاثة إلى أربعة أيام · 750–2000 ملغ',
-    'period_ginger.title': 'الزنجبيل لعسر الطمث',
-    'period_heat_therapy.citation.0.finding':
-        'تحليل تلوي لـ 6 تجارب عشوائية: قلّلت المعالجة الحرارية ألم الحيض مقارنة بالعلاج الوهمي والمسكنات.',
-    'period_heat_therapy.citation.1.finding':
-        'كانت الحرارة الموضعية المنخفضة المستمرة (نحو 12 ساعة يوميًا) بفاعلية 400 mg من الإيبوبروفين في عسر الطمث الأولي.',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'period_ginger.subtitle': 'لم يعد هذا القالب في القائمة',
+    'period_ginger.title': 'قالب محذوف',
     'period_heat_therapy.description':
-        'في أيام ألم الحيض (عسر الطمث)، طبّقي حرارة موضعية بنحو 40°C على أسفل البطن أو الظهر: قربة ماء ساخن أو لفافة حرارية أو وسادة تدفئة لمدة 8-12 ساعة يوميًا، خاصة أول يوم أو يومين حين يبلغ الألم ذروته. تتبّعيها كعادة مرتبطة بالدورة.',
-    'period_heat_therapy.duration': 'أيام الحيض',
-    'period_heat_therapy.evidence.caveat':
-        'عدد الدراسات في التحليل التلوي صغير وجودتها متفاوتة؛ والأثر غالبًا قصير الأمد (أثناء التطبيق).',
-    'period_heat_therapy.evidence.safety':
-        'لتجنّب حروق الجلد، ضعي مصدر الحرارة فوق قماش رقيق لا مباشرة على الجلد، ولا تتركيه بحرارة عالية أثناء النوم. إذا كان الألم شديدًا بحيث لا تخففه الحرارة أو الأدوية كل شهر، أو وُجد ألم حوضي خارج الحيض أو نزيف غير طبيعي أو ألم شديد حديث، فراجعي طبيبًا أو اختصاصي نساء لأسباب ثانوية (مثل الانتباذ البطاني الرحمي).',
-    'period_heat_therapy.item.0.detail': 'أسفل البطن/الظهر فوق قماش رقيق',
-    'period_heat_therapy.item.0.name': 'حرارة موضعية بنحو 40°C',
-    'period_heat_therapy.item.1.detail': 'حين يكون الألم أشد',
-    'period_heat_therapy.item.1.name': 'أعطي الأولوية لأول يوم أو يومين',
-    'period_heat_therapy.item.2.detail': 'حدّدي أيام الألم',
-    'period_heat_therapy.item.2.name': 'اربطيه بالدورة',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'period_heat_therapy.rationale':
-        'تقلّل المعالجة بالحرارة الموضعية ألم عسر الطمث الأولي بدرجة ملحوظة مقارنة بالعلاج الوهمي؛ وفي التجارب كان أثرها مماثلًا للإيبوبروفين وأقوى من الباراسيتامول. خيار للعناية الذاتية بلا دواء، بآثار جانبية قليلة جدًا.',
-    'period_heat_therapy.subtitle': 'عسر الطمث · فعالية مماثلة للإيبوبروفين',
-    'period_heat_therapy.title': 'حرارة موضعية لألم الحيض',
-    'period_omega3.citation.0.finding':
-        'مراجعة 12 دراسة (n=881): قلّلت أوميغا 3 الألم (Cohen d -1.02)؛ وانخفض استخدام المسكنات في 86% من الدراسات التي قاست ذلك.',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'period_heat_therapy.subtitle': 'لم يعد هذا القالب في القائمة',
+    'period_heat_therapy.title': 'قالب محذوف',
     'period_omega3.description':
-        'نهج أطول أمدًا مضاد للالتهاب: لمدة 2-3 أشهر، اتّبعي حمية غنية بأوميغا 3 (EPA+DHA) أو تناولي زيت السمك (300-1800 mg يوميًا من أوميغا 3 طويلة السلسلة في الدراسات). اربطي ذلك بعادة غذائية أسبوعية مستمرة لا بالدورة؛ وتتبّعي الأثر بمفكرة شهرية للألم والمسكنات.',
-    'period_omega3.duration': 'شهران إلى ثلاثة أشهر (مستمر)',
-    'period_omega3.evidence.caveat':
-        'معظم الدراسات المشمولة ذات جودة «محايدة»، وبعضها تصاميم قبل/بعد دون ضبط أو علاج وهمي؛ فقد يكون حجم الأثر مبالغًا فيه. يُتوقع الأثر خلال أسابيع أو أشهر لا أيام، ولا يناسب الألم الحاد.',
-    'period_omega3.evidence.safety':
-        'قد يطيل زيت السمك بجرعة عالية زمن النزف ويتداخل مع مضادات التخثر؛ استشيري طبيبًا عند اضطراب نزفي أو قبل جراحة أو مع مميّعات الدم. يلزم تقييم نسائي للأسباب الثانوية عند عسر طمث شديد أو متفاقم أو حديث.',
-    'period_omega3.item.0.detail': 'زيت السمك أو السمك الدهني',
-    'period_omega3.item.0.name': '300-1800 mg يوميًا من EPA+DHA',
-    'period_omega3.item.1.detail': 'اربطيه بالغذاء الأسبوعي لا بالدورة',
-    'period_omega3.item.1.name': '2-3 أشهر متواصلة',
-    'period_omega3.item.1.note':
-        'يظهر الأثر خلال أسابيع أو أشهر؛ وليس للألم الحاد.',
-    'period_omega3.item.2.detail': 'تتبّعي الألم والمسكنات',
-    'period_omega3.item.2.name': 'مفكرة شهرية',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'period_omega3.rationale':
-        'تحليل تلوي (12 دراسة، n=881): خفّض استخدام أوميغا 3 لمدة 2-3 أشهر ألم عسر الطمث (d=-1.02)، وقلّت الحاجة للمسكنات في 86% من الدراسات. الآلية توازن الإيكوسانويدات المضاد للالتهاب. ملاحظة صريحة:83% من الدراسات ذات جودة «محايدة»، وقد يكون الأثر مبالغًا فيه.',
-    'period_omega3.subtitle': 'مضاد للالتهاب · شهران إلى ثلاثة أشهر',
-    'period_omega3.title': 'أوميغا-3 لعسر الطمث',
-    'period_zinc.citation.0.finding':
-        'تحليل تلوي لـ 6 تجارب عشوائية، n=739: خفّض الزنك الألم بوضوح (Hedges g -1.54؛ 95% CI -2.27، -0.81). تعطي مدة≥8 أسابيع فائدة أكبر.',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'period_omega3.subtitle': 'لم يعد هذا القالب في القائمة',
+    'period_omega3.title': 'قالب محذوف',
     'period_zinc.description':
-        'لمن لديهن عسر الطمث، مكمل بديل أو إضافي: نحو 7-50 mg من الزنك العنصري يوميًا (مثل غلوكونات الزنك) لمدة 8 أسابيع على الأقل، ويفضّل بانتظام قبل الحيض وفي أيامه الأولى. تتبّعي الأثر بدرجة ألم مرتبطة بالدورة.',
-    'period_zinc.duration': 'ثمانية أسابيع فأكثر',
-    'period_zinc.evidence.caveat':
-        'توجد إشارة لتحيّز النشر (مخطط قمع غير متماثل) وقد يكون الأثر مبالغًا فيه؛ والدراسات صغيرة غالبًا. أدلة أقل رسوخًا من الزنجبيل؛ اعتبريه خيارًا ثانويًا.',
-    'period_zinc.evidence.safety':
-        'قد يؤدي الزنك العالي طويل الأمد (>40 mg يوميًا) لنقص النحاس وتثبيط المناعة؛ والحد الآمن الأعلى عمومًا 40 mg يوميًا من الزنك العنصري. استشيري طبيبًا قبل استخدام جرعة عالية مستمرة. تقييم نسائي ضروري للألم الشديد.',
-    'period_zinc.item.0.detail': 'مثل غلوكونات الزنك',
-    'period_zinc.item.0.name': 'نحو 7-50 mg زنك عنصري',
-    'period_zinc.item.1.detail': 'قبل الحيض وأيامه الأولى',
-    'period_zinc.item.1.name': 'بانتظام لمدة≥8 أسابيع',
-    'period_zinc.item.1.note': 'الأثر تراكمي؛ لا تتوقعيه في دورة واحدة.',
-    'period_zinc.item.2.detail': 'لا تتجاوزيه (نقص النحاس)',
-    'period_zinc.item.2.name': 'UL 40 mg يوميًا',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'period_zinc.rationale':
-        'تحليل تلوي (6 تجارب عشوائية، n=739): خفّض الزنك الألم بوضوح؛ وقد تفيد حتى جرعات منخفضة (نحو 7 mg يوميًا)، واستخدام≥8 أسابيع يعطي نتيجة أفضل. أدلته أقل رسوخًا من الزنجبيل؛ خيار ثانوي.',
-    'period_zinc.subtitle': 'خيار ثانوي · ثمانية أسابيع فأكثر',
-    'period_zinc.title': 'الزنك لعسر الطمث',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'period_zinc.subtitle': 'لم يعد هذا القالب في القائمة',
+    'period_zinc.title': 'قالب محذوف',
     'physiological_sigh.citation.0.finding':
         'حسّنت 5 دقائق يوميًا من «التنهد الدوري» (التنهد الفسيولوجي) المزاج والهدوء أكثر من تأمل اليقظة الذهنية (تجربة عشوائية، n=114).',
     'physiological_sigh.description':
@@ -15807,20 +14374,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 دراسة (2.23 مليون شخص): خفّضت الحمية النباتية الصحية خطر السكري النوع 2 بنسبة 21%، وأمراض القلب والأوعية 15%، والوفيات 16%.',
     'plant_based.description':
-        'بلا بروتين حيواني أو بأدنى حد. البقول والتوفو والتمبيه والسيتان والمكسرات مصادر البروتين الرئيسية. مكملات B12 وD3 وOmega-3 إلزامية.',
+        'بلا بروتين حيواني أو بأدنى حد. البقول والتوفو والتمبيه والسيتان والمكسرات مصادر البروتين الرئيسية. استشر طبيبك بشأن B12 وD3 وأوميغا-3.',
     'plant_based.duration': 'نمط الحياة',
     'plant_based.evidence.caveat':
         'تخص الفائدة النمط النباتي «الصحي»؛ ولا توفّرها المنتجات النباتية المصنّعة. الأدلة رصدية (خطر العوامل المربكة).',
     'plant_based.evidence.safety':
-        'ينبغي مراقبة B12 وفيتامين D وأوميغا 3 والحديد والزنك أو تعويضها. في مرض الكلى المزمن، تنطوي الأغذية الغنية بالبوتاسيوم على خطر فرط بوتاسيوم الدم (تناول مخطط وإشراف طبي).',
+        'استشر طبيبك بشأن B12 وفيتامين D وأوميغا-3 والحديد والزنك. في مرض الكلى المزمن، تنطوي الأغذية الغنية بالبوتاسيوم على خطر فرط بوتاسيوم الدم (تناول مخطط وإشراف طبي).',
     'plant_based.item.0.detail': 'عدس وحمص وتوفو وتمبيه وسيتان',
     'plant_based.item.0.name': 'البروتين',
     'plant_based.item.1.detail': 'حبوب كاملة وكينوا وبطاطا حلوة',
     'plant_based.item.1.name': 'الكربوهيدرات',
     'plant_based.item.2.detail': 'أفوكادو وزيت زيتون وجوز',
     'plant_based.item.2.name': 'الدهون',
-    'plant_based.item.3.detail': 'B12 1000mcg، D3 2000 IU، وOmega-3 من الطحالب',
-    'plant_based.item.3.name': 'المكملات الإلزامية',
+    'plant_based.item.3.detail': 'B12، D3، أوميغا-3',
+    'plant_based.item.3.name': 'استشر طبيبك أو الصيدلي',
     'plant_based.item.4.detail': 'الحديد والزنك والكالسيوم واليود',
     'plant_based.item.4.name': 'راقب',
     'plant_based.rationale':
@@ -15865,25 +14432,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تقلّل التمارين الهوائية المنتظمة العبء الإجمالي لأعراض PMS (النفسية والجسدية والسلوكية) مقابل مجموعات الضبط. ملاحظة صريحة: معظم الدراسات عالية خطر التحيّز ومتغايرة؛ فقد يُبالَغ بالأثر، لكنه يظل تدخلًا منخفض الخطر يفيد الصحة العامة.',
     'pms_aerobic.subtitle': 'ثلاثة إلى خمسة أيام أسبوعيًا · 30 دقيقة',
     'pms_aerobic.title': 'تمارين هوائية لمتلازمة ما قبل الحيض',
-    'pms_calcium.citation.0.finding':
-        'تجربة عشوائية مزدوجة التعمية على 466 امرأة: وفّر كالسيوم 1200 mg يوميًا انخفاضًا 48% في الأعراض مقابل العلاج الوهمي عبر أربعة عوامل لـPMS.',
     'pms_calcium.description':
-        'إن كانت لديك أعراض PMS في الطور الأصفري ولا تحصلين على كالسيوم كافٍ من الغذاء، تناولي 1000-1200 mg من كربونات الكالسيوم يوميًا (جرعة مقسمة:600 mg × 2) لمدة 3 دورات على الأقل. زيدي كالسيوم الغذاء أولًا.',
-    'pms_calcium.duration': 'ثلاث دورات على الأقل',
-    'pms_calcium.evidence.caveat':
-        'تستند لنساء بأعراض PMS متوسطة إلى شديدة؛ وقد يقل الأثر للأعراض الخفيفة. ينبغي مراعاة خطر القلب والأوعية (Bolland 2010، محل نقاش) وحصوات الكلى (نحو 17%) لمكملات الكالسيوم.',
-    'pms_calcium.evidence.safety':
-        'استشيري طبيبًا قبل الاستخدام عند فرط كالسيوم الدم أو تاريخ حصوات الكلى أو فرط جارات الدرق أو مرض القلب والأوعية أو عوامل خطره. ينبغي الحذر مع مدرات البول الثيازيدية.',
-    'pms_calcium.item.0.detail': 'زيديه بالألبان والخضروات الورقية',
-    'pms_calcium.item.0.name': 'الغذاء أولًا',
-    'pms_calcium.item.1.detail': '600 mg × 2 (الإجمالي 1000-1200)',
-    'pms_calcium.item.1.name': 'جرعة مقسمة',
-    'pms_calcium.item.2.detail': 'الأثر تراكمي',
-    'pms_calcium.item.2.name': 'ثلاث دورات على الأقل',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'pms_calcium.rationale':
-        'الكالسيوم من التدخلات القليلة التي تُظهر أثرًا إيجابيًا متسقًا في أعراض PMS النفسية والجسدية.',
-    'pms_calcium.subtitle': 'المرحلة الأصفرية · تخفيف الأعراض',
-    'pms_calcium.title': 'الكالسيوم لمتلازمة ما قبل الحيض',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'pms_calcium.subtitle': 'لم يعد هذا القالب في القائمة',
+    'pms_calcium.title': 'قالب محذوف',
     'ppl_3day.citation.0.finding':
         '22 دراسة: وفّرت زيادة وتيرة التدريب فائدة للقوة (ES 0.74→1.08).',
     'ppl_3day.description':
@@ -15930,71 +14484,44 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'في أبحاث Schoenfeld et al.، وتيرة 2× أسبوعيًا وحجم كافٍ = أسرع تضخم. مثالي للمتقدمين الذين يديرون التعافي جيدًا.',
     'ppl_6day.subtitle': 'متقدم — أقصى نمو عضلي',
     'ppl_6day.title': 'PPL لستة أيام — تضخّم عضلي',
-    'pre_workout.citation.0.finding':
-        '23 تجربة عشوائية: زاد كرياتين 3-5 g يوميًا (دون أهمية للتوقيت) مكاسب القوة مع تدريب المقاومة بدرجة ملحوظة.',
     'pre_workout.description':
-        'كافيين وبيتا ألانين وسيترولين مالات. مجموعة معتمدة من ISSN للقوة والتحمل وامتلاء العضلات بالدم.',
-    'pre_workout.duration': 'أيام التدريب',
-    'pre_workout.evidence.caveat':
-        'أدلة هذه البطاقة لأقوى مكون، الكرياتين؛ وينبغي تقييم الكافيين وبيتا ألانين والسيترولين منفصلة. لا فرق لتوقيت الكرياتين قبل أو بعد؛ الانتظام اليومي هو المهم.',
-    'pre_workout.evidence.safety':
-        'استشر طبيبًا في مرض الكلى المزمن. وبسبب الكافيين، فضّل جرعة منخفضة أو خيارًا بلا كافيين للتمارين المسائية (لحماية النوم).',
-    'pre_workout.item.0.detail': '200-400 mg',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+    'pre_workout.duration': 'وفق خطتك الخاصة',
+    'pre_workout.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'pre_workout.item.0.name': 'الكافيين',
-    'pre_workout.item.0.note':
-        '3-6 mg لكل kg من وزن الجسم. تمرين متأخر يعني جرعة منخفضة.',
-    'pre_workout.item.1.detail': '3-5 g',
+    'pre_workout.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'pre_workout.item.1.name': 'بيتا ألانين',
-    'pre_workout.item.1.note': 'الوخز طبيعي (المذل). تحميل لمدة 4 أسابيع.',
-    'pre_workout.item.2.detail': '6-8 g',
+    'pre_workout.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'pre_workout.item.2.name': 'سيترولين مالات',
-    'pre_workout.item.2.note': 'امتلاء عضلي وتحمل. غير فعّال دون 6g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'pre_workout.item.3.name': 'كرياتين',
-    'pre_workout.item.3.note':
-        'لا فرق قبل التمرين أو بعده؛ المهم تناوله يوميًا.',
+    'pre_workout.item.4.detail': 'قبل البدء أو التغيير أو التوقف',
+    'pre_workout.item.4.name': 'استشر طبيبك أو الصيدلي',
+    'pre_workout.item.4.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'pre_workout.rationale':
-        'الكافيين:3-6 mg/kg ← قوة+5-10%. بيتا ألانين: يزيد القدرة اللاهوائية. السيترولين: تخليق NO ← تدفق دم وامتلاء عضلي وتحمل.',
-    'pre_workout.subtitle': 'قبل التمرين بـ 30–45 دقيقة',
-    'pre_workout.title': 'قبل التمرين — الأداء',
-    'prebiotic_fiber.citation.0.finding':
-        'مراجعة 44 تجربة عشوائية: زادت تدخلات الألياف الغذائية Bifidobacterium باستمرار؛ ولم يتغير تنوع ألفا دالًا في معظم الدراسات.',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'pre_workout.subtitle': 'لما تستخدمه بالفعل',
+    'pre_workout.title': 'مكمّلاتي في أيام التمرين',
     'prebiotic_fiber.description':
-        'تناول 5-10 g من ألياف البريبايوتيك (إينولين أوFOS أوGOS) يوميًا من الغذاء أو مكمل. للحد من الآثار الهضمية، ابدأ بـ 3-5 g يوميًا وزِد خلال أسبوعين.',
-    'prebiotic_fiber.duration': 'مستمر',
-    'prebiotic_fiber.evidence.caveat':
-        'تزيد Bifidobacterium/Lactobacillus لكنها لا ترفع تنوع ألفا الكلي بموثوقية. ارتبطت جرعات FOS/GOS العالية (≥16 g) بمخاوف استقلاب السكر؛ وأنماط «غير المستجيبين» شائعة؛ والبيانات الطويلة محدودة.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO مانع استعمال مؤكد؛ فتخمير البريبايوتيك يفاقم فرط نمو البكتيريا. حذر في القولون العصبي (مصادر قليلة FODMAP)؛ والانتفاخ والغازات شائعان فوق 10 g يوميًا؛ وتجنّب الجرعات العالية في مقدمات السكري ومقاومة الإنسولين.',
-    'prebiotic_fiber.item.0.detail': 'لتحمّل الجهاز الهضمي',
-    'prebiotic_fiber.item.0.name': 'ابدأ بـ 3-5 g',
-    'prebiotic_fiber.item.1.detail': 'زِد تدريجيًا',
-    'prebiotic_fiber.item.1.name': '5-10 g خلال أسبوعين',
-    'prebiotic_fiber.item.2.detail': 'بصل وثوم وكراث وموز',
-    'prebiotic_fiber.item.2.name': 'احصل عليها من الطعام أيضًا',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+    'prebiotic_fiber.duration': 'وفق خطتك الخاصة',
+    'prebiotic_fiber.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'prebiotic_fiber.item.0.name': 'ألياف البريبايوتيك',
+    'prebiotic_fiber.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
+    'prebiotic_fiber.item.1.name': 'استشر طبيبك أو الصيدلي',
+    'prebiotic_fiber.item.1.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'prebiotic_fiber.rationale':
-        'تغذّي ألياف البريبايوتيك انتقائيًا البكتيريا النافعة (Bifidobacterium وLactobacillus)؛ لكنها لا تزيد تنوع الميكروبيوم الإجمالي بشكل موثوق.',
-    'prebiotic_fiber.subtitle': 'تغذية البكتيريا النافعة',
-    'prebiotic_fiber.title': 'ألياف البريبايوتيك (Inulin/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'تحليل تلوي لـ 23 تجربة عشوائية (n=1,401): قلّلت البروبيوتيك أعراض الاكتئاب (SMD -0.96؛ و-0.64 بعد حذف الدراسات عالية التحيّز)؛ والقلق-0.59.',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'prebiotic_fiber.subtitle': 'لما تستخدمه بالفعل',
+    'prebiotic_fiber.title': 'سجل ألياف البريبايوتيك',
     'probiotic_gut_brain.description':
-        'قد توفّر بروبيوتيك متعددة السلالات تحتوي Lactobacillus وBifidobacterium (≥10⁹ CFU يوميًا) لمدة 4-8 أسابيع، إضافةً إلى العلاج المعتاد، تحسنًا متواضعًا في أعراض الاكتئاب والقلق.',
-    'probiotic_gut_brain.duration': 'من أربعة إلى ثمانية أسابيع',
-    'probiotic_gut_brain.evidence.caveat':
-        'الأثر الخام كبير لكنه ينخفض نحو 33% بعد تصحيح التحيّز؛ وتبلّغ تحليلات أخرى عن أثر أصغر كثيرًا (d≈0.24). تغاير السلالة والجرعة وتحيّز النشر مرتفعان؛ والبيانات لمدة 4-8 أسابيع فقط. البروبيوتيك ليست علاجًا معتمدًا للحالات النفسية.',
-    'probiotic_gut_brain.evidence.safety':
-        'ينبغي ألا يستخدمها ضعفاء المناعة (زراعة الأعضاء أو العلاج الكيميائي أو HIV المتقدم أو العناية المركزة)؛ فقد وُثّق تجرثم أو فطريات الدم من البروبيوتيك الحية (CDC 2024). خطر التهاب الشغاف عند مرض القلب البنيوي؛ وعلى مستخدمي الأدوية النفسية أخذ موافقة طبيب.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'متعددة السلالات',
-    'probiotic_gut_brain.item.1.detail': 'جرعة كافية',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ CFU يوميًا',
-    'probiotic_gut_brain.item.2.detail': 'إضافةً إلى العلاج المعتاد',
-    'probiotic_gut_brain.item.2.name': 'من أربعة إلى ثمانية أسابيع',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
     'probiotic_gut_brain.rationale':
-        'تُظهر التحليلات التلوية أن البروبيوتيك قد تقلّل أعراض الاكتئاب والقلق؛ لكن الأثر يتقلّص بوضوح بعد تصحيح التحيّز؛ دعم لا علاج.',
-    'probiotic_gut_brain.subtitle': 'المزاج · ليس بديلًا للعلاج',
-    'probiotic_gut_brain.title': 'البروبيوتيك — محور الأمعاء والدماغ',
+        'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'probiotic_gut_brain.subtitle': 'لم يعد هذا القالب في القائمة',
+    'probiotic_gut_brain.title': 'قالب محذوف',
     'savings_reminder.citation.0.finding':
         'تجارب ميدانية عشوائية في ثلاث دول: زادت التذكيرات الادخار، وكان التذكير بهدف محدّد أنجع بنحو ضعفين من العام.',
     'savings_reminder.citation.1.finding':
@@ -16172,34 +14699,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تقلّل استراحات المشي القصيرة بعد الوجبات ارتفاع سكر الدم والإنسولين؛ ويكون الأثر أوضح لدى ذوي المخاطر الأيضية.',
     'sitting_breaks.subtitle': 'بعد كل 30 دقيقة جلوس · امشِ دقيقتين إلى خمس',
     'sitting_breaks.title': 'استراحة حركة كل 30 دقيقة',
-    'sleep.citation.0.finding':
-        'المغنيسيوم (300-729 mg يوميًا) إيجابي في معظم دراسات النوم والقلق؛ و≤100 mg غير كافٍ.',
-    'sleep.citation.1.finding':
-        'قصّر الميلاتونين زمن الاستغراق في النوم بنحو 7 دقائق وزاد مدته بنحو 8 دقائق؛ ولم يُرصد اعتماد.',
     'sleep.description':
-        'مغنيسيوم وغليسين وأبيجينين (بابونج) وميلاتونين (قصير الأمد). توصيات Matt Walker (Why We Sleep) وHuberman.',
-    'sleep.duration': 'عند الحاجة',
-    'sleep.evidence.caveat':
-        'الآثار إحصائية لكنها متواضعة؛ وجودة الأدلة منخفضة إلى متوسطة. جرعة الميلاتونين المنخفضة (0.3-1 mg) فسيولوجية؛ وليست 5-10 mg في معظم المنتجات أكثر فاعلية. فائدة المغنيسيوم أرجح لدى ناقصيه غذائيًا.',
-    'sleep.evidence.safety':
-        'المغنيسيوم: ممنوع في القصور الكلوي الشديد (eGFR<30)؛ افصله ساعتين عن المضادات الحيوية. الميلاتونين: إشراف طبي في الحمل وللأطفال؛ وحذر مع أمراض المناعة الذاتية ومضادات التخثر.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'ثريونات المغنيسيوم',
-    'sleep.item.0.note': 'تعبر الحاجز الدموي الدماغي. الإدراك والنوم.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'أبيجينين',
-    'sleep.item.1.note': 'مستخلص بابونج. مُعدِّل لـGABA.',
-    'sleep.item.2.detail': '100-200 mg',
-    'sleep.item.2.name': 'L-Theanine',
-    'sleep.item.2.note': 'يقلّل القلق ويسرّع النوم.',
-    'sleep.item.3.detail': '0.3-1 mg (منخفضة)',
-    'sleep.item.3.name': 'ميلاتونين (اختياري)',
-    'sleep.item.3.note':
-        'معظم المنتجات 5-10 mg، مرتفعة دون داعٍ. لاضطراب الرحلات الجوية فقط.',
-    'sleep.rationale':
-        'يبدأ الميلاتونين النوم لكنه يخفض جودته؛ لاضطراب الرحلات الجوية فقط. تحسّن مجموعة المغنيسيوم والغليسين والأبيجينين جودة النوم دون خمول صباحي.',
-    'sleep.subtitle': 'تعزيز النوم العميق وREM',
-    'sleep.title': 'مجموعة تحسين النوم',
+        'حذفنا هذا القالب لأنه كان يحتوي على نصائح صحية. تبقى الروتينات التي أنشأتها سابقًا كما هي.',
+    'sleep.rationale': 'إذا كانت لديك أسئلة عن صحتك، فاستشر طبيبك أو الصيدلي.',
+    'sleep.subtitle': 'لم يعد هذا القالب في القائمة',
+    'sleep.title': 'قالب محذوف',
     'sleep_alcohol_link.citation.0.finding':
         'تحليل تلوي لـ 27 دراسة: قلّص حتى الكحول بجرعة منخفضة (نحو≤3 مشروبات) زمن بدء نوم REM ومدته بدرجة ملحوظة (استجابة بحسب الجرعة).',
     'sleep_alcohol_link.description':
@@ -16466,38 +14970,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تقلّل تقنيات اليقظة الذهنية الرغبة الملحّة؛ ومراقبتها دون حكم بدل قمعها تسهّل الصمود حتى تنقضي «الموجة».',
     'urge_surfing.subtitle': 'راقب الرغبة كموجة',
     'urge_surfing.title': 'ركوب موجة الرغبة — الوعي بالاشتهاء',
-    'vegan.citation.0.finding':
-        'نقص B12 شائع بين النباتيين الصرف؛ وأُوصي بـ 50-100 mcg يوميًا أو 2,000 mcg أسبوعيًا للوقاية والعلاج.',
     'vegan.description':
-        'مكملات أساسية لتعويض مغذيات المصادر الحيوانية في الحمية النباتية الصرفة.',
-    'vegan.duration': 'مستمر',
-    'vegan.evidence.caveat':
-        'نقص B12 لدى النباتيين الصرف الصارمين حقيقة لا فرضية؛ وقد يتطور الضرر العصبي بصمت على سنوات (التنكس المشترك تحت الحاد). السيانوكوبالامين الصيغة الأثبت والأكثر دراسة.',
-    'vegan.evidence.safety':
-        'مكمل بالغ الأهمية للنباتيين الصرف من ناحية السلامة؛ لا ينبغي تركه. يُمنع السيانوكوبالامين في اعتلال ليبر العصبي البصري الوراثي ← استخدم هيدروكسوكوبالامين.',
-    'vegan.item.0.detail': '1000 mcg يوميًا',
+        'تساعدك هذه القائمة على متابعة المكمّلات التي تستخدمها بالفعل. هي ليست توصية؛ تجاوز ما لا تستخدمه. أنت من يكتب الكمية.',
+    'vegan.duration': 'وفق خطتك الخاصة',
+    'vegan.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'vegan.item.0.name': 'B12 (ميثيل كوبالامين)',
-    'vegan.item.0.note': 'ضروري. يسبب النقص ضررًا عصبيًا.',
-    'vegan.item.1.detail': '2000-4000 IU',
+    'vegan.item.1.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'vegan.item.1.name': 'D3 (من الأشنات)',
-    'vegan.item.1.note': 'ابحث عن منتج موسوم بأنه نباتي صرف.',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'vegan.item.2.name': 'أوميغا 3 من الطحالب',
-    'vegan.item.2.note': 'بدل زيت السمك. الفاعلية نفسها.',
-    'vegan.item.3.detail': '18 mg (نساء)،8 mg (رجال)',
+    'vegan.item.3.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'vegan.item.3.name': 'حديد',
-    'vegan.item.3.note': 'يزداد الامتصاص بفيتامين C ويقل بالشاي والقهوة.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'vegan.item.4.name': 'زنك',
-    'vegan.item.4.note': 'يخفض حمض الفيتيك في المصادر النباتية الامتصاص.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
     'vegan.item.5.name': 'يود',
-    'vegan.item.5.note':
-        'صحة الدرق. ضروري عند عدم استخدام الملح المعالج باليود.',
+    'vegan.item.6.detail': 'قبل البدء أو التغيير أو التوقف',
+    'vegan.item.6.name': 'استشر طبيبك أو الصيدلي',
+    'vegan.item.6.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'vegan.rationale':
-        'EPIC-Oxford ودراسات أخرى: يوجد B12 في المصادر الحيوانية فقط، ونقصه عصبي. D3 (الصيغة النباتية من الأشنات) وأوميغا 3 (الطحالب)؛ والحديد والزنك منخفضا الامتصاص من النبات.',
-    'vegan.subtitle': 'الوقاية من النقص — ضرورية',
-    'vegan.title': 'المجموعة الأساسية للنباتيين والنباتيين الصرف',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'vegan.subtitle': 'لما تستخدمه بالفعل',
+    'vegan.title': 'قائمة مكمّلاتي النباتية',
     'vipassana.citation.0.finding':
         '47 تجربة عشوائية: توفّر برامج تأمل اليقظة الذهنية تحسنًا متوسطًا في القلق والاكتئاب والألم.',
     'vipassana.description':
@@ -16517,32 +15012,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'تقنية بوذية تقليدية من Theravada. تُتعلَّم في خلوة 10 أيام، لكن الممارسة اليومية للجميع. تنمّي الاتزان؛ فيقل التفاعل الانفعالي وتزداد القدرة على التحمّل.',
     'vipassana.subtitle': 'S.N. Goenka · 45 دقيقة مرتين يوميًا',
     'vipassana.title': 'فيباسانا — التقليدية',
-    'vitamin_d3.citation.0.finding':
-        '25,871 بالغًا،2000 IU يوميًا لنحو 5 سنوات: لدى عينة غير منتقاة للنقص، لم يقلّل السرطان أو الأحداث القلبية الوعائية الكبرى.',
-    'vitamin_d3.citation.1.finding':
-        'لدى بالغين غير منتقين للنقص، لم يقلّل D3 الكسور الإجمالية أو كسور الورك (hip HR 1.01).',
-    'vitamin_d3.citation.2.finding':
-        'أعطى الكالسيوم معD انخفاضًا نحو 16% في كسور الورك لدى المسنين الناقصين أو المقيمين بمؤسسات؛ بلا فائدة للمقيمين بالمجتمع، ومالD وحده لزيادة السقوط.',
-    'vitamin_d3.citation.3.finding':
-        'الحد الأعلى المقبول UL للبالغين 4000 IU يوميًا؛ وتسبب≥50,000 IU يوميًا لأسابيع سمية وفرط كالسيوم الدم.',
     'vitamin_d3.description':
-        'تعتمد فائدة مكمل فيتامين D على المستوى الأساسي. المسار الأكثر أمانًا: قِس 25-OH-D في الدم أولًا؛ وعوّضه فقط إذا انخفض بجرعة مستهدفة معقولة (800-2000 IU يوميًا لمعظم البالغين) مع متابعة. لا تدعم الأدلة فكرة «على الجميع تناول جرعة عالية».',
-    'vitamin_d3.duration': 'عند النقص، مع المتابعة',
-    'vitamin_d3.evidence.caveat':
-        'أُجريت التجارب الكبرى (VITAL) عمومًا في مجموعات غير ناقصة؛ وقد لا تُمثَّل كفاية فائدة ناقصي الفيتامين فعلًا وذوي البشرة الداكنة والمحرومين من الشمس. فائدة الكسور غالبًا مع الكالسيوم وللمسنين بمؤسسات. «كلما زاد كان أفضل» خطأ؛ إذ زادت جرعات دُفعية عالية جدًا السقوط والكسور في بعض الدراسات.',
-    'vitamin_d3.evidence.safety':
-        'الحد الأعلى 4000 IU يوميًا؛ لا تتجاوزه روتينيًا، ولا تأخذ جرعة هائلة (≥10,000 IU يوميًا) دون توصية طبيب. حذر: فرط كالسيوم الدم أو جارات الدرق أو الساركويد أو اللمفوما (فرط حساسية)، وتاريخ حصوات الكلى (زاد الكالسيوم معD خطرها نحو 17%)، وتداخل الثيازيد والديجوكسين. علامات فرط الكالسيوم (عطش شديد وغثيان وإمساك وضعف وارتباك) ← توقف وراجع طبيبًا. الأكثر أمانًا: قِس 25-OH-D أولًا، وعوّض فقط إن انخفض.',
-    'vitamin_d3.item.0.detail': 'المستوى في الدم',
-    'vitamin_d3.item.0.name': 'قِس 25-OH-D أولًا',
-    'vitamin_d3.item.0.note': 'جرعة مستهدفة، لا عالية عشوائية.',
-    'vitamin_d3.item.1.detail': 'لمعظم البالغين',
-    'vitamin_d3.item.1.name': 'عند النقص 800-2000 IU يوميًا',
-    'vitamin_d3.item.2.detail': 'لا تتجاوز الحد',
-    'vitamin_d3.item.2.name': 'UL 4000 IU يوميًا',
+        'يساعدك هذا القالب على متابعة مكمّل تستخدمه بالفعل. هو ليس توصية بالبدء في استخدامه. أنت من يكتب الكمية.',
+    'vitamin_d3.duration': 'وفق خطتك الخاصة',
+    'vitamin_d3.item.0.detail': 'إن كنت تستخدمه، فاكتب كميتك الخاصة',
+    'vitamin_d3.item.0.name': 'فيتامين D3',
+    'vitamin_d3.item.1.detail': 'قبل البدء أو التغيير أو التوقف',
+    'vitamin_d3.item.1.name': 'استشر طبيبك أو الصيدلي',
+    'vitamin_d3.item.1.note':
+        'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'vitamin_d3.rationale':
-        'لدى ناقصيه فعلًا (المسنون بلا شمس)، تقلّل جرعة معقولة مع الكالسيوم خطر كسور الورك والكسور الإجمالية نحو 16%. لكن لدى عموم غير الناقصين، لم تُظهر الجرعات العالية الروتينية (VITAL،2000 IU،5 سنوات) فائدة للسرطان أو القلب والأوعية أو الكسور.',
-    'vitamin_d3.subtitle': 'الفحص أولًا، ثم التصحيح عند وجود نقص',
-    'vitamin_d3.title': 'فيتامين D (D3) — استخدام موجّه',
+        'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
+    'vitamin_d3.subtitle': 'لما تستخدمه بالفعل',
+    'vitamin_d3.title': 'سجل فيتامين D (D3)',
     'whole_life.citation.0.finding':
         'يدعم مفهوم العافية متعددة المجالات؛ لكنه لا يثبت مباشرة منطق «التوازن بين 8 مجالات».',
     'whole_life.citation.1.finding':
@@ -17607,34 +16089,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Why We Sleep (Walker): la luce blu sopprime la melatonina del 50%. Una doccia calda dilata i vasi cutanei → la temperatura corporea centrale scende e favorisce il sonno. Stesso orario per coricarsi = ritmo circadiano stabile.',
     'evening_routine_45.subtitle': 'Igiene del sonno di Matt Walker',
     'evening_routine_45.title': 'Routine serale — Preparazione al sonno',
-    'evening_stack.citation.0.finding':
-        '15 studi randomizzati (n=873): ashwagandha ha ridotto significativamente ansia (HAM-A −3,52), stress percepito (PSS −4,88) e cortisolo.',
-    'evening_stack.citation.1.finding':
-        'Studio randomizzato (n=64, 60 giorni): 2×300 mg di KSM-66 hanno ridotto significativamente stress e cortisolo.',
     'evening_stack.description':
-        'Magnesio, glicina, ashwagandha facoltativa. Supporta stress e sonno, aumenta REM e sonno profondo.',
-    'evening_stack.duration': 'Continuativo',
-    'evening_stack.evidence.caveat':
-        'Studi di 8-12 settimane su adulti stressati ma sani; non generalizzabili all\'ansia clinica. Finanziamenti industriali frequenti, qualità delle evidenze moderata.',
-    'evening_stack.evidence.safety':
-        'Prudenza con malattie autoimmuni (artrite reumatoide/lupus/sclerosi multipla), gravidanza e farmaci tiroidei (monitoraggio TSH). Rara epatotossicità idiosincratica: interrompi subito con ittero o ALT/AST alte. Con sedativi o immunosoppressori, richiedi approvazione medica.',
-    'evening_stack.item.0.detail': '300-400 mg',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+    'evening_stack.duration': 'Secondo il tuo programma',
+    'evening_stack.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
     'evening_stack.item.0.name': 'Magnesio glicinato',
-    'evening_stack.item.0.note': '30 min prima di coricarti.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
     'evening_stack.item.1.name': 'Glicina',
-    'evening_stack.item.1.note': 'Polvere in acqua. Per il sonno profondo.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Stress e cortisolo. Serve una pausa dopo 8 settimane.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-teanina (facoltativa)',
-    'evening_stack.item.3.note': 'Calma l\'ansia. Nei giorni stressanti.',
+    'evening_stack.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
+    'evening_stack.item.3.name': 'L-teanina',
+    'evening_stack.item.4.detail': 'Prima di iniziare, cambiare o smettere',
+    'evening_stack.item.4.name': 'Chiedi al tuo medico o farmacista',
+    'evening_stack.item.4.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'evening_stack.rationale':
-        'Magnesio glicinato: supporta i recettori GABA. Glicina: abbassa la temperatura corporea e migliora il sonno. Ashwagandha: riduce il cortisolo (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '30-60 min prima di coricarsi',
-    'evening_stack.title': 'Combinazione serale — Sonno e recupero',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'evening_stack.subtitle': 'Per ciò che prendi già',
+    'evening_stack.title': 'I miei integratori della sera',
     'exam_prep_30.citation.0.finding':
         'In una revisione di 10 tecniche, pratica distribuita e test di pratica erano le due con maggiore utilità; questo piano le combina.',
     'exam_prep_30.description':
@@ -17770,34 +16243,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Ricerca sul flusso (Csikszentmihalyi): un timer può interromperlo. Per lavori che dipendono dal flusso, come creatività e programmazione, il Pomodoro classico è controproducente. Il ciclo naturale è più efficiente.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · flessibile',
     'flowmodoro.title': 'Flowmodoro — Proteggi il flusso',
-    'foundational.citation.0.finding':
-        'D3 giornaliera (400-1200 IU) riduce il rischio di infezioni respiratorie (superiore alla dose in bolo).',
-    'foundational.citation.1.finding':
-        '38 studi randomizzati (n=149051): omega-3 ha ridotto morte cardiovascolare (RR 0,93) e infarto non fatale (0,87), ma aumentato il rischio di fibrillazione atriale (1,26).',
     'foundational.description':
-        '3 integratori di base: l\'80% della popolazione mostra una carenza. Pochi effetti collaterali, alto livello di evidenze.',
-    'foundational.duration': 'Continuativo',
-    'foundational.evidence.caveat':
-        'Il beneficio è chiaro nella carenza di vitamina D (<75 nmol/L); con livelli adeguati è marginale. Il beneficio cardiovascolare degli omega-3 è più forte nelle persone ad alto rischio e incerto in quelle sane a basso rischio.',
-    'foundational.evidence.safety':
-        'D3: prudenza con ipercalcemia, sarcoidosi e iperparatiroidismo; non superare autonomamente 4000 IU/giorno. Omega-3: >3 g/giorno comporta rischio di sanguinamento con fibrillazione atriale e anticoagulanti.',
-    'foundational.item.0.detail': '2000-4000 IU/giorno',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+    'foundational.duration': 'Secondo il tuo programma',
+    'foundational.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
     'foundational.item.0.name': 'Vitamina D3',
-    'foundational.item.0.note':
-        'Assumi con grassi (liposolubile). Con K2 = migliore assorbimento.',
-    'foundational.item.1.detail': '300-400 mg/sera',
+    'foundational.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
     'foundational.item.1.name': 'Magnesio glicinato',
-    'foundational.item.1.note':
-        'Forma glicinata per il sonno. Citrato per la digestione, malato per l\'energia.',
-    'foundational.item.2.detail': '2-3 g/giorno',
+    'foundational.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Almeno 1g EPA e 0,5g DHA. Forma trigliceride o riesterificata.',
+    'foundational.item.3.detail': 'Prima di iniziare, cambiare o smettere',
+    'foundational.item.3.name': 'Chiedi al tuo medico o farmacista',
+    'foundational.item.3.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'foundational.rationale':
-        'D3: latitudini settentrionali e vita d\'ufficio = sole insufficiente. La norma clinica è 40-80 ng/mL, molti sono sotto 20. Magnesio: terreno agricolo impoverito, carenza nella maggior parte delle persone. Omega-3: antinfiammatorio, protettivo per il cuore, evidenze forti.',
-    'foundational.subtitle': 'D3 · Magnesio · Omega-3 — un punto di partenza',
-    'foundational.title':
-        'Combinazione di base — Per la maggior parte delle persone',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'foundational.subtitle': 'Per ciò che prendi già',
+    'foundational.title': 'La mia lista di integratori',
     'full_body_3x.citation.0.finding':
         'Corpo intero per 3 giorni allena ogni gruppo 3×/settimana, soddisfacendo ampiamente il consiglio ACSM di ≥2×.',
     'full_body_3x.description':
@@ -17843,37 +16305,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness): 6 settimane di pratica → aumento del 25% della felicità. Studi di Robert Emmons a UC Davis: calo clinico di depressione e ansia.',
     'gratitude_3.subtitle': 'Classica · 5 minuti · basata su evidenze',
     'gratitude_3.title': 'Pratica delle 3 gratitudini',
-    'immunity.citation.0.finding':
-        'Revisione sistematica che conferma l\'effetto degli integratori di micronutrienti sul rischio di infezioni respiratorie.',
     'immunity.description':
-        'Vitamina C, Zn, D3, quercetina, sambuco. All\'inizio di un raffreddore o nella stagione fredda.',
-    'immunity.duration': 'Stagionale',
-    'immunity.evidence.caveat':
-        'La riduzione della durata del raffreddore di 1-2 giorni con lo zinco è coerente tra le metanalisi, ma la qualità degli studi varia. La dose delle pastiglie da sciogliere differisce da quella degli integratori.',
-    'immunity.evidence.safety':
-        'Zinco >40 mg/giorno a lungo termine può causare carenza di rame e neuropatia. Chelazione con antibiotici/ferro (2 ore di distanza); assumi con cibo per evitare nausea.',
-    'immunity.item.0.detail': '1000-2000 mg',
-    'immunity.item.0.name': 'Vitamina C',
-    'immunity.item.0.note':
-        'Meglio una dose suddivisa. Durante la malattia, 500mg ogni 4 ore.',
-    'immunity.item.1.detail': '15-30 mg',
-    'immunity.item.1.name': 'Zinco',
-    'immunity.item.1.note':
-        'Bilancia con rame (15:1). Migliore assorbimento a stomaco vuoto.',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note':
-        'Il livello ottimale per le difese immunitarie è 50-80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Quercetina',
-    'immunity.item.3.note': 'Sinergica con la vitamina C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Sambuco (facoltativo)',
-    'immunity.item.4.note': 'Al primo segno di raffreddore.',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'immunity.rationale':
-        'Metanalisi Cochrane: la vitamina C riduce la durata. Lo zinco è efficace nelle prime 24 ore. La D3 riduce il rischio di infezione virale. Quercetina: ionoforo dello Zn (lo porta nella cellula).',
-    'immunity.subtitle': 'Protezione da raffreddore e virus',
-    'immunity.title': 'Combinazione per le difese immunitarie',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'immunity.subtitle': 'Questo modello non è più nell’elenco',
+    'immunity.title': 'Modello rimosso',
     'interleaving.citation.0.finding':
         '59 studi, 238 effetti: lo studio alternato ha un beneficio complessivo moderato (g=0,42); è più efficace nel distinguere categorie simili.',
     'interleaving.citation.1.finding':
@@ -17975,7 +16412,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Proteine 25%',
     'keto.item.2.detail': 'Solo verdure a foglia verde',
     'keto.item.2.name': 'Carboidrati 5%',
-    'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/giorno',
+    'keto.item.3.detail': 'Sodio, potassio e magnesio dagli alimenti',
     'keto.item.3.name': 'Elettroliti',
     'keto.item.4.detail': 'Zucchero, pane, pasta, frutta',
     'keto.item.4.name': 'Vietati',
@@ -18006,36 +16443,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una spesa pianificata più bassa può ridurre l\'obiettivo del portafoglio. Un percorso verso la pensione di 10-15 anni è un esempio, non una certezza; i risultati dipendono da spesa, risparmio e rendimenti incerti.',
     'lean_fire.subtitle': 'Minimalismo · serve meno capitale',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 studi randomizzati: omega-3 ha ridotto il rischio di morte cardiovascolare, infarto non fatale e MACE.',
-    'longevity.citation.1.finding':
-        'La D3 giornaliera riduce il rischio di infezioni respiratorie e sintomi depressivi.',
     'longevity.description':
-        'NMN, resveratrolo, Omega-3, K2, CoQ10. Il consenso attuale della ricerca sull\'invecchiamento. Combinazione costosa, livello di evidenze da moderato ad alto.',
-    'longevity.duration': 'Continuativo',
-    'longevity.evidence.caveat':
-        'I componenti con più evidenze sono omega-3 e D3; quelle umane per NMN/resveratrolo sono deboli o preliminari. Il beneficio cardiovascolare è incerto nei sani a basso rischio; non esiste uno studio randomizzato diretto sulla sinergia.',
-    'longevity.evidence.safety':
-        'Omega-3 >3 g/giorno comporta rischio di fibrillazione atriale; la D3 richiede monitoraggio nelle malattie granulomatose; chi assume anticoagulanti dovrebbe chiedere parere medico.',
-    'longevity.item.0.detail': '500-1000 mg/mattina',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': 'La forma sublinguale si assorbe meglio. Costosa.',
-    'longevity.item.1.detail': '500 mg/mattina',
-    'longevity.item.1.name': 'Resveratrolo',
-    'longevity.item.1.note': 'Sinergico con NMN. Assumi con grassi.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Omega-3 (alto)',
-    'longevity.item.2.note': 'EPA+DHA almeno 2g.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'Vitamina K2 (MK-7)',
-    'longevity.item.3.note': 'D3 e K2 insieme per gestire il calcio.',
-    'longevity.item.4.detail': '100-200 mg',
-    'longevity.item.4.name': 'CoQ10 (ubichinolo)',
-    'longevity.item.4.note': 'La forma ubichinolo è migliore dai 40+ anni.',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'longevity.rationale':
-        'NMN: precursore di NAD+ (diminuisce con l\'età). Resveratrolo: attivatore delle sirtuine. CoQ10: salute mitocondriale. Libro Lifespan di Sinclair e protocollo Blueprint di Bryan Johnson.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Combinazione per la longevità',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'longevity.subtitle': 'Questo modello non è più nell’elenco',
+    'longevity.title': 'Modello rimosso',
     'loving_kindness.citation.0.finding':
         '24 studi (n=1759): la pratica della gentilezza amorevole aumenta moderatamente le emozioni positive.',
     'loving_kindness.description':
@@ -18083,32 +16496,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle':
         'Recupero attento al ciclo · dispositivo indossabile',
     'luteal_hrv_rest.title': 'Riposo guidato dall\'HRV nella fase luteale',
-    'magnesium.citation.0.finding':
-        '3 studi randomizzati/151 anziani: addormentamento accorciato di circa 17 min, ma qualità bassa o molto bassa; letteratura «insufficiente».',
-    'magnesium.citation.1.finding':
-        '11 studi randomizzati/735 persone: nelle popolazioni generali o anziane un beneficio significativo sui crampi muscolari è «improbabile».',
-    'magnesium.citation.2.finding':
-        'Studio randomizzato in doppio cieco: ossido di magnesio con risposta del 70,6% nella stitichezza cronica (placebo 25%).',
-    'magnesium.citation.3.finding':
-        'Il limite superiore (UL) del magnesio da integratori è 350 mg/giorno; rischio di tossicità nell\'insufficienza renale.',
     'magnesium.description':
-        'Il magnesio mostra un beneficio moderato in alcune situazioni, non è un «miracolo». Il beneficio più coerente riguarda la stitichezza (forma ossido). Piccolo beneficio nell\'addormentamento (circa 17 min, bassa qualità). Beneficio significativo per i crampi improbabile. La forma conta: citrato/glicinato si assorbono meglio dell\'ossido.',
-    'magnesium.duration': 'Secondo indicazione',
-    'magnesium.evidence.caveat':
-        'Il beneficio è specifico per indicazione (più coerente nella stitichezza); per sonno e crampi le evidenze sono basse o miste. Non è un «elisir di salute» generale senza diagnosi: livello e motivo vanno valutati. La forma conta: l\'ossido si assorbe poco (da cui l\'effetto lassativo), citrato e glicinato meglio.',
-    'magnesium.evidence.safety':
-        'Il limite degli integratori è 350 mg/giorno di magnesio elementare (escluso quello alimentare). Effetto collaterale più comune: diarrea. Nell\'INSUFFICIENZA RENALE o malattia renale cronica si accumula → ipermagnesiemia potenzialmente letale (ipotensione, debolezza muscolare, depressione respiratoria, arresto cardiaco); questo gruppo NON deve usarlo senza supervisione medica. Assumi ad almeno 2 ore da antibiotici (tetracicline/chinoloni), bisfosfonati e farmaci tiroidei.',
-    'magnesium.item.0.detail': 'L\'ossido si assorbe poco',
-    'magnesium.item.0.name': 'Forma: citrato/glicinato',
-    'magnesium.item.1.detail': 'Non superare',
-    'magnesium.item.1.name': 'UL degli integratori 350 mg/giorno',
-    'magnesium.item.2.detail': 'Supervisione medica essenziale',
-    'magnesium.item.2.name': 'Non usare nella malattia renale',
-    'magnesium.item.2.note': 'Rischio di ipermagnesiemia.',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+    'magnesium.duration': 'Secondo il tuo programma',
+    'magnesium.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'magnesium.item.0.name': 'Magnesio',
+    'magnesium.item.1.detail': 'Prima di iniziare, cambiare o smettere',
+    'magnesium.item.1.name': 'Chiedi al tuo medico o farmacista',
+    'magnesium.item.1.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'magnesium.rationale':
-        'Nella stitichezza, l\'ossido di magnesio è chiaramente superiore al placebo (risposta circa 71% contro 25%). Sonno: in una metanalisi, addormentamento accorciato di circa 17 min ma evidenze di bassa qualità. Crampi: Cochrane dice «beneficio significativo improbabile». Nella profilassi dell\'emicrania, «probabilmente efficace» (grado C).',
-    'magnesium.subtitle': 'Stitichezza/sonno · evidenze miste-moderate',
-    'magnesium.title': 'Integratore di magnesio',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'magnesium.subtitle': 'Per ciò che prendi già',
+    'magnesium.title': 'Registro del magnesio',
     'maintain_diet.citation.0.finding':
         '49 studi randomizzati: circa 1,6 g/kg di proteine bastano per muscoli e forza; nessun beneficio aggiuntivo oltre.',
     'maintain_diet.description':
@@ -18158,26 +16558,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Studio PREDIMED (n=7447): riduzione del 30% degli infarti. Lancet 2021: rischio di Alzheimer inferiore del 33%. Tra le diete per la longevità, le evidenze cliniche più forti.',
     'mediterranean.subtitle': 'Supportata clinicamente · cuore e longevità',
     'mediterranean.title': 'Dieta mediterranea',
-    'menstrual_iron.citation.0.finding':
-        'Metanalisi di 22 studi randomizzati: il ferro ha migliorato significativamente VO2max e prestazioni submassimali nelle donne in età riproduttiva, soprattutto carenti.',
     'menstrual_iron.description':
-        'Misura la ferritina sierica una volta all\'anno. Se si applica la soglia degli atleti di ferritina <30 ng/mL (quella clinica generale WHO è 15 ng/mL), valuta l\'integrazione sotto supervisione medica. Assumi con vitamina C, lontano da caffè e tè.',
-    'menstrual_iron.duration': 'Controllo annuale',
-    'menstrual_iron.evidence.caveat':
-        'La soglia di ferritina <30 ng/mL viene dalle popolazioni atletiche; quella clinica generale WHO è 15 ng/mL. Senza diagnosi o approvazione clinica, una dose alta (≥100 mg elementare; UL 45 mg) non è sicura.',
-    'menstrual_iron.evidence.safety':
-        'Con precedenti di emocromatosi o emoglobinopatia, NON usare ASSOLUTAMENTE: dosi alte autonome di ferro possono mascherare o peggiorare l\'emocromatosi. Per ogni integratore di ferro serve approvazione medica.',
-    'menstrual_iron.item.0.detail': 'Misura con un esame del sangue',
-    'menstrual_iron.item.0.name': 'Ferritina annuale',
-    'menstrual_iron.item.1.detail': 'Con vitamina C, lontano da tè e caffè',
-    'menstrual_iron.item.1.name': 'Migliora l\'assorbimento',
-    'menstrual_iron.item.2.detail':
-        'Personalizza la dose in base al risultato del sangue',
-    'menstrual_iron.item.2.name': 'Supervisione medica',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'menstrual_iron.rationale':
-        'La carenza di ferro riduce prestazioni aerobiche ed energia nelle donne in età riproduttiva; l\'integrazione offre maggior beneficio alle donne carenti.',
-    'menstrual_iron.subtitle': 'Controlla la ferritina · energia e prestazioni',
-    'menstrual_iron.title': 'Monitoraggio del ferro durante le mestruazioni',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'menstrual_iron.subtitle': 'Questo modello non è più nell’elenco',
+    'menstrual_iron.title': 'Modello rimosso',
     'mict_cardio.citation.0.finding':
         '25 studi: MICT e HIIT hanno effetti simili su qualità della vita e salute mentale; entrambi con aderenza 70%+.',
     'mict_cardio.citation.1.finding':
@@ -18322,34 +16708,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Le routine intense come Miracle Morning vengono abbandonate da circa l\'80% delle persone dopo 2 settimane. Questa dura al massimo 60 minuti, è sostenibile e comprende i benefici principali.',
     'morning_routine_60.subtitle': 'Pratica · sostenibile',
     'morning_routine_60.title': 'Routine mattutina — 60 min essenziali',
-    'morning_stack.citation.0.finding':
-        '23 studi randomizzati (487 persone): 3-5 g/giorno di creatina e allenamento contro resistenza hanno aumentato la forza della parte superiore di circa +4,4 kg e di quella inferiore di circa +11,4 kg (senza fase di carico).',
     'morning_stack.description':
-        'Vitamina D, complesso B, creatina, rodiola facoltativa. Prima del caffè o insieme al caffè.',
-    'morning_stack.duration': 'Continuativo',
-    'morning_stack.evidence.caveat':
-        'Il componente con le evidenze più forti è la creatina; per gli altri (complesso B, rodiola) sono più deboli. I dati femminili sono limitati (2 studi, 40 donne), quindi l\'effetto nelle donne è incerto. Ritenzione idrica di 0,5-1 kg nelle prime settimane normale.',
-    'morning_stack.evidence.safety':
-        'Non usare in malattia o insufficienza renale cronica senza consultare un medico. La creatina può aumentare la creatinina sierica: è un artefatto di laboratorio, non un vero danno renale.',
-    'morning_stack.item.0.detail': '4000 IU',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+    'morning_stack.duration': 'Secondo il tuo programma',
+    'morning_stack.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
     'morning_stack.item.0.name': 'Vitamina D3',
-    'morning_stack.item.0.note': 'Con i grassi della colazione.',
-    'morning_stack.item.1.detail': '1 capsula',
+    'morning_stack.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
     'morning_stack.item.1.name': 'Complesso B',
-    'morning_stack.item.1.note':
-        'Privilegia B12, B6 e folati. Preferibili forme metilate.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
     'morning_stack.item.2.name': 'Creatina monoidrato',
-    'morning_stack.item.2.note':
-        'Mescola in latte o acqua. Non serve una fase di carico.',
-    'morning_stack.item.3.detail': '200-400 mg',
-    'morning_stack.item.3.name': 'Rodiola (facoltativa)',
-    'morning_stack.item.3.note':
-        'Un adattogeno. Stress e concentrazione. Più efficace a stomaco vuoto.',
+    'morning_stack.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
+    'morning_stack.item.3.name': 'Rodiola',
+    'morning_stack.item.4.detail': 'Prima di iniziare, cambiare o smettere',
+    'morning_stack.item.4.name': 'Chiedi al tuo medico o farmacista',
+    'morning_stack.item.4.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'morning_stack.rationale':
-        'Le vitamine B sono cofattori del metabolismo energetico. L\'assunzione mattutina è più efficiente (non per il sonno notturno). La creatina è equivalente mattina o sera, ma inserirla nella routine mattutina è facile.',
-    'morning_stack.subtitle': '1 ora dopo il risveglio',
-    'morning_stack.title': 'Combinazione mattutina — Energia e concentrazione',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'morning_stack.subtitle': 'Per ciò che prendi già',
+    'morning_stack.title': 'I miei integratori del mattino',
     'morning_sunlight.citation.0.finding':
         'La luce intensa al mattino ha aumentato la risposta del cortisolo al risveglio di >50%; la luce pomeridiana della stessa intensità non ha avuto effetto.',
     'morning_sunlight.citation.1.finding':
@@ -18406,32 +16783,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Creato da Andy Grove (Intel), portato a Google da John Doerr. Ora standard nelle aziende tecnologiche. Equilibrio tra visione e misurazione. Applicabile anche alla vita individuale.',
     'okr.subtitle': 'Google · John Doerr · ciclo di 3 mesi',
     'okr.title': 'OKR (obiettivi e risultati chiave)',
-    'omega3.citation.0.finding':
-        '90 studi randomizzati/72598 persone: omega-3 riduce i trigliceridi in modo dose-dipendente (>2 g/giorno significativo); DHA tende ad aumentare LDL.',
-    'omega3.citation.1.finding':
-        'Nei pazienti ad alto rischio e trigliceridi alti, 4 g/giorno di EPA puro hanno ridotto gli eventi cardiovascolari maggiori del 25%, ma il placebo con olio minerale è dibattuto.',
-    'omega3.citation.2.finding':
-        'EPA+DHA ad alte dosi (4 g/giorno) non hanno mostrato benefici sugli eventi cardiovascolari (neutri); rischio di fibrillazione atriale aumentato.',
-    'omega3.citation.3.finding':
-        'Gli omega-3 aumentano il rischio di fibrillazione atriale; con dosi alte (>1 g/giorno) aumento di circa il 49%.',
     'omega3.description':
-        'Gli omega-3 hanno un effetto forte e dose-dipendente sulla riduzione dei trigliceridi (>2 g/giorno significativo, 4 g/giorno circa 20-30%). Le evidenze sulla protezione cardiovascolare generale sono però miste (REDUCE-IT positivo ma placebo dibattuto; STRENGTH/VITAL neutri). Senza trigliceridi alti, 2 porzioni settimanali di pesce grasso sono una scelta migliore per molti.',
-    'omega3.duration': 'Continuativo',
-    'omega3.evidence.caveat':
-        'Le evidenze differiscono nettamente per esito: FORTI per ridurre i trigliceridi (metanalisi), CONTRADDITTORIE per la protezione cardiovascolare generale e basate soprattutto su un unico studio dibattuto (REDUCE-IT). EPA puro su prescrizione (icosapent etile) ≠ capsula di olio di pesce in negozio. Gran parte del beneficio è a dosi alte, ma anche i rischi (fibrillazione atriale, sanguinamento) aumentano.',
-    'omega3.evidence.safety':
-        'Per integratori da banco, ≤1-2 g/giorno EPA+DHA sono generalmente ragionevoli; 3-4 g/giorno solo sotto supervisione medica. Prudenza o evitare: precedenti di fibrillazione atriale (dosi alte circa 1,5× il rischio), anticoagulanti (warfarin/DOAC/aspirina) o prima di interventi (sanguinamento: si consiglia stop circa 7 giorni prima), LDL alto (prodotti ricchi di DHA possono aumentarlo leggermente), allergia al pesce. Preferisci prodotti testati da terzi per purezza e freschezza; l\'olio di pesce rancido è pro-ossidante.',
-    'omega3.item.0.detail': 'Dosi alte con un medico',
-    'omega3.item.0.name': 'Da banco ≤1-2 g/giorno EPA+DHA',
-    'omega3.item.1.detail': 'Interrompi circa 7 giorni prima di un intervento',
-    'omega3.item.1.name': 'Prudenza con fibrillazione atriale/anticoagulanti',
-    'omega3.item.2.detail': 'Testato da terzi',
-    'omega3.item.2.name': 'Un prodotto di qualità',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+    'omega3.duration': 'Secondo il tuo programma',
+    'omega3.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Prima di iniziare, cambiare o smettere',
+    'omega3.item.1.name': 'Chiedi al tuo medico o farmacista',
+    'omega3.item.1.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'omega3.rationale':
-        'La riduzione dei trigliceridi è il beneficio con le evidenze più solide (metanalisi di 90 studi randomizzati). La protezione cardiovascolare generale è contraddittoria: EPA puro ad alte dosi (REDUCE-IT) ha mostrato una riduzione del 25%, ma il placebo con olio minerale può aver gonfiato il beneficio; EPA+DHA (STRENGTH/VITAL) neutri.',
-    'omega3.subtitle':
-        'Evidenze forti per i trigliceridi · miste per il rischio cardiovascolare complessivo',
-    'omega3.title': 'Omega-3 (EPA+DHA)',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'omega3.subtitle': 'Per ciò che prendi già',
+    'omega3.title': 'Registro degli omega-3',
     'pay_yourself_first.citation.0.finding':
         '«Save More Tomorrow»: l\'aumento graduale automatico ha portato il tasso medio di risparmio dal 3,5% al 13,6% in 40 mesi.',
     'pay_yourself_first.citation.1.finding':
@@ -18506,91 +16870,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Protezione di muscoli e ossa · 2-3×/settimana',
     'perimenopause_resistance.title':
         'Allenamento contro resistenza in perimenopausa',
-    'period_ginger.citation.0.finding':
-        'Metanalisi (4 studi randomizzati): 750-2000 mg/giorno di zenzero in polvere nei primi 3-4 giorni del ciclo hanno ridotto significativamente il dolore (RR -1,85; IC 95% -2,87, -0,84).',
     'period_ginger.description':
-        'Per chi ha dismenorrea: nei primi 3-4 giorni di sanguinamento (facoltativamente iniziando 1-2 giorni prima), assumi 750-2000 mg di zenzero in polvere al giorno in dosi suddivise (ad es. 250-500 mg ×3). Segnalo come abitudine di integrazione attivata solo nei cicli dolorosi.',
-    'period_ginger.duration': 'Primi 3-4 giorni delle mestruazioni',
-    'period_ginger.evidence.caveat':
-        'Gli studi sono piccoli e soprattutto iraniani; l\'effetto può variare tra preparazioni di zenzero non standardizzate. L\'effetto è moderato: può essere proposta come alternativa ai FANS, ma non è garantito.',
-    'period_ginger.evidence.safety':
-        'Zenzero ad alte dosi può causare disturbi gastrici e interagire con anticoagulanti (warfarin ecc.); con disturbi della coagulazione, prima di interventi o con anticoagulanti, consulta un medico. Evita dosi alte in gravidanza. Per dolore mestruale grave o progressivo serve valutazione ginecologica.',
-    'period_ginger.item.0.detail': 'Dose suddivisa (250-500 mg ×3)',
-    'period_ginger.item.0.name': '750-2000 mg/giorno',
-    'period_ginger.item.1.detail': 'Facoltativamente inizia 1-2 giorni prima',
-    'period_ginger.item.1.name': 'I primi 3-4 giorni',
-    'period_ginger.item.2.detail': 'Un\'abitudine attivata da un evento',
-    'period_ginger.item.2.name': 'Solo in un ciclo doloroso',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'period_ginger.rationale':
-        'Metanalisi (4 studi randomizzati controllati con placebo): 750-2000 mg/giorno di zenzero in polvere nei primi 3-4 giorni del ciclo hanno ridotto significativamente il dolore. Il meccanismo è la soppressione di prostaglandine/leucotrieni (COX); in alcuni studi efficacia simile a ibuprofene/acido mefenamico.',
-    'period_ginger.subtitle': 'Primi 3-4 giorni · 750-2000 mg',
-    'period_ginger.title': 'Zenzero per la dismenorrea',
-    'period_heat_therapy.citation.0.finding':
-        'Metanalisi di 6 studi randomizzati: il calore ha ridotto il dolore mestruale rispetto a placebo e analgesici.',
-    'period_heat_therapy.citation.1.finding':
-        'Calore locale continuo a bassa intensità (circa 12 h/giorno) era efficace quanto 400 mg di ibuprofene nella dismenorrea primaria.',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'period_ginger.subtitle': 'Questo modello non è più nell’elenco',
+    'period_ginger.title': 'Modello rimosso',
     'period_heat_therapy.description':
-        'Nei giorni di dolore mestruale (dismenorrea), applica calore locale a circa 40°C su basso addome o schiena: borsa dell\'acqua calda, fascia o cuscino riscaldante per 8-12 ore al giorno, soprattutto nei primi 1-2 giorni di massimo dolore. Monitoralo come abitudine collegata al ciclo.',
-    'period_heat_therapy.duration': 'Giorni delle mestruazioni',
-    'period_heat_therapy.evidence.caveat':
-        'Gli studi nella metanalisi sono pochi e di qualità variabile; l\'effetto è solitamente breve, durante l\'applicazione.',
-    'period_heat_therapy.evidence.safety':
-        'Per prevenire ustioni, metti la fonte sopra un panno sottile, non direttamente sulla pelle, e non lasciarla ad alta temperatura mentre dormi. Se ogni mese il dolore è troppo intenso per essere alleviato con calore o farmaci, oppure compare dolore pelvico non mestruale, sanguinamento anomalo o dolore intenso nuovo, consulta un medico/ginecologo per cause secondarie (ad es. endometriosi).',
-    'period_heat_therapy.item.0.detail':
-        'Basso addome/schiena, sopra un panno sottile',
-    'period_heat_therapy.item.0.name': 'Calore locale a circa 40°C',
-    'period_heat_therapy.item.1.detail': 'Quando il dolore è più intenso',
-    'period_heat_therapy.item.1.name': 'Dai priorità ai primi 1-2 giorni',
-    'period_heat_therapy.item.2.detail': 'Segna i giorni dolorosi',
-    'period_heat_therapy.item.2.name': 'Collega al ciclo',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'period_heat_therapy.rationale':
-        'Il calore locale riduce significativamente il dolore della dismenorrea primaria rispetto al placebo; negli studi randomizzati era efficace quanto l\'ibuprofene e superiore al paracetamolo. Un\'opzione di autocura senza farmaci e con effetti collaterali molto bassi.',
-    'period_heat_therapy.subtitle':
-        'Dismenorrea · efficace quanto l\'ibuprofene',
-    'period_heat_therapy.title': 'Calore locale per il dolore mestruale',
-    'period_omega3.citation.0.finding':
-        'Revisione di 12 studi (n=881): omega-3 ha ridotto il dolore (Cohen d -1,02); riduzione nell\'86% degli studi che misuravano l\'uso di analgesici.',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'period_heat_therapy.subtitle': 'Questo modello non è più nell’elenco',
+    'period_heat_therapy.title': 'Modello rimosso',
     'period_omega3.description':
-        'Approccio antinfiammatorio a lungo termine: per 2-3 mesi, alimentazione ricca di omega-3 (EPA+DHA) o olio di pesce (negli studi, 300-1800 mg/giorno di omega-3 a catena lunga). Collegalo a un\'abitudine alimentare settimanale continua, non al ciclo; monitora l\'effetto con un diario mensile di dolore e analgesici.',
-    'period_omega3.duration': '2-3 mesi (continuativo)',
-    'period_omega3.evidence.caveat':
-        'La maggior parte degli studi inclusi è di qualità «neutrale» e alcuni hanno disegni prima-dopo senza controllo né placebo; l\'effetto può essere sovrastimato. È atteso in settimane o mesi, non giorni, e non è adatto al dolore acuto.',
-    'period_omega3.evidence.safety':
-        'Olio di pesce ad alte dosi può prolungare il sanguinamento e interagire con anticoagulanti; con disturbi della coagulazione, prima di interventi o con fluidificanti del sangue, consulta un medico. Per dismenorrea grave, progressiva o nuova serve valutazione ginecologica per cause secondarie.',
-    'period_omega3.item.0.detail': 'Olio di pesce o pesce grasso',
-    'period_omega3.item.0.name': '300-1800 mg/giorno EPA+DHA',
-    'period_omega3.item.1.detail':
-        'Collega all\'alimentazione settimanale, non al ciclo',
-    'period_omega3.item.1.name': '2-3 mesi continuativi',
-    'period_omega3.item.1.note':
-        'L\'effetto richiede settimane o mesi; non per il dolore acuto.',
-    'period_omega3.item.2.detail': 'Monitora dolore e analgesici',
-    'period_omega3.item.2.name': 'Diario mensile',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'period_omega3.rationale':
-        'Metanalisi (12 studi, n=881): 2-3 mesi di omega-3 hanno ridotto il dolore della dismenorrea (d=-1,02) e l\'uso di analgesici nell\'86% degli studi. Il meccanismo è l\'equilibrio antinfiammatorio degli eicosanoidi. Nota ONESTA: l\'83% degli studi è di qualità «neutrale»; l\'effetto potrebbe essere sovrastimato.',
-    'period_omega3.subtitle': 'Antinfiammatorio · 2-3 mesi',
-    'period_omega3.title': 'Omega-3 per la dismenorrea',
-    'period_zinc.citation.0.finding':
-        'Metanalisi di 6 studi randomizzati, n=739: lo zinco ha ridotto significativamente il dolore (Hedges g -1,54; IC 95% -2,27, -0,81). ≥8 settimane danno più beneficio.',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'period_omega3.subtitle': 'Questo modello non è più nell’elenco',
+    'period_omega3.title': 'Modello rimosso',
     'period_zinc.description':
-        'Per chi ha dismenorrea, integratore alternativo o aggiuntivo: circa 7-50 mg di zinco elementare al giorno (ad es. gluconato di zinco) per almeno 8 settimane, idealmente con regolarità prima e nei primi giorni delle mestruazioni. Monitora l\'effetto con un punteggio del dolore per ciclo.',
-    'period_zinc.duration': '≥8 settimane',
-    'period_zinc.evidence.caveat':
-        'C\'è un segnale di distorsione di pubblicazione (grafico a imbuto asimmetrico) e l\'effetto può essere gonfiato; gli studi sono soprattutto piccoli. Evidenze meno consolidate dello zenzero: considerala un\'opzione secondaria.',
-    'period_zinc.evidence.safety':
-        'Zinco ad alte dosi a lungo termine (>40 mg/giorno) può causare carenza di rame e immunosoppressione; il limite superiore sicuro è generalmente 40 mg/giorno di zinco elementare. Consulta un medico prima di dosi alte continuative. Per dolore mestruale grave serve valutazione ginecologica.',
-    'period_zinc.item.0.detail': 'Ad es. gluconato di zinco',
-    'period_zinc.item.0.name': 'Circa 7-50 mg di zinco elementare',
-    'period_zinc.item.1.detail': 'Prima delle mestruazioni e nei primi giorni',
-    'period_zinc.item.1.name': '≥8 settimane con regolarità',
-    'period_zinc.item.1.note':
-        'L\'effetto è cumulativo: non aspettartelo in un solo ciclo.',
-    'period_zinc.item.2.detail': 'Non superare (carenza di rame)',
-    'period_zinc.item.2.name': 'UL 40 mg/giorno',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'period_zinc.rationale':
-        'Metanalisi (6 studi randomizzati, n=739): lo zinco ha ridotto significativamente il dolore; anche dosi basse (circa 7 mg/giorno) possono funzionare, e ≥8 settimane danno risultati migliori. Evidenze meno consolidate dello zenzero: opzione secondaria.',
-    'period_zinc.subtitle': 'Opzione secondaria · ≥8 settimane',
-    'period_zinc.title': 'Zinco per la dismenorrea',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'period_zinc.subtitle': 'Questo modello non è più nell’elenco',
+    'period_zinc.title': 'Modello rimosso',
     'physiological_sigh.citation.0.finding':
         '5 min/giorno di «sospiri ciclici» (sospiro fisiologico) hanno migliorato umore e calma più della meditazione di consapevolezza (studio randomizzato, n=114).',
     'physiological_sigh.description':
@@ -18617,20 +16920,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 studi (2,23M persone): un\'alimentazione vegetale SANA ha ridotto il rischio di T2D del 21%, cardiovascolare del 15% e la mortalità del 16%.',
     'plant_based.description':
-        'Proteine animali assenti o minime. Legumi, tofu, tempeh, seitan e frutta secca come fonti proteiche principali. Integratori di B12, D3 e Omega-3 obbligatori.',
+        'Proteine animali assenti o minime. Legumi, tofu, tempeh, seitan e frutta secca come fonti proteiche principali. Chiedi al tuo medico informazioni su B12, D3 e omega-3.',
     'plant_based.duration': 'Stile di vita',
     'plant_based.evidence.caveat':
         'Il beneficio riguarda uno schema vegetale «sano»; i prodotti vegani trasformati non lo offrono. Le evidenze sono osservazionali (rischio di fattori confondenti).',
     'plant_based.evidence.safety':
-        'B12, vitamina D, omega-3, ferro e zinco vanno monitorati e integrati. Nella malattia renale cronica, gli alimenti ricchi di potassio comportano rischio di iperkaliemia (apporto pianificato, supervisione medica).',
+        'Chiedi al tuo medico informazioni su B12, vitamina D, omega-3, ferro e zinco. Nella malattia renale cronica, gli alimenti ricchi di potassio comportano rischio di iperkaliemia (apporto pianificato, supervisione medica).',
     'plant_based.item.0.detail': 'Lenticchie, ceci, tofu, tempeh, seitan',
     'plant_based.item.0.name': 'Proteine',
     'plant_based.item.1.detail': 'Cereali integrali, quinoa, patata dolce',
     'plant_based.item.1.name': 'Carboidrati',
     'plant_based.item.2.detail': 'Avocado, olio d\'oliva, noci',
     'plant_based.item.2.name': 'Grassi',
-    'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU, Omega-3 da alghe',
-    'plant_based.item.3.name': 'Integratori obbligatori',
+    'plant_based.item.3.detail': 'B12, D3, omega-3',
+    'plant_based.item.3.name': 'Chiedi al tuo medico o farmacista',
     'plant_based.item.4.detail': 'Ferro, zinco, calcio, iodio',
     'plant_based.item.4.name': 'Controlla',
     'plant_based.rationale':
@@ -18676,25 +16979,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'L\'esercizio aerobico regolare riduce il carico complessivo dei sintomi premestruali (psicologici, fisici, comportamentali) rispetto ai controlli. Nota ONESTA: molti studi hanno alto rischio di distorsione e sono eterogenei, quindi l\'effetto può essere gonfiato; resta un intervento a basso rischio utile alla salute generale.',
     'pms_aerobic.subtitle': '3-5 giorni alla settimana · 30 min',
     'pms_aerobic.title': 'Attività aerobica per la sindrome premestruale',
-    'pms_calcium.citation.0.finding':
-        'Studio randomizzato in doppio cieco su 466 donne: 1200 mg/giorno di calcio hanno ridotto i sintomi del 48% rispetto al placebo in quattro fattori premestruali.',
     'pms_calcium.description':
-        'Se hai sintomi premestruali nella fase luteale e non assumi abbastanza calcio con l\'alimentazione, prendi 1000-1200 mg di carbonato di calcio al giorno (dose suddivisa: 600 mg × 2) per almeno 3 cicli. Aumenta prima il calcio alimentare.',
-    'pms_calcium.duration': 'Almeno 3 cicli',
-    'pms_calcium.evidence.caveat':
-        'Si basa su partecipanti con sintomi da moderati a gravi; l\'effetto può essere minore nei sintomi lievi. Vanno considerati il rischio cardiovascolare (Bolland 2010, dibattuto) e di calcoli renali (circa 17%) dell\'integrazione di calcio.',
-    'pms_calcium.evidence.safety':
-        'Con ipercalcemia, precedenti calcoli renali, iperparatiroidismo o malattia/fattori di rischio cardiovascolari, consulta un medico prima dell\'uso. Prudenza con diuretici tiazidici.',
-    'pms_calcium.item.0.detail': 'Aumenta con latticini e verdure verdi',
-    'pms_calcium.item.0.name': 'Prima l\'alimentazione',
-    'pms_calcium.item.1.detail': '600 mg × 2 (totale 1000-1200)',
-    'pms_calcium.item.1.name': 'Dose suddivisa',
-    'pms_calcium.item.2.detail': 'L\'effetto è cumulativo',
-    'pms_calcium.item.2.name': 'Almeno 3 cicli',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'pms_calcium.rationale':
-        'Il calcio è uno dei pochi interventi con effetto positivo coerente sui sintomi psicologici e fisici della sindrome premestruale.',
-    'pms_calcium.subtitle': 'Fase luteale · riduzione dei sintomi',
-    'pms_calcium.title': 'Calcio per la sindrome premestruale',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'pms_calcium.subtitle': 'Questo modello non è più nell’elenco',
+    'pms_calcium.title': 'Modello rimosso',
     'ppl_3day.citation.0.finding':
         '22 studi: aumentare la frequenza ha offerto un beneficio alla forza (ES 0,74→1,08).',
     'ppl_3day.description':
@@ -18741,72 +17031,44 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Nelle ricerche di Schoenfeld et al., frequenza 2×/settimana e volume sufficiente = ipertrofia più rapida. Ottimale per atleti avanzati che gestiscono bene il recupero.',
     'ppl_6day.subtitle': 'Avanzato — massima crescita muscolare',
     'ppl_6day.title': 'PPL 6 giorni — Ipertrofia',
-    'pre_workout.citation.0.finding':
-        '23 studi randomizzati: 3-5 g di creatina al giorno (orario irrilevante) hanno aumentato significativamente i guadagni di forza con allenamento contro resistenza.',
     'pre_workout.description':
-        'Caffeina, beta-alanina, citrullina malato. Combinazione approvata ISSN per forza, resistenza e pompaggio muscolare.',
-    'pre_workout.duration': 'Giorni di allenamento',
-    'pre_workout.evidence.caveat':
-        'Le evidenze di questa scheda riguardano il componente più forte, la creatina; caffeina, beta-alanina e citrullina vanno valutate separatamente. Per la creatina non cambia prima o dopo: conta la costanza giornaliera.',
-    'pre_workout.evidence.safety':
-        'Nella malattia renale cronica consulta un medico. Per la caffeina, preferisci una dose bassa o assente negli allenamenti serali, per proteggere il sonno.',
-    'pre_workout.item.0.detail': '200-400 mg',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+    'pre_workout.duration': 'Secondo il tuo programma',
+    'pre_workout.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
     'pre_workout.item.0.name': 'Caffeina',
-    'pre_workout.item.0.note':
-        '3-6 mg per kg di peso corporeo. Allenamento tardi = dose bassa.',
-    'pre_workout.item.1.detail': '3-5 g',
+    'pre_workout.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.1.note':
-        'Il formicolio è normale (parestesia). 4 settimane di carico.',
-    'pre_workout.item.2.detail': '6-8 g',
+    'pre_workout.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
     'pre_workout.item.2.name': 'Citrullina malato',
-    'pre_workout.item.2.note': 'Pompaggio e resistenza. Inefficace sotto 6g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
     'pre_workout.item.3.name': 'Creatina',
-    'pre_workout.item.3.note':
-        'Prima o dopo non fa differenza. Conta l\'assunzione quotidiana.',
+    'pre_workout.item.4.detail': 'Prima di iniziare, cambiare o smettere',
+    'pre_workout.item.4.name': 'Chiedi al tuo medico o farmacista',
+    'pre_workout.item.4.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'pre_workout.rationale':
-        'Caffeina: 3-6 mg/kg → forza +5-10%. Beta-alanina: aumenta la capacità anaerobica. Citrullina: sintesi di NO → flusso sanguigno, pompaggio e resistenza.',
-    'pre_workout.subtitle': '30-45 min prima',
-    'pre_workout.title': 'Prima dell\'allenamento — Prestazioni',
-    'prebiotic_fiber.citation.0.finding':
-        'Revisione di 44 studi randomizzati: gli interventi con fibre alimentari hanno aumentato costantemente Bifidobacterium; la diversità alfa non è cambiata significativamente nella maggior parte degli studi.',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'pre_workout.subtitle': 'Per ciò che prendi già',
+    'pre_workout.title': 'I miei integratori nei giorni di allenamento',
     'prebiotic_fiber.description':
-        'Assumi 5-10 g di fibre prebiotiche (inulina, FOS o GOS) al giorno da alimenti o integratori. Per ridurre gli effetti gastrointestinali, inizia con 3-5 g/giorno e aumenta in 2 settimane.',
-    'prebiotic_fiber.duration': 'Continuativo',
-    'prebiotic_fiber.evidence.caveat':
-        'Aumentano Bifidobacterium/Lactobacillus ma non la diversità alfa totale in modo affidabile. FOS/GOS ad alte dosi (≥16 g) sono associati a possibili problemi di metabolismo glicemico; i profili «non responsivi» sono comuni e i dati a lungo termine limitati.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO è una controindicazione netta: la fermentazione prebiotica peggiora la sovracrescita batterica. Prudenza in IBS (fonti a basso FODMAP); con >10 g/giorno sono comuni gas e gonfiore; evita dosi alte in prediabete/resistenza insulinica.',
-    'prebiotic_fiber.item.0.detail': 'Per la tolleranza gastrointestinale',
-    'prebiotic_fiber.item.0.name': 'Inizia con 3-5 g',
-    'prebiotic_fiber.item.1.detail': 'Aumenta gradualmente',
-    'prebiotic_fiber.item.1.name': '5-10 g nell\'arco di 2 settimane',
-    'prebiotic_fiber.item.2.detail': 'Cipolla, aglio, porro, banana',
-    'prebiotic_fiber.item.2.name': 'Assumile anche dagli alimenti',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+    'prebiotic_fiber.duration': 'Secondo il tuo programma',
+    'prebiotic_fiber.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'prebiotic_fiber.item.0.name': 'Fibre prebiotiche',
+    'prebiotic_fiber.item.1.detail': 'Prima di iniziare, cambiare o smettere',
+    'prebiotic_fiber.item.1.name': 'Chiedi al tuo medico o farmacista',
+    'prebiotic_fiber.item.1.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'prebiotic_fiber.rationale':
-        'Le fibre prebiotiche nutrono selettivamente i batteri benefici (Bifidobacterium, Lactobacillus), ma non aumentano in modo affidabile la diversità totale del microbiota.',
-    'prebiotic_fiber.subtitle': 'Nutri i batteri benefici',
-    'prebiotic_fiber.title': 'Fibre prebiotiche (Inulina/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Metanalisi di 23 studi randomizzati (n=1401): i probiotici hanno ridotto i sintomi depressivi (SMD -0,96; -0,64 escludendo gli studi ad alto rischio di distorsione); ansia -0,59.',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'prebiotic_fiber.subtitle': 'Per ciò che prendi già',
+    'prebiotic_fiber.title': 'Registro delle fibre prebiotiche',
     'probiotic_gut_brain.description':
-        'Probiotici multiceppo con Lactobacillus + Bifidobacterium (≥10⁹ CFU/giorno) per 4-8 settimane, IN AGGIUNTA al trattamento standard, possono offrire un modesto miglioramento dei sintomi di depressione e ansia.',
-    'probiotic_gut_brain.duration': '4-8 settimane',
-    'probiotic_gut_brain.evidence.caveat':
-        'L\'effetto grezzo è grande ma cala di circa il 33% correggendo le distorsioni; altre metanalisi riportano un effetto molto minore (d≈0,24). Eterogeneità di ceppo e dose e distorsione di pubblicazione elevate; dati solo per 4-8 settimane. I probiotici NON sono un trattamento approvato per condizioni psichiatriche.',
-    'probiotic_gut_brain.evidence.safety':
-        'Le persone immunodepresse (trapianto, chemioterapia, HIV avanzato, terapia intensiva) NON dovrebbero usarli: batteriemia e fungemia da probiotici vivi sono documentate (CDC 2024). Rischio di endocardite nelle cardiopatie strutturali; con farmaci psichiatrici richiedi approvazione medica.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Multiceppo',
-    'probiotic_gut_brain.item.1.detail': 'Una dose sufficiente',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ CFU/giorno',
-    'probiotic_gut_brain.item.2.detail': 'IN AGGIUNTA al trattamento standard',
-    'probiotic_gut_brain.item.2.name': '4-8 settimane',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'probiotic_gut_brain.rationale':
-        'Le metanalisi mostrano che i probiotici possono ridurre sintomi depressivi e ansiosi, ma l\'effetto si riduce nettamente correggendo le distorsioni: supporto, non trattamento.',
-    'probiotic_gut_brain.subtitle': 'Umore · non sostituisce un trattamento',
-    'probiotic_gut_brain.title': 'Probiotico — Asse intestino-cervello',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'probiotic_gut_brain.subtitle': 'Questo modello non è più nell’elenco',
+    'probiotic_gut_brain.title': 'Modello rimosso',
     'savings_reminder.citation.0.finding':
         'Studi randomizzati sul campo in tre paesi: i promemoria hanno aumentato i risparmi; quello specifico per obiettivo era circa 2× più efficace di quello generico.',
     'savings_reminder.citation.1.finding':
@@ -18996,35 +17258,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Brevi pause di cammino dopo i pasti riducono l\'aumento di glicemia e insulina; l\'effetto è maggiore in chi ha rischio metabolico.',
     'sitting_breaks.subtitle': 'Ogni 30 min seduto · cammina per 2-5 min',
     'sitting_breaks.title': 'Pausa di movimento ogni 30 minuti',
-    'sleep.citation.0.finding':
-        'Il magnesio (300-729 mg/giorno) dà risultati positivi nella maggior parte degli studi su sonno e ansia; ≤100 mg è insufficiente.',
-    'sleep.citation.1.finding':
-        'La melatonina ha accorciato la latenza del sonno di circa 7 min e aumentato la durata di circa 8 min; nessuna dipendenza rilevata.',
     'sleep.description':
-        'Magnesio, glicina, apigenina (camomilla), melatonina (breve termine). Raccomandazioni di Matt Walker (Why We Sleep) e Huberman.',
-    'sleep.duration': 'Al bisogno',
-    'sleep.evidence.caveat':
-        'Gli effetti sono statistici ma modesti; qualità delle evidenze bassa-moderata. Per la melatonina una dose BASSA (0,3-1 mg) è fisiologica: i 5-10 mg di molti prodotti NON sono più efficaci. Il beneficio del magnesio è più probabile con carenza alimentare.',
-    'sleep.evidence.safety':
-        'Magnesio: controindicato nell\'insufficienza renale grave (eGFR<30); assumi a 2 ore dagli antibiotici. Melatonina: supervisione medica in gravidanza e bambini; prudenza con malattie autoimmuni e anticoagulanti.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Magnesio treonato',
-    'sleep.item.0.note':
-        'Attraversa la barriera ematoencefalica. Cognizione e sonno.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigenina',
-    'sleep.item.1.note': 'Estratto di camomilla. Modulatore GABA.',
-    'sleep.item.2.detail': '100-200 mg',
-    'sleep.item.2.name': 'L-teanina',
-    'sleep.item.2.note': 'Riduce l\'ansia, sonno più rapido.',
-    'sleep.item.3.detail': '0,3-1 mg (BASSA)',
-    'sleep.item.3.name': 'Melatonina (facoltativa)',
-    'sleep.item.3.note':
-        'La maggior parte dei prodotti contiene 5-10 mg, inutilmente alti. Solo per jet lag.',
+        'Abbiamo rimosso questo modello perché conteneva consigli sulla salute. Le routine che hai già creato restano come sono.',
     'sleep.rationale':
-        'La melatonina avvia il sonno ma ne abbassa la qualità: solo per jet lag. Magnesio, glicina e apigenina migliorano la qualità del sonno senza stordimento mattutino.',
-    'sleep.subtitle': 'Favorisci sonno profondo e REM',
-    'sleep.title': 'Combinazione per ottimizzare il sonno',
+        'Se hai domande sulla tua salute, chiedi al tuo medico o farmacista.',
+    'sleep.subtitle': 'Questo modello non è più nell’elenco',
+    'sleep.title': 'Modello rimosso',
     'sleep_alcohol_link.citation.0.finding':
         'Metanalisi di 27 studi: anche basse dosi di alcol (circa ≤3 bevande) hanno ridotto significativamente latenza e durata REM (dose-risposta).',
     'sleep_alcohol_link.description':
@@ -19297,40 +17536,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Le tecniche di consapevolezza riducono il desiderio; osservare l\'impulso senza giudicarlo, anziché reprimerlo, aiuta a resistere finché passa l\'«onda».',
     'urge_surfing.subtitle': 'Osserva il desiderio come un\'onda',
     'urge_surfing.title': 'Urge Surfing — Consapevolezza del desiderio',
-    'vegan.citation.0.finding':
-        'La carenza di B12 è comune nei vegani; per prevenzione e trattamento sono stati consigliati 50-100 mcg al giorno o 2000 mcg alla settimana.',
     'vegan.description':
-        'Integratori essenziali per sostituire i nutrienti di origine animale in una dieta vegana.',
-    'vegan.duration': 'Continuativo',
-    'vegan.evidence.caveat':
-        'Nei vegani rigorosi, la carenza di B12 è reale, non ipotetica; il danno neurologico può svilupparsi silenziosamente negli anni (degenerazione combinata subacuta). La cianocobalamina è la forma più stabile e studiata.',
-    'vegan.evidence.safety':
-        'Integratore CRITICO per la sicurezza dei vegani: non va saltato. Nella neuropatia ottica ereditaria di Leber la cianocobalamina è controindicata → usa idrossocobalamina.',
-    'vegan.item.0.detail': '1000 mcg/giorno',
+        'Questo elenco ti aiuta a tenere traccia degli integratori che prendi già. Non è una raccomandazione; salta quelli che non prendi. La quantità la scrivi tu.',
+    'vegan.duration': 'Secondo il tuo programma',
+    'vegan.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
     'vegan.item.0.name': 'B12 (metilcobalamina)',
-    'vegan.item.0.note': 'ESSENZIALE. La carenza causa danni neurologici.',
-    'vegan.item.1.detail': '2000-4000 IU',
+    'vegan.item.1.detail': 'Se lo prendi, scrivi la tua quantità',
     'vegan.item.1.name': 'D3 (da licheni)',
-    'vegan.item.1.note': 'Cerca un prodotto etichettato come vegano.',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'Se lo prendi, scrivi la tua quantità',
     'vegan.item.2.name': 'Omega-3 da alghe',
-    'vegan.item.2.note': 'Al posto dell\'olio di pesce. Stessa efficacia.',
-    'vegan.item.3.detail': '18 mg (donne), 8 mg (uomini)',
+    'vegan.item.3.detail': 'Se lo prendi, scrivi la tua quantità',
     'vegan.item.3.name': 'Ferro',
-    'vegan.item.3.note':
-        'La vitamina C aumenta l\'assorbimento. Tè e caffè lo riducono.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Se lo prendi, scrivi la tua quantità',
     'vegan.item.4.name': 'Zinco',
-    'vegan.item.4.note':
-        'L\'acido fitico nelle fonti vegetali riduce l\'assorbimento.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'Se lo prendi, scrivi la tua quantità',
     'vegan.item.5.name': 'Iodio',
-    'vegan.item.5.note':
-        'Salute della tiroide. Essenziale se non usi sale iodato.',
+    'vegan.item.6.detail': 'Prima di iniziare, cambiare o smettere',
+    'vegan.item.6.name': 'Chiedi al tuo medico o farmacista',
+    'vegan.item.6.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'vegan.rationale':
-        'EPIC-Oxford e altri studi: la B12 è solo nelle fonti animali e la sua carenza è neurologica. D3 (la forma vegana viene dai licheni), Omega-3 (alghe), ferro e zinco hanno basso assorbimento dalle fonti vegetali.',
-    'vegan.subtitle': 'Prevenzione delle carenze — fondamentale',
-    'vegan.title': 'Combinazione essenziale vegana/vegetariana',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'vegan.subtitle': 'Per ciò che prendi già',
+    'vegan.title': 'La mia lista di integratori vegana/vegetariana',
     'vipassana.citation.0.finding':
         '47 studi randomizzati: i programmi di meditazione di consapevolezza offrono miglioramenti moderati di ansia, depressione e dolore.',
     'vipassana.description':
@@ -19350,33 +17578,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una tecnica buddhista Theravada tradizionale. Si apprende in un ritiro di 10 giorni, ma la pratica quotidiana è per tutti. Sviluppa equanimità: diminuisce la reattività e aumenta la resilienza.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × due volte al giorno',
     'vipassana.title': 'Vipassana — Tradizionale',
-    'vitamin_d3.citation.0.finding':
-        '25871 adulti, 2000 IU/giorno per circa 5 anni: in una popolazione non selezionata per carenza, nessuna riduzione di tumori o eventi cardiovascolari maggiori.',
-    'vitamin_d3.citation.1.finding':
-        'Negli adulti non selezionati per carenza, la D3 non ha ridotto le fratture totali o dell\'anca (HR anca 1,01).',
-    'vitamin_d3.citation.2.finding':
-        'Calcio e D negli anziani istituzionalizzati/carenti hanno ridotto le fratture dell\'anca di circa il 16%; nessun beneficio nelle persone in comunità, mentre la sola D tendeva ad aumentare le cadute.',
-    'vitamin_d3.citation.3.finding':
-        'Il limite superiore tollerabile (UL) negli adulti è 4000 IU/giorno; ≥50000 IU/giorno per settimane causa tossicità e ipercalcemia.',
     'vitamin_d3.description':
-        'Il beneficio della vitamina D dipende dal livello iniziale. Percorso più sicuro: misura prima il 25-OH-D nel sangue; correggilo solo se basso con una dose obiettivo ragionevole (800-2000 IU/giorno per molti adulti) e controlla in seguito. L\'idea «tutti dovrebbero assumerne alte dosi» non è sostenuta dalle evidenze.',
-    'vitamin_d3.duration': 'In caso di carenza, con controlli successivi',
-    'vitamin_d3.evidence.caveat':
-        'I grandi studi randomizzati (VITAL) riguardavano generalmente popolazioni NON CARENTI; il beneficio nei realmente carenti, con pelle scura o senza sole può essere sottorappresentato. Il beneficio sulle fratture riguardava soprattutto il CALCIO e anziani istituzionalizzati. «Più è meglio» è SBAGLIATO: dosi in bolo molto alte hanno AUMENTATO cadute e fratture in alcuni studi.',
-    'vitamin_d3.evidence.safety':
-        'Limite superiore 4000 IU/giorno: non superarlo abitualmente; NON assumere megadosi (≥10000 IU/giorno) senza indicazione medica. Prudenza: ipercalcemia, iperparatiroidismo, sarcoidosi e linfoma (ipersensibilità), precedenti calcoli renali (calcio e D hanno aumentato il rischio di circa il 17%), interazioni con tiazidici/digossina. Segni di ipercalcemia (sete eccessiva, nausea, stitichezza, debolezza, confusione) → interrompi e consulta un medico. Scelta più sicura: misura prima 25-OH-D e correggi solo se basso.',
-    'vitamin_d3.item.0.detail': 'Livello nel sangue',
-    'vitamin_d3.item.0.name': 'Misura prima 25-OH-D',
-    'vitamin_d3.item.0.note': 'Non dosi alte alla cieca: intervento mirato.',
-    'vitamin_d3.item.1.detail': 'Per la maggior parte degli adulti',
-    'vitamin_d3.item.1.name': 'Se carente, 800-2000 IU/giorno',
-    'vitamin_d3.item.2.detail': 'Non superare',
-    'vitamin_d3.item.2.name': 'UL 4000 IU/giorno',
+        'Questo modello ti aiuta a tenere traccia di un integratore che prendi già. Non è una raccomandazione a iniziare. La quantità la scrivi tu.',
+    'vitamin_d3.duration': 'Secondo il tuo programma',
+    'vitamin_d3.item.0.detail': 'Se lo prendi, scrivi la tua quantità',
+    'vitamin_d3.item.0.name': 'Vitamina D3',
+    'vitamin_d3.item.1.detail': 'Prima di iniziare, cambiare o smettere',
+    'vitamin_d3.item.1.name': 'Chiedi al tuo medico o farmacista',
+    'vitamin_d3.item.1.note':
+        'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'vitamin_d3.rationale':
-        'Nelle persone davvero carenti (anziani senza sole), una dose ragionevole con calcio riduce il rischio di frattura dell\'anca/totale di circa il 16%. Nella popolazione generale non carente, dosi alte abituali (VITAL, 2000 IU, 5 anni) non hanno mostrato benefici su tumori, eventi cardiovascolari o fratture.',
-    'vitamin_d3.subtitle':
-        'Prima l\'esame, poi la correzione in caso di carenza',
-    'vitamin_d3.title': 'Vitamina D (D3) — Mirata',
+        'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
+    'vitamin_d3.subtitle': 'Per ciò che prendi già',
+    'vitamin_d3.title': 'Registro della vitamina D (D3)',
     'whole_life.citation.0.finding':
         'Sostiene il concetto di benessere multidimensionale, ma non dimostra direttamente la logica dell\'«EQUILIBRIO in 8 aree».',
     'whole_life.citation.1.finding':
@@ -20388,33 +18602,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Walker의 ‘Why We Sleep’: 블루라이트는 멜라토닌을 50% 억제합니다. 따뜻한 샤워가 피부 혈관을 넓혀 심부 체온을 낮추면 잠이 유도됩니다. 같은 취침 시각은 안정적인 일주기 리듬을 만듭니다.',
     'evening_routine_45.subtitle': 'Matt Walker의 수면 위생',
     'evening_routine_45.title': '저녁 루틴 — 수면 준비',
-    'evening_stack.citation.0.finding':
-        'RCT 15건(n=873)에서 아슈와간다는 불안(HAM-A −3.52), 지각된 스트레스(PSS −4.88) 및 코르티솔을 유의하게 줄였습니다.',
-    'evening_stack.citation.1.finding':
-        'RCT(n=64, 60일)에서 KSM-66 300 mg을 하루 2회 사용하면 스트레스와 코르티솔이 유의하게 줄었습니다.',
     'evening_stack.description':
-        '마그네슘, 글리신 및 선택적인 아슈와간다입니다. 스트레스와 수면을 돕고 REM/깊은 수면을 늘립니다.',
-    'evening_stack.duration': '지속적으로',
-    'evening_stack.evidence.caveat':
-        '연구는 스트레스를 느끼지만 건강한 성인을 대상으로 8-12주 진행되어 임상적 불안에 일반화할 수 없습니다. 산업계 지원이 흔하고 근거 질은 중간 수준입니다.',
-    'evening_stack.evidence.safety':
-        '자가면역 질환(RA/루푸스/MS), 임신 및 갑상선 약물 사용 시 주의하세요(TSH 관찰). 드물게 특이체질성 간독성이 있으므로 황달이나 높은 ALT/AST가 나타나면 즉시 중단하세요. 진정제나 면역억제제와 함께라면 의사의 승인을 받으세요.',
-    'evening_stack.item.0.detail': '300-400 mg',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+    'evening_stack.duration': '내 계획에 맞춰',
+    'evening_stack.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'evening_stack.item.0.name': '마그네슘 글리시네이트',
-    'evening_stack.item.0.note': '취침 30분 전.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'evening_stack.item.1.name': '글리신',
-    'evening_stack.item.1.note': '가루를 물에 타서 섭취. 깊은 수면을 위해.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': '아슈와간다(KSM-66)',
-    'evening_stack.item.2.note': '스트레스 + 코르티솔. 8주 후 휴식 필요.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-테아닌(선택)',
-    'evening_stack.item.3.note': '불안 진정. 스트레스가 큰 날에.',
-    'evening_stack.rationale':
-        '마그네슘 글리시네이트는 GABA 수용체를 돕습니다. 글리신은 체온을 낮추고 수면의 질을 높입니다. 아슈와간다는 코르티솔을 낮춥니다(Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '취침 30-60분 전',
-    'evening_stack.title': '저녁 조합 — 수면 + 회복',
+    'evening_stack.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'evening_stack.item.2.name': '아슈와간다',
+    'evening_stack.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'evening_stack.item.3.name': 'L-테아닌',
+    'evening_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'evening_stack.item.4.name': '의사나 약사에게 상담하기',
+    'evening_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'evening_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'evening_stack.subtitle': '이미 섭취 중인 것을 위해',
+    'evening_stack.title': '내 저녁 보충제',
     'exam_prep_30.citation.0.finding':
         '10개 기법 리뷰에서 분산 연습과 연습 시험의 활용도가 가장 높았습니다. 이 계획은 두 가지를 결합합니다.',
     'exam_prep_30.description':
@@ -20545,30 +18749,21 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Csikszentmihalyi의 몰입 연구에 따르면 타이머가 몰입을 깰 수 있습니다. 창작이나 프로그래밍처럼 몰입에 의존하는 일에는 기본 포모도로가 역효과일 수 있으며 자연 주기가 더 효율적입니다.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · 유연하게',
     'flowmodoro.title': 'Flowmodoro — 몰입 유지',
-    'foundational.citation.0.finding':
-        '매일 D3 400-1,200 IU를 섭취하면 호흡기 감염 위험이 낮아집니다(일시 고용량보다 우수).',
-    'foundational.citation.1.finding':
-        'RCT 38건(n=149,051)에서 오메가-3는 심혈관 사망(RR 0.93)과 비치명적 심근경색(0.87)을 줄였지만 심방세동 위험은 높였습니다(1.26).',
     'foundational.description':
-        '세 가지 핵심 보충제입니다. 인구의 80%에서 결핍이 나타납니다. 부작용은 적고 근거 수준은 높습니다.',
-    'foundational.duration': '지속적으로',
-    'foundational.evidence.caveat':
-        '비타민 D 결핍(75 nmol/L 미만)이 있는 사람에게는 이점이 뚜렷하고 적정 수준인 사람에게는 미미합니다. 오메가-3의 심혈관 이점은 고위험군에서 가장 강하고 건강한 저위험군에서는 불확실합니다.',
-    'foundational.evidence.safety':
-        'D3: 고칼슘혈증, 사르코이드증 및 부갑상선기능항진증에서는 주의하며 스스로 하루 4,000 IU를 넘기지 마세요. 오메가-3: 하루 3 g 초과 시 심방세동과 항응고제 사용 상황에서 출혈 위험이 있습니다.',
-    'foundational.item.0.detail': '하루 2000-4000 IU',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+    'foundational.duration': '내 계획에 맞춰',
+    'foundational.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'foundational.item.0.name': '비타민 D3',
-    'foundational.item.0.note': '지용성이므로 지방과 함께 섭취하세요. K2와 함께하면 흡수가 좋아집니다.',
-    'foundational.item.1.detail': '저녁 300-400 mg',
+    'foundational.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'foundational.item.1.name': '마그네슘 글리시네이트',
-    'foundational.item.1.note': '수면에는 글리시네이트, 소화에는 시트레이트, 에너지에는 말레이트 형태.',
-    'foundational.item.2.detail': '하루 2-3 g',
+    'foundational.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'foundational.item.2.name': '오메가-3(EPA+DHA)',
-    'foundational.item.2.note': 'EPA 최소 1g + DHA 0.5g. 중성지방 또는 재에스테르화 형태.',
-    'foundational.rationale':
-        'D3: 북쪽 위도와 사무실 생활로 햇빛이 부족합니다. 임상 기준은 40-80 ng/mL이며 대부분은 20 미만입니다. 마그네슘은 농지 토양 고갈로 대부분 부족합니다. 오메가-3는 항염과 심장 보호의 강한 근거가 있습니다.',
-    'foundational.subtitle': 'D3 · 마그네슘 · 오메가-3 — 시작점',
-    'foundational.title': '기본 보충제 조합 — 대부분의 사람을 위한 구성',
+    'foundational.item.3.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'foundational.item.3.name': '의사나 약사에게 상담하기',
+    'foundational.item.3.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'foundational.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'foundational.subtitle': '이미 섭취 중인 것을 위해',
+    'foundational.title': '내 보충제 목록',
     'full_body_3x.citation.0.finding':
         '전신 운동 3일은 각 근육군을 주 3회 훈련하여 ACSM의 주 2회 이상 권고를 충분히 충족합니다.',
     'full_body_3x.description':
@@ -20610,34 +18805,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky의 ‘The How of Happiness’에서 6주 연습 후 행복이 25% 늘었습니다. Robert Emmons의 UC Davis 연구에서는 우울과 불안이 임상적으로 감소했습니다.',
     'gratitude_3.subtitle': '기본 연습 · 5분 · 근거 기반',
     'gratitude_3.title': '감사한 일 3가지 쓰기',
-    'immunity.citation.0.finding':
-        '미량 영양소 보충이 호흡기 감염 위험에 미치는 효과를 확인한 체계적 문헌고찰입니다.',
     'immunity.description':
-        '비타민 C, Zn, D3, 퀘르세틴 및 엘더베리입니다. 감기 초기에 또는 추운 계절에 사용합니다.',
-    'immunity.duration': '계절별',
-    'immunity.evidence.caveat':
-        '아연이 감기 기간을 1-2일 줄인다는 결과는 메타분석 전반에서 일관되지만 연구 질은 다양합니다. 트로키의 용량은 보충제 용량과 다릅니다.',
-    'immunity.evidence.safety':
-        '장기간 하루 40 mg 초과의 아연은 구리 결핍과 신경병증을 유발할 수 있습니다. 항생제/철과 킬레이트를 형성하므로 2시간 간격을 두고, 메스꺼움을 피하려면 음식과 함께 섭취하세요.',
-    'immunity.item.0.detail': '1000-2000 mg',
-    'immunity.item.0.name': '비타민 C',
-    'immunity.item.0.note': '나누어 섭취하는 편이 낫습니다. 아플 때는 4시간마다 500mg.',
-    'immunity.item.1.detail': '15-30 mg',
-    'immunity.item.1.name': '아연',
-    'immunity.item.1.note': '구리와 균형을 맞추세요(15:1). 공복에 더 잘 흡수됩니다.',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': '면역을 위한 적정 수준은 50-80 ng/mL입니다.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': '퀘르세틴',
-    'immunity.item.3.note': '비타민 C와 시너지.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': '엘더베리(선택)',
-    'immunity.item.4.note': '감기의 첫 징후가 있을 때.',
-    'immunity.rationale':
-        'Cochrane 메타분석에 따르면 비타민 C는 감기 기간을 줄이고 아연은 첫 24시간에 효과적입니다. D3는 바이러스 감염 위험을 낮춥니다. 퀘르세틴은 Zn 이오노포어로 아연을 세포 안으로 옮깁니다.',
-    'immunity.subtitle': '감기 + 바이러스 방어',
-    'immunity.title': '면역 보충제 조합',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'immunity.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'immunity.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'immunity.title': '삭제된 템플릿',
     'interleaving.citation.0.finding':
         '59개 연구, 효과 238개에서 교차·혼합 학습의 전체 이점은 중간 수준(g=0.42)이었으며 유사 카테고리 구분에 가장 효과적이었습니다.',
     'interleaving.citation.1.finding':
@@ -20730,7 +18902,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': '단백질 25%',
     'keto.item.2.detail': '녹색 잎채소만',
     'keto.item.2.name': '탄수화물 5%',
-    'keto.item.3.detail': '하루 Na 5g, K 3g, Mg 400mg',
+    'keto.item.3.detail': '음식에 들어 있는 나트륨, 칼륨, 마그네슘',
     'keto.item.3.name': '전해질',
     'keto.item.4.detail': '설탕, 빵, 파스타, 과일',
     'keto.item.4.name': '금지',
@@ -20761,35 +18933,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '계획한 지출을 낮추면 목표 포트폴리오 규모를 줄일 수 있습니다. 10-15년 후 은퇴라는 일정은 예시이며 확정된 것이 아닙니다. 결과는 지출, 저축, 불확실한 수익률에 따라 달라집니다.',
     'lean_fire.subtitle': '미니멀리즘 · 필요한 금액 줄이기',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        'RCT 38건에서 오메가-3는 심혈관 사망, 비치명적 심근경색 및 MACE 위험을 줄였습니다.',
-    'longevity.citation.1.finding': '매일 D3를 섭취하면 호흡기 감염 위험과 우울 증상이 줄어듭니다.',
     'longevity.description':
-        'NMN, 레스베라트롤, 오메가-3, K2 및 CoQ10입니다. 노화 방지 연구의 현재 합의에 따른 고가의 조합이며 근거 수준은 중간~높음입니다.',
-    'longevity.duration': '지속적으로',
-    'longevity.evidence.caveat':
-        '이 조합에서 근거가 가장 많은 성분은 오메가-3와 D3입니다. NMN/레스베라트롤의 사람 대상 근거는 약하거나 예비 단계입니다. 건강한 저위험군의 심혈관 이점은 불확실하며 시너지에 대한 직접 RCT는 없습니다.',
-    'longevity.evidence.safety':
-        '오메가-3는 하루 3 g 초과 시 심방세동 위험이 있습니다. D3는 육아종성 질환에서 관찰이 필요하며 항응고제 복용자는 의사의 의견을 받아야 합니다.',
-    'longevity.item.0.detail': '아침 500-1000 mg',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': '설하 형태가 더 잘 흡수됩니다. 고가.',
-    'longevity.item.1.detail': '아침 500 mg',
-    'longevity.item.1.name': '레스베라트롤',
-    'longevity.item.1.note': 'NMN과 시너지. 지방과 함께 섭취.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': '오메가-3(고용량)',
-    'longevity.item.2.note': 'EPA+DHA 최소 2g.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': '비타민 K2(MK-7)',
-    'longevity.item.3.note': '칼슘 관리를 위해 D3와 K2를 함께.',
-    'longevity.item.4.detail': '100-200 mg',
-    'longevity.item.4.name': 'CoQ10(유비퀴놀)',
-    'longevity.item.4.note': '40세 이상에는 유비퀴놀 형태가 더 좋습니다.',
-    'longevity.rationale':
-        'NMN은 나이가 들며 감소하는 NAD+의 전구체입니다. 레스베라트롤은 시르투인 활성제, CoQ10은 미토콘드리아 건강을 위한 성분입니다. Sinclair의 ‘Lifespan’과 Bryan Johnson의 Blueprint 방식에 기반합니다.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': '장수 보충제 조합',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'longevity.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'longevity.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'longevity.title': '삭제된 템플릿',
     'loving_kindness.citation.0.finding':
         '24개 연구(n=1,759)에서 자애 연습은 긍정적 감정을 중간 정도 높였습니다.',
     'loving_kindness.description':
@@ -20832,32 +18980,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '프로게스테론이 높은 기간에는 회복 지표인 HRV가 낮아지는 경향이 있습니다. 운동 강도를 조정하는 보조 신호로 쓸 수 있지만 유일한 결정 기준으로 삼지는 마세요.',
     'luteal_hrv_rest.subtitle': '주기를 고려한 회복 · 웨어러블',
     'luteal_hrv_rest.title': '황체기의 HRV 기반 휴식',
-    'magnesium.citation.0.finding':
-        'RCT 3건/고령자 151명에서 잠드는 시간이 약 17분 줄었지만 근거 질은 낮거나 매우 낮으며 문헌은 ‘불충분’합니다.',
-    'magnesium.citation.1.finding':
-        'RCT 11건/735명에서 일반인과 고령자의 근육 경련에 의미 있는 이점은 ‘가능성이 낮음’입니다.',
-    'magnesium.citation.2.finding':
-        '이중맹검 RCT에서 산화마그네슘의 만성 변비 반응률은 70.6%였습니다(위약 25%).',
-    'magnesium.citation.3.finding':
-        '보충제 마그네슘의 상한(UL)은 하루 350 mg이며 신부전에서는 독성 위험이 있습니다.',
     'magnesium.description':
-        '마그네슘은 기적의 물질이 아니라 특정 상황에서 중간 정도의 이점을 보입니다. 가장 일관된 효과는 변비(산화물 형태)이며 잠드는 데 작은 이점이 있습니다(약 17분, 낮은 질). 경련에 의미 있는 이점은 기대하기 어렵습니다. 형태가 중요하며 시트레이트/글리시네이트가 산화물보다 잘 흡수됩니다.',
-    'magnesium.duration': '적응증에 따라',
-    'magnesium.evidence.caveat':
-        '이점은 적응증에 따라 다르며 변비에서 가장 일관됩니다. 수면과 경련의 근거는 낮거나 혼재되어 있습니다. 진단 없이 일반적인 ‘건강 영약’으로 쓸 것이 아니라 수치와 이유를 평가해야 합니다. 산화물은 흡수가 낮아 완하 효과가 있고 시트레이트/글리시네이트는 더 잘 흡수됩니다.',
-    'magnesium.evidence.safety':
-        '보충제의 상한은 식품의 양을 제외한 원소 마그네슘 하루 350 mg입니다. 가장 흔한 부작용은 설사입니다. 신부전/만성 신장 질환에서는 축적되어 생명을 위협하는 고마그네슘혈증(저혈압, 근력 저하, 호흡 억제, 심정지)을 일으킬 수 있으므로 이 집단은 의사 감독 없이 사용해서는 안 됩니다. 항생제(테트라사이클린/퀴놀론), 비스포스포네이트 및 갑상선 약과 최소 2시간 간격을 두세요.',
-    'magnesium.item.0.detail': '산화물은 흡수가 낮음',
-    'magnesium.item.0.name': '형태: 시트레이트/글리시네이트',
-    'magnesium.item.1.detail': '넘기지 않기',
-    'magnesium.item.1.name': '보충제 하루 UL 350 mg',
-    'magnesium.item.2.detail': '의사 감독 필수',
-    'magnesium.item.2.name': '신장 질환에서는 사용하지 않기',
-    'magnesium.item.2.note': '고마그네슘혈증 위험.',
-    'magnesium.rationale':
-        '변비에서 산화마그네슘은 위약보다 분명히 우수합니다(반응 약 71% 대 25%). 수면 메타분석에서는 잠드는 시간이 약 17분 줄었지만 근거 질은 낮습니다. 경련은 Cochrane이 ‘의미 있는 이점은 기대하기 어렵다’고 합니다. 편두통 예방은 ‘아마 효과적’입니다(Grade C).',
-    'magnesium.subtitle': '변비/수면 · 혼재된 중간 수준 근거',
-    'magnesium.title': '마그네슘 보충제',
+        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+    'magnesium.duration': '내 계획에 맞춰',
+    'magnesium.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'magnesium.item.0.name': '마그네슘',
+    'magnesium.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'magnesium.item.1.name': '의사나 약사에게 상담하기',
+    'magnesium.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'magnesium.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'magnesium.subtitle': '이미 섭취 중인 것을 위해',
+    'magnesium.title': '마그네슘 기록',
     'maintain_diet.citation.0.finding':
         'RCT 49건에서 근육과 근력에는 단백질 약 1.6 g/kg면 충분했고, 그 이상에서는 추가 이점이 없었습니다.',
     'maintain_diet.description':
@@ -20906,25 +19039,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED 연구(n=7447)에서는 심근경색이 30% 감소했습니다. Lancet 2021에서는 알츠하이머병 위험이 33% 낮았습니다. 장수 식단 중 임상 근거가 가장 강합니다.',
     'mediterranean.subtitle': '임상 근거 · 심장 + 장수',
     'mediterranean.title': '지중해식 식단',
-    'menstrual_iron.citation.0.finding':
-        'RCT 22건의 메타분석에서 철 보충은 가임기 여성의 VO2max와 최대하 운동 수행을 유의하게 개선했으며 철 결핍자에서 가장 효과적이었습니다.',
     'menstrual_iron.description':
-        '매년 한 번 혈청 페리틴을 측정하세요. 운동선수 기준인 페리틴 30 ng/mL 미만에 해당한다면(일반 WHO 임상 기준은 15 ng/mL) 의사 감독하에 보충을 고려합니다. 비타민 C와 함께, 커피나 차와는 간격을 두고 섭취하세요.',
-    'menstrual_iron.duration': '연례 확인',
-    'menstrual_iron.evidence.caveat':
-        '페리틴 30 ng/mL 미만 기준은 운동선수 집단에서 나왔으며 일반 WHO 임상 기준은 15 ng/mL입니다. 진단이나 의료진 승인 없이 고용량(원소 철 100 mg 이상, UL 45 mg)은 안전하지 않습니다.',
-    'menstrual_iron.evidence.safety':
-        '혈색소침착증이나 혈색소병증 병력이 있으면 절대로 사용하지 마세요. 스스로 정한 고용량 철은 혈색소침착증을 숨기거나 악화시킬 수 있습니다. 모든 철 보충에는 의사의 승인이 필수입니다.',
-    'menstrual_iron.item.0.detail': '혈액 검사로 측정',
-    'menstrual_iron.item.0.name': '매년 페리틴 검사',
-    'menstrual_iron.item.1.detail': '비타민 C와 함께, 차/커피와 간격 두기',
-    'menstrual_iron.item.1.name': '흡수 개선',
-    'menstrual_iron.item.2.detail': '혈액 검사 결과에 맞춰 용량 개인화',
-    'menstrual_iron.item.2.name': '의사 감독',
-    'menstrual_iron.rationale':
-        '철 결핍은 가임기 여성의 유산소 운동 능력과 에너지를 낮춥니다. 철이 부족한 여성에게 보충의 이점이 가장 큽니다.',
-    'menstrual_iron.subtitle': '페리틴 확인 · 에너지 및 운동 능력',
-    'menstrual_iron.title': '생리 관련 철분 기록',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'menstrual_iron.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'menstrual_iron.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'menstrual_iron.title': '삭제된 템플릿',
     'mict_cardio.citation.0.finding':
         '25개 연구에서 MICT와 HIIT의 삶의 질 및 정신 건강 효과는 비슷했고 둘 다 지속률이 70% 이상이었습니다.',
     'mict_cardio.citation.1.finding': 'WHO는 주당 중강도 유산소 활동 150-300분을 권장합니다.',
@@ -21061,31 +19180,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Miracle Morning 같은 강도 높은 루틴은 약 80%가 2주 후 포기합니다. 이 루틴은 최대 60분이며 지속 가능하면서 핵심 이점을 담습니다.',
     'morning_routine_60.subtitle': '실용적 · 지속 가능',
     'morning_routine_60.title': '아침 루틴 — 최소한의 60분',
-    'morning_stack.citation.0.finding':
-        'RCT 23건(487명)에서 하루 크레아틴 3-5 g과 저항 운동은 상체 근력을 약 +4.4 kg, 하체 근력을 약 +11.4 kg 늘렸습니다(로딩 단계 불필요).',
     'morning_stack.description':
-        '비타민 D, B군 복합제, 크레아틴과 선택적인 홍경천을 섭취합니다. 커피 전이나 커피와 함께 먹습니다.',
-    'morning_stack.duration': '지속적으로',
-    'morning_stack.evidence.caveat':
-        '이 조합에서 근거가 가장 강한 성분은 크레아틴이며 B군 복합제와 홍경천의 근거는 더 약합니다. 여성 자료는 제한적이어서(2개 연구, 여성 40명) 여성의 효과는 불확실합니다. 첫 몇 주에 0.5-1 kg 수분 저류가 생기는 것은 정상입니다.',
-    'morning_stack.evidence.safety':
-        '만성 신장 질환이나 신부전에서는 의사 상담 없이 사용하지 마세요. 크레아틴은 혈청 크레아티닌을 높일 수 있지만 이는 검사 수치상의 현상이며 실제 신장 손상은 아닙니다.',
-    'morning_stack.item.0.detail': '4000 IU',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+    'morning_stack.duration': '내 계획에 맞춰',
+    'morning_stack.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'morning_stack.item.0.name': '비타민 D3',
-    'morning_stack.item.0.note': '아침 식사의 지방과 함께.',
-    'morning_stack.item.1.detail': '1캡슐',
+    'morning_stack.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'morning_stack.item.1.name': 'B군 복합제',
-    'morning_stack.item.1.note': 'B12, B6, 엽산 중심. 메틸화 형태 선호.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'morning_stack.item.2.name': '크레아틴 모노하이드레이트',
-    'morning_stack.item.2.note': '우유나 물에 섞으세요. 로딩 단계는 필요 없습니다.',
-    'morning_stack.item.3.detail': '200-400 mg',
-    'morning_stack.item.3.name': '홍경천(선택)',
-    'morning_stack.item.3.note': '적응을 돕는 성분입니다. 스트레스 + 집중. 공복에 더 효과적입니다.',
-    'morning_stack.rationale':
-        'B군 비타민은 에너지 대사의 보조 인자입니다. 아침 섭취가 가장 효율적입니다(밤 수면용이 아님). 크레아틴은 아침이나 저녁이나 같지만 아침 루틴에 넣기 쉽습니다.',
-    'morning_stack.subtitle': '기상 1시간 후',
-    'morning_stack.title': '아침 조합 — 에너지 + 집중',
+    'morning_stack.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'morning_stack.item.3.name': '홍경천',
+    'morning_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'morning_stack.item.4.name': '의사나 약사에게 상담하기',
+    'morning_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'morning_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'morning_stack.subtitle': '이미 섭취 중인 것을 위해',
+    'morning_stack.title': '내 아침 보충제',
     'morning_sunlight.citation.0.finding':
         '아침의 밝은 빛은 기상 시 코르티솔 반응을 50% 넘게 높였지만, 같은 강도의 오후 빛에는 효과가 없었습니다.',
     'morning_sunlight.citation.1.finding':
@@ -21139,31 +19250,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove(Intel)가 만들고 John Doerr가 Google에 도입했습니다. 현재 기술 기업의 표준이며 비전과 측정의 균형을 잡습니다. 개인의 삶에도 적용할 수 있습니다.',
     'okr.subtitle': 'Google · John Doerr · 3개월 주기',
     'okr.title': 'OKR(목표와 핵심 결과)',
-    'omega3.citation.0.finding':
-        'RCT 90건/72,598명에서 오메가-3는 용량에 비례해 중성지방을 낮췄습니다(하루 2 g 초과에서 유의). DHA는 LDL을 높이는 경향이 있습니다.',
-    'omega3.citation.1.finding':
-        '고위험/고중성지방 환자에서 순수 EPA 하루 4 g은 주요 심혈관 사건을 25% 줄였지만 미네랄 오일 위약에 논쟁이 있습니다.',
-    'omega3.citation.2.finding':
-        '고용량 EPA+DHA(하루 4 g)는 심혈관 사건에 이점이 없었고(중립) 심방세동 위험은 높아졌습니다.',
-    'omega3.citation.3.finding':
-        '오메가-3는 심방세동 위험을 높입니다. 고용량(하루 1 g 초과)에서는 약 49% 증가합니다.',
     'omega3.description':
-        '오메가-3는 중성지방을 낮추는 효과가 강하고 용량에 비례합니다(하루 2 g 초과에서 유의, 4 g에서 약 20-30%). 다만 전반적 심혈관 보호의 근거는 혼재되어 있습니다(REDUCE-IT는 긍정적이지만 위약 논쟁, STRENGTH/VITAL은 중립). 중성지방이 높지 않다면 대부분에게 주 2회 기름진 생선이 더 나은 접근입니다.',
-    'omega3.duration': '지속적으로',
-    'omega3.evidence.caveat':
-        '근거는 결과별로 뚜렷이 나뉩니다. 중성지방 감소에는 강한 근거(메타분석)가 있지만 일반적인 심혈관 보호는 상충하며 논쟁적인 단일 연구(REDUCE-IT)에 크게 의존합니다. 처방 순수 EPA(이코사펜트 에틸)는 매장에서 파는 어유 캡슐과 같지 않습니다. 이점은 대부분 고용량에서 나타나지만 심방세동과 출혈 위험도 고용량에서 높아집니다.',
-    'omega3.evidence.safety':
-        '일반의약품 보충은 보통 하루 EPA+DHA 1-2 g 이하가 적절하며, 3-4 g은 의사 감독하에만 사용합니다. 심방세동 병력(고용량에서 위험 약 1.5배), 혈액 희석제(와파린/DOAC/아스피린) 또는 수술 전(출혈 — 약 7일 전 중단 권고), 높은 LDL(DHA가 많은 제품은 조금 더 높일 수 있음), 생선 알레르기에서는 주의하거나 피하세요. 제3자 시험으로 순도와 신선도를 확인한 제품을 선택하세요. 산패한 어유는 산화를 촉진합니다.',
-    'omega3.item.0.detail': '고용량은 의사와 함께',
-    'omega3.item.0.name': '일반의약품 EPA+DHA 하루 1-2 g 이하',
-    'omega3.item.1.detail': '수술 약 7일 전 중단',
-    'omega3.item.1.name': '심방세동/혈액 희석제 주의',
-    'omega3.item.2.detail': '제3자 시험 완료',
-    'omega3.item.2.name': '품질 좋은 제품',
-    'omega3.rationale':
-        '중성지방 감소가 가장 강하게 입증된 이점입니다(RCT 90건 메타분석). 전반적 심혈관 보호는 상충합니다. 고용량 순수 EPA(REDUCE-IT)는 25% 감소를 보였지만 미네랄 오일 위약이 이점을 부풀렸을 수 있습니다. EPA+DHA(STRENGTH/VITAL)는 중립적이었습니다.',
-    'omega3.subtitle': '중성지방에는 강한 근거 · 전반적 심혈관 효과는 혼재',
-    'omega3.title': '오메가-3(EPA+DHA)',
+        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+    'omega3.duration': '내 계획에 맞춰',
+    'omega3.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'omega3.item.0.name': '오메가-3(EPA+DHA)',
+    'omega3.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'omega3.item.1.name': '의사나 약사에게 상담하기',
+    'omega3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'omega3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'omega3.subtitle': '이미 섭취 중인 것을 위해',
+    'omega3.title': '오메가-3 기록',
     'pay_yourself_first.citation.0.finding':
         '‘Save More Tomorrow’에서 자동으로 점진적인 증액을 적용하자 40개월 동안 평균 저축률이 3.5%에서 13.6%로 높아졌습니다.',
     'pay_yourself_first.citation.1.finding':
@@ -21229,86 +19326,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '에스트로겐 감소는 골손실을 빠르게 합니다. 충분히 도전적인 저항 운동(1RM 70% 이상)은 골밀도를 높이고 근손실을 늦춥니다.',
     'perimenopause_resistance.subtitle': '근육 + 뼈 보호 · 주 2-3회',
     'perimenopause_resistance.title': '폐경 이행기의 저항 운동',
-    'period_ginger.citation.0.finding':
-        'RCT 4건의 메타분석에서 주기 첫 3-4일 동안 하루 생강가루 750-2000 mg은 통증 점수를 유의하게 낮췄습니다(RR -1.85, 95% CI -2.87, -0.84).',
     'period_ginger.description':
-        '월경통이 있다면 생리 출혈 첫 3-4일 동안(선택적으로 1-2일 전 시작) 생강가루를 하루 750-2000 mg 나누어 섭취합니다(예: 250-500 mg ×3). 통증이 있는 주기에만 시작하는 보충제 습관으로 표시하세요.',
-    'period_ginger.duration': '생리 첫 3-4일',
-    'period_ginger.evidence.caveat':
-        '연구는 소규모이고 대부분 이란에서 진행되었습니다. 표준화되지 않은 생강 제형 간 효과가 다를 수 있습니다. 중간 정도의 효과로 NSAID 대안이 될 수 있으나 보장되지는 않습니다.',
-    'period_ginger.evidence.safety':
-        '고용량 생강은 속쓰림을 일으키거나 와파린 등 혈액 희석제와 상호작용할 수 있습니다. 출혈 장애, 수술 전 또는 항응고제 사용 시 의사와 상담하세요. 임신 중에는 고용량을 피하세요. 심하거나 진행되는 생리통에는 산부인과 평가가 필수입니다.',
-    'period_ginger.item.0.detail': '분할 용량(250-500 mg ×3)',
-    'period_ginger.item.0.name': '하루 750-2000 mg',
-    'period_ginger.item.1.detail': '선택적으로 1-2일 전 시작',
-    'period_ginger.item.1.name': '첫 3-4일',
-    'period_ginger.item.2.detail': '계기에 따라 시작하는 습관',
-    'period_ginger.item.2.name': '통증이 있는 주기에만',
-    'period_ginger.rationale':
-        '위약 대조 RCT 4건의 메타분석에서 주기 첫 3-4일 동안 하루 생강가루 750-2000 mg은 통증 점수를 유의하게 낮췄습니다. 프로스타글란딘/류코트리엔(COX) 억제가 원리이며 일부 연구에서 이부프로펜/메페남산과 비슷한 효과였습니다.',
-    'period_ginger.subtitle': '첫 3-4일 · 750-2000 mg',
-    'period_ginger.title': '월경통을 위한 생강',
-    'period_heat_therapy.citation.0.finding':
-        'RCT 6건의 메타분석에서 온열 요법은 위약과 진통제에 비해 월경통을 줄였습니다.',
-    'period_heat_therapy.citation.1.finding':
-        '지속적인 저강도 국소 온열(하루 약 12시간)은 원발성 월경통에서 이부프로펜 400 mg만큼 효과적이었습니다.',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'period_ginger.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'period_ginger.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'period_ginger.title': '삭제된 템플릿',
     'period_heat_therapy.description':
-        '생리통(월경통)이 있는 날에는 하복부나 허리에 약 40°C 국소 온열을 적용하세요. 특히 통증이 가장 심한 첫 1-2일에 온수 주머니, 온열 랩 또는 온열 패드를 하루 8-12시간 사용합니다. 주기와 연결된 습관으로 기록하세요.',
-    'period_heat_therapy.duration': '생리 기간',
-    'period_heat_therapy.evidence.caveat':
-        '메타분석에 포함된 연구 수가 적고 질이 다양합니다. 효과는 대체로 적용 중에만 나타나는 단기 효과입니다.',
-    'period_heat_therapy.evidence.safety':
-        '화상을 막으려면 피부에 직접 대지 말고 얇은 천 위에 온열 기구를 놓으세요. 자는 동안 높은 온도로 켜 두지 마세요. 매달 온열이나 약으로 완화하기 어려울 만큼 아프거나, 생리 기간 외 골반통·비정상 출혈·새로 시작된 심한 통증이 있으면 자궁내막증 같은 이차 원인을 확인하도록 의사/산부인과 전문의를 만나세요.',
-    'period_heat_therapy.item.0.detail': '얇은 천을 대고 하복부/허리에 적용',
-    'period_heat_therapy.item.0.name': '약 40°C 국소 온열',
-    'period_heat_therapy.item.1.detail': '통증이 가장 심한 시기',
-    'period_heat_therapy.item.1.name': '첫 1-2일 우선',
-    'period_heat_therapy.item.2.detail': '통증이 있는 날 표시',
-    'period_heat_therapy.item.2.name': '주기에 연결',
-    'period_heat_therapy.rationale':
-        '국소 온열은 위약 대비 원발성 월경통을 유의하게 줄입니다. RCT에서는 이부프로펜만큼 효과적이고 아세트아미노펜보다 우수했습니다. 부작용이 매우 적은 비약물 자가 관리 선택지입니다.',
-    'period_heat_therapy.subtitle': '월경통 · 이부프로펜만큼 효과적',
-    'period_heat_therapy.title': '생리통을 위한 국소 온열',
-    'period_omega3.citation.0.finding':
-        '12개 연구(n=881) 리뷰에서 오메가-3는 통증을 줄였고(Cohen d -1.02), 진통제 사용을 측정한 연구의 86%에서 감소가 나타났습니다.',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'period_heat_therapy.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'period_heat_therapy.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'period_heat_therapy.title': '삭제된 템플릿',
     'period_omega3.description':
-        '장기적인 항염 접근입니다. 2-3개월 동안 오메가-3(EPA+DHA)가 풍부한 식사를 하거나 어유를 섭취합니다(연구에서 장쇄 오메가-3 하루 300-1800 mg). 주기보다 지속적인 주간 식습관에 연결하고 매달 통증/진통제 일기로 효과를 기록하세요.',
-    'period_omega3.duration': '2-3개월(지속)',
-    'period_omega3.evidence.caveat':
-        '대부분 포함 연구의 질은 ‘중립’이며 일부는 대조군이나 위약이 없는 전후 설계여서 효과 크기가 부풀려졌을 수 있습니다. 효과는 수일이 아닌 수 주~수개월에 걸쳐 기대되므로 급성 통증에 적합하지 않습니다.',
-    'period_omega3.evidence.safety':
-        '고용량 어유는 출혈 시간을 늘리고 항응고제와 상호작용할 수 있습니다. 출혈 장애가 있거나 수술 전 또는 혈액 희석제를 쓴다면 의사와 상담하세요. 심하거나 진행성인 월경통, 새로 시작된 월경통에는 이차 원인을 확인할 산부인과 평가가 필요합니다.',
-    'period_omega3.item.0.detail': '어유 또는 기름진 생선',
-    'period_omega3.item.0.name': '하루 EPA+DHA 300-1800 mg',
-    'period_omega3.item.1.detail': '주기가 아니라 주간 식단에 연결',
-    'period_omega3.item.1.name': '2-3개월 지속',
-    'period_omega3.item.1.note': '효과는 수 주~수개월에 걸쳐 나타나며 급성 통증용이 아닙니다.',
-    'period_omega3.item.2.detail': '통증/진통제 기록',
-    'period_omega3.item.2.name': '월간 일기',
-    'period_omega3.rationale':
-        '메타분석(12개 연구, n=881)에서 2-3개월 오메가-3 사용은 월경통을 줄였고(d=-1.02), 연구의 86%에서 진통제 필요가 감소했습니다. 항염증성 에이코사노이드 균형이 작동 원리입니다. 다만 연구의 83%가 ‘중립’ 수준의 질이어서 효과가 부풀려졌을 수 있습니다.',
-    'period_omega3.subtitle': '항염 · 2-3개월',
-    'period_omega3.title': '월경통을 위한 오메가-3',
-    'period_zinc.citation.0.finding':
-        'RCT 6건(n=739)의 메타분석에서 아연은 통증을 유의하게 줄였습니다(Hedges g -1.54, 95% CI -2.27, -0.81). 8주 이상에서 더 큰 이점이 있습니다.',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'period_omega3.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'period_omega3.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'period_omega3.title': '삭제된 템플릿',
     'period_zinc.description':
-        '월경통의 대안 또는 보조 보충제입니다. 원소 아연(예: 글루콘산아연)을 하루 약 7-50 mg, 최소 8주 동안 섭취하며 가급적 생리 전부터 첫 며칠까지 규칙적으로 섭취합니다. 주기별 통증 점수로 효과를 기록하세요.',
-    'period_zinc.duration': '8주 이상',
-    'period_zinc.evidence.caveat':
-        '출판 편향 신호(비대칭 깔때기 그림)가 있어 효과가 부풀려졌을 수 있습니다. 대부분 연구는 작습니다. 생강보다 덜 확립된 근거로 보조 선택지로 고려하세요.',
-    'period_zinc.evidence.safety':
-        '장기간 고용량 아연(하루 40 mg 초과)은 구리 결핍과 면역 억제를 일으킬 수 있습니다. 일반적인 안전 상한은 하루 원소 아연 40 mg입니다. 지속적인 고용량 사용 전 의사와 상담하세요. 심한 생리통에는 산부인과 평가가 필수입니다.',
-    'period_zinc.item.0.detail': '예: 글루콘산아연',
-    'period_zinc.item.0.name': '원소 아연 약 7-50 mg',
-    'period_zinc.item.1.detail': '생리 전 + 첫 며칠',
-    'period_zinc.item.1.name': '8주 이상 규칙적으로',
-    'period_zinc.item.1.note': '효과는 누적되므로 한 주기만으로 기대하지 마세요.',
-    'period_zinc.item.2.detail': '넘기지 않기(구리 결핍)',
-    'period_zinc.item.2.name': '하루 UL 40 mg',
-    'period_zinc.rationale':
-        'RCT 6건(n=739)의 메타분석에서 아연은 통증을 유의하게 줄였습니다. 하루 약 7 mg의 저용량도 효과적일 수 있으며 8주 이상 사용하면 더 나은 결과를 보입니다. 생강보다 근거가 덜 확립된 보조 선택지입니다.',
-    'period_zinc.subtitle': '보조 선택지 · 8주 이상',
-    'period_zinc.title': '월경통을 위한 아연',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'period_zinc.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'period_zinc.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'period_zinc.title': '삭제된 템플릿',
     'physiological_sigh.citation.0.finding':
         '하루 5분의 ‘주기적 한숨’(생리적 한숨)은 마음챙김 명상보다 기분과 평온함을 더 개선했습니다(RCT, n=114).',
     'physiological_sigh.description':
@@ -21331,20 +19368,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76개 연구(223만 명)에서 건강한 식물성 식단은 제2형 당뇨병 위험을 21%, 심혈관 질환을 15%, 사망률을 16% 줄였습니다.',
     'plant_based.description':
-        '동물성 단백질을 없애거나 최소화합니다. 주요 단백질은 콩류, 두부, 템페, 세이탄 및 견과류입니다. B12, D3, 오메가-3 보충제는 필수입니다.',
+        '동물성 단백질을 없애거나 최소화합니다. 주요 단백질은 콩류, 두부, 템페, 세이탄 및 견과류입니다. B12, D3, 오메가-3는 의사와 상담하세요.',
     'plant_based.duration': '생활 방식',
     'plant_based.evidence.caveat':
         '이점은 ‘건강한’ 식물성 패턴에 한정되며 가공 비건 식품에는 해당하지 않습니다. 근거는 관찰 연구로 교란 요인 위험이 있습니다.',
     'plant_based.evidence.safety':
-        'B12, 비타민 D, 오메가-3, 철 및 아연을 관찰하고 보충해야 합니다. 만성 신장 질환에서는 고칼륨 식품이 고칼륨혈증 위험을 만들므로 섭취 계획과 의사 감독이 필요합니다.',
+        'B12, 비타민 D, 오메가-3, 철, 아연은 의사와 상담하세요. 만성 신장 질환에서는 고칼륨 식품이 고칼륨혈증 위험을 만들므로 섭취 계획과 의사 감독이 필요합니다.',
     'plant_based.item.0.detail': '렌틸콩, 병아리콩, 두부, 템페, 세이탄',
     'plant_based.item.0.name': '단백질',
     'plant_based.item.1.detail': '통곡물, 퀴노아, 고구마',
     'plant_based.item.1.name': '탄수화물',
     'plant_based.item.2.detail': '아보카도, 올리브유, 호두',
     'plant_based.item.2.name': '지방',
-    'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU, 해조류 오메가-3',
-    'plant_based.item.3.name': '필수 보충제',
+    'plant_based.item.3.detail': 'B12, D3, 오메가-3',
+    'plant_based.item.3.name': '의사나 약사에게 상담하기',
     'plant_based.item.4.detail': '철, 아연, 칼슘, 요오드',
     'plant_based.item.4.name': '확인할 항목',
     'plant_based.rationale':
@@ -21389,25 +19426,11 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '규칙적인 유산소 운동은 대조군보다 전반적인 PMS 증상 부담(심리, 신체, 행동)을 줄입니다. 다만 대부분 연구는 편향 위험과 이질성이 커 효과가 부풀려졌을 수 있습니다. 그래도 일반 건강에 이로운 저위험 개입입니다.',
     'pms_aerobic.subtitle': '주 3-5일 · 30분',
     'pms_aerobic.title': 'PMS를 위한 유산소 운동',
-    'pms_calcium.citation.0.finding':
-        '여성 466명의 이중맹검 RCT에서 하루 칼슘 1200 mg은 위약 대비 네 가지 PMS 요인에 걸쳐 증상을 48% 줄였습니다.',
     'pms_calcium.description':
-        '황체기에 PMS 증상이 있고 식사로 칼슘을 충분히 얻지 못한다면, 최소 3주기 동안 매일 탄산칼슘 1000-1200 mg을 나누어 섭취합니다(600 mg × 2). 먼저 식이 칼슘을 늘리세요.',
-    'pms_calcium.duration': '최소 3주기',
-    'pms_calcium.evidence.caveat':
-        '중등도~중증 PMS 참가자에 기반하며 증상이 가벼우면 효과가 더 작을 수 있습니다. 칼슘 보충의 심혈관 위험(Bolland 2010, 논쟁 중)과 신장 결석 위험(약 17%)을 고려해야 합니다.',
-    'pms_calcium.evidence.safety':
-        '고칼슘혈증, 신장 결석 병력, 부갑상선기능항진증 또는 심혈관 질환/위험 요인이 있으면 사용 전에 의사와 상담하세요. 티아지드 이뇨제 복용자는 주의해야 합니다.',
-    'pms_calcium.item.0.detail': '유제품/잎채소로 늘리기',
-    'pms_calcium.item.0.name': '식사가 먼저',
-    'pms_calcium.item.1.detail': '600 mg × 2(총 1000-1200)',
-    'pms_calcium.item.1.name': '나누어 섭취',
-    'pms_calcium.item.2.detail': '효과는 누적됨',
-    'pms_calcium.item.2.name': '최소 3주기',
-    'pms_calcium.rationale':
-        '칼슘은 PMS의 심리 및 신체 증상에 일관된 긍정적 효과를 보이는 몇 안 되는 개입 중 하나입니다.',
-    'pms_calcium.subtitle': '황체기 · 증상 완화',
-    'pms_calcium.title': 'PMS를 위한 칼슘',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'pms_calcium.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'pms_calcium.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'pms_calcium.title': '삭제된 템플릿',
     'ppl_3day.citation.0.finding':
         '22개 연구에서 훈련 빈도를 늘리면 근력에 이점이 있었습니다(ES 0.74→1.08).',
     'ppl_3day.description':
@@ -21453,69 +19476,40 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Schoenfeld 등의 연구에서 주 2회 빈도와 충분한 훈련량이 가장 빠른 근비대를 보였습니다. 회복을 잘 관리하는 고급자에게 적합합니다.',
     'ppl_6day.subtitle': '고급 — 최대 근육 성장',
     'ppl_6day.title': 'PPL 6일 — 근비대',
-    'pre_workout.citation.0.finding':
-        'RCT 23건에서 매일 크레아틴 3-5 g을 섭취하면(시점 무관) 저항 운동에 따른 근력 증가가 유의하게 커졌습니다.',
     'pre_workout.description':
-        '카페인, 베타알라닌 및 시트룰린 말레이트입니다. 근력, 지구력 및 펌핑을 위한 ISSN 승인 조합입니다.',
-    'pre_workout.duration': '운동하는 날',
-    'pre_workout.evidence.caveat':
-        '이 카드의 근거는 가장 강한 성분인 크레아틴에 관한 것입니다. 카페인, 베타알라닌 및 시트룰린은 별도로 평가해야 합니다. 크레아틴의 운동 전후 시점은 차이가 없고 매일 꾸준히 섭취하는 것이 중요합니다.',
-    'pre_workout.evidence.safety':
-        '만성 신장 질환이 있으면 의사와 상담하세요. 카페인이 있으므로 저녁 운동에는 수면 보호를 위해 저용량이나 무카페인을 선택하세요.',
-    'pre_workout.item.0.detail': '200-400 mg',
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+    'pre_workout.duration': '내 계획에 맞춰',
+    'pre_workout.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'pre_workout.item.0.name': '카페인',
-    'pre_workout.item.0.note': '체중 kg당 3-6 mg. 늦은 시간 운동에는 저용량.',
-    'pre_workout.item.1.detail': '3-5 g',
+    'pre_workout.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'pre_workout.item.1.name': '베타알라닌',
-    'pre_workout.item.1.note': '따끔거림(감각이상)은 정상입니다. 4주간 로딩.',
-    'pre_workout.item.2.detail': '6-8 g',
+    'pre_workout.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'pre_workout.item.2.name': '시트룰린 말레이트',
-    'pre_workout.item.2.note': '펌핑 + 지구력. 6g 미만에서는 효과 없음.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'pre_workout.item.3.name': '크레아틴',
-    'pre_workout.item.3.note': '운동 전후는 차이 없습니다. 매일 섭취하는 것이 중요합니다.',
-    'pre_workout.rationale':
-        '카페인 3-6 mg/kg는 근력을 +5-10% 높입니다. 베타알라닌은 무산소 역량을 늘리고, 시트룰린은 NO 합성을 통해 혈류, 펌핑 및 지구력을 높입니다.',
-    'pre_workout.subtitle': '30-45분 전',
-    'pre_workout.title': '운동 전 — 운동 능력',
-    'prebiotic_fiber.citation.0.finding':
-        'RCT 44건 리뷰에서 식이섬유 개입은 Bifidobacterium을 일관되게 늘렸지만 대부분 연구에서 알파 다양성은 유의하게 바뀌지 않았습니다.',
+    'pre_workout.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'pre_workout.item.4.name': '의사나 약사에게 상담하기',
+    'pre_workout.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'pre_workout.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'pre_workout.subtitle': '이미 섭취 중인 것을 위해',
+    'pre_workout.title': '운동하는 날의 보충제',
     'prebiotic_fiber.description':
-        '음식이나 보충제로 프리바이오틱 식이섬유(이눌린, FOS 또는 GOS)를 하루 5-10 g 섭취합니다. 위장 부작용을 줄이려면 하루 3-5 g부터 시작해 2주 동안 늘리세요.',
-    'prebiotic_fiber.duration': '지속적으로',
-    'prebiotic_fiber.evidence.caveat':
-        'Bifidobacterium과 Lactobacillus는 늘지만 전체 알파 다양성을 일관되게 높이지는 않습니다. 고용량 FOS/GOS(16 g 이상)는 혈당 대사 우려와 관련되었으며 반응하지 않는 유형도 흔합니다. 장기 자료는 제한적입니다.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO는 명확한 금기입니다. 프리바이오틱 발효가 세균 과증식을 악화시킵니다. IBS에서는 저FODMAP 공급원을 고려하며 주의하세요. 하루 10 g 초과에서는 복부팽만과 가스가 흔합니다. 당뇨병 전단계나 인슐린 저항성에서는 고용량을 피하세요.',
-    'prebiotic_fiber.item.0.detail': '위장 적응을 위해',
-    'prebiotic_fiber.item.0.name': '3-5 g으로 시작',
-    'prebiotic_fiber.item.1.detail': '점진적으로 늘리기',
-    'prebiotic_fiber.item.1.name': '2주에 걸쳐 5-10 g으로',
-    'prebiotic_fiber.item.2.detail': '양파, 마늘, 대파, 바나나',
-    'prebiotic_fiber.item.2.name': '음식으로도 섭취',
-    'prebiotic_fiber.rationale':
-        '프리바이오틱 식이섬유는 유익균(Bifidobacterium, Lactobacillus)에 선택적으로 영양을 공급합니다. 다만 전체 장내 미생물 다양성을 일관되게 높이지는 않습니다.',
-    'prebiotic_fiber.subtitle': '유익균에 영양 공급',
-    'prebiotic_fiber.title': '프리바이오틱 식이섬유(이눌린/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'RCT 23건(n=1,401)의 메타분석에서 프로바이오틱스는 우울 증상을 줄였습니다(SMD -0.96, 고편향 연구 제외 시 -0.64). 불안은 -0.59였습니다.',
+        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+    'prebiotic_fiber.duration': '내 계획에 맞춰',
+    'prebiotic_fiber.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'prebiotic_fiber.item.0.name': '프리바이오틱 식이섬유',
+    'prebiotic_fiber.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'prebiotic_fiber.item.1.name': '의사나 약사에게 상담하기',
+    'prebiotic_fiber.item.1.note':
+        '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'prebiotic_fiber.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'prebiotic_fiber.subtitle': '이미 섭취 중인 것을 위해',
+    'prebiotic_fiber.title': '프리바이오틱 식이섬유 기록',
     'probiotic_gut_brain.description':
-        'Lactobacillus와 Bifidobacterium을 포함한 복합 균주 프로바이오틱스를 하루 10⁹ CFU 이상으로 4-8주 동안 표준 치료에 추가하면 우울/불안 증상이 조금 개선될 수 있습니다.',
-    'probiotic_gut_brain.duration': '4-8주',
-    'probiotic_gut_brain.evidence.caveat':
-        '원래 효과는 크지만 편향 보정 후 약 33% 줄어듭니다. 다른 메타분석은 훨씬 작은 효과(d≈0.24)를 보고합니다. 균주·용량 이질성과 출판 편향이 크며 자료는 4-8주뿐입니다. 프로바이오틱스는 정신질환의 승인된 치료가 아닙니다.',
-    'probiotic_gut_brain.evidence.safety':
-        '면역저하자(이식, 항암치료, 진행된 HIV, 중환자실)는 사용해서는 안 됩니다. 살아 있는 프로바이오틱스에 따른 균혈증과 진균혈증이 보고되었습니다(CDC 2024). 구조적 심장 질환에서는 심내막염 위험이 있으며 정신과 약물 복용자는 의사의 승인을 받아야 합니다.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': '복합 균주',
-    'probiotic_gut_brain.item.1.detail': '충분한 용량',
-    'probiotic_gut_brain.item.1.name': '하루 10⁹ CFU 이상',
-    'probiotic_gut_brain.item.2.detail': '표준 치료에 추가',
-    'probiotic_gut_brain.item.2.name': '4-8주',
-    'probiotic_gut_brain.rationale':
-        '메타분석에서 프로바이오틱스는 우울/불안 증상을 줄일 수 있지만 편향을 보정하면 효과가 크게 줄어듭니다. 보조 수단이지 치료가 아닙니다.',
-    'probiotic_gut_brain.subtitle': '기분 · 치료를 대신하지 않음',
-    'probiotic_gut_brain.title': '프로바이오틱스 — 장-뇌 축',
+        '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'probiotic_gut_brain.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'probiotic_gut_brain.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'probiotic_gut_brain.title': '삭제된 템플릿',
     'savings_reminder.citation.0.finding':
         '3개국의 현장 RCT에서 알림은 저축을 늘렸으며, 목표별 알림은 일반적인 알림보다 약 2배 효과적이었습니다.',
     'savings_reminder.citation.1.finding':
@@ -21689,33 +19683,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '식후 짧게 걷는 휴식은 혈당과 인슐린 상승을 줄입니다. 대사 위험이 있는 사람에게 효과가 가장 뚜렷합니다.',
     'sitting_breaks.subtitle': '앉은 지 30분마다 · 2-5분 걷기',
     'sitting_breaks.title': '30분마다 움직이며 쉬기',
-    'sleep.citation.0.finding':
-        '마그네슘 하루 300-729 mg은 대부분의 수면/불안 연구에서 긍정적이었으며 100 mg 이하는 불충분했습니다.',
-    'sleep.citation.1.finding':
-        '멜라토닌은 잠드는 시간을 약 7분 줄이고 수면 시간을 약 8분 늘렸으며 의존성은 감지되지 않았습니다.',
-    'sleep.description':
-        '마그네슘, 글리신, 아피제닌(캐모마일), 단기 멜라토닌입니다. Matt Walker(Why We Sleep)와 Huberman의 권고에 기반합니다.',
-    'sleep.duration': '필요할 때',
-    'sleep.evidence.caveat':
-        '효과는 통계적이지만 크지 않으며 근거 질은 낮음~중간입니다. 멜라토닌은 저용량 0.3-1 mg이 생리적 수준이며 대부분 제품의 5-10 mg이 더 효과적인 것은 아닙니다. 마그네슘의 이점은 식이 결핍이 있을 때 더 가능성이 큽니다.',
-    'sleep.evidence.safety':
-        '마그네슘은 심한 신부전(eGFR<30)에서 금기이며 항생제와 2시간 간격을 두어야 합니다. 멜라토닌은 임신과 어린이에서 의사 감독이 필요하고 자가면역 질환 및 항응고제 사용 시 주의해야 합니다.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': '마그네슘 트레오네이트',
-    'sleep.item.0.note': '혈액뇌장벽 통과. 인지 + 수면.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': '아피제닌',
-    'sleep.item.1.note': '캐모마일 추출물. GABA 조절 성분.',
-    'sleep.item.2.detail': '100-200 mg',
-    'sleep.item.2.name': 'L-테아닌',
-    'sleep.item.2.note': '불안을 줄이고 더 빨리 잠들도록 돕습니다.',
-    'sleep.item.3.detail': '0.3-1 mg(저용량)',
-    'sleep.item.3.name': '멜라토닌(선택)',
-    'sleep.item.3.note': '대부분 제품의 5-10 mg은 불필요하게 높습니다. 시차 적응에만 사용.',
-    'sleep.rationale':
-        '멜라토닌은 잠을 유도하지만 수면의 질을 낮추므로 시차 적응에만 사용합니다. 마그네슘, 글리신 및 아피제닌 조합은 아침에 멍한 느낌 없이 수면의 질을 높입니다.',
-    'sleep.subtitle': '깊은 수면 + REM 늘리기',
-    'sleep.title': '수면 최적화 조합',
+    'sleep.description': '건강 관련 조언이 들어 있어 이 템플릿을 삭제했습니다. 이전에 만든 루틴은 그대로 유지됩니다.',
+    'sleep.rationale': '건강에 관해 궁금한 점은 의사나 약사에게 상담하세요.',
+    'sleep.subtitle': '이 템플릿은 더 이상 목록에 없습니다',
+    'sleep.title': '삭제된 템플릿',
     'sleep_alcohol_link.citation.0.finding':
         '27개 연구의 메타분석에서 저용량 알코올(대략 3잔 이하)도 REM 잠복기와 REM 시간을 유의하게 단축했습니다(용량-반응).',
     'sleep_alcohol_link.description':
@@ -21977,36 +19948,27 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '마음챙김 기반 기법은 갈망을 줄입니다. 충동을 억누르기보다 판단 없이 관찰하면 ‘파도’가 지나갈 때까지 견디기 쉬워집니다.',
     'urge_surfing.subtitle': '충동을 파도처럼 관찰하기',
     'urge_surfing.title': '충동 서핑 — 갈망 알아차리기',
-    'vegan.citation.0.finding':
-        '비건에서 B12 결핍은 흔하며 예방과 치료에 매일 50-100 mcg 또는 매주 2,000 mcg이 권장되었습니다.',
-    'vegan.description': '비건 식단에서 동물성 식품으로 얻던 영양소를 보충하기 위한 필수 보충제입니다.',
-    'vegan.duration': '지속적으로',
-    'vegan.evidence.caveat':
-        '엄격한 비건의 B12 결핍은 가정이 아닌 실제 문제입니다. 수년에 걸쳐 신경 손상이 조용히 진행될 수 있습니다(아급성 연합변성). 시아노코발라민이 가장 안정적이며 많이 연구된 형태입니다.',
-    'vegan.evidence.safety':
-        '안전 측면에서 비건에게 중요한 보충제로 생략해서는 안 됩니다. 레베르 유전성 시신경병증에서는 시아노코발라민이 금기이므로 하이드록소코발라민을 사용합니다.',
-    'vegan.item.0.detail': '하루 1000 mcg',
+    'vegan.description':
+        '이미 섭취 중인 보충제를 기록하기 위한 목록입니다. 권장 사항이 아니니 섭취하지 않는 것은 건너뛰세요. 양은 직접 입력합니다.',
+    'vegan.duration': '내 계획에 맞춰',
+    'vegan.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'vegan.item.0.name': 'B12(메틸코발라민)',
-    'vegan.item.0.note': '필수. 결핍은 신경 손상을 유발합니다.',
-    'vegan.item.1.detail': '2000-4000 IU',
+    'vegan.item.1.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'vegan.item.1.name': 'D3(지의류 유래)',
-    'vegan.item.1.note': '비건 표시가 있는 제품을 찾으세요.',
-    'vegan.item.2.detail': 'DHA 300 mg + EPA 100 mg',
+    'vegan.item.2.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'vegan.item.2.name': '해조류 오메가-3',
-    'vegan.item.2.note': '어유 대신 사용하며 효과는 같습니다.',
-    'vegan.item.3.detail': '여성 18 mg, 남성 8 mg',
+    'vegan.item.3.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'vegan.item.3.name': '철',
-    'vegan.item.3.note': '비타민 C와 함께하면 흡수가 늘고 차나 커피와 함께하면 줄어듭니다.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'vegan.item.4.name': '아연',
-    'vegan.item.4.note': '식물성 공급원의 피트산이 흡수를 낮춥니다.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': '섭취 중이라면 본인의 양을 입력하세요',
     'vegan.item.5.name': '요오드',
-    'vegan.item.5.note': '갑상선 건강. 요오드 첨가 소금을 쓰지 않으면 필수.',
-    'vegan.rationale':
-        'EPIC-Oxford 등 연구에 따르면 B12는 동물성 공급원에만 있으며 결핍은 신경계에 영향을 줍니다. D3의 비건 형태는 지의류에서 얻고 오메가-3는 해조류에서 얻습니다. 철과 아연은 식물성 공급원에서 흡수가 낮습니다.',
-    'vegan.subtitle': '결핍 예방 — 중요',
-    'vegan.title': '비건/채식 필수 조합',
+    'vegan.item.6.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'vegan.item.6.name': '의사나 약사에게 상담하기',
+    'vegan.item.6.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'vegan.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'vegan.subtitle': '이미 섭취 중인 것을 위해',
+    'vegan.title': '비건/채식 보충제 목록',
     'vipassana.citation.0.finding':
         'RCT 47건에서 마음챙김 명상 프로그램은 불안, 우울 및 통증을 중간 정도 개선했습니다.',
     'vipassana.description':
@@ -22025,32 +19987,17 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '전통적인 상좌부 불교 기법입니다. 10일 수련회에서 배우지만 일일 연습은 누구나 할 수 있습니다. 평정심을 길러 반응성을 낮추고 회복 탄력성을 높입니다.',
     'vipassana.subtitle': 'S.N. Goenka · 하루 두 번 45분',
     'vipassana.title': '전통 위빠사나',
-    'vitamin_d3.citation.0.finding':
-        '성인 25,871명에게 하루 2000 IU를 약 5년 투여했을 때 결핍 여부로 선별하지 않은 집단에서 암이나 주요 심혈관 사건이 줄지 않았습니다.',
-    'vitamin_d3.citation.1.finding':
-        '결핍 여부로 선별하지 않은 성인에서 D3는 전체/고관절 골절을 줄이지 않았습니다(고관절 HR 1.01).',
-    'vitamin_d3.citation.2.finding':
-        '시설 거주 또는 결핍 고령자에서 칼슘과 D는 고관절 골절을 약 16% 줄였습니다. 지역사회 거주자에는 이점이 없었고 D 단독은 낙상 증가 경향을 보였습니다.',
-    'vitamin_d3.citation.3.finding':
-        '성인의 상한 섭취량(UL)은 하루 4000 IU입니다. 수 주간 하루 50,000 IU 이상은 독성과 고칼슘혈증을 유발합니다.',
     'vitamin_d3.description':
-        '비타민 D 보충의 이점은 시작 시 수치에 달려 있습니다. 가장 안전한 방법은 먼저 혈중 25-OH-D를 측정하고 낮을 때만 적절한 목표 용량(대부분 성인 하루 800-2000 IU)으로 보충한 뒤 추적하는 것입니다. ‘모두 고용량을 먹어야 한다’는 주장은 근거가 없습니다.',
-    'vitamin_d3.duration': '결핍이 있는 경우 추적 검사와 함께',
-    'vitamin_d3.evidence.caveat':
-        '대규모 RCT(VITAL)는 대체로 결핍이 없는 집단에서 진행되어 실제 결핍자, 피부색이 짙거나 햇빛이 부족한 사람의 이점이 충분히 반영되지 않았을 수 있습니다. 골절 이점은 주로 칼슘 병용과 시설 거주 고령자에서 나타났습니다. ‘많을수록 좋다’는 생각은 틀립니다. 일부 연구에서 매우 큰 일시 용량은 낙상과 골절을 늘렸습니다.',
-    'vitamin_d3.evidence.safety':
-        '상한은 하루 4000 IU이므로 일상적으로 넘기지 마세요. 의사 권고 없이 초고용량(하루 10,000 IU 이상)을 먹지 마세요. 고칼슘혈증·부갑상선기능항진증·사르코이드증·림프종(과민성), 신장 결석 병력(칼슘+D가 결석 위험을 약 17% 높임), 티아지드/디곡신 상호작용에 주의하세요. 심한 갈증, 메스꺼움, 변비, 무력감, 혼란 같은 고칼슘혈증 징후가 있으면 중단하고 의사를 만나세요. 가장 안전한 방법은 먼저 25-OH-D를 측정하고 낮을 때만 보충하는 것입니다.',
-    'vitamin_d3.item.0.detail': '혈중 수치',
-    'vitamin_d3.item.0.name': '먼저 25-OH-D 측정',
-    'vitamin_d3.item.0.note': '무조건 고용량이 아니라 필요한 경우에.',
-    'vitamin_d3.item.1.detail': '대부분 성인 기준',
-    'vitamin_d3.item.1.name': '결핍 시 하루 800-2000 IU',
-    'vitamin_d3.item.2.detail': '넘기지 않기',
-    'vitamin_d3.item.2.name': '하루 UL 4000 IU',
-    'vitamin_d3.rationale':
-        '실제로 결핍된 사람(햇빛을 받지 못하는 고령자)에게 적절한 용량을 칼슘과 함께 쓰면 고관절/전체 골절 위험이 약 16% 줄어듭니다. 하지만 결핍이 없는 일반 인구에서 정기적인 고용량(VITAL, 2000 IU, 5년)은 암·심혈관·골절에 이점이 없었습니다.',
-    'vitamin_d3.subtitle': '먼저 검사하고 결핍 시 보충',
-    'vitamin_d3.title': '비타민 D(D3) — 필요한 경우에',
+        '이미 섭취 중인 보충제를 기록하기 위한 템플릿입니다. 새로 시작하라는 권장이 아닙니다. 양은 직접 입력합니다.',
+    'vitamin_d3.duration': '내 계획에 맞춰',
+    'vitamin_d3.item.0.detail': '섭취 중이라면 본인의 양을 입력하세요',
+    'vitamin_d3.item.0.name': '비타민 D3',
+    'vitamin_d3.item.1.detail': '시작하거나 바꾸거나 중단하기 전에',
+    'vitamin_d3.item.1.name': '의사나 약사에게 상담하기',
+    'vitamin_d3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
+    'vitamin_d3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
+    'vitamin_d3.subtitle': '이미 섭취 중인 것을 위해',
+    'vitamin_d3.title': '비타민 D(D3) 기록',
     'whole_life.citation.0.finding':
         '여러 영역의 웰빙 개념을 뒷받침하지만 ‘8개 영역의 균형’ 논리를 직접 입증하지는 않습니다.',
     'whole_life.citation.1.finding':
@@ -23103,35 +21050,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Why We Sleep (Walker): cahaya biru menekan melatonin sebesar 50%. Mandi hangat melebarkan pembuluh kulit → suhu inti tubuh turun = tidur terpicu. Waktu tidur sama = irama sirkadian stabil.',
     'evening_routine_45.subtitle': 'Kebiasaan tidur sehat Matt Walker',
     'evening_routine_45.title': 'Rutinitas Malam — Persiapan Tidur',
-    'evening_stack.citation.0.finding':
-        '15 RCT (n=873): ashwagandha mengurangi kecemasan (HAM-A −3,52), stres yang dirasakan (PSS −4,88), dan kortisol secara signifikan.',
-    'evening_stack.citation.1.finding':
-        'RCT (n=64, 60 hari): KSM-66 2×300 mg mengurangi stres dan kortisol secara signifikan.',
     'evening_stack.description':
-        'Magnesium, Glisin, Ashwagandha opsional. Mendukung stres + tidur, meningkatkan REM/tidur dalam.',
-    'evening_stack.duration': 'Berkelanjutan',
-    'evening_stack.evidence.caveat':
-        'Studi selama 8-12 minggu + orang dewasa stres tetapi sehat; tidak dapat digeneralisasi ke kecemasan klinis. Pendanaan industri umum, kualitas bukti sedang.',
-    'evening_stack.evidence.safety':
-        'Waspada pada penyakit autoimun (RA/lupus/MS), kehamilan, dan obat tiroid (pemantauan TSH). Hepatotoksisitas idiosinkratik jarang: segera hentikan jika kuning atau ALT/AST tinggi. Dengan sedatif/imunosupresan, dapatkan persetujuan dokter.',
-    'evening_stack.item.0.detail': '300-400 mg',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+    'evening_stack.duration': 'Sesuai rencana Anda sendiri',
+    'evening_stack.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'evening_stack.item.0.name': 'Magnesium Glisinat',
-    'evening_stack.item.0.note': '30 menit sebelum tidur.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'evening_stack.item.1.name': 'Glisin',
-    'evening_stack.item.1.note': 'Bubuk dalam air. Untuk tidur dalam.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Stres + kortisol. Perlu jeda setelah 8 minggu.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-Theanine (opsional)',
-    'evening_stack.item.3.note':
-        'Menenangkan kecemasan. Pada hari penuh stres.',
+    'evening_stack.item.2.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'evening_stack.item.3.name': 'L-Theanine',
+    'evening_stack.item.4.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'evening_stack.item.4.name': 'Tanyakan kepada dokter atau apoteker',
+    'evening_stack.item.4.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'evening_stack.rationale':
-        'Magnesium glisinat: mendukung reseptor GABA. Glisin: menurunkan suhu tubuh, memperbaiki kualitas tidur. Ashwagandha: menurunkan kortisol (Chandrasekhar et al. 2012).',
-    'evening_stack.subtitle': '30-60 menit sebelum tidur',
-    'evening_stack.title': 'Kombinasi Malam — Tidur + Pemulihan',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'evening_stack.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'evening_stack.title': 'Suplemen Malam Saya',
     'exam_prep_30.citation.0.finding':
         'Dalam tinjauan 10 teknik, latihan terdistribusi + latihan tes adalah dua yang tertinggi kegunaannya; rencana ini menggabungkan keduanya.',
     'exam_prep_30.description':
@@ -23265,33 +21206,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Penelitian flow (Csikszentmihalyi): pengatur waktu dapat memutus flow. Untuk kerja bergantung flow seperti kreatif/pemrograman, Pomodoro klasik kontraproduktif. Siklus alami lebih efisien.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · fleksibel',
     'flowmodoro.title': 'Flowmodoro — Menjaga Flow',
-    'foundational.citation.0.finding':
-        'D3 harian (400-1200 IU) mengurangi risiko infeksi pernapasan (lebih unggul daripada dosis bolus).',
-    'foundational.citation.1.finding':
-        '38 RCT (n=149051): omega-3 mengurangi kematian kardiovaskular (RR 0,93) dan MI nonfatal (0,87); tetapi meningkatkan risiko fibrilasi atrium (1,26).',
     'foundational.description':
-        '3 suplemen inti: 80% populasi menunjukkan kekurangan. Efek samping rendah, tingkat bukti tinggi.',
-    'foundational.duration': 'Berkelanjutan',
-    'foundational.evidence.caveat':
-        'Manfaat jelas pada orang yang kekurangan vitamin D (<75 nmol/L); pada kadar cukup, manfaat kecil. Manfaat kardiovaskular omega-3 terkuat pada individu berisiko tinggi dan tidak pasti pada orang sehat berisiko rendah.',
-    'foundational.evidence.safety':
-        'D3: waspada pada hiperkalsemia/sarkoidosis/hiperparatiroidisme; jangan menentukan dosis sendiri di atas 4000 IU/hari. Omega-3: >3 g/hari membawa risiko perdarahan dengan AF + antikoagulan.',
-    'foundational.item.0.detail': '2000-4000 IU/hari',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+    'foundational.duration': 'Sesuai rencana Anda sendiri',
+    'foundational.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'foundational.item.0.name': 'Vitamin D3',
-    'foundational.item.0.note':
-        'Konsumsi bersama lemak (larut lemak). Dipadukan dengan K2 = penyerapan lebih baik.',
-    'foundational.item.1.detail': '300-400 mg/malam',
+    'foundational.item.1.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'foundational.item.1.name': 'Magnesium Glisinat',
-    'foundational.item.1.note':
-        'Bentuk glisinat untuk tidur. Sitrat untuk pencernaan, malat untuk energi.',
-    'foundational.item.2.detail': '2-3 g/hari',
+    'foundational.item.2.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Minimal 1g EPA + 0,5g DHA. Bentuk trigliserida atau teresterifikasi ulang.',
+    'foundational.item.3.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'foundational.item.3.name': 'Tanyakan kepada dokter atau apoteker',
+    'foundational.item.3.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'foundational.rationale':
-        'D3: lintang utara + kehidupan kantor = matahari tidak cukup. Norma klinis 40-80 ng/mL, kebanyakan di bawah 20. Magnesium: tanah pertanian menipis, kebanyakan kekurangan. Omega-3: antiperadangan, pelindung jantung, bukti kuat.',
-    'foundational.subtitle': 'D3 · Magnesium · Omega-3 — titik awal',
-    'foundational.title': 'Kombinasi Dasar — Untuk Kebanyakan Orang',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'foundational.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'foundational.title': 'Daftar Suplemen Saya',
     'full_body_3x.citation.0.finding':
         'Seluruh tubuh 3 hari melatih setiap kelompok otot 3×/minggu — dengan mudah memenuhi rekomendasi ACSM ≥2×.',
     'full_body_3x.description':
@@ -23335,36 +21269,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness): latihan 6 minggu → kebahagiaan naik 25%. Studi UC Davis Robert Emmons: penurunan klinis depresi dan kecemasan.',
     'gratitude_3.subtitle': 'Klasik · 5 menit · berbasis bukti',
     'gratitude_3.title': 'Latihan 3 Hal yang Disyukuri',
-    'immunity.citation.0.finding':
-        'Tinjauan sistematis yang mengonfirmasi dampak suplementasi mikronutrien pada risiko infeksi pernapasan.',
     'immunity.description':
-        'Vitamin C, Zn, D3, Kuersetin, Elderberry. Pada awal pilek atau musim dingin.',
-    'immunity.duration': 'Musiman',
-    'immunity.evidence.caveat':
-        'Seng memperpendek pilek 1-2 hari secara konsisten di berbagai meta-analisis, tetapi kualitas studi bervariasi. Dosis tablet isap berbeda dari dosis suplemen.',
-    'immunity.evidence.safety':
-        'Seng >40 mg/hari jangka panjang dapat menyebabkan kekurangan tembaga + neuropati. Kelasi dengan antibiotik/zat besi (jarak 2 jam); konsumsi bersama makanan untuk menghindari mual.',
-    'immunity.item.0.detail': '1000-2000 mg',
-    'immunity.item.0.name': 'Vitamin C',
-    'immunity.item.0.note':
-        'Dosis terbagi lebih baik. Saat sakit, 500mg setiap 4 jam.',
-    'immunity.item.1.detail': '15-30 mg',
-    'immunity.item.1.name': 'Seng',
-    'immunity.item.1.note':
-        'Seimbangkan dengan tembaga (15:1). Diserap lebih baik saat perut kosong.',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'Optimal untuk imunitas adalah 50-80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Kuersetin',
-    'immunity.item.3.note': 'Sinergis dengan Vitamin C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Elderberry (opsional)',
-    'immunity.item.4.note': 'Pada tanda pertama pilek.',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'immunity.rationale':
-        'Meta-analisis Cochrane: Vitamin C mengurangi durasi. Seng efektif pada 24 jam pertama. D3 menurunkan risiko infeksi virus. Kuersetin: ionofor Zn (membawa Zn ke dalam sel).',
-    'immunity.subtitle': 'Perlindungan dari pilek + virus',
-    'immunity.title': 'Kombinasi Imunitas',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'immunity.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'immunity.title': 'Templat yang Dihapus',
     'interleaving.citation.0.finding':
         '59 studi, 238 dampak: belajar berselang-seling (campuran) memiliki manfaat keseluruhan sedang (g=0,42); paling efektif untuk membedakan kategori serupa.',
     'interleaving.citation.1.finding':
@@ -23459,7 +21369,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Protein 25%',
     'keto.item.2.detail': 'Hanya sayuran berdaun hijau',
     'keto.item.2.name': 'Karbohidrat 5%',
-    'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/hari',
+    'keto.item.3.detail': 'Natrium, kalium, dan magnesium dari makanan',
     'keto.item.3.name': 'Elektrolit',
     'keto.item.4.detail': 'Gula, roti, pasta, buah',
     'keto.item.4.name': 'Dilarang',
@@ -23490,38 +21400,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pengeluaran yang direncanakan lebih rendah dapat menurunkan target portofolio. Jangka waktu pensiun 10-15 tahun hanyalah ilustrasi, bukan kepastian; hasilnya bergantung pada pengeluaran, tabungan, dan imbal hasil yang tidak pasti.',
     'lean_fire.subtitle': 'Minimalisme · kebutuhan lebih sedikit',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 RCT: omega-3 mengurangi risiko kematian kardiovaskular, MI nonfatal, dan MACE.',
-    'longevity.citation.1.finding':
-        'D3 harian mengurangi risiko infeksi pernapasan dan gejala depresi.',
     'longevity.description':
-        'NMN, Resveratrol, Omega-3, K2, CoQ10. Konsensus terkini penelitian antipenuaan. Kombinasi mahal — tingkat bukti sedang hingga tinggi.',
-    'longevity.duration': 'Berkelanjutan',
-    'longevity.evidence.caveat':
-        'Komponen berbukti terkuat adalah omega-3 dan D3 — bukti manusia untuk NMN/resveratrol lemah/awal. Manfaat kardiovaskular tidak pasti pada orang sehat berisiko rendah; tidak ada RCT langsung untuk sinerginya.',
-    'longevity.evidence.safety':
-        'Omega-3 >3 g/hari membawa risiko AF; D3 perlu pemantauan pada penyakit granulomatosa; pengguna antikoagulan perlu pendapat dokter.',
-    'longevity.item.0.detail': '500-1000 mg/pagi',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note':
-        'Bentuk sublingual lebih baik penyerapannya. Mahal.',
-    'longevity.item.1.detail': '500 mg/pagi',
-    'longevity.item.1.name': 'Resveratrol',
-    'longevity.item.1.note': 'Sinergis dengan NMN. Konsumsi bersama lemak.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Omega-3 (tinggi)',
-    'longevity.item.2.note': 'EPA+DHA minimal 2g.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'Vitamin K2 (MK-7)',
-    'longevity.item.3.note': 'D3 + K2 bersama untuk pengelolaan kalsium.',
-    'longevity.item.4.detail': '100-200 mg',
-    'longevity.item.4.name': 'CoQ10 (Ubikuinol)',
-    'longevity.item.4.note':
-        'Bentuk ubikuinol lebih baik untuk usia minimal 40 tahun.',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'longevity.rationale':
-        'NMN: prekursor NAD+ (menurun seiring usia). Resveratrol: aktivator sirtuin. CoQ10: kesehatan mitokondria. Buku Lifespan Sinclair + protokol Blueprint Bryan Johnson.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Kombinasi Umur Panjang',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'longevity.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'longevity.title': 'Templat yang Dihapus',
     'loving_kindness.citation.0.finding':
         '24 studi (n=1759): latihan cinta kasih meningkatkan emosi positif secara sedang.',
     'loving_kindness.description':
@@ -23567,32 +21451,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'HRV (penanda pemulihan) cenderung turun saat progesteron tinggi; Anda dapat menggunakannya sebagai sinyal bantu untuk menyesuaikan intensitas latihan — bukan sebagai satu-satunya penentu.',
     'luteal_hrv_rest.subtitle': 'Pemulihan sesuai siklus · wearable',
     'luteal_hrv_rest.title': 'Istirahat Terpandu HRV pada Fase Luteal',
-    'magnesium.citation.0.finding':
-        '3 RCT/151 lansia: waktu mulai tidur memendek ~17 menit tetapi bukti rendah/sangat rendah; literatur "tidak cukup".',
-    'magnesium.citation.1.finding':
-        '11 RCT/735 orang: pada populasi umum/lansia, manfaat bermakna untuk kram otot "tidak mungkin".',
-    'magnesium.citation.2.finding':
-        'RCT tersamar ganda: magnesium oksida memiliki tingkat respons 70,6% pada sembelit kronis (plasebo 25%).',
-    'magnesium.citation.3.finding':
-        'Batas atas (UL) magnesium suplemen 350 mg/hari; risiko toksisitas pada gagal ginjal.',
     'magnesium.description':
-        'Magnesium memberi manfaat sedang dalam situasi tertentu, bukan "keajaiban". Manfaat paling konsisten pada sembelit (bentuk oksida). Manfaat kecil untuk mulai tidur (~17 menit, kualitas rendah). Manfaat bermakna untuk kram tidak mungkin. Bentuk penting: sitrat/glisinat diserap lebih baik daripada oksida.',
-    'magnesium.duration': 'Sesuai indikasi',
-    'magnesium.evidence.caveat':
-        'Manfaat sesuai indikasi (sembelit paling konsisten); untuk tidur/kram bukti rendah/campuran. Bukan "ramuan kesehatan" umum tanpa diagnosis — kadar dan alasannya perlu dievaluasi. Bentuk penting: oksida diserap buruk (karena itu efek pencahar), sitrat/glisinat lebih baik diserap.',
-    'magnesium.evidence.safety':
-        'Batas atas suplemen 350 mg/hari magnesium elemental (tidak termasuk dari makanan). Efek samping paling umum diare. Pada GAGAL GINJAL/penyakit ginjal kronis terjadi penumpukan → hipermagnesemia mengancam nyawa (tekanan darah rendah, kelemahan otot, depresi pernapasan, henti jantung); kelompok ini TIDAK boleh menggunakannya tanpa pengawasan dokter. Beri jarak minimal 2 jam dari antibiotik (tetrasiklin/kuinolon), bifosfonat, dan obat tiroid.',
-    'magnesium.item.0.detail': 'Oksida diserap buruk',
-    'magnesium.item.0.name': 'Bentuk: sitrat/glisinat',
-    'magnesium.item.1.detail': 'Jangan lampaui',
-    'magnesium.item.1.name': 'UL suplemen 350 mg/hari',
-    'magnesium.item.2.detail': 'Pengawasan dokter esensial',
-    'magnesium.item.2.name': 'Jangan gunakan pada penyakit ginjal',
-    'magnesium.item.2.note': 'Risiko hipermagnesemia.',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+    'magnesium.duration': 'Sesuai rencana Anda sendiri',
+    'magnesium.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'magnesium.item.0.name': 'Magnesium',
+    'magnesium.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'magnesium.item.1.name': 'Tanyakan kepada dokter atau apoteker',
+    'magnesium.item.1.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'magnesium.rationale':
-        'Pada sembelit, magnesium oksida jelas lebih unggul daripada plasebo (respons ~71% vs 25%). Tidur: dalam meta-analisis, waktu mulai tidur memendek ~17 menit tetapi bukti rendah. Kram: Cochrane menyatakan "manfaat bermakna tidak mungkin". Untuk profilaksis migrain "mungkin efektif" (Grade C).',
-    'magnesium.subtitle': 'Sembelit/tidur · bukti campuran hingga sedang',
-    'magnesium.title': 'Suplemen Magnesium',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'magnesium.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'magnesium.title': 'Catatan Magnesium',
     'maintain_diet.citation.0.finding':
         '49 RCT: ~1,6 g/kg protein cukup untuk otot/kekuatan; tidak ada manfaat tambahan di atasnya.',
     'maintain_diet.description':
@@ -23642,25 +21514,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Studi PREDIMED (n=7447): penurunan serangan jantung 30%. Lancet 2021: risiko Alzheimer 33% lebih rendah. Di antara pola makan umur panjang, bukti klinis terkuat.',
     'mediterranean.subtitle': 'Didukung secara klinis · jantung + umur panjang',
     'mediterranean.title': 'Pola Makan Mediterania',
-    'menstrual_iron.citation.0.finding':
-        'Meta-analisis 22 RCT: suplementasi zat besi memperbaiki VO2max dan kinerja olahraga submaksimal secara signifikan pada perempuan usia reproduksi (terbesar pada yang kekurangan zat besi).',
     'menstrual_iron.description':
-        'Ukur feritin serum setahun sekali. Jika ambang atlet feritin <30 ng/mL berlaku (ambang klinis umum WHO adalah 15 ng/mL), pertimbangkan suplementasi dengan pengawasan dokter. Konsumsi dengan vitamin C, jauh dari kopi/teh.',
-    'menstrual_iron.duration': 'Pemeriksaan tahunan',
-    'menstrual_iron.evidence.caveat':
-        'Ambang feritin <30 ng/mL berasal dari populasi atlet; ambang klinis umum WHO adalah 15 ng/mL. Tanpa diagnosis/persetujuan tenaga medis, dosis tinggi (≥100 mg elemental; UL 45 mg) tidak aman.',
-    'menstrual_iron.evidence.safety':
-        'Pada riwayat hemokromatosis atau hemoglobinopati, SAMA SEKALI jangan gunakan — zat besi dosis tinggi yang ditentukan sendiri dapat menutupi/memperburuk hemokromatosis. Persetujuan dokter esensial untuk setiap suplemen zat besi.',
-    'menstrual_iron.item.0.detail': 'Ukur dengan tes darah',
-    'menstrual_iron.item.0.name': 'Feritin tahunan',
-    'menstrual_iron.item.1.detail': 'Dengan vitamin C, jauh dari teh/kopi',
-    'menstrual_iron.item.1.name': 'Perbaiki penyerapan',
-    'menstrual_iron.item.2.detail': 'Sesuaikan dosis dengan hasil darah',
-    'menstrual_iron.item.2.name': 'Pengawasan dokter',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'menstrual_iron.rationale':
-        'Kekurangan zat besi menurunkan kinerja aerobik dan energi perempuan usia reproduksi; suplementasi paling bermanfaat bagi yang kekurangan zat besi.',
-    'menstrual_iron.subtitle': 'Pantau feritin · energi & kinerja',
-    'menstrual_iron.title': 'Pelacakan Zat Besi saat Menstruasi',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'menstrual_iron.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'menstrual_iron.title': 'Templat yang Dihapus',
     'mict_cardio.citation.0.finding':
         '25 studi: MICT dan HIIT berdampak serupa pada kualitas hidup dan kesehatan mental; keduanya memiliki kepatuhan minimal 70%.',
     'mict_cardio.citation.1.finding':
@@ -23801,34 +21660,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Rutinitas intensif seperti Miracle Morning ditinggalkan oleh ~80% orang setelah 2 minggu. Rutinitas ini maksimal 60 menit, berkelanjutan + mencakup manfaat inti.',
     'morning_routine_60.subtitle': 'Praktis · berkelanjutan',
     'morning_routine_60.title': 'Rutinitas Pagi — minimal 60 menit',
-    'morning_stack.citation.0.finding':
-        '23 RCT (487 orang): kreatin 3-5 g/hari + latihan resistensi meningkatkan kekuatan tubuh atas ~+4,4 kg dan tubuh bawah ~+11,4 kg (tidak perlu fase pemuatan).',
     'morning_stack.description':
-        'Vitamin D, B-Kompleks, Kreatin, Rhodiola opsional. Konsumsi sebelum atau bersama kopi.',
-    'morning_stack.duration': 'Berkelanjutan',
-    'morning_stack.evidence.caveat':
-        'Komponen kombinasi ini dengan bukti terkuat adalah kreatin; bukti lainnya (B-kompleks, Rhodiola) lebih lemah. Data perempuan terbatas (2 studi, 40 perempuan) — dampak pada perempuan tidak pasti. Retensi air 0,5-1 kg pada minggu awal normal.',
-    'morning_stack.evidence.safety':
-        'Jangan gunakan pada penyakit/gagal ginjal kronis tanpa konsultasi dokter. Kreatin dapat menaikkan kreatinin serum — ini artefak laboratorium, bukan kerusakan ginjal nyata.',
-    'morning_stack.item.0.detail': '4000 IU',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+    'morning_stack.duration': 'Sesuai rencana Anda sendiri',
+    'morning_stack.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'morning_stack.item.0.name': 'Vitamin D3',
-    'morning_stack.item.0.note': 'Bersama lemak dalam sarapan.',
-    'morning_stack.item.1.detail': '1 kapsul',
+    'morning_stack.item.1.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'morning_stack.item.1.name': 'B-Kompleks',
-    'morning_stack.item.1.note':
-        'Utamakan B12, B6, folat. Bentuk termetilasi diutamakan.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'morning_stack.item.2.name': 'Kreatin Monohidrat',
-    'morning_stack.item.2.note':
-        'Campur ke susu/air. Tidak perlu fase pemuatan.',
-    'morning_stack.item.3.detail': '200-400 mg',
-    'morning_stack.item.3.name': 'Rhodiola (opsional)',
-    'morning_stack.item.3.note':
-        'Adaptogen. Stres + fokus. Lebih efektif saat perut kosong.',
+    'morning_stack.item.3.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'morning_stack.item.3.name': 'Rhodiola',
+    'morning_stack.item.4.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'morning_stack.item.4.name': 'Tanyakan kepada dokter atau apoteker',
+    'morning_stack.item.4.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'morning_stack.rationale':
-        'Vitamin B adalah kofaktor metabolisme energi. Konsumsi pagi paling efisien (bukan untuk tidur malam). Kreatin sama saja pagi atau malam, tetapi pagi mudah sebagai bagian rutinitas.',
-    'morning_stack.subtitle': '1 jam setelah bangun',
-    'morning_stack.title': 'Kombinasi Pagi — Energi + Fokus',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'morning_stack.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'morning_stack.title': 'Suplemen Pagi Saya',
     'morning_sunlight.citation.0.finding':
         'Cahaya terang pagi meningkatkan respons kortisol saat bangun >50%; cahaya sore dengan intensitas sama tidak berdampak.',
     'morning_sunlight.citation.1.finding':
@@ -23885,32 +21739,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove (Intel) menciptakannya, John Doerr membawanya ke Google. Kini standar di perusahaan teknologi. Keseimbangan visi + pengukuran. Dapat diterapkan dalam hidup individu juga.',
     'okr.subtitle': 'Google · John Doerr · siklus 3 bulan',
     'okr.title': 'OKR (Tujuan & Hasil Kunci)',
-    'omega3.citation.0.finding':
-        '90 RCT/72598 orang: omega-3 menurunkan trigliserida sesuai dosis (>2 g/hari signifikan); DHA cenderung menaikkan LDL.',
-    'omega3.citation.1.finding':
-        'Pada pasien risiko tinggi/TG tinggi, EPA murni 4 g/hari mengurangi kejadian kardiovaskular mayor 25% — tetapi plasebo minyak mineral diperdebatkan.',
-    'omega3.citation.2.finding':
-        'EPA+DHA dosis tinggi (4 g/hari) tidak menunjukkan manfaat untuk kejadian kardiovaskular (netral); risiko AF meningkat.',
-    'omega3.citation.3.finding':
-        'Omega-3 meningkatkan risiko fibrilasi atrium; pada dosis tinggi (>1 g/hari) kenaikan ~49%.',
     'omega3.description':
-        'Omega-3 kuat dan bergantung dosis untuk menurunkan trigliserida (>2 g/hari signifikan, 4 g/hari ~20-30%). Tetapi bukti perlindungan kardiovaskular umum campuran (REDUCE-IT positif tetapi plasebo diperdebatkan; STRENGTH/VITAL netral). Tanpa trigliserida tinggi, 2 porsi ikan berlemak seminggu lebih baik untuk kebanyakan orang.',
-    'omega3.duration': 'Berkelanjutan',
-    'omega3.evidence.caveat':
-        'Bukti terpisah tegas menurut hasil: KUAT untuk penurunan trigliserida (meta-analisis), BERTENTANGAN untuk perlindungan kardiovaskular umum dan terutama bertumpu pada satu studi yang diperdebatkan (REDUCE-IT). EPA murni resep (ikosapent etil) ≠ kapsul minyak ikan toko. Sebagian besar manfaat pada dosis tinggi, tetapi risiko (AF, perdarahan) juga naik pada dosis tinggi.',
-    'omega3.evidence.safety':
-        'Untuk suplemen OTC, ≤1-2 g/hari EPA+DHA umumnya wajar; 3-4 g/hari hanya dengan pengawasan dokter. Waspada/hindari: riwayat fibrilasi atrium (dosis tinggi ~1,5× risiko AF), pengencer darah (warfarin/DOAC/aspirin) atau sebelum operasi (perdarahan — penghentian ~7 hari sebelumnya disarankan), LDL tinggi (produk dominan DHA dapat sedikit menaikkan LDL), alergi ikan. Utamakan produk teruji pihak ketiga (kemurnian/kesegaran); minyak ikan tengik prooksidan.',
-    'omega3.item.0.detail': 'Dosis tinggi dengan dokter',
-    'omega3.item.0.name': 'OTC ≤1-2 g/hari EPA+DHA',
-    'omega3.item.1.detail': 'Hentikan ~7 hari sebelum operasi',
-    'omega3.item.1.name': 'Waspada pada AF/pengencer darah',
-    'omega3.item.2.detail': 'Diuji pihak ketiga',
-    'omega3.item.2.name': 'Produk berkualitas',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+    'omega3.duration': 'Sesuai rencana Anda sendiri',
+    'omega3.item.0.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'omega3.item.1.name': 'Tanyakan kepada dokter atau apoteker',
+    'omega3.item.1.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'omega3.rationale':
-        'Penurunan trigliserida adalah manfaat dengan bukti paling kuat (meta-analisis 90 RCT). Perlindungan kardiovaskular umum bertentangan: EPA murni dosis tinggi (REDUCE-IT) menunjukkan pengurangan 25% tetapi plasebo minyak mineral mungkin memperbesar manfaat; EPA+DHA (STRENGTH/VITAL) netral.',
-    'omega3.subtitle':
-        'Kuat untuk trigliserida · campuran untuk kardiovaskular secara keseluruhan',
-    'omega3.title': 'Omega-3 (EPA+DHA)',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'omega3.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'omega3.title': 'Catatan Omega-3',
     'pay_yourself_first.citation.0.finding':
         '"Save More Tomorrow": peningkatan otomatis bertahap menaikkan tingkat tabungan rata-rata dari 3,5% menjadi 13,6% selama 40 bulan.',
     'pay_yourself_first.citation.1.finding':
@@ -23983,91 +21824,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'Perlindungan otot + tulang · 2-3×/minggu',
     'perimenopause_resistance.title': 'Latihan Resistensi saat Perimenopause',
-    'period_ginger.citation.0.finding':
-        'Meta-analisis (4 RCT): bubuk jahe 750-2000 mg/hari pada 3-4 hari pertama siklus menurunkan skor nyeri secara signifikan (RR -1,85; CI 95% -2,87, -0,84).',
     'period_ginger.description':
-        'Untuk dismenore: pada 3-4 hari pertama perdarahan menstruasi (opsional mulai 1-2 hari sebelumnya), konsumsi bubuk jahe 750-2000 mg sehari dalam dosis terbagi (mis. 250-500 mg ×3). Tandai sebagai kebiasaan suplemen yang hanya dipicu pada siklus nyeri.',
-    'period_ginger.duration': '3-4 hari pertama menstruasi',
-    'period_ginger.evidence.caveat':
-        'Studi kecil dan kebanyakan dari Iran; dampak dapat berbeda antarpreparat jahe yang tidak distandardisasi. Dampak sedang, dapat ditempatkan sebagai alternatif NSAID tetapi tidak dijamin.',
-    'period_ginger.evidence.safety':
-        'Jahe dosis tinggi dapat menyebabkan gangguan lambung dan berinteraksi dengan pengencer darah (warfarin dll.); pada gangguan perdarahan, masa sebelum operasi, atau penggunaan antikoagulan, konsultasikan dengan dokter. Hindari dosis tinggi saat hamil. Untuk nyeri menstruasi berat/progresif, evaluasi ginekologis esensial.',
-    'period_ginger.item.0.detail': 'Dosis terbagi (250-500 mg ×3)',
-    'period_ginger.item.0.name': '750-2000 mg/hari',
-    'period_ginger.item.1.detail': 'Opsional mulai 1-2 hari sebelumnya',
-    'period_ginger.item.1.name': '3-4 hari pertama',
-    'period_ginger.item.2.detail': 'Kebiasaan terpicu',
-    'period_ginger.item.2.name': 'Hanya pada siklus nyeri',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'period_ginger.rationale':
-        'Meta-analisis (4 RCT terkontrol plasebo): bubuk jahe 750-2000 mg/hari pada 3-4 hari pertama siklus menurunkan skor nyeri secara signifikan. Mekanisme penekanan prostaglandin/leukotrien (COX); dalam beberapa studi efikasi serupa dengan ibuprofen/asam mefenamat.',
-    'period_ginger.subtitle': '3-4 hari pertama · 750-2000 mg',
-    'period_ginger.title': 'Jahe untuk Dismenore',
-    'period_heat_therapy.citation.0.finding':
-        'Meta-analisis 6 RCT: terapi panas mengurangi nyeri menstruasi dibanding plasebo dan analgesik.',
-    'period_heat_therapy.citation.1.finding':
-        'Panas topikal tingkat rendah terus-menerus (~12 j/hari) sama efektifnya dengan ibuprofen 400 mg pada dismenore primer.',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'period_ginger.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'period_ginger.title': 'Templat yang Dihapus',
     'period_heat_therapy.description':
-        'Pada hari nyeri menstruasi (dismenore), berikan panas lokal ~40°C di perut bawah/punggung: botol air panas, pembalut panas, atau bantalan pemanas 8-12 jam sehari, terutama 1-2 hari pertama saat nyeri memuncak. Lacak sebagai kebiasaan terkait siklus.',
-    'period_heat_therapy.duration': 'Hari menstruasi',
-    'period_heat_therapy.evidence.caveat':
-        'Jumlah studi dalam meta-analisis kecil dan kualitas bervariasi; dampak biasanya singkat (selama penerapan).',
-    'period_heat_therapy.evidence.safety':
-        'Untuk mencegah luka bakar, letakkan sumber panas di atas kain tipis, bukan langsung pada kulit, dan jangan biarkan pada suhu tinggi saat tidur. Jika nyeri terlalu berat untuk diredakan dengan panas/obat setiap bulan, atau terdapat nyeri panggul di luar menstruasi, perdarahan abnormal, atau nyeri berat yang baru muncul, temui dokter/ginekolog untuk penyebab sekunder (mis. endometriosis).',
-    'period_heat_therapy.item.0.detail':
-        'Perut bawah/punggung, di atas kain tipis',
-    'period_heat_therapy.item.0.name': 'Panas lokal ~40°C',
-    'period_heat_therapy.item.1.detail': 'Saat nyeri paling kuat',
-    'period_heat_therapy.item.1.name': 'Utamakan 1-2 hari pertama',
-    'period_heat_therapy.item.2.detail': 'Tandai hari yang nyeri',
-    'period_heat_therapy.item.2.name': 'Tautkan ke siklus',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'period_heat_therapy.rationale':
-        'Terapi panas lokal mengurangi nyeri dismenore primer secara signifikan dibanding plasebo; dalam RCT, dampaknya sekuat ibuprofen dan lebih unggul daripada asetaminofen. Pilihan perawatan diri tanpa obat dengan efek samping sangat rendah.',
-    'period_heat_therapy.subtitle':
-        'Dismenore · sama efektifnya dengan ibuprofen',
-    'period_heat_therapy.title': 'Kompres Hangat untuk Nyeri Menstruasi',
-    'period_omega3.citation.0.finding':
-        'Tinjauan 12 studi (n=881): omega-3 mengurangi nyeri (Cohen d -1,02); pengurangan pada 86% studi yang mengukur penggunaan analgesik.',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'period_heat_therapy.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'period_heat_therapy.title': 'Templat yang Dihapus',
     'period_omega3.description':
-        'Pendekatan antiperadangan jangka lebih panjang: selama 2-3 bulan, makan pola kaya omega-3 (EPA+DHA) atau konsumsi minyak ikan (300-1800 mg/hari omega-3 rantai panjang dalam studi). Tautkan ke kebiasaan makan mingguan berkelanjutan, bukan siklus; lacak dampak dengan jurnal nyeri/obat pereda nyeri bulanan.',
-    'period_omega3.duration': '2-3 bulan (berkelanjutan)',
-    'period_omega3.evidence.caveat':
-        'Kebanyakan studi berkualitas "netral" dan beberapa berupa desain sebelum-sesudah tanpa kontrol/plasebo; ukuran dampak mungkin berlebihan. Dampak diharapkan dalam minggu-bulan, bukan hari, dan tidak sesuai untuk nyeri akut.',
-    'period_omega3.evidence.safety':
-        'Minyak ikan dosis tinggi dapat memperpanjang waktu perdarahan dan berinteraksi dengan antikoagulan; pada gangguan perdarahan/sebelum operasi atau penggunaan pengencer darah, konsultasikan dengan dokter. Untuk dismenore berat, progresif, atau baru muncul, evaluasi ginekologis diperlukan untuk penyebab sekunder.',
-    'period_omega3.item.0.detail': 'Minyak ikan atau ikan berlemak',
-    'period_omega3.item.0.name': '300-1800 mg/hari EPA+DHA',
-    'period_omega3.item.1.detail':
-        'Tautkan ke pola makan mingguan, bukan siklus',
-    'period_omega3.item.1.name': '2-3 bulan terus-menerus',
-    'period_omega3.item.1.note':
-        'Dampak berlangsung dalam minggu-bulan; bukan untuk nyeri akut.',
-    'period_omega3.item.2.detail': 'Lacak nyeri/pereda nyeri',
-    'period_omega3.item.2.name': 'Jurnal bulanan',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'period_omega3.rationale':
-        'Meta-analisis (12 studi, n=881): penggunaan omega-3 2-3 bulan mengurangi nyeri dismenore (d=-1,02) dan menurunkan kebutuhan pereda nyeri dalam 86% studi. Mekanismenya keseimbangan eikosanoid antiperadangan. Catatan JUJUR: 83% studi berkualitas "netral", dampak mungkin berlebihan.',
-    'period_omega3.subtitle': 'Antiperadangan · 2-3 bulan',
-    'period_omega3.title': 'Omega-3 untuk Dismenore',
-    'period_zinc.citation.0.finding':
-        'Meta-analisis 6 RCT, n=739: seng mengurangi nyeri secara signifikan (Hedges g -1,54; CI 95% -2,27, -0,81). ≥8 minggu memberi manfaat lebih besar.',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'period_omega3.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'period_omega3.title': 'Templat yang Dihapus',
     'period_zinc.description':
-        'Untuk dismenore, suplemen alternatif/tambahan: ~7-50 mg seng elemental sehari (mis. seng glukonat) selama minimal 8 minggu, idealnya teratur sebelum dan selama hari awal menstruasi. Lacak dampak dengan skor nyeri berbasis siklus.',
-    'period_zinc.duration': '≥8 minggu',
-    'period_zinc.evidence.caveat':
-        'Ada sinyal bias publikasi (plot corong asimetris) dan dampak mungkin berlebihan; studi kebanyakan kecil. Bukti kurang mapan daripada jahe — anggap sebagai pilihan sekunder.',
-    'period_zinc.evidence.safety':
-        'Seng dosis tinggi jangka panjang (>40 mg/hari) dapat menyebabkan kekurangan tembaga dan penekanan imun; batas atas aman umumnya 40 mg/hari seng elemental. Konsultasikan dengan dokter sebelum dosis tinggi terus-menerus. Untuk nyeri menstruasi berat, evaluasi ginekologis esensial.',
-    'period_zinc.item.0.detail': 'Mis. seng glukonat',
-    'period_zinc.item.0.name': '~7-50 mg seng elemental',
-    'period_zinc.item.1.detail': 'Sebelum menstruasi + hari awal',
-    'period_zinc.item.1.name': '≥8 minggu teratur',
-    'period_zinc.item.1.note':
-        'Dampak kumulatif; jangan mengharapkannya dalam satu siklus.',
-    'period_zinc.item.2.detail': 'Jangan lampaui (kekurangan tembaga)',
-    'period_zinc.item.2.name': 'UL 40 mg/hari',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'period_zinc.rationale':
-        'Meta-analisis (6 RCT, n=739): seng mengurangi nyeri secara signifikan; bahkan dosis rendah (~7 mg/hari) dapat efektif, penggunaan ≥8 minggu memberi hasil lebih baik. Bukti kurang mapan daripada jahe — pilihan sekunder.',
-    'period_zinc.subtitle': 'Pilihan sekunder · ≥8 minggu',
-    'period_zinc.title': 'Seng untuk Dismenore',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'period_zinc.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'period_zinc.title': 'Templat yang Dihapus',
     'physiological_sigh.citation.0.finding':
         '5 menit/hari "desahan siklik" (desahan fisiologis) memperbaiki suasana hati dan ketenangan lebih dari meditasi kesadaran penuh (RCT, n=114).',
     'physiological_sigh.description':
@@ -24092,20 +21872,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 studi (2,23M orang): pola makan berbasis tumbuhan yang SEHAT mengurangi risiko T2D 21%, CVD 15%, mortalitas 16%.',
     'plant_based.description':
-        'Tanpa/minimal protein hewani. Polong, tahu, tempe, seitan, kacang sebagai protein utama. Suplemen B12, D3, Omega-3 wajib.',
+        'Tanpa/minimal protein hewani. Polong, tahu, tempe, seitan, kacang sebagai protein utama. Tanyakan kepada dokter tentang B12, D3, dan omega-3.',
     'plant_based.duration': 'Gaya Hidup',
     'plant_based.evidence.caveat':
         'Manfaat khusus pada pola berbasis tumbuhan yang "sehat"; produk vegan olahan tidak memberikannya. Bukti observasional (risiko perancu).',
     'plant_based.evidence.safety':
-        'B12, vitamin D, omega-3, zat besi, dan seng perlu dipantau/diberi suplemen. Pada penyakit ginjal kronis, makanan tinggi kalium membawa risiko hiperkalemia (asupan terencana, pengawasan dokter).',
+        'Tanyakan kepada dokter tentang B12, vitamin D, omega-3, zat besi, dan seng. Pada penyakit ginjal kronis, makanan tinggi kalium membawa risiko hiperkalemia (asupan terencana, pengawasan dokter).',
     'plant_based.item.0.detail': 'Lentil, kacang arab, tahu, tempe, seitan',
     'plant_based.item.0.name': 'Protein',
     'plant_based.item.1.detail': 'Biji-bijian utuh, quinoa, ubi jalar',
     'plant_based.item.1.name': 'Karbohidrat',
     'plant_based.item.2.detail': 'Alpukat, minyak zaitun, kenari',
     'plant_based.item.2.name': 'Lemak',
-    'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU, Omega-3 alga',
-    'plant_based.item.3.name': 'Suplemen wajib',
+    'plant_based.item.3.detail': 'B12, D3, omega-3',
+    'plant_based.item.3.name': 'Tanyakan kepada dokter atau apoteker',
     'plant_based.item.4.detail': 'Zat besi, seng, kalsium, yodium',
     'plant_based.item.4.name': 'Pantau',
     'plant_based.rationale':
@@ -24150,25 +21930,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Olahraga aerobik teratur mengurangi beban gejala PMS keseluruhan (psikologis, fisik, perilaku) dibanding kelompok kontrol. Catatan JUJUR: kebanyakan studi berisiko bias tinggi dan heterogen, sehingga dampak mungkin berlebihan — tetap intervensi berisiko rendah yang bermanfaat bagi kesehatan umum.',
     'pms_aerobic.subtitle': '3-5 hari seminggu · 30 menit',
     'pms_aerobic.title': 'Latihan Aerobik untuk PMS',
-    'pms_calcium.citation.0.finding':
-        'RCT tersamar ganda pada 466 perempuan: kalsium 1200 mg/hari memberi pengurangan gejala 48% dibanding plasebo pada empat faktor PMS.',
     'pms_calcium.description':
-        'Jika mengalami gejala PMS pada fase luteal dan tidak mendapat cukup kalsium dari makanan, konsumsi kalsium karbonat 1000-1200 mg sehari (dosis terbagi: 600 mg × 2) selama minimal 3 siklus. Tingkatkan kalsium dari makanan dahulu.',
-    'pms_calcium.duration': 'Minimal 3 siklus',
-    'pms_calcium.evidence.caveat':
-        'Berdasarkan peserta dengan PMS sedang hingga berat; dampak mungkin lebih rendah pada gejala ringan. Risiko kardiovaskular (Bolland 2010, diperdebatkan) dan batu ginjal (~17%) dari suplementasi kalsium perlu dipertimbangkan.',
-    'pms_calcium.evidence.safety':
-        'Pada hiperkalsemia, riwayat batu ginjal, hiperparatiroidisme, atau penyakit/faktor risiko kardiovaskular, konsultasikan dengan dokter sebelum penggunaan. Pengguna diuretik tiazid harus berhati-hati.',
-    'pms_calcium.item.0.detail': 'Tingkatkan dengan susu/sayuran hijau',
-    'pms_calcium.item.0.name': 'Makanan dahulu',
-    'pms_calcium.item.1.detail': '600 mg × 2 (total 1000-1200)',
-    'pms_calcium.item.1.name': 'Dosis terbagi',
-    'pms_calcium.item.2.detail': 'Dampak bersifat kumulatif',
-    'pms_calcium.item.2.name': 'Minimal 3 siklus',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'pms_calcium.rationale':
-        'Kalsium adalah satu dari sedikit intervensi yang menunjukkan dampak positif konsisten pada gejala psikologis dan fisik PMS.',
-    'pms_calcium.subtitle': 'Fase luteal · pengurangan gejala',
-    'pms_calcium.title': 'Kalsium untuk PMS',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'pms_calcium.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'pms_calcium.title': 'Templat yang Dihapus',
     'ppl_3day.citation.0.finding':
         '22 studi: peningkatan frekuensi latihan memberi manfaat untuk kekuatan (ES 0,74→1,08).',
     'ppl_3day.description':
@@ -24215,73 +21982,49 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dalam penelitian Schoenfeld et al., frekuensi 2×/minggu + volume cukup = hipertrofi tercepat. Optimal bagi tingkat mahir yang mengelola pemulihan dengan baik.',
     'ppl_6day.subtitle': 'Mahir — pertumbuhan otot maksimal',
     'ppl_6day.title': 'PPL 6 Hari — Hipertrofi',
-    'pre_workout.citation.0.finding':
-        '23 RCT: kreatin harian 3-5 g (waktu tidak relevan) secara signifikan meningkatkan penambahan kekuatan dengan latihan resistensi.',
     'pre_workout.description':
-        'Kafein, Beta-alanin, Sitrulin Malat. Kombinasi disetujui ISSN untuk kekuatan + daya tahan + pump.',
-    'pre_workout.duration': 'Hari latihan',
-    'pre_workout.evidence.caveat':
-        'Bukti kartu ini untuk komponen terkuat, kreatin; kafein/beta-alanin/sitrulin perlu dievaluasi terpisah. Waktu sebelum/sesudah kreatin tidak berbeda, konsistensi harian penting.',
-    'pre_workout.evidence.safety':
-        'Pada penyakit ginjal kronis, konsultasikan dengan dokter. Karena kandungan kafein, pilih dosis rendah/tanpa kafein untuk latihan malam (melindungi tidur).',
-    'pre_workout.item.0.detail': '200-400 mg',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+    'pre_workout.duration': 'Sesuai rencana Anda sendiri',
+    'pre_workout.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'pre_workout.item.0.name': 'Kafein',
-    'pre_workout.item.0.note':
-        '3-6 mg per kg berat badan. Latihan larut = dosis rendah.',
-    'pre_workout.item.1.detail': '3-5 g',
+    'pre_workout.item.1.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'pre_workout.item.1.name': 'Beta-Alanin',
-    'pre_workout.item.1.note':
-        'Rasa kesemutan normal (parestesia). Pemuatan 4 minggu.',
-    'pre_workout.item.2.detail': '6-8 g',
+    'pre_workout.item.2.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'pre_workout.item.2.name': 'Sitrulin Malat',
-    'pre_workout.item.2.note': 'Pump + daya tahan. Tidak efektif di bawah 6g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'pre_workout.item.3.name': 'Kreatin',
-    'pre_workout.item.3.note':
-        'Sebelum atau sesudah tidak berbeda. Yang penting setiap hari.',
+    'pre_workout.item.4.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'pre_workout.item.4.name': 'Tanyakan kepada dokter atau apoteker',
+    'pre_workout.item.4.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'pre_workout.rationale':
-        'Kafein: 3-6 mg/kg → kekuatan +5-10%. Beta-alanin: meningkatkan kapasitas anaerobik. Sitrulin: sintesis NO → aliran darah + pump + daya tahan.',
-    'pre_workout.subtitle': '30-45 menit sebelumnya',
-    'pre_workout.title': 'Sebelum Latihan — Kinerja',
-    'prebiotic_fiber.citation.0.finding':
-        'Tinjauan 44 RCT: intervensi serat makanan secara konsisten meningkatkan Bifidobacterium; keragaman alfa tidak berubah signifikan dalam kebanyakan studi.',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'pre_workout.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'pre_workout.title': 'Suplemen Hari Latihan Saya',
     'prebiotic_fiber.description':
-        'Konsumsi 5-10 g serat prebiotik (inulin, FOS, atau GOS) sehari dari makanan atau suplemen. Untuk mengurangi efek samping pencernaan, mulai dengan 3-5 g/hari dan tingkatkan selama 2 minggu.',
-    'prebiotic_fiber.duration': 'Berkelanjutan',
-    'prebiotic_fiber.evidence.caveat':
-        'Meningkatkan Bifidobacterium/Lactobacillus tetapi tidak secara andal menaikkan keragaman alfa total. FOS/GOS dosis tinggi (≥16 g) dikaitkan dengan kekhawatiran metabolisme glikemik; profil "tidak merespons" umum; data jangka panjang terbatas.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO merupakan kontraindikasi tegas — fermentasi prebiotik memperburuk pertumbuhan bakteri berlebih. Waspada pada IBS (sumber rendah FODMAP); >10 g/hari sering menyebabkan kembung/gas; hindari dosis tinggi pada pradiabetes/resistensi insulin.',
-    'prebiotic_fiber.item.0.detail': 'Untuk toleransi pencernaan',
-    'prebiotic_fiber.item.0.name': 'Mulai dengan 3-5 g',
-    'prebiotic_fiber.item.1.detail': 'Tingkatkan bertahap',
-    'prebiotic_fiber.item.1.name': '5-10 g dalam 2 minggu',
-    'prebiotic_fiber.item.2.detail':
-        'Bawang bombai, bawang putih, daun bawang, pisang',
-    'prebiotic_fiber.item.2.name': 'Dapatkan juga dari makanan',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+    'prebiotic_fiber.duration': 'Sesuai rencana Anda sendiri',
+    'prebiotic_fiber.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'prebiotic_fiber.item.0.name': 'Serat prebiotik',
+    'prebiotic_fiber.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'prebiotic_fiber.item.1.name': 'Tanyakan kepada dokter atau apoteker',
+    'prebiotic_fiber.item.1.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'prebiotic_fiber.rationale':
-        'Serat prebiotik secara selektif memberi makan bakteri bermanfaat (Bifidobacterium, Lactobacillus); tetapi tidak secara andal meningkatkan keragaman mikrobioma total.',
-    'prebiotic_fiber.subtitle': 'Beri makan bakteri bermanfaat',
-    'prebiotic_fiber.title': 'Serat Prebiotik (Inulin/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Meta-analisis 23 RCT (n=1401): probiotik mengurangi gejala depresi (SMD -0,96; -0,64 setelah studi bias tinggi dikeluarkan); kecemasan -0,59.',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'prebiotic_fiber.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'prebiotic_fiber.title': 'Catatan Serat Prebiotik',
     'probiotic_gut_brain.description':
-        'Probiotik multigalur berisi Lactobacillus + Bifidobacterium (≥10⁹ CFU/hari) selama 4-8 minggu, digunakan SEBAGAI TAMBAHAN perawatan standar, mungkin memberi perbaikan sederhana pada gejala depresi/kecemasan.',
-    'probiotic_gut_brain.duration': '4-8 minggu',
-    'probiotic_gut_brain.evidence.caveat':
-        'Dampak mentah besar tetapi turun ~33% setelah koreksi bias; meta-analisis lain melaporkan dampak jauh lebih kecil (d≈0,24). Heterogenitas galur/dosis + bias publikasi tinggi; hanya ada data 4-8 minggu. Probiotik BUKAN perawatan yang disetujui untuk kondisi kejiwaan.',
-    'probiotic_gut_brain.evidence.safety':
-        'Individu dengan imun lemah (transplantasi, kemoterapi, HIV lanjut, ICU) TIDAK boleh menggunakan — bakteremia/fungemia dari probiotik hidup terdokumentasi (CDC 2024). Risiko endokarditis pada penyakit jantung struktural; pengguna obat psikiatri perlu persetujuan dokter.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Multigalur',
-    'probiotic_gut_brain.item.1.detail': 'Dosis yang cukup',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ CFU/hari',
-    'probiotic_gut_brain.item.2.detail': 'SEBAGAI TAMBAHAN perawatan standar',
-    'probiotic_gut_brain.item.2.name': '4-8 minggu',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'probiotic_gut_brain.rationale':
-        'Meta-analisis menunjukkan probiotik mungkin mengurangi gejala depresi/kecemasan; tetapi dampak sangat menyusut setelah koreksi bias — pendukung, bukan perawatan.',
-    'probiotic_gut_brain.subtitle': 'Suasana hati · bukan pengganti perawatan',
-    'probiotic_gut_brain.title': 'Probiotik — Sumbu Usus-Otak',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'probiotic_gut_brain.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'probiotic_gut_brain.title': 'Templat yang Dihapus',
     'savings_reminder.citation.0.finding':
         'RCT lapangan di tiga negara: pengingat meningkatkan tabungan; pengingat khusus target ~2× lebih efektif daripada yang umum.',
     'savings_reminder.citation.1.finding':
@@ -24461,34 +22204,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Jeda jalan singkat setelah makan mengurangi kenaikan gula darah dan insulin; dampak paling jelas pada orang dengan risiko metabolik.',
     'sitting_breaks.subtitle': 'Setiap 30 menit duduk · berjalan 2-5 menit',
     'sitting_breaks.title': 'Jeda Gerak Setiap 30 Menit',
-    'sleep.citation.0.finding':
-        'Magnesium (300-729 mg/hari) positif dalam kebanyakan studi tidur/kecemasan; ≤100 mg tidak cukup.',
-    'sleep.citation.1.finding':
-        'Melatonin memperpendek latensi tidur ~7 menit dan menambah durasi ~8 menit; tidak terdeteksi ketergantungan.',
     'sleep.description':
-        'Magnesium, Glisin, Apigenin (kamomil), Melatonin (jangka pendek). Saran Matt Walker (Why We Sleep) + Huberman.',
-    'sleep.duration': 'Sesuai kebutuhan',
-    'sleep.evidence.caveat':
-        'Dampak bersifat statistik tetapi sederhana; kualitas bukti rendah hingga sedang. Untuk melatonin, dosis RENDAH (0,3-1 mg) fisiologis — 5-10 mg pada kebanyakan produk TIDAK lebih efektif. Manfaat magnesium lebih mungkin pada orang yang kekurangan dari makanan.',
-    'sleep.evidence.safety':
-        'Magnesium: kontraindikasi pada gagal ginjal berat (eGFR<30); beri jarak 2 jam dari antibiotik. Melatonin: pengawasan dokter saat hamil/pada anak; waspada pada penyakit autoimun/antikoagulan.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Magnesium Treonat',
-    'sleep.item.0.note': 'Menembus sawar darah-otak. Kognitif + tidur.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigenin',
-    'sleep.item.1.note': 'Ekstrak kamomil. Modulator GABA.',
-    'sleep.item.2.detail': '100-200 mg',
-    'sleep.item.2.name': 'L-Theanine',
-    'sleep.item.2.note': 'Mengurangi kecemasan, tidur lebih cepat.',
-    'sleep.item.3.detail': '0,3-1 mg (RENDAH)',
-    'sleep.item.3.name': 'Melatonin (opsional)',
-    'sleep.item.3.note':
-        'Kebanyakan produk 5-10 mg, terlalu tinggi tanpa perlu. Hanya untuk jet lag.',
+        'Kami menghapus templat ini karena berisi saran kesehatan. Rutinitas yang sudah Anda buat tetap seperti semula.',
     'sleep.rationale':
-        'Melatonin memulai tidur tetapi menurunkan kualitasnya — hanya untuk jet lag. Kombinasi Magnesium + Glisin + Apigenin memperbaiki kualitas tidur tanpa membuat linglung pada pagi hari.',
-    'sleep.subtitle': 'Tingkatkan tidur dalam + REM',
-    'sleep.title': 'Kombinasi Optimalisasi Tidur',
+        'Jika punya pertanyaan tentang kesehatan Anda, tanyakan kepada dokter atau apoteker.',
+    'sleep.subtitle': 'Templat ini tidak ada lagi di daftar',
+    'sleep.title': 'Templat yang Dihapus',
     'sleep_alcohol_link.citation.0.finding':
         'Meta-analisis 27 studi: alkohol dosis rendah sekalipun (~≤3 minuman) secara signifikan memperpendek latensi REM dan durasi REM (dosis-respons).',
     'sleep_alcohol_link.description':
@@ -24761,40 +22482,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Teknik berbasis kesadaran penuh mengurangi dorongan; mengamati dorongan tanpa menghakimi alih-alih menekannya mempermudah bertahan hingga "gelombang" berlalu.',
     'urge_surfing.subtitle': 'Amati dorongan seperti gelombang',
     'urge_surfing.title': 'Urge Surfing — Kesadaran Dorongan',
-    'vegan.citation.0.finding':
-        'Kekurangan B12 umum pada vegan; 50-100 mcg harian atau 2000 mcg mingguan disarankan untuk pencegahan/perawatan.',
     'vegan.description':
-        'Suplemen esensial untuk mengganti nutrisi dari sumber hewani dalam pola makan vegan.',
-    'vegan.duration': 'Berkelanjutan',
-    'vegan.evidence.caveat':
-        'Pada vegan ketat, kekurangan B12 nyata, bukan hipotetis; kerusakan saraf dapat berkembang diam-diam bertahun-tahun (degenerasi kombinasi subakut). Sianokobalamin adalah bentuk paling stabil/diteliti.',
-    'vegan.evidence.safety':
-        'Suplemen PENTING untuk vegan dari sisi keamanan — tidak boleh dilewatkan. Pada neuropati optik herediter Leber, sianokobalamin kontraindikasi → gunakan hidroksokobalamin.',
-    'vegan.item.0.detail': '1000 mcg/hari',
+        'Daftar ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi; lewati yang tidak Anda konsumsi. Jumlahnya Anda isi sendiri.',
+    'vegan.duration': 'Sesuai rencana Anda sendiri',
+    'vegan.item.0.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'vegan.item.0.name': 'B12 (Metilkobalamin)',
-    'vegan.item.0.note': 'ESENSIAL. Kekurangan menyebabkan kerusakan saraf.',
-    'vegan.item.1.detail': '2000-4000 IU',
+    'vegan.item.1.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'vegan.item.1.name': 'D3 (dari lumut kerak)',
-    'vegan.item.1.note': 'Cari produk berlabel vegan.',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'vegan.item.2.name': 'Omega-3 Alga',
-    'vegan.item.2.note': 'Pengganti minyak ikan. Efikasi sama.',
-    'vegan.item.3.detail': '18 mg (perempuan), 8 mg (laki-laki)',
+    'vegan.item.3.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'vegan.item.3.name': 'Zat Besi',
-    'vegan.item.3.note':
-        'Penyerapan meningkat dengan vitamin C. Menurun dengan teh/kopi.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'vegan.item.4.name': 'Seng',
-    'vegan.item.4.note':
-        'Asam fitat pada sumber tumbuhan menurunkan penyerapan.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
     'vegan.item.5.name': 'Yodium',
-    'vegan.item.5.note':
-        'Kesehatan tiroid. Esensial jika tidak menggunakan garam beryodium.',
+    'vegan.item.6.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'vegan.item.6.name': 'Tanyakan kepada dokter atau apoteker',
+    'vegan.item.6.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'vegan.rationale':
-        'EPIC-Oxford dan studi lain: B12 hanya pada sumber hewani, kekurangannya bersifat neurologis. D3 (bentuk vegan dari lumut kerak), Omega-3 (alga), zat besi, dan seng memiliki penyerapan rendah dari tumbuhan.',
-    'vegan.subtitle': 'Pencegahan kekurangan — penting',
-    'vegan.title': 'Kombinasi Esensial Vegan/Vegetarian',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'vegan.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'vegan.title': 'Daftar Suplemen Vegan/Vegetarian Saya',
     'vipassana.citation.0.finding':
         '47 RCT: program meditasi kesadaran penuh memberi perbaikan sedang pada kecemasan, depresi, dan nyeri.',
     'vipassana.description':
@@ -24814,32 +22524,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Teknik Buddhis Theravada tradisional. Dipelajari dalam retret 10 hari tetapi latihan harian untuk semua orang. Mengembangkan keseimbangan batin — reaktivitas turun, ketahanan naik.',
     'vipassana.subtitle': 'S.N. Goenka · 45 menit × dua kali sehari',
     'vipassana.title': 'Vipassana — Tradisional',
-    'vitamin_d3.citation.0.finding':
-        '25871 dewasa, 2000 IU/hari selama ~5 tahun: pada populasi yang tidak dipilih berdasarkan kekurangan, tidak mengurangi kanker/kejadian kardiovaskular mayor.',
-    'vitamin_d3.citation.1.finding':
-        'Pada dewasa yang tidak dipilih berdasarkan kekurangan, D3 tidak mengurangi patah tulang total/pinggul (HR pinggul 1,01).',
-    'vitamin_d3.citation.2.finding':
-        'Kalsium+D, pada lansia di institusi/yang kekurangan, memberi pengurangan patah pinggul ~16%; tidak ada manfaat pada individu komunitas, dan D sendiri cenderung meningkatkan jatuh.',
-    'vitamin_d3.citation.3.finding':
-        'Batas atas tolerabel (UL) untuk dewasa adalah 4000 IU/hari; ≥50000 IU/hari selama berminggu-minggu menyebabkan toksisitas/hiperkalsemia.',
     'vitamin_d3.description':
-        'Manfaat suplementasi vitamin D bergantung pada kadar awal. Jalur teraman: ukur kadar 25-OH-D darah terlebih dahulu; hanya koreksi dengan target dosis wajar (800-2000 IU/hari untuk kebanyakan dewasa) jika rendah, lalu tindak lanjuti. Gagasan "semua orang harus mengonsumsi dosis tinggi" tidak didukung bukti.',
-    'vitamin_d3.duration': 'Jika kekurangan, dengan tindak lanjut',
-    'vitamin_d3.evidence.caveat':
-        'RCT besar (VITAL) umumnya pada populasi TANPA KEKURANGAN; manfaat pada yang benar-benar kekurangan, berkulit gelap, kurang matahari mungkin kurang terwakili. Manfaat patah tulang terutama dengan KALSIUM dan pada lansia di institusi. "Makin banyak makin baik" SALAH: dosis bolus sangat tinggi MENINGKATKAN jatuh/patah tulang pada beberapa studi.',
-    'vitamin_d3.evidence.safety':
-        'Batas atas 4000 IU/hari — jangan rutin melebihinya; JANGAN konsumsi megadosis (≥10000 IU/hari) tanpa rekomendasi dokter. Waspada: hiperkalsemia/hiperparatiroidisme/sarkoidosis/limfoma (hipersensitivitas), riwayat batu ginjal (kalsium+D menaikkan risiko batu ~17%), interaksi tiazid/digoksin. Tanda hiperkalsemia (haus berlebihan, mual, sembelit, lemah, kebingungan) → hentikan dan temui dokter. Teraman: ukur 25-OH-D dahulu, koreksi hanya jika rendah.',
-    'vitamin_d3.item.0.detail': 'Kadar darah',
-    'vitamin_d3.item.0.name': 'Ukur 25-OH-D dahulu',
-    'vitamin_d3.item.0.note': 'Bukan dosis tinggi membabi buta — terarah.',
-    'vitamin_d3.item.1.detail': 'Untuk kebanyakan orang dewasa',
-    'vitamin_d3.item.1.name': 'Jika kekurangan, 800-2000 IU/hari',
-    'vitamin_d3.item.2.detail': 'Jangan lampaui',
-    'vitamin_d3.item.2.name': 'UL 4000 IU/hari',
+        'Templat ini membantu Anda mencatat suplemen yang sudah Anda konsumsi. Ini bukan rekomendasi untuk mulai mengonsumsinya. Jumlahnya Anda isi sendiri.',
+    'vitamin_d3.duration': 'Sesuai rencana Anda sendiri',
+    'vitamin_d3.item.0.detail':
+        'Jika Anda mengonsumsinya, isi jumlah Anda sendiri',
+    'vitamin_d3.item.0.name': 'Vitamin D3',
+    'vitamin_d3.item.1.detail': 'Sebelum memulai, mengubah, atau berhenti',
+    'vitamin_d3.item.1.name': 'Tanyakan kepada dokter atau apoteker',
+    'vitamin_d3.item.1.note':
+        'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'vitamin_d3.rationale':
-        'Pada orang yang benar-benar kekurangan (lansia tanpa matahari), dosis wajar dengan kalsium mengurangi risiko patah pinggul/total ~16%. Tetapi pada populasi umum tanpa kekurangan, dosis tinggi rutin (VITAL, 2000 IU, 5 tahun) tidak menunjukkan manfaat untuk kanker/kardiovaskular/patah tulang.',
-    'vitamin_d3.subtitle': 'Tes dahulu, koreksi jika kekurangan',
-    'vitamin_d3.title': 'Vitamin D (D3) — Terarah',
+        'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
+    'vitamin_d3.subtitle': 'Untuk yang sudah Anda konsumsi',
+    'vitamin_d3.title': 'Catatan Vitamin D (D3)',
     'whole_life.citation.0.finding':
         'Mendukung konsep kesejahteraan multibidang — tetapi tidak langsung membuktikan logika "KESEIMBANGAN di 8 bidang".',
     'whole_life.citation.1.finding':
@@ -25899,34 +23597,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Why We Sleep (Walker): niebieskie światło tłumi melatoninę o 50%. Gorący prysznic rozszerza naczynia skóry → spada temperatura wnętrza ciała i pojawia się senność. Stała pora snu = stabilny rytm dobowy.',
     'evening_routine_45.subtitle': 'Higiena snu według Matta Walkera',
     'evening_routine_45.title': 'Wieczorna rutyna — przygotowanie do snu',
-    'evening_stack.citation.0.finding':
-        '15 RCT (n=873): ashwagandha istotnie zmniejszała lęk (HAM-A −3,52), odczuwany stres (PSS −4,88) i kortyzol.',
-    'evening_stack.citation.1.finding':
-        'RCT (n=64, 60 dni): 2×300 mg KSM-66 istotnie zmniejszało stres i kortyzol.',
     'evening_stack.description':
-        'Magnez, glicyna, opcjonalnie ashwagandha. Wspiera radzenie sobie ze stresem i sen, zwiększa sen REM i głęboki.',
-    'evening_stack.duration': 'Na bieżąco',
-    'evening_stack.evidence.caveat':
-        'Badania trwały 8–12 tygodni i obejmowały dorosłych zestresowanych, lecz zdrowych; nie można uogólniać wyników na lęk kliniczny. Finansowanie branżowe jest częste, jakość dowodów umiarkowana.',
-    'evening_stack.evidence.safety':
-        'Ostrożność przy chorobach autoimmunologicznych (RZS, toczeń, SM), ciąży i lekach na tarczycę (kontrola TSH). Rzadka idiosynkratyczna hepatotoksyczność: natychmiast odstaw przy żółtaczce lub wysokim ALT/AST. Przy lekach uspokajających lub immunosupresyjnych uzyskaj zgodę lekarza.',
-    'evening_stack.item.0.detail': '300–400 mg',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+    'evening_stack.duration': 'Według własnego planu',
+    'evening_stack.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'evening_stack.item.0.name': 'Glicynian magnezu',
-    'evening_stack.item.0.note': '30 min przed snem.',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'evening_stack.item.1.name': 'Glicyna',
-    'evening_stack.item.1.note': 'Proszek w wodzie. Dla głębokiego snu.',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'Ashwagandha (KSM-66)',
-    'evening_stack.item.2.note':
-        'Stres + kortyzol. Po 8 tygodniach potrzebna przerwa.',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-teanina (opcjonalnie)',
-    'evening_stack.item.3.note': 'Łagodzi lęk. W stresujące dni.',
+    'evening_stack.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'evening_stack.item.2.name': 'Ashwagandha',
+    'evening_stack.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'evening_stack.item.3.name': 'L-teanina',
+    'evening_stack.item.4.detail':
+        'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'evening_stack.item.4.name': 'Zapytaj lekarza lub farmaceutę',
+    'evening_stack.item.4.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'evening_stack.rationale':
-        'Glicynian magnezu: wspiera receptory GABA. Glicyna: obniża temperaturę ciała i poprawia jakość snu. Ashwagandha: obniża kortyzol (Chandrasekhar i in. 2012).',
-    'evening_stack.subtitle': '30–60 min przed snem',
-    'evening_stack.title': 'Wieczorny zestaw — sen i regeneracja',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'evening_stack.subtitle': 'Dla tego, co już przyjmujesz',
+    'evening_stack.title': 'Moje wieczorne suplementy',
     'exam_prep_30.citation.0.finding':
         'W przeglądzie 10 technik praktyka rozłożona w czasie i testy próbne miały najwyższą użyteczność; ten plan łączy obie.',
     'exam_prep_30.description':
@@ -26062,33 +23752,24 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Badania flow (Csikszentmihalyi): minutnik może przerwać flow. W pracy zależnej od flow, takiej jak twórczość lub programowanie, klasyczne pomodoro przynosi odwrotny skutek. Naturalny cykl jest wydajniejszy.',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · elastycznie',
     'flowmodoro.title': 'Flowmodoro — ochrona stanu flow',
-    'foundational.citation.0.finding':
-        'Codzienna D3 (400–1200 IU) zmniejsza ryzyko infekcji oddechowych (lepiej niż dawka bolusowa).',
-    'foundational.citation.1.finding':
-        '38 RCT (n=149 051): omega-3 zmniejszały zgony sercowo-naczyniowe (RR 0,93) i zawały bez zgonu (0,87), lecz zwiększały ryzyko migotania przedsionków (1,26).',
     'foundational.description':
-        '3 podstawowe suplementy: niedobór występuje u 80% populacji. Niewiele działań niepożądanych, wysoki poziom dowodów.',
-    'foundational.duration': 'Na bieżąco',
-    'foundational.evidence.caveat':
-        'Korzyść jest wyraźna przy niedoborze witaminy D (<75 nmol/L); przy odpowiednim poziomie jest marginalna. Korzyść sercowo-naczyniowa omega-3 jest najsilniejsza u osób wysokiego ryzyka i niepewna u zdrowych osób niskiego ryzyka.',
-    'foundational.evidence.safety':
-        'D3: ostrożność przy hiperkalcemii, sarkoidozie i nadczynności przytarczyc; nie dawkuj samodzielnie powyżej 4000 IU/dzień. Omega-3: >3 g/dzień niesie ryzyko krwawienia przy AF i antykoagulantach.',
-    'foundational.item.0.detail': '2000–4000 IU/dzień',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+    'foundational.duration': 'Według własnego planu',
+    'foundational.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'foundational.item.0.name': 'Witamina D3',
-    'foundational.item.0.note':
-        'Przyjmuj z tłuszczem (rozpuszczalna w tłuszczach). Połączenie z K2 = lepsze wchłanianie.',
-    'foundational.item.1.detail': '300–400 mg wieczorem',
+    'foundational.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'foundational.item.1.name': 'Glicynian magnezu',
-    'foundational.item.1.note':
-        'Glicynian dla snu. Cytrynian dla trawienia, jabłczan dla energii.',
-    'foundational.item.2.detail': '2–3 g/dzień',
+    'foundational.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'foundational.item.2.name': 'Omega-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'Co najmniej 1 g EPA + 0,5 g DHA. Postać trójglicerydowa lub reestryfikowana.',
+    'foundational.item.3.detail':
+        'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'foundational.item.3.name': 'Zapytaj lekarza lub farmaceutę',
+    'foundational.item.3.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'foundational.rationale':
-        'D3: północne szerokości geograficzne i życie biurowe = niewystarczające słońce. Norma kliniczna to 40–80 ng/mL, większość osób ma poniżej 20. Magnez: zubożała gleba rolna, niedobory u większości osób. Omega-3: działanie przeciwzapalne i ochronne dla serca, silne dowody.',
-    'foundational.subtitle': 'D3 · magnez · omega-3 — punkt wyjścia',
-    'foundational.title': 'Podstawowy zestaw — dla większości osób',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'foundational.subtitle': 'Dla tego, co już przyjmujesz',
+    'foundational.title': 'Moja lista suplementów',
     'full_body_3x.citation.0.finding':
         'Trzydniowy trening całego ciała angażuje każdą grupę 3×/tydzień — z zapasem spełnia zalecenie ACSM ≥2×.',
     'full_body_3x.description':
@@ -26135,36 +23816,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness): 6 tygodni praktyki → wzrost szczęścia o 25%. Badania Roberta Emmonsa z UC Davis: kliniczny spadek depresji i lęku.',
     'gratitude_3.subtitle': 'Klasyka · 5 minut · oparte na dowodach',
     'gratitude_3.title': 'Praktyka 3 powodów do wdzięczności',
-    'immunity.citation.0.finding':
-        'Przegląd systematyczny potwierdzający wpływ suplementacji mikroskładników na ryzyko infekcji oddechowych.',
     'immunity.description':
-        'Witamina C, Zn, D3, kwercetyna, bez czarny. Na początku przeziębienia lub w chłodnej porze roku.',
-    'immunity.duration': 'Sezonowo',
-    'immunity.evidence.caveat':
-        'Skrócenie przeziębienia przez cynk o 1–2 dni jest zgodne między metaanalizami, lecz jakość badań bywa różna. Dawka w pastylkach do ssania różni się od dawki suplementu.',
-    'immunity.evidence.safety':
-        'Długotrwałe >40 mg cynku dziennie może prowadzić do niedoboru miedzi i neuropatii. Chelatowanie z antybiotykami lub żelazem (odstęp 2 godzin); przyjmuj z jedzeniem, by uniknąć nudności.',
-    'immunity.item.0.detail': '1000–2000 mg',
-    'immunity.item.0.name': 'Witamina C',
-    'immunity.item.0.note':
-        'Dawka podzielona jest lepsza. W chorobie 500 mg co 4 godziny.',
-    'immunity.item.1.detail': '15–30 mg',
-    'immunity.item.1.name': 'Cynk',
-    'immunity.item.1.note':
-        'Równoważ miedzią (15:1). Lepsze wchłanianie na czczo.',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'Optimum dla odporności to 50–80 ng/mL.',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'Kwercetyna',
-    'immunity.item.3.note': 'Synergia z witaminą C.',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'Bez czarny (opcjonalnie)',
-    'immunity.item.4.note': 'Przy pierwszych oznakach przeziębienia.',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'immunity.rationale':
-        'Metaanalizy Cochrane: witamina C skraca czas trwania. Cynk jest skuteczny w pierwszych 24 godzinach. D3 obniża ryzyko infekcji wirusowej. Kwercetyna: jonofor Zn (przenosi Zn do komórki).',
-    'immunity.subtitle': 'Ochrona przed przeziębieniem i wirusami',
-    'immunity.title': 'Zestaw na odporność',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'immunity.subtitle': 'Tego szablonu nie ma już na liście',
+    'immunity.title': 'Usunięty szablon',
     'interleaving.citation.0.finding':
         '59 badań, 238 efektów: nauka przeplatana ma umiarkowaną ogólną korzyść (g=0,42); najlepiej działa przy rozróżnianiu podobnych kategorii.',
     'interleaving.citation.1.finding':
@@ -26261,7 +23918,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'Białko 25%',
     'keto.item.2.detail': 'Tylko zielone warzywa liściaste',
     'keto.item.2.name': 'Węglowodany 5%',
-    'keto.item.3.detail': 'Na 5 g, K 3 g, Mg 400 mg/dzień',
+    'keto.item.3.detail': 'Sód, potas i magnez z żywności',
     'keto.item.3.name': 'Elektrolity',
     'keto.item.4.detail': 'Cukier, pieczywo, makaron, owoce',
     'keto.item.4.name': 'Zabronione',
@@ -26292,37 +23949,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Niższe planowane wydatki mogą zmniejszyć docelową wartość portfela. Perspektywa emerytury za 10–15 lat jest przykładem, a nie pewnym wynikiem; rezultaty zależą od wydatków, oszczędzania i niepewnych stóp zwrotu.',
     'lean_fire.subtitle': 'Minimalizm · mniejsze potrzeby',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 RCT: omega-3 zmniejszały ryzyko zgonu sercowo-naczyniowego, zawału bez zgonu i MACE.',
-    'longevity.citation.1.finding':
-        'Codzienna D3 zmniejsza ryzyko infekcji oddechowych i objawy depresyjne.',
     'longevity.description':
-        'NMN, resweratrol, omega-3, K2, CoQ10. Obecny konsensus badań nad przeciwdziałaniem starzeniu. Drogi zestaw — umiarkowany do wysokiego poziom dowodów.',
-    'longevity.duration': 'Na bieżąco',
-    'longevity.evidence.caveat':
-        'Składniki o najlepszych dowodach w tym zestawie to omega-3 i D3 — dowody u ludzi dla NMN i resweratrolu są słabe lub wstępne. Korzyść sercowo-naczyniowa u zdrowych osób niskiego ryzyka jest niepewna; brak bezpośredniego RCT synergii.',
-    'longevity.evidence.safety':
-        'Omega-3 >3 g/dzień niesie ryzyko AF; D3 wymaga monitorowania w chorobach ziarniniakowych; osoby stosujące antykoagulanty powinny uzyskać opinię lekarza.',
-    'longevity.item.0.detail': '500–1000 mg rano',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': 'Postać podjęzykowa lepiej się wchłania. Drogie.',
-    'longevity.item.1.detail': '500 mg rano',
-    'longevity.item.1.name': 'Resweratrol',
-    'longevity.item.1.note': 'Synergia z NMN. Przyjmuj z tłuszczem.',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Omega-3 (wysoka dawka)',
-    'longevity.item.2.note': 'EPA+DHA minimum 2 g.',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'Witamina K2 (MK-7)',
-    'longevity.item.3.note': 'D3 i K2 razem dla gospodarki wapniowej.',
-    'longevity.item.4.detail': '100–200 mg',
-    'longevity.item.4.name': 'CoQ10 (ubichinol)',
-    'longevity.item.4.note':
-        'Postać ubichinolu jest lepsza w wieku co najmniej 40 lat.',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'longevity.rationale':
-        'NMN: prekursor NAD+ (spada z wiekiem). Resweratrol: aktywator sirtuin. CoQ10: zdrowie mitochondriów. Książka „Lifespan” Sinclaira i protokół Blueprint Bryana Johnsona.',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'Zestaw na długowieczność',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'longevity.subtitle': 'Tego szablonu nie ma już na liście',
+    'longevity.title': 'Usunięty szablon',
     'loving_kindness.citation.0.finding':
         '24 badania (n=1759): praktyka życzliwości umiarkowanie zwiększa pozytywne emocje.',
     'loving_kindness.description':
@@ -26369,32 +24001,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'luteal_hrv_rest.subtitle':
         'Regeneracja uwzględniająca cykl · urządzenie do noszenia',
     'luteal_hrv_rest.title': 'Odpoczynek w fazie lutealnej według HRV',
-    'magnesium.citation.0.finding':
-        '3 RCT, 151 starszych osób: zasypianie krótsze o około 17 min, ale dowody niskiej lub bardzo niskiej jakości; literatura jest „niewystarczająca”.',
-    'magnesium.citation.1.finding':
-        '11 RCT, 735 osób: w populacji ogólnej i starszej istotna korzyść dla skurczów mięśni jest „mało prawdopodobna”.',
-    'magnesium.citation.2.finding':
-        'Podwójnie zaślepione RCT: tlenek magnezu dawał odpowiedź u 70,6% osób z przewlekłymi zaparciami (placebo 25%).',
-    'magnesium.citation.3.finding':
-        'Górny limit (UL) magnezu z suplementów to 350 mg/dzień; ryzyko toksyczności w niewydolności nerek.',
     'magnesium.description':
-        'Magnez daje umiarkowaną korzyść w pewnych sytuacjach, nie jest „cudem”. Najbardziej spójna korzyść dotyczy zaparć (tlenek). Niewielka korzyść dla zasypiania (około 17 min, niska jakość). Istotna korzyść dla skurczów jest mało prawdopodobna. Postać ma znaczenie: cytrynian i glicynian wchłaniają się lepiej niż tlenek.',
-    'magnesium.duration': 'Według wskazania',
-    'magnesium.evidence.caveat':
-        'Korzyść jest zależna od wskazania (najspójniejsza przy zaparciach); dla snu i skurczów dowody są słabe lub mieszane. Nie jest ogólnym „eliksirem zdrowia” bez diagnozy — należy ocenić poziom i uzasadnienie. Postać ma znaczenie: tlenek słabo się wchłania (stąd działanie przeczyszczające), cytrynian i glicynian lepiej.',
-    'magnesium.evidence.safety':
-        'Górny limit suplementu to 350 mg magnezu elementarnego dziennie (bez magnezu z żywności). Najczęstsze działanie niepożądane to biegunka. W NIEWYDOLNOŚCI NEREK lub przewlekłej chorobie nerek gromadzi się → zagrażająca życiu hipermagnezemia (niskie ciśnienie, osłabienie mięśni, depresja oddechowa, zatrzymanie serca); ta grupa NIE powinna go używać bez nadzoru lekarza. Zachowaj co najmniej 2 godziny odstępu od antybiotyków (tetracykliny, chinolony), bisfosfonianów i leków na tarczycę.',
-    'magnesium.item.0.detail': 'Tlenek słabo się wchłania',
-    'magnesium.item.0.name': 'Postać: cytrynian lub glicynian',
-    'magnesium.item.1.detail': 'Nie przekraczaj',
-    'magnesium.item.1.name': 'UL suplementu 350 mg/dzień',
-    'magnesium.item.2.detail': 'Nadzór lekarza niezbędny',
-    'magnesium.item.2.name': 'Nie stosuj w chorobie nerek',
-    'magnesium.item.2.note': 'Ryzyko hipermagnezemii.',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+    'magnesium.duration': 'Według własnego planu',
+    'magnesium.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'magnesium.item.0.name': 'Magnez',
+    'magnesium.item.1.detail': 'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'magnesium.item.1.name': 'Zapytaj lekarza lub farmaceutę',
+    'magnesium.item.1.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'magnesium.rationale':
-        'W zaparciach tlenek magnezu wyraźnie przewyższa placebo (odpowiedź około 71% wobec 25%). Sen: w metaanalizie zasypianie skróciło się o około 17 min, ale dowody są niskiej jakości. Skurcze: Cochrane stwierdza, że „istotna korzyść jest mało prawdopodobna”. W profilaktyce migreny „prawdopodobnie skuteczny” (stopień C).',
-    'magnesium.subtitle': 'Zaparcia/sen · dowody mieszane do umiarkowanych',
-    'magnesium.title': 'Suplementacja magnezu',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'magnesium.subtitle': 'Dla tego, co już przyjmujesz',
+    'magnesium.title': 'Zapis magnezu',
     'maintain_diet.citation.0.finding':
         '49 RCT: około 1,6 g/kg białka wystarcza dla mięśni i siły; powyżej brak dodatkowej korzyści.',
     'maintain_diet.description':
@@ -26444,25 +24063,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Badanie PREDIMED (n=7447): spadek liczby zawałów o 30%. Lancet 2021: ryzyko choroby Alzheimera niższe o 33%. Najsilniejsze dowody kliniczne wśród diet długowieczności.',
     'mediterranean.subtitle': 'Poparta klinicznie · serce i długowieczność',
     'mediterranean.title': 'Dieta śródziemnomorska',
-    'menstrual_iron.citation.0.finding':
-        'Metaanaliza 22 RCT: suplementacja żelaza istotnie poprawiała VO2max i wydolność przy wysiłku submaksymalnym u kobiet w wieku rozrodczym (najbardziej przy niedoborze żelaza).',
     'menstrual_iron.description':
-        'Raz w roku zbadaj ferrytynę w surowicy. Jeśli dotyczy Cię sportowy próg ferrytyny <30 ng/mL (ogólny kliniczny próg WHO to 15 ng/mL), rozważ suplementację pod nadzorem lekarza. Przyjmuj z witaminą C, z dala od kawy i herbaty.',
-    'menstrual_iron.duration': 'Coroczna kontrola',
-    'menstrual_iron.evidence.caveat':
-        'Próg ferrytyny <30 ng/mL pochodzi z populacji sportowców; ogólny kliniczny próg WHO to 15 ng/mL. Bez diagnozy i zgody klinicysty duża dawka (≥100 mg żelaza elementarnego; UL 45 mg) nie jest bezpieczna.',
-    'menstrual_iron.evidence.safety':
-        'Przy historii hemochromatozy lub hemoglobinopatii BEZWZGLĘDNIE nie stosuj — samodzielnie dawkowane duże ilości żelaza mogą maskować lub nasilać hemochromatozę. Zgoda lekarza jest niezbędna dla każdego suplementu żelaza.',
-    'menstrual_iron.item.0.detail': 'Pomiar w badaniu krwi',
-    'menstrual_iron.item.0.name': 'Ferrytyna co rok',
-    'menstrual_iron.item.1.detail': 'Z witaminą C, z dala od herbaty i kawy',
-    'menstrual_iron.item.1.name': 'Popraw wchłanianie',
-    'menstrual_iron.item.2.detail': 'Dostosuj dawkę do wyniku badania krwi',
-    'menstrual_iron.item.2.name': 'Nadzór lekarza',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'menstrual_iron.rationale':
-        'Niedobór żelaza obniża wydolność tlenową i energię u kobiet w wieku rozrodczym; suplementacja najbardziej pomaga kobietom z niedoborem.',
-    'menstrual_iron.subtitle': 'Obserwuj ferrytynę · energia i sprawność',
-    'menstrual_iron.title': 'Śledzenie żelaza przy miesiączkowaniu',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'menstrual_iron.subtitle': 'Tego szablonu nie ma już na liście',
+    'menstrual_iron.title': 'Usunięty szablon',
     'mict_cardio.citation.0.finding':
         '25 badań: MICT i HIIT podobnie wpływają na jakość życia i zdrowie psychiczne; w obu przestrzeganie programu wynosiło co najmniej 70%.',
     'mict_cardio.citation.1.finding':
@@ -26604,34 +24210,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Intensywne rutyny, takie jak Miracle Morning, porzuca około 80% osób po 2 tygodniach. Ta rutyna trwa najwyżej 60 minut, da się ją utrzymać i obejmuje główne korzyści.',
     'morning_routine_60.subtitle': 'Praktycznie · do utrzymania',
     'morning_routine_60.title': 'Poranna rutyna — minimum w 60 min',
-    'morning_stack.citation.0.finding':
-        '23 RCT (487 osób): 3–5 g kreatyny dziennie i trening oporowy zwiększały siłę górnej części ciała o około +4,4 kg, a dolnej o około +11,4 kg (bez potrzeby fazy ładowania).',
     'morning_stack.description':
-        'Witamina D, kompleks witamin B, kreatyna, opcjonalnie różeniec górski. Przyjmuj przed kawą lub z kawą.',
-    'morning_stack.duration': 'Na bieżąco',
-    'morning_stack.evidence.caveat':
-        'Składnikiem tego zestawu o najsilniejszych dowodach jest kreatyna; dowody dla pozostałych (kompleks B, różeniec) są słabsze. Dane dotyczące kobiet są ograniczone (2 badania, 40 kobiet) — efekt u kobiet jest niepewny. Zatrzymanie 0,5–1 kg wody w pierwszych tygodniach jest normalne.',
-    'morning_stack.evidence.safety':
-        'Nie stosuj w przewlekłej chorobie lub niewydolności nerek bez konsultacji z lekarzem. Kreatyna może podnosić kreatyninę w surowicy — jest to artefakt laboratoryjny, a nie rzeczywiste uszkodzenie nerek.',
-    'morning_stack.item.0.detail': '4000 IU',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+    'morning_stack.duration': 'Według własnego planu',
+    'morning_stack.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'morning_stack.item.0.name': 'Witamina D3',
-    'morning_stack.item.0.note': 'Z tłuszczem w śniadaniu.',
-    'morning_stack.item.1.detail': '1 kapsułka',
+    'morning_stack.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'morning_stack.item.1.name': 'Kompleks witamin B',
-    'morning_stack.item.1.note':
-        'Z naciskiem na B12, B6 i foliany. Preferowane postacie metylowane.',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'morning_stack.item.2.name': 'Monohydrat kreatyny',
-    'morning_stack.item.2.note':
-        'Wymieszaj z mlekiem lub wodą. Faza ładowania nie jest potrzebna.',
-    'morning_stack.item.3.detail': '200–400 mg',
-    'morning_stack.item.3.name': 'Różeniec górski (opcjonalnie)',
-    'morning_stack.item.3.note':
-        'Adaptogen. Stres + skupienie. Skuteczniejszy na czczo.',
+    'morning_stack.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'morning_stack.item.3.name': 'Różeniec górski',
+    'morning_stack.item.4.detail':
+        'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'morning_stack.item.4.name': 'Zapytaj lekarza lub farmaceutę',
+    'morning_stack.item.4.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'morning_stack.rationale':
-        'Witaminy B są kofaktorami metabolizmu energetycznego. Przyjmowanie rano jest najwydajniejsze (nie na sen w nocy). Działanie kreatyny jest takie samo rano i wieczorem, lecz rano łatwo włączyć ją do rutyny.',
-    'morning_stack.subtitle': '1 godzinę po przebudzeniu',
-    'morning_stack.title': 'Poranny zestaw — energia i skupienie',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'morning_stack.subtitle': 'Dla tego, co już przyjmujesz',
+    'morning_stack.title': 'Moje poranne suplementy',
     'morning_sunlight.citation.0.finding':
         'Jasne światło rano zwiększało odpowiedź kortyzolową po przebudzeniu o ponad 50%; popołudniowe światło o tej samej intensywności nie miało efektu.',
     'morning_sunlight.citation.1.finding':
@@ -26689,32 +24287,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Metodę opracował Andy Grove (Intel), a John Doerr wprowadził ją do Google. Obecnie to standard w firmach technologicznych. Równowaga wizji i pomiaru. Można ją też zastosować w życiu osobistym.',
     'okr.subtitle': 'Google · John Doerr · cykl 3-miesięczny',
     'okr.title': 'OKR (cele i kluczowe rezultaty)',
-    'omega3.citation.0.finding':
-        '90 RCT, 72 598 osób: omega-3 obniżają trójglicerydy zależnie od dawki (>2 g/dzień istotnie); DHA ma tendencję do podnoszenia LDL.',
-    'omega3.citation.1.finding':
-        'U pacjentów wysokiego ryzyka i z wysokimi TG 4 g czystego EPA dziennie zmniejszało duże zdarzenia sercowo-naczyniowe o 25% — lecz placebo z oleju mineralnego jest dyskutowane.',
-    'omega3.citation.2.finding':
-        'Duża dawka EPA+DHA (4 g/dzień) nie dała korzyści dla zdarzeń sercowo-naczyniowych (wynik neutralny); ryzyko AF wzrosło.',
-    'omega3.citation.3.finding':
-        'Omega-3 zwiększają ryzyko migotania przedsionków; przy dużych dawkach (>1 g/dzień) wzrost około 49%.',
     'omega3.description':
-        'Omega-3 silnie i zależnie od dawki obniżają trójglicerydy (>2 g/dzień istotnie, 4 g/dzień około 20–30%). Dowody ogólnej ochrony sercowo-naczyniowej są jednak mieszane (REDUCE-IT pozytywne, lecz placebo dyskutowane; STRENGTH/VITAL neutralne). Bez wysokich trójglicerydów dla większości osób lepsze są 2 porcje tłustych ryb tygodniowo.',
-    'omega3.duration': 'Na bieżąco',
-    'omega3.evidence.caveat':
-        'Dowody ostro dzielą się według wyniku: SILNE dla obniżania trójglicerydów (metaanaliza), SPRZECZNE dla ogólnej ochrony sercowo-naczyniowej, opartej głównie na jednym dyskutowanym badaniu (REDUCE-IT). Czysty EPA na receptę (ikozapent etylowy) ≠ kapsułka oleju rybiego ze sklepu. Większość korzyści występuje przy dużych dawkach, lecz ryzyka (AF, krwawienie) też wtedy rosną.',
-    'omega3.evidence.safety':
-        'W suplementacji bez recepty ≤1–2 g EPA+DHA dziennie jest zwykle rozsądne; 3–4 g/dzień tylko pod nadzorem lekarza. Ostrożność lub unikanie: historia migotania przedsionków (duża dawka około 1,5× ryzyko AF), leki rozrzedzające krew (warfaryna, DOAC, aspiryna) lub okres przed operacją (krwawienie — zalecane odstawienie około 7 dni wcześniej), wysokie LDL (produkty z przewagą DHA mogą nieco podnieść LDL), alergia na ryby. Wybierz produkt niezależnie przebadany pod kątem czystości i świeżości; zjełczały olej rybi działa prooksydacyjnie.',
-    'omega3.item.0.detail': 'Duże dawki z lekarzem',
-    'omega3.item.0.name': 'Bez recepty ≤1–2 g/dzień EPA+DHA',
-    'omega3.item.1.detail': 'Odstaw około 7 dni przed operacją',
-    'omega3.item.1.name': 'Ostrożność przy AF i lekach rozrzedzających krew',
-    'omega3.item.2.detail': 'Przebadany przez niezależny podmiot',
-    'omega3.item.2.name': 'Produkt dobrej jakości',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+    'omega3.duration': 'Według własnego planu',
+    'omega3.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'omega3.item.0.name': 'Omega-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'omega3.item.1.name': 'Zapytaj lekarza lub farmaceutę',
+    'omega3.item.1.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'omega3.rationale':
-        'Obniżanie trójglicerydów to korzyść o najpewniejszych dowodach (metaanaliza 90 RCT). Ogólna ochrona sercowo-naczyniowa jest sprzeczna: duża dawka czystego EPA (REDUCE-IT) dawała spadek o 25%, ale placebo z oleju mineralnego mogło zawyżyć korzyść; EPA+DHA (STRENGTH/VITAL) było neutralne.',
-    'omega3.subtitle':
-        'Silne dowody dla trójglicerydów · mieszane dla ogólnego zdrowia sercowo-naczyniowego',
-    'omega3.title': 'Omega-3 (EPA+DHA)',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'omega3.subtitle': 'Dla tego, co już przyjmujesz',
+    'omega3.title': 'Zapis omega-3',
     'pay_yourself_first.citation.0.finding':
         '„Save More Tomorrow”: automatyczne stopniowe zwiększanie podniosło średnią stopę oszczędzania z 3,5% do 13,6% w ciągu 40 miesięcy.',
     'pay_yourself_first.citation.1.finding':
@@ -26788,90 +24373,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'Ochrona mięśni i kości · 2–3×/tydzień',
     'perimenopause_resistance.title': 'Trening oporowy w perimenopauzie',
-    'period_ginger.citation.0.finding':
-        'Metaanaliza (4 RCT): 750–2000 mg imbiru w proszku dziennie przez pierwsze 3–4 dni cyklu istotnie obniżało ocenę bólu (RR −1,85; 95% CI −2,87, −0,84).',
     'period_ginger.description':
-        'Przy bolesnych miesiączkach: przez pierwsze 3–4 dni krwawienia (opcjonalnie od 1–2 dni wcześniej) przyjmuj 750–2000 mg imbiru w proszku dziennie w podzielonych dawkach (np. 250–500 mg ×3). Oznacz jako nawyk suplementacyjny uruchamiany tylko w bolesnych cyklach.',
-    'period_ginger.duration': 'Pierwsze 3–4 dni miesiączki',
-    'period_ginger.evidence.caveat':
-        'Badania są małe i przeważnie z Iranu; efekt może różnić się między niestandaryzowanymi preparatami imbiru. Efekt umiarkowany, możliwe pozycjonowanie jako alternatywy dla NLPZ, ale bez gwarancji.',
-    'period_ginger.evidence.safety':
-        'Duże dawki imbiru mogą powodować dolegliwości żołądkowe i interakcje z lekami rozrzedzającymi krew (warfaryna itd.); przy zaburzeniach krwawienia, przed operacją lub podczas antykoagulacji skonsultuj się z lekarzem. Unikaj dużych dawek w ciąży. Silny lub postępujący ból miesiączkowy wymaga oceny ginekologicznej.',
-    'period_ginger.item.0.detail': 'Dawka podzielona (250–500 mg ×3)',
-    'period_ginger.item.0.name': '750–2000 mg/dzień',
-    'period_ginger.item.1.detail': 'Opcjonalnie zacznij 1–2 dni wcześniej',
-    'period_ginger.item.1.name': 'Pierwsze 3–4 dni',
-    'period_ginger.item.2.detail': 'Nawyk uruchamiany warunkowo',
-    'period_ginger.item.2.name': 'Tylko w bolesnym cyklu',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'period_ginger.rationale':
-        'Metaanaliza (4 RCT kontrolowane placebo): 750–2000 mg imbiru w proszku dziennie przez pierwsze 3–4 dni cyklu istotnie obniżało ocenę bólu. Mechanizm to hamowanie prostaglandyn i leukotrienów (COX); w części badań skuteczność podobna do ibuprofenu lub kwasu mefenamowego.',
-    'period_ginger.subtitle': 'Pierwsze 3–4 dni · 750–2000 mg',
-    'period_ginger.title': 'Imbir na bolesne miesiączkowanie',
-    'period_heat_therapy.citation.0.finding':
-        'Metaanaliza 6 RCT: ciepło ograniczało ból miesiączkowy w porównaniu z placebo i lekami przeciwbólowymi.',
-    'period_heat_therapy.citation.1.finding':
-        'Stałe miejscowe ciepło o niskiej intensywności (około 12 godz./dzień) było tak skuteczne jak 400 mg ibuprofenu w pierwotnym bolesnym miesiączkowaniu.',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'period_ginger.subtitle': 'Tego szablonu nie ma już na liście',
+    'period_ginger.title': 'Usunięty szablon',
     'period_heat_therapy.description':
-        'W dni bólu miesiączkowego stosuj miejscowe ciepło około 40°C na podbrzusze/dolne plecy: termofor, okład lub poduszkę grzewczą przez 8–12 godzin dziennie, zwłaszcza w pierwszych 1–2 dniach największego bólu. Śledź to jako nawyk związany z cyklem.',
-    'period_heat_therapy.duration': 'Dni miesiączki',
-    'period_heat_therapy.evidence.caveat':
-        'Liczba badań w metaanalizie jest mała, jakość zróżnicowana; efekt jest zwykle krótkotrwały (podczas stosowania).',
-    'period_heat_therapy.evidence.safety':
-        'Aby zapobiec oparzeniu, umieść źródło ciepła na cienkiej tkaninie, nie bezpośrednio na skórze, i nie zostawiaj wysokiej temperatury podczas snu. Jeśli co miesiąc ból jest zbyt silny, by łagodziło go ciepło/leki, albo występuje ból miednicy poza miesiączką, nieprawidłowe krwawienie lub nowy silny ból, zgłoś się do lekarza/ginekologa w celu oceny wtórnych przyczyn (np. endometriozy).',
-    'period_heat_therapy.item.0.detail':
-        'Podbrzusze/dolne plecy, przez cienką tkaninę',
-    'period_heat_therapy.item.0.name': 'Miejscowe ciepło około 40°C',
-    'period_heat_therapy.item.1.detail': 'Gdy ból jest najsilniejszy',
-    'period_heat_therapy.item.1.name': 'Priorytet pierwszych 1–2 dni',
-    'period_heat_therapy.item.2.detail': 'Oznacz bolesne dni',
-    'period_heat_therapy.item.2.name': 'Połącz z cyklem',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'period_heat_therapy.rationale':
-        'Miejscowe ciepło istotnie ogranicza ból pierwotnego bolesnego miesiączkowania wobec placebo; w RCT działało tak silnie jak ibuprofen i lepiej niż paracetamol. Niefarmakologiczna samoopieka z bardzo małymi działaniami niepożądanymi.',
-    'period_heat_therapy.subtitle':
-        'Bolesne miesiączkowanie · skuteczność jak ibuprofen',
-    'period_heat_therapy.title': 'Miejscowe ciepło na ból miesiączkowy',
-    'period_omega3.citation.0.finding':
-        'Przegląd 12 badań (n=881): omega-3 zmniejszały ból (d Cohena −1,02); spadek w 86% badań mierzących użycie leków przeciwbólowych.',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'period_heat_therapy.subtitle': 'Tego szablonu nie ma już na liście',
+    'period_heat_therapy.title': 'Usunięty szablon',
     'period_omega3.description':
-        'Długoterminowe podejście przeciwzapalne: przez 2–3 miesiące dieta bogata w omega-3 (EPA+DHA) lub olej rybi (w badaniach 300–1800 mg/dzień długołańcuchowych omega-3). Powiąż z ciągłym tygodniowym nawykiem żywienia, a nie cyklem; śledź wpływ w miesięcznym dzienniku bólu i leków przeciwbólowych.',
-    'period_omega3.duration': '2–3 miesiące (na bieżąco)',
-    'period_omega3.evidence.caveat':
-        'Większość badań ma „neutralną” jakość, a część to niekontrolowane porównania przed–po bez placebo; wielkość efektu może być zawyżona. Efekt oczekiwany po tygodniach lub miesiącach, nie dniach; nie nadaje się do ostrego bólu.',
-    'period_omega3.evidence.safety':
-        'Duże dawki oleju rybiego mogą wydłużać czas krwawienia i wchodzić w interakcje z antykoagulantami; przy zaburzeniach krwawienia, przed operacją lub przy lekach rozrzedzających krew skonsultuj się z lekarzem. Silny, postępujący lub nowy ból miesiączkowy wymaga oceny ginekologicznej pod kątem przyczyn wtórnych.',
-    'period_omega3.item.0.detail': 'Olej rybi lub tłuste ryby',
-    'period_omega3.item.0.name': '300–1800 mg/dzień EPA+DHA',
-    'period_omega3.item.1.detail': 'Powiąż z tygodniową dietą, nie cyklem',
-    'period_omega3.item.1.name': 'Nieprzerwanie przez 2–3 miesiące',
-    'period_omega3.item.1.note':
-        'Efekt pojawia się w tygodniach lub miesiącach; nie do ostrego bólu.',
-    'period_omega3.item.2.detail': 'Śledź ból i leki przeciwbólowe',
-    'period_omega3.item.2.name': 'Dziennik miesięczny',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'period_omega3.rationale':
-        'Metaanaliza (12 badań, n=881): 2–3 miesiące omega-3 zmniejszały ból miesiączkowy (d=−1,02) i zapotrzebowanie na leki przeciwbólowe w 86% badań. Mechanizm to przeciwzapalna równowaga eikozanoidów. UCZCIWA uwaga: 83% badań ma „neutralną” jakość; efekt może być zawyżony.',
-    'period_omega3.subtitle': 'Działanie przeciwzapalne · 2–3 miesiące',
-    'period_omega3.title': 'Omega-3 na bolesne miesiączkowanie',
-    'period_zinc.citation.0.finding':
-        'Metaanaliza 6 RCT, n=739: cynk istotnie zmniejszał ból (g Hedgesa −1,54; 95% CI −2,27, −0,81). ≥8 tygodni daje więcej korzyści.',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'period_omega3.subtitle': 'Tego szablonu nie ma już na liście',
+    'period_omega3.title': 'Usunięty szablon',
     'period_zinc.description':
-        'Przy bolesnych miesiączkach alternatywny lub dodatkowy suplement: około 7–50 mg cynku elementarnego dziennie (np. glukonian cynku) przez co najmniej 8 tygodni, najlepiej regularnie przed miesiączką i w jej pierwszych dniach. Śledź efekt przez ocenę bólu w cyklu.',
-    'period_zinc.duration': '≥8 tygodni',
-    'period_zinc.evidence.caveat':
-        'Istnieje sygnał błędu publikacyjnego (asymetryczny wykres lejkowy), a efekt może być zawyżony; badania są głównie małe. Dowody mniej ugruntowane niż dla imbiru — rozważ jako opcję drugorzędną.',
-    'period_zinc.evidence.safety':
-        'Długotrwałe duże dawki cynku (>40 mg/dzień) mogą prowadzić do niedoboru miedzi i osłabienia odporności; górny bezpieczny limit to zwykle 40 mg cynku elementarnego dziennie. Przed stałym stosowaniem dużych dawek skonsultuj się z lekarzem. Silny ból miesiączkowy wymaga oceny ginekologicznej.',
-    'period_zinc.item.0.detail': 'Np. glukonian cynku',
-    'period_zinc.item.0.name': 'Około 7–50 mg cynku elementarnego',
-    'period_zinc.item.1.detail': 'Przed miesiączką i w pierwszych dniach',
-    'period_zinc.item.1.name': 'Regularnie przez ≥8 tygodni',
-    'period_zinc.item.1.note':
-        'Efekt jest kumulacyjny; nie oczekuj go w jednym cyklu.',
-    'period_zinc.item.2.detail': 'Nie przekraczaj (niedobór miedzi)',
-    'period_zinc.item.2.name': 'UL 40 mg/dzień',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'period_zinc.rationale':
-        'Metaanaliza (6 RCT, n=739): cynk istotnie zmniejszał ból; nawet małe dawki (około 7 mg/dzień) mogą działać, a co najmniej 8 tygodni daje lepszy wynik. Dowody mniej ugruntowane niż dla imbiru — opcja drugorzędna.',
-    'period_zinc.subtitle': 'Druga opcja · ≥8 tygodni',
-    'period_zinc.title': 'Cynk na bolesne miesiączkowanie',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'period_zinc.subtitle': 'Tego szablonu nie ma już na liście',
+    'period_zinc.title': 'Usunięty szablon',
     'physiological_sigh.citation.0.finding':
         '5 min dziennie „cyklicznych westchnień” (fizjologiczne westchnienie) poprawiało nastrój i spokój bardziej niż medytacja uważności (RCT, n=114).',
     'physiological_sigh.description':
@@ -26896,20 +24421,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 badań (2,23 mln osób): ZDROWA dieta roślinna obniżała ryzyko cukrzycy typu 2 o 21%, chorób sercowo-naczyniowych o 15%, a śmiertelność o 16%.',
     'plant_based.description':
-        'Brak lub minimum białka zwierzęcego. Główne źródła białka: rośliny strączkowe, tofu, tempeh, seitan i orzechy. Suplementy B12, D3 i omega-3 obowiązkowe.',
+        'Brak lub minimum białka zwierzęcego. Główne źródła białka: rośliny strączkowe, tofu, tempeh, seitan i orzechy. Zapytaj lekarza o B12, D3 i omega-3.',
     'plant_based.duration': 'Styl życia',
     'plant_based.evidence.caveat':
         'Korzyść dotyczy „zdrowego” wzorca roślinnego; przetworzone produkty wegańskie jej nie zapewniają. Dowody są obserwacyjne (ryzyko czynników zakłócających).',
     'plant_based.evidence.safety':
-        'B12, witaminę D, omega-3, żelazo i cynk należy monitorować lub suplementować. W przewlekłej chorobie nerek produkty bogate w potas niosą ryzyko hiperkaliemii (zaplanowane spożycie, nadzór lekarza).',
+        'Zapytaj lekarza o B12, witaminę D, omega-3, żelazo i cynk. W przewlekłej chorobie nerek produkty bogate w potas niosą ryzyko hiperkaliemii (zaplanowane spożycie, nadzór lekarza).',
     'plant_based.item.0.detail': 'Soczewica, ciecierzyca, tofu, tempeh, seitan',
     'plant_based.item.0.name': 'Białko',
     'plant_based.item.1.detail': 'Pełne ziarna, komosa ryżowa, bataty',
     'plant_based.item.1.name': 'Węglowodany',
     'plant_based.item.2.detail': 'Awokado, oliwa, orzechy włoskie',
     'plant_based.item.2.name': 'Tłuszcz',
-    'plant_based.item.3.detail': 'B12 1000 mcg, D3 2000 IU, omega-3 z alg',
-    'plant_based.item.3.name': 'Obowiązkowe suplementy',
+    'plant_based.item.3.detail': 'B12, D3, omega-3',
+    'plant_based.item.3.name': 'Zapytaj lekarza lub farmaceutę',
     'plant_based.item.4.detail': 'Żelazo, cynk, wapń, jod',
     'plant_based.item.4.name': 'Kontroluj',
     'plant_based.rationale':
@@ -26955,25 +24480,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Regularny wysiłek aerobowy zmniejsza ogólne obciążenie objawami PMS (psychicznymi, fizycznymi, behawioralnymi) wobec grup kontrolnych. UCZCIWA uwaga: większość badań ma duże ryzyko błędu i jest niejednorodna, więc efekt może być zawyżony — nadal jest to interwencja niskiego ryzyka korzystna dla ogólnego zdrowia.',
     'pms_aerobic.subtitle': '3–5 dni w tygodniu · 30 min',
     'pms_aerobic.title': 'Ćwiczenia aerobowe na PMS',
-    'pms_calcium.citation.0.finding':
-        'Podwójnie zaślepione RCT z 466 kobietami: 1200 mg wapnia dziennie zmniejszało objawy o 48% w porównaniu z placebo w czterech czynnikach PMS.',
     'pms_calcium.description':
-        'Jeśli masz objawy PMS w fazie lutealnej i nie dostarczasz dość wapnia z dietą, przyjmuj 1000–1200 mg węglanu wapnia dziennie (dawka podzielona: 600 mg × 2) przez co najmniej 3 cykle. Najpierw zwiększ wapń w diecie.',
-    'pms_calcium.duration': 'Co najmniej 3 cykle',
-    'pms_calcium.evidence.caveat':
-        'Podstawą są osoby z umiarkowanym lub ciężkim PMS; przy łagodnych objawach efekt może być mniejszy. Należy uwzględnić ryzyko sercowo-naczyniowe (Bolland 2010, dyskutowane) i kamieni nerkowych (około 17%) suplementacji wapnia.',
-    'pms_calcium.evidence.safety':
-        'Przy hiperkalcemii, historii kamicy nerkowej, nadczynności przytarczyc lub chorobie sercowo-naczyniowej bądź jej czynnikach ryzyka skonsultuj się z lekarzem przed użyciem. Ostrożność przy diuretykach tiazydowych.',
-    'pms_calcium.item.0.detail': 'Zwiększ przez nabiał i zielone warzywa',
-    'pms_calcium.item.0.name': 'Najpierw dieta',
-    'pms_calcium.item.1.detail': '600 mg × 2 (łącznie 1000–1200)',
-    'pms_calcium.item.1.name': 'Dawka podzielona',
-    'pms_calcium.item.2.detail': 'Efekt jest kumulacyjny',
-    'pms_calcium.item.2.name': 'Co najmniej 3 cykle',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'pms_calcium.rationale':
-        'Wapń jest jedną z nielicznych interwencji wykazujących spójny pozytywny wpływ na psychiczne i fizyczne objawy PMS.',
-    'pms_calcium.subtitle': 'Faza lutealna · ograniczenie objawów',
-    'pms_calcium.title': 'Wapń na PMS',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'pms_calcium.subtitle': 'Tego szablonu nie ma już na liście',
+    'pms_calcium.title': 'Usunięty szablon',
     'ppl_3day.citation.0.finding':
         '22 badania: zwiększenie częstotliwości treningów dawało korzyść dla siły (ES 0,74→1,08).',
     'ppl_3day.description':
@@ -27020,74 +24532,46 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'W badaniach Schoenfelda i in. częstotliwość 2×/tydzień i odpowiednia objętość = najszybsza hipertrofia. Optymalne dla zaawansowanych, którzy dobrze zarządzają regeneracją.',
     'ppl_6day.subtitle': 'Poziom zaawansowany · maksymalny wzrost mięśni',
     'ppl_6day.title': 'PPL 6 dni — hipertrofia',
-    'pre_workout.citation.0.finding':
-        '23 RCT: codzienne 3–5 g kreatyny (pora bez znaczenia) istotnie zwiększało przyrost siły przy treningu oporowym.',
     'pre_workout.description':
-        'Kofeina, beta-alanina, jabłczan cytruliny. Połączenie zatwierdzone przez ISSN dla siły, wytrzymałości i pompy mięśniowej.',
-    'pre_workout.duration': 'Dni treningowe',
-    'pre_workout.evidence.caveat':
-        'Dowody tej karty dotyczą najsilniejszego składnika, kreatyny; kofeinę, beta-alaninę i cytrulinę należy ocenić osobno. Przyjmowanie kreatyny przed lub po treningu nie robi różnicy; liczy się codzienna regularność.',
-    'pre_workout.evidence.safety':
-        'W przewlekłej chorobie nerek skonsultuj się z lekarzem. Ze względu na kofeinę do wieczornych treningów wybierz małą dawkę lub wariant bez kofeiny (dla ochrony snu).',
-    'pre_workout.item.0.detail': '200–400 mg',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+    'pre_workout.duration': 'Według własnego planu',
+    'pre_workout.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'pre_workout.item.0.name': 'Kofeina',
-    'pre_workout.item.0.note':
-        '3–6 mg na kg masy ciała. Późny trening = mała dawka.',
-    'pre_workout.item.1.detail': '3–5 g',
+    'pre_workout.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'pre_workout.item.1.name': 'Beta-alanina',
-    'pre_workout.item.1.note':
-        'Mrowienie jest normalne (parestezje). 4 tygodnie ładowania.',
-    'pre_workout.item.2.detail': '6–8 g',
+    'pre_workout.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'pre_workout.item.2.name': 'Jabłczan cytruliny',
-    'pre_workout.item.2.note':
-        'Pompa + wytrzymałość. Nieskuteczny poniżej 6 g.',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'pre_workout.item.3.name': 'Kreatyna',
-    'pre_workout.item.3.note':
-        'Przed lub po treningu — bez różnicy. Ważna codzienność.',
+    'pre_workout.item.4.detail':
+        'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'pre_workout.item.4.name': 'Zapytaj lekarza lub farmaceutę',
+    'pre_workout.item.4.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'pre_workout.rationale':
-        'Kofeina: 3–6 mg/kg → siła +5–10%. Beta-alanina: zwiększa wydolność beztlenową. Cytrulina: synteza NO → przepływ krwi + pompa + wytrzymałość.',
-    'pre_workout.subtitle': '30–45 min wcześniej',
-    'pre_workout.title': 'Przed treningiem — sprawność',
-    'prebiotic_fiber.citation.0.finding':
-        'Przegląd 44 RCT: interwencje z błonnikiem konsekwentnie zwiększały Bifidobacterium; różnorodność alfa w większości badań nie zmieniała się istotnie.',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'pre_workout.subtitle': 'Dla tego, co już przyjmujesz',
+    'pre_workout.title': 'Moje suplementy w dni treningowe',
     'prebiotic_fiber.description':
-        'Przyjmuj 5–10 g błonnika prebiotycznego (inulina, FOS lub GOS) dziennie z żywności lub suplementu. Aby zmniejszyć jelitowe działania niepożądane, zacznij od 3–5 g/dzień i zwiększaj przez 2 tygodnie.',
-    'prebiotic_fiber.duration': 'Na bieżąco',
-    'prebiotic_fiber.evidence.caveat':
-        'Zwiększa Bifidobacterium i Lactobacillus, ale nie zwiększa niezawodnie ogólnej różnorodności alfa. Duże dawki FOS/GOS (≥16 g) wiązano z obawami o metabolizm glukozy; profile bez odpowiedzi są częste, a dane długoterminowe ograniczone.',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO jest zdecydowanym przeciwwskazaniem — fermentacja prebiotyków nasila przerost bakteryjny. Ostrożność w IBS (źródła low-FODMAP); przy >10 g/dzień wzdęcia i gazy są częste; unikaj dużych dawek w stanie przedcukrzycowym lub insulinooporności.',
-    'prebiotic_fiber.item.0.detail': 'Dla tolerancji jelitowej',
-    'prebiotic_fiber.item.0.name': 'Zacznij od 3–5 g',
-    'prebiotic_fiber.item.1.detail': 'Zwiększaj stopniowo',
-    'prebiotic_fiber.item.1.name': '5–10 g w ciągu 2 tygodni',
-    'prebiotic_fiber.item.2.detail': 'Cebula, czosnek, por, banan',
-    'prebiotic_fiber.item.2.name': 'Czerp również z żywności',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+    'prebiotic_fiber.duration': 'Według własnego planu',
+    'prebiotic_fiber.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'prebiotic_fiber.item.0.name': 'Błonnik prebiotyczny',
+    'prebiotic_fiber.item.1.detail':
+        'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'prebiotic_fiber.item.1.name': 'Zapytaj lekarza lub farmaceutę',
+    'prebiotic_fiber.item.1.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'prebiotic_fiber.rationale':
-        'Błonnik prebiotyczny selektywnie odżywia korzystne bakterie (Bifidobacterium, Lactobacillus), ale nie zwiększa niezawodnie ogólnej różnorodności mikrobiomu.',
-    'prebiotic_fiber.subtitle': 'Odżywiaj pożyteczne bakterie',
-    'prebiotic_fiber.title': 'Błonnik prebiotyczny (inulina/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        'Metaanaliza 23 RCT (n=1401): probiotyki zmniejszały objawy depresyjne (SMD −0,96; −0,64 po usunięciu badań o dużym ryzyku błędu); lęk −0,59.',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'prebiotic_fiber.subtitle': 'Dla tego, co już przyjmujesz',
+    'prebiotic_fiber.title': 'Zapis błonnika prebiotycznego',
     'probiotic_gut_brain.description':
-        'Wieloszczepowe probiotyki zawierające Lactobacillus i Bifidobacterium (≥10⁹ CFU/dzień), stosowane przez 4–8 tygodni JAKO DODATEK do standardowego leczenia, mogą dawać niewielką poprawę objawów depresji i lęku.',
-    'probiotic_gut_brain.duration': '4–8 tygodni',
-    'probiotic_gut_brain.evidence.caveat':
-        'Surowy efekt jest duży, lecz po korekcie błędów spada o około 33%; inne metaanalizy podają znacznie mniejszy efekt (d≈0,24). Duża heterogeniczność szczepów i dawek oraz błąd publikacyjny; dane obejmują tylko 4–8 tygodni. Probiotyki NIE są zatwierdzonym leczeniem zaburzeń psychicznych.',
-    'probiotic_gut_brain.evidence.safety':
-        'Osoby z obniżoną odpornością (przeszczep, chemioterapia, zaawansowane HIV, OIT) NIE powinny ich stosować — udokumentowano bakteriemię i fungemię od żywych probiotyków (CDC 2024). Ryzyko zapalenia wsierdzia przy strukturalnej chorobie serca; osoby przyjmujące leki psychiatryczne powinny uzyskać zgodę lekarza.',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'Wieloszczepowe',
-    'probiotic_gut_brain.item.1.detail': 'Wystarczająca dawka',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ CFU/dzień',
-    'probiotic_gut_brain.item.2.detail':
-        'JAKO DODATEK do standardowego leczenia',
-    'probiotic_gut_brain.item.2.name': '4–8 tygodni',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'probiotic_gut_brain.rationale':
-        'Metaanalizy wskazują, że probiotyki mogą zmniejszać objawy depresji i lęku; po korekcie błędów efekt jednak wyraźnie maleje — wsparcie, nie leczenie.',
-    'probiotic_gut_brain.subtitle': 'Nastrój · nie zastępuje leczenia',
-    'probiotic_gut_brain.title': 'Probiotyk — oś jelita–mózg',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'probiotic_gut_brain.subtitle': 'Tego szablonu nie ma już na liście',
+    'probiotic_gut_brain.title': 'Usunięty szablon',
     'savings_reminder.citation.0.finding':
         'Terenowe badania RCT w trzech krajach: przypomnienia zwiększały oszczędności; przypomnienie o konkretnym celu było około 2× skuteczniejsze niż ogólne.',
     'savings_reminder.citation.1.finding':
@@ -27273,34 +24757,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Krótkie przerwy na spacer po posiłku ograniczają wzrost glukozy i insuliny; efekt jest najwyraźniejszy przy ryzyku metabolicznym.',
     'sitting_breaks.subtitle': 'Co 30 min siedzenia · 2–5 min chodzenia',
     'sitting_breaks.title': 'Przerwa na ruch co 30 minut',
-    'sleep.citation.0.finding':
-        'Magnez (300–729 mg/dzień) daje pozytywne wyniki w większości badań snu i lęku; ≤100 mg jest niewystarczające.',
-    'sleep.citation.1.finding':
-        'Melatonina skracała zasypianie o około 7 min i wydłużała sen o około 8 min; nie wykryto uzależnienia.',
     'sleep.description':
-        'Magnez, glicyna, apigenina (rumianek), melatonina (krótkoterminowo). Zalecenia Matta Walkera („Why We Sleep”) i Hubermana.',
-    'sleep.duration': 'W razie potrzeby',
-    'sleep.evidence.caveat':
-        'Efekty są statystyczne, ale niewielkie; jakość dowodów niska lub umiarkowana. NISKA dawka melatoniny (0,3–1 mg) jest fizjologiczna — 5–10 mg w większości produktów NIE jest skuteczniejsze. Korzyść z magnezu jest bardziej prawdopodobna przy niedoborze w diecie.',
-    'sleep.evidence.safety':
-        'Magnez: przeciwwskazany w ciężkiej niewydolności nerek (eGFR<30); zachowaj 2 godziny odstępu od antybiotyków. Melatonina: nadzór lekarza w ciąży i u dzieci; ostrożność przy chorobach autoimmunologicznych i antykoagulantach.',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'Treonian magnezu',
-    'sleep.item.0.note': 'Przenika barierę krew–mózg. Funkcje poznawcze + sen.',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'Apigenina',
-    'sleep.item.1.note': 'Wyciąg z rumianku. Modulator GABA.',
-    'sleep.item.2.detail': '100–200 mg',
-    'sleep.item.2.name': 'L-teanina',
-    'sleep.item.2.note': 'Zmniejsza lęk, przyspiesza zasypianie.',
-    'sleep.item.3.detail': '0,3–1 mg (NISKA dawka)',
-    'sleep.item.3.name': 'Melatonina (opcjonalnie)',
-    'sleep.item.3.note':
-        'Większość produktów ma 5–10 mg, niepotrzebnie dużo. Tylko przy jet lagu.',
+        'Usunęliśmy ten szablon, ponieważ zawierał porady zdrowotne. Utworzone wcześniej rutyny pozostają bez zmian.',
     'sleep.rationale':
-        'Melatonina inicjuje sen, ale obniża jego jakość — tylko przy jet lagu. Połączenie magnezu, glicyny i apigeniny poprawia jakość snu bez porannego otępienia.',
-    'sleep.subtitle': 'Więcej snu głębokiego i REM',
-    'sleep.title': 'Zestaw optymalizacji snu',
+        'W razie pytań o zdrowie zapytaj lekarza lub farmaceutę.',
+    'sleep.subtitle': 'Tego szablonu nie ma już na liście',
+    'sleep.title': 'Usunięty szablon',
     'sleep_alcohol_link.citation.0.finding':
         'Metaanaliza 27 badań: nawet mała dawka alkoholu (około ≤3 porcje) istotnie skracała latencję i czas REM (zależność dawka–odpowiedź).',
     'sleep_alcohol_link.description':
@@ -27570,40 +25032,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Techniki oparte na uważności ograniczają głód; obserwowanie pragnienia bez oceniania, zamiast tłumienia go, ułatwia przeczekanie „fali”.',
     'urge_surfing.subtitle': 'Obserwuj pragnienie jak falę',
     'urge_surfing.title': 'Urge Surfing — świadomość głodu',
-    'vegan.citation.0.finding':
-        'Niedobór B12 jest częsty u wegan; dla profilaktyki lub leczenia zalecano 50–100 mcg dziennie albo 2000 mcg tygodniowo.',
     'vegan.description':
-        'Niezbędne suplementy zastępujące składniki pochodzenia zwierzęcego w diecie wegańskiej.',
-    'vegan.duration': 'Na bieżąco',
-    'vegan.evidence.caveat':
-        'U ścisłych wegan niedobór B12 jest rzeczywisty, nie hipotetyczny; uszkodzenie neurologiczne może rozwijać się bezobjawowo przez lata (podostre zwyrodnienie sznurowe). Cyjanokobalamina jest najbardziej stabilną i przebadaną postacią.',
-    'vegan.evidence.safety':
-        'KLUCZOWY dla bezpieczeństwa suplement wegan — nie należy go pomijać. W dziedzicznej neuropatii nerwu wzrokowego Lebera cyjanokobalamina jest przeciwwskazana → użyj hydroksykobalaminy.',
-    'vegan.item.0.detail': '1000 mcg/dzień',
+        'Ta lista pomaga notować suplementy, które już przyjmujesz. Nie jest zaleceniem; pomiń te, których nie przyjmujesz. Ilość wpisujesz samodzielnie.',
+    'vegan.duration': 'Według własnego planu',
+    'vegan.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'vegan.item.0.name': 'B12 (metylokobalamina)',
-    'vegan.item.0.note':
-        'NIEZBĘDNA. Niedobór powoduje uszkodzenia neurologiczne.',
-    'vegan.item.1.detail': '2000–4000 IU',
+    'vegan.item.1.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'vegan.item.1.name': 'D3 (z porostów)',
-    'vegan.item.1.note': 'Szukaj produktu oznaczonego jako wegański.',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'vegan.item.2.name': 'Omega-3 z alg',
-    'vegan.item.2.note': 'Zamiast oleju rybiego. Ta sama skuteczność.',
-    'vegan.item.3.detail': '18 mg (kobiety), 8 mg (mężczyźni)',
+    'vegan.item.3.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'vegan.item.3.name': 'Żelazo',
-    'vegan.item.3.note':
-        'Witamina C zwiększa wchłanianie. Herbata i kawa je zmniejszają.',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'vegan.item.4.name': 'Cynk',
-    'vegan.item.4.note': 'Kwas fitynowy w roślinach obniża wchłanianie.',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
     'vegan.item.5.name': 'Jod',
-    'vegan.item.5.note':
-        'Zdrowie tarczycy. Niezbędny, gdy nie używasz soli jodowanej.',
+    'vegan.item.6.detail': 'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'vegan.item.6.name': 'Zapytaj lekarza lub farmaceutę',
+    'vegan.item.6.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'vegan.rationale':
-        'EPIC-Oxford i inne badania: B12 występuje tylko w źródłach zwierzęcych, a jej niedobór jest neurologiczny. D3 (wegańska postać z porostów), omega-3 (algi), żelazo i cynk mają niską przyswajalność ze źródeł roślinnych.',
-    'vegan.subtitle': 'Zapobieganie niedoborom — kluczowe',
-    'vegan.title': 'Podstawowy zestaw wegański/wegetariański',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'vegan.subtitle': 'Dla tego, co już przyjmujesz',
+    'vegan.title': 'Moja wegańska/wegetariańska lista suplementów',
     'vipassana.citation.0.finding':
         '47 RCT: programy medytacji uważności dają umiarkowaną poprawę w lęku, depresji i bólu.',
     'vipassana.description':
@@ -27623,32 +25074,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Tradycyjna technika buddyzmu Theravada. Nauka podczas 10-dniowego odosobnienia, ale codzienna praktyka jest dla wszystkich. Rozwija równowagę — reaktywność spada, odporność rośnie.',
     'vipassana.subtitle': 'S.N. Goenka · 45 min × dwa razy dziennie',
     'vipassana.title': 'Vipassana — tradycyjna',
-    'vitamin_d3.citation.0.finding':
-        '25 871 dorosłych, 2000 IU/dzień przez około 5 lat: w populacji niedobranej pod kątem niedoboru nie zmniejszało nowotworów ani dużych zdarzeń sercowo-naczyniowych.',
-    'vitamin_d3.citation.1.finding':
-        'U dorosłych niedobranych pod kątem niedoboru D3 nie zmniejszała złamań ogółem ani biodra (HR dla biodra 1,01).',
-    'vitamin_d3.citation.2.finding':
-        'Wapń i D u starszych osób w placówkach opiekuńczych lub z niedoborem zmniejszały złamania biodra o około 16%; brak korzyści u osób mieszkających samodzielnie, a sama D wykazywała trend wzrostu upadków.',
-    'vitamin_d3.citation.3.finding':
-        'Tolerowany górny poziom (UL) dla dorosłych to 4000 IU/dzień; ≥50 000 IU/dzień przez tygodnie powoduje toksyczność i hiperkalcemię.',
     'vitamin_d3.description':
-        'Korzyść z witaminy D zależy od poziomu wyjściowego. Najbezpieczniej: najpierw zbadaj 25-OH-D we krwi; tylko przy niskim poziomie wyrównuj go rozsądną dawką docelową (800–2000 IU/dzień dla większości dorosłych) i kontroluj wynik. Idea „każdy powinien brać dużą dawkę” nie ma wsparcia w dowodach.',
-    'vitamin_d3.duration': 'Przy niedoborze, z kontrolą',
-    'vitamin_d3.evidence.caveat':
-        'Duże RCT (VITAL) prowadzono zwykle w populacjach BEZ NIEDOBORU; korzyść u osób z rzeczywistym niedoborem, ciemną skórą lub bez słońca może być niedoreprezentowana. Korzyść dla złamań dotyczyła głównie WAPNIA i starszych osób w placówkach. „Im więcej, tym lepiej” jest BŁĘDNE: bardzo duże dawki bolusowe ZWIĘKSZAŁY upadki i złamania w części badań.',
-    'vitamin_d3.evidence.safety':
-        'Górny limit to 4000 IU/dzień — nie przekraczaj go rutynowo; NIE przyjmuj megadawki (≥10 000 IU/dzień) bez zalecenia lekarza. Ostrożność: hiperkalcemia, nadczynność przytarczyc, sarkoidoza, chłoniak (nadwrażliwość), historia kamicy nerkowej (wapń i D zwiększały ryzyko o około 17%), interakcje z tiazydami i digoksyną. Objawy hiperkalcemii (silne pragnienie, nudności, zaparcia, osłabienie, splątanie) → odstaw i zgłoś się do lekarza. Najbezpieczniej: najpierw zbadaj 25-OH-D, wyrównuj tylko przy niskim poziomie.',
-    'vitamin_d3.item.0.detail': 'Poziom we krwi',
-    'vitamin_d3.item.0.name': 'Najpierw zbadaj 25-OH-D',
-    'vitamin_d3.item.0.note': 'Celowane działanie, nie duża dawka w ciemno.',
-    'vitamin_d3.item.1.detail': 'Dla większości dorosłych',
-    'vitamin_d3.item.1.name': 'Przy niedoborze 800–2000 IU/dzień',
-    'vitamin_d3.item.2.detail': 'Nie przekraczaj',
-    'vitamin_d3.item.2.name': 'UL 4000 IU/dzień',
+        'Ten szablon pomaga notować suplement, który już przyjmujesz. Nie jest zaleceniem, aby zacząć go przyjmować. Ilość wpisujesz samodzielnie.',
+    'vitamin_d3.duration': 'Według własnego planu',
+    'vitamin_d3.item.0.detail': 'Jeśli to przyjmujesz, wpisz własną ilość',
+    'vitamin_d3.item.0.name': 'Witamina D3',
+    'vitamin_d3.item.1.detail':
+        'Zanim zaczniesz, coś zmienisz lub przestaniesz',
+    'vitamin_d3.item.1.name': 'Zapytaj lekarza lub farmaceutę',
+    'vitamin_d3.item.1.note':
+        'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'vitamin_d3.rationale':
-        'U osób z rzeczywistym niedoborem (osoby starsze bez słońca) rozsądna dawka z wapniem obniża ryzyko złamań biodra i ogółem o około 16%. W ogólnej populacji bez niedoboru rutynowe duże dawki (VITAL, 2000 IU, 5 lat) nie dały korzyści dla nowotworów, układu sercowo-naczyniowego ani złamań.',
-    'vitamin_d3.subtitle': 'Najpierw badanie, wyrównanie przy niedoborze',
-    'vitamin_d3.title': 'Witamina D (D3) — celowana',
+        'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
+    'vitamin_d3.subtitle': 'Dla tego, co już przyjmujesz',
+    'vitamin_d3.title': 'Zapis witaminy D (D3)',
     'whole_life.citation.0.finding':
         'Wspiera koncepcję dobrostanu w wielu dziedzinach — ale nie dowodzi bezpośrednio zasadności „RÓWNOWAGI w 8 obszarach”.',
     'whole_life.citation.1.finding':
@@ -28690,33 +26129,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Why We Sleep (Walker): नीली रोशनी मेलाटोनिन 50% घटाती है। गर्म स्नान से त्वचा की रक्त वाहिकाएँ फैलती हैं → शरीर का अंदरूनी तापमान घटता है = नींद शुरू होती है। एक ही सोने का समय = स्थिर जैविक घड़ी।',
     'evening_routine_45.subtitle': 'Matt Walker के स्वस्थ नींद के तरीके',
     'evening_routine_45.title': 'शाम की दिनचर्या — नींद की तैयारी',
-    'evening_stack.citation.0.finding':
-        '15 RCT (n=873): अश्वगंधा ने बेचैनी (HAM-A −3.52), महसूस किया तनाव (PSS −4.88) और कॉर्टिसोल महत्वपूर्ण रूप से घटाए।',
-    'evening_stack.citation.1.finding':
-        'RCT (n=64, 60 दिन): 2×300 mg KSM-66 से तनाव और कॉर्टिसोल महत्वपूर्ण रूप से घटे।',
     'evening_stack.description':
-        'मैग्नीशियम, ग्लाइसिन, वैकल्पिक अश्वगंधा। तनाव + नींद में सहायता, REM/गहरी नींद बढ़ाना।',
-    'evening_stack.duration': 'निरंतर',
-    'evening_stack.evidence.caveat':
-        'अध्ययन 8–12 सप्ताह + तनावग्रस्त लेकिन स्वस्थ वयस्कों में थे; चिकित्सकीय बेचैनी पर लागू नहीं। उद्योग वित्तपोषण आम, गुणवत्ता मध्यम।',
-    'evening_stack.evidence.safety':
-        'स्वप्रतिरक्षी रोग (RA/लूपस/MS), गर्भावस्था और थायरॉइड दवा (TSH निगरानी) में सावधानी। दुर्लभ व्यक्तिगत यकृत विषाक्तता: पीलिया या अधिक ALT/AST पर तुरंत रोकें। शामक/प्रतिरक्षा-दमनकारी के साथ डॉक्टर की अनुमति लें।',
-    'evening_stack.item.0.detail': '300–400 mg',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+    'evening_stack.duration': 'अपनी योजना के अनुसार',
+    'evening_stack.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'evening_stack.item.0.name': 'मैग्नीशियम ग्लाइसिनेट',
-    'evening_stack.item.0.note': 'सोने से 30 मिनट पहले।',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'evening_stack.item.1.name': 'ग्लाइसिन',
-    'evening_stack.item.1.note': 'पानी में पाउडर। गहरी नींद के लिए।',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': 'अश्वगंधा (KSM-66)',
-    'evening_stack.item.2.note': 'तनाव + कॉर्टिसोल। 8 सप्ताह बाद विराम चाहिए।',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-थिएनिन (वैकल्पिक)',
-    'evening_stack.item.3.note': 'बेचैनी शांत करने वाला। तनाव वाले दिनों में।',
+    'evening_stack.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'evening_stack.item.2.name': 'अश्वगंधा',
+    'evening_stack.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'evening_stack.item.3.name': 'L-थिएनिन',
+    'evening_stack.item.4.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'evening_stack.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'evening_stack.item.4.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'evening_stack.rationale':
-        'मैग्नीशियम ग्लाइसिनेट: GABA रिसेप्टर समर्थन। ग्लाइसिन: शरीर ताप घटाकर नींद सुधारता है। अश्वगंधा: कॉर्टिसोल घटाता है (Chandrasekhar et al. 2012)।',
-    'evening_stack.subtitle': 'सोने से 30–60 मिनट पहले',
-    'evening_stack.title': 'शाम के सप्लीमेंट — नींद + रिकवरी',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'evening_stack.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'evening_stack.title': 'मेरे शाम के सप्लीमेंट',
     'exam_prep_30.citation.0.finding':
         '10 तकनीकों की समीक्षा में वितरित अभ्यास + अभ्यास परीक्षण उपयोगिता में सबसे ऊपर थे; योजना दोनों जोड़ती है।',
     'exam_prep_30.description':
@@ -28849,33 +26280,23 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'प्रवाह शोध (Csikszentmihalyi): टाइमर प्रवाह तोड़ सकता है। रचनात्मक/प्रोग्रामिंग जैसे प्रवाह-निर्भर काम में पारंपरिक Pomodoro उलटा असर देता है। प्राकृतिक चक्र अधिक दक्ष।',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · लचीला',
     'flowmodoro.title': 'Flowmodoro — प्रवाह बनाए रखें',
-    'foundational.citation.0.finding':
-        'रोज़ D3 (400–1,200 IU) से श्वसन संक्रमण जोखिम घटता है (एकमुश्त बड़ी खुराक से बेहतर)।',
-    'foundational.citation.1.finding':
-        '38 RCT (n=149,051): ओमेगा-3 से हृदय मृत्यु (RR 0.93) और गैर-घातक MI (0.87) घटे; लेकिन एट्रियल फ़िब्रिलेशन जोखिम बढ़ा (1.26)।',
     'foundational.description':
-        '3 मुख्य सप्लीमेंट: 80% आबादी में कमी दिखती है। कम दुष्प्रभाव, अधिक साक्ष्य स्तर।',
-    'foundational.duration': 'निरंतर',
-    'foundational.evidence.caveat':
-        'विटामिन D कमी (<75 nmol/L) वालों में लाभ स्पष्ट; पर्याप्त स्तर वालों में मामूली। ओमेगा-3 का हृदय लाभ अधिक जोखिम वालों में सबसे मज़बूत और स्वस्थ कम-जोखिम में अनिश्चित।',
-    'foundational.evidence.safety':
-        'D3: अधिक कैल्शियम/सार्कॉइडोसिस/हाइपरपैराथायरॉइडिज़्म में सावधानी; खुद 4,000 IU/दिन से अधिक न लें। ओमेगा-3: >3 g/दिन में AF + रक्त जमना रोकने वाली दवाओं के साथ रक्तस्राव जोखिम।',
-    'foundational.item.0.detail': '2000–4000 IU/दिन',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+    'foundational.duration': 'अपनी योजना के अनुसार',
+    'foundational.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'foundational.item.0.name': 'विटामिन D3',
-    'foundational.item.0.note':
-        'वसा के साथ लें (वसा में घुलता है)। K2 के साथ = बेहतर अवशोषण।',
-    'foundational.item.1.detail': '300–400 mg/शाम',
+    'foundational.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'foundational.item.1.name': 'मैग्नीशियम ग्लाइसिनेट',
-    'foundational.item.1.note':
-        'नींद के लिए ग्लाइसिनेट। पाचन के लिए साइट्रेट, ऊर्जा के लिए मैलेट।',
-    'foundational.item.2.detail': '2–3 g/दिन',
+    'foundational.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'foundational.item.2.name': 'ओमेगा-3 (EPA+DHA)',
-    'foundational.item.2.note':
-        'कम से कम 1g EPA + 0.5g DHA। ट्राइग्लिसराइड या री-एस्टरीकृत रूप।',
+    'foundational.item.3.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'foundational.item.3.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'foundational.item.3.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'foundational.rationale':
-        'D3: उत्तरी अक्षांश + दफ़्तर का जीवन = अपर्याप्त धूप। चिकित्सकीय मानक 40–80 ng/mL, अधिकतर 20 से नीचे। मैग्नीशियम: खेती की मिट्टी में कमी, अधिकतर लोगों में कमी। ओमेगा-3: सूजन-रोधी, हृदय-सुरक्षक, मज़बूत साक्ष्य।',
-    'foundational.subtitle': 'D3 · मैग्नीशियम · ओमेगा-3 — शुरुआत के लिए',
-    'foundational.title': 'बुनियादी सप्लीमेंट समूह — अधिकतर लोगों के लिए',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'foundational.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'foundational.title': 'मेरी सप्लीमेंट सूची',
     'full_body_3x.citation.0.finding':
         'पूरा शरीर 3 दिन से हर समूह 3×/सप्ताह — ACSM का ≥2× सुझाव आराम से पूरा।',
     'full_body_3x.description':
@@ -28919,35 +26340,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky (The How of Happiness): 6 सप्ताह अभ्यास → खुशी 25% बढ़ी। Robert Emmons के UC Davis अध्ययन: अवसाद और बेचैनी में चिकित्सकीय कमी।',
     'gratitude_3.subtitle': 'पारंपरिक · 5 मिनट · साक्ष्य आधारित',
     'gratitude_3.title': '3 कृतज्ञताएँ लिखने का अभ्यास',
-    'immunity.citation.0.finding':
-        'श्वसन संक्रमण जोखिम पर सूक्ष्म पोषक सप्लीमेंट के असर की पुष्टि करने वाली व्यवस्थित समीक्षा।',
     'immunity.description':
-        'विटामिन C, Zn, D3, क्वेरसेटिन, एल्डरबेरी। ज़ुकाम की शुरुआत या ठंड के मौसम में।',
-    'immunity.duration': 'मौसमी',
-    'immunity.evidence.caveat':
-        'ज़िंक से ज़ुकाम 1–2 दिन छोटा होना मेटा-विश्लेषणों में सुसंगत है, लेकिन गुणवत्ता बदलती है। चूसने वाली गोली की खुराक सप्लीमेंट से अलग है।',
-    'immunity.evidence.safety':
-        'लंबे समय >40 mg/दिन ज़िंक से ताँबे की कमी + तंत्रिका समस्या हो सकती है। एंटीबायोटिक/आयरन के साथ चेलेशन (2 घंटे अलग); मतली से बचने के लिए भोजन के साथ लें।',
-    'immunity.item.0.detail': '1000–2000 mg',
-    'immunity.item.0.name': 'विटामिन C',
-    'immunity.item.0.note': 'बँटी खुराक बेहतर। बीमार हों तो हर 4 घंटे 500mg।',
-    'immunity.item.1.detail': '15–30 mg',
-    'immunity.item.1.name': 'ज़िंक',
-    'immunity.item.1.note':
-        'ताँबे के साथ संतुलन (15:1)। खाली पेट बेहतर अवशोषण।',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': 'प्रतिरक्षा के लिए अनुकूल स्तर 50–80 ng/mL।',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': 'क्वेरसेटिन',
-    'immunity.item.3.note': 'विटामिन C के साथ सहक्रियात्मक।',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': 'एल्डरबेरी (वैकल्पिक)',
-    'immunity.item.4.note': 'ज़ुकाम के पहले संकेत पर।',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'immunity.rationale':
-        'Cochrane मेटा-विश्लेषण: विटामिन C अवधि घटाता है। पहले 24 घंटे में ज़िंक प्रभावी। D3 वायरल संक्रमण जोखिम घटाता है। क्वेरसेटिन: Zn आयनोफ़ोर (Zn को कोशिका में ले जाता है)।',
-    'immunity.subtitle': 'ज़ुकाम + वायरस से सुरक्षा',
-    'immunity.title': 'प्रतिरक्षा के सप्लीमेंट',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'immunity.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'immunity.title': 'हटाया गया टेम्पलेट',
     'interleaving.citation.0.finding':
         '59 अध्ययन, 238 प्रभाव: मिश्रित पढ़ाई का मध्यम कुल लाभ (g=0.42); मिलती-जुलती श्रेणियाँ अलग करने में सबसे प्रभावी।',
     'interleaving.citation.1.finding':
@@ -29040,7 +26438,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': 'प्रोटीन 25%',
     'keto.item.2.detail': 'केवल हरी पत्तेदार सब्ज़ियाँ',
     'keto.item.2.name': 'कार्बोहाइड्रेट 5%',
-    'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/दिन',
+    'keto.item.3.detail': 'भोजन से मिलने वाला सोडियम, पोटैशियम और मैग्नीशियम',
     'keto.item.3.name': 'इलेक्ट्रोलाइट',
     'keto.item.4.detail': 'चीनी, ब्रेड, पास्ता, फल',
     'keto.item.4.name': 'निषिद्ध',
@@ -29071,36 +26469,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'नियोजित खर्च कम होने से पोर्टफ़ोलियो का लक्ष्य घट सकता है। 10–15 साल में सेवानिवृत्ति होने का समय केवल उदाहरण है, निश्चित नहीं; नतीजे खर्च, बचत और अनिश्चित प्रतिफल पर निर्भर हैं।',
     'lean_fire.subtitle': 'न्यूनतावाद · कम की ज़रूरत',
     'lean_fire.title': 'Lean FIRE',
-    'longevity.citation.0.finding':
-        '38 RCT: ओमेगा-3 से हृदय मृत्यु, गैर-घातक MI और MACE का जोखिम घटा।',
-    'longevity.citation.1.finding':
-        'रोज़ D3 से श्वसन संक्रमण और अवसाद के लक्षणों का जोखिम घटता है।',
     'longevity.description':
-        'NMN, रेस्वेराट्रॉल, ओमेगा-3, K2, CoQ10। उम्र बढ़ने के शोध की वर्तमान सहमति। महँगा समूह — मध्यम से ऊँचा साक्ष्य स्तर।',
-    'longevity.duration': 'निरंतर',
-    'longevity.evidence.caveat':
-        'इस समूह में सबसे अधिक साक्ष्य ओमेगा-3 और D3 के — NMN/रेस्वेराट्रॉल के मानव साक्ष्य कमज़ोर/प्रारंभिक। स्वस्थ कम-जोखिम में हृदय लाभ अनिश्चित; सहक्रिया का सीधा RCT नहीं।',
-    'longevity.evidence.safety':
-        'ओमेगा-3 >3 g/दिन में AF जोखिम; ग्रैनुलोमेटस रोग में D3 की निगरानी चाहिए; रक्त जमना रोकने वाली दवा पर डॉक्टर की राय लें।',
-    'longevity.item.0.detail': '500–1000 mg/सुबह',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': 'जीभ के नीचे वाला रूप बेहतर अवशोषित। महँगा।',
-    'longevity.item.1.detail': '500 mg/सुबह',
-    'longevity.item.1.name': 'रेस्वेराट्रॉल',
-    'longevity.item.1.note': 'NMN के साथ सहक्रियात्मक। वसा के साथ लें।',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'ओमेगा-3 (अधिक)',
-    'longevity.item.2.note': 'EPA+DHA न्यूनतम 2g।',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': 'विटामिन K2 (MK-7)',
-    'longevity.item.3.note': 'कैल्शियम प्रबंधन के लिए D3 + K2 साथ।',
-    'longevity.item.4.detail': '100–200 mg',
-    'longevity.item.4.name': 'CoQ10 (यूबिक्विनॉल)',
-    'longevity.item.4.note': '40 या अधिक उम्र में यूबिक्विनॉल रूप बेहतर।',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'longevity.rationale':
-        'NMN: NAD+ का पूर्वगामी (उम्र से घटता है)। रेस्वेराट्रॉल: सर्टुइन सक्रियक। CoQ10: माइटोकॉन्ड्रिया स्वास्थ्य। Sinclair की Lifespan + Bryan Johnson का Blueprint प्रोटोकॉल।',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': 'दीर्घायु के सप्लीमेंट',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'longevity.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'longevity.title': 'हटाया गया टेम्पलेट',
     'loving_kindness.citation.0.finding':
         '24 अध्ययन (n=1,759): मैत्री ध्यान सकारात्मक भावनाएँ मध्यम रूप से बढ़ाता है।',
     'loving_kindness.description':
@@ -29144,32 +26518,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'प्रोजेस्टेरोन अधिक होने पर HRV (रिकवरी का संकेतक) अक्सर घटता है; प्रशिक्षण की तीव्रता बदलने में इसे सहायक संकेत बना सकते हैं — अकेला निर्णयकर्ता नहीं।',
     'luteal_hrv_rest.subtitle': 'चक्र के अनुसार रिकवरी · पहनने योग्य डिवाइस',
     'luteal_hrv_rest.title': 'ल्यूटियल चरण में HRV के अनुसार आराम',
-    'magnesium.citation.0.finding':
-        '3 RCT/151 वृद्ध: नींद आने में लगभग 17 मिनट कमी, लेकिन गुणवत्ता कम/बहुत कम; साहित्य "अपर्याप्त"।',
-    'magnesium.citation.1.finding':
-        '11 RCT/735 लोग: सामान्य/वृद्ध आबादी में मांसपेशी ऐंठन का महत्वपूर्ण लाभ "असंभावित"।',
-    'magnesium.citation.2.finding':
-        'डबल-ब्लाइंड RCT: पुराने कब्ज़ में मैग्नीशियम ऑक्साइड प्रतिक्रिया दर 70.6% (प्लेसिबो 25%)।',
-    'magnesium.citation.3.finding':
-        'सप्लीमेंट मैग्नीशियम की ऊपरी सीमा (UL) 350 mg/दिन; गुर्दा विफलता में विषाक्तता जोखिम।',
     'magnesium.description':
-        'मैग्नीशियम कुछ स्थितियों में मध्यम लाभ देता है, "चमत्कार" नहीं। सबसे सुसंगत लाभ कब्ज़ में (ऑक्साइड रूप)। नींद आने में छोटा लाभ (लगभग 17 मिनट, कम गुणवत्ता)। ऐंठन में महत्वपूर्ण लाभ असंभावित। रूप महत्वपूर्ण: साइट्रेट/ग्लाइसिनेट ऑक्साइड से बेहतर अवशोषित।',
-    'magnesium.duration': 'संकेत के अनुसार',
-    'magnesium.evidence.caveat':
-        'लाभ खास संकेत पर निर्भर (कब्ज़ सबसे सुसंगत); नींद/ऐंठन के साक्ष्य कम/मिश्रित। बिना निदान सामान्य "स्वास्थ्य अमृत" नहीं — स्तर और तर्क जाँचें। रूप मायने रखता है: ऑक्साइड कम अवशोषित (इसीलिए रेचक), साइट्रेट/ग्लाइसिनेट बेहतर अवशोषित।',
-    'magnesium.evidence.safety':
-        'सप्लीमेंट की ऊपरी सीमा 350 mg/दिन तत्वीय मैग्नीशियम (भोजन वाला अलग)। सबसे आम दुष्प्रभाव दस्त। गुर्दा विफलता/पुराने गुर्दा रोग में जमा होता है → जानलेवा अधिक मैग्नीशियम (कम रक्तचाप, मांसपेशी कमज़ोरी, श्वसन दमन, हृदय रुकना); यह समूह डॉक्टर की निगरानी बिना न ले। एंटीबायोटिक (टेट्रासाइक्लिन/क्विनोलोन), बिसफ़ॉस्फ़ोनेट और थायरॉइड दवा से कम से कम 2 घंटे अलग लें।',
-    'magnesium.item.0.detail': 'ऑक्साइड कम अवशोषित',
-    'magnesium.item.0.name': 'रूप: साइट्रेट/ग्लाइसिनेट',
-    'magnesium.item.1.detail': 'पार न करें',
-    'magnesium.item.1.name': 'सप्लीमेंट UL 350 mg/दिन',
-    'magnesium.item.2.detail': 'डॉक्टर की निगरानी ज़रूरी',
-    'magnesium.item.2.name': 'गुर्दा रोग में न लें',
-    'magnesium.item.2.note': 'अधिक रक्त मैग्नीशियम का जोखिम।',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+    'magnesium.duration': 'अपनी योजना के अनुसार',
+    'magnesium.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'magnesium.item.0.name': 'मैग्नीशियम',
+    'magnesium.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'magnesium.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'magnesium.item.1.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'magnesium.rationale':
-        'कब्ज़ में मैग्नीशियम ऑक्साइड स्पष्ट रूप से प्लेसिबो से बेहतर (प्रतिक्रिया लगभग 71% बनाम 25%)। नींद: मेटा-विश्लेषण में आने का समय लगभग 17 मिनट कम, लेकिन कम गुणवत्ता। ऐंठन: Cochrane "महत्वपूर्ण लाभ असंभावित" कहता है। माइग्रेन रोकथाम में "शायद प्रभावी" (Grade C)।',
-    'magnesium.subtitle': 'कब्ज़/नींद · मिश्रित से मध्यम साक्ष्य',
-    'magnesium.title': 'मैग्नीशियम सप्लीमेंट',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'magnesium.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'magnesium.title': 'मैग्नीशियम का रिकॉर्ड',
     'maintain_diet.citation.0.finding':
         '49 RCT: लगभग 1.6 g/kg प्रोटीन मांसपेशी/ताकत के लिए पर्याप्त; ऊपर अतिरिक्त लाभ नहीं।',
     'maintain_diet.description':
@@ -29218,25 +26579,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED अध्ययन (n=7447): हृदयाघात 30% कम। Lancet 2021: अल्ज़ाइमर जोखिम 33% कम। दीर्घायु आहारों में सबसे मज़बूत चिकित्सकीय साक्ष्य।',
     'mediterranean.subtitle': 'चिकित्सकीय समर्थन · हृदय + दीर्घायु',
     'mediterranean.title': 'भूमध्यसागरीय आहार',
-    'menstrual_iron.citation.0.finding':
-        '22 RCT का मेटा-विश्लेषण: आयरन पूरक से प्रजनन उम्र की महिलाओं में VO2max और उप-अधिकतम व्यायाम प्रदर्शन महत्वपूर्ण सुधरा (सबसे अधिक आयरन कमी में)।',
     'menstrual_iron.description':
-        'साल में एक बार सीरम फ़ेरिटिन जाँचें। खिलाड़ी की <30 ng/mL सीमा लागू हो (WHO की सामान्य चिकित्सकीय सीमा 15 ng/mL), तो डॉक्टर की निगरानी में पूरक पर विचार करें। विटामिन C के साथ, कॉफ़ी/चाय से दूर लें।',
-    'menstrual_iron.duration': 'सालाना जाँच',
-    'menstrual_iron.evidence.caveat':
-        'फ़ेरिटिन <30 ng/mL सीमा खिलाड़ियों से है; WHO की सामान्य चिकित्सकीय सीमा 15 ng/mL। निदान/चिकित्सक की अनुमति बिना अधिक खुराक (≥100 mg तत्वीय; UL 45 mg) सुरक्षित नहीं।',
-    'menstrual_iron.evidence.safety':
-        'हीमोक्रोमैटोसिस या हीमोग्लोबिनोपैथी के इतिहास में बिल्कुल न लें — खुद अधिक आयरन लेना हीमोक्रोमैटोसिस छिपा/बढ़ा सकता है। किसी भी आयरन सप्लीमेंट के लिए डॉक्टर की अनुमति ज़रूरी।',
-    'menstrual_iron.item.0.detail': 'रक्त जाँच से मापें',
-    'menstrual_iron.item.0.name': 'सालाना फ़ेरिटिन',
-    'menstrual_iron.item.1.detail': 'विटामिन C के साथ, चाय/कॉफ़ी से दूर',
-    'menstrual_iron.item.1.name': 'अवशोषण सुधारें',
-    'menstrual_iron.item.2.detail': 'रक्त नतीजे के अनुसार खुराक तय करें',
-    'menstrual_iron.item.2.name': 'डॉक्टर की निगरानी',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'menstrual_iron.rationale':
-        'आयरन कमी प्रजनन उम्र की महिलाओं में एरोबिक प्रदर्शन और ऊर्जा घटाती है; कमी वाली महिलाओं को पूरक से सबसे अधिक लाभ।',
-    'menstrual_iron.subtitle': 'फ़ेरिटिन पर नज़र · ऊर्जा और प्रदर्शन',
-    'menstrual_iron.title': 'माहवारी में आयरन ट्रैकिंग',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'menstrual_iron.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'menstrual_iron.title': 'हटाया गया टेम्पलेट',
     'mict_cardio.citation.0.finding':
         '25 अध्ययन: जीवन गुणवत्ता और मानसिक स्वास्थ्य पर MICT और HIIT का समान असर; दोनों में 70% या अधिक पालन।',
     'mict_cardio.citation.1.finding':
@@ -29377,34 +26725,25 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Miracle Morning जैसी सघन दिनचर्याएँ लगभग 80% लोग 2 सप्ताह में छोड़ देते हैं। यह अधिकतम 60 मिनट है, निभाने योग्य + मुख्य लाभ देती है।',
     'morning_routine_60.subtitle': 'व्यावहारिक · लंबे समय तक अपनाने योग्य',
     'morning_routine_60.title': 'सुबह की दिनचर्या — न्यूनतम 60 मिनट',
-    'morning_stack.citation.0.finding':
-        '23 RCT (487 लोग): 3–5 g/दिन क्रिएटिन + प्रतिरोध प्रशिक्षण से ऊपरी शरीर ताकत लगभग +4.4 kg और निचली लगभग +11.4 kg बढ़ी (शुरुआती अधिक खुराक ज़रूरी नहीं)।',
     'morning_stack.description':
-        'विटामिन D, B-कॉम्प्लेक्स, क्रिएटिन, वैकल्पिक रोडियोला। कॉफ़ी से पहले या साथ लें।',
-    'morning_stack.duration': 'निरंतर',
-    'morning_stack.evidence.caveat':
-        'इस समूह में सबसे मज़बूत साक्ष्य क्रिएटिन के हैं; बाकी (B-कॉम्प्लेक्स, रोडियोला) कमज़ोर। महिलाओं का डेटा सीमित (2 अध्ययन, 40 महिलाएँ) — असर अनिश्चित। पहले हफ्तों में 0.5–1 kg पानी रुकना सामान्य।',
-    'morning_stack.evidence.safety':
-        'पुराने गुर्दा रोग/विफलता में डॉक्टर बिना न लें। क्रिएटिन सीरम क्रिएटिनिन बढ़ा सकता है — यह जाँच में बदलाव है, असली गुर्दा क्षति नहीं।',
-    'morning_stack.item.0.detail': '4000 IU',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+    'morning_stack.duration': 'अपनी योजना के अनुसार',
+    'morning_stack.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'morning_stack.item.0.name': 'विटामिन D3',
-    'morning_stack.item.0.note': 'नाश्ते की वसा के साथ।',
-    'morning_stack.item.1.detail': '1 कैप्सूल',
+    'morning_stack.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'morning_stack.item.1.name': 'B-कॉम्प्लेक्स',
-    'morning_stack.item.1.note':
-        'B12, B6, फ़ोलेट प्रधान। मिथाइलेटेड रूप को प्राथमिकता।',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'morning_stack.item.2.name': 'क्रिएटिन मोनोहाइड्रेट',
-    'morning_stack.item.2.note':
-        'दूध/पानी में मिलाएँ। शुरुआती अधिक खुराक ज़रूरी नहीं।',
-    'morning_stack.item.3.detail': '200–400 mg',
-    'morning_stack.item.3.name': 'रोडियोला (वैकल्पिक)',
-    'morning_stack.item.3.note':
-        'एडैप्टोजन। तनाव + एकाग्रता। खाली पेट अधिक प्रभावी।',
+    'morning_stack.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'morning_stack.item.3.name': 'रोडियोला',
+    'morning_stack.item.4.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'morning_stack.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'morning_stack.item.4.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'morning_stack.rationale':
-        'B विटामिन ऊर्जा चयापचय के सहकारक हैं। सुबह लेना सबसे दक्ष (रात की नींद के लिए नहीं)। क्रिएटिन सुबह/शाम समान, लेकिन सुबह दिनचर्या में आसान।',
-    'morning_stack.subtitle': 'जागने के 1 घंटे बाद',
-    'morning_stack.title': 'सुबह के सप्लीमेंट — ऊर्जा + एकाग्रता',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'morning_stack.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'morning_stack.title': 'मेरे सुबह के सप्लीमेंट',
     'morning_sunlight.citation.0.finding':
         'सुबह की तेज़ रोशनी से जागने पर कॉर्टिसोल प्रतिक्रिया >50% बढ़ी; दोपहर में उतनी ही रोशनी का असर नहीं हुआ।',
     'morning_sunlight.citation.1.finding':
@@ -29461,31 +26800,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove (Intel) ने बनाया, John Doerr Google लाए। अब तकनीकी कंपनियों का मानक। दृष्टि + माप का संतुलन। व्यक्तिगत जीवन में भी लागू हो सकता है।',
     'okr.subtitle': 'Google · John Doerr · 3 महीने का चक्र',
     'okr.title': 'OKR (उद्देश्य और प्रमुख परिणाम)',
-    'omega3.citation.0.finding':
-        '90 RCT/72,598 लोग: ओमेगा-3 मात्रा के अनुसार ट्राइग्लिसराइड घटाता है (>2 g/दिन महत्वपूर्ण); DHA अक्सर LDL बढ़ाता है।',
-    'omega3.citation.1.finding':
-        'अधिक जोखिम/अधिक TG में 4 g/दिन शुद्ध EPA से बड़ी हृदय घटनाएँ 25% घटीं — लेकिन खनिज-तेल प्लेसिबो विवादित।',
-    'omega3.citation.2.finding':
-        'अधिक EPA+DHA (4 g/दिन) से हृदय घटनाओं में लाभ नहीं (तटस्थ); AF जोखिम बढ़ा।',
-    'omega3.citation.3.finding':
-        'ओमेगा-3 एट्रियल फ़िब्रिलेशन जोखिम बढ़ाता है; अधिक खुराक (>1 g/दिन) में लगभग 49% वृद्धि।',
     'omega3.description':
-        'ट्राइग्लिसराइड घटाने में ओमेगा-3 मज़बूत और मात्रा-निर्भर (>2 g/दिन महत्वपूर्ण, 4 g/दिन लगभग 20–30%)। लेकिन सामान्य हृदय सुरक्षा मिश्रित (REDUCE-IT सकारात्मक, प्लेसिबो विवादित; STRENGTH/VITAL तटस्थ)। अधिक ट्राइग्लिसराइड न हों तो अधिकतर के लिए सप्ताह में तैलीय मछली के 2 हिस्से बेहतर।',
-    'omega3.duration': 'निरंतर',
-    'omega3.evidence.caveat':
-        'नतीजे से साक्ष्य स्पष्ट बँटते हैं: ट्राइग्लिसराइड घटाने के लिए मज़बूत (मेटा-विश्लेषण), सामान्य हृदय सुरक्षा विरोधाभासी और मुख्यतः एक विवादित अध्ययन (REDUCE-IT) पर। पर्चे वाला शुद्ध EPA (आइकोसापेंट एथिल) ≠ दुकान की मछली-तेल कैप्सूल। अधिकतर लाभ अधिक खुराक पर, लेकिन जोखिम (AF, रक्तस्राव) भी बढ़ते हैं।',
-    'omega3.evidence.safety':
-        'बिना पर्ची पूरक में ≤1–2 g/दिन EPA+DHA सामान्यतः उचित; 3–4 g/दिन केवल डॉक्टर की निगरानी में। सावधानी/परहेज़: AF इतिहास (अधिक खुराक में लगभग 1.5× जोखिम), रक्त पतला करने की दवाएँ (वॉरफ़रिन/DOAC/एस्पिरिन) या सर्जरी से पहले (रक्तस्राव — लगभग 7 दिन पहले रोकने की सलाह), अधिक LDL (DHA प्रधान उत्पाद थोड़ा बढ़ा सकते हैं), मछली एलर्जी। तीसरे पक्ष से शुद्धता/ताज़गी जाँचा उत्पाद लें; बासी मछली तेल ऑक्सीकरण बढ़ाता है।',
-    'omega3.item.0.detail': 'अधिक खुराक डॉक्टर के साथ',
-    'omega3.item.0.name': 'बिना पर्ची ≤1–2 g/दिन EPA+DHA',
-    'omega3.item.1.detail': 'सर्जरी से लगभग 7 दिन पहले रोकें',
-    'omega3.item.1.name': 'AF/रक्त पतला करने वाली दवाओं में सावधानी',
-    'omega3.item.2.detail': 'स्वतंत्र तीसरे पक्ष से जाँचा',
-    'omega3.item.2.name': 'अच्छी गुणवत्ता का उत्पाद',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+    'omega3.duration': 'अपनी योजना के अनुसार',
+    'omega3.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'omega3.item.0.name': 'ओमेगा-3 (EPA+DHA)',
+    'omega3.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'omega3.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'omega3.item.1.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'omega3.rationale':
-        'सबसे मज़बूत लाभ ट्राइग्लिसराइड घटाना (90-RCT मेटा-विश्लेषण)। सामान्य हृदय सुरक्षा विरोधाभासी: अधिक शुद्ध EPA (REDUCE-IT) में 25% कमी, लेकिन खनिज-तेल प्लेसिबो से लाभ बढ़ा दिखा हो; EPA+DHA (STRENGTH/VITAL) तटस्थ।',
-    'omega3.subtitle': 'ट्राइग्लिसराइड के लिए मज़बूत · कुल हृदय प्रभाव मिश्रित',
-    'omega3.title': 'ओमेगा-3 (EPA+DHA)',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'omega3.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'omega3.title': 'ओमेगा-3 का रिकॉर्ड',
     'pay_yourself_first.citation.0.finding':
         '"Save More Tomorrow": धीरे-धीरे स्वचालित बढ़ोतरी से 40 महीने में औसत बचत दर 3.5% से 13.6% हुई।',
     'pay_yourself_first.citation.1.finding':
@@ -29557,88 +26884,30 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.subtitle':
         'मांसपेशी + हड्डियों की सुरक्षा · 2–3×/सप्ताह',
     'perimenopause_resistance.title': 'पेरिमेनोपॉज़ में प्रतिरोध प्रशिक्षण',
-    'period_ginger.citation.0.finding':
-        'मेटा-विश्लेषण (4 RCT): चक्र के पहले 3–4 दिन 750–2000 mg/दिन अदरक पाउडर ने दर्द स्कोर महत्वपूर्ण घटाया (RR -1.85; 95% CI -2.87, -0.84)।',
     'period_ginger.description':
-        'माहवारी दर्द वालों के लिए: रक्तस्राव के पहले 3–4 दिन (वैकल्पिक 1–2 दिन पहले से) रोज़ 750–2000 mg अदरक पाउडर बँटी खुराक में लें (जैसे 250–500 mg ×3)। केवल दर्द वाले चक्र में शुरू होने वाली सप्लीमेंट आदत के रूप में चिह्नित करें।',
-    'period_ginger.duration': 'माहवारी के पहले 3–4 दिन',
-    'period_ginger.evidence.caveat':
-        'अध्ययन छोटे और अधिकतर ईरान से; गैर-मानकीकृत अदरक तैयारियों में असर बदल सकता है। असर मध्यम, NSAID विकल्प के रूप में रखा जा सकता है, लेकिन गारंटी नहीं।',
-    'period_ginger.evidence.safety':
-        'अधिक अदरक से पेट की परेशानी और रक्त पतला करने की दवाओं (वॉरफ़रिन आदि) से प्रतिक्रिया हो सकती है; रक्तस्राव विकार, सर्जरी से पहले या ऐसी दवाओं पर डॉक्टर से पूछें। गर्भावस्था में अधिक खुराक से बचें। गंभीर/बढ़ते माहवारी दर्द में स्त्रीरोग जाँच ज़रूरी।',
-    'period_ginger.item.0.detail': 'बँटी खुराक (250–500 mg ×3)',
-    'period_ginger.item.0.name': '750–2000 mg/दिन',
-    'period_ginger.item.1.detail': 'वैकल्पिक रूप से 1–2 दिन पहले शुरू करें',
-    'period_ginger.item.1.name': 'पहले 3–4 दिन',
-    'period_ginger.item.2.detail': 'संकेत से शुरू होने वाली आदत',
-    'period_ginger.item.2.name': 'केवल दर्द वाले चक्र में',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'period_ginger.rationale':
-        'मेटा-विश्लेषण (4 प्लेसिबो-नियंत्रित RCT): चक्र के पहले 3–4 दिन 750–2000 mg/दिन अदरक पाउडर से दर्द स्कोर महत्वपूर्ण घटा। तंत्र प्रोस्टाग्लैंडिन/ल्यूकोट्राइन (COX) दमन; कुछ अध्ययनों में इबुप्रोफ़ेन/मेफ़ेनैमिक एसिड जैसा असर।',
-    'period_ginger.subtitle': 'पहले 3–4 दिन · 750–2000 mg',
-    'period_ginger.title': 'माहवारी के दर्द के लिए अदरक',
-    'period_heat_therapy.citation.0.finding':
-        '6 RCT का मेटा-विश्लेषण: गर्मी से माहवारी का दर्द प्लेसिबो और दर्दनाशकों के मुकाबले घटा।',
-    'period_heat_therapy.citation.1.finding':
-        'लगातार हल्की स्थानीय गर्मी (लगभग 12 घं./दिन) प्राथमिक कष्टार्तव में 400 mg इबुप्रोफ़ेन जितनी प्रभावी थी।',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'period_ginger.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'period_ginger.title': 'हटाया गया टेम्पलेट',
     'period_heat_therapy.description':
-        'माहवारी के दर्द (कष्टार्तव) वाले दिनों में पेट के निचले हिस्से/पीठ पर लगभग 40°C स्थानीय गर्मी दें: गर्म पानी की बोतल, हीट रैप या हीटिंग पैड रोज़ 8–12 घंटे, खासकर पहले 1–2 दिन जब दर्द अधिक हो। इसे चक्र से जुड़ी आदत की तरह ट्रैक करें।',
-    'period_heat_therapy.duration': 'माहवारी के दिन',
-    'period_heat_therapy.evidence.caveat':
-        'मेटा-विश्लेषण में अध्ययन कम हैं और गुणवत्ता बदलती है; असर आमतौर पर कम समय (गर्मी देने के दौरान) रहता है।',
-    'period_heat_therapy.evidence.safety':
-        'जलने से बचने के लिए स्रोत को सीधे त्वचा पर नहीं, पतले कपड़े के ऊपर रखें; सोते समय तेज़ गर्मी पर न छोड़ें। हर महीने दर्द गर्मी/दवा से न घटे, या माहवारी से अलग श्रोणि दर्द, असामान्य रक्तस्राव या नया तेज़ दर्द हो तो दूसरे कारणों (जैसे एंडोमेट्रियोसिस) के लिए डॉक्टर/स्त्रीरोग विशेषज्ञ से मिलें।',
-    'period_heat_therapy.item.0.detail':
-        'पेट के निचले हिस्से/पीठ पर, पतले कपड़े के ऊपर',
-    'period_heat_therapy.item.0.name': 'लगभग 40°C स्थानीय गर्मी',
-    'period_heat_therapy.item.1.detail': 'जब दर्द सबसे अधिक हो',
-    'period_heat_therapy.item.1.name': 'पहले 1–2 दिन प्राथमिकता दें',
-    'period_heat_therapy.item.2.detail': 'दर्द वाले दिन चिह्नित करें',
-    'period_heat_therapy.item.2.name': 'चक्र से जोड़ें',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'period_heat_therapy.rationale':
-        'स्थानीय गर्मी प्राथमिक कष्टार्तव का दर्द प्लेसिबो से महत्वपूर्ण रूप से घटाती है; RCT में असर इबुप्रोफ़ेन जितना और एसिटामिनोफ़ेन से बेहतर था। बहुत कम दुष्प्रभाव वाला बिना दवा स्व-देखभाल विकल्प।',
-    'period_heat_therapy.subtitle': 'कष्टार्तव · इबुप्रोफ़ेन जितना प्रभावी',
-    'period_heat_therapy.title': 'माहवारी के दर्द के लिए स्थानीय गर्म सिकाई',
-    'period_omega3.citation.0.finding':
-        '12 अध्ययनों की समीक्षा (n=881): ओमेगा-3 ने दर्द घटाया (Cohen d -1.02); दर्दनाशक उपयोग मापने वाले 86% अध्ययनों में कमी।',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'period_heat_therapy.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'period_heat_therapy.title': 'हटाया गया टेम्पलेट',
     'period_omega3.description':
-        'लंबी अवधि का सूजन-रोधी तरीका: 2–3 महीने ओमेगा-3 (EPA+DHA) से भरपूर आहार या मछली तेल लें (अध्ययनों में लंबी शृंखला ओमेगा-3 300–1800 mg/दिन)। इसे चक्र के बजाय लगातार साप्ताहिक खाने की आदत से जोड़ें; मासिक दर्द/दर्दनाशक डायरी से असर देखें।',
-    'period_omega3.duration': '2–3 महीने (निरंतर)',
-    'period_omega3.evidence.caveat':
-        'अधिकतर अध्ययन "तटस्थ" गुणवत्ता के हैं और कुछ बिना नियंत्रण/प्लेसिबो के पहले-बाद अध्ययन; असर बढ़ा हो सकता है। अपेक्षित असर दिनों में नहीं, हफ्तों-महीनों में है और तीव्र दर्द के लिए उपयुक्त नहीं।',
-    'period_omega3.evidence.safety':
-        'अधिक खुराक का मछली तेल रक्तस्राव का समय बढ़ा सकता है और रक्त जमना रोकने वाली दवाओं से प्रतिक्रिया कर सकता है; रक्तस्राव विकार/सर्जरी से पहले या रक्त पतला करने की दवा पर डॉक्टर से पूछें। गंभीर, बढ़ते या नए माहवारी दर्द में अन्य कारणों के लिए स्त्रीरोग जाँच चाहिए।',
-    'period_omega3.item.0.detail': 'मछली तेल या तैलीय मछली',
-    'period_omega3.item.0.name': '300–1800 mg/दिन EPA+DHA',
-    'period_omega3.item.1.detail': 'साप्ताहिक आहार से जोड़ें, चक्र से नहीं',
-    'period_omega3.item.1.name': 'लगातार 2–3 महीने',
-    'period_omega3.item.1.note':
-        'असर हफ्तों-महीनों में; तीव्र दर्द के लिए नहीं।',
-    'period_omega3.item.2.detail': 'दर्द/दर्दनाशक ट्रैक करें',
-    'period_omega3.item.2.name': 'मासिक डायरी',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'period_omega3.rationale':
-        'मेटा-विश्लेषण (12 अध्ययन, n=881): 2–3 महीने ओमेगा-3 से माहवारी का दर्द घटा (d=-1.02) और 86% अध्ययनों में दर्दनाशक की ज़रूरत कम हुई। तंत्र है सूजन-रोधी ईकोसैनॉइड संतुलन। स्पष्ट टिप्पणी: 83% अध्ययन "तटस्थ" गुणवत्ता के हैं, असर बढ़ा हुआ हो सकता है।',
-    'period_omega3.subtitle': 'सूजन कम करने वाला · 2–3 महीने',
-    'period_omega3.title': 'माहवारी के दर्द के लिए ओमेगा-3',
-    'period_zinc.citation.0.finding':
-        '6 RCT का मेटा-विश्लेषण, n=739: ज़िंक से दर्द महत्वपूर्ण घटा (Hedges g -1.54; 95% CI -2.27, -0.81)। ≥8 सप्ताह अधिक लाभ।',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'period_omega3.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'period_omega3.title': 'हटाया गया टेम्पलेट',
     'period_zinc.description':
-        'माहवारी दर्द में वैकल्पिक/अतिरिक्त सप्लीमेंट: रोज़ लगभग 7–50 mg तत्वीय ज़िंक (जैसे ज़िंक ग्लूकोनेट) कम से कम 8 सप्ताह, बेहतर है माहवारी से पहले और पहले दिनों में नियमित। चक्र के दर्द स्कोर से असर ट्रैक करें।',
-    'period_zinc.duration': '≥8 सप्ताह',
-    'period_zinc.evidence.caveat':
-        'प्रकाशन पक्षपात का संकेत है (असममित फ़नल चित्र) और असर बढ़ा हो सकता है; अध्ययन अधिकतर छोटे। अदरक से कम स्थापित — दूसरा विकल्प मानें।',
-    'period_zinc.evidence.safety':
-        'लंबे समय अधिक ज़िंक (>40 mg/दिन) से ताँबा कमी और प्रतिरक्षा दमन हो सकता है; सामान्य ऊपरी सुरक्षित सीमा 40 mg/दिन तत्वीय ज़िंक। लगातार अधिक खुराक से पहले डॉक्टर से पूछें। गंभीर माहवारी दर्द में स्त्रीरोग जाँच ज़रूरी।',
-    'period_zinc.item.0.detail': 'जैसे ज़िंक ग्लूकोनेट',
-    'period_zinc.item.0.name': 'लगभग 7–50 mg तत्वीय ज़िंक',
-    'period_zinc.item.1.detail': 'माहवारी से पहले + पहले दिन',
-    'period_zinc.item.1.name': 'नियमित ≥8 सप्ताह',
-    'period_zinc.item.1.note': 'असर जमा होता है; एक चक्र में उम्मीद न करें।',
-    'period_zinc.item.2.detail': 'पार न करें (ताँबे की कमी)',
-    'period_zinc.item.2.name': 'UL 40 mg/दिन',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'period_zinc.rationale':
-        'मेटा-विश्लेषण (6 RCT, n=739): ज़िंक से दर्द महत्वपूर्ण घटा; कम खुराक (लगभग 7 mg/दिन) भी प्रभावी हो सकती है, ≥8 सप्ताह बेहतर नतीजे। अदरक से कम स्थापित साक्ष्य — दूसरा विकल्प।',
-    'period_zinc.subtitle': 'दूसरा विकल्प · ≥8 सप्ताह',
-    'period_zinc.title': 'माहवारी के दर्द के लिए ज़िंक',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'period_zinc.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'period_zinc.title': 'हटाया गया टेम्पलेट',
     'physiological_sigh.citation.0.finding':
         'रोज़ 5 मिनट "चक्रीय आह" (शारीरिक आह) से सचेतनता ध्यान से अधिक मनोदशा और शांति सुधरी (RCT, n=114)।',
     'physiological_sigh.description':
@@ -29661,20 +26930,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 अध्ययन (2.23M लोग): स्वस्थ वनस्पति-आधारित आहार से T2D जोखिम 21%, CVD 15%, मृत्यु दर 16% घटी।',
     'plant_based.description':
-        'पशु प्रोटीन नहीं/न्यूनतम। मुख्य प्रोटीन दालें, टोफ़ू, टेम्पेह, सीटन, मेवे। B12, D3, ओमेगा-3 सप्लीमेंट अनिवार्य।',
+        'पशु प्रोटीन नहीं/न्यूनतम। मुख्य प्रोटीन दालें, टोफ़ू, टेम्पेह, सीटन, मेवे। B12, D3 और ओमेगा-3 के बारे में डॉक्टर से पूछें।',
     'plant_based.duration': 'जीवनशैली',
     'plant_based.evidence.caveat':
         'लाभ खास "स्वस्थ" वनस्पति-आधारित ढाँचे का है; प्रसंस्कृत वीगन उत्पाद नहीं देते। साक्ष्य अवलोकन हैं (अन्य कारकों का जोखिम)।',
     'plant_based.evidence.safety':
-        'B12, विटामिन D, ओमेगा-3, आयरन और ज़िंक की निगरानी/पूरक सेवन चाहिए। पुराने गुर्दा रोग में अधिक पोटैशियम खाद्य से हाइपरकलीमिया जोखिम (योजनाबद्ध सेवन, डॉक्टर की निगरानी)।',
+        'B12, विटामिन D, ओमेगा-3, आयरन और ज़िंक के बारे में डॉक्टर से पूछें। पुराने गुर्दा रोग में अधिक पोटैशियम खाद्य से हाइपरकलीमिया जोखिम (योजनाबद्ध सेवन, डॉक्टर की निगरानी)।',
     'plant_based.item.0.detail': 'मसूर, छोले, टोफ़ू, टेम्पेह, सीटन',
     'plant_based.item.0.name': 'प्रोटीन',
     'plant_based.item.1.detail': 'साबुत अनाज, किनोआ, शकरकंद',
     'plant_based.item.1.name': 'कार्बोहाइड्रेट',
     'plant_based.item.2.detail': 'एवोकाडो, जैतून तेल, अखरोट',
     'plant_based.item.2.name': 'वसा',
-    'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU, शैवाल ओमेगा-3',
-    'plant_based.item.3.name': 'अनिवार्य सप्लीमेंट',
+    'plant_based.item.3.detail': 'B12, D3, ओमेगा-3',
+    'plant_based.item.3.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
     'plant_based.item.4.detail': 'आयरन, ज़िंक, कैल्शियम, आयोडीन',
     'plant_based.item.4.name': 'नज़र रखें',
     'plant_based.rationale':
@@ -29719,25 +26988,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'नियमित एरोबिक व्यायाम नियंत्रण समूह की तुलना में कुल PMS लक्षण (मानसिक, शारीरिक, व्यवहारिक) घटाता है। स्पष्ट टिप्पणी: अधिकतर अध्ययन में अधिक पक्षपात और विषमता है, असर बढ़ा हो सकता है — फिर भी सामान्य स्वास्थ्य लाभ वाला कम-जोखिम उपाय।',
     'pms_aerobic.subtitle': 'सप्ताह में 3–5 दिन · 30 मिनट',
     'pms_aerobic.title': 'PMS के लिए एरोबिक व्यायाम',
-    'pms_calcium.citation.0.finding':
-        '466 महिलाओं का डबल-ब्लाइंड RCT: 1200 mg/दिन कैल्शियम ने PMS के चार कारकों में प्लेसिबो की तुलना में लक्षण 48% घटाए।',
     'pms_calcium.description':
-        'ल्यूटियल चरण में PMS लक्षण हों और आहार से कैल्शियम पर्याप्त न मिले तो कम से कम 3 चक्र रोज़ 1000–1200 mg कैल्शियम कार्बोनेट लें (बँटी खुराक: 600 mg × 2)। पहले आहार का कैल्शियम बढ़ाएँ।',
-    'pms_calcium.duration': 'कम से कम 3 चक्र',
-    'pms_calcium.evidence.caveat':
-        'आधार मध्यम-गंभीर PMS वाले प्रतिभागी हैं; हल्के लक्षण में असर कम हो सकता है। कैल्शियम सप्लीमेंट का हृदय जोखिम (Bolland 2010, विवादित) और गुर्दा पथरी (लगभग 17%) का जोखिम देखें।',
-    'pms_calcium.evidence.safety':
-        'अधिक कैल्शियम, पथरी का इतिहास, हाइपरपैराथायरॉइडिज़्म या हृदय रोग/जोखिम में पहले डॉक्टर से पूछें। थायज़ाइड मूत्रवर्धक लेने वाले सावधान रहें।',
-    'pms_calcium.item.0.detail': 'डेयरी/हरी सब्ज़ियों से बढ़ाएँ',
-    'pms_calcium.item.0.name': 'पहले आहार',
-    'pms_calcium.item.1.detail': '600 mg × 2 (कुल 1000–1200)',
-    'pms_calcium.item.1.name': 'बँटी खुराक',
-    'pms_calcium.item.2.detail': 'असर जमा होता है',
-    'pms_calcium.item.2.name': 'कम से कम 3 चक्र',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'pms_calcium.rationale':
-        'कैल्शियम उन कुछ उपायों में है जो PMS के मानसिक और शारीरिक लक्षणों पर लगातार सकारात्मक असर दिखाते हैं।',
-    'pms_calcium.subtitle': 'ल्यूटियल चरण · लक्षणों में कमी',
-    'pms_calcium.title': 'PMS के लिए कैल्शियम',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'pms_calcium.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'pms_calcium.title': 'हटाया गया टेम्पलेट',
     'ppl_3day.citation.0.finding':
         '22 अध्ययन: प्रशिक्षण आवृत्ति बढ़ाने से ताकत का लाभ (ES 0.74→1.08)।',
     'ppl_3day.description':
@@ -29784,72 +27040,44 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Schoenfeld आदि के शोध में 2×/सप्ताह + पर्याप्त मात्रा = सबसे तेज़ मांसपेशी वृद्धि। रिकवरी अच्छे से संभालने वाले उन्नत लोगों के लिए अनुकूल।',
     'ppl_6day.subtitle': 'उन्नत — अधिकतम मांसपेशी वृद्धि',
     'ppl_6day.title': 'PPL 6 दिन — मांसपेशी वृद्धि',
-    'pre_workout.citation.0.finding':
-        '23 RCT: रोज़ 3–5 g क्रिएटिन (समय अप्रासंगिक) से प्रतिरोध प्रशिक्षण की ताकत में महत्वपूर्ण अतिरिक्त वृद्धि।',
     'pre_workout.description':
-        'कैफ़ीन, बीटा-एलेनिन, सिट्रुलिन मैलेट। ताकत + सहनशक्ति + पंप के लिए ISSN-स्वीकृत संयोजन।',
-    'pre_workout.duration': 'प्रशिक्षण के दिन',
-    'pre_workout.evidence.caveat':
-        'इस कार्ड के साक्ष्य सबसे मज़बूत घटक क्रिएटिन के हैं; कैफ़ीन/बीटा-एलेनिन/सिट्रुलिन अलग जाँचें। क्रिएटिन पहले/बाद का समय फर्क नहीं करता, रोज़ की नियमितता मायने रखती है।',
-    'pre_workout.evidence.safety':
-        'पुराने गुर्दा रोग में डॉक्टर से पूछें। कैफ़ीन के कारण शाम के व्यायाम में कम खुराक/बिना कैफ़ीन चुनें (नींद बचाने के लिए)।',
-    'pre_workout.item.0.detail': '200–400 mg',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+    'pre_workout.duration': 'अपनी योजना के अनुसार',
+    'pre_workout.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'pre_workout.item.0.name': 'कैफ़ीन',
-    'pre_workout.item.0.note':
-        'शरीर वज़न के प्रति kg 3–6 mg। देर के व्यायाम में कम खुराक।',
-    'pre_workout.item.1.detail': '3–5 g',
+    'pre_workout.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'pre_workout.item.1.name': 'बीटा-एलेनिन',
-    'pre_workout.item.1.note':
-        'झुनझुनी सामान्य (पैरेस्थीसिया)। 4 सप्ताह तक मात्रा भरना।',
-    'pre_workout.item.2.detail': '6–8 g',
+    'pre_workout.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'pre_workout.item.2.name': 'सिट्रुलिन मैलेट',
-    'pre_workout.item.2.note': 'पंप + सहनशक्ति। 6g से नीचे अप्रभावी।',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'pre_workout.item.3.name': 'क्रिएटिन',
-    'pre_workout.item.3.note':
-        'पहले या बाद से फर्क नहीं। रोज़ लेना महत्वपूर्ण।',
+    'pre_workout.item.4.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'pre_workout.item.4.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'pre_workout.item.4.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'pre_workout.rationale':
-        'कैफ़ीन: 3–6 mg/kg → ताकत +5–10%। बीटा-एलेनिन: अवायवीय क्षमता बढ़ाता है। सिट्रुलिन: NO संश्लेषण → रक्त प्रवाह + पंप + सहनशक्ति।',
-    'pre_workout.subtitle': '30–45 मिनट पहले',
-    'pre_workout.title': 'व्यायाम से पहले — प्रदर्शन',
-    'prebiotic_fiber.citation.0.finding':
-        '44 RCT की समीक्षा: आहार फ़ाइबर से Bifidobacterium लगातार बढ़े; अधिकतर में अल्फ़ा विविधता महत्वपूर्ण नहीं बदली।',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'pre_workout.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'pre_workout.title': 'व्यायाम वाले दिन के मेरे सप्लीमेंट',
     'prebiotic_fiber.description':
-        'भोजन या सप्लीमेंट से रोज़ 5–10 g प्रीबायोटिक फ़ाइबर (इन्यूलिन, FOS या GOS) लें। पेट के दुष्प्रभाव घटाने के लिए 3–5 g/दिन से शुरू करके 2 सप्ताह में बढ़ाएँ।',
-    'prebiotic_fiber.duration': 'निरंतर',
-    'prebiotic_fiber.evidence.caveat':
-        'Bifidobacterium/Lactobacillus बढ़ते हैं, कुल अल्फ़ा विविधता भरोसेमंद नहीं। अधिक FOS/GOS (≥16 g) ग्लूकोज़ चयापचय चिंताओं से जुड़े; प्रतिक्रिया न देने वाले आम; लंबा डेटा सीमित।',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO स्पष्ट निषेध है — प्रीबायोटिक किण्वन जीवाणुओं की अतिवृद्धि बढ़ाता है। IBS में सावधानी (कम FODMAP स्रोत); >10 g/दिन पेट फूलना/गैस आम; प्रीडायबिटीज़/इंसुलिन प्रतिरोध में अधिक खुराक से बचें।',
-    'prebiotic_fiber.item.0.detail': 'पेट की सहनशीलता के लिए',
-    'prebiotic_fiber.item.0.name': '3–5 g से शुरू करें',
-    'prebiotic_fiber.item.1.detail': 'धीरे-धीरे बढ़ाएँ',
-    'prebiotic_fiber.item.1.name': '2 सप्ताह में 5–10 g',
-    'prebiotic_fiber.item.2.detail': 'प्याज़, लहसुन, लीक, केला',
-    'prebiotic_fiber.item.2.name': 'भोजन से भी लें',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+    'prebiotic_fiber.duration': 'अपनी योजना के अनुसार',
+    'prebiotic_fiber.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'prebiotic_fiber.item.0.name': 'प्रीबायोटिक फ़ाइबर',
+    'prebiotic_fiber.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'prebiotic_fiber.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'prebiotic_fiber.item.1.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'prebiotic_fiber.rationale':
-        'प्रीबायोटिक फ़ाइबर लाभकारी जीवाणुओं (Bifidobacterium, Lactobacillus) को चुनकर पोषण देता है; लेकिन कुल सूक्ष्मजीव विविधता भरोसेमंद ढंग से नहीं बढ़ाता।',
-    'prebiotic_fiber.subtitle': 'लाभकारी जीवाणुओं को पोषण दें',
-    'prebiotic_fiber.title': 'प्रीबायोटिक फ़ाइबर (Inulin/FOS/GOS)',
-    'probiotic_gut_brain.citation.0.finding':
-        '23 RCT का मेटा-विश्लेषण (n=1,401): प्रोबायोटिक ने अवसाद लक्षण घटाए (SMD -0.96; अधिक पक्षपात वाले अध्ययन हटाने पर -0.64); बेचैनी -0.59।',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'prebiotic_fiber.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'prebiotic_fiber.title': 'प्रीबायोटिक फ़ाइबर का रिकॉर्ड',
     'probiotic_gut_brain.description':
-        'Lactobacillus + Bifidobacterium वाले बहु-स्ट्रेन प्रोबायोटिक (≥10⁹ CFU/दिन) 4–8 सप्ताह मानक इलाज के अतिरिक्त लेने से अवसाद/बेचैनी के लक्षणों में सीमित सुधार हो सकता है।',
-    'probiotic_gut_brain.duration': '4–8 सप्ताह',
-    'probiotic_gut_brain.evidence.caveat':
-        'मूल असर बड़ा, पक्षपात सुधारने पर लगभग 33% घटता है; अन्य मेटा-विश्लेषण बहुत छोटा असर बताते हैं (d≈0.24)। स्ट्रेन/खुराक में विषमता + प्रकाशन पक्षपात अधिक; केवल 4–8 सप्ताह का डेटा। प्रोबायोटिक मानसिक स्थितियों का स्वीकृत इलाज नहीं।',
-    'probiotic_gut_brain.evidence.safety':
-        'कमज़ोर प्रतिरक्षा वाले (प्रत्यारोपण, कीमोथेरेपी, उन्नत HIV, ICU) न लें — जीवित प्रोबायोटिक से रक्त में जीवाणु/कवक संक्रमण दर्ज है (CDC 2024)। संरचनात्मक हृदय रोग में एंडोकार्डाइटिस जोखिम; मानसिक दवा पर डॉक्टर की अनुमति लें।',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': 'बहु-स्ट्रेन',
-    'probiotic_gut_brain.item.1.detail': 'पर्याप्त खुराक',
-    'probiotic_gut_brain.item.1.name': '≥10⁹ CFU/दिन',
-    'probiotic_gut_brain.item.2.detail': 'मानक इलाज के अतिरिक्त',
-    'probiotic_gut_brain.item.2.name': '4–8 सप्ताह',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'probiotic_gut_brain.rationale':
-        'मेटा-विश्लेषण में प्रोबायोटिक अवसाद/बेचैनी के लक्षण घटा सकते हैं; लेकिन पक्षपात सुधारने पर असर बहुत घटता है — सहायक, इलाज नहीं।',
-    'probiotic_gut_brain.subtitle': 'मनोदशा · इलाज का विकल्प नहीं',
-    'probiotic_gut_brain.title': 'प्रोबायोटिक — आँत-दिमाग संबंध',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'probiotic_gut_brain.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'probiotic_gut_brain.title': 'हटाया गया टेम्पलेट',
     'savings_reminder.citation.0.finding':
         'तीन देशों के फ़ील्ड RCT: अनुस्मारकों से बचत बढ़ी; लक्ष्य-विशिष्ट अनुस्मारक सामान्य से लगभग 2× प्रभावी था।',
     'savings_reminder.citation.1.finding':
@@ -30027,34 +27255,12 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'भोजन के बाद छोटे पैदल विराम रक्त शर्करा और इंसुलिन की बढ़ोतरी घटाते हैं; चयापचय जोखिम वालों में असर सबसे स्पष्ट है।',
     'sitting_breaks.subtitle': 'बैठने के हर 30 मिनट बाद · 2–5 मिनट चलें',
     'sitting_breaks.title': 'हर 30 मिनट में चलने-फिरने का विराम',
-    'sleep.citation.0.finding':
-        'अधिकतर नींद/बेचैनी अध्ययनों में मैग्नीशियम (300–729 mg/दिन) सकारात्मक; ≤100 mg अपर्याप्त।',
-    'sleep.citation.1.finding':
-        'मेलाटोनिन से नींद आने का समय लगभग 7 मिनट घटा और अवधि लगभग 8 मिनट बढ़ी; निर्भरता नहीं मिली।',
     'sleep.description':
-        'मैग्नीशियम, ग्लाइसिन, एपिजेनिन (कैमोमाइल), मेलाटोनिन (अल्पकालिक)। Matt Walker (Why We Sleep) + Huberman सुझाव।',
-    'sleep.duration': 'ज़रूरत के अनुसार',
-    'sleep.evidence.caveat':
-        'असर सांख्यिकीय लेकिन सीमित; साक्ष्य गुणवत्ता कम-मध्यम। मेलाटोनिन की कम खुराक (0.3–1 mg) शारीरिक स्तर की है — अधिकतर उत्पादों का 5–10 mg अधिक प्रभावी नहीं। मैग्नीशियम लाभ आहार में कमी वालों में अधिक संभव।',
-    'sleep.evidence.safety':
-        'मैग्नीशियम: गंभीर गुर्दा विफलता (eGFR<30) में निषिद्ध; एंटीबायोटिक से 2 घंटे अलग लें। मेलाटोनिन: गर्भावस्था/बच्चों में डॉक्टर की निगरानी; स्वप्रतिरक्षी रोग/रक्त जमना रोकने वाली दवाओं में सावधानी।',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': 'मैग्नीशियम थ्रियोनेट',
-    'sleep.item.0.note': 'रक्त-दिमाग बाधा पार करता है। संज्ञान + नींद।',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': 'एपिजेनिन',
-    'sleep.item.1.note': 'कैमोमाइल अर्क। GABA का समायोजक।',
-    'sleep.item.2.detail': '100–200 mg',
-    'sleep.item.2.name': 'L-थिएनिन',
-    'sleep.item.2.note': 'बेचैनी घटाता, जल्दी नींद।',
-    'sleep.item.3.detail': '0.3–1 mg (कम)',
-    'sleep.item.3.name': 'मेलाटोनिन (वैकल्पिक)',
-    'sleep.item.3.note':
-        'अधिकतर उत्पाद 5–10 mg, बेवजह अधिक। केवल जेट लैग के लिए।',
+        'हमने यह टेम्पलेट हटा दिया क्योंकि इसमें स्वास्थ्य संबंधी सलाह थी। आपकी पहले बनाई गई दिनचर्याएँ वैसी ही रहेंगी।',
     'sleep.rationale':
-        'मेलाटोनिन नींद शुरू करता लेकिन गुणवत्ता घटाता है — केवल जेट लैग के लिए। मैग्नीशियम + ग्लाइसिन + एपिजेनिन सुबह सुस्ती बिना नींद की गुणवत्ता सुधारते हैं।',
-    'sleep.subtitle': 'गहरी नींद + REM बढ़ाएँ',
-    'sleep.title': 'नींद बेहतर बनाने के सप्लीमेंट',
+        'स्वास्थ्य से जुड़े सवालों के लिए डॉक्टर या फ़ार्मासिस्ट से पूछें।',
+    'sleep.subtitle': 'यह टेम्पलेट अब सूची में नहीं है',
+    'sleep.title': 'हटाया गया टेम्पलेट',
     'sleep_alcohol_link.citation.0.finding':
         '27 अध्ययनों का मेटा-विश्लेषण: कम मात्रा की शराब (लगभग ≤3 पेय) ने भी REM विलंब और अवधि महत्वपूर्ण रूप से घटाई (मात्रा-प्रतिक्रिया)।',
     'sleep_alcohol_link.description':
@@ -30323,37 +27529,29 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सचेतनता तकनीकें तलब घटाती हैं; दबाने के बजाय बिना निर्णय देखना "लहर" गुज़रने तक रुकना आसान करता है।',
     'urge_surfing.subtitle': 'इच्छा को एक लहर की तरह देखें',
     'urge_surfing.title': 'इच्छा की लहर पर सवार होना — तलब के प्रति जागरूकता',
-    'vegan.citation.0.finding':
-        'वीगन लोगों में B12 कमी आम; रोकथाम/इलाज के लिए रोज़ 50–100 mcg या साप्ताहिक 2,000 mcg सुझाया गया।',
     'vegan.description':
-        'वीगन आहार में पशु स्रोतों से मिलने वाले पोषक तत्वों की जगह लेने के ज़रूरी सप्लीमेंट।',
-    'vegan.duration': 'निरंतर',
-    'vegan.evidence.caveat':
-        'सख्त वीगन में B12 कमी वास्तविक है, काल्पनिक नहीं; सालों में चुपचाप तंत्रिका क्षति हो सकती है (सबएक्यूट संयुक्त डिजनरेशन)। सायनोकोबालामिन सबसे स्थिर/अध्ययन किया रूप।',
-    'vegan.evidence.safety':
-        'सुरक्षा की दृष्टि से वीगन लोगों के लिए महत्वपूर्ण सप्लीमेंट — न छोड़ें। Leber वंशानुगत दृष्टि तंत्रिका रोग में सायनोकोबालामिन निषिद्ध → हाइड्रॉक्सोकोबालामिन लें।',
-    'vegan.item.0.detail': '1000 mcg/दिन',
+        'यह सूची उन सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह कोई सिफ़ारिश नहीं है; जो नहीं लेते, उसे छोड़ दें। मात्रा आप ख़ुद लिखते हैं।',
+    'vegan.duration': 'अपनी योजना के अनुसार',
+    'vegan.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'vegan.item.0.name': 'B12 (मिथाइलकोबालामिन)',
-    'vegan.item.0.note': 'ज़रूरी। कमी से तंत्रिका क्षति होती है।',
-    'vegan.item.1.detail': '2000–4000 IU',
+    'vegan.item.1.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'vegan.item.1.name': 'D3 (लाइकेन से)',
-    'vegan.item.1.note': 'वीगन लेबल वाला उत्पाद देखें।',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'vegan.item.2.name': 'शैवाल ओमेगा-3',
-    'vegan.item.2.note': 'मछली तेल के बजाय। समान प्रभावशीलता।',
-    'vegan.item.3.detail': '18 mg (महिला), 8 mg (पुरुष)',
+    'vegan.item.3.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'vegan.item.3.name': 'आयरन',
-    'vegan.item.3.note': 'विटामिन C से अवशोषण बढ़ता। चाय/कॉफ़ी से घटता।',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'vegan.item.4.name': 'ज़िंक',
-    'vegan.item.4.note': 'वनस्पति स्रोतों का फ़ाइटिक एसिड अवशोषण घटाता है।',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
     'vegan.item.5.name': 'आयोडीन',
-    'vegan.item.5.note': 'थायरॉइड स्वास्थ्य। आयोडीन वाला नमक न हो तो ज़रूरी।',
+    'vegan.item.6.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'vegan.item.6.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'vegan.item.6.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'vegan.rationale':
-        'EPIC-Oxford और अन्य अध्ययन: B12 केवल पशु स्रोतों में, कमी का असर तंत्रिका संबंधी। D3 (वीगन रूप लाइकेन), ओमेगा-3 (शैवाल), आयरन और ज़िंक का वनस्पति स्रोतों से अवशोषण कम।',
-    'vegan.subtitle': 'पोषक तत्वों की कमी रोकना — महत्वपूर्ण',
-    'vegan.title': 'ज़रूरी वीगन/शाकाहारी सप्लीमेंट',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'vegan.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'vegan.title': 'मेरी वीगन/शाकाहारी सप्लीमेंट सूची',
     'vipassana.citation.0.finding':
         '47 RCT: सचेतनता ध्यान कार्यक्रम बेचैनी, अवसाद और दर्द में मध्यम सुधार देते हैं।',
     'vipassana.description':
@@ -30372,32 +27570,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'पारंपरिक थेरवाद बौद्ध तकनीक। 10 दिन के शिविर में सीखी जाती है, लेकिन रोज़ का अभ्यास सबके लिए है। समभाव बढ़ाती है — प्रतिक्रिया घटती, सहनक्षमता बढ़ती है।',
     'vipassana.subtitle': 'S.N. Goenka · 45 मिनट × दिन में दो बार',
     'vipassana.title': 'विपश्यना — पारंपरिक',
-    'vitamin_d3.citation.0.finding':
-        '25,871 वयस्क, लगभग 5 साल 2000 IU/दिन: कमी के आधार पर न चुनी आबादी में कैंसर/बड़ी हृदय घटनाएँ नहीं घटीं।',
-    'vitamin_d3.citation.1.finding':
-        'कमी के आधार पर न चुने वयस्कों में D3 से कुल/कूल्हे फ़्रैक्चर नहीं घटे (कूल्हा HR 1.01)।',
-    'vitamin_d3.citation.2.finding':
-        'संस्थागत/कमी वाले वृद्धों में कैल्शियम+D से कूल्हे फ़्रैक्चर लगभग 16% घटे; समुदाय में लाभ नहीं, अकेले D से गिरने में वृद्धि का रुझान।',
-    'vitamin_d3.citation.3.finding':
-        'वयस्कों की सहन करने योग्य ऊपरी सीमा (UL) 4000 IU/दिन; कई हफ्ते ≥50,000 IU/दिन से विषाक्तता/अधिक कैल्शियम।',
     'vitamin_d3.description':
-        'विटामिन D पूरक का लाभ शुरुआती स्तर पर निर्भर है। सबसे सुरक्षित रास्ता: पहले रक्त 25-OH-D जाँचें; कम हो तभी उचित लक्षित खुराक (अधिकतर वयस्कों के लिए 800–2000 IU/दिन) से सुधारें और अनुवर्तन करें। "सबको अधिक खुराक" का साक्ष्य नहीं।',
-    'vitamin_d3.duration': 'कमी होने पर, दोबारा जाँच के साथ',
-    'vitamin_d3.evidence.caveat':
-        'बड़े RCT (VITAL) आमतौर पर बिना कमी वाली आबादी में; सच में कमी, गहरे रंग की त्वचा, कम धूप वालों का लाभ कम प्रतिनिधित हो सकता है। फ़्रैक्चर लाभ मुख्यतः कैल्शियम के साथ और संस्थागत वृद्धों में। "अधिक बेहतर" गलत: कुछ अध्ययनों में बहुत बड़ी एकमुश्त खुराक ने गिरना/फ़्रैक्चर बढ़ाए।',
-    'vitamin_d3.evidence.safety':
-        'ऊपरी सीमा 4000 IU/दिन — नियमित पार न करें; डॉक्टर के सुझाव बिना बड़ी खुराक (≥10,000 IU/दिन) न लें। सावधानी: अधिक कैल्शियम/हाइपरपैराथायरॉइडिज़्म/सार्कॉइडोसिस/लिम्फ़ोमा (अतिसंवेदनशीलता), पथरी का इतिहास (कैल्शियम+D ने जोखिम लगभग 17% बढ़ाया), थायज़ाइड/डिगॉक्सिन प्रतिक्रिया। अधिक कैल्शियम संकेत (बहुत प्यास, मतली, कब्ज़, कमज़ोरी, भ्रम) → रोकें और डॉक्टर से मिलें। सबसे सुरक्षित: पहले 25-OH-D मापें, कम हो तभी सुधारें।',
-    'vitamin_d3.item.0.detail': 'रक्त का स्तर',
-    'vitamin_d3.item.0.name': 'पहले 25-OH-D मापें',
-    'vitamin_d3.item.0.note': 'बिना जाँच अधिक खुराक नहीं — लक्षित।',
-    'vitamin_d3.item.1.detail': 'अधिकतर वयस्कों के लिए',
-    'vitamin_d3.item.1.name': 'कमी हो तो 800–2000 IU/दिन',
-    'vitamin_d3.item.2.detail': 'पार न करें',
-    'vitamin_d3.item.2.name': 'UL 4000 IU/दिन',
+        'यह टेम्पलेट उस सप्लीमेंट का रिकॉर्ड रखने के लिए है जो आप पहले से लेते हैं। यह इसे शुरू करने की सिफ़ारिश नहीं है। मात्रा आप ख़ुद लिखते हैं।',
+    'vitamin_d3.duration': 'अपनी योजना के अनुसार',
+    'vitamin_d3.item.0.detail': 'अगर लेते हैं, तो अपनी मात्रा लिखें',
+    'vitamin_d3.item.0.name': 'विटामिन D3',
+    'vitamin_d3.item.1.detail': 'शुरू करने, बदलने या बंद करने से पहले',
+    'vitamin_d3.item.1.name': 'डॉक्टर या फ़ार्मासिस्ट से पूछें',
+    'vitamin_d3.item.1.note':
+        'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'vitamin_d3.rationale':
-        'सच में कमी वालों (धूप न पाने वाले वृद्ध) में कैल्शियम के साथ उचित खुराक से कूल्हे/कुल फ़्रैक्चर जोखिम लगभग 16% घटता है। लेकिन बिना कमी वाली सामान्य आबादी में नियमित अधिक खुराक (VITAL, 2000 IU, 5 साल) ने कैंसर/हृदय/फ़्रैक्चर लाभ नहीं दिखाया।',
-    'vitamin_d3.subtitle': 'पहले जाँचें, कमी हो तो सुधारें',
-    'vitamin_d3.title': 'विटामिन D (D3) — लक्षित',
+        'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
+    'vitamin_d3.subtitle': 'जो आप पहले से लेते हैं, उसके लिए',
+    'vitamin_d3.title': 'विटामिन D (D3) का रिकॉर्ड',
     'whole_life.citation.0.finding':
         'बहुक्षेत्रीय कल्याण का समर्थन — लेकिन "8 क्षेत्रों में संतुलन" का तर्क सीधे सिद्ध नहीं।',
     'whole_life.citation.1.finding':
@@ -31348,32 +28533,22 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '《Why We Sleep》（Walker）：蓝光抑制褪黑素 50%。热水澡扩张皮肤血管，使核心体温下降，触发睡眠。固定就寝时间有助稳定昼夜节律。',
     'evening_routine_45.subtitle': 'Matt Walker 睡眠卫生',
     'evening_routine_45.title': '晚间例行安排——睡前准备',
-    'evening_stack.citation.0.finding':
-        '15 项随机试验（n=873）：南非醉茄显著降低焦虑（HAM-A −3.52）、感知压力（PSS −4.88）和皮质醇。',
-    'evening_stack.citation.1.finding':
-        '随机试验（n=64，60 天）：KSM-66 每次 300 mg、每日两次，显著降低压力和皮质醇。',
-    'evening_stack.description': '镁、甘氨酸，可选南非醉茄。支持压力与睡眠，增加 REM 和深睡眠。',
-    'evening_stack.duration': '持续进行',
-    'evening_stack.evidence.caveat':
-        '研究为 8–12 周、健康但有压力成年人，不能推广至临床焦虑。产业资助常见，证据质量中等。',
-    'evening_stack.evidence.safety':
-        '自身免疫病（RA / 狼疮 / MS）、妊娠及甲状腺用药者谨慎，监测 TSH。罕见特异性肝毒性：黄疸或 ALT/AST 高时立即停用。合用镇静剂或免疫抑制剂需医生批准。',
-    'evening_stack.item.0.detail': '300–400 mg',
+    'evening_stack.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'evening_stack.duration': '按你自己的计划',
+    'evening_stack.item.0.detail': '如果你在服用，请填写自己的用量',
     'evening_stack.item.0.name': '甘氨酸镁',
-    'evening_stack.item.0.note': '睡前 30 分钟。',
-    'evening_stack.item.1.detail': '3 g',
+    'evening_stack.item.1.detail': '如果你在服用，请填写自己的用量',
     'evening_stack.item.1.name': '甘氨酸',
-    'evening_stack.item.1.note': '粉末溶于水，用于深睡眠。',
-    'evening_stack.item.2.detail': '600 mg',
-    'evening_stack.item.2.name': '南非醉茄（KSM-66）',
-    'evening_stack.item.2.note': '压力与皮质醇，8 周后需暂停。',
-    'evening_stack.item.3.detail': '200 mg',
-    'evening_stack.item.3.name': 'L-茶氨酸（可选）',
-    'evening_stack.item.3.note': '缓解焦虑，用于压力较大的日子。',
-    'evening_stack.rationale':
-        '甘氨酸镁支持 GABA 受体。甘氨酸降低体温、改善睡眠。南非醉茄降低皮质醇（Chandrasekhar et al. 2012）。',
-    'evening_stack.subtitle': '睡前 30–60 分钟',
-    'evening_stack.title': '晚间组合——睡眠与恢复',
+    'evening_stack.item.2.detail': '如果你在服用，请填写自己的用量',
+    'evening_stack.item.2.name': '南非醉茄',
+    'evening_stack.item.3.detail': '如果你在服用，请填写自己的用量',
+    'evening_stack.item.3.name': 'L-茶氨酸',
+    'evening_stack.item.4.detail': '在开始、更改或停止之前',
+    'evening_stack.item.4.name': '咨询医生或药剂师',
+    'evening_stack.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'evening_stack.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'evening_stack.subtitle': '用于你已在服用的补充剂',
+    'evening_stack.title': '我的晚间补充剂',
     'exam_prep_30.citation.0.finding': '10 种技巧综述中，分散练习与练习测试效用评级最高，本计划结合两者。',
     'exam_prep_30.description':
         '提前 30 天开始。第 1–15 天学材料，16–25 天主动复习与刷题，26–30 天模拟考试与补弱。',
@@ -31491,29 +28666,20 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Csikszentmihalyi 心流研究：计时器可打断心流。创作、编程等依赖心流的工作，经典番茄钟适得其反，自然周期更高效。',
     'flowmodoro.subtitle': 'Mihaly Csikszentmihalyi · 灵活',
     'flowmodoro.title': 'Flowmodoro——保护心流',
-    'foundational.citation.0.finding':
-        '每日 D3（400–1,200 IU）降低呼吸道感染风险，优于大剂量间歇给药。',
-    'foundational.citation.1.finding':
-        '38 项随机试验（n=149,051）：Omega-3 降低心血管死亡（RR 0.93）和非致死心梗（0.87），但增加房颤风险（1.26）。',
-    'foundational.description': '3 种核心补充剂，80% 人群存在缺乏，副作用低、证据等级高。',
-    'foundational.duration': '持续进行',
-    'foundational.evidence.caveat':
-        '维 D 缺乏（<75 nmol/L）者获益明确，充足者益处有限。Omega-3 心血管益处在高风险者最强，健康低风险者不确定。',
-    'foundational.evidence.safety':
-        'D3：高钙血症、结节病、甲旁亢须谨慎，不要自行超过每日 4,000 IU。Omega-3：每日 >3 g 在房颤与抗凝药情境有出血风险。',
-    'foundational.item.0.detail': '每日 2000–4000 IU',
+    'foundational.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'foundational.duration': '按你自己的计划',
+    'foundational.item.0.detail': '如果你在服用，请填写自己的用量',
     'foundational.item.0.name': '维生素 D3',
-    'foundational.item.0.note': '随脂肪服用（脂溶性），结合 K2 吸收更好。',
-    'foundational.item.1.detail': '每晚 300–400 mg',
+    'foundational.item.1.detail': '如果你在服用，请填写自己的用量',
     'foundational.item.1.name': '甘氨酸镁',
-    'foundational.item.1.note': '甘氨酸盐用于睡眠，柠檬酸盐用于消化，苹果酸盐用于精力。',
-    'foundational.item.2.detail': '每日 2–3 g',
+    'foundational.item.2.detail': '如果你在服用，请填写自己的用量',
     'foundational.item.2.name': 'Omega-3（EPA+DHA）',
-    'foundational.item.2.note': '至少 1g EPA + 0.5g DHA，甘油三酯或再酯化形式。',
-    'foundational.rationale':
-        'D3：高纬度和办公室生活导致日晒不足。临床范围 40–80 ng/mL，多数低于 20。镁：耕地土壤耗竭，多数缺乏。Omega-3：抗炎、护心，证据强。',
-    'foundational.subtitle': 'D3 · 镁 · Omega-3——起点',
-    'foundational.title': '基础补充剂组合——适合多数人',
+    'foundational.item.3.detail': '在开始、更改或停止之前',
+    'foundational.item.3.name': '咨询医生或药剂师',
+    'foundational.item.3.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'foundational.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'foundational.subtitle': '用于你已在服用的补充剂',
+    'foundational.title': '我的补充剂清单',
     'full_body_3x.citation.0.finding': '全身 3 天使每肌群每周 3 次，充分达到 ACSM 每周至少 2 次建议。',
     'full_body_3x.description': '每次全身，每个主要肌群 1 个复合动作加 1–2 个辅助动作。60 分钟，周一、三、五。',
     'full_body_3x.duration': '8–12 周',
@@ -31547,31 +28713,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sonja Lyubomirsky（《The How of Happiness》）：练习 6 周，幸福感提高 25%。Robert Emmons 的 UC Davis 研究显示抑郁和焦虑临床下降。',
     'gratitude_3.subtitle': '经典 · 5 分钟 · 有证据支持',
     'gratitude_3.title': '三件感恩事练习',
-    'immunity.citation.0.finding': '系统综述确认微量营养补充对呼吸道感染风险的影响。',
-    'immunity.description': '维生素 C、锌、D3、槲皮素、接骨木。用于感冒初起或寒冷季节。',
-    'immunity.duration': '季节性',
-    'immunity.evidence.caveat': '荟萃分析一致显示锌缩短感冒 1–2 天，但研究质量不一。含片剂量与普通补充剂剂量不同。',
-    'immunity.evidence.safety':
-        '长期每日 >40 mg 锌可致铜缺乏和神经病变。与抗生素、铁螯合，须间隔 2 小时；随餐服用避免恶心。',
-    'immunity.item.0.detail': '1000–2000 mg',
-    'immunity.item.0.name': '维生素 C',
-    'immunity.item.0.note': '分次更好。患病时每 4 小时 500mg。',
-    'immunity.item.1.detail': '15–30 mg',
-    'immunity.item.1.name': '锌',
-    'immunity.item.1.note': '与铜平衡（15:1），空腹吸收更好。',
-    'immunity.item.2.detail': '5000 IU',
-    'immunity.item.2.name': 'D3',
-    'immunity.item.2.note': '免疫最佳水平为 50–80 ng/mL。',
-    'immunity.item.3.detail': '500 mg',
-    'immunity.item.3.name': '槲皮素',
-    'immunity.item.3.note': '与维生素 C 协同。',
-    'immunity.item.4.detail': '700 mg',
-    'immunity.item.4.name': '接骨木（可选）',
-    'immunity.item.4.note': '感冒最初迹象出现时。',
-    'immunity.rationale':
-        'Cochrane 荟萃分析：维 C 缩短病程，锌在最初 24 小时有效，D3 降低病毒感染风险。槲皮素是锌离子载体，将锌带入细胞。',
-    'immunity.subtitle': '感冒与病毒防护',
-    'immunity.title': '免疫组合',
+    'immunity.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'immunity.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'immunity.subtitle': '此模板已不在列表中',
+    'immunity.title': '已移除的模板',
     'interleaving.citation.0.finding':
         '59 项研究、238 个效应：交错混合学习整体中等获益（g=0.42），区分相似类别最有效。',
     'interleaving.citation.1.finding': '混合学习改善概念区分，但学生仍误以为集中学习更有效。',
@@ -31660,7 +28805,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'keto.item.1.name': '蛋白质 25%',
     'keto.item.2.detail': '仅绿叶蔬菜',
     'keto.item.2.name': '碳水 5%',
-    'keto.item.3.detail': '每日 Na 5g、K 3g、Mg 400mg',
+    'keto.item.3.detail': '来自食物的钠、钾和镁',
     'keto.item.3.name': '电解质',
     'keto.item.4.detail': '糖、面包、意面、水果',
     'keto.item.4.name': '禁止',
@@ -31690,33 +28835,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '降低计划支出，可能减少所需投资组合的目标规模。10-15 年的退休时间安排只是示例，并非保证；结果取决于支出、储蓄和不确定的回报。',
     'lean_fire.subtitle': '极简主义 · 所需资金更少',
     'lean_fire.title': '精简型 FIRE',
-    'longevity.citation.0.finding': '38 项随机试验：Omega-3 降低心血管死亡、非致死心梗及 MACE 风险。',
-    'longevity.citation.1.finding': '每日 D3 降低呼吸道感染风险及抑郁症状。',
-    'longevity.description': 'NMN、白藜芦醇、Omega-3、K2、CoQ10。抗衰老研究当前共识，价格较高，证据中到高。',
-    'longevity.duration': '持续进行',
-    'longevity.evidence.caveat':
-        'Omega-3、D3 是证据最充分成分，NMN / 白藜芦醇人体证据初步且弱。健康低风险者心血管收益不确定，协同作用无直接随机试验。',
-    'longevity.evidence.safety':
-        'Omega-3 每日 >3 g 有房颤风险；肉芽肿疾病者使用 D3 需监测；抗凝药使用者应征求医生意见。',
-    'longevity.item.0.detail': '每早 500–1000 mg',
-    'longevity.item.0.name': 'NMN',
-    'longevity.item.0.note': '舌下形式吸收更好，价格高。',
-    'longevity.item.1.detail': '每早 500 mg',
-    'longevity.item.1.name': '白藜芦醇',
-    'longevity.item.1.note': '与 NMN 协同，随脂肪服用。',
-    'longevity.item.2.detail': '3 g',
-    'longevity.item.2.name': 'Omega-3（高剂量）',
-    'longevity.item.2.note': 'EPA+DHA 至少 2g。',
-    'longevity.item.3.detail': '180 mcg',
-    'longevity.item.3.name': '维生素 K2（MK-7）',
-    'longevity.item.3.note': 'D3 与 K2 结合管理钙。',
-    'longevity.item.4.detail': '100–200 mg',
-    'longevity.item.4.name': 'CoQ10（还原型辅酶 Q10）',
-    'longevity.item.4.note': '40 岁以上更适合还原型。',
-    'longevity.rationale':
-        'NMN 是 NAD+ 前体，随年龄减少。白藜芦醇激活长寿蛋白，CoQ10 关注线粒体健康。来自 Sinclair《Lifespan》与 Bryan Johnson《Blueprint》方案。',
-    'longevity.subtitle': 'Bryan Johnson + Huberman + Sinclair',
-    'longevity.title': '长寿组合',
+    'longevity.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'longevity.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'longevity.subtitle': '此模板已不在列表中',
+    'longevity.title': '已移除的模板',
     'loving_kindness.citation.0.finding': '24 项研究（n=1,759）：慈心练习中等程度增加积极情绪。',
     'loving_kindness.description':
         '“愿我快乐、健康、平静、生活轻松。”先给予自己，再给予亲近的人、中性的人、难相处的人，最后给予一切众生。',
@@ -31758,29 +28880,16 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '高孕酮期 HRV（恢复指标）通常下降，可将其作为调整训练强度的辅助信号，而非唯一决策依据。',
     'luteal_hrv_rest.subtitle': '关注周期的恢复 · 可穿戴设备',
     'luteal_hrv_rest.title': '黄体期按 HRV 指导休息',
-    'magnesium.citation.0.finding':
-        '3 项随机试验、151 名老人：入睡缩短约 17 分钟，但证据低或极低，文献“不足”。',
-    'magnesium.citation.1.finding': '11 项随机试验、735 人：一般及老年人肌肉抽筋的明显获益不太可能。',
-    'magnesium.citation.2.finding': '双盲随机试验：氧化镁对慢性便秘反应率 70.6%，安慰剂 25%。',
-    'magnesium.citation.3.finding': '补充镁上限（UL）每日 350 mg，肾衰有毒性风险。',
-    'magnesium.description':
-        '镁在特定情况有中等收益，不是奇迹。最一致益处在便秘（氧化镁），入睡可改善约 17 分钟但证据低。对抽筋不太可能有明显收益。形式重要，柠檬酸盐、甘氨酸盐比氧化物吸收好。',
-    'magnesium.duration': '根据适应情况',
-    'magnesium.evidence.caveat':
-        '益处依适应情况而异，便秘最一致；睡眠、抽筋证据低或不一致。不是未经诊断的一般健康灵药，需评估水平和理由。氧化镁吸收差，因而有泻效；柠檬酸盐、甘氨酸盐吸收更好。',
-    'magnesium.evidence.safety':
-        '补充剂元素镁上限每日 350 mg，不含食物镁。最常见副作用为腹泻。肾衰、慢性肾病中会累积，造成致命高镁血症：低血压、肌无力、呼吸抑制、心搏骤停。此群体未经医生监督不得使用。与四环素、喹诺酮类抗生素、双膦酸盐、甲状腺药至少间隔 2 小时。',
-    'magnesium.item.0.detail': '氧化物吸收较差',
-    'magnesium.item.0.name': '形式：柠檬酸盐 / 甘氨酸盐',
-    'magnesium.item.1.detail': '不要超过',
-    'magnesium.item.1.name': '补充剂 UL 每日 350 mg',
-    'magnesium.item.2.detail': '必须医生监督',
-    'magnesium.item.2.name': '肾病者不要使用',
-    'magnesium.item.2.note': '高镁血症风险。',
-    'magnesium.rationale':
-        '便秘中氧化镁明显优于安慰剂，反应约 71% 对 25%。睡眠分析显示入睡缩短约 17 分钟，但证据低。Cochrane 认为抽筋明显获益不太可能；偏头痛预防“可能有效”（C 级）。',
-    'magnesium.subtitle': '便秘 / 睡眠 · 证据不一致至中等',
-    'magnesium.title': '镁补充剂',
+    'magnesium.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'magnesium.duration': '按你自己的计划',
+    'magnesium.item.0.detail': '如果你在服用，请填写自己的用量',
+    'magnesium.item.0.name': '镁',
+    'magnesium.item.1.detail': '在开始、更改或停止之前',
+    'magnesium.item.1.name': '咨询医生或药剂师',
+    'magnesium.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'magnesium.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'magnesium.subtitle': '用于你已在服用的补充剂',
+    'magnesium.title': '镁记录',
     'maintain_diet.citation.0.finding':
         '49 项随机试验：约 1.6 g/kg 蛋白质足够支持肌肉和力量，更多无额外益处。',
     'maintain_diet.description': '关注食物质量，热量平衡、宏量营养素优化，适合体态重塑，即同时减脂增肌。',
@@ -31826,24 +28935,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'PREDIMED（n=7447）：心脏病发作减少 30%。Lancet 2021：阿尔茨海默病风险低 33%。长寿饮食中临床证据最强。',
     'mediterranean.subtitle': '临床支持 · 心脏与长寿',
     'mediterranean.title': '地中海饮食',
-    'menstrual_iron.citation.0.finding':
-        '22 项随机试验荟萃分析：补铁显著提高育龄女性 VO2max 及次最大强度运动表现，缺铁者最多。',
-    'menstrual_iron.description':
-        '每年检测血清铁蛋白。若适用运动员阈值 <30 ng/mL（WHO 一般临床阈值 15 ng/mL），考虑医生监督下补充。配维 C，避开咖啡、茶。',
-    'menstrual_iron.duration': '年度检查',
-    'menstrual_iron.evidence.caveat':
-        '铁蛋白 <30 ng/mL 阈值来自运动员，一般 WHO 临床阈值 15 ng/mL。未经诊断、临床批准，高剂量（元素铁 ≥100 mg；UL 45 mg）不安全。',
-    'menstrual_iron.evidence.safety':
-        '有血色病或血红蛋白病史者绝对不要使用；自行使用高剂量铁可能掩盖或加重血色病。任何补铁都必须获得医生批准。',
-    'menstrual_iron.item.0.detail': '通过血检测量',
-    'menstrual_iron.item.0.name': '年度铁蛋白检测',
-    'menstrual_iron.item.1.detail': '配维 C，避开茶、咖啡',
-    'menstrual_iron.item.1.name': '改善吸收',
-    'menstrual_iron.item.2.detail': '按血检结果个性化剂量',
-    'menstrual_iron.item.2.name': '医生监督',
-    'menstrual_iron.rationale': '缺铁降低育龄女性有氧表现和精力，缺铁者补充获益最大。',
-    'menstrual_iron.subtitle': '关注铁蛋白 · 精力与表现',
-    'menstrual_iron.title': '经期铁指标追踪',
+    'menstrual_iron.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'menstrual_iron.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'menstrual_iron.subtitle': '此模板已不在列表中',
+    'menstrual_iron.title': '已移除的模板',
     'mict_cardio.citation.0.finding':
         '25 项研究：MICT 与 HIIT 对生活质量和心理健康效果相近，两者坚持率均超过 70%。',
     'mict_cardio.citation.1.finding': 'WHO 建议每周 150–300 分钟中强度有氧。',
@@ -31966,29 +29061,22 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '奇迹早晨等高强度安排，约 80% 的人在两周后放弃。此安排最多 60 分钟，可持续并覆盖核心益处。',
     'morning_routine_60.subtitle': '实用 · 可持续',
     'morning_routine_60.title': '晨间例行安排——60 分钟精简版',
-    'morning_stack.citation.0.finding':
-        '23 项随机试验（487 人）：每日 3–5 g 肌酸配合抗阻训练，上肢力量约增 4.4 kg，下肢约增 11.4 kg，无需加载期。',
-    'morning_stack.description': '维生素 D、B 族、肌酸，可选红景天。咖啡前或随咖啡服用。',
-    'morning_stack.duration': '持续进行',
-    'morning_stack.evidence.caveat':
-        '组合中肌酸证据最强，B 族和红景天较弱。女性数据有限，仅 2 项、40 人，效果不确定。最初数周水潴留 0.5–1 kg 正常。',
-    'morning_stack.evidence.safety':
-        '慢性肾病、肾衰者未经医生同意不要使用。肌酸可使血清肌酐升高，这是实验室指标影响，不是真实肾损伤。',
-    'morning_stack.item.0.detail': '4000 IU',
+    'morning_stack.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'morning_stack.duration': '按你自己的计划',
+    'morning_stack.item.0.detail': '如果你在服用，请填写自己的用量',
     'morning_stack.item.0.name': '维生素 D3',
-    'morning_stack.item.0.note': '随早餐脂肪服用。',
-    'morning_stack.item.1.detail': '1 粒胶囊',
+    'morning_stack.item.1.detail': '如果你在服用，请填写自己的用量',
     'morning_stack.item.1.name': '复合 B 族',
-    'morning_stack.item.1.note': '优先 B12、B6、叶酸，倾向甲基化形式。',
-    'morning_stack.item.2.detail': '5 g',
+    'morning_stack.item.2.detail': '如果你在服用，请填写自己的用量',
     'morning_stack.item.2.name': '一水肌酸',
-    'morning_stack.item.2.note': '混入牛奶或水，无需加载期。',
-    'morning_stack.item.3.detail': '200–400 mg',
-    'morning_stack.item.3.name': '红景天（可选）',
-    'morning_stack.item.3.note': '适应原，用于压力和专注，空腹更有效。',
-    'morning_stack.rationale': 'B 族是能量代谢辅因子，早晨摄入最有效，不适合晚间睡眠。肌酸早晚相同，但容易纳入晨间安排。',
-    'morning_stack.subtitle': '起床后 1 小时',
-    'morning_stack.title': '晨间组合——精力与专注',
+    'morning_stack.item.3.detail': '如果你在服用，请填写自己的用量',
+    'morning_stack.item.3.name': '红景天',
+    'morning_stack.item.4.detail': '在开始、更改或停止之前',
+    'morning_stack.item.4.name': '咨询医生或药剂师',
+    'morning_stack.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'morning_stack.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'morning_stack.subtitle': '用于你已在服用的补充剂',
+    'morning_stack.title': '我的晨间补充剂',
     'morning_sunlight.citation.0.finding': '晨间强光使皮质醇觉醒反应增加超过 50%，同强度午后光照无效果。',
     'morning_sunlight.citation.1.finding':
         '醒时接触 470 nm 光显著增加皮质醇觉醒反应（小样本，18 名青少年）。',
@@ -32038,29 +29126,16 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Andy Grove（Intel）提出，John Doerr 带到 Google，现为科技企业标准。平衡愿景与衡量，也能用于个人生活。',
     'okr.subtitle': 'Google · John Doerr · 3 个月周期',
     'okr.title': 'OKR（目标与关键结果）',
-    'omega3.citation.0.finding':
-        '90 项随机试验、72,598 人：Omega-3 剂量依赖性降低甘油三酯，每日 >2 g 显著；DHA 倾向升高 LDL。',
-    'omega3.citation.1.finding':
-        '高风险、高甘油三酯患者每日 4 g 纯 EPA 使重大心血管事件减少 25%，但矿物油安慰剂有争议。',
-    'omega3.citation.2.finding': '高剂量 EPA+DHA（每日 4 g）对心血管事件无益，结果中性；房颤风险增加。',
-    'omega3.citation.3.finding': 'Omega-3 增加房颤风险，高剂量每日 >1 g 时约增加 49%。',
-    'omega3.description':
-        'Omega-3 降甘油三酯证据强且随剂量变化，每日 >2 g 显著，4 g 约降 20–30%。但总体心血管保护证据不一致：REDUCE-IT 阳性但安慰剂有争议，STRENGTH / VITAL 中性。无高甘油三酯者，多数每周吃两份富脂鱼更合适。',
-    'omega3.duration': '持续进行',
-    'omega3.evidence.caveat':
-        '证据按结果明显分化：降甘油三酯证据强；一般心血管保护矛盾，主要依赖一项有争议的 REDUCE-IT。处方纯 EPA（icosapent ethyl）不等于商店鱼油胶囊。多数收益在高剂量，但房颤、出血风险也随之增加。',
-    'omega3.evidence.safety':
-        '非处方每日 ≤1–2 g EPA+DHA 通常合理，3–4 g 仅限医生监督。房颤史（高剂量约 1.5 倍风险）、华法林 / DOAC / 阿司匹林、术前（出血，建议约提前 7 天停）、高 LDL（DHA 多可略升 LDL）、鱼过敏者慎用或避免。选择第三方纯度、新鲜度检测产品，酸败鱼油有促氧化性。',
-    'omega3.item.0.detail': '高剂量需医生指导',
-    'omega3.item.0.name': '非处方 EPA+DHA 每日 ≤1–2 g',
-    'omega3.item.1.detail': '术前约 7 天停用',
-    'omega3.item.1.name': '房颤 / 血液稀释药使用者谨慎',
-    'omega3.item.2.detail': '经过第三方检测',
-    'omega3.item.2.name': '优质产品',
-    'omega3.rationale':
-        '降甘油三酯是最稳健益处，来自 90 项随机试验荟萃分析。总体心血管证据矛盾：高剂量纯 EPA（REDUCE-IT）降低 25%，但矿物油安慰剂可能夸大收益；EPA+DHA（STRENGTH / VITAL）中性。',
-    'omega3.subtitle': '降低甘油三酯证据强 · 总体心血管证据不一致',
-    'omega3.title': 'Omega-3（EPA+DHA）',
+    'omega3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'omega3.duration': '按你自己的计划',
+    'omega3.item.0.detail': '如果你在服用，请填写自己的用量',
+    'omega3.item.0.name': 'Omega-3（EPA+DHA）',
+    'omega3.item.1.detail': '在开始、更改或停止之前',
+    'omega3.item.1.name': '咨询医生或药剂师',
+    'omega3.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'omega3.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'omega3.subtitle': '用于你已在服用的补充剂',
+    'omega3.title': 'Omega-3 记录',
     'pay_yourself_first.citation.0.finding':
         '“Save More Tomorrow”：自动逐步提高储蓄比例，使平均储蓄率在 40 个月内从 3.5% 升至 13.6%。',
     'pay_yourself_first.citation.1.finding':
@@ -32126,84 +29201,22 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '雌激素下降加快骨丢失，足够挑战的抗阻（≥70% 1RM）增加骨密度并减慢肌肉损失。',
     'perimenopause_resistance.subtitle': '保护肌肉与骨骼 · 每周 2–3 次',
     'perimenopause_resistance.title': '围绝经期抗阻训练',
-    'period_ginger.citation.0.finding':
-        '4 项随机试验荟萃分析：周期前 3–4 天每日 750–2000 mg 姜粉显著降低疼痛评分（RR -1.85；95% CI -2.87, -0.84）。',
-    'period_ginger.description':
-        '痛经者在月经出血最初 3–4 天服生姜粉每日 750–2000 mg，分次如 250–500 mg ×3；可提前 1–2 天开始。仅疼痛周期触发补充剂习惯。',
-    'period_ginger.duration': '经期前 3–4 天',
-    'period_ginger.evidence.caveat':
-        '研究小且多来自伊朗，非标准化姜制剂的效果可能不同。效应中等，可作为 NSAID 替代选项，但不保证。',
-    'period_ginger.evidence.safety':
-        '高剂量生姜可致胃部不适，与华法林等血液稀释药相互作用。出血障碍、术前、抗凝药使用者咨询医生，孕期避免高剂量。严重或进行性经痛须妇科评估。',
-    'period_ginger.item.0.detail': '分次（250–500 mg ×3）',
-    'period_ginger.item.0.name': '每日 750–2000 mg',
-    'period_ginger.item.1.detail': '可选提前 1–2 天开始',
-    'period_ginger.item.1.name': '最初 3–4 天',
-    'period_ginger.item.2.detail': '触发型习惯',
-    'period_ginger.item.2.name': '仅疼痛周期',
-    'period_ginger.rationale':
-        '4 项安慰剂对照随机试验荟萃分析：周期前 3–4 天每日 750–2000 mg 姜粉显著降低疼痛评分。机制为抑制前列腺素、白三烯（COX）；部分研究与布洛芬、甲芬那酸相近。',
-    'period_ginger.subtitle': '前 3–4 天 · 750–2000 mg',
-    'period_ginger.title': '生姜用于痛经',
-    'period_heat_therapy.citation.0.finding': '6 项随机试验荟萃分析：热疗相比安慰剂和止痛药减轻经痛。',
-    'period_heat_therapy.citation.1.finding':
-        '持续低温局部热敷（每天约 12 小时）治疗原发性痛经，与 400 mg 布洛芬同样有效。',
-    'period_heat_therapy.description':
-        '经痛（痛经）时，对下腹或下背局部热敷约 40°C。可用热水袋、热敷带或加热垫，每天 8–12 小时，尤其疼痛高峰的前 1–2 天。作为与周期关联的习惯追踪。',
-    'period_heat_therapy.duration': '经期',
-    'period_heat_therapy.evidence.caveat': '荟萃分析研究数少、质量不一，效果通常短暂，仅在敷用期间。',
-    'period_heat_therapy.evidence.safety':
-        '防止烫伤：隔薄布，不直接接触皮肤；睡觉时不要持续高温加热。若每月疼痛严重到热敷或药物无法缓解，或有非经期盆腔痛、异常出血、新发剧痛，请就医排查继发原因（如子宫内膜异位症）。',
-    'period_heat_therapy.item.0.detail': '下腹 / 下背，隔一层薄布',
-    'period_heat_therapy.item.0.name': '约 40°C 局部热敷',
-    'period_heat_therapy.item.1.detail': '疼痛最明显时',
-    'period_heat_therapy.item.1.name': '优先前 1–2 天',
-    'period_heat_therapy.item.2.detail': '标记疼痛日期',
-    'period_heat_therapy.item.2.name': '关联周期',
-    'period_heat_therapy.rationale':
-        '局部热疗相比安慰剂显著减轻原发性痛经。随机试验中效果与布洛芬相当，优于对乙酰氨基酚，是副作用很低的非药物自护选择。',
-    'period_heat_therapy.subtitle': '痛经 · 与布洛芬同样有效',
-    'period_heat_therapy.title': '经痛局部热敷',
-    'period_omega3.citation.0.finding':
-        '12 项研究综述（n=881）：Omega-3 减轻疼痛（Cohen d -1.02），测量止痛药使用的研究中，86% 显示减少。',
-    'period_omega3.description':
-        '较长期抗炎方法：持续 2–3 个月摄入富含 Omega-3（EPA+DHA）的饮食或鱼油，研究中长链 Omega-3 每日 300–1800 mg。关联持续每周饮食习惯，而非周期，用月度疼痛 / 止痛药日记追踪。',
-    'period_omega3.duration': '2–3 个月（持续）',
-    'period_omega3.evidence.caveat':
-        '多数研究质量“中性”，部分为无对照、无安慰剂前后设计，效应可能夸大。效果预计需数周至数月，并非数天，不适合急性疼痛。',
-    'period_omega3.evidence.safety':
-        '高剂量鱼油可延长出血时间，与抗凝药相互作用。出血障碍、术前或使用血液稀释药者须咨询医生。严重、进行性或新发痛经需妇科评估继发原因。',
-    'period_omega3.item.0.detail': '鱼油或富脂鱼',
-    'period_omega3.item.0.name': '每日 300–1800 mg EPA+DHA',
-    'period_omega3.item.1.detail': '关联每周饮食，而非周期',
-    'period_omega3.item.1.name': '连续 2–3 个月',
-    'period_omega3.item.1.note': '效果需数周至数月，不用于急性疼痛。',
-    'period_omega3.item.2.detail': '追踪疼痛 / 止痛药',
-    'period_omega3.item.2.name': '月度日记',
-    'period_omega3.rationale':
-        '荟萃分析（12 项研究，n=881）：2–3 个月 Omega-3 减轻痛经（d=-1.02），86% 研究中止痛药需求下降。机制是抗炎类二十烷酸平衡。需如实说明：83% 研究质量为“中性”，效应可能夸大。',
-    'period_omega3.subtitle': '抗炎 · 2–3 个月',
-    'period_omega3.title': 'Omega-3 用于痛经',
-    'period_zinc.citation.0.finding':
-        '6 项随机试验，n=739：锌显著减痛（Hedges g -1.54；95% CI -2.27, -0.81），≥8 周获益更多。',
-    'period_zinc.description':
-        '痛经的替代或辅助补充：每日约 7–50 mg 元素锌（如葡萄糖酸锌），至少 8 周，最好在经前和经期最初几天规律服用。按周期疼痛评分追踪。',
-    'period_zinc.duration': '至少 8 周',
-    'period_zinc.evidence.caveat':
-        '存在发表偏倚信号，漏斗图不对称，效应可能夸大，研究多较小。证据不如生姜成熟，作为次选考虑。',
-    'period_zinc.evidence.safety':
-        '长期高剂量锌（每日 >40 mg）可导致铜缺乏和免疫抑制。元素锌一般安全上限每日 40 mg，持续高剂量前咨询医生。严重经痛须妇科评估。',
-    'period_zinc.item.0.detail': '例如葡萄糖酸锌',
-    'period_zinc.item.0.name': '约 7–50 mg 元素锌',
-    'period_zinc.item.1.detail': '经前 + 最初几天',
-    'period_zinc.item.1.name': '规律使用至少 8 周',
-    'period_zinc.item.1.note': '效果累积，不要期待单个周期见效。',
-    'period_zinc.item.2.detail': '不要超过，以防铜缺乏',
-    'period_zinc.item.2.name': 'UL 每日 40 mg',
-    'period_zinc.rationale':
-        '6 项随机试验（n=739）荟萃分析：锌显著减痛，低至每日约 7 mg 也可能有效，使用 ≥8 周更好。证据不如生姜成熟，是次选。',
-    'period_zinc.subtitle': '次选方案 · 至少 8 周',
-    'period_zinc.title': '锌用于痛经',
+    'period_ginger.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'period_ginger.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'period_ginger.subtitle': '此模板已不在列表中',
+    'period_ginger.title': '已移除的模板',
+    'period_heat_therapy.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'period_heat_therapy.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'period_heat_therapy.subtitle': '此模板已不在列表中',
+    'period_heat_therapy.title': '已移除的模板',
+    'period_omega3.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'period_omega3.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'period_omega3.subtitle': '此模板已不在列表中',
+    'period_omega3.title': '已移除的模板',
+    'period_zinc.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'period_zinc.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'period_zinc.subtitle': '此模板已不在列表中',
+    'period_zinc.title': '已移除的模板',
     'physiological_sigh.citation.0.finding':
         '每天 5 分钟循环叹息（生理性叹息），改善心情和平静程度优于正念冥想（随机试验，n=114）。',
     'physiological_sigh.description':
@@ -32225,19 +29238,19 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'plant_based.citation.0.finding':
         '76 项研究（223 万人）：健康植物性饮食使 2 型糖尿病低 21%、心血管病低 15%、死亡率低 16%。',
     'plant_based.description':
-        '不摄入或尽量少摄入动物蛋白，以豆类、豆腐、天贝、面筋、坚果为主要蛋白来源，必须补充 B12、D3、Omega-3。',
+        '不摄入或尽量少摄入动物蛋白，以豆类、豆腐、天贝、面筋、坚果为主要蛋白来源。关于 B12、D3 和 Omega-3，请咨询医生。',
     'plant_based.duration': '生活方式',
     'plant_based.evidence.caveat': '益处针对健康植物饮食，加工纯素食品不提供同样益处。证据为观察性，有混杂风险。',
     'plant_based.evidence.safety':
-        '应监测或补充 B12、维生素 D、Omega-3、铁和锌。慢性肾病中高钾食物有高钾血症风险，需计划摄入、医生监督。',
+        '关于 B12、维生素 D、Omega-3、铁和锌，请咨询医生。慢性肾病中高钾食物有高钾血症风险，需计划摄入、医生监督。',
     'plant_based.item.0.detail': '扁豆、鹰嘴豆、豆腐、天贝、面筋',
     'plant_based.item.0.name': '蛋白质',
     'plant_based.item.1.detail': '全谷物、藜麦、红薯',
     'plant_based.item.1.name': '碳水化合物',
     'plant_based.item.2.detail': '牛油果、橄榄油、核桃',
     'plant_based.item.2.name': '脂肪',
-    'plant_based.item.3.detail': 'B12 1000mcg、D3 2000 IU、藻源 Omega-3',
-    'plant_based.item.3.name': '必需补充剂',
+    'plant_based.item.3.detail': 'B12、D3、Omega-3',
+    'plant_based.item.3.name': '咨询医生或药剂师',
     'plant_based.item.4.detail': '铁、锌、钙、碘',
     'plant_based.item.4.name': '关注',
     'plant_based.rationale':
@@ -32281,24 +29294,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '规律有氧相比对照组减少整体 PMS 症状，包括心理、身体、行为。需如实说明：多数研究偏倚风险高且异质，效应可能夸大，但仍是有益一般健康的低风险干预。',
     'pms_aerobic.subtitle': '每周 3–5 天 · 每次 30 分钟',
     'pms_aerobic.title': '有氧运动用于 PMS',
-    'pms_calcium.citation.0.finding':
-        '466 名女性双盲随机试验：每日 1200 mg 钙在四类 PMS 因素中，相比安慰剂减少症状 48%。',
-    'pms_calcium.description':
-        '黄体期有 PMS、饮食钙不足时，每日碳酸钙 1000–1200 mg，分次服（600 mg × 2），至少 3 个周期。先增加饮食钙。',
-    'pms_calcium.duration': '至少 3 个周期',
-    'pms_calcium.evidence.caveat':
-        '研究针对中重度 PMS，轻症效果可能更低。需考虑补钙的心血管风险（Bolland 2010，有争议）及肾结石风险（约 17%）。',
-    'pms_calcium.evidence.safety':
-        '高钙血症、肾结石史、甲旁亢、心血管病或风险因素者，使用前咨询医生。噻嗪类利尿剂使用者需谨慎。',
-    'pms_calcium.item.0.detail': '通过乳制品、绿叶菜增加',
-    'pms_calcium.item.0.name': '饮食优先',
-    'pms_calcium.item.1.detail': '600 mg × 2（总量 1000–1200）',
-    'pms_calcium.item.1.name': '分次剂量',
-    'pms_calcium.item.2.detail': '效果逐渐累积',
-    'pms_calcium.item.2.name': '至少 3 个周期',
-    'pms_calcium.rationale': '钙是少数对 PMS 心理和身体症状显示一致正面效果的干预。',
-    'pms_calcium.subtitle': '黄体期 · 减轻症状',
-    'pms_calcium.title': '钙用于 PMS',
+    'pms_calcium.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'pms_calcium.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'pms_calcium.subtitle': '此模板已不在列表中',
+    'pms_calcium.title': '已移除的模板',
     'ppl_3day.citation.0.finding': '22 项研究：增加训练频率有益力量（ES 0.74→1.08）。',
     'ppl_3day.description':
         '经典三分化：推（胸 / 肩 / 三头）、拉（背 / 二头）、腿（腿 / 腹）。每肌群每周一次，充分恢复。',
@@ -32336,66 +29335,36 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'ppl_6day.rationale': 'Schoenfeld 等研究：每周 2 次频率加足够训练量，增肌最快。适合恢复管理好的高级者。',
     'ppl_6day.subtitle': '高级——最大化肌肉增长',
     'ppl_6day.title': 'PPL 6 天——增肌',
-    'pre_workout.citation.0.finding': '23 项随机试验：每日 3–5 g 肌酸配合抗阻训练，显著增加力量，时机无关。',
-    'pre_workout.description': '咖啡因、β-丙氨酸、苹果酸瓜氨酸。ISSN 认可的力量、耐力、泵感组合。',
-    'pre_workout.duration': '训练日',
-    'pre_workout.evidence.caveat':
-        '此卡证据针对最强成分肌酸，咖啡因、β-丙氨酸、瓜氨酸需分别评估。肌酸训练前后无差别，重在每天坚持。',
-    'pre_workout.evidence.safety': '慢性肾病者咨询医生。因含咖啡因，晚间训练优先低剂量或无咖啡因，以保护睡眠。',
-    'pre_workout.item.0.detail': '200–400 mg',
+    'pre_workout.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'pre_workout.duration': '按你自己的计划',
+    'pre_workout.item.0.detail': '如果你在服用，请填写自己的用量',
     'pre_workout.item.0.name': '咖啡因',
-    'pre_workout.item.0.note': '每公斤体重 3–6 mg，晚间训练用低剂量。',
-    'pre_workout.item.1.detail': '3–5 g',
+    'pre_workout.item.1.detail': '如果你在服用，请填写自己的用量',
     'pre_workout.item.1.name': 'β-丙氨酸',
-    'pre_workout.item.1.note': '刺痛感（感觉异常）正常，加载 4 周。',
-    'pre_workout.item.2.detail': '6–8 g',
+    'pre_workout.item.2.detail': '如果你在服用，请填写自己的用量',
     'pre_workout.item.2.name': '苹果酸瓜氨酸',
-    'pre_workout.item.2.note': '泵感与耐力，低于 6g 无效。',
-    'pre_workout.item.3.detail': '5 g',
+    'pre_workout.item.3.detail': '如果你在服用，请填写自己的用量',
     'pre_workout.item.3.name': '肌酸',
-    'pre_workout.item.3.note': '训练前后无差别，关键是每天使用。',
-    'pre_workout.rationale':
-        '咖啡因 3–6 mg/kg，力量提高 5–10%；β-丙氨酸增加无氧能力；瓜氨酸促进 NO 合成，增加血流、泵感和耐力。',
-    'pre_workout.subtitle': '提前 30–45 分钟',
-    'pre_workout.title': '训练前组合——表现',
-    'prebiotic_fiber.citation.0.finding':
-        '44 项随机试验综述：膳食纤维持续增加 Bifidobacterium，但多数研究 α 多样性无显著改变。',
-    'prebiotic_fiber.description':
-        '每天从食物或补充剂摄入 5–10 g 益生元纤维（菊粉、FOS、GOS）。为减少胃肠副作用，先每日 3–5 g，2 周内逐步增加。',
-    'prebiotic_fiber.duration': '持续进行',
-    'prebiotic_fiber.evidence.caveat':
-        '增加 Bifidobacterium / Lactobacillus，但不可靠提高总体 α 多样性。高剂量 FOS / GOS（≥16 g）与血糖代谢担忧相关；无反应者常见，长期数据有限。',
-    'prebiotic_fiber.evidence.safety':
-        'SIBO 是明确禁忌，益生元发酵加重细菌过度生长。IBS 谨慎，选低 FODMAP 来源；每日 >10 g 常胀气。糖尿病前期、胰岛素抵抗避免高剂量。',
-    'prebiotic_fiber.item.0.detail': '用于胃肠耐受',
-    'prebiotic_fiber.item.0.name': '从 3–5 g 开始',
-    'prebiotic_fiber.item.1.detail': '逐步增加',
-    'prebiotic_fiber.item.1.name': '2 周内增至 5–10 g',
-    'prebiotic_fiber.item.2.detail': '洋葱、大蒜、韭葱、香蕉',
-    'prebiotic_fiber.item.2.name': '也从食物获取',
-    'prebiotic_fiber.rationale':
-        '益生元纤维选择性喂养有益菌（Bifidobacterium、Lactobacillus），但不能可靠提高总体菌群多样性。',
-    'prebiotic_fiber.subtitle': '为有益菌提供养分',
-    'prebiotic_fiber.title': '益生元纤维（菊粉 / FOS / GOS）',
-    'probiotic_gut_brain.citation.0.finding':
-        '23 项随机试验（n=1,401）荟萃分析：抑郁症状 SMD -0.96，剔除高偏倚研究后 -0.64；焦虑 -0.59。',
-    'probiotic_gut_brain.description':
-        '含 Lactobacillus 与 Bifidobacterium 多菌株益生菌（每日 ≥10⁹ CFU）使用 4–8 周，作为标准治疗的辅助，可能小幅改善抑郁和焦虑症状。',
-    'probiotic_gut_brain.duration': '4–8 周',
-    'probiotic_gut_brain.evidence.caveat':
-        '原始效应大，但偏倚校正后降约 33%，其他分析更小（d≈0.24）。菌株、剂量异质性和发表偏倚高，数据仅 4–8 周。益生菌不是获批的精神疾病治疗。',
-    'probiotic_gut_brain.evidence.safety':
-        '免疫低下者（移植、化疗、晚期 HIV、ICU）不应使用，活益生菌导致菌血症、真菌血症已有记录（CDC 2024）。结构性心脏病有心内膜炎风险，精神科药物使用者需医生批准。',
-    'probiotic_gut_brain.item.0.detail': 'Lactobacillus + Bifidobacterium',
-    'probiotic_gut_brain.item.0.name': '多菌株',
-    'probiotic_gut_brain.item.1.detail': '足够剂量',
-    'probiotic_gut_brain.item.1.name': '每日 ≥10⁹ CFU',
-    'probiotic_gut_brain.item.2.detail': '在标准治疗之外辅助使用',
-    'probiotic_gut_brain.item.2.name': '4–8 周',
-    'probiotic_gut_brain.rationale':
-        '荟萃分析显示益生菌可能减轻抑郁焦虑，但校正偏倚后效应明显缩小。它是辅助，不是治疗。',
-    'probiotic_gut_brain.subtitle': '心情 · 不能替代治疗',
-    'probiotic_gut_brain.title': '益生菌——肠脑轴',
+    'pre_workout.item.4.detail': '在开始、更改或停止之前',
+    'pre_workout.item.4.name': '咨询医生或药剂师',
+    'pre_workout.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'pre_workout.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'pre_workout.subtitle': '用于你已在服用的补充剂',
+    'pre_workout.title': '我的训练日补充剂',
+    'prebiotic_fiber.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'prebiotic_fiber.duration': '按你自己的计划',
+    'prebiotic_fiber.item.0.detail': '如果你在服用，请填写自己的用量',
+    'prebiotic_fiber.item.0.name': '益生元纤维',
+    'prebiotic_fiber.item.1.detail': '在开始、更改或停止之前',
+    'prebiotic_fiber.item.1.name': '咨询医生或药剂师',
+    'prebiotic_fiber.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'prebiotic_fiber.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'prebiotic_fiber.subtitle': '用于你已在服用的补充剂',
+    'prebiotic_fiber.title': '益生元纤维记录',
+    'probiotic_gut_brain.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'probiotic_gut_brain.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'probiotic_gut_brain.subtitle': '此模板已不在列表中',
+    'probiotic_gut_brain.title': '已移除的模板',
     'savings_reminder.citation.0.finding':
         '三国实地随机试验：提醒增加储蓄，具体目标提醒的效果约为普通提醒的 2 倍。',
     'savings_reminder.citation.1.finding': '哥伦比亚全国短信随机试验：8 个月内，短信提醒持续增加年轻人的存款。',
@@ -32558,30 +29527,10 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'sitting_breaks.rationale': '餐后短暂步行休息可减轻血糖和胰岛素上升，代谢高风险者效果最明显。',
     'sitting_breaks.subtitle': '每坐 30 分钟 · 步行 2–5 分钟',
     'sitting_breaks.title': '每坐 30 分钟活动一次',
-    'sleep.citation.0.finding': '镁（每日 300–729 mg）在多数睡眠、焦虑研究中有正面结果，≤100 mg 不足。',
-    'sleep.citation.1.finding': '褪黑素使入睡潜伏期缩短约 7 分钟，时长增加约 8 分钟，未检测到依赖。',
-    'sleep.description':
-        '镁、甘氨酸、芹菜素（洋甘菊）、褪黑素（短期）。来自 Matt Walker《Why We Sleep》与 Huberman 建议。',
-    'sleep.duration': '按需',
-    'sleep.evidence.caveat':
-        '效果有统计意义但有限，证据低到中等。褪黑素低剂量 0.3–1 mg 符合生理，多数产品 5–10 mg 并非更有效。饮食缺镁者更可能获益。',
-    'sleep.evidence.safety':
-        '镁：严重肾衰（eGFR<30）禁用，与抗生素间隔 2 小时。褪黑素：孕妇、儿童需医生监督；自身免疫病、抗凝药使用者谨慎。',
-    'sleep.item.0.detail': '144 mg',
-    'sleep.item.0.name': '苏糖酸镁',
-    'sleep.item.0.note': '可穿过血脑屏障，用于认知与睡眠。',
-    'sleep.item.1.detail': '50 mg',
-    'sleep.item.1.name': '芹菜素',
-    'sleep.item.1.note': '洋甘菊提取物，GABA 调节剂。',
-    'sleep.item.2.detail': '100–200 mg',
-    'sleep.item.2.name': 'L-茶氨酸',
-    'sleep.item.2.note': '减轻焦虑，加快入睡。',
-    'sleep.item.3.detail': '0.3–1 mg（低剂量）',
-    'sleep.item.3.name': '褪黑素（可选）',
-    'sleep.item.3.note': '多数产品 5–10 mg，不必要地高，仅用于时差。',
-    'sleep.rationale': '褪黑素促进入睡却降低质量，仅用于时差。镁、甘氨酸、芹菜素组合改善睡眠，不使清晨昏沉。',
-    'sleep.subtitle': '促进深睡眠与 REM',
-    'sleep.title': '睡眠优化组合',
+    'sleep.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
+    'sleep.rationale': '如有健康方面的问题，请咨询医生或药剂师。',
+    'sleep.subtitle': '此模板已不在列表中',
+    'sleep.title': '已移除的模板',
     'sleep_alcohol_link.citation.0.finding':
         '27 项研究荟萃分析：即使低剂量酒精（约不超过 3 杯），也显著缩短 REM 潜伏期及持续时长，存在剂量反应。',
     'sleep_alcohol_link.description':
@@ -32821,36 +29770,26 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'urge_surfing.rationale': '正念技巧可减轻渴望；不评判地观察，而非压抑，更容易坚持到“波浪”过去。',
     'urge_surfing.subtitle': '像观察波浪一样观察冲动',
     'urge_surfing.title': '冲动冲浪——渴望觉察',
-    'vegan.citation.0.finding':
-        '纯素者 B12 缺乏常见，建议每日 50–100 mcg 或每周 2,000 mcg 预防、治疗。',
-    'vegan.description': '纯素饮食中，替代动物来源营养素的必需补充剂。',
-    'vegan.duration': '持续进行',
-    'vegan.evidence.caveat':
-        '严格纯素者 B12 缺乏真实存在，并非假设。神经损伤可多年无声发展（亚急性联合变性）。氰钴胺最稳定、研究最多。',
-    'vegan.evidence.safety':
-        '从安全角度，纯素者绝不能跳过这一关键补充剂。Leber 遗传性视神经病变禁用氰钴胺，应使用羟钴胺。',
-    'vegan.item.0.detail': '每日 1000 mcg',
+    'vegan.description': '这份清单用于记录你已在服用的补充剂。它不是推荐；没有服用的可以跳过。用量由你自己填写。',
+    'vegan.duration': '按你自己的计划',
+    'vegan.item.0.detail': '如果你在服用，请填写自己的用量',
     'vegan.item.0.name': 'B12（甲钴胺）',
-    'vegan.item.0.note': '必需，缺乏会造成神经损伤。',
-    'vegan.item.1.detail': '2000–4000 IU',
+    'vegan.item.1.detail': '如果你在服用，请填写自己的用量',
     'vegan.item.1.name': 'D3（地衣来源）',
-    'vegan.item.1.note': '选择标示纯素的产品。',
-    'vegan.item.2.detail': '300 mg DHA + 100 mg EPA',
+    'vegan.item.2.detail': '如果你在服用，请填写自己的用量',
     'vegan.item.2.name': '藻源 Omega-3',
-    'vegan.item.2.note': '替代鱼油，效力相同。',
-    'vegan.item.3.detail': '女性 18 mg，男性 8 mg',
+    'vegan.item.3.detail': '如果你在服用，请填写自己的用量',
     'vegan.item.3.name': '铁',
-    'vegan.item.3.note': '维 C 促进吸收，茶、咖啡降低吸收。',
-    'vegan.item.4.detail': '15 mg',
+    'vegan.item.4.detail': '如果你在服用，请填写自己的用量',
     'vegan.item.4.name': '锌',
-    'vegan.item.4.note': '植物中的植酸降低吸收。',
-    'vegan.item.5.detail': '150 mcg',
+    'vegan.item.5.detail': '如果你在服用，请填写自己的用量',
     'vegan.item.5.name': '碘',
-    'vegan.item.5.note': '关注甲状腺健康，不用碘盐时必需。',
-    'vegan.rationale':
-        'EPIC-Oxford 等研究：B12 仅来自动物来源，缺乏影响神经。D3 纯素形式源于地衣，Omega-3 源于藻类，植物铁锌吸收较低。',
-    'vegan.subtitle': '预防缺乏——关键',
-    'vegan.title': '纯素 / 素食必需组合',
+    'vegan.item.6.detail': '在开始、更改或停止之前',
+    'vegan.item.6.name': '咨询医生或药剂师',
+    'vegan.item.6.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'vegan.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'vegan.subtitle': '用于你已在服用的补充剂',
+    'vegan.title': '我的纯素/素食补充剂清单',
     'vipassana.citation.0.finding': '47 项随机试验：正念冥想计划中等程度改善焦虑、抑郁和疼痛。',
     'vipassana.description':
         '传统静默冥想，早晚各 45 分钟，无音频引导，纯粹观察身体感觉。Vipassana 意为“如实看见”。',
@@ -32867,31 +29806,16 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'vipassana.rationale': '传统上座部佛教技巧，可通过 10 天静修学习，日常练习面向所有人。培养平等心，减少反应性、增强韧性。',
     'vipassana.subtitle': 'S.N. Goenka · 每天两次，每次 45 分钟',
     'vipassana.title': '传统 Vipassana 内观',
-    'vitamin_d3.citation.0.finding':
-        '25,871 名成人，每日 2000 IU、约 5 年：未按缺乏筛选的人群中，未降低癌症或重大心血管事件。',
-    'vitamin_d3.citation.1.finding': '未按缺乏筛选的成人，D3 未减少总体或髋部骨折（髋部 HR 1.01）。',
-    'vitamin_d3.citation.2.finding':
-        '机构内、缺乏的老人中，钙加 D 使髋骨折减少约 16%；社区人群无益，单独 D 有增加跌倒趋势。',
-    'vitamin_d3.citation.3.finding':
-        '成人耐受上限（UL）每日 4000 IU。每日 ≥50,000 IU 持续数周可致毒性、高钙血症。',
-    'vitamin_d3.description':
-        '补维 D 的收益取决于基线。最安全路径：先测血 25-OH-D，只有偏低时用合理目标剂量纠正，多数成年人每日 800–2000 IU，并随访。人人都应高剂量补充的说法无证据支持。',
-    'vitamin_d3.duration': '缺乏时使用，并随访',
-    'vitamin_d3.evidence.caveat':
-        '大型试验（VITAL）多为非缺乏人群，可能未充分反映真正缺乏、深肤色、少日晒者益处。骨折收益多与钙合用、针对机构老人。“越多越好”错误，某些研究超高间歇剂量反而增加跌倒和骨折。',
-    'vitamin_d3.evidence.safety':
-        '上限每日 4000 IU，不常规超过。未经医生建议不要超大剂量（每日 ≥10,000 IU）。高钙血症、甲旁亢、结节病、淋巴瘤（过敏感）、肾结石史（钙加 D 使结石风险约增 17%）须谨慎，关注噻嗪类、地高辛相互作用。过渴、恶心、便秘、乏力、意识混乱提示高钙，应停用就医。最安全是先测 25-OH-D，仅低时纠正。',
-    'vitamin_d3.item.0.detail': '血液水平',
-    'vitamin_d3.item.0.name': '先测 25-OH-D',
-    'vitamin_d3.item.0.note': '不盲目高剂量，针对性补充。',
-    'vitamin_d3.item.1.detail': '适用于多数成年人',
-    'vitamin_d3.item.1.name': '缺乏时每日 800–2000 IU',
-    'vitamin_d3.item.2.detail': '不要超过',
-    'vitamin_d3.item.2.name': 'UL 每日 4000 IU',
-    'vitamin_d3.rationale':
-        '真正缺乏者，如缺乏日晒老人，合理剂量配钙使髋部、总体骨折风险约低 16%。但不缺乏的一般人群，常规高剂量（VITAL，2000 IU，5 年）对癌症、心血管、骨折无益。',
-    'vitamin_d3.subtitle': '先检测，缺乏时再纠正',
-    'vitamin_d3.title': '维生素 D（D3）——针对性补充',
+    'vitamin_d3.description': '这个模板用于记录你已在服用的一种补充剂。它并不建议你开始服用。用量由你自己填写。',
+    'vitamin_d3.duration': '按你自己的计划',
+    'vitamin_d3.item.0.detail': '如果你在服用，请填写自己的用量',
+    'vitamin_d3.item.0.name': '维生素 D3',
+    'vitamin_d3.item.1.detail': '在开始、更改或停止之前',
+    'vitamin_d3.item.1.name': '咨询医生或药剂师',
+    'vitamin_d3.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
+    'vitamin_d3.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
+    'vitamin_d3.subtitle': '用于你已在服用的补充剂',
+    'vitamin_d3.title': '维生素 D（D3）记录',
     'whole_life.citation.0.finding': '支持多领域幸福概念，但未直接证明“8 个领域均衡”的逻辑。',
     'whole_life.citation.1.finding': '生活满意度领域的横断面研究：领域数量因文化和个人而异，固定 8 项并非普适。',
     'whole_life.description': '把生活分为 8 个领域：健康、事业、财务、关系、家庭、成长、乐趣、精神。每个领域设一个目标。',

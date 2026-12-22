@@ -121,7 +121,7 @@ const Map<String, String> _enContentNutrition = {
   'keto.item.2.name': 'Carbs 5%',
   'keto.item.2.detail': 'Green leafy vegetables only',
   'keto.item.3.name': 'Electrolytes',
-  'keto.item.3.detail': 'Na 5g, K 3g, Mg 400mg/day',
+  'keto.item.3.detail': 'Sodium, potassium and magnesium from food',
   'keto.item.4.name': 'Forbidden',
   'keto.item.4.detail': 'Sugar, bread, pasta, fruit',
   'keto.citation.0.finding':
@@ -165,7 +165,7 @@ const Map<String, String> _enContentNutrition = {
   // ── plant_based ──
   'plant_based.description':
       'No/minimal animal protein. Legumes, tofu, tempeh, seitan, nuts as the main '
-          'protein. B12, D3, Omega-3 supplements mandatory.',
+          'protein. Ask your doctor about B12, D3 and omega-3.',
   'plant_based.rationale':
       'The EPIC-Oxford study: 30% lower type 2 diabetes, 20% lower heart disease '
           'risk. The diet with the lowest environmental footprint. With planned '
@@ -176,8 +176,8 @@ const Map<String, String> _enContentNutrition = {
   'plant_based.item.1.detail': 'Whole grains, quinoa, sweet potato',
   'plant_based.item.2.name': 'Fat',
   'plant_based.item.2.detail': 'Avocado, olive oil, walnut',
-  'plant_based.item.3.name': 'Mandatory supplements',
-  'plant_based.item.3.detail': 'B12 1000mcg, D3 2000 IU, Algae Omega-3',
+  'plant_based.item.3.name': 'Ask your doctor or pharmacist',
+  'plant_based.item.3.detail': 'B12, D3, omega-3',
   'plant_based.item.4.name': 'Watch',
   'plant_based.item.4.detail': 'Iron, zinc, calcium, iodine',
   'plant_based.citation.0.finding':
@@ -185,7 +185,7 @@ const Map<String, String> _enContentNutrition = {
   'plant_based.evidence.caveat':
       'The benefit is specific to a "healthy" plant-based pattern; processed vegan products do not provide it. The evidence is observational (confounder risk).',
   'plant_based.evidence.safety':
-      'B12, vitamin D, omega-3, iron and zinc should be monitored/supplemented. In chronic kidney disease, high-potassium foods carry a hyperkalemia risk (planned intake, doctor supervision).',
+      'Ask your doctor about B12, vitamin D, omega-3, iron and zinc. In chronic kidney disease, high-potassium foods carry a hyperkalemia risk (planned intake, doctor supervision).',
 
   // ── carnivore ──
   'carnivore.description':
@@ -284,27 +284,6 @@ const Map<String, String> _enContentNutrition = {
       'Immunocompromised individuals (transplant, chemotherapy, advanced HIV) should avoid unpasteurized fermented products (bacteremia/fungemia). In SIBO, kombucha/yeasty ferments, and in histamine intolerance, high-histamine products, can cause symptoms.',
 
   // ── period_omega3 ──
-  'period_omega3.description':
-      'A longer-term, anti-inflammatory approach: for 2-3 months, eat a diet rich in '
-          'omega-3 (EPA+DHA) or take fish oil (300-1800 mg/day of long-chain omega-3 in '
-          'studies). Link this to a continuous weekly eating habit, not to the cycle; '
-          'track the effect with a monthly pain/painkiller diary.',
-  'period_omega3.rationale':
-      'Meta-analysis (12 studies, n=881): 2-3 months of omega-3 use reduced '
-          'dysmenorrhea pain (d=-1.02) and lowered the need for painkillers in 86% of '
-          'studies. The mechanism is anti-inflammatory eicosanoid balance. HONEST note: '
-          '83% of the studies are of "neutral" quality, the effect may be inflated.',
-  'period_omega3.item.0.name': '300-1800 mg/day EPA+DHA',
-  'period_omega3.item.0.detail': 'Fish oil or oily fish',
-  'period_omega3.item.1.name': '2-3 months continuous',
-  'period_omega3.item.1.detail': 'Link to weekly diet, not the cycle',
-  'period_omega3.item.1.note': 'The effect is over weeks-months; not for acute pain.',
-  'period_omega3.item.2.name': 'Monthly diary',
-  'period_omega3.item.2.detail': 'Track pain/painkillers',
-  'period_omega3.citation.0.finding':
-      'A review of 12 studies (n=881): omega-3 reduced pain (Cohen d -1.02); a reduction in 86% of the studies that measured analgesic use.',
-  'period_omega3.evidence.caveat':
-      'Most of the included studies are of "neutral" quality and some are uncontrolled placebo-free pre-post designs; the effect size may be inflated. The effect is expected over weeks-months, not days, and is not suited to acute pain.',
-  'period_omega3.evidence.safety':
-      'High-dose fish oil can prolong bleeding time and interact with anticoagulants; in a bleeding disorder/before surgery or with blood-thinner use, consult a doctor. For severe, progressive or new-onset dysmenorrhea, a gynecological evaluation is needed for secondary causes.',
+  'period_omega3.description': 'We removed this template because it contained health advice. Routines you created earlier stay exactly as they are.',
+  'period_omega3.rationale': 'Ask your doctor or pharmacist if you have questions about your health.',
 };

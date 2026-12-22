@@ -18,7 +18,6 @@ class NutritionTemplates {
         _carbCycling,
         _plantVariety,
         _fermentedFoods,
-        _periodOmega3,
       ];
 
   static final _cuttingDiet = const PresetTemplate(
@@ -251,7 +250,7 @@ class NutritionTemplates {
       TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
       TemplateItem(name: 'Protein %25', detail: 'Et, balık, yumurta'),
       TemplateItem(name: 'Karb %5', detail: 'Yeşil yapraklı sebze sadece'),
-      TemplateItem(name: 'Elektrolit', detail: 'Na 5g, K 3g, Mg 400mg/gün'),
+      TemplateItem(name: 'Elektrolit', detail: 'Besinlerden gelen sodyum, potasyum ve magnezyum'),
       TemplateItem(name: 'Yasak', detail: 'Şeker, ekmek, makarna, meyve'),
     ],
   );
@@ -311,7 +310,7 @@ class NutritionTemplates {
     subtitle: 'Vegan/Vegetariyan · Etik + sağlık',
     description:
         'Hayvansal protein yok/minimum. Baklagil, tofu, tempeh, seitan, '
-        'kuruyemiş ana protein. B12, D3, Omega-3 supplement zorunlu.',
+        'kuruyemiş ana protein. B12, D3 ve omega-3 için doktoruna danış.',
     rationale:
         'EPIC-Oxford çalışması: %30 daha düşük tip 2 diyabet, %20 daha düşük '
         'kalp hastalığı riski. Çevresel ayak izi en düşük diyet. Protein '
@@ -320,7 +319,7 @@ class NutritionTemplates {
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
-    metadata: {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
+    metadata: {'animalProducts': 'none'},
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
@@ -336,13 +335,13 @@ class NutritionTemplates {
       caveat:
           'Fayda "sağlıklı" bitki bazlı örüntüye özgüdür; işlenmiş vegan ürünler bu faydayı sağlamaz. Kanıt gözlemsel (konfonder riski).',
       safety:
-          'B12, D vitamini, omega-3, demir ve çinko izlenmeli/takviye edilmeli. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
+          'B12, D vitamini, omega-3, demir ve çinko konusunda doktoruna danış. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
     ),
     items: [
       TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
       TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
-      TemplateItem(name: 'Zorunlu supp.', detail: 'B12 1000mcg, D3 2000 IU, Algae Omega-3'),
+      TemplateItem(name: 'Doktoruna ya da eczacına danış', detail: 'B12, D3, omega-3'),
       TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot'),
     ],
   );
@@ -529,53 +528,5 @@ class NutritionTemplates {
       safety:
           'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV) pastörize edilmemiş fermente ürünlerden kaçınmalı (bakteremi/fungemi). SIBO\'da kombucha/mayalı fermentler, histamin intoleransında yüksek-histaminli ürünler semptom yaratabilir.',
     ),
-  );
-
-  // ── Dismenore için anti-inflamatuar omega-3 ───────────────────────────
-  static final _periodOmega3 = const PresetTemplate(
-    id: 'period_omega3',
-    title: 'Dismenore için Omega-3',
-    subtitle: 'Anti-inflamatuar · 2-3 ay',
-    description:
-        'Daha uzun vadeli, anti-inflamatuar yaklaşım: 2-3 ay boyunca günlük '
-        'omega-3 (EPA+DHA) açısından zengin beslen veya balık yağı al '
-        '(çalışmalarda 300-1800 mg/gün uzun-zincirli omega-3). Bunu döngüye '
-        'değil, sürekli haftalık beslenme alışkanlığına bağla; etkiyi aylık '
-        'ağrı/ağrı-kesici günlüğüyle izle.',
-    rationale:
-        'Meta-analiz (12 çalışma, n=881): 2-3 aylık omega-3 kullanımı dismenore '
-        'ağrısını azalttı (d=-1.02) ve çalışmaların %86\'sında ağrı kesici '
-        'ihtiyacını düşürdü. Mekanizma anti-inflamatuar eikosanoid dengesi. '
-        'DÜRÜST not: çalışmaların %83\'ü "nötr" kalitede, etki abartılı olabilir.',
-    icon: Icons.set_meal_outlined,
-    domain: TemplateDomain.nutrition,
-    difficulty: TemplateDifficulty.beginner,
-    duration: '2-3 ay (sürekli)',
-    metadata: {'dose': '300-1800mg', 'onset': 'weeks'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source: 'Snipe RMJ et al. (2024) — Nutrition & Dietetics 81(1)',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '12 çalışma (n=881) derlemesi: omega-3 ağrıyı azalttı (Cohen d -1.02); analjezik kullanımını ölçen çalışmaların %86\'sında azalma.',
-          url: 'https://onlinelibrary.wiley.com/doi/full/10.1111/1747-0080.12835',
-        ),
-      ],
-      caveat:
-          'Dahil edilen çalışmaların çoğu "nötr" kalitede ve bir kısmı plasebo-kontrolsüz pre-post tasarımdır; etki büyüklüğü abartılı olabilir. Etki günler değil haftalar-aylar içinde beklenir, akut ağrı için uygun değildir.',
-      safety:
-          'Yüksek doz balık yağı kanama süresini uzatabilir ve antikoagülanlarla etkileşebilir; kanama bozukluğu/ameliyat öncesi veya kan sulandırıcı kullanımında hekime danış. Şiddetli, ilerleyen veya yeni başlayan dismenorede sekonder nedenler için jinekolojik değerlendirme gereklidir.',
-    ),
-    items: [
-      TemplateItem(name: '300-1800 mg/gün EPA+DHA', detail: 'Balık yağı veya yağlı balık'),
-      TemplateItem(
-        name: '2-3 ay sürekli',
-        detail: 'Döngüye değil, haftalık beslenmeye bağla',
-        note: 'Etki haftalar-aylar içinde; akut ağrı için değil.',
-      ),
-      TemplateItem(name: 'Aylık günlük', detail: 'Ağrı/ağrı-kesici takibi'),
-    ],
   );
 }
