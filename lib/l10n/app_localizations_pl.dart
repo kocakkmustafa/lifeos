@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8437,6 +8436,51 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'Użyj innego adresu';
+
+  @override
+  String get authLinkWorking => 'Otwieranie linku…';
+
+  @override
+  String get authLinkSwitchTitle => 'Zmienić konto?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Korzystasz z konta $email. Ten link otwiera konto, na które został wysłany, i wylogowuje Cię na tym telefonie. Otwórz go tylko wtedy, gdy ta wiadomość została wysłana na Twoją prośbę.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Otwórz link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail potwierdzony';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Korzystasz teraz z konta $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Ten link nie zadziałał';
+
+  @override
+  String get authLinkExpired =>
+      'Wygasł lub został już użyty. Jeśli Twój e-mail jest już potwierdzony, po prostu się zaloguj. W przeciwnym razie wyślij sobie nową wiadomość.';
+
+  @override
+  String get authLinkDamaged =>
+      'Jest niepełny, uszkodzony lub nie pochodzi z LifeOS. Otwórz go bezpośrednio z naszej wiadomości albo wyślij sobie nową.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Wyślij nową wiadomość z potwierdzeniem';
+
+  @override
+  String get authLinkSendReset => 'Wyślij nową wiadomość resetującą';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Jeśli dla adresu $email jest oczekujące konto, nowa wiadomość jest już w drodze.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

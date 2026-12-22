@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8381,6 +8380,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'استخدام عنوان آخر';
+
+  @override
+  String get authLinkWorking => 'جارٍ فتح الرابط…';
+
+  @override
+  String get authLinkSwitchTitle => 'هل تريد تبديل الحساب؟';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'أنت مسجّل الدخول بحساب $email. يفتح هذا الرابط الحساب الذي أُرسل إليه ويسجّل خروجك من هذا الهاتف. لا تفتحه إلا إذا طلبت هذه الرسالة بنفسك.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'فتح الرابط';
+
+  @override
+  String get authLinkConfirmedTitle => 'تم تأكيد البريد الإلكتروني';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'أنت مسجّل الدخول بحساب $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'لم يعمل هذا الرابط';
+
+  @override
+  String get authLinkExpired =>
+      'انتهت صلاحيته أو استُخدم بالفعل. إذا كان بريدك الإلكتروني مؤكدًا، فما عليك سوى تسجيل الدخول. وإلا فأرسل إلى نفسك رسالة جديدة.';
+
+  @override
+  String get authLinkDamaged =>
+      'الرابط ناقص أو تالف أو ليس من LifeOS. افتحه مباشرة من رسالتنا أو أرسل إلى نفسك رسالة جديدة.';
+
+  @override
+  String get authLinkSendConfirmation => 'إرسال رسالة تأكيد جديدة';
+
+  @override
+  String get authLinkSendReset => 'إرسال رسالة إعادة ضبط جديدة';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'إذا كان هناك حساب بانتظار الإجراء للعنوان $email، فستصل رسالة جديدة قريبًا.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

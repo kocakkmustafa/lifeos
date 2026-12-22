@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8367,6 +8366,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'Adresi değiştir';
+
+  @override
+  String get authLinkWorking => 'Bağlantın açılıyor…';
+
+  @override
+  String get authLinkSwitchTitle => 'Hesap değiştirilsin mi?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email hesabıyla oturumun açık. Bu bağlantı, gönderildiği hesabı açar ve bu telefondaki oturumunu kapatır. Yalnız bu e-postayı sen istediysen aç.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Bağlantıyı aç';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-posta onaylandı';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email hesabıyla oturum açtın.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Bu bağlantı çalışmadı';
+
+  @override
+  String get authLinkExpired =>
+      'Süresi dolmuş veya daha önce kullanılmış. E-postan zaten onaylıysa giriş yapman yeterli. Değilse kendine yeni bir e-posta gönder.';
+
+  @override
+  String get authLinkDamaged =>
+      'Eksik, bozuk ya da LifeOS\'a ait değil. Bağlantıyı doğrudan e-postamızdan aç veya kendine yeni bir e-posta gönder.';
+
+  @override
+  String get authLinkSendConfirmation => 'Yeni onay e-postası gönder';
+
+  @override
+  String get authLinkSendReset => 'Yeni sıfırlama e-postası gönder';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email için bekleyen bir hesap varsa yeni e-posta yolda.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

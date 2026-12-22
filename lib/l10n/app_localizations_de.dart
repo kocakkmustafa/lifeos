@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8468,6 +8467,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authCheckEmailChange => 'Andere Adresse verwenden';
 
   @override
+  String get authLinkWorking => 'Dein Link wird geöffnet …';
+
+  @override
+  String get authLinkSwitchTitle => 'Konto wechseln?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Du bist als $email angemeldet. Dieser Link meldet das Konto an, an das er geschickt wurde, und meldet dich auf diesem Telefon ab. Öffne ihn nur, wenn du diese E-Mail angefordert hast.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Link öffnen';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-Mail bestätigt';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Du bist als $email angemeldet.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Dieser Link hat nicht funktioniert';
+
+  @override
+  String get authLinkExpired =>
+      'Er ist abgelaufen oder wurde bereits verwendet. Wenn deine E-Mail schon bestätigt ist, melde dich einfach an. Sonst schick dir eine neue E-Mail.';
+
+  @override
+  String get authLinkDamaged =>
+      'Er ist unvollständig, beschädigt oder nicht von LifeOS. Öffne ihn direkt aus unserer E-Mail oder schick dir eine neue.';
+
+  @override
+  String get authLinkSendConfirmation => 'Neue Bestätigungs-E-Mail senden';
+
+  @override
+  String get authLinkSendReset => 'Neue E-Mail zum Zurücksetzen senden';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Falls es zu $email ein passendes Konto gibt, ist eine neue E-Mail unterwegs.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.';
 
@@ -12055,7 +12098,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

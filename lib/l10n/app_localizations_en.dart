@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8397,6 +8396,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'Use a different address';
+
+  @override
+  String get authLinkWorking => 'Opening your link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Switch accounts?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'You\'re signed in as $email. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Open the link';
+
+  @override
+  String get authLinkConfirmedTitle => 'Email confirmed';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'You\'re signed in as $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'This link didn\'t work';
+
+  @override
+  String get authLinkExpired =>
+      'It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.';
+
+  @override
+  String get authLinkDamaged =>
+      'It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.';
+
+  @override
+  String get authLinkSendConfirmation => 'Send a new confirmation email';
+
+  @override
+  String get authLinkSendReset => 'Send a new reset email';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'If $email has an account that needs it, a new email is on its way.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

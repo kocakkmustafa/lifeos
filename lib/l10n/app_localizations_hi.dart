@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8419,6 +8418,50 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
+
+  @override
+  String get authLinkWorking => 'आपका लिंक खुल रहा है…';
+
+  @override
+  String get authLinkSwitchTitle => 'खाता बदलें?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'आप $email से साइन इन हैं। यह लिंक उस खाते को खोलता है जिसे यह भेजा गया था और इस फ़ोन पर आपको साइन आउट कर देता है। इसे तभी खोलें जब यह ईमेल आपने माँगा हो।';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'लिंक खोलें';
+
+  @override
+  String get authLinkConfirmedTitle => 'ईमेल की पुष्टि हो गई';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'आप $email से साइन इन हैं।';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'यह लिंक काम नहीं आया';
+
+  @override
+  String get authLinkExpired =>
+      'इसका समय समाप्त हो गया है या यह पहले इस्तेमाल हो चुका है। अगर आपके ईमेल की पुष्टि हो चुकी है, तो बस साइन इन करें। नहीं तो खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkDamaged =>
+      'यह अधूरा है, खराब है या LifeOS का नहीं है। इसे सीधे हमारे ईमेल से खोलें या खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkSendConfirmation => 'नया पुष्टि ईमेल भेजें';
+
+  @override
+  String get authLinkSendReset => 'नया रीसेट ईमेल भेजें';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'अगर $email के लिए कोई खाता इंतज़ार में है, तो नया ईमेल भेजा जा रहा है।';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

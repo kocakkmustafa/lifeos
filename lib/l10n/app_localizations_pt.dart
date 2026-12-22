@@ -8459,6 +8459,50 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authCheckEmailChange => 'Usar outro endereço';
 
   @override
+  String get authLinkWorking => 'Abrindo seu link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Trocar de conta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Você está conectado como $email. Este link abre a conta para a qual foi enviado e encerra sua sessão neste celular. Abra-o somente se você pediu este e-mail.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir o link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Você está conectado como $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este link não funcionou';
+
+  @override
+  String get authLinkExpired =>
+      'Ele expirou ou já foi usado. Se seu e-mail já está confirmado, basta entrar. Caso contrário, envie um novo e-mail para você.';
+
+  @override
+  String get authLinkDamaged =>
+      'Ele está incompleto, danificado ou não é do LifeOS. Abra-o direto do nosso e-mail ou envie um novo para você.';
+
+  @override
+  String get authLinkSendConfirmation => 'Enviar novo e-mail de confirmação';
+
+  @override
+  String get authLinkSendReset => 'Enviar novo e-mail de redefinição';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Se houver uma conta pendente para $email, um novo e-mail está a caminho.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'O login com conta não está disponível nesta versão. Seus dados ficam neste celular.';
 
@@ -24786,6 +24830,50 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get authCheckEmailChange => 'Usar outro endereço';
+
+  @override
+  String get authLinkWorking => 'Abrindo seu link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Trocar de conta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Você está conectado como $email. Este link abre a conta para a qual foi enviado e encerra sua sessão neste celular. Abra-o somente se você pediu este e-mail.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir o link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Você está conectado como $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este link não funcionou';
+
+  @override
+  String get authLinkExpired =>
+      'Ele expirou ou já foi usado. Se seu e-mail já está confirmado, basta entrar. Caso contrário, envie um novo e-mail para você.';
+
+  @override
+  String get authLinkDamaged =>
+      'Ele está incompleto, danificado ou não é do LifeOS. Abra-o direto do nosso e-mail ou envie um novo para você.';
+
+  @override
+  String get authLinkSendConfirmation => 'Enviar novo e-mail de confirmação';
+
+  @override
+  String get authLinkSendReset => 'Enviar novo e-mail de redefinição';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Se houver uma conta pendente para $email, um novo e-mail está a caminho.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

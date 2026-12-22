@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -8473,6 +8472,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
+
+  @override
+  String get authLinkWorking => 'Abriendo tu enlace…';
+
+  @override
+  String get authLinkSwitchTitle => '¿Cambiar de cuenta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Tu sesión está abierta con $email. Este enlace abre la cuenta a la que se envió y cierra tu sesión en este teléfono. Ábrelo solo si pediste este correo.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir el enlace';
+
+  @override
+  String get authLinkConfirmedTitle => 'Correo confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Iniciaste sesión con $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este enlace no funcionó';
+
+  @override
+  String get authLinkExpired =>
+      'Venció o ya se usó. Si tu correo ya está confirmado, solo inicia sesión. Si no, envíate un correo nuevo.';
+
+  @override
+  String get authLinkDamaged =>
+      'Está incompleto, dañado o no es de LifeOS. Ábrelo directamente desde nuestro correo o envíate uno nuevo.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Enviar un nuevo correo de confirmación';
+
+  @override
+  String get authLinkSendReset => 'Enviar un nuevo correo de restablecimiento';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si hay una cuenta pendiente para $email, un correo nuevo va en camino.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>
@@ -24823,6 +24867,51 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
+
+  @override
+  String get authLinkWorking => 'Abriendo tu enlace…';
+
+  @override
+  String get authLinkSwitchTitle => '¿Cambiar de cuenta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Tu sesión está abierta con $email. Este enlace abre la cuenta a la que se envió y cierra tu sesión en este teléfono. Ábrelo solo si pediste este correo.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir el enlace';
+
+  @override
+  String get authLinkConfirmedTitle => 'Correo confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Iniciaste sesión con $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este enlace no funcionó';
+
+  @override
+  String get authLinkExpired =>
+      'Venció o ya se usó. Si tu correo ya está confirmado, solo inicia sesión. Si no, envíate un correo nuevo.';
+
+  @override
+  String get authLinkDamaged =>
+      'Está incompleto, dañado o no es de LifeOS. Ábrelo directamente desde nuestro correo o envíate uno nuevo.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Enviar un nuevo correo de confirmación';
+
+  @override
+  String get authLinkSendReset => 'Enviar un nuevo correo de restablecimiento';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si hay una cuenta pendiente para $email, un correo nuevo va en camino.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>

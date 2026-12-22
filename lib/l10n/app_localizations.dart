@@ -15121,6 +15121,78 @@ abstract class AppLocalizations {
   /// **'Use a different address'**
   String get authCheckEmailChange;
 
+  /// No description provided for @authLinkWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your link…'**
+  String get authLinkWorking;
+
+  /// No description provided for @authLinkSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch accounts?'**
+  String get authLinkSwitchTitle;
+
+  /// No description provided for @authLinkSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.'**
+  String authLinkSwitchBody(Object email);
+
+  /// No description provided for @authLinkSwitchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link'**
+  String get authLinkSwitchConfirm;
+
+  /// No description provided for @authLinkConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get authLinkConfirmedTitle;
+
+  /// No description provided for @authLinkConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}.'**
+  String authLinkConfirmedBody(Object email);
+
+  /// No description provided for @authLinkFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link didn\'t work'**
+  String get authLinkFailedTitle;
+
+  /// No description provided for @authLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.'**
+  String get authLinkExpired;
+
+  /// No description provided for @authLinkDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.'**
+  String get authLinkDamaged;
+
+  /// No description provided for @authLinkSendConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new confirmation email'**
+  String get authLinkSendConfirmation;
+
+  /// No description provided for @authLinkSendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new reset email'**
+  String get authLinkSendReset;
+
+  /// No description provided for @authLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account that needs it, a new email is on its way.'**
+  String authLinkSent(Object email);
+
   /// No description provided for @authErrorNotInThisVersion.
   ///
   /// In en, this message translates to:
