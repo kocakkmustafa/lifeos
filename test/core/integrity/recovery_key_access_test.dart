@@ -217,6 +217,33 @@ void main() {
       },
     );
   }
+  // L2-013: only faults that can be a broken key store or a damaged spot in the
+  // storage may ever become "persistent"; waiting or freeing space solves the rest.
+  for (final (failure, permanent) in <(Object?, bool)>[
+    (PlatformException(code: 'Exception', message: 'BadPadding'), true),
+    (EncryptedBoxKeyUnavailableException('box'), true),
+    ('SqliteException(10): while selecting, disk I/O error', true),
+    ('SqliteException(266): disk I/O error', true),
+    ('SqliteException(522): disk I/O error', true),
+    (
+      const FileSystemException('read', 'x', OSError('Input/output error', 5)),
+      true,
+    ),
+    (PlatformException(code: '-34018', message: 'keychain'), false),
+    ('SqliteException(5): database is locked', false),
+    ('SqliteException(13): database or disk is full', false),
+    ('SqliteException(14): unable to open database file', false),
+    ('SqliteException(778): disk I/O error', false),
+    (const FileSystemException('w', 'x', OSError('No space left', 28)), false),
+    ('SqliteException(26): file is not a database', false),
+    (const LocalDataKeyMissingException('sqlcipher'), false),
+    (null, false),
+  ]) {
+    test('may be permanent ($permanent): $failure', () {
+      expect(RecoveryOrchestrator.mayBePermanent(failure), permanent);
+    });
+  }
+
   testWidgets(
     'confirmed cipher mismatch retains the explicit confirmation reset flow',
     (tester) async {

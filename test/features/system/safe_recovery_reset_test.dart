@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
+import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
@@ -137,6 +140,36 @@ void main() {
     testWidgets('$locale confirmed reset erases real files before exit', (
       tester,
     ) async {
+      // This screen ends the process: reminders and the home-screen summary
+      // must be gone before that (L2-013).
+      var cancels = 0;
+      final widgetData = <String, Object?>{'summary': 'old', 'date': 'old'};
+      AwesomeNotificationsPlatform.instance =
+          MethodChannelAwesomeNotifications();
+      final channels = {
+        const MethodChannel('awesome_notifications'): (MethodCall call) async {
+          if (call.method == 'cancelAllNotifications') cancels++;
+          return null;
+        },
+        const MethodChannel('home_widget'): (MethodCall call) async {
+          if (call.method == 'saveWidgetData') {
+            widgetData[call.arguments['id'] as String] = call.arguments['data'];
+          }
+          return true;
+        },
+      };
+      for (final MapEntry(key: channel, value: handler) in channels.entries) {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          handler,
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            null,
+          ),
+        );
+      }
       final l10n = await mount(tester, locale);
       await openReset(tester, l10n);
       await tester.runAsync(() async {
@@ -145,6 +178,8 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(exits, 1);
+      expect(cancels, 1);
+      expect(widgetData, {'summary': null, 'date': null});
       expect(erasedAtExit, isTrue);
       await tester.runAsync(() async {
         expect(await storage.readAll(), isEmpty);
