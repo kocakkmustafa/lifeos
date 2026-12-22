@@ -24,6 +24,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as jose from "npm:jose@5.9.6";
 
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import {
@@ -44,8 +45,7 @@ import {
   type ExistingGoogleRow,
 } from "./purchase_verify.ts";
 
-const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ??
-  "com.mustafakaankocak.lifeos";
+const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ?? "";
 const GOOGLE_PLAY_SERVICE_ACCOUNT_KEY = Deno.env.get(
   "GOOGLE_PLAY_SERVICE_ACCOUNT_KEY",
 ) ?? "";
@@ -166,7 +166,13 @@ const verifyPurchase = createGoogleVerifyHandler({
     ),
 });
 
-Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
+const openWebhook = closedWhenIncomplete("google-rtdn", "webhook", webhook);
+const openVerify = closedWhenIncomplete(
+  "google-rtdn",
+  "verify",
+  verifyPurchase,
+);
+Deno.serve((req) => isVerifyPath(req) ? openVerify(req) : openWebhook(req));
 
 // ─── Google Play Developer API ───────────────────────────────────────────────
 

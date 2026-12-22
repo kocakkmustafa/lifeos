@@ -61,12 +61,13 @@ import {
 } from "./deletion_contract.ts";
 import { createDeleteAccountHandler } from "./handler.ts";
 import { sessionFor } from "./auth_age.ts";
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
   .split(",").map((s) => s.trim()).filter((s) => s.length > 0);
 
-Deno.serve(createDeleteAccountHandler({
+const handler = createDeleteAccountHandler({
   allowedOrigins,
   authenticate: async (authHeader) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -140,7 +141,9 @@ Deno.serve(createDeleteAccountHandler({
       .maybeSingle();
     return !receiptError && !!completed;
   },
-}));
+});
+
+Deno.serve(closedWhenIncomplete("delete-account", "main", handler));
 
 function admin() {
   // Service role ile veri silme + auth silme
