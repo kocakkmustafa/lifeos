@@ -6673,5 +6673,22 @@
   "smartQuestionShift": "Bugünkü “{metric}” her zamankinden farklı görünüyor. İstersen sohbette not ekleyebilirsin.",
   "smartQuestionGap": "“{metric}” kaydını çoğu gün tutuyorsun ama bugün henüz yok. İstersen sohbette ekleyebilirsin.",
   "smartQuestionAnswer": "Sohbeti aç",
-  "smartQuestionDismiss": "Şimdi değil"
+  "smartQuestionDismiss": "Şimdi değil",
+  "guestMemoryTitle": "Misafir hafızası hesabına taşınsın mı?",
+  "guestMemoryWhat": "Bu telefonu giriş yapmadan kullanırken LifeOS misafir alanında bir hafıza oluşturdu: kayıtlarından çıkan notlar, aralarındaki bağlantılar, seninle ilgili gerçekler ve içgörüler.",
+  "guestMemoryCount": "Taşınabilecek kayıt: {count}",
+  "guestMemoryStaying": "Hesabında aynı şey için ayrı bir kayıt olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: {count}.",
+  "guestMemoryToThisAccount": "Hedef: bu hesap",
+  "guestMemoryToAccount": "Hedef: {account}",
+  "guestMemoryYesMeans": "Taşırsan yalnız bu hesaba ait olurlar ve misafir alanından çıkarlar. Bu işlem geri alınamaz.",
+  "guestMemoryNoMeans": "Ayrı tutarsan hiçbir şey değişmez. İstersen sonra Ayarlar’daki “{screen}” bölümünden taşıyabilirsin.",
+  "guestMemoryMoneyStays": "Para kayıtları her durumda misafir alanında kalır. Hafızada yer alan, parayla ilgili bilgiler de hafızayla birlikte taşınır.",
+  "guestMemoryRecordsHere": "Misafir alanında profil, günlük ya da sağlık kaydı vardıysa bunlar zaten bu hesaba ait.",
+  "guestMemoryRecordsStay": "Misafir alanındaki profil, günlük ve sağlık kayıtları misafir alanında kalır.",
+  "guestMemoryKeep": "Ayrı tut",
+  "guestMemoryMove": "Hesabıma taşı",
+  "guestMemoryMoved": "Misafir hafızası artık hesabında.",
+  "guestMemoryUnfinished": "Taşıma henüz bitmedi. LifeOS bunu kendiliğinden tamamlayacak.",
+  "guestMemoryNotMoved": "Hiçbir şey taşınmadı. Ayarlar’dan yeniden deneyebilirsin.",
+  "guestMemoryCardTitle": "Misafir alanındaki hafıza"
 }

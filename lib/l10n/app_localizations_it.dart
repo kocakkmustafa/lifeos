@@ -16355,4 +16355,72 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Non ora';
+
+  @override
+  String get guestMemoryTitle =>
+      'Spostare la memoria dell\'area ospite nel tuo account?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Mentre usavi questo telefono senza accedere, LifeOS ha creato una memoria nell\'area ospite: note ricavate dalle tue voci, i collegamenti tra loro e informazioni e analisi su di te.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Elementi che si possono spostare: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Elementi che restano nell\'area ospite, perché il tuo account ha già i propri per le stesse cose o la sua memoria è piena: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Destinazione: questo account';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Destinazione: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Se li sposti, apparterranno solo a questo account e lasceranno l\'area ospite. L\'operazione non si può annullare.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Se li tieni separati, non cambia nulla. Potrai spostarli più tardi nelle Impostazioni, in “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'I dati sul denaro restano comunque nell\'area ospite. Le informazioni sul denaro presenti nella memoria si spostano con essa.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Se nell\'area ospite c\'erano un profilo, un diario o dati sulla salute, appartengono già a questo account.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Il profilo, il diario e i dati sulla salute dell\'area ospite restano nell\'area ospite.';
+
+  @override
+  String get guestMemoryKeep => 'Tieni separati';
+
+  @override
+  String get guestMemoryMove => 'Sposta nel mio account';
+
+  @override
+  String get guestMemoryMoved =>
+      'La memoria dell\'area ospite ora è nel tuo account.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Lo spostamento non è ancora finito. LifeOS lo completerà da solo.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Non è stato spostato nulla. Puoi riprovare nelle Impostazioni.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memoria nell\'area ospite';
 }

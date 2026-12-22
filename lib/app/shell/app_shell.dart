@@ -11,6 +11,7 @@ import 'package:lifeos/app/shell/dock_sections.dart';
 import 'package:lifeos/app/shell/pending_withdrawal_banner.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/features/settings/guest_memory_question.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -147,6 +148,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             bottom: 0,
             child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
           ),
+        const GuestMemoryQuestion(),
       ],
     );
   }

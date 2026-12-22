@@ -1,4 +1,5 @@
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/domain/brain_review_batch.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -7,7 +8,11 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 /// gerçek DB olmadan doğrulamak için. Kalıcı (Drift+ObjectBox) implementasyon
 /// AYNI arayüzü uygular, böylece üst katman hiç değişmez.
 class InMemoryBrainRepository
-    implements BrainRepository, BrainReviewRepository, BrainPhysicalLookup {
+    implements
+        BrainRepository,
+        BrainReviewRepository,
+        BrainPhysicalLookup,
+        BrainOwnerMoveStorage {
   final Map<String, Cell> _cells = {};
   final Map<String, Edge> _edges = {};
   final Map<String, List<double>> _reviewVectors = {};
@@ -70,6 +75,32 @@ class InMemoryBrainRepository
     for (final edge in batch.edges) {
       _edges.remove(edge.id);
     }
+  }
+
+  @override
+  Future<BrainOwnerMovePlan> applyOwnerMove(
+    BrainOwnerMovePlan Function(List<Cell> cells, List<Edge> edges) plan, {
+    void Function(BrainOwnerMovePlan plan)? onApplied,
+  }) async {
+    // No await: one event-loop turn.
+    final change = plan(_cells.values.toList(), _edges.values.toList());
+    change.edges.keys.forEach(_edges.remove);
+    for (final id in change.erasedCells.keys) {
+      _cells.remove(id);
+      _reviewVectors.remove(id);
+      _edges.removeWhere((_, e) => e.fromCellId == id || e.toCellId == id);
+    }
+    for (final entry in change.cells.entries) {
+      _cells.remove(entry.key);
+      _cells[entry.value.id] = entry.value;
+      final vector = _reviewVectors.remove(entry.key);
+      if (vector != null) _reviewVectors[entry.value.id] = vector;
+    }
+    for (final edge in change.edges.values.nonNulls) {
+      _edges[edge.id] = edge;
+    }
+    onApplied?.call(change);
+    return change;
   }
 
   @override

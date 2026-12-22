@@ -16230,4 +16230,72 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'अभी नहीं';
+
+  @override
+  String get guestMemoryTitle =>
+      'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
+
+  @override
+  String get guestMemoryWhat =>
+      'जब आप साइन इन किए बिना यह फ़ोन इस्तेमाल कर रहे थे, तब LifeOS ने अतिथि क्षेत्र में एक याददाश्त बनाई: आपकी प्रविष्टियों से बने नोट, उनके आपसी संबंध, और आपके बारे में बातें और विश्लेषण।';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'ले जाई जा सकने वाली प्रविष्टियाँ: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि आपके खाते में उसी चीज़ की अपनी प्रविष्टि है या उसकी याददाश्त भर चुकी है: $count।';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'कहाँ: यह खाता';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'कहाँ: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'ले जाने पर ये सिर्फ़ इसी खाते की हो जाएँगी और अतिथि क्षेत्र से हट जाएँगी। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'अलग रखने पर कुछ नहीं बदलता। आप इन्हें बाद में सेटिंग में “$screen” से ले जा सकते हैं।';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं। याददाश्त में मौजूद पैसों की बातें उसके साथ जाती हैं।';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'अगर अतिथि क्षेत्र में प्रोफ़ाइल, डायरी या सेहत की प्रविष्टियाँ थीं, तो वे पहले से इसी खाते की हैं।';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'अतिथि क्षेत्र की प्रोफ़ाइल, डायरी और सेहत की प्रविष्टियाँ अतिथि क्षेत्र में ही रहती हैं।';
+
+  @override
+  String get guestMemoryKeep => 'अलग रखें';
+
+  @override
+  String get guestMemoryMove => 'मेरे खाते में ले जाएँ';
+
+  @override
+  String get guestMemoryMoved =>
+      'अतिथि क्षेत्र की याददाश्त अब आपके खाते में है।';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'ले जाना अभी पूरा नहीं हुआ है। LifeOS इसे अपने आप पूरा करेगा।';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'कुछ भी नहीं ले जाया गया। आप सेटिंग में फिर से कोशिश कर सकते हैं।';
+
+  @override
+  String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';
 }

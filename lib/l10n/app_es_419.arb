@@ -6805,5 +6805,22 @@
   "smartQuestionShift": "Hoy “{metric}” se ve distinto de lo habitual. Se puede añadir una nota en el chat.",
   "smartQuestionGap": "Hoy todavía no hay ningún registro de “{metric}”, aunque casi todos los días lo hay. Se puede añadir en el chat.",
   "smartQuestionAnswer": "Abrir el chat",
-  "smartQuestionDismiss": "Ahora no"
+  "smartQuestionDismiss": "Ahora no",
+  "guestMemoryTitle": "¿Mover la memoria del espacio de invitado a tu cuenta?",
+  "guestMemoryWhat": "Mientras usabas este teléfono sin iniciar sesión, LifeOS creó una memoria en el espacio de invitado: notas de tus registros, los vínculos entre ellas, y datos y análisis sobre ti.",
+  "guestMemoryCount": "Elementos que se pueden mover: {count}",
+  "guestMemoryStaying": "Elementos que se quedan en el espacio de invitado porque tu cuenta ya tiene su propio registro de lo mismo o su memoria está llena: {count}.",
+  "guestMemoryToThisAccount": "Destino: esta cuenta",
+  "guestMemoryToAccount": "Destino: {account}",
+  "guestMemoryYesMeans": "Si los mueves, pertenecerán solo a esta cuenta y saldrán del espacio de invitado. Esto no se puede deshacer.",
+  "guestMemoryNoMeans": "Si los mantienes separados, nada cambia. Puedes moverlos más tarde en Configuración, en “{screen}”.",
+  "guestMemoryMoneyStays": "Los registros de dinero se quedan en el espacio de invitado en ambos casos. Los datos sobre dinero que están en la memoria se mueven con ella.",
+  "guestMemoryRecordsHere": "Si en el espacio de invitado había un perfil, un diario o registros de salud, ya pertenecen a esta cuenta.",
+  "guestMemoryRecordsStay": "El perfil, el diario y los registros de salud del espacio de invitado se quedan ahí.",
+  "guestMemoryKeep": "Mantener separados",
+  "guestMemoryMove": "Mover a mi cuenta",
+  "guestMemoryMoved": "La memoria del espacio de invitado ya está en tu cuenta.",
+  "guestMemoryUnfinished": "El traslado aún no termina. LifeOS lo completará por sí solo.",
+  "guestMemoryNotMoved": "No se movió nada. Puedes intentarlo de nuevo en Configuración.",
+  "guestMemoryCardTitle": "Memoria en el espacio de invitado"
 }

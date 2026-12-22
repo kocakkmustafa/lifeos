@@ -6805,5 +6805,22 @@
   "smartQuestionShift": "Dzisiejsze „{metric}” wygląda inaczej niż zwykle. Na czacie można dodać notatkę.",
   "smartQuestionGap": "Dziś nie ma jeszcze wpisu dla „{metric}”, a w większość dni jest. Na czacie można go dodać.",
   "smartQuestionAnswer": "Otwórz czat",
-  "smartQuestionDismiss": "Nie teraz"
+  "smartQuestionDismiss": "Nie teraz",
+  "guestMemoryTitle": "Przenieść pamięć z obszaru gościa na Twoje konto?",
+  "guestMemoryWhat": "Gdy używano tego telefonu bez logowania, LifeOS utworzył pamięć w obszarze gościa: notatki z Twoich wpisów, powiązania między nimi oraz informacje i spostrzeżenia o Tobie.",
+  "guestMemoryCount": "Elementy, które można przenieść: {count}",
+  "guestMemoryStaying": "Elementy, które zostają w obszarze gościa, bo Twoje konto ma już własny wpis o tym samym lub jego pamięć jest pełna: {count}.",
+  "guestMemoryToThisAccount": "Dokąd: to konto",
+  "guestMemoryToAccount": "Dokąd: {account}",
+  "guestMemoryYesMeans": "Po przeniesieniu będą należeć tylko do tego konta i znikną z obszaru gościa. Tego nie można cofnąć.",
+  "guestMemoryNoMeans": "Jeśli zostawisz je osobno, nic się nie zmieni. Możesz przenieść je później w Ustawieniach, w sekcji „{screen}”.",
+  "guestMemoryMoneyStays": "Zapisy o pieniądzach w każdym przypadku zostają w obszarze gościa. Informacje o pieniądzach zawarte w pamięci są przenoszone razem z nią.",
+  "guestMemoryRecordsHere": "Jeśli w obszarze gościa był profil, dziennik lub wpisy o zdrowiu, należą już do tego konta.",
+  "guestMemoryRecordsStay": "Profil, dziennik i wpisy o zdrowiu z obszaru gościa zostają w obszarze gościa.",
+  "guestMemoryKeep": "Zostaw osobno",
+  "guestMemoryMove": "Przenieś na moje konto",
+  "guestMemoryMoved": "Pamięć z obszaru gościa jest teraz na Twoim koncie.",
+  "guestMemoryUnfinished": "Przenoszenie jeszcze się nie zakończyło. LifeOS dokończy je samodzielnie.",
+  "guestMemoryNotMoved": "Nic nie zostało przeniesione. Możesz spróbować ponownie w Ustawieniach.",
+  "guestMemoryCardTitle": "Pamięć w obszarze gościa"
 }

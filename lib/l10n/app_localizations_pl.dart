@@ -16330,4 +16330,72 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Nie teraz';
+
+  @override
+  String get guestMemoryTitle =>
+      'Przenieść pamięć z obszaru gościa na Twoje konto?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Gdy używano tego telefonu bez logowania, LifeOS utworzył pamięć w obszarze gościa: notatki z Twoich wpisów, powiązania między nimi oraz informacje i spostrzeżenia o Tobie.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Elementy, które można przenieść: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Elementy, które zostają w obszarze gościa, bo Twoje konto ma już własny wpis o tym samym lub jego pamięć jest pełna: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Dokąd: to konto';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Dokąd: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Po przeniesieniu będą należeć tylko do tego konta i znikną z obszaru gościa. Tego nie można cofnąć.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Jeśli zostawisz je osobno, nic się nie zmieni. Możesz przenieść je później w Ustawieniach, w sekcji „$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Zapisy o pieniądzach w każdym przypadku zostają w obszarze gościa. Informacje o pieniądzach zawarte w pamięci są przenoszone razem z nią.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Jeśli w obszarze gościa był profil, dziennik lub wpisy o zdrowiu, należą już do tego konta.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Profil, dziennik i wpisy o zdrowiu z obszaru gościa zostają w obszarze gościa.';
+
+  @override
+  String get guestMemoryKeep => 'Zostaw osobno';
+
+  @override
+  String get guestMemoryMove => 'Przenieś na moje konto';
+
+  @override
+  String get guestMemoryMoved =>
+      'Pamięć z obszaru gościa jest teraz na Twoim koncie.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Przenoszenie jeszcze się nie zakończyło. LifeOS dokończy je samodzielnie.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Nic nie zostało przeniesione. Możesz spróbować ponownie w Ustawieniach.';
+
+  @override
+  String get guestMemoryCardTitle => 'Pamięć w obszarze gościa';
 }

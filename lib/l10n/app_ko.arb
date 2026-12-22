@@ -6805,5 +6805,22 @@
   "smartQuestionShift": "오늘 ‘{metric}’은(는) 평소와 다르게 보입니다. 채팅에서 메모를 남길 수 있습니다.",
   "smartQuestionGap": "‘{metric}’ 기록은 대부분의 날에 있는데 오늘은 아직 없습니다. 채팅에서 추가할 수 있습니다.",
   "smartQuestionAnswer": "채팅 열기",
-  "smartQuestionDismiss": "나중에"
+  "smartQuestionDismiss": "나중에",
+  "guestMemoryTitle": "게스트 영역의 기억을 내 계정으로 옮길까요?",
+  "guestMemoryWhat": "로그인하지 않고 이 휴대폰을 사용하는 동안 LifeOS가 게스트 영역에 기억을 만들었습니다. 기록에서 나온 메모, 메모 사이의 연결, 나에 관한 정보와 분석입니다.",
+  "guestMemoryCount": "옮길 수 있는 항목: {count}개",
+  "guestMemoryStaying": "계정에 같은 것에 대한 별도의 기록이 있거나 계정의 기억이 가득 차서 게스트 영역에 남는 항목: {count}개.",
+  "guestMemoryToThisAccount": "옮길 곳: 이 계정",
+  "guestMemoryToAccount": "옮길 곳: {account}",
+  "guestMemoryYesMeans": "옮기면 이 계정에만 속하고 게스트 영역에서는 사라집니다. 되돌릴 수 없습니다.",
+  "guestMemoryNoMeans": "따로 두면 아무것도 바뀌지 않습니다. 나중에 설정의 ‘{screen}’에서 옮길 수 있습니다.",
+  "guestMemoryMoneyStays": "돈 기록은 어느 쪽을 선택해도 게스트 영역에 남습니다. 기억에 있는 돈에 관한 정보는 기억과 함께 옮겨집니다.",
+  "guestMemoryRecordsHere": "게스트 영역에 프로필, 일기, 건강 기록이 있었다면 이미 이 계정에 속해 있습니다.",
+  "guestMemoryRecordsStay": "게스트 영역의 프로필, 일기, 건강 기록은 게스트 영역에 남습니다.",
+  "guestMemoryKeep": "따로 두기",
+  "guestMemoryMove": "내 계정으로 옮기기",
+  "guestMemoryMoved": "게스트 영역의 기억을 내 계정으로 옮겼습니다.",
+  "guestMemoryUnfinished": "아직 다 옮기지 못했습니다. LifeOS가 알아서 마무리합니다.",
+  "guestMemoryNotMoved": "아무것도 옮기지 않았습니다. 설정에서 다시 시도할 수 있습니다.",
+  "guestMemoryCardTitle": "게스트 영역의 기억"
 }

@@ -16223,4 +16223,70 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'ليس الآن';
+
+  @override
+  String get guestMemoryTitle => 'هل تريد نقل ذاكرة منطقة الضيف إلى حسابك؟';
+
+  @override
+  String get guestMemoryWhat =>
+      'أثناء استخدامك هذا الهاتف دون تسجيل الدخول، أنشأ LifeOS ذاكرة في منطقة الضيف: ملاحظات من سجلاتك، والروابط بينها، ومعلومات ورؤى عنك.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'عدد العناصر التي يمكن نقلها: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'عدد العناصر التي تبقى في منطقة الضيف لأن لدى حسابك سجلًا خاصًا به للشيء نفسه أو لأن ذاكرته ممتلئة: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'الوجهة: هذا الحساب';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'الوجهة: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'إذا نقلتها، فستصبح تابعة لهذا الحساب وحده وتخرج من منطقة الضيف. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'إذا أبقيتها منفصلة، فلن يتغير شيء. يمكنك نقلها لاحقًا من الإعدادات ضمن «$screen».';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'تبقى سجلات المال في منطقة الضيف في كلتا الحالتين. أما المعلومات عن المال الموجودة في الذاكرة فتنتقل معها.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'إذا كان في منطقة الضيف ملف شخصي أو يوميات أو سجلات صحة، فهي تابعة لهذا الحساب بالفعل.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'يبقى الملف الشخصي واليوميات وسجلات الصحة الخاصة بمنطقة الضيف في منطقة الضيف.';
+
+  @override
+  String get guestMemoryKeep => 'إبقاؤها منفصلة';
+
+  @override
+  String get guestMemoryMove => 'نقلها إلى حسابي';
+
+  @override
+  String get guestMemoryMoved => 'أصبحت ذاكرة منطقة الضيف في حسابك الآن.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'لم يكتمل النقل بعد. سيُكمله LifeOS تلقائيًا.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'لم يُنقل أي شيء. يمكنك المحاولة مجددًا من الإعدادات.';
+
+  @override
+  String get guestMemoryCardTitle => 'الذاكرة في منطقة الضيف';
 }

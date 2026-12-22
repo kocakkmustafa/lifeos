@@ -9,6 +9,7 @@ import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/brain_owner_view.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
@@ -182,6 +183,94 @@ final class BrainStore {
         final stamp = BrainCellOwnership.stampOf(cell);
         return stamp != null && stamp != ownerRef;
       });
+
+  /// Moves every non-finance cell of [from] with its relations and vectors to
+  /// [to], in one storage step ([planBrainOwnerMove] holds the rules). Like a
+  /// purge it is not bound to a session, and an erase drains it. Repeating it
+  /// finds nothing left to move.
+  ///
+  /// [pendingErase]: cells an unfinished erase of [from] still removes; they
+  /// are deleted here instead of moved. [eligible]: false leaves a cell alone.
+  Future<BrainOwnerMovePlan> moveOwner({
+    required String from,
+    required String to,
+    BrainPendingErase? pendingErase,
+    bool Function(Cell cell)? eligible,
+  }) => _exclusive(from, to, () async {
+    if (_repository case final BrainOwnerMoveStorage storage) {
+      final done = await storage.applyOwnerMove(
+        _planner(from, to, pendingErase, eligible),
+        onApplied: (plan) {
+          if (_index case final InMemorySemanticIndex index) {
+            index.applyOwnerMove({
+              for (final e in plan.cells.entries) e.key: e.value.id,
+            }, plan.erasedCells.keys);
+          }
+        },
+      );
+      for (final logicalId in done.erasedCells.values) {
+        await RecordErasureHook.erased(logicalId);
+      }
+      return done;
+    }
+    throw UnsupportedError('Atomic owner move unavailable');
+  });
+
+  /// The cells [moveOwner] would move now; changes nothing.
+  Future<BrainOwnerMovePlan> previewOwnerMove({
+    required String from,
+    required String to,
+    BrainPendingErase? pendingErase,
+  }) => _exclusive(
+    from,
+    to,
+    // Edges do not decide which cells move.
+    () async => _planner(from, to, pendingErase, null)(
+      await _repository.queryCells(),
+      const [],
+    ),
+  );
+
+  /// Is there a non-finance cell no owner was ever stamped on?
+  Future<bool> hasUnstampedCells() async => (await _repository.queryCells())
+      .any(BrainCellOwnership.isLegacyClaimable);
+
+  BrainOwnerMovePlan Function(List<Cell>, List<Edge>) _planner(
+    String from,
+    String to,
+    BrainPendingErase? pendingErase,
+    bool Function(Cell cell)? eligible,
+  ) {
+    final claimant = _legacyClaimant?.call(from);
+    return (cells, edges) => planBrainOwnerMove(
+      cells: cells,
+      edges: edges,
+      from: from,
+      to: to,
+      legacyClaimant: claimant,
+      pendingErase: pendingErase,
+      eligible: eligible,
+    );
+  }
+
+  Future<T> _exclusive<T>(
+    String from,
+    String to,
+    Future<T> Function() action,
+  ) async {
+    if (_disposed || _resetting) throw const BrainOperationCancelled();
+    if (from.isEmpty || to.isEmpty || from == to) {
+      throw ArgumentError('Two different owners are needed');
+    }
+    final finished = Completer<void>();
+    _active.add(finished);
+    try {
+      return await _serial(action);
+    } finally {
+      _active.remove(finished);
+      finished.complete();
+    }
+  }
 
   Future<int> _purge(
     String ownerRef,

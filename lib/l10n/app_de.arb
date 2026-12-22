@@ -6805,5 +6805,22 @@
   "smartQuestionShift": "Das heutige „{metric}“ wirkt anders als sonst. Im Chat lässt sich eine Notiz ergänzen.",
   "smartQuestionGap": "„{metric}“ wurde heute noch nicht erfasst, an den meisten Tagen aber schon. Im Chat lässt es sich nachtragen.",
   "smartQuestionAnswer": "Chat öffnen",
-  "smartQuestionDismiss": "Jetzt nicht"
+  "smartQuestionDismiss": "Jetzt nicht",
+  "guestMemoryTitle": "Gast-Gedächtnis in dein Konto verschieben?",
+  "guestMemoryWhat": "Während du dieses Telefon ohne Anmeldung genutzt hast, hat LifeOS im Gastbereich ein Gedächtnis aufgebaut: Notizen aus deinen Einträgen, ihre Verbindungen sowie Fakten und Erkenntnisse über dich.",
+  "guestMemoryCount": "Einträge, die verschoben werden können: {count}",
+  "guestMemoryStaying": "Einträge, die im Gastbereich bleiben, weil dein Konto dafür schon einen eigenen Eintrag hat oder sein Gedächtnis voll ist: {count}.",
+  "guestMemoryToThisAccount": "Ziel: dieses Konto",
+  "guestMemoryToAccount": "Ziel: {account}",
+  "guestMemoryYesMeans": "Wenn du sie verschiebst, gehören sie nur noch zu diesem Konto und verlassen den Gastbereich. Das lässt sich nicht rückgängig machen.",
+  "guestMemoryNoMeans": "Wenn du sie getrennt lässt, ändert sich nichts. Du kannst sie später in den Einstellungen unter „{screen}“ verschieben.",
+  "guestMemoryMoneyStays": "Geldeinträge bleiben in jedem Fall im Gastbereich. Fakten über Geld im Gedächtnis werden mit verschoben.",
+  "guestMemoryRecordsHere": "Falls es im Gastbereich ein Profil, Tagebuch oder Gesundheitseinträge gab, gehören sie bereits zu diesem Konto.",
+  "guestMemoryRecordsStay": "Profil, Tagebuch und Gesundheitseinträge des Gastbereichs bleiben im Gastbereich.",
+  "guestMemoryKeep": "Getrennt lassen",
+  "guestMemoryMove": "In mein Konto verschieben",
+  "guestMemoryMoved": "Das Gast-Gedächtnis ist jetzt in deinem Konto.",
+  "guestMemoryUnfinished": "Das Verschieben ist noch nicht fertig. LifeOS schließt es von selbst ab.",
+  "guestMemoryNotMoved": "Es wurde nichts verschoben. Du kannst es in den Einstellungen erneut versuchen.",
+  "guestMemoryCardTitle": "Gedächtnis im Gastbereich"
 }
