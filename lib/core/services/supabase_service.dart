@@ -20,7 +20,14 @@ class SupabaseService {
 
   static bool get isConfigured => SupabaseConfig.isConfigured;
 
-  static Future<bool> initialize() async {
+  static Future<bool>? _initializing;
+
+  /// Süren kurulum paylaşılır: açılıştaki ertelenmiş çağrı ile ona yetişen bir
+  /// e-posta bağlantısı (L2-118) SDK'yı iki kez kurmaz.
+  static Future<bool> initialize() =>
+      _initializing ??= _initialize().whenComplete(() => _initializing = null);
+
+  static Future<bool> _initialize() async {
     if (_initialized) return true;
     if (!isConfigured) return false;
     try {

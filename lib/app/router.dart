@@ -5,6 +5,7 @@ import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
+import 'package:lifeos/features/auth/auth_link_screen.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/auth/reset_password_screen.dart';
 import 'package:lifeos/features/today/today_screen.dart';
@@ -23,6 +24,7 @@ import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
+import 'package:lifeos/core/auth/auth_link_inbox.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 import 'package:lifeos/features/trackers/trackers_screen.dart';
@@ -68,6 +70,7 @@ final router = buildAppRouter();
 GoRouter buildAppRouter({
   bool nehirEnabled = kNehirPrototype,
   bool cashflowForecastEnabled = kCashflowForecast,
+  AuthLinkInbox? linkInbox,
 }) => GoRouter(
   initialLocation: nehirEnabled ? '/nehir' : '/home',
   errorBuilder: (context, state) =>
@@ -77,10 +80,14 @@ GoRouter buildAppRouter({
     final path = state.uri.path;
 
     // LIFE-239: işletim sisteminden gelen https bağlantısı TAM adresiyle buraya
-    // düşer. Kendi `/lifeos/auth/...` bağlantımız sorgusuz '/'a gider, yabancı
-    // alan adı ve yol hilesi reddedilir; iki durumda da `token_hash` hedefte,
-    // ekranda ya da günlükte kalmaz. Hive kapısından ÖNCE denetlenir.
+    // düşer. Kendi `/lifeos/auth/...` bağlantımız gelen kutusuna bırakılır ve
+    // sorgusuz bağlantı ekranına gidilir (L2-118); yabancı alan adı ve yol
+    // hilesi reddedilir. İki durumda da `token_hash` hedefte, ekranda ya da
+    // günlükte kalmaz. Hive kapısından ÖNCE denetlenir.
     final linkTarget = authLinkRedirect(state.uri);
+    if (linkTarget == kAuthLinkOpenPath) {
+      (linkInbox ?? authLinkInbox).offer(state.uri);
+    }
     if (linkTarget != null) return linkTarget;
 
     // 0. If Hive is not yet initialized, skip redirect — BootScreen blocks UI
@@ -91,6 +98,8 @@ GoRouter buildAppRouter({
     // Password-recovery deep link must always reach its screen — even on a
     // fresh install where disclaimer/onboarding gates would otherwise fire.
     if (path == '/reset-password') return null;
+    // Aynı gerekçe: e-posta bağlantısının sonucu ilk kurulumda da görünür.
+    if (path == kAuthLinkOpenPath || path == kAuthLinkRefusedPath) return null;
 
     // 1b. LIFE-036 18+ kapısı: beyan yoksa her yol → /age-gate; 18 altı
     //     beyanda yalnız /age-gate ve veri dışa aktarma serbest; yetişkin
@@ -149,8 +158,12 @@ GoRouter buildAppRouter({
       builder: (_, _) => const ResetPasswordScreen(),
     ),
     GoRoute(
+      path: kAuthLinkOpenPath,
+      builder: (_, _) => AuthLinkScreen(inbox: linkInbox ?? authLinkInbox),
+    ),
+    GoRoute(
       path: kAuthLinkRefusedPath,
-      builder: (_, _) => const _RouteNotFoundScreen(),
+      builder: (_, _) => const AuthLinkScreen.refused(),
     ),
     GoRoute(path: '/age-gate', builder: (_, _) => const AgeGateScreen()),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
@@ -427,9 +440,8 @@ GoRouter buildAppRouter({
 /// (instead of GoRouter's raw red error screen). Uses the app's design system
 /// and offers a one-tap return to home.
 class _RouteNotFoundScreen extends StatelessWidget {
-  /// Aranan yol; boşsa (reddedilen bağlantı) ekrana adres yazılmaz.
   final String location;
-  const _RouteNotFoundScreen({this.location = ''});
+  const _RouteNotFoundScreen({required this.location});
 
   @override
   Widget build(BuildContext context) {

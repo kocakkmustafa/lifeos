@@ -13,8 +13,12 @@ const String kAuthLinkPathPrefix = '/lifeos/auth/';
 /// E-posta onayı ve parola sıfırlama bağlantısının tam yolu.
 const String kAuthLinkConfirmPath = '/lifeos/auth/confirm';
 
-/// Reddedilen bağlantının gittiği yol: "sayfa bulunamadı" ekranını açar, gelen
-/// adres ekrana ya da rota durumuna taşınmaz.
+/// Kendi bağlantımızın işlendiği ekranın yolu. Jeton bu yola yazılmaz;
+/// `AuthLinkInbox` ile bellekte taşınır.
+const String kAuthLinkOpenPath = '/auth-link';
+
+/// Reddedilen bağlantının gittiği yol: bağlantı ekranını hata durumunda açar,
+/// gelen adres ekrana ya da rota durumuna taşınmaz.
 const String kAuthLinkRefusedPath = '/lifeos/link-refused';
 
 /// `token_hash` için üst uzunluk sınırı.
@@ -50,16 +54,19 @@ bool _isAuthLinkOrigin(Uri uri) =>
     uri.userInfo.isEmpty &&
     !uri.hasPort;
 
-/// Yönlendiricinin [uri] için gideceği yer: kendi bağlantımız `/`, yabancı ya
-/// da önek dışı bağlantı [kAuthLinkRefusedPath], bağlantı değilse `null`.
+/// Yönlendiricinin [uri] için gideceği yer: kendi bağlantımız
+/// [kAuthLinkOpenPath], yabancı ya da önek dışı bağlantı
+/// [kAuthLinkRefusedPath], bağlantı değilse `null`.
 /// Dönen değer gelen adresten hiçbir parça taşımaz.
 ///
 /// `/lifeos/auth/../../home` Android'in önek süzgecinden geçer, `Uri.parse` ise
 /// onu `/home` yapar; bu yüzden önek dışı her http(s) adresi reddedilir.
 String? authLinkRedirect(Uri uri) {
   final isAuthPath = isAuthLinkPath(uri.path);
-  if (!uri.hasScheme && !uri.hasAuthority) return isAuthPath ? '/' : null;
-  if (isAuthPath && _isAuthLinkOrigin(uri)) return '/';
+  if (!uri.hasScheme && !uri.hasAuthority) {
+    return isAuthPath ? kAuthLinkOpenPath : null;
+  }
+  if (isAuthPath && _isAuthLinkOrigin(uri)) return kAuthLinkOpenPath;
   final isWeb = uri.isScheme('https') || uri.isScheme('http');
   return isWeb || isAuthPath ? kAuthLinkRefusedPath : null;
 }
