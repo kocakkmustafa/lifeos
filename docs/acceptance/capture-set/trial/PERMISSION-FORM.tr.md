@@ -1,10 +1,12 @@
+> Machine-written draft. No native speaker and no lawyer has checked this text.
+
 **TASLAK. Bir avukat tarafından kontrol edilmedi. Henüz imzalanmamalıdır.**
 
 # LifeOS örnek toplama izin formu
 
 ## 1. Kim topluyor?
 
-Yula Lab. İletişim: **[İLETİŞİM ADRESİ]**
+Yula Lab, **[TİCARİ UNVAN VE ADRES]**. İletişim: support@yulalab.com
 
 ## 2. Ne alınıyor?
 
@@ -19,34 +21,37 @@ Ses kişisel veridir ve sahibini tanıtabilir.
 
 ## 3. Ne için?
 
-LifeOS'un girilen kayıtları ne kadar doğru kaydettiğini ölçmek için. Gönderdiklerim yapay zekâ modeli eğitmekte **kullanılmaz** (öneri; onaylanacak).
+LifeOS'un girilen kayıtları ne kadar doğru kaydettiğini ölçmek için. Gönderdiklerim yapay zekâ modeli eğitmekte **kullanılmaz**.
 
 ## 4. Kim görür, nerede saklanır?
 
-- Görebilecek kişiler: **[ERİŞİMİ OLAN KİŞİLER / ROLLER]**, örnekleri etiketleyen kişiler dahil.
-- Saklama yeri (ülkesiyle): **[SAKLAMA YERİ]**
-- Test çalıştırmalarında örneklerim şu yapay zekâ ya da konuşma tanıma sağlayıcılarına gönderilebilir: **[SAĞLAYICI ADLARI VE ÜLKELERİ]**
-- Sağlayıcıların bu verileri ne kadar tuttuğu: **[SAĞLAYICILARIN SAKLAMA SÜRESİ]**
+Yula Lab'ın Google Drive'ındaki özel bir klasörde. Klasörü yalnız kurucu açar.
 
-## 5. Ne kadar süre saklanır?
+**[ÖRNEKLERİ ETİKETLEYEN KİŞİLERİN ONLARI GÖRÜP GÖRMEYECEĞİ VE NASIL]**
 
-**[SAKLAMA SÜRESİ]**
+## 5. Yapay zekâ şirketlerine gider mi?
 
-## 6. İznimi geri çekebilir miyim?
+Hayır. Bir test bunu gerektirirse, şirketin adı, ülkesi ve verileri ne kadar sakladığı bana bildirilerek yeniden iznim istenir.
 
-Evet, istediğim zaman ve gerekçe göstermeden. **[İLETİŞİM ADRESİ]** adresine yazmam yeterlidir. Bunun üzerine verilerim silinir. Sağlayıcılara daha önce gönderilmiş kopyalar için: **[SAĞLAYICILARDAN SİLME YOLU VE SÜRESİ]**
+## 6. Ne kadar süre saklanır?
 
-## 7. Beyanım
+En çok 12 ay, sonra silinir.
+
+## 7. İznimi geri çekebilir miyim?
+
+Evet, istediğim zaman ve gerekçe göstermeden. support@yulalab.com adresine yazmam yeterlidir. Bunun üzerine örneklerim silinir.
+
+## 8. Beyanım
 
 - 18 yaşını doldurdum.
 - Gönderdiklerimi kendim hazırladım.
 - İçlerinde başka bir kişiye ait veri ya da gerçek bir gizli bilgi (parola, anahtar, kimlik, kart ya da hesap numarası) yok.
 
-## 8. Ödeme
+## 9. Ödeme
 
 Yok. Katılım gönüllü ve ücretsizdir.
 
-## 9. İmza
+## 10. İmza
 
 Ad soyad: ______________________
 

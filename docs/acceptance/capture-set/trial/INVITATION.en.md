@@ -1,3 +1,5 @@
+> Machine-written draft. No native speaker and no lawyer has checked this text.
+
 # Could you help us test LifeOS?
 
 Hello,
@@ -33,13 +35,13 @@ Next to each sample, note the date and time you made it. Tell us once which coun
 
 ## How to send it
 
-1. Read the permission form that comes with this invitation. It says who will see your samples, where they are kept and which AI or speech services they may be sent to.
+1. Read the permission form that comes with this invitation. It says who can see your samples, where they are kept, for how long (at most 12 months) and that they are not sent to AI companies unless you are asked again.
 2. If you agree, sign it.
 3. Send the signed form and your six samples to **[ADDRESS FOR SENDING BACK]**. We do not use samples without a signed form.
 
 ## If you change your mind
 
-You can withdraw at any time by writing to the same address. You don't have to say why, and what you sent will be deleted.
+You can withdraw at any time by writing to support@yulalab.com. You don't have to say why, and what you sent will be deleted.
 
 Thank you.
 

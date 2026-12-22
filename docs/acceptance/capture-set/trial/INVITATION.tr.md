@@ -1,3 +1,5 @@
+> Machine-written draft. No native speaker and no lawyer has checked this text.
+
 # LifeOS için küçük bir ricamız var
 
 Merhaba,
@@ -33,13 +35,13 @@ Her örneğin yanına onu hazırladığınız tarih ve saati yazın. Bir kere de
 
 ## Nasıl göndereceksiniz?
 
-1. Bu davetle birlikte gelen izin formunu okuyun. Örneklerinizi kimlerin göreceği, nerede saklanacağı ve hangi yapay zekâ ya da konuşma tanıma hizmetlerine gönderilebileceği orada yazıyor.
+1. Bu davetle birlikte gelen izin formunu okuyun. Örneklerinizi kimlerin görebileceği, nerede ve ne kadar süre (en çok 12 ay) saklanacağı ve sizden yeniden izin alınmadan yapay zekâ şirketlerine gönderilmeyeceği orada yazıyor.
 2. Kabul ediyorsanız formu imzalayın.
 3. İmzalı formu ve 6 örneğinizi **[GÖNDERİM ADRESİ]** adresine yollayın. İmzalı form olmadan örnek kullanmıyoruz.
 
 ## Vazgeçerseniz
 
-İzninizi istediğiniz zaman geri çekebilirsiniz; aynı adrese yazmanız yeterli. Gerekçe göstermeniz gerekmez, gönderdikleriniz silinir.
+İzninizi istediğiniz zaman geri çekebilirsiniz; support@yulalab.com adresine yazmanız yeterli. Gerekçe göstermeniz gerekmez, gönderdikleriniz silinir.
 
 Teşekkür ederiz.
 

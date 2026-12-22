@@ -1,10 +1,12 @@
+> Machine-written draft. No native speaker and no lawyer has checked this text.
+
 **DRAFT. Not checked by a lawyer. Not to be signed yet.**
 
 # Permission form for LifeOS samples
 
 ## 1. Who is collecting
 
-Yula Lab. Contact: **[CONTACT ADDRESS]**
+Yula Lab, **[TRADE NAME AND ADDRESS]**. Contact: support@yulalab.com
 
 ## 2. What is taken
 
@@ -19,34 +21,37 @@ A voice is personal data and can identify the speaker.
 
 ## 3. Why
 
-To test how accurately LifeOS records entries. What I send is **not** used to train AI models (proposed; to be confirmed).
+To test how accurately LifeOS records entries. What I send is **not** used to train AI models.
 
 ## 4. Who sees it and where it is kept
 
-- Who can see it: **[PEOPLE / ROLES WITH ACCESS]**, including the people who label the samples.
-- Where it is stored (with country): **[STORAGE PLACE]**
-- Test runs may send my samples to these AI or speech providers: **[PROVIDER NAMES AND COUNTRIES]**
-- How long those providers keep them: **[PROVIDER RETENTION]**
+In a private folder on Yula Lab's Google Drive. Only the founder can open the folder.
 
-## 5. How long it is kept
+**[WHETHER THE PEOPLE WHO LABEL THE SAMPLES SEE THEM, AND HOW]**
 
-**[RETENTION PERIOD]**
+## 5. Does it go to AI companies?
 
-## 6. Withdrawing
+No. If a test needs that, I will be asked for permission again, and told the company's name, its country and how long it keeps the data.
 
-I can withdraw at any time, without giving a reason, by writing to **[CONTACT ADDRESS]**. My data is then deleted. For copies already sent to providers: **[HOW AND WHEN PROVIDER COPIES ARE DELETED]**
+## 6. How long it is kept
 
-## 7. What I confirm
+At most 12 months, then it is deleted.
+
+## 7. Withdrawing
+
+I can withdraw at any time, without giving a reason, by writing to support@yulalab.com. My samples are then deleted.
+
+## 8. What I confirm
 
 - I am 18 or over.
 - I made what I send myself.
 - It contains no other person's data and no real secrets (passwords, keys, ID, card or account numbers).
 
-## 8. Payment
+## 9. Payment
 
 None. Taking part is voluntary and unpaid.
 
-## 9. Signature
+## 10. Signature
 
 Full name: ______________________
 
