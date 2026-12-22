@@ -393,7 +393,7 @@ class HabitTemplates {
         ),
       ],
       caveat:
-          'Sıcak duş etkisi orta düzeyde ve herkeste eşit değil. Uyku düzenliliği verisi kohorttur (nedensellik kurulamaz; ortalama yaş 62.8).',
+          'Sıcak duş etkisi orta düzeyde ve herkeste eşit değil.',
       safety:
           'Ciddi kardiyovasküler hastalık, hipotansiyon veya diyabetik nöropatide sıcak su sıcaklığı dikkatle ayarlanmalıdır.',
     ),
@@ -441,7 +441,10 @@ class HabitTemplates {
         ),
       ],
       caveat:
-          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır (d=-0.02). Gerçek etki küçük ve bağlama bağlıdır — abartılı "%40 iyileşme" türü iddialar desteklenmez.',
+          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel '
+          'kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda '
+          'doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır '
+          '(d=-0.02). Gerçek etki küçük ve bağlama bağlıdır.',
     ),
     items: [
       TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal app sil (geri yüklenebilir)'),
@@ -625,7 +628,8 @@ class HabitTemplates {
           source: 'O\'Donnell A et al. (2014) — Alcohol and Alcoholism',
           level: EvidenceLevel.systematicReview,
           finding:
-              '24 derleme / 56 RKÇ: kısa müdahaleler haftalık alkol tüketimini 19-51 g azalttı; içilmeyen gün sayısını artırmak temel mekanizmaydı.',
+              '24 derleme / 56 RKÇ kısa müdahaleleri inceledi; içilmeyen gün '
+              'sayısını artırmak temel mekanizmaydı.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3865817/',
         ),
       ],

@@ -192,7 +192,7 @@ const Map<String, String> _enContentHabit = {
   'evening_routine_45.citation.0.finding':
       'A 40-42.5°C hot shower ~90 min before bed reduced sleep onset latency by ~36% on average (17 studies).',
   'evening_routine_45.evidence.caveat':
-      'The hot-shower effect is moderate and not equal in everyone. The sleep-regularity data is a cohort (causation cannot be established; mean age 62.8).',
+      'The hot-shower effect is moderate and not equal in everyone.',
   'evening_routine_45.evidence.safety':
       'In serious cardiovascular disease, hypotension or diabetic neuropathy, hot-water temperature must be set with care.',
 
@@ -217,7 +217,7 @@ const Map<String, String> _enContentHabit = {
   'digital_detox.citation.1.finding':
       'The effect of mere smartphone presence on cognitive performance is small (g=-0.14); the memory effect is slightly larger (g=-0.23).',
   'digital_detox.evidence.caveat':
-      'The much-cited Ward (2017) "phone presence lowers mental capacity" finding was not confirmed in a pre-registered replication; a 2024 meta-analysis found a near-zero effect (d=-0.02). The real effect is small and context-dependent — inflated claims like "40% improvement" are not supported.',
+      'The much-cited Ward (2017) "phone presence lowers mental capacity" finding was not confirmed in a pre-registered replication; a 2024 meta-analysis found a near-zero effect (d=-0.02). The real effect is small and context-dependent.',
 
   // ── consistent_sleep_schedule ──
   'consistent_sleep_schedule.description':
@@ -297,7 +297,7 @@ const Map<String, String> _enContentHabit = {
   'alcohol_free_days.item.2.name': 'Increase gradually',
   'alcohol_free_days.item.2.detail': 'Raise the target number of days',
   'alcohol_free_days.citation.0.finding':
-      '24 reviews / 56 RCTs: brief interventions reduced weekly alcohol intake by 19-51 g; increasing the number of non-drinking days was the core mechanism.',
+      '24 reviews / 56 RCTs looked at brief interventions; increasing the number of non-drinking days was the core mechanism.',
   'alcohol_free_days.evidence.caveat':
       'There is no precise RCT evidence for "2-3 days"; the benefit is mainly in risky drinkers (AUDIT >8). Logging alone is weaker; combined with a target + feedback it is more effective.',
   'alcohol_free_days.evidence.safety':

@@ -21,7 +21,7 @@ const Map<String, String> _enContentSupplement = {
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
   'foundational.item.4.name': 'Caution',
   'foundational.item.4.detail':
-      'If you have kidney disease, high calcium or a history of atrial fibrillation, or take blood thinners, do not take these without asking your doctor.',
+      'If you have kidney disease, high calcium, parathyroid disease, sarcoidosis or a history of atrial fibrillation, or take blood thinners, do not take these without asking your doctor.',
   // ── morning_stack ──
   'morning_stack.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -41,7 +41,7 @@ const Map<String, String> _enContentSupplement = {
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
   'morning_stack.item.5.name': 'Caution',
   'morning_stack.item.5.detail':
-      'If you have kidney disease, do not take this without asking your doctor.',
+      'If you have kidney disease, do not take creatine without asking your doctor.',
   // ── evening_stack ──
   'evening_stack.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -81,7 +81,7 @@ const Map<String, String> _enContentSupplement = {
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
   'pre_workout.item.5.name': 'Caution',
   'pre_workout.item.5.detail':
-      'If you have kidney disease, do not take this without asking your doctor.',
+      'If you have kidney disease, do not take creatine without asking your doctor.',
   // ── vegan ──
   'vegan.description':
       'This list helps you keep track of supplements you already take. It is not a recommendation; skip anything you do not take.',
@@ -161,7 +161,7 @@ const Map<String, String> _enContentSupplement = {
       'This matters even more if you are pregnant, breastfeeding, have a health condition or take medication.',
   'omega3.item.2.name': 'Caution',
   'omega3.item.2.detail':
-      'If you have a history of atrial fibrillation, take blood thinners or have surgery planned, do not take this without asking your doctor. With a fish allergy, avoid fish oil.',
+      'If you have high LDL, do not take this without asking your doctor. If you have a history of atrial fibrillation, take blood thinners or have surgery planned, do not take this without asking your doctor. With a fish allergy, avoid fish oil.',
   // ── longevity ──
   'longevity.description':
       'We removed this template because it contained health advice. Routines you created earlier stay exactly as they are.',

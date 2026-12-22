@@ -244,7 +244,7 @@ const Map<String, String> _enContentWorkout = {
 
   // ── perimenopause_resistance ──
   'perimenopause_resistance.description': 'Progressive resistance training 2-3 times a week at ≥70% 1RM, targeting all major muscle groups. Continue for at least 48 weeks; support it with 1.2-1.6 g/kg of protein daily.',
-  'perimenopause_resistance.rationale': 'A movement goal that fits easily into daily life.',
+  'perimenopause_resistance.rationale': 'You increase the load step by step.',
   'perimenopause_resistance.item.0.name': 'Load',
   'perimenopause_resistance.item.0.detail': '≥70% 1RM, progressive increase',
   'perimenopause_resistance.item.1.name': 'Frequency',

@@ -177,7 +177,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'Recuperación activa en vez de lectura pasiva',
     'active_recall.title': 'Recuerdo activo — Vaciado mental',
     'alcohol_free_days.citation.0.finding':
-        '24 revisiones y 56 ensayos: las intervenciones breves redujeron el consumo semanal 19-51 g; aumentar los días sin beber fue el mecanismo central.',
+        '24 revisiones y 56 ensayos estudiaron las intervenciones breves; aumentar los días sin beber fue el mecanismo central.',
     'alcohol_free_days.description':
         'Busca al menos 2-3 días sin alcohol por semana. Registra cada día si bebiste o no y aumenta gradualmente tu meta de días.',
     'alcohol_free_days.duration': 'Continuo',
@@ -787,7 +787,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sin redes sociales durante 7 días. Notificaciones al mínimo. Teléfono en otra habitación. Al terminar, se reajusta la dopamina.',
     'digital_detox.duration': 'Reto de 7 días',
     'digital_detox.evidence.caveat':
-        'El hallazgo de Ward (2017), “la presencia del teléfono reduce la capacidad mental”, no se confirmó en una réplica prerregistrada; un metaanálisis de 2024 encontró un efecto casi nulo (d=-0.02). El efecto real es pequeño y depende del contexto: afirmaciones como “mejora del 40%” no tienen respaldo.',
+        'El hallazgo de Ward (2017), “la presencia del teléfono reduce la capacidad mental”, no se confirmó en una réplica prerregistrada; un metaanálisis de 2024 encontró un efecto casi nulo (d=-0.02). El efecto real es pequeño y depende del contexto.',
     'digital_detox.item.0.detail':
         'Elimina todas las apps sociales (puedes recuperarlas)',
     'digital_detox.item.0.name': 'Día 1',
@@ -895,7 +895,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una rutina que comienza 90 minutos antes de acostarte. Se apagan las pantallas, baja la luz y la temperatura, y la mente se calma.',
     'evening_routine_45.duration': 'Continuo',
     'evening_routine_45.evidence.caveat':
-        'El efecto de la ducha caliente es moderado y varía por persona. Los datos de regularidad provienen de una cohorte: no establecen causalidad y la edad media es 62.8.',
+        'El efecto de la ducha caliente es moderado y varía por persona.',
     'evening_routine_45.evidence.safety':
         'En enfermedad cardiovascular grave, hipotensión o neuropatía diabética, hay que ajustar con cuidado la temperatura del agua.',
     'evening_routine_45.item.0.detail': 'Activar filtro de luz azul',
@@ -1088,7 +1088,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'foundational.item.4.detail':
-        'Si tienes una enfermedad renal, calcio alto o antecedentes de fibrilación auricular, o tomas anticoagulantes, no los tomes sin consultar a tu médico.',
+        'Si tienes una enfermedad renal, calcio alto, enfermedad paratiroidea, sarcoidosis o antecedentes de fibrilación auricular, o tomas anticoagulantes, no los tomes sin consultar a tu médico.',
     'foundational.item.4.name': 'Precaución',
     'foundational.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
@@ -1170,7 +1170,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'El protocolo de ayuno intermitente más común. Suele usar una ventana de comida de 13:00-21:00. Omite el desayuno y empieza por la tarde. Por la mañana, solo agua, café o té.',
     'intermittent_fasting.duration': 'Estilo de vida',
     'intermittent_fasting.evidence.caveat':
-        'Gran parte del beneficio puede deberse a restringir calorías (Chang 2024); puede no afectar HbA1c. Hay pocos datos de seguridad más allá de 12 meses. Una ventana temprana, como 08:00-18:00, supera a una tardía.',
+        'Gran parte del beneficio puede deberse a restringir calorías (Chang 2024); puede no afectar HbA1c. Hay pocos datos de seguridad más allá de 12 meses.',
     'intermittent_fasting.evidence.safety':
         'Contraindicado en embarazo y lactancia. Con diabetes tratada con insulina o sulfonilureas, existe riesgo grave de hipoglucemia: ajustar horarios bajo supervisión médica. Aumenta el riesgo con antecedentes de trastorno alimentario; no se recomienda a niños ni adolescentes.',
     'intermittent_fasting.item.0.detail': 'Ayuno (agua, café y té permitidos)',
@@ -1356,7 +1356,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Restantes',
     'maintain_diet.item.3.name': 'Carbohidratos',
     'maintain_diet.rationale':
-        'Alternar definición y volumen sin parar cansa. La recomposición funciona especialmente para principiantes, quienes vuelven al deporte y deportistas mujeres. Rendimiento estable y equilibrio hormonal.',
+        'Alternar definición y volumen sin parar cansa. La recomposición funciona especialmente para principiantes, quienes vuelven al deporte y deportistas mujeres.',
     'maintain_diet.subtitle': 'GETD equilibrado · rendimiento y salud',
     'maintain_diet.title': 'Mantenimiento — Conserva tu estado físico',
     'mediterranean.description':
@@ -1463,7 +1463,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 agradecimientos',
     'morning_meditation_10.item.2.name': '2 min',
     'morning_meditation_10.rationale':
-        'La meditación matutina regula el eje hipotálamo-hipófisis-suprarrenal. Disminuye el pensamiento reactivo durante el día y aumenta la acción intencional. Tim Ferriss: “no practiques más de 5 horas”; bastan 10 min.',
+        'Disminuye el pensamiento reactivo durante el día y aumenta la acción intencional. Tim Ferriss: “no practiques más de 5 horas”; bastan 10 min.',
     'morning_meditation_10.subtitle': 'Para preparar el día',
     'morning_meditation_10.title': 'Meditación matutina — 10 min',
     'morning_pages.citation.0.finding':
@@ -1536,7 +1536,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'morning_stack.item.5.detail':
-        'Si tienes una enfermedad renal, no lo tomes sin consultar a tu médico.',
+        'Si tienes una enfermedad renal, no tomes creatina sin consultar a tu médico.',
     'morning_stack.item.5.name': 'Precaución',
     'morning_stack.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
@@ -1609,7 +1609,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'omega3.item.2.detail':
-        'Si has tenido fibrilación auricular, tomas anticoagulantes o tienes una cirugía prevista, no lo tomes sin consultar a tu médico. Con alergia al pescado, evita el aceite de pescado.',
+        'Si tienes el LDL alto, no lo tomes sin consultar a tu médico. Si has tenido fibrilación auricular, tomas anticoagulantes o tienes una cirugía prevista, no lo tomes sin consultar a tu médico. Con alergia al pescado, evita el aceite de pescado.',
     'omega3.item.2.name': 'Precaución',
     'omega3.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
@@ -1662,8 +1662,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'Con osteoporosis o problemas articulares, empieza más suave. Con osteoporosis no diagnosticada o posible fragilidad ósea, hazte DEXA antes de empezar con ≥70% de 1RM. Con hipertensión no controlada o enfermedad cardiovascular, adapta el programa con supervisión médica.',
     'perimenopause_resistance.item.4.name': 'Precaución',
-    'perimenopause_resistance.rationale':
-        'Una meta de movimiento fácil de incluir en la vida diaria.',
+    'perimenopause_resistance.rationale': 'Aumentas la carga poco a poco.',
     'perimenopause_resistance.subtitle': 'Fuerza progresiva · 2-3×/semana',
     'perimenopause_resistance.title':
         'Entrenamiento de resistencia en perimenopausia',
@@ -1825,7 +1824,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'Es aún más importante si estás embarazada, amamantas, tienes alguna enfermedad o tomas medicamentos.',
     'pre_workout.item.5.detail':
-        'Si tienes una enfermedad renal, no lo tomes sin consultar a tu médico.',
+        'Si tienes una enfermedad renal, no tomes creatina sin consultar a tu médico.',
     'pre_workout.item.5.name': 'Precaución',
     'pre_workout.rationale':
         'Si anotas lo que tomas, podrás dar información correcta a tu médico y a tu farmacéutico.',
@@ -2669,7 +2668,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'Recuperação ativa em vez de leitura passiva',
     'active_recall.title': 'Recordação ativa — despejo de memória',
     'alcohol_free_days.citation.0.finding':
-        '24 revisões / 56 ECRs: intervenções breves reduziram o consumo semanal em 19-51 g; aumentar dias sem beber foi o mecanismo central.',
+        '24 revisões / 56 ECRs estudaram as intervenções breves; aumentar os dias sem beber foi o mecanismo central.',
     'alcohol_free_days.description':
         'Busque pelo menos 2-3 dias sem álcool por semana. Registre cada dia (bebeu/não bebeu) e aumente gradualmente a meta de dias.',
     'alcohol_free_days.duration': 'Contínuo',
@@ -3275,7 +3274,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Sem redes sociais por 7 dias. Notificações mínimas. Celular em outro cômodo. Ao terminar, a dopamina se reajusta.',
     'digital_detox.duration': 'Desafio de 7 dias',
     'digital_detox.evidence.caveat':
-        'O achado muito citado de Ward (2017), "presença do celular reduz capacidade mental", não foi confirmado em replicação pré-registrada; metanálise de 2024 encontrou efeito quase zero (d=-0,02). O efeito real é pequeno e contextual — alegações de "40% de melhora" não têm respaldo.',
+        'O achado muito citado de Ward (2017), "presença do celular reduz capacidade mental", não foi confirmado em replicação pré-registrada; metanálise de 2024 encontrou efeito quase zero (d=-0,02). O efeito real é pequeno e contextual.',
     'digital_detox.item.0.detail':
         'Exclua todos os apps sociais (podem ser restaurados)',
     'digital_detox.item.0.name': 'Dia 1',
@@ -3381,7 +3380,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Rotina iniciada 90 minutos antes de dormir. Telas diminuem, luzes baixam, temperatura cai, mente desacelera.',
     'evening_routine_45.duration': 'Contínuo',
     'evening_routine_45.evidence.caveat':
-        'O efeito do banho quente é moderado e varia entre pessoas. Os dados de regularidade são de coorte (não estabelecem causalidade; idade média de 62,8).',
+        'O efeito do banho quente é moderado e varia entre pessoas.',
     'evening_routine_45.evidence.safety':
         'Em doença cardiovascular grave, hipotensão ou neuropatia diabética, a temperatura da água quente exige cuidado.',
     'evening_routine_45.item.0.detail': 'Filtro de luz azul ativado',
@@ -3571,7 +3570,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'foundational.item.4.detail':
-        'Se você tem doença renal, cálcio alto ou histórico de fibrilação atrial, ou usa anticoagulantes, não tome sem falar com seu médico.',
+        'Se você tem doença renal, cálcio alto, doença da paratireoide, sarcoidose ou histórico de fibrilação atrial, ou usa anticoagulantes, não tome sem falar com seu médico.',
     'foundational.item.4.name': 'Atenção',
     'foundational.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
@@ -3653,7 +3652,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Protocolo mais comum de jejum intermitente. Janela usual de 13:00-21:00. Pule o café da manhã, comece à tarde. De manhã, só água/café/chá.',
     'intermittent_fasting.duration': 'Estilo de vida',
     'intermittent_fasting.evidence.caveat':
-        'Boa parte pode vir da restrição calórica (Chang 2024); pode não afetar HbA1c. Segurança além de 12 meses é limitada. Janela precoce (ex.: 08:00-18:00) supera tardia.',
+        'Boa parte pode vir da restrição calórica (Chang 2024); pode não afetar HbA1c. Segurança além de 12 meses é limitada.',
     'intermittent_fasting.evidence.safety':
         'Contraindicado na gravidez/amamentação. Diabetes com insulina/sulfonilureias: sério risco de hipoglicemia (horários da medicação com supervisão médica). Aumenta risco com histórico de transtorno alimentar; não recomendado a crianças/adolescentes.',
     'intermittent_fasting.item.0.detail': 'Jejum (água, café e chá permitidos)',
@@ -3834,7 +3833,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Restante',
     'maintain_diet.item.3.name': 'Carboidratos',
     'maintain_diet.rationale':
-        'Alternar definição/ganho cansa. Recomposição funciona sobretudo em iniciantes, atletas retornando ou mulheres atletas. Desempenho estável + equilíbrio hormonal.',
+        'Alternar definição/ganho cansa. Recomposição funciona sobretudo em iniciantes, atletas retornando ou mulheres atletas.',
     'maintain_diet.subtitle': 'GET equilibrado · desempenho + saúde',
     'maintain_diet.title': 'Manutenção — mantenha sua forma',
     'mediterranean.description':
@@ -3938,7 +3937,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 gratidões',
     'morning_meditation_10.item.2.name': '2 min',
     'morning_meditation_10.rationale':
-        'Meditação matinal regula o eixo hipotálamo-hipófise-adrenal. Menos pensamento reativo e mais ação intencional durante o dia. Tim Ferriss: "não faça mais de 5 horas" — só 10 min bastam.',
+        'Menos pensamento reativo e mais ação intencional durante o dia. Tim Ferriss: "não faça mais de 5 horas" — só 10 min bastam.',
     'morning_meditation_10.subtitle': 'Para preparar o dia',
     'morning_meditation_10.title': 'Meditação matinal — 10 min',
     'morning_pages.citation.0.finding':
@@ -4010,7 +4009,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'morning_stack.item.5.detail':
-        'Se você tem doença renal, não tome sem falar com seu médico.',
+        'Se você tem doença renal, não tome creatina sem falar com seu médico.',
     'morning_stack.item.5.name': 'Atenção',
     'morning_stack.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
@@ -4082,7 +4081,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'omega3.item.2.detail':
-        'Se você já teve fibrilação atrial, usa anticoagulantes ou tem cirurgia marcada, não tome sem falar com seu médico. Com alergia a peixe, evite óleo de peixe.',
+        'Se você tem LDL alto, não tome sem falar com seu médico. Se você já teve fibrilação atrial, usa anticoagulantes ou tem cirurgia marcada, não tome sem falar com seu médico. Com alergia a peixe, evite óleo de peixe.',
     'omega3.item.2.name': 'Atenção',
     'omega3.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
@@ -4137,8 +4136,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'Com osteoporose/problemas articulares, comece mais leve. Osteoporose não diagnosticada ou suspeita de fragilidade: faça DEXA antes de ≥70% de 1RM. Hipertensão não controlada/doença cardiovascular exigem programa adaptado com médico.',
     'perimenopause_resistance.item.4.name': 'Atenção',
-    'perimenopause_resistance.rationale':
-        'Uma meta de movimento fácil de incluir no dia a dia.',
+    'perimenopause_resistance.rationale': 'Você aumenta a carga aos poucos.',
     'perimenopause_resistance.subtitle': 'Força progressiva · 2-3×/semana',
     'perimenopause_resistance.title': 'Treino de resistência na perimenopausa',
     'period_ginger.description':
@@ -4297,7 +4295,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'Isso é ainda mais importante se você está grávida, amamenta, tem alguma doença ou toma medicamentos.',
     'pre_workout.item.5.detail':
-        'Se você tem doença renal, não tome sem falar com seu médico.',
+        'Se você tem doença renal, não tome creatina sem falar com seu médico.',
     'pre_workout.item.5.name': 'Atenção',
     'pre_workout.rationale':
         'Anotar o que você toma ajuda a passar informações corretas ao seu médico e ao farmacêutico.',
@@ -5133,7 +5131,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'Aktives Abrufen statt passivem Lesen',
     'active_recall.title': 'Aktives Abrufen — Gedanken zu Papier bringen',
     'alcohol_free_days.citation.0.finding':
-        '24 Übersichtsarbeiten / 56 RCTs: Kurzinterventionen senkten die wöchentliche Alkoholmenge um 19–51 g; mehr alkoholfreie Tage waren der Kernmechanismus.',
+        '24 Übersichtsarbeiten / 56 RCTs untersuchten Kurzinterventionen; mehr alkoholfreie Tage waren der Kernmechanismus.',
     'alcohol_free_days.description':
         'Mindestens 2–3 alkoholfreie Tage pro Woche anstreben. Jeden Tag erfassen (getrunken/nicht getrunken) und die angestrebte Tageszahl schrittweise erhöhen.',
     'alcohol_free_days.duration': 'Laufend',
@@ -5740,7 +5738,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '7 Tage ohne soziale Medien. Benachrichtigungen minimieren. Handy in einem anderen Raum. Danach ist der Dopaminhaushalt zurückgesetzt.',
     'digital_detox.duration': '7-Tage-Challenge',
     'digital_detox.evidence.caveat':
-        'Der häufig zitierte Befund von Ward (2017), die bloße Handyanwesenheit senke die geistige Kapazität, wurde in einer präregistrierten Replikation nicht bestätigt; eine Metaanalyse von 2024 fand einen Effekt nahe null (d=−0,02). Der tatsächliche Effekt ist klein und kontextabhängig — überhöhte Aussagen wie „40 % Verbesserung“ sind nicht gestützt.',
+        'Der häufig zitierte Befund von Ward (2017), die bloße Handyanwesenheit senke die geistige Kapazität, wurde in einer präregistrierten Replikation nicht bestätigt; eine Metaanalyse von 2024 fand einen Effekt nahe null (d=−0,02). Der tatsächliche Effekt ist klein und kontextabhängig.',
     'digital_detox.item.0.detail':
         'Alle Social-Media-Apps löschen (lassen sich wiederherstellen)',
     'digital_detox.item.0.name': 'Tag 1',
@@ -5850,7 +5848,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Eine Routine, die 90 Minuten vor dem Schlafengehen beginnt. Bildschirme aus, Licht dimmen, Temperatur senken, den Geist beruhigen.',
     'evening_routine_45.duration': 'Laufend',
     'evening_routine_45.evidence.caveat':
-        'Der Effekt der heißen Dusche ist mäßig und nicht bei allen gleich. Die Daten zur Schlafregelmäßigkeit stammen aus einer Kohorte (keine Kausalität nachweisbar; Durchschnittsalter 62,8).',
+        'Der Effekt der heißen Dusche ist mäßig und nicht bei allen gleich.',
     'evening_routine_45.evidence.safety':
         'Bei schweren Herz-Kreislauf-Erkrankungen, niedrigem Blutdruck oder diabetischer Neuropathie muss die Warmwassertemperatur sorgfältig gewählt werden.',
     'evening_routine_45.item.0.detail': 'Blaulichtfilter einschalten',
@@ -6044,7 +6042,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'foundational.item.4.detail':
-        'Wenn du eine Nierenerkrankung, einen hohen Kalziumwert oder schon Vorhofflimmern hattest oder Blutverdünner nimmst, nimm sie nicht ohne ärztliche Rücksprache.',
+        'Wenn du eine Nierenerkrankung, einen hohen Kalziumwert, eine Nebenschilddrüsenerkrankung oder Sarkoidose hast, schon Vorhofflimmern hattest oder Blutverdünner nimmst, nimm sie nicht ohne ärztliche Rücksprache.',
     'foundational.item.4.name': 'Vorsicht',
     'foundational.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
@@ -6128,7 +6126,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Das häufigste IF-Protokoll. Meist ein Essensfenster von 13:00–21:00. Frühstück auslassen, nachmittags beginnen. Morgens nur Wasser/Kaffee/Tee.',
     'intermittent_fasting.duration': 'Lebensstil',
     'intermittent_fasting.evidence.caveat':
-        'Ein großer Teil des Nutzens könnte auf Kalorienrestriktion beruhen (Chang 2024); HbA1c bleibt möglicherweise unverändert. Sicherheitsdaten über 12 Monate hinaus sind begrenzt. Ein frühes Fenster (z. B. 08:00–18:00) ist einem späten überlegen.',
+        'Ein großer Teil des Nutzens könnte auf Kalorienrestriktion beruhen (Chang 2024); HbA1c bleibt möglicherweise unverändert. Sicherheitsdaten über 12 Monate hinaus sind begrenzt.',
     'intermittent_fasting.evidence.safety':
         'In Schwangerschaft/Stillzeit kontraindiziert. Bei Diabetes mit Insulin oder Sulfonylharnstoffen besteht ernstes Unterzuckerungsrisiko (Medikamentenzeitpunkte ärztlich begleiten). Erhöht das Risiko bei früherer Essstörung; für Kinder/Jugendliche nicht empfohlen.',
     'intermittent_fasting.item.0.detail':
@@ -6314,7 +6312,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Verbleibend',
     'maintain_diet.item.3.name': 'Kohlenhydrate',
     'maintain_diet.rationale':
-        'Ständiger Wechsel zwischen Reduktion und Aufbau ist ermüdend. Körperrekomposition funktioniert besonders bei Anfängern, Wiedereinsteigenden oder Sportlerinnen. Stabile Leistung + hormonelles Gleichgewicht.',
+        'Ständiger Wechsel zwischen Reduktion und Aufbau ist ermüdend. Körperrekomposition funktioniert besonders bei Anfängern, Wiedereinsteigenden oder Sportlerinnen.',
     'maintain_diet.subtitle': 'TDEE-Ausgleich · Leistung und Gesundheit',
     'maintain_diet.title': 'Erhaltung — deine Form halten',
     'mediterranean.description':
@@ -6420,7 +6418,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 Dinge, für die du dankbar bist',
     'morning_meditation_10.item.2.name': '2 Min.',
     'morning_meditation_10.rationale':
-        'Morgenmeditation reguliert die Hypothalamus-Hypophysen-Nebennieren-Achse. Reaktives Denken nimmt über den Tag ab, bewusstes Handeln zu. Tim Ferriss: „Nicht mehr als 5 Stunden“ — schon 10 Min. reichen.',
+        'Reaktives Denken nimmt über den Tag ab, bewusstes Handeln zu. Tim Ferriss: „Nicht mehr als 5 Stunden“ — schon 10 Min. reichen.',
     'morning_meditation_10.subtitle': 'Um den Tag auszurichten',
     'morning_meditation_10.title': 'Morgenmeditation — 10 Min.',
     'morning_pages.citation.0.finding':
@@ -6493,7 +6491,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'morning_stack.item.5.detail':
-        'Wenn du eine Nierenerkrankung hast, nimm es nicht ohne ärztliche Rücksprache.',
+        'Wenn du eine Nierenerkrankung hast, nimm Kreatin nicht ohne ärztliche Rücksprache.',
     'morning_stack.item.5.name': 'Vorsicht',
     'morning_stack.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
@@ -6566,7 +6564,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'omega3.item.2.detail':
-        'Wenn du schon Vorhofflimmern hattest, Blutverdünner nimmst oder eine Operation geplant ist, nimm es nicht ohne ärztliche Rücksprache. Bei Fischallergie Fischöl vermeiden.',
+        'Wenn du einen hohen LDL-Wert hast, nimm es nicht ohne ärztliche Rücksprache. Wenn du schon Vorhofflimmern hattest, Blutverdünner nimmst oder eine Operation geplant ist, nimm es nicht ohne ärztliche Rücksprache. Bei Fischallergie Fischöl vermeiden.',
     'omega3.item.2.name': 'Vorsicht',
     'omega3.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
@@ -6622,8 +6620,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'Bei Osteoporose/Gelenkproblemen mit niedrigerer Intensität beginnen. Bei nicht abgeklärter Osteoporose oder Verdacht auf Knochenbrüchigkeit vor ≥70 % 1RM einen DEXA-Scan durchführen lassen. Bei unkontrolliertem Bluthochdruck/Herz-Kreislauf-Erkrankung muss das Programm ärztlich begleitet angepasst werden.',
     'perimenopause_resistance.item.4.name': 'Vorsicht',
-    'perimenopause_resistance.rationale':
-        'Ein Bewegungsziel, das leicht in den Alltag passt.',
+    'perimenopause_resistance.rationale': 'Du steigerst die Last schrittweise.',
     'perimenopause_resistance.subtitle':
         'Progressives Krafttraining · 2-3×/Woche',
     'perimenopause_resistance.title': 'Krafttraining in der Perimenopause',
@@ -6787,7 +6784,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'Das ist besonders wichtig, wenn du schwanger bist, stillst, eine Erkrankung hast oder Medikamente nimmst.',
     'pre_workout.item.5.detail':
-        'Wenn du eine Nierenerkrankung hast, nimm es nicht ohne ärztliche Rücksprache.',
+        'Wenn du eine Nierenerkrankung hast, nimm Kreatin nicht ohne ärztliche Rücksprache.',
     'pre_workout.item.5.name': 'Vorsicht',
     'pre_workout.rationale':
         'Wenn du aufschreibst, was du nimmst, kannst du in der Arztpraxis und Apotheke genaue Angaben machen.',
@@ -7629,7 +7626,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'Récupération active plutôt que lecture passive',
     'active_recall.title': 'Rappel actif — restitution de mémoire',
     'alcohol_free_days.citation.0.finding':
-        '24 revues et 56 essais randomisés : les interventions brèves ont réduit la consommation hebdomadaire de 19 à 51 g ; augmenter les jours sans alcool était le mécanisme central.',
+        '24 revues et 56 essais randomisés ont étudié les interventions brèves ; augmenter les jours sans alcool était le mécanisme central.',
     'alcohol_free_days.description':
         'Visez au moins 2 à 3 jours sans alcool par semaine. Notez chaque jour si vous avez bu et augmentez progressivement le nombre de jours visés.',
     'alcohol_free_days.duration': 'En continu',
@@ -8247,7 +8244,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Pas de réseaux sociaux pendant 7 jours. Notifications réduites au minimum, téléphone dans une autre pièce. À la sortie, la dopamine se réinitialise.',
     'digital_detox.duration': 'Défi de 7 jours',
     'digital_detox.evidence.caveat':
-        'Le résultat très cité de Ward (2017), selon lequel la présence du téléphone réduit les capacités mentales, n’a pas été confirmé dans une réplication préenregistrée. Une méta-analyse de 2024 a trouvé un effet presque nul (d=-0,02). L’effet réel est faible et contextuel : les annonces comme « 40% d’amélioration » ne sont pas étayées.',
+        'Le résultat très cité de Ward (2017), selon lequel la présence du téléphone réduit les capacités mentales, n’a pas été confirmé dans une réplication préenregistrée. Une méta-analyse de 2024 a trouvé un effet presque nul (d=-0,02). L’effet réel est faible et contextuel.',
     'digital_detox.item.0.detail':
         'Supprimer toutes les applications sociales, réinstallables ensuite',
     'digital_detox.item.0.name': 'Jour 1',
@@ -8359,7 +8356,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Une routine qui commence 90 minutes avant le coucher. Les écrans s’éteignent, les lumières baissent, la température diminue et l’esprit ralentit.',
     'evening_routine_45.duration': 'En continu',
     'evening_routine_45.evidence.caveat':
-        'L’effet de la douche chaude est modéré et varie selon les personnes. Les données de régularité viennent d’une cohorte : pas de causalité démontrée, âge moyen de 62,8 ans.',
+        'L’effet de la douche chaude est modéré et varie selon les personnes.',
     'evening_routine_45.evidence.safety':
         'En cas de maladie cardiovasculaire grave, d’hypotension ou de neuropathie diabétique, réglez prudemment la température de l’eau chaude.',
     'evening_routine_45.item.0.detail': 'Activer le filtre de lumière bleue',
@@ -8556,7 +8553,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'foundational.item.4.detail':
-        'En cas de maladie rénale, de calcium élevé ou d’antécédent de fibrillation auriculaire, ou si vous prenez des anticoagulants, n’en prenez pas sans demander à votre médecin.',
+        'En cas de maladie rénale, de calcium élevé, de maladie parathyroïdienne, de sarcoïdose ou d’antécédent de fibrillation auriculaire, ou si vous prenez des anticoagulants, n’en prenez pas sans demander à votre médecin.',
     'foundational.item.4.name': 'Attention',
     'foundational.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
@@ -8640,7 +8637,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Le protocole de jeûne intermittent le plus courant : fenêtre alimentaire généralement de 13:00 à 21:00. Sauter le petit-déjeuner et commencer l’après-midi. Le matin, seulement eau, café ou thé.',
     'intermittent_fasting.duration': 'Mode de vie',
     'intermittent_fasting.evidence.caveat':
-        'Une grande part du bénéfice peut venir de la restriction calorique (Chang 2024), sans effet sur l’HbA1c. Les données de sécurité après 12 mois sont limitées. Une fenêtre précoce, par exemple 08:00–18:00, est supérieure à une fenêtre tardive.',
+        'Une grande part du bénéfice peut venir de la restriction calorique (Chang 2024), sans effet sur l’HbA1c. Les données de sécurité après 12 mois sont limitées.',
     'intermittent_fasting.evidence.safety':
         'Contre-indiqué pendant la grossesse et l’allaitement. Chez les diabétiques sous insuline ou sulfamides, risque grave d’hypoglycémie : horaires de traitement sous contrôle médical. Risque accru avec antécédent de trouble alimentaire ; déconseillé aux enfants et adolescents.',
     'intermittent_fasting.item.0.detail': 'Jeûne (eau, café et thé autorisés)',
@@ -8824,7 +8821,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Le reste',
     'maintain_diet.item.3.name': 'Glucides',
     'maintain_diet.rationale':
-        'Alterner sans cesse sèche et prise de masse fatigue. La recomposition fonctionne surtout chez les débutants, les sportifs qui reprennent et les sportives. Performance stable et équilibre hormonal.',
+        'Alterner sans cesse sèche et prise de masse fatigue. La recomposition fonctionne surtout chez les débutants, les sportifs qui reprennent et les sportives.',
     'maintain_diet.subtitle':
         'Dépense énergétique équilibrée · performance et santé',
     'maintain_diet.title': 'Maintien — préserver sa forme',
@@ -8932,7 +8929,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 gratitudes',
     'morning_meditation_10.item.2.name': '2 min',
     'morning_meditation_10.rationale':
-        'La méditation matinale régule l’axe hypothalamo-hypophyso-surrénalien. La pensée réactive diminue dans la journée et l’action intentionnelle augmente. Tim Ferriss : pas besoin de plus de 5 heures, 10 min suffisent.',
+        'La pensée réactive diminue dans la journée et l’action intentionnelle augmente. Tim Ferriss : pas besoin de plus de 5 heures, 10 min suffisent.',
     'morning_meditation_10.subtitle': 'Pour préparer la journée',
     'morning_meditation_10.title': 'Méditation du matin — 10 min',
     'morning_pages.citation.0.finding':
@@ -9007,7 +9004,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'morning_stack.item.5.detail':
-        'En cas de maladie rénale, n’en prenez pas sans demander à votre médecin.',
+        'En cas de maladie rénale, ne prenez pas de créatine sans demander à votre médecin.',
     'morning_stack.item.5.name': 'Attention',
     'morning_stack.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
@@ -9082,7 +9079,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'omega3.item.2.detail':
-        'Si vous avez déjà eu une fibrillation auriculaire, prenez des anticoagulants ou devez être opéré, n’en prenez pas sans demander à votre médecin. En cas d’allergie au poisson, évitez l’huile de poisson.',
+        'Si votre LDL est élevé, n’en prenez pas sans demander à votre médecin. Si vous avez déjà eu une fibrillation auriculaire, prenez des anticoagulants ou devez être opéré, n’en prenez pas sans demander à votre médecin. En cas d’allergie au poisson, évitez l’huile de poisson.',
     'omega3.item.2.name': 'Attention',
     'omega3.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
@@ -9139,7 +9136,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Avec ostéoporose ou problèmes articulaires, commencez plus doucement. Avec ostéoporose non diagnostiquée ou fragilité osseuse suspectée, faites une DEXA avant de débuter à ≥70% du 1RM. En cas d’hypertension ou de maladie cardiovasculaire non contrôlée, adaptez sous contrôle médical.',
     'perimenopause_resistance.item.4.name': 'Attention',
     'perimenopause_resistance.rationale':
-        'Un objectif de mouvement facile à intégrer au quotidien.',
+        'Vous augmentez la charge progressivement.',
     'perimenopause_resistance.subtitle': 'Force progressive · 2-3×/semaine',
     'perimenopause_resistance.title': 'Renforcement en périménopause',
     'period_ginger.description':
@@ -9304,7 +9301,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'C’est encore plus important en cas de grossesse, d’allaitement, de maladie ou de prise de médicaments.',
     'pre_workout.item.5.detail':
-        'En cas de maladie rénale, n’en prenez pas sans demander à votre médecin.',
+        'En cas de maladie rénale, ne prenez pas de créatine sans demander à votre médecin.',
     'pre_workout.item.5.name': 'Attention',
     'pre_workout.rationale':
         'Noter ce que vous prenez vous aide à donner des informations exactes à votre médecin et à votre pharmacien.',
@@ -10136,7 +10133,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': '受け身の読み方ではなく、能動的に思い出す',
     'active_recall.title': 'アクティブリコール — 覚えたことを書き出す',
     'alcohol_free_days.citation.0.finding':
-        '24レビュー・56件のRCTでは、短期介入により週間アルコール摂取量が19～51 g減りました。飲まない日を増やすことが中心的な仕組みでした。',
+        '24レビュー・56件のRCTが短期介入を調べました。飲まない日を増やすことが中心的な仕組みでした。',
     'alcohol_free_days.description':
         '週に少なくとも2～3日の休肝日を目指します。毎日、飲んだか飲まなかったかを記録し、目標日数を徐々に増やします。',
     'alcohol_free_days.duration': '継続',
@@ -10705,7 +10702,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '7日間、SNSを使いません。通知を最小限にし、電話は別室へ。終えるとドーパミンがリセットされます。',
     'digital_detox.duration': '7日間チャレンジ',
     'digital_detox.evidence.caveat':
-        'よく引用されるWard（2017年）の「電話があると認知能力が落ちる」という結果は、事前登録された追試で確認されませんでした。2024年のメタ分析でも効果はほぼゼロ（d=-0.02）でした。実際の効果は小さく状況依存で、「40%改善」のような大きな主張は裏づけられていません。',
+        'よく引用されるWard（2017年）の「電話があると認知能力が落ちる」という結果は、事前登録された追試で確認されませんでした。2024年のメタ分析でも効果はほぼゼロ（d=-0.02）でした。実際の効果は小さく、状況によって異なります。',
     'digital_detox.item.0.detail': 'SNSアプリをすべて削除（後で戻せます）',
     'digital_detox.item.0.name': '1日目',
     'digital_detox.item.1.detail': '最もつらい48時間。不快感は自然です。',
@@ -10802,8 +10799,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'evening_routine_45.description':
         '就寝90分前から始めるルーティン。画面を消し、照明を落とし、温度を下げ、心を静めます。',
     'evening_routine_45.duration': '継続',
-    'evening_routine_45.evidence.caveat':
-        '温かいシャワーの効果は中程度で、全員に同じではありません。睡眠の規則性のデータはコホート研究で、因果関係は示せません（平均年齢62.8歳）。',
+    'evening_routine_45.evidence.caveat': '温かいシャワーの効果は中程度で、全員に同じではありません。',
     'evening_routine_45.evidence.safety':
         '重い心血管疾患、低血圧、糖尿病性神経障害がある場合、お湯の温度は慎重に設定する必要があります。',
     'evening_routine_45.item.0.detail': 'ブルーライトフィルターをオン',
@@ -10981,7 +10977,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': '医師または薬剤師に相談する',
     'foundational.item.3.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
     'foundational.item.4.detail':
-        '腎臓病、高カルシウム、心房細動の既往がある場合や、血液を固まりにくくする薬を使用している場合は、医師に相談せずに摂らないでください。',
+        '腎臓病、高カルシウム、副甲状腺の病気、サルコイドーシス、心房細動の既往がある場合や、血液を固まりにくくする薬を使用している場合は、医師に相談せずに摂らないでください。',
     'foundational.item.4.name': '注意',
     'foundational.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'foundational.subtitle': 'すでに摂っているもののために',
@@ -11055,7 +11051,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '最も一般的なIF法。通常は13:00～21:00を食事時間にします。朝食を抜き、午後から食べます。朝は水、コーヒー、お茶だけに。',
     'intermittent_fasting.duration': 'ライフスタイル',
     'intermittent_fasting.evidence.caveat':
-        '利点の多くはカロリー制限による可能性があり（Chang 2024）、HbA1cには効果がない場合があります。12か月を超える安全性データは限られます。早い時間帯（例：08:00～18:00）は、遅い時間帯より優れています。',
+        '利点の多くはカロリー制限による可能性があり（Chang 2024）、HbA1cには効果がない場合があります。12か月を超える安全性データは限られます。',
     'intermittent_fasting.evidence.safety':
         '妊娠・授乳中は禁忌です。インスリンやスルホニル尿素薬を使う糖尿病患者には、重い低血糖のリスクがあり、服薬時刻は医療管理下で調整します。摂食障害の既往ではリスクが増し、小児・思春期には推奨しません。',
     'intermittent_fasting.item.0.detail': '断食（水、コーヒー、お茶は可）',
@@ -11224,7 +11220,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': '残り',
     'maintain_diet.item.3.name': '炭水化物',
     'maintain_diet.rationale':
-        '減量期と増量期の繰り返しは疲れます。体組成の改善は、特に初心者、運動再開者、女性アスリートで効果があります。安定した成績とホルモンのバランスを目指します。',
+        '減量期と増量期の繰り返しは疲れます。体組成の改善は、特に初心者、運動再開者、女性アスリートで効果があります。',
     'maintain_diet.subtitle': 'TDEEと均衡 · パフォーマンスと健康',
     'maintain_diet.title': '維持 — 体型を保つ',
     'mediterranean.description':
@@ -11320,7 +11316,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '感謝を3つ',
     'morning_meditation_10.item.2.name': '2分',
     'morning_meditation_10.rationale':
-        '朝の瞑想は視床下部・下垂体・副腎系を整えます。1日を通じて反射的な思考が減り、意図的な行動が増えます。Tim Ferrissは「5時間以上は不要」、10分で十分としています。',
+        '1日を通じて反射的な思考が減り、意図的な行動が増えます。Tim Ferrissは「5時間以上は不要」、10分で十分としています。',
     'morning_meditation_10.subtitle': '一日を整えるために',
     'morning_meditation_10.title': '朝の瞑想 — 10分',
     'morning_pages.citation.0.finding':
@@ -11384,7 +11380,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.detail': '始める前、変える前、やめる前に',
     'morning_stack.item.4.name': '医師または薬剤師に相談する',
     'morning_stack.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
-    'morning_stack.item.5.detail': '腎臓病がある場合は、医師に相談せずに摂らないでください。',
+    'morning_stack.item.5.detail': '腎臓病がある場合は、医師に相談せずにクレアチンを摂らないでください。',
     'morning_stack.item.5.name': '注意',
     'morning_stack.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'morning_stack.subtitle': 'すでに摂っているもののために',
@@ -11450,7 +11446,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': '医師または薬剤師に相談する',
     'omega3.item.1.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
     'omega3.item.2.detail':
-        '心房細動の既往がある場合、血液を固まりにくくする薬を使用している場合、手術の予定がある場合は、医師に相談せずに摂らないでください。魚アレルギーがある場合は、魚油を避けてください。',
+        'LDLが高い場合は、医師に相談せずに摂らないでください。心房細動の既往がある場合、血液を固まりにくくする薬を使用している場合、手術の予定がある場合は、医師に相談せずに摂らないでください。魚アレルギーがある場合は、魚油を避けてください。',
     'omega3.item.2.name': '注意',
     'omega3.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'omega3.subtitle': 'すでに摂っているもののために',
@@ -11498,7 +11494,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         '骨粗しょう症や関節の問題があれば、より低い強度から始めてください。未診断の骨粗しょう症や骨の弱さが疑われる場合、1RMの70%以上で始める前にDEXAを受けてください。管理されていない高血圧や心血管疾患では、医療管理下でプログラムを調整する必要があります。',
     'perimenopause_resistance.item.4.name': '注意',
-    'perimenopause_resistance.rationale': '毎日の生活に取り入れやすい運動の目標です。',
+    'perimenopause_resistance.rationale': '負荷を少しずつ上げていきます。',
     'perimenopause_resistance.subtitle': '漸進的な筋力トレーニング · 週2～3回',
     'perimenopause_resistance.title': '更年期移行期の筋力トレーニング',
     'period_ginger.description':
@@ -11643,7 +11639,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.detail': '始める前、変える前、やめる前に',
     'pre_workout.item.4.name': '医師または薬剤師に相談する',
     'pre_workout.item.4.note': '妊娠中、授乳中、持病がある場合、薬を使用している場合は、特に大切です。',
-    'pre_workout.item.5.detail': '腎臓病がある場合は、医師に相談せずに摂らないでください。',
+    'pre_workout.item.5.detail': '腎臓病がある場合は、医師に相談せずにクレアチンを摂らないでください。',
     'pre_workout.item.5.name': '注意',
     'pre_workout.rationale': '摂っているものを書き留めておくと、医師や薬剤師に正確に伝えられます。',
     'pre_workout.subtitle': 'すでに摂っているもののために',
@@ -12430,7 +12426,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'استرجاع نشط بدل القراءة السلبية',
     'active_recall.title': 'الاسترجاع النشط — تفريغ الذاكرة',
     'alcohol_free_days.citation.0.finding':
-        '24 مراجعة /56 تجربة عشوائية: خفّضت التدخلات الموجزة الاستهلاك الأسبوعي للكحول بمقدار 19-51 g؛ وكانت زيادة الأيام بلا شرب الآلية الأساسية.',
+        'درست 24 مراجعة و56 تجربة عشوائية التدخلات الموجزة؛ وكانت زيادة الأيام بلا شرب الآلية الأساسية.',
     'alcohol_free_days.description':
         'استهدف يومين أو 3 أيام على الأقل أسبوعيًا بلا كحول. سجّل كل يوم (شربت أم لم تشرب)، وزِد عدد الأيام المستهدف تدريجيًا.',
     'alcohol_free_days.duration': 'مستمر',
@@ -13026,7 +13022,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'بلا وسائل تواصل اجتماعي لمدة 7 أيام. تقليل الإشعارات إلى أدنى حد. الهاتف في غرفة أخرى. عند الانتهاء، يُعاد ضبط الدوبامين.',
     'digital_detox.duration': 'تحدّي سبعة أيام',
     'digital_detox.evidence.caveat':
-        'لم تتأكد نتيجة Ward (2017) الشائعة بأن «وجود الهاتف يقلّل القدرة الذهنية» في دراسة تكرار مسجلة مسبقًا؛ ووجد تحليل تلوي عام 2024 تأثيرًا قريبًا من الصفر (d=-0.02). التأثير الفعلي صغير ويتوقف على السياق؛ ولا تدعم الأدلة ادعاءات مبالغًا فيها مثل «تحسن 40%».',
+        'لم تتأكد نتيجة Ward (2017) الشائعة بأن «وجود الهاتف يقلّل القدرة الذهنية» في دراسة تكرار مسجلة مسبقًا؛ ووجد تحليل تلوي عام 2024 تأثيرًا قريبًا من الصفر (d=-0.02). التأثير الفعلي صغير ويتوقف على السياق.',
     'digital_detox.item.0.detail': 'احذف جميع تطبيقات التواصل (يمكن استعادتها)',
     'digital_detox.item.0.name': 'اليوم 1',
     'digital_detox.item.1.detail': 'أصعب 48 ساعة. الشعور بالانزعاج طبيعي.',
@@ -13128,7 +13124,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'روتين يبدأ قبل النوم بـ 90 دقيقة. تُطفأ الشاشات، وتُخفَّض الإضاءة، وتنخفض الحرارة، ويهدأ الذهن.',
     'evening_routine_45.duration': 'مستمر',
     'evening_routine_45.evidence.caveat':
-        'تأثير الاستحمام الساخن متوسط ولا يتساوى لدى الجميع. بيانات انتظام النوم مأخوذة من دراسة أتراب (لا تثبت السببية؛ متوسط العمر 62.8).',
+        'تأثير الاستحمام الساخن متوسط ولا يتساوى لدى الجميع.',
     'evening_routine_45.evidence.safety':
         'في أمراض القلب والأوعية الخطيرة أو انخفاض الضغط أو الاعتلال العصبي السكري، يجب ضبط حرارة الماء الساخن بحذر.',
     'evening_routine_45.item.0.detail': 'تشغيل مرشّح الضوء الأزرق',
@@ -13314,7 +13310,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'foundational.item.4.detail':
-        'إن كان لديك مرض في الكلى أو ارتفاع في الكالسيوم أو سبق أن أُصبت بالرجفان الأذيني، أو كنت تستخدم مميعات الدم، فلا تستخدمها دون سؤال طبيبك.',
+        'إن كان لديك مرض في الكلى أو ارتفاع في الكالسيوم أو مرض في الغدة جار الدرقية أو ساركويد أو سبق أن أُصبت بالرجفان الأذيني، أو كنت تستخدم مميعات الدم، فلا تستخدمها دون سؤال طبيبك.',
     'foundational.item.4.name': 'تنبيه',
     'foundational.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
@@ -13394,7 +13390,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'أشيع بروتوكول للصيام المتقطع IF. عادةً نافذة أكل 13:00-21:00. تخطَّ الفطور وابدأ بعد الظهر. صباحًا ماء أو قهوة أو شاي فقط.',
     'intermittent_fasting.duration': 'نمط الحياة',
     'intermittent_fasting.evidence.caveat':
-        'قد يعود معظم النفع لتقييد السعرات (Chang 2024)؛ وقد لا يؤثر في HbA1c. بيانات السلامة بعد 12 شهرًا محدودة. النافذة المبكرة (مثل 08:00-18:00) أفضل من المتأخرة.',
+        'قد يعود معظم النفع لتقييد السعرات (Chang 2024)؛ وقد لا يؤثر في HbA1c. بيانات السلامة بعد 12 شهرًا محدودة.',
     'intermittent_fasting.evidence.safety':
         'ممنوع في الحمل والرضاعة. خطر نقص سكر خطير لدى مرضى السكري على الإنسولين أو السلفونيل يوريا (توقيت الدواء بإشراف طبي). يزيد الخطر مع تاريخ اضطراب الأكل؛ ولا يُنصح به للأطفال والمراهقين.',
     'intermittent_fasting.item.0.detail': 'صيام (يسمح بالماء والقهوة والشاي)',
@@ -13571,7 +13567,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'المتبقي',
     'maintain_diet.item.3.name': 'الكربوهيدرات',
     'maintain_diet.rationale':
-        'التنشيف والتضخيم المستمران مرهقان. تنجح إعادة تشكيل الجسم خاصة للمبتدئين والعائدين للرياضة أو الرياضيات. أداء ثابت وتوازن هرموني.',
+        'التنشيف والتضخيم المستمران مرهقان. تنجح إعادة تشكيل الجسم خاصة للمبتدئين والعائدين للرياضة أو الرياضيات.',
     'maintain_diet.subtitle': 'توازن TDEE · الأداء والصحة',
     'maintain_diet.title': 'الحفاظ — ثبّت قوامك',
     'mediterranean.description':
@@ -13673,7 +13669,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 أمور تمتن لها',
     'morning_meditation_10.item.2.name': 'دقيقتان',
     'morning_meditation_10.rationale':
-        'ينظّم التأمل الصباحي محور الوطاء والنخامى والكظر. يقل التفكير التفاعلي خلال اليوم ويزداد الفعل المقصود. Tim Ferriss: «لا تمارس لأكثر من 5 ساعات»؛10 دقائق فقط تكفي.',
+        'يقل التفكير التفاعلي خلال اليوم ويزداد الفعل المقصود. Tim Ferriss: «لا تمارس لأكثر من 5 ساعات»؛10 دقائق فقط تكفي.',
     'morning_meditation_10.subtitle': 'للتهيؤ لليوم',
     'morning_meditation_10.title': 'تأمل صباحي — عشر دقائق',
     'morning_pages.citation.0.finding':
@@ -13743,7 +13739,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'morning_stack.item.5.detail':
-        'إن كنت مصابًا بمرض في الكلى، فلا تستخدمه دون سؤال طبيبك.',
+        'إن كنت مصابًا بمرض في الكلى، فلا تستخدم الكرياتين دون سؤال طبيبك.',
     'morning_stack.item.5.name': 'تنبيه',
     'morning_stack.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
@@ -13816,7 +13812,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'omega3.item.2.detail':
-        'إن سبق أن أُصبت بالرجفان الأذيني أو كنت تستخدم مميعات الدم أو لديك جراحة قريبة، فلا تستخدمه دون سؤال طبيبك. ومع حساسية السمك، تجنّب زيت السمك.',
+        'إن كان LDL لديك مرتفعًا، فلا تستخدمه دون سؤال طبيبك. إن سبق أن أُصبت بالرجفان الأذيني أو كنت تستخدم مميعات الدم أو لديك جراحة قريبة، فلا تستخدمه دون سؤال طبيبك. ومع حساسية السمك، تجنّب زيت السمك.',
     'omega3.item.2.name': 'تنبيه',
     'omega3.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
@@ -13867,8 +13863,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'مع هشاشة العظام أو مشكلات المفاصل، ابدأ بشدة أقل. مع هشاشة عظام غير مشخّصة أو اشتباه هشاشة بنيوية، أجري فحص DEXA قبل البدء بـ≥70% 1RM. ومع ضغط غير مضبوط أو مرض قلبي، يجب تكييف البرنامج بإشراف طبي.',
     'perimenopause_resistance.item.4.name': 'تنبيه',
-    'perimenopause_resistance.rationale':
-        'هدف حركة يسهل إدخاله في الحياة اليومية.',
+    'perimenopause_resistance.rationale': 'تزيد الحمل تدريجيًا.',
     'perimenopause_resistance.subtitle': 'قوة تدريجية · 2-3× أسبوعيًا',
     'perimenopause_resistance.title': 'تمارين المقاومة قبل انقطاع الطمث',
     'period_ginger.description':
@@ -14025,7 +14020,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'يزداد ذلك أهمية أثناء الحمل أو الرضاعة، أو عند وجود حالة صحية أو استخدام أدوية.',
     'pre_workout.item.5.detail':
-        'إن كنت مصابًا بمرض في الكلى، فلا تستخدمه دون سؤال طبيبك.',
+        'إن كنت مصابًا بمرض في الكلى، فلا تستخدم الكرياتين دون سؤال طبيبك.',
     'pre_workout.item.5.name': 'تنبيه',
     'pre_workout.rationale':
         'تدوين ما تستخدمه يساعدك على إعطاء طبيبك والصيدلي معلومات دقيقة.',
@@ -14846,7 +14841,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'Recupero attivo anziché lettura passiva',
     'active_recall.title': 'Richiamo attivo — Metti su carta ciò che ricordi',
     'alcohol_free_days.citation.0.finding':
-        '24 revisioni / 56 studi randomizzati: gli interventi brevi hanno ridotto il consumo settimanale di alcol di 19-51 g; aumentare i giorni senza bere era il meccanismo principale.',
+        '24 revisioni / 56 studi randomizzati hanno esaminato gli interventi brevi; aumentare i giorni senza bere era il meccanismo principale.',
     'alcohol_free_days.description':
         'Punta ad almeno 2-3 giorni senza alcol alla settimana. Registra ogni giorno (bevuto / non bevuto) e aumenta gradualmente il numero di giorni obiettivo.',
     'alcohol_free_days.duration': 'Continuativo',
@@ -15460,7 +15455,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Niente social media per 7 giorni. Notifiche ridotte al minimo. Telefono in un\'altra stanza. Alla fine, la dopamina si reimposta.',
     'digital_detox.duration': 'Sfida di 7 giorni',
     'digital_detox.evidence.caveat':
-        'Il risultato molto citato di Ward (2017), «la presenza del telefono riduce le capacità mentali», non è stato confermato da una replica preregistrata; una metanalisi del 2024 ha trovato un effetto quasi nullo (d=-0,02). L\'effetto reale è piccolo e dipende dal contesto: affermazioni esagerate come «miglioramento del 40%» non sono supportate.',
+        'Il risultato molto citato di Ward (2017), «la presenza del telefono riduce le capacità mentali», non è stato confermato da una replica preregistrata; una metanalisi del 2024 ha trovato un effetto quasi nullo (d=-0,02). L\'effetto reale è piccolo e dipende dal contesto.',
     'digital_detox.item.0.detail':
         'Elimina tutte le app social (si possono ripristinare)',
     'digital_detox.item.0.name': 'Giorno 1',
@@ -15571,7 +15566,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Una routine che inizia 90 minuti prima di coricarti. Gli schermi si spengono, le luci si abbassano, la temperatura cala e la mente rallenta.',
     'evening_routine_45.duration': 'Continuativo',
     'evening_routine_45.evidence.caveat':
-        'L\'effetto della doccia calda è moderato e non uguale per tutti. I dati sulla regolarità provengono da una coorte (non consentono di stabilire causalità; età media 62,8 anni).',
+        'L\'effetto della doccia calda è moderato e non uguale per tutti.',
     'evening_routine_45.evidence.safety':
         'In caso di malattie cardiovascolari gravi, ipotensione o neuropatia diabetica, la temperatura dell\'acqua calda va regolata con attenzione.',
     'evening_routine_45.item.0.detail': 'Filtro della luce blu attivo',
@@ -15762,7 +15757,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'foundational.item.4.detail':
-        'Se hai una malattia renale, calcio alto o precedenti di fibrillazione atriale, o prendi anticoagulanti, non prenderli senza chiedere al tuo medico.',
+        'Se hai una malattia renale, calcio alto, una malattia delle paratiroidi, sarcoidosi o precedenti di fibrillazione atriale, o prendi anticoagulanti, non prenderli senza chiedere al tuo medico.',
     'foundational.item.4.name': 'Attenzione',
     'foundational.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
@@ -15845,7 +15840,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Il protocollo IF più comune. Di solito finestra alimentare 13:00-21:00. Salta la colazione, inizia nel pomeriggio. Al mattino solo acqua, caffè o tè.',
     'intermittent_fasting.duration': 'Stile di vita',
     'intermittent_fasting.evidence.caveat':
-        'Gran parte del beneficio può derivare dalla restrizione calorica (Chang 2024); potrebbe non esserci effetto su HbA1c. I dati di sicurezza oltre 12 mesi sono limitati. Una finestra precoce (ad es. 08:00-18:00) è superiore a una tardiva.',
+        'Gran parte del beneficio può derivare dalla restrizione calorica (Chang 2024); potrebbe non esserci effetto su HbA1c. I dati di sicurezza oltre 12 mesi sono limitati.',
     'intermittent_fasting.evidence.safety':
         'Controindicato in gravidanza/allattamento. Nei diabetici con insulina o sulfoniluree, rischio grave di ipoglicemia (orari dei farmaci sotto supervisione medica). Aumenta il rischio con precedenti disturbi alimentari; non consigliato a bambini e adolescenti.',
     'intermittent_fasting.item.0.detail':
@@ -16032,7 +16027,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Rimanenti',
     'maintain_diet.item.3.name': 'Carboidrati',
     'maintain_diet.rationale':
-        'Alternare continuamente definizione e massa è stancante. La ricomposizione funziona soprattutto per principianti, atleti che riprendono o atlete. Prestazioni stabili ed equilibrio ormonale.',
+        'Alternare continuamente definizione e massa è stancante. La ricomposizione funziona soprattutto per principianti, atleti che riprendono o atlete.',
     'maintain_diet.subtitle': 'TDEE in equilibrio · prestazioni e salute',
     'maintain_diet.title': 'Mantenimento — Conserva la forma',
     'mediterranean.description':
@@ -16139,7 +16134,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 gratitudini',
     'morning_meditation_10.item.2.name': '2 min',
     'morning_meditation_10.rationale':
-        'La meditazione mattutina regola l\'asse ipotalamo-ipofisi-surrene. Durante il giorno diminuisce il pensiero reattivo e aumenta l\'azione intenzionale. Tim Ferriss: «non fare 5+ ore», bastano 10 min.',
+        'Durante il giorno diminuisce il pensiero reattivo e aumenta l\'azione intenzionale. Tim Ferriss: «non fare 5+ ore», bastano 10 min.',
     'morning_meditation_10.subtitle': 'Per preparare la giornata',
     'morning_meditation_10.title': 'Meditazione mattutina — 10 min',
     'morning_pages.citation.0.finding':
@@ -16212,7 +16207,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'morning_stack.item.5.detail':
-        'Se hai una malattia renale, non prenderlo senza chiedere al tuo medico.',
+        'Se hai una malattia renale, non prendere la creatina senza chiedere al tuo medico.',
     'morning_stack.item.5.name': 'Attenzione',
     'morning_stack.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
@@ -16284,7 +16279,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'omega3.item.2.detail':
-        'Se hai avuto fibrillazione atriale, prendi anticoagulanti o hai un intervento in programma, non prenderlo senza chiedere al tuo medico. Con allergia al pesce, evita l’olio di pesce.',
+        'Se hai il colesterolo LDL alto, non prenderlo senza chiedere al tuo medico. Se hai avuto fibrillazione atriale, prendi anticoagulanti o hai un intervento in programma, non prenderlo senza chiedere al tuo medico. Con allergia al pesce, evita l’olio di pesce.',
     'omega3.item.2.name': 'Attenzione',
     'omega3.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
@@ -16338,8 +16333,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'Con osteoporosi o problemi articolari, inizia a intensità inferiore. Con osteoporosi non diagnosticata o sospetta fragilità ossea, esegui una DEXA prima di iniziare ≥70% 1RM. Con ipertensione non controllata o malattia cardiovascolare, il programma va adattato sotto supervisione medica.',
     'perimenopause_resistance.item.4.name': 'Attenzione',
-    'perimenopause_resistance.rationale':
-        'Un obiettivo di movimento facile da inserire nella vita quotidiana.',
+    'perimenopause_resistance.rationale': 'Aumenti il carico gradualmente.',
     'perimenopause_resistance.subtitle': 'Forza progressiva · 2-3×/settimana',
     'perimenopause_resistance.title':
         'Allenamento contro resistenza in perimenopausa',
@@ -16502,7 +16496,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'È ancora più importante se sei incinta, allatti, hai una malattia o prendi farmaci.',
     'pre_workout.item.5.detail':
-        'Se hai una malattia renale, non prenderlo senza chiedere al tuo medico.',
+        'Se hai una malattia renale, non prendere la creatina senza chiedere al tuo medico.',
     'pre_workout.item.5.name': 'Attenzione',
     'pre_workout.rationale':
         'Annotare ciò che prendi ti aiuta a dare informazioni corrette al medico e al farmacista.',
@@ -17335,7 +17329,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': '수동적으로 읽는 대신 능동적으로 인출',
     'active_recall.title': '능동 회상 — 기억 꺼내 쓰기',
     'alcohol_free_days.citation.0.finding':
-        '리뷰 24건과 RCT 56건에서 간단한 개입은 주간 알코올 섭취를 19-51 g 줄였습니다. 금주 일수 증가가 핵심 작동 원리였습니다.',
+        '리뷰 24건과 RCT 56건이 간단한 개입을 살펴보았습니다. 금주 일수 증가가 핵심 작동 원리였습니다.',
     'alcohol_free_days.description':
         '매주 최소 2-3일은 술을 마시지 않는 것을 목표로 하세요. 매일 음주 여부를 기록하고 목표 일수를 점진적으로 늘리세요.',
     'alcohol_free_days.duration': '지속적으로',
@@ -17912,7 +17906,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '7일 동안 소셜 미디어를 쓰지 않습니다. 알림을 최소화하고 휴대전화를 다른 방에 둡니다. 끝나면 도파민이 재설정됩니다.',
     'digital_detox.duration': '7일 도전',
     'digital_detox.evidence.caveat':
-        '널리 인용되는 Ward(2017)의 ‘휴대전화가 있으면 정신 능력이 낮아진다’는 결과는 사전 등록된 반복 연구에서 확인되지 않았습니다. 2024년 메타분석에서는 효과가 거의 없었습니다(d=-0.02). 실제 효과는 작고 맥락에 따라 달라지며 ‘40% 개선’ 같은 과장된 주장은 뒷받침되지 않습니다.',
+        '널리 인용되는 Ward(2017)의 ‘휴대전화가 있으면 정신 능력이 낮아진다’는 결과는 사전 등록된 반복 연구에서 확인되지 않았습니다. 2024년 메타분석에서는 효과가 거의 없었습니다(d=-0.02). 실제 효과는 작고 맥락에 따라 달라집니다.',
     'digital_detox.item.0.detail': '모든 소셜 앱 삭제(복원 가능)',
     'digital_detox.item.0.name': '1일 차',
     'digital_detox.item.1.detail': '가장 힘든 48시간. 불편함은 정상입니다.',
@@ -18011,7 +18005,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '취침 90분 전에 시작하는 루틴입니다. 화면을 줄이고 조명을 어둡게 하며 온도를 낮추고 마음의 속도를 늦춥니다.',
     'evening_routine_45.duration': '지속적으로',
     'evening_routine_45.evidence.caveat':
-        '따뜻한 샤워의 효과는 중간 정도이며 모든 사람에게 같지 않습니다. 수면 규칙성 자료는 코호트 연구로 인과관계를 확정할 수 없습니다(평균 나이 62.8세).',
+        '따뜻한 샤워의 효과는 중간 정도이며 모든 사람에게 같지 않습니다.',
     'evening_routine_45.evidence.safety':
         '심각한 심혈관 질환, 저혈압 또는 당뇨병성 신경병증이 있으면 물의 온도를 신중하게 설정해야 합니다.',
     'evening_routine_45.item.0.detail': '블루라이트 필터 켜기',
@@ -18192,7 +18186,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.name': '의사나 약사에게 상담하기',
     'foundational.item.3.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'foundational.item.4.detail':
-        '신장 질환, 높은 칼슘 수치, 심방세동 병력이 있거나 혈액 응고를 막는 약을 복용 중이라면 의사와 상의하지 않고 섭취하지 마세요.',
+        '신장 질환, 높은 칼슘 수치, 부갑상선 질환, 사르코이드증, 심방세동 병력이 있거나 혈액 응고를 막는 약을 복용 중이라면 의사와 상의하지 않고 섭취하지 마세요.',
     'foundational.item.4.name': '주의',
     'foundational.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'foundational.subtitle': '이미 섭취 중인 보충제용',
@@ -18268,7 +18262,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '가장 흔한 IF 방식입니다. 보통 식사 시간을 13:00-21:00로 정합니다. 아침을 건너뛰고 오후부터 식사하며 아침에는 물, 커피 또는 차만 마십니다.',
     'intermittent_fasting.duration': '생활 방식',
     'intermittent_fasting.evidence.caveat':
-        '이점의 상당 부분은 칼로리 제한에서 나올 수 있으며(Chang 2024) HbA1c에는 효과가 없을 수 있습니다. 12개월을 넘는 안전성 자료는 제한적입니다. 이른 시간대(예: 08:00-18:00)가 늦은 시간대보다 우수합니다.',
+        '이점의 상당 부분은 칼로리 제한에서 나올 수 있으며(Chang 2024) HbA1c에는 효과가 없을 수 있습니다. 12개월을 넘는 안전성 자료는 제한적입니다.',
     'intermittent_fasting.evidence.safety':
         '임신과 수유 중에는 금기입니다. 인슐린이나 설포닐우레아를 사용하는 당뇨병 환자는 심각한 저혈당 위험이 있습니다(의료진 감독하에 약물 시각 조정). 섭식 장애 병력이 있으면 위험이 커지고 어린이와 청소년에게 권장되지 않습니다.',
     'intermittent_fasting.item.0.detail': '단식(물, 커피, 차 가능)',
@@ -18436,7 +18430,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': '남은 양',
     'maintain_diet.item.3.name': '탄수화물',
     'maintain_diet.rationale':
-        '계속 감량과 증량을 반복하는 것은 지칩니다. 체성분 개선은 특히 초보자, 운동을 다시 시작한 사람 또는 여성 운동선수에게 효과적입니다. 안정적인 운동 능력과 호르몬 균형을 추구합니다.',
+        '계속 감량과 증량을 반복하는 것은 지칩니다. 체성분 개선은 특히 초보자, 운동을 다시 시작한 사람 또는 여성 운동선수에게 효과적입니다.',
     'maintain_diet.subtitle': 'TDEE 균형 · 운동 능력 + 건강',
     'maintain_diet.title': '유지 — 현재 몸 유지하기',
     'mediterranean.description':
@@ -18535,7 +18529,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '감사한 일 3가지',
     'morning_meditation_10.item.2.name': '2분',
     'morning_meditation_10.rationale':
-        '아침 명상은 시상하부-뇌하수체-부신 축을 조절합니다. 하루 동안 반응적인 생각은 줄고 의도적인 행동은 늘어납니다. Tim Ferriss: ‘5시간 이상 할 필요는 없다.’ 10분이면 충분합니다.',
+        '하루 동안 반응적인 생각은 줄고 의도적인 행동은 늘어납니다. Tim Ferriss: ‘5시간 이상 할 필요는 없다.’ 10분이면 충분합니다.',
     'morning_meditation_10.subtitle': '하루를 준비하기 위해',
     'morning_meditation_10.title': '아침 명상 — 10분',
     'morning_pages.citation.0.finding':
@@ -18600,7 +18594,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'morning_stack.item.4.name': '의사나 약사에게 상담하기',
     'morning_stack.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
-    'morning_stack.item.5.detail': '신장 질환이 있다면 의사와 상의하지 않고 섭취하지 마세요.',
+    'morning_stack.item.5.detail': '신장 질환이 있다면 의사와 상의하지 않고 크레아틴을 섭취하지 마세요.',
     'morning_stack.item.5.name': '주의',
     'morning_stack.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'morning_stack.subtitle': '이미 섭취 중인 보충제용',
@@ -18666,7 +18660,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.name': '의사나 약사에게 상담하기',
     'omega3.item.1.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
     'omega3.item.2.detail':
-        '심방세동 병력이 있거나 혈액 응고를 막는 약을 복용 중이거나 수술 예정이라면 의사와 상의하지 않고 섭취하지 마세요. 생선 알레르기가 있다면 어유를 피하세요.',
+        'LDL 수치가 높다면 의사와 상의하지 않고 섭취하지 마세요. 심방세동 병력이 있거나 혈액 응고를 막는 약을 복용 중이거나 수술 예정이라면 의사와 상의하지 않고 섭취하지 마세요. 생선 알레르기가 있다면 어유를 피하세요.',
     'omega3.item.2.name': '주의',
     'omega3.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'omega3.subtitle': '이미 섭취 중인 보충제용',
@@ -18714,7 +18708,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         '골다공증이나 관절 문제가 있으면 더 낮은 강도로 시작하세요. 진단되지 않은 골다공증이나 골취약성이 의심되면 1RM 70% 이상으로 시작하기 전에 DEXA 검사를 받으세요. 조절되지 않는 고혈압/심혈관 질환에서는 의료진 감독하에 프로그램을 조정해야 합니다.',
     'perimenopause_resistance.item.4.name': '주의',
-    'perimenopause_resistance.rationale': '일상생활에 쉽게 넣을 수 있는 움직임 목표입니다.',
+    'perimenopause_resistance.rationale': '부하를 조금씩 늘려 갑니다.',
     'perimenopause_resistance.subtitle': '점진적 근력 운동 · 주 2-3회',
     'perimenopause_resistance.title': '폐경 이행기의 저항 운동',
     'period_ginger.description':
@@ -18862,7 +18856,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.detail': '시작하거나 바꾸거나 중단하기 전에',
     'pre_workout.item.4.name': '의사나 약사에게 상담하기',
     'pre_workout.item.4.note': '임신 또는 수유 중이거나, 질환이 있거나, 약을 복용 중이라면 더욱 중요합니다.',
-    'pre_workout.item.5.detail': '신장 질환이 있다면 의사와 상의하지 않고 섭취하지 마세요.',
+    'pre_workout.item.5.detail': '신장 질환이 있다면 의사와 상의하지 않고 크레아틴을 섭취하지 마세요.',
     'pre_workout.item.5.name': '주의',
     'pre_workout.rationale': '섭취하는 것을 적어 두면 의사와 약사에게 정확히 알려 줄 수 있습니다.',
     'pre_workout.subtitle': '이미 섭취 중인 보충제용',
@@ -19660,7 +19654,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Mengambil ingatan secara aktif, bukan membaca pasif',
     'active_recall.title': 'Mengingat Aktif — Curahkan Ingatan',
     'alcohol_free_days.citation.0.finding':
-        '24 tinjauan / 56 RCT: intervensi singkat mengurangi asupan alkohol mingguan 19-51 g; menambah hari tanpa minum adalah mekanisme inti.',
+        '24 tinjauan / 56 RCT meneliti intervensi singkat; menambah hari tanpa minum adalah mekanisme inti.',
     'alcohol_free_days.description':
         'Upayakan minimal 2-3 hari bebas alkohol seminggu. Catat setiap hari (minum / tidak) dan tingkatkan target jumlah hari secara bertahap.',
     'alcohol_free_days.duration': 'Berkelanjutan',
@@ -20270,7 +20264,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Tanpa media sosial selama 7 hari. Notifikasi diminimalkan. Ponsel di ruangan lain. Setelah selesai, dopamin direset.',
     'digital_detox.duration': 'Tantangan 7 hari',
     'digital_detox.evidence.caveat':
-        'Temuan Ward (2017) "keberadaan ponsel menurunkan kapasitas mental" yang banyak dikutip tidak dikonfirmasi dalam replikasi praregistrasi; meta-analisis 2024 menemukan dampak mendekati nol (d=-0,02). Dampak nyata kecil dan bergantung pada konteks — klaim berlebihan seperti "perbaikan 40%" tidak didukung.',
+        'Temuan Ward (2017) "keberadaan ponsel menurunkan kapasitas mental" yang banyak dikutip tidak dikonfirmasi dalam replikasi praregistrasi; meta-analisis 2024 menemukan dampak mendekati nol (d=-0,02). Dampak nyata kecil dan bergantung pada konteks.',
     'digital_detox.item.0.detail':
         'Hapus semua aplikasi sosial (dapat dipulihkan)',
     'digital_detox.item.0.name': 'Hari 1',
@@ -20376,7 +20370,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Rutinitas dimulai 90 menit sebelum tidur. Layar diredupkan, cahaya berkurang, suhu turun, pikiran melambat.',
     'evening_routine_45.duration': 'Berkelanjutan',
     'evening_routine_45.evidence.caveat':
-        'Dampak mandi hangat sedang dan tidak sama pada semua orang. Data keteraturan tidur adalah kohort (sebab akibat tidak dapat dipastikan; usia rata-rata 62,8).',
+        'Dampak mandi hangat sedang dan tidak sama pada semua orang.',
     'evening_routine_45.evidence.safety':
         'Pada penyakit kardiovaskular serius, hipotensi, atau neuropati diabetik, suhu air hangat harus diatur hati-hati.',
     'evening_routine_45.item.0.detail': 'Aktifkan filter cahaya biru',
@@ -20564,7 +20558,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'foundational.item.4.detail':
-        'Jika Anda memiliki penyakit ginjal, kalsium tinggi, atau riwayat fibrilasi atrium, atau menggunakan pengencer darah, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+        'Jika Anda memiliki penyakit ginjal, kalsium tinggi, penyakit paratiroid, sarkoidosis, atau riwayat fibrilasi atrium, atau menggunakan pengencer darah, jangan mengonsumsinya tanpa bertanya kepada dokter.',
     'foundational.item.4.name': 'Perhatian',
     'foundational.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
@@ -20644,7 +20638,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Protokol IF paling umum. Biasanya jendela makan 13:00-21:00. Lewati sarapan, mulai siang. Pagi hanya air/kopi/teh.',
     'intermittent_fasting.duration': 'Gaya Hidup',
     'intermittent_fasting.evidence.caveat':
-        'Sebagian besar manfaat mungkin berasal dari pembatasan kalori (Chang 2024); mungkin tidak berdampak pada HbA1c. Data keamanan di atas 12 bulan terbatas. Jendela awal (mis. 08:00-18:00) lebih unggul daripada jendela terlambat.',
+        'Sebagian besar manfaat mungkin berasal dari pembatasan kalori (Chang 2024); mungkin tidak berdampak pada HbA1c. Data keamanan di atas 12 bulan terbatas.',
     'intermittent_fasting.evidence.safety':
         'Kontraindikasi pada kehamilan/menyusui. Pada penderita diabetes yang menggunakan insulin atau sulfonilurea, risiko hipoglikemia serius (waktu obat di bawah pengawasan medis). Meningkatkan risiko pada riwayat gangguan makan; tidak disarankan untuk anak/remaja.',
     'intermittent_fasting.item.0.detail': 'Puasa (air, kopi, teh boleh)',
@@ -20823,7 +20817,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Sisanya',
     'maintain_diet.item.3.name': 'Karbohidrat',
     'maintain_diet.rationale':
-        'Cut/bulk terus-menerus melelahkan. Rekomposisi tubuh terutama berhasil pada pemula, atlet yang kembali, atau atlet perempuan. Kinerja stabil + keseimbangan hormonal.',
+        'Cut/bulk terus-menerus melelahkan. Rekomposisi tubuh terutama berhasil pada pemula, atlet yang kembali, atau atlet perempuan.',
     'maintain_diet.subtitle': 'TDEE seimbang · kinerja + kesehatan',
     'maintain_diet.title': 'Pemeliharaan — Pertahankan Bentuk Tubuh',
     'mediterranean.description':
@@ -20927,7 +20921,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 hal yang disyukuri',
     'morning_meditation_10.item.2.name': '2 menit',
     'morning_meditation_10.rationale':
-        'Meditasi pagi mengatur sumbu hipotalamus-hipofisis-adrenal. Pikiran reaktif berkurang sepanjang hari, tindakan berniat meningkat. Tim Ferriss: "jangan lakukan minimal 5 jam" — cukup 10 menit.',
+        'Pikiran reaktif berkurang sepanjang hari, tindakan berniat meningkat. Tim Ferriss: "jangan lakukan minimal 5 jam" — cukup 10 menit.',
     'morning_meditation_10.subtitle': 'Untuk menyiapkan hari',
     'morning_meditation_10.title': 'Meditasi Pagi — 10 menit',
     'morning_pages.citation.0.finding':
@@ -20998,7 +20992,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'morning_stack.item.5.detail':
-        'Jika Anda memiliki penyakit ginjal, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+        'Jika Anda memiliki penyakit ginjal, jangan mengonsumsi kreatin tanpa bertanya kepada dokter.',
     'morning_stack.item.5.name': 'Perhatian',
     'morning_stack.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
@@ -21070,7 +21064,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'omega3.item.2.detail':
-        'Jika Anda pernah mengalami fibrilasi atrium, menggunakan pengencer darah, atau akan menjalani operasi, jangan mengonsumsinya tanpa bertanya kepada dokter. Jika alergi ikan, hindari minyak ikan.',
+        'Jika LDL Anda tinggi, jangan mengonsumsinya tanpa bertanya kepada dokter. Jika Anda pernah mengalami fibrilasi atrium, menggunakan pengencer darah, atau akan menjalani operasi, jangan mengonsumsinya tanpa bertanya kepada dokter. Jika alergi ikan, hindari minyak ikan.',
     'omega3.item.2.name': 'Perhatian',
     'omega3.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
@@ -21124,7 +21118,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Dengan osteoporosis/masalah sendi, mulai pada intensitas lebih rendah. Dengan osteoporosis belum didiagnosis atau dugaan kerapuhan tulang, lakukan pemindaian DEXA sebelum mulai ≥70% 1RM. Dengan hipertensi/CVD tidak terkontrol, program harus disesuaikan di bawah pengawasan medis.',
     'perimenopause_resistance.item.4.name': 'Perhatian',
     'perimenopause_resistance.rationale':
-        'Target gerak yang mudah dimasukkan ke kehidupan sehari-hari.',
+        'Anda menambah beban secara bertahap.',
     'perimenopause_resistance.subtitle': 'Kekuatan bertahap · 2-3×/minggu',
     'perimenopause_resistance.title': 'Latihan Resistensi saat Perimenopause',
     'period_ginger.description':
@@ -21283,7 +21277,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'Ini makin penting jika Anda hamil, menyusui, punya penyakit, atau sedang minum obat.',
     'pre_workout.item.5.detail':
-        'Jika Anda memiliki penyakit ginjal, jangan mengonsumsinya tanpa bertanya kepada dokter.',
+        'Jika Anda memiliki penyakit ginjal, jangan mengonsumsi kreatin tanpa bertanya kepada dokter.',
     'pre_workout.item.5.name': 'Perhatian',
     'pre_workout.rationale':
         'Dengan mencatat apa yang Anda konsumsi, Anda bisa memberi informasi yang tepat kepada dokter dan apoteker.',
@@ -22116,7 +22110,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'Aktywne odtwarzanie zamiast biernego czytania',
     'active_recall.title': 'Aktywne przypominanie — zapis z pamięci',
     'alcohol_free_days.citation.0.finding':
-        '24 przeglądy / 56 RCT: krótkie interwencje zmniejszały tygodniowe spożycie alkoholu o 19–51 g; głównym mechanizmem było zwiększenie liczby dni bez picia.',
+        '24 przeglądy / 56 RCT badały krótkie interwencje; głównym mechanizmem było zwiększenie liczby dni bez picia.',
     'alcohol_free_days.description':
         'Celuj w co najmniej 2–3 dni bez alkoholu tygodniowo. Zapisuj każdy dzień (picie / bez picia) i stopniowo zwiększaj docelową liczbę dni.',
     'alcohol_free_days.duration': 'Na bieżąco',
@@ -22725,7 +22719,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Bez mediów społecznościowych przez 7 dni. Ogranicz powiadomienia. Telefon w innym pokoju. Po zakończeniu dopamina się resetuje.',
     'digital_detox.duration': 'Wyzwanie na 7 dni',
     'digital_detox.evidence.caveat':
-        'Często cytowanego wyniku Ward (2017), że „obecność telefonu obniża zdolności umysłowe”, nie potwierdziła prerejestrowana replikacja; metaanaliza z 2024 wykazała efekt bliski zeru (d=-0,02). Rzeczywisty efekt jest mały i zależny od kontekstu — zawyżone twierdzenia o „40% poprawie” nie mają wsparcia.',
+        'Często cytowanego wyniku Ward (2017), że „obecność telefonu obniża zdolności umysłowe”, nie potwierdziła prerejestrowana replikacja; metaanaliza z 2024 wykazała efekt bliski zeru (d=-0,02). Rzeczywisty efekt jest mały i zależny od kontekstu.',
     'digital_detox.item.0.detail':
         'Usuń wszystkie aplikacje społecznościowe (można je przywrócić)',
     'digital_detox.item.0.name': 'Dzień 1',
@@ -22833,7 +22827,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Rutyna rozpoczynająca się 90 minut przed snem. Ekrany gasną, światło przygasa, temperatura spada, umysł zwalnia.',
     'evening_routine_45.duration': 'Na bieżąco',
     'evening_routine_45.evidence.caveat':
-        'Efekt gorącego prysznica jest umiarkowany i różny u poszczególnych osób. Dane regularności snu pochodzą z kohorty (nie można ustalić przyczynowości; średni wiek 62,8).',
+        'Efekt gorącego prysznica jest umiarkowany i różny u poszczególnych osób.',
     'evening_routine_45.evidence.safety':
         'Przy poważnej chorobie sercowo-naczyniowej, niedociśnieniu lub neuropatii cukrzycowej temperaturę gorącej wody trzeba dobierać ostrożnie.',
     'evening_routine_45.item.0.detail': 'Włącz filtr niebieskiego światła',
@@ -23027,7 +23021,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'foundational.item.4.detail':
-        'Przy chorobie nerek, wysokim wapniu, przebytym migotaniu przedsionków lub jeśli przyjmujesz leki przeciwzakrzepowe, nie przyjmuj ich bez pytania lekarza.',
+        'Przy chorobie nerek, wysokim wapniu, chorobie przytarczyc, sarkoidozie, przebytym migotaniu przedsionków lub jeśli przyjmujesz leki przeciwzakrzepowe, nie przyjmuj ich bez pytania lekarza.',
     'foundational.item.4.name': 'Uwaga',
     'foundational.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
@@ -23110,7 +23104,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'Najpopularniejszy protokół IF. Zazwyczaj okno jedzenia 13:00–21:00. Pomiń śniadanie, zacznij po południu. Rano tylko woda, kawa lub herbata.',
     'intermittent_fasting.duration': 'Styl życia',
     'intermittent_fasting.evidence.caveat':
-        'Duża część korzyści może wynikać z ograniczenia kalorii (Chang 2024); wpływu na HbA1c może nie być. Dane o bezpieczeństwie po 12 miesiącach są ograniczone. Wczesne okno (np. 08:00–18:00) ma przewagę nad późnym.',
+        'Duża część korzyści może wynikać z ograniczenia kalorii (Chang 2024); wpływu na HbA1c może nie być. Dane o bezpieczeństwie po 12 miesiącach są ograniczone.',
     'intermittent_fasting.evidence.safety':
         'Przeciwwskazane w ciąży i podczas karmienia piersią. U osób z cukrzycą przyjmujących insulinę lub pochodne sulfonylomocznika istnieje poważne ryzyko hipoglikemii (pory leków pod nadzorem lekarza). Zwiększa ryzyko przy historii zaburzeń odżywiania; niezalecane dzieciom i młodzieży.',
     'intermittent_fasting.item.0.detail':
@@ -23292,7 +23286,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'Pozostałe',
     'maintain_diet.item.3.name': 'Węglowodany',
     'maintain_diet.rationale':
-        'Ciągła redukcja i masa są męczące. Rekompozycja działa szczególnie u początkujących, osób wracających do sportu i sportsmenek. Stabilna wydajność + równowaga hormonalna.',
+        'Ciągła redukcja i masa są męczące. Rekompozycja działa szczególnie u początkujących, osób wracających do sportu i sportsmenek.',
     'maintain_diet.subtitle': 'Bilans TDEE · sprawność i zdrowie',
     'maintain_diet.title': 'Utrzymanie — zachowaj formę',
     'mediterranean.description':
@@ -23396,7 +23390,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 powody do wdzięczności',
     'morning_meditation_10.item.2.name': '2 min',
     'morning_meditation_10.rationale':
-        'Poranna medytacja reguluje oś podwzgórze–przysadka–nadnercza. W ciągu dnia spada reaktywne myślenie, rośnie działanie celowe. Tim Ferriss: „nie rób co najmniej 5 godzin” — wystarczy 10 min.',
+        'W ciągu dnia spada reaktywne myślenie, rośnie działanie celowe. Tim Ferriss: „nie rób co najmniej 5 godzin” — wystarczy 10 min.',
     'morning_meditation_10.subtitle': 'Na dobry początek dnia',
     'morning_meditation_10.title': 'Poranna medytacja — 10 min',
     'morning_pages.citation.0.finding':
@@ -23469,7 +23463,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'morning_stack.item.5.detail':
-        'Przy chorobie nerek nie przyjmuj tego bez pytania lekarza.',
+        'Przy chorobie nerek nie przyjmuj kreatyny bez pytania lekarza.',
     'morning_stack.item.5.name': 'Uwaga',
     'morning_stack.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
@@ -23542,7 +23536,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'omega3.item.2.detail':
-        'Jeśli w przeszłości wystąpiło u ciebie migotanie przedsionków, przyjmujesz leki przeciwzakrzepowe lub czeka cię operacja, nie przyjmuj tego bez pytania lekarza. Przy alergii na ryby unikaj oleju rybiego.',
+        'Przy wysokim LDL nie przyjmuj tego bez pytania lekarza. Jeśli w przeszłości wystąpiło u ciebie migotanie przedsionków, przyjmujesz leki przeciwzakrzepowe lub czeka cię operacja, nie przyjmuj tego bez pytania lekarza. Przy alergii na ryby unikaj oleju rybiego.',
     'omega3.item.2.name': 'Uwaga',
     'omega3.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
@@ -23596,8 +23590,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'Przy osteoporozie lub problemach stawowych zacznij od niższej intensywności. Przy niezdiagnozowanej osteoporozie lub podejrzeniu kruchości kości wykonaj DEXA przed rozpoczęciem ≥70% 1RM. Przy niekontrolowanym nadciśnieniu lub CVD program trzeba dostosować pod nadzorem lekarza.',
     'perimenopause_resistance.item.4.name': 'Uwaga',
-    'perimenopause_resistance.rationale':
-        'Cel ruchowy, który łatwo włączyć do codziennego życia.',
+    'perimenopause_resistance.rationale': 'Obciążenie zwiększasz stopniowo.',
     'perimenopause_resistance.subtitle':
         'Stopniowany trening siłowy · 2-3×/tydzień',
     'perimenopause_resistance.title': 'Trening oporowy w perimenopauzie',
@@ -23759,7 +23752,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'To jeszcze ważniejsze w ciąży, podczas karmienia piersią, przy chorobie lub przyjmowaniu leków.',
     'pre_workout.item.5.detail':
-        'Przy chorobie nerek nie przyjmuj tego bez pytania lekarza.',
+        'Przy chorobie nerek nie przyjmuj kreatyny bez pytania lekarza.',
     'pre_workout.item.5.name': 'Uwaga',
     'pre_workout.rationale':
         'Zapisując, co przyjmujesz, łatwiej przekażesz lekarzowi i farmaceucie dokładne informacje.',
@@ -24596,7 +24589,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': 'निष्क्रिय पढ़ने के बजाय सक्रिय रूप से याद करना',
     'active_recall.title': 'सक्रिय स्मरण — याद से सब लिखना',
     'alcohol_free_days.citation.0.finding':
-        '24 समीक्षाएँ / 56 RCT: संक्षिप्त हस्तक्षेप से साप्ताहिक शराब सेवन 19–51 g घटा; शराब न पीने के दिन बढ़ाना मुख्य तंत्र था।',
+        '24 समीक्षाओं / 56 RCT ने संक्षिप्त हस्तक्षेपों को देखा; शराब न पीने के दिन बढ़ाना मुख्य तंत्र था।',
     'alcohol_free_days.description':
         'सप्ताह में कम से कम 2–3 शराब-मुक्त दिनों का लक्ष्य रखें। हर दिन दर्ज करें (पी / नहीं पी) और लक्षित दिन धीरे-धीरे बढ़ाएँ।',
     'alcohol_free_days.duration': 'निरंतर',
@@ -25196,7 +25189,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '7 दिन सोशल मीडिया नहीं। सूचनाएँ न्यूनतम। फ़ोन दूसरे कमरे में। बाहर आने पर डोपामीन रीसेट होता है।',
     'digital_detox.duration': '7 दिनों की चुनौती',
     'digital_detox.evidence.caveat':
-        'अक्सर उद्धृत Ward (2017) का "फ़ोन की मौजूदगी मानसिक क्षमता घटाती है" निष्कर्ष पूर्व-पंजीकृत पुनरावृत्ति में पुष्ट नहीं हुआ; 2024 मेटा-विश्लेषण में असर लगभग शून्य था (d=-0.02)। असली असर छोटा और संदर्भ पर निर्भर है — "40% सुधार" जैसे बढ़े दावे समर्थित नहीं।',
+        'अक्सर उद्धृत Ward (2017) का "फ़ोन की मौजूदगी मानसिक क्षमता घटाती है" निष्कर्ष पूर्व-पंजीकृत पुनरावृत्ति में पुष्ट नहीं हुआ; 2024 मेटा-विश्लेषण में असर लगभग शून्य था (d=-0.02)। असली असर छोटा और संदर्भ पर निर्भर है।',
     'digital_detox.item.0.detail': 'सभी सोशल ऐप हटाएँ (दोबारा ला सकते हैं)',
     'digital_detox.item.0.name': 'दिन 1',
     'digital_detox.item.1.detail': 'सबसे कठिन 48 घंटे। असहजता सामान्य है।',
@@ -25299,7 +25292,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सोने से 90 मिनट पहले शुरू होने वाली दिनचर्या। स्क्रीन बंद होने लगें, रोशनी मंद हो, तापमान घटे, मन धीमा हो।',
     'evening_routine_45.duration': 'निरंतर',
     'evening_routine_45.evidence.caveat':
-        'गर्म स्नान का असर मध्यम है और सबमें समान नहीं। नींद की नियमितता का डेटा कोहोर्ट है (कारण नहीं तय कर सकते; औसत उम्र 62.8)।',
+        'गर्म स्नान का असर मध्यम है और सबमें समान नहीं।',
     'evening_routine_45.evidence.safety':
         'गंभीर हृदय रोग, कम रक्तचाप या मधुमेह की तंत्रिका समस्या में गर्म पानी का तापमान सावधानी से तय करना चाहिए।',
     'evening_routine_45.item.0.detail': 'नीली रोशनी का फ़िल्टर चालू',
@@ -25486,7 +25479,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'foundational.item.4.detail':
-        'अगर आपको गुर्दे की बीमारी है, कैल्शियम अधिक है, पहले एट्रियल फ़िब्रिलेशन हुआ है या आप खून पतला करने की दवा लेते हैं, तो डॉक्टर से पूछे बिना इन्हें न लें।',
+        'अगर आपको गुर्दे की बीमारी, अधिक कैल्शियम, पैराथायरॉइड रोग या सारकॉइडोसिस है, पहले एट्रियल फ़िब्रिलेशन हुआ है या आप खून पतला करने की दवा लेते हैं, तो डॉक्टर से पूछे बिना इन्हें न लें।',
     'foundational.item.4.name': 'सावधानी',
     'foundational.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
@@ -25566,7 +25559,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         'सबसे आम IF प्रोटोकॉल। आमतौर पर खाने का समय 13:00–21:00। नाश्ता छोड़ें, दोपहर से शुरू करें। सुबह केवल पानी/कॉफ़ी/चाय।',
     'intermittent_fasting.duration': 'जीवनशैली',
     'intermittent_fasting.evidence.caveat':
-        'लाभ का बड़ा हिस्सा कैलोरी घटाने से हो सकता है (Chang 2024); HbA1c पर असर न हो। 12 महीने से आगे सुरक्षा डेटा सीमित। जल्दी का समय (जैसे 08:00–18:00) देर के समय से बेहतर।',
+        'लाभ का बड़ा हिस्सा कैलोरी घटाने से हो सकता है (Chang 2024); HbA1c पर असर न हो। 12 महीने से आगे सुरक्षा डेटा सीमित।',
     'intermittent_fasting.evidence.safety':
         'गर्भावस्था/स्तनपान में निषिद्ध। इंसुलिन या सल्फ़ोनिलयूरिया लेने वाले मधुमेह रोगियों में गंभीर हाइपोग्लाइसीमिया जोखिम (दवा का समय चिकित्सकीय निगरानी में)। खानपान विकार के इतिहास में जोखिम बढ़ता है; बच्चों/किशोरों के लिए नहीं सुझाया जाता।',
     'intermittent_fasting.item.0.detail': 'उपवास (पानी, कॉफ़ी, चाय ठीक)',
@@ -25741,7 +25734,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.3.detail': 'बाकी',
     'maintain_diet.item.3.name': 'कार्बोहाइड्रेट',
     'maintain_diet.rationale':
-        'लगातार कट/बल्क थकाता है। शरीर पुनर्गठन खासकर शुरुआती, लौटते खिलाड़ी या महिला खिलाड़ियों में काम करता है। स्थिर प्रदर्शन + हार्मोन संतुलन।',
+        'लगातार कट/बल्क थकाता है। शरीर पुनर्गठन खासकर शुरुआती, लौटते खिलाड़ी या महिला खिलाड़ियों में काम करता है।',
     'maintain_diet.subtitle': 'TDEE संतुलित · प्रदर्शन + स्वास्थ्य',
     'maintain_diet.title': 'रखरखाव — अपना शरीर बनाए रखें',
     'mediterranean.description':
@@ -25844,7 +25837,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 कृतज्ञताएँ',
     'morning_meditation_10.item.2.name': '2 मिनट',
     'morning_meditation_10.rationale':
-        'सुबह का ध्यान हाइपोथैलेमिक-पिट्यूटरी-एड्रीनल अक्ष को नियंत्रित करता है। दिन में प्रतिक्रियात्मक सोच घटती, इरादे से कार्य बढ़ता है। Tim Ferriss: "5 या अधिक घंटे न करें" — केवल 10 मिनट पर्याप्त।',
+        'दिन में प्रतिक्रियात्मक सोच घटती, इरादे से कार्य बढ़ता है। Tim Ferriss: "5 या अधिक घंटे न करें" — केवल 10 मिनट पर्याप्त।',
     'morning_meditation_10.subtitle': 'दिन की तैयारी के लिए',
     'morning_meditation_10.title': 'सुबह का ध्यान — 10 मिनट',
     'morning_pages.citation.0.finding':
@@ -25915,7 +25908,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'morning_stack.item.5.detail':
-        'अगर आपको गुर्दे की बीमारी है, तो डॉक्टर से पूछे बिना इसे न लें।',
+        'अगर आपको गुर्दे की बीमारी है, तो डॉक्टर से पूछे बिना क्रिएटिन न लें।',
     'morning_stack.item.5.name': 'सावधानी',
     'morning_stack.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
@@ -25987,7 +25980,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'omega3.item.2.detail':
-        'अगर आपको पहले एट्रियल फ़िब्रिलेशन हुआ है, आप खून पतला करने की दवा लेते हैं या आपकी सर्जरी होने वाली है, तो डॉक्टर से पूछे बिना इसे न लें। मछली से एलर्जी हो, तो मछली के तेल से बचें।',
+        'अगर आपका LDL अधिक है, तो डॉक्टर से पूछे बिना इसे न लें। अगर आपको पहले एट्रियल फ़िब्रिलेशन हुआ है, आप खून पतला करने की दवा लेते हैं या आपकी सर्जरी होने वाली है, तो डॉक्टर से पूछे बिना इसे न लें। मछली से एलर्जी हो, तो मछली के तेल से बचें।',
     'omega3.item.2.name': 'सावधानी',
     'omega3.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
@@ -26039,8 +26032,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         'ऑस्टियोपोरोसिस/जोड़ समस्या में कम तीव्रता से शुरू करें। बिना निदान ऑस्टियोपोरोसिस या हड्डी नाज़ुकता के संदेह में ≥70% 1RM से पहले DEXA जाँच लें। अनियंत्रित उच्च रक्तचाप/CVD में चिकित्सा निगरानी में कार्यक्रम बदलें।',
     'perimenopause_resistance.item.4.name': 'सावधानी',
-    'perimenopause_resistance.rationale':
-        'रोज़मर्रा के जीवन में आसानी से जुड़ने वाला गतिविधि लक्ष्य।',
+    'perimenopause_resistance.rationale': 'आप भार धीरे-धीरे बढ़ाते हैं।',
     'perimenopause_resistance.subtitle':
         'क्रमिक शक्ति व्यायाम · सप्ताह में 2-3×',
     'perimenopause_resistance.title': 'पेरिमेनोपॉज़ में प्रतिरोध प्रशिक्षण',
@@ -26198,7 +26190,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.note':
         'गर्भावस्था, स्तनपान, किसी बीमारी या दवा लेने की स्थिति में यह और भी ज़रूरी है।',
     'pre_workout.item.5.detail':
-        'अगर आपको गुर्दे की बीमारी है, तो डॉक्टर से पूछे बिना इसे न लें।',
+        'अगर आपको गुर्दे की बीमारी है, तो डॉक्टर से पूछे बिना क्रिएटिन न लें।',
     'pre_workout.item.5.name': 'सावधानी',
     'pre_workout.rationale':
         'आप क्या लेते हैं, यह लिखकर रखने से आप डॉक्टर और फ़ार्मासिस्ट को सही जानकारी दे पाते हैं।',
@@ -26997,7 +26989,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'active_recall.subtitle': '主动提取，代替被动阅读',
     'active_recall.title': '主动回忆——脑内倾倒',
     'alcohol_free_days.citation.0.finding':
-        '24 篇综述、56 项随机试验：简短干预使每周酒精摄入减少 19–51 g，增加不饮酒天数是核心机制。',
+        '24 篇综述、56 项随机试验考察了简短干预；增加不饮酒天数是核心机制。',
     'alcohol_free_days.description': '每周争取至少 2–3 天不饮酒。每天记录饮酒与否，逐步提高目标天数。',
     'alcohol_free_days.duration': '持续进行',
     'alcohol_free_days.evidence.caveat':
@@ -27534,7 +27526,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'digital_detox.description': '7 天不用社交媒体，尽量关闭通知，手机放别处。结束时多巴胺得到重置。',
     'digital_detox.duration': '7 天挑战',
     'digital_detox.evidence.caveat':
-        '广泛引用的 Ward（2017）“手机在场降低认知能力”未获预注册重复研究证实；2024 年荟萃分析发现效应接近零（d=-0.02）。实际效果小且依情境，“改善 40%”等夸大说法无证据支持。',
+        '广泛引用的 Ward（2017）“手机在场降低认知能力”未获预注册重复研究证实；2024 年荟萃分析发现效应接近零（d=-0.02）。实际效果小，且因情境而异。',
     'digital_detox.item.0.detail': '删除全部社交应用（之后可恢复）',
     'digital_detox.item.0.name': '第 1 天',
     'digital_detox.item.1.detail': '最难的 48 小时，感到不适是正常的。',
@@ -27627,8 +27619,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '睡前约 90 分钟洗 40–42.5°C 热水澡，入睡潜伏期平均缩短约 36%（17 项研究）。',
     'evening_routine_45.description': '睡前 90 分钟开始：减少屏幕、调暗灯光、降低温度，让思绪放缓。',
     'evening_routine_45.duration': '持续进行',
-    'evening_routine_45.evidence.caveat':
-        '热水澡效果中等，因人而异。睡眠规律数据为队列研究，无法证明因果，平均年龄 62.8 岁。',
+    'evening_routine_45.evidence.caveat': '热水澡效果中等，因人而异。',
     'evening_routine_45.evidence.safety': '严重心血管疾病、低血压或糖尿病神经病变者，应谨慎设置热水温度。',
     'evening_routine_45.item.0.detail': '开启蓝光过滤',
     'evening_routine_45.item.0.name': '21:30 关闭屏幕',
@@ -27792,7 +27783,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'foundational.item.3.detail': '在开始、更改或停止之前',
     'foundational.item.3.name': '咨询医生或药剂师',
     'foundational.item.3.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
-    'foundational.item.4.detail': '如果你有肾病、血钙偏高或心房颤动史，或正在使用抗凝药，未咨询医生请勿服用。',
+    'foundational.item.4.detail':
+        '如果你有肾病、血钙偏高、甲状旁腺疾病、结节病或心房颤动史，或正在使用抗凝药，未咨询医生请勿服用。',
     'foundational.item.4.name': '注意',
     'foundational.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'foundational.subtitle': '用于你已在服用的补充剂',
@@ -27858,7 +27850,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
         '最常见间歇性禁食方案，通常 13:00–21:00 进食，跳过早餐，下午开始。上午仅水、咖啡、茶。',
     'intermittent_fasting.duration': '生活方式',
     'intermittent_fasting.evidence.caveat':
-        '多数益处可能来自热量限制（Chang 2024），HbA1c 可能不变。超过 12 个月安全数据有限。早窗口（如 08:00–18:00）优于晚窗口。',
+        '多数益处可能来自热量限制（Chang 2024），HbA1c 可能不变。超过 12 个月安全数据有限。',
     'intermittent_fasting.evidence.safety':
         '孕哺期禁用。使用胰岛素或磺脲类的糖尿病者有严重低血糖风险，需医疗监督用药时间。有进食障碍史者风险增加，不推荐儿童青少年使用。',
     'intermittent_fasting.item.0.detail': '禁食（水、咖啡、茶可以）',
@@ -28016,8 +28008,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'maintain_diet.item.2.name': '脂肪',
     'maintain_diet.item.3.detail': '剩余部分',
     'maintain_diet.item.3.name': '碳水化合物',
-    'maintain_diet.rationale':
-        '不断减脂、增肌循环令人疲倦。体态重塑尤其适合初学者、回归运动者或女性运动员，维持表现与激素平衡。',
+    'maintain_diet.rationale': '不断减脂、增肌循环令人疲倦。体态重塑尤其适合初学者、回归运动者或女性运动员。',
     'maintain_diet.subtitle': 'TDEE 平衡 · 表现与健康',
     'maintain_diet.title': '维持——保持体态',
     'mediterranean.description':
@@ -28109,7 +28100,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_meditation_10.item.2.detail': '3 件感恩事',
     'morning_meditation_10.item.2.name': '2 分钟',
     'morning_meditation_10.rationale':
-        '晨间冥想调节下丘脑—垂体—肾上腺轴，全天反应性思维减少，主动行动增加。Tim Ferriss：“不要做 5 小时以上”，只需 10 分钟。',
+        '全天反应性思维减少，主动行动增加。Tim Ferriss：“不要做 5 小时以上”，只需 10 分钟。',
     'morning_meditation_10.subtitle': '为一天做好准备',
     'morning_meditation_10.title': '晨间冥想——10 分钟',
     'morning_pages.citation.0.finding': '42 项随机试验：健康一般人群未发现显著效果，临床样本仅有很小效果。',
@@ -28167,7 +28158,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'morning_stack.item.4.detail': '在开始、更改或停止之前',
     'morning_stack.item.4.name': '咨询医生或药剂师',
     'morning_stack.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
-    'morning_stack.item.5.detail': '如果你有肾病，未咨询医生请勿服用。',
+    'morning_stack.item.5.detail': '如果你有肾病，未咨询医生请勿服用肌酸。',
     'morning_stack.item.5.name': '注意',
     'morning_stack.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'morning_stack.subtitle': '用于你已在服用的补充剂',
@@ -28228,7 +28219,8 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'omega3.item.1.detail': '在开始、更改或停止之前',
     'omega3.item.1.name': '咨询医生或药剂师',
     'omega3.item.1.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
-    'omega3.item.2.detail': '如果你有心房颤动史、正在使用抗凝药或即将手术，未咨询医生请勿服用。对鱼过敏者请避免鱼油。',
+    'omega3.item.2.detail':
+        '如果你的 LDL 偏高，未咨询医生请勿服用。如果你有心房颤动史、正在使用抗凝药或即将手术，未咨询医生请勿服用。对鱼过敏者请避免鱼油。',
     'omega3.item.2.name': '注意',
     'omega3.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'omega3.subtitle': '用于你已在服用的补充剂',
@@ -28275,7 +28267,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'perimenopause_resistance.item.4.detail':
         '骨质疏松、关节问题者从低强度开始。未确诊骨质疏松或疑骨脆弱者，开始 ≥70% 1RM 前做 DEXA。未控制高血压、心血管疾病者须在医疗监督下调整方案。',
     'perimenopause_resistance.item.4.name': '注意',
-    'perimenopause_resistance.rationale': '容易融入日常生活的活动目标。',
+    'perimenopause_resistance.rationale': '逐步增加负荷。',
     'perimenopause_resistance.subtitle': '渐进力量训练 · 每周 2–3 次',
     'perimenopause_resistance.title': '围绝经期抗阻训练',
     'period_ginger.description': '此模板包含健康建议，因此已被移除。你之前创建的例行事项保持不变。',
@@ -28406,7 +28398,7 @@ const Map<String, Map<String, String>> _catalogLocales = {
     'pre_workout.item.4.detail': '在开始、更改或停止之前',
     'pre_workout.item.4.name': '咨询医生或药剂师',
     'pre_workout.item.4.note': '如果你怀孕、哺乳、患有疾病或正在用药，这一点尤其重要。',
-    'pre_workout.item.5.detail': '如果你有肾病，未咨询医生请勿服用。',
+    'pre_workout.item.5.detail': '如果你有肾病，未咨询医生请勿服用肌酸。',
     'pre_workout.item.5.name': '注意',
     'pre_workout.rationale': '记下你在服用什么，便于向医生和药剂师提供准确信息。',
     'pre_workout.subtitle': '用于你已在服用的补充剂',

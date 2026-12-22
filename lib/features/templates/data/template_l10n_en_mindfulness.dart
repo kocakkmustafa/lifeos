@@ -192,9 +192,7 @@ const Map<String, String> _enContentMindfulness = {
       '10 min as soon as you get out of bed. 5 min breath awareness + 3 min daily '
           'intentions + 2 min gratitude.',
   'morning_meditation_10.rationale':
-      'Morning meditation regulates the hypothalamic-pituitary-adrenal axis. '
-          'Reactive thinking falls through the day, intentional action rises. Tim '
-          'Ferriss: "don\'t do 5+ hours" — just 10 min is enough.',
+      'Reactive thinking falls through the day, intentional action rises. Tim Ferriss: "don\'t do 5+ hours" — just 10 min is enough.',
   'morning_meditation_10.item.0.name': '5 min',
   'morning_meditation_10.item.0.detail': 'Breath awareness',
   'morning_meditation_10.item.1.name': '3 min',

@@ -427,7 +427,6 @@ class MindfulnessTemplates {
         'Yataktan kalkar kalkmaz 10 dk. 5 dk nefes farkındalığı + 3 dk '
         'gün niyetleri + 2 dk şükran.',
     rationale:
-        'Sabah meditasyonu hipotalamik-pituitary-adrenal aksı düzenler. '
         'Gün boyu reaktif düşünce azalır, niyetli aksiyon artar. Tim '
         'Ferriss "5+ saat yapma" — sadece 10 dk yeter.',
     icon: Icons.brightness_5_outlined,
