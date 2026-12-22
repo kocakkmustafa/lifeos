@@ -25,6 +25,8 @@ class SecureWipeService {
     @visibleForTesting SupabaseClient? authClient,
   }) => BackupLifecycle.wipe(() async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
+    // Silmesi başlamış eski bir sıfırlamanın işareti geri alınamaz.
+    var erasureBegan = await FailureJournal.getWipeState() == 'started';
     await FailureJournal.setWipeState('started');
 
     // LIFE-229A: anahtar silindikten sonra silme başarısız olursa `reopenAll`
@@ -56,6 +58,7 @@ class SecureWipeService {
         }
       }
       ScopeService.setCurrentUserId(null);
+      erasureBegan = true;
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
       // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
       // why this list lives in one shared place).
@@ -97,7 +100,10 @@ class SecureWipeService {
       debugPrint('[Wipe] Secure wipe protocol completed successfully.');
     } catch (e) {
       debugPrint('[Wipe] ERROR during wipe: $e');
-      // If failed, we don't mark as completed so it resumes on next boot
+      // If failed, we don't mark as completed so it resumes on next boot.
+      // L2-013-R1: hiçbir şey silinmediyse işaret kalmaz; yoksa sonraki açılış
+      // kullanıcının sağlam gördüğü veriyi silerdi.
+      if (!erasureBegan) await FailureJournal.setWipeState('aborted');
       rethrow;
     } finally {
       try {
@@ -111,6 +117,16 @@ class SecureWipeService {
       }
     }
   });
+
+  /// Silmesi başlamış ama bitmemiş bir sıfırlama var mı: sonraki açılış onu
+  /// sürdürür, bu yüzden bu sırada geri yükleme önerilmez. Okunamazsa `true`.
+  static Future<bool> isResetPending() async {
+    try {
+      return await FailureJournal.getWipeState() == 'started';
+    } catch (_) {
+      return true;
+    }
+  }
 
   static Future<bool> checkAndResumeWipe() async {
     final state = await FailureJournal.getWipeState();

@@ -15,6 +15,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 // LIFE-229A · sıfırlamada kapatma hataları tek tek yalıtılır, dosya silme
 // sürer, anahtar silindikten sonra başarısız silmede `reopenAll` denenmez.
@@ -53,6 +54,22 @@ class _BrokenCipherExecutor extends Fake implements QueryExecutor {
       throw StateError('file is not a database');
   @override
   Future<void> close() async => throw StateError('delegate.close düştü');
+}
+
+/// Yerel oturum silinemiyor: silme, HİÇBİR dosyaya dokunmadan durur.
+class _StuckAuth extends Fake implements GoTrueClient {
+  bool stuck = true;
+  @override
+  Session? get currentSession => stuck ? _FakeSession() : null;
+  @override
+  Future<void> signOut({SignOutScope scope = SignOutScope.local}) async {}
+}
+
+class _FakeSession extends Fake implements Session {}
+
+class _StuckClient extends Fake implements SupabaseClient {
+  @override
+  final _StuckAuth auth = _StuckAuth();
 }
 
 void main() {
@@ -102,11 +119,13 @@ void main() {
   File dbFile(String name) =>
       File('${fixture.path}/documents/$name')..writeAsBytesSync([1, 2, 3]);
 
-  Future<void> wipe() => SecureWipeService.wipeAllData(
-    documentsDir: Directory('${fixture.path}/documents'),
-    supportDir: Directory('${fixture.path}/support'),
-    tempDir: Directory('${fixture.path}/cache'),
-  );
+  Future<void> wipe({SupabaseClient? authClient}) =>
+      SecureWipeService.wipeAllData(
+        authClient: authClient,
+        documentsDir: Directory('${fixture.path}/documents'),
+        supportDir: Directory('${fixture.path}/support'),
+        tempDir: Directory('${fixture.path}/cache'),
+      );
 
   test(
     'bir kaynağın kapatma hatası öbürünü ve dosya silmeyi durdurmaz',
@@ -149,6 +168,40 @@ void main() {
     expect(probe.closes, 1);
     expect(probe.reopens, 0, reason: 'anahtarsız yeniden açma yok');
   });
+
+  test('hiçbir şey silinmeden duran sıfırlama işaret bırakmaz', () async {
+    final main = dbFile('lifeos_encrypted.sqlite');
+
+    await expectLater(
+      wipe(authClient: _StuckClient()),
+      throwsA(isA<StateError>()),
+    );
+
+    expect(main.existsSync(), isTrue);
+    expect(values, isNotEmpty);
+    expect(await SecureWipeService.isResetPending(), isFalse);
+    expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+    expect(main.existsSync(), isTrue, reason: 'sonraki açılış silmez');
+  });
+
+  test(
+    'silmesi başlamış sıfırlamanın işareti, sürdürme erken dursa da KALIR',
+    () async {
+      ignoreDelete = true;
+      await expectLater(wipe(), throwsA(isA<StateError>()));
+      expect(await SecureWipeService.isResetPending(), isTrue);
+
+      await expectLater(
+        wipe(authClient: _StuckClient()),
+        throwsA(isA<StateError>()),
+      );
+      expect(await SecureWipeService.isResetPending(), isTrue);
+
+      ignoreDelete = false;
+      await wipe();
+      expect(await SecureWipeService.isResetPending(), isFalse);
+    },
+  );
 
   test('closeAll: hepsi kapanır, ilk hata en sonda fırlar', () async {
     final bad = _Probe(closeThrows: true);
