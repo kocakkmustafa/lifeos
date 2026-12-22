@@ -431,6 +431,17 @@ void main() {
 
   for (final locale in AppLocalizations.supportedLocales) {
     testWidgets('small phone, large text: $locale fits', (t) async {
+      // The list is lazy: its end is known only after it was laid out.
+      Future<void> toEnd() async {
+        for (var i = 0; i < 4; i++) {
+          final position = t
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position;
+          position.jumpTo(position.maxScrollExtent);
+          await t.pump();
+        }
+      }
+
       auth.currentUser = _a;
       t.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
@@ -440,15 +451,12 @@ void main() {
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
-      await t.scrollUntilVisible(byKey('auth_link_switch'), 60);
+      await toEnd();
       await t.tap(byKey('auth_link_switch'));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      await t.scrollUntilVisible(
-        byKey('auth_link_home'),
-        60,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await toEnd();
+      expect(byKey('auth_link_home').hitTestable(), findsOneWidget);
       expect(t.takeException(), isNull);
     });
   }
