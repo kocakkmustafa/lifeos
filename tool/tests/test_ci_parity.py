@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""L2-020 — uzak CI ↔ yerel kapı eşlik sözleşmesi (yalnız stdlib ve awk; flutter/ağ yok).
+
+Kaynak: `tool/ci_local.d/README.md` içindeki üç tablo. Düşer:
+  - bir iş akışı işinin haritada satırı yoksa (ya da satır var, iş yoksa),
+  - iş akışının çağırdığı bir betiği yerel kapı çağırmıyorsa,
+  - bir test dosyası uzakta ve yerelde tam bir kez koşmuyorsa ve listelenmiş sapma değilse,
+  - koşulla atlanan vaka taşıyan bir dosya listede yoksa.
+
+Kullanım: python3 -I tool/tests/test_ci_parity.py [depo kökü]
+"""
+import fnmatch
+import os
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else __file__).resolve()
+if len(sys.argv) <= 1:
+    ROOT = ROOT.parents[2]
+
+SKIP_DIRS = {'build', 'target', 'node_modules', 'Pods', 'ephemeral', '__pycache__'}
+# Betik başvurusu olup yerel karşılığı gerekmeyenler (yalnız iş özeti yazar).
+REPORT_ONLY = {'tool/ci_test_summary.sh'}
+
+errors = []
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding='utf-8')
+
+
+def code(text):
+    """Yorum satırları atılmış satırlar."""
+    return [l for l in text.splitlines() if not l.lstrip().startswith('#')]
+
+
+def table(readme, title):
+    """`### <title>` altındaki tablonun satırları (başlık ve ayırıcı hariç)."""
+    m = re.search(r'^### ' + re.escape(title) + r'\n(.*?)(?=^#|\Z)', readme, re.M | re.S)
+    if not m:
+        errors.append(f'README tablosu yok: {title}')
+        return []
+    rows = [l for l in m.group(1).splitlines() if l.startswith('|')][2:]
+    return [[c.strip() for c in l.strip('|').split('|')] for l in rows]
+
+
+def bare(cell):
+    return cell.strip('`')
+
+
+def job_blocks(text):
+    body = text.split('\njobs:\n', 1)[1]
+    parts = re.split(r'^  ([A-Za-z0-9_-]+):\s*$', body, flags=re.M)
+    return dict(zip(parts[1::2], parts[2::2]))
+
+
+readme = read('tool/ci_local.d/README.md')
+workflows = {p.name: p.read_text(encoding='utf-8')
+             for p in sorted((ROOT / '.github/workflows').glob('*.y*ml'))}
+ci_local = read('tool/ci_local.sh')
+local_files = ['tool/ci_local.sh', 'tool/ci_local_extra.sh', 'tool/ci_local_test.sh'] + sorted(
+    str(p.relative_to(ROOT)) for p in (ROOT / 'tool/ci_local.d').glob('*.sh'))
+local_lines = [l for f in local_files for l in code(read(f))]
+remote_lines = [l for t in workflows.values() for l in code(t)]
+
+# ── 1. iş haritası ──────────────────────────────────────────────────────────
+known = set(re.search(r'^KNOWN_STEPS=" (.*) "$', ci_local, re.M).group(1).split())
+jobs = {f'{name}:{job}' for name, text in workflows.items() for job in job_blocks(text)}
+mapped = {}
+for row in table(readme, 'İş haritası'):
+    key = bare(row[0])
+    if key in mapped:
+        errors.append(f'haritada iki kez: {key}')
+    mapped[key] = (row[1], row[2])
+for key in sorted(jobs - set(mapped)):
+    errors.append(f'işin yerel adımı ya da sapma satırı yok: {key}')
+for key, (local, note) in sorted(mapped.items()):
+    if key not in jobs and not key.startswith('harici:'):
+        errors.append(f'haritadaki iş iş akışlarında yok: {key}')
+    if local == 'YOK':
+        if not note:
+            errors.append(f'YOK satırında neden yazmıyor: {key}')
+        continue
+    steps = re.findall(r'`([^`]+)`', local)
+    if not steps:
+        errors.append(f'yerel adım adı yok: {key}')
+    for step in steps:
+        if step not in known:
+            errors.append(f'bilinmeyen yerel adım `{step}`: {key}')
+
+SCRIPT = re.compile(r'\b((?:tool|scripts|rust)/[A-Za-z0-9_./-]+\.(?:sh|py|mjs))\b')
+referenced = lambda lines: {s for l in lines for s in SCRIPT.findall(l)}
+for script in sorted(referenced(remote_lines) - referenced(local_lines) - REPORT_ONLY):
+    # test dosyaları aşağıda sayılır; rust/gates.sh ci_local_extra.sh içinden çağrılır.
+    errors.append(f'iş akışı çağırıyor, yerel kapı çağırmıyor: {script}')
+
+# ── 2. test dosyaları ───────────────────────────────────────────────────────
+PATTERNS = ('*_test.dart', '*_test.ts', '*_test.py', 'test_*.py', 'test_*.sh',
+            '*.test.mjs', '*.test.js', '*.test.ts', '*_contract.sql')
+files = []
+for base, dirs, names in os.walk(ROOT):
+    dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not d.startswith('.')]
+    for n in names:
+        rel = os.path.relpath(os.path.join(base, n), ROOT).replace(os.sep, '/')
+        if rel.startswith('supabase/tests/') and n.endswith('.sql') \
+                or any(fnmatch.fnmatchcase(n, p) for p in PATTERNS):
+            files.append(rel)
+files.sort()
+
+# Parçalar: iş akışının kendi find satırı ve awk programı.
+ci = job_blocks(workflows['ci.yml'])
+dart = sorted(f for f in files if f.startswith('test/') and f.endswith('_test.dart'))
+shards = {f: 0 for f in dart}
+FIND = "find test -name '*_test.dart' -xtype f | LC_ALL=C sort > all_tests.txt"
+awk = re.search(r"awk -v n=\"\$SHARD_TOTAL\" -v i=\"\$\(\(SHARD - 1\)\)\" '([^']+)' all_tests\.txt", ci['test'])
+matrix = re.search(r'shard:\s*\[([0-9,\s]+)\]', ci['test'])
+if FIND not in ci['test'] or not awk or not matrix or 'SHARD_TOTAL: ${{ strategy.job-total }}' not in ci['test']:
+    errors.append('ci.yml test işi: parça bölme satırları tanınmıyor (sözleşmeyi güncelle)')
+else:
+    values = [int(v) for v in matrix.group(1).split(',')]
+    for shard in values:
+        out = subprocess.run(['awk', '-v', f'n={len(values)}', '-v', f'i={shard - 1}', awk.group(1)],
+                             input=''.join(f + '\n' for f in dart), capture_output=True,
+                             text=True, check=True).stdout.split()
+        for f in out:
+            shards[f] += 1
+    for f, n in shards.items():
+        if n != 1:
+            errors.append(f'{n} parçada: {f}')
+goldens_job = len(re.findall(r'flutter test [^\n|]*test/goldens\b', ci.get('goldens', '')))
+
+TAG_LINES = [l for l in code(read('tool/ci_local_test.sh')) if re.match(r'\s*"\$FLUTTER" test ', l)]
+partition = (len(TAG_LINES) == 2 and '--exclude-tags "$TAG"' in TAG_LINES[0]
+             and '--tags "$TAG"' in TAG_LINES[1])
+if not partition or not any('bash tool/ci_local_test.sh' in l for l in local_lines):
+    errors.append('yerel test adımı iki tamamlayıcı aşama değil (sözleşmeyi güncelle)')
+
+
+def calls(lines, path):
+    """`path` kaç kez çalıştırılıyor (bash · python3 · node --test satırları)."""
+    hit = re.compile(r'(?<![A-Za-z0-9_])' + re.escape(path) + r'(?![A-Za-z0-9_])')
+    total = 0
+    for l in lines:
+        if re.search(r'\b(bash|python3|node --test)\b', l) and hit.search(l):
+            total += 1
+    return total
+
+
+def with_nested(lines):
+    """Çağrılan tool testlerinin içinden çağırdığı testler de sayılır."""
+    out = list(lines)
+    for f in files:
+        if f.startswith('tool/tests/test_') and f.endswith('.sh') and calls(lines, f):
+            out += [l for l in code(read(f)) if re.match(r'\s*python3 -I "\$ROOT/tool/tests/', l)]
+    return out
+
+
+remote_all, local_all = with_nested(remote_lines), with_nested(local_lines)
+
+
+def step_calls(name, lines):
+    """ci_local_extra.sh <ad> çağrısı sayısı."""
+    return sum(1 for l in lines
+               if re.search(r'(\$EXTRA|bash tool/ci_local_extra\.sh)\s+' + name + r'(?![A-Za-z0-9_|])', l))
+
+
+deno_dirs = []
+for l in code(read('tool/edge_functions_check.sh')):
+    if l.startswith('run deno test '):
+        deno_dirs += re.findall(r'"\$F/([^"]+)/"', l)
+deno_remote = calls(remote_lines, 'tool/edge_functions_check.sh')
+deno_local = step_calls('deno', local_lines) * calls(local_lines, 'tool/edge_functions_check.sh')
+
+
+def count(f):
+    if f.startswith('test/') and f.endswith('_test.dart'):
+        if f.startswith('test/goldens/'):
+            # Linux parçasında vakalar atlanıyorsa uzakta koşan yalnız macOS işidir.
+            remote = goldens_job + (0 if 'Platform.isMacOS' in read(f) else shards[f])
+        else:
+            remote = shards[f]
+        direct = sum(1 for l in local_lines if re.search(r'\bflutter test\b.*' + re.escape(f), l))
+        return remote, int(partition) + direct
+    if f.startswith('supabase/functions/') and f.endswith('_test.ts'):
+        n = sum(1 for d in deno_dirs if f.startswith(f'supabase/functions/{d}/'))
+        return n * deno_remote, n * deno_local
+    if re.fullmatch(r'supabase/tests/[^/]+\.sql', f):
+        return step_calls('sql', remote_lines), step_calls('sql', local_lines)
+    if f.startswith(('rust/test/', 'integration_test/')):
+        pat = r'\bdart test\b' if f.startswith('rust/') else r'\bflutter (test|drive)\b.*integration_test'
+        return tuple(sum(1 for l in ls if re.search(pat, l)) for ls in (remote_lines, local_lines))
+    return calls(remote_all, f), calls(local_all, f)
+
+
+rows = [(bare(r[0]), r[1], r[2]) for r in table(readme, 'Bir kez koşmayan test dosyaları')]
+used = set()
+for f in files:
+    remote, local = count(f)
+    row = next((r for r in rows if fnmatch.fnmatchcase(f, r[0])), None)
+    if row:
+        used.add(row[0])
+        want = (int(row[1]), int(row[2]))
+    else:
+        want = (1, 1)
+    if (remote, local) != want:
+        errors.append(f'{f}: uzak {remote} / yerel {local} kez, beklenen {want[0]} / {want[1]}')
+for pattern, _, _ in rows:
+    if pattern not in used:
+        errors.append(f'sapma satırı hiçbir dosyayla eşleşmiyor: {pattern}')
+
+# ── 3. koşulla atlanan vakalar ──────────────────────────────────────────────
+SKIP_MARK = {'.dart': r'\bskip:|@Skip\b|markTestSkipped', '.ts': r'(?<![-\w])ignore:|\.ignore\('}
+skipping = {f for f in files
+            if os.path.splitext(f)[1] in SKIP_MARK
+            and re.search(SKIP_MARK[os.path.splitext(f)[1]], read(f))}
+listed = {bare(r[0]) for r in table(readme, 'Koşulla atlanan vakalar')}
+for f in sorted(skipping - listed):
+    errors.append(f'atlanan vaka listede yok: {f}')
+for f in sorted(listed - skipping):
+    errors.append(f'listede ama atlanan vakası yok: {f}')
+
+for e in errors:
+    print(f'FAIL - {e}')
+print(f'ci eşlik sözleşmesi: {len(jobs)} iş, {len(files)} test dosyası, '
+      + (f'{len(errors)} sorun' if errors else 'TEMİZ'))
+sys.exit(1 if errors else 0)

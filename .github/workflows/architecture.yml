@@ -63,6 +63,16 @@ jobs:
           node -e "if (Number(process.versions.node.split('.')[0]) < 18) { console.error('Node >=18 is required'); process.exit(1); }"
           node --test tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs
 
+      # L2-020: uzak işler ↔ yerel kapı eşliği ve her test dosyasının bir kez koşması; ardından yalnız yerelde
+      # koşan araç testleri (harita: tool/ci_local.d/README.md; yerelde aynıları tool/ci_local.d/10-tool-tests.sh).
+      - name: CI parity contract and local gate tool tests (L2-020)
+        run: |
+          export PYTHONDONTWRITEBYTECODE=1
+          python3 -I tool/tests/test_ci_parity.py
+          python3 -I tool/tests/test_android_16kb_elf_check.py
+          bash tool/tests/test_ci_local.sh
+          bash tool/tests/test_ci_local_receipt.sh
+
       - name: Validate ordinary catalogue generation
         run: |
           # Python standard library only; never installs packages or runs an SDK.
