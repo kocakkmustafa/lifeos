@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/account_purge_marker.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
@@ -284,6 +285,8 @@ class AccountDeletionService {
   AccountDeletionService(
     this._ref, {
     @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
+    @visibleForTesting bool Function()? sessionReady,
+    @visibleForTesting this.sessionWait = const Duration(seconds: 10),
     // Former device-global seams are kept for source compatibility and are
     // never invoked: account-only erasure must not close/unlink the shared
     // database, reset shared keys, clear the widget, cancel every
@@ -303,6 +306,7 @@ class AccountDeletionService {
        _deleteSyncKeysOverride = deleteSyncKeys,
        _purgeFinanceOwnerOverride = purgeFinanceOwner,
        _purgeScopeDataOverride = purgeScopeData,
+       _sessionReady = sessionReady ?? _clientSessionLoaded,
        _supportDirOverride = supportDir,
        _tempDirOverride = tempDir;
 
@@ -312,6 +316,11 @@ class AccountDeletionService {
   final DeleteSyncKeys? _deleteSyncKeysOverride;
   final PurgeFinanceOwner? _purgeFinanceOwnerOverride;
   final PurgeScopeData? _purgeScopeDataOverride;
+  final bool Function() _sessionReady;
+
+  /// How long a start waits for the stored session before it moves on.
+  @visibleForTesting
+  final Duration sessionWait;
   final Directory? _supportDirOverride;
   final Directory? _tempDirOverride;
   // Process-wide: a rebuilt provider or a second instance joins the running
@@ -389,20 +398,38 @@ class AccountDeletionService {
   /// The purge is only proven when the brain store on disk was reached: a
   /// start whose brain fell back to memory keeps the marker and the next start
   /// repeats the (idempotent) purge.
-  Future<void> _clearMarkerIfProven() async {
+  Future<void> _clearMarkerIfProven(String userId) async {
     if (_ref.read(brainStorageModeProvider) == BrainStorageMode.encrypted) {
-      await AccountPurgeMarker.clear();
+      await AccountPurgeMarker.clear(userId);
     }
   }
 
+  /// The client starts beside the app: until it is up, "nobody is signed in"
+  /// is not an answer.
+  static bool _clientSessionLoaded() =>
+      !SupabaseService.isConfigured || SupabaseService.isReady;
+
   /// Finishes an account deletion that the server had confirmed but this
   /// device had not completed. Runs at every start once the stores are open
-  /// and before any screen reads them. Erases only the marked account; signs
-  /// out only when that account still holds the session. Never throws: what
+  /// and before any screen reads them. Erases only the marked accounts; signs
+  /// out only when such an account still holds the session. Never throws: what
   /// fails keeps the marker for the next start.
   Future<void> resumeInterruptedPurge() async {
-    final userId = await AccountPurgeMarker.read();
-    if (userId == null) return;
+    for (final userId in await AccountPurgeMarker.readAll()) {
+      await _resumePurge(userId);
+    }
+  }
+
+  Future<bool> _waitForSession() async {
+    final waited = Stopwatch()..start();
+    while (!_sessionReady()) {
+      if (waited.elapsed >= sessionWait) return false;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    return true;
+  }
+
+  Future<void> _resumePurge(String userId) async {
     try {
       var purged = false;
       try {
@@ -411,6 +438,7 @@ class AccountDeletionService {
       } catch (error) {
         debugPrint('Account purge: not finished (${error.runtimeType})');
       }
+      final sessionLoaded = await _waitForSession();
       final auth = _ref.read(authServiceProvider);
       if (auth.currentUser?.id == userId) {
         try {
@@ -423,7 +451,9 @@ class AccountDeletionService {
       if (signedOut && ScopeService.currentUserId() == userId) {
         ScopeService.setCurrentUserId(auth.currentUser?.id);
       }
-      if (purged && signedOut) await _clearMarkerIfProven();
+      if (purged && sessionLoaded && signedOut) {
+        await _clearMarkerIfProven(userId);
+      }
     } catch (error) {
       debugPrint('Account purge: resume failed (${error.runtimeType})');
     }
@@ -485,7 +515,7 @@ class AccountDeletionService {
           await auth.signOut();
           signedOut = true;
         }
-        await _clearMarkerIfProven();
+        await _clearMarkerIfProven(plan.userId!);
       }
 
       Future<void>? retryPending;

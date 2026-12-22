@@ -98,13 +98,21 @@ abstract final class SetAsideFolders {
         supportDir ?? await getApplicationSupportDirectory(),
         documentsDir ?? await getApplicationDocumentsDirectory(),
       ];
-      final prefs = await SharedPreferences.getInstance();
-      for (final entity in _entries(roots)) {
-        final name = p.basename(entity.path);
-        if (selects(name, folder: entity is Directory) && !_delete(entity)) {
-          left.add(name);
+      // Her kök ayrı: biri okunamazsa öteki yine temizlenir.
+      for (final root in roots) {
+        try {
+          for (final entity in _entries([root])) {
+            final name = p.basename(entity.path);
+            if (selects(name, folder: entity is Directory) &&
+                !_delete(entity)) {
+              left.add(name);
+            }
+          }
+        } catch (error) {
+          debugPrint('[Wipe] Set-aside root unread: ${error.runtimeType}');
         }
       }
+      final prefs = await SharedPreferences.getInstance();
       if (left.isEmpty) {
         await prefs.remove(_pendingKey);
       } else {

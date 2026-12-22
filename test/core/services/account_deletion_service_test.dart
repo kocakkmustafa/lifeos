@@ -153,6 +153,16 @@ final class _SessionAuth extends FakeDeletableAuthService {
   }
 }
 
+/// The stored session appears only after the client has loaded it.
+final class _LoadingAuth extends _SessionAuth {
+  _LoadingAuth(super.user);
+
+  bool loaded = false;
+
+  @override
+  AuthUser? get currentUser => loaded ? super.currentUser : null;
+}
+
 final class _RemoteProbeAuth extends FakeDeletableAuthService {
   _RemoteProbeAuth(this.probe) : super(currentUserId: 'user-a');
   final void Function() probe;
@@ -412,6 +422,7 @@ void main() {
     void Function()? duringProviderRemoval,
     BrainStorageMode brainMode = BrainStorageMode.encrypted,
     void Function()? atScopePurge,
+    bool Function()? sessionReady,
   }) async {
     final fixtureAuth =
         auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
@@ -442,6 +453,8 @@ void main() {
         accountDeletionServiceProvider.overrideWith(
           (ref) => AccountDeletionService(
             ref,
+            sessionReady: sessionReady ?? () => true,
+            sessionWait: const Duration(milliseconds: 300),
             deleteProviderCredentials: () async {
               callbacks.add('provider-credentials');
               duringProviderRemoval?.call();
@@ -799,7 +812,7 @@ void main() {
       expect(run.callbacks.where((c) => c.startsWith('scope-purge')), [
         'scope-purge:user-a',
       ]);
-      expect(await AccountPurgeMarker.read(), isNull);
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
       expect(AccountErasureUi.state.value.failed, isFalse);
       expect(AccountErasureUi.state.value.retry, isNull);
     },
@@ -984,7 +997,7 @@ void main() {
       expect(marker(run), 'user-a');
       expect(ScopeService.currentUserId(), isNull);
       await run.service.resumeInterruptedPurge();
-      expect(await AccountPurgeMarker.read(), isNull);
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
       expect(
         Hive.box<Map>('lifeos_categories').containsKey('user-a::row-1'),
         isFalse,
@@ -999,6 +1012,68 @@ void main() {
       );
       expect(run.outcome, isNull);
       expect(marker(run), 'user-a');
+    });
+
+    test('a session that is still loading: the start waits for it and then '
+        'closes it', () async {
+      await AccountPurgeMarker.write('user-a');
+      final auth = _LoadingAuth('user-a');
+      var reads = 0;
+      final run = await runAccountOperation(
+        auth: auth,
+        sessionReady: () => auth.loaded = ++reads > 2,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(auth.signOutCalls, 1);
+      expect(marker(run), isNull);
+    });
+
+    test('a session that does not load in time keeps the target', () async {
+      await AccountPurgeMarker.write('user-a');
+      final auth = _LoadingAuth('user-a');
+      final run = await runAccountOperation(
+        auth: auth,
+        sessionReady: () => false,
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(run.outcome, isNull);
+      expect(marker(run), 'user-a');
+      expect(
+        Hive.box<Map>('lifeos_categories').containsKey('user-a::row-1'),
+        isFalse,
+      );
+    });
+
+    test('a second account deletion keeps the target of the first', () async {
+      await AccountPurgeMarker.write('user-z');
+      final run = await runAccountOperation(
+        operation: (service) => service.deleteAccountAndWipe(),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expect(await AccountPurgeMarker.readAll(), ['user-z']);
+    });
+
+    test('every stored target is finished by one start', () async {
+      await AccountPurgeMarker.write('user-a');
+      await AccountPurgeMarker.write('user-b');
+      await AccountPurgeMarker.write('user-a');
+      expect(await AccountPurgeMarker.readAll(), ['user-a', 'user-b']);
+      await runAccountOperation(
+        auth: _SessionAuth('user-b'),
+        operation: (service) => service.resumeInterruptedPurge(),
+      );
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
+      final rows = Hive.box<Map>('lifeos_categories');
+      expect(rows.containsKey('user-a::row-1'), isFalse);
+      expect(rows.containsKey('user-b::row-1'), isFalse);
+    });
+
+    test('the guest space is never a target', () async {
+      SharedPreferences.setMockInitialValues({
+        AccountPurgeMarker.key: ScopeService.guestScope,
+      });
+      expect(await AccountPurgeMarker.readAll(), isEmpty);
     });
 
     test('brain store only in memory: the target stays for a start that '
