@@ -358,6 +358,28 @@ void main() {
     expect(find.text('Email confirmed'), findsOneWidget);
   });
 
+  testWidgets('offline, then the mail link is tapped again: tries again', (
+    t,
+  ) async {
+    auth.answers.addAll([const AuthFailure(AuthFailureKind.offline), _b]);
+    await mount(t);
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    expect(auth.opened, hasLength(2));
+    expect(find.text('Email confirmed'), findsOneWidget);
+  });
+
+  testWidgets('no answer: the user can leave', (t) async {
+    auth.answers.add(Completer<Object>());
+    await mount(t);
+    await open(t, _url('x'));
+    await t.tap(byKey('auth_link_leave'));
+    await t.pumpAndSettle();
+    expect(find.text('AT /'), findsOneWidget);
+  });
+
   testWidgets('a newer link replaces the open question', (t) async {
     auth.currentUser = _a;
     auth.answers.add(_b);

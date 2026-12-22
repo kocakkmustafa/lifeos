@@ -498,6 +498,8 @@ class SupabaseAuthService
     final erasure = BackupLifecycle.erasureRevision;
     final AuthResponse response;
     try {
+      // No timeout on purpose: the SDK would still save a late session after
+      // the user was told that nothing happened.
       response = await _client.auth.verifyOTP(
         tokenHash: link.tokenHash,
         type: link.type == 'recovery' ? OtpType.recovery : OtpType.signup,

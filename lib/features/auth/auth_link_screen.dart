@@ -48,6 +48,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   String? _type;
   bool _busy = false;
   bool _started = false;
+  int _arrivals = 0;
 
   /// The account that is asked about, or the one the link opened.
   AuthUser? _account;
@@ -101,6 +102,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _type = arrival.link?.type;
     _sentTo = null;
     _sendError = null;
+    _captchaToken = null;
+    _arrivals++;
     unawaited(_open(arrival.link));
   }
 
@@ -209,10 +212,15 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     });
   }
 
-  void _fail(AuthFailureKind? failure) => setState(() {
-    _step = _Step.failed;
-    _failure = failure;
-  });
+  void _fail(AuthFailureKind? failure) {
+    // Not decided by the server: a new tap on the mail link counts again. The
+    // screen keeps [_link] for its own retry button.
+    if (_link != null) widget.inbox?.release(_link!);
+    setState(() {
+      _step = _Step.failed;
+      _failure = failure;
+    });
+  }
 
   void _leave() {
     _letGo();
@@ -242,6 +250,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
     final token = captchaOn ? _captchaToken : null;
     if (captchaOn && token == null) return;
+    final arrivals = _arrivals;
     setState(() {
       _sending = true;
       _sendError = null;
@@ -253,9 +262,9 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       } else {
         await _auth.resendSignupConfirmation(email: email, captchaToken: token);
       }
-      if (mounted) setState(() => _sentTo = email);
+      if (mounted && arrivals == _arrivals) setState(() => _sentTo = email);
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || arrivals != _arrivals) return;
       setState(
         () => _sendError = authFailureMessage(l10n, classifyAuthFailure(error)),
       );
@@ -284,6 +293,13 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
                 l10n.authLinkWorking,
                 textAlign: TextAlign.center,
                 style: LifeType.body(context),
+              ),
+              const SizedBox(height: 24),
+              // A stalled connection may never answer: there is always a way out.
+              TextButton(
+                key: const Key('auth_link_leave'),
+                onPressed: () => context.go('/'),
+                child: Text(l10n.routerNotFoundGoHomeButton),
               ),
             ],
             _Step.askSwitch => [
