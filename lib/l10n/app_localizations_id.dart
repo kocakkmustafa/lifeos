@@ -14181,6 +14181,10 @@ class AppLocalizationsId extends AppLocalizations {
       'File cadangan lama tidak dapat dihapus. Silakan coba lagi.';
 
   @override
+  String get xferDeviceBackupNotice =>
+      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini atau aktifkan sinkronisasi akun. Sinkronisasi mungkin tidak membawa semuanya.';
+
+  @override
   String xferBackupNotice(String feature) {
     return 'Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “$feature” di Pengaturan.';
   }

@@ -14162,6 +14162,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get xferLegacyDeleteFailed =>
       'पुरानी बैकअप फ़ाइलें मिटाई नहीं जा सकीं। कृपया फिर से कोशिश करें।';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'आपके फ़ोन के अपने बैकअप (iCloud या Google) में आपका LifeOS डेटा शामिल नहीं होता। फ़ोन बदलने से पहले यहाँ ट्रांसफ़र फ़ाइल बनाएँ या खाता सिंक चालू करें। हो सकता है कि सिंक सब कुछ न ले जाए।';
 
   @override
   String xferBackupNotice(String feature) {

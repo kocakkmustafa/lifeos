@@ -6586,6 +6586,7 @@
   "xferLegacyShared": "Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.",
   "xferLegacyReview": "Ansehen",
   "xferLegacyDeleteFailed": "Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+  "xferDeviceBackupNotice": "Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei oder schalten Sie die Kontosynchronisierung ein. Die Synchronisierung überträgt möglicherweise nicht alles.",
   "xferBackupNotice": "Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „{feature}“ in den Einstellungen.",
   "backupFileUnusable": "Diese Sicherungsdatei konnte nicht verwendet werden. Bitte prüfen Sie die Datei und versuchen Sie es erneut.",
   "fullExportRowTitle": "Alle meine Daten herunterladen (lesbar)",

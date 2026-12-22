@@ -14073,6 +14073,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get xferLegacyDeleteFailed =>
       'Eski yedek dosyaları silinemedi. Lütfen yeniden deneyin.';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'Telefonunuzun kendi yedeği (iCloud ya da Google) LifeOS verilerinizi içermez. Telefon değiştirmeden önce buradan taşıma dosyası oluşturun ya da hesap eşitlemesini açın. Hesap eşitlemesi her şeyi taşımayabilir.';
 
   @override
   String xferBackupNotice(String feature) {

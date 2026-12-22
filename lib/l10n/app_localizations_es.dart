@@ -14253,6 +14253,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get xferLegacyDeleteFailed =>
       'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado o active la sincronización de la cuenta. Es posible que la sincronización no lo traslade todo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -30615,6 +30618,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
 
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado o active la sincronización de la cuenta. Es posible que la sincronización no lo traslade todo.';
   @override
   String xferBackupNotice(String feature) {
     return 'Ya no se crean copias de seguridad nuevas en texto sin formato. Para respaldar o trasladar sus datos, use “$feature” en Configuración.';

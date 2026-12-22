@@ -13586,6 +13586,9 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件或开启账号同步。同步可能不会转移全部内容。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -29181,6 +29184,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
 
 
+  @override
+  String get xferDeviceBackupNotice =>
+      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件或开启账号同步。同步可能不会转移全部内容。';
   @override
   String xferBackupNotice(String feature) {
     return '不再创建新的纯文本备份。如需备份或迁移您的数据，请使用设置中的“$feature”。';

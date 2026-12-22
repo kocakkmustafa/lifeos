@@ -6586,6 +6586,7 @@
   "xferLegacyShared": "File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.",
   "xferLegacyReview": "Tinjau",
   "xferLegacyDeleteFailed": "File cadangan lama tidak dapat dihapus. Silakan coba lagi.",
+  "xferDeviceBackupNotice": "Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini atau aktifkan sinkronisasi akun. Sinkronisasi mungkin tidak membawa semuanya.",
   "xferBackupNotice": "Cadangan teks biasa yang baru tidak lagi dibuat. Untuk mencadangkan atau memindahkan data Anda, gunakan “{feature}” di Pengaturan.",
   "backupFileUnusable": "File cadangan ini tidak dapat digunakan. Silakan periksa file tersebut dan coba lagi.",
   "fullExportRowTitle": "Unduh semua data saya (dapat dibaca)",

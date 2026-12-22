@@ -14144,6 +14144,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get xferLegacyDeleteFailed =>
       'تعذّر حذف ملفات النسخ الاحتياطي القديمة. يُرجى المحاولة مرة أخرى.';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا أو فعّل مزامنة الحساب. قد لا تنقل المزامنة كل شيء.';
 
   @override
   String xferBackupNotice(String feature) {

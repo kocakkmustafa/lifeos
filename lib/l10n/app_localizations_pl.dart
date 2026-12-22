@@ -14233,6 +14233,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get xferLegacyDeleteFailed =>
       'Nie udało się usunąć starych plików kopii zapasowych. Spróbuj ponownie.';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia lub włączyć synchronizację konta. Synchronizacja może nie przenieść wszystkiego.';
 
   @override
   String xferBackupNotice(String feature) {

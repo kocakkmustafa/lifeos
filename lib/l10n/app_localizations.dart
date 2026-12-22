@@ -24999,6 +24999,12 @@ abstract class AppLocalizations {
   /// **'The old backup files could not be deleted. Please try again.'**
   String get xferLegacyDeleteFailed;
 
+  /// No description provided for @xferDeviceBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here or turn on account sync. Account sync may not carry everything.'**
+  String get xferDeviceBackupNotice;
+
   /// No description provided for @xferBackupNotice.
   ///
   /// In en, this message translates to:

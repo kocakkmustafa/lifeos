@@ -14274,6 +14274,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get xferLegacyDeleteFailed =>
       'Non è stato possibile eliminare i vecchi file di backup. Riprovi.';
 
+  @override
+  String get xferDeviceBackupNotice =>
+      'Il backup del suo telefono (iCloud o Google) non include i suoi dati di LifeOS. Prima di cambiare telefono, crei qui un file di trasferimento o attivi la sincronizzazione dell’account. La sincronizzazione potrebbe non trasferire tutto.';
 
   @override
   String xferBackupNotice(String feature) {

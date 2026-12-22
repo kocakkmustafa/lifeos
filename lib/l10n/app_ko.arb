@@ -6586,6 +6586,7 @@
   "xferLegacyShared": "이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.",
   "xferLegacyReview": "살펴보기",
   "xferLegacyDeleteFailed": "이전 백업 파일을 삭제하지 못했어요. 다시 시도해 주세요.",
+  "xferDeviceBackupNotice": "휴대전화 자체 백업(iCloud 또는 Google)에는 LifeOS 데이터가 포함되지 않습니다. 휴대전화를 바꾸기 전에 여기에서 전송 파일을 만들거나 계정 동기화를 켜세요. 동기화로 모든 데이터가 옮겨지지 않을 수 있습니다.",
   "xferBackupNotice": "이제 새 일반 텍스트 백업은 만들어지지 않아요. 데이터를 백업하거나 옮기려면 설정의 “{feature}”를 사용하세요.",
   "backupFileUnusable": "이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.",
   "fullExportRowTitle": "내 모든 데이터 내려받기(읽을 수 있는 형식)",

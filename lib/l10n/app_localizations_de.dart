@@ -14250,6 +14250,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.';
 
   @override
+  String get xferDeviceBackupNotice =>
+      'Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei oder schalten Sie die Kontosynchronisierung ein. Die Synchronisierung überträgt möglicherweise nicht alles.';
+
+  @override
   String xferBackupNotice(String feature) {
     return 'Neue Klartext-Sicherungen werden nicht mehr erstellt. Um Ihre Daten zu sichern oder zu übertragen, nutzen Sie „$feature“ in den Einstellungen.';
   }

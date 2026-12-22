@@ -6586,6 +6586,7 @@
   "xferLegacyShared": "Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.",
   "xferLegacyReview": "Vedi",
   "xferLegacyDeleteFailed": "Non è stato possibile eliminare i vecchi file di backup. Riprovi.",
+  "xferDeviceBackupNotice": "Il backup del suo telefono (iCloud o Google) non include i suoi dati di LifeOS. Prima di cambiare telefono, crei qui un file di trasferimento o attivi la sincronizzazione dell’account. La sincronizzazione potrebbe non trasferire tutto.",
   "xferBackupNotice": "Non vengono più creati nuovi backup in testo normale. Per eseguire il backup o trasferire i suoi dati, usi “{feature}” nelle Impostazioni.",
   "backupFileUnusable": "Non è stato possibile usare questo file di backup. Controlli il file e riprovi.",
   "fullExportRowTitle": "Scarica tutti i miei dati (leggibili)",

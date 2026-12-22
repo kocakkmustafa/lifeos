@@ -6586,6 +6586,7 @@
   "xferLegacyShared": "Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.",
   "xferLegacyReview": "Voir",
   "xferLegacyDeleteFailed": "Les anciens fichiers de sauvegarde n’ont pas pu être supprimés. Veuillez réessayer.",
+  "xferDeviceBackupNotice": "La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert ou activez la synchronisation du compte. La synchronisation peut ne pas tout transférer.",
   "xferBackupNotice": "Les nouvelles sauvegardes en texte brut ne sont plus créées. Pour sauvegarder ou transférer vos données, utilisez « {feature} » dans les Réglages.",
   "backupFileUnusable": "Ce fichier de sauvegarde n'a pas pu être utilisé. Veuillez vérifier le fichier et réessayer.",
   "fullExportRowTitle": "Télécharger toutes mes données (lisibles)",

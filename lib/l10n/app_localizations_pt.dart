@@ -14234,6 +14234,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
 
   @override
+  String get xferDeviceBackupNotice =>
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência ou ative a sincronização da conta. A sincronização pode não levar tudo.';
+
+  @override
   String xferBackupNotice(String feature) {
     return 'Novos backups em texto simples não são mais criados. Para fazer backup ou levar seus dados, use “$feature” em Configurações.';
   }
@@ -30572,6 +30576,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get xferLegacyDeleteFailed =>
       'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência ou ative a sincronização da conta. A sincronização pode não levar tudo.';
 
   @override
   String xferBackupNotice(String feature) {
