@@ -80,12 +80,36 @@ void main() {
           }
         }
       }
+      for (final citation in t.evidence?.citations ?? const <Citation>[]) {
+        final rules = guardFindings(citation.source, strict: false);
+        if (rules.isNotEmpty) {
+          findings.add('source ${t.id} $rules: ${citation.source}');
+        }
+      }
       // Metadata is copied into the routine that the user creates.
       final metadata = guardFindings(
         t.metadata.values.join(' ; '),
         strict: strict,
       );
       if (metadata.isNotEmpty) findings.add('metadata ${t.id}: ${t.metadata}');
+    }
+    for (final locale in _locales.entries) {
+      final labels = [
+        for (final v in TemplateDomain.values)
+          TemplateL10n.domainLabelForLocale(locale.value, v),
+        for (final v in TemplateDifficulty.values)
+          TemplateL10n.difficultyLabelForLocale(locale.value, v),
+        for (final v in EvidenceLevel.values) ...[
+          TemplateL10n.evidenceLevelLabelForLocale(locale.value, v),
+          TemplateL10n.evidenceLevelDescriptionForLocale(locale.value, v),
+        ],
+      ];
+      for (final label in labels) {
+        final rules = guardFindings(label, strict: false);
+        if (rules.isNotEmpty) {
+          findings.add('${locale.key} label $rules: $label');
+        }
+      }
     }
     expect(
       findings,
@@ -161,6 +185,21 @@ void main() {
         'creatine 3-5 g',
         '4 g/day EPA',
         'as effective as ibuprofen 400 mg',
+        'Take one tablet with breakfast',
+        'İki kapsül al',
+        'Take 2 capsules of magnesium daily',
+        'Magnesium 400 milligrams',
+        '400 miligram magnezyum',
+        '1 tablet every 4 hours',
+        '４００mg',
+        'Take a tablet with water',
+        'Eine Kapsel zum Frühstück',
+        'Deux gélules le soir',
+        '1錠を朝食後に',
+        '每次两粒',
+        '한 알씩 드세요',
+        'قرص واحد مع الفطور',
+        'एक गोली लें',
       ]) {
         expect(
           guardFindings(text, strict: false),
@@ -168,10 +207,30 @@ void main() {
           reason: text,
         );
       }
-      expect(
-        guardFindings('Take the supplement twice a week', strict: false),
-        contains(GuardRule.frequency),
-      );
+      for (final text in [
+        'Take the supplement twice a week',
+        'Magnesium once a day',
+        'Creatine every morning',
+        'Magnesium jeden Tag',
+        'Magnésium chaque jour',
+        'Her sabah magnezyum',
+        'Magnesio todos los días',
+        'Magnésio todos os dias',
+        'Magnesio ogni giorno',
+        'Magnesium setiap hari',
+        'Magnez każdego dnia',
+        'マグネシウムを毎日',
+        '마그네슘 매일',
+        '每天服用补充剂',
+        'المغنيسيوم كل يوم',
+        'मैग्नीशियम हर दिन',
+      ]) {
+        expect(
+          guardFindings(text, strict: false),
+          contains(GuardRule.frequency),
+          reason: text,
+        );
+      }
       expect(
         guardFindings('Bu takviye ağrıyı azaltır', strict: false),
         contains(GuardRule.treatment),
@@ -192,6 +251,11 @@ void main() {
         'Save 500 USD per month',
         'Ayda 1.500 TL biriktir',
         '在 30 天内每天走 7000 步',
+        'Avokado, zeytinyağı, 2 avuç kuruyemiş',
+        'Use a tablet or phone timer',
+        '시험 주간처럼 한정된 기간에 활용하세요',
+        'Fiber <1 g/day and a risk of calcium/magnesium deficiency',
+        'Blue light reduces melatonin',
         '10 مجموعات أسبوعيًا',
         'Supplement daily steps with swimming',
       ]) {
@@ -205,7 +269,7 @@ void main() {
         'B12 (Methylcobalamin)',
         'Omega-3 (EPA+DHA)',
         'オメガ3',
-        'Kullanıyorsan kendi miktarını yaz',
+        'Yalnızca zaten kullanıyorsan',
         'Ask your doctor or pharmacist',
       ]) {
         expect(guardFindings(text, strict: true), isEmpty, reason: text);
