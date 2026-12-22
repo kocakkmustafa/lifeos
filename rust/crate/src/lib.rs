@@ -6,6 +6,7 @@ pub mod rule_parser;
 pub mod search;
 // Üretilmiş köprü kodu (flutter_rust_bridge); kendi kodumuzdaki sıkı clippy kuralları burada uygulanmaz.
 #[allow(
+    unsafe_code,
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::indexing_slicing,

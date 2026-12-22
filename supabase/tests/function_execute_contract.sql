@@ -1,0 +1,69 @@
+-- L2-106: every function that PUBLIC, anon or authenticated may call, by name.
+--
+-- rls_contract.sql lists SECURITY DEFINER functions only. This file covers all
+-- functions of the application schemas, in both directions: a function a client
+-- role may call and that is not listed fails, and a listed right that is gone
+-- fails too, so the list stays exact. Read only, no fixture.
+--
+-- It runs twice. On the local stack (`tool/ci_local_extra.sh sql`), and on a
+-- replay in which functions made by postgres are executable by anon and
+-- authenticated from birth, the default of a hosted Supabase project
+-- (supabase/local/replay.py). In the replay "REVOKE ... FROM PUBLIC" alone does
+-- not close a function: the migration has to name anon and authenticated.
+\set ON_ERROR_STOP on
+
+BEGIN READ ONLY;
+
+DO $$
+DECLARE
+  unexpected text;
+  gone text;
+BEGIN
+  WITH allowed(role, fn) AS (VALUES
+    -- Client RPCs. Each body binds the caller through auth.uid().
+    ('authenticated', 'public.consume_household_invitation(text)'),
+    ('authenticated', 'public.erase_tracker_records(uuid[],uuid[],uuid[])'),
+    ('authenticated', 'public.mcp_register(text,text,text[],text,timestamp with time zone,text,text)'),
+    ('authenticated', 'public.mcp_refresh(text,text[],text,text)'),
+    ('authenticated', 'public.mcp_revoke(text)'),
+    ('authenticated', 'public.mcp_access_log(text)'),
+    -- Trigger functions, SECURITY INVOKER: a direct call is refused by
+    -- PostgreSQL itself ("can only be called as triggers"). PUBLIC keeps the
+    -- built-in EXECUTE, so every role holds it.
+    ('public', 'public.set_updated_at()'),
+    ('anon', 'public.set_updated_at()'),
+    ('authenticated', 'public.set_updated_at()'),
+    ('public', 'public.encrypted_sync_records_forbid_user_id_change()'),
+    ('anon', 'public.encrypted_sync_records_forbid_user_id_change()'),
+    ('authenticated', 'public.encrypted_sync_records_forbid_user_id_change()'),
+    ('public', 'public.subscriptions_reject_stale_notification()'),
+    ('anon', 'public.subscriptions_reject_stale_notification()'),
+    ('authenticated', 'public.subscriptions_reject_stale_notification()'),
+    ('authenticated', 'public.lifeos_guard_erased_tracker_record()')
+  ), actual AS (
+    SELECT r.role, format('%I.%I(%s)', n.nspname, p.proname,
+             (SELECT coalesce(string_agg(format_type(t, NULL), ',' ORDER BY o), '')
+                FROM unnest(p.proargtypes::oid[]) WITH ORDINALITY AS a(t, o))) AS fn
+      FROM pg_proc p
+      JOIN pg_namespace n ON n.oid = p.pronamespace
+     CROSS JOIN (VALUES ('public'), ('anon'), ('authenticated')) AS r(role)
+     WHERE (n.nspname = 'public' OR n.nspname LIKE '%\_private')
+       AND has_function_privilege(r.role, p.oid, 'EXECUTE')
+       AND NOT EXISTS (SELECT 1 FROM pg_depend d
+                        WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
+  )
+  SELECT (SELECT string_agg(role || ' -> ' || fn, '; ' ORDER BY fn, role)
+            FROM (SELECT * FROM actual EXCEPT SELECT * FROM allowed) x),
+         (SELECT string_agg(role || ' -> ' || fn, '; ' ORDER BY fn, role)
+            FROM (SELECT * FROM allowed EXCEPT SELECT * FROM actual) x)
+    INTO unexpected, gone;
+
+  IF unexpected IS NOT NULL THEN
+    RAISE EXCEPTION 'client-callable function(s) not listed: %. Revoke EXECUTE from PUBLIC, anon and authenticated by name, or list it here with a reason.', unexpected;
+  END IF;
+  IF gone IS NOT NULL THEN
+    RAISE EXCEPTION 'listed function right(s) missing: %. A client would be refused; restore the grant or update this list.', gone;
+  END IF;
+END $$;
+
+ROLLBACK;
