@@ -72,6 +72,7 @@ BEGIN
   PERFORM pg_temp.refused('UPDATE ai_gateway_private.policy SET enabled = true');
   PERFORM pg_temp.refused('UPDATE ai_gateway_private.policy SET total_budget_nano_usd = 1');
   PERFORM pg_temp.refused('DELETE FROM ai_gateway_private.policy');
+  PERFORM pg_temp.refused('UPDATE ai_gateway_private.totals SET singleton = singleton');
   PERFORM pg_temp.refused('DELETE FROM ai_gateway_private.totals');
   PERFORM pg_temp.refused('INSERT INTO ai_gateway_private.totals (singleton) VALUES (true)');
 END
