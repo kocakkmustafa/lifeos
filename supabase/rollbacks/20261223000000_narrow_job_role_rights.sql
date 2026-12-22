@@ -1,6 +1,8 @@
--- Way back of 20261223000000_narrow_job_role_rights.sql: the rights it took, no
--- more. Rights only, no row changes. The last part gives the job role EXECUTE
--- on the four owner functions, as on a project where functions start open.
+-- Way back of 20261223000000_narrow_job_role_rights.sql. Rights only, no row
+-- changes. It restores the state of a project whose tables, sequences and
+-- functions start open (the hosted default until 2026). On one that starts
+-- closed it gives the job role and the defaults more than they had before:
+-- there, compare with a dump of the rights taken before the migration.
 do $$
 declare
   t record;
@@ -12,9 +14,13 @@ begin
   for t in
     select c.relname from pg_catalog.pg_class c
      where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v', 'm', 'p', 'f')
-       -- These four never had them.
-       and c.relname not in ('admin_health_summary', 'sync_pairing_sessions', 'sync_recovery_wrappers',
-                             'tracker_erasure_markers')
+       -- The tables and views that had them; a later one never did.
+       and c.relname in (
+         'account_deletion_receipts', 'ai_memory_facts', 'daily_snapshots', 'device_health_kit',
+         'encrypted_sync_records', 'household_invitations', 'household_members', 'households',
+         'subscriptions', 'tracker_entries', 'trackers', 'user_categories', 'user_entries',
+         'user_profiles', 'v_subscribers_by_environment', 'v_tracker_daily_agg',
+         'v_unattributed_purchases', 'v_webhook_dead_letters', 'webhook_events', 'weekly_insights')
   loop
     execute format('grant %s on public.%I to service_role', privs, t.relname);
   end loop;

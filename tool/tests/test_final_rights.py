@@ -6,6 +6,7 @@ Called from tool/tests/test_local_gate_patterns.sh. Usage: python3 -I tool/tests
 """
 import importlib.util
 import pathlib
+import re
 import sys
 import unittest
 
@@ -75,17 +76,53 @@ CASES = {
     "guard switched off": (
         "alter table public.trackers disable trigger lifeos_erasure_guard",
         "alter table public.trackers enable trigger lifeos_erasure_guard",
-        "public.lifeos_guard_erased_tracker_record DISABLED-OR-CHANGED"),
+        "public.lifeos_guard_erased_tracker_record() DISABLED-OR-CHANGED"),
+    "guard that watches less": (
+        "create or replace trigger subscriptions_reject_stale_notification before update on public.subscriptions"
+        " for each row when (false) execute function public.subscriptions_reject_stale_notification()",
+        "create or replace trigger subscriptions_reject_stale_notification before update on public.subscriptions"
+        " for each row execute function public.subscriptions_reject_stale_notification()",
+        "FOR EACH ROW WHEN (false) EXECUTE FUNCTION public.subscriptions_reject_stale_notification()"),
+    "our function on a table of the platform": (
+        "create trigger extra before insert on auth.users for each row execute function public.set_updated_at()",
+        "drop trigger extra on auth.users", "trigger extra BEFORE INSERT ON auth.users"),
+    "rewrite rule": (
+        "create rule extra as on delete to public.trackers do instead nothing", "drop rule extra on public.trackers",
+        "rule extra on public.trackers"),
+    "our rows behind a schema of the platform": (
+        "create schema graphql_public; create function graphql_public.extra() returns setof public.trackers"
+        " language sql security definer set search_path = '' as 'select * from public.trackers'",
+        "drop schema graphql_public cascade", "platform function graphql_public.extra() owner-rights"),
+    "view on our rows in a schema of the platform": (
+        "create view storage.extra as select * from public.trackers", "drop view storage.extra",
+        "platform view storage.extra"),
+    "account list opened to guests": (
+        "grant select (id) on auth.users to anon", "revoke select (id) on auth.users from anon",
+        "platform table auth.users anon=SELECT"),
+    "extension behind the API": (
+        "create extension pg_trgm schema public", "drop extension pg_trgm", "extension pg_trgm in public"),
+    "changes sent out": (
+        "create publication extra for table public.trackers", "drop publication extra", "publication extra sends public.trackers"),
+    "role that passes the row rules": (
+        "alter role authenticated bypassrls", "alter role authenticated nobypassrls", "role authenticated BYPASSRLS"),
+    "new login inside the job role": (
+        "create role extra_login login in role service_role", "drop role extra_login", "member extra_login of service_role"),
+    "right that may be passed on": (
+        "grant select on public.trackers to authenticated with grant option",
+        "revoke grant option for select on public.trackers from authenticated", "authenticated=r*awd"),
+    "schema open to a new role": (
+        "create role extra_job; grant usage on schema mcp_private to extra_job",
+        "drop owned by extra_job; drop role extra_job", "other role extra_job on schema mcp_private"),
     "new file bucket": (
         "insert into storage.buckets(id, name) values ('extra', 'extra')", "delete from storage.buckets", "bucket extra"),
     "file policy": (
         "create policy extra on storage.objects for select using (true)", "drop policy extra on storage.objects",
         "policy storage.objects extra SELECT public using true check -"),
-    "unknown job": (
-        "create schema cron; create table cron.job(jobname text, username text, command text);"
-        " insert into cron.job values ('extra', 'postgres', 'select 1')",
-        "drop schema cron cascade", "job extra as postgres: select 1"),
 }
+
+# pg_cron is not in the replay: a table of its shape, filled with what the migrations schedule.
+CRON = "create schema cron; create table cron.job(jobname text, schedule text, command text, username text, active bool)"
+SCHEDULED = re.compile(r"^\s*perform cron\.schedule\(\s*'([^']+)',\s*'([^']+)',\s*\$job\$(.*?)\$job\$", re.M | re.S)
 
 
 @unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
@@ -115,6 +152,23 @@ class FinalRights(unittest.TestCase):
                 finally:
                     self.db.sql(back)
         self.assertEqual(self.complaint(), "")
+
+    def test_the_jobs_are_exactly_those_the_migrations_schedule(self):
+        jobs = {}
+        for path in sorted((ROOT / "supabase/migrations").glob("*.sql")):
+            jobs.update({name: (at, what) for name, at, what in SCHEDULED.findall(path.read_text(encoding="utf-8"))})
+        self.assertGreaterEqual(len(jobs), 2)
+        self.db.sql(CRON)
+        try:
+            for name, (at, what) in jobs.items():
+                self.db.sql(f"insert into cron.job values ('{name}', '{at}', $j${what}$j$, 'postgres', true)")
+            self.assertEqual(self.complaint(), "")
+            self.db.sql("insert into cron.job values ('extra', '* * * * *', 'select 1', 'postgres', true)")
+            self.assertIn("job extra as postgres at * * * * *: select 1", self.complaint())
+            self.db.sql("delete from cron.job where jobname = 'extra'; update cron.job set active = false")
+            self.assertIn("as postgres SWITCHED-OFF at", self.complaint())
+        finally:
+            self.db.sql("drop schema cron cascade")
 
     def test_the_contract_leaves_nothing_behind(self):
         self.assertEqual(self.complaint(), "")
