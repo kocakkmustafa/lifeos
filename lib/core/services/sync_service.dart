@@ -970,17 +970,16 @@ class SyncService {
         resolution = null;
         if (raw == null) return remote.toMap();
         final local = models.TrackerEntry.fromMap(raw);
+        final remoteNewer = _isRemoteNewer(
+          remoteUpdated,
+          local.updatedAtEpochMs,
+          remoteDeviceId,
+          local.deviceId ?? '',
+          localContent: local.toMap(),
+          remoteContent: remote.toMap(),
+        );
         if (!_shouldResolve(local, remote, lastSync)) {
-          return _isRemoteNewer(
-                remoteUpdated,
-                local.updatedAtEpochMs,
-                remoteDeviceId,
-                local.deviceId ?? '',
-                localContent: local.toMap(),
-                remoteContent: remote.toMap(),
-              )
-              ? remote.toMap()
-              : null;
+          return remoteNewer ? remote.toMap() : null;
         }
         final result = resolution = ConflictResolver().resolveEntry(
           local: local,
@@ -990,11 +989,12 @@ class SyncService {
           remoteDeleted: false,
         );
         final merged = result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
-        // Görülmüş eski sürüm bir şey değiştirmediyse satırın yazarı da kalır.
-        if (remote.updatedAtEpochMs <= lastSync &&
-            remote.updatedAtEpochMs < local.updatedAtEpochMs &&
-            syncContentKey(result.merged) == syncContentKey(local)) {
-          merged['deviceId'] = local.deviceId;
+        // Birleşim yeni sürümle aynıysa yazarı da odur; yoksa aynı kopya her
+        // çekişte yeniden yazılır (imleç ilerlemese de).
+        final newer = remoteNewer ? remote : local;
+        if (newer.deviceId != null &&
+            syncContentKey(result.merged) == syncContentKey(newer)) {
+          merged['deviceId'] = newer.deviceId;
         }
         return merged;
       },

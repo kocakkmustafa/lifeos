@@ -341,6 +341,8 @@ void main() {
       await HiveService.writeTrackerEntry(local.id, {
         ...local.toMap(),
         'note': 'seeded-local-A-note',
+        // Birleşim sunucudaki değeri alır: gerçek bir içerik yazımı olur.
+        'valueNum': null,
         'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
       });
       var transitioned = false;
@@ -1076,9 +1078,16 @@ void main() {
     return journal;
   }
 
-  for (final deleted in [false, true]) {
-    test('girdinin eski düz satırı ile yeni şifreli sürümü yan yana: yeni '
-        'sürüm kalır, sonraki çekişler yazmaz, silinmiş=$deleted', () async {
+  for (final (deleted, withPlain, stuck) in [
+    (false, true, false),
+    (true, true, false),
+    (false, true, true),
+    (true, true, true),
+    (false, false, true),
+    (true, false, true),
+  ]) {
+    test('aynı girdi yeniden çekilince yazılmaz: silinmiş=$deleted, eski düz '
+        'satır=$withPlain, imleç ilerlemiyor=$stuck', () async {
       final bytes = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
       FlutterSecureStorage.setMockInitialValues({
         'lifeos_device_id': 'fixture-device',
@@ -1111,10 +1120,14 @@ void main() {
       responder = (request) async {
         final id = request.url.queryParameters['id'];
         final table = request.url.pathSegments.last;
+        // Gönderim düşerse eşitleme başarısız olur ve imleç ilerlemez.
+        if (stuck && request.method != 'GET') {
+          return reply(request, {'message': 'fixture'}, status: 500);
+        }
         if (id != null && id.startsWith('eq.')) return reply(request, null);
         if (request.method != 'GET' || id != null) return reply(request, []);
         return reply(request, [
-          if (table == 'tracker_entries') plain,
+          if (table == 'tracker_entries' && withPlain) plain,
           if (table == kEncryptedSyncTable) encrypted,
         ]);
       };
@@ -1122,14 +1135,17 @@ void main() {
       Future<int> rows() async =>
           (await journal.journalByStatus(JournalStatus.applied)).length;
 
+      final status = stuck ? isNot('success') : 'success';
       await SyncService.syncNow();
-      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(HiveService.readScopedMeta()['syncStatus'], status);
       await SyncService.syncNow();
       final settled = await rows();
+      if (!withPlain) expect(settled, 1);
       for (var i = 0; i < 3; i++) {
         await SyncService.syncNow();
       }
-      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(HiveService.readScopedMeta()['syncStatus'], status);
+      if (stuck) expect(HiveService.readScopedMeta()['lastSyncAtEpochMs'], 0);
       expect(await rows(), settled);
       final row = HiveService.readEntry('remote-entry')!;
       expect(row['note'], 'Yeni');
