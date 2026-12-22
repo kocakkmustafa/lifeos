@@ -150,8 +150,7 @@ GoRouter buildAppRouter({
     ),
     GoRoute(
       path: kAuthLinkRefusedPath,
-      builder: (_, _) =>
-          const _RouteNotFoundScreen(location: kAuthLinkRefusedPath),
+      builder: (_, _) => const _RouteNotFoundScreen(),
     ),
     GoRoute(path: '/age-gate', builder: (_, _) => const AgeGateScreen()),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),
@@ -428,13 +427,15 @@ GoRouter buildAppRouter({
 /// (instead of GoRouter's raw red error screen). Uses the app's design system
 /// and offers a one-tap return to home.
 class _RouteNotFoundScreen extends StatelessWidget {
+  /// Aranan yol; boşsa (reddedilen bağlantı) ekrana adres yazılmaz.
   final String location;
-  const _RouteNotFoundScreen({required this.location});
+  const _RouteNotFoundScreen({this.location = ''});
 
   @override
   Widget build(BuildContext context) {
     return LifePageScaffold(
-      topBar: const LifeTopBar(showBack: true),
+      // Geri oku yalnız dönülecek sayfa varken çizilir (LifeTopBar bakar).
+      topBar: const LifeTopBar(),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: LifeTokens.space6),
@@ -454,7 +455,9 @@ class _RouteNotFoundScreen extends StatelessWidget {
               ),
               const SizedBox(height: LifeTokens.space2),
               Text(
-                AppLocalizations.of(context)!.routerNotFoundMessage(location),
+                AppLocalizations.of(
+                  context,
+                )!.routerNotFoundMessage(location).trim(),
                 style: LifeType.body(
                   context,
                 ).copyWith(color: LifePalette.of(context).inkSecondary),

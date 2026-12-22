@@ -2,12 +2,15 @@
 // yabancı alan adı ve yol hileleri uygulama içi bir ekrana ulaşamaz. İşletim
 // sistemi yönlendiriciye TAM adresi (şema + host) verir, bu yüzden ikisi de
 // sınanır.
-import 'package:flutter/widgets.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 Future<RouteMatchList> _coz(WidgetTester t, GoRouter r, String yol) async {
   await t.pumpWidget(const SizedBox());
@@ -60,6 +63,35 @@ void main() {
       expect(m.uri.toString(), kAuthLinkRefusedPath);
     });
   }
+
+  testWidgets('ret ekranı iç yolu yazmaz, boş geri oku göstermez', (t) async {
+    final r = buildAppRouter();
+    addTearDown(r.dispose);
+    r.go('https://evil.com/lifeos/auth/confirm?token_hash=GIZLI');
+    await t.pumpWidget(
+      MaterialApp.router(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('tr'),
+        routerConfig: r,
+      ),
+    );
+    await t.pump();
+    expect(r.routeInformationProvider.value.uri.path, kAuthLinkRefusedPath);
+    expect(find.text('Sayfa bulunamadı'), findsOneWidget);
+    expect(find.text('Aradığını bulamadık.'), findsOneWidget);
+    expect(find.textContaining('link-refused'), findsNothing);
+    expect(find.textContaining('GIZLI'), findsNothing);
+    expect(find.byIcon(Icons.arrow_back_ios_new), findsNothing);
+    expect(find.text('Ana sayfaya dön'), findsOneWidget);
+
+    // Karşı örnek: dönülecek sayfa varken ok görünür, bilinmeyen yol yazılır.
+    unawaited(r.push('/olmayan-yol?token_hash=GIZLI'));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.arrow_back_ios_new), findsOneWidget);
+    expect(find.textContaining('/olmayan-yol'), findsOneWidget);
+    expect(find.textContaining('GIZLI'), findsNothing);
+  });
 
   testWidgets('benzer ama farklı yol hâlâ hata (kapsam sızmaz)', (t) async {
     final r = buildAppRouter();
