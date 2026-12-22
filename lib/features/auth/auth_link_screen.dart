@@ -104,7 +104,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _sendError = null;
     _captchaToken = null;
     // Two failed links in a row keep the same challenge on screen.
-    unawaited(_turnstile.reset());
+    _turnstile.reset().ignore();
     _arrivals++;
     unawaited(_open(arrival.link));
   }

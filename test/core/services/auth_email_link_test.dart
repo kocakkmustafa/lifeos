@@ -169,6 +169,27 @@ void main() {
     });
   }
 
+  test(
+    'agreed for one account, another one signs in: that one stays',
+    () async {
+      fixture.onVerify = () => fixture.authAs('user-c');
+      await refusal(
+        fixture.service.openEmailLink(_signup, replacing: 'user-a'),
+      );
+      expect(fixture.service.currentUser!.id, 'user-c');
+    },
+  );
+
+  test('the agreed account renewing its session does not stop it', () async {
+    fixture.onVerify = () => fixture.client.auth.refreshSession();
+    final user = await fixture.service.openEmailLink(
+      _signup,
+      replacing: 'user-a',
+    );
+    expect(user.id, 'user-b');
+    expect(fixture.service.currentUser!.id, 'user-b');
+  });
+
   test('the agreed account signing out meanwhile does not stop it', () async {
     fixture.onVerify = () => fixture.service.signOut();
     final user = await fixture.service.openEmailLink(

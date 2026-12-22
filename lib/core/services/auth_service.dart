@@ -518,7 +518,7 @@ class SupabaseAuthService
     }
     // From here on the link is spent: every refusal says so.
     final user = _fromUser(response.session?.user);
-    if (user == null) throw const AuthFailure(AuthFailureKind.unavailable);
+    if (user == null) throw const AuthFailure(AuthFailureKind.recoveryExpired);
     if (BackupLifecycle.isWiping ||
         erasure != BackupLifecycle.erasureRevision) {
       // This phone was erased while the server answered: keep no session.
@@ -537,7 +537,12 @@ class SupabaseAuthService
       if (currentUser?.id == user.id) {
         try {
           await _client.auth.recoverSession(jsonEncode(present.toJson()));
-        } catch (_) {}
+        } catch (_) {
+          // Better nobody than an account that was not agreed to.
+          try {
+            await _client.auth.signOut(scope: SignOutScope.local);
+          } catch (_) {}
+        }
       }
       throw const AuthFailure(AuthFailureKind.recoveryExpired);
     }
