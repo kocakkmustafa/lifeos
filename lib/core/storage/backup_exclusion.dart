@@ -45,7 +45,7 @@ class BackupExclusion {
   /// Marks [documents]/lifeos_backups as excluded from the device backup.
   /// Returns true when the flag is set (or not needed on this platform /
   /// nothing to mark yet), false when iOS refused. Never throws: a failing
-  /// flag must not block the user's own export; the caller logs the result.
+  /// flag must not block the user's own export.
   static Future<bool> applyTo(
     Directory documents, {
     String? operatingSystem,
@@ -61,8 +61,9 @@ class BackupExclusion {
     return done;
   }
 
-  /// L2-026: all local data of the app (databases, boxes, copies made by a
-  /// migration or a restore) stays out of the iOS device backup. The native
+  /// L2-026: the app's two data folders (databases, boxes, copies made by a
+  /// migration or a restore) stay out of the iOS device backup. Preferences
+  /// and the widget's shared values lie elsewhere and are not covered. The native
   /// side knows the two data folders itself and repeats this whenever the app
   /// goes to the background, because a file that is made new can lose the flag.
   static Future<bool> applyToAppData({String? operatingSystem}) async {

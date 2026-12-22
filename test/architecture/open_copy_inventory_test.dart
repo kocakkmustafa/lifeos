@@ -130,7 +130,7 @@ void main() {
   });
 
   test('ev klasörüne yazan yol yalnız macOS\'ta çalışır', () {
-    // iOS'ta HOME uygulamanın kendi kabıdır; Documents cihaz yedeğine girer.
+    // iOS'ta HOME uygulamanın kendi kabıdır; açık kopya orada kalmaz.
     final users = _matching(_home);
     expect(users, {
       'lib/core/diagnostics/diagnostics_bundle.dart',
@@ -211,7 +211,9 @@ void main() {
         reason: 'tanım ve çağrı',
       );
       expect(main, contains('BackupExclusion.applyTo('));
-      // Bütün yerel veri: açılışta ve her arka plana geçişte yeniden.
+      // Eski okunur günlük satırları açılışta taşınır.
+      expect(main, contains('GratitudeJournalStore().migrateAllDays()'));
+      // İki veri klasörü: açılışta ve her arka plana geçişte yeniden.
       expect(main, contains('BackupExclusion.applyToAppData()'));
       expect(delegate, contains('DeviceBackupExclusion.installOnce()'));
       expect(delegate, contains('UIScene.didEnterBackgroundNotification'));

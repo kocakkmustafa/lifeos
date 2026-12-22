@@ -317,7 +317,7 @@ Future<void> _keepDataOutOfDeviceBackup() async {
     await BackupExclusion.applyToAppData();
     await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
   } catch (_) {
-    // Never blocks launch; the next export applies the flag again.
+    // Never blocks launch; the next start applies the flag again.
   }
 }
 
