@@ -10748,6 +10748,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Restablecer elimina de forma permanente los datos de este teléfono. No se puede deshacer.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'El restablecimiento no ha terminado. Es posible que algunos datos ya se hayan eliminado. Si continúa, se eliminará el resto.';
+
+  @override
   String get sysRecoveryRetry => 'Intentar de nuevo';
 
   @override
@@ -24070,6 +24078,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Restablecer elimina de forma permanente los datos de este teléfono. No se puede deshacer.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'El restablecimiento no ha terminado. Es posible que algunos datos ya se hayan eliminado. Si continúa, se eliminará el resto.';
 
   @override
   String get sysRecoveryRetry => 'Intentar de nuevo';

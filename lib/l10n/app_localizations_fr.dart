@@ -10779,6 +10779,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'La réinitialisation supprime définitivement les données de ce téléphone. Cette action est irréversible.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Vos données sont toujours sur ce téléphone. Libérez de l’espace ou patientez un instant, puis réessayez.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'La réinitialisation n’est pas terminée. Certaines données sont peut-être déjà supprimées. Continuer supprime le reste.';
+
+  @override
   String get sysRecoveryRetry => 'Réessayer';
 
   @override

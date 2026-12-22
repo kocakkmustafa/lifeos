@@ -4831,6 +4831,8 @@
   "sysRecoveryKeyMissingBody": "Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “{feature}” di Pengaturan. Atau siapkan ulang ponsel ini dari cadangan komputer yang terenkripsi.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.",
   "sysRecoveryKeyMissingBodyAndroid": "Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “{feature}” di Pengaturan.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.",
   "sysRecoveryKeyMissingResetNote": "Mereset akan menghapus permanen data di ponsel ini. Tindakan ini tidak dapat dibatalkan.",
+  "sysRecoveryTemporaryFault": "Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi.",
+  "sysRecoveryResetUnfinished": "Reset belum selesai. Sebagian data mungkin sudah terhapus. Jika dilanjutkan, sisanya akan dihapus.",
   "sysRecoveryRetry": "Coba lagi",
   "sysRecoveryResetLocalDestructive": "Reset data lokal (menghapus data)",
   "sysRecoveryResetTitle": "Reset Semua Data Lokal?",

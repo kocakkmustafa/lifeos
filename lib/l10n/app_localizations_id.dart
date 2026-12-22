@@ -10687,6 +10687,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Mereset akan menghapus permanen data di ponsel ini. Tindakan ini tidak dapat dibatalkan.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset belum selesai. Sebagian data mungkin sudah terhapus. Jika dilanjutkan, sisanya akan dihapus.';
+
+  @override
   String get sysRecoveryRetry => 'Coba lagi';
 
   @override
