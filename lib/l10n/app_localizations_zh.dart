@@ -13793,7 +13793,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 => '有没有保修即将到期的设备？';
 
   @override
   String get nehirMood => '心情';
@@ -29381,7 +29381,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get nehirExample2 => 'My bills in the next 14 days?';
 
   @override
-  String get nehirExample3 => 'Any device with a warranty ending soon?';
+  String get nehirExample3 => '有没有保修即将到期的设备？';
 
   @override
   String get nehirMood => '心情';

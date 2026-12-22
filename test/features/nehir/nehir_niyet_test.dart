@@ -25,6 +25,12 @@ void main() {
       },
     );
 
+    test('tam genişlik ？ ve Arapça ؟ soru işareti sayılır', () {
+      for (final q in ['保証一覧は？', '有没有保修？', 'ما هي الضمانات؟']) {
+        expect(niyet(q), NehirNiyet.hafizaSorusu, reason: q);
+      }
+    });
+
     test('hafıza soruları', () {
       expect(
         niyet('önümüzdeki 14 günde faturalarım?'),
