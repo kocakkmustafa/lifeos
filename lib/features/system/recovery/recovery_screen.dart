@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/features/system/recovery/typed_reset_confirmation.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
@@ -15,8 +16,12 @@ class RecoveryScreen extends StatefulWidget {
   final Object? error;
 
   /// Silmesi başlamış ama bitmemiş bir sıfırlama var: [onRetry] onu sürdürür,
-  /// geri yükleme önerilmez.
-  final bool resetPending;
+  /// geri yükleme önerilmez. `null`: işaret okunamadı; geri yükleme yine
+  /// önerilmez ama kullanıcıya sıfırlama yaptığı söylenmez.
+  final bool? resetPending;
+
+  /// Bu açılışta silme çalıştı: «veriler hâlâ telefonda» denemez.
+  final bool dataErased;
 
   const RecoveryScreen({
     super.key,
@@ -24,6 +29,7 @@ class RecoveryScreen extends StatefulWidget {
     required this.status,
     this.error,
     this.resetPending = false,
+    this.dataErased = false,
   });
 
   @override
@@ -31,15 +37,18 @@ class RecoveryScreen extends StatefulWidget {
 }
 
 class _RecoveryScreenState extends State<RecoveryScreen> {
-  /// Language-neutral confirmation token the user must type verbatim.
-  static const String _resetToken = 'RESET';
-
   bool _isWiping = false;
 
   /// Bu ekrandan başlatılan sıfırlama silme sırasında kaldı.
-  bool _resetInterrupted = false;
+  bool? _resetInterrupted = false;
+  bool _wipeAttempted = false;
 
-  bool get _resetPending => widget.resetPending || _resetInterrupted;
+  bool get _resetPending =>
+      widget.resetPending == true || _resetInterrupted == true;
+
+  bool get _resetUnknown =>
+      !_resetPending &&
+      (widget.resetPending == null || _resetInterrupted == null);
 
   /// LIFE-142 PR3: "Eski telefonumdan yedeğim var" akışı bu ekranın içinde
   /// açılır (bu noktada bir Navigator/yönlendirici yoktur).
@@ -67,14 +76,20 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   }
 
   bool get _temporaryFault =>
-      RecoveryOrchestrator.isTemporaryFault(widget.error);
+      _resetUnknown || RecoveryOrchestrator.isTemporaryFault(widget.error);
 
   String get _errorMessage {
     final l10n = AppLocalizations.of(context)!;
-    if (_resetPending) return l10n.sysRecoveryResetFailed(l10n.genericError);
+    if (_resetPending) return l10n.sysRecoveryResetUnfinished;
+    // Verinin durduğu yalnız hiçbir silme çalışmadıysa söylenir.
+    if (_resetUnknown) return l10n.genericError;
     if (_keyMissing) return _keyMissingBody;
     if (_keyAccessUnavailable) return l10n.sysRecoveryKeyAccessUnavailable;
-    if (_temporaryFault) return l10n.genericError;
+    if (_temporaryFault) {
+      return widget.dataErased || _wipeAttempted
+          ? l10n.genericError
+          : l10n.sysRecoveryTemporaryFault;
+    }
     return RecoveryOrchestrator.getInstruction(widget.error);
   }
 
@@ -118,36 +133,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     );
 
     if (confirmed == true) {
-      final typeReset = await showDialog<String>(
-        context: context,
-        builder: (ctx) {
-          final controller = TextEditingController();
-          return AlertDialog(
-            scrollable: true,
-            title: Text(l10n.sysRecoveryConfirmTitle),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.sysRecoveryTypeToConfirm(_resetToken)),
-                TextField(controller: controller, autofocus: true),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: Text(l10n.sysRecoveryCancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(controller.text),
-                child: Text(l10n.sysRecoveryConfirm),
-              ),
-            ],
-          );
-        },
-      );
-
-      if (typeReset == _resetToken) {
-        setState(() => _isWiping = true);
+      if (await confirmResetByWord(context)) {
+        setState(() {
+          _isWiping = true;
+          _wipeAttempted = true;
+        });
         try {
           await SecureWipeService.wipeAllData();
           if (mounted) {
@@ -204,16 +194,19 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 48),
-              Text(
-                l10n.sysRecoverySecurityWarning,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.08 * 11,
-                  color: LifePalette.of(context).danger, // danger
+              // Yer yokluğu ya da yarım sıfırlama güvenlik sorunu değildir.
+              if (!_resetPending && !_temporaryFault) ...[
+                Text(
+                  l10n.sysRecoverySecurityWarning,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.08 * 11,
+                    color: LifePalette.of(context).danger, // danger
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
+              ],
               Text(
                 l10n.sysRecoveryDbFailed,
                 style: TextStyle(
@@ -249,6 +242,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               if (_isWiping)
                 Center(
                   child: CircularProgressIndicator(
+                    semanticsLabel: l10n.loading,
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       LifePalette.of(context).accent,
@@ -280,7 +274,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                 if (_resetPending) ...[
                   const SizedBox(height: 10),
                   _resetNote(l10n),
-                ] else if (_keyMissing) ...[
+                ] else if (_keyMissing && !_resetUnknown) ...[
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,

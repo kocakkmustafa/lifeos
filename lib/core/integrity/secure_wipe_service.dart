@@ -119,12 +119,12 @@ class SecureWipeService {
   });
 
   /// Silmesi başlamış ama bitmemiş bir sıfırlama var mı: sonraki açılış onu
-  /// sürdürür, bu yüzden bu sırada geri yükleme önerilmez. Okunamazsa `true`.
-  static Future<bool> isResetPending() async {
+  /// sürdürür, bu yüzden bu sırada geri yükleme önerilmez. `null`: okunamadı.
+  static Future<bool?> isResetPending() async {
     try {
       return await FailureJournal.getWipeState() == 'started';
     } catch (_) {
-      return true;
+      return null;
     }
   }
 

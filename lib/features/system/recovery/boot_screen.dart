@@ -10,6 +10,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
@@ -35,7 +36,13 @@ class _BootScreenState extends ConsumerState<BootScreen>
 
   DbBootStatus _status = DbBootStatus.idle;
   Object? _error;
-  bool _resetPending = false;
+  bool? _resetPending = false;
+
+  /// Bu açılışta silme çalıştı mı (kurtarma ekranından ya da yarım kalmış bir
+  /// sıfırlama soğuk açılışta sürdürülerek).
+  final int _erasureAtStart = BackupLifecycle.erasureRevision;
+  bool get _erasedHere => BackupLifecycle.erasureRevision != _erasureAtStart;
+
   bool _didRefreshRouter = false;
 
   /// LIFE-142 PR3: yarım kalmış taşıma geri yüklemesi kapısı. `proceed` dışında
@@ -130,7 +137,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
 
     if (status == DbBootStatus.success) {
       StartupTracker.mark('T3: DB open complete');
-      if (_retryBusy && mounted) {
+      if ((_retryBusy || _erasedHere) && mounted) {
         try {
           await ref.read(privateDataErasureProvider).retryBrainPersistence();
         } catch (e) {
@@ -367,6 +374,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
               status: _status,
               error: _error,
               resetPending: _resetPending,
+              dataErased: _erasedHere,
               onRetry: _retryFullBoot,
             ),
           ),

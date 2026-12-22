@@ -691,6 +691,7 @@ void main() {
       expect(secure.keys.where(_isDbKey), isEmpty, reason: 'yeni anahtar yok');
 
       failKeyDeletion = false;
+      final startsBefore = _IdleSubscription.starts;
       if (restart) {
         await killProcess(tester);
         await launch(tester, realRoot: true);
@@ -704,6 +705,13 @@ void main() {
         'silme sürdürülmedi',
       );
       expect(deletes, contains('*'), reason: 'silme sürdürüldü');
+      // Silmeden sonraki kurulum + kurulum ekranının fiyat okuması; soğuk
+      // açılışta bir de `LifeOSApp`in (silmenin kapattığı) ilk kurulumu.
+      await pumpUntil(
+        tester,
+        () => _IdleSubscription.starts - startsBefore == (restart ? 3 : 2),
+        'mağaza dinleyicisi silmeden sonra yeniden kurulmadı',
+      );
       expect(await tester.runAsync(FailureJournal.getWipeState), 'completed');
       expect(HiveService.isInitialized, isTrue);
       await completeOnboarding(tester);
@@ -744,6 +752,11 @@ void main() {
             RegExp(RegExp.escape(l10n.sysRecoveryTypeToConfirm('RESET'))),
           ),
           findsOneWidget,
+        );
+        expect(
+          tester.getSemantics(find.byType(EditableText)).label,
+          contains(l10n.sysRecoveryConfirmTitle),
+          reason: 'yazı alanının adı vardır',
         );
         for (final action in [
           l10n.sysRecoveryCancel,
@@ -901,7 +914,8 @@ void main() {
         contains('copy: '),
       ),
     );
-    expect(find.text(l10n.genericError), findsOneWidget);
+    expect(find.text(l10n.sysRecoveryTemporaryFault), findsOneWidget);
+    expect(find.text(l10n.sysRecoverySecurityWarning), findsNothing);
     expect(resetEntry, findsNothing);
 
     blocker.parent.deleteSync(recursive: true);
@@ -946,10 +960,8 @@ void main() {
       expect(retryButton, findsNothing);
       expect(resetEntry, findsNothing);
       expect(resumeReset, findsOneWidget);
-      expect(
-        find.text(l10n.sysRecoveryResetFailed(l10n.genericError)),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.sysRecoveryResetUnfinished), findsOneWidget);
+      expect(find.text(l10n.sysRecoverySecurityWarning), findsNothing);
       expect(find.text(l10n.sysRecoveryKeyMissingResetNote), findsOneWidget);
     }
 
