@@ -20,6 +20,10 @@ class FailureJournal {
   static const wipeStatePreferenceKey = 'integrity_wipe_state';
   static const _keyWipeState = wipeStatePreferenceKey;
 
+  /// Content-free counter; outside Hive because Hive itself may be the part
+  /// that does not open.
+  static const _keyStuckStarts = 'integrity_stuck_starts';
+
   static bool _migrationDone = false;
 
   static bool get _hiveReady {
@@ -142,6 +146,30 @@ class FailureJournal {
     await _ensureMigrated();
     final raw = await _readRaw(_keyLastFailureType);
     return raw is String ? raw : null;
+  }
+
+  /// One more app start that ended in a fault which may be permanent (L2-013).
+  /// Returns how many there were since the last good start; 0 when unknown.
+  static Future<int> recordStuckStart() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final seen = prefs.get(_keyStuckStarts);
+      final count = (seen is int ? seen : 0) + 1;
+      return await prefs.setInt(_keyStuckStarts, count) ? count : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  static Future<void> clearStuckStarts() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey(_keyStuckStarts)) {
+        await prefs.remove(_keyStuckStarts);
+      }
+    } catch (_) {
+      // Best effort: the next good start clears it.
+    }
   }
 
   static Future<void> setWipeState(String state) async {

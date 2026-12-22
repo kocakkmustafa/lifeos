@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
@@ -115,6 +118,66 @@ void main() {
       }
     },
   );
+  // L2-013-R1: beklemekle ya da yer açmakla geçen hatalar sıfırlama ile
+  // çözülmez; emin olunamayanlar ve bozuk dosya bu kümeye GİRMEZ.
+  final temporary = <String, Object>{
+    'storage full': const FileSystemException(
+      'write failed',
+      '/x',
+      OSError('No space left on device', 28),
+    ),
+    'path access': const PathAccessException('/x', OSError('denied', 13)),
+    'rollback copy': const FinanceRollbackPointUnavailable(
+      'copy: PathAccessException',
+    ),
+    'rollback read, storage full': const FinanceRollbackPointUnavailable(
+      'read: SqliteException(13)',
+    ),
+    'rollback open': const FinanceRollbackPointUnavailable(
+      'open: SqliteException',
+    ),
+    'sqlite full': 'SqliteException(13): database or disk is full',
+    'sqlite io': 'SqliteException(10): disk I/O error',
+    'sqlite extended io': 'SqliteException(266): disk I/O error',
+    'sqlite busy': 'SqliteException(5): database is locked',
+    'sqlite cannot open': 'SqliteException(14): unable to open database file',
+    'wrapped by the migrator':
+        'MigrationFailedException at copying: FileSystemException: no space',
+  };
+  for (final entry in temporary.entries) {
+    test('temporary fault: ${entry.key}', () {
+      expect(RecoveryOrchestrator.isTemporaryFault(entry.value), isTrue);
+      expect(
+        RecoveryOrchestrator.getRecommendedOption(entry.value),
+        RecoveryOption.retry,
+      );
+    });
+  }
+  final notTemporary = <String, Object?>{
+    'none': null,
+    'not a database': 'SqliteException(26): file is not a database',
+    'corrupt': 'SqliteException(11): database disk image is malformed',
+    'rollback read, damaged or wrong key':
+        const FinanceRollbackPointUnavailable('read: SqliteException(26)'),
+    'rollback verification': const FinanceRollbackPointUnavailable(
+      'verification',
+    ),
+    'missing key': const LocalDataKeyMissingException('sqlcipher'),
+    'unknown': StateError('boom'),
+  };
+  for (final entry in notTemporary.entries) {
+    test('not a temporary fault: ${entry.key}', () {
+      expect(RecoveryOrchestrator.isTemporaryFault(entry.value), isFalse);
+    });
+  }
+  test('a bare platform error from the key store is an access failure', () {
+    expect(
+      RecoveryOrchestrator.isKeyAccessUnavailable(
+        PlatformException(code: '-25308', message: 'locked'),
+      ),
+      isTrue,
+    );
+  });
   for (final locale in ['en', 'tr']) {
     testWidgets(
       '$locale access-denied recovery offers retry without a destructive reset',
