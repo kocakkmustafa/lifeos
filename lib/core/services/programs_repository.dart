@@ -428,7 +428,7 @@ class ProgramsRepository {
     int created = 0;
     for (final id in ids) {
       final template = TemplateRegistry.byId(id);
-      if (template == null) continue;
+      if (template == null || TemplateRegistry.isRetired(id)) continue;
       try {
         if (await routineRepository.ensureFromTemplate(template)) created++;
       } catch (_) {
