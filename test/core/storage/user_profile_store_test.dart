@@ -129,26 +129,41 @@ void main() {
     'keep': 1,
   };
 
-  test('L2-018: 1.6.2 profilleri hesap başına şifreli kutuya geçer', () async {
-    final own = ScopeService.currentScope();
-    final other = {'bloodType': 'BASKA_HESAP_PROBE'};
+  test('L2-018: 1.6.2 profilleri hesap başına şifreli kutuya geçer; iki hesap '
+      've misafir kendi profilini korur', () async {
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    const probe = 'BASKA_HESAP_PROBE';
     await boot();
+    final guest = ScopeService.currentScope();
+    ScopeService.setCurrentUserId('hesap-a');
     await HiveService.writeAppMeta(
       from162({
-        own: {'userProfile': profile, 'x': 1},
-        'hesap-b': {'userProfile': other},
+        'hesap-a': {'userProfile': profile, 'x': 1},
+        'hesap-b': {
+          'userProfile': {'bloodType': '${probe}_B'},
+        },
+        guest: {
+          'userProfile': {'bloodType': '${probe}_M'},
+        },
       }),
     );
     await boot(); // 2.0 ilk açılış
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
-    expect(HiveService.readUserProfile(), profile);
-    expect(UserProfileStore.read(scope: 'hesap-b'), other);
-    final meta = HiveService.readAppMeta()!;
-    expect(meta['keep'], 1);
-    expect((meta['scopes'] as Map)[own], {'x': 1});
+    for (var start = 0; start < 2; start++) {
+      expect(HiveService.readUserProfile(), profile);
+      expect(UserProfileStore.read(scope: 'hesap-b'), {
+        'bloodType': '${probe}_B',
+      });
+      expect(UserProfileStore.read(scope: guest), {'bloodType': '${probe}_M'});
+      final meta = HiveService.readAppMeta()!;
+      expect(meta['keep'], 1);
+      expect((meta['scopes'] as Map)['hesap-a'], {'x': 1});
+      await boot(); // sonraki açılış bir şey değiştirmez
+    }
     await Hive.close();
     expect(rawContains('app_meta', blood), isFalse);
-    expect(rawContains('app_meta', 'BASKA_HESAP_PROBE'), isFalse);
+    expect(rawContains('app_meta', probe), isFalse);
+    expect(rawContains('user_profile', probe), isFalse);
   });
 
   test('L2-018: üst düzeyde kalmış daha eski kopya hesabın profilinin '
@@ -166,19 +181,42 @@ void main() {
     expect(HiveService.readAppMeta()!['userProfile'], {'bloodType': 'ESKI'});
   });
 
-  test('L2-018: ikinci açılış bir şey değiştirmez; silinen hesabın profili '
-      'geri gelmez', () async {
+  test('L2-018: silinen hesabın profili geri gelmez: ne taşınan ne üst '
+      'düzeyde kalan eski kopya; başkasınınki kalır', () async {
+    final own = ScopeService.currentScope();
+    final other = {'bloodType': 'BASKA'};
+    await boot();
+    await HiveService.writeAppMeta({
+      ...from162({
+        own: {'userProfile': profile},
+        'hesap-b': {'userProfile': other},
+      }),
+      'userProfile': {'bloodType': 'ESKI_KOPYA_PROBE'},
+    });
+    await boot();
+    expect(HiveService.readUserProfile(), profile);
+    await HiveService.clearScopeData('hesap-c');
+    expect(HiveService.readAppMeta(), contains('userProfile'));
+    await HiveService.clearScopeData(own);
+    expect(HiveService.readUserProfile(), isNull);
+    await boot();
+    expect(HiveService.readUserProfile(), isNull);
+    expect(UserProfileStore.read(scope: 'hesap-b'), other);
+    await Hive.close();
+    expect(rawContains('app_meta', 'ESKI_KOPYA_PROBE'), isFalse);
+  });
+
+  test('L2-018: bozuk dilim diğer hesapları durdurmaz', () async {
     final own = ScopeService.currentScope();
     await boot();
     await HiveService.writeAppMeta(
       from162({
+        'bozuk': {7: 'x'},
         own: {'userProfile': profile},
       }),
     );
     await boot();
-    await HiveService.clearScopeData(own);
-    await boot();
-    expect(HiveService.readUserProfile(), isNull);
+    expect(HiveService.readUserProfile(), profile);
   });
 
   test('L2-018: kutudaki farklı profil ezilmez, eski kopya silinmez', () async {

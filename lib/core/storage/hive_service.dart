@@ -2469,10 +2469,9 @@ class HiveService {
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
-      final rawScopes = meta['scopes'];
-      if (rawScopes is! Map || !rawScopes.containsKey(scope)) return;
-      final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
-      await writeAppMeta({...meta, 'scopes': scopes});
+      final rest = AppMetaProfileMigration.withoutAccount(meta, scope);
+      if (rest == null) return;
+      await writeAppMeta(rest);
       deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this

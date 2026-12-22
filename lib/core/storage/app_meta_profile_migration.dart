@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+
+import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
 /// `app_meta` içindeki profiller → şifreli `user_profile` kutusu. Her profil
@@ -8,7 +11,8 @@ abstract final class AppMetaProfileMigration {
 
   /// L2-018: 1.6.2 her hesabın profilini `scopes.<kapsam>.userProfile`
   /// diliminde tutar. ÖNCE bunlar taşınır: üst düzeyde kalmış kopya
-  /// (YENİ-10a) daha eskidir ve onların yerini alamaz.
+  /// (YENİ-10a) daha eskidir ve onların yerini alamaz. Taşınamayan hesap
+  /// diğerlerini durdurmaz; üst düzey kopya o zaman sonraki açılışa kalır.
   static Future<void> run({
     required Map<String, dynamic>? Function() readMeta,
     required Future<void> Function(Map<String, dynamic> meta) writeMeta,
@@ -16,20 +20,27 @@ abstract final class AppMetaProfileMigration {
     required String? Function() topLevelOwner,
   }) async {
     Map<String, dynamic> scopes() => _map(readMeta()?['scopes']) ?? {};
+    var complete = true;
     for (final scope in scopes().keys.toList()) {
-      await UserProfileStore.migrateFrom(
-        readLegacy: () => _map(_map(scopes()[scope])?[_key]),
-        adoptedBy: () => scope,
-        deleteLegacy: () async {
-          final slice = _map(scopes()[scope])!..remove(_key);
-          await writeMeta({
-            ...?readMeta(),
-            'scopes': {...scopes(), scope: slice},
-          });
-          await compactMeta(); // düz baytlar dosyadan da gitsin
-        },
-      );
+      try {
+        await UserProfileStore.migrateFrom(
+          readLegacy: () => _map(_map(scopes()[scope])?[_key]),
+          adoptedBy: () => scope,
+          deleteLegacy: () async {
+            final slice = _map(scopes()[scope])!..remove(_key);
+            await writeMeta({
+              ...?readMeta(),
+              'scopes': {...scopes(), scope: slice},
+            });
+            await compactMeta(); // düz baytlar dosyadan da gitsin
+          },
+        );
+      } catch (e) {
+        complete = false;
+        debugPrint('AppMetaProfileMigration: deferred: ${e.runtimeType}');
+      }
     }
+    if (!complete) return;
     await UserProfileStore.migrateFrom(
       readLegacy: () => _map(readMeta()?[_key]),
       adoptedBy: topLevelOwner,
@@ -38,6 +49,24 @@ abstract final class AppMetaProfileMigration {
         await compactMeta();
       },
     );
+  }
+
+  /// Hesap silme: [meta], [scope]'un dilimi ve ona ait üst düzey profil
+  /// kopyası olmadan. Silinecek bir şey yoksa null.
+  static Map<String, dynamic>? withoutAccount(
+    Map<String, dynamic> meta,
+    String scope,
+  ) {
+    final scopes = _map(meta['scopes']);
+    final hasSlice = scopes?.containsKey(scope) ?? false;
+    final ownsCopy =
+        meta.containsKey(_key) &&
+        meta[ProfileStreakAdoption.adoptedByKey] == scope;
+    if (!hasSlice && !ownsCopy) return null;
+    final rest = {...meta};
+    if (hasSlice) rest['scopes'] = scopes!..remove(scope);
+    if (ownsCopy) rest.remove(_key);
+    return rest;
   }
 
   static Map<String, dynamic>? _map(Object? raw) =>
