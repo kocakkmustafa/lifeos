@@ -7533,9 +7533,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nom du complément';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex. : 1 000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Fréquence (ex. : chaque jour)';
 

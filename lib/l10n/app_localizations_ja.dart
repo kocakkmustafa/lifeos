@@ -7267,9 +7267,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'サプリメント名';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '摂取量（例：1000IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '頻度（例：毎日）';
 
   @override

@@ -3231,7 +3231,6 @@
   "onboardingMedicationFreqPlaceholder": "التكرار (مثل مرة يوميًا)",
   "onboardingSupplementsLabel": "المكمّلات",
   "onboardingSupplementNamePlaceholder": "اسم المكمّل",
-  "onboardingSupplementDosePlaceholder": "الجرعة (مثل 1000 وحدة دولية)",
   "onboardingSupplementFreqPlaceholder": "التكرار (مثل يوميًا)",
   "onboardingAllergiesLabel": "الحساسية",
   "onboardingAllergiesHint": "مثل الفول السوداني والبنسلين",

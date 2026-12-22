@@ -7461,9 +7461,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'पूरक आहार का नाम';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'खुराक (जैसे 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'आवृत्ति (जैसे रोज़)';
 
   @override
