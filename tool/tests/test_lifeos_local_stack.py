@@ -127,6 +127,7 @@ class Stack(unittest.TestCase):
 
     def test_a_foreign_service_on_our_port_stops_up(self):
         with socket.socket() as busy:
+            busy.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # TIME_WAIT bind'i düşürmesin
             try:
                 busy.bind(("127.0.0.1", 3110))
                 busy.listen()
