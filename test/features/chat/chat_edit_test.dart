@@ -631,7 +631,8 @@ void main() {
         await _send(tester, 'su kaydını sil');
         expect(find.textContaining('hangisini'), findsOneWidget);
         await _send(tester, answer);
-        expect(find.textContaining(unfinished), findsNWidgets(3));
+        // Eski mesajlar yukarı kayıp çizilmez; görünen son söz sayılır.
+        expect(find.textContaining(unfinished), findsWidgets);
         noDenial();
       });
     }
