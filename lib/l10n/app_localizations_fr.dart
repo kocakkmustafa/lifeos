@@ -15278,7 +15278,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valeur de laboratoire : $marker = $value $unit$unitNote · date : aujourd’hui';
+    return 'Valeur de laboratoire : $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15358,7 +15358,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Habitude faite : $name · date : aujourd’hui';
+    return 'Habitude faite : $name';
   }
 
   @override
@@ -15656,6 +15656,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Je n\'ai rien supprimé : ta propre note ou tes facteurs figurent sur la même entrée. Supprime-la depuis son écran.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'La suppression a commencé mais n’est pas terminée. Le reste reprendra à la prochaine ouverture de l’application.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Je n’ai pas pu commencer la suppression, rien n’a été supprimé. Tu peux réessayer.';
+
+  @override
+  String get chatEraseGone =>
+      'Cette entrée n’existe plus ou a été modifiée depuis.';
 
   @override
   String chatFixRow(String item, String to) {

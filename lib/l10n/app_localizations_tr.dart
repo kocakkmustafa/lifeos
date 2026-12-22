@@ -15035,7 +15035,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Tahlil: $marker = $value $unit$unitNote · tarih: bugün';
+    return 'Tahlil: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15115,7 +15115,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Alışkanlık yapıldı: $name · tarih: bugün';
+    return 'Alışkanlık yapıldı: $name';
   }
 
   @override
@@ -15414,6 +15414,17 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Silme başladı ama bitmedi. Kalanı, uygulama bir dahaki açılışında kaldığı yerden sürdürür.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Silmeye başlayamadım, hiçbir şey silinmedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get chatEraseGone => 'Bu kayıt artık yok ya da sonradan değişmiş.';
 
   @override
   String chatFixRow(String item, String to) {

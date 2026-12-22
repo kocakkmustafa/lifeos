@@ -14519,7 +14519,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+    return '化验值：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -14599,7 +14599,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '习惯已完成：$name · 日期：今天';
+    return '习惯已完成：$name';
   }
 
   @override
@@ -14882,6 +14882,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
+
+  @override
+  String get chatEraseNotStarted => '无法开始删除，未删除任何内容。你可以重试。';
+
+  @override
+  String get chatEraseGone => '这条记录已不存在，或之后已被更改。';
 
   @override
   String chatFixRow(String item, String to) {
@@ -30072,7 +30081,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+    return '化验值：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -30152,7 +30161,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '习惯已完成：$name · 日期：今天';
+    return '习惯已完成：$name';
   }
 
   @override
@@ -30435,6 +30444,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
+
+  @override
+  String get chatEraseNotStarted => '无法开始删除，未删除任何内容。你可以重试。';
+
+  @override
+  String get chatEraseGone => '这条记录已不存在，或之后已被更改。';
 
   @override
   String chatFixRow(String item, String to) {

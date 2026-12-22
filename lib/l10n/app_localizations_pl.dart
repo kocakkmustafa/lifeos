@@ -15221,7 +15221,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Wynik badania: $marker = $value $unit$unitNote · data: dziś';
+    return 'Wynik badania: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15301,7 +15301,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Nawyk wykonany: $name · data: dziś';
+    return 'Nawyk wykonany: $name';
   }
 
   @override
@@ -15597,6 +15597,18 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Usuwanie rozpoczęło się, ale nie zostało ukończone. Reszta będzie kontynuowana przy następnym otwarciu aplikacji.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Nie udało się rozpocząć usuwania, nic nie zostało usunięte. Możesz spróbować ponownie.';
+
+  @override
+  String get chatEraseGone =>
+      'Tego wpisu już nie ma albo został później zmieniony.';
 
   @override
   String chatFixRow(String item, String to) {

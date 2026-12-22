@@ -15131,7 +15131,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'लैब मान: $marker = $value $unit$unitNote · तारीख: आज';
+    return 'लैब मान: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15211,7 +15211,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'आदत पूरी हुई: $name · तारीख: आज';
+    return 'आदत पूरी हुई: $name';
   }
 
   @override
@@ -15508,6 +15508,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'मैंने कुछ नहीं हटाया: उसी प्रविष्टि पर आपका अपना नोट या कारक हैं। कृपया उसकी स्क्रीन से हटाएँ।';
+
+  @override
+  String get chatEraseUnfinished =>
+      'हटाना शुरू हुआ, पर पूरा नहीं हुआ। बाकी अगली बार ऐप खुलने पर जारी रहेगा।';
+
+  @override
+  String get chatEraseNotStarted =>
+      'हटाना शुरू नहीं हो सका, कुछ भी नहीं हटाया गया। आप फिर से कोशिश कर सकते हैं।';
+
+  @override
+  String get chatEraseGone =>
+      'यह प्रविष्टि अब मौजूद नहीं है या बाद में बदल गई है।';
 
   @override
   String chatFixRow(String item, String to) {

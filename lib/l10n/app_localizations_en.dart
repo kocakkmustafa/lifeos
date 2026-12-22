@@ -15086,7 +15086,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Lab value: $marker = $value $unit$unitNote · date: today';
+    return 'Lab value: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15166,7 +15166,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Habit done: $name · date: today';
+    return 'Habit done: $name';
   }
 
   @override
@@ -15463,6 +15463,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'I started deleting but did not finish. The rest continues the next time the app opens.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'I could not start deleting, so nothing was deleted. You can try again.';
+
+  @override
+  String get chatEraseGone =>
+      'This entry is no longer there or has changed since.';
 
   @override
   String chatFixRow(String item, String to) {

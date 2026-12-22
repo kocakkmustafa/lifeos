@@ -15206,7 +15206,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valor de exame: $marker = $value $unit$unitNote · data: hoje';
+    return 'Valor de exame: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15286,7 +15286,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito feito: $name · data: hoje';
+    return 'Hábito feito: $name';
   }
 
   @override
@@ -15583,6 +15583,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Não excluí nada: no mesmo registro há uma nota ou fatores seus. Exclua pela tela dele.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'A exclusão começou, mas não terminou. O restante continua na próxima vez que o app for aberto.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Não consegui iniciar a exclusão; nada foi excluído. Você pode tentar de novo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro não existe mais ou foi alterado depois.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -31503,7 +31515,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valor de exame: $marker = $value $unit$unitNote · data: hoje';
+    return 'Valor de exame: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -31583,7 +31595,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito feito: $name · data: hoje';
+    return 'Hábito feito: $name';
   }
 
   @override
@@ -31880,6 +31892,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get chatEditBlocked =>
       'Não excluí nada: no mesmo registro há uma nota ou fatores seus. Exclua pela tela dele.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'A exclusão começou, mas não terminou. O restante continua na próxima vez que o app for aberto.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Não consegui iniciar a exclusão; nada foi excluído. Você pode tentar de novo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro não existe mais ou foi alterado depois.';
 
   @override
   String chatFixRow(String item, String to) {

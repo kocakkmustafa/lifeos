@@ -15152,7 +15152,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Nilai lab: $marker = $value $unit$unitNote · tanggal: hari ini';
+    return 'Nilai lab: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15232,7 +15232,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Kebiasaan selesai: $name · tanggal: hari ini';
+    return 'Kebiasaan selesai: $name';
   }
 
   @override
@@ -15531,6 +15531,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Penghapusan sudah dimulai tetapi belum selesai. Sisanya dilanjutkan saat aplikasi dibuka lagi.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Penghapusan tidak dapat dimulai, tidak ada yang dihapus. Kamu bisa mencoba lagi.';
+
+  @override
+  String get chatEraseGone =>
+      'Entri ini sudah tidak ada atau telah berubah sejak itu.';
 
   @override
   String chatFixRow(String item, String to) {

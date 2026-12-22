@@ -26628,7 +26628,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatLabRow.
   ///
   /// In en, this message translates to:
-  /// **'Lab value: {marker} = {value} {unit}{unitNote} · date: today'**
+  /// **'Lab value: {marker} = {value} {unit}{unitNote}'**
   String chatLabRow(String marker, String value, String unit, String unitNote);
 
   /// No description provided for @chatLabAskNoValue.
@@ -26742,7 +26742,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHabitDoneRow.
   ///
   /// In en, this message translates to:
-  /// **'Habit done: {name} · date: today'**
+  /// **'Habit done: {name}'**
   String chatHabitDoneRow(String name);
 
   /// No description provided for @chatHabitAlreadyDone.
@@ -27182,6 +27182,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
   String get chatEditBlocked;
+
+  /// No description provided for @chatEraseUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'I started deleting but did not finish. The rest continues the next time the app opens.'**
+  String get chatEraseUnfinished;
+
+  /// No description provided for @chatEraseNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not start deleting, so nothing was deleted. You can try again.'**
+  String get chatEraseNotStarted;
+
+  /// No description provided for @chatEraseGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is no longer there or has changed since.'**
+  String get chatEraseGone;
 
   /// No description provided for @chatFixRow.
   ///

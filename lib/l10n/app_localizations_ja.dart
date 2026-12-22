@@ -14674,7 +14674,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '検査値：$marker = $value $unit$unitNote · 日付：今日';
+    return '検査値：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -14754,7 +14754,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '習慣を達成：$name · 日付：今日';
+    return '習慣を達成：$name';
   }
 
   @override
@@ -15042,6 +15042,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       '何も削除していません。同じ記録にあなた自身のメモや要因があります。その画面から削除してください。';
+
+  @override
+  String get chatEraseUnfinished => '削除を始めましたが、完了していません。残りは次にアプリを開いたときに続行します。';
+
+  @override
+  String get chatEraseNotStarted => '削除を開始できず、何も削除されていません。もう一度お試しください。';
+
+  @override
+  String get chatEraseGone => 'この記録はもう存在しないか、その後変更されています。';
 
   @override
   String chatFixRow(String item, String to) {

@@ -15225,7 +15225,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Laborwert: $marker = $value $unit$unitNote · Datum: heute';
+    return 'Laborwert: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15305,7 +15305,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Gewohnheit erledigt: $name · Datum: heute';
+    return 'Gewohnheit erledigt: $name';
   }
 
   @override
@@ -15605,6 +15605,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Ich habe nichts gelöscht: Auf demselben Eintrag liegen deine eigene Notiz oder Faktoren. Bitte lösche ihn auf seinem Bildschirm.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Das Löschen hat begonnen, ist aber nicht fertig. Der Rest wird beim nächsten Öffnen der App fortgesetzt.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Das Löschen konnte nicht beginnen, es wurde nichts gelöscht. Du kannst es erneut versuchen.';
+
+  @override
+  String get chatEraseGone =>
+      'Diesen Eintrag gibt es nicht mehr oder er wurde inzwischen geändert.';
 
   @override
   String chatFixRow(String item, String to) {

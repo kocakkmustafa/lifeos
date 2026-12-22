@@ -479,10 +479,13 @@ void main() {
         await tester.pumpAndSettle();
         final l = AppLocalizations.of(tester.element(find.byType(ChatPage)))!;
         expect(e.write.entries, hasLength(1));
-        expect(find.textContaining(l.chatFailedBeforeWrite), findsOneWidget);
+        // L2-036: silmenin kendi sözü ("hiçbir şey silinmedi"), yazmanınki değil.
+        expect(find.textContaining(l.chatEraseNotStarted), findsOneWidget);
         expect(find.textContaining(l.chatDeletedOk), findsNothing);
 
         await _openSecureSettings();
+        await tester.ensureVisible(find.text('Sil'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Sil'));
         await tester.pumpAndSettle();
         expect(e.write.entries, isEmpty);

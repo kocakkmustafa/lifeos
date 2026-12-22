@@ -61,7 +61,11 @@ class _HealthItem {
     required this.rows,
     required this.write,
     this.track,
+    this.trackOn,
     this.edit = false,
+    this.edits,
+    this.showDay = false,
+    this.lab,
     this.title,
     this.confirmLabel,
     this.okText,
@@ -75,8 +79,20 @@ class _HealthItem {
   /// Başarılı yazımdan sonra oturum günlüğüne eklenir (düzelt/sil adayı).
   final ChatWrite? track;
 
+  /// Günü kartta seçilebilen kayıt için [track]'in yerine geçer.
+  final ChatWrite Function(DateTime day)? trackOn;
+
   /// LIFE-UI-08e: silme/düzeltme kartı (başlık, düğme ve sonuç metni özel).
   final bool edit;
+
+  /// Silme/düzeltme kartının hedefi.
+  final ChatWrite? edits;
+
+  /// Kart, kaydın yazılacağı günü gösterir.
+  final bool showDay;
+
+  /// Tahlil kartında biyobelirtecin adı.
+  final String? lab;
   final String? title;
   final String? confirmLabel;
   final String? okText;
@@ -96,16 +112,48 @@ class _Card {
     this.pendingId,
     this.health,
     this.note,
+    this.aiAsk = const {},
+    this.recordDay,
+    this.part,
+    bool askDay = false,
     required this.day,
-  });
+  }) : askDay = askDay || aiAsk.isNotEmpty;
   final String original;
+
+  /// Kartın kaydına ait metin parçası; [original] mesajın tamamıdır.
+  final String? part;
+
+  /// Kartı doğuran gönderim; aynı mesajın kartları aynı sayıyı taşır.
+  int turn = 0;
 
   /// Kartın altında gösterilen açıklama (örn. fiş tarihi, görüntü saklanmadı).
   final String? note;
-  final AiParseResult? ai;
+  AiParseResult? ai;
+
+  /// Günü kullanıcının metniyle tutmayan AI eylemleri ve onlara seçilen gün;
+  /// seçim onaya kadar değiştirilebilir, öbür satırların günü değişmez.
+  final Set<int> aiAsk;
+  final aiPicked = <int, DateTime>{};
   final AiInput? input;
   final AiTextGrant? grant;
-  final List<CaptureCandidate>? candidates;
+
+  /// Günü kullanıcı seçince tarihli hâliyle değişir ([askDay]).
+  List<CaptureCandidate>? candidates;
+
+  /// Tahlil değerinin günü; null = gün söylenmedi (bugün) ya da soruluyor.
+  DateTime? recordDay;
+
+  /// Geçmiş günün ruh hâli değişecek: ikinci onayda [replaceMood] ile yazılır.
+  MoodReplaceNeeded? moodSwap;
+
+  /// Metindeki gün çözülemedi: kart gün seçtirir, seçilmeden onaylanamaz.
+  final bool askDay;
+  bool get dayMissing =>
+      aiAsk.any((i) => !aiPicked.containsKey(i)) ||
+      (askDay &&
+          (health != null
+              ? recordDay == null
+              : candidates?.any((x) => x.date == null) ?? false));
   final _HealthItem? health;
   final String? pendingId;
   final DateTime day;
@@ -121,4 +169,10 @@ class _Card {
       : ai != null
       ? ai!.actions.where((a) => a.type != 'unknown').length
       : candidates!.length;
+}
+
+/// Silme "Silindi" ile bitmedi; [text] kartta gösterilir.
+class _EraseNotDone implements Exception {
+  const _EraseNotDone(this.text);
+  final String text;
 }

@@ -27,6 +27,7 @@ List<CaptureCandidate> parseCaptureCandidates(
   CaptureSource source = CaptureSource.userManual,
   String? sourceRef,
   bool dayFirst = true,
+  String? languageCode,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final segments = _mergeDateOnlySegments(
@@ -42,7 +43,7 @@ List<CaptureCandidate> parseCaptureCandidates(
     if (docKinds.isEmpty) {
       out.add(
         CaptureCandidate.fromCapturedEntry(
-          parseCaptureSegment(seg),
+          parseCaptureSegment(seg, languageCode: languageCode),
           createdAt: now,
           source: source,
           sourceRef: ref,
@@ -93,34 +94,6 @@ bool _isMoneyKind(CandidateKind k) =>
     k == CandidateKind.bill ||
     k == CandidateKind.receipt;
 
-// ── Katlama: TR harfleri tek karakterlik ASCII'ye (indeksler korunur) ───────
-String _fold(String s) {
-  const map = {
-    'ı': 'i',
-    'İ': 'i',
-    'I': 'i',
-    'ş': 's',
-    'Ş': 's',
-    'ğ': 'g',
-    'Ğ': 'g',
-    'ü': 'u',
-    'Ü': 'u',
-    'ö': 'o',
-    'Ö': 'o',
-    'ç': 'c',
-    'Ç': 'c',
-    '’': "'",
-    '–': '-',
-    '—': '-',
-  };
-  final b = StringBuffer();
-  for (final r in s.runes) {
-    final ch = String.fromCharCode(r);
-    b.write(map[ch] ?? ch.toLowerCase());
-  }
-  return b.toString();
-}
-
 // ── Belge türü anahtar sözcükleri (katlanmış metin üzerinde) ─────────────────
 const _b = r'(?<![a-z])';
 const _e = r'(?![a-z])';
@@ -137,7 +110,7 @@ final _kwAppointment = RegExp(
 
 /// Öncelik sırası sabittir (çoklu eşleşmede ilk gelen seçilir, güven düşer).
 List<CandidateKind> _documentKinds(String raw) {
-  final f = _fold(raw);
+  final f = captureFold(raw);
   return [
     if (_kwWarranty.hasMatch(f)) CandidateKind.warranty,
     if (_kwReceipt.hasMatch(f)) CandidateKind.receipt,
@@ -147,66 +120,22 @@ List<CandidateKind> _documentKinds(String raw) {
 }
 
 // ── Tarih ────────────────────────────────────────────────────────────────────
-const _trMonths = {
-  'ocak': 1,
-  'subat': 2,
-  'mart': 3,
-  'nisan': 4,
-  'mayis': 5,
-  'haziran': 6,
-  'temmuz': 7,
-  'agustos': 8,
-  'eylul': 9,
-  'ekim': 10,
-  'kasim': 11,
-  'aralik': 12,
-};
-const _enMonths = {
-  'january': 1,
-  'jan': 1,
-  'february': 2,
-  'feb': 2,
-  'march': 3,
-  'mar': 3,
-  'april': 4,
-  'apr': 4,
-  'may': 5,
-  'june': 6,
-  'jun': 6,
-  'july': 7,
-  'jul': 7,
-  'august': 8,
-  'aug': 8,
-  'september': 9,
-  'sept': 9,
-  'sep': 9,
-  'october': 10,
-  'oct': 10,
-  'november': 11,
-  'nov': 11,
-  'december': 12,
-  'dec': 12,
-};
-
-String _alt(Iterable<String> names) =>
-    (names.toList()..sort((a, b) => b.length.compareTo(a.length))).join('|');
 
 /// Ay adı: TR tam adlar ek alabilir ("kasım'da", "martta"); EN adlar/kısaltmalar
 /// yalnız tam sözcük ("12 market" tarih değildir).
 final String _monthPat =
-    "(?:(?:${_alt(_trMonths.keys)})(?:'?[a-z]{0,4})?|(?:${_alt(_enMonths.keys)})\\.?)(?![a-z])";
+    "(?:(?:${captureAlternatives(captureTrMonths.keys)})(?:'?[a-z]{0,4})?|(?:${captureAlternatives(captureEnMonths.keys)})\\.?)(?![a-z])";
 
 int? _monthOf(String word) {
   final w = word.replaceAll('.', '');
-  final tr = _trMonths.keys.where(w.startsWith).toList()
+  final tr = captureTrMonths.keys.where(w.startsWith).toList()
     ..sort((a, b) => b.length.compareTo(a.length));
-  if (tr.isNotEmpty) return _trMonths[tr.first];
-  if (_enMonths.containsKey(w)) return _enMonths[w];
+  if (tr.isNotEmpty) return captureTrMonths[tr.first];
+  if (captureEnMonths.containsKey(w)) return captureEnMonths[w];
   return null;
 }
 
 const _curTail = r'(?!\s*(?:tl|lira|try|usd|eur|\$|€|₺))';
-final _isoDate = RegExp(r'(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)');
 final _dMonY = RegExp(
   '(?<!\\d)(\\d{1,2})(?:st|nd|rd|th|\\.)?\\s*($_monthPat)(?:\\s*,?\\s*((?:19|20)\\d{2})(?!\\d)$_curTail)?',
 );
@@ -221,49 +150,24 @@ final _numTwoDigitYear = RegExp(
 );
 final _numShort = RegExp(r'(?<![\d/.])(\d{1,2})/(\d{1,2})(?![\d/])');
 
-const _weekdays = {
-  'pazartesi': DateTime.monday,
-  'sali': DateTime.tuesday,
-  'carsamba': DateTime.wednesday,
-  'persembe': DateTime.thursday,
-  'cuma': DateTime.friday,
-  'cumartesi': DateTime.saturday,
-  'pazar': DateTime.sunday,
-  'monday': DateTime.monday,
-  'tuesday': DateTime.tuesday,
-  'wednesday': DateTime.wednesday,
-  'thursday': DateTime.thursday,
-  'friday': DateTime.friday,
-  'saturday': DateTime.saturday,
-  'sunday': DateTime.sunday,
-};
 final _weekdayPat = RegExp(
-  "$_b(${_alt(_weekdays.keys)})(?:'?(?:da|de|ta|te|ya|ye))?$_e",
+  "$_b(${captureAlternatives(captureWeekdays.keys)})(?:'?(?:da|de|ta|te|ya|ye))?$_e",
 );
 final _relPat = RegExp(
   '$_b(obur gun|day after tomorrow|bugun|today|yarin|tomorrow|tmrw|dun|yesterday)$_e',
 );
-final _timePat = RegExp(
-  r'(?:(?:saat|at)\s*)?(?<!\d)\d{1,2}:\d{2}(?!\d)\s*(?:am|pm)?|(?<![\d.,])\d{1,2}\s?(?:am|pm)(?![a-z])|saat\s*\d{1,2}[.:]\d{2}(?!\d)|saat\s*\d{1,2}(?![\d:.,])',
-);
-
-DateTime? _valid(int y, int m, int d) {
-  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
-  final dt = DateTime(y, m, d);
-  return (dt.year == y && dt.month == m && dt.day == d) ? dt : null;
-}
 
 /// Yılsız gün/ay: [past] true ise bugüne en yakın geçmiş (dekont), değilse en
 /// yakın gelecek (fatura/randevu/garanti). 29 Şubat için geçerli yıl aranır.
 DateTime? _inferYear(int m, int d, DateTime today, {required bool past}) {
   if (past) {
     for (var off = 0; off >= -8; off--) {
-      final dt = _valid(today.year + off, m, d);
+      final dt = captureDate(today.year + off, m, d);
       if (dt != null && !dt.isAfter(today)) return dt;
     }
   } else {
     for (var off = 0; off <= 8; off++) {
-      final dt = _valid(today.year + off, m, d);
+      final dt = captureDate(today.year + off, m, d);
       if (dt != null && !dt.isBefore(today)) return dt;
     }
   }
@@ -300,13 +204,13 @@ _DateScan _scanDates(
   }
 
   DateTime? withYear(int? y, int m, int d) {
-    if (y != null) return _valid(y, m, d);
+    if (y != null) return captureDate(y, m, d);
     scan.inferred = true;
     return _inferYear(m, d, today, past: past);
   }
 
-  take(_isoDate, (m) {
-    return _valid(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
+  take(captureIsoDate, (m) {
+    return captureDate(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
   });
   take(_dMonY, (m) {
     final mon = _monthOf(m[2]!);
@@ -334,7 +238,7 @@ _DateScan _scanDates(
     // Her iki sıra da geçerli ve farklıysa gün/ay belirsizdir.
     if (a != b && a <= 12 && b <= 12) scan.ambiguous = true;
     return hasYear
-        ? _valid(int.parse(m[3]!), mon, day)
+        ? captureDate(int.parse(m[3]!), mon, day)
         : withYear(null, mon, day);
   }
 
@@ -356,7 +260,7 @@ _DateScan _scanDates(
   take(_weekdayPat, (m) {
     // "pazar" hem Pazar günü hem pazar yeri: belirsiz say (satır kontrol edilir).
     if (m[1] == 'pazar') scan.ambiguous = true;
-    final target = _weekdays[m[1]!]!;
+    final target = captureWeekdays[m[1]!]!;
     final delta = past
         ? (today.weekday - target) % 7
         : (target - today.weekday) % 7;
@@ -371,13 +275,15 @@ _DateScan _scanDates(
 List<String> _mergeDateOnlySegments(List<String> segments) {
   final today = DateTime(2000);
   bool dateOnly(String s) {
-    final f = _fold(s);
+    final f = captureFold(s);
     final scan = _scanDates(f, today: today, past: false, dayFirst: true);
-    if (scan.dates.isEmpty && !scan.invalid && !_timePat.hasMatch(f)) {
+    if (scan.dates.isEmpty &&
+        !scan.invalid &&
+        !captureTimePattern.hasMatch(f)) {
       return false;
     }
     final rest = scan.rest
-        .replaceAll(_timePat, ' ')
+        .replaceAll(captureTimePattern, ' ')
         .replaceAll(RegExp(r"[\s.,;:'/-]"), '');
     return rest.isEmpty;
   }
@@ -473,7 +379,7 @@ CaptureCandidate _documentCandidate(
   required bool dayFirst,
 }) {
   final kind = kinds.first;
-  final folded = _fold(raw);
+  final folded = captureFold(raw);
   final scan = _scanDates(
     folded,
     today: today,
@@ -505,7 +411,9 @@ CaptureCandidate _documentCandidate(
   double? amount;
   String? unit;
   if (kind == CandidateKind.bill || kind == CandidateKind.receipt) {
-    final rest = scan.rest.replaceAll(_timePat, ' ').replaceAll(_notMoney, ' ');
+    final rest = scan.rest
+        .replaceAll(captureTimePattern, ' ')
+        .replaceAll(_notMoney, ' ');
     final toks = _moneyTok.allMatches(rest).map((m) => m.group(0)!).toList();
     if (toks.length == 1 &&
         captureAmountSeparatorAmbiguous(raw, amountToken: rest)) {

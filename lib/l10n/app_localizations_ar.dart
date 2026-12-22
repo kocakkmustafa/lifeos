@@ -15129,7 +15129,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'قيمة تحليل: $marker = $value $unit$unitNote · التاريخ: اليوم';
+    return 'قيمة تحليل: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15209,7 +15209,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'تمت العادة: $name · التاريخ: اليوم';
+    return 'تمت العادة: $name';
   }
 
   @override
@@ -15505,6 +15505,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'لم أحذف شيئًا: توجد ملاحظتك أو عوامل خاصة بك على السجل نفسه. احذفه من شاشته.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'بدأ الحذف لكنه لم يكتمل. سيُستكمل الباقي عند فتح التطبيق في المرة القادمة.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'تعذّر بدء الحذف ولم يُحذف أي شيء. يمكنك المحاولة مرة أخرى.';
+
+  @override
+  String get chatEraseGone =>
+      'لم يعد هذا السجل موجودًا أو تغيّر منذ ذلك الحين.';
 
   @override
   String chatFixRow(String item, String to) {

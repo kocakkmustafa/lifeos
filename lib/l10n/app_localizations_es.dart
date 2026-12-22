@@ -15224,7 +15224,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valor de laboratorio: $marker = $value $unit$unitNote · fecha: hoy';
+    return 'Valor de laboratorio: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15304,7 +15304,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito cumplido: $name · fecha: hoy';
+    return 'Hábito cumplido: $name';
   }
 
   @override
@@ -15601,6 +15601,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'La eliminación empezó, pero no terminó. El resto continuará la próxima vez que se abra la app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'No pude empezar a eliminar; no se eliminó nada. Puedes intentarlo de nuevo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro ya no existe o ha cambiado desde entonces.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -31542,7 +31554,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valor de laboratorio: $marker = $value $unit$unitNote · fecha: hoy';
+    return 'Valor de laboratorio: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -31622,7 +31634,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito cumplido: $name · fecha: hoy';
+    return 'Hábito cumplido: $name';
   }
 
   @override
@@ -31919,6 +31931,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get chatEditBlocked =>
       'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'La eliminación empezó, pero no terminó. El resto continuará la próxima vez que se abra la app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'No pude empezar a eliminar; no se eliminó nada. Puedes intentarlo de nuevo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro ya no existe o ha cambiado desde entonces.';
 
   @override
   String chatFixRow(String item, String to) {

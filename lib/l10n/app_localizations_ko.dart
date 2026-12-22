@@ -14724,7 +14724,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '검사 수치: $marker = $value $unit$unitNote · 날짜: 오늘';
+    return '검사 수치: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -14804,7 +14804,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '습관 완료: $name · 날짜: 오늘';
+    return '습관 완료: $name';
   }
 
   @override
@@ -15094,6 +15094,17 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       '아무것도 삭제하지 않았습니다. 같은 기록에 직접 쓴 메모나 요인이 있습니다. 해당 화면에서 삭제하세요.';
+
+  @override
+  String get chatEraseUnfinished =>
+      '삭제를 시작했지만 끝나지 않았습니다. 나머지는 다음에 앱을 열 때 이어서 진행됩니다.';
+
+  @override
+  String get chatEraseNotStarted =>
+      '삭제를 시작하지 못해 아무것도 삭제되지 않았습니다. 다시 시도할 수 있습니다.';
+
+  @override
+  String get chatEraseGone => '이 기록은 더 이상 없거나 이후에 변경되었습니다.';
 
   @override
   String chatFixRow(String item, String to) {

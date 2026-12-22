@@ -19,6 +19,7 @@ import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/mood_replacement.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
@@ -111,6 +112,10 @@ class _GuardedStores implements CaptureEraseStores {
 
   /// En az bir yazma denendi (ilk yazmadan sonra uyuşmazlık = interrupted).
   bool wrote = false;
+
+  /// Kalıcı niyet yazıldı ya da eskisi sürdürülüyor: silme artık başlamıştır,
+  /// hata olsa da sonraki açılış kaldığı yerden devam eder.
+  bool started = false;
 
   bool get changed => ScopeService.generation != gen;
 
@@ -464,23 +469,32 @@ class CaptureRecordEraser {
   /// YENİ-66a: gövdenin TAMAMI (ilk okuma → aday silme) hesap değişimi
   /// bariyerini tutar; nesil bariyer içinde alınır, böylece geçiş beklerken
   /// başlayan silme yeni hesapta başlar.
-  Future<CaptureEraseOutcome> erase(CaptureRecordSpec spec) =>
-      AccountSwitchBarrier.hold(() async {
-        final g = _GuardedStores(_s);
-        final t = _Track(_intents);
-        try {
-          final resumed = await _resumeSame(spec, g);
-          if (resumed != null) return resumed;
-          final out = await CaptureRecordEraser(g)._erase(spec, g, t);
-          await t.done();
-          return out;
-        } on _Interrupted {
-          return CaptureEraseOutcome.interrupted; // niyet yerinde kalır
-        } on _BlockedByScope {
-          await t.done(); // hiçbir şeye dokunulmadı
-          return CaptureEraseOutcome.blocked;
-        }
-      });
+  ///
+  /// Hata yükselir. Silme o sırada BAŞLAMIŞSA önce [onUnfinished] çağrılır:
+  /// çağıran "hiçbir şey silinmedi" diyemez. Çağrılmadıysa kalıcı niyet de
+  /// yoktur: hiçbir kayıt silinmemiştir ve sonraki açılış bir şey sürdürmez.
+  Future<CaptureEraseOutcome> erase(
+    CaptureRecordSpec spec, {
+    void Function()? onUnfinished,
+  }) => AccountSwitchBarrier.hold(() async {
+    final g = _GuardedStores(_s);
+    final t = _Track(_intents);
+    try {
+      final resumed = await _resumeSame(spec, g);
+      if (resumed != null) return resumed;
+      final out = await CaptureRecordEraser(g)._erase(spec, g, t);
+      await t.done();
+      return out;
+    } on _Interrupted {
+      return CaptureEraseOutcome.interrupted; // niyet yerinde kalır
+    } on _BlockedByScope {
+      await t.done(); // hiçbir şeye dokunulmadı
+      return CaptureEraseOutcome.blocked;
+    } catch (_) {
+      if (g.started) onUnfinished?.call();
+      rethrow;
+    }
+  });
 
   /// AYNI işlemin yarım kalmış niyeti varsa yeniden kayıt SEÇMEZ, onu
   /// tamamlar: seçim değere göredir ve başlanan kayıt gizli ya da silinmiş
@@ -520,6 +534,7 @@ class CaptureRecordEraser {
     CaptureEraseIntent x,
     _GuardedStores g,
   ) async {
+    g.started = true;
     await CaptureRecordEraser(g)._resume(x, g, _Track(intents, key));
     final cand = x.candidateId;
     if (cand != null) {
@@ -692,18 +707,24 @@ class CaptureRecordEraser {
     );
   }
 
-  /// Yalnız silme anındaki hücre gider: sonradan yazılmış ruh hâli yeni bir
-  /// beyandır, kullanıcının notunu taşıyan hücre de kalır.
+  /// Yalnız silinen beyan gider ve yerine geçtiği eski ruh hâli geri gelir.
+  /// Sonradan yazılmış ruh hâli yeni bir beyandır: kalır, altındaki silinen
+  /// beyanın izi çıkar. Kullanıcının notunu taşıyan hücre de kalır.
   Future<void> _resumeMood(CaptureEraseIntent x) async {
     final c = await _s.brainCell('mood:${x.day}');
-    if (c == null ||
-        c.data['source'] != _qc ||
-        _rev(c) != x.cellRev ||
-        _hasUserText(c)) {
-      return;
-    }
-    await _s.removeBrainCellLocked(c.id);
+    if (c == null) return;
+    final undo = undoMood(
+      c,
+      (m) => m.data['source'] == _qc && _rev(m) == x.cellRev,
+    );
+    if (undo.state == MoodUndo.done) await _putOrRemoveMood(c.id, undo.cell);
   }
+
+  /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor: guard'lı
+  /// removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
+  Future<void> _putOrRemoveMood(String id, Cell? restored) => restored == null
+      ? _s.removeBrainCellLocked(id)
+      : _s.putBrainCell(restored);
 
   Future<CaptureEraseOutcome> _erase(
     CaptureRecordSpec spec,
@@ -716,18 +737,25 @@ class CaptureRecordEraser {
     final cand = spec.ownerRef.isEmpty ? null : spec.candidateId;
     // YENİ-66c: niyet, seçimden sonra ve İLK yazmadan önce kalıcı olur.
     // Yazılamazsa fırlatır: henüz hiçbir şey silinmemiştir.
-    Future<void> begin({String? entryId, int? cellRev, bool ledger = false}) =>
-        t.begin(
-          g.scope,
-          CaptureEraseIntent(
-            kind: spec.kind.name,
-            day: _key(day),
-            entryId: entryId,
-            candidateId: cand,
-            cellRev: cellRev,
-            ledger: ledger,
-          ),
-        );
+    Future<void> begin({
+      String? entryId,
+      int? cellRev,
+      bool ledger = false,
+    }) async {
+      await t.begin(
+        g.scope,
+        CaptureEraseIntent(
+          kind: spec.kind.name,
+          day: _key(day),
+          entryId: entryId,
+          candidateId: cand,
+          cellRev: cellRev,
+          ledger: ledger,
+        ),
+      );
+      g.started = true;
+    }
+
     // Kayıt kilidi beklenirken hesap değişirse silme çağrıları YENİ hesabın
     // kapsamını çözer; bu yüzden nesil her guard gövdesinde yeniden denetlenir
     // ve değişmişse silme + sonraki adımlar atlanır (bool: silindi mi).
@@ -891,21 +919,28 @@ class CaptureRecordEraser {
         final mid = 'mood:${_key(day)}';
         if (!await lockedBody(mid, () async {
           final c = await _s.brainCell(mid);
-          // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız değil.
-          if (c == null || c.data['source'] != _qc || !_eq(_val(c), a)) {
+          if (c == null) {
             found = false;
             return;
           }
-          // Aynı gün hücresinde kullanıcının notu/şükrü/faktörü varsa onu da
-          // götürürdük: dokunma.
-          if (_hasUserText(c)) {
-            userData = true;
+          // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız
+          // değil. Yerine geçtiği eski ruh hâli varsa o geri gelir.
+          int? rev;
+          final undo = undoMood(c, (x) {
+            final ours = x.data['source'] == _qc && _eq(_val(x), a);
+            if (ours) rev = _rev(x);
+            return ours;
+          });
+          if (undo.state != MoodUndo.done) {
+            found = false;
+            // Kullanıcının notu/şükrü/faktörü de giderdi: dokunma.
+            userData = undo.state == MoodUndo.userText;
             return;
           }
-          // Kayıt kilidi (erase:mood:<gün>) bu gövdede tutuluyor: guard'lı
-          // removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
-          await begin(cellRev: _rev(c));
-          await _s.removeBrainCellLocked(c.id);
+          // Niyet SİLİNEN beyanın sürümünü taşır, günün üstteki hücresininkini
+          // değil: tamamlama yalnız onu çıkarır, geri gelen eskisini değil.
+          await begin(cellRev: rev);
+          await _putOrRemoveMood(mid, undo.cell);
           await t.step(2);
         })) {
           return CaptureEraseOutcome.blocked;
@@ -967,14 +1002,6 @@ class CaptureRecordEraser {
   /// Hücrenin sürümü: her yeni beyan `recordedAt`i yeniler, silmenin kendi
   /// düşümü (copyWith) yenilemez.
   static int _rev(Cell c) => c.recordedAt.millisecondsSinceEpoch;
-
-  static bool _hasUserText(Cell c) {
-    bool filled(Object? v) =>
-        v is String ? v.trim().isNotEmpty : v is List && v.isNotEmpty;
-    return filled(c.data['note']) ||
-        filled(c.data['gratitude']) ||
-        filled(c.data['factors']);
-  }
 
   /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa [amount]
   /// (null: deftersiz hücreye dokunulmaz).
