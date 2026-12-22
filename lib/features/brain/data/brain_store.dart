@@ -97,6 +97,23 @@ final class BrainStore {
     }
   }
 
+  Future<void>? _writeTail;
+
+  /// Owner check and write are one step: two sessions may not both find an id
+  /// free and then write it. [action] must not call back into a session.
+  Future<T> _serial<T>(Future<T> Function() action) async {
+    final before = _writeTail;
+    final done = Completer<void>();
+    final mine = _writeTail = done.future;
+    try {
+      if (before != null) await before;
+      return await action();
+    } finally {
+      if (identical(_writeTail, mine)) _writeTail = null;
+      done.complete();
+    }
+  }
+
   Future<void> erase() {
     if (_disposed) throw const BrainOperationCancelled();
     if (_erasing case final pending?) return pending;
@@ -273,6 +290,14 @@ final class BrainSession {
   }
 
   Future<T> _run<T>(Future<T> Function() action) => _store._run(this, action);
+
+  /// Like [_run], one write at a time across all sessions of the store.
+  Future<T> _write<T>(Future<T> Function() action) => _run(
+    () => _store._serial(() {
+      checkCurrent();
+      return action();
+    }),
+  );
 }
 
 final class _SessionRepository
@@ -337,14 +362,19 @@ final class _SessionRepository
       BrainCellOwnership.visibleTo(cell, _owner, claimant ?? _claimant);
 
   @override
-  Future<void> upsertCell(Cell cell) => session._run(() async {
+  Future<void> upsertCell(Cell cell) => session._write(() async {
     if (!BrainFinanceOwnership.isFinanceCell(cell)) {
       final stamp = cell.data[BrainCellOwnership.ownerKey];
       if (stamp != null && stamp != _owner) {
         throw const FinanceOwnerMutationDenied();
       }
-      // Ids are device-wide primary keys: a same-id write replaces the cell
-      // and its stamp (documented gap: needs an owner-aware key to coexist).
+      // Ids are device-wide primary keys: never replace a row this session
+      // cannot see (another owner's, or an unclaimed old one).
+      final existing = await _repo.cellById(cell.id);
+      session.checkCurrent();
+      if (existing != null && !_visible(existing)) {
+        throw const FinanceOwnerMutationDenied();
+      }
       return _repo.upsertCell(
         cell.copyWith(
           data: {...cell.data, BrainCellOwnership.ownerKey: _owner},
