@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' as foundation;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:lifeos/core/domain/category_models.dart' as models;
+import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
@@ -295,22 +296,22 @@ class SyncService {
     Map<String, Map<String, dynamic>> raws,
     Map<String, ResyncLocal> byId,
   ) async {
-    final existing = ResyncBackupStore.read();
-    final runs = <String, dynamic>{
-      if (existing is Map)
-        for (final e in existing.entries) e.key.toString(): e.value,
-    };
-    runs[runId] = {
+    final run = {
       'at': DateTime.now().millisecondsSinceEpoch,
       'records': raws.map(
         (id, raw) => MapEntry(id, {'kind': byId[id]!.kind.name, 'record': raw}),
       ),
     };
-    final keep = runs.keys.toList()..sort();
-    while (keep.length > 3) {
-      runs.remove(keep.removeAt(0));
-    }
-    await lifetime.local(() => ResyncBackupStore.write(runs));
+    await lifetime.local(
+      () => ResyncBackupStore.update((runs) {
+        runs[runId] = run;
+        final keep = runs.keys.toList()..sort();
+        while (keep.length > 3) {
+          runs.remove(keep.removeAt(0));
+        }
+        return ErasedRecordCopies.withoutErased(runs);
+      }),
+    );
   }
 
   static Map<String, dynamic>? _rawFor(ResyncLocal r) => switch (r.kind) {

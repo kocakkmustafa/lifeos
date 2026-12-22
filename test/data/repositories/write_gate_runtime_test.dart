@@ -142,7 +142,7 @@ void main() {
     final done = (await store.getJournal(id))!;
     await store.putJournal(done.copyWith(status: JournalStatus.intent));
     await db.delete(db.writeJournalSteps).go();
-    await store.eraseInverseForRecord(done.recordId);
+    await store.eraseRecordTrace(done.recordId);
     data.data.clear(); // kayıt silinmiş
     final n = await Recovery.run(exec(), (_) async => plan);
     expect(n, 1);
@@ -258,7 +258,7 @@ void main() {
     final plan = await committedPlan('race');
     await toIntent(store, plan);
     final racing = _RacingExec(exec(), () async {
-      await store.eraseInverseForRecord(plan.journal.recordId);
+      await store.eraseRecordTrace(plan.journal.recordId);
     });
     await Recovery.run(racing, (_) async => null);
     final row = (await store.getJournal(plan.journal.journalId))!;
@@ -321,7 +321,7 @@ void main() {
     await toIntent(store, del);
     final inner = exec();
     final racing = _ListRaceExec(inner, () async {
-      await store.eraseInverseForRecord(del.journal.recordId);
+      await store.eraseRecordTrace(del.journal.recordId);
     });
     final rep = await Recovery.runDetailed(racing, (_) async => null);
     expect(rep.processed, 1);
