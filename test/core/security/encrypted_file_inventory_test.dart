@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 
 const Set<String> _encryptedBoxes = {
@@ -352,6 +353,10 @@ void main() {
 
   test('şifreli ve istisna adları kaynakla birebir eşit', () {
     expect(_problems(sources), isEmpty);
+  });
+
+  test('anahtar kaybı denetiminin düz kutu listesi aynı', () {
+    expect(HiveKeyCrossGuard.plainBoxNames, _plainBoxes.keys.toSet());
   });
 
   test('her veri tabanı dosyası tam silme listesinde', () {

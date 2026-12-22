@@ -12,6 +12,7 @@ import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/security/hive_key_cross_guard.dart';
+import 'package:lifeos/core/security/torn_box_repair.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
@@ -158,8 +159,9 @@ class HiveService {
   static Box<dynamic>? _conflictAuditsBox;
 
   /// AES cipher for encrypting sensitive Hive boxes.
-  /// Initialised during [init] and passed to [_openAllBoxes].
+  /// Initialised during [init]; [EncryptedBoxOpener] uses the same one.
   static HiveAesCipher? _cipher;
+  static HiveAesCipher? get activeCipher => _cipher;
 
   /// Test seam for [init]'s key read (host tests otherwise always get the
   /// macOS debug key). Production leaves it null.
@@ -283,6 +285,7 @@ class HiveService {
               ),
             );
 
+      await EncryptedBoxOpener.prepareStorage(dir.path, _cipher!);
       await _openV2Boxes();
       await _migrateUnencryptedBoxes();
       await _openAllBoxes();
@@ -329,7 +332,7 @@ class HiveService {
 
   /// LIFE-142: true only when this install provably ran the encryption setup
   /// before (the plain `hive_encryption_migration` marker box file exists —
-  /// it is created AFTER the key is minted) AND at least one sensitive box
+  /// it is created AFTER the key is minted) AND at least one encrypted box
   /// file is non-empty. A clean first install, a pre-encryption upgrade (no
   /// marker yet) and the state after a full reset (every `.hive` file is
   /// deleted by [wipeAllDeviceBoxes]) are all false, so they still mint.
@@ -338,17 +341,12 @@ class HiveService {
     try {
       final marker = File('$hivePath/hive_encryption_migration.hive');
       if (!marker.existsSync()) return false;
-      for (final name in _sensitiveBoxNames) {
-        final file = File('$hivePath/$name.hive');
-        if (file.existsSync() && file.lengthSync() > 0) return true;
-      }
+      return HiveKeyCrossGuard.encryptedBoxFileFilled(hivePath);
     } on FileSystemException {
-      // Unknown ⇒ fail CLOSED: an I/O error must not be the reason a key is
-      // minted over data we could not inspect. (Only matters when the key is
-      // also absent; with a key present this flag is never consulted.)
+      // Unknown ⇒ fail CLOSED: never mint a key over data we could not
+      // inspect. (With a key present this flag is never consulted.)
       return true;
     }
-    return false;
   }
 
   /// Same check for callers that run without [init] having recorded the path
@@ -404,16 +402,14 @@ class HiveService {
     Hive.init(path);
     _hiveDirPath = path;
     _cipher = cipher;
-    // Same order as init(): the V2 string boxes open first. Omitting them
-    // here was another way this harness diverged from production — anything
-    // touching lifeos_events/lifeos_snapshots simply failed in tests.
+    // Same order as init(): key check, then the V2 string boxes; without them
+    // anything touching lifeos_events/lifeos_snapshots failed in tests.
+    if (cipher != null) await EncryptedBoxOpener.prepareStorage(path, cipher);
     await _openV2Boxes();
     await _openAllBoxes();
-    // Mirrors init()'s registration step. Without it this harness diverged
-    // from production in a way that made wipe coverage unmeasurable: tests
-    // that opened a box through EncryptedBoxOpener saw it registered (because
-    // it was not already open), while production — where _openAllBoxes() runs
-    // first — hits open()'s `isBoxOpen` short-circuit and registers nothing.
+    // Mirrors init()'s registration step; without it wipe coverage was
+    // unmeasurable: production opens these boxes in _openAllBoxes() first, so
+    // open()'s `isBoxOpen` short-circuit registers nothing.
     if (_cipher != null) {
       await EncryptedBoxOpener.registerExternallyEncrypted(_sensitiveBoxNames);
     }
@@ -485,6 +481,7 @@ class HiveService {
       return;
     }
     final files = await root.list(followLinks: false).toList();
+    await progress.attempt(() => TornBoxRepair.deleteCopies(root.path));
     final boxNames = <String>{};
     for (final file in files) {
       final name = p.basename(file.path);
@@ -2433,6 +2430,7 @@ class HiveService {
   /// of [scope]'s keys survived.
   static Future<int> clearScopeData(String scope) async {
     final progress = _HiveWipeProgress();
+    await progress.attempt(() => TornBoxRepair.deleteCopies(_hiveDirPath));
     var deleted = 0;
     for (final boxName in _scopedBoxNames) {
       await progress.attempt(() async {
@@ -2534,6 +2532,7 @@ class HiveService {
   ///     is ever at risk from clearing them entirely.
   static Future<void> clearAllUserData() async {
     final progress = _HiveWipeProgress();
+    await progress.attempt(() => TornBoxRepair.deleteCopies(_hiveDirPath));
     final scope = _scope();
     for (final boxName in _scopedBoxNames) {
       await progress.attempt(() async {

@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/core/database/encryption_key_manager.dart';
+import 'package:lifeos/core/security/hive_file_key_probe.dart';
 
 /// LIFE-228: Hive anahtarı için çapraz koruma.
 ///
@@ -63,6 +64,30 @@ class HiveKeyCrossGuard {
     }
     return dbDataPresentWithoutKey(documentsPath);
   }
+
+  /// Düz kalan kutular (`encrypted_file_inventory_test` ile aynı liste).
+  static const Set<String> plainBoxNames = {
+    'app_meta',
+    'box_cipher_registry',
+    'hive_encryption_migration',
+    'lifeos_events',
+    'lifeos_snapshots',
+  };
+
+  /// L2-025: ŞİFRELİ yazılmış herhangi bir kutu dosyası dolu mu? Yalnız
+  /// HiveService'in hassas listesine bakmak, veri tek bir açıcı kutusundayken
+  /// (ör. kan tahlili) anahtar kaybını temiz kurulum sayıyordu. İlk satırı düz
+  /// olan dosya (şifrelemesi henüz yapılmamış eski kutu) kanıt değildir:
+  /// anahtarsız okunur, yeni anahtarla göç eder. Kararsız dosya kanıttır.
+  /// Dosya hatası yukarı taşınır; çağıran kapalı kapıya düşer.
+  static bool encryptedBoxFileFilled(String hivePath) =>
+      Directory(hivePath).listSync().whereType<File>().any(
+        (f) =>
+            const {'.hive', '.hivec'}.contains(p.extension(f.path)) &&
+            !plainBoxNames.contains(p.basenameWithoutExtension(f.path)) &&
+            f.lengthSync() > 0 &&
+            HiveFileKeyProbe.checkFile(f) != HiveKeyProbe.plain,
+      );
 
   /// true ⇒ DB tarafı anahtar kaybı kanıtı var; Hive anahtarı üretilmemeli.
   static Future<bool> dbDataPresentWithoutKey(String documentsPath) async {

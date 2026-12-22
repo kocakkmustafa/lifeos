@@ -13,6 +13,9 @@ enum HiveKeyProbe {
   /// İlk kayıt tam ama bu anahtarla yazılmamış (ya da bozuk).
   mismatch,
 
+  /// İlk kayıt tam ve ŞİFRESİZ yazılmış: anahtar hakkında bir şey söylemez.
+  plain,
+
   /// Kanıt yok: dosya yok, boş ya da ilk kayıt yarım/geçersiz.
   unknown,
 }
@@ -42,7 +45,11 @@ class HiveFileKeyProbe {
 
   HiveKeyProbe check(String name, HiveCipher cipher) {
     final file = dataFile(name);
-    if (file == null) return HiveKeyProbe.unknown;
+    return file == null ? HiveKeyProbe.unknown : checkFile(file, cipher);
+  }
+
+  /// [cipher] yoksa yalnız düz/şifreli ayrımı yapılır (`plain`/`mismatch`).
+  static HiveKeyProbe checkFile(File file, [HiveCipher? cipher]) {
     final RandomAccessFile raf;
     try {
       raf = file.openSync();
@@ -59,11 +66,15 @@ class HiveFileKeyProbe {
       raf.setPositionSync(0);
       final frame = raf.readSync(size);
       final stored = ByteData.sublistView(frame).getUint32(size - 4, _le);
-      final computed = getCrc32(
-        Uint8List.sublistView(frame, 0, size - 4),
-        cipher.calculateKeyCrc(),
-      );
-      return computed == stored ? HiveKeyProbe.matches : HiveKeyProbe.mismatch;
+      final body = Uint8List.sublistView(frame, 0, size - 4);
+      if (cipher != null &&
+          getCrc32(body, cipher.calculateKeyCrc()) == stored) {
+        return HiveKeyProbe.matches;
+      }
+      // Düz kutuda Hive CRC'yi 0 ile tohumlar.
+      return getCrc32(body) == stored
+          ? HiveKeyProbe.plain
+          : HiveKeyProbe.mismatch;
     } finally {
       raf.closeSync();
     }
