@@ -11468,7 +11468,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi.';
+      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi. Jika masalah berlanjut, hubungi dukungan.';
 
   @override
   String get sysRecoveryResetUnfinished =>

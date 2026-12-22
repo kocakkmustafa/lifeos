@@ -11394,7 +11394,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Verileriniz hâlâ bu telefonda. Depolama alanı açın ya da biraz bekleyin, sonra tekrar deneyin.';
+      'Verileriniz hâlâ bu telefonda. Depolama alanı açın ya da biraz bekleyin, sonra tekrar deneyin. Sorun sürerse destek alın.';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -11402,7 +11402,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'Uygulama birkaç açılışta verilerinizi açamadı. Veriler hâlâ bu telefonda. Önce telefonu yeniden başlatın, uygulamayı güncelleyin ve tekrar deneyin. Bu işe yaramazsa destek alın ya da sıfırlayıp yeni bir başlangıç yapın.';
+      'Uygulama birkaç açılışta verilerinizi açamadı. Veriler hâlâ bu telefonda. Önce telefonu yeniden başlatın, uygulamayı güncelleyin ve tekrar deneyin. Bu işe yaramazsa destek alın ya da sıfırlayıp yeniden başlayın.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

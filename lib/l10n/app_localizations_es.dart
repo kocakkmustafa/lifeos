@@ -11528,7 +11528,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo.';
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo. Si el problema continúa, contacte a soporte.';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -11536,7 +11536,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'La aplicación no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la aplicación y vuelva a intentarlo. Si no funciona, contacte con soporte o restablezca y empiece de cero.';
+      'La app no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la app y vuelva a intentarlo. Si no funciona, contacte a soporte o restablezca y empiece de nuevo.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -27890,7 +27890,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo.';
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo. Si el problema continúa, contacte a soporte.';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -27898,7 +27898,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'La aplicación no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la aplicación y vuelva a intentarlo. Si no funciona, contacte con soporte o restablezca y empiece de cero.';
+      'La app no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la app y vuelva a intentarlo. Si no funciona, contacte a soporte o restablezca y empiece de nuevo.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

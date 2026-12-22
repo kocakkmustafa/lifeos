@@ -11487,7 +11487,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Dane nadal są na tym telefonie. Proszę zwolnić miejsce lub odczekać chwilę, a potem spróbować ponownie.';
+      'Dane nadal są na tym telefonie. Proszę zwolnić miejsce lub odczekać chwilę, a potem spróbować ponownie. Jeśli problem się powtarza, proszę skontaktować się z pomocą.';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -11495,7 +11495,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'Aplikacja nie mogła otworzyć danych przy kilku uruchomieniach. Dane nadal są na tym telefonie. Najpierw proszę uruchomić telefon ponownie, zaktualizować aplikację i spróbować jeszcze raz. Jeśli to nie pomoże, proszę skontaktować się z pomocą techniczną albo zresetować dane i zacząć od nowa.';
+      'Aplikacja nie mogła otworzyć danych przy kilku uruchomieniach. Dane nadal są na tym telefonie. Najpierw proszę uruchomić telefon ponownie, zaktualizować aplikację i spróbować jeszcze raz. Jeśli to nie pomoże, proszę skontaktować się z pomocą albo zresetować dane i zacząć od nowa.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

@@ -20512,7 +20512,7 @@ abstract class AppLocalizations {
   /// No description provided for @sysRecoveryTemporaryFault.
   ///
   /// In en, this message translates to:
-  /// **'Your data is still on this phone. Free up storage or wait a moment, then try again.'**
+  /// **'Your data is still on this phone. Free up storage or wait a moment, then try again. If this keeps happening, contact support.'**
   String get sysRecoveryTemporaryFault;
 
   /// No description provided for @sysRecoveryResetUnfinished.

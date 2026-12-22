@@ -11406,7 +11406,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'لا تزال بياناتك على هذا الهاتف. وفّر مساحة تخزين أو انتظر قليلًا، ثم حاول مجددًا.';
+      'لا تزال بياناتك على هذا الهاتف. وفّر مساحة تخزين أو انتظر قليلًا، ثم حاول مجددًا. إذا استمرت المشكلة، فتواصل مع الدعم.';
 
   @override
   String get sysRecoveryResetUnfinished =>

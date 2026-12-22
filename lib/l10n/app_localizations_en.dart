@@ -11421,7 +11421,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Your data is still on this phone. Free up storage or wait a moment, then try again.';
+      'Your data is still on this phone. Free up storage or wait a moment, then try again. If this keeps happening, contact support.';
 
   @override
   String get sysRecoveryResetUnfinished =>

@@ -11543,7 +11543,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'I suoi dati sono ancora su questo telefono. Liberi spazio o attenda un momento, poi riprovi.';
+      'I suoi dati sono ancora su questo telefono. Liberi spazio o attenda un momento, poi riprovi. Se il problema continua, contatti l’assistenza.';
 
   @override
   String get sysRecoveryResetUnfinished =>

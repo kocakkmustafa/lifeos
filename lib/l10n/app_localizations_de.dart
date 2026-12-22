@@ -11523,7 +11523,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'Ihre Daten sind noch auf diesem Telefon. Geben Sie Speicherplatz frei oder warten Sie einen Moment und versuchen Sie es dann erneut.';
+      'Ihre Daten sind noch auf diesem Telefon. Geben Sie Speicherplatz frei oder warten Sie einen Moment und versuchen Sie es dann erneut. Wenn das Problem bleibt, wenden Sie sich an den Support.';
 
   @override
   String get sysRecoveryResetUnfinished =>

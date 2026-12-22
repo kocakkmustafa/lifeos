@@ -11458,7 +11458,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'आपका डेटा अब भी इस फ़ोन पर है। स्टोरेज खाली करें या थोड़ा इंतज़ार करें, फिर दोबारा कोशिश करें।';
+      'आपका डेटा अब भी इस फ़ोन पर है। स्टोरेज खाली करें या थोड़ा इंतज़ार करें, फिर दोबारा कोशिश करें। समस्या बनी रहे, तो सहायता से संपर्क करें।';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -11466,7 +11466,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'ऐप कई बार शुरू होने पर भी आपका डेटा नहीं खोल पाया। डेटा अब भी इस फ़ोन पर है। पहले फ़ोन को रीस्टार्ट करें, ऐप अपडेट करें और दोबारा कोशिश करें। इससे मदद न मिले, तो सहायता टीम से संपर्क करें या रीसेट करके नई शुरुआत करें।';
+      'ऐप कई बार शुरू होने पर भी आपका डेटा नहीं खोल पाया। डेटा अब भी इस फ़ोन पर है। पहले फ़ोन को रीस्टार्ट करें, ऐप अपडेट करें और दोबारा कोशिश करें। इससे मदद न मिले, तो सहायता से संपर्क करें या रीसेट करके नई शुरुआत करें।';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

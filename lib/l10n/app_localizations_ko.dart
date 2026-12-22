@@ -11171,7 +11171,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      '데이터는 아직 이 휴대전화에 있습니다. 저장 공간을 확보하거나 잠시 기다린 후 다시 시도하세요.';
+      '데이터는 아직 이 휴대전화에 있습니다. 저장 공간을 확보하거나 잠시 기다린 후 다시 시도하세요. 문제가 계속되면 지원팀에 문의하세요.';
 
   @override
   String get sysRecoveryResetUnfinished =>

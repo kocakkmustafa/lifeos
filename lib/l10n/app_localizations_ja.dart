@@ -11144,7 +11144,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sysRecoveryTemporaryFault =>
-      'データはまだこのスマートフォンにあります。空き容量を増やすか、しばらく待ってから再試行してください。';
+      'データはまだこの端末にあります。空き容量を増やすか、しばらく待ってから再試行してください。問題が続く場合は、サポートにお問い合わせください。';
 
   @override
   String get sysRecoveryResetUnfinished =>
@@ -11152,7 +11152,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sysRecoveryFaultPersists =>
-      'アプリを何度起動してもデータを開けませんでした。データはまだこのスマートフォンにあります。まずスマートフォンを再起動し、アプリを更新してから再試行してください。解決しない場合は、サポートに連絡するか、リセットして最初から始めてください。';
+      'アプリを何度起動してもデータを開けませんでした。データはまだこの端末にあります。まず端末を再起動し、アプリを更新してから再試行してください。解決しない場合は、サポートに問い合わせるか、リセットして最初から始めてください。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
