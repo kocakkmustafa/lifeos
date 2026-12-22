@@ -7933,9 +7933,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => '补充剂名称';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '剂量（例如：1000 IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '频率（例如：每天）';
 
   @override
@@ -23519,9 +23516,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onboardingSupplementNamePlaceholder => '补充剂名称';
-
-  @override
-  String get onboardingSupplementDosePlaceholder => '剂量（例如：1000 IU）';
 
   @override
   String get onboardingSupplementFreqPlaceholder => '频率（例如：每天）';

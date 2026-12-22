@@ -3365,7 +3365,6 @@
   "onboardingMedicationFreqPlaceholder": "Frequenza (ad es. 1×/giorno)",
   "onboardingSupplementsLabel": "Integratori",
   "onboardingSupplementNamePlaceholder": "Nome dell'integratore",
-  "onboardingSupplementDosePlaceholder": "Dose (ad es. 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "Frequenza (ad es. ogni giorno)",
   "onboardingAllergiesLabel": "Allergie",
   "onboardingAllergiesHint": "Ad es. arachidi, penicillina",
