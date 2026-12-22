@@ -19,6 +19,8 @@ proptest = { version = "1", default-features = false, features = ["std"] }
 rusqlite = { version = "=0.41.0", features = ["bundled"] }
 
 [lints.rust]
+# Yalnız üretilmiş köprü (`frb_generated`) kullanır; izni lib.rs'te.
+unsafe_code = "deny"
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 
 [lints.clippy]
@@ -26,6 +28,9 @@ unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"
 panic = "deny"
+# Dosya, ağ ve süreç çağrıları; liste clippy.toml'da.
+disallowed_methods = "deny"
+disallowed_types = "deny"
 
 # panic="abort" kullanılmaz: köprü sınırı panikleri Dart istisnasına çevirir (🦀 Rust Planı, panic).
 [profile.release]

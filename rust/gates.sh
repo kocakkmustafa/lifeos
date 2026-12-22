@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # LIFE-203 — rust/crate için tek kapı. Komut listesi tek yerde (yerel: tool/ci_local_extra.sh rust · uzak: gate-extras).
-# Sıra: fmt --check · clippy -D warnings · test · cargo-deny (advisories, bans, licenses, sources; deny.toml'a göre).
+# Sıra: fmt --check · clippy -D warnings · test · cargo-deny (advisories, bans, licenses, sources; deny.toml'a göre)
+#   · cargo-deny bağımlılık listesi (yalnız gönderilen sandıklar; deny-shipped.toml'a göre).
+# Yasak çağrılar clippy'de (clippy.toml), yasak semboller ve sürüm kilidi testte (tests/gate.rs) denetlenir.
 # Biri düşerse sonuç düşer ama hepsi koşar. Araç sürümü rust/crate/rust-toolchain.toml'dan gelir.
 # Çıkış: 0 PASS · 1 FAIL · 77 UNRUN (araç yok; son satır `UNRUN(<araç> yok)`) · 78 SKIP (crate yok)
 set -u
@@ -34,6 +36,7 @@ fi
 run cargo test --locked
 if cargo deny --version >/dev/null 2>&1; then
   run cargo deny --locked check
+  run cargo deny --config deny-shipped.toml --locked check bans
 else
   echo "UNRUN(cargo-deny yok)"; unrun=1
 fi
