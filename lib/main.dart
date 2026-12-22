@@ -22,6 +22,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
@@ -258,6 +259,9 @@ Future<void> main() async {
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
     unawaited(_keepDataOutOfDeviceBackup());
+    unawaited(
+      const GratitudeJournalStore().migrateAllDays().catchError((Object _) {}),
+    );
     _listenQuickCapture(container);
     _listenSharedCapture(container);
 
