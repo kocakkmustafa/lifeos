@@ -63,6 +63,14 @@ returns boolean language sql stable set search_path = '' as $$
             and (w.id > g.id
               or least(w.decided_at, w.recorded_at) > least(g.decided_at, g.recorded_at))));
 $$;
+-- One account's withdrawal and its new external access take turns: whichever is
+-- second sees the other one finished. Held until the transaction ends.
+create function ai_gateway_private.consent_lock(p_user uuid)
+returns void language sql volatile set search_path = '' as $$
+  select pg_advisory_xact_lock(hashtextextended('consent:' || p_user::text, 0));
+$$;
+revoke all on function ai_gateway_private.consent_lock(uuid)
+  from public, anon, authenticated, service_role;
 revoke all on function ai_gateway_private.consent_is_current(text, text, integer)
   from public, anon, authenticated, service_role;
 revoke all on function ai_gateway_private.consent_active(uuid, text)
@@ -88,6 +96,7 @@ begin
      or jsonb_array_length(p_decisions) > 200 then
     raise exception 'invalid_consent' using errcode = '22023';
   end if;
+  perform ai_gateway_private.consent_lock(uid);
   insert into ai_gateway_private.consent_decisions
     (user_id, purpose, granted, text_version, scope_version, scope, decided_at)
   select uid, d.v ->> 'purpose', (d.v ->> 'granted')::boolean, d.v ->> 'textVersion',
@@ -143,6 +152,7 @@ create or replace function public.mcp_register(
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'not_authenticated' using errcode = '28000'; end if;
+  perform ai_gateway_private.consent_lock(uid);
   if not ai_gateway_private.consent_active(uid, 'external_access') then
     raise exception 'consent_required' using errcode = 'P0001';
   end if;
@@ -161,6 +171,8 @@ create or replace function public.mcp_refresh(
 ) returns void language plpgsql security definer set search_path = '' as $$
 declare t mcp_private.tokens%rowtype;
 begin
+  -- Before the row lock, in the same order as consent_record.
+  perform ai_gateway_private.consent_lock(auth.uid());
   select * into t from mcp_private.tokens
     where token_id = p_token_id and user_id = auth.uid() for update;
   if not found or t.revoked_at is not null or t.expires_at <= now() then

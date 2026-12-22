@@ -48,6 +48,7 @@ function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-righ
 function ai_gateway_private.bump_policy_version() caller-rights
 function ai_gateway_private.consent_active(uuid,text) caller-rights
 function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
+function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
 function public.ai_gateway_admission_stopped() caller-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role

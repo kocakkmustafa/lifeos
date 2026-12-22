@@ -64,6 +64,29 @@ end $$;
 set local role service_role;
 do $$ begin assert public.mcp_resolve(repeat('a', 32)) is not null; end $$;
 
+-- A snapshot is not renewed with an outdated consent; closing the token works.
+reset role;
+create temp table kept on commit drop as select * from ai_gateway_private.consent_decisions
+  where user_id = 'a1120000-0000-4000-8000-000000000001';
+delete from ai_gateway_private.consent_decisions
+  where user_id = 'a1120000-0000-4000-8000-000000000001' and text_version = 'external-v1';
+set local role authenticated;
+do $$ begin
+  begin
+    perform public.mcp_refresh(repeat('a', 32), array['life'], 'bm9uY2Vub25jZW5vbmNl', 'bmV1');
+    raise exception 'a snapshot was stored without a consent';
+  exception when raise_exception then assert sqlerrm = 'consent_required', sqlerrm;
+  end;
+end $$;
+reset role;
+do $$ begin
+  assert (select ciphertext from mcp_private.snapshots where token_id = repeat('a', 32)) = 'Y2lwaGVy';
+end $$;
+insert into ai_gateway_private.consent_decisions
+    (user_id, purpose, granted, text_version, scope_version, scope, decided_at)
+  select user_id, purpose, granted, text_version, scope_version, scope, decided_at
+    from kept where text_version = 'external-v1';
+
 -- 3. A withdrawal closes the token, for good: a new consent makes no old token
 --    valid again. A grant that an old device sends late opens nothing.
 set local role authenticated;
@@ -112,6 +135,17 @@ do $$ begin
   begin
     perform public.consent_record(auth.uid(), pg_temp.decision('health', true, 'health-v1', '1 day'));
     raise exception 'a visitor wrote a decision';
+  exception when invalid_authorization_specification then null;
+  end;
+end $$;
+reset role;
+update auth.users set is_anonymous = true where id = 'a1120000-0000-4000-8000-000000000002';
+select pg_temp.as_user('a1120000-0000-4000-8000-000000000002');
+set local role authenticated;
+do $$ begin
+  begin
+    perform public.consent_record(auth.uid(), pg_temp.decision('health', true, 'health-v1', '1 day'));
+    raise exception 'a guest wrote a decision';
   exception when invalid_authorization_specification then null;
   end;
 end $$;

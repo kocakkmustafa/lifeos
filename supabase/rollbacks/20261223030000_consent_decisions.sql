@@ -59,6 +59,7 @@ $$;
 
 drop function public.ai_gateway_reserve_consented(uuid,uuid,uuid,text,uuid,text,text,text[]);
 drop function public.consent_record(uuid, jsonb);
+drop function ai_gateway_private.consent_lock(uuid);
 drop function ai_gateway_private.consent_active(uuid, text);
 drop function ai_gateway_private.consent_is_current(text, text, integer);
 drop table ai_gateway_private.consent_decisions;

@@ -1,5 +1,6 @@
 // L2-112: her kararın sürümü ve zamanı, hesabı olan kişi için sunucuda; hesabı
 // olmayan için yalnız cihazda. Hesap açmak bir izin uydurmaz.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
+import 'package:lifeos/core/privacy/consent_process_memory.dart';
+import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/supabase_consent_decisions.dart';
@@ -15,6 +18,7 @@ import 'package:lifeos/domain/consent/consent.dart';
 class _Decisions implements ConsentDecisions {
   final calls = <(String, List<Map<String, Object>>)>[];
   bool fail = false;
+  Completer<void>? gate;
 
   @override
   Future<void> record(
@@ -22,6 +26,7 @@ class _Decisions implements ConsentDecisions {
     required String account,
   }) async {
     calls.add((account, decisions));
+    await gate?.future;
     if (fail) throw const ConsentRemoteFailure('offline');
   }
 }
@@ -146,6 +151,26 @@ void main() {
     server.calls.clear();
     await s.retryPending();
     expect(server.calls, isEmpty);
+  });
+
+  test('tam cihaz silmesi: yoldaki gönderim kimliği belleğe geri yazmaz, '
+      'sırada bekleyen karar yazılmaz', () async {
+    final s = make();
+    server.gate = Completer<void>();
+    final running = s.grant(ConsentPurpose.crashReport, source: 's');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(server.calls, hasLength(1));
+    final hold = Completer<void>();
+    unawaited(ConsentQueue.records.run(() => hold.future));
+    final waiting = s.withdraw(ConsentPurpose.health, source: 's');
+    ConsentProcessMemory.clear();
+    store = InMemoryConsentStore();
+    hold.complete();
+    server.gate!.complete();
+    await running;
+    expect((await waiting).outcome, ConsentOutcome.signedOut);
+    expect(ConsentProcessMemory.accounts, isEmpty);
+    expect(s.snapshot.entry(ConsentPurpose.health, accountId: a), isNull);
   });
 
   test('oturum yoksa ağa istek çıkmaz', () async {

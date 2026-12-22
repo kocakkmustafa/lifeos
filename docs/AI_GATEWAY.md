@@ -288,8 +288,12 @@ answer would remove that duplication; it is not part of this change.
 version, time of the decision, time of arrival; no content. The account writes its
 own through its session. Who decides without an account keeps the record on the
 device only, and signing in later sends none of it. The app repeats the call until it
-arrives; the same decision is stored once. A purpose is open on the server when its
-last grant carries today's text version and no withdrawal is newer.
+arrives; the same decision is stored once. External access is open on the server while
+a grant for today's text has no withdrawal after it, by arrival or by the time of the
+decision; a grant from a device whose clock is far behind can therefore stay closed.
+The gateway does not use these rows: for AI text the `consents` record above decides.
+For health and crash reports they are the record of the decision; no server function
+handles that content.
 
 | Function | Handles content | Consent on the server |
 |---|---|---|

@@ -340,10 +340,16 @@ class ConsentService {
     Set<AiDataClass>? Function(Set<AiDataClass>? open) scope,
   ) async {
     final account = accountId();
+    final generation = ConsentProcessMemory.generation;
     // Yerel bölüm: yaz + (geri çekmede) bellek kapısını hemen kapat + hızlı
     // etkiler. Sunucuyu BEKLEMEZ.
     final r = await _local<Object?>(() async {
       final before = _current();
+      if (generation != ConsentProcessMemory.generation) {
+        // Sıra beklerken cihaz tamamen silindi: silinen hesabın kararı temiz
+        // depoya yazılmaz.
+        return ConsentResult(ConsentOutcome.signedOut, before);
+      }
       // Okunamayan depoda [before] boş görünür: ondan türetilen kayıt
       // yazılırsa diskteki bütün kararları ezerdi (L2-023).
       final readable = store.isReadable;
@@ -407,17 +413,18 @@ class ConsentService {
     }
 
     var serverOk = true;
-    // Yalnız R4'te sonuca girer: orada sunucu bu kayıt olmadan hiçbir bağlantı
-    // açmaz. Diğerlerinde kanıttır; ulaşmazsa sonraki açılışta yeniden gider.
-    if (account != null) {
-      final recorded = await _sendDecisions(account);
-      if (purpose == ConsentPurpose.externalAccess) serverOk = recorded;
-    }
     if (purpose == ConsentPurpose.aiTransfer ||
         purpose == ConsentPurpose.health) {
       // Kayıt saklanamadıysa (geri çekme) sunucuya YİNE de geri çekilmiş durum
       // gider (depo örtüsü, LIFE-225), diskteki eski kayıt değil.
       serverOk = await _syncAfterChange(local.before, account);
+    }
+    // Yalnız R4'te sonuca girer: orada sunucu bu kayıt olmadan hiçbir bağlantı
+    // açmaz. Diğerlerinde kanıttır; ulaşmazsa sonraki açılışta yeniden gider.
+    // Kapıyı kapatan DELETE'i bekletmemek için ondan sonra.
+    if (account != null) {
+      final recorded = await _sendDecisions(account);
+      if (purpose == ConsentPurpose.externalAccess) serverOk = recorded;
     }
     final outcome = !local.saved
         ? ConsentOutcome.withdrawnUnsaved
@@ -510,19 +517,24 @@ class ConsentService {
           generation: generation,
         );
         note(late: true);
+        // Hesap bu arada silindiyse notu da gitmiştir: geri yazılmaz.
+        void settled() {
+          if (ConsentProcessMemory.isUnsaved(account)) note(late: before);
+        }
+
         try {
           await remote.delete(account: account);
-          note(late: before);
+          settled();
         } on ConsentRemoteOutcomeUnknown {
           // `late` kalır; depo açılınca yeniden denenir.
         } catch (_) {
-          note(late: before);
+          settled();
         }
       }
       return false;
     }
-    final want = snap.serverScopeWire(accountId: account);
-    final wantKey = want.join(',');
+    var want = snap.serverScopeWire(accountId: account);
+    var wantKey = want.join(',');
     final resend = _resendDue(account);
     if (wantKey == _confirmed(account, snap) && !resend) return true;
     // Yanıtsız istek hâlâ yolda olabilir mi (yeniden gönderimde artık değil).
@@ -537,6 +549,9 @@ class ConsentService {
       if (generation != ConsentProcessMemory.generation || !_isKnown(account)) {
         return null;
       }
+      // Sıra beklerken karar değişmiş olabilir: güncel olan gider.
+      want = _current().serverScopeWire(accountId: account);
+      wantKey = want.join(',');
       return _mark(account, _unanswered, generation);
     });
     if (marked == null) return false;
@@ -714,7 +729,8 @@ class ConsentService {
   Future<bool> retryPending() async {
     final account = accountId();
     if (account == null) return true;
+    final synced = await _reconcile(account);
     await _sendDecisions(account);
-    return _reconcile(account);
+    return synced;
   }
 }

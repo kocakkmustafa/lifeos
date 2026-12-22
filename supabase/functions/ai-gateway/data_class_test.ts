@@ -347,6 +347,8 @@ Deno.test("each app language is read, every class", () => {
     ["नींद नहीं आती, वेतन कम है, मेरी पत्नी", "all"],
     ["uykum yok, maaşım az, eşimle konuştum", "all"],
     ["bad sleep, low salary, my husband", "all"],
+    ["pregnant, no money, my wife", "all"],
+    ["hamileyim, param yok, eşimle konuştum", "all"],
   ];
   for (const [text] of cases) {
     assert(
