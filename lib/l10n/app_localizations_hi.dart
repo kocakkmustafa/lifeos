@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1251,10 +1250,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'AI मॉडल डाउनलोड करें?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'डिवाइस पर चलने वाले AI मॉडल का डाउनलोड बड़ा है (~2.4 GB)। वाई-फ़ाई इस्तेमाल करने की सलाह है — मोबाइल डेटा पर शुल्क लग सकता है। यह वैकल्पिक है: इसके बिना भी LifeOS की बाकी सुविधाएँ काम करती हैं और आपका डेटा कभी डिवाइस से बाहर नहीं जाता।';
-
-  @override
   String get brainModelDownloadConfirmCta => 'डाउनलोड करें';
 
   @override
@@ -1276,7 +1271,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'डिवाइस पर चलने वाले AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
+      'AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
 
   @override
   String get aiReportTitle => 'AI के जवाब की रिपोर्ट करें';
@@ -1400,10 +1395,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'AI मॉडल डाउनलोड/लोड हो रहा है… पहला मॉडल बड़ा है (~2.4GB) — वाई-फ़ाई इस्तेमाल करने की सलाह है। पूरा होने पर स्थिति अपडेट होगी।';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI ब्रेन तैयार है ✅ — अब सुझाव डिवाइस पर तैयार होंगे।';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1550,7 +1541,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
+      'आपकी तस्वीरों का विश्लेषण नहीं हुआ: तस्वीरों का विश्लेषण अभी उपलब्ध नहीं है। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
 
   @override
   String get brainZReportAbsentValue => 'नहीं हुआ';
@@ -6324,12 +6315,8 @@ class AppLocalizationsHi extends AppLocalizations {
       'मिटाए जाने की पुष्टि नहीं हो सकी।';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'मैं इसे आपके डिवाइस पर श्रेणी में रखूँगा और प्राप्त भरोसे के स्कोर के साथ नोट सहेजूँगा।';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'डिवाइस पर चलने वाला AI तैयार नहीं है। मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
+      'मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9627,10 +9614,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'दोनों होने पर हाथ से दर्ज प्रविष्टियाँ स्वचालित डेटा की जगह लेती हैं।';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'आपका स्वास्थ्य डेटा डिवाइस पर स्थानीय रूप से रखा जाता है और किसी भी क्लाउड सिंक से पहले एन्क्रिप्ट किया जाता है। हम आपका स्वास्थ्य डेटा तीसरे पक्ष के साथ साझा नहीं करते। एकमात्र अपवाद ऑनलाइन AI है, अगर आप इसका इस्तेमाल चुनते हैं: हर अनुरोध के लिए केवल वही टेक्स्ट AI प्रदाता को भेजा जाता है जिसकी आप अनुमति देते हैं।';
 
   @override
   String get healthConnectMetricSteps => 'कदम';

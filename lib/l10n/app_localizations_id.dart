@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1252,10 +1251,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'Unduh model AI?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'Model AI di perangkat memerlukan unduhan besar (~2,4 GB). Wi-Fi disarankan — data seluler dapat dikenai biaya. Ini opsional: semua fitur LifeOS lainnya tetap berfungsi tanpanya, dan data Anda tidak pernah meninggalkan perangkat.';
-
-  @override
   String get brainModelDownloadConfirmCta => 'Unduh';
 
   @override
@@ -1277,7 +1272,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Ada respons AI di perangkat yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
+      'Ada respons AI yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
 
   @override
   String get aiReportTitle => 'Laporkan respons AI';
@@ -1401,10 +1396,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'Mengunduh/memuat model AI… Model pertama berukuran besar (~2,4GB) — Wi-Fi disarankan. Status akan diperbarui setelah selesai.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI Otak siap ✅ — saran kini akan dibuat di perangkat.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1552,7 +1543,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.';
+      'Foto Anda tidak dianalisis: analisis foto belum tersedia saat ini. Foto tidak ditambahkan ke laporan hari ini.';
 
   @override
   String get brainZReportAbsentValue => 'tidak terjadi';
@@ -6332,12 +6323,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat memastikan penghapusan.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Saya akan mengategorikan ini di perangkat Anda dan menyimpan catatan beserta skor keyakinannya.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'AI di perangkat belum siap. Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
+      'Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9637,10 +9624,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Entri manual mengesampingkan data otomatis ketika keduanya tersedia.';
 
   @override
-  String get healthConnectPrivacyNote =>
-      'Data kesehatan Anda disimpan secara lokal di perangkat Anda dan dienkripsi sebelum sinkronisasi cloud apa pun. Kami tidak membagikan data kesehatan Anda kepada pihak ketiga. Satu-satunya pengecualian adalah AI daring jika Anda memilih menggunakannya: hanya teks yang Anda setujui untuk setiap permintaan yang dikirim ke penyedia AI.';
-
-  @override
   String get healthConnectMetricSteps => 'Langkah';
 
   @override
@@ -11994,7 +11977,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }

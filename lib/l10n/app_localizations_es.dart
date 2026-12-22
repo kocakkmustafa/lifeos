@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1257,10 +1256,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => '¿Descargar el modelo de IA?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'El modelo de IA del dispositivo requiere una descarga grande (~2.4 GB). Se recomienda usar Wi-Fi; los datos móviles pueden generar cargos. Es opcional: todo lo demás en LifeOS funciona sin él y tus datos nunca salen del dispositivo.';
-
-  @override
   String get brainModelDownloadConfirmCta => 'Descargar';
 
   @override
@@ -1282,7 +1277,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '¿La IA del dispositivo mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
+      '¿La IA mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
 
   @override
   String get aiReportTitle => 'Reportar una respuesta de IA';
@@ -1406,10 +1401,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'Descargando/cargando el modelo de IA… El primer modelo es grande (~2.4GB); se recomienda Wi-Fi. El estado se actualizará al terminar.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'Cerebro de IA listo ✅: las sugerencias se generarán en el dispositivo.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1558,7 +1549,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'No se pudieron analizar tus fotos: la IA del dispositivo no está lista o este modelo no puede leer imágenes. No se agregaron al reporte de hoy.';
+      'No se analizaron tus fotos: el análisis de fotos no está disponible en este momento. No se agregaron al reporte de hoy.';
 
   @override
   String get brainZReportAbsentValue => 'no ocurrió';
@@ -6362,12 +6353,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos confirmar la eliminación.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Clasificaré esto en tu dispositivo y guardaré la nota con la puntuación de confianza resultante.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'La IA del dispositivo no está lista. Guardaré esto como lo escribiste, sin categoría.';
+      'Guardaré esto como lo escribiste, sin categoría.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9687,10 +9674,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Los registros manuales tienen prioridad sobre los automáticos cuando existen ambos.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. No compartimos tus datos de salud con terceros. La única excepción es la IA en línea, si decides usarla: solo se envía al proveedor de IA el texto que autorizas en cada solicitud.';
 
   @override
   String get healthConnectMetricSteps => 'Pasos';
@@ -17607,10 +17590,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get brainModelDownloadConfirmTitle => '¿Descargar el modelo de IA?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'El modelo de IA del dispositivo requiere una descarga grande (~2.4 GB). Se recomienda usar Wi-Fi; los datos móviles pueden generar cargos. Es opcional: todo lo demás en LifeOS funciona sin él y tus datos nunca salen del dispositivo.';
-
-  @override
   String get brainModelDownloadConfirmCta => 'Descargar';
 
   @override
@@ -17632,7 +17611,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainSettingsReportDesc =>
-      '¿La IA del dispositivo mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
+      '¿La IA mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
 
   @override
   String get aiReportTitle => 'Reportar una respuesta de IA';
@@ -17756,10 +17735,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get brainSettingsDownloadSnack =>
       'Descargando/cargando el modelo de IA… El primer modelo es grande (~2.4GB); se recomienda Wi-Fi. El estado se actualizará al terminar.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'Cerebro de IA listo ✅: las sugerencias se generarán en el dispositivo.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -17908,7 +17883,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'No se pudieron analizar tus fotos: la IA del dispositivo no está lista o este modelo no puede leer imágenes. No se agregaron al reporte de hoy.';
+      'No se analizaron tus fotos: el análisis de fotos no está disponible en este momento. No se agregaron al reporte de hoy.';
 
   @override
   String get brainZReportAbsentValue => 'no ocurrió';
@@ -22712,12 +22687,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'No pudimos confirmar la eliminación.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Clasificaré esto en tu dispositivo y guardaré la nota con la puntuación de confianza resultante.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'La IA del dispositivo no está lista. Guardaré esto como lo escribiste, sin categoría.';
+      'Guardaré esto como lo escribiste, sin categoría.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -26037,10 +26008,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get healthConnectPreferManualDescription =>
       'Los registros manuales tienen prioridad sobre los automáticos cuando existen ambos.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. No compartimos tus datos de salud con terceros. La única excepción es la IA en línea, si decides usarla: solo se envía al proveedor de IA el texto que autorizas en cada solicitud.';
 
   @override
   String get healthConnectMetricSteps => 'Pasos';

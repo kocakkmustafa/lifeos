@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1216,10 +1215,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      '기기 내 AI 모델은 용량이 큰 파일입니다(약 2.4 GB). Wi-Fi 사용을 권장하며, 모바일 데이터 요금이 발생할 수 있습니다. 다운로드는 선택 사항입니다. 모델 없이도 LifeOS의 다른 모든 기능을 사용할 수 있으며, 데이터는 기기 밖으로 나가지 않습니다.';
-
-  @override
   String get brainModelDownloadConfirmCta => '다운로드';
 
   @override
@@ -1240,7 +1235,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '기기 내 AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
+      'AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
 
   @override
   String get aiReportTitle => 'AI 응답 신고';
@@ -1363,10 +1358,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'AI 모델을 다운로드하거나 불러오는 중입니다… 첫 모델은 용량이 큽니다(약 2.4GB). Wi-Fi 사용을 권장합니다. 완료되면 상태가 업데이트됩니다.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      '브레인 AI가 준비되었습니다 ✅ 이제 기기 내에서 제안이 생성됩니다.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1512,7 +1503,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      '사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
+      '사진을 분석하지 않았습니다. 지금은 사진 분석을 사용할 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
 
   @override
   String get brainZReportAbsentValue => '없었음';
@@ -6168,12 +6159,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '삭제를 확인하지 못했습니다.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      '이 기기에서 분류한 뒤, 해당 신뢰도 점수와 함께 메모를 저장합니다.';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi =>
-      '기기 내 AI가 준비되지 않았습니다. 분류 없이 작성한 그대로 저장합니다.';
+  String get settingsMemoryAddPreviewNoAi => '분류 없이 작성한 그대로 저장합니다.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9372,10 +9358,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       '둘 다 있는 경우 수동 입력을 자동 데이터보다 우선합니다.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      '건강 데이터는 기기에 저장되며 클라우드 동기화 전에 암호화됩니다. 건강 데이터를 제3자와 공유하지 않습니다. 유일한 예외는 온라인 AI를 사용하기로 선택한 경우로, 요청마다 승인한 텍스트만 AI 제공업체에 전송됩니다.';
 
   @override
   String get healthConnectMetricSteps => '걸음 수';

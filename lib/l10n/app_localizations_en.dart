@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1250,10 +1249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'Download the AI model?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.';
-
-  @override
   String get brainModelDownloadConfirmCta => 'Download';
 
   @override
@@ -1275,7 +1270,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.';
+      'See something the AI got wrong or inappropriate? Flag it — your report stays private on this device.';
 
   @override
   String get aiReportTitle => 'Report an AI response';
@@ -1398,10 +1393,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI brain ready ✅ — suggestions will now be generated on-device.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1548,7 +1539,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
+      'Your photos were not analysed: photo analysis isn\'t available right now. They were not added to today\'s report.';
 
   @override
   String get brainZReportAbsentValue => 'didn\'t happen';
@@ -6303,12 +6294,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn’t confirm the deletion.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'I will categorise this on your device and save the note with the resulting confidence score.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'The on-device AI is not ready. I will save this as you wrote it, without a category.';
+      'I will save this as you wrote it, without a category.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9596,10 +9583,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Manual entries override automatic data when both exist.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.';
 
   @override
   String get healthConnectMetricSteps => 'Steps';

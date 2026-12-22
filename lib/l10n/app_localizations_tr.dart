@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1249,10 +1248,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'AI modeli indirilsin mi?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.';
-
-  @override
   String get brainModelDownloadConfirmCta => 'İndir';
 
   @override
@@ -1274,7 +1269,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
+      'AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
 
   @override
   String get aiReportTitle => 'AI yanıtını bildir';
@@ -1397,10 +1392,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — Wi-Fi önerilir. Tamamlanınca durum güncellenir.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI beyni hazır ✅ — öneriler artık cihazda üretilecek.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1546,7 +1537,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
+      'Fotoğrafların analiz edilmedi: fotoğraf analizi şu an kullanılamıyor. Bugünün raporuna eklenmediler.';
 
   @override
   String get brainZReportAbsentValue => 'olmadı';
@@ -6294,12 +6285,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Silme işlemini doğrulayamadık.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Bunu cihazında kategorileyip çıkan güven skoruyla kaydedeceğim.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'Cihaz-içi AI hazır değil. Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
+      'Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9566,10 +9553,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'İkisi de varken manuel girişler otomatik veriyi geçersiz kılar.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi üçüncü taraflarla paylaşmayız. Tek istisna, kullanmayı seçerseniz çevrimiçi AI\'dır: yalnız her istek için onayladığınız metin AI sağlayıcısına gönderilir.';
 
   @override
   String get healthConnectMetricSteps => 'Adımlar';

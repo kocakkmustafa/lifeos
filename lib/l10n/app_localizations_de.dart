@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1259,10 +1258,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'KI-Modell herunterladen?';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      'Das KI-Modell für dieses Gerät ist ein großer Download (~2,4 GB). WLAN wird empfohlen — bei Mobilfunk können Kosten entstehen. Es ist optional: Alles andere in LifeOS funktioniert auch ohne das Modell, und deine Daten verlassen das Gerät nicht.';
-
-  @override
   String get brainModelDownloadConfirmCta => 'Herunterladen';
 
   @override
@@ -1284,7 +1279,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Hat die lokale KI etwas falsch oder unangemessen dargestellt? Markiere es — deine Meldung bleibt privat auf diesem Gerät.';
+      'Hat die KI etwas falsch oder unangemessen dargestellt? Markiere es — deine Meldung bleibt privat auf diesem Gerät.';
 
   @override
   String get aiReportTitle => 'KI-Antwort melden';
@@ -1408,10 +1403,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'KI-Modell wird heruntergeladen/geladen… Das erste Modell ist groß (~2,4GB) — WLAN empfohlen. Der Status wird nach Abschluss aktualisiert.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'KI-Brain bereit ✅ — Vorschläge werden jetzt auf dem Gerät erzeugt.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1560,7 +1551,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Deine Fotos konnten nicht analysiert werden: Die lokale KI ist nicht bereit, oder dieses Modell kann keine Bilder lesen. Sie wurden dem heutigen Bericht nicht hinzugefügt.';
+      'Deine Fotos wurden nicht analysiert: Die Fotoanalyse ist derzeit nicht verfügbar. Sie wurden dem heutigen Bericht nicht hinzugefügt.';
 
   @override
   String get brainZReportAbsentValue => 'ist nicht passiert';
@@ -6357,12 +6348,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Löschung konnte nicht bestätigt werden.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Ich kategorisiere dies auf deinem Gerät und speichere die Notiz mit dem ermittelten Sicherheitswert.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'Die lokale KI ist nicht bereit. Ich speichere deine Notiz unverändert und ohne Kategorie.';
+      'Ich speichere deine Notiz unverändert und ohne Kategorie.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9681,10 +9668,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Manuelle Einträge ersetzen automatische Daten, wenn beide vorhanden sind.';
 
   @override
-  String get healthConnectPrivacyNote =>
-      'Deine Gesundheitsdaten werden lokal auf deinem Gerät gespeichert und vor jeder Cloud-Synchronisierung verschlüsselt. Wir geben deine Gesundheitsdaten nicht an Dritte weiter. Einzige Ausnahme ist Online-KI, wenn du sie nutzt: Nur der Text, den du für die jeweilige Anfrage freigibst, wird an den KI-Anbieter gesendet.';
-
-  @override
   String get healthConnectMetricSteps => 'Schritte';
 
   @override
@@ -12055,7 +12038,8 @@ class AppLocalizationsDe extends AppLocalizations {
       locale: localeName,
       other:
           'Bei dir könnten $count Vorsorgeuntersuchungen zur Terminvereinbarung anstehen.',
-      one: 'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
+      one:
+          'Bei dir könnte 1 Vorsorgeuntersuchung zur Terminvereinbarung anstehen.',
     );
     return '$_temp0';
   }

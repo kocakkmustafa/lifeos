@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1197,10 +1196,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => '下载 AI 模型？';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      '设备端 AI 模型下载体积较大（约 2.4 GB）。建议使用 Wi-Fi，蜂窝网络可能产生费用。此功能为可选项：不下载它也能使用 LifeOS 的其他功能，你的数据不会离开设备。';
-
-  @override
   String get brainModelDownloadConfirmCta => '下载';
 
   @override
@@ -1220,8 +1215,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainSettingsStatsSection => '📊 大脑统计';
 
   @override
-  String get brainSettingsReportDesc =>
-      '发现设备端 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
+  String get brainSettingsReportDesc => '发现 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
 
   @override
   String get aiReportTitle => '报告 AI 回应';
@@ -1342,9 +1336,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       '正在下载或加载 AI 模型…首个模型体积较大（约 2.4GB），建议使用 Wi-Fi。完成后状态将自动更新。';
-
-  @override
-  String get brainSettingsDownloadSuccess => 'AI 大脑已就绪 ✅，现在将在设备上生成建议。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1484,8 +1475,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainZReportPhotosPartlyAnalyzed => '部分照片无法分析，已被排除。处理前请检查上方文本。';
 
   @override
-  String get brainZReportPhotosNotAnalyzed =>
-      '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+  String get brainZReportPhotosNotAnalyzed => '照片未被分析：照片分析目前不可用。照片内容未加入今天的报告。';
 
   @override
   String get brainZReportAbsentValue => '没有发生';
@@ -6105,10 +6095,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '无法确认删除是否成功。';
 
   @override
-  String get settingsMemoryAddPreviewAi => '我会在设备上对此分类，并将备注与相应的置信度分数一起保存。';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi => '设备端 AI 尚未就绪。我会按原文保存，不添加分类。';
+  String get settingsMemoryAddPreviewNoAi => '我会按原文保存，不添加分类。';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9263,10 +9250,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthConnectPreferManualDescription => '两者同时存在时，手动记录覆盖自动数据。';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      '健康数据存储在设备本地，并在任何云同步前加密。我们不会与第三方共享你的健康数据。唯一的例外是你选择使用在线 AI 时：每次请求只会将你批准的文本发送给 AI 提供方。';
 
   @override
   String get healthConnectMetricSteps => '步数';
@@ -16782,10 +16765,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainModelDownloadConfirmTitle => '下载 AI 模型？';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      '设备端 AI 模型下载体积较大（约 2.4 GB）。建议使用 Wi-Fi，蜂窝网络可能产生费用。此功能为可选项：不下载它也能使用 LifeOS 的其他功能，你的数据不会离开设备。';
-
-  @override
   String get brainModelDownloadConfirmCta => '下载';
 
   @override
@@ -16805,8 +16784,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainSettingsStatsSection => '📊 大脑统计';
 
   @override
-  String get brainSettingsReportDesc =>
-      '发现设备端 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
+  String get brainSettingsReportDesc => '发现 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
 
   @override
   String get aiReportTitle => '报告 AI 回应';
@@ -16927,9 +16905,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get brainSettingsDownloadSnack =>
       '正在下载或加载 AI 模型…首个模型体积较大（约 2.4GB），建议使用 Wi-Fi。完成后状态将自动更新。';
-
-  @override
-  String get brainSettingsDownloadSuccess => 'AI 大脑已就绪 ✅，现在将在设备上生成建议。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -17069,8 +17044,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainZReportPhotosPartlyAnalyzed => '部分照片无法分析，已被排除。处理前请检查上方文本。';
 
   @override
-  String get brainZReportPhotosNotAnalyzed =>
-      '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+  String get brainZReportPhotosNotAnalyzed => '照片未被分析：照片分析目前不可用。照片内容未加入今天的报告。';
 
   @override
   String get brainZReportAbsentValue => '没有发生';
@@ -21690,10 +21664,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMemoryDeleteUnconfirmed => '无法确认删除是否成功。';
 
   @override
-  String get settingsMemoryAddPreviewAi => '我会在设备上对此分类，并将备注与相应的置信度分数一起保存。';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi => '设备端 AI 尚未就绪。我会按原文保存，不添加分类。';
+  String get settingsMemoryAddPreviewNoAi => '我会按原文保存，不添加分类。';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -24848,10 +24819,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthConnectPreferManualDescription => '两者同时存在时，手动记录覆盖自动数据。';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      '健康数据存储在设备本地，并在任何云同步前加密。我们不会与第三方共享你的健康数据。唯一的例外是你选择使用在线 AI 时：每次请求只会将你批准的文本发送给 AI 提供方。';
 
   @override
   String get healthConnectMetricSteps => '步数';

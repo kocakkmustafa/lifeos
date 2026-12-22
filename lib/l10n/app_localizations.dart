@@ -2167,12 +2167,6 @@ abstract class AppLocalizations {
   /// **'Download the AI model?'**
   String get brainModelDownloadConfirmTitle;
 
-  /// No description provided for @brainModelDownloadConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.'**
-  String get brainModelDownloadConfirmBody;
-
   /// No description provided for @brainModelDownloadConfirmCta.
   ///
   /// In en, this message translates to:
@@ -2212,7 +2206,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsReportDesc.
   ///
   /// In en, this message translates to:
-  /// **'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
+  /// **'See something the AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
   String get brainSettingsReportDesc;
 
   /// No description provided for @aiReportTitle.
@@ -2436,12 +2430,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.'**
   String get brainSettingsDownloadSnack;
-
-  /// No description provided for @brainSettingsDownloadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'AI brain ready ✅ — suggestions will now be generated on-device.'**
-  String get brainSettingsDownloadSuccess;
 
   /// No description provided for @brainSettingsDownloadFailed.
   ///
@@ -2698,7 +2686,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportPhotosNotAnalyzed.
   ///
   /// In en, this message translates to:
-  /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
+  /// **'Your photos were not analysed: photo analysis isn\'t available right now. They were not added to today\'s report.'**
   String get brainZReportPhotosNotAnalyzed;
 
   /// No description provided for @brainZReportAbsentValue.
@@ -11471,16 +11459,10 @@ abstract class AppLocalizations {
   /// **'We couldn’t confirm the deletion.'**
   String get settingsMemoryDeleteUnconfirmed;
 
-  /// No description provided for @settingsMemoryAddPreviewAi.
-  ///
-  /// In en, this message translates to:
-  /// **'I will categorise this on your device and save the note with the resulting confidence score.'**
-  String get settingsMemoryAddPreviewAi;
-
   /// No description provided for @settingsMemoryAddPreviewNoAi.
   ///
   /// In en, this message translates to:
-  /// **'The on-device AI is not ready. I will save this as you wrote it, without a category.'**
+  /// **'I will save this as you wrote it, without a category.'**
   String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryFilterAll.
@@ -17190,12 +17172,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manual entries override automatic data when both exist.'**
   String get healthConnectPreferManualDescription;
-
-  /// No description provided for @healthConnectPrivacyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.'**
-  String get healthConnectPrivacyNote;
 
   /// No description provided for @healthConnectMetricSteps.
   ///

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1213,10 +1212,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainModelDownloadConfirmTitle => 'AIモデルをダウンロードしますか？';
 
   @override
-  String get brainModelDownloadConfirmBody =>
-      '端末内で動作するAIモデルのダウンロード容量は約2.4GBです。Wi-Fiの利用をおすすめします。モバイル通信では料金がかかる場合があります。ダウンロードは任意です。モデルがなくてもLifeOSのその他の機能はすべて利用でき、データが端末の外に出ることはありません。';
-
-  @override
   String get brainModelDownloadConfirmCta => 'ダウンロード';
 
   @override
@@ -1237,7 +1232,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '端末内AIの回答に誤りや不適切な内容がありましたか。報告を残せます。報告はこの端末内にのみ保存されます。';
+      'AIの回答に誤りや不適切な内容がありましたか。報告を残せます。報告はこの端末内にのみ保存されます。';
 
   @override
   String get aiReportTitle => 'AIの回答を報告';
@@ -1360,10 +1355,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get brainSettingsDownloadSnack =>
       'AIモデルをダウンロード・読み込み中です。最初のモデルは約2.4GBあるため、Wi-Fiをおすすめします。完了すると状態が更新されます。';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI Brainの準備ができました ✅ — これからは端末内で提案が生成されます。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1509,7 +1500,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      '写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。';
+      '写真は分析されませんでした。写真の分析は現在利用できません。写真は今日のレポートに追加されていません。';
 
   @override
   String get brainZReportAbsentValue => 'なかった';
@@ -6160,11 +6151,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '削除を確認できませんでした。';
 
   @override
-  String get settingsMemoryAddPreviewAi => '端末内でカテゴリを判断し、その信頼度スコアとともにメモを保存します。';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi =>
-      '端末内AIの準備ができていないため、カテゴリを設定せず、入力したとおりに保存します。';
+  String get settingsMemoryAddPreviewNoAi => 'カテゴリを設定せず、入力したとおりに保存します。';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9350,10 +9337,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       '両方がある場合、手動の記録を自動データより優先します。';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'ヘルスデータは端末内に保存され、クラウド同期の前に暗号化されます。健康データを第三者と共有することはありません。唯一の例外はオンラインAIを利用する場合で、リクエストごとにあなたが承認したテキストだけがAIの提供元に送信されます。';
 
   @override
   String get healthConnectMetricSteps => '歩数';
