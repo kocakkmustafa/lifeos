@@ -1369,6 +1369,15 @@ class HiveService {
     return value == null ? null : Map<String, dynamic>.from(value);
   }
 
+  /// Whether `app_meta` knows a scope outside [known]. Unlike [readAppMeta],
+  /// "cannot tell" is not "none": a closed box or an unreadable list is `true`.
+  static bool mayHoldOtherScopes(Set<String> known) {
+    if (!Hive.isBoxOpen(_metaBoxName)) return true;
+    final scopes = _metaBox.get('meta')?['scopes'];
+    if (scopes == null) return false;
+    return scopes is! Map || scopes.keys.any((k) => !known.contains(k));
+  }
+
   /// Sub-key of the per-scope `app_meta` slice holding the paid entitlement.
   ///
   /// LIFEOS-P0-05: the entitlement used to live at the TOP level of `app_meta`,

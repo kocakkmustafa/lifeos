@@ -578,14 +578,10 @@ class AccountDeletionService {
         return true;
       }
       // The guest slice of app_meta exists on every phone; accounts count.
-      // Read from the box itself: readAppMeta() also answers null when the
-      // store is not ready, which must not pass for "no other account".
-      if (!Hive.isBoxOpen('app_meta')) return true;
-      final scopes = Hive.box<Map>('app_meta').get('meta')?['scopes'];
-      if (scopes is Map &&
-          scopes.keys.any(
-            (k) => k != plan.scope && k != ScopeService.guestScope,
-          )) {
+      if (HiveService.mayHoldOtherScopes({
+        plan.scope,
+        ScopeService.guestScope,
+      })) {
         return true;
       }
       final db = _ref.read(appDatabaseProvider);
