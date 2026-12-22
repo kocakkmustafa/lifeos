@@ -13467,7 +13467,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。';
   }
 
   @override
@@ -29061,7 +29061,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String xferLegacyBody(int count) {
-    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。';
   }
 
   @override
