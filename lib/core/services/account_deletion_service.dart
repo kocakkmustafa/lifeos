@@ -16,8 +16,10 @@ import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
@@ -506,6 +508,26 @@ class AccountDeletionService {
     }
   }
 
+  /// Files outside the owner-scoped stores: listed temporary files and folders
+  /// set aside by a transfer restore. They carry no owner; the live stores of
+  /// other accounts are not touched. Throws unless every one is gone.
+  Future<void> _eraseLeftoverFiles(Directory? documentsDir) async {
+    await AppTempFiles.eraseListed(cacheDir: _tempDirFor(documentsDir));
+    await SetAsideFolders.eraseSetAside(
+      documentsDir: documentsDir ?? await getApplicationDocumentsDirectory(),
+      supportDir:
+          _supportDirOverride ??
+          documentsDir ??
+          await getApplicationSupportDirectory(),
+    );
+  }
+
+  Directory? _tempDirFor(Directory? documentsDir) =>
+      _tempDirOverride ??
+      (documentsDir == null
+          ? null
+          : Directory(p.join(documentsDir.path, 'cache')));
+
   /// Erases exactly the captured target's local records. Independent of the
   /// current scope, so a retry after sign-out still erases only that target.
   Future<({int removed, bool rollbackPointFailed})> _purgeLocal(
@@ -519,6 +541,7 @@ class AccountDeletionService {
     if (userId != null && !await _purgeConsent(userId)) {
       throw StateError('consent history purge was not confirmed');
     }
+    await _eraseLeftoverFiles(documentsDir);
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);
   });
@@ -547,11 +570,7 @@ class AccountDeletionService {
     if (userId != null) await _deleteSyncKeys(userId);
     return SecureWipeService.wipeAllData(
       documentsDir: documentsDir,
-      tempDir:
-          _tempDirOverride ??
-          (documentsDir == null
-              ? null
-              : Directory(p.join(documentsDir.path, 'cache'))),
+      tempDir: _tempDirFor(documentsDir),
       supportDir: _supportDirOverride ?? documentsDir,
     );
   }

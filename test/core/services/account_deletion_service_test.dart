@@ -933,6 +933,62 @@ void main() {
     });
   });
 
+  group('files outside the owner-scoped stores (two accounts, one phone)', () {
+    const setAside = 'lifeos_yana_2026-12-01';
+    late List<File> leftovers;
+    late File unlisted;
+
+    File seed(String path) => File(path)
+      ..createSync(recursive: true)
+      ..writeAsStringSync('synthetic');
+
+    setUp(() {
+      final cache = '${tempDir.path}/wipe_cache';
+      leftovers = [
+        seed('${dbDir.path}/$setAside/lifeos_encrypted.sqlite'),
+        seed('${tempDir.path}/$setAside/app_meta.hive'),
+        seed('$cache/share/lifeos-health-report.pdf'),
+        seed('$cache/share_plus/lifeos-veri-2026-12-01.zip'),
+        seed('$cache/zreport_1.m4a'),
+      ];
+      unlisted = seed('$cache/WebView/state');
+    });
+
+    test('owner purge removes them; the other account keeps every '
+        'record', () async {
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(leftovers.where((f) => f.existsSync()), isEmpty);
+      expect(unlisted.existsSync(), isTrue);
+      expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
+    });
+
+    test('account deletion removes them', () async {
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.deleteAccountAndWipe(documentsDir: dbDir),
+      );
+      expect(run.outcome, isA<AccountDeletionReceipt>());
+      expect(leftovers.where((f) => f.existsSync()), isEmpty);
+      await expectDeviceWiped(run);
+    });
+
+    test('a pending transfer restore keeps its way back and the purge is '
+        'not reported as done', () async {
+      final marker = seed('${tempDir.path}/tasima_geri_yukleme.json');
+      final run = await runAccountOperation(
+        operation: (service) =>
+            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
+      );
+      expect(run.outcome, isNot(isA<LocalWipeReceipt>()));
+      expect(marker.existsSync(), isTrue);
+      expect(leftovers.take(2).every((f) => f.existsSync()), isTrue);
+    });
+  });
+
   test('local-only purge of the current account erases only it', () async {
     final run = await runAccountOperation(
       operation: (service) =>
