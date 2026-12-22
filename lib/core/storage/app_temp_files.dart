@@ -15,7 +15,8 @@ import 'package:path_provider/path_provider.dart';
 /// - Paylaşım kopyaları ([_isShared]) başka bir uygulama tarafından hâlâ
 ///   okunuyor olabilir: [shareGrace] dolmadan silinmez.
 /// - Seçilen, içe alınan, kaydedilen ve hazırlık dosyaları ([_isScratch])
-///   yalnız onları üreten akışta gerekir: [sweepAtStart] hepsini siler.
+///   yalnız onları üreten akışta gerekir: akış bitince [deleteAfterUse],
+///   en geç sonraki açılışta [sweepAtStart] siler.
 /// - Listede olmayan hiçbir ada dokunulmaz.
 abstract final class AppTempFiles {
   static const Duration shareGrace = Duration(minutes: 30);
@@ -84,8 +85,15 @@ abstract final class AppTempFiles {
 
   /// Açılışta, ekran kullanılabilir olmadan önce çalışır. Önceki oturumun
   /// bitmemiş temizliği de böyle tamamlanır. Hata açılışı durdurmaz.
-  static Future<void> sweepAtStart({DateTime? now}) async {
-    final at = now ?? DateTime.now();
+  static Future<void> sweepAtStart({DateTime? now}) =>
+      _sweep(now ?? DateTime.now(), scratch: true);
+
+  /// Uygulama öne gelince: yalnız süresi dolmuş paylaşım kopyaları. Süren bir
+  /// seçim ya da kayda dokunmaz.
+  static Future<void> sweepShared({DateTime? now}) =>
+      _sweep(now ?? DateTime.now(), scratch: false);
+
+  static Future<void> _sweep(DateTime at, {required bool scratch}) async {
     final List<Directory> roots;
     try {
       roots = await _roots();
@@ -102,10 +110,35 @@ abstract final class AppTempFiles {
           for (final file in files) {
             if (_expired(file, at)) _delete(file);
           }
-        } else if (_isScratch(name, folder: folder)) {
+        } else if (scratch && _isScratch(name, folder: folder)) {
           _delete(entity);
         }
       }
+    }
+  }
+
+  /// Akışı biten seçilmiş/kaydedilmiş dosyayı siler. Dosya geçici köklerin
+  /// altında ve listede değilse (ör. masaüstünde kullanıcının kendi dosyası)
+  /// DOKUNULMAZ. Hata atmaz.
+  static Future<void> deleteAfterUse(String? path) async {
+    if (path == null || path.isEmpty) return;
+    try {
+      final roots = await _roots();
+      final file = File(path);
+      if (!file.existsSync()) return;
+      final real = file.resolveSymbolicLinksSync();
+      for (final root in roots) {
+        if (!root.existsSync()) continue;
+        final base = root.resolveSymbolicLinksSync();
+        if (!p.isWithin(base, real)) continue;
+        final parts = p.split(p.relative(real, from: base));
+        if (_isScratch(parts.first, folder: parts.length > 1)) {
+          File(real).deleteSync();
+        }
+        return;
+      }
+    } catch (_) {
+      // Sonraki açılışta silinir.
     }
   }
 

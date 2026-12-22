@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
@@ -202,6 +205,59 @@ class _DeniedAudio implements AudioCaptureService {
   Future<bool> isRecording() async => false;
 }
 
+class _CachePath extends PathProviderPlatform {
+  _CachePath(this.cache);
+  final Directory cache;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+}
+
+class _FilePhoto extends _FakePhoto {
+  _FilePhoto(this.file);
+  final File file;
+  @override
+  Future<String?> pickFromGallery() async => file.path;
+}
+
+void _temporaryFileTests() {
+  testWidgets('L2-021: ses dosyası kayıt bitince, fotoğraf kopyası ekran '
+      'kapanınca silinir', (tester) async {
+    _useTallView(tester);
+    final previous = PathProviderPlatform.instance;
+    final cache = Directory.systemTemp.createTempSync('lifeos_zreport_');
+    PathProviderPlatform.instance = _CachePath(cache);
+    addTearDown(() {
+      PathProviderPlatform.instance = previous;
+      cache.deleteSync(recursive: true);
+    });
+    final audio = File('${cache.path}/zreport_1.m4a')..writeAsStringSync('x');
+    final photo = File('${cache.path}/scaled_a.jpg')..writeAsStringSync('x');
+    await tester.pumpWidget(
+      _harness(
+        repo: InMemoryBrainRepository(),
+        index: InMemorySemanticIndex(),
+        extractor: _Extractor(),
+        audio: _FakeAudio(stopPath: audio.path),
+        photo: _FilePhoto(photo),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı başlat'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(audio.existsSync(), isTrue);
+    await tester.tap(find.widgetWithText(LifeButton, 'Kaydı durdur'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(audio.existsSync(), isFalse);
+
+    await tester.tap(find.widgetWithText(LifeButton, 'Galeriden seç'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(photo.existsSync(), isTrue, reason: 'ekranda gösteriliyor');
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(photo.existsSync(), isFalse);
+  });
+}
+
 void _micDeniedTests() {
   testWidgets('LIFE-UX-06: izin reddi → kayıt yok, ret mesajı + Ayarları aç', (
     tester,
@@ -371,6 +427,7 @@ void _photoTests() {
 void main() {
   _photoTests();
   _micDeniedTests();
+  _temporaryFileTests();
 
   testWidgets('ekran exception\'sız render olur ve 3 bölüm görünür', (
     tester,

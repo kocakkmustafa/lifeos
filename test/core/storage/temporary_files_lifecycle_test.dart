@@ -20,6 +20,7 @@ import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
@@ -294,6 +295,83 @@ void main() {
     expect(AppTempFiles.iosTmp(Directory('${root.path}/cache')), isNull);
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     expect(AppTempFiles.iosTmp(cache), isNull);
+  });
+
+  test('biten geri yükleme yana alınan klasörlere bitiş kaydı yazar; '
+      'bırakılan geri yükleme yazmaz', () async {
+    layout(TargetPlatform.android);
+    final result = await restoreOverLocalBoxes();
+    for (final dir in [result.yanaDocuments!, result.yanaSupport!]) {
+      expect(
+        File(p.join(dir.path, SetAsideFolders.completedName)).existsSync(),
+        isTrue,
+      );
+    }
+
+    final yana = Directory(p.join(support.path, 'lifeos_yana_2026-01-01'))
+      ..createSync();
+    File(
+      p.join(support.path, SetAsideFolders.restoreMarkerName),
+    ).writeAsStringSync(
+      jsonEncode({
+        'state': 'placing',
+        'staging': 'tasima_hazirlik_1',
+        'yana': 'lifeos_yana_2026-01-01',
+        'createdAt': '2026-01-01T00:00:00Z',
+      }),
+    );
+    await TransferRestoreService(
+      documentsDir: documents,
+      supportDir: support,
+      keyStore: _Keys(secure),
+      live: _Live(),
+      afterKeysWritten: () {},
+    ).abandonPending();
+    expect(yana.listSync(), isEmpty);
+  });
+
+  test(
+    'kullanım bitince yalnız listedeki seçim/kayıt dosyası silinir',
+    () async {
+      for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+        layout(platform);
+        final used = [
+          old(cache, 'zreport_1.m4a'),
+          if (platform == TargetPlatform.iOS) ...[
+            old(tmp, 'com.example.app-Inbox/ekstre.csv'),
+            old(tmp, 'image_picker_0F1E.jpg'),
+          ] else
+            old(cache, '1b4e28ba-2fa1-31d2-883f-0016d3cca427/ekstre.csv'),
+        ];
+        final kept = [
+          old(
+            documents,
+            'ekstre.csv',
+          ), // masaüstünde kullanıcının kendi dosyası
+          old(cache, 'share/lifeos-health-report.pdf'),
+          old(cache, 'lifeos_migration_journal.jsonl'),
+        ];
+        for (final f in [...used, ...kept]) {
+          await AppTempFiles.deleteAfterUse(f.path);
+        }
+        await AppTempFiles.deleteAfterUse(null);
+        await AppTempFiles.deleteAfterUse(p.join(cache.path, 'yok.m4a'));
+        expect(used.where((f) => f.existsSync()), isEmpty);
+        expect(kept.every((f) => f.existsSync()), isTrue);
+      }
+    },
+  );
+
+  test('öne gelince yalnız süresi dolmuş paylaşım kopyası silinir; süren '
+      'kayıt ve seçim kalır', () async {
+    layout(TargetPlatform.android);
+    final shared = old(cache, 'share/lifeos-health-report.pdf');
+    final recording = old(cache, 'zreport_1.m4a');
+    final picked = old(cache, 'scaled_foto.jpg');
+    await AppTempFiles.sweepShared();
+    expect(shared.existsSync(), isFalse);
+    expect(recording.existsSync(), isTrue);
+    expect(picked.existsSync(), isTrue);
   });
 
   group('sonraki açılış', () {

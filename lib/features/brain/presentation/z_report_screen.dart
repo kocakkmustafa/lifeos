@@ -1,5 +1,6 @@
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 
@@ -230,6 +231,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
       unawaited(_stopAudioBestEffort(lease));
     }
     if (_result != null) _reviewOwner?.discardZReport(_result!);
+    for (final path in _photoPaths) {
+      unawaited(AppTempFiles.deleteAfterUse(path));
+    }
     _transcriptCtrl.dispose();
     unawaited(_sttFallback.dispose());
     super.dispose();
@@ -250,6 +254,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   Future<String?> _performOwnedAudioStop(_ZReportAudioLease lease) async {
     final path = await lease.audio.stop();
+    // Metni platform konuşma tanıması verir; ses dosyasını kimse okumaz.
+    unawaited(AppTempFiles.deleteAfterUse(path));
     if (identical(_audioOwners[lease.audio], lease)) {
       _audioOwners[lease.audio] = null;
     }
@@ -389,7 +395,11 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
   }
 
   void _removePhoto(int index) {
+    final path = _photoPaths[index];
     setState(() => _photoPaths.removeAt(index));
+    if (!_photoPaths.contains(path)) {
+      unawaited(AppTempFiles.deleteAfterUse(path));
+    }
   }
 
   // ── Günü işle ──────────────────────────────────────────────────────

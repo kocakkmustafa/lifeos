@@ -1016,9 +1016,10 @@ class TransferRestoreService {
     }
     _deleteDir(Directory(p.join(supportDir.path, marker.staging)));
     _sweepStaleStaging(keep: null);
-    if (_marker.existsSync()) _marker.deleteSync();
     final yanaDocs = Directory(p.join(documentsDir.path, marker.yana));
     final yanaSup = Directory(p.join(supportDir.path, marker.yana));
+    SetAsideFolders.markCompleted([yanaDocs, yanaSup], _now());
+    if (_marker.existsSync()) _marker.deleteSync();
     return TransferRestoreResult(
       setAside: moved,
       yanaDocuments: yanaDocs.existsSync() ? yanaDocs : null,
