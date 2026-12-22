@@ -9,9 +9,11 @@
 --
 -- The platform's own schemas (auth, storage, cron ...) hold objects that change
 -- with its version, so they are not listed one by one. Read there: every policy,
--- bucket and job, client rights on auth, and each function, view or trigger that
--- reaches our tables or functions. A detour around that (a function that builds
--- our table's name from pieces) is out of sight, and so are function bodies.
+-- bucket and job; everything in graphql_public; client rights on the tables of
+-- auth, vault, cron, net and supabase_functions; owner-rights functions in auth;
+-- and each function, view or trigger that reaches our tables or functions.
+-- Not read: tables added to the other platform schemas, a name that a function
+-- builds from pieces, and what the listed functions do.
 --
 -- Not repeated here, because it is proven elsewhere:
 --   rls_contract.sql                  one account against the rows of another, blind and forged writes
@@ -243,7 +245,9 @@ SELECT 'schema ' || o.nspname || coalesce(string_agg(' ' || r.role || '=' || x.p
   FROM _ours o CROSS JOIN _roles r
  CROSS JOIN LATERAL (SELECT nullif(
          CASE WHEN has_schema_privilege(r.role, o.oid, 'USAGE') THEN 'U' ELSE '' END
-      || CASE WHEN has_schema_privilege(r.role, o.oid, 'CREATE') THEN 'C' ELSE '' END, '') AS p) x
+      || CASE WHEN has_schema_privilege(r.role, o.oid, 'USAGE WITH GRANT OPTION') THEN '*' ELSE '' END
+      || CASE WHEN has_schema_privilege(r.role, o.oid, 'CREATE') THEN 'C' ELSE '' END
+      || CASE WHEN has_schema_privilege(r.role, o.oid, 'CREATE WITH GRANT OPTION') THEN '*' ELSE '' END, '') AS p) x
  GROUP BY o.nspname;
 
 CREATE TEMP TABLE _relations ON COMMIT DROP AS
@@ -333,13 +337,24 @@ INSERT INTO _actual
 SELECT format('rule %s on %s', w.rulename, t.name)
   FROM _relations t JOIN pg_catalog.pg_rewrite w ON w.ev_class = t.oid AND w.rulename <> '_RETURN';
 
--- Functions and views of ours in a schema of the platform: graphql_public, for
--- one, is open to the API like public.
+-- Functions, views and tables of ours in a schema of the platform. graphql_public
+-- is open to the API like public, so there everything counts except the one
+-- function the platform keeps in it. Elsewhere a function counts when it names
+-- something of ours with its schema, or without it and with its owner's rights.
 INSERT INTO _actual
 SELECT format('platform function %s%s', p.oid::regprocedure, CASE WHEN p.prosecdef THEN ' owner-rights' ELSE '' END)
   FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
  WHERE n.nspname IN (SELECT name FROM _platform) AND n.nspname <> 'information_schema'
    AND (p.prosrc ~* '\m(public|mcp_private|ai_gateway_private)"?\s*\.'
+        OR (n.nspname = 'graphql_public' AND (p.prosecdef OR p.proname <> 'graphql'))
+        OR (p.prosecdef
+            AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
+                             WHERE d.classid = 'pg_catalog.pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')
+            AND (n.nspname = 'auth' OR p.prosrc ~* '\mauth"?\s*\.\s*"?users\M'
+                 OR EXISTS (SELECT 1 FROM pg_catalog.pg_class c
+                             WHERE c.oid IN (SELECT oid FROM _relations) AND p.prosrc ~* ('\m' || c.relname || '\M'))
+                 OR EXISTS (SELECT 1 FROM pg_catalog.pg_proc f
+                             WHERE f.oid IN (SELECT oid FROM _functions) AND p.prosrc ~* ('\m' || f.proname || '\M'))))
         OR EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = 'pg_catalog.pg_proc'::regclass
                       AND d.objid = p.oid AND (d.refobjid IN (SELECT oid FROM _relations) OR d.refobjid IN (SELECT oid FROM _functions))))
 UNION
@@ -349,13 +364,24 @@ SELECT format('platform view %s', w.ev_class::regclass)
  WHERE (d.refobjid IN (SELECT oid FROM _relations) OR d.refobjid IN (SELECT oid FROM _functions))
    AND w.ev_class NOT IN (SELECT oid FROM _relations)
 UNION
-SELECT format('platform table auth.%I %s=%s', c.relname, CASE a.grantee WHEN 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END,
+SELECT format('platform table %I.%I', n.nspname, c.relname)
+  FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+ WHERE n.nspname = 'graphql_public' AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+UNION
+SELECT format('platform table %I.%I %s=%s', n.nspname, c.relname, CASE a.grantee WHEN 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END,
               a.privilege_type)
   FROM pg_catalog.pg_class c
+  JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
   LEFT JOIN pg_catalog.pg_attribute k ON k.attrelid = c.oid AND k.attacl IS NOT NULL
  CROSS JOIN LATERAL (SELECT * FROM aclexplode(c.relacl) UNION ALL SELECT * FROM aclexplode(k.attacl)) a
- WHERE c.relnamespace = 'auth'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm')
-   AND (a.grantee = 0 OR a.grantee IN ('anon'::regrole, 'authenticated'::regrole));
+ WHERE n.nspname IN ('auth', 'vault', 'cron', 'net', 'supabase_functions') AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
+   -- The platform opens these itself: two tables by name, and what the
+   -- extensions pg_cron and pg_net give to PUBLIC on their own tables.
+   AND NOT (n.nspname = 'supabase_functions' AND c.relname IN ('hooks', 'migrations'))
+   AND (a.grantee IN ('anon'::regrole, 'authenticated'::regrole)
+        OR (a.grantee = 0 AND NOT (n.nspname IN ('cron', 'net') AND EXISTS (
+              SELECT 1 FROM pg_catalog.pg_depend d
+               WHERE d.classid = 'pg_catalog.pg_class'::regclass AND d.objid = c.oid AND d.deptype = 'e'))));
 
 -- An extension in a schema of ours puts its functions behind the API.
 INSERT INTO _actual
@@ -366,13 +392,26 @@ INSERT INTO _actual
 SELECT format('publication %s sends %I.%I', p.pubname, p.schemaname, p.tablename)
   FROM pg_catalog.pg_publication_tables p WHERE p.schemaname IN (SELECT nspname FROM _ours);
 
--- What a role may do beside its rights on objects.
+-- The platform's own roles.
+CREATE TEMP TABLE _platform_roles ON COMMIT DROP AS
+SELECT oid FROM pg_catalog.pg_roles
+ WHERE rolname IN ('postgres', 'authenticator', 'dashboard_user', 'pgbouncer', 'pgtle_admin')
+    OR rolname LIKE 'supabase\_%' OR rolname LIKE 'pgsodium\_%' OR rolname LIKE 'pg\_%'
+    OR rolname LIKE 'cli\_login\_%' OR oid = 10; -- 10: whoever set up the server
+
+-- What a role may do beside its rights on objects: the three always, any
+-- other one that is not the platform's as soon as it has such a power.
 INSERT INTO _actual
-SELECT format('role %s%s%s%s%s%s', r.rolname, CASE WHEN r.rolsuper THEN ' SUPERUSER' ELSE '' END,
+SELECT format('role %s%s%s%s%s%s%s%s', r.rolname, CASE WHEN r.rolsuper THEN ' SUPERUSER' ELSE '' END,
+              CASE WHEN r.rolcanlogin THEN ' LOGIN' ELSE '' END, CASE WHEN r.rolreplication THEN ' REPLICATION' ELSE '' END,
               CASE WHEN r.rolbypassrls THEN ' BYPASSRLS' ELSE '' END, CASE WHEN r.rolcreaterole THEN ' CREATEROLE' ELSE '' END,
               CASE WHEN r.rolcreatedb THEN ' CREATEDB' ELSE '' END,
               CASE WHEN has_database_privilege(r.oid, current_database(), 'CREATE') THEN ' CREATE-SCHEMA' ELSE '' END)
-  FROM pg_catalog.pg_roles r WHERE r.rolname IN (SELECT role FROM _roles);
+  FROM pg_catalog.pg_roles r
+ WHERE r.rolname IN (SELECT role FROM _roles)
+    OR (r.oid NOT IN (SELECT oid FROM _platform_roles)
+        AND (r.rolsuper OR r.rolreplication OR r.rolbypassrls OR r.rolcreaterole OR r.rolcreatedb
+             OR has_database_privilege(r.oid, current_database(), 'CREATE')));
 
 -- A right for any other role than the three above.
 INSERT INTO _actual
@@ -399,11 +438,7 @@ SELECT format('default %s %s=%s', CASE d.defaclobjtype WHEN 'r' THEN 'tables' EL
 INSERT INTO _actual
 SELECT format('member %s of %s', m.member::regrole, m.roleid::regrole)
   FROM pg_catalog.pg_auth_members m
- WHERE m.member IN ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole)
-    OR (m.roleid IN ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole)
-        -- The platform's own roles, which switch to the three.
-        AND pg_get_userbyid(m.member) NOT IN ('postgres', 'authenticator', 'dashboard_user')
-        AND pg_get_userbyid(m.member) NOT LIKE 'supabase\_%');
+ WHERE m.member NOT IN (SELECT oid FROM _platform_roles);
 
 DO $files_and_jobs$
 BEGIN
