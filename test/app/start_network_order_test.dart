@@ -102,6 +102,8 @@ String _expiredSession() {
 
 void main() {
   final binding = LiveTestWidgetsFlutterBinding.ensureInitialized();
+  // Uygulama kendi karelerini çizer (gerçek zaman).
+  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   final messenger = binding.defaultBinaryMessenger;
   const secureChannel = MethodChannel(
     'plugins.it_nomads.com/flutter_secure_storage',
@@ -137,6 +139,7 @@ void main() {
       if (clock.elapsed > const Duration(seconds: 90)) {
         fail('beklenen: $what; olaylar: $events');
       }
+      binding.scheduleFrame();
       await Future<void>.delayed(const Duration(milliseconds: 50));
     }
   }

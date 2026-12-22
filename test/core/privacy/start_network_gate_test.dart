@@ -33,15 +33,20 @@ void main() {
     await dir.delete(recursive: true);
   });
 
-  for (final box in ['secure_settings', 'app_meta']) {
+  // Kutular üretimdeki türleriyle istenir; başka türle istemek hata verir.
+  final boxes = <String, BoxBase<dynamic> Function()>{
+    'secure_settings': () => Hive.box<dynamic>('secure_settings'),
+    'app_meta': () => Hive.box<Map>('app_meta'),
+  };
+  for (final MapEntry(key: box, value: find) in boxes.entries) {
     test('$box kapalı: kapı kapalı kalır', () async {
-      await Hive.box<dynamic>(box).close();
+      await find().close();
       expect(StartNetworkGate.openAfterRead(), isFalse);
       expect(StartNetworkGate.isOpen, isFalse);
     });
 
     test('$box kapalı ve dosyası da yok: yine kapalı', () async {
-      await Hive.box<dynamic>(box).deleteFromDisk();
+      await find().deleteFromDisk();
       expect(StartNetworkGate.openAfterRead(), isFalse);
     });
   }
