@@ -88,11 +88,16 @@ Deno.test("REQUIRED_ENV has every function, and each required name is read by it
   );
   for (const { fn, names } of cases) {
     const code = (await sources(fn)).map((s) => s.text).join("\n");
+    const gates = [...code.matchAll(/\bclosedWhenIncomplete\(\s*"([^"]+)"/g)];
+    assert(
+      gates.length > 0 && gates.every((gate) => gate[1] === fn),
+      `${fn} asks for the environment of ${gates.map((gate) => gate[1])}`,
+    );
     for (const name of names) {
       const reads = [
         ...code.matchAll(
           new RegExp(
-            `Deno\\.env\\.get\\(\\s*"${name}",?\\s*\\)(\\s*\\?\\?\\s*(\\S+?)[;,\\s)])?`,
+            `Deno\\.env\\.get\\(\\s*"${name}",?\\s*\\)(\\s*(?:\\?\\?|\\|\\|)\\s*(\\S+?)[;,\\s)])?`,
             "g",
           ),
         ),
@@ -110,7 +115,7 @@ Deno.test("REQUIRED_ENV has every function, and each required name is read by it
 
 // What would take a whole body into memory before its size is known.
 const wholeBody =
-  /\b(?:req|request)\s*(?:\.clone\(\)\s*)?\.\s*(?:(?:json|text|arrayBuffer|bytes|blob|formData)\s*\(|body\b(?!\s*\?\.\s*(?:getReader|cancel)\())/;
+  /\bnew\s+(?:Request|Response)\s*\(\s*(?:req|request)\s*[,)]|\{[^{}]*\bbody\b[^{}]*\}\s*=\s*(?:req|request)\b|\b(?:req|request)\s*(?:\.clone\(\)\s*)?\.\s*(?:(?:json|text|arrayBuffer|bytes|blob|formData)\s*\(|body\b(?!\s*\?\.\s*(?:getReader|cancel)\())/;
 
 Deno.test("no function reads a request body except through a capped reader", async () => {
   for (const fn of Object.keys(REQUIRED_ENV)) {
@@ -127,6 +132,8 @@ Deno.test("no function reads a request body except through a capped reader", asy
     wholeBody.test("await req.json()") &&
       wholeBody.test("request.clone().text()") &&
       wholeBody.test("await new Response(req.body).text()") &&
+      wholeBody.test("await new Request(req).text()") &&
+      wholeBody.test("const { body } = req;") &&
       !wholeBody.test("await req.body?.cancel()") &&
       !wholeBody.test("await res.json()"),
     "the pattern itself",
