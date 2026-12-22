@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -15,6 +16,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/storage/private_preferences_erasure.dart';
 
@@ -83,6 +85,12 @@ class SecureWipeService {
         // siliniyor); kuyruktaki eski hesap geçişleri düşer.
         AccountSwitchBarrier.switchTo(null, force: true);
         await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+        // Folders of a transfer restore, including its resume marker.
+        await SetAsideFolders.eraseAll(
+          documentsDir:
+              documentsDir ?? await getApplicationDocumentsDirectory(),
+          supportDir: supportDir ?? await getApplicationSupportDirectory(),
+        );
         // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
         // why this list lives in one shared place).
         final deleted = await DatabaseFileWipe.deleteAll(
@@ -115,14 +123,10 @@ class SecureWipeService {
         SecureSettingsConsentStore.forgetPendingAfterErasure();
 
         // 3. Clear Caches
-        final cacheDir = tempDir ?? await getTemporaryDirectory();
-        if (await cacheDir.exists()) {
-          await cacheDir.delete(recursive: true);
-          // The running app (account deletion) keeps using this folder: an
-          // OS-provided cache root (iOS Library/Caches) is not recreated for it.
-          await cacheDir.create(recursive: true);
-          debugPrint('[Wipe] Cleared temporary cache.');
-        }
+        // The folders stay: the running app (account deletion) keeps using
+        // them, and an OS-provided root is not recreated for it.
+        await AppTempFiles.eraseAll(cacheDir: tempDir);
+        debugPrint('[Wipe] Cleared temporary folders.');
 
         // 4. Mark as completed
         await FailureJournal.setWipeState('completed');

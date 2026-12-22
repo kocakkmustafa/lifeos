@@ -13,6 +13,7 @@ import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
@@ -65,6 +66,10 @@ abstract final class BootPreparation {
     // kapısından SONRA, görünüm/dil okumasından ÖNCE çağrılır (main'deki sıra).
     void Function()? onConsentReadable,
   }) async {
+    // L2-021: önceki oturumdan kalan geçici dosyalar, ekran kullanılabilir
+    // olmadan önce (yeni bir seçim ya da kayıt henüz yok). Hata atmaz.
+    await AppTempFiles.sweepAtStart();
+
     // LIFE-142 PR3: yarım kalmış bir taşıma geri yüklemesi, HİÇBİR veri
     // açılmadan önce sürdürülür; başarısızsa normal açılış yapılmaz.
     final gate = await transferGate();
