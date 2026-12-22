@@ -254,7 +254,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   Future<String?> _performOwnedAudioStop(_ZReportAudioLease lease) async {
     final path = await lease.audio.stop();
-    // Metni platform konuşma tanıması verir; ses dosyasını kimse okumaz.
+    // Metni platform konuşma tanıması verir; ses dosyası kayıt bitince silinir.
     unawaited(AppTempFiles.deleteAfterUse(path));
     if (identical(_audioOwners[lease.audio], lease)) {
       _audioOwners[lease.audio] = null;
