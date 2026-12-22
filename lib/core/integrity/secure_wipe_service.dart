@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -85,12 +84,8 @@ class SecureWipeService {
         // siliniyor); kuyruktaki eski hesap geçişleri düşer.
         AccountSwitchBarrier.switchTo(null, force: true);
         await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
-        // Folders of a transfer restore, including its resume marker.
-        await SetAsideFolders.eraseAll(
-          documentsDir:
-              documentsDir ?? await getApplicationDocumentsDirectory(),
-          supportDir: supportDir ?? await getApplicationSupportDirectory(),
-        );
+        // A half-done transfer restore must not resume; its folders go last.
+        await SetAsideFolders.dropRestoreMarker(supportDir: supportDir);
         // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
         // why this list lives in one shared place).
         final deleted = await DatabaseFileWipe.deleteAll(
@@ -122,11 +117,14 @@ class SecureWipeService {
         // izin yazımı onları temiz depoya geri yazardı.
         SecureSettingsConsentStore.forgetPendingAfterErasure();
 
-        // 3. Clear Caches
-        // The folders stay: the running app (account deletion) keeps using
-        // them, and an OS-provided root is not recreated for it.
+        // 3. Temporary files and set-aside folders, after the live data. An
+        // entry that cannot be deleted never fails the wipe: these steps
+        // remember it and every start tries again.
         await AppTempFiles.eraseAll(cacheDir: tempDir);
-        debugPrint('[Wipe] Cleared temporary folders.');
+        await SetAsideFolders.eraseAll(
+          documentsDir: documentsDir,
+          supportDir: supportDir,
+        );
 
         // 4. Mark as completed
         await FailureJournal.setWipeState('completed');

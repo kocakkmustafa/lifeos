@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Uygulamanın ve eklentilerinin geçici klasörlere yazdığı dosyaların TEK
 /// listesi ve temizliği (L2-021).
@@ -20,6 +21,10 @@ import 'package:path_provider/path_provider.dart';
 /// - Listede olmayan hiçbir ada dokunulmaz.
 abstract final class AppTempFiles {
   static const Duration shareGrace = Duration(minutes: 30);
+
+  /// Bir silme işleminden artan listedeki dosyalar için o anın zamanı. Bundan
+  /// eski paylaşım kopyaları açılışta süre beklenmeden yeniden denenir.
+  static const String _eraseBeforeKey = 'lifeos_temp_erase_before_ms';
 
   /// Android'de share_plus ve printing paylaşım kopyalarını buraya yazar.
   static const Set<String> _sharedFolders = {'share_plus', 'share'};
@@ -83,23 +88,30 @@ abstract final class AppTempFiles {
     return [cache, ?iosTmp(cache)];
   }
 
-  /// Açılışta, ekran kullanılabilir olmadan önce çalışır. Önceki oturumun
-  /// bitmemiş temizliği de böyle tamamlanır. Hata açılışı durdurmaz.
+  /// Açılışta, ekran kullanılabilir olmadan önce çalışır. Önceki oturumun ya
+  /// da silmenin bitmemiş temizliği de böyle sürer. Hata açılışı durdurmaz.
   static Future<void> sweepAtStart({DateTime? now}) =>
       _sweep(now ?? DateTime.now(), scratch: true);
 
-  /// Uygulama öne gelince: yalnız süresi dolmuş paylaşım kopyaları. Süren bir
-  /// seçim ya da kayda dokunmaz.
+  /// Uygulama öne gelince: yalnız paylaşım kopyaları (süre kuralı aynı). Süren
+  /// bir seçim ya da kayda dokunmaz.
   static Future<void> sweepShared({DateTime? now}) =>
       _sweep(now ?? DateTime.now(), scratch: false);
 
   static Future<void> _sweep(DateTime at, {required bool scratch}) async {
     final List<Directory> roots;
+    DateTime? eraseBefore;
     try {
       roots = await _roots();
     } catch (_) {
       return; // Yol sağlayıcı yok; sonraki açılışta yeniden denenir.
     }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final ms = prefs.getInt(_eraseBeforeKey);
+      if (ms != null) eraseBefore = DateTime.fromMillisecondsSinceEpoch(ms);
+    } catch (_) {}
+    var clean = true;
     for (final root in roots) {
       for (final entity in _children(root)) {
         final name = p.basename(entity.path);
@@ -108,13 +120,14 @@ abstract final class AppTempFiles {
           // Klasör yerinde kalır: eklenti o sırada içine yazıyor olabilir.
           final files = folder ? _children(entity) : [entity];
           for (final file in files) {
-            if (_expired(file, at)) _delete(file);
+            if (_expired(file, at, eraseBefore)) clean &= _delete(file);
           }
         } else if (scratch && _isScratch(name, folder: folder)) {
-          _delete(entity);
+          clean &= _delete(entity);
         }
       }
     }
+    if (scratch && eraseBefore != null && clean) await _rememberErase(null);
   }
 
   /// Akışı biten seçilmiş/kaydedilmiş dosyayı siler. Dosya geçici köklerin
@@ -142,15 +155,16 @@ abstract final class AppTempFiles {
     }
   }
 
-  /// Tam silme: geçici köklerin içindeki HER ŞEY silinir, klasörlerin kendisi
-  /// kalır (çalışan uygulama kullanmayı sürdürür). Silinemeyen varsa öbürleri
-  /// yine denenir, sonra hata atılır: silme "tamam" sayılmaz.
+  /// Tam silme: geçici köklerin içindeki HER ŞEY denenir, klasörlerin kendisi
+  /// kalır (çalışan uygulama kullanmayı sürdürür). Hata ATMAZ: geçici bir
+  /// dosya, kayıtlı verisi silinmiş uygulamayı kilitlememeli. Listedeki
+  /// artıklar açılışta yeniden denenir; yabancı girdiler sistemindir.
   static Future<void> eraseAll({Directory? cacheDir}) =>
       _erase(cacheDir, (_, {required folder}) => true);
 
-  /// Hesap silme (öbür hesapların verisi kalır): yalnız listedeki dosyalar,
-  /// süre beklenmeden. Bir geçici dosyanın hangi hesaba ait olduğu bilinmez;
-  /// kayıtlı veri değil, yeniden üretilebilir kopyalardır. Hata kuralı aynı.
+  /// Hesap silme: yalnız listedeki dosyalar, süre beklenmeden. Dosyanın hangi
+  /// hesaba ait olduğu bilinmez; hiçbiri uygulamanın kayıtlı verisi değildir
+  /// (fotoğraf ve ses kopyası yalnız onu üreten ekranda kullanılır).
   static Future<void> eraseListed({Directory? cacheDir}) => _erase(
     cacheDir,
     (name, {required folder}) =>
@@ -161,30 +175,42 @@ abstract final class AppTempFiles {
     Directory? cacheDir,
     bool Function(String name, {required bool folder}) selects,
   ) async {
-    final cache = cacheDir ?? await getTemporaryDirectory();
-    final tmp = iosTmp(cache);
-    if (Platform.isIOS && tmp == null) {
-      throw StateError('Temporary folder could not be located');
-    }
-    Object? failure;
-    for (final root in [cache, ?tmp]) {
-      if (!await root.exists()) continue;
-      for (final entity in await root.list(followLinks: false).toList()) {
-        if (!selects(p.basename(entity.path), folder: entity is Directory)) {
-          continue;
-        }
-        try {
-          await entity.delete(recursive: true);
-        } on FileSystemException catch (error) {
-          // Sistem aynı anda silmiş olabilir: ölçü, dosyanın hâlâ durması.
-          if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
-              FileSystemEntityType.notFound) {
-            failure ??= error;
+    var listedLeft = 0;
+    var foreignLeft = 0;
+    try {
+      final cache = cacheDir ?? await getTemporaryDirectory();
+      for (final root in [cache, ?iosTmp(cache)]) {
+        for (final entity in _children(root)) {
+          final name = p.basename(entity.path);
+          final folder = entity is Directory;
+          if (!selects(name, folder: folder) || _delete(entity)) continue;
+          if (_isShared(name, folder: folder) ||
+              _isScratch(name, folder: folder)) {
+            listedLeft++;
+          } else {
+            foreignLeft++;
           }
         }
       }
+    } catch (_) {
+      listedLeft++; // Kök okunamadı: açılışta yeniden bakılır.
     }
-    if (failure != null) throw failure;
+    if (listedLeft + foreignLeft == 0) return;
+    debugPrint('[Wipe] Temporary entries left: $listedLeft + $foreignLeft');
+    if (listedLeft > 0) await _rememberErase(DateTime.now());
+  }
+
+  static Future<void> _rememberErase(DateTime? before) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (before == null) {
+        await prefs.remove(_eraseBeforeKey);
+      } else {
+        await prefs.setInt(_eraseBeforeKey, before.millisecondsSinceEpoch);
+      }
+    } catch (_) {
+      // Süre dolunca olağan açılış temizliği yine siler.
+    }
   }
 
   static List<FileSystemEntity> _children(Directory dir) {
@@ -195,20 +221,32 @@ abstract final class AppTempFiles {
     }
   }
 
-  /// İleri kalmış saat de "eski" sayılır; yoksa dosya hiç silinmezdi.
-  static bool _expired(FileSystemEntity entity, DateTime now) {
+  /// Saat geri alınmışsa dosya "gelecekte" görünür: küçük kayma taze sayılır,
+  /// bir günden uzağı eski sayılır.
+  static bool _expired(
+    FileSystemEntity entity,
+    DateTime now,
+    DateTime? eraseBefore,
+  ) {
     try {
-      return now.difference(entity.statSync().modified).abs() >= shareGrace;
+      final modified = entity.statSync().modified;
+      if (eraseBefore != null && !modified.isAfter(eraseBefore)) return true;
+      final age = now.difference(modified);
+      return age >= shareGrace || age <= const Duration(days: -1);
     } catch (_) {
       return false;
     }
   }
 
-  static void _delete(FileSystemEntity entity) {
+  /// Silindi mi (ya da zaten yok mu)?
+  static bool _delete(FileSystemEntity entity) {
     try {
       entity.deleteSync(recursive: true);
+      return true;
     } catch (_) {
-      // Sonraki açılışta yeniden denenir.
+      // Sistem aynı anda silmiş olabilir: ölçü, girdinin hâlâ durması.
+      return FileSystemEntity.typeSync(entity.path, followLinks: false) ==
+          FileSystemEntityType.notFound;
     }
   }
 }

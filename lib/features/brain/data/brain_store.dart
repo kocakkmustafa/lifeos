@@ -175,6 +175,14 @@ final class BrainStore {
     );
   }
 
+  /// Is any stored cell stamped with an owner other than [ownerRef]?
+  /// Unstamped legacy cells have no owner and do not count.
+  Future<bool> hasOtherOwners(String ownerRef) async =>
+      (await _repository.queryCells()).any((cell) {
+        final stamp = BrainCellOwnership.stampOf(cell);
+        return stamp != null && stamp != ownerRef;
+      });
+
   Future<int> _purge(
     String ownerRef,
     bool Function(Cell) owned, {

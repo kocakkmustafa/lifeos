@@ -33,7 +33,7 @@ const Map<String, Set<String>> _callSites = {
   },
   r'\bgetApplicationCacheDirectory\b|\bgetExternal\w*Director|\bgetDownloadsDirectory\b':
       {},
-  r'\bPrinting\.': {
+  r'\bPrinting\.sharePdf\(': {
     'lib/features/settings/settings_screen.dart',
     'lib/features/export/presentation/export_providers.dart',
   },
@@ -53,6 +53,12 @@ const Map<String, Set<String>> _callSites = {
     'lib/features/brain/integrations/record_audio_capture_service.dart',
   },
   r'\brenderFlutterWidget\b': {},
+  // Bilinen eklentilerin, yazdığı ad henüz listede OLMAYAN öbür işlevleri.
+  r'\bPrinting\.(?!sharePdf\()': {},
+  r'\.pick(Video|MultiVideo|MultiImage|Media|MultipleMedia)\(': {},
+  r'\bretrieveLostData\(': {},
+  r'\bXFile\.fromData\(': {},
+  r'\bstartStream\(': {},
 };
 
 /// Eklenti (ya da uygulama kodu) → geçici köke göre yazdığı yol örnekleri.

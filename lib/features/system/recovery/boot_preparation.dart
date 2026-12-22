@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
 
@@ -69,6 +70,7 @@ abstract final class BootPreparation {
     // L2-021: önceki oturumdan kalan geçici dosyalar, ekran kullanılabilir
     // olmadan önce (yeni bir seçim ya da kayıt henüz yok). Hata atmaz.
     await AppTempFiles.sweepAtStart();
+    await SetAsideFolders.sweepAtStart();
 
     // LIFE-142 PR3: yarım kalmış bir taşıma geri yüklemesi, HİÇBİR veri
     // açılmadan önce sürdürülür; başarısızsa normal açılış yapılmaz.
