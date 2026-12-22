@@ -70,6 +70,7 @@ class BrainReviewBatch {
     required List<Cell> cells,
     List<Edge> edges = const [],
     Map<String, List<double>> vectors = const {},
+    this.sees,
   }) : cells = List.unmodifiable(
          cells.map(
            (c) => c.copyWith(data: _freeze(c.data) as Map<String, Object?>),
@@ -102,6 +103,10 @@ class BrainReviewBatch {
   final List<Cell> cells;
   final List<Edge> edges;
   final Map<String, List<double>> vectors;
+
+  /// Whose cells count for the one-cell-per-day-and-kind rule (null: all).
+  /// Another account's cell of the same day must not block this one.
+  final bool Function(Cell cell)? sees;
   Set<String> get ids => cells.map((c) => c.id).toSet();
   DateTime get day => cells.first.occurredAt;
   DateTime get until => day.isUtc
@@ -120,6 +125,7 @@ class BrainReviewBatch {
               ids.contains(c.id) ||
               (c.family == CellFamily.measurement &&
                   kinds.contains(c.kind) &&
+                  (sees?.call(c) ?? true) &&
                   !c.occurredAt.isBefore(day) &&
                   c.occurredAt.isBefore(until)),
         ) ||
