@@ -113,10 +113,11 @@ begin
       where o.user_id = uid order by o.id desc offset 1000 limit 1);
   -- Taking external access back closes it here too, whatever the app reached.
   if not ai_gateway_private.consent_active(uid, 'external_access') then
-    delete from mcp_private.snapshots s using mcp_private.tokens t
-     where s.token_id = t.token_id and t.user_id = uid;
+    -- Tokens first, like mcp_revoke, so that the two never wait for each other.
     update mcp_private.tokens set revoked_at = now()
      where user_id = uid and revoked_at is null;
+    delete from mcp_private.snapshots s using mcp_private.tokens t
+     where s.token_id = t.token_id and t.user_id = uid;
   end if;
 end;
 $$;

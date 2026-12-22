@@ -32,26 +32,28 @@ class _Decisions implements ConsentDecisions {
 }
 
 class _Remote implements ConsentRemote {
+  final calls = <String>[];
   @override
   Future<void> put({
     required String consentVersion,
     required List<String> scope,
     required String account,
-  }) async {}
+  }) async => calls.add('PUT');
   @override
-  Future<void> delete({required String account}) async {}
+  Future<void> delete({required String account}) async => calls.add('DELETE');
 }
 
 void main() {
   const a = 'acct-a';
   late InMemoryConsentStore store;
   late _Decisions server;
+  late _Remote remote;
   String? account;
   late DateTime now;
 
   ConsentService make() => ConsentService(
     store: store,
-    remote: _Remote(),
+    remote: remote,
     effects: const NoConsentEffects(),
     decisions: server,
     accountId: () => account,
@@ -63,6 +65,7 @@ void main() {
     ConsentService.debugResetQueues();
     store = InMemoryConsentStore();
     server = _Decisions();
+    remote = _Remote();
     account = a;
     now = DateTime.utc(2026, 12, 3, 9);
   });
@@ -136,6 +139,18 @@ void main() {
     expect(server.calls, hasLength(2));
   });
 
+  test('geri çekme: kapıyı kapatan DELETE, karar kaydını beklemez', () async {
+    final s = make();
+    await s.grant(ConsentPurpose.aiTransfer, source: 's');
+    server.gate = Completer<void>();
+    final withdraw = s.withdraw(ConsentPurpose.aiTransfer, source: 's');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(server.calls, hasLength(2), reason: 'karar kaydı hâlâ yolda');
+    expect(remote.calls, ['PUT', 'DELETE']);
+    server.gate!.complete();
+    expect((await withdraw).outcome, ConsentOutcome.done);
+  });
+
   test('dış erişim: sunucu kaydı yoksa sonuç "bekliyor" der', () async {
     server.fail = true;
     expect(
@@ -164,7 +179,6 @@ void main() {
     unawaited(ConsentQueue.records.run(() => hold.future));
     final waiting = s.withdraw(ConsentPurpose.health, source: 's');
     ConsentProcessMemory.clear();
-    store = InMemoryConsentStore();
     hold.complete();
     server.gate!.complete();
     await running;

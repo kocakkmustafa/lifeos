@@ -346,6 +346,24 @@ void main() {
       expect(ConsentProcessMemory.accounts, isEmpty);
     });
 
+    test('kapalı depoda yoldaki DELETE, bu arada silinen hesabın kimliğini '
+        'belleğe geri yazmaz', () async {
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      await closeBox();
+      remote.gate = Completer<void>();
+      final withdraw = s.withdraw(r1, source: 's');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(remote.calls.last, 'DELETE $a');
+      await openBox();
+      expect(await s.purgeAccount(a), isTrue);
+      expect(ConsentProcessMemory.accounts, isEmpty);
+      remote.gate!.complete();
+      await withdraw;
+      expect(ConsentProcessMemory.accounts, isEmpty);
+      expect(store.knownAccounts(), isNot(contains(a)));
+    });
+
     test('hesap silme süren bir yazımla karşılaşır: silinen hesabın izi geri '
         'gelmez, öteki hesabınki kaybolmaz', () async {
       await store.writeSyncedScope(a, 'normal');
