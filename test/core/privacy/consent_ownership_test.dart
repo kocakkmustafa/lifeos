@@ -4,17 +4,20 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/privacy/ai_gateway_consent_remote.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_service.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/services/crash_reporting_runtime.dart';
+import 'package:lifeos/core/services/diagnostics_settings_provider.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/consent/consent_codec.dart';
@@ -63,6 +66,18 @@ class _UnsavedScopeStore extends InMemoryConsentStore {
   @override
   Future<bool> writeSyncedScope(String account, String scope) async =>
       failScope ? false : await super.writeSyncedScope(account, scope);
+}
+
+class _SlowStore extends InMemoryConsentStore {
+  _SlowStore(this.gate);
+  final Future<void> gate;
+  bool slow = false;
+
+  @override
+  Future<bool> write(ConsentSnapshot snapshot) async {
+    if (slow) await gate;
+    return super.write(snapshot);
+  }
 }
 
 class _Client extends http.BaseClient {
@@ -170,6 +185,24 @@ void main() {
       expect(remote.calls, isEmpty);
     });
 
+    test('kapalı depoda geri çekme sunucuya yine bildirilir', () async {
+      await make(store).grant(r1, source: 's');
+      remote.calls.clear();
+      await closeBox();
+      final r = await make(store).withdraw(r1, source: 's');
+      expect(r.outcome, ConsentOutcome.withdrawnUnsaved);
+      expect(remote.calls, ['DELETE $a']);
+    });
+
+    test('kapalı depoda kapsam dokunuşu sessiz kalmaz', () async {
+      await make(store).grant(r1, source: 's');
+      await closeBox();
+      final r = await make(
+        store,
+      ).setAiScope(AiDataClass.finance, true, source: 's');
+      expect(r?.outcome, ConsentOutcome.storageFailed);
+    });
+
     test('kapalı depoda sunucu eşitlemesi "eşit" demez', () async {
       await closeBox();
       expect(await make(store).retryPending(), isFalse);
@@ -234,6 +267,35 @@ void main() {
       expect(disk().isGranted(r3, accountId: b), isTrue);
     });
 
+    test('silinmesi bekleyen hesabın kimliği, açılış kapatması yüzünden '
+        'cihazda kalmaz', () async {
+      await closeBox();
+      final s = make(store);
+      await s.withdraw(r3, source: 's');
+      expect(await s.purgeAccount(a), isFalse);
+      resetConsentProcessState();
+      await PendingWithdrawalFlag.load();
+      await openBox();
+      expect(await SecureSettingsConsentStore.persistBootClosure(), isTrue);
+      expect(await make(store).retryPendingPurges(), 0);
+      expect(store.knownAccounts(), isNot(contains(a)));
+    });
+
+    test('aynı anda iki hesabın izi: ikisi de "saklandı" der', () async {
+      SecureSettingsConsentStore.secureWriter = (key, value) async {
+        await HiveService.writeSecureSetting(key, value);
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      };
+      expect(
+        await Future.wait([
+          store.writeSyncedScope(a, 'normal'),
+          store.writeSyncedScope(b, '?'),
+        ]),
+        [isTrue, isTrue],
+      );
+      expect(store.readSyncedScope(a), 'normal');
+    });
+
     group('R3 yerel bayrağı', () {
       setUp(() async {
         CrashReportingRuntime.debugReset();
@@ -291,6 +353,78 @@ void main() {
     expect(effects.calls, isEmpty);
     expect(store.read().isGranted(r3, accountId: a), isFalse);
     expect(store.read().isGranted(r3, accountId: b), isTrue);
+  });
+
+  test("hesap değişse de A'nın dış erişim belirteçleri iptal edilir "
+      '(liste cihaz genelidir)', () async {
+    var initial = ConsentSnapshot.empty;
+    for (final id in [a, b]) {
+      initial = initial.withGrant(
+        ConsentPurpose.externalAccess,
+        at: t0,
+        source: 't',
+        accountId: id,
+      );
+    }
+    final done = make(
+      InMemoryConsentStore(initial: initial),
+    ).withdraw(ConsentPurpose.externalAccess, source: 's');
+    account = b;
+    await done;
+    expect(effects.calls, ['external']);
+  });
+
+  test('ayar anahtarı: B\'nin "kapat" dokunuşu, A\'nın süren "kapat"ı '
+      'yüzünden düşmez', () async {
+    final gate = Completer<void>();
+    final store = _SlowStore(gate.future);
+    for (final id in [a, b]) {
+      store.write(
+        store.read().withGrant(r3, at: t0, source: 't', accountId: id),
+      );
+    }
+    final container = ProviderContainer(
+      overrides: [
+        consentAccountIdProvider.overrideWith((ref) => account),
+        consentServiceProvider.overrideWithValue(make(store)),
+      ],
+    );
+    addTearDown(container.dispose);
+    final toggle = container.read(crashReportingEnabledProvider.notifier);
+    toggle.state = true;
+    store.slow = true;
+    final one = toggle.setEnabled(false);
+    account = b;
+    container.invalidate(consentAccountIdProvider);
+    container.read(crashReportingEnabledProvider);
+    toggle.state = true;
+    final two = toggle.setEnabled(false);
+    gate.complete();
+    await Future.wait([one, two]);
+    expect(store.read().isGranted(r3, accountId: b), isFalse);
+  });
+
+  test('ayar anahtarı son isteği gösterir: hızlı ikinci dokunuş '
+      '"kapat" olur', () async {
+    final gate = Completer<void>();
+    final store = _SlowStore(gate.future)..slow = true;
+    final container = ProviderContainer(
+      overrides: [
+        consentAccountIdProvider.overrideWith((ref) => account),
+        consentServiceProvider.overrideWithValue(make(store)),
+      ],
+    );
+    addTearDown(container.dispose);
+    // Anahtarın yaptığı: göründüğünün tersini ister.
+    Future<void> tap() => container
+        .read(crashReportingEnabledProvider.notifier)
+        .setEnabled(!container.read(crashReportingEnabledProvider));
+    final one = tap();
+    final two = tap();
+    gate.complete();
+    await Future.wait([one, two]);
+    expect(store.read().status(r3, accountId: a), ConsentStatus.withdrawn);
+    expect(container.read(crashReportingEnabledProvider), isFalse);
   });
 
   group('iki hızlı dokunuş: R1 kapsamı', () {
@@ -370,6 +504,35 @@ void main() {
       expect(store.synced[a], '');
     });
 
+    test('istek yoldayken uygulama kapandıysa da yeni izin bir kez daha '
+        'yazılır', () async {
+      final store = InMemoryConsentStore();
+      await make(store).grant(r1, source: 's');
+      remote.gate = Completer<void>();
+      unawaited(make(store).withdraw(r1, source: 's'));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(remote.calls.last, 'DELETE $a');
+      // Yeni süreç.
+      ConsentService.debugResetQueues();
+      remote = _Remote();
+      final s = make(store);
+      expect((await s.grant(r1, source: 's')).outcome, ConsentOutcome.done);
+      now = t0.add(const Duration(minutes: 11));
+      remote.calls.clear();
+      await s.retryPending();
+      expect(remote.calls, ['PUT $a normal']);
+    });
+
+    test('sunucunun açık reddi "yanıtsız" sayılmaz: fazladan istek '
+        'yok', () async {
+      final store = InMemoryConsentStore();
+      final s = make(store);
+      remote.failures.add(StateError('401'));
+      await s.grant(r1, source: 's');
+      expect(await s.retryPending(), isTrue);
+      expect(store.synced[a], 'normal');
+    });
+
     test('saat geri alınsa da yeniden deneme kaybolmaz', () async {
       final store = InMemoryConsentStore();
       final s = make(store);
@@ -406,6 +569,32 @@ void main() {
         ConsentOutcome.serverPending,
       );
       expect(remote.calls, isEmpty);
+    });
+
+    test('DELETE gitti ama izi saklanamadı: aynı kapsam yeniden verilince '
+        'PUT atlanmaz', () async {
+      final store = _UnsavedScopeStore();
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      store.failScope = true;
+      await s.withdraw(r1, source: 's');
+      store.failScope = false;
+      remote.calls.clear();
+      await s.grant(r1, source: 's');
+      expect(remote.calls, ['PUT $a normal']);
+    });
+
+    test('izi saklanamamış hesap silinince kimliği eşitlemeyle geri '
+        'yazılmaz', () async {
+      final store = _UnsavedScopeStore();
+      final s = make(store);
+      await s.grant(r1, source: 's');
+      store.failScope = true;
+      await s.withdraw(r1, source: 's');
+      store.failScope = false;
+      expect(await s.purgeAccount(a), isTrue);
+      await s.retryPending();
+      expect(store.knownAccounts(), isEmpty);
     });
 
     test('geçit: bağlantı hatası "sonucu bilinmiyor", sunucunun reddi '
