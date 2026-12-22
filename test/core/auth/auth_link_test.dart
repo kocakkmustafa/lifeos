@@ -149,13 +149,13 @@ void main() {
       }
     }
 
-    test('kendi bağlantımız sorgusuz köke gider', () {
+    test('kendi bağlantımız sorgusuz bağlantı ekranına gider', () {
       hepsi(const [
         '/lifeos/auth/confirm?token_hash=x&type=signup',
         'https://links.yulalab.com/lifeos/auth/confirm?token_hash=x&type=signup',
         'https://LINKS.YULALAB.COM/lifeos/auth/confirm?token_hash=x&type=signup',
         'https://links.yulalab.com/lifeos/auth',
-      ], '/');
+      ], kAuthLinkOpenPath);
     });
 
     test('yabancı ya da önek dışı bağlantı reddedilir', () {

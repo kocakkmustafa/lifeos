@@ -1,5 +1,5 @@
-// L2-118: what the user sees when a mail link is opened. The real app router
-// receives the full address the way the operating system hands it over.
+// L2-118: what the user sees when a mail link is opened. The router receives
+// the full address, the way the operating system hands it over.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -95,11 +95,10 @@ void main() {
   setUp(() {
     auth = _Auth();
     inbox = AuthLinkInbox();
-    router = buildAppRouter(linkInbox: inbox);
   });
-  tearDown(() => router.dispose());
 
-  /// `go('/')` builds the whole home screen; a small app stands in for it.
+  /// The real home screen needs the whole app; a small one stands in for it.
+  /// The first test and `auth_link_router_test.dart` use the real router.
   GoRouter small() => GoRouter(
     initialLocation: '/start',
     redirect: (_, state) {
@@ -128,6 +127,9 @@ void main() {
       ),
     ],
   );
+
+  setUp(() => router = small());
+  tearDown(() => router.dispose());
 
   Future<void> mount(
     WidgetTester t, {
@@ -164,11 +166,6 @@ void main() {
     await t.pump();
   }
 
-  void useSmall() {
-    router.dispose();
-    router = small();
-  }
-
   Future<void> open(WidgetTester t, String url) async {
     router.go(url);
     await t.pump();
@@ -182,6 +179,8 @@ void main() {
     t,
   ) async {
     auth.answers.add(_b);
+    router.dispose();
+    router = buildAppRouter(linkInbox: inbox);
     router.go(_url('SECRET')); // The link starts the app.
     await mount(t);
     await t.pumpAndSettle();
@@ -200,7 +199,6 @@ void main() {
   });
 
   testWidgets('recovery goes on to the new password screen', (t) async {
-    useSmall();
     auth.answers.add(_b);
     await mount(t);
     await open(t, _url('r1', 'recovery'));
@@ -251,7 +249,6 @@ void main() {
   });
 
   testWidgets('signed in: asks first, cancel sends nothing', (t) async {
-    useSmall();
     auth.currentUser = _a;
     await mount(t);
     await open(t, _url('x'));
@@ -294,7 +291,6 @@ void main() {
   testWidgets('expired: clear message, new mail, sign-in; no session', (
     t,
   ) async {
-    useSmall();
     auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
     await mount(t);
     await open(t, _url('x'));
@@ -410,7 +406,6 @@ void main() {
   });
 
   testWidgets('opened without a link: goes home', (t) async {
-    useSmall();
     await mount(t);
     router.go(kAuthLinkOpenPath);
     await t.pumpAndSettle();
@@ -445,13 +440,13 @@ void main() {
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
-      await t.scrollUntilVisible(byKey('auth_link_switch'), 200);
+      await t.scrollUntilVisible(byKey('auth_link_switch'), 60);
       await t.tap(byKey('auth_link_switch'));
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
       await t.scrollUntilVisible(
         byKey('auth_link_home'),
-        200,
+        60,
         scrollable: find.byType(Scrollable).first,
       );
       expect(t.takeException(), isNull);
