@@ -205,6 +205,25 @@ void main() {
     );
   });
 
+  test('provider: rebuilt after an erase, late reasons are dropped', () async {
+    final container = ProviderContainer();
+    final started = <RustCore>[];
+    container.listen(
+      rustCoreProvider,
+      (_, core) => started.add(core..start()),
+      fireImmediately: true,
+    );
+    container.invalidate(rustCoreProvider);
+    await container.pump();
+    expect(started, hasLength(2));
+    expect(started.last.state, isNot(RustCoreState.idle));
+
+    started.first.log!('late');
+    container.dispose();
+    started.last.log!('late');
+    await Future<void>.delayed(kRustCoreLogRetry * 1.5);
+  });
+
   test('preload really loads, and says so when it does not', () {
     expect(
       preloadLibrary(
@@ -217,7 +236,7 @@ void main() {
 
   test('main starts the core after the first frame, not before', () {
     final source = File('lib/main.dart').readAsStringSync();
-    final start = source.indexOf('container.read(rustCoreProvider).start()');
+    final start = source.indexOf('(_, core) => unawaited(core.start())');
     final frame = source.indexOf('waitUntilFirstFrameRasterized');
     expect(frame, greaterThan(source.indexOf('runApp(\n      Uncontrolled')));
     expect(start, greaterThan(frame));

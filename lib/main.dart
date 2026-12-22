@@ -288,9 +288,14 @@ Future<void> main() async {
 
     // LIFE-204: after the first frame, so that loading costs the start nothing.
     // start() never throws; without the library the Dart code stays in use.
+    // Listening, not reading: erasing private data rebuilds every provider.
     unawaited(
       WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
-        (_) => container.read(rustCoreProvider).start(),
+        (_) => container.listen(
+          rustCoreProvider,
+          (_, core) => unawaited(core.start()),
+          fireImmediately: true,
+        ),
       ),
     );
   }

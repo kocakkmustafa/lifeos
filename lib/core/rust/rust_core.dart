@@ -201,6 +201,7 @@ const Duration kRustCoreLogRetry = Duration(seconds: 1);
 final rustCoreProvider = Provider<RustCore>((ref) {
   final waiting = <String>[];
   Timer? timer;
+  var disposed = false;
 
   void flush() {
     // Do not write into, or create, a log that is being erased.
@@ -214,9 +215,13 @@ final rustCoreProvider = Provider<RustCore>((ref) {
     waiting.clear();
   }
 
-  ref.onDispose(() => timer?.cancel());
+  ref.onDispose(() {
+    disposed = true;
+    timer?.cancel();
+  });
   return RustCore(
     log: (message) {
+      if (disposed) return;
       waiting.add(message);
       flush();
       if (waiting.isNotEmpty) {
