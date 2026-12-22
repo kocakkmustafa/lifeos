@@ -257,7 +257,7 @@ Future<void> main() async {
     unawaited(_rehydrateRoutineNotifications(container));
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
-    unawaited(_excludePlainBackupsFromDeviceBackup());
+    unawaited(_keepDataOutOfDeviceBackup());
     _listenQuickCapture(container);
     _listenSharedCapture(container);
 
@@ -304,11 +304,13 @@ Future<void> main() async {
   );
 }
 
-/// LIFE-142: flags a plain backup folder written by an older build as "not in
-/// the device backup" (iOS). Flag only; nothing is deleted. Never throws.
-Future<void> _excludePlainBackupsFromDeviceBackup() async {
+/// LIFE-142, L2-026: flags the app's data and a plain backup folder written by
+/// an older build as "not in the device backup" (iOS). Flag only; nothing is
+/// deleted. Never throws.
+Future<void> _keepDataOutOfDeviceBackup() async {
   try {
     if (!Platform.isIOS) return;
+    await BackupExclusion.applyToAppData();
     await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
   } catch (_) {
     // Never blocks launch; the next export applies the flag again.

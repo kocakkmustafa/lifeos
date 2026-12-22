@@ -27,6 +27,7 @@ import Vision
       BackupExclusionBridge.register(with: registrar)
     }
     PrivacyCover.installOnce()
+    DeviceBackupExclusion.installOnce()
   }
 }
 
@@ -320,6 +321,59 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
   }
 }
 
+/// L2-026: uygulamanın yerel verisi (şifreli veri tabanları, `-wal`/`-shm`,
+/// Hive kutuları, göç ve geri yükleme kopyaları) iPhone'un iCloud/bilgisayar
+/// yedeğine girmez. İki veri klasörünün kendisi ve doğrudan içindekiler
+/// işaretlenir; klasördeki bayrak içindekileri de kapsar. Yeniden yaratılan
+/// dosya bayrağını yitirebilir: işaret her açılışta ve uygulama her arka plana
+/// geçtiğinde yeniden konur (sistem yedeği o zaman alır). Dosya yazmaz, silmez.
+enum DeviceBackupExclusion {
+  private static var observer: NSObjectProtocol?
+
+  static func installOnce() {
+    guard observer == nil else { return }
+    observer = NotificationCenter.default.addObserver(
+      forName: UIScene.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { _ in _ = apply() }
+  }
+
+  static var dataFolders: [URL] {
+    [.documentDirectory, .applicationSupportDirectory].compactMap {
+      FileManager.default.urls(for: $0, in: .userDomainMask).first
+    }
+  }
+
+  /// Hepsi işaretlendiyse true. Bağlantı izlenmez, işaretlenmez.
+  static func apply(to folders: [URL] = dataFolders) -> Bool {
+    let files = FileManager.default
+    var done = true
+    for folder in folders where files.fileExists(atPath: folder.path) {
+      guard
+        let children = try? files.contentsOfDirectory(
+          at: folder, includingPropertiesForKeys: [.isSymbolicLinkKey])
+      else {
+        done = false
+        continue
+      }
+      for item in [folder] + children {
+        var url = item
+        if (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+          continue
+        }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+          try url.setResourceValues(values)
+        } catch {
+          // Arada silinen geçici dosya (ör. `-shm`) hata sayılmaz.
+          if files.fileExists(atPath: url.path) { done = false }
+        }
+      }
+    }
+    return done
+  }
+}
+
 /// LIFE-142 — `Documents/lifeos_backups` içindeki düz JSON yedekler iPhone'un
 /// iCloud/bilgisayar yedeğine girmesin diye klasörü yedekten hariç işaretler
 /// (`isExcludedFromBackup`; içindeki dosyalar da hariç sayılır). Yalnız bu
@@ -334,6 +388,10 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    if call.method == "excludeAppData" {
+      result(DeviceBackupExclusion.apply())
+      return
+    }
     guard call.method == "exclude" || call.method == "isExcluded" else {
       result(FlutterMethodNotImplemented)
       return

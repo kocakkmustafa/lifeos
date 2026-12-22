@@ -86,6 +86,31 @@ void main() {
     expect(calls, hasLength(2));
   });
 
+  test('iOS: all app data is marked on every call; a refusal is reported and '
+      'never thrown; Android is not asked', () async {
+    for (var start = 0; start < 2; start++) {
+      expect(
+        await BackupExclusion.applyToAppData(operatingSystem: 'ios'),
+        isTrue,
+      );
+    }
+    expect(
+      [for (final c in calls) c.method],
+      ['excludeAppData', 'excludeAppData'],
+    );
+    handler = (_) => throw PlatformException(code: 'exclude_failed');
+    expect(
+      await BackupExclusion.applyToAppData(operatingSystem: 'ios'),
+      isFalse,
+    );
+    calls.clear();
+    expect(
+      await BackupExclusion.applyToAppData(operatingSystem: 'android'),
+      isTrue,
+    );
+    expect(calls, isEmpty);
+  });
+
   test('Android: nothing to do, channel never called', () async {
     backups();
     expect(

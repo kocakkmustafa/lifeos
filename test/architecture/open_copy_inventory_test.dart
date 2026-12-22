@@ -206,11 +206,19 @@ void main() {
       );
       final main = read('lib/main.dart');
       expect(
-        RegExp(r'_excludePlainBackupsFromDeviceBackup\(\)').allMatches(main),
+        RegExp(r'_keepDataOutOfDeviceBackup\(\)').allMatches(main),
         hasLength(greaterThan(1)),
         reason: 'tanım ve çağrı',
       );
       expect(main, contains('BackupExclusion.applyTo('));
+      // Bütün yerel veri: açılışta ve her arka plana geçişte yeniden.
+      expect(main, contains('BackupExclusion.applyToAppData()'));
+      expect(delegate, contains('DeviceBackupExclusion.installOnce()'));
+      expect(delegate, contains('UIScene.didEnterBackgroundNotification'));
+      expect(
+        delegate,
+        contains('[.documentDirectory, .applicationSupportDirectory]'),
+      );
     });
 
     test('iOS: uygulama klasörü Dosyalar uygulamasına açılmaz', () {

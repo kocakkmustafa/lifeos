@@ -61,14 +61,30 @@ class BackupExclusion {
     return done;
   }
 
+  /// L2-026: all local data of the app (databases, boxes, copies made by a
+  /// migration or a restore) stays out of the iOS device backup. The native
+  /// side knows the two data folders itself and repeats this whenever the app
+  /// goes to the background, because a file that is made new can lose the flag.
+  static Future<bool> applyToAppData({String? operatingSystem}) async {
+    if (!_isIos(operatingSystem)) return true;
+    return _invoke('excludeAppData');
+  }
+
   static Future<bool> _exclude(String path, FileSystemEntityType kind) async {
     try {
       // Never follow a substituted link out of Documents.
       final type = await FileSystemEntity.type(path, followLinks: false);
       if (type == FileSystemEntityType.notFound) return true;
       if (type != kind) return false;
-      return await _channel.invokeMethod<bool>('exclude', {'path': path}) ==
-          true;
+    } on FileSystemException {
+      return false;
+    }
+    return _invoke('exclude', {'path': path});
+  }
+
+  static Future<bool> _invoke(String method, [Object? arguments]) async {
+    try {
+      return await _channel.invokeMethod<bool>(method, arguments) == true;
     } on PlatformException catch (error) {
       debugPrint('[BackupExclusion] iOS refused: ${error.code}');
       return false;
