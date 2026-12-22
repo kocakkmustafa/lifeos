@@ -4,8 +4,10 @@
 // - no import whose specifier cannot be read statically (template string,
 //   variable, `import.meta.resolve`): it could not be pinned or locked;
 // - every function directory has a deno.json;
-// - a function that imports anything remote (itself or through `_shared`) has a
-//   deno.lock next to it;
+// - every function has a deno.lock next to it, also one that imports nothing
+//   remote yet (with --frozen its first remote import fails until it is locked);
+// - every package in a lock has an integrity hash, and every remote import of the
+//   function stands in its lock with that version and a package entry;
 // - every function directory has an explicit `verify_jwt = true|false` entry in
 //   supabase/config.toml, and config.toml names no function that does not exist.
 // Needs read access:
@@ -267,6 +269,97 @@ Deno.test("the verify_jwt reader reads a section, ignores others, and sees a mis
     !got.has("auth") && !got.has("storage"),
     "other sections are not functions",
   );
+});
+
+type Lock = {
+  version?: string;
+  specifiers?: Record<string, string>;
+  npm?: Record<string, { integrity?: string }>;
+  jsr?: Record<string, { integrity?: string }>;
+  remote?: Record<string, string>;
+  redirects?: Record<string, string>;
+};
+
+// What is wrong with a lock, given the remote imports of its function.
+export function lockProblems(lock: Lock, imports: Iterable<string>): string[] {
+  const out: string[] = [];
+  if (!lock.version) out.push("no version");
+  for (const [name, entry] of Object.entries(lock.npm ?? {})) {
+    if (!/^sha512-[A-Za-z0-9+/]{86}==$/.test(entry.integrity ?? "")) {
+      out.push(`npm ${name}: no sha512 integrity`);
+    }
+  }
+  for (const [name, entry] of Object.entries(lock.jsr ?? {})) {
+    if (!/^[0-9a-f]{64}$/.test(entry.integrity ?? "")) {
+      out.push(`jsr ${name}: no integrity`);
+    }
+  }
+  if (lock.remote || lock.redirects) out.push("code from an https URL");
+  for (const spec of new Set(imports)) {
+    const version = spec.slice(spec.lastIndexOf("@") + 1);
+    if (lock.specifiers?.[spec] !== version) out.push(`${spec} is not locked`);
+    const [registry, name] = [spec.slice(0, 3), spec.slice(4)];
+    const entries = registry === "npm" ? lock.npm : lock.jsr;
+    // A peer choice may follow the version: "name@1.2.3_peer@4.5.6".
+    if (
+      !Object.keys(entries ?? {}).some((k) =>
+        k === name || k.startsWith(`${name}_`)
+      )
+    ) out.push(`${spec} has no package entry`);
+  }
+  return out;
+}
+
+Deno.test("every function has a deno.lock with an integrity hash per package", async () => {
+  const problems: string[] = [];
+  let packages = 0;
+  for (const name of await functionDirs()) {
+    const dir = new URL(`${name}/`, functionsDir);
+    let lock: Lock;
+    try {
+      lock = JSON.parse(await Deno.readTextFile(new URL("deno.lock", dir)));
+    } catch {
+      problems.push(`${name}: no readable deno.lock`);
+      continue;
+    }
+    const config = JSON.parse(
+      await Deno.readTextFile(new URL("deno.json", dir)),
+    );
+    if (config.lock !== "./deno.lock") {
+      problems.push(`${name}: deno.json does not use the lock`);
+    }
+    const imports: string[] = [];
+    for (const file of await tsFiles(dir)) {
+      const text = await Deno.readTextFile(file);
+      imports.push(...[...text.matchAll(remoteImport)].map((m) => m[1]));
+    }
+    packages += Object.keys(lock.npm ?? {}).length;
+    problems.push(...lockProblems(lock, imports).map((p) => `${name}: ${p}`));
+  }
+  assert(packages > 0, "no locked package seen: the reader is broken");
+  assert(problems.length === 0, problems.join("\n"));
+});
+
+Deno.test("the lock reader names a missing hash, a missing package and a URL", () => {
+  const sha = `sha512-${"A".repeat(86)}==`;
+  const spec = "npm:jose@5.9.6";
+  const good: Lock = {
+    version: "5",
+    specifiers: { [spec]: "5.9.6" },
+    npm: { "jose@5.9.6": { integrity: sha } },
+  };
+  assert(lockProblems(good, [spec]).length === 0, "a good lock");
+  assert(lockProblems({ version: "5" }, []).length === 0, "nothing to lock");
+  for (
+    const bad of [
+      { ...good, npm: { "jose@5.9.6": {} } },
+      { ...good, npm: { "jose@5.9.6": { integrity: "sha1-x" } } },
+      { ...good, npm: {} },
+      { ...good, specifiers: {} },
+      { ...good, specifiers: { [spec]: "5.9.7" } },
+      { ...good, remote: { "https://esm.sh/x": "ab" } },
+    ] as Lock[]
+  ) assert(lockProblems(bad, [spec]).length === 1, JSON.stringify(bad));
 });
 
 Deno.test("every function has a deno.json; remote imports come with a deno.lock", async () => {

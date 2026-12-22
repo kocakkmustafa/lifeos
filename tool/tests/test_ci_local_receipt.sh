@@ -15,8 +15,8 @@ mk() {
   cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$ROOT/tool/ci_local_test.sh" \
      "$ROOT/tool/ci_local_rust_pubget.sh" "$ROOT/tool/ci_local_diffcov.py" "$R/tool/"
   cp "$ROOT/rust/gates.sh" "$R/rust/"
-  for s in architecture_check.sh honesty_check.sh edge_functions_check.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
-  for s in tool/license_check.py tool/policy_check.py tool/tests/test_policy_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs supabase/local/migration_proof.py supabase/local/replay.py; do
+  for s in architecture_check.sh honesty_check.sh edge_functions_check.sh android_components.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
+  for s in tool/license_check.py tool/component_check.py tool/policy_check.py tool/tests/test_policy_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs supabase/local/migration_proof.py supabase/local/replay.py; do
     printf 'import sys\nsys.exit(0)\n' > "$R/$s"
   done
   : > "$R/test/architecture_test.dart"; : > "$R/supabase/tests/a.sql"; : > "$R/rust/crate/Cargo.toml"; : > "$R/lib/a.dart"

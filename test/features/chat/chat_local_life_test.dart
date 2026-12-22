@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
@@ -34,6 +36,7 @@ class _MemHabits extends HabitRepository {
   final habits = <Habit>[];
   final done = <String>{};
   int toggles = 0;
+  DateTime? toggledDay;
   @override
   Future<void> ensureBoxOpen() async {}
   @override
@@ -49,8 +52,16 @@ class _MemHabits extends HabitRepository {
   @override
   Future<void> toggleHabit(String habitId, DateTime date) async {
     toggles++;
+    toggledDay = date;
     done.contains(habitId) ? done.remove(habitId) : done.add(habitId);
   }
+}
+
+class _MovingClock implements Clock {
+  _MovingClock(this.value);
+  DateTime value;
+  @override
+  DateTime now() => value;
 }
 
 class _Mem {
@@ -70,7 +81,11 @@ class _Env {
 
 const _habitIds = ['walk'];
 
-Future<_Env> _pump(WidgetTester tester, {String lang = 'tr'}) async {
+Future<_Env> _pump(
+  WidgetTester tester, {
+  String lang = 'tr',
+  Clock clock = const SystemClock(),
+}) async {
   final meds = _MemMeds();
   final habits = _MemHabits()
     ..habits.add(Habit(id: _habitIds.first, name: 'Yürüyüş'));
@@ -78,6 +93,7 @@ Future<_Env> _pump(WidgetTester tester, {String lang = 'tr'}) async {
   var network = false;
   final container = ProviderContainer(
     overrides: [
+      clockProvider.overrideWithValue(clock),
       aiAvailableProvider.overrideWith((ref) async => false),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       medsManagementRepoProvider.overrideWithValue(meds),
@@ -276,6 +292,21 @@ void main() {
       await _send(tester, 'yürüyüş yaptım');
       expect(find.text('Onayla'), findsNothing);
       expect(e.habits.toggles, 1);
+    });
+
+    testWidgets('gece yarısını aşan kart işaretlediği günü gösterir', (
+      tester,
+    ) async {
+      final clock = _MovingClock(DateTime(2026, 12, 21, 23, 58));
+      final e = await _pump(tester, clock: clock);
+      await _send(tester, 'yürüyüş yaptım');
+      clock.value = DateTime(2026, 12, 22, 0, 2);
+      await tester.pump();
+      expect(find.textContaining('21 Ara 2026'), findsOneWidget);
+      expect(find.textContaining('bugün'), findsNothing);
+      await tester.tap(find.text('Onayla'));
+      await _settle(tester);
+      expect(DateUtils.dateOnly(e.habits.toggledDay!), DateTime(2026, 12, 21));
     });
 
     testWidgets('kriz metni yerel yaşam ayrıştırmasına girmez', (tester) async {

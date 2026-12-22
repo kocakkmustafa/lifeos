@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """LIFE-025 — tool/ci_local_diffcov.py ve tool/license_check.py birim testleri (flutter/ağ gerekmez)."""
 import importlib.util
+import json
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,7 @@ def load(name, file):
 
 diffcov = load("ci_local_diffcov", "ci_local_diffcov.py")
 lic = load("license_check", "license_check.py")
+comp = load("component_check", "component_check.py")
 
 DIFF = """diff --git a/lib/a.dart b/lib/a.dart
 --- a/lib/a.dart
@@ -323,11 +325,13 @@ class License(unittest.TestCase):
 
     def run_cli(self, cache, lock, allow=None):
         args = [sys.executable, "-I", str(TOOL / "license_check.py"), "--lock", str(lock), "--cache", str(cache)]
-        if allow:
-            args += ["--allow", str(allow)]
+        if not allow:  # örnek MPL paketi gerçek kayıttaki gibi gerekçeli istisnadır (L2-197)
+            allow = Path(lock).with_name("allow_mpl.txt")
+            allow.write_text("mpl MPL-2.0  # gerekçe\nlocalpkg\n")
+        args += ["--allow", str(allow)]
         return subprocess.run(args, capture_output=True, text=True)
 
-    def test_copyleft_denied_dev_skipped_allowlist(self):
+    def test_copyleft_denied_also_for_dev_entries_allowlist(self):
         with tempfile.TemporaryDirectory() as d:
             cache = Path(d, "hosted", "pub.dev")
             for name, ver, text in (("good", "1.0.0", "BSD 3-Clause License\nRedistribution and use..."),
@@ -340,8 +344,8 @@ class License(unittest.TestCase):
             r = self.run_cli(Path(d), lock)
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("YASAK lisans: bad 2.0.0 → GPL", r.stdout)
-            self.assertNotIn("devonly", r.stdout)
-            allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\n")
+            self.assertIn("YASAK lisans: devonly 3.0.0 → GPL", r.stdout)  # çalışma zamanı paketi de `direct dev` görünebilir
+            allow = Path(d, "allow.txt"); allow.write_text("# gerekçe\nbad\ndevonly\nmpl MPL-2.0\nlocalpkg\n")
             self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
 
     def test_unchecked_packages_make_step_unrun_and_counts_printed(self):
@@ -352,10 +356,12 @@ class License(unittest.TestCase):
             (cache / "bad-2.0.0").mkdir(parents=True)          # lisans dosyası yok
             (cache / "mpl-1.0.0").mkdir(parents=True)
             (cache / "mpl-1.0.0" / "LICENSE").write_text("Mozilla Public License Version 2.0")
-            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)   # devonly önbellekte yok ama dev → atlanır
+            (cache / "devonly-3.0.0").mkdir(parents=True)
+            (cache / "devonly-3.0.0" / "LICENSE").write_text("MIT License")
+            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)
             r = self.run_cli(Path(d), lock)
             self.assertEqual(r.returncode, 77, r.stdout + r.stderr)
-            self.assertIn("okunan=2 lisanssiz=1 onbellekte-yok=0 yasakli=0", r.stdout)
+            self.assertIn("okunan=3 lisanssiz=1 onbellekte-yok=0 yasakli=0", r.stdout)
             (cache / "bad-2.0.0" / "LICENSE").write_text("MIT")
             self.assertEqual(self.run_cli(Path(d), lock).returncode, 0)
             import shutil
@@ -382,6 +388,208 @@ class License(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK)
             self.assertEqual(self.run_cli(Path(d, "yok"), lock).returncode, 77)
+
+    def one(self, text, allow="# boş\n", nested=None):
+        """Tek paketli kilit: çıkış kodu ve çıktı."""
+        with tempfile.TemporaryDirectory() as d:
+            pkg = Path(d, "hosted", "pub.dev", "good-1.0.0")
+            pkg.mkdir(parents=True)
+            (pkg / "LICENSE").write_text(text)
+            for rel, body in (nested or {}).items():
+                (pkg / rel).parent.mkdir(parents=True, exist_ok=True)
+                (pkg / rel).write_text(body)
+            lock = Path(d, "pubspec.lock"); lock.write_text(self.LOCK.split("  bad:")[0])
+            allow_file = Path(d, "allow.txt"); allow_file.write_text(allow)
+            r = self.run_cli(Path(d), lock, allow_file)
+            return r.returncode, r.stdout
+
+    def test_unknown_licence_text_fails(self):
+        for text in ("", "All rights reserved.", "Example Corp Software Licence Agreement\nYou may not redistribute.",
+                     "See the MIT licence elsewhere", "TODO: Add your license here."):
+            with self.subTest(text):
+                code, out = self.one(text)
+                self.assertEqual(code, 1, out)
+                self.assertRegex(out, r"good 1\.0\.0 → (KISITLI|TANINMAYAN)" if "redistribute" in text else r"good 1\.0\.0 → TANINMAYAN")
+        for text in ("Permission is hereby granted, free of\ncharge, to any person", "Apache License\n   Version 2.0, January 2004",
+                     "Permission to use, copy, modify, and/or distribute this software"):
+            self.assertEqual(self.one(text)[0], 0, text)
+
+    def test_weak_copyleft_needs_its_own_exception(self):
+        for text, label in (("Mozilla Public License Version 2.0", "MPL-2.0"), ("Eclipse Public License - v 2.0", "EPL"),
+                            ("EUROPEAN UNION PUBLIC LICENCE v. 1.2", "EUPL"), ("Creative Commons Attribution-ShareAlike 4.0", "CC-BY-SA")):
+            with self.subTest(label):
+                self.assertIn(f"good 1.0.0 → {label}", self.one(text)[1])
+                self.assertEqual(self.one(text, f"good {label}  # gerekçe\n")[0], 0)
+        # İstisna yalnız yazılı lisansı bağışlar: paket GPL'e geçerse düşer.
+        self.assertEqual(self.one("GNU GENERAL PUBLIC LICENSE", "good MPL-2.0\n")[0], 1)
+
+    def test_restriction_behind_a_permissive_phrase_fails(self):
+        for text in ("Redistribution and use are permitted for non-commercial purposes only", "MIT License\nYou may not redistribute.",
+                     "Permission is hereby granted, free of charge, for NON-COMMERCIAL use", "Licensed under GPL-3.0.\nRedistribution and use"):
+            self.assertEqual(self.one(text)[0], 1, text)
+
+    def test_package_from_git_or_path_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            pkg = Path(d, "hosted", "pub.dev", "good-1.0.0")
+            pkg.mkdir(parents=True)
+            (pkg / "LICENSE").write_text("Apache License, Version 2.0")
+            good = self.LOCK.split("  bad:")[0]
+            lock = Path(d, "pubspec.lock")
+            for source in ("git", "path"):
+                lock.write_text(good + f'  fork:\n    dependency: "direct main"\n    source: {source}\n    version: "1.0.0"\n')
+                r = self.run_cli(Path(d), lock)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("YASAK lisans: fork", r.stdout)
+            allow = Path(d, "allow.txt"); allow.write_text("fork  # gerekçe\n")
+            self.assertEqual(self.run_cli(Path(d), lock, allow).returncode, 0)
+
+    def test_own_package_is_allowed_only_at_its_recorded_place(self):
+        with tempfile.TemporaryDirectory() as d:
+            pkg = Path(d, "hosted", "pub.dev", "good-1.0.0")
+            pkg.mkdir(parents=True)
+            (pkg / "LICENSE").write_text("Apache License, Version 2.0")
+            lock = Path(d, "pubspec.lock")
+            allow = Path(d, "allow.txt"); allow.write_text("own path:rust  # gerekçe\n")
+            for source, path, relative, code in (("path", "rust", "true", 0), ("path", "vendor/x", "true", 1), ("path", "../rust", "true", 1),
+                                                 ("path", "/x/rust", "false", 1), ("git", "rust", "true", 1)):
+                with self.subTest(source=source, path=path):
+                    lock.write_text(self.LOCK.split("  bad:")[0] + f'  own:\n    dependency: "direct main"\n    description:\n      path: {path}\n'
+                                    f'      relative: {relative}\n    source: {source}\n    version: "0.0.1"\n')
+                    r = self.run_cli(Path(d), lock, allow)
+                    self.assertEqual(r.returncode, code, r.stdout)
+
+    def test_copyleft_behind_a_permissive_text_fails(self):
+        mit = "Permission is hereby granted, free of charge\n"
+        self.assertEqual(self.one(mit + "x\n" * 15000 + "GNU GENERAL PUBLIC LICENSE\n")[0], 1)
+        gpl = {"src/vendor/COPYING": "GNU LESSER GENERAL PUBLIC LICENSE"}
+        self.assertIn("→ LGPL", self.one(mit, nested=gpl)[1])
+        self.assertEqual(self.one(mit, nested={"example/LICENSE": "GNU GENERAL PUBLIC LICENSE"})[0], 0)  # pakete girmez
+
+
+class Components(unittest.TestCase):
+    """L2-197 (Y11): kayıtsız, izinsiz, değişmiş ya da artık olmayan bileşen kapıyı düşürür."""
+
+    PUBSPEC = "name: x\nflutter:\n  generate: true\n\n  assets:\n    - assets/brand/\n    # yorum\n    - assets/f.ttf\n\nother:\n  - a\n"
+    PINS = {"pins": [{"identity": "swiftpkg", "state": {"version": "1.0.0"}}], "version": 2}
+    TREE = """releaseRuntimeClasspath - Runtime classpath of /release.
++--- project :sentry_flutter
+|    +--- io.sentry:sentry:8.1.0
+|    |    \\--- org.old:lib:1.0 -> org.fresh:lib:2.0
+|    \\--- androidx.core:core:1.2.0 -> 1.18.0 (*)
+\\--- com.google.mlkit:text-recognition:{strictly 16.0.1} -> 16.0.1 (c)
+"""
+    GRADLE = {"io.sentry:sentry": {"licence": "MIT"}, "org.fresh:lib": {"licence": "MIT"}, "androidx.*": {"licence": "Apache-2.0"},
+              "com.google.mlkit:text-recognition": {"licence": "Google ML Kit terms", "exception": "gerekçe"}}
+
+    def setUp(self):
+        import hashlib
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.root, self.rules = Path(t.name, "app"), Path(t.name, "policy")
+        self.write("pubspec.yaml", self.PUBSPEC)
+        self.write("assets/brand/logo.png", "logo")
+        self.write("assets/f.ttf", "yazı tipi")
+        self.write("ios/Runner.xcodeproj/x/Package.resolved", json.dumps(self.PINS))
+        self.write("ios/Podfile.lock", "PODS:\n  - Flutter (1.0.0)\n  - PodA/Core (1.0):\n    - PodA/Base\n\nDEPENDENCIES:\n  - Flutter\n")
+        self.write("supabase/functions/a/deno.lock", json.dumps({"npm": {"@s/js@2.0.0_ws@8.1.0": {}, "ws@8.1.0": {}}}))
+        self.write("supabase/functions/a/index.ts", 'import { x } from "npm:jose@5.9.6";\n')
+        self.write("supabase/functions/a/x_test.ts", 'import { x } from "npm:only-test@1.0.0";\n')
+        sha = lambda b: hashlib.sha256(b.encode()).hexdigest()  # noqa: E731
+        ok = {"licence": "MIT"}
+        self.reg = {"allowed_licences": ["MIT", "Apache-2.0"], "swift": {"swiftpkg": ok}, "pods": {"PodA": ok},
+                    "functions": {"@s/js": ok, "ws": ok, "jose": ok}, "gradle": self.GRADLE,
+                    "assets": {"assets/brand/logo.png": {**ok, "sha256": sha("logo")}, "assets/f.ttf": {**ok, "sha256": sha("yazı tipi")}}}
+
+    def write(self, rel, text):
+        p = self.root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def check(self, *args):
+        self.rules.mkdir(exist_ok=True)
+        (self.rules / "components.json").write_text(json.dumps(self.reg))
+        (self.rules / "third_party_deny.json").write_text((TOOL / "policy/third_party_deny.json").read_text())
+        r = subprocess.run([sys.executable, "-I", "-B", str(TOOL / "component_check.py"), "--root", str(self.root), "--rules", str(self.rules),
+                            *args], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1 if "BİLEŞEN " in r.stdout else 0, r.stdout + r.stderr)
+        return r.stdout
+
+    def tree(self, text):
+        p = self.root / "tree.txt"
+        p.write_text(text, encoding="utf-8")
+        return self.check("--gradle", str(p))
+
+    def test_registered_components_pass(self):
+        self.assertIn("swift=1 pods=1 hooks=0 functions=3 assets=2 bulgu=0", self.check())
+        self.assertIn("gradle=4 bulgu=0", self.tree(self.TREE))
+
+    def test_unregistered_component_fails(self):
+        self.PINS["pins"].append({"identity": "NewSwift"})
+        self.addCleanup(self.PINS["pins"].pop)
+        self.write("ios/Runner.xcodeproj/x/Package.resolved", json.dumps(self.PINS))
+        self.write("ios/Podfile.lock", "PODS:\n  - PodA (1.0)\n  - \"PodB+X (1.0)\"\n")
+        self.write("supabase/functions/b/index.ts", 'const m = await import("jsr:@std/new@1");\nimport "https://cdn.example/x.js";\nimport "npm:left@1";\n')
+        self.write("assets/brand/new.png", "x")
+        self.write("ios/Runner/ding.caf", "x")
+        out = self.check()
+        for line in ("swift: newswift: izin", "pods: PodB+X: izin", "functions: jsr:@std/new: izin", "functions: cdn.example: izin",
+                     "functions: left: izin", "assets: assets/brand/new.png: izin", "assets: ios/Runner/ding.caf: izin"):
+            self.assertIn(line, out)
+        out = self.tree(self.TREE + "\\--- org.other:thing:1.0\n")
+        self.assertIn("gradle: org.other:thing: izin kaydı yok", out)
+
+    def test_native_library_chosen_by_a_build_hook_needs_a_record(self):
+        spec = (self.root / "pubspec.yaml").read_text(encoding="utf-8")
+        self.write("pubspec.yaml", spec + "\nhooks:\n  user_defines:\n    sqlite3:\n      source: other\n")
+        self.assertIn("hooks: sqlite3:other: izin kaydı yok", self.check())
+        self.reg["hooks"] = {"sqlite3:other": {"licence": "MIT"}}
+        self.assertIn("hooks=1", self.check())
+        self.assertNotIn("BİLEŞEN", self.check())
+        self.write("pubspec.yaml", spec + "\nhooks:\n  user_defines:\n    sqlite3:\n      path: x.so\n")
+        self.assertIn("hooks: okunamadı", self.check())
+
+    def test_framework_resolution_copy_and_script_imports_are_seen(self):
+        self.write("ios/Frameworks/Ads.xcframework/ios-arm64/Ads.framework/Ads", "x")
+        self.write("assets/brand/2.0x/logo.png", "x")
+        self.write("supabase/functions/b/x.js", 'import "npm:left@1";\nawait import(`npm:right@1`);\n')
+        out = self.check()
+        for line in ("Ads.framework/Ads: izin", "assets/brand/2.0x/logo.png: izin", "functions: left: izin", "functions: right: izin"):
+            self.assertIn(line, out)
+
+    def test_copyleft_unknown_or_unreasoned_licence_fails(self):
+        for lic, extra, bad in (("GPL-3.0", {}, True), ("UNKNOWN", {}, True), ("", {}, True), ("UNKNOWN", {"exception": "gerekçe"}, True),
+                                ("LGPL-2.1", {"exception": " "}, True), ("MPL-2.0", {"exception": "gerekçe"}, False)):
+            with self.subTest(lic=lic, extra=extra):
+                self.reg["swift"]["swiftpkg"] = {"licence": lic, **extra}
+                self.assertEqual("BİLEŞEN swift: swiftpkg" in self.check(), bad)
+
+    def test_changed_asset_and_stale_record_fail(self):
+        self.write("assets/f.ttf", "başka yazı tipi")
+        self.reg["pods"]["Gone"] = {"licence": "MIT"}
+        out = self.check()
+        self.assertIn("assets: assets/f.ttf: dosya değişmiş", out)
+        self.assertIn("pods: Gone: bayat kayıt", out)
+
+    def test_ad_or_analytics_component_fails_even_when_registered(self):
+        self.reg["gradle"] = {**self.GRADLE, "com.google.android.gms:play-services-ads": {"licence": "MIT"}}
+        self.assertIn("reklam/analitik", self.tree(self.TREE + "\\--- com.google.android.gms:play-services-ads:1.0\n"))
+
+    def test_unreadable_source_is_not_clean(self):
+        for text in ("", "releaseRuntimeClasspath\nNo dependencies\n", self.TREE + "\\--- org.x:y:1.0 FAILED\n",
+                     self.TREE.replace("releaseRuntimeClasspath", "debugRuntimeClasspath"), self.TREE + "\\--- tuhaf\n"):
+            self.assertIn("gradle: okunamadı", self.tree(text))
+        self.write("ios/Runner.xcodeproj/x/Package.resolved", "{}")
+        self.write("ios/Podfile.lock", "bozuk")
+        self.write("supabase/functions/a/deno.lock", "{")
+        self.write("pubspec.yaml", self.PUBSPEC + "  fonts:\n    - family: X\n")
+        out = self.check()
+        for kind in ("swift", "pods", "functions", "assets"):
+            self.assertIn(f"{kind}: okunamadı", out)
+
+    def test_real_register_matches_the_repository(self):
+        r = subprocess.run([sys.executable, "-I", "-B", str(TOOL / "component_check.py")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(comp.npm_name("@a/b@1.0.0_c@2"), "@a/b")
 
 
 if __name__ == "__main__":

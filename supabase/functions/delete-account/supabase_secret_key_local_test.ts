@@ -38,7 +38,7 @@ function recordingFetch(key: string, seen: Seen[]): typeof fetch {
 
 Deno.test({
   name:
-    "supabase-js 2.45.4 with sb_secret_: REST read of a service-only table works (apple-asn-v2 / google-rtdn shape)",
+    "supabase-js 2.45.4 with sb_secret_: REST read of a service-only table works (delete-account receipt shape)",
   ignore: stack === null,
   async fn() {
     const seen: Seen[] = [];
@@ -46,7 +46,8 @@ Deno.test({
       auth: { persistSession: false },
       global: { fetch: recordingFetch(stack!.secretKey, seen) },
     });
-    const { error } = await admin.from("webhook_events").select("*").limit(1);
+    const { error } = await admin.from("account_deletion_receipts")
+      .select("idempotency_key").limit(1);
     assert(!error, `secret key read failed: ${error?.code} ${error?.message}`);
     console.log(
       `REST request headers sent by supabase-js 2.45.4: ${
@@ -59,9 +60,8 @@ Deno.test({
     const publishable = createClient(stack!.url, stack!.publishableKey, {
       auth: { persistSession: false },
     });
-    const denied = await publishable.from("webhook_events").select("*").limit(
-      1,
-    );
+    const denied = await publishable.from("account_deletion_receipts")
+      .select("idempotency_key").limit(1);
     // Exactly "permission denied for table" (42501): an empty result or any
     // other error would also pass a looser check for the wrong reason.
     assert(
@@ -73,7 +73,7 @@ Deno.test({
       }`,
     );
     console.log(
-      `control (publishable key) on webhook_events: ${denied.error.code} ${denied.error.message}`,
+      `control (publishable key) on account_deletion_receipts: ${denied.error.code} ${denied.error.message}`,
     );
   },
 });

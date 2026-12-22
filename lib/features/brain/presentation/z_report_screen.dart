@@ -1013,7 +1013,7 @@ class _ResultView extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     if (result.cells.isEmpty && result.rejected.isEmpty) {
       return _InfoCard(
-        icon: Icons.cloud_download_outlined,
+        icon: Icons.info_outline,
         message: l10n.brainZReportNoMetrics,
       );
     }

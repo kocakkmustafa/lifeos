@@ -11,6 +11,7 @@ on:
     branches: [main, develop]
     paths:
       - 'android/**'
+      - 'rust/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.github/workflows/ci.yml'
@@ -71,6 +72,9 @@ jobs:
             gradle-debug-${{ runner.os }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
             gradle-release-${{ runner.os }}-
             gradle-debug-${{ runner.os }}-
+      - name: Rust araç zinciri
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'

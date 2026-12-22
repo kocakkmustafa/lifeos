@@ -35,6 +35,26 @@ abstract final class TrackerEntryGateWriter {
   static const _uuid = Uuid();
   static const String kind = 'tracker_entry';
 
+  /// Kullanıcı düzenlemesi, aynı kaydın saklı sürümünden KESİN sonra damgalanır:
+  /// saklı sürüm bu cihazın saatinden ileride olabilir (başka cihaz ya da geri
+  /// yükleme) ve LWW düzenlemeyi ancak daha yeniyse korur. Yazımdan hemen önce
+  /// yeniden çağrılabilir; satır yoksa [data] olduğu gibi döner.
+  static Map<String, dynamic> laterThanStored(
+    String box,
+    String scope,
+    String id,
+    Map<String, dynamic> data,
+  ) {
+    final stored = HiveService.readTrackerRecordInScope(
+      box,
+      scope,
+      id,
+    )?['updatedAtEpochMs'];
+    final at = data['updatedAtEpochMs'];
+    if (stored is! int || (at is int && at > stored)) return data;
+    return {...data, 'updatedAtEpochMs': stored + 1};
+  }
+
   /// [data] = `TrackerEntry.toMap()`. Kalıcı silinmiş kimlik/izci: StateError
   /// (eski yolla aynı). Kapı yazımı uygulanmazsa StateError (değer içermez).
   static Future<void> write(
@@ -45,10 +65,14 @@ abstract final class TrackerEntryGateWriter {
     bool? locallyCreated,
   }) async {
     final ex = executor;
+    final scope = HiveService.currentScope();
+    Map<String, dynamic> edited() => op == WriteOp.update
+        ? laterThanStored('tracker_entries', scope, id, data)
+        : data;
     if (ex == null) {
       return HiveService.writeTrackerEntry(
         id,
-        data,
+        edited(),
         pendingSync: pendingSync,
         locallyCreated: locallyCreated,
       );
@@ -60,7 +84,6 @@ abstract final class TrackerEntryGateWriter {
     )) {
       throw StateError('Record was permanently erased');
     }
-    final scope = HiveService.currentScope();
     // Plan yükü (günlükteki `written`) planlama anındaki bayraklarla kurulur.
     // Hive'a ASIL yazım anında bayraklar güncel kayıttan yeniden hesaplanır
     // (aşağıda `_JournalWriteTracker.write`): commit içindeki await'ler
@@ -69,7 +92,13 @@ abstract final class TrackerEntryGateWriter {
     // yazılmasın. Geri alma etkisi: bayraklar kayarsa şimdiki kayıt ne `prior`
     // ne `written` olur → "interfered" (hiçbir hedefe yazılmaz, satır failed);
     // veri kaybı yok, muhafazakâr yön.
-    final stored = _stored(scope, id, data, pendingSync, locallyCreated);
+    final stored = storedFor(
+      scope,
+      id,
+      edited(),
+      pendingSync: pendingSync,
+      locallyCreated: locallyCreated,
+    );
     // Doğrudan yol PLANDAKİ kapsama yazar: arada hesap değişse de kayıt
     // yanlış hesaba gitmez (HiveService.writeTrackerEntry kapsamı yeniden okur).
     // Bayraklar yazım anında güncel kayıttan (arada await yok).
@@ -77,7 +106,13 @@ abstract final class TrackerEntryGateWriter {
       'tracker_entries',
       scope,
       id,
-      _stored(scope, id, data, pendingSync, locallyCreated),
+      storedFor(
+        scope,
+        id,
+        edited(),
+        pendingSync: pendingSync,
+        locallyCreated: locallyCreated,
+      ),
     );
     final occurredAt = data['occurredAtEpochMs'];
     return commitRecord(
@@ -91,7 +126,13 @@ abstract final class TrackerEntryGateWriter {
       op: op,
       occurredAt: occurredAt is int ? occurredAt : null,
       direct: direct,
-      freshStored: () => _stored(scope, id, data, pendingSync, locallyCreated),
+      freshStored: () => storedFor(
+        scope,
+        id,
+        edited(),
+        pendingSync: pendingSync,
+        locallyCreated: locallyCreated,
+      ),
     );
   }
 
@@ -101,6 +142,8 @@ abstract final class TrackerEntryGateWriter {
   /// [occurredAt] null ise şimdi. [freshStored] verilirse hedefin İLERİ adımı
   /// Hive'a yazılırken yük o anda yeniden kurulur (güncel localSync*
   /// bayrakları); commit içi geri alma yazımı (prior) olduğu gibi kalır.
+  /// [guardDelete] silme adımından hemen önce, kilit içinde bir kez çalışır;
+  /// Exception atarsa silinmez.
   static Future<void> commitRecord(
     StoreExecutor ex, {
     required String box,
@@ -114,6 +157,8 @@ abstract final class TrackerEntryGateWriter {
     required Future<void> Function() direct,
     Map<String, dynamic> Function()? freshStored,
     void Function()? guardForward,
+    void Function()? guardDelete,
+    WriteSource source = WriteSource.ui,
   }) async {
     final target = TrackerHiveExecutor.target(box, scope, id);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -124,7 +169,7 @@ abstract final class TrackerEntryGateWriter {
         recordId: id,
         payload: Map<String, Object?>.from(stored),
         kind: kind,
-        source: WriteSource.ui,
+        source: source,
         origin: WriteOrigin.confirmed,
         occurredAt: occurredAt ?? now,
         idempotencyKey: _uuid.v4(),
@@ -150,6 +195,7 @@ abstract final class TrackerEntryGateWriter {
         forward.any((p) => identical(p, payload));
     final tracked = _JournalWriteTracker(
       ex,
+      guardDelete: op == WriteOp.delete ? guardDelete : null,
       freshPayloadFor: (store, t, payload) {
         if (!isForward(store, t, payload)) return null;
         // LIFE-099c2b9: kilit içinde, ileri adım yazılırken (await yok) —
@@ -199,13 +245,13 @@ abstract final class TrackerEntryGateWriter {
   /// `HiveService.writeTrackerEntry` bayrak kuralının kapı karşılığı: gelen
   /// localSync* alanları atılır; bekleyen/yerel-yaratım bayrakları argümandan,
   /// yoksa HEDEF kapsamdaki mevcut kayıttan gelir.
-  static Map<String, dynamic> _stored(
+  static Map<String, dynamic> storedFor(
     String scope,
     String id,
-    Map<String, dynamic> data,
+    Map<String, dynamic> data, {
     bool? pendingSync,
     bool? locallyCreated,
-  ) {
+  }) {
     final stored = Map<String, dynamic>.from(data)
       ..remove('localSyncPending')
       ..remove('localSyncCreated')
@@ -235,8 +281,12 @@ abstract final class TrackerEntryGateWriter {
 /// `inverseCipherOf` ile okur; sarmalayıcı onu gizlerse şifre yokmuş gibi
 /// davranırdı).
 class _JournalWriteTracker implements StoreExecutor, InverseCipherHolder {
-  _JournalWriteTracker(this._inner, {this.freshPayloadFor});
+  _JournalWriteTracker(this._inner, {this.freshPayloadFor, this.guardDelete});
   final StoreExecutor _inner;
+
+  /// Yalnız ilk silmede (ileri adım) çalışır: commit içi geri alma da aynı
+  /// hedefi silebilir ve denetime takılmamalıdır.
+  void Function()? guardDelete;
 
   /// Hedef İLERİ adım yazılırken yük güncel kayıttan yeniden kurulur (null =
   /// olduğu gibi; geri alma yazımı [payload] plandaki nesne olmadığı için
@@ -278,8 +328,13 @@ class _JournalWriteTracker implements StoreExecutor, InverseCipherHolder {
     freshPayloadFor?.call(store, target, payload) ?? payload,
   );
   @override
-  Future<void> delete(StoreKind store, String target) =>
-      _inner.delete(store, target);
+  Future<void> delete(StoreKind store, String target) async {
+    final guard = guardDelete;
+    guardDelete = null;
+    guard?.call();
+    return _inner.delete(store, target);
+  }
+
   @override
   Future<List<JournalEntry>> journalByStatus(JournalStatus status) =>
       _inner.journalByStatus(status);

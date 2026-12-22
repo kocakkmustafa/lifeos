@@ -23,6 +23,7 @@ import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
 @foundation.immutable
 class EncryptedPushCursorState {
@@ -318,11 +319,21 @@ class SyncService {
     ResyncKind.plan => HiveService.readTrackerPlan(r.id),
   };
 
-  static Future<void> _deleteLocal(ResyncLocal r) => switch (r.kind) {
-    ResyncKind.tracker => HiveService.deleteTracker(r.id),
-    ResyncKind.entry => HiveService.deleteTrackerEntry(r.id),
-    ResyncKind.plan => HiveService.deleteTrackerPlan(r.id),
-  };
+  /// Karar anındaki sürüm hâlâ duruyorsa siler; araya giren düzenleme kalır.
+  static Future<bool> _deleteLocal(ResyncLocal r, void Function() verify) =>
+      TrackerSyncGateWriter.delete(
+        switch (r.kind) {
+          ResyncKind.tracker => TrackerSyncGateWriter.trackers,
+          ResyncKind.entry => TrackerSyncGateWriter.entries,
+          ResyncKind.plan => TrackerSyncGateWriter.plans,
+        },
+        r.id,
+        verify: verify,
+        decide: (local) {
+          final at = local?['updatedAtEpochMs'];
+          return at is! int || at == r.updatedAtEpochMs;
+        },
+      );
 
   /// "Yeniden eşitle" (kullanıcı eylemi; diriltme korumasından çıkış).
   /// 1) Gönderilmemiş yerel değişiklikler + tutulan kayıtlar yedeğe (silinmez),
@@ -448,8 +459,12 @@ class SyncService {
         }
       }
       await _persistResyncBackup(lifetime, runId, backup, byId);
-      for (final r in toDelete.values) {
-        await lifetime.local(() => _deleteLocal(r));
+      for (final r in toDelete.values.toList()) {
+        final deleted = await lifetime.local(
+          () => _deleteLocal(r, lifetime.checkCurrent),
+        );
+        // Bu sırada düzenlenen kayıt yerelde kaldı: silinen sayılmaz.
+        if (!deleted) toDelete.remove(r.id);
       }
       // Sayılar: atılan = tombstone'lu kimliğe ait gönderilmemiş güncellemeler
       // (çekim yerel kaydı zaten sildiyse de sayılır); yeniden gönderilecek =
@@ -714,7 +729,9 @@ class SyncService {
       final dto = TrackerDto.fromRow(row);
       observed.trackers[dto.id] = dto.toLocal();
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
-      await lifetime.local(() => _applyRemoteTracker(dto, deviceId));
+      await lifetime.local(
+        () => _applyRemoteTracker(dto, lifetime.checkCurrent),
+      );
     }
     await for (final row in _remotePages(lifetime, 'tracker_entries', userId)) {
       final dto = TrackerEntryDto.fromRow(row);
@@ -848,13 +865,15 @@ class SyncService {
             () => _applyRemoteEncryptedTracker(
               models.Tracker.fromMap(record.payload),
               record.meta.deviceId,
-              localDeviceId,
+              lifetime.checkCurrent,
             ),
           );
         case 'entry':
+          final entry = models.TrackerEntry.fromMap(record.payload);
           await lifetime.local(
-            () => _applyRemoteEncryptedEntry(
-              models.TrackerEntry.fromMap(record.payload),
+            () => _pullEntry(
+              entry,
+              entry.updatedAtEpochMs,
               record.meta.deviceId,
               localDeviceId,
               lastSync,
@@ -883,81 +902,102 @@ class SyncService {
   static Future<void> _applyRemoteEncryptedTracker(
     models.Tracker remote,
     String remoteDeviceId,
-    String localDeviceId,
+    void Function() checkCurrent,
+  ) => _pullTracker(
+    remote.id,
+    remote.toMap(),
+    remote.updatedAtEpochMs,
+    remoteDeviceId,
+    checkCurrent,
+  );
+
+  /// Ortak izci çekişi. Karar [TrackerSyncGateWriter] içinde yazım anındaki
+  /// yerel satırla yeniden verilir; yerel hedef ve sabitleme korunur.
+  static Future<void> _pullTracker(
+    String id,
+    Map<String, dynamic> remote,
+    int remoteUpdated,
+    String remoteDeviceId,
+    void Function() checkCurrent,
   ) async {
-    if (remote.id.isEmpty || HiveService.isPermanentlyErased(remote.id)) return;
-    final local = HiveService.readTracker(remote.id);
-    final localModel = local == null ? null : models.Tracker.fromMap(local);
-    if (local != null) {
-      final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
-      if (!_isRemoteNewer(
-        remote.updatedAtEpochMs,
-        localUpdated,
-        remoteDeviceId,
-        local['deviceId'] as String? ?? '',
-        localContent: Map<String, dynamic>.from(local),
-        remoteContent: remote.toMap(),
-      )) {
-        return;
-      }
-    }
-    final merged = remote.toMap();
-    if (localModel?.pinnedRank != null) {
-      merged['pinnedRank'] = localModel!.pinnedRank;
-    }
-    if (localModel?.targetValue != null) {
-      merged['targetValue'] = localModel!.targetValue;
-    }
-    if (localModel != null) {
-      merged['targetDirection'] = localModel.targetDirection;
-      merged['aggregation'] = localModel.aggregation;
-    }
-    await HiveService.writeTracker(remote.id, merged);
+    if (id.isEmpty) return;
+    await TrackerSyncGateWriter.apply(
+      TrackerSyncGateWriter.trackers,
+      id,
+      verify: checkCurrent,
+      decide: (local) {
+        if (local == null) return remote;
+        if (!_isRemoteNewer(
+          remoteUpdated,
+          local['updatedAtEpochMs'] as int? ?? 0,
+          remoteDeviceId,
+          local['deviceId'] as String? ?? '',
+          localContent: local,
+          remoteContent: remote,
+        )) {
+          return null;
+        }
+        final model = models.Tracker.fromMap(local);
+        return {
+          ...remote,
+          if (model.pinnedRank != null) 'pinnedRank': model.pinnedRank,
+          if (model.targetValue != null) 'targetValue': model.targetValue,
+          'targetDirection': model.targetDirection,
+          'aggregation': model.aggregation,
+        };
+      },
+    );
   }
 
-  static Future<void> _applyRemoteEncryptedEntry(
+  /// Ortak girdi çekişi; çakışma birleştirmesi de yazım anındaki satırla.
+  static Future<void> _pullEntry(
     models.TrackerEntry remote,
+    int remoteUpdated,
     String remoteDeviceId,
     String localDeviceId,
     int lastSync,
     SyncConflictStats stats,
     void Function() checkCurrent,
   ) async {
-    if (remote.id.isEmpty ||
-        HiveService.isPermanentlyErased(
-          remote.id,
-          trackerId: remote.trackerId,
-        )) {
-      return;
-    }
-    final localMap = HiveService.readEntry(remote.id);
-    if (localMap == null) {
-      await HiveService.writeTrackerEntry(remote.id, remote.toMap());
-      return;
-    }
-    final local = models.TrackerEntry.fromMap(localMap);
-    if (!_shouldResolve(local, remote, lastSync)) {
-      if (!_isRemoteNewer(
-        remote.updatedAtEpochMs,
-        local.updatedAtEpochMs,
-        remoteDeviceId,
-        local.deviceId ?? '',
-        localContent: local.toMap(),
-        remoteContent: remote.toMap(),
-      )) {
-        return;
-      }
-      await HiveService.writeTrackerEntry(remote.id, remote.toMap());
-      return;
-    }
-    final result = ConflictResolver().resolveEntry(
-      local: local,
-      remote: remote,
-      lastSyncedAtEpochMs: lastSync,
-      localDeviceId: localDeviceId,
-      remoteDeleted: false,
+    if (remote.id.isEmpty) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    ResolutionResult? resolution;
+    await TrackerSyncGateWriter.apply(
+      TrackerSyncGateWriter.entries,
+      remote.id,
+      verify: checkCurrent,
+      decide: (raw) {
+        resolution = null;
+        if (raw == null) return remote.toMap();
+        final local = models.TrackerEntry.fromMap(raw);
+        if (!_shouldResolve(local, remote, lastSync)) {
+          return _isRemoteNewer(
+                remoteUpdated,
+                local.updatedAtEpochMs,
+                remoteDeviceId,
+                local.deviceId ?? '',
+                localContent: local.toMap(),
+                remoteContent: remote.toMap(),
+              )
+              ? remote.toMap()
+              : null;
+        }
+        final result = resolution = ConflictResolver().resolveEntry(
+          local: local,
+          remote: remote,
+          lastSyncedAtEpochMs: lastSync,
+          localDeviceId: localDeviceId,
+          remoteDeleted: false,
+        );
+        return result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
+      },
+      then: () async {
+        final result = resolution;
+        if (result != null) {
+          await _recordResolution(result, stats, checkCurrent);
+        }
+      },
     );
-    await _applyResolution(result, stats, checkCurrent);
   }
 
   @foundation.visibleForTesting
@@ -1002,30 +1042,31 @@ class SyncService {
       deviceId: record.meta.deviceId,
       payload: remoteMap,
     );
-    final localPlan = HiveService.readTrackerPlan(record.meta.id);
-    if (localPlan != null &&
+    bool wins(Map<String, dynamic>? local, String timestampKey) =>
+        local == null ||
         compareEncryptedSyncVersions(
               remoteVersion,
-              _localVersion(localPlan, 'updatedAtEpochMs'),
-            ) <=
-            0) {
-      return;
-    }
-    final localTombstone = HiveService.readTombstone(record.meta.id);
-    if (localTombstone != null &&
-        compareEncryptedSyncVersions(
-              remoteVersion,
-              _localVersion(localTombstone, 'deletedAtEpochMs'),
-            ) <=
-            0) {
-      return;
-    }
-
-    await HiveService.writeTrackerPlan(record.meta.id, remoteMap);
-    checkCurrent();
-    if (localTombstone != null) {
-      await HiveService.deleteTombstone(record.meta.id);
-    }
+              _localVersion(local, timestampKey),
+            ) >
+            0;
+    final id = record.meta.id;
+    await TrackerSyncGateWriter.apply(
+      TrackerSyncGateWriter.plans,
+      id,
+      verify: checkCurrent,
+      decide: (local) =>
+          wins(local, 'updatedAtEpochMs') &&
+              wins(HiveService.readTombstone(id), 'deletedAtEpochMs')
+          ? remoteMap
+          : null,
+      // Yalnız yenilen iz kalkar: yazımdan sonra gelen yeni silme durur.
+      then: () async {
+        final mark = HiveService.readTombstone(id);
+        if (mark != null && wins(mark, 'deletedAtEpochMs')) {
+          await HiveService.deleteTombstone(id);
+        }
+      },
+    );
   }
 
   @foundation.visibleForTesting
@@ -1048,37 +1089,28 @@ class SyncService {
       deviceId: record.meta.deviceId,
       payload: tombstone,
     );
-    final localTombstone = HiveService.readTombstone(record.meta.id);
-    if (localTombstone != null &&
+    bool wins(Map<String, dynamic>? local, String timestampKey) =>
+        local == null ||
         compareEncryptedSyncVersions(
               remoteVersion,
-              _localVersion(localTombstone, 'deletedAtEpochMs'),
-            ) <=
-            0) {
-      return;
-    }
-
-    final localLive = _readTombstonedEntity(
-      tombstone['entityType'] as String,
-      record.meta.id,
+              _localVersion(local, timestampKey),
+            ) >
+            0;
+    final id = record.meta.id;
+    await TrackerSyncGateWriter.delete(
+      _tombstonedBox(tombstone['entityType'] as String),
+      id,
+      verify: checkCurrent,
+      decide: (local) =>
+          wins(local, 'updatedAtEpochMs') &&
+          wins(HiveService.readTombstone(id), 'deletedAtEpochMs'),
+      // Silme sürerken gelen daha yeni iz durur.
+      then: () async {
+        if (wins(HiveService.readTombstone(id), 'deletedAtEpochMs')) {
+          await HiveService.writeTombstoneRaw(tombstone);
+        }
+      },
     );
-    if (localLive != null &&
-        compareEncryptedSyncVersions(
-              remoteVersion,
-              _localVersion(localLive, 'updatedAtEpochMs'),
-            ) <=
-            0) {
-      return;
-    }
-
-    if (localLive != null) {
-      await _deleteTombstonedEntity(
-        tombstone['entityType'] as String,
-        record.meta.id,
-      );
-    }
-    checkCurrent();
-    await HiveService.writeTombstoneRaw(tombstone);
   }
 
   static EncryptedSyncVersion _localVersion(
@@ -1133,44 +1165,12 @@ class SyncService {
     'category_plan',
   };
 
-  static Map<String, dynamic>? _readTombstonedEntity(
-    String entityType,
-    String id,
-  ) {
-    switch (entityType) {
-      case 'tracker':
-      case 'category':
-        return HiveService.readTracker(id);
-      case 'entry':
-      case 'tracker_entry':
-      case 'category_entry':
-        return HiveService.readEntry(id);
-      case 'plan':
-      case 'tracker_plan':
-      case 'category_plan':
-        return HiveService.readTrackerPlan(id);
-    }
-    return null;
-  }
-
-  static Future<void> _deleteTombstonedEntity(
-    String entityType,
-    String id,
-  ) async {
-    switch (entityType) {
-      case 'tracker':
-      case 'category':
-        await HiveService.deleteTracker(id);
-      case 'entry':
-      case 'tracker_entry':
-      case 'category_entry':
-        await HiveService.deleteTrackerEntry(id);
-      case 'plan':
-      case 'tracker_plan':
-      case 'category_plan':
-        await HiveService.deleteTrackerPlan(id);
-    }
-  }
+  /// [entityType] = [_supportedTombstoneEntityTypes] üyesi.
+  static String _tombstonedBox(String entityType) => switch (entityType) {
+    'tracker' || 'category' => TrackerSyncGateWriter.trackers,
+    'plan' || 'tracker_plan' || 'category_plan' => TrackerSyncGateWriter.plans,
+    _ => TrackerSyncGateWriter.entries,
+  };
 
   /// LIFEOS-P0-02 encrypted push. KNOWN SIMPLIFICATION vs _pushLocal: this
   /// does a direct upsert per changed record with no read-before-write
@@ -1498,38 +1498,14 @@ class SyncService {
 
   static Future<void> _applyRemoteTracker(
     TrackerDto dto,
-    String localDeviceId,
-  ) async {
-    if (dto.id.isEmpty || HiveService.isPermanentlyErased(dto.id)) return;
-    final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
-    final local = HiveService.readTracker(dto.id);
-    final localModel = local == null ? null : models.Tracker.fromMap(local);
-    if (local != null) {
-      final localUpdated = local['updatedAtEpochMs'] as int? ?? 0;
-      if (!_isRemoteNewer(
-        updatedAt,
-        localUpdated,
-        dto.deviceId,
-        local['deviceId'] as String? ?? '',
-        localContent: Map<String, dynamic>.from(local),
-        remoteContent: dto.toLocal().toMap(),
-      )) {
-        return;
-      }
-    }
-    final merged = dto.toLocal().toMap();
-    if (localModel?.pinnedRank != null) {
-      merged['pinnedRank'] = localModel!.pinnedRank;
-    }
-    if (localModel?.targetValue != null) {
-      merged['targetValue'] = localModel!.targetValue;
-    }
-    if (localModel != null) {
-      merged['targetDirection'] = localModel.targetDirection;
-      merged['aggregation'] = localModel.aggregation;
-    }
-    await HiveService.writeTracker(dto.id, merged);
-  }
+    void Function() checkCurrent,
+  ) => _pullTracker(
+    dto.id,
+    dto.toLocal().toMap(),
+    _parseUpdatedAt(dto.updatedAtIso),
+    dto.deviceId ?? '',
+    checkCurrent,
+  );
 
   static Future<void> _applyRemoteEntry(
     TrackerEntryDto dto,
@@ -1537,43 +1513,15 @@ class SyncService {
     int lastSync,
     SyncConflictStats stats,
     void Function() checkCurrent,
-  ) async {
-    if (dto.id.isEmpty ||
-        HiveService.isPermanentlyErased(dto.id, trackerId: dto.trackerId)) {
-      return;
-    }
-    final remote = dto.toLocal();
-    final localMap = HiveService.readEntry(dto.id);
-    if (localMap == null) {
-      await HiveService.writeTrackerEntry(dto.id, remote.toMap());
-      return;
-    }
-    final local = models.TrackerEntry.fromMap(localMap);
-    if (!_shouldResolve(local, remote, lastSync)) {
-      final updatedAt = _parseUpdatedAt(dto.updatedAtIso);
-      final localUpdated = local.updatedAtEpochMs;
-      if (!_isRemoteNewer(
-        updatedAt,
-        localUpdated,
-        dto.deviceId,
-        local.deviceId ?? '',
-        localContent: local.toMap(),
-        remoteContent: remote.toMap(),
-      )) {
-        return;
-      }
-      await HiveService.writeTrackerEntry(dto.id, remote.toMap());
-      return;
-    }
-    final result = ConflictResolver().resolveEntry(
-      local: local,
-      remote: remote,
-      lastSyncedAtEpochMs: lastSync,
-      localDeviceId: localDeviceId,
-      remoteDeleted: false,
-    );
-    await _applyResolution(result, stats, checkCurrent);
-  }
+  ) => _pullEntry(
+    dto.toLocal(),
+    _parseUpdatedAt(dto.updatedAtIso),
+    dto.deviceId ?? '',
+    localDeviceId,
+    lastSync,
+    stats,
+    checkCurrent,
+  );
 
   static int _parseUpdatedAt(String? value, {int fallback = 0}) {
     if (value == null) return fallback;
@@ -1654,15 +1602,11 @@ class SyncService {
     return false;
   }
 
-  static Future<void> _applyResolution(
+  static Future<void> _recordResolution(
     ResolutionResult result,
     SyncConflictStats stats,
     void Function() checkCurrent,
   ) async {
-    final mergedMap = result.merged.toMap();
-    mergedMap['lastSyncedAtEpochMs'] = DateTime.now().millisecondsSinceEpoch;
-    await HiveService.writeTrackerEntry(result.merged.id, mergedMap);
-    checkCurrent();
     if (result.audit != null) {
       await HiveService.appendConflictAudit(result.audit!.toMap());
       checkCurrent();

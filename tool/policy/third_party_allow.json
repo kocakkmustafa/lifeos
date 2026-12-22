@@ -1,8 +1,14 @@
 {
   "version": 1,
-  "_comment": "Y4 justified allow list. Entries are exempt from the 'new package' review class but are still recorded in policy_check.json. Every entry needs a reason; changing this file needs review (Kalite + Orchestration).",
+  "_comment": "Y4 justified allow list. Entries are exempt from the 'new package' rule but are still recorded in policy_check.json. Every entry needs a reason; changing this file needs review (Kalite + Orchestration).",
   "allowed": [
     { "name": "sentry", "why": "Crash reporting core; consent-gated (LIFE-155), sendDefaultPii=false, not analytics or advertising." },
-    { "name": "sentry_flutter", "why": "Crash reporting; consent-gated (LIFE-155), no DSN means disabled, not analytics or advertising." }
+    { "name": "sentry_flutter", "why": "Crash reporting; consent-gated (LIFE-155), no DSN means disabled, not analytics or advertising." },
+    { "name": "lifeos_rust", "why": "Own package in rust/ (LIFE-204), not published: the bridge to our Rust core. No network, analytics or advertising." },
+    { "name": "flutter_rust_bridge", "why": "Bridge runtime of lifeos_rust, pinned to 2.13.0. MIT; source read: no network, analytics or advertising." },
+    { "name": "flutter_rust_bridge_hooks", "why": "Build hook helper of lifeos_rust, pinned to 2.13.0; runs only while building. MIT; source read: no network, analytics or advertising." },
+    { "name": "native_toolchain_rust", "why": "Runs the Rust toolchain through rustup in the build hook of lifeos_rust, pinned to 1.0.6; only while building (rustup may then fetch the pinned toolchain, cargo the crates of Cargo.lock). MIT; source read: no network code of its own, analytics or advertising." },
+    { "name": "toml", "why": "Reads Cargo.toml and rust-toolchain.toml for native_toolchain_rust; only while building. MIT; source read: only local files outside the web; no analytics or advertising." },
+    { "name": "build_cli_annotations", "why": "Annotations for the command line part of flutter_rust_bridge; not called by the app. MIT; source read: no network, analytics or advertising." }
   ]
 }
