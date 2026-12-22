@@ -271,6 +271,9 @@ Future<void> main() async {
         .read(performanceLoggerProvider.notifier)
         .logDuration('Bootstrap before runApp', initDuration);
 
+    // L2-022: before anybody can sign in.
+    GuestLegacyRows.listen();
+
     StartupTracker.mark('T4: before runApp');
     runApp(
       UncontrolledProviderScope(

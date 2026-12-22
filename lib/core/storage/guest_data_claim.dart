@@ -112,6 +112,19 @@ class GuestDataClaim {
     return units.any((u) => state[u] != true);
   }
 
+  /// L2-022: did [scope] take the guest's profile, journal and health records?
+  /// Null while that is not decided yet. The memory question tells the person,
+  /// so both read as one decision.
+  static bool? tookGuestRecords(Map<String, dynamic> meta, String scope) {
+    final owner = ownerOf(meta);
+    if (owner != null && owner != scope) return false;
+    return switch (_state(meta)[decisionField]) {
+      move => true,
+      keep => false,
+      _ => null,
+    };
+  }
+
   static bool _has(Box<dynamic> box, String scope) =>
       box.keys.any((k) => k.toString().startsWith('$scope::'));
 
