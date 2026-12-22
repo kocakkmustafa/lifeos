@@ -103,6 +103,16 @@ impl Source {
             _ => None,
         }
     }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Source::UserStated => "userStated",
+            Source::ApiFetched => "apiFetched",
+            Source::AiInferred => "aiInferred",
+            Source::Deterministic => "deterministic",
+            Source::Sync => "sync",
+        }
+    }
 }
 
 /// Zarf JSON'u okunamadı (Dart `EnvelopeFormatException`).
@@ -210,5 +220,26 @@ impl Envelope {
             group,
             payload,
         })
+    }
+
+    /// `from_json`un tersi (Dart `toJson`): bütün alanlar yazılır, yük olduğu gibi kalır.
+    pub fn to_json(&self) -> Map<String, Value> {
+        let fields: [(&str, Value); 14] = [
+            ("id", self.id.as_str().into()),
+            ("ownerRef", self.owner_ref.as_str().into()),
+            ("kind", self.kind.as_str().into()),
+            ("kindVersion", self.kind_version.into()),
+            ("occurredAt", self.occurred_at.into()),
+            ("recordedAt", self.recorded_at.into()),
+            ("localDay", self.local_day.as_str().into()),
+            ("utcOffsetMinutes", self.utc_offset_minutes.into()),
+            ("source", self.source.as_str().into()),
+            ("revision", self.revision.into()),
+            ("deletedAt", self.deleted_at.into()),
+            ("visible", self.visible.into()),
+            ("group", self.group.clone().into()),
+            ("payload", self.payload.clone().into()),
+        ];
+        fields.map(|(k, v)| (k.to_owned(), v)).into_iter().collect()
     }
 }

@@ -170,6 +170,25 @@ fn vectors_cover_every_violation_code() {
     }
 }
 
+// ---- kayıt kararı (LIFE-205) ----
+
+#[test]
+fn decisions_match_shared_vectors_and_records_come_back_unchanged() {
+    assert_eq!(list("decisions").len(), 30);
+    for item in list("decisions") {
+        let name = &item["name"];
+        let text = item["text"].as_str().unwrap();
+        let got = decide_record(text, now_ms());
+        assert_eq!(got.access.as_str(), item["access"], "{name}");
+        let codes: Vec<&str> = got.violations.iter().map(|v| v.as_str()).collect();
+        assert_eq!(json!(codes), item["violations"], "{name}");
+        if got.access != RecordAccess::Rejected && item["onlyText"] != true {
+            let record: Value = serde_json::from_str(text).unwrap();
+            assert_eq!(Value::Object(parse(&record).to_json()), record, "{name}");
+        }
+    }
+}
+
 // ---- şema uyumu ----
 
 fn schema() -> Value {
@@ -543,6 +562,25 @@ proptest! {
         let v = Value::Object(env);
         let a = validate_json(&v, now_ms());
         prop_assert_eq!(a, validate_json(&v, now_ms()));
+    }
+
+    #[test]
+    fn unknown_kind_is_kept_unchanged(
+        idx in 0usize..EXPECTED_VALID,
+        payload in prop::collection::btree_map(".{0,8}", arb_json(), 0..6),
+    ) {
+        let mut env = parse(&Value::Object(valid_envelopes()[idx].clone()));
+        env.kind = "habit_plan".into();
+        env.payload = payload.into_iter().collect();
+        let text = serde_json::to_string(&env.to_json()).unwrap();
+        prop_assert_eq!(decide_record(&text, now_ms()).access, RecordAccess::ReadOnly);
+        let back: Value = serde_json::from_str(&text).unwrap();
+        prop_assert_eq!(parse(&back), env);
+    }
+
+    #[test]
+    fn arbitrary_text_never_panics(text in ".{0,60}") {
+        prop_assert_eq!(decide_record(&text, now_ms()).access, RecordAccess::Rejected);
     }
 
     #[test]
