@@ -74,7 +74,10 @@ class FinanceBridgeJournal {
   Future<void> remove(String mutationId, FinanceOwner owner) async {
     final box = await _box();
     final row = box.get(mutationId);
-    if (row == null || !FinanceOwnerEnvelope.owns(row, owner.ref)) return;
+    if (row == null || !FinanceOwnerEnvelope.owns(row, owner.ref)) {
+      // An interrupted removal may not have reached the disk yet.
+      return box.flush();
+    }
     owner.check();
     await box.delete(mutationId);
     await box.flush();

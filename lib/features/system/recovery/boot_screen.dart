@@ -15,6 +15,7 @@ import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
@@ -157,6 +158,9 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
     if (status == DbBootStatus.success) {
       StartupTracker.mark('T3: DB open complete');
+      // YENİ-66c: yarım kalmış kayıt silmeleri ilk ekrandan ve kapıdan önce
+      // tamamlanır (fırlatmaz, bekleme sınırlı).
+      if (mounted) await ref.read(captureEraseRecoveryProvider).start();
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
       unawaited(startWriteGateRuntime(db));
