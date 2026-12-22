@@ -58,8 +58,11 @@ case "$step" in
     need psql
     # -X: ~/.psqlrc (ya da PSQLRC) başka yere \connect edebilir; hiç okunmaz.
     psql -X "$DB_URL" -tAc 'select 1' >/dev/null 2>&1 || unrun "stack yok"
+    need python3
     rc=0
     n=0
+    # L2-106: testlerden önce, uygulanan liste dosyalarla aynı mı (sürüm, ad, sıra; uygulanmış taslak yok).
+    python3 -I supabase/local/migration_proof.py "$DB_URL" || rc=1
     for f in supabase/tests/*.sql; do
       n=$((n+1))
       echo "   → $(basename "$f")"
