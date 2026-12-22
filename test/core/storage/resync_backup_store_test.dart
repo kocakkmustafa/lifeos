@@ -155,33 +155,54 @@ void main() {
     expect(File('${tempDir.path}/app_meta.hive').readAsBytesSync(), before);
   });
 
-  test('e kayıtsız kutu + eski kopya yok + açıcı anahtarsız: AÇILMAZ, '
-      'baytlar değişmez; kayıtlıyken yeniden başlatmada okunur', () async {
-    await boot();
-    await ResyncBackupStore.write(runs);
-    await boot(); // kayıtlı kutu yeniden başlatmada yine okunur
-    expect(Hive.isBoxOpen(ResyncBackupStore.boxName), isTrue);
-    expect(ResyncBackupStore.read(), runs);
-    // Defter kaydını düşür (kayıtsız kutu), açıcı geçici anahtar alamasın.
-    Hive.box<dynamic>('box_cipher_registry').delete(ResyncBackupStore.boxName);
-    await Hive.close();
-    final file = File('${tempDir.path}/resync_backups.hive');
-    final before = file.readAsBytesSync();
-    await boot();
-    expect(Hive.isBoxOpen(ResyncBackupStore.boxName), isFalse);
-    // Geçici keychain hatası: açıcı anahtarı alamaz (null).
-    EncryptedBoxOpener.debugCipherProvider = () async => null;
-    await ResyncBackupStore.migrateLegacy(
-      readMeta: HiveService.readAppMeta,
-      writeMeta: (_) async {},
-      compactMeta: () async {},
-    );
-    expect(Hive.isBoxOpen(ResyncBackupStore.boxName), isFalse);
-    expect(ResyncBackupStore.read(), isNull);
-    await expectLater(ResyncBackupStore.write({'x': 1}), throwsStateError);
-    await Hive.close();
-    expect(file.readAsBytesSync(), before);
-  });
+  test(
+    'e kaydı düşmüş kutu: anahtar kanıtlıyorsa açılışta geri alınır; kayıtsız '
+    've açıcı anahtarsızsa AÇILMAZ; ikisinde de baytlar değişmez',
+    () async {
+      await boot();
+      await ResyncBackupStore.write(runs);
+      await boot(); // kayıtlı kutu yeniden başlatmada yine okunur
+      expect(Hive.isBoxOpen(ResyncBackupStore.boxName), isTrue);
+      expect(ResyncBackupStore.read(), runs);
+      // Defter kaydını düşür (kayıtsız kutu).
+      Future<void> forget() => Hive.box<dynamic>(
+        'box_cipher_registry',
+      ).delete(ResyncBackupStore.boxName);
+      await forget();
+      await Hive.close();
+      final file = File('${tempDir.path}/resync_backups.hive');
+      final before = file.readAsBytesSync();
+      // L2-025: açılışta anahtar kutunun ilk satırını doğrular → kutu deftere
+      // döner, yedek kaybolmuş görünmez.
+      await boot();
+      expect(
+        await EncryptedBoxOpener.isCommitted(ResyncBackupStore.boxName),
+        isTrue,
+      );
+      expect(ResyncBackupStore.read(), runs);
+      expect(file.readAsBytesSync(), before);
+      // Kutu gerçekten kapalı ve kayıtsızken geçici keychain hatası: açıcı
+      // anahtarı alamaz (null).
+      await Hive.box<dynamic>(ResyncBackupStore.boxName).close();
+      await forget();
+      expect(
+        await EncryptedBoxOpener.isCommitted(ResyncBackupStore.boxName),
+        isFalse,
+      );
+      expect(Hive.isBoxOpen(ResyncBackupStore.boxName), isFalse);
+      EncryptedBoxOpener.debugCipherProvider = () async => null;
+      await ResyncBackupStore.migrateLegacy(
+        readMeta: HiveService.readAppMeta,
+        writeMeta: (_) async {},
+        compactMeta: () async {},
+      );
+      expect(Hive.isBoxOpen(ResyncBackupStore.boxName), isFalse);
+      expect(ResyncBackupStore.read(), isNull);
+      await expectLater(ResyncBackupStore.write({'x': 1}), throwsStateError);
+      await Hive.close();
+      expect(file.readAsBytesSync(), before);
+    },
+  );
 
   test('d hesap silmede yedek kutusu temizlenir', () async {
     await boot();

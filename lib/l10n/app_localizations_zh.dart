@@ -825,7 +825,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appLockTitle => 'LifeOS 已锁定';
 
   @override
-  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+  String get appLockSubtitle => '解锁后继续。';
 
   @override
   String get appLockUnlock => '解锁';
@@ -1184,23 +1184,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 隐私';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI 模型状态';
-
-  @override
   String get brainSettingsPreparing => '准备中…';
-
-  @override
-  String get brainSettingsDownloadAi => '下载大脑 AI';
-
-  @override
-  String get brainModelDownloadConfirmTitle => '下载 AI 模型？';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      '设备端 AI 模型下载体积较大（约 2.4 GB）。建议使用 Wi-Fi，蜂窝网络可能产生费用。此功能为可选项：不下载它也能使用 LifeOS 的其他功能，你的数据不会离开设备。';
-
-  @override
-  String get brainModelDownloadConfirmCta => '下载';
 
   @override
   String get brainSettingsCycleSection => '🩸 经期 / 月经周期跟踪';
@@ -1219,8 +1203,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainSettingsStatsSection => '📊 大脑统计';
 
   @override
-  String get brainSettingsReportDesc =>
-      '发现设备端 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
+  String get brainSettingsReportDesc => '发现 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
 
   @override
   String get aiReportTitle => '报告 AI 回应';
@@ -1278,10 +1261,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '无法在此设备上打开加密的大脑数据库，因此大脑正在临时内存中运行：本次会话写入的任何内容均不会保存，关闭应用后将丢失。重启应用通常可以解决此问题。';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      '尚未下载 AI 大脑。下载后，它会自动整理你的日常数据，你也可以提出与自己有关的问题。在此之前，大脑只会从你手动输入的信息中寻找模式。';
-
-  @override
   String get brainSettingsModelLabel => '模型';
 
   @override
@@ -1292,12 +1271,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => '已加载';
-
-  @override
-  String get brainSettingsStatusDownloaded => '已下载';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '未下载';
 
   @override
   String get brainSettingsCapabilitiesLabel => '功能';
@@ -1337,13 +1310,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return '你的大脑中有 $count 个知识单元。';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      '正在下载或加载 AI 模型…首个模型体积较大（约 2.4GB），建议使用 Wi-Fi。完成后状态将自动更新。';
-
-  @override
-  String get brainSettingsDownloadSuccess => 'AI 大脑已就绪 ✅，现在将在设备上生成建议。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1483,8 +1449,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainZReportPhotosPartlyAnalyzed => '部分照片无法分析，已被排除。处理前请检查上方文本。';
 
   @override
-  String get brainZReportPhotosNotAnalyzed =>
-      '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+  String get brainZReportPhotosNotAnalyzed => '照片未被分析：照片分析目前不可用。照片内容未加入今天的报告。';
 
   @override
   String get brainZReportAbsentValue => '没有发生';
@@ -1531,8 +1496,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get brainZReportEmptyNote => '请先用几句话描述你的一天，或添加餐食照片，然后再处理。';
 
   @override
-  String get brainZReportNoMetrics =>
-      '尚未从此报告中提取到可衡量的数据。下载 AI 大脑后，它会自动整理你的日常记录。';
+  String get brainZReportNoMetrics => '尚未从此报告中提取到可衡量的数据。';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5776,7 +5740,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => '大脑设置';
 
   @override
-  String get settingsRowBrainSettingsSub => '模型状态、下载、隐私及重置大脑';
+  String get settingsRowBrainSettingsSub => '隐私及重置大脑';
 
   @override
   String get settingsRowProgramsTitle => '计划';
@@ -6104,10 +6068,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '无法确认删除是否成功。';
 
   @override
-  String get settingsMemoryAddPreviewAi => '我会在设备上对此分类，并将备注与相应的置信度分数一起保存。';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi => '设备端 AI 尚未就绪。我会按原文保存，不添加分类。';
+  String get settingsMemoryAddPreviewNoAi => '我会按原文保存，不添加分类。';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9307,10 +9268,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get healthConnectPreferManualDescription => '两者同时存在时，手动记录覆盖自动数据。';
 
   @override
-  String get healthConnectPrivacyNote =>
-      '健康数据存储在设备本地，并在任何云同步前加密。我们不会与第三方共享你的健康数据。唯一的例外是你选择使用在线 AI 时：每次请求只会将你批准的文本发送给 AI 提供方。';
-
-  @override
   String get healthConnectMetricSteps => '步数';
 
   @override
@@ -11076,6 +11033,17 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -14594,7 +14562,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+    return '化验值：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -14674,7 +14642,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '习惯已完成：$name · 日期：今天';
+    return '习惯已完成：$name';
   }
 
   @override
@@ -14957,6 +14925,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
+
+  @override
+  String get chatEraseNotStarted => '无法开始删除，未删除任何内容。你可以重试。';
+
+  @override
+  String get chatEraseGone => '这条记录已不存在，或之后已被更改。';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16453,7 +16430,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appLockTitle => 'LifeOS 已锁定';
 
   @override
-  String get appLockSubtitle => '你的数据仍以加密形式保存在此设备上。解锁后继续。';
+  String get appLockSubtitle => '解锁后继续。';
 
   @override
   String get appLockUnlock => '解锁';
@@ -16812,23 +16789,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainSettingsPrivacySection => '🔒 隐私';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI 模型状态';
-
-  @override
   String get brainSettingsPreparing => '准备中…';
-
-  @override
-  String get brainSettingsDownloadAi => '下载大脑 AI';
-
-  @override
-  String get brainModelDownloadConfirmTitle => '下载 AI 模型？';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      '设备端 AI 模型下载体积较大（约 2.4 GB）。建议使用 Wi-Fi，蜂窝网络可能产生费用。此功能为可选项：不下载它也能使用 LifeOS 的其他功能，你的数据不会离开设备。';
-
-  @override
-  String get brainModelDownloadConfirmCta => '下载';
 
   @override
   String get brainSettingsCycleSection => '🩸 经期 / 月经周期跟踪';
@@ -16847,8 +16808,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainSettingsStatsSection => '📊 大脑统计';
 
   @override
-  String get brainSettingsReportDesc =>
-      '发现设备端 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
+  String get brainSettingsReportDesc => '发现 AI 给出的内容有误或不恰当？可以标记，你的报告仅保存在此设备上。';
 
   @override
   String get aiReportTitle => '报告 AI 回应';
@@ -16906,10 +16866,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '无法在此设备上打开加密的大脑数据库，因此大脑正在临时内存中运行：本次会话写入的任何内容均不会保存，关闭应用后将丢失。重启应用通常可以解决此问题。';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      '尚未下载 AI 大脑。下载后，它会自动整理你的日常数据，你也可以提出与自己有关的问题。在此之前，大脑只会从你手动输入的信息中寻找模式。';
-
-  @override
   String get brainSettingsModelLabel => '模型';
 
   @override
@@ -16920,12 +16876,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainSettingsStatusLoaded => '已加载';
-
-  @override
-  String get brainSettingsStatusDownloaded => '已下载';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '未下载';
 
   @override
   String get brainSettingsCapabilitiesLabel => '功能';
@@ -16965,13 +16915,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String brainSettingsCellCount(Object count) {
     return '你的大脑中有 $count 个知识单元。';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      '正在下载或加载 AI 模型…首个模型体积较大（约 2.4GB），建议使用 Wi-Fi。完成后状态将自动更新。';
-
-  @override
-  String get brainSettingsDownloadSuccess => 'AI 大脑已就绪 ✅，现在将在设备上生成建议。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -17111,8 +17054,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainZReportPhotosPartlyAnalyzed => '部分照片无法分析，已被排除。处理前请检查上方文本。';
 
   @override
-  String get brainZReportPhotosNotAnalyzed =>
-      '无法分析照片：设备端 AI 尚未就绪，或此模型不支持读取图像。照片内容未加入今天的报告。';
+  String get brainZReportPhotosNotAnalyzed => '照片未被分析：照片分析目前不可用。照片内容未加入今天的报告。';
 
   @override
   String get brainZReportAbsentValue => '没有发生';
@@ -17159,8 +17101,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get brainZReportEmptyNote => '请先用几句话描述你的一天，或添加餐食照片，然后再处理。';
 
   @override
-  String get brainZReportNoMetrics =>
-      '尚未从此报告中提取到可衡量的数据。下载 AI 大脑后，它会自动整理你的日常记录。';
+  String get brainZReportNoMetrics => '尚未从此报告中提取到可衡量的数据。';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -21404,7 +21345,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsRowBrainSettingsTitle => '大脑设置';
 
   @override
-  String get settingsRowBrainSettingsSub => '模型状态、下载、隐私及重置大脑';
+  String get settingsRowBrainSettingsSub => '隐私及重置大脑';
 
   @override
   String get settingsRowProgramsTitle => '计划';
@@ -21732,10 +21673,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get settingsMemoryDeleteUnconfirmed => '无法确认删除是否成功。';
 
   @override
-  String get settingsMemoryAddPreviewAi => '我会在设备上对此分类，并将备注与相应的置信度分数一起保存。';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi => '设备端 AI 尚未就绪。我会按原文保存，不添加分类。';
+  String get settingsMemoryAddPreviewNoAi => '我会按原文保存，不添加分类。';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -24935,10 +24873,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get healthConnectPreferManualDescription => '两者同时存在时，手动记录覆盖自动数据。';
 
   @override
-  String get healthConnectPrivacyNote =>
-      '健康数据存储在设备本地，并在任何云同步前加密。我们不会与第三方共享你的健康数据。唯一的例外是你选择使用在线 AI 时：每次请求只会将你批准的文本发送给 AI 提供方。';
-
-  @override
   String get healthConnectMetricSteps => '步数';
 
   @override
@@ -26704,6 +26638,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -30222,7 +30167,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+    return '化验值：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -30302,7 +30247,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '习惯已完成：$name · 日期：今天';
+    return '习惯已完成：$name';
   }
 
   @override
@@ -30585,6 +30530,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatEditBlocked => '我没有删除任何内容：同一条记录上有你自己的备注或因素。请在对应页面删除。';
+
+  @override
+  String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
+
+  @override
+  String get chatEraseNotStarted => '无法开始删除，未删除任何内容。你可以重试。';
+
+  @override
+  String get chatEraseGone => '这条记录已不存在，或之后已被更改。';
 
   @override
   String chatFixRow(String item, String to) {

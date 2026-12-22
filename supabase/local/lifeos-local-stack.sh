@@ -181,10 +181,15 @@ run_functions() (
   }
   trap finish EXIT
   trap 'exit 143' INT TERM
-  # Boş --env-file bilerek: verilmezse CLI supabase/functions/.env dosyasını yükler ve oradaki
+  # Kendi --env-file dosyamız bilerek: verilmezse CLI supabase/functions/.env dosyasını yükler ve oradaki
   # gerçek bir sağlayıcı anahtarı işlevlere ulaşır.
-  : > "$work/empty.env"
-  supabase functions serve --env-file "$work/empty.env" > "$work/serve.log" 2>&1 &
+  # L2-110: ayarı eksik mağaza işlevi hiç açılmaz (503). Bu adlar uydurma değer alır: hiçbir
+  # kapıyı açmaz, imza ve mağaza adımı yine reddedilir.
+  for name in APPLE_BUNDLE_ID APPLE_IAP_KEY_ID APPLE_IAP_ISSUER_ID APPLE_IAP_PRIVATE_KEY \
+    GOOGLE_PLAY_PACKAGE_NAME GOOGLE_PLAY_SERVICE_ACCOUNT_KEY RTDN_PUSH_AUDIENCE RTDN_PUSH_SA_EMAIL; do
+    echo "$name=synthetic"
+  done > "$work/synthetic.env"
+  supabase functions serve --env-file "$work/synthetic.env" > "$work/serve.log" 2>&1 &
   pid=$!
   rc=0
   supabase status -o json 2>/dev/null | python3 -I "$HERE/functions_probe.py" ${1:+"$1"} || rc=$?

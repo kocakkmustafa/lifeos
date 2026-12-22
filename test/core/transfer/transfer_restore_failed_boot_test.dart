@@ -543,8 +543,8 @@ void main() {
       await restoreAndExpectNothingLost();
     }, timeout: slow);
 
-    test('(ii-c) aynı, kullanıcı üç kez «Yeniden dene» demiş (sayaç 3: '
-        'zorunlu kurtarma) → geri yükleme BAŞARILI', () async {
+    test('(ii-c) aynı, kullanıcı üç kez «Yeniden dene» demiş (4. açılış da '
+        'gerçekten dener) → geri yükleme BAŞARILI', () async {
       await populatedPhone(secureUserData: false, appMetaUserData: false);
       secure['${TransferKeys.dbKeyPrefix}v1'] = _packageDbKey;
 
@@ -554,8 +554,9 @@ void main() {
         expect(b.journal['integrity_retry_count'], i);
       }
       final forced = await boot();
-      expect(forced.dbStatus, DbBootStatus.failedUnknown);
-      expect(forced.journal['integrity_retry_count'], 3);
+      expect(forced.dbStatus, DbBootStatus.failedCipherMismatch);
+      // L2-013-R1: üç hatadan sonra kilit yok; dördüncü deneme de sayılır.
+      expect(forced.journal['integrity_retry_count'], 4);
 
       await restoreAndExpectNothingLost();
     }, timeout: slow);

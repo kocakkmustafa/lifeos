@@ -18,6 +18,7 @@ import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -98,6 +99,11 @@ Map<String, Uint8List> _bytes(Directory dir) => {
   for (final f in dir.listSync(recursive: true).whereType<File>())
     f.path.substring(dir.path.length): f.readAsBytesSync(),
 };
+
+class _IdleSubscription extends Fake implements SubscriptionService {
+  @override
+  Future<void> initialize() async {}
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -239,6 +245,8 @@ void main() {
     addTearDown(tester.view.reset);
     container = ProviderContainer(
       overrides: [
+        // Sıfırlama mağaza dinleyicisini yeniden kurar; testte mağaza yoktur.
+        subscriptionServiceProvider.overrideWithValue(_IdleSubscription()),
         transferBootGateProvider.overrideWithValue(() async {
           gateCalls++;
           return TransferGateOutcome.proceed;

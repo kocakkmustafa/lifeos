@@ -1,6 +1,7 @@
 import { createAiGateway } from "./handler.ts";
 import { switchOn } from "./data_class.ts";
 import { supabasePorts } from "./transport.ts";
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 // The company Claude API key comes only from the Edge secret store
@@ -21,4 +22,4 @@ try {
     classDetect: () => switchOn(Deno.env.get("AI_TEXT_CLASS_DETECT")),
   });
 } catch { /* closed */ }
-Deno.serve(handler);
+Deno.serve(closedWhenIncomplete("ai-gateway", "main", handler));

@@ -224,21 +224,90 @@ extension _ChatPageView on _ChatPageState {
         '';
   }
 
+  String _dayText(BuildContext context, DateTime d) => DateFormat.yMMMEd(
+    Localizations.localeOf(context).toLanguageTag(),
+  ).format(d);
+
+  /// Günü çözülemeyen kayıt için kullanıcıya gün seçtirir (gelecek gün yok).
+  /// [aiRow]: AI kartında yalnız o satırın günü.
+  Future<void> _pickDay(_Card c, {int? aiRow}) async {
+    if (c.state != _CardState.idle || !c.askDay) return;
+    final today = DateUtils.dateOnly(c.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate:
+          c.aiPicked[aiRow] ?? c.recordDay ?? c.candidates?.first.date ?? today,
+      firstDate: DateTime(2000),
+      lastDate: today,
+    );
+    if (picked == null || !mounted || c.state != _CardState.idle) return;
+    final ai = c.ai;
+    _setCard(() {
+      c.moodSwap = null;
+      if (c.health != null) {
+        c.recordDay = picked;
+        return;
+      }
+      if (ai != null && aiRow != null) {
+        c.aiPicked[aiRow] = picked;
+        c.ai = AiParseResult(
+          confidence: ai.confidence,
+          actions: [
+            for (final (i, a) in ai.actions.indexed)
+              i == aiRow
+                  ? AiAction(
+                      type: a.type,
+                      date: _ChatPageState._ymd(picked),
+                      data: a.data,
+                    )
+                  : a,
+          ],
+        );
+        return;
+      }
+      c.candidates = [
+        for (final x in c.candidates!) x.edited(date: picked, at: c.day),
+      ];
+    });
+  }
+
   List<String> _rows(BuildContext context, _Card c, ChatStrings s) {
     final l10n = AppLocalizations.of(context)!;
     final symbol = ref.watch(currencySymbolProvider).asData?.value ?? '';
     final profile = ref.watch(currencyCodeProvider).asData?.value;
-    if (c.health != null) return c.health!.rows;
+    if (c.health != null) {
+      return [
+        ...c.health!.rows,
+        if (c.dayMissing)
+          l10n.captureSheetDateNeeded
+        else if (c.health!.showDay)
+          _dayText(context, c.recordDay ?? c.day),
+      ];
+    }
     if (c.ai != null) {
       return [
-        for (final a in c.ai!.actions)
+        for (final (i, a) in c.ai!.actions.indexed)
           if (a.type == 'unknown')
             '${s.unknownRow}: ${a.reason ?? '—'}'
           else
-            aiActionSummary(l10n, a, currencySymbol: symbol),
+            [
+              aiActionSummary(l10n, a, currencySymbol: symbol),
+              // Yazılacak gün her zaman görünür.
+              c.aiAsk.contains(i) && !c.aiPicked.containsKey(i)
+                  ? l10n.captureSheetDateNeeded
+                  : _dayText(context, DateTime.tryParse(a.date) ?? c.day),
+            ].join(' · '),
       ];
     }
     return [
+      if (c.moodSwap case final m?) ...[
+        s.editFixTitle,
+        l10n.chatFixRow(
+          '${NehirB.of(context).kindLabel(CandidateKind.mood)} ${m.from} · '
+              '${_dayText(context, m.day)}',
+          '${m.to}',
+        ),
+      ],
       for (final x in c.candidates!)
         [
           x.raw,
@@ -250,6 +319,11 @@ extension _ChatPageView on _ChatPageState {
                 // uydurulmaz); açık işaret yoksa profil sembolü.
                 ? '${_moneySymbol(x, symbol, profile)}${_ChatPageState._num(x.amount!)}'
                 : '${_ChatPageState._num(x.amount!)}${x.unit == null ? '' : ' ${x.unit}'}',
+          // Fiş kartının günü zaten notta yazar.
+          if (x.date == null && c.askDay)
+            l10n.captureSheetDateNeeded
+          else if (c.note == null)
+            _dayText(context, x.date ?? c.day),
           ?_currencyNote(c, profile),
         ].join(' · '),
     ];
@@ -296,13 +370,34 @@ extension _ChatPageView on _ChatPageState {
               spacing: 8,
               runSpacing: 8,
               children: [
+                for (final i in c.aiAsk)
+                  _pill(
+                    context,
+                    [
+                      MaterialLocalizations.of(context).datePickerHelpText,
+                      if (c.aiAsk.length > 1) rows[i].split(' · ').first,
+                    ].join(': '),
+                    c.state == _CardState.busy
+                        ? null
+                        : () => _pickDay(c, aiRow: i),
+                    filled: !c.aiPicked.containsKey(i),
+                  ),
+                if (c.askDay && c.aiAsk.isEmpty)
+                  _pill(
+                    context,
+                    MaterialLocalizations.of(context).datePickerHelpText,
+                    c.state == _CardState.busy ? null : () => _pickDay(c),
+                    filled: c.dayMissing,
+                  ),
                 _pill(
                   context,
-                  c.health?.confirmLabel ?? s.approve,
-                  c.state == _CardState.busy || c.count == 0
+                  c.moodSwap != null
+                      ? s.confirmFix
+                      : c.health?.confirmLabel ?? s.approve,
+                  c.state == _CardState.busy || c.count == 0 || c.dayMissing
                       ? null
                       : () => _approve(c),
-                  filled: true,
+                  filled: !c.dayMissing,
                 ),
                 _pill(
                   context,

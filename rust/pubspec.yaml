@@ -16,3 +16,9 @@ dependencies:
 
 dev_dependencies:
   test: ^1.25.0
+
+# `dart test` bu paketin içinden koşar ve ana makine kitaplığını ister (bkz. hook/build.dart).
+hooks:
+  user_defines:
+    lifeos_rust:
+      host_library: true

@@ -294,6 +294,13 @@ abstract final class EncryptedMigrationGuard {
         if (e.resultCode == 5 || e.resultCode == 6) {
           throw const _SkipBackup('check: busy');
         }
+        // L2-013: a failed read, no memory or a full disk says nothing about
+        // the pages; keep the code so the recovery screen offers no reset.
+        if (const {7, 10, 13, 14}.contains(e.resultCode)) {
+          throw EncryptedMigrationPreflightFailed(
+            'quick_check: SqliteException(${e.extendedResultCode})',
+          );
+        }
         throw const EncryptedMigrationPreflightFailed('quick_check');
       }
       // Orphaned rows are not corruption and have always been tolerated; a

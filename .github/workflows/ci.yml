@@ -265,8 +265,15 @@ jobs:
           key: gradle-debug-${{ runner.os }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
           restore-keys: |
             gradle-debug-${{ runner.os }}-
+      # LIFE-204: rust/hook/build.dart kitaplığı bu derlemede üretir; araç zinciri ve hedefler
+      # rust/crate/rust-toolchain.toml'dan gelir.
+      - name: Rust araç zinciri
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
       - name: Build debug APK (smoke)
         run: flutter build apk --debug
+      - name: Android library permission record (release graph)
+        run: bash tool/android_components.sh
       - name: Save Gradle dependency cache (main only)
         if: github.ref == 'refs/heads/main' && steps.gradle_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
@@ -342,6 +349,11 @@ jobs:
             gradle-debug-${{ runner.os }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
             gradle-release-${{ runner.os }}-
             gradle-debug-${{ runner.os }}-
+      # LIFE-204: rust/hook/build.dart kitaplığı bu derlemede üretir; araç zinciri ve hedefler
+      # rust/crate/rust-toolchain.toml'dan gelir.
+      - name: Rust araç zinciri
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'
@@ -406,6 +418,11 @@ jobs:
         run: |
           flutter pub get --enforce-lockfile
           git diff --exit-code -- pubspec.lock
+      # LIFE-204: rust/hook/build.dart kitaplığı bu derlemede üretir; araç zinciri ve hedefler
+      # rust/crate/rust-toolchain.toml'dan gelir.
+      - name: Rust araç zinciri
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
       - name: Generate iOS Xcode workspace (pod install)
         run: |
           flutter build ios --config-only --release --no-codesign

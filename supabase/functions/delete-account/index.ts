@@ -45,8 +45,8 @@
 // DEPLOY (sıra önemli): önce göç 20261214010000 (H1, canlı göç), sonra
 //   supabase functions deploy delete-account
 //   Ters sıra RPC yokluğundan hesap silmeyi kırar (her adım hata → auth
-//   silinmez → 500). Geri alma güvenli: tablo DML yetkileri bu dilimde
-//   kaldırılmadı.
+//   silinmez → 500). RPC'den önceki bir sürüme dönmeden önce tablo yetkileri
+//   geri verilir: supabase/rollbacks/20261223010000_*.sql (L2-110).
 //   LIFE-181 SIRASI (H1): bu sürüm, 403 reauthentication_required yanıtını
 //   işleyen istemci sürümü mağazada yayındayken dağıtılır; önce dağıtılırsa
 //   eski istemcide 10 dk'dan eski oturumla silme genel hata verir.
@@ -61,12 +61,13 @@ import {
 } from "./deletion_contract.ts";
 import { createDeleteAccountHandler } from "./handler.ts";
 import { sessionFor } from "./auth_age.ts";
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 const allowedOrigins = (Deno.env.get("DELETE_ACCOUNT_ALLOWED_ORIGINS") ?? "")
   .split(",").map((s) => s.trim()).filter((s) => s.length > 0);
 
-Deno.serve(createDeleteAccountHandler({
+const handler = createDeleteAccountHandler({
   allowedOrigins,
   authenticate: async (authHeader) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -140,7 +141,9 @@ Deno.serve(createDeleteAccountHandler({
       .maybeSingle();
     return !receiptError && !!completed;
   },
-}));
+});
+
+Deno.serve(closedWhenIncomplete("delete-account", "main", handler));
 
 function admin() {
   // Service role ile veri silme + auth silme

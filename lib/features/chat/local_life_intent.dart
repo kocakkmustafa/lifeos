@@ -6,6 +6,8 @@
 // (tek seferlik alım) plan DEĞİLDİR ve burada tanınmaz (alım yazıcısı yok).
 import 'package:lifeos/domain/capture/capture_candidate.dart'
     show CandidateKind, CaptureSource;
+import 'package:lifeos/domain/capture/capture_candidate_days.dart'
+    show CaptureDayReader;
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/features/chat/local_health_intent.dart' show foldTr;
 
@@ -246,9 +248,11 @@ bool mayNeedHabitList(String text) {
   return _habitAddRe.hasMatch(f) || _doneVerb.hasMatch(f);
 }
 
+/// [dayOf]: metnin günü; başka günün alışkanlığı bugünü işaretlemez.
 LocalLifeParse parseLocalLife(
   String text, {
   List<HabitInfo> habits = const [],
+  CaptureDayReader? dayOf,
 }) {
   final f = foldTr(text);
   // Şükran: başkasına-ait/geçmiş denetimi yalnız cümlenin ÖNEK kısmında
@@ -279,7 +283,13 @@ LocalLifeParse parseLocalLife(
       }
     }
   }
-  final habit = _parseHabit(habitText, habitF, habits, hedged);
+  final habit = _parseHabit(
+    habitText,
+    habitF,
+    habits,
+    hedged,
+    elsewhere: dayOf?.call(text).elsewhere ?? false,
+  );
   if (habit.recognized) return habit;
   if (!hedged && !_negLife.hasMatch(f)) {
     final gp = _parseGoalOrPlan(text);
@@ -399,8 +409,9 @@ LocalLifeParse _parseHabit(
   String text,
   String f,
   List<HabitInfo> habits,
-  bool hedged,
-) {
+  bool hedged, {
+  required bool elsewhere,
+}) {
   final add = _habitAddRe.firstMatch(f);
   if (add != null) {
     var rest = f.substring(add.end);
@@ -458,7 +469,7 @@ LocalLifeParse _parseHabit(
 
   if (!_doneVerb.hasMatch(f)) return const LocalLifeParse();
   // Geçmiş gün ("dün spor yaptım") bugünü işaretlemez.
-  if (RegExp(r'\bdun\b|gecen|yesterday|\blast\b').hasMatch(f)) {
+  if (RegExp(r'\bdun\b|gecen|yesterday|\blast\b').hasMatch(f) || elsewhere) {
     return const LocalLifeParse();
   }
   // Yalnız MEVCUT bir alışkanlığın adı geçerse; en uzun ad önce.

@@ -141,5 +141,7 @@ jobs:
           cache: true
       - name: Flutter pub get
         run: flutter pub get --enforce-lockfile
+      - name: rust/ pub get (o paketin lisansları da okunur)
+        run: bash tool/ci_local_rust_pubget.sh "$GITHUB_WORKSPACE"
       - name: lisans denetimi
         run: bash tool/ci_local_extra.sh license

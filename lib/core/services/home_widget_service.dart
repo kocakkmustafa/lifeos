@@ -40,7 +40,7 @@ class HomeWidgetService {
   /// Silme/çıkış temizliği her çağrıda artırır. Statik: servis örneği
   /// yeniden kurulsa da uçuştaki güncelleme eski nesli taşır.
   static int _generation = 0;
-  final _log = Logger('HomeWidgetService');
+  static final _log = Logger('HomeWidgetService');
 
   /// `android/app/src/main/kotlin/.../TodayWidgetProvider.kt` sınıf adıyla
   /// birebir eşleşmeli.
@@ -115,7 +115,11 @@ class HomeWidgetService {
   /// widget goes blank instead of keeping stale data on display. Same
   /// silent-no-op-on-failure contract as [updateToday] — a widget update
   /// must never be the reason the wipe flow fails.
-  Future<void> clear() async {
+  Future<void> clear() => clearStored();
+
+  /// [clear] without a service instance: the full wipe (L2-013) runs while the
+  /// providers are closed.
+  static Future<void> clearStored() async {
     // YENİ-32: önce nesli artır; uçuştaki güncellemeler artık yazmaz.
     _generation++;
     try {

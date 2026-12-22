@@ -294,9 +294,18 @@ class AiEntryApplyService {
         );
   }
 
+  /// Gün özeti, kaydın KENDİ gününe yazılır ("dün" bugünü işaretlemez).
   Future<void> _ensureDailyEntry(List<AiAction> actions) async {
-    final dateStr = _todayStr();
+    final byDay = <String, List<AiAction>>{};
+    for (final a in actions) {
+      (byDay[a.date.isNotEmpty ? a.date : _todayStr()] ??= []).add(a);
+    }
+    for (final MapEntry(key: day, value: list) in byDay.entries) {
+      await _ensureDay(day, list);
+    }
+  }
 
+  Future<void> _ensureDay(String dateStr, List<AiAction> actions) async {
     final hasHealth = actions.any((a) => a.type == 'health_log');
     final hasEducation = actions.any((a) => a.type == 'education_log');
     final hasFinance = actions.any((a) => a.type == 'finance_tx');
@@ -316,7 +325,7 @@ class AiEntryApplyService {
               hasFinanceEntry: hasFinance,
               hasEducationEntry: hasEducation,
               hasLifeEntry: hasLife,
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              id: const Uuid().v4(),
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),
             ),

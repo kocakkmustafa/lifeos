@@ -16,6 +16,9 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
+import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
+
+part 'quick_capture_day_words.dart';
 
 enum CaptureType {
   expense,
@@ -64,11 +67,20 @@ bool isValidMoodCaptureAmount(double amount) =>
 /// Tek satırlık serbest girdiyi parçalara ayırır ve her parçayı sınıflar.
 /// Parça ayırıcıları: virgül (ondalık "7,5" HARİÇ — rakamlar arasındaki
 /// virgül bölmez), orta nokta, noktalı virgül, satır sonu, " ve ".
-List<CapturedEntry> parseQuickCapture(String input) => [
-  for (final s in splitCaptureSegments(input)) _parseSegment(s),
+///
+/// [languageCode] yalnız iki türlü okunabilen ayraçlı sayılar içindir
+/// ("1.500 EUR"); bilinmiyorsa böyle bir miktar boş kalır ve sorulur.
+List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
+  for (final s in splitCaptureSegments(input)) _parseSegment(s, languageCode),
 ];
 
-final _splitBase = RegExp(r'[;·\n]|,(?!\d)| ve ');
+// "Nov 3, 2026" tarihindeki virgül ayırıcı değildir (yıl tutar sayılmasın).
+final _splitBase = RegExp(
+  '[;·\\n]|,(?!\\d)'
+  '(?!(?<=(?<![a-z])(?:$_enMonthPat)\\.?\\s*\\d{1,2}(?:st|nd|rd|th)?,)'
+  '\\s*(?:19|20)\\d{2}(?!\\d))| ve ',
+  caseSensitive: false,
+);
 
 /// Girdiyi parçalara böler (bkz. [parseQuickCapture]); aday ayrıştırıcı
 /// (LIFE-P0-03) aynı bölmeyi paylaşır ki iki yol ayrışmasın.
@@ -102,7 +114,762 @@ List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
 }
 
 /// Tek bir parçayı sınıflar ([parseQuickCapture] ile aynı kural seti).
-CapturedEntry parseCaptureSegment(String segment) => _parseSegment(segment);
+///
+/// Metin bugünden başka bir gün söylüyorsa sonuç DÜŞÜK güvenlidir: günü
+/// ([captureDayOf]) okumayan yüzey onu sessizce bugüne yazmasın, göstersin.
+CapturedEntry parseCaptureSegment(String segment, {String? languageCode}) {
+  final e = _parseSegment(segment, languageCode);
+  if (!e.confident || e.type == CaptureType.unknown) return e;
+  final day = captureDayOf(
+    segment,
+    now: DateTime.now(),
+    sleep: e.type == CaptureType.sleep,
+  );
+  if (!day.elsewhere) return e;
+  return CapturedEntry(
+    type: e.type,
+    raw: e.raw,
+    amount: e.amount,
+    unit: e.unit,
+    confident: false,
+  );
+}
+
+// ── Gün (L2-036-R1) ──────────────────────────────────────────────────────
+// Kayıt "dün", "3 Kasım'da" gibi bir gün söylüyorsa gün buradan okunur.
+// Önce miktar kendi birimi ya da para işaretiyle işaretlenir, gün KALAN metinde
+// aranır: bir sayı hem miktar hem gün olmaz. Çözülemeyen gün ("geçen salı",
+// "31 Şubat", gelecek gün, iki ayrı gün) AÇIK kalır ve sorulur; gün hiç
+// söylenmediyse bugündür.
+
+/// Küçük harf + TR harf katlama; konumlar korunur (karakter başına bir).
+String captureFold(String s) {
+  const from = 'İIıŞşĞğÜüÖöÇç’‘–—';
+  const to = "iiissgguuoocc''--";
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    final at = from.indexOf(s[i]);
+    final low = at < 0 ? s[i].toLowerCase() : to[at];
+    b.write(low.length == 1 ? low : s[i]);
+  }
+  return b.toString();
+}
+
+// Tarih tabloları belge adayı ayrıştırıcısıyla (capture_candidate_parser)
+// ortaktır; anahtarlar katlanmış metindedir ([captureFold]).
+const captureTrMonths = {
+  'ocak': 1,
+  'subat': 2,
+  'mart': 3,
+  'nisan': 4,
+  'mayis': 5,
+  'haziran': 6,
+  'temmuz': 7,
+  'agustos': 8,
+  'eylul': 9,
+  'ekim': 10,
+  'kasim': 11,
+  'aralik': 12,
+};
+
+const captureEnMonths = {
+  'january': 1,
+  'jan': 1,
+  'february': 2,
+  'feb': 2,
+  'march': 3,
+  'mar': 3,
+  'april': 4,
+  'apr': 4,
+  'may': 5,
+  'june': 6,
+  'jun': 6,
+  'july': 7,
+  'jul': 7,
+  'august': 8,
+  'aug': 8,
+  'september': 9,
+  'sept': 9,
+  'sep': 9,
+  'october': 10,
+  'oct': 10,
+  'november': 11,
+  'nov': 11,
+  'december': 12,
+  'dec': 12,
+};
+
+String captureAlternatives(Iterable<String> names) =>
+    (names.toList()..sort((a, b) => b.length.compareTo(a.length))).join('|');
+
+final captureIsoDate = RegExp(r'(?<!\d)(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)');
+
+const captureWeekdays = {
+  'pazartesi': DateTime.monday,
+  'sali': DateTime.tuesday,
+  'carsamba': DateTime.wednesday,
+  'persembe': DateTime.thursday,
+  'cuma': DateTime.friday,
+  'cumartesi': DateTime.saturday,
+  'pazar': DateTime.sunday,
+  'monday': DateTime.monday,
+  'tuesday': DateTime.tuesday,
+  'wednesday': DateTime.wednesday,
+  'thursday': DateTime.thursday,
+  'friday': DateTime.friday,
+  'saturday': DateTime.saturday,
+  'sunday': DateTime.sunday,
+};
+
+final captureTimePattern = RegExp(
+  r'(?:(?:saat|at)\s*)?(?<!\d)\d{1,2}:\d{2}(?!\d)\s*(?:am|pm)?|(?<![\d.,])\d{1,2}\s?(?:am|pm)(?![a-z])|saat\s*\d{1,2}[.:]\d{2}(?!\d)|saat\s*\d{1,2}(?![\d:.,])',
+);
+
+DateTime? captureDate(int y, int m, int d) {
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  final dt = DateTime(y, m, d);
+  return (dt.year == y && dt.month == m && dt.day == d) ? dt : null;
+}
+
+/// Metindeki gün bildirimi.
+class CaptureDay {
+  const CaptureDay._({
+    this.date,
+    this.open = false,
+    this.elsewhere = false,
+    this.past = false,
+    this.mentioned = false,
+    this.dateOnly = false,
+    this.phrase = '',
+  });
+
+  /// Kesin yerel takvim günü. Gün söylenmediyse, düz "bugün"de ya da gün
+  /// çözülemediyse null.
+  final DateTime? date;
+
+  /// Gün söylendi ama çözülemedi: kullanıcıya sorulur.
+  final bool open;
+
+  /// Bugünden başka (ya da çözülemeyen) bir gün söylendi.
+  final bool elsewhere;
+
+  /// Geçmiş bir gün söylendi ("dün", "geçen salı"); vade ("cuma günü") değil.
+  final bool past;
+
+  /// Herhangi bir gün söylendi ("bugün" dahil).
+  final bool mentioned;
+
+  /// Metin gün ifadesinden ibaret ("dün", "3 Kasım'da").
+  final bool dateOnly;
+
+  /// Bugün dışındaki gün sözcükleri, yazıldığı gibi.
+  final String phrase;
+}
+
+/// Yerel takvimde [day]'den [days] gün önce. 24 saat ÇIKARILMAZ: yaz saati
+/// geçişinde gün kaymaz.
+DateTime captureDaysBefore(DateTime day, int days) =>
+    DateTime(day.year, day.month, day.day - days);
+
+/// [segment] hangi günü söylüyor? [now]'ın YEREL takvim gününe göre. [sleep]:
+/// "dün gece uyudum" uyanılan güne, yani bugüne yazılır (ekranların "dün
+/// gece"si). [monthNames]: arayüz dilinin ay adları (intl; 12'nin katı) — TR/EN
+/// adları her zaman okunur.
+CaptureDay captureDayOf(
+  String segment, {
+  required DateTime now,
+  bool dayFirst = true,
+  bool sleep = false,
+  String? languageCode,
+  List<String> monthNames = const [],
+}) {
+  final today = captureDaysBefore(now, 0);
+  final scan = _DayScan(segment, today, dayFirst, languageCode, monthNames);
+  if (scan.marks.isEmpty) return const CaptureDay._();
+  final rest = _blank(segment, scan.marks, ' ');
+  final dateOnly = !RegExp(r'[\p{L}\d]', unicode: true).hasMatch(rest);
+  final phrase = [
+    for (final (a, b) in scan.strip..sort((x, y) => x.$1 - y.$1))
+      segment.substring(a, b),
+  ].join(' ');
+  if (sleep && scan.onlyLastNight(segment)) {
+    return CaptureDay._(
+      date: today,
+      mentioned: true,
+      dateOnly: dateOnly,
+      phrase: phrase,
+    );
+  }
+  final days = scan.dates;
+  final open =
+      scan.open ||
+      scan.conflict ||
+      (scan.nameLike && !scan.today) ||
+      (scan.weekdays.isNotEmpty &&
+          (days.length != 1 ||
+              scan.weekdays.any((w) => w != days.first.weekday))) ||
+      days.any((d) => d.isAfter(today));
+  final date = open || days.isEmpty ? null : days.first;
+  return CaptureDay._(
+    date: date,
+    open: open,
+    elsewhere: open || (date != null && date != today),
+    past: scan.past || days.any((d) => d.isBefore(today)),
+    mentioned: true,
+    dateOnly: dateOnly,
+    phrase: phrase,
+  );
+}
+
+String _blank(String s, List<(int, int)> ranges, String fill) {
+  var out = s;
+  for (final (a, b) in ranges) {
+    out = out.replaceRange(a, b, fill * (b - a));
+  }
+  return out;
+}
+
+final _trMonthPat = captureAlternatives(captureTrMonths.keys);
+final _enMonthPat = captureAlternatives(captureEnMonths.keys);
+final _weekdayPat = captureAlternatives(
+  captureWeekdays.keys.where((w) => w != 'pazar'),
+);
+
+/// Katlanmış metinde ([captureFold]) sözcük sınırlı kalıp; [cjk] sınırsızdır.
+RegExp _dayRe(String alts, [String cjk = '']) => RegExp(
+  '(?<![\\p{L}\\p{M}\\d])(?:$alts)(?![\\p{L}\\p{M}])$cjk',
+  unicode: true,
+);
+
+// Dün sözcükleri: TR/EN ve ayrıştırıcı sözlüğünde ZATEN geçen diğer dillerin
+// sözcükleri (quick_capture_lexicon.dart); yeni sözcük listesi değildir.
+final _dayYesterday = _dayRe(
+  'dun(?:ku)?(?:\\s+(?:gece|aksam|sabah|ogle\\p{L}*(?:\\s+sonra)?))?|'
+      "yesterday(?:'s)?(?:\\s+(?:night|morning|evening|afternoon))?|"
+      'gestern|ayer|ontem|hier|ieri|kemarin|wczoraj|أمس',
+  '|昨日|昨天(?!晚上)|어제',
+);
+final _dayLastNight = _dayRe(
+  'last\\s+night|anoche|semalam|tadi\\s+malam|letzte\\s+nacht|البارحة',
+  '|昨夜|昨晚|昨天晚上|어젯밤|지난밤',
+);
+// Geçmişi söyleyen ama tek bir güne çözülmeyen kalıplar. Dün sözcüğünü İÇEREN
+// ama dün demek olmayanlar da burada; "कल" hem dün hem yarındır. Sorulur.
+final _dayPastVague = _dayRe(
+  'dunden(?:\\s+beri)?|dune\\s+kadar|onceki\\s+gun\\p{L}*|'
+      '(?:since|until|before)\\s+yesterday|'
+      'vorgestern|anteayer|antes\\s+de\\s+(?:ayer|ontem)|anteontem|'
+      "avant[\\s\\-]hier|avantieri|(?:l')?altro\\s+ieri|ieri\\s+l'altro|"
+      'przedwczoraj|kemarin\\s+(?:dulu|lusa)|(?:أول|اول)\\s+أمس|'
+      'أمس\\s+الأول|कल|'
+      '[\\p{L}\\d]+\\s+(?:(?:gun|hafta|ay|yil|sene)\\s+(?:once|evvel)\\p{L}*|'
+      '(?:days?|weeks?|months?|years?)\\s+ago)|'
+      '(?:gecen|gectigimiz)\\s+(?:hafta\\p{L}*\\s+)?(?:(?:$_weekdayPat|pazar)\\p{L}*'
+      "(?:'\\p{L}+)?(?:\\s+gun\\p{L}*)?|gun\\p{L}*|hafta\\p{L}*|"
+      'ay(?:in|ki|da)?|yil\\p{L}*|sene\\p{L}*|gece\\p{L}*|aksam\\p{L}*)|'
+      'last\\s+(?:$_weekdayPat|week|weekend|month|year)|'
+      'the\\s+other\\s+(?:day|night)',
+  '|一昨日',
+);
+// Diğer dillerin "N gün önce" kalıbı: gün sayısı yazılıysa kesin gündür.
+final _dayAgoOther = _dayRe(
+  'vor\\s+(\\d{1,3})\\s+tag(?:en)?|hace\\s+(\\d{1,3})\\s+d[ií]as?|'
+      'il\\s+y\\s+a\\s+(\\d{1,3})\\s+jours?|(\\d{1,3})\\s+giorn[oi]\\s+fa|'
+      '(?:ha|há|faz)\\s+(\\d{1,3})\\s+dias?(?:\\s+atr[aá]s)?|'
+      '(\\d{1,3})\\s+dias?\\s+atr[aá]s|'
+      '(\\d{1,3})\\s+hari\\s+(?:yang\\s+)?lalu|'
+      '(\\d{1,3})\\s+(?:dni|dzień)\\s+temu|(\\d{1,3})\\s*दिन\\s+पहले|'
+      '(?:قبل|منذ)\\s+(\\d{1,3})\\s+(?:يوم[\\p{L}\\p{M}]*|أيام|ايام)',
+  '|(?<!\\d)(\\d{1,3})\\s*(?:日前|天(?:之|以)?前|일\\s*전)',
+);
+final _dayTwoBefore = _dayRe(
+  'evvel[sk]i\\s+gun\\p{L}*|(?:the\\s+)?day\\s+before\\s+yesterday',
+);
+final _dayAgo = _dayRe(
+  '(\\d{1,3})\\s*(?:(?:gun|(hafta))\\s+(?:once|evvel)\\p{L}*|'
+  '(?:days?|(weeks?))\\s+ago)',
+);
+// Gelecek gün ya da günsüz ay ("Kasım'da"): kayıt günü değil, sorulur.
+final _dayVague = _dayRe(
+  '(?:the\\s+)?day\\s+after\\s+tomorrow|obur\\s+gun|'
+  "yarin(?!\\s+icin)|(?<!for\\s)(?:tomorrow|tmrw)(?!'s)|"
+  "(?:$_trMonthPat)(?:'?[dt][ae]|\\s+ayi\\p{L}*)|"
+  '(?:in|during|last)\\s+(?:$_enMonthPat)',
+);
+final _dayToday = _dayRe(
+  'bugun(?:ku)?|today|tonight|this\\s+(?:morning|afternoon|evening)|'
+      'bu\\s+(?:sabah|aksam|gece|ogle\\p{L}*)|heute|hoy|hoje|oggi|'
+      "aujourd'hui|hari\\s+ini|dzisiaj|dzis|dziś|आज|اليوم",
+  '|今日|今天|오늘',
+);
+// "salı pazarı", tek başına "pazar" (alışveriş yeri) ve "TGI Fridays" gün
+// değildir.
+final _dayWeekday = _dayRe(
+  "($_weekdayPat)(?!'s)(?:'?(?:da|de|ta|te|ya|ye|den|dan|ki|si|leri|lari))?"
+  '(?:\\s+gun\\p{L}*)?(?!\\s+pazar)|'
+  '(pazar)\\s+(?:gun\\p{L}*|sabah\\p{L}*|aksam\\p{L}*|gecesi)',
+);
+const _dayYear = "(?:,?\\s*((?:19|20)\\d{2})(?![\\d.,]*\\d)(?:'\\p{L}{1,4})?)?";
+final _dayMonth = _dayRe(
+  '(\\d{1,2})(?:st|nd|rd|th|\\.)?\\s*(?:of\\s+)?(?:'
+  "($_trMonthPat)(?:'\\p{L}{1,4}|[dt][ae](?:n|ki)?|$_dayYear)|"
+  '($_enMonthPat)\\.?$_dayYear)',
+);
+final _monthDay = _dayRe(
+  '($_enMonthPat)\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?(?![.,]?\\d)$_dayYear',
+);
+final _cjkDate = RegExp(
+  r'(?:(\d{4})\s*[年년]\s*)?(?<!\d)(\d{1,2})\s*[月월]\s*(\d{1,2})\s*[日号號일]',
+);
+// "12日": bu ayın günü. Yalnız boşluk, ek, tutar ya da metin sonu önünde;
+// "3号线", "2日分", "1日乗車券", "3日間", "3일 동안" gün değildir.
+const _cjkDayEnd = r'(?=[\s\d¤¥￥$€₩、，,。.]|$';
+final _cjkDay = RegExp(
+  r'(?<!\d)(\d{1,2})\s*(?:'
+  '[日號号](?!\\s*[間间分目前以曜])$_cjkDayEnd|[にはのもが在的])|'
+  '일(?!\\s*(?:전|간|째|차|분|동안|연속))$_cjkDayEnd|에|은|날))',
+);
+// "12日ランチ": gün mü süre mi belli değil, sorulur.
+final _cjkDayUnclear = RegExp(
+  r'(?<!\d)\d{1,2}\s*日(?!\s*[間间分目前以曜乗券])(?=\p{L})',
+  unicode: true,
+);
+final _dayNumeric = RegExp(
+  r'(?<![\d/.,])(\d{1,2})([/.])(\d{1,2})(?:[/.](\d{4}|\d{2}))?(?![\d/]|[.,]\d)'
+  r"('\p{L}+|\s+tarih\p{L}*)?",
+  unicode: true,
+);
+// "12.11-14.11", "3-5 Kasım": tek gün değildir, sorulur.
+final _dayRange = _dayRe(
+  '(\\d{1,2})[./](\\d{1,2})\\.?(?:[./]\\d{2,4})?\\s*-\\s*'
+  '(\\d{1,2})[./](\\d{1,2})\\.?(?:[./]\\d{2,4})?|'
+  '\\d{1,2}\\.?\\s*-\\s*\\d{1,2}\\.?\\s+(?:$_trMonthPat|$_enMonthPat)'
+  "(?:'?\\p{L}{1,4})?(?:\\s+(?:19|20)\\d{2}(?!\\d))?",
+);
+// "ayın 3'ünde", "geçen ayın 3'ü", "Kasım'ın 3'ünde", "3'ünde", "on the 3rd".
+final _dayOfMonth = _dayRe(
+  "(?:(?:(gecen|gectigimiz|(?:bir\\s+)?onceki|gelecek|onumuzdeki)\\s+|bu\\s+)?ayin|($_trMonthPat)"
+  "(?:'?[iu]n|\\s+ayinin))\\s+(\\d{1,2})'?(?:si|i|u)\\p{L}*|"
+  "(\\d{1,2})'?(?:inde|unde|unda|sinda|sinde)|"
+  '(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)\\s+of\\s+(?:(last)|this)'
+  '\\s+month|(on\\s+)?the\\s+(\\d{1,2})(?:st|nd|rd|th)',
+);
+final _nightWord = _dayRe(
+  'gece|night|nacht|noche|noite|notte|malam|nocy|noc|ليلة|الليل',
+  '|晚上|夜|밤',
+);
+// Miktar + birim; "2000 ml", "2000 adım" bir yıl, "8 saat" bir saat değildir.
+final _unitQuantity = _dayRe(
+  '\\d+(?:[.,]\\d+)*\\s*(?:ml|mililitre|cl|litre|lit(?:er|re)s?|lt?|bardak|'
+      'glass(?:es)?|saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?|m|adim|'
+      'steps?|kg|gr?|gram|km|kcal|adet|tane)',
+  '|\\d+\\s*(?:毫升|公升|升|杯|リットル|ミリリットル|時間|小时|小時|시간|밀리리터|리터|잔)',
+);
+final _amountToken = RegExp(r'\d+(?:[.,]\d+)*|[.,]\d+');
+// "Nov 3", "3 Kasım 2026", "12.11.2026", "11/3": sonundaki sayı tarihindir.
+final _dateTail = RegExp(
+  '(?<![\\p{L}\\p{M}])(?:(?:$_enMonthPat)\\.?\\s*\\d{1,2}(?:,?\\s*\\d{4})?|'
+  '(?:$_trMonthPat|$_enMonthPat)\\.?,?\\s*\\d{4})\$|\\d[/.\\-]\\d{1,4}\$',
+  unicode: true,
+);
+
+// Para işaretinden hemen önceki ondalık ya da binlik sayı tutardır
+// ("12.50 lira 2 kahve", "1.250 TL 3 Kasım").
+final _plainDecimal = RegExp(
+  r'^(?:\d+[.,]\d{1,2}|\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?)$',
+);
+final _dayDotMonth = RegExp(r'^(?:0?[1-9]|[12]\d|3[01])\.(?:0[1-9]|1[0-2])$');
+final _prefixSign = RegExp(r'^(?:[a-z]{3}|[$€¥₺₩₹£])$');
+final _monthAhead = RegExp(
+  '^\\.?\\s*(?:$_trMonthPat|$_enMonthPat)(?!\\p{L})',
+  unicode: true,
+);
+
+/// "3.11 USD 450": 3.11 tarih de olabilir tutar da. İki sayı birden döner,
+/// miktar uydurulmaz, sorulur; okuma tekse null.
+List<RegExpMatch>? _twoReadings(
+  String s,
+  RegExpMatch c,
+  List<RegExpMatch> tokens,
+) {
+  final sign = c[0]!.trim().toLowerCase();
+  if (!_prefixSign.hasMatch(sign)) return null;
+  final left = s.substring(0, c.start).trimRight().length;
+  final right = s.length - s.substring(c.end).trimLeft().length;
+  if (left == c.start || right == c.end) return null;
+  final a = tokens.where((t) => t.end == left).firstOrNull;
+  final b = tokens.where((t) => t.start == right).firstOrNull;
+  if (a == null || b == null || !_dayDotMonth.hasMatch(a[0]!)) return null;
+  final other = double.tryParse(b[0]!.replaceAll(',', '.')) ?? 0;
+  // "3.10 EUR 2 Kaffee" adettir; "12.10 EUR 15 Nov" tarihtir.
+  if (other < 10 || _monthAhead.hasMatch(captureFold(s.substring(b.end)))) {
+    return null;
+  }
+  return [a, b];
+}
+
+/// Para işaretine bağlı sayılar: (sayı, işaret) konumları. İki yanı da sayıysa
+/// ("Nov 3 \$450", "\$20 Nov 3") bitişik olan, sonra tarih olmayan seçilir.
+List<({int start, int end, String number})> _moneySpans(String s) {
+  final tokens = _amountToken.allMatches(s).toList();
+  final used = <int>{};
+  final out = <({int start, int end, String number})>[];
+  for (final re in [_currency, _rupiah, _unsupportedCurrency]) {
+    for (final c in re.allMatches(s)) {
+      if (_twoReadings(s, c, tokens) case final both?) {
+        for (final t in both) {
+          out.add((start: t.start, end: t.end, number: t[0]!));
+        }
+        continue;
+      }
+      final from = c.start + c[0]!.length - c[0]!.trimLeft().length;
+      final to = c.start + c[0]!.trimRight().length;
+      final left = s.substring(0, from).trimRight().length;
+      final right = s.length - s.substring(to).trimLeft().length;
+      final before = tokens.indexWhere((t) => t.end == left);
+      final after = tokens.indexWhere((t) => t.start == right);
+      final takeAfter =
+          before < 0 ||
+          (after >= 0 &&
+              left != from &&
+              (right == to ||
+                  (!_plainDecimal.hasMatch(tokens[before][0]!) &&
+                      _dateTail.hasMatch(captureFold(s.substring(0, left))))));
+      final i = takeAfter ? after : before;
+      if (i < 0 || !used.add(i)) continue;
+      final t = tokens[i];
+      out.add((
+        start: t.start < from ? t.start : from,
+        end: t.end > to ? t.end : to,
+        number: t[0]!,
+      ));
+    }
+  }
+  return out;
+}
+
+/// Bir parçadaki gün ifadelerini konumlarıyla toplar.
+class _DayScan {
+  _DayScan(this._raw, this._today, bool dayFirst, this._lang, this._monthNames)
+    : _dayFirst = dayFirst && !const {'ja', 'zh', 'ko'}.contains(_lang) {
+    _run();
+  }
+
+  final String _raw;
+  final DateTime _today;
+  final bool _dayFirst;
+  final String? _lang;
+  final List<String> _monthNames;
+  String _text = '';
+
+  /// Tüm gün ifadeleri / yalnız bugün dışındakiler.
+  final marks = <(int, int)>[];
+  final strip = <(int, int)>[];
+  final dates = <DateTime>{};
+  final weekdays = <int>{};
+  bool open = false;
+  bool past = false;
+  bool today = false;
+  bool nameLike = false;
+  bool _lastNight = false;
+  int _yesterdays = 0;
+
+  /// Birbirini tutmayan iki gün ("bugün … dün …").
+  bool get conflict =>
+      dates.length > 1 || (today && dates.any((d) => d != _today));
+
+  /// Tek gün ifadesi "dün gece" (ya da gece yarısını aşan "dün 23:30-07:00").
+  bool onlyLastNight(String raw) {
+    if (_yesterdays == 0 || _yesterdays != strip.length || today || nameLike) {
+      return false;
+    }
+    if (_lastNight || _nightWord.hasMatch(captureFold(raw))) return true;
+    final m = _clockRange.firstMatch(raw);
+    return m != null &&
+        int.parse(m[1]!) * 60 + int.parse(m[2]!) >
+            int.parse(m[3]!) * 60 + int.parse(m[4]!);
+  }
+
+  void _add(DateTime? d) => d == null ? open = true : dates.add(d);
+
+  /// Yılsız gün/ay: en yakın geçmiş. Yarım yıldan eskiye düşüyorsa büyük
+  /// olasılıkla yaklaşan bir gün söylenmiştir: sorulur.
+  DateTime? _nearest(int m, int d) {
+    final dt = captureDate(_today.year, m, d);
+    if (dt == null || !dt.isAfter(_today)) return dt;
+    final before = captureDate(_today.year - 1, m, d);
+    return before == null || before.isBefore(captureDaysBefore(_today, 183))
+        ? null
+        : before;
+  }
+
+  /// [use] false dönerse eşleşme gün değildir (metin olduğu gibi kalır).
+  void _take(RegExp re, bool Function(RegExpMatch m) use, {bool other = true}) {
+    for (final m in re.allMatches(_text).toList()) {
+      if (!use(m)) continue;
+      marks.add((m.start, m.end));
+      if (other) strip.add((m.start, m.end));
+      _hide([(m.start, m.end)], ' ');
+    }
+  }
+
+  void _hide(List<(int, int)> ranges, String fill) =>
+      _text = _blank(_text, ranges, fill);
+
+  void _hideAll(Pattern re) =>
+      _hide([for (final m in re.allMatches(_text)) (m.start, m.end)], '¤');
+
+  bool _named(String? year, int m, int d) {
+    if (d < 1 || d > 31 || m < 1 || m > 12) return false;
+    _add(year == null ? _nearest(m, d) : captureDate(int.parse(year), m, d));
+    return true;
+  }
+
+  bool _numeric(RegExpMatch m) {
+    final a = int.parse(m[1]!), b = int.parse(m[3]!);
+    final year = m[4];
+    final tail = m[5];
+    final slash = m[2] == '/';
+    if (year == null) {
+      // "ruh halim 4/5" puan, "24/7" deyimdir.
+      if (slash &&
+          ((_moodWords.hasMatch(_raw) && (b == 5 || b == 10)) ||
+              (a == 24 && b == 7) ||
+              (a == 7 && b == 24))) {
+        return false;
+      }
+      // Noktalı kısa biçim yalnız "tarihinde" ile kesin gündür: ekle ya da
+      // başta tek başına ("12.11 market 30 lira") saat/ondalık da olabilir.
+      if (!slash && !(tail?.trimLeft().startsWith('tarih') ?? false)) {
+        final written = m[3]!.length == 2 && a <= 31 && b >= 1 && b <= 12;
+        // "am 3.5. 40 EUR": sonunda nokta olan kısa biçim de tarihtir.
+        final dotted =
+            _text.startsWith('.', m.end) && a <= 31 && b >= 1 && b <= 12;
+        // Miktarı ayrıca yazılı metinde kalan "12.11" gün de olabilir.
+        final spare =
+            _moneySpans(_raw).isNotEmpty ||
+            _unitQuantity.hasMatch(captureFold(_raw));
+        if (!(written || dotted) || (tail == null && !spare)) return false;
+        return open = true;
+      }
+      // "1/2 ekmek" kesir de olabilir: gün uydurulmaz.
+      if (slash && a < b && b <= 4) return open = true;
+    }
+    if (a < 1 || b < 1 || a > 31 || b > 31 || (a > 12 && b > 12)) return false;
+    // 12.11.26: yüzyıl belirsiz, sorulur.
+    if (year?.length == 2) return open = true;
+    final (d, mo) = _dayFirst ? (a, b) : (b, a);
+    if (mo > 12) return open = true;
+    return _named(year, mo, d);
+  }
+
+  bool _ofMonth(RegExpMatch m) {
+    final d = int.parse(m[3] ?? m[4] ?? m[5] ?? m[8]!);
+    if (d < 1 || d > 31) return false;
+    // "the 5th \$40" gündür; "the 2nd coffee" sıra da olabilir: sorulur.
+    if (m[8] != null && m[7] == null && !_free(m.end)) return open = true;
+    if (m[2] != null) return _named(null, captureTrMonths[m[2]!]!, d);
+    if (m[1] != null && !m[1]!.startsWith('gec')) return open = true;
+    _add(_recentDay(d, lastMonth: m[1] != null || m[6] != null));
+    return true;
+  }
+
+  /// Ayın [d]'i: bu ay geldiyse bu ayın, gelmediyse geçen ayın.
+  DateTime? _recentDay(int d, {bool lastMonth = false}) {
+    final back = lastMonth || d > _today.day ? 1 : 0;
+    final month = DateTime(_today.year, _today.month - back);
+    return captureDate(month.year, month.month, d);
+  }
+
+  /// Cümle ortasında büyük harfle yazılmış ve ardından büyük harfli sözcük
+  /// gelen "Dün Kafe" bir ad olabilir.
+  bool _looksLikeName(RegExpMatch m) {
+    final word = _raw.substring(m.start, m.end);
+    if (word.length < 2 || word.contains(' ')) return false;
+    bool upper(String c) => c.toLowerCase() != c && c.toUpperCase() == c;
+    if (!upper(word[0]) || upper(word[1])) return false;
+    final before = _raw.substring(0, m.start).trimRight();
+    if (before.isEmpty || '.!?:'.contains(before[before.length - 1])) {
+      return false;
+    }
+    final after = _raw.substring(m.end).trimLeft();
+    return after.isNotEmpty && upper(after[0]);
+  }
+
+  /// [at]'tan sonra sayı, tutar ya da metin sonu geliyor.
+  bool _free(int at) =>
+      RegExp(r'^[\s.,:;!?]*(?:[¤\d]|$)').hasMatch(_text.substring(at));
+
+  /// Kısa ay adı günlük bir sözcük de olabilir ("2 ara sıcak"). true: tarih,
+  /// false: değil, null: belirsiz (sorulur).
+  bool? _shortMonth(RegExpMatch m, String word, {required bool marked}) {
+    final suffix = RegExp(r"^(?:\.|'\p{L})", unicode: true);
+    if (marked || suffix.hasMatch(_text.substring(m.end))) return true;
+    final capital = _capital(m, word);
+    final free = _free(m.end);
+    if (capital && free) return true;
+    return capital || free ? null : false;
+  }
+
+  bool _capital(RegExpMatch m, String word) {
+    final c = _raw[m.start + m[0]!.indexOf(word)];
+    return c.toLowerCase() != c;
+  }
+
+  /// İngilizce ay adı. İngilizcede kısa adlar da tarihtir ("may" fiili hariç);
+  /// başka dilde [_shortMonth] kuralı geçer.
+  bool? _englishMonth(RegExpMatch m, String word, {required bool marked}) {
+    if (word.length > 4) return true;
+    if (_lang == null || _lang == 'en') {
+      return word != 'may' || marked || _capital(m, word) || _free(m.end)
+          ? true
+          : null;
+    }
+    return _shortMonth(m, word, marked: marked);
+  }
+
+  bool _monthName(bool? sure, String? year, int month, int day) {
+    if (sure == false || day < 1 || day > 31) return false;
+    return sure == null ? open = true : _named(year, month, day);
+  }
+
+  void _run() {
+    _text = captureFold(_raw);
+    // 1) Miktarlar ve saatler: sayıları gün aramasına girmez.
+    _hide([for (final m in _moneySpans(_raw)) (m.start, m.end)], '¤');
+    _hideAll(_unitQuantity);
+    if (!_sleepWords.hasMatch(_raw)) {
+      _take(_dayRange, (m) {
+        // Noktalı biçim gün.aydır; "9.30-10.30" bu yüzden saattir.
+        final slash = m[0]!.contains('/');
+        bool date(int i) {
+          final a = int.parse(m[i]!), b = int.parse(m[i + 1]!);
+          return a >= 1 &&
+              b >= 1 &&
+              a <= 31 &&
+              (b <= 12 || (slash && a <= 12 && b <= 31));
+        }
+
+        if (m[1] != null && !(date(1) && date(3))) return false;
+        return open = true;
+      });
+    }
+    _hideAll(_clockRange);
+    _hideAll(captureTimePattern);
+    // Tırnak içi ad gün değildir ("Dün" kafe 50 lira).
+    if (!RegExp(r'^\s*["“«][^"”»]*["”»]\s*$').hasMatch(_text)) {
+      _hideAll(RegExp('"[^"]*"|“[^”]*”|«[^»]*»'));
+    }
+
+    // 2) Yazılı tarihler.
+    _take(captureIsoDate, (m) {
+      _add(captureDate(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!)));
+      return true;
+    });
+    _take(_cjkDate, (m) => _named(m[1], int.parse(m[2]!), int.parse(m[3]!)));
+    _take(
+      _dayMonth,
+      (m) => _monthName(
+        m[2] != null
+            ? true
+            : _englishMonth(
+                m,
+                m[4]!,
+                marked: m[5] != null || m[0]!.endsWith('.'),
+              ),
+        m[3] ?? m[5],
+        captureTrMonths[m[2]] ?? captureEnMonths[m[4]]!,
+        int.parse(m[1]!),
+      ),
+    );
+    _take(
+      _monthDay,
+      (m) => _monthName(
+        _englishMonth(m, m[1]!, marked: m[3] != null || m[0]!.contains('.')),
+        m[3],
+        captureEnMonths[m[1]]!,
+        int.parse(m[2]!),
+      ),
+    );
+    // [_monthNames]: tam adlar (2 × 12), sonra kısa adlar.
+    final names = <String, int>{};
+    final short = <String>{};
+    for (final (i, n) in _monthNames.indexed) {
+      final name = captureFold(n).replaceAll('.', '');
+      if (name.length < 3 || names.containsKey(name)) continue;
+      names[name] = i % 12 + 1;
+      if (i >= 24) short.add(name);
+    }
+    if (names.isNotEmpty) {
+      final alts = captureAlternatives(names.keys.map(RegExp.escape));
+      _take(
+        _dayRe(
+          '(\\d{1,2})(?:\\.|er|º)?\\s*(?:de\\s+)?($alts)(\\.)?'
+          '(?:\\s+(?:de\\s+)?((?:19|20)\\d{2}))?',
+        ),
+        (m) => _monthName(
+          short.contains(m[2])
+              ? _shortMonth(m, m[2]!, marked: m[3] != null || m[4] != null)
+              : true,
+          m[4],
+          names[m[2]]!,
+          int.parse(m[1]!),
+        ),
+      );
+    }
+    _take(_dayNumeric, _numeric);
+    _take(_dayOfMonth, _ofMonth);
+    _take(_cjkDay, (m) {
+      final d = int.parse(m[1]!);
+      if (d < 1 || d > 31) return false;
+      _add(_recentDay(d));
+      return true;
+    });
+    _take(_cjkDayUnclear, (_) => open = true);
+
+    // 3) Göreli günler; geniş kalıp içerdiği sözcükten önce denenir.
+    _take(_dayAgo, (m) {
+      final n = int.parse(m[1]!) * (m[2] != null || m[3] != null ? 7 : 1);
+      dates.add(captureDaysBefore(_today, n));
+      return true;
+    });
+    _take(_dayAgoOther, (m) {
+      final n = [for (var i = 1; i <= m.groupCount; i++) ?m[i]].single;
+      dates.add(captureDaysBefore(_today, int.parse(n)));
+      return true;
+    });
+    _take(_dayTwoBefore, (_) {
+      dates.add(captureDaysBefore(_today, 2));
+      return true;
+    });
+    _take(_dayPastVague, (_) => past = open = true);
+    _take(_dayVague, (_) => open = true);
+    _take(_dayVagueCommon, (_) => open = true);
+    if (_dayVagueByLanguage[_lang] case final re?) {
+      _take(re, (_) => open = true);
+    }
+    _take(_dayLastNight, (_) {
+      dates.add(captureDaysBefore(_today, 1));
+      _yesterdays++;
+      return _lastNight = true;
+    });
+    _take(_dayYesterday, (m) {
+      if (m[0] == 'hier' && _lang == 'de') return false;
+      if (_looksLikeName(m)) {
+        nameLike = true;
+      } else {
+        dates.add(captureDaysBefore(_today, 1));
+      }
+      _yesterdays++;
+      return true;
+    });
+    _take(_dayWeekday, (m) {
+      weekdays.add(captureWeekdays[m[1] ?? m[2]]!);
+      return true;
+    });
+    _take(_dayToday, (_) => today = true, other: false);
+  }
+}
 
 // ── Sözlükler (TR+EN) ────────────────────────────────────────────────────
 // NOT: Dart RegExp'te `\b`/`\w` ASCII'dir — Türkçe harflerde (ç,ğ,ş…) kelime
@@ -389,8 +1156,67 @@ double? _waterMilliliters(String raw, double? number) {
   return normalized.isFinite && normalized > 0 ? normalized : null;
 }
 
-CapturedEntry _parseSegment(String raw) {
-  final n = _firstNumber(raw);
+/// Gün ifadesi ("dün", "3 Kasım'da") sayı/sözcük kurallarından ÖNCE çıkarılır:
+/// gün sayısı hiçbir zaman tutar/miktar olmaz. Ham metin aynen saklanır.
+CapturedEntry _parseSegment(String source, [String? languageCode]) {
+  final scan = _DayScan(
+    source,
+    captureDaysBefore(DateTime.now(), 0),
+    true,
+    null,
+    const [],
+  );
+  final text = _blank(source, scan.strip, ' ').trim();
+  final e = _parseGrouped(text, languageCode);
+  // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
+  final lost = scan.conflict && _numbers.allMatches(text).length > 1;
+  return CapturedEntry(
+    type: e.type,
+    raw: source,
+    amount: lost ? null : e.amount,
+    unit: e.unit,
+    confident: e.confident,
+  );
+}
+
+/// Para işaretine bağlı tek sayı; hiç yoksa [first]. Birden çok tutar ya da
+/// bölünmüş sayı ("1 250 TL") varsa null: uydurulmaz, sorulur.
+double? _moneyNumber(String s, double? first) {
+  final spans = _moneySpans(s);
+  if (spans.isEmpty) return first;
+  if (spans.length > 1) return null;
+  final m = spans.single;
+  if (RegExp(r'\d\s+$').hasMatch(s.substring(0, m.start)) &&
+      RegExp(r'^\d{3}(?!\d)').hasMatch(m.number)) {
+    return null;
+  }
+  return _firstNumber(m.number);
+}
+
+/// Binlik ayraçlı sayıları düz yazıp sınıflar; iki türlü okunan miktar boş
+/// kalır (sorulur). Öbür dillerin gelir kalıpları ayraçlı sayıyı kendi eler.
+CapturedEntry _parseGrouped(String raw, String? languageCode) {
+  if (quickCaptureIncomeWords.hasMatch(raw)) return _parseUndated(raw);
+  final n = readGroupedNumbers(
+    raw,
+    currencies: _explicitCurrencyCodes(raw),
+    languageCode: languageCode,
+  );
+  final e = _parseUndated(n.text);
+  if (!n.unclear) return e;
+  final asked = switch (e.type) {
+    CaptureType.expense || CaptureType.income || CaptureType.water => e.type,
+    CaptureType.caffeine => CaptureType.unknown,
+    _ => null,
+  };
+  return asked == null
+      ? e
+      : CapturedEntry(type: asked, raw: raw, unit: e.unit, confident: false);
+}
+
+CapturedEntry _parseUndated(String raw) {
+  final first = _firstNumber(raw);
+  final n = _hasCurrency(raw) ? _moneyNumber(raw, first) : first;
   if (n != null && !n.isFinite) {
     return CapturedEntry(type: CaptureType.unknown, raw: raw);
   }
@@ -415,7 +1241,9 @@ CapturedEntry _parseSegment(String raw) {
   }
   // A signed or zero quantity must not become a positive measurement (or
   // the default one coffee). Unknown remains visible and cannot be saved.
-  if (RegExp(r'[-−]\s*(?:\d|[.,]\d)').hasMatch(raw) ||
+  // Tutarın yanındaki saat aralığı ("9.30-10.30 kurs 300 TL") eksi değildir.
+  final signed = hasCurrency ? raw.replaceAll(_clockRange, ' ') : raw;
+  if (RegExp(r'[-−]\s*(?:\d|[.,]\d)').hasMatch(signed) ||
       (n != null &&
           n <= 0 &&
           !((_sleepWords.hasMatch(raw) || _workoutWords.hasMatch(raw)) &&
@@ -439,10 +1267,11 @@ CapturedEntry _parseSegment(String raw) {
   }
 
   // 2) Adım — "8000 adım" / "steps 12000".
-  if (_stepsWords.hasMatch(raw) && n != null && n >= 1) {
+  final steps = _stepsWords.hasMatch(raw) ? readStepCount(raw) : null;
+  if (steps != null && steps >= 1) {
     return CapturedEntry(
       type: CaptureType.steps,
-      amount: n,
+      amount: steps,
       unit: 'adım',
       raw: raw,
     );
@@ -565,7 +1394,9 @@ CapturedEntry _parseSegment(String raw) {
   }
 
   // 7) Gelir — "maaş 85000" / "income 500".
-  if (_incomeWords.hasMatch(raw) && n != null && n > 0) {
+  // Birden çok tutar: tür belli, miktar sorulur ([_moneyNumber] null).
+  final unclear = hasCurrency && n == null && first != null && first > 0;
+  if (_incomeWords.hasMatch(raw) && (unclear || (n != null && n > 0))) {
     return CapturedEntry(
       type: CaptureType.income,
       amount: n,
@@ -575,7 +1406,7 @@ CapturedEntry _parseSegment(String raw) {
   }
 
   // 8) Harcama — para birimi işaretli her şey ("market 850 tl").
-  if (hasCurrency && n != null && n > 0) {
+  if (hasCurrency && (unclear || (n != null && n > 0))) {
     return CapturedEntry(
       type: CaptureType.expense,
       amount: n,
