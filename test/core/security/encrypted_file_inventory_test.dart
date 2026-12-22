@@ -89,6 +89,13 @@ const Set<String> _reviewedPlainUserBoxes = {
   'lifeos_snapshots',
 };
 
+/// Kullanıcının kutu listelerinde olmayan, ama kayıtlarının kopyasını taşıyan
+/// sistem kutuları: bunlar da istisna listesine alınamaz.
+const Set<String> _personalSystemBoxes = {
+  'conflict_audits',
+  'restore_intent_v1',
+};
+
 const Set<String> _encryptedDatabases = {
   'lifeos_encrypted.sqlite',
   'lifeos_encrypted.pre-v22.sqlite',
@@ -106,28 +113,29 @@ const Map<String, String> _plainDatabases = {
       'L2-026)',
 };
 
+/// `×n`: o dosyada aynı ifadeyle n açılış.
 /// Adı çalışma zamanında gelen açılışlar: `dosya::ifade` → adların kaynağı.
 /// Burada olmayan yeni bir değişkenli açılış testi düşürür.
 const Map<String, String> _runtimeNames = {
   'lib/app/di/write_gate_runtime.dart::(işlev)':
       'tek yazma kapısı: EncryptedBoxOpener.open geçirilir',
-  'lib/core/export/full_export_service.dart::name':
+  'lib/core/export/full_export_service.dart::name ×2':
       'FullExportService.userBoxes; yalnız var olan kutu, göçsüz',
-  'lib/core/security/encrypted_box_opener.dart::name': 'açıcının kendisi',
+  'lib/core/security/encrypted_box_opener.dart::name ×5': 'açıcının kendisi',
   'lib/core/security/encrypted_box_opener.dart::stagingName':
       'açıcının <ad>__enc hazırlık kutusu',
-  "lib/core/security/encrypted_box_opener.dart::'\${name}__enc'":
+  "lib/core/security/encrypted_box_opener.dart::'\${name}__enc' ×2":
       'açıcının <ad>__enc hazırlık kutusu',
-  'lib/core/storage/hive_service.dart::name':
+  'lib/core/storage/hive_service.dart::name ×6':
       '_openMapBox/_openDynamicBox gövdesi (çağrıları burada çözülür) ve '
       '_sensitiveBoxNames göçü',
-  'lib/core/storage/legacy_plain_migration.dart::name':
+  'lib/core/storage/legacy_plain_migration.dart::name ×3':
       'openLog gövdesi (çağrıları burada çözülür)',
   'lib/core/storage/personal_boxes.dart::name':
       'PersonalBoxes.open gövdesi (çağrıları burada çözülür)',
   'lib/core/transfer/transfer_restore_service.dart::name':
       'taşıma paketindeki kutu: geçici klasörde yalnız okunur',
-  'lib/features/finance/data/finance_owner_purge.dart::name':
+  'lib/features/finance/data/finance_owner_purge.dart::name ×2':
       'finans kutusu sabitleri; EncryptedBoxOpener ile',
 };
 
@@ -220,6 +228,7 @@ _Inventory _scan(Map<String, String> sources) {
     r'|\b(_openMapBox|_openDynamicBox|LegacyPlainMigration\.openLog))\b'
     r'(?:<[^;(]*>)?\s*(\(?)',
   );
+  final runtimeCounts = <String, int>{};
   code.forEach((path, text) {
     if (RegExp(r'IsolatedHive\.|BoxCollection\.').hasMatch(text)) {
       out.errors.add('$path: taranmayan Hive API');
@@ -247,7 +256,11 @@ _Inventory _scan(Map<String, String> sources) {
       }
       final name = resolve(path, expression);
       if (name == null) {
-        out.runtime.add('$path::$expression');
+        runtimeCounts.update(
+          '$path::$expression',
+          (n) => n + 1,
+          ifAbsent: () => 1,
+        );
         continue;
       }
       final helper = m.group(3);
@@ -283,6 +296,10 @@ _Inventory _scan(Map<String, String> sources) {
       }
     }
   });
+  // Sayı da sınanır: belgeli bir dosyada aynı değişken adıyla yeni açılış.
+  runtimeCounts.forEach(
+    (site, n) => out.runtime.add(n == 1 ? site : '$site ×$n'),
+  );
   return out;
 }
 
@@ -299,6 +316,7 @@ List<String> _problems(
     ...FullExportService.userBoxes,
     ...PersonalBoxes.names,
     ...found.sensitive,
+    ..._personalSystemBoxes,
   };
   final unexpectedPlain = {
     for (final site in found.plainSites)
@@ -411,6 +429,30 @@ void main() {
         _problems(plus(r"f(id) => EncryptedBoxOpener.open('kutu_$id');")),
         'belgesiz değişkenli açılış',
       );
+    });
+
+    test('belgeli dosyada aynı değişken adıyla bir açılış daha', () {
+      const path = 'lib/core/storage/hive_service.dart';
+      expectOnly(
+        _problems({
+          ...sources,
+          path: '${sources[path]!}\nf(name) => Hive.openBox(name);',
+        }),
+        'hive_service.dart::name ×',
+      );
+    });
+
+    test('kayıt kopyası taşıyan sistem kutusu listede taşınır', () {
+      for (final name in _personalSystemBoxes) {
+        expect(
+          _problems(
+            sources,
+            encrypted: _encryptedBoxes.difference({name}),
+            plain: {..._plainBoxes, name: 'yeterince uzun ama yanlış gerekçe'},
+          ),
+          contains('kişisel kutu istisna listesinde: $name'),
+        );
+      }
     });
 
     test('kimsenin açmadığı ad (iki listede de)', () {

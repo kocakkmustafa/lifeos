@@ -125,66 +125,67 @@ class EncryptedBoxOpener {
         : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
   }
 
-  /// L2-025: `HiveService` hiçbir kutuyu açmadan ÖNCE çağırır. Anahtar
-  /// defterdeki dolu kutulardan hiçbirini açmıyorsa fırlatır; hiçbir dosya
-  /// değişmez, yenisi yaratılmaz. Sonra son yazımı yarım kalmış kutular
-  /// (defter dahil) onarılır ([TornBoxRepair]).
+  /// L2-025: `HiveService` hiçbir kutuyu açmadan ÖNCE çağırır.
+  ///
+  /// 1. Anahtar diskteki dolu şifreli kutulardan hiçbirini açmıyorsa fırlatır;
+  ///    o ana dek hiçbir dosya değişmemiştir.
+  /// 2. Son yazımı yarım kalmış defter ve kutular onarılır ([TornBoxRepair]).
+  ///    Kopyası yazılamayan (ör. dolu disk) kutuya dokunulmaz: [required]
+  ///    içindeyse dosya hatası yükselir, değilse yalnız o özellik beklemede
+  ///    kalır, açılış sürer.
+  /// 3. Defterde kaydı olmayan ama ilk satırı bu anahtarla yazılmış kutu
+  ///    deftere işlenir (defter kaybolmuş ya da son kaydı yarım kalmış).
   static Future<void> prepareStorage(
     String directory,
-    HiveAesCipher cipher,
-  ) async {
+    HiveAesCipher cipher, {
+    Set<String> required = const {},
+  }) async {
     final probe = HiveFileKeyProbe(directory);
-    final ledger = probe.dataFile(_registryBoxName);
-    // Defter yoksa şifreli kutu da yoktur; yaratmak ilk açılışa kalır.
-    if (ledger == null) return;
-    var ledgerWasCut = false;
-    if (!Hive.isBoxOpen(_registryBoxName)) {
-      ledgerWasCut = TornBoxRepair.copyOf(ledger).existsSync();
-      ledgerWasCut = TornBoxRepair.run(ledger, 0) || ledgerWasCut;
-    }
-    final reg = await _registry();
-    if (_keyContradicted(cipher, reg, probe)) {
+    if (_keyContradicted(cipher, probe)) {
       throw EncryptedBoxKeyUnavailableException(
         'The key opens none of the encrypted boxes; refusing to start.',
       );
     }
-    if (ledgerWasCut) {
-      // Atılan son kayıt bir kutuyu "şifreli" yazıyor olabilir. İlk satırı bu
-      // anahtarla yazılmış kutu düz kaynak değildir; deftere yeniden işlenir.
-      for (final file in Directory(directory).listSync().whereType<File>()) {
-        final name = p.basenameWithoutExtension(file.path);
-        if (p.extension(file.path) == '.hive' &&
-            !name.endsWith('__enc') &&
-            reg.get(name) == null &&
-            probe.length('${name}__enc') == 0 &&
-            probe.check(name, cipher) == HiveKeyProbe.matches) {
-          await reg.put(name, true);
-        }
+    final ledger = probe.dataFile(_registryBoxName);
+    if (ledger != null && !Hive.isBoxOpen(_registryBoxName)) {
+      TornBoxRepair.run(ledger, 0, mayBeEmpty: true);
+    }
+    final proven = [
+      for (final name in probe.boxNames())
+        if (!name.endsWith('__enc') &&
+            probe.check(name, cipher) == HiveKeyProbe.matches)
+          name,
+    ];
+    TornBoxRepair.deleteOrphanCopies(directory);
+    if (proven.isEmpty) return;
+    final reg = await _registry();
+    for (final name in proven) {
+      if (reg.get(name) == null && probe.length('${name}__enc') == 0) {
+        await reg.put(name, true);
       }
-      await reg.flush();
+      if (reg.get(name) != true || Hive.isBoxOpen(name)) continue;
+      try {
+        TornBoxRepair.run(probe.dataFile(name)!, cipher.calculateKeyCrc());
+      } on FileSystemException catch (e) {
+        if (required.contains(name)) rethrow;
+        debugPrint('EncryptedBoxOpener: "$name" not repaired: ${e.osError}');
+      }
     }
-    for (final name in reg.keys) {
-      if (reg.get(name) != true || Hive.isBoxOpen('$name')) continue;
-      if (probe.check('$name', cipher) != HiveKeyProbe.matches) continue;
-      TornBoxRepair.run(probe.dataFile('$name')!, cipher.calculateKeyCrc());
-    }
+    await reg.flush();
   }
 
-  /// Defterdeki dolu şifreli kutular bu anahtarı yalanlıyor mu? Biri bile
-  /// açılıyorsa hayır. Düz ya da boş dosya kanıt değildir.
-  static bool _keyContradicted(
-    HiveAesCipher cipher,
-    Box<dynamic> reg,
-    HiveFileKeyProbe probe,
-  ) {
+  /// Diskteki dolu şifreli kutular bu anahtarı yalanlıyor mu? Biri bile
+  /// açılıyorsa hayır. Deftere bakılmaz: o da eksik olabilir. Düz ya da boş
+  /// dosya kanıt değildir.
+  static bool _keyContradicted(HiveAesCipher cipher, HiveFileKeyProbe probe) {
     var contradicted = false;
-    for (final name in reg.keys) {
-      if (reg.get(name) != true) continue;
-      switch (probe.check('$name', cipher)) {
+    for (final name in probe.boxNames()) {
+      if (HiveKeyCrossGuard.isNoKeyEvidence(name)) continue;
+      switch (probe.check(name, cipher)) {
         case HiveKeyProbe.matches:
           return false;
         case HiveKeyProbe.mismatch:
-          contradicted |= !HiveKeyCrossGuard.contentFreeBoxNames.contains(name);
+          contradicted = true;
         case HiveKeyProbe.plain || HiveKeyProbe.unknown:
       }
     }
@@ -333,7 +334,7 @@ class EncryptedBoxOpener {
 
   /// L2-025: [cipher] bu kutuyu açamayacaksa, hiçbir dosyaya dokunmadan
   /// fırlatır. Kutunun kendisi kanıt vermiyorsa (yok, boş, eski düz metin)
-  /// defterdeki şifreli kutulara bakılır: dolu olanlardan hiçbiri bu anahtarla
+  /// diskteki şifreli kutulara bakılır: dolu olanlardan hiçbiri bu anahtarla
   /// yazılmamışsa anahtar yanlıştır; onunla göç ya da yeni kutu, doğru anahtar
   /// geri geldiğinde okunamayan veri demektir.
   static void _refuseWrongKey(
@@ -348,7 +349,7 @@ class EncryptedBoxOpener {
     if (own == HiveKeyProbe.mismatch || own == HiveKeyProbe.plain) {
       throw HiveError('Encrypted box "$name" does not open with this key.');
     }
-    if (_keyContradicted(cipher, reg, probe)) {
+    if (_keyContradicted(cipher, probe)) {
       throw EncryptedBoxKeyUnavailableException(
         'The key opens none of the encrypted boxes; refusing "$name".',
       );

@@ -138,6 +138,7 @@ void main() {
       for (final name in boxes) {
         cut('$name.hive', 3);
       }
+      cut('box_cipher_registry.hive', 2);
       file('vehicles_data.hivec').writeAsStringSync('yarim sikistirma');
       file('onboarding_flags.hive').deleteSync();
       final before = snapshot();
@@ -178,16 +179,105 @@ void main() {
       await expectUntouched(right, only: 'bloodwork_entries.hive');
     });
 
-    test('kopya yazılamıyorsa kutu kısaltılmaz', () async {
+    /// Kopyanın yerinde silinemeyen bir klasör var (dolu disk gibi: kopya
+    /// yazılamaz).
+    void blockCopy(String box) {
+      Directory(copyOf(box).path).createSync();
+      File('${copyOf(box).path}/x').createSync();
+    }
+
+    test('kopya yazılamıyor, açılışın gerektirmediği kutu: açılış sürer, kutu '
+        'kısalmaz', () async {
       cut('bloodwork_entries.hive', 3);
       final before = snapshot()['bloodwork_entries.hive'];
-      // Kopyanın yerinde silinemeyen bir klasör var.
-      Directory(copyOf('bloodwork_entries').path).createSync();
-      file('bloodwork_entries.hive.torn/x').createSync();
-      await expectLater(boot(right), throwsA(isA<FileSystemException>()));
+      blockCopy('bloodwork_entries');
+      await boot(right);
+      expect(await read('vehicles_data'), rows('vehicles_data'));
+      await expectLater(read('bloodwork_entries'), throwsA(isA<HiveError>()));
       await close();
       expect(snapshot()['bloodwork_entries.hive'], before);
+      expect(file('bloodwork_entries.hive.torn.tmp').existsSync(), isFalse);
+      // Yer açıldı: sonraki açılış onarır.
+      Directory(copyOf('bloodwork_entries').path).deleteSync(recursive: true);
+      await boot(right);
+      expect(await read('bloodwork_entries'), rows('bloodwork_entries', 19));
     });
+
+    test('kopya yazılamıyor, açılışın gerektirdiği kutu: dosya hatası '
+        '("bozuk" değil), kutu kısalmaz', () async {
+      cut('vehicles_data.hive', 3);
+      final before = snapshot()['vehicles_data.hive'];
+      blockCopy('vehicles_data');
+      await expectLater(boot(right), throwsA(isA<FileSystemException>()));
+      await close();
+      expect(snapshot()['vehicles_data.hive'], before);
+    });
+  });
+
+  group('defter eksikse kutunun kendisi kanıttır', () {
+    for (final (label, breakLedger) in <(String, void Function(File))>[
+      ('yok', (f) => f.deleteSync()),
+      ('boş', (f) => f.writeAsBytesSync(const [])),
+      (
+        'ilk kaydı yarım',
+        (f) => f.writeAsBytesSync(f.readAsBytesSync().sublist(0, 9)),
+      ),
+    ]) {
+      test('defter $label: hatalı anahtar hiçbir şeyi değiştirmez, doğru '
+          'anahtar her satırı açar', () async {
+        breakLedger(file('box_cipher_registry.hive'));
+        // Henüz düz kalmış eski kutu hatalı anahtarla göç etmemeli.
+        file('lifeos_categories.hive').deleteSync();
+        Hive.init(dir.path);
+        final plain = await Hive.openBox<Map>('lifeos_categories');
+        await plain.put('guest::a', {'title': 'eski'});
+        await plain.close();
+        final before = snapshot();
+        await expectLater(
+          boot(wrong),
+          throwsA(isA<EncryptedBoxKeyUnavailableException>()),
+        );
+        await close();
+        expect(snapshot(), before);
+
+        await boot(right);
+        for (final name in boxes) {
+          expect(await read(name), rows(name));
+        }
+        expect((await read('lifeos_categories'))['guest::a'], {
+          'title': 'eski',
+        });
+      });
+    }
+  });
+
+  test('kutu boşalınca ya da kaldırılınca kopyası da gider', () async {
+    for (final empty in [true, false]) {
+      cut('bloodwork_entries.hive', 3);
+      await boot(right);
+      expect(copyOf('bloodwork_entries').existsSync(), isTrue);
+      final box = await EncryptedBoxOpener.open<Map>('bloodwork_entries');
+      await box.clear();
+      await close();
+      if (!empty) file('bloodwork_entries.hive').deleteSync();
+      await boot(right);
+      expect(copyOf('bloodwork_entries').existsSync(), isFalse);
+      final again = await EncryptedBoxOpener.open<Map>('bloodwork_entries');
+      await again.putAll(rows('bloodwork_entries'));
+      await close();
+    }
+  });
+
+  test('yalnız .hivec kalmış ve o da yarım: onarılır, silmede kopyası '
+      'kalmaz', () async {
+    cut('bloodwork_entries.hive', 3);
+    file(
+      'bloodwork_entries.hive',
+    ).renameSync(file('bloodwork_entries.hivec').path);
+    await boot(right);
+    expect(await read('bloodwork_entries'), rows('bloodwork_entries', 19));
+    await HiveService.clearScopeData('hesap-a');
+    expect(dir.listSync().where((f) => f.path.contains('.torn')), isEmpty);
   });
 
   group('silmede kopya kalmaz', () {

@@ -22,11 +22,20 @@ abstract final class TornBoxRepair {
   static const String suffix = '.torn';
   static const _le = Endian.little;
 
-  static File copyOf(File file) => File('${file.path}$suffix');
+  /// Bundan uzun yarım satırda "içinde sağlam satır var mı" araması açılışı
+  /// uzatırdı; öyle bir dosyaya dokunulmaz.
+  static const int _maxTail = 16 << 20;
+
+  /// `.hivec` de açılışta `.hive` olur; kopyanın adı hep `<ad>.hive.torn`.
+  static File copyOf(File file) =>
+      File('${p.withoutExtension(file.path)}.hive$suffix');
 
   /// [file] onarıldıysa true. Anahtar denetimi çağırandadır; yine de ilk satırı
   /// [keyCrc] ile doğrulanmayan dosyaya dokunulmaz.
-  static bool run(File file, int keyCrc) {
+  ///
+  /// [mayBeEmpty]: hiç tam satırı olmayan dosya da onarılır (yalnız kutu adı
+  /// tutan defter; kayıtları kutuların kendisinden yeniden kurulur).
+  static bool run(File file, int keyCrc, {bool mayBeEmpty = false}) {
     if (!file.existsSync()) return false;
     final bytes = file.readAsBytesSync();
     final copy = copyOf(file);
@@ -37,13 +46,20 @@ abstract final class TornBoxRepair {
       }
       return false;
     }
-    if (end == 0 || !_allValid(bytes, end, keyCrc)) return false;
+    if (end == 0 && !mayBeEmpty) return false;
+    if (!_allValid(bytes, end, keyCrc)) return false;
     final tail = Uint8List.sublistView(bytes, end);
     if (!_isIncompleteRow(tail) || _containsRow(tail, keyCrc)) return false;
 
-    final pending = File('${copy.path}.tmp')
-      ..writeAsBytesSync(bytes, flush: true);
-    pending.renameSync(copy.path);
+    final pending = File('${copy.path}.tmp');
+    try {
+      pending
+        ..writeAsBytesSync(bytes, flush: true)
+        ..renameSync(copy.path);
+    } on FileSystemException {
+      if (pending.existsSync()) pending.deleteSync();
+      rethrow;
+    }
     final raf = file.openSync(mode: FileMode.append);
     try {
       raf
@@ -59,17 +75,41 @@ abstract final class TornBoxRepair {
     return true;
   }
 
+  /// Kutusu artık olmayan ya da boşalan kopya (veri silindi, kutu taşındı).
+  /// Silinemezse sonraki açılışta yeniden denenir.
+  static void deleteOrphanCopies(String directory) {
+    for (final copy in _copies(directory)) {
+      final stem = copy.path.substring(0, copy.path.indexOf('.hive$suffix'));
+      final alive = ['$stem.hive', '$stem.hivec'].any((path) {
+        final box = File(path);
+        return box.existsSync() && box.lengthSync() > 0;
+      });
+      if (alive) continue;
+      try {
+        copy.deleteSync();
+      } on FileSystemException catch (e) {
+        debugPrint('TornBoxRepair: copy not removed: ${e.osError}');
+      }
+    }
+  }
+
   /// Silme yolları: kopya, silinen hesabın satırlarını da taşır.
   static Future<void> deleteCopies(String? directory) async {
     if (directory == null) return;
-    final dir = Directory(directory);
-    if (!dir.existsSync()) return;
-    for (final file in dir.listSync(followLinks: false).whereType<File>()) {
-      final name = p.basename(file.path);
-      if (name.endsWith('.hive$suffix') || name.endsWith('.hive$suffix.tmp')) {
-        file.deleteSync();
-      }
+    for (final copy in _copies(directory)) {
+      copy.deleteSync();
     }
+  }
+
+  static List<File> _copies(String directory) {
+    final dir = Directory(directory);
+    if (!dir.existsSync()) return const [];
+    return [
+      for (final file in dir.listSync(followLinks: false).whereType<File>())
+        if (file.path.endsWith('.hive$suffix') ||
+            file.path.endsWith('.hive$suffix.tmp'))
+          file,
+    ];
   }
 
   /// Satır uzunlukları izlenerek ulaşılan son tam satırın sonu.
@@ -106,11 +146,13 @@ abstract final class TornBoxRepair {
       tail.every((byte) => byte == 0);
 
   static bool _containsRow(Uint8List tail, int keyCrc) {
+    if (tail.length > _maxTail) return true;
     final data = ByteData.sublistView(tail);
     for (var at = 1; at + 8 <= tail.length; at++) {
       final size = data.getUint32(at, _le);
       if (size >= 8 &&
           size <= tail.length - at &&
+          tail[at + 4] <= 1 && // anahtar türü: sayı (0) ya da metin (1)
           _isRow(tail, at, size, keyCrc)) {
         return true;
       }

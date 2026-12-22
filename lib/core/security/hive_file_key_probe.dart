@@ -41,6 +41,17 @@ class HiveFileKeyProbe {
     return null;
   }
 
+  /// Klasördeki kutuların adları (`.hive`, `.hivec`).
+  Set<String> boxNames() {
+    final dir = Directory(directory);
+    if (!dir.existsSync()) return const {};
+    return {
+      for (final file in dir.listSync(followLinks: false).whereType<File>())
+        if (const {'.hive', '.hivec'}.contains(p.extension(file.path)))
+          p.basenameWithoutExtension(file.path),
+    };
+  }
+
   int length(String name) => dataFile(name)?.lengthSync() ?? 0;
 
   HiveKeyProbe check(String name, HiveCipher cipher) {

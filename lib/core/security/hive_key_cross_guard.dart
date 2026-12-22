@@ -81,6 +81,9 @@ class HiveKeyCrossGuard {
   /// anahtar "yanlış" sayılmaz.
   static const Set<String> contentFreeBoxNames = {'app_health_logs'};
 
+  static bool isNoKeyEvidence(String name) =>
+      plainBoxNames.contains(name) || contentFreeBoxNames.contains(name);
+
   /// L2-025: ŞİFRELİ yazılmış herhangi bir kutu dosyası dolu mu? Yalnız
   /// HiveService'in hassas listesine bakmak, veri tek bir açıcı kutusundayken
   /// (ör. kan tahlili) anahtar kaybını temiz kurulum sayıyordu. İlk satırı düz
@@ -91,8 +94,7 @@ class HiveKeyCrossGuard {
       Directory(hivePath).listSync().whereType<File>().any(
         (f) =>
             const {'.hive', '.hivec'}.contains(p.extension(f.path)) &&
-            !plainBoxNames.contains(p.basenameWithoutExtension(f.path)) &&
-            !contentFreeBoxNames.contains(p.basenameWithoutExtension(f.path)) &&
+            !isNoKeyEvidence(p.basenameWithoutExtension(f.path)) &&
             f.lengthSync() > 0 &&
             HiveFileKeyProbe.checkFile(f) != HiveKeyProbe.plain,
       );

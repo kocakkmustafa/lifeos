@@ -265,14 +265,11 @@ class HiveService {
       // ⚠️ v2 P0-1 ikizi (adversarial tur 2026-07-29): eskiden hata yutulup
       // `_cipher = null` yapılıyor ve 22 HASSAS kutu DÜZ açılıyordu. Mevcut
       // kullanıcıda o kutular ŞİFRELİ olduğu için düz açmak = Hive'ın
-      // "Recovering corrupted box" yoluyla içeriği SESSİZCE SİLMESİ
-      // (L-091). Yani "şifresiz de olsa açalım" davranışı, korumaya
-      // çalıştığı veriyi yok ediyordu.
+      // "Recovering corrupted box" yoluyla içeriği SESSİZCE SİLMESİ (L-091).
       //
       // Doğrusu: anahtar alınamıyorsa şifreli depoya HİÇ dokunma; hatayı
       // yukarı taşı — BootScreen bunu yakalayıp kurtarma ekranı gösterir
       // (kullanıcı verisi diskte, şifreli ve BOZULMAMIŞ hâlde kalır).
-      //
       // LIFE-142: diskte ŞİFRELİ veri varken anahtar HİÇ yoksa (telefon
       // değişimi) yeni anahtar üretilmez; bkz. [LocalDataKeyMissingException].
       _cipher = debugCipherProvider != null
@@ -285,7 +282,7 @@ class HiveService {
               ),
             );
 
-      await EncryptedBoxOpener.prepareStorage(dir.path, _cipher!);
+      await _prepareStorage(dir.path);
       await _openV2Boxes();
       await _migrateUnencryptedBoxes();
       await _openAllBoxes();
@@ -293,6 +290,7 @@ class HiveService {
       if (e is FileSystemException && e.message.contains('lock failed')) {
         debugPrint('Hive lock failed. Attempting self-healing...');
         await _releaseLocks();
+        await _prepareStorage(_hiveDirPath!);
         await _openAllBoxes();
       } else {
         rethrow;
@@ -356,6 +354,13 @@ class HiveService {
     return encryptedBoxDataPresent(path);
   }
 
+  static Future<void> _prepareStorage(String path) =>
+      EncryptedBoxOpener.prepareStorage(
+        path,
+        _cipher!,
+        required: {..._sensitiveBoxNames, ...PersonalBoxes.names},
+      );
+
   static Future<void> _releaseLocks() async {
     try {
       await Hive.close();
@@ -381,13 +386,9 @@ class HiveService {
   /// Test entry point mirroring [init].
   ///
   /// Pass [cipher] to exercise the encrypted path exactly as production does.
-  /// Registration is guarded on the cipher for the same reason production
-  /// guards it: without a cipher the boxes are written in the CLEAR, and
-  /// registering them would have the ledger claim 23 boxes are encrypted
-  /// while their bytes say otherwise — a later `EncryptedBoxOpener.open()`
-  /// then fails with a checksum error. R2 finding F10, 2026-08-19: the first
-  /// version of this method registered unconditionally and diverged from
-  /// production in the opposite direction to the bug it fixed.
+  /// Without a cipher the boxes are written in the CLEAR and must not be
+  /// registered as encrypted: a later `EncryptedBoxOpener.open()` would fail
+  /// with a checksum error (R2 finding F10, 2026-08-19).
   static Future<void> initForTesting(
     String path, {
     HiveAesCipher? cipher,
@@ -404,7 +405,7 @@ class HiveService {
     _cipher = cipher;
     // Same order as init(): key check, then the V2 string boxes; without them
     // anything touching lifeos_events/lifeos_snapshots failed in tests.
-    if (cipher != null) await EncryptedBoxOpener.prepareStorage(path, cipher);
+    if (cipher != null) await _prepareStorage(path);
     await _openV2Boxes();
     await _openAllBoxes();
     // Mirrors init()'s registration step; without it wipe coverage was
