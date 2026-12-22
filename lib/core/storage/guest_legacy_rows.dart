@@ -16,6 +16,11 @@ import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 /// moment a guest signs in the rows are settled as the GUEST's; they then move
 /// only with the guest's other memory, if the person says yes.
 abstract final class GuestLegacyRows {
+  // `GuestDataClaim.brainLegacyMetaKey` and `.memoryLegacyMetaKey`, spelled out:
+  // the key registry test reads the keys a file writes from that file.
+  static const String _brainKey = 'brainLegacyClaim';
+  static const String _factsKey = 'memoryLegacyClaim';
+
   static bool _listening = false;
   static String _last = ScopeService.guestScope;
 
@@ -62,19 +67,13 @@ abstract final class GuestLegacyRows {
     final meta = HiveService.readAppMeta();
     if (meta == null) return;
     const guest = {'owner': ScopeService.guestScope};
-    final brain = _undecidedGuestDevice(
-      meta,
-      GuestDataClaim.brainLegacyMetaKey,
-    );
-    final facts = _undecidedGuestDevice(
-      meta,
-      GuestDataClaim.memoryLegacyMetaKey,
-    );
+    final brain = _undecidedGuestDevice(meta, _brainKey);
+    final facts = _undecidedGuestDevice(meta, _factsKey);
     if (!brain && !facts) return;
     final write = HiveService.writeAppMeta({
       ...meta,
-      if (brain) GuestDataClaim.brainLegacyMetaKey: guest,
-      if (facts) GuestDataClaim.memoryLegacyMetaKey: guest,
+      if (brain) _brainKey: guest,
+      if (facts) _factsKey: guest,
     });
     unawaited(write.catchError((Object _) {}));
   }
@@ -97,13 +96,13 @@ abstract final class GuestLegacyRows {
       return stored is Map && stored['owner'] == ScopeService.guestScope;
     }
 
-    final brain = brainEmpty && guests(GuestDataClaim.brainLegacyMetaKey);
-    final facts = factsEmpty && guests(GuestDataClaim.memoryLegacyMetaKey);
+    final brain = brainEmpty && guests(_brainKey);
+    final facts = factsEmpty && guests(_factsKey);
     if (!brain && !facts) return;
     final write = HiveService.writeAppMeta({
       ...meta,
-      if (brain) GuestDataClaim.brainLegacyMetaKey: {'owner': brainToken},
-      if (facts) GuestDataClaim.memoryLegacyMetaKey: {'owner': scope},
+      if (brain) _brainKey: {'owner': brainToken},
+      if (facts) _factsKey: {'owner': scope},
     });
     unawaited(write.catchError((Object _) {}));
   }
