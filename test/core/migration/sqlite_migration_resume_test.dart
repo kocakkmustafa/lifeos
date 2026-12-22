@@ -82,6 +82,31 @@ void main() {
     expect(await MigrationJournal.exists(), isFalse);
   }
 
+  test('L2-026: the first opener and the start share one run; no readable '
+      'copy is left', () async {
+    await source();
+    final runner = MigrationOrchestrator();
+    addTearDown(runner.dispose);
+    final start = runner.run();
+    await Future.wait([
+      start,
+      MigrationOrchestrator.ensureMigrated(),
+      MigrationOrchestrator.ensureMigrated(),
+    ]);
+    expect(await start, isTrue);
+    await expectedFinal();
+    // Nothing left to do: no second run, no journal.
+    await MigrationOrchestrator.ensureMigrated();
+    await expectedFinal();
+    for (final file in root.listSync().whereType<File>()) {
+      expect(
+        String.fromCharCodes(file.readAsBytesSync()),
+        isNot(contains(sentinel)),
+        reason: file.path,
+      );
+    }
+  });
+
   test(
     'swapping resume checkpoints committed WAL before renaming and deleting source',
     () async {

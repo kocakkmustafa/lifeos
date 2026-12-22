@@ -53,6 +53,39 @@ void main() {
     expect(old.readAsStringSync(), '{"plain":true}');
   });
 
+  test('iOS: readable database files of older versions get the flag too, the '
+      'encrypted one does not, a link is refused', () async {
+    for (final name in [
+      'lifeos_drift.sqlite',
+      'lifeos_drift.sqlite-wal',
+      'lifeos_drift.sqlite.backup',
+      'lifeos_encrypted.sqlite',
+    ]) {
+      File('${documents.path}/$name').writeAsStringSync(name);
+    }
+    expect(
+      await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),
+      isTrue,
+    );
+    expect(
+      {for (final c in calls) (c.arguments as Map)['path']},
+      {
+        '${documents.path}/lifeos_drift.sqlite',
+        '${documents.path}/lifeos_drift.sqlite-wal',
+        '${documents.path}/lifeos_drift.sqlite.backup',
+      },
+    );
+    calls.clear();
+    final copy = File('${documents.path}/lifeos_drift.sqlite.backup')
+      ..deleteSync();
+    Link(copy.path).createSync('${documents.path}/lifeos_encrypted.sqlite');
+    expect(
+      await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),
+      isFalse,
+    );
+    expect(calls, hasLength(2));
+  });
+
   test('Android: nothing to do, channel never called', () async {
     backups();
     expect(

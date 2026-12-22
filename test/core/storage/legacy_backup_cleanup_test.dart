@@ -77,6 +77,29 @@ void main() {
     );
   });
 
+  test('L2-026: eski sürümün kenara aldığı düz veri tabanı sayılır, yalnız '
+      'onayla silinir; kullanılan veri tabanlarına dokunulmaz', () async {
+    managed.deleteSync(recursive: true);
+    final copy = BackupLifecycle.openDatabaseCopy(documents)
+      ..writeAsStringSync('plain rows');
+    final kept = [
+      for (final name in ['lifeos_drift.sqlite', 'lifeos_encrypted.sqlite'])
+        File(p.join(documents.path, name))..writeAsStringSync(name),
+    ];
+    final summary = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(summary.fileCount, 1);
+    expect(summary.bytes, 10);
+    expect(copy.existsSync(), isTrue);
+    await LegacyBackupCleanup.deleteWithConsent(
+      const LegacyBackupDeletionConsent.userConfirmed(),
+      documentsDir: documents,
+    );
+    expect(copy.existsSync(), isFalse);
+    for (final file in kept) {
+      expect(file.existsSync(), isTrue);
+    }
+  });
+
   test('bağlantı olan yönetilen kök izlenmez: hedef silinmez', () async {
     final target = Directory.systemTemp.createTempSync('lifeos_legacy_target_');
     addTearDown(() => target.deleteSync(recursive: true));

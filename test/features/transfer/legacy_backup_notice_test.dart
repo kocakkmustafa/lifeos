@@ -15,6 +15,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
 import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -71,7 +72,9 @@ void main() {
         (await container.read(legacyBackupNoticeProvider.future)).fileCount;
 
     Future<void> keep([Duration ago = Duration.zero]) async {
-      await LegacyBackupKeep.record(DateTime.now().subtract(ago));
+      await HiveService.updateScopedMeta(
+        LegacyBackupKeep.record(DateTime.now().subtract(ago)),
+      );
       container.invalidate(legacyBackupNoticeProvider);
     }
 
@@ -145,6 +148,31 @@ void main() {
       expect(await reported(), 1);
     });
 
+    test('karardan sonra yeni hesap geldi, eskisi silindi: hesap sayısı aynı '
+        'olsa da yeniden sorulur', () async {
+      await keep();
+      ScopeService.setCurrentUserId('hesap-c');
+      await HiveService.updateScopedMeta({'locale': 'tr'});
+      ScopeService.setCurrentUserId('hesap-b');
+      expect(await reported(), 0);
+      await BackupLifecycle.wipe(() => HiveService.clearScopeData('hesap-a'));
+      expect(await reported(), 1);
+      expect(HiveService.readScopedMeta()['locale'], 'tr');
+    });
+
+    test('silinen hesabın hiç ayarı yoksa da yeniden sorulur', () async {
+      await keep();
+      await BackupLifecycle.wipe(() => HiveService.clearScopeData('hesap-x'));
+      expect(await reported(), 1);
+    });
+
+    test('karar okunamıyorsa susulmaz, sorulur', () async {
+      await keep();
+      await Hive.close();
+      container.invalidate(legacyBackupNoticeProvider);
+      expect(await reported(), 1);
+    });
+
     test('karar süresi dolunca ya da saat geri alınınca yeniden '
         'sorulur', () async {
       await keep(LegacyBackupKeep.period - const Duration(minutes: 1));
@@ -172,6 +200,7 @@ void main() {
       required _Fake gateway,
       String at = '/today',
       bool withdrawal = false,
+      String language = 'tr',
     }) => ProviderScope(
       overrides: [
         legacyBackupGatewayProvider.overrideWithValue(gateway),
@@ -199,7 +228,7 @@ void main() {
           ],
         ),
         theme: buildAppTheme(),
-        locale: const Locale('tr'),
+        locale: Locale(language),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
@@ -269,6 +298,46 @@ void main() {
       )!;
       expect(find.text(l10n.xferLegacyDeleteFailed), findsOneWidget);
       expect(find.text(l10n.xferLegacyBody(1)), findsOneWidget);
+      // Afiş de eski sayıda kalmaz.
+      GoRouter.of(t.element(find.byType(Scaffold).first)).go('/today');
+      await t.pumpAndSettle();
+      expect(find.textContaining(l10n.xferLegacyBody(1)), findsOneWidget);
+    });
+
+    testWidgets('afişteki "Şimdilik kalsın" afişi kapatır, dosya kalır', (
+      t,
+    ) async {
+      late Directory dir;
+      await t.runAsync(() async {
+        dir = Directory.systemTemp.createTempSync('lifeos_l2_026_keep_');
+        await HiveService.initForTesting(
+          dir.path,
+          cipher: HiveAesCipher(List.generate(32, (i) => 200 - i)),
+        );
+      });
+      final gateway = _Fake();
+      await t.pumpWidget(app(gateway: gateway));
+      await t.pumpAndSettle();
+      await t.runAsync(() async {
+        await t.tap(find.byKey(const ValueKey('legacy-banner-keep')));
+        for (var i = 0; i < 200; i++) {
+          if (HiveService.readScopedMeta().containsKey(
+            LegacyBackupKeep.metaKey,
+          )) {
+            break;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 20));
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
+      await t.pumpAndSettle();
+      expect(find.byKey(banner), findsNothing);
+      expect(gateway.count, 3);
+      await t.pumpWidget(const SizedBox());
+      await t.runAsync(() async {
+        await Hive.close();
+        dir.deleteSync(recursive: true);
+      });
     });
 
     testWidgets('izin afişi varken beklenir: aynı anda tek afiş', (t) async {
@@ -281,17 +350,23 @@ void main() {
       expect(find.byKey(banner), findsNothing);
     });
 
-    testWidgets('dar ekran, büyük yazı, uzun çeviri: taşma yok', (t) async {
-      t.view
-        ..physicalSize = const Size(320, 640)
-        ..devicePixelRatio = 1;
-      t.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(t.view.reset);
-      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
-      await t.pumpWidget(app(gateway: _Fake()));
-      await t.pumpAndSettle();
-      expect(find.byKey(banner), findsOneWidget);
-      expect(t.takeException(), isNull);
-    });
+    for (final language in ['tr', 'de', 'fr']) {
+      testWidgets('dar ekran, büyük yazı ($language): taşma yok, düğmeler '
+          'görünür', (t) async {
+        t.view
+          ..physicalSize = const Size(320, 640)
+          ..devicePixelRatio = 1;
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        await t.pumpWidget(app(gateway: _Fake(), language: language));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+        for (final button in ['legacy-banner-review', 'legacy-banner-keep']) {
+          expect(find.byKey(ValueKey(button)).hitTestable(), findsOneWidget);
+        }
+        expect(find.text('BUGUN').hitTestable(), findsOneWidget);
+      });
+    }
   });
 }

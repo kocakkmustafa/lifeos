@@ -9,34 +9,60 @@ import 'package:flutter_test/flutter_test.dart';
 // kaydı açık metin olarak kalıcı klasöre (Documents, Application Support)
 // yazılmaz. Uygunsa dosyayı gerekçesiyle buraya ekle.
 
-/// Dosyaya yazan ya da dosya kopyalayan kod → ne yazdığı.
-const Map<String, String> _writers = {
+/// Dosyaya yazan, dosya kopyalayan ya da adını değiştiren kod → kaç çağrı,
+/// ne yazdığı.
+const Map<String, (int, String)> _writers = {
   // Şifreli dosyaların kopyası.
-  'lib/core/database/encrypted_migration_guard.dart': 'şifreli veri tabanı',
-  'lib/core/database/finance_rollback_point.dart': 'şifreli veri tabanı',
-  'lib/core/security/torn_box_repair.dart': 'şifreli kutu ya da kutu defteri',
-  'lib/core/transfer/transfer_export_service.dart': 'şifreli taşıma paketi',
-  'lib/core/transfer/transfer_format.dart': 'şifreli taşıma paketi',
-  'lib/core/transfer/transfer_restore_service.dart':
-      'şifreli dosyalar; içeriksiz sürdürme işareti',
+  'lib/core/database/encrypted_migration_guard.dart': (
+    4,
+    'şifreli veri tabanı',
+  ),
+  'lib/core/database/finance_rollback_point.dart': (4, 'şifreli veri tabanı'),
+  'lib/core/security/torn_box_repair.dart': (
+    3,
+    'şifreli kutu ya da kutu defteri',
+  ),
+  'lib/core/transfer/transfer_export_service.dart': (
+    2,
+    'şifreli taşıma paketi',
+  ),
+  'lib/core/transfer/transfer_format.dart': (3, 'şifreli taşıma paketi'),
+  'lib/core/transfer/transfer_restore_service.dart': (
+    7,
+    'şifreli dosyalar; içeriksiz sürdürme işareti',
+  ),
   // İçeriksiz.
-  'lib/core/transfer/set_aside_folders.dart': 'bitiş zamanı',
-  'lib/core/migration/migration_journal.dart': 'göç adımları',
-  'lib/core/migration/migration_orchestrator.dart': 'sıfırla doldurma',
+  'lib/core/transfer/set_aside_folders.dart': (1, 'bitiş zamanı'),
+  'lib/core/migration/migration_journal.dart': (2, 'göç adımları'),
+  'lib/core/migration/migration_orchestrator.dart': (2, 'sıfırla doldurma'),
   // Kullanıcının istediği açık çıktı: geçici klasörde, paylaşınca silinir.
-  'lib/features/export/full_export_actions.dart': 'geçici, paylaşılan çıktı',
+  'lib/features/export/full_export_actions.dart': (
+    1,
+    'geçici, paylaşılan çıktı',
+  ),
   // Kullanıcının istediği açık çıktı: yalnız macOS, kendi klasörü.
-  'lib/features/export/presentation/export_providers.dart': _macOnly,
-  'lib/features/health_logs/health_logs_screen.dart': _macOnly,
-  'lib/features/diagnostics/presentation/diagnostics_provider.dart': _macOnly,
+  'lib/features/export/presentation/export_providers.dart': (1, _macOnly),
+  'lib/features/health_logs/health_logs_screen.dart': (1, _macOnly),
+  'lib/features/diagnostics/presentation/diagnostics_provider.dart': (
+    1,
+    _macOnly,
+  ),
+  // Açık kopya bırakan eski göç; uygulama artık çağırmaz.
+  'lib/core/database/encrypted_db_migrator.dart': (
+    1,
+    'kullanılmıyor (aşağıdaki test)',
+  ),
 };
 const _macOnly = 'yalnız macOS';
 
 final _write = RegExp(
   r'writeAs(String|Bytes)(Sync)?\(|openWrite\(|'
-  r'FileMode\.(write|append|writeOnly|writeOnlyAppend)\b|\.copySync\(|'
-  r'\bFile\([^;]*\)\s*\.copy\(|VACUUM INTO|\bATTACH DATABASE\b|\.backup\(',
+  r'FileMode\.(write|append|writeOnly|writeOnlyAppend)\b|'
+  r'\.(copy|rename)(Sync)?\(|\.saveTo\(|'
+  r'VACUUM INTO|\bATTACH DATABASE\b|\.backup\(',
 );
+
+final _home = RegExp(r'''environment\[["']HOME["']\]''');
 
 /// Kalıcı uygulama klasörlerini açabilen dosyalar.
 const Set<String> _durableFolders = {
@@ -72,7 +98,23 @@ Set<String> _matching(RegExp pattern) => {
 
 void main() {
   test('dosya yazan ve kopyalayan kod bilinen listede', () {
-    expect(_matching(_write), _writers.keys.toSet());
+    expect(
+      {
+        for (final path in _matching(_write))
+          path: _write.allMatches(_sources[path]!).length,
+      },
+      {for (final w in _writers.entries) w.key: w.value.$1},
+    );
+  });
+
+  test('açık kopya bırakan eski göç uygulamada kullanılmaz', () {
+    expect(_matching(RegExp(r'EncryptedDbMigrator|encrypted_db_migrator')), {
+      'lib/core/database/encrypted_db_migrator.dart',
+    });
+    expect(
+      _sources['lib/core/database/db_factory.dart'],
+      contains('MigrationOrchestrator.ensureMigrated()'),
+    );
   });
 
   test('kalıcı klasörleri yalnız bilinen kod açar', () {
@@ -89,7 +131,7 @@ void main() {
 
   test('ev klasörüne yazan yol yalnız macOS\'ta çalışır', () {
     // iOS'ta HOME uygulamanın kendi kabıdır; Documents cihaz yedeğine girer.
-    final users = _matching(RegExp(r"environment\['HOME'\]"));
+    final users = _matching(_home);
     expect(users, {
       'lib/core/diagnostics/diagnostics_bundle.dart',
       'lib/features/export/presentation/export_providers.dart',
@@ -97,9 +139,20 @@ void main() {
     });
     for (final path in users) {
       final text = _sources[path]!;
-      final gate = text.indexOf('if (!Platform.isMacOS)');
-      expect(gate, isNonNegative, reason: path);
-      expect(gate, lessThan(text.indexOf("environment['HOME']")), reason: path);
+      for (final use in _home.allMatches(text)) {
+        // Denetim, klasörü okuyan işlevin kendi içinde.
+        final before = text.substring(0, use.start);
+        final gate = before.lastIndexOf('if (!Platform.isMacOS)');
+        expect(gate, isNonNegative, reason: path);
+        expect(
+          RegExp(
+            r'^ {0,2}\}',
+            multiLine: true,
+          ).hasMatch(before.substring(gate)),
+          isFalse,
+          reason: path,
+        );
+      }
     }
   });
 
@@ -141,10 +194,21 @@ void main() {
       expect(delegate, contains('BackupExclusionBridge.register(with:'));
       expect(delegate, contains('values.isExcludedFromBackup = true'));
       expect(delegate, isNot(contains('isExcludedFromBackup = false')));
+      // İki taraf aynı dosya adlarını bilir.
+      final names = RegExp(r'''["'](lifeos_drift\.sqlite[^"']*)["']''');
+      Set<String> known(String text) => {
+        for (final m in names.allMatches(text)) m[1]!,
+      };
+      expect(known(delegate), hasLength(4));
+      expect(
+        known(delegate),
+        known(read('lib/core/storage/backup_exclusion.dart')),
+      );
       final main = read('lib/main.dart');
       expect(
-        main,
-        contains('unawaited(_excludePlainBackupsFromDeviceBackup());'),
+        RegExp(r'_excludePlainBackupsFromDeviceBackup\(\)').allMatches(main),
+        hasLength(greaterThan(1)),
+        reason: 'tanım ve çağrı',
       );
       expect(main, contains('BackupExclusion.applyTo('));
     });
