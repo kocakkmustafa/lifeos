@@ -5,7 +5,8 @@
 /// `HiveService.writeTrackerPlan`; kapı bağlıyken rejected/ham istisna ya da
 /// günlüğe hiç yazılmadan failed → plandaki kapsama doğrudan yazım, günlüğe
 /// yazılmış rolledBack/failed → StateError). Değer olduğu gibi yazılır (plan
-/// kaydında localSync* bayrağı yoktur; ileri adım yükü yeniden kurulmaz).
+/// kaydında localSync* bayrağı yoktur); yalnız güncellemenin damgası saklı
+/// sürümden sonraya alınır ([TrackerEntryGateWriter.laterThanStored]).
 /// Plan silme [delete] ile aynı kapıdan geçer; mezar taşı yazımı kapsam dışıdır
 /// (çağıran `deletePlan` yazar).
 library;
@@ -92,6 +93,8 @@ abstract final class TrackerPlanGateWriter {
   /// yedekten geri yükleme ikisini birlikte yazdı). Kullanıcı planı DÜZENLİYOR:
   /// son açık niyeti düzenlemedir; plan canlı görünür ve hiçbir veri
   /// kaybedilmez, bu yüzden mezar taşı düşer ve plan yeniden düzenlenebilir olur.
+  /// "Bizim" ([_isOwnTombstone]): bu kurulum ya da yedeği buraya taşınan önceki
+  /// kurulum (L2-028).
   /// Silinmiş (canlı satırı olmayan), kalıcı, başka cihazın ya da başka türün
   /// mezar taşına DOKUNULMAZ (yazım eskisi gibi reddedilir). Kayıt kilidi
   /// altında, hesap denetimi ve canlı satır/mezar taşı yeniden okuması kilit
@@ -105,17 +108,39 @@ abstract final class TrackerPlanGateWriter {
       if (_deleting.containsKey('$scope::$id')) return null;
       final tomb = HiveService.readTombstoneInScope(scope, id);
       if (tomb == null || tomb['permanent'] == true) return null;
-      if (tomb['entityType'] != kind || tomb['deviceId'] != deviceId) {
-        return null;
-      }
-      if (HiveService.readTrackerRecordInScope('tracker_plans', scope, id) ==
-          null) {
+      final live = HiveService.readTrackerRecordInScope(
+        'tracker_plans',
+        scope,
+        id,
+      );
+      if (live == null) return null;
+      if (tomb['entityType'] != kind ||
+          !_isOwnTombstone(tomb, live: live, deviceId: deviceId)) {
         return null;
       }
       await HiveService.deleteTombstone(id);
       final at = tomb['deletedAtEpochMs'];
       return at is int ? at : null;
     });
+  }
+
+  /// Mezar taşını yazan cihaz bu kurulum mu, yoksa önceki kurulumumuz mu?
+  /// Yeni kurulumda cihaz kimliği değişir, geri yüklenen mezar taşı eskisini
+  /// taşır. Eski kimlik iki yerden tanınır: taşınan `app_meta` ya da planı ve
+  /// mezar taşını aynı cihazın yazmış olması (senkron böyle bir çifti canlı
+  /// satırla birlikte bırakmaz: önce satırı siler). Yazanı bilinmeyen mezar
+  /// taşı bizim sayılmaz.
+  static bool _isOwnTombstone(
+    Map<String, dynamic> tomb, {
+    required Map<String, dynamic> live,
+    required String deviceId,
+  }) {
+    final author = tomb['deviceId'];
+    return author is String &&
+        author.isNotEmpty &&
+        (author == deviceId ||
+            author == live['deviceId'] ||
+            author == HiveService.readAppMeta()?['deviceId']);
   }
 
   /// [data] = `TrackerPlan.toMap()`. Kalıcı silinmiş kimlik/izci: StateError.
@@ -125,8 +150,16 @@ abstract final class TrackerPlanGateWriter {
     required WriteOp op,
   }) async {
     final ex = TrackerEntryGateWriter.executor;
-    if (ex == null) return HiveService.writeTrackerPlan(id, data);
     final scope = HiveService.currentScope();
+    Map<String, dynamic> edited() => op == WriteOp.update
+        ? TrackerEntryGateWriter.laterThanStored(
+            'tracker_plans',
+            scope,
+            id,
+            data,
+          )
+        : data;
+    if (ex == null) return HiveService.writeTrackerPlan(id, edited());
     // Doğrudan yol PLANDAKİ kapsama yazar (girdi yazıcısıyla aynı): arada
     // hesap değişse de plan yanlış hesaba gitmez.
     Future<void> direct() {
@@ -137,7 +170,7 @@ abstract final class TrackerPlanGateWriter {
         'tracker_plans',
         scope,
         id,
-        data,
+        edited(),
       );
     }
 
@@ -162,7 +195,8 @@ abstract final class TrackerPlanGateWriter {
     if (HiveService.readTombstoneInScope(scope, id) != null) {
       throw StateError('Plan was deleted (tombstone present)');
     }
-    final updatedAt = data['updatedAtEpochMs'];
+    final stored = edited();
+    final updatedAt = stored['updatedAtEpochMs'];
     return TrackerEntryGateWriter.commitRecord(
       ex,
       box: 'tracker_plans',
@@ -170,10 +204,11 @@ abstract final class TrackerPlanGateWriter {
       label: 'tracker plan',
       scope: scope,
       id: id,
-      stored: data,
+      stored: stored,
       op: op,
       occurredAt: updatedAt is int ? updatedAt : null,
       direct: direct,
+      freshStored: edited,
       guardForward: () => _refuseIfTombstoned(scope, id),
     );
   }
