@@ -14709,7 +14709,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '検査値：$marker = $value $unit$unitNote · 日付：今日';
+    return '検査値：$marker = $value $unit$unitNote';
   }
 
   @override

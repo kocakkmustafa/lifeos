@@ -14555,7 +14555,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+    return '化验值：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -30143,7 +30143,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '化验值：$marker = $value $unit$unitNote · 日期：今天';
+    return '化验值：$marker = $value $unit$unitNote';
   }
 
   @override

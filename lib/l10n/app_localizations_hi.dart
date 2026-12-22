@@ -15167,7 +15167,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'लैब मान: $marker = $value $unit$unitNote · तारीख: आज';
+    return 'लैब मान: $marker = $value $unit$unitNote';
   }
 
   @override

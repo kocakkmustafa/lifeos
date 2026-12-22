@@ -15283,7 +15283,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valore di laboratorio: $marker = $value $unit$unitNote · data: oggi';
+    return 'Valore di laboratorio: $marker = $value $unit$unitNote';
   }
 
   @override

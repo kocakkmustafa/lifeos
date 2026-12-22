@@ -48,14 +48,11 @@ void main() {
     ('dün 50 lira harcadım', -1),
     ('dün, 50 lira harcadım', -1),
     ('3 gün önce, 450 TL harcadım', -3),
-    ('bugün 50 lira harcadım', 0),
   ]) {
-    testWidgets('"$metin": seçili gün başkayken de söylenen güne', (t) async {
+    testWidgets('seçili gün bugün, "$metin": söylenen güne', (t) async {
       final o = bellekOrtami();
       final y = KayitliYuzey();
       await pumpNehir(t, o, gercekDepo: true, yuzey: y);
-      kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-6));
-      await settleAsync(t);
       await _yaz(t, metin);
       expect(
         t.widget<Text>(find.byKey(const ValueKey('nehir-onay-tarih-1'))).data,
@@ -67,16 +64,43 @@ void main() {
     });
   }
 
-  testWidgets('gün söylenmedi: seçili gün (değişmedi)', (t) async {
+  testWidgets('seçili gün başka, metin üçüncü bir gün söylüyor: sorulur', (
+    t,
+  ) async {
     final o = bellekOrtami();
     final y = KayitliYuzey();
     await pumpNehir(t, o, gercekDepo: true, yuzey: y);
     kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-6));
     await settleAsync(t);
-    await _yaz(t, 'markete 50 TL harcadım');
-    await _dokun(t, 'nehir-onayla-1');
-    expect(y.gunler, [_gun(-6)]);
+    await _yaz(t, 'dün 50 lira harcadım');
+    expect(find.text(nehirBTr.dateMissing), findsOneWidget);
+    expect(_acik(t, 'nehir-onayla-1'), isFalse);
+    expect(y.gunler, isEmpty);
   });
+
+  testWidgets('metin seçili günü söylüyor: sorulmaz', (t) async {
+    final o = bellekOrtami();
+    final y = KayitliYuzey();
+    await pumpNehir(t, o, gercekDepo: true, yuzey: y);
+    kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-3));
+    await settleAsync(t);
+    await _yaz(t, '3 gün önce 50 lira harcadım');
+    await _dokun(t, 'nehir-onayla-1');
+    expect(y.gunler, [_gun(-3)]);
+  });
+
+  for (final metin in ['markete 50 TL harcadım', 'bugün 50 TL harcadım']) {
+    testWidgets('"$metin": seçili gün (değişmedi)', (t) async {
+      final o = bellekOrtami();
+      final y = KayitliYuzey();
+      await pumpNehir(t, o, gercekDepo: true, yuzey: y);
+      kapsayici(t).read(nehirSeciliGunProvider.notifier).sec(_gun(-6));
+      await settleAsync(t);
+      await _yaz(t, metin);
+      await _dokun(t, 'nehir-onayla-1');
+      expect(y.gunler, [_gun(-6)]);
+    });
+  }
 
   testWidgets('çözülemeyen gün: sorulur, seçilmeden yazılmaz', (t) async {
     final o = bellekOrtami();

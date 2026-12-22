@@ -110,19 +110,23 @@ CaptureCandidate _dated(CaptureCandidate c, DateTime? date) => CaptureCandidate(
   ),
 );
 
+/// [days]: her günü söyleyen parça sayısı.
+typedef SaidDays = ({Map<DateTime, int> days, bool open});
+
 /// Metnin söylediği günler (parça parça); AI'ın verdiği gün bunlarla
 /// karşılaştırılır. [open]: günlerden biri çözülemedi. Gün yoksa [days] boştur.
-({Set<DateTime> days, bool open}) saidDays(
+SaidDays saidDays(
   String text, {
   required DateTime now,
   bool dayFirst = true,
   String? languageCode,
   List<String> monthNames = const [],
 }) {
-  final days = <DateTime>{};
+  final days = <DateTime, int>{};
   var open = false;
   for (final part in splitCaptureSegments(text, englishAnd: true)) {
     // "dün gece uyudum" hem dün hem uyanılan gün (bugün) olarak okunabilir.
+    final here = <DateTime>{};
     for (final sleep in [false, true]) {
       final d = captureDayOf(
         part,
@@ -134,8 +138,11 @@ CaptureCandidate _dated(CaptureCandidate c, DateTime? date) => CaptureCandidate(
       );
       if (d.open) open = true;
       if (d.mentioned && !d.open) {
-        days.add(d.date ?? DateTime(now.year, now.month, now.day));
+        here.add(d.date ?? DateTime(now.year, now.month, now.day));
       }
+    }
+    for (final d in here) {
+      days[d] = (days[d] ?? 0) + 1;
     }
   }
   return (days: days, open: open);

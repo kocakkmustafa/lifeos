@@ -6434,7 +6434,7 @@
   "chatRawLine": "Tu as écrit : « {raw} »",
   "chatHedgeNote": "La formulation semble incertaine (négation, passé ou futur ?). Vérifie le texte d’origine et ne valide que s’il est correct.",
   "chatLabUnitNote": " (aucune unité indiquée ; enregistré en {unit})",
-  "chatLabRow": "Valeur de laboratoire : {marker} = {value} {unit}{unitNote} · date : aujourd’hui",
+  "chatLabRow": "Valeur de laboratoire : {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker} : aucune valeur indiquée",
   "chatLabAskAmbiguous": "{marker} : le nombre n’est pas clair (séparateur décimal ?)",
   "chatLabAskUnit": "{marker} : l’unité n’est pas {unit} ; je ne convertis pas les unités",

@@ -6434,7 +6434,7 @@
   "chatRawLine": "你写的是：“{raw}”",
   "chatHedgeNote": "这句话的表述不太确定（可能是否定、过去或将来）。请核对原文，确认无误再批准。",
   "chatLabUnitNote": "（未写单位，将按 {unit} 保存）",
-  "chatLabRow": "化验值：{marker} = {value} {unit}{unitNote} · 日期：今天",
+  "chatLabRow": "化验值：{marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}：未写数值",
   "chatLabAskAmbiguous": "{marker}：数字不清楚（小数点分隔符？）",
   "chatLabAskUnit": "{marker}：单位不是 {unit}；我不做单位换算",

@@ -6434,7 +6434,7 @@
   "chatRawLine": "입력한 내용: “{raw}”",
   "chatHedgeNote": "표현이 불확실해 보입니다(부정, 과거 또는 미래일 수 있음). 원문을 확인하고 맞을 때만 승인하세요.",
   "chatLabUnitNote": " (단위 미입력, {unit}(으)로 저장)",
-  "chatLabRow": "검사 수치: {marker} = {value} {unit}{unitNote} · 날짜: 오늘",
+  "chatLabRow": "검사 수치: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: 값이 입력되지 않음",
   "chatLabAskAmbiguous": "{marker}: 숫자가 명확하지 않음(소수점 구분?)",
   "chatLabAskUnit": "{marker}: 단위가 {unit}이(가) 아님, 단위는 변환하지 않음",

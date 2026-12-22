@@ -26688,7 +26688,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatLabRow.
   ///
   /// In en, this message translates to:
-  /// **'Lab value: {marker} = {value} {unit}{unitNote} · date: today'**
+  /// **'Lab value: {marker} = {value} {unit}{unitNote}'**
   String chatLabRow(String marker, String value, String unit, String unitNote);
 
   /// No description provided for @chatLabAskNoValue.

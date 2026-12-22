@@ -15071,7 +15071,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Tahlil: $marker = $value $unit$unitNote · tarih: bugün';
+    return 'Tahlil: $marker = $value $unit$unitNote';
   }
 
   @override

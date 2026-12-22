@@ -44,6 +44,20 @@ extension _ChatLocalLife on _ChatPageState {
     return '$said $part'.trim();
   }
 
+  /// AI satırının günü sorulsun mu? Metinde yazan günlerden biri değilse evet.
+  /// Metinde çözülemeyen bir gün de varsa model onu bugüne ya da başka bir
+  /// satırın gününe koymuş olabilir: bugünün satırı ve o günü söyleyen
+  /// parçadan çok satır da sorulur.
+  bool _asksDay(AiAction a, List<AiAction> all, SaidDays said, DateTime today) {
+    if (!said.open && said.days.isEmpty) return false;
+    final day = DateTime.tryParse(a.date);
+    final parts = said.days[day];
+    if (day == null || parts == null) return true;
+    final rows = all.where((x) => x.type != 'unknown' && x.date == a.date);
+    return said.open &&
+        (DateUtils.isSameDay(day, today) || rows.length > parts);
+  }
+
   /// Tahliller dışında mesajda yalnız gün mü kaldı ("dün … ve …")?
   bool _onlyLabDay(String dayText) =>
       splitCaptureSegments(dayText, englishAnd: true).every((p) {
@@ -52,16 +66,12 @@ extension _ChatLocalLife on _ChatPageState {
       });
 
   /// Tahlil değerlerinin günü, `LabCandidate.slot` sırasında.
-  List<({DateTime? date, bool ask})> _labDays(String dayText, DateTime now) {
+  List<ResolvedDay> _labDays(String dayText, DateTime now) {
     final parts = splitCaptureSegments(dayText, englishAnd: true);
-    final days = resolveCaptureDays(
-      [
-        for (final p in parts)
-          (raw: p, record: p.contains('¤'), document: false, sleep: false),
-      ],
-      now: now,
-      dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep, now: now),
-    );
+    final days = resolveCaptureDays([
+      for (final p in parts)
+        (raw: p, record: p.contains('¤'), document: false, sleep: false),
+    ], dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep, now: now));
     return [
       for (final (i, p) in parts.indexed)
         for (var n = '¤'.allMatches(p).length; n > 0; n--) days[i],
@@ -82,8 +92,17 @@ extension _ChatLocalLife on _ChatPageState {
     if (!parsed.recognized) return null;
     final now = ref.read(clockProvider).now();
     final days = _labDays(parsed.dayText, now);
+    final elsewhere = splitCaptureSegments(
+      parsed.dayText,
+      englishAnd: true,
+    ).any((p) => _dayOf(p, now: now).elsewhere);
     for (final lab in parsed.labs) {
       final said = days.elementAtOrNull(lab.slot);
+      // Bu değerin sorulduğu mesajın günü açıksa ("dün hemoglobin baktırdım")
+      // günsüz değer sessizce bugüne yazılmaz.
+      final open = _openDay.labs.contains(lab.markerName);
+      final named = said?.named ?? false;
+      if (named && !said!.ask) _openDays.labs(answered: {lab.markerName});
       late final _Card card;
       DateTime day() => card.recordDay ?? now;
       final labId = const Uuid().v4();
@@ -94,9 +113,10 @@ extension _ChatLocalLife on _ChatPageState {
             part: lab.part,
             day: now,
             recordDay: said?.date,
-            askDay: said?.ask ?? false,
+            askDay: (said?.ask ?? false) || (open && !named),
             health: _HealthItem(
               showDay: true,
+              lab: lab.markerName,
               trackOn: (d) => ChatWrite(
                 kind: EditKind.lab,
                 id: labId,
@@ -125,6 +145,9 @@ extension _ChatLocalLife on _ChatPageState {
         ),
       );
     }
+    if (elsewhere) {
+      _openDays.labs(asked: {for (final a in parsed.labAsks) a.markerName});
+    }
     if (parsed.labAsks.isNotEmpty) {
       _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
     }
@@ -147,13 +170,13 @@ extension _ChatLocalLife on _ChatPageState {
       languageCode: _language,
       monthNames: _monthNames,
       context: whole,
-      openKinds: _openDay,
+      openKinds: _openDay.kinds,
     );
     // Günü söylenmiş kayıt o türün sorusunu kapatır; başka türün kaydı kapatmaz.
-    _openDays.set({
-      ..._openDay.difference({for (final c in local.ready) c.kind}),
-      if (local.elsewhere) ...local.askedKinds,
-    });
+    _openDays.kinds(
+      answered: {for (final c in local.ready) c.kind},
+      asked: local.elsewhere ? local.askedKinds : const {},
+    );
     if (local.recognized) {
       // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
       // onayı çift yazım üretmez.
@@ -326,7 +349,6 @@ extension _ChatLocalLife on _ChatPageState {
             original: text,
             day: day,
             health: _HealthItem(
-              showDay: true,
               rows: [
                 s.habitDoneRow(d),
                 s.rawLine(d.raw),

@@ -6434,7 +6434,7 @@
   "chatRawLine": "Du hast geschrieben: „{raw}“",
   "chatHedgeNote": "Die Formulierung wirkt unsicher (verneint, vergangen oder zukünftig?). Prüfe den Originaltext und bestätige nur, wenn er stimmt.",
   "chatLabUnitNote": " (keine Einheit angegeben; gespeichert als {unit})",
-  "chatLabRow": "Laborwert: {marker} = {value} {unit}{unitNote} · Datum: heute",
+  "chatLabRow": "Laborwert: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: kein Wert angegeben",
   "chatLabAskAmbiguous": "{marker}: Die Zahl ist unklar (Dezimaltrennzeichen?)",
   "chatLabAskUnit": "{marker}: Die Einheit ist nicht {unit}; ich rechne keine Einheiten um",

@@ -6434,7 +6434,7 @@
   "chatRawLine": "Napisałeś: „{raw}”",
   "chatHedgeNote": "Sformułowanie wydaje się niepewne (przeczenie, czas przeszły lub przyszły?). Sprawdź oryginalny tekst i zatwierdź tylko, jeśli jest poprawny.",
   "chatLabUnitNote": " (nie podano jednostki; zapisano jako {unit})",
-  "chatLabRow": "Wynik badania: {marker} = {value} {unit}{unitNote} · data: dziś",
+  "chatLabRow": "Wynik badania: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: nie podano wartości",
   "chatLabAskAmbiguous": "{marker}: liczba jest niejasna (separator dziesiętny?)",
   "chatLabAskUnit": "{marker}: jednostka to nie {unit}; nie przeliczam jednostek",

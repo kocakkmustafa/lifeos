@@ -15187,7 +15187,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Nilai lab: $marker = $value $unit$unitNote · tanggal: hari ini';
+    return 'Nilai lab: $marker = $value $unit$unitNote';
   }
 
   @override

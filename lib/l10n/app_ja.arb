@@ -6434,7 +6434,7 @@
   "chatRawLine": "入力内容：「{raw}」",
   "chatHedgeNote": "表現があいまいです（否定・過去・未来の可能性）。元のテキストを確認し、正しい場合のみ承認してください。",
   "chatLabUnitNote": "（単位の記載なし。{unit} として保存）",
-  "chatLabRow": "検査値：{marker} = {value} {unit}{unitNote} · 日付：今日",
+  "chatLabRow": "検査値：{marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}：値の記載なし",
   "chatLabAskAmbiguous": "{marker}：数値が不明確です（小数点の区切り？）",
   "chatLabAskUnit": "{marker}：単位が {unit} ではありません。単位の換算はしません",

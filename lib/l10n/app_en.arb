@@ -7576,7 +7576,7 @@
       }
     }
   },
-  "chatLabRow": "Lab value: {marker} = {value} {unit}{unitNote} · date: today",
+  "chatLabRow": "Lab value: {marker} = {value} {unit}{unitNote}",
   "@chatLabRow": {
     "placeholders": {
       "marker": {

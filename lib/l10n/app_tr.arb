@@ -6302,7 +6302,7 @@
   "chatRawLine": "Yazdığın: “{raw}”",
   "chatHedgeNote": "İfade belirsiz görünüyor (olumsuz, geçmiş ya da gelecek olabilir). Ham metne bakıp yalnız doğruysa onayla.",
   "chatLabUnitNote": " (birim yazılmadı; {unit} olarak kaydedilir)",
-  "chatLabRow": "Tahlil: {marker} = {value} {unit}{unitNote} · tarih: bugün",
+  "chatLabRow": "Tahlil: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: değer yazılmamış",
   "chatLabAskAmbiguous": "{marker}: sayı net değil (ondalık ayracı?)",
   "chatLabAskUnit": "{marker}: birim {unit} değil; birim çevirmiyorum",

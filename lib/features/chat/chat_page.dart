@@ -33,6 +33,7 @@ import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/chat_photo_cleanup.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart'
@@ -144,7 +145,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// sorulan mesaj ("dün su içtim"). O türden günsüz kayıt, gün yanıtlanana
   /// kadar sessizce bugüne yazılmaz. Taslakla birlikte saklanır.
   ChatOpenDays get _openDays => ref.read(chatOpenDaysProvider.notifier);
-  Set<CandidateKind> get _openDay => ref.read(chatOpenDaysProvider);
+  OpenDays get _openDay => ref.read(chatOpenDaysProvider);
 
   @override
   void initState() {
@@ -152,9 +153,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     // LIFE-UI-12: rotadan çıkınca yarım taslak bellekte korunur, dönünce gelir.
     _ctrl.text = ref.read(chatDraftProvider);
     // Taslak yoksa eski konuşmanın gün sorusu da geri gelmez.
-    if (_ctrl.text.trim().isEmpty && _openDay.isNotEmpty) {
+    if (_ctrl.text.trim().isEmpty) {
       Future.microtask(() {
-        if (mounted) _openDays.set(const {});
+        if (mounted) _openDays.clear();
       });
     }
     _ctrl.addListener(() {
@@ -177,7 +178,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _epoch++;
     _busy = false;
     _ctrl.clear();
-    _openDays.set(const {});
+    _openDays.clear();
+    _deletePhotos();
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
     // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
     // sıfırlanır: yeni hesap öncekinin konuşmasını görmez.
@@ -247,6 +249,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
     if (v != null) unawaited(v.dispose());
+    _deletePhotos();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
@@ -429,8 +432,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             aiAsk: {
               for (final (i, a) in result.actions.indexed)
                 if (a.type != 'unknown' &&
-                    (said.open || said.days.isNotEmpty) &&
-                    !said.days.contains(DateTime.tryParse(a.date)))
+                    _asksDay(a, result.actions, said, input.createdAt))
                   i,
             },
             input: input,
@@ -585,11 +587,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
       }
       if (n > 0 && c.askDay) {
-        _openDays.set(
-          _openDay.difference({
+        _openDays.kinds(
+          answered: {
             for (final x in c.candidates ?? const <CaptureCandidate>[]) x.kind,
-          }),
+          },
         );
+        _openDays.labs(answered: {?c.health?.lab});
       }
       setState(() {
         c.state = n > 0 ? _CardState.done : _CardState.idle;
@@ -1232,10 +1235,22 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
   }
 
+  /// Bu konuşmada gösterilen fotoğraf kopyaları; sohbet kapanınca silinir.
+  final _photos = <String>[];
+
+  void _deletePhotos() {
+    for (final path in _photos) {
+      unawaited(deletePickedPhoto(path));
+    }
+    _photos.clear();
+  }
+
   Future<void> _pickPhoto({required bool gallery}) async {
     final svc = ref.read(photoCaptureServiceProvider);
     final path = gallery ? await svc.pickFromGallery() : await svc.takePhoto();
-    if (path == null || !mounted) return;
+    if (path == null) return;
+    _photos.add(path);
+    if (!mounted) return _deletePhotos();
     _add(_Msg.image(path));
     _add(_Msg.text(_Who.assistant, ChatStrings.of(context).photoReceived));
   }

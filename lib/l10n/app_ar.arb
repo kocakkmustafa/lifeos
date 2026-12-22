@@ -6434,7 +6434,7 @@
   "chatRawLine": "ما كتبته: “{raw}”",
   "chatHedgeNote": "الصياغة تبدو غير مؤكدة (نفي أم ماضٍ أم مستقبل؟). راجع النص الأصلي ووافق فقط إن كان صحيحًا.",
   "chatLabUnitNote": " (لم تُكتب وحدة؛ ستُحفظ بوحدة {unit})",
-  "chatLabRow": "قيمة تحليل: {marker} = {value} {unit}{unitNote} · التاريخ: اليوم",
+  "chatLabRow": "قيمة تحليل: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: لم تُكتب قيمة",
   "chatLabAskAmbiguous": "{marker}: الرقم غير واضح (الفاصلة العشرية؟)",
   "chatLabAskUnit": "{marker}: الوحدة ليست {unit}؛ لا أحوّل الوحدات",

@@ -576,6 +576,17 @@ void main() {
       expect(apply.dates, [yesterday, '2026-12-14', '2026-12-18']);
     });
 
+    testWidgets('gün açıkken model iki satırı da bugüne koydu: sorulur', (
+      tester,
+    ) async {
+      final apply = _AiApply();
+      await _pump(tester, ai: _AiParse(today, [today]), aiApply: apply);
+      await _send(tester, 'bugün 500 ml su, geçen salı 500 ml su içtim');
+      expect(find.textContaining('Tarih seçin'), findsNWidgets(2));
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, isEmpty);
+    });
+
     testWidgets('metinle aynı gün: onaylanır', (tester) async {
       final apply = _AiApply();
       await _pump(tester, ai: _AiParse(yesterday), aiApply: apply);

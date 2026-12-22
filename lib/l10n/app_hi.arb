@@ -6434,7 +6434,7 @@
   "chatRawLine": "आपने लिखा: “{raw}”",
   "chatHedgeNote": "शब्दों से स्थिति साफ़ नहीं है (नकारात्मक, बीता हुआ या आने वाला?)। मूल टेक्स्ट देखें और सही हो तभी मंज़ूर करें।",
   "chatLabUnitNote": " (इकाई नहीं लिखी; {unit} में सहेजा जाएगा)",
-  "chatLabRow": "लैब मान: {marker} = {value} {unit}{unitNote} · तारीख: आज",
+  "chatLabRow": "लैब मान: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: मान नहीं लिखा",
   "chatLabAskAmbiguous": "{marker}: संख्या साफ़ नहीं है (दशमलव चिह्न?)",
   "chatLabAskUnit": "{marker}: इकाई {unit} नहीं है; मैं इकाइयाँ नहीं बदलता",

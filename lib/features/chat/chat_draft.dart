@@ -36,18 +36,38 @@ class ChatDraft extends Notifier<String> {
 
 final chatDraftProvider = NotifierProvider<ChatDraft, String>(ChatDraft.new);
 
-/// L2-036-R1: günü yanıt bekleyen kayıt türleri. Taslakla aynı ömürdedir:
+/// Günü yanıt bekleyenler: kayıt türleri ve tahlil adları.
+typedef OpenDays = ({Set<CandidateKind> kinds, Set<String> labs});
+
+const _noOpenDays = (kinds: <CandidateKind>{}, labs: <String>{});
+
+/// Günü yanıt bekleyen kayıtlar. Taslakla aynı ömürdedir:
 /// sohbetten çıkıp dönünce taslakla birlikte geri gelir, diske yazılmaz.
-class ChatOpenDays extends Notifier<Set<CandidateKind>> {
+class ChatOpenDays extends Notifier<OpenDays> {
   @override
-  Set<CandidateKind> build() {
-    _clearWithOwner(ref, () => state = const {});
-    return const {};
+  OpenDays build() {
+    _clearWithOwner(ref, clear);
+    return _noOpenDays;
   }
 
-  void set(Set<CandidateKind> kinds) => state = kinds;
+  void clear() => state = _noOpenDays;
+
+  /// [answered] günleri belli oldu, [asked] günleri soruluyor.
+  void kinds({
+    Set<CandidateKind> answered = const {},
+    Set<CandidateKind> asked = const {},
+  }) => state = (
+    kinds: {...state.kinds.difference(answered), ...asked},
+    labs: state.labs,
+  );
+
+  void labs({Set<String> answered = const {}, Set<String> asked = const {}}) =>
+      state = (
+        kinds: state.kinds,
+        labs: {...state.labs.difference(answered), ...asked},
+      );
 }
 
-final chatOpenDaysProvider = NotifierProvider<ChatOpenDays, Set<CandidateKind>>(
+final chatOpenDaysProvider = NotifierProvider<ChatOpenDays, OpenDays>(
   ChatOpenDays.new,
 );

@@ -6434,7 +6434,7 @@
   "chatRawLine": "Yang kamu tulis: “{raw}”",
   "chatHedgeNote": "Kalimatnya tampak kurang pasti (negatif, lampau, atau akan datang?). Periksa teks aslinya dan setujui hanya jika benar.",
   "chatLabUnitNote": " (satuan tidak ditulis; disimpan sebagai {unit})",
-  "chatLabRow": "Nilai lab: {marker} = {value} {unit}{unitNote} · tanggal: hari ini",
+  "chatLabRow": "Nilai lab: {marker} = {value} {unit}{unitNote}",
   "chatLabAskNoValue": "{marker}: nilai tidak ditulis",
   "chatLabAskAmbiguous": "{marker}: angkanya tidak jelas (pemisah desimal?)",
   "chatLabAskUnit": "{marker}: satuannya bukan {unit}; aku tidak mengonversi satuan",

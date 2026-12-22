@@ -23,25 +23,35 @@ import 'package:lifeos/features/nehir/nehir_model.dart';
 const kNehirGunSor = 'day_ask';
 
 /// Ölçüm/finans adaylarına metnin söylediği günü yazar; çözülemeyen gün
-/// [kNehirGunSor] ile işaretlenir ve kartta sorulur. Belge adayları aynen kalır.
+/// [kNehirGunSor] ile işaretlenir ve kartta sorulur. "bugün" ekranda seçili
+/// gündür (değişmedi). Belge adayları aynen kalır.
+///
+/// Kayıt seçili güne yazılır (ADR-D01). Seçili gün [bugun] iken metindeki
+/// geçmiş gün geçerlidir; seçili gün başkayken metin üçüncü bir gün söylüyorsa
+/// sessizce seçim yapılmaz, gün sorulur.
 List<CaptureCandidate> nehirGunleri(
   List<CaptureCandidate> adaylar, {
-  required DateTime now,
+  required DateTime seciliGun,
+  required DateTime bugun,
   required CaptureDayReader dayOf,
 }) {
-  final gunler = resolveCaptureDays(
-    [
-      for (final c in adaylar)
-        (
-          raw: c.raw,
-          record: c.kind != CandidateKind.unknown && !c.kind.isDocument,
-          document: c.kind.isDocument,
-          sleep: c.kind == CandidateKind.sleep,
-        ),
-    ],
-    now: now,
-    dayOf: dayOf,
-  );
+  final secili = nehirGunu(seciliGun);
+  final okunan = resolveCaptureDays([
+    for (final c in adaylar)
+      (
+        raw: c.raw,
+        record: c.kind != CandidateKind.unknown && !c.kind.isDocument,
+        document: c.kind.isDocument,
+        sleep: c.kind == CandidateKind.sleep,
+      ),
+  ], dayOf: dayOf);
+  final gunler = [
+    for (final g in okunan)
+      if (g.date != null && secili != nehirGunu(bugun) && g.date != secili)
+        (date: null, ask: true, named: true)
+      else
+        g,
+  ];
   return [
     for (final (i, c) in adaylar.indexed)
       if (gunler[i].date == null && !gunler[i].ask)

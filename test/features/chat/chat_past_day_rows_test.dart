@@ -1,7 +1,10 @@
 // L2-036-R1 — geçmiş günün ruh hâli sorulmadan değişmez, geri alma eskisini
 // getirir; tahlil değeri söylenen güne yazılır. Beyin yolu üretimdekiyle aynı.
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
@@ -11,9 +14,11 @@ import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/data/in_memory_semantic_index.dart';
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/chat_photo_cleanup.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -49,10 +54,14 @@ class _Env {
   String day(int i) => '${labs.entries[i]['date']}'.substring(0, 10);
 }
 
-Future<_Env> _pump(WidgetTester tester) async {
+Future<_Env> _pump(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+}) async {
   final env = _Env();
   final container = ProviderContainer(
     overrides: [
+      ...overrides,
       clockProvider.overrideWithValue(
         FixedClock(DateTime(2026, 12, 22, 14, 30)),
       ),
@@ -106,7 +115,54 @@ Future<void> _tap(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+class _Photos implements PhotoCaptureService {
+  _Photos(this.path);
+  final String path;
+  @override
+  Future<bool> isAvailable() async => true;
+  @override
+  Future<String?> takePhoto() async => path;
+  @override
+  Future<String?> pickFromGallery() async => path;
+}
+
 void main() {
+  testWidgets('seçilen fotoğrafın kopyası sohbet kapanınca silinir', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('chat_photo');
+    addTearDown(() {
+      if (dir.existsSync()) dir.deleteSync(recursive: true);
+    });
+    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+    await _pump(
+      tester,
+      overrides: [
+        photoCaptureServiceProvider.overrideWithValue(_Photos(file.path)),
+      ],
+    );
+    await tester.tap(find.byKey(const ValueKey('chat-plus')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.photo_library_outlined));
+    await tester.pumpAndSettle();
+    expect(file.existsSync(), isTrue, reason: 'sohbette hâlâ görünür');
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100 && file.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(file.existsSync(), isFalse);
+  });
+
+  test('geçici klasör dışındaki fotoğrafa dokunulmaz', () async {
+    final dir = Directory('build').createTempSync('user_photo');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+    await deletePickedPhoto(file.absolute.path);
+    expect(file.existsSync(), isTrue);
+  });
+
   group('geçmiş günün ruh hâli', () {
     testWidgets('sorulmadan değişmez; geri alma eskisini getirir', (
       tester,
@@ -165,6 +221,7 @@ void main() {
       expect(find.text(_ask), findsNothing);
       expect(await env.mood(_today), 2);
       await _send(tester, 'son ruh hâli kaydını sil');
+      await _send(tester, '2'); // iki kayıt var: hangisi?
       await _tap(tester, 'Sil');
       expect(await env.mood(_today), 4);
     });
@@ -184,11 +241,32 @@ void main() {
         if (day == _yesterday) {
           expect(find.textContaining('21 Ara 2026'), findsOneWidget);
         }
+        // Kartta tek gün yazar; sabit "bugün" yoktur.
+        expect(find.textContaining('bugün'), findsNothing);
         await _tap(tester, 'Onayla');
         expect(env.day(0), day);
         expect(env.notes, isNull, reason: 'gün sözcüğü nota düşmez');
       });
     }
+
+    testWidgets('sorulan değerin günü de saklanır', (tester) async {
+      final env = await _pump(tester);
+      await _send(tester, 'dün hemoglobin baktırdım');
+      await _send(tester, 'hemoglobin 13,5');
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(env.labs.entries, isEmpty);
+      await _tap(tester, 'Tarih seçin');
+      await tester.tap(find.text('21'));
+      await _tap(tester, 'Tamam');
+      await _tap(tester, 'Onayla');
+      expect(env.day(0), _yesterday);
+      // Yanıtlandı: sonraki günsüz değer bugündür.
+      await _send(tester, 'hemoglobin 14');
+      expect(find.textContaining('tarih gerekli'), findsNothing);
+      await _tap(tester, 'Onayla');
+      expect(env.day(1), _today);
+    });
 
     testWidgets('iki değer, tek gün: gün sözcüğü nota düşmez', (tester) async {
       final env = await _pump(tester);

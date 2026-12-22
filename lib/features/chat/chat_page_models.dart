@@ -64,6 +64,7 @@ class _HealthItem {
     this.trackOn,
     this.edit = false,
     this.showDay = false,
+    this.lab,
     this.title,
     this.confirmLabel,
     this.okText,
@@ -85,6 +86,9 @@ class _HealthItem {
 
   /// Kart, kaydın yazılacağı günü gösterir.
   final bool showDay;
+
+  /// Tahlil kartında biyobelirtecin adı.
+  final String? lab;
   final String? title;
   final String? confirmLabel;
   final String? okText;

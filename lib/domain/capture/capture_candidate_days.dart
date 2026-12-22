@@ -10,17 +10,18 @@ typedef CaptureDayPart = ({String raw, bool record, bool document, bool sleep});
 /// Parçaların günü, girişle aynı sırada. Sıra: parçanın kendi günü; ondan önce
 /// tek başına söylenen gün ("dün, 50 lira"); mesaj başka bir günden söz
 /// ediyorsa ya da gün çözülemediyse [ask] (sessizce bugün SAYILMAZ). Gün hiç
-/// geçmiyorsa [date] null, [ask] false.
-List<({DateTime? date, bool ask})> resolveCaptureDays(
+/// geçmiyorsa ya da düz "bugün" ise [date] null, [ask] false; [named] ikisini
+/// ayırır.
+typedef ResolvedDay = ({DateTime? date, bool ask, bool named});
+
+List<ResolvedDay> resolveCaptureDays(
   List<CaptureDayPart> parts, {
-  required DateTime now,
   required CaptureDayReader dayOf,
 }) {
   final elsewhere = parts.any((p) {
     final d = dayOf(p.raw, sleep: p.sleep);
     return p.document ? d.past : d.elsewhere;
   });
-  final today = captureDaysBefore(now, 0);
   String? carried;
   return [
     for (final p in parts)
@@ -28,15 +29,15 @@ List<({DateTime? date, bool ask})> resolveCaptureDays(
         var day = dayOf(p.raw, sleep: p.sleep);
         if (!p.record) {
           if (!p.document && day.dateOnly) carried = p.raw;
-          return (date: null, ask: false);
+          return (date: null, ask: false, named: false);
         }
         if (!day.mentioned && carried != null) {
           day = dayOf(carried!, sleep: p.sleep);
         }
         if (day.open || (!day.mentioned && elsewhere)) {
-          return (date: null, ask: true);
+          return (date: null, ask: true, named: day.mentioned);
         }
-        return (date: day.mentioned ? day.date ?? today : null, ask: false);
+        return (date: day.date, ask: false, named: day.mentioned);
       }(),
   ];
 }

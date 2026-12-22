@@ -14760,7 +14760,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '검사 수치: $marker = $value $unit$unitNote · 날짜: 오늘';
+    return '검사 수치: $marker = $value $unit$unitNote';
   }
 
   @override
