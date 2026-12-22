@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "_comment": "Y5: end-to-end encryption claims. Such a claim is a violation until the encrypted sync path is on by default in the code (fact.on_regex in fact.file). Every language file is scanned directly. A plain negation is allowed.",
+  "fact": { "file": "lib/core/sync/encrypted_sync_flags.dart", "on_regex": "\\[_metaKey\\]\\s+as\\s+bool\\?\\s*\\?\\?\\s*true" },
+  "scan_files": ["README.md", "docs/privacy_policy.md", "docs/terms_of_service.md", "docs/store/**/*.md", "tool/store_claims.json", "lib/l10n/app_*.arb", "ios/Runner/*.lproj/InfoPlist.strings"],
+  "exclude": { "docs/store/claims-draft-2.0.md": "Internal claim inventory; it lists the claim with the state 'flag', not as a text to publish." },
+  "regex": "end[- ]to[- ]end[- ](?:\\w+[- ])?(?:encr|şifre)|\\bE2EE\\b|zero[- ]knowledge|uçtan\\s+uca\\s+şifre|sıfır\\s+bilgi|ende[- ]zu[- ]ende|de\\s+bout\\s+en\\s+bout|(?:de\\s+)?extremo\\s+a\\s+extremo|(?:de\\s+)?ponta\\s+a\\s+ponta|crittografia\\s+end|ujung\\s+ke\\s+ujung|端到端|エンド\\s*ツー\\s*エンド|종단\\s*간|एंड[- ]टू[- ]एंड|طرف\\s+إلى\\s+طرف|بين\\s+الطرفين",
+  "allowed_phrases": ["\\bnot\\s+(?:yet\\s+)?end[- ]to[- ]end[- ]encrypted\\b", "uçtan\\s+uca\\s+şifreli\\s+değil(?:dir)?\\b"]
+}

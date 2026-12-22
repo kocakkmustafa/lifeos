@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "_comment": "Y4/Y5: every device permission and every collected data type the app declares, with the reason and the code that needs it. The declared set and this set must be equal in both directions; the evidence text must exist in the evidence file. A permission without code, a permission without an entry and an entry without a permission all fail. Libraries can add Android permissions of their own at build time; those are not in the source manifest and are not covered here.",
+  "complete": true,
+  "ios_plist": "ios/Runner/Info.plist",
+  "ios_strings": "ios/Runner/*.lproj/InfoPlist.strings",
+  "android_manifest": "android/app/src/main/AndroidManifest.xml",
+  "privacy_manifest": "ios/Runner/PrivacyInfo.xcprivacy",
+  "ios_usage": {
+    "NSFaceIDUsageDescription": { "why": "Optional app lock.", "file": "lib/core/security/local_auth_app_lock_impl.dart", "text": "LocalAuthentication" },
+    "NSCameraUsageDescription": { "why": "Receipt scan and meal photo, started by the user.", "file": "lib/features/brain/integrations/image_picker_photo_capture_service.dart", "text": "ImageSource.camera" },
+    "NSMicrophoneUsageDescription": { "why": "Voice journal, started by the user.", "file": "lib/features/z_raporu/domain/services/voice_recording_service.dart", "text": "Permission.microphone.request" },
+    "NSPhotoLibraryUsageDescription": { "why": "Picking a meal photo.", "file": "lib/features/brain/integrations/image_picker_photo_capture_service.dart", "text": "ImageSource.gallery" },
+    "NSSpeechRecognitionUsageDescription": { "why": "Voice journal to text with the system recogniser.", "file": "lib/features/z_raporu/domain/services/voice_recording_service.dart", "text": "SpeechToText()" },
+    "NSHealthShareUsageDescription": { "why": "Reading health summaries.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['STEPS'])" },
+    "NSHealthUpdateUsageDescription": { "why": "Required by store ingestion because the health framework contains writing APIs; the text says that nothing is written.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "health_pkg.Health()" }
+  },
+  "android_permissions": {
+    "android.permission.INTERNET": { "why": "Optional account and online features.", "file": "lib/core/services/sync_service.dart", "text": "lifetime.client" },
+    "android.permission.ACCESS_NETWORK_STATE": { "why": "Offline state.", "file": "lib/core/services/connectivity_service.dart", "text": "Connectivity()" },
+    "android.permission.RECORD_AUDIO": { "why": "Voice journal, started by the user.", "file": "lib/features/z_raporu/domain/services/voice_recording_service.dart", "text": "Permission.microphone.request" },
+    "android.permission.CAMERA": { "why": "Receipt scan and meal photo, started by the user.", "file": "lib/features/brain/integrations/image_picker_photo_capture_service.dart", "text": "ImageSource.camera" },
+    "android.permission.READ_EXTERNAL_STORAGE": { "why": "Picking a photo on old Android versions (up to API 32).", "file": "lib/features/brain/integrations/image_picker_photo_capture_service.dart", "text": "ImageSource.gallery" },
+    "android.permission.POST_NOTIFICATIONS": { "why": "Reminders set by the user.", "file": "lib/core/services/routine_notification_service.dart", "text": "AwesomeNotifications()" },
+    "com.android.vending.BILLING": { "why": "Store subscription.", "file": "lib/core/services/subscription_service.dart", "text": "InAppPurchase.instance" },
+    "android.permission.health.READ_STEPS": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['STEPS'])" },
+    "android.permission.health.READ_HEART_RATE": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['HEART_RATE'])" },
+    "android.permission.health.READ_SLEEP": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "'SLEEP_SESSION'" },
+    "android.permission.health.READ_EXERCISE": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "'EXERCISE_SESSION'" },
+    "android.permission.health.READ_WEIGHT": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['WEIGHT'])" },
+    "android.permission.health.READ_OXYGEN_SATURATION": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['BLOOD_OXYGEN'])" },
+    "android.permission.health.READ_MENSTRUATION": { "why": "Cycle update, asked for separately when the user starts it.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['MENSTRUATION_FLOW'])" }
+  },
+  "collected_types": {
+    "NSPrivacyCollectedDataTypeHealth": { "why": "Health categories the user shares through a connected client.", "file": "lib/features/brain/domain/mcp_access.dart", "text": "health" },
+    "NSPrivacyCollectedDataTypeFitness": { "why": "Activity values in the same shared summary.", "file": "lib/features/brain/domain/mcp_access.dart", "text": "health" },
+    "NSPrivacyCollectedDataTypeEmailAddress": { "why": "Optional account.", "file": "lib/core/services/auth_service.dart", "text": "email: email" },
+    "NSPrivacyCollectedDataTypeUserID": { "why": "Optional account.", "file": "lib/core/services/sync_service.dart", "text": "'user_id', userId" },
+    "NSPrivacyCollectedDataTypeDeviceID": { "why": "Random installation id used by the optional sync.", "file": "lib/core/services/sync_service.dart", "text": "getOrCreateDeviceId" },
+    "NSPrivacyCollectedDataTypePurchaseHistory": { "why": "Subscription check.", "file": "lib/core/services/premium_service.dart", "text": "from('subscriptions')" },
+    "NSPrivacyCollectedDataTypeOtherUserContent": { "why": "Records of the optional sync.", "file": "lib/core/services/sync_service.dart", "text": "'tracker_entries'" }
+  }
+}

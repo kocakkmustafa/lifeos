@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "_comment": "Product limits Y1-Y12 -> the guards that hold them. 'test' is the exact start of a test name in 'file' and the test may not be skipped; 'ci' is a workflow that runs 'file' in a line that is not a comment. A guard that is renamed, removed, skipped or no longer run fails the policy check.",
+  "complete": true,
+  "rules": {
+    "Y1": { "title": "Only what was said: nothing is written without approval; unclear, deleting or bulk requests stop", "guards": [
+      { "file": "test/features/chat/chat_local_capture_test.dart", "test": "[$lang] \"$text\": kart çıkar, onaysız yazım yok" },
+      { "file": "test/features/chat/chat_local_capture_test.dart", "test": "[$lang] belirsiz miktar \"$text\": soru, kart/kayıt/not yok" },
+      { "file": "test/features/chat/chat_edit_test.dart", "test": "birden çok aday: SORAR, numarayla seçilir, tahmin yok" },
+      { "file": "test/features/chat/chat_edit_test.dart", "test": "toplu silme yapılmaz; ilgisiz \"sil\" kart üretmez" },
+      { "file": "test/features/chat/chat_edit_test.dart", "test": "onay anında yeniden doğrulama: değişmişse dokunmaz" }
+    ] },
+    "Y2": { "title": "Ready structure: no category or schema is needed for the first record", "guards": [
+      { "file": "test/features/onboarding/onboarding_focus_areas_test.dart", "test": "seçim yapmadan Devam: odak yazılmaz (boş = genel sıralama)" },
+      { "file": "test/features/onboarding/onboarding_v2_completion_contract_test.dart", "test": "REGRESYON: \"Şimdilik geç\" ile bitirmek" }
+    ] },
+    "Y3": { "title": "One real record: deleting a summary keeps the base record", "guards": [
+      { "file": "test/architecture/product_rules_guard_test.dart", "test": "türetilmiş olgu ve kişi kartı silinir, günlük kayıt ve ölçüm değişmez" }
+    ] },
+    "Y4": { "title": "No advertising, analytics or tracking", "guards": [
+      { "file": "tool/policy_check.py", "ci": ".github/workflows/architecture.yml" },
+      { "file": "test/core/privacy/sentry_network_gate_test.dart", "test": "consent=false: beforeSend gerçek hatayı düşürür (null döner)" }
+    ] },
+    "Y5": { "title": "Privacy texts match the code", "guards": [
+      { "file": "tool/policy_check.py", "ci": ".github/workflows/architecture.yml" },
+      { "file": "test/l10n/privacy_copy_parity_test.dart", "test": "Premium does not promise inactive encrypted sync or universal AI" },
+      { "file": "test/l10n/sync_claim_variant_a_test.dart", "test": "onboarding and Your Data heroes promise no cloud sync" },
+      { "file": "test/core/sync/cloud_sync_release_off_test.dart", "test": "yayın bayrağı varsayılan kapalı" }
+    ] },
+    "Y6": { "title": "Health limit: no dose, diagnosis or treatment advice", "guards": [
+      { "file": "test/features/templates/template_dose_guard_test.dart", "test": "no template text in any language gives a dose or treatment advice" },
+      { "file": "test/features/templates/template_claim_guard_test.dart", "test": "no template text in any language claims to ease a condition" },
+      { "file": "test/features/brain/mentor_safety_test.dart", "test": "14 dilin örnek ifadeleri yakalanır" },
+      { "file": "test/features/brain/causal_language_lint_test.dart", "test": "14 dilin her biri için kötü örnek yakalanır" }
+    ] },
+    "Y7": { "title": "Honest payment: real price and trial, visible close, no artificial countdown", "guards": [
+      { "file": "test/features/paywall/no_hardcoded_price_test.dart", "test": "no hard-coded price or currency literal reaches the paywall UI" },
+      { "file": "test/features/paywall/paywall_screen_test.dart", "test": "unknown offer eligibility never promises a trial ($locale)" },
+      { "file": "test/architecture/product_rules_guard_test.dart", "test": "kaynakta zamanlayıcı, metinde aciliyet dili yok" }
+    ] },
+    "Y8": { "title": "No pressure: a skipped day is not punished, no reward mechanics", "guards": [
+      { "file": "test/features/routines/skip_day_test.dart", "test": "skipped gün STRICT seriyi kırmaz (eksen dışı)" },
+      { "file": "test/architecture/no_reward_mechanics_test.dart", "test": "lib/ altında ödül/rozet/puan/seviye mekaniği kalıbı yok" }
+    ] },
+    "Y9": { "title": "Ownership: local data can be taken out without payment", "guards": [
+      { "file": "test/features/paywall/free_profile_k7_test.dart", "test": "free profile: full export builds a ZIP (no gate in service)" },
+      { "file": "test/core/export/full_export_service_test.dart", "test": "manifest dosyaları = ZIP dosyaları; kapsam dışı gerekçeli" }
+    ] },
+    "Y10": { "title": "Continuity: app id and old links keep working", "guards": [
+      { "file": "test/architecture/product_rules_guard_test.dart", "test": "Android applicationId ve iOS paket kimliği değişmez" },
+      { "file": "test/platform/auth_universal_link_config_test.dart", "test": "Android: özel şema süzgeci hâlâ var (bugünkü e-postalar onu kullanır)" },
+      { "file": "test/domain/migration/legacy_kind_map_test.dart", "test": "her @HiveType tipi tabloda tam bir kez; fazla/eksik yok" }
+    ] },
+    "Y11": { "title": "Rights: every dependency and shipped asset has a licence record", "guards": [
+      { "file": "tool/license_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh" },
+      { "file": "tool/component_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh" },
+      { "file": "tool/android_components.sh", "ci": ".github/workflows/ci.yml" },
+      { "file": "tool/policy_check.py", "ci": ".github/workflows/architecture.yml" }
+    ] },
+    "Y12": { "title": "A fitting voice: tone and frequency are chosen, a closed question does not come back", "guards": [
+      { "file": "test/architecture/product_rules_guard_test.dart", "test": "her ton seçilebilir, yeniden açılışta korunur" },
+      { "file": "test/features/brain/mentor_notice_test.dart", "test": "tercih: varsayılan günlük, değişiklik kalıcı" },
+      { "file": "test/features/brain/smart_question_feed_test.dart", "test": "sorulmuş (kapatılmış) soru aynı gün geri gelmez" },
+      { "file": "test/features/brain/memory_derivation_test.dart", "test": "kullanıcının sildiği türetilmiş olgu geri gelmez" }
+    ] }
+  }
+}
