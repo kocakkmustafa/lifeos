@@ -118,6 +118,180 @@ class CliWithRepo(unittest.TestCase):
             r = self.run_cli(repo, ok); self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             self.assertIn("lib/b.dart", r.stdout)
 
+    def test_const_part_is_left_out_and_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d, "r")
+            (repo / "lib").mkdir(parents=True)
+            self.git(repo, "init", "-q", "-b", "main")
+            (repo / "lib" / "l10n.dart").write_text(ConstPartFiles.LIB)
+            self.git(repo, "add", "--", "lib")
+            self.git(repo, "commit", "-q", "-m", "base")
+            self.git(repo, "checkout", "-q", "-b", "dal")
+            (repo / "lib" / "l10n_en.dart").write_text(ConstPartFiles.PART)
+            self.git(repo, "add", "--", "lib")
+            self.git(repo, "commit", "-q", "-m", "veri")
+            ran = Path(d, "ran.info"); ran.write_text("SF:lib/l10n.dart\nDA:5,2\nend_of_record\n")
+            idle = Path(d, "idle.info"); idle.write_text("SF:lib/l10n.dart\nDA:5,0\nend_of_record\n")
+            r = self.run_cli(repo, ran); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("dışarıda bırakıldı", r.stdout)
+            self.assertIn("lib/l10n_en.dart", r.stdout)
+            r = self.run_cli(repo, idle); self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertNotIn("dışarıda bırakıldı", r.stdout)
+            self.assertIn("kapsanmayan: lib/l10n_en.dart", r.stdout)
+            # Metin HEAD'den okunur: commit'lenmemiş hâl sonucu değiştirmez.
+            (repo / "lib" / "l10n_en.dart").write_text(ConstPartFiles.PART + "int f() => 1;\n")
+            r = self.run_cli(repo, ran); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class ConstPartFiles(unittest.TestCase):
+    """L2-197: kayıt üretemeyen sabit veri `part` dosyası dışarıda kalır; ona benzeyen her şey eskisi gibi sayılır."""
+
+    LIB = "library;\n\nimport 'dart:core';\npart 'l10n_en.dart';\nString? text(String key) => {..._en}[key];\n"
+    PART = """// başlık
+part of 'l10n.dart';
+
+/* iç /* içe */ yorum */
+const Map<String, String> _en = {
+  // ── grup ──
+  'a.title': 'It\\'s '
+      "fine; class X { get y => 1; }",
+  'b': r'$ham', 'c': '''çok
+satır''',
+};
+"""
+    F, L = "lib/l10n_en.dart", "lib/l10n.dart"
+
+    def left(self, part=None, lib=None, cov=None, more=None):
+        files = {self.F: self.PART if part is None else part, self.L: self.LIB if lib is None else lib, **(more or {})}
+        files = {k: v for k, v in files.items() if v is not False}
+        changed = {self.F: dict(enumerate((files[self.F]).splitlines(), 1))}
+        return list(diffcov.leave_out({self.L: {5: 1}} if cov is None else cov, changed, files.get))
+
+    def test_proper_part_is_left_out(self):
+        self.assertEqual(self.left(), [self.F])
+        for data in ("const _en = <String>['a', 'b'];", "const List<Map<String, int?>> _en = [{'a': -1}, const {}];",
+                     "const bool _en = true;", "const _en = 1.5e3;", "const Set<String> _en = {'a', 'b',};"):
+            self.assertEqual(self.left(part=f"part of 'l10n.dart';\n{data}\n"), [self.F], data)
+
+    def test_other_content_counts(self):
+        extra = {
+            "function": "String f() {\n  return 'x';\n}",
+            "arrow": "int f() => 1;",
+            "getter": "int get g => 1;",
+            "class with constructor body": "class A {\n  A() {\n    print(1);\n  }\n}",
+            "enum": "enum E { a; int f() => 1; }",
+            "extension": "extension X on int { int f() => 1; }",
+            "final": "final int n = 1;",
+            "late": "late int n;",
+            "late final": "late final int n = 1;",
+            "var": "var n = 1;",
+            "typedef": "typedef T = int;",
+            "second part of": "part of 'l10n.dart';",
+            "import": "import 'dart:io';",
+            "annotation": "@deprecated\nconst n = 1;",
+        }
+        for label, code in extra.items():
+            with self.subTest(label):
+                self.assertEqual(self.left(part=self.PART + code + "\n"), [])
+
+    def test_values_that_are_not_plain_data_count(self):
+        for value in ("() => 1", "{'a': () => 1}", "[f]", "{'a': _other}", "A()", "const A('x')", "'$x'", "'${x}'",
+                      "1 + 2", "[if (true) 1]", "[...x]", "'a'.length", "#a", "(1, 2)", "true ? 1 : 2"):
+            with self.subTest(value):
+                self.assertEqual(self.left(part=f"part of 'l10n.dart';\nconst _en = {value};\n"), [])
+
+    def test_non_const_map_counts(self):
+        self.assertEqual(self.left(part=self.PART.replace("const Map", "final Map")), [])
+        self.assertEqual(self.left(part=self.PART.replace("const Map", "Map")), [])
+
+    def test_normal_const_file_and_export_only_file_count(self):
+        self.assertEqual(self.left(part="const Map<String, String> _en = {'a': 'b'};\n"), [])
+        self.assertEqual(self.left(part="export 'l10n.dart';\n"), [])
+        self.assertEqual(self.left(part="part of 'l10n.dart';\n// boş\n"), [])
+        self.assertEqual(self.left(part=""), [])
+
+    def test_unreadable_syntax_counts(self):
+        for part in (self.PART + "'açık", self.PART + "/* açık", self.PART.replace("};", "}"), self.PART.replace("};", "];"),
+                     self.PART + "const ş = 1;", self.PART + ";", self.PART[:-4], "﻿" + self.PART):
+            self.assertEqual(self.left(part=part), [])
+        self.assertEqual(self.left(lib=self.LIB + "void f() { 'açık\n"), [])
+        self.assertEqual(self.left(lib=self.LIB + "void f() {\n"), [])
+
+    def test_lone_carriage_return_counts(self):
+        # Dart'ta tek başına CR de // yorumunu bitirir: ardındaki işlev gerçek koddur.
+        self.assertEqual(self.left(part=self.PART + "// not\rint f(int x) => x + 1;\n"), [])
+        self.assertEqual(self.left(lib=self.LIB + "// not\rint _en2 = 1;\n"), [])
+        self.assertEqual(self.left(part=self.PART.replace("\n", "\r\n")), [self.F])
+
+    def test_library_without_record_or_run_line_counts(self):
+        self.assertEqual(self.left(cov={}), [])
+        self.assertEqual(self.left(cov={self.L: {}}), [])
+        self.assertEqual(self.left(cov={self.L: {5: 0}}), [])
+        self.assertEqual(self.left(cov={"lib/x/l10n.dart": {5: 1}}), [])
+
+    def test_part_with_its_own_record_is_judged_by_it(self):
+        self.assertEqual(self.left(cov={self.L: {5: 1}, self.F: {5: 0}}), [])
+
+    def test_missing_or_foreign_library_counts(self):
+        self.assertEqual(self.left(lib=False), [])
+        for line in ("", "// part 'l10n_en.dart';\n", "part 'other.dart';\n", "part 'x/l10n_en.dart';\n",
+                     "const s = \"part 'l10n_en.dart';\";\n"):
+            with self.subTest(line):
+                self.assertEqual(self.left(lib=self.LIB.replace("part 'l10n_en.dart';\n", line)), [])
+
+    def test_part_of_with_library_name_or_package_path_counts(self):
+        for of in ("app.l10n", "l10n", "'package:lifeos/l10n.dart'", "'../lib2/l10n.dart'", "'/lib/l10n.dart'"):
+            with self.subTest(of):
+                self.assertEqual(self.left(part=self.PART.replace("'l10n.dart'", of)), [])
+
+    def test_every_const_name_must_be_read_in_code(self):
+        def lib(code):
+            return "part 'l10n_en.dart';\n" + code + "\n"
+
+        read = ("final m = {..._en};", "f() => _en['a'];", "f() { return _en; }", "f() => g(1, _en);", "f() => _en.length;",
+                "f() => '${_en}';", "f() => 'x $_en';", "final x = _en;", "f() { for (final e in _en) {} }")
+        unread = ("", "// _en", "/* _en */", "/// [_en]\nint x = 1;", "f() => '_en';", "f() => r'$_en';", "f() => a._en;",
+                  "f() => g(_en: 1);", "f() => #_en;", "f() => _en2;", "f(_en) => _en;", "f(String _en) { return _en; }",
+                  "f() { final _en = 1; return _en; }", "f() { String _en; return _en; }", "f(List<int> _en) => _en;",
+                  "f(int? _en) => _en;", "f() { _en = 1; return _en; }", "void f(_en);", "enum E { _en, b }",
+                  "f() { g(_en); }")
+        for code in read:
+            with self.subTest(code):
+                self.assertEqual(self.left(lib=lib(code)), [self.F])
+        for code in unread:
+            with self.subTest(code):
+                self.assertEqual(self.left(lib=lib(code)), [])
+        # Aynı adla ikinci tanım: gövdedeki okuma sabiti değil onu okur.
+        shadowed = ("enum L { tr, _en; bool get x => this == _en; }", "enum L { _en.a(1); const L.a(int i); f() => _en; }",
+                    "enum L { _en(1); const L(int i); f() => _en; }",
+                    "class A { final String tr, _en; A(this.tr, this._en); String g() => _en; }",
+                    "f([_en]) => _en;", "f({_en}) => _en;", "f({_en = 1}) => _en;", "f(a, [b, _en]) => _en;",
+                    "f() { final (tr, _en) = g(); return _en; }", "f() { final (tr, _en) = g(); return 1; }",
+                    "f() { var [a, _en] = g(); return _en; }", "f() { final [a, ..._en] = g(); return _en; }",
+                    "f() { final [a, [b, ..._en]] = g(); return _en; }",
+                    "f() { final {'a': _en} = g(); return _en; }", "f() { final A(x: _en) = g(); return _en; }",
+                    "f() { final A(:_en) = g(); return _en; }", "f() { for (final (i, _en) in g()) { h(i); } }",
+                    "f() { for (final [i, ..._en] in g()) { h(i); } }", "f() { for (final _en in g()) { h(1, _en); } }",
+                    "f() { if (g() case (var a, var _en)) { return _en; } }",
+                    "class A { final x; A(_en) : x = _en; }", "class A extends B { final x; A(super._en) : x = _en; }",
+                    "class A { A(_en); f() => 1; }", "class A { A.b(_en); }", "class A { _en() => 1; g() => h(_en); }",
+                    "f() { (int, int) _en; return _en; }", "f(g(_en)) => g(1);", "f() { try {} catch (_en) { return _en; } }",
+                    "f() { try {} catch (e, _en) { return _en; } }", "f<_en>() => _en;", "f() { _en: while (true) {} }",
+                    "f() => (_en) => _en;", "f() { _en() => 1; return _en; }", "class A { get _en => 1; f() => _en; }")
+        for code in shadowed:
+            with self.subTest(code):
+                self.assertEqual(self.left(lib=lib(code)), [])
+                self.assertEqual(self.left(lib=lib("g2() => _en;\n" + code)), [])
+        # İki sabitten biri okunmuyorsa dosyanın tamamı sayılır.
+        self.assertEqual(self.left(part=self.PART + "const _unused = 1;\n"), [])
+
+    def test_read_in_another_part(self):
+        lib = "part 'l10n_en.dart';\npart 'b.dart';\n"
+        reader = "part of 'l10n.dart';\nf() => _en['a'];\n"
+        self.assertEqual(self.left(lib=lib, more={"lib/b.dart": reader}), [self.F])
+        self.assertEqual(self.left(lib=lib), [])  # sayılan parça yok
+        self.assertEqual(self.left(lib=lib, more={"lib/b.dart": "f() => _en['a'];\n"}), [])  # parça değil
+
 
 class License(unittest.TestCase):
     LOCK = """packages:

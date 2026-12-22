@@ -8182,9 +8182,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Supplement name';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (e.g. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'Frequency (e.g. daily)';
 
   @override
