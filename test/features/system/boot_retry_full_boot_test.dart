@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:drift/drift.dart'
+    show ApplyInterceptor, QueryExecutor, QueryInterceptor;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +16,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/database/db_factory.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
@@ -27,6 +32,7 @@ import 'package:lifeos/core/transfer/transfer_export_service.dart';
 import 'package:lifeos/core/transfer/transfer_keys.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/transfer/transfer_boot_gate.dart';
@@ -100,6 +106,26 @@ Map<String, Uint8List> _bytes(Directory dir) => {
     f.path.substring(dir.path.length): f.readAsBytesSync(),
 };
 
+/// SQLite'ın yalnız açık bağlantı varken tuttuğu yan dosyalar.
+List<String> _openDbTraces(Directory dir) => [
+  for (final f in dir.listSync().whereType<File>())
+    if (f.path.endsWith('-wal') || f.path.endsWith('-shm'))
+      f.path.substring(dir.path.length),
+];
+
+/// Holds the close of the main database until the test lets it go.
+class _HeldClose extends QueryInterceptor {
+  final asked = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<void> close(QueryExecutor inner) async {
+    if (!asked.isCompleted) asked.complete();
+    await release.future;
+    await inner.close();
+  }
+}
+
 class _IdleSubscription extends Fake implements SubscriptionService {
   @override
   Future<void> initialize() async {}
@@ -120,6 +146,7 @@ void main() {
   late ProviderContainer container;
   late int gateCalls;
   late bool denyDbKeyRead;
+  _HeldClose? heldClose;
   // DB anahtar kimliği okuma sayacı: açılış yolunun gerçekten koştuğunun
   // gözlemi (çapraz koruma ve DB açılışı bu anahtarı okur).
   late int activeIdReads;
@@ -186,6 +213,7 @@ void main() {
     secure = {};
     gateCalls = 0;
     denyDbKeyRead = false;
+    heldClose = null;
     activeIdReads = 0;
     messenger.setMockMethodCallHandler(channel, (call) async {
       final args = Map<Object?, Object?>.from(
@@ -247,6 +275,16 @@ void main() {
       overrides: [
         // Sıfırlama mağaza dinleyicisini yeniden kurar; testte mağaza yoktur.
         subscriptionServiceProvider.overrideWithValue(_IdleSubscription()),
+        if (heldClose case final held?)
+          appDatabaseProvider.overrideWith((ref) {
+            final registration = DbInstanceRegistration();
+            final db = AppDatabase.forTesting(
+              createAppDatabase(registration: registration).interceptWith(held),
+              registration,
+            );
+            ref.onDispose(db.close);
+            return db;
+          }),
         transferBootGateProvider.overrideWithValue(() async {
           gateCalls++;
           return TransferGateOutcome.proceed;
@@ -378,11 +416,37 @@ void main() {
 
   /// Süreç ölür: ekran kalkar, Hive kapanır, bellekteki her durum sıfırlanır.
   /// Diskteki dosyalar ve (taklit) anahtar deposu kalır.
-  Future<void> killProcess(WidgetTester tester) async {
+  ///
+  /// L2-013: gerçek süreç ölünce açık dosyası kalmaz. Burada sağlayıcı yok
+  /// edilirken veri tabanının kapanışı BAŞLAR ama beklenmez, drift de arka
+  /// plandaki dosya kapanmadan döner. Bu yüzden önce kapanış, sonra SQLite'ın
+  /// kendi işareti beklenir: son bağlantı kapanınca `-wal` ve `-shm` silinir.
+  /// Beklenmezse sonraki açılışın dosya karşılaştırması eski bağlantıyı görür.
+  Future<void> killProcess(
+    WidgetTester tester, {
+    void Function()? beforeDbClosed,
+  }) async {
     appLive = false;
+    final db = container.read(appDatabaseProvider.exists)
+        ? container.read(appDatabaseProvider)
+        : null;
     await tester.pumpWidget(const SizedBox.shrink());
     container.dispose();
     await pumpUntilDone(tester, Hive.close());
+    beforeDbClosed?.call();
+    if (db != null) await pumpUntilDone(tester, db.close());
+    while (_openDbTraces(documents).isNotEmpty &&
+        budget.elapsed < _realTimeBudget) {
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+    }
+    expect(
+      _openDbTraces(documents),
+      isEmpty,
+      reason: 'önceki sürecin veri tabanı bağlantısı kapandı',
+    );
     HiveService.debugResetInitializedForTesting();
     HiveEncryptionService.forgetCachedCipherAfterErasure();
     DbInstanceGuard.reset();
@@ -591,7 +655,9 @@ void main() {
       'açılmaz, anahtar üretilmez, hiçbir dosya değişmez, kurtarma ekranı '
       'kalır', (tester) async {
     await keyLostColdStart(tester, fullLoss: true);
+    expect(DbInstanceGuard.openCount, 0, reason: 'anahtarsız açılış yok');
     final before = _bytes(documents)..addAll(_bytes(support));
+    expect(_openDbTraces(documents), isEmpty);
     final secureBefore = Map.of(secure);
     expect(
       coldLaunchIdReads,
@@ -634,6 +700,33 @@ void main() {
       isEmpty,
       reason: 'Hive kapalıyken diskteki hiçbir dosya değişmez',
     );
+    expect(DbInstanceGuard.openCount, 0, reason: 'anahtarsız açılış yok');
+  });
+
+  appTest('düzenek: süreç ölümü, geç kapanan veri tabanını bekler', (
+    tester,
+  ) async {
+    final held = heldClose = _HeldClose();
+    await launch(tester);
+    await settleUntil(tester, ready);
+    var stillOpen = <String>[];
+    await killProcess(
+      tester,
+      beforeDbClosed: () {
+        stillOpen = _openDbTraces(documents);
+        held.release.complete();
+      },
+    );
+    expect(held.asked.isCompleted, isTrue);
+    expect(
+      stillOpen,
+      containsAll([
+        '/lifeos_encrypted.sqlite-shm',
+        '/lifeos_encrypted.sqlite-wal',
+      ]),
+      reason: 'önkoşul: Hive kapandığında veri tabanı hâlâ açıktı',
+    );
+    expect(_openDbTraces(documents), isEmpty);
   });
 
   appTest('A3 yarıda kalmış silme + yeniden dene: silme sürdürülür, ardından '
