@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/sync/models/conflict_audit.dart';
+import 'package:lifeos/domain/write_gate/conflict_rules.dart';
+import 'package:lifeos/domain/write_gate/write_rules.dart';
 
 class ResolutionResult {
   final TrackerEntry merged;
@@ -15,32 +17,6 @@ class ResolutionResult {
     required this.strategy,
     required this.needsReview,
   });
-}
-
-/// Deterministic winner for two versions of a record with the SAME timestamp.
-///
-/// Every input is a property of the two ROWS, never of the machine asking. That
-/// is the whole requirement: both devices hold both rows, so both must compute
-/// the same answer, or each keeps its own version and no later sync repairs it.
-///
-/// An earlier version compared the remote row against the RUNNING device's id
-/// whenever the local row had none. That looks like a harmless fallback and is
-/// not: each side substitutes a DIFFERENT value, so the comparison stops being
-/// the same comparison. Measured divergence in two arrangements — both rows
-/// missing a device id, and one row missing one. `?? ''` does not fix it
-/// either: with both ids empty the rows are genuinely indistinguishable by
-/// device, so the rule has to fall through to something that differs BETWEEN
-/// THE ROWS. Content is the only such thing left.
-///
-/// Rows carrying identical content resolve to 'local' — at that point the two
-/// sides hold the same data and the choice cannot be observed.
-String syncTiebreak(TrackerEntry local, TrackerEntry remote) {
-  final byDevice = (remote.deviceId ?? '').compareTo(local.deviceId ?? '');
-  if (byDevice != 0) return byDevice > 0 ? 'remote' : 'local';
-
-  final byContent = syncContentKey(remote).compareTo(syncContentKey(local));
-  if (byContent != 0) return byContent > 0 ? 'remote' : 'local';
-  return 'local';
 }
 
 /// Canonical, order-stable rendering of the fields that define a record.
@@ -73,13 +49,14 @@ String syncContentKey(TrackerEntry e) => syncContentKeyFromMap(e.toMap());
 /// only in creation time compare equal and each device keeps its own, which is
 /// the intended outcome.
 String syncContentKeyFromMap(Map<String, dynamic> map) {
-  const ignored = {'updatedAtEpochMs', 'createdAtEpochMs', 'deviceId'};
   final filtered = <String, dynamic>{
     for (final e in map.entries)
-      if (!ignored.contains(e.key)) e.key: e.value,
+      if (!_bookkeeping.contains(e.key)) e.key: e.value,
   };
   return jsonEncode(_canonical(filtered));
 }
+
+const _bookkeeping = {'updatedAtEpochMs', 'createdAtEpochMs', 'deviceId'};
 
 Object? _canonical(Object? value) {
   if (value is Map) {
@@ -91,7 +68,16 @@ Object? _canonical(Object? value) {
   return value;
 }
 
+/// Decides between the stored entry and the same entry from another device.
+///
+/// The rule is [decideConflict]: the later version counts as a whole. An
+/// emptied field is not filled from the older version and tags are not joined;
+/// both brought back what the person had removed, and the mixed record belonged
+/// to neither device. The version that lost stays in the audit, complete.
 class ConflictResolver {
+  /// [lastSyncedAtEpochMs] only decides whether the person should look at it.
+  /// [localDeviceId] is not used: an answer that depends on the device that
+  /// asks would differ between two devices.
   ResolutionResult resolveEntry({
     required TrackerEntry local,
     required TrackerEntry remote,
@@ -99,602 +85,74 @@ class ConflictResolver {
     required String localDeviceId,
     required bool remoteDeleted,
   }) {
-    final localUpdated = local.updatedAtEpochMs;
-    final remoteUpdated = remote.updatedAtEpochMs;
-    final localFresh = localUpdated > lastSyncedAtEpochMs;
-    final remoteFresh = remoteUpdated > lastSyncedAtEpochMs;
-    final resolvedAtIso = DateTime.now().toIso8601String();
-    final localSnapshot = local.toMap();
-    final remoteSnapshot = remote.toMap();
-
-    final isLocalDeleted = local.isDeleted;
-    final isRemoteDeleted = remoteDeleted || remote.isDeleted;
-    if (isLocalDeleted || isRemoteDeleted) {
-      final merged =
-          _deletedMerge(local, remote, localDeviceId, isLocalDeleted);
-      final audit = ConflictAudit(
-        entityId: local.id,
-        detectedAtIso: resolvedAtIso,
-        localUpdatedAtIso: _toIso(localUpdated),
-        remoteUpdatedAtIso: _toIso(remoteUpdated),
-        strategyUsed: 'delete-wins',
-        fieldDiffs: const [],
-        chosenSide: isLocalDeleted ? 'local' : 'remote',
-        localSnapshot: localSnapshot,
-        remoteSnapshot: remoteSnapshot,
-        mergedSnapshot: merged.toMap(),
-        needsReview: !isLocalDeleted || !isRemoteDeleted,
-      );
-      return ResolutionResult(
-        merged: merged,
-        audit: audit,
-        strategy: 'delete-wins',
-        needsReview: true,
-      );
-    }
-
-    final diffs = <FieldDiff>[];
-    bool hasConflict = false;
-
-    String? trackerId = _mergeField(
-      field: 'trackerId',
-      localValue: local.trackerId,
-      remoteValue: remote.trackerId,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
+    final incoming = remoteDeleted && !remote.isDeleted
+        ? TrackerEntry.fromMap({...remote.toMap(), 'isDeleted': true})
+        : remote;
+    // The pull already refused rows of another account and matched the id.
+    const owner = 'account';
+    VersionFact fact(TrackerEntry e) => VersionFact(
+      owner: owner,
+      recordId: local.id,
+      state: e.isDeleted ? VersionState.deleted : VersionState.live,
+      updatedAtMs: e.updatedAtEpochMs,
+      deviceId: e.deviceId ?? '',
+      contentKey: syncContentKey(e),
+      changed: e.updatedAtEpochMs > lastSyncedAtEpochMs,
     );
-
-    DateTime occurredAt = _mergeDate(
-      field: 'occurredAt',
-      localValue: local.occurredAt,
-      remoteValue: remote.occurredAt,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
+    final decision = decideConflict(
+      owner: owner,
+      stored: Lookup.found(fact(local)),
+      incoming: Lookup.found(fact(incoming)),
     );
-
-    DateTime entryDate = _mergeDate(
-      field: 'entryDate',
-      localValue: local.entryDate,
-      remoteValue: remote.entryDate,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
-    );
-
-    final valueNum = _mergeNum(
-      field: 'valueNum',
-      localValue: local.valueNum,
-      remoteValue: remote.valueNum,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
-    );
-
-    final valueBool = _mergeBool(
-      field: 'valueBool',
-      localValue: local.valueBool,
-      remoteValue: remote.valueBool,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
-    );
-
-    final valueText = _mergeText(
-      field: 'valueText',
-      localValue: local.valueText,
-      remoteValue: remote.valueText,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
-    );
-
-    final note = _mergeNote(
-      field: 'note',
-      localValue: local.note,
-      remoteValue: remote.note,
-      localFresh: localFresh,
-      remoteFresh: remoteFresh,
-      diffs: diffs,
-      conflict: () => hasConflict = true,
-      choose: () => _chooseSide(local, remote, localDeviceId),
-    );
-
-    final tags = _mergeTags(local.meta, remote.meta, diffs);
-
-    final chosenSide = _chooseSide(local, remote, localDeviceId);
-    final updatedAt = _max(localUpdated, remoteUpdated);
-    final createdAt = _min(local.createdAtEpochMs, remote.createdAtEpochMs);
-
-    final merged = TrackerEntry(
-      id: local.id,
-      trackerId: trackerId ?? local.trackerId,
-      occurredAt: occurredAt,
-      entryDate: DateTime(entryDate.year, entryDate.month, entryDate.day),
-      valueNum: valueNum,
-      valueBool: valueBool,
-      valueText: valueText,
-      note: note,
-      meta: _mergeMeta(local.meta, remote.meta, tags),
-      createdAtEpochMs: createdAt,
-      updatedAtEpochMs: updatedAt,
-      deviceId: chosenSide == 'remote' ? remote.deviceId : localDeviceId,
-      isDeleted: false,
-    );
-
-    if (!hasConflict && diffs.isEmpty) {
-      return ResolutionResult(
-        merged: merged,
-        audit: null,
-        strategy: 'auto-merge',
-        needsReview: false,
-      );
-    }
-
-    final strategy = hasConflict ? 'field-conflict' : 'auto-merge';
-    final audit = ConflictAudit(
-      entityId: local.id,
-      detectedAtIso: resolvedAtIso,
-      localUpdatedAtIso: _toIso(localUpdated),
-      remoteUpdatedAtIso: _toIso(remoteUpdated),
-      strategyUsed: strategy,
-      fieldDiffs: diffs,
-      chosenSide: hasConflict ? 'merged' : chosenSide,
-      localSnapshot: localSnapshot,
-      remoteSnapshot: remoteSnapshot,
-      mergedSnapshot: merged.toMap(),
-      needsReview: hasConflict,
-    );
+    final takesRemote = decision.action == ConflictAction.take;
+    final merged = takesRemote ? incoming : local;
+    final strategy = merged.isDeleted
+        ? 'delete-wins'
+        : decision.review
+        ? 'field-conflict'
+        : 'auto-merge';
     return ResolutionResult(
       merged: merged,
-      audit: audit,
+      audit: decision.keepOther
+          ? ConflictAudit(
+              entityId: local.id,
+              detectedAtIso: DateTime.now().toIso8601String(),
+              localUpdatedAtIso: _toIso(local.updatedAtEpochMs),
+              remoteUpdatedAtIso: _toIso(incoming.updatedAtEpochMs),
+              strategyUsed: strategy,
+              fieldDiffs: _diffs(local, incoming, takesRemote),
+              chosenSide: takesRemote ? 'remote' : 'local',
+              localSnapshot: local.toMap(),
+              remoteSnapshot: incoming.toMap(),
+              mergedSnapshot: merged.toMap(),
+              needsReview: decision.review,
+            )
+          : null,
       strategy: strategy,
-      needsReview: hasConflict,
+      needsReview: decision.review,
     );
   }
 
-  TrackerEntry _deletedMerge(
+  List<FieldDiff> _diffs(
     TrackerEntry local,
     TrackerEntry remote,
-    String localDeviceId,
-    bool keepLocal,
+    bool takesRemote,
   ) {
-    final base = keepLocal ? local : remote;
-    final updatedAt = _max(local.updatedAtEpochMs, remote.updatedAtEpochMs);
-    return TrackerEntry(
-      id: base.id,
-      trackerId: base.trackerId,
-      occurredAt: base.occurredAt,
-      entryDate: base.entryDate,
-      valueNum: base.valueNum,
-      valueBool: base.valueBool,
-      valueText: base.valueText,
-      note: base.note,
-      meta: base.meta,
-      createdAtEpochMs: _min(local.createdAtEpochMs, remote.createdAtEpochMs),
-      updatedAtEpochMs: updatedAt,
-      deviceId: localDeviceId,
-      isDeleted: true,
-    );
-  }
-
-  /// Picks a winner for one field.
-  ///
-  /// The tiebreak compares the two ROWS' authoring devices, not the remote row
-  /// against the machine this code happens to be running on. That distinction
-  /// is the difference between converging and diverging forever:
-  /// [resolveEntry] sets `merged.deviceId = remote.deviceId` whenever the
-  /// remote side wins, so after any sync the local row carries another
-  /// device's id — `local.deviceId == localDeviceId` is a starting condition,
-  /// not the steady state. Comparing against [localDeviceId] made the rule
-  /// asymmetric as soon as a third device had touched the record: each side
-  /// kept its own value, both believed the conflict resolved, and no later
-  /// sync repaired it. Found by independent review, 2026-08-19, and
-  /// reproduced before this change.
-  ///
-  /// [localDeviceId] is still taken so a local row that has never been written
-  /// (null deviceId) has a stable identity to compare with.
-  String _chooseSide(
-    TrackerEntry local,
-    TrackerEntry remote,
-    String localDeviceId,
-  ) {
-    if (remote.updatedAtEpochMs > local.updatedAtEpochMs) return 'remote';
-    if (remote.updatedAtEpochMs < local.updatedAtEpochMs) return 'local';
-    return syncTiebreak(local, remote);
-  }
-
-  String? _mergeField({
-    required String field,
-    required String localValue,
-    required String remoteValue,
-    required bool localFresh,
-    required bool remoteFresh,
-    required List<FieldDiff> diffs,
-    required void Function() conflict,
-    required String Function() choose,
-  }) {
-    if (localValue == remoteValue) return localValue;
-    if (localValue.trim().isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    if (remoteValue.trim().isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    final side = _resolveSide(localFresh, remoteFresh, choose);
-    if (localFresh == remoteFresh) {
-      conflict();
-    }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
-    return side == 'remote' ? remoteValue : localValue;
-  }
-
-  DateTime _mergeDate({
-    required String field,
-    required DateTime localValue,
-    required DateTime remoteValue,
-    required bool localFresh,
-    required bool remoteFresh,
-    required List<FieldDiff> diffs,
-    required void Function() conflict,
-    required String Function() choose,
-  }) {
-    if (localValue == remoteValue) return localValue;
-    final side = _resolveSide(localFresh, remoteFresh, choose);
-    if (localFresh == remoteFresh) {
-      conflict();
-    }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue.toIso8601String(),
-      remoteValue: remoteValue.toIso8601String(),
-      mergedValue: side == 'remote'
-          ? remoteValue.toIso8601String()
-          : localValue.toIso8601String(),
-      resolvedBy: side,
-    ));
-    return side == 'remote' ? remoteValue : localValue;
-  }
-
-  double? _mergeNum({
-    required String field,
-    required double? localValue,
-    required double? remoteValue,
-    required bool localFresh,
-    required bool remoteFresh,
-    required List<FieldDiff> diffs,
-    required void Function() conflict,
-    required String Function() choose,
-  }) {
-    if (localValue == remoteValue) return localValue;
-    if (localValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    if (remoteValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    final side = _resolveSide(localFresh, remoteFresh, choose);
-    if (localFresh == remoteFresh) {
-      conflict();
-    }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
-    return side == 'remote' ? remoteValue : localValue;
-  }
-
-  bool? _mergeBool({
-    required String field,
-    required bool? localValue,
-    required bool? remoteValue,
-    required bool localFresh,
-    required bool remoteFresh,
-    required List<FieldDiff> diffs,
-    required void Function() conflict,
-    required String Function() choose,
-  }) {
-    if (localValue == remoteValue) return localValue;
-    if (localValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    if (remoteValue == null) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    final side = _resolveSide(localFresh, remoteFresh, choose);
-    if (localFresh == remoteFresh) {
-      conflict();
-    }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
-    return side == 'remote' ? remoteValue : localValue;
-  }
-
-  String? _mergeText({
-    required String field,
-    required String? localValue,
-    required String? remoteValue,
-    required bool localFresh,
-    required bool remoteFresh,
-    required List<FieldDiff> diffs,
-    required void Function() conflict,
-    required String Function() choose,
-  }) {
-    if ((localValue ?? '') == (remoteValue ?? '')) return localValue;
-    final localText = (localValue ?? '').trim();
-    final remoteText = (remoteValue ?? '').trim();
-    if (localText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    if (remoteText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    if (localText.contains(remoteText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    if (remoteText.contains(localText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    final side = _resolveSide(localFresh, remoteFresh, choose);
-    if (localFresh == remoteFresh) {
-      conflict();
-    }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
-    return side == 'remote' ? remoteValue : localValue;
-  }
-
-  String? _mergeNote({
-    required String field,
-    required String? localValue,
-    required String? remoteValue,
-    required bool localFresh,
-    required bool remoteFresh,
-    required List<FieldDiff> diffs,
-    required void Function() conflict,
-    required String Function() choose,
-  }) {
-    if ((localValue ?? '') == (remoteValue ?? '')) return localValue;
-    final localText = (localValue ?? '').trim();
-    final remoteText = (remoteValue ?? '').trim();
-    if (localText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    if (remoteText.isEmpty) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    if (localText.contains(remoteText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: localValue,
-        resolvedBy: 'local',
-      ));
-      return localValue;
-    }
-    if (remoteText.contains(localText)) {
-      diffs.add(FieldDiff(
-        field: field,
-        localValue: localValue,
-        remoteValue: remoteValue,
-        mergedValue: remoteValue,
-        resolvedBy: 'remote',
-      ));
-      return remoteValue;
-    }
-    final side = _resolveSide(localFresh, remoteFresh, choose);
-    if (localFresh == remoteFresh) {
-      conflict();
-    }
-    diffs.add(FieldDiff(
-      field: field,
-      localValue: localValue,
-      remoteValue: remoteValue,
-      mergedValue: side == 'remote' ? remoteValue : localValue,
-      resolvedBy: side,
-    ));
-    return side == 'remote' ? remoteValue : localValue;
-  }
-
-  List<String> _mergeTags(
-    Map<String, dynamic>? localMeta,
-    Map<String, dynamic>? remoteMeta,
-    List<FieldDiff> diffs,
-  ) {
-    final localTags = _readTags(localMeta);
-    final remoteTags = _readTags(remoteMeta);
-    if (localTags.isEmpty && remoteTags.isEmpty) return const [];
-    final merged = {...localTags, ...remoteTags}.toList()..sort();
-    if (localTags.toString() != remoteTags.toString()) {
-      diffs.add(FieldDiff(
-        field: 'tags',
-        localValue: localTags,
-        remoteValue: remoteTags,
-        mergedValue: merged,
-        resolvedBy: 'merged',
-      ));
-    }
-    return merged;
-  }
-
-  Map<String, dynamic>? _mergeMeta(
-    Map<String, dynamic>? localMeta,
-    Map<String, dynamic>? remoteMeta,
-    List<String> mergedTags,
-  ) {
-    // Conflicting keys are resolved by comparing the VALUES, not by letting
-    // whichever side happens to be "remote" win. `addAll(local)` then
-    // `addAll(remote)` looks neutral and is not: "remote" is a different row on
-    // each device, so two devices merged the same pair of records into
-    // different results and stayed that way. Only `tags` was safe, because it
-    // is a sorted union. Found by review, 2026-08-20 — same divergence class as
-    // the tiebreak, one layer up.
-    final next = <String, dynamic>{};
-    final keys = <String>{...?localMeta?.keys, ...?remoteMeta?.keys}.toList()
-      ..sort();
-    for (final key in keys) {
-      final hasLocal = localMeta?.containsKey(key) ?? false;
-      final hasRemote = remoteMeta?.containsKey(key) ?? false;
-      if (hasLocal && !hasRemote) {
-        next[key] = localMeta![key];
-      } else if (hasRemote && !hasLocal) {
-        next[key] = remoteMeta![key];
-      } else {
-        final l = jsonEncode(_canonical(localMeta![key]));
-        final r = jsonEncode(_canonical(remoteMeta![key]));
-        next[key] = r.compareTo(l) > 0 ? remoteMeta[key] : localMeta[key];
-      }
-    }
-    if (mergedTags.isNotEmpty) {
-      next['tags'] = mergedTags;
-    }
-    return next.isEmpty ? null : next;
-  }
-
-  Set<String> _readTags(Map<String, dynamic>? meta) {
-    if (meta == null) return {};
-    final raw = meta['tags'];
-    if (raw is List) {
-      return raw.map((e) => e.toString()).toSet();
-    }
-    if (raw is String) {
-      return raw
-          .split(',')
-          .map((e) => e.trim())
-          .where((e) => e.isNotEmpty)
-          .toSet();
-    }
-    return {};
-  }
-
-  int _max(int a, int b) => a > b ? a : b;
-  int _min(int a, int b) => a < b ? a : b;
-
-  String _resolveSide(
-    bool localFresh,
-    bool remoteFresh,
-    String Function() choose,
-  ) {
-    if (localFresh && !remoteFresh) return 'local';
-    if (remoteFresh && !localFresh) return 'remote';
-    return choose();
+    final here = local.toMap();
+    final there = remote.toMap();
+    return [
+      for (final field in here.keys)
+        if (!_bookkeeping.contains(field) &&
+            jsonEncode(_canonical(here[field])) !=
+                jsonEncode(_canonical(there[field])))
+          FieldDiff(
+            field: field,
+            localValue: here[field],
+            remoteValue: there[field],
+            mergedValue: takesRemote ? there[field] : here[field],
+            resolvedBy: takesRemote ? 'remote' : 'local',
+          ),
+    ];
   }
 
   String? _toIso(int epochMs) {
