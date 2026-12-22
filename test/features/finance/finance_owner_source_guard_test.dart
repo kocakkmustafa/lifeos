@@ -33,6 +33,9 @@ const _ownerAware = {
   'lib/features/finance/data/finance_bridge_journal.dart':
       'FinanceOwnerEnvelope',
   'lib/features/today/domain/ai_entry_apply_service.dart': 'ownerRef',
+  // L2-021: yalnız okur; sorgunun kendisi geçerli finans sahibine bağlıdır.
+  'lib/features/today/domain/quick_capture_providers.dart':
+      't.ownerRef.equals(owner)',
 };
 
 void main() {

@@ -131,16 +131,11 @@ class CaptureEraseIntents {
 
   /// Silinen ana kayıtların kutularını diske basar. Hive silmeyi diske BASMADAN döner:
   /// ilerleme ya da niyetin kalkması onlardan önce kalıcı olursa, güç
-  /// kesintisinde satır geri gelir ve onu silecek niyet kalmaz.
+  /// kesintisinde satır geri gelir ve onu silecek niyet kalmaz. Finans
+  /// kutularını sahibi bilen kendi depoları silerken basar.
   static Future<void> _flushErased() async {
     if (Hive.isBoxOpen('health_daily_entries')) {
       await Hive.box<Map>('health_daily_entries').flush();
-    }
-    if (Hive.isBoxOpen('finance_daily_entries')) {
-      await Hive.box<Map>('finance_daily_entries').flush();
-    }
-    if (Hive.isBoxOpen('finance_bridge_journal')) {
-      await Hive.box<Map>('finance_bridge_journal').flush();
     }
     if (Hive.isBoxOpen('bloodwork_entries')) {
       await Hive.box<Map>('bloodwork_entries').flush();

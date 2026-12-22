@@ -147,10 +147,10 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   Future<double?> financeAmount(String id) async {
     final owner = FinanceOwner.capture().ref;
     final db = _ref.read(appDatabaseProvider);
-    final row = await (db.select(
-      db.financeTransactions,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row?.ownerRef == owner ? row?.amount : null;
+    final query = db.select(db.financeTransactions)
+      ..where((t) => t.id.equals(id))
+      ..where((t) => t.ownerRef.equals(owner));
+    return (await query.getSingleOrNull())?.amount;
   }
 
   @override

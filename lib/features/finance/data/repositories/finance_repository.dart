@@ -389,6 +389,8 @@ class FinanceRepository {
     token.check(id);
     owner.check();
     await _entries.delete(id);
+    // L2-021: silinen satır, silme niyetinden önce kalıcı olmalı.
+    await _entries.flush();
   });
 
   // ── PORTFOLIO ASSETS ───────────────────────────────────────────
