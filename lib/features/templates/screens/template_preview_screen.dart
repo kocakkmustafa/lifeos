@@ -59,6 +59,9 @@ class TemplatePreviewScreen extends ConsumerWidget {
       );
     }
 
+    // Kaldırılan şablon yalnız okunur; rozet ve "kullan" düğmeleri gösterilmez.
+    final retired = TemplateRegistry.isRetired(template.id);
+
     return LifePageScaffold(
       topBar: LifeTopBar(
         leftLabel: AppLocalizations.of(context)!.templatesDomainTitle(
@@ -107,49 +110,51 @@ class TemplatePreviewScreen extends ConsumerWidget {
           const SizedBox(height: LifeTokens.space5),
 
           // Metadata chips
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _metaChip(
-                context,
-                Icons.flag,
-                TemplateL10n.difficultyLabel(context, template.difficulty),
-                (LifePalette.of(context).isDark
-                    ? switch (template.difficulty) {
-                        TemplateDifficulty.beginner => LifePalette.of(
-                          context,
-                        ).success,
-                        TemplateDifficulty.intermediate => LifePalette.of(
-                          context,
-                        ).warning,
-                        TemplateDifficulty.advanced => LifePalette.of(
-                          context,
-                        ).accent,
-                        TemplateDifficulty.expert => LifePalette.of(
-                          context,
-                        ).danger,
-                      }
-                    : template.difficulty.color),
-              ),
-              if (template.duration != null)
+          if (!retired) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 _metaChip(
                   context,
-                  Icons.schedule,
-                  TemplateL10n.duration(context, template)!,
+                  Icons.flag,
+                  TemplateL10n.difficultyLabel(context, template.difficulty),
+                  (LifePalette.of(context).isDark
+                      ? switch (template.difficulty) {
+                          TemplateDifficulty.beginner => LifePalette.of(
+                            context,
+                          ).success,
+                          TemplateDifficulty.intermediate => LifePalette.of(
+                            context,
+                          ).warning,
+                          TemplateDifficulty.advanced => LifePalette.of(
+                            context,
+                          ).accent,
+                          TemplateDifficulty.expert => LifePalette.of(
+                            context,
+                          ).danger,
+                        }
+                      : template.difficulty.color),
+                ),
+                if (template.duration != null)
+                  _metaChip(
+                    context,
+                    Icons.schedule,
+                    TemplateL10n.duration(context, template)!,
+                    LifePalette.of(context).inkSecondary,
+                  ),
+                _metaChip(
+                  context,
+                  Icons.format_list_bulleted,
+                  AppLocalizations.of(
+                    context,
+                  )!.templatesItemsCount(template.items.length),
                   LifePalette.of(context).inkSecondary,
                 ),
-              _metaChip(
-                context,
-                Icons.format_list_bulleted,
-                AppLocalizations.of(
-                  context,
-                )!.templatesItemsCount(template.items.length),
-                LifePalette.of(context).inkSecondary,
-              ),
-            ],
-          ),
-          const SizedBox(height: LifeTokens.space5),
+              ],
+            ),
+            const SizedBox(height: LifeTokens.space5),
+          ],
 
           // Description
           Text(
@@ -236,48 +241,50 @@ class TemplatePreviewScreen extends ConsumerWidget {
           ],
 
           // Use template CTA
-          ElevatedButton(
-            onPressed: () => _useTemplate(context, ref, template),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: LifePalette.of(context).accent,
-              foregroundColor: LifePalette.of(context).bgPrimary,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.add, size: 18),
-                const SizedBox(width: 8),
-                Text(
-                  AppLocalizations.of(context)!.templatesUseCta,
-                  style: LifeType.body(context).copyWith(
-                    color: LifePalette.of(context).bgPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
+          if (!retired) ...[
+            ElevatedButton(
+              onPressed: () => _useTemplate(context, ref, template),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: LifePalette.of(context).accent,
+                foregroundColor: LifePalette.of(context).bgPrimary,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () => _customizeTemplate(context, template),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: LifePalette.of(context).inkPrimary,
-              side: BorderSide(color: LifePalette.of(context).line),
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.add, size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    AppLocalizations.of(context)!.templatesUseCta,
+                    style: LifeType.body(context).copyWith(
+                      color: LifePalette.of(context).bgPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
-            child: Text(
-              AppLocalizations.of(context)!.templatesCustomizeFirst,
-              style: LifeType.body(context),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => _customizeTemplate(context, template),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: LifePalette.of(context).inkPrimary,
+                side: BorderSide(color: LifePalette.of(context).line),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.templatesCustomizeFirst,
+                style: LifeType.body(context),
+              ),
             ),
-          ),
+          ],
           if (template.items.isNotEmpty) ...[
             const SizedBox(height: 8),
             TextButton.icon(
