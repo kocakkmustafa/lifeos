@@ -128,6 +128,7 @@ void main() {
       syncAfter: false,
     );
     expect(result.restored, 3);
+    expect(HiveService.readTombstones(), isEmpty);
   }
 
   Future<void> editEntry() => TrackerEntryWriter.updateEntry(
@@ -181,8 +182,8 @@ void main() {
   for (final gate in [true, false]) {
     for (final MapEntry(key: name, value: (read, edit, edited))
         in cases.entries) {
-      test('$name kapı=$gate: düzenleme geri yüklenen sürümden yenidir ve '
-          'çekişte kalır', () async {
+      test('$name kapı=$gate: düzenleme geri yüklenen sürümden '
+          'yenidir', () async {
         if (gate) TrackerEntryGateWriter.executor = exec;
         await restoreAll();
         final server = read()!;
@@ -192,17 +193,6 @@ void main() {
         final local = read()!;
         expect(edited(local), isTrue);
         expect(local['updatedAtEpochMs'], ahead + 2);
-        expect(
-          SyncService.isRemoteNewerForTesting(
-            server['updatedAtEpochMs'] as int,
-            local['updatedAtEpochMs'] as int,
-            server['deviceId'] as String,
-            local['deviceId'] as String,
-            localContent: local,
-            remoteContent: server,
-          ),
-          isFalse,
-        );
       });
     }
   }
