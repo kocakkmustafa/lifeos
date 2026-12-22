@@ -473,29 +473,8 @@ const Map<String, String> _enContentHabit = {
       'Those with a cervical spine condition should consult a physiotherapist before major workstation changes.',
 
   // ── period_heat_therapy ──
-  'period_heat_therapy.description':
-      'On menstrual pain (dysmenorrhea) days, apply ~40°C local heat to the lower '
-          'abdomen/back: a hot water bottle, heat wrap or heating pad 8-12 hours a day, '
-          'especially the first 1-2 days when pain peaks. Track it as a cycle-linked '
-          'habit.',
-  'period_heat_therapy.rationale':
-      'Local heat therapy significantly reduces primary dysmenorrhea pain versus '
-          'placebo; in RCTs its effect was as strong as ibuprofen and superior to '
-          'acetaminophen. A drug-free self-care option with very low side effects.',
-  'period_heat_therapy.item.0.name': '~40°C local heat',
-  'period_heat_therapy.item.0.detail': 'Lower abdomen/back, over a thin cloth',
-  'period_heat_therapy.item.1.name': 'Prioritize the first 1-2 days',
-  'period_heat_therapy.item.1.detail': 'When the pain is most intense',
-  'period_heat_therapy.item.2.name': 'Link to the cycle',
-  'period_heat_therapy.item.2.detail': 'Mark the painful days',
-  'period_heat_therapy.citation.0.finding':
-      'Meta-analysis of 6 RCTs: heat therapy reduced menstrual pain compared with placebo and analgesics.',
-  'period_heat_therapy.citation.1.finding':
-      'Continuous low-level topical heat (~12 h/day) was as effective as 400 mg ibuprofen in primary dysmenorrhea.',
-  'period_heat_therapy.evidence.caveat':
-      'The number of studies in the meta-analysis is small and quality is variable; the effect is usually short-lived (during application).',
-  'period_heat_therapy.evidence.safety':
-      'To prevent skin burns, place the source over a thin cloth rather than directly on the skin, and do not leave it on high heat while sleeping. If the pain is too severe to relieve with heat/medication each month, or if there is non-menstrual pelvic pain, abnormal bleeding or new-onset severe pain, see a doctor/gynecologist for secondary causes (e.g. endometriosis).',
+  'period_heat_therapy.description': 'We removed this template because it contained health advice. Routines you created earlier stay exactly as they are.',
+  'period_heat_therapy.rationale': 'Ask your doctor or pharmacist if you have questions about your health.',
 
   // ── perimenopause_cbti ──
   'perimenopause_cbti.description':

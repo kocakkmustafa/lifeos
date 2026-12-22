@@ -18,7 +18,6 @@ class HabitTemplates {
         _consistentSleepSchedule,
         _morningSunlight,
         _lutealHrvRest,
-        _periodHeatTherapy,
         _perimenopauseCbti,
         _alcoholFreeDays,
         _dryJanuary,
@@ -973,59 +972,7 @@ class HabitTemplates {
     ),
   );
 
-  // ── Kadın fizyolojisi: dismenore & perimenopoz pratikleri ──────────────
-  static final _periodHeatTherapy = const PresetTemplate(
-    id: 'period_heat_therapy',
-    title: 'Adet Ağrısına Lokal Isı',
-    subtitle: 'Dismenore · ibuprofen kadar etkili',
-    description:
-        'Adet ağrısı (dismenore) günlerinde alt karın/bel bölgesine ~40°C '
-        'lokal ısı uygula: günde 8-12 saat sıcak su torbası, ısı sargısı veya '
-        'termofor, özellikle ağrının en yoğun olduğu ilk 1-2 gün. Döngüye-bağlı '
-        'bir alışkanlık olarak takip et.',
-    rationale:
-        'Lokal ısı tedavisi primer dismenore ağrısını plaseboya göre anlamlı '
-        'azaltır; RKÇ\'lerde etkisi ibuprofen kadar güçlü, asetaminofenden '
-        'üstün bulunmuştur. İlaç gerektirmeyen, yan etkisi çok düşük bir '
-        'öz-bakım seçeneği.',
-    icon: Icons.local_fire_department_outlined,
-    domain: TemplateDomain.habit,
-    difficulty: TemplateDifficulty.beginner,
-    duration: 'Adet günleri',
-    metadata: {'phase': 'menstrual'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source: 'Jo J, Lee SH (2018) — Scientific Reports 8:16252',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '6 RKÇ meta-analizi: ısı tedavisi menstrüel ağrıyı plasebo ve analjeziklere kıyasla azalttı.',
-          url: 'https://www.nature.com/articles/s41598-018-34303-z',
-        ),
-        Citation(
-          source: 'Akin MD et al. (2001) — Obstetrics & Gynecology 97(3)',
-          level: EvidenceLevel.rct,
-          finding:
-              'Sürekli düşük-düzey topikal ısı (~12 saat/gün) primer dismenorede ibuprofen 400 mg kadar etkiliydi.',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/11239634/',
-        ),
-      ],
-      caveat:
-          'Meta-analizdeki çalışmaların sayısı az ve kalitesi değişken; etki genelde kısa sürelidir (uygulama sırasında).',
-      safety:
-          'Cilt yanığını önlemek için kaynağı doğrudan cilde değil ince kumaş üzerine koy, uyurken yüksek ısıda bırakma. Ağrı her ay ısı/ilaçla geçmeyecek kadar şiddetliyse, adet dışı pelvik ağrı, anormal kanama veya yeni başlayan şiddetli ağrı varsa sekonder nedenler (endometriozis vb.) için hekime/jinekoloğa başvur.',
-    ),
-    items: [
-      TemplateItem(
-        name: '~40°C lokal ısı',
-        detail: 'Alt karın/bel, ince kumaş üzerine',
-      ),
-      TemplateItem(name: 'İlk 1-2 gün öncelikli', detail: 'Ağrının en yoğun zamanı'),
-      TemplateItem(name: 'Döngüye bağla', detail: 'Ağrılı günleri işaretle'),
-    ],
-  );
-
+  // ── Kadın fizyolojisi: perimenopoz pratikleri ──────────────
   static final _perimenopauseCbti = const PresetTemplate(
     id: 'perimenopause_cbti',
     title: 'Perimenopoz Uykusu için CBT-I',
