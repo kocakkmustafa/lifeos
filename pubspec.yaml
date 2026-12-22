@@ -138,6 +138,11 @@ dependencies:
   pdf_document: ^16.4.0
   pdf_cos: ^16.4.0
   webview_flutter: ^4.14.1
+  # LIFE-204: Rust core and its bridge. `rust/hook/build.dart` builds the
+  # library into the iOS and Android app only; `flutter test`, macOS and Linux
+  # get none and use the Dart path (see `lib/core/rust/rust_core.dart`).
+  lifeos_rust:
+    path: rust
 
 dev_dependencies:
   # Test-only storage seam; pin the already resolved transitive version.

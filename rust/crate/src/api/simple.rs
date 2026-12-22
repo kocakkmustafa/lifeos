@@ -1,4 +1,7 @@
-//! R-00 zemin denemesi: saf, yan etkisiz örnek işlevler (uygulama koduna bağlı değil).
+//! Köprünün kendisi: sürüm bildirimi ve R-00 örnek işlevi.
+//!
+//! `init` işlevi bilerek yok: köprünün hazır kurulumu (`setup_default_user_utils`) ortam değişkeni
+//! yazar ve bütün düzeylerde sistem günlüğüne kayıt açar; uygulama günlüğüne içerik girmez (LIFE-204).
 
 /// Kayıt türü adını normalize eder: baş/son boşluk atılır, küçük harf, iç boşluk `_` olur.
 /// Boş ya da izinsiz karakter içeren ad hata verir (Dart tarafında istisna olur).
@@ -22,6 +25,7 @@ pub fn normalize_kind(input: String) -> Result<String, String> {
 }
 
 /// Çalıştığı derlemeyi tanımlar (sürüm + işaretçi genişliği + işletim sistemi).
+/// Uygulama başlangıçta sürümü buradan karşılaştırır (`lib/core/rust/rust_core.dart`).
 #[flutter_rust_bridge::frb(sync)]
 pub fn core_info() -> String {
     format!(
@@ -30,19 +34,6 @@ pub fn core_info() -> String {
         usize::BITS,
         std::env::consts::OS
     )
-}
-
-/// YALNIZ R-00: köprü sınırında panik → istisna davranışını doğrulamak için bilerek panikler.
-/// R-01'de (gerçek parçalar gelince) kaldırılır; üretim API'si değildir.
-#[flutter_rust_bridge::frb(sync)]
-#[allow(clippy::panic)]
-pub fn panic_probe() -> String {
-    panic!("R-00 panic probe")
-}
-
-#[flutter_rust_bridge::frb(init)]
-pub fn init_app() {
-    flutter_rust_bridge::setup_default_user_utils();
 }
 
 #[cfg(test)]
