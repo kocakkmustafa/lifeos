@@ -516,6 +516,9 @@ void main() {
       await _approve(tester, 'Sil');
       expect(find.textContaining('kayıt artık yok'), findsOneWidget);
       expect(find.textContaining(unfinished), findsNothing);
+      // Kalan izi silindi: "değişiklik yapılmadı" denmez.
+      expect(await w.empty, isTrue);
+      noDenial();
     });
 
     testWidgets('engel: kullanıcının notu', (tester) async {
@@ -580,6 +583,68 @@ void main() {
         noDenial();
       });
     }
+
+    testWidgets('Vazgeç düğmesi başlamış silmeyi inkâr etmez', (tester) async {
+      final (w, _) = await card(tester);
+      w.deleteFails = true;
+      await _approve(tester, 'Sil');
+      await _approve(tester, 'Vazgeç');
+      expect(find.text('Sil'), findsNothing);
+      expect(find.textContaining(unfinished), findsNWidgets(2));
+      noDenial();
+    });
+
+    testWidgets('aynı kart başlamış silmeyi bitirir', (tester) async {
+      final (w, i) = await card(tester);
+      w.candidateFails = true;
+      await _approve(tester, 'Sil');
+      w.candidateFails = false;
+      await _approve(tester, 'Sil');
+      expect(find.text('Silindi.'), findsOneWidget);
+      expect(await w.empty, isTrue);
+      expect(i.rows, isEmpty);
+      noDenial();
+    });
+
+    for (final answer in ['iptal', '9']) {
+      testWidgets('seçim sorusunda "$answer": başlamış silme inkâr edilmez', (
+        tester,
+      ) async {
+        final (w, _) = await card(tester);
+        w.deleteFails = true;
+        await _approve(tester, 'Sil');
+        await _approve(tester, 'Vazgeç');
+        await _send(tester, '300 ml su içtim');
+        await _approve(tester, 'Onayla');
+        await _send(tester, 'su kaydını sil');
+        expect(find.textContaining('hangisini'), findsOneWidget);
+        await _send(tester, answer);
+        expect(find.textContaining(unfinished), findsNWidgets(3));
+        noDenial();
+      });
+    }
+
+    testWidgets('silme bitince aynı kaydın öteki kartı kapanır; eş değerli '
+        'ikinci kayıt durur', (tester) async {
+      final w = _FaultyWorld();
+      await _pump(tester, stores: w, intents: MemoryEraseIntents());
+      await _send(tester, '250 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'son su kaydını sil');
+      await _send(tester, 'son su kaydını sil');
+      expect(find.text('Sil'), findsNWidgets(2));
+      // Başka yoldan yazılmış, aynı tutarda ikinci kayıt.
+      await w.write('250 ml su içtim');
+      expect(w.health, hasLength(2));
+      await tester.tap(find.text('Sil').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Silindi.'), findsOneWidget);
+      expect(find.text('Sil'), findsNothing);
+      expect(w.health, hasLength(1));
+      await _send(tester, 'vazgeç');
+      expect(find.textContaining(unfinished), findsNothing);
+      expect(w.health, hasLength(1));
+    });
 
     testWidgets('yarıda hesap değişti: yeni hesap ne kartı ne yanlış sözü '
         'görür', (tester) async {

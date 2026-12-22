@@ -471,8 +471,8 @@ class CaptureRecordEraser {
   /// başlayan silme yeni hesapta başlar.
   ///
   /// Hata yükselir. Silme o sırada BAŞLAMIŞSA önce [onUnfinished] çağrılır:
-  /// çağıran "hiçbir şey silinmedi" diyemez. Çağrılmadıysa hiçbir şeye
-  /// dokunulmamıştır.
+  /// çağıran "hiçbir şey silinmedi" diyemez. Çağrılmadıysa kalıcı niyet de
+  /// yoktur: hiçbir kayıt silinmemiştir ve sonraki açılış bir şey sürdürmez.
   Future<CaptureEraseOutcome> erase(
     CaptureRecordSpec spec, {
     void Function()? onUnfinished,
@@ -491,7 +491,7 @@ class CaptureRecordEraser {
       await t.done(); // hiçbir şeye dokunulmadı
       return CaptureEraseOutcome.blocked;
     } catch (_) {
-      if (g.started || g.wrote) onUnfinished?.call();
+      if (g.started) onUnfinished?.call();
       rethrow;
     }
   });

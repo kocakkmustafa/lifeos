@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/mood_replacement.dart';
@@ -50,6 +51,13 @@ class MoodBrainController {
   MoodBrainController(this._brain);
   final BrainService _brain;
 
+  /// Günün ruh hâlini oku-değiştir-yaz. Silme de aynı kilidi tutar: araya
+  /// giren kayıt silmeyle ezilmez, silinen ruh hâli yeni kayda taşınmaz.
+  /// Kilit yeniden girişli değildir; [body] bu sınıfın kilitli yazımını
+  /// çağırmaz.
+  Future<void> _moodLocked(String day, Future<void> Function() body) =>
+      RecordErasureHook.guard<void>(['mood:$day'], body);
+
   /// Bugünün ruh hali + enerjisini beyne yazar (gün-başına üzerine yazar).
   ///
   /// v2 L-039 — [MoodEntry.note] / [MoodEntry.gratitude] doluysa mood
@@ -63,10 +71,10 @@ class MoodBrainController {
     }
     final occurredAt = DateTime(e.date.year, e.date.month, e.date.day);
     final day = _dayKey(e.date);
-    final existing = await _brain.repo.cellById('mood:$day');
 
     Future<void> put(String kind, int value, String label) async {
       final isMood = kind == 'mood';
+      final existing = isMood ? await _brain.repo.cellById('mood:$day') : null;
       final isAnxiety = kind == 'anxiety';
       // Anxiety retains the supplied instant for latest-observation reads.
       // Existing mood/energy IDs and midnight timestamps stay unchanged.
@@ -95,7 +103,7 @@ class MoodBrainController {
       await _brain.indexAndLink(cell); // model yoksa güvenli no-op
     }
 
-    await put('mood', e.mood.clamp(1, 5), 'Ruh hali');
+    await _moodLocked(day, () => put('mood', e.mood.clamp(1, 5), 'Ruh hali'));
     await put('energy', e.energy.clamp(1, 5), 'Enerji');
     // Omission preserves an existing measurement; it never writes a default.
     if (anxiety != null) await put('anxiety', anxiety, 'Kaygı');
@@ -132,7 +140,11 @@ class MoodBrainController {
   /// v2 L-034 — [note] Daylio içe aktarımının günlük metnini taşır (hızlı
   /// kayıt yolunda null). Not verilmezse o günün mevcut metni KORUNUR.
   /// Günün eski ruh hâli hücrede saklanır; geri alma onu geri getirir.
-  Future<void> submitMoodOnly(int mood, DateTime date, {String? note}) async {
+  Future<void> submitMoodOnly(int mood, DateTime date, {String? note}) =>
+      _moodLocked(_dayKey(date), () => _writeMoodOnly(mood, date, note));
+
+  /// Kilit çağıranda.
+  Future<void> _writeMoodOnly(int mood, DateTime date, String? note) async {
     final occurredAt = DateTime(date.year, date.month, date.day);
     final day = _dayKey(date);
     final existing = await _brain.repo.cellById('mood:$day');
@@ -168,10 +180,13 @@ class MoodBrainController {
   /// zaten varsa değer ve dolu not KORUNUR, hücreye hiç dokunulmaz; yalnız
   /// kullanıcı notu BOŞSA içe aktarılan not boşluğa yazılır. Kayıt yoksa
   /// normal [submitMoodOnly]. Tekrar içe aktarma bu yüzden idempotenttir.
-  Future<void> importMood(int mood, DateTime date, {String? note}) async {
+  Future<void> importMood(int mood, DateTime date, {String? note}) =>
+      _moodLocked(_dayKey(date), () => _importMood(mood, date, note));
+
+  Future<void> _importMood(int mood, DateTime date, String? note) async {
     final existing = await _brain.repo.cellById('mood:${_dayKey(date)}');
     if (existing == null) {
-      await submitMoodOnly(mood, date, note: note);
+      await _writeMoodOnly(mood, date, note);
       return;
     }
     final incoming = note?.trim() ?? '';

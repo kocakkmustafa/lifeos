@@ -288,5 +288,6 @@ class ChatStrings {
   String get editBlocked => l.chatEditBlocked;
   String get eraseUnfinished => l.chatEraseUnfinished;
   String get eraseNotStarted => l.chatEraseNotStarted;
+  String get eraseGone => l.chatEraseGone;
   String fixRow(ChatWrite w, String to) => l.chatFixRow(editWrite(w), to);
 }
