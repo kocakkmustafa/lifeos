@@ -7,7 +7,8 @@
 /// Karar ([apply]/[delete] `decide`) iki kez verilir: işe değip değmediğini
 /// görmek için başta ve ASIL yazım anında, kayıt kilidi içinde, o anki yerel
 /// satırla (arada await yok). Beklerken yerelde daha yeni bir düzenleme
-/// yazıldıysa çekiş onu ezmez.
+/// yazıldıysa çekiş onu ezmez; beklerken silinen izci ya da girdi geri
+/// gelmez (planda silme izini `decide` kendisi karşılaştırır).
 ///
 /// Hesap denetimi (`verify` + kapsam) aynı iki noktada ve [then] adımından
 /// önce yapılır; başlangıçta hesap değişimi bariyerine girilir
@@ -79,9 +80,16 @@ abstract final class TrackerSyncGateWriter {
     Map<String, dynamic>? local() =>
         HiveService.readTrackerRecordInScope(box, scope, id);
 
+    var existed = false;
     Map<String, dynamic>? decideNow() {
       check();
-      final next = decide(local());
+      final current = local();
+      if (current != null) {
+        existed = true;
+      } else if (existed && op != WriteOp.delete && box != plans) {
+        return null;
+      }
+      final next = decide(current);
       if (next == null || op == WriteOp.delete) return next;
       final parent = box == trackers
           ? null
