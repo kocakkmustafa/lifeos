@@ -19,6 +19,7 @@ import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -307,7 +308,7 @@ void main() {
     await move().decline('a');
     final offer = (await signIn('b'))!;
     expect((offer.total, offer.answered), (5, false));
-    expect(offer.tookGuestRecords, isFalse);
+    expect(offer.tookGuestRecords, isNull, reason: 'there are no such records');
     await move().accept('b');
     await expectAllWith('b');
     expect(await cellsOf('a'), isEmpty);
@@ -346,6 +347,62 @@ void main() {
       {'date': '2026-12-02', 'content': 'later'},
     ]);
     expect((await signIn('a'))!.tookGuestRecords, isFalse);
+    await HiveService.writeBox('guest::journal_entries', []);
+    expect((await signIn('a'))!.tookGuestRecords, isTrue);
+
+    final profiles = await UserProfileStore.open();
+    await profiles.put('guest::profile', {'name': 'x'});
+    expect((await signIn('a'))!.tookGuestRecords, isFalse);
+    await profiles.delete('guest::profile');
+
+    // The second account: they are with the first, not in the guest area.
+    await move().decline('a');
+    expect((await signIn('b'))!.tookGuestRecords, isNull);
+    await record('third');
+    expect((await signIn('b'))!.tookGuestRecords, isFalse);
+    // An unfinished erase leaves copies behind: say nothing.
+    await const CaptureEraseIntents().begin(
+      'guest',
+      const CaptureEraseIntent(
+        kind: 'water',
+        day: '2026-12-01',
+        entryId: 'gone',
+      ),
+    );
+    expect((await signIn('b'))!.tookGuestRecords, isNull);
+  });
+
+  test('an account with its own records: those of the guest stay', () async {
+    await seedGuest();
+    final health = Hive.box<Map>('health_daily_entries');
+    await health.put('a::own', {'id': 'own'});
+    expect((await signIn('a'))!.tookGuestRecords, isNull);
+    await health.put('guest::g', {'id': 'g'});
+    expect((await move().offer())!.tookGuestRecords, isFalse);
+  });
+
+  test('an answer whose write reported an error is not called "nothing '
+      'moved"', () async {
+    await seedGuest();
+    await signIn('a');
+    box
+      ..steps = 0
+      ..dieAt = 1; // the answer is put, its flush fails
+    expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+  });
+
+  test('in the guest area an interrupted move waits: the guest may be '
+      'writing or erasing the same cells', () async {
+    await seedGuest();
+    await signIn('a');
+    await facts().beginGuestMove('a');
+    ScopeService.setCurrentUserId(null);
+    await move().resume();
+    expect(await cellsOf(null), guestCells);
+    expect(await cellsOf('a'), isEmpty);
+    ScopeService.setCurrentUserId('b');
+    await move().resume();
+    await expectAllWith('a');
   });
 
   test('main.dart settles old rows before anybody can sign in', () {
@@ -672,6 +729,36 @@ void main() {
       // Nothing old is left: the usual rule again.
       expect(owner(GuestDataClaim.brainLegacyMetaKey), 'acct:a');
       expect(owner(GuestDataClaim.memoryLegacyMetaKey), 'a');
+    });
+
+    // A confirmation link starts the app: the sign-in is there before storage
+    // is, and the first-account claim runs right after it opened.
+    Future<void> signInWhileClosed({required bool byEvent}) async {
+      await seedOld();
+      await shutDown();
+      HiveService.debugResetInitializedForTesting();
+      expect(HiveService.readAppMeta(), isNull);
+      GuestLegacyRows.listen();
+      if (byEvent) ScopeService.setSessionRestoredOnly(false);
+      ScopeService.setCurrentUserId('a');
+      await boot();
+      await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+    }
+
+    test('nor when the sign-in came before storage was open', () async {
+      await signInWhileClosed(byEvent: true);
+      expect(await cellsOf('a'), isEmpty);
+      expect(factsOf('a'), isEmpty);
+      final offer = (await move().offer())!;
+      expect((offer.cells, offer.facts), (1, 1));
+      expect(await cellsOf(null), {'old:1'});
+      expect(factsOf(null), {'Old fact'});
+    });
+
+    test('a stored session at a normal start still owns them', () async {
+      await signInWhileClosed(byEvent: false);
+      expect(await cellsOf('a'), {'old:1'});
+      expect(factsOf('a'), {'Old fact'});
     });
 
     test('a guest phone without such rows keeps the usual rule', () async {

@@ -97,7 +97,7 @@ Future<void> _submit(WidgetTester tester, String text) async {
 
 void main() {
   for (final locale in ['en', 'tr']) {
-    testWidgets('guest memory that can still move has its card here', (
+    testWidgets('$locale guest memory that can still move has its card', (
       tester,
     ) async {
       ScopeService.setCurrentUserId('a');
@@ -105,6 +105,7 @@ void main() {
       await _pump(
         tester,
         _Service(),
+        locale: locale,
         offer: const GuestMemoryOffer(
           scope: 'a',
           cells: 1,

@@ -114,23 +114,25 @@ class GuestDataClaim {
 
   /// L2-022: does [scope] have the guest's profile, journal and health
   /// records? The memory question tells the person, so both read as one
-  /// decision. [guestHasRecords]: such records are in the guest area now.
-  /// After a finished claim they were made later and stay there: the claim
-  /// runs once. Null while it is not decided or not finished.
+  /// decision. [guestHasRecords] and [scopeHasRecords]: such records are there
+  /// now. After a finished claim those of the guest were made later and stay:
+  /// the claim runs once. Null: undecided, unfinished or nothing to tell.
   static bool? tookGuestRecords(
     Map<String, dynamic> meta,
     String scope, {
     required bool guestHasRecords,
+    required bool scopeHasRecords,
   }) {
+    final stays = guestHasRecords ? false : null;
     final owner = ownerOf(meta);
-    if (owner != null && owner != scope) return false;
+    if (owner != null && owner != scope) return stays;
     final state = _state(meta);
-    if (state[decisionField] == keep) return false;
+    if (state[decisionField] == keep) return stays;
     const units = [profileUnit, journalUnit, healthUnit];
     if (state[decisionField] != move || units.any((u) => state[u] != true)) {
       return null;
     }
-    return !guestHasRecords;
+    return stays ?? (scopeHasRecords ? true : null);
   }
 
   static bool _has(Box<dynamic> box, String scope) =>

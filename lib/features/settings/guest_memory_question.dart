@@ -62,7 +62,7 @@ class _GuestMemoryQuestionState extends ConsumerState<GuestMemoryQuestion> {
 }
 
 /// Shows the question for [offer] and carries the answer out. False: the
-/// account changed meanwhile, nothing was answered.
+/// question was closed without an answer.
 Future<bool> askGuestMemory(
   BuildContext context,
   WidgetRef ref,
@@ -90,7 +90,9 @@ Future<bool> askGuestMemory(
     ScopeService.changes.removeListener(onAccountChange);
   }
   if (offer.scope != ScopeService.currentScope()) return false;
-  if (yes == true) {
+  // Closed by something else, for example a link that opens another page.
+  if (yes == null) return false;
+  if (yes) {
     _tell(messenger, l10n, await move.accept(offer.scope), offer.staying);
   } else {
     await move.decline(offer.scope);
@@ -107,6 +109,7 @@ void _tell(
   if (messenger == null || !messenger.mounted) return;
   messenger.showSnackBar(
     SnackBar(
+      duration: const Duration(seconds: 8),
       content: Text(switch (result) {
         GuestMemoryMoveResult.moved =>
           staying == 0
@@ -142,7 +145,7 @@ class _GuestMemoryDialog extends ConsumerWidget {
         ),
       ),
     );
-    return AlertDialog(
+    final dialog = AlertDialog(
       backgroundColor: p.bgPrimary,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       scrollable: true,
@@ -181,6 +184,13 @@ class _GuestMemoryDialog extends ConsumerWidget {
           child: Text(l10n.guestMemoryMove),
         ),
       ],
+    );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, false); // the back button is a no
+      },
+      child: dialog,
     );
   }
 }

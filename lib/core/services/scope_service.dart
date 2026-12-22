@@ -41,8 +41,15 @@ class ScopeService {
 
   static bool get isRestoredSession => _sessionRestoredOnly;
 
+  static bool _authEventSeen = false;
+
+  /// False until the first auth event of this run: until then an account comes
+  /// from the stored session, whatever [isRestoredSession] says.
+  static bool get authEventSeen => _authEventSeen;
+
   static void setSessionRestoredOnly(bool value) {
     _sessionRestoredOnly = value;
+    _authEventSeen = true;
   }
 
   /// Which auth events count as "a session that already existed, finishing its
@@ -77,6 +84,7 @@ class ScopeService {
   @visibleForTesting
   static void debugResetInteractiveAuthForTesting() {
     _sessionRestoredOnly = false;
+    _authEventSeen = false;
   }
 
   static String currentScope() {

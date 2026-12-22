@@ -121,12 +121,11 @@ class GuestMemoryMove {
     return guestPendingErase(intents, rows);
   }
 
-  /// Is there a profile, journal or health record in the guest area?
-  Future<bool> _guestHasRecords() async {
-    const guest = ScopeService.guestScope;
+  /// Does [scope] have a profile, journal or health record?
+  Future<bool> _hasRecords(String scope) async {
     bool has(Box<dynamic> box) =>
-        box.keys.any((k) => '$k'.startsWith('$guest::'));
-    final journal = HiveService.readBox(JournalStore.key(guest));
+        box.keys.any((k) => '$k'.startsWith('$scope::'));
+    final journal = HiveService.readBox(JournalStore.key(scope));
     return (journal is List && journal.isNotEmpty) ||
         has(Hive.box<Map>(HealthEntryStore.boxName)) ||
         has(await UserProfileStore.open());
@@ -153,7 +152,7 @@ class GuestMemoryMove {
             to: _owner(scope),
             pendingErase: erase,
           );
-      final guestHasRecords = await _guestHasRecords();
+      final guestHasRecords = await _hasRecords(ScopeService.guestScope);
       // Next to an unfinished erase the claim leaves copies behind on purpose.
       final tookRecords =
           guestHasRecords &&
@@ -163,6 +162,7 @@ class GuestMemoryMove {
               meta,
               scope,
               guestHasRecords: guestHasRecords,
+              scopeHasRecords: await _hasRecords(scope),
             );
       if (scope != ScopeService.currentScope()) return null;
       final offer = GuestMemoryOffer(
@@ -184,7 +184,6 @@ class GuestMemoryMove {
   /// "Yes" for the account the question named. If somebody else is signed in
   /// by now, nothing moves.
   Future<GuestMemoryMoveResult> accept(String scope) => _alone(() async {
-    var begun = false;
     try {
       return await AccountSwitchBarrier.hold(() async {
         if (scope == ScopeService.guestScope ||
@@ -196,14 +195,14 @@ class GuestMemoryMove {
         final resumed = _facts.guestMemoryState(scope)?.job?.isMoving ?? false;
         final job = await _facts.beginGuestMove(scope);
         if (job == null) return GuestMemoryMoveResult.notStarted;
-        begun = true;
         return await _finish(job, resumed: resumed)
             ? GuestMemoryMoveResult.moved
             : GuestMemoryMoveResult.unfinished;
       });
     } catch (e) {
       debugPrint('Guest memory: move interrupted (${e.runtimeType})');
-      return begun
+      // Also when only the write of the answer reported an error.
+      return _facts.guestMemoryState(scope)?.job?.isMoving ?? false
           ? GuestMemoryMoveResult.unfinished
           : GuestMemoryMoveResult.notStarted;
     } finally {
@@ -222,10 +221,17 @@ class GuestMemoryMove {
     if (_ref.mounted) _ref.invalidate(guestMemoryOfferProvider);
   });
 
-  /// Finishes interrupted moves, whoever is signed in: the rows were promised
-  /// to the account in the job.
-  Future<void> resume() => _alone(() async {
-    if (!_brainLasts) return;
+  /// Finishes interrupted moves, whichever account is signed in: the rows were
+  /// promised to the one in the job. Not in the guest area: there the guest's
+  /// own writers and erases run on the same cells. The barrier keeps it so.
+  Future<void> resume() =>
+      _alone(() => AccountSwitchBarrier.hold(_finishAllOpen));
+
+  Future<void> _finishAllOpen() async {
+    if (!_brainLasts ||
+        ScopeService.currentScope() == ScopeService.guestScope) {
+      return;
+    }
     var finished = false;
     for (final job in _facts.unfinishedGuestMoves() ?? const []) {
       try {
@@ -235,7 +241,7 @@ class GuestMemoryMove {
       }
     }
     if (finished) _refresh();
-  });
+  }
 
   Future<bool> _finish(GuestMemoryJob job, {required bool resumed}) async {
     // A wipe waits for this lease; it cannot run between the two parts.

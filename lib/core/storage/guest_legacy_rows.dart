@@ -24,6 +24,10 @@ abstract final class GuestLegacyRows {
   static bool _listening = false;
   static String _last = ScopeService.guestScope;
 
+  /// The account that signed in before storage was open (a confirmation link
+  /// that starts the app); see [settleWaiting].
+  static String? _waitingFor;
+
   /// Called once at start, before anybody can sign in.
   static void listen() {
     if (_listening) return;
@@ -36,6 +40,7 @@ abstract final class GuestLegacyRows {
   static void debugReset() {
     ScopeService.changes.removeListener(_onChange);
     _listening = false;
+    _waitingFor = null;
   }
 
   static void _onChange() {
@@ -46,7 +51,36 @@ abstract final class GuestLegacyRows {
         ScopeService.isRestoredSession) {
       return;
     }
+    if (HiveService.readAppMeta() == null) {
+      // Without an auth event this is the stored session, not a sign-in.
+      _waitingFor = ScopeService.authEventSeen ? _last : null;
+      return;
+    }
     settleForGuest();
+  }
+
+  /// Asked before every use of the old decision: does nothing unless a guest
+  /// signed in while storage was still closed.
+  ///
+  /// By now the account may already be noted as the first one of the phone.
+  /// If it is the only one known, the old rows are settled as the guest's all
+  /// the same: at worst the person is asked about rows of their own.
+  static void settleWaiting() {
+    final scope = _waitingFor;
+    if (scope == null) return;
+    final meta = HiveService.readAppMeta();
+    if (meta == null) return;
+    _waitingFor = null;
+    bool undecided(String key) =>
+        !meta.containsKey(key) &&
+        LegacyScopeClaim.decide(
+              meta: meta,
+              currentScope: scope,
+              metaKey: key,
+              tokenOf: (s) => s,
+            ).claimant ==
+            scope;
+    _writeGuest(meta, brain: undecided(_brainKey), facts: undecided(_factsKey));
   }
 
   static bool _undecidedGuestDevice(Map<String, dynamic> meta, String key) {
@@ -66,10 +100,20 @@ abstract final class GuestLegacyRows {
   static void settleForGuest() {
     final meta = HiveService.readAppMeta();
     if (meta == null) return;
-    const guest = {'owner': ScopeService.guestScope};
-    final brain = _undecidedGuestDevice(meta, _brainKey);
-    final facts = _undecidedGuestDevice(meta, _factsKey);
+    _writeGuest(
+      meta,
+      brain: _undecidedGuestDevice(meta, _brainKey),
+      facts: _undecidedGuestDevice(meta, _factsKey),
+    );
+  }
+
+  static void _writeGuest(
+    Map<String, dynamic> meta, {
+    required bool brain,
+    required bool facts,
+  }) {
     if (!brain && !facts) return;
+    const guest = {'owner': ScopeService.guestScope};
     final write = HiveService.writeAppMeta({
       ...meta,
       if (brain) _brainKey: guest,

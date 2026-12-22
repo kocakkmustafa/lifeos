@@ -237,6 +237,22 @@ void main() {
       expect(move.calls, isEmpty);
     });
 
+    testWidgets('closed by another page it is not answered', (tester) async {
+      final move = await _pump(tester, const GuestMemoryQuestion());
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      unawaited(
+        navigator.pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const Text('OTHER')),
+          (_) => false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('OTHER'), findsOneWidget);
+      expect(_title, findsNothing);
+      expect(move.calls, isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('another account gets its own question', (tester) async {
       final move = await _pump(tester, const GuestMemoryQuestion());
       ScopeService.setCurrentUserId('b');
@@ -288,6 +304,10 @@ void main() {
           const GuestMemoryQuestion(),
           locale: locale.languageCode,
           textScale: 2,
+          email: 'a.rather.long.address.of.somebody@example.com',
+          before: (m) => m
+            ..staying = 12
+            ..tookGuestRecords = false,
         );
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(_yes);

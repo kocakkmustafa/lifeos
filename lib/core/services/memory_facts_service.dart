@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
@@ -47,11 +48,14 @@ class MemoryFactsService {
 
   /// YENI-80a: rows written before per-account keys (key == plain id) go to
   /// the one account the device knows, else stay hidden from everyone.
-  static String? _resolveLegacyOwner(String scope) => LegacyScopeClaim.resolve(
-    currentScope: scope,
-    metaKey: GuestDataClaim.memoryLegacyMetaKey,
-    tokenOf: (s) => s,
-  );
+  static String? _resolveLegacyOwner(String scope) {
+    GuestLegacyRows.settleWaiting();
+    return LegacyScopeClaim.resolve(
+      currentScope: scope,
+      metaKey: GuestDataClaim.memoryLegacyMetaKey,
+      tokenOf: (s) => s,
+    );
+  }
 
   /// Current scope; null (fail closed: read and write nothing) if unknown.
   String? _scope() {
