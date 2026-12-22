@@ -139,9 +139,7 @@ abstract final class FinanceRollbackPoint {
       _openKeyed(source, key);
       version = _userVersion(source);
       if (version == 0 || version >= _ownerSchemaVersion) return null;
-      if (point.existsSync() && _verify(point, key, version, null)) {
-        return point;
-      }
+      if (point.existsSync() && _usable(point, key, version)) return point;
       // Fold the WAL into the main file so a single-file copy is complete.
       source.execute('PRAGMA wal_checkpoint(TRUNCATE)');
       expected = financeDigests(source);
@@ -153,7 +151,6 @@ abstract final class FinanceRollbackPoint {
           e.message.toLowerCase().contains('not a database')) {
         rethrow;
       }
-      if (e is FinanceRollbackPointUnavailable) rethrow;
       throw FinanceRollbackPointUnavailable('read: ${_cause(e)}');
     } finally {
       source.close();
@@ -175,6 +172,16 @@ abstract final class FinanceRollbackPoint {
       if (temp.existsSync()) temp.deleteSync();
       if (e is FinanceRollbackPointUnavailable) rethrow;
       throw FinanceRollbackPointUnavailable('copy: ${_cause(e)}');
+    }
+  }
+
+  /// An older copy that cannot be read is simply replaced: it must not keep a
+  /// healthy database from opening.
+  static bool _usable(File point, String key, int version) {
+    try {
+      return _verify(point, key, version, null);
+    } catch (_) {
+      return false;
     }
   }
 

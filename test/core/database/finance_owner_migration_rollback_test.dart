@@ -245,6 +245,29 @@ void main() {
     );
   });
 
+  test('an older copy that cannot be read is replaced, not a dead end', () {
+    final old = FinanceRollbackPoint.ensureBeforeOwnerMigration(
+      mainDb: main,
+      key: _key,
+    )!;
+    final holder = sqlite3.open(old.path);
+    try {
+      _cipher(holder);
+      holder.execute('BEGIN EXCLUSIVE');
+      final fresh = FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: _key,
+      );
+      expect(fresh?.path, old.path);
+    } finally {
+      holder.close();
+    }
+    final db = sqlite3.open(old.path);
+    _cipher(db);
+    expect(db.select('PRAGMA integrity_check').single.values.single, 'ok');
+    db.close();
+  });
+
   test('a read failure keeps the SQLite code', () {
     // Page 1 stays readable (key and version), everything after it does not.
     final bytes = main.readAsBytesSync();
