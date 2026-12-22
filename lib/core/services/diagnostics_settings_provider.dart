@@ -35,7 +35,22 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
   /// the local flag and starts / closes the native handlers. If the record
   /// cannot be stored nothing changes (reporting stays as it was).
   Future<void> setEnabled(bool value) async {
-    if (state == value) return;
+    // Compared with the last request, not only with the state: a quick
+    // "on, off" must not drop the "off" while the "on" is still being saved.
+    if (_requested.isEmpty ? state == value : _requested.last == value) return;
+    _requested.add(value);
+    try {
+      await _apply(value);
+    } finally {
+      _requested.removeAt(0);
+    }
+  }
+
+  /// Decisions in progress, oldest first (the consent service runs them in
+  /// this order).
+  final _requested = <bool>[];
+
+  Future<void> _apply(bool value) async {
     final service = ref.read(consentServiceProvider);
     final result = value
         ? await service.grant(
@@ -46,7 +61,7 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
             ConsentPurpose.crashReport,
             source: 'settings.privacy',
           );
-    if (!result.changed) return;
+    if (!result.changed || !ref.mounted) return;
     state = crashReportingAllowed();
   }
 }

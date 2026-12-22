@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -15,6 +16,10 @@ import 'package:lifeos/domain/consent/consent_codec.dart';
 /// saklanamadı diye yeniden açılmaz.
 abstract interface class ConsentStore {
   ConsentSnapshot read();
+
+  /// Depo şu an okunabiliyor mu. `false` iken [read] boş görünür ama diskte
+  /// kayıt olabilir: ondan türetilen görüntü YAZILMAZ, "eşit" denmez.
+  bool get isReadable;
 
   /// Yazar ve geri okuyarak doğrular. `false`: kayıt SAKLANAMADI (çağıran
   /// izni açık saymaz). Başarılı yazım bekleyen geri çekme örtüsünü ve
@@ -100,6 +105,13 @@ class SecureSettingsConsentStore implements ConsentStore {
       _pending.apply(PendingWithdrawalFlag.closeCarriedOver(_disk()));
 
   @override
+  bool get isReadable =>
+      HiveService.isSecureSettingsOpen || !HiveService.secureSettingsOnDisk;
+
+  /// Bu süreçte diske yazılamamış bir geri çekme var mı.
+  static bool get hasUnsavedWithdrawal => !_pending.isEmpty;
+
+  @override
   Future<bool> write(ConsentSnapshot snapshot) async {
     final json = ConsentCodec.encode(snapshot);
     final current = HiveService.readSecureSetting(recordsKey);
@@ -124,14 +136,27 @@ class SecureSettingsConsentStore implements ConsentStore {
   /// Açılışta bayrak kapatma uyguluyorsa kapatma görüntüsünü bir kez diske
   /// yazar (YENİ-55); başarılı yazım bayrağı da temizler. Yazılamazsa kapatma
   /// bellekte her açılışta sürer (güvenli yön). `true`: yazıldı ya da gerek yok.
+  /// Depo kapalıyken bellekte kalmış geri çekme de burada diske işlenir.
+  /// Kararlarla aynı sırada koşar: eski görüntüyle yeni bir izni ezmez.
   static Future<bool> persistBootClosure() async {
+    if (!PendingWithdrawalFlag.carriedOver && !hasUnsavedWithdrawal) {
+      return true;
+    }
+    return ConsentQueue.records.run(_persistClosure);
+  }
+
+  static Future<bool> _persistClosure() async {
     try {
-      if (!PendingWithdrawalFlag.carriedOver) return true;
+      if (!PendingWithdrawalFlag.carriedOver && !hasUnsavedWithdrawal) {
+        return true;
+      }
+      if (!const SecureSettingsConsentStore().isReadable) return false;
       const store = SecureSettingsConsentStore();
       final closed = store.read();
       if (closed == _disk()) {
         // Kapatma zaten diskte (ya da açık izin yok): bayrak gereksiz kalmış.
         // Temizlenir; gereksiz "kapatıldı"/döngü bildirimi çıkmasın.
+        _pending.clear();
         await PendingWithdrawalFlag.clear();
         PendingWithdrawalFlag.acknowledgeNotice();
         return true;
@@ -146,7 +171,7 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   Future<bool> holdPendingWithdrawal(ConsentSnapshot next) {
-    _pending.hold(next);
+    _pending.hold(next, before: read());
     return PendingWithdrawalFlag.raise();
   }
 
@@ -189,15 +214,18 @@ class SecureSettingsConsentStore implements ConsentStore {
     // taşır (başarılı yazım onları diske işler, kapı yeniden açılmaz).
     final current = read();
     final next = current.purgeAccount(account);
-    final map = _synced();
-    // Silinecek bir şey yoksa depoya dokunulmaz (kutu açık olmayabilir).
-    if (next == current && !map.containsKey(account)) return unreadableOk;
+    // Kutu silme sürerken kapanabilir: kapalı kutuda her okuma boştur, bu
+    // yüzden "silindi" ancak kutu hâlâ açıksa söylenir.
+    if (next == current && !_synced().containsKey(account)) {
+      return unreadableOk && HiveService.isSecureSettingsOpen;
+    }
     final recordsOk = next == current || await write(next);
-    map.remove(account);
-    final json = jsonEncode(map);
+    // Yazımdan SONRA okunur: o arada başka hesabın durumu değişmiş olabilir.
+    final json = jsonEncode(_synced()..remove(account));
     await secureWriter(syncedKey, json);
     return unreadableOk &&
         recordsOk &&
+        HiveService.isSecureSettingsOpen &&
         HiveService.readSecureSetting(syncedKey) == json;
   }
 
@@ -214,6 +242,7 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   @override
   bool get hasUnreadableRecords {
+    if (!isReadable) return true;
     // Bilinmeyen (yeni) şemalı geçerli kayıt okunamaz sayılmaz: `_purgeUnreadable`
     // onu da silmez (LIFE-224 kararı), kuyrukta sonsuza dek bekletilmez.
     final backup = HiveService.readSecureSetting(unreadableKey);
@@ -289,6 +318,9 @@ class InMemoryConsentStore implements ConsentStore {
   ConsentSnapshot read() => _pending.apply(_snapshot);
 
   @override
+  bool get isReadable => true;
+
+  @override
   Future<bool> write(ConsentSnapshot snapshot) async {
     if (failWrites) return false;
     _snapshot = snapshot;
@@ -299,7 +331,7 @@ class InMemoryConsentStore implements ConsentStore {
 
   @override
   Future<bool> holdPendingWithdrawal(ConsentSnapshot next) async {
-    _pending.hold(next);
+    _pending.hold(next, before: read());
     if (failFlag) return false;
     pendingFlagRaised = true;
     return true;
@@ -359,4 +391,20 @@ abstract final class ConsentLocal {
   /// Çökme raporu (R3) için güncel rıza var mı: kayıt bu hesabın olmalı.
   static bool crashReportingConsented() =>
       _store.read().isGranted(ConsentPurpose.crashReport, accountId: ownerId());
+
+  /// Oturumdaki hesap DIŞINDA bir hesabın kayıtlı, geçerli R3 izni var mı.
+  /// Yazılamamış bir geri çekme varken `false`: diskteki eski kayda
+  /// güvenilmez, yerel bayrak ikinci güvence olarak kapanır.
+  static bool crashConsentedElsewhere() {
+    if (SecureSettingsConsentStore.hasUnsavedWithdrawal) return false;
+    final s = _store.read();
+    final owner = ownerId();
+    return s
+        .accountIds({ConsentPurpose.crashReport})
+        .any(
+          (id) =>
+              id != owner &&
+              s.isGranted(ConsentPurpose.crashReport, accountId: id),
+        );
+  }
 }

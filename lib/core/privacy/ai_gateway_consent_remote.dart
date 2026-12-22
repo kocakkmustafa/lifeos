@@ -17,10 +17,21 @@ class AiGatewayConsentRemote implements ConsentRemote {
     if (consentVersion != AiGatewayClient.consentVersion) {
       return Future.error(const ConsentRemoteFailure('version_mismatch'));
     }
-    return client.putConsent(scope, account: account);
+    return _call(() => client.putConsent(scope, account: account));
   }
 
   @override
   Future<void> delete({required String account}) =>
-      client.deleteConsent(account: account);
+      _call(() => client.deleteConsent(account: account));
+
+  /// Bağlantı hatasında ([AiGatewayException.cause] dolu; sunucunun reddi
+  /// değil) istek sunucuya ulaşmış olabilir ve sonradan işlenebilir.
+  static Future<void> _call(Future<void> Function() request) async {
+    try {
+      await request();
+    } on AiGatewayException catch (e) {
+      if (e.cause == null) rethrow;
+      throw const ConsentRemoteOutcomeUnknown();
+    }
+  }
 }
