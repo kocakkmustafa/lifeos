@@ -171,11 +171,13 @@ class CaptureEraseIntents {
     return key;
   }
 
-  /// İlerlemeyi işler. Niyet kalkmışsa (hesap silindi) yeniden yaratmaz.
+  /// İlerlemeyi işler; geri yazmaz. Niyet kalkmışsa (hesap silindi) yeniden
+  /// yaratmaz.
   Future<void> advance(String key, int step) async {
     final box = await _box();
     final raw = box.get(key);
     if (raw is! Map) return;
+    if (raw['step'] case final int now when now >= step) return;
     await _flushErased();
     await box.put(key, {...raw, 'step': step});
     await box.flush();

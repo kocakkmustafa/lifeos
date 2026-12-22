@@ -25,9 +25,10 @@ import 'package:lifeos/core/storage/scope_key_move.dart';
 ///    kaldığı yerden sürer.
 ///  * İkinci ve sonraki hesaplar misafir verisi almaz.
 ///  * YENİ-66c: misafirin yarım kalmış silmesi varsa silinmekte olan sağlık
-///    kaydı TAŞINMAZ (niyetiyle misafirde kalır, gizlidir); o günün öteki
-///    hızlı kayıtları hesaba kopyalanır, misafirdeki eşleri durur ki silme
-///    misafirde bitince gün hücresi doğru hesaplansın ([_heldBack]).
+///    kaydı TAŞINMAZ, burada silinir (kullanıcı onaylamıştı); niyeti gün
+///    hücresi için misafirde kalır. O günün AYNI türden öteki hızlı kayıtları
+///    hesaba kopyalanır, misafirdeki eşleri durur ki silme misafirde bitince
+///    gün hücresi doğru hesaplansın ([_heldBack]).
 class GuestDataClaim {
   GuestDataClaim._();
 
@@ -114,8 +115,12 @@ class GuestDataClaim {
   static bool _has(Box<dynamic> box, String scope) =>
       box.keys.any((k) => k.toString().startsWith('$scope::'));
 
-  /// Misafir anahtarları: silinmekte olanlar ve onlarla aynı günün öteki
-  /// hızlı kayıtları.
+  /// Gün hücresi kalan sağlık kayıtlarından hesaplanan silme türleri
+  /// (`EraseKind.name` → `TrackerTypes`).
+  static const _trackerOf = {'water': 'hydration_ml', 'sleep': 'sleep_tst_min'};
+
+  /// Misafir anahtarları: silinmekte olanlar ve onlarla aynı günün, aynı
+  /// türün öteki hızlı kayıtları.
   static ({Set<String> erasing, Set<String> siblings}) _heldBack(
     List<Box<dynamic>> boxes,
     List<CaptureEraseIntent> pending,
@@ -125,7 +130,10 @@ class GuestDataClaim {
       for (final x in pending)
         if (x.entryId != null) '$guest::${x.entryId}',
     };
-    final days = {for (final x in pending) x.day};
+    final days = {
+      for (final x in pending)
+        if (_trackerOf[x.kind] case final tracker?) (x.day, tracker),
+    };
     final siblings = <String>{};
     for (final box in boxes) {
       for (final key in box.keys) {
@@ -133,24 +141,20 @@ class GuestDataClaim {
         if (!k.startsWith('$guest::') || erasing.contains(k)) continue;
         final v = box.get(key);
         if (v is! Map || v['source'] != 'quick_capture') continue;
-        if (days.contains('${v['date']}'.split('T').first)) siblings.add(k);
+        final day = '${v['date']}'.split('T').first;
+        if (days.contains((day, v['trackerType']))) siblings.add(k);
       }
     }
     return (erasing: erasing, siblings: siblings);
   }
 
-  static bool _pending(
-    Box<dynamic> box,
-    String scope, [
-    Set<String> erasing = const {},
-  ]) {
+  static bool _pending(Box<dynamic> box, String scope) {
     final prefix = '${ScopeService.guestScope}::';
     return box.keys
         .map((k) => k.toString())
         .any(
           (k) =>
               k.startsWith(prefix) &&
-              !erasing.contains(k) &&
               !box.containsKey('$scope::${k.substring(prefix.length)}'),
         );
   }
@@ -235,12 +239,15 @@ class GuestDataClaim {
         await ScopeKeyMove.moveKey(box, guestKey, scopeKey);
       } else if (held.erasing.isNotEmpty || held.siblings.isNotEmpty) {
         final prefix = '$guest::';
+        for (final k in held.erasing) {
+          await box.delete(k); // yinelenebilir; niyet yerinde
+        }
         final keys = [
           for (final k in box.keys)
             if (k.toString().startsWith(prefix)) k.toString(),
         ];
         for (final k in keys) {
-          if (held.erasing.contains(k) || held.siblings.contains(k)) continue;
+          if (held.siblings.contains(k)) continue;
           await ScopeKeyMove.moveKey(
             box,
             k,
@@ -262,7 +269,7 @@ class GuestDataClaim {
     // kaydını yazdı) misafirde kalır; ezilmez, silinmez, birimi bekletmez.
     final pending = guestKey != null && scopeKey != null
         ? boxes.any((b) => b.containsKey(guestKey) && !b.containsKey(scopeKey))
-        : boxes.any((b) => _pending(b, scope, held.erasing));
+        : boxes.any((b) => _pending(b, scope));
     if (pending) return;
     await mark({unit: true});
   }

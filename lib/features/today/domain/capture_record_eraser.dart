@@ -246,6 +246,15 @@ class _Track {
     _key = await _store?.begin(scope, intent);
   }
 
+  /// [scope]'ta silmesi bitmemiş ana kayıtlar.
+  Future<Set<String>> held(String scope) async {
+    final s = _store;
+    if (s == null) return const {};
+    return {
+      for (final k in await s.pending(scope)) ?(await s.read(k))?.entryId,
+    };
+  }
+
   Future<void> step(int n) => _quiet((s, k) => s.advance(k, n));
   Future<void> done() => _quiet((s, k) => s.clear(k));
 
@@ -298,15 +307,18 @@ class CaptureRecordEraser {
   /// Eşleşen finans girişi. Elle girilmiş aynı tutar/not kaydı seçilmez:
   /// harcamada AD-06 günlük satırı şartı; gelirde kategorisiz giriş önce gelir,
   /// yalnız kategorili eşleşmeler varsa tek olmaları gerekir (belirsizse
-  /// [ambiguous]: dokunulmaz).
+  /// [ambiguous]: dokunulmaz). [held]: başka bir işlemin yarım kalmış
+  /// silmesindeki kayıtlar; eş değerli de olsalar o işlemindir.
   Future<({DailyFinanceEntry? entry, bool ambiguous})> _finance(
     CaptureRecordSpec spec,
-    String type,
-  ) async {
+    String type, [
+    Set<String> held = const {},
+  ]) async {
     final a = spec.amount;
     if (a == null) return (entry: null, ambiguous: false);
     final hits = <DailyFinanceEntry>[];
     for (final e in await _s.financeEntries(_d(spec.day))) {
+      if (held.contains(e.id)) continue;
       // Farklı not = başka kayıt: eşleşmez.
       if (e.type != type || !_eq(e.amount, a) || (e.note ?? '') != spec.raw) {
         continue;
@@ -658,12 +670,18 @@ class CaptureRecordEraser {
         ? (c.data['base'] as num?)?.toDouble() ?? 0
         : _val(c);
     var left = 0.0;
+    var decoy = false; // fazlalık silinen kayıttan değil bundan da olabilir
     for (final e in await _s.financeEntries(day)) {
       if (e.type != 'expense' || e.id == id) continue;
       if (ledger is Map && ledger.containsKey(e.id)) continue;
-      if (await _s.journalHas(e.id)) left += e.amount;
+      if (await _s.journalHas(e.id)) {
+        left += e.amount;
+      } else if (_eq(e.amount, amount)) {
+        decoy = true;
+      }
     }
     if (_eq(base, left)) return;
+    if (decoy) throw const _CannotComplete();
     if (!_eq(base, left + amount)) throw const _CannotComplete();
     final value = _val(c) - amount;
     if (value <= 1e-6) return _s.removeBrainCell(c.id);
@@ -801,7 +819,8 @@ class CaptureRecordEraser {
         // Kayıt yoksa katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
         // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
         final r = await eraseSelected<DailyFinanceEntry>(
-          () async => (await _finance(spec, 'expense')).entry,
+          () async =>
+              (await _finance(spec, 'expense', await t.held(g.scope))).entry,
           (f) => f.id,
           (f) async {
             // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
@@ -851,7 +870,7 @@ class CaptureRecordEraser {
         var ambiguous = false;
         final r = await eraseSelected<DailyFinanceEntry>(
           () async {
-            final x = await _finance(spec, 'income');
+            final x = await _finance(spec, 'income', await t.held(g.scope));
             ambiguous = x.ambiguous;
             return x.entry;
           },

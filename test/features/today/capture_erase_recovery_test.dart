@@ -33,6 +33,7 @@ import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
@@ -425,7 +426,10 @@ void main() {
             onWrite: (n) async {
               if (n != k) return;
               Zone.root.run(() => applied = AccountSwitchBarrier.switchTo(to));
-              await Future<void>.delayed(const Duration(milliseconds: 25));
+              // The write stays in flight until the timeout has really fired.
+              while (AccountSwitchBarrier.timeoutCount == 0) {
+                await Future<void>.delayed(const Duration(milliseconds: 5));
+              }
             },
           );
           CaptureEraseOutcome? out;
@@ -845,6 +849,66 @@ void main() {
     }
   }
 
+  for (final (kind, text) in const [
+    ('expense', 'market 450 ₺ harcadım'),
+    ('income', 'maaş 30000 ₺ yattı'),
+  ]) {
+    test('two equal records of $kind: the first erase fails and stays '
+        'pending, the second card takes its own record, the retry of the '
+        'first ends with nothing left', () async {
+      ScopeService.setCurrentUserId('acct-a');
+      final first = (await write(text)).single;
+      final second = (await write(text)).single;
+      final life = _Life()..dieAt = 1;
+      await expectLater(
+        CaptureRecordEraser(
+          _Faulty(c.read(captureEraseStoresProvider), life: life),
+          intents: _Intents(life),
+        ).erase(first),
+        throwsA(isA<_Died>()),
+      );
+      final eraser = c.read(captureRecordEraserProvider);
+      final s = c.read(captureEraseStoresProvider);
+      expect(await eraser.erase(second), CaptureEraseOutcome.erased);
+      expect(records(), hasLength(1), reason: 'the first is still pending');
+      expect(await s.financeEntries(_day), hasLength(1));
+      expect(await eraser.erase(first), CaptureEraseOutcome.erased);
+      expect(await s.financeEntries(_day), isEmpty);
+      expect(await cell(spendingId()), isNull);
+      expect(records(), isEmpty);
+    });
+  }
+
+  test('total without a ledger: an entry outside the total with exactly the '
+      'erased amount is no proof; not guessed, the record stays', () async {
+    await crashed('expense-ledgersiz', 7); // already subtracted
+    await write('kahve 30 ₺ harcadım');
+    await c
+        .read(financeRepoProvider)
+        .addEntry(DailyFinanceEntry(date: _day, type: 'expense', amount: 450));
+    final x = (await cell(spendingId()))!;
+    await c
+        .read(brainServiceProvider)
+        .repo
+        .upsertCell(
+          x.copyWith(data: {...x.data, 'base': 570.0, 'value': 600.0}),
+        );
+    await start();
+    expect((await cell(spendingId()))!.data['value'], 600);
+    expect(records(), hasLength(1));
+  });
+
+  test('progress of a record never goes backwards', () async {
+    const store = CaptureEraseIntents();
+    final key = await store.begin(
+      'acct-a',
+      const CaptureEraseIntent(kind: 'water', day: _dayKey, entryId: 'h'),
+    );
+    await store.advance(key, 2);
+    await store.advance(key, 1);
+    expect((await store.read(key))!.step, 2);
+  });
+
   // Guest -> first account of the device: the REAL adoption runs.
   Future<void> adopt() =>
       HiveService.adoptLegacyProfileAndStreakForCurrentScope();
@@ -887,6 +951,13 @@ void main() {
           await adopt();
           await start();
           expect(await healthOf('acct-a'), [kept]);
+          expect(
+            Hive.box<Map>(
+              'health_daily_entries',
+            ).values.where((v) => v['value'] == (kind == 'water' ? 250 : 420)),
+            isEmpty,
+            reason: 'gone from the disk although the guest never came back',
+          );
           ScopeService.setCurrentUserId(null);
           await start();
           expect(records(), isEmpty);
@@ -908,6 +979,44 @@ void main() {
       );
     }
   }
+
+  test('guest erase of an expense is pending at the first sign-in: water and '
+      'sleep of that day move, nothing stays in both places', () async {
+    await write('500 ml su içtim');
+    await write('7 saat uyudum');
+    final spec = (await write('market 450 ₺ harcadım')).single;
+    final life = _Life()..dieAt = 1;
+    await expectLater(
+      CaptureRecordEraser(
+        _Faulty(c.read(captureEraseStoresProvider), life: life),
+        intents: _Intents(life),
+      ).erase(spec),
+      throwsA(isA<_Died>()),
+    );
+    ScopeService.setCurrentUserId('acct-a');
+    await adopt();
+    expect(await healthOf('acct-a'), [420.0, 500.0]);
+    expect(await healthOf(null), isEmpty);
+  });
+
+  test('guest erase of water is pending at the first sign-in: sleep of that '
+      'day moves', () async {
+    await write('500 ml su içtim');
+    await write('7 saat uyudum');
+    final spec = (await write('250 ml su içtim')).single;
+    final life = _Life()..dieAt = 1;
+    await expectLater(
+      CaptureRecordEraser(
+        _Faulty(c.read(captureEraseStoresProvider), life: life),
+        intents: _Intents(life),
+      ).erase(spec),
+      throwsA(isA<_Died>()),
+    );
+    ScopeService.setCurrentUserId('acct-a');
+    await adopt();
+    expect(await healthOf('acct-a'), [420.0, 500.0]);
+    expect(await healthOf(null), [500.0]);
+  });
 
   test('guest adoption killed at every marker write: the erased entry never '
       'reaches the account, the other one arrives once', () async {
