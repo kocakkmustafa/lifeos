@@ -388,7 +388,10 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     } catch (_) {
       path = null;
     }
-    if (!brainIsCurrent) return;
+    if (!brainIsCurrent) {
+      if (!_photoPaths.contains(path)) await AppTempFiles.deleteAfterUse(path);
+      return;
+    }
     if (path != null && path.isNotEmpty) {
       setState(() => _photoPaths.add(path!));
     }

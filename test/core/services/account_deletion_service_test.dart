@@ -35,6 +35,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
@@ -525,7 +526,12 @@ void main() {
             // deletion wipes the whole device instead).
             purgeScopeData: (scope) async {
               callbacks.add('scope-purge:$scope');
-              return HiveService.clearScopeData(scope);
+              final removed = await HiveService.clearScopeData(scope);
+              // The main store closes before the leftover files are judged.
+              if (otherTrace == 'closed') {
+                await Hive.box<dynamic>('lifeos').close();
+              }
+              return removed;
             },
             supportDir: tempDir,
             tempDir: Directory('${tempDir.path}/wipe_cache'),
@@ -657,6 +663,12 @@ void main() {
         await (await Hive.openBox<dynamic>(
           UserProfileStore.boxName,
         )).put(UserProfileStore.scopedKey('user-b'), {'v': 1});
+      case 'closed':
+        await (await Hive.openBox<dynamic>(
+          'lifeos',
+        )).put(JournalStore.key('user-b'), '[]');
+      case 'app_meta-unreadable':
+        await HiveService.writeAppMeta({'scopes': 'x'});
       case 'app_meta':
         await HiveService.writeAppMeta({
           'scopes': {'user-b': <String, Object?>{}},
@@ -1077,15 +1089,23 @@ void main() {
       expect(proven.existsSync(), isFalse);
     });
 
-    for (final trace in ['hive', 'profile', 'app_meta', 'sql']) {
+    for (final trace in [
+      'hive',
+      'profile',
+      'app_meta',
+      'app_meta-unreadable',
+      'sql',
+      'closed',
+    ]) {
       test('one trace of another account ($trace) is enough to keep the old '
           'backups', () async {
         unproven.parent.deleteSync(recursive: true);
-        await runAccountOperation(
+        final run = await runAccountOperation(
           onlyOwner: 'user-a',
           otherTrace: trace,
           operation: purge,
         );
+        expect(run.outcome, isA<LocalWipeReceipt>());
         expect(oldBackup.existsSync(), isTrue);
       });
     }

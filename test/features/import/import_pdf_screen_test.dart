@@ -1,6 +1,7 @@
 // LIFE-P1-01e — import ekranı PDF yolu (reviewer ÖNEMLİ 3).
 // Dosya seçici ve PDF okuyucu provider override ile sahtelenir; ağ/platform
 // kanalı yok.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -96,6 +97,42 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _pickPdf(tester, _FakeReader(['']), path: own.path);
     expect(own.existsSync(), isTrue);
+  });
+
+  testWidgets('L2-021: ekran seçici açıkken kapanırsa seçicinin kopyası yine '
+      'silinir', (tester) async {
+    final previous = PathProviderPlatform.instance;
+    final cache = Directory.systemTemp.createTempSync('lifeos_import_');
+    PathProviderPlatform.instance = _CachePath(cache);
+    addTearDown(() {
+      PathProviderPlatform.instance = previous;
+      cache.deleteSync(recursive: true);
+    });
+    final copy = File(
+      '${cache.path}/1b4e28ba-2fa1-31d2-883f-0016d3cca427/ekstre.csv',
+    )..createSync(recursive: true);
+    final picked = Completer<XFile?>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importFilePickerProvider.overrideWithValue((_) => picked.future),
+        ],
+        child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ImportScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dosya seç'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    picked.complete(XFile(copy.path));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+    expect(copy.existsSync(), isFalse);
   });
 
   testWidgets('(a) metinsiz PDF: "metin bulunamadı, OCR yok" mesajı', (
