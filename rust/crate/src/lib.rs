@@ -4,6 +4,7 @@ pub mod insights;
 pub mod registry;
 pub mod rule_parser;
 pub mod search;
+pub mod write_rules;
 // Üretilmiş köprü kodu (flutter_rust_bridge); kendi kodumuzdaki sıkı clippy kuralları burada uygulanmaz.
 #[allow(
     unsafe_code,

@@ -18,4 +18,5 @@ pub use kinds::{
     kind_known, lookup_kind, lookup_metric, FieldType, KindSpec, MetricSpec, PayloadField, KINDS,
     METRICS, VISIBLE_GROUPS,
 };
+pub(crate) use validator::is_blank;
 pub use validator::{is_valid, validate, validate_json, validate_transition, MAX_TIMESTAMP_MS};
