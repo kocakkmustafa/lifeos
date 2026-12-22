@@ -8174,6 +8174,50 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authCheckEmailChange => '다른 주소 사용';
 
   @override
+  String get authLinkWorking => '링크를 여는 중…';
+
+  @override
+  String get authLinkSwitchTitle => '계정을 바꿀까요?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email 계정으로 로그인되어 있습니다. 이 링크는 메일을 받은 계정을 열고 이 휴대전화의 현재 로그인을 종료합니다. 직접 요청한 이메일일 때만 여세요.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => '링크 열기';
+
+  @override
+  String get authLinkConfirmedTitle => '이메일 확인 완료';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email 계정으로 로그인했습니다.';
+  }
+
+  @override
+  String get authLinkFailedTitle => '이 링크가 작동하지 않았습니다';
+
+  @override
+  String get authLinkExpired =>
+      '만료되었거나 이미 사용된 링크입니다. 이메일이 이미 확인되었다면 로그인하면 됩니다. 아니라면 새 이메일을 보내세요.';
+
+  @override
+  String get authLinkDamaged =>
+      '링크가 불완전하거나 손상되었거나 LifeOS의 링크가 아닙니다. LifeOS 이메일에서 직접 열거나 새 이메일을 보내세요.';
+
+  @override
+  String get authLinkSendConfirmation => '새 확인 이메일 보내기';
+
+  @override
+  String get authLinkSendReset => '새 재설정 이메일 보내기';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email 주소로 대기 중인 계정이 있으면 새 이메일이 곧 도착합니다.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       '이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.';
 

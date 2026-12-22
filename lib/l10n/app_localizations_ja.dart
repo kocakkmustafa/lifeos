@@ -8165,6 +8165,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCheckEmailChange => '別のアドレスを使う';
 
   @override
+  String get authLinkWorking => 'リンクを開いています…';
+
+  @override
+  String get authLinkSwitchTitle => 'アカウントを切り替えますか？';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email でログイン中です。このリンクは送信先のアカウントを開き、この端末の現在のログインを終了します。ご自身でこのメールをリクエストした場合のみ開いてください。';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'リンクを開く';
+
+  @override
+  String get authLinkConfirmedTitle => 'メールアドレスを確認しました';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email でログインしました。';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'このリンクは使えませんでした';
+
+  @override
+  String get authLinkExpired =>
+      '期限切れか、すでに使われています。メールアドレスが確認済みなら、そのままログインしてください。まだの場合は、新しいメールを送信してください。';
+
+  @override
+  String get authLinkDamaged =>
+      'リンクが不完全か、壊れているか、LifeOS のものではありません。LifeOS からのメールで直接開くか、新しいメールを送信してください。';
+
+  @override
+  String get authLinkSendConfirmation => '確認メールを再送信';
+
+  @override
+  String get authLinkSendReset => 'リセット用メールを再送信';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email に手続き待ちのアカウントがある場合、新しいメールが届きます。';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
 

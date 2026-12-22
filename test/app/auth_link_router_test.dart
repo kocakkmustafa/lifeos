@@ -5,11 +5,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
+import 'package:lifeos/core/auth/auth_link_inbox.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 
 Future<RouteMatchList> _coz(WidgetTester t, GoRouter r, String yol) async {
@@ -28,16 +30,23 @@ void main() {
     'https://links.yulalab.com/lifeos/auth/confirm?token_hash=GIZLI&type=recovery',
     'https://LINKS.YULALAB.COM/lifeos/auth/confirm?token_hash=GIZLI&type=signup',
     'https://links.yulalab.com/lifeos/auth/confirm?token_hash=%FFGIZLI',
+    'io.supabase.lifeos://login-callback?token_hash=GIZLI&type=signup',
     '/lifeos/auth/bilinmeyen',
     '/lifeos/auth/confirm',
   ]) {
     for (final nehir in [false, true]) {
-      testWidgets('$yol (nehir=$nehir) güvenli hedefe gider', (t) async {
-        final r = buildAppRouter(nehirEnabled: nehir);
+      testWidgets('$yol (nehir=$nehir) bağlantı ekranına jetonsuz gider', (
+        t,
+      ) async {
+        final kutu = AuthLinkInbox();
+        final r = buildAppRouter(nehirEnabled: nehir, linkInbox: kutu);
         addTearDown(r.dispose);
         final m = await _coz(t, r, yol);
         expect(m.isError, isFalse);
-        expect(m.uri.toString(), nehir ? '/nehir' : '/home');
+        expect(m.uri.toString(), kAuthLinkOpenPath);
+        // Jeton yalnız kutuda ve yalnız adres tam bizimse; geri kalanı bozuk.
+        final gecerli = !yol.startsWith('/') && !yol.contains('%FF');
+        expect(kutu.take()!.link?.tokenHash, gecerli ? 'GIZLI' : null);
       });
     }
   }
@@ -54,9 +63,11 @@ void main() {
     'https://links.yulalab.com/lifeos/auth/%2e%2e/%2e%2e/home?token_hash=GIZLI',
   ]) {
     testWidgets('$url reddedilir, jeton taşınmaz', (t) async {
-      final r = buildAppRouter();
+      final kutu = AuthLinkInbox();
+      final r = buildAppRouter(linkInbox: kutu);
       addTearDown(r.dispose);
       final m = await _coz(t, r, url);
+      expect(kutu.hasWaiting, isFalse);
       // Kayıtlı rota: eşleşme hatası olsaydı go_router gelen adresi (jetonla)
       // kendi durumunda tutardı.
       expect(m.isError, isFalse);
@@ -69,17 +80,22 @@ void main() {
     addTearDown(r.dispose);
     r.go('https://evil.com/lifeos/auth/confirm?token_hash=GIZLI');
     await t.pumpWidget(
-      MaterialApp.router(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: const Locale('tr'),
-        routerConfig: r,
+      ProviderScope(
+        child: MaterialApp.router(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('tr'),
+          routerConfig: r,
+        ),
       ),
     );
     await t.pump();
     expect(r.routeInformationProvider.value.uri.path, kAuthLinkRefusedPath);
-    expect(find.text('Sayfa bulunamadı'), findsOneWidget);
-    expect(find.text('Aradığını bulamadık.'), findsOneWidget);
+    // L2-118: açık ileti ve yeni e-posta yolu.
+    expect(find.text('Bu bağlantı çalışmadı'), findsOneWidget);
+    expect(find.textContaining("LifeOS'a ait değil"), findsOneWidget);
+    expect(find.text('Yeni onay e-postası gönder'), findsOneWidget);
+    expect(find.text('Yeni sıfırlama e-postası gönder'), findsOneWidget);
     expect(find.textContaining('link-refused'), findsNothing);
     expect(find.textContaining('GIZLI'), findsNothing);
     expect(find.byIcon(Icons.arrow_back_ios_new), findsNothing);
