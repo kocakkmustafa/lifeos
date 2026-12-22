@@ -22,6 +22,7 @@ import 'package:lifeos/features/transfer/presentation/transfer_restore_view.dart
 import 'package:lifeos/features/onboarding/recommendation_screen.dart';
 import 'package:lifeos/features/routines/routine_insights_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 import 'package:lifeos/features/trackers/trackers_screen.dart';
@@ -70,9 +71,17 @@ GoRouter buildAppRouter({
 }) => GoRouter(
   initialLocation: nehirEnabled ? '/nehir' : '/home',
   errorBuilder: (context, state) =>
-      _RouteNotFoundScreen(location: state.uri.toString()),
+      // Yalnız yol: sorgu ve parça bir oturum jetonu taşıyabilir.
+      _RouteNotFoundScreen(location: state.uri.path),
   redirect: (context, state) {
     final path = state.uri.path;
+
+    // LIFE-239: işletim sisteminden gelen https bağlantısı TAM adresiyle buraya
+    // düşer. Kendi `/lifeos/auth/...` bağlantımız sorgusuz '/'a gider, yabancı
+    // alan adı ve yol hilesi reddedilir; iki durumda da `token_hash` hedefte,
+    // ekranda ya da günlükte kalmaz. Hive kapısından ÖNCE denetlenir.
+    final linkTarget = authLinkRedirect(state.uri);
+    if (linkTarget != null) return linkTarget;
 
     // 0. If Hive is not yet initialized, skip redirect — BootScreen blocks UI
     if (!HiveService.isInitialized) return null;
@@ -138,6 +147,11 @@ GoRouter buildAppRouter({
     GoRoute(
       path: '/reset-password',
       builder: (_, _) => const ResetPasswordScreen(),
+    ),
+    GoRoute(
+      path: kAuthLinkRefusedPath,
+      builder: (_, _) =>
+          const _RouteNotFoundScreen(location: kAuthLinkRefusedPath),
     ),
     GoRoute(path: '/age-gate', builder: (_, _) => const AgeGateScreen()),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingV2Screen()),

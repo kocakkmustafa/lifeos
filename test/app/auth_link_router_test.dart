@@ -1,0 +1,78 @@
+// LIFE-239 dilim 1: /lifeos/auth/... bağlantıları hata sayfasına düşmez;
+// yabancı alan adı ve yol hileleri uygulama içi bir ekrana ulaşamaz. İşletim
+// sistemi yönlendiriciye TAM adresi (şema + host) verir, bu yüzden ikisi de
+// sınanır.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/app/router.dart';
+import 'package:lifeos/core/auth/auth_link.dart';
+
+Future<RouteMatchList> _coz(WidgetTester t, GoRouter r, String yol) async {
+  await t.pumpWidget(const SizedBox());
+  final ctx = t.element(find.byType(SizedBox));
+  return r.routeInformationParser.parseRouteInformationWithDependencies(
+    RouteInformation(uri: Uri.parse(yol)),
+    ctx,
+  );
+}
+
+void main() {
+  for (final yol in const [
+    '/lifeos/auth/confirm?token_hash=GIZLI&type=signup',
+    'https://links.yulalab.com/lifeos/auth/confirm?token_hash=GIZLI&type=signup',
+    'https://links.yulalab.com/lifeos/auth/confirm?token_hash=GIZLI&type=recovery',
+    'https://LINKS.YULALAB.COM/lifeos/auth/confirm?token_hash=GIZLI&type=signup',
+    'https://links.yulalab.com/lifeos/auth/confirm?token_hash=%FFGIZLI',
+    '/lifeos/auth/bilinmeyen',
+    '/lifeos/auth/confirm',
+  ]) {
+    for (final nehir in [false, true]) {
+      testWidgets('$yol (nehir=$nehir) güvenli hedefe gider', (t) async {
+        final r = buildAppRouter(nehirEnabled: nehir);
+        addTearDown(r.dispose);
+        final m = await _coz(t, r, yol);
+        expect(m.isError, isFalse);
+        expect(m.uri.toString(), nehir ? '/nehir' : '/home');
+      });
+    }
+  }
+
+  for (final url in const [
+    'https://evil.com/lifeos/auth/confirm?token_hash=GIZLI&type=signup',
+    'https://evil.com/lifeos/auth/confirm#access_token=GIZLI',
+    'https://links.yulalab.com./lifeos/auth/confirm?token_hash=GIZLI',
+    'https://links.yulalab.com.evil.com/lifeos/auth/confirm?token_hash=GIZLI',
+    'http://links.yulalab.com/lifeos/auth/confirm?token_hash=GIZLI',
+    'https://links.yulalab.com//lifeos/auth/confirm?token_hash=GIZLI',
+    'https://links.yulalab.com/lifeos/auth/../x?token_hash=GIZLI',
+    'https://links.yulalab.com/lifeos/auth/../../settings?token_hash=GIZLI',
+    'https://links.yulalab.com/lifeos/auth/%2e%2e/%2e%2e/home?token_hash=GIZLI',
+  ]) {
+    testWidgets('$url reddedilir, jeton taşınmaz', (t) async {
+      final r = buildAppRouter();
+      addTearDown(r.dispose);
+      final m = await _coz(t, r, url);
+      // Kayıtlı rota: eşleşme hatası olsaydı go_router gelen adresi (jetonla)
+      // kendi durumunda tutardı.
+      expect(m.isError, isFalse);
+      expect(m.uri.toString(), kAuthLinkRefusedPath);
+    });
+  }
+
+  testWidgets('benzer ama farklı yol hâlâ hata (kapsam sızmaz)', (t) async {
+    final r = buildAppRouter();
+    addTearDown(r.dispose);
+    final m = await _coz(t, r, '/lifeos/authx/confirm');
+    expect(m.isError, isTrue);
+  });
+
+  testWidgets('özel şema dönüşü bugünkü gibi köke gider', (t) async {
+    final r = buildAppRouter();
+    addTearDown(r.dispose);
+    final m = await _coz(t, r, 'io.supabase.lifeos://reset-password');
+    expect(m.isError, isFalse);
+    expect(m.uri.path, '/home');
+  });
+}
