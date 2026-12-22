@@ -833,7 +833,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appLockTitle => 'LifeOS가 잠겨 있습니다';
 
   @override
-  String get appLockSubtitle => '데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.';
+  String get appLockSubtitle => '계속하려면 잠금을 해제하세요.';
 
   @override
   String get appLockUnlock => '잠금 해제';
@@ -1203,19 +1203,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 개인정보 보호';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
-
-  @override
   String get brainSettingsPreparing => '준비 중…';
-
-  @override
-  String get brainSettingsDownloadAi => '브레인 AI 다운로드';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
-
-  @override
-  String get brainModelDownloadConfirmCta => '다운로드';
 
   @override
   String get brainSettingsCycleSection => '🩸 생리 / 주기 기록';
@@ -1295,10 +1283,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기에서 암호화된 브레인 데이터베이스를 열지 못해 임시 메모리에서 실행 중입니다. 이번 실행 중에 작성한 내용은 저장되지 않으며 앱을 닫으면 사라집니다. 일반적으로 앱을 다시 시작하면 해결됩니다.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      '브레인 AI를 아직 다운로드하지 않았습니다. 다운로드하면 하루를 자동으로 정리하고 브레인에 개인적인 질문을 할 수 있습니다. 그전에는 수동으로 입력한 정보에서만 패턴을 찾습니다.';
-
-  @override
   String get brainSettingsModelLabel => '모델';
 
   @override
@@ -1309,12 +1293,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => '불러옴';
-
-  @override
-  String get brainSettingsStatusDownloaded => '다운로드됨';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '다운로드되지 않음';
 
   @override
   String get brainSettingsCapabilitiesLabel => '기능';
@@ -1354,10 +1332,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return '브레인에 지식 셀이 $count개 있습니다.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI 모델을 다운로드하거나 불러오는 중입니다… 첫 모델은 용량이 큽니다(약 2.4GB). Wi-Fi 사용을 권장합니다. 완료되면 상태가 업데이트됩니다.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1551,8 +1525,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainZReportEmptyNote => '처리하려면 먼저 몇 문장으로 하루를 설명하거나 음식 사진을 추가하세요.';
 
   @override
-  String get brainZReportNoMetrics =>
-      '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다. 브레인 AI를 다운로드하면 하루를 자동으로 정리합니다.';
+  String get brainZReportNoMetrics => '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5826,7 +5799,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => '브레인 설정';
 
   @override
-  String get settingsRowBrainSettingsSub => '모델 상태 + 다운로드 + 개인정보 + 브레인 초기화';
+  String get settingsRowBrainSettingsSub => '개인정보 + 브레인 초기화';
 
   @override
   String get settingsRowProgramsTitle => '프로그램';

@@ -861,8 +861,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appLockTitle => 'LifeOS est verrouillé';
 
   @override
-  String get appLockSubtitle =>
-      'Vos données restent chiffrées sur cet appareil. Déverrouillez pour continuer.';
+  String get appLockSubtitle => 'Déverrouillez pour continuer.';
 
   @override
   String get appLockUnlock => 'Déverrouiller';
@@ -1244,19 +1243,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 CONFIDENTIALITÉ';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 ÉTAT DU MODÈLE D’IA';
-
-  @override
   String get brainSettingsPreparing => 'Préparation…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Télécharger l’IA du cerveau';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Télécharger le modèle d’IA ?';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Télécharger';
 
   @override
   String get brainSettingsCycleSection => '🩸 SUIVI DES RÈGLES / DU CYCLE';
@@ -1338,10 +1325,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'La base chiffrée du cerveau n’a pas pu être ouverte sur cet appareil. Le cerveau fonctionne donc en mémoire temporaire : les données de cette session ne sont PAS enregistrées et seront perdues à la fermeture de l’application. Un redémarrage résout généralement le problème.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'Le cerveau IA n’est pas encore téléchargé. Après le téléchargement, il structure automatiquement vos journées et vous pouvez lui poser des questions personnelles. D’ici là, il repère uniquement des tendances dans les informations que vous saisissez manuellement.';
-
-  @override
   String get brainSettingsModelLabel => 'Modèle';
 
   @override
@@ -1352,12 +1335,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Chargé';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Téléchargé';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Non téléchargé';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Fonctionnalités';
@@ -1397,10 +1374,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Votre cerveau contient $count cellules de connaissances.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Téléchargement/chargement du modèle d’IA… Le premier modèle est volumineux (~2,4 Go) : Wi-Fi recommandé. L’état sera actualisé à la fin.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1599,7 +1572,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Aucune mesure n’a encore pu être extraite de ce compte rendu. Une fois téléchargé, votre cerveau IA structurera automatiquement votre journée.';
+      'Aucune mesure n’a encore pu être extraite de ce compte rendu.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -6007,7 +5980,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsRowBrainSettingsSub =>
-      'État du modèle, téléchargement, confidentialité et réinitialisation du cerveau';
+      'Confidentialité et réinitialisation du cerveau';
 
   @override
   String get settingsRowProgramsTitle => 'Programmes';

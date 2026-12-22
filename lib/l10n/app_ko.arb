@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "\"{a}\"이(가) 높은 날의 {days}일 후(n={highDays}): \"{b}\" 평균 {highMean} · 낮은 날의 {days}일 후(n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": 아직 공통 기록일이 부족합니다 — 더 필요한 일수: {days}.",
   "appLockTitle": "LifeOS가 잠겨 있습니다",
-  "appLockSubtitle": "데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.",
+  "appLockSubtitle": "계속하려면 잠금을 해제하세요.",
   "appLockUnlock": "잠금 해제",
   "appLockReason": "데이터를 보려면 LifeOS 잠금을 해제하세요",
   "appLockUnavailable": "앱 잠금을 사용하려면 Face ID, Touch ID, 지문 또는 기기 암호를 설정하세요.",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "브레인 설정",
   "brainSettingsSubtitle": "브레인 이용 가능 여부, 기기 내 저장 공간 및 개인정보 설정을 관리합니다.",
   "brainSettingsPrivacySection": "🔒 개인정보 보호",
-  "brainSettingsAiModelSection": "🧩 AI 모델 상태",
   "brainSettingsPreparing": "준비 중…",
-  "brainSettingsDownloadAi": "브레인 AI 다운로드",
-  "brainModelDownloadConfirmTitle": "AI 모델을 다운로드할까요?",
-  "brainModelDownloadConfirmCta": "다운로드",
   "brainSettingsCycleSection": "🩸 생리 / 주기 기록",
   "brainSettingsCycleDesc": "모든 정보는 이 기기에만 보관됩니다. 켜면 오늘 화면에 주기 카드가 표시되고, 기분·수면과 함께 주기 단계 정보가 분석에 반영됩니다.",
   "brainSettingsOpenCycleTracking": "주기 기록 켜기",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "브레인 AI를 아직 다운로드하지 않았습니다. 다운로드하면 하루를 자동으로 정리하고 브레인에 개인적인 질문을 할 수 있습니다. 그전에는 수동으로 입력한 정보에서만 패턴을 찾습니다.",
   "brainSettingsModelLabel": "모델",
   "brainSettingsTierLabel": "등급",
   "brainSettingsStatusLabel": "상태",
   "brainSettingsStatusLoaded": "불러옴",
-  "brainSettingsStatusDownloaded": "다운로드됨",
-  "brainSettingsStatusNotDownloaded": "다운로드되지 않음",
   "brainSettingsCapabilitiesLabel": "기능",
   "brainTierBasic": "기본(텍스트 전용)",
   "brainTierStandard": "표준(텍스트 + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "AI 모델을 다운로드하거나 불러오는 중입니다… 첫 모델은 용량이 큽니다(약 2.4GB). Wi-Fi 사용을 권장합니다. 완료되면 상태가 업데이트됩니다.",
   "brainSettingsDownloadFailed": "모델을 불러오지 못했습니다. 기기의 여유 메모리를 확인하세요. 새로 다운로드하려면 네트워크 연결, 다운로드 동의 및 확인된 Hugging Face 인증 정보가 필요합니다. 다시 시도할 수 있습니다.",
   "brainSettingsResetDone": "브레인을 초기화했습니다.",
   "brainSettingsResetDialogBody": "브레인의 모든 지식 셀(건강 프로필, 목표, 처리한 일자, 추출된 패턴)이 영구적으로 삭제됩니다.",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 하루 처리",
   "brainZReportProcessing": "브레인이 처리 중입니다…",
   "brainZReportEmptyNote": "처리하려면 먼저 몇 문장으로 하루를 설명하거나 음식 사진을 추가하세요.",
-  "brainZReportNoMetrics": "이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다. 브레인 AI를 다운로드하면 하루를 자동으로 정리합니다.",
+  "brainZReportNoMetrics": "이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다.",
   "brainZReportResultProcessed": "측정값 {count}개를 브레인에 반영했습니다. 이제 오늘 기록이 여러 영역의 패턴에 포함됩니다.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Report(일일)",
   "settingsRowZReportSub": "매일 저녁 음성이나 텍스트로 하루를 브레인에 기록",
   "settingsRowBrainSettingsTitle": "브레인 설정",
-  "settingsRowBrainSettingsSub": "모델 상태 + 다운로드 + 개인정보 + 브레인 초기화",
+  "settingsRowBrainSettingsSub": "개인정보 + 브레인 초기화",
   "settingsRowProgramsTitle": "프로그램",
   "settingsRowProgramsSub": "여러 날에 걸친 프로그램 — 21일 아침 재정비 등",
   "settingsSectionFinance": "재정",

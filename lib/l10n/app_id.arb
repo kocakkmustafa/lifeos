@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "Setelah hari dengan \"{a}\" lebih tinggi (n={highDays}): rata-rata \"{b}\" {days} hari kemudian {highMean} · setelah hari lebih rendah (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": belum cukup hari bersama — masih dibutuhkan: {days}.",
   "appLockTitle": "LifeOS terkunci",
-  "appLockSubtitle": "Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.",
+  "appLockSubtitle": "Buka kunci untuk melanjutkan.",
   "appLockUnlock": "Buka kunci",
   "appLockReason": "Buka kunci LifeOS untuk melihat datamu",
   "appLockUnavailable": "Atur Face ID, Touch ID, sidik jari, atau kode sandi perangkat untuk memakai kunci aplikasi.",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "Pengaturan Otak",
   "brainSettingsSubtitle": "Kelola ketersediaan Otak, penyimpanan lokal, dan pilihan privasi.",
   "brainSettingsPrivacySection": "🔒 PRIVASI",
-  "brainSettingsAiModelSection": "🧩 STATUS MODEL AI",
   "brainSettingsPreparing": "Menyiapkan…",
-  "brainSettingsDownloadAi": "Unduh AI Otak",
-  "brainModelDownloadConfirmTitle": "Unduh model AI?",
-  "brainModelDownloadConfirmCta": "Unduh",
   "brainSettingsCycleSection": "🩸 PELACAKAN MENSTRUASI / SIKLUS",
   "brainSettingsCycleDesc": "Seluruhnya tetap di perangkat Anda. Jika diaktifkan, kartu siklus muncul di layar Hari Ini; informasi fase melengkapi wawasan Anda bersama suasana hati/tidur.",
   "brainSettingsOpenCycleTracking": "Aktifkan pelacakan siklus",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "AI Otak belum diunduh. Setelah diunduh, AI menyusun hari-hari Anda secara otomatis dan Anda dapat mengajukan pertanyaan pribadi kepada Otak. Sampai saat itu, Otak hanya menemukan pola dari informasi yang Anda masukkan secara manual.",
   "brainSettingsModelLabel": "Model",
   "brainSettingsTierLabel": "Tingkat",
   "brainSettingsStatusLabel": "Status",
   "brainSettingsStatusLoaded": "Dimuat",
-  "brainSettingsStatusDownloaded": "Diunduh",
-  "brainSettingsStatusNotDownloaded": "Belum diunduh",
   "brainSettingsCapabilitiesLabel": "Kemampuan",
   "brainTierBasic": "Dasar (hanya teks)",
   "brainTierStandard": "Standar (teks + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "Mengunduh/memuat model AI… Model pertama berukuran besar (~2,4GB) — Wi-Fi disarankan. Status akan diperbarui setelah selesai.",
   "brainSettingsDownloadFailed": "Tidak dapat memuat model. Periksa memori perangkat yang tersedia. Unduhan baru memerlukan koneksi jaringan, persetujuan pengunduhan, dan kredensial Hugging Face yang terverifikasi. Anda dapat mencoba lagi.",
   "brainSettingsResetDone": "Otak Anda telah direset.",
   "brainSettingsResetDialogBody": "SEMUA sel pengetahuan di otak Anda (profil kesehatan, target, hari yang diproses, pola yang diekstrak) akan dihapus secara permanen.",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 PROSES HARI INI",
   "brainZReportProcessing": "Otak sedang memproses…",
   "brainZReportEmptyNote": "Untuk memproses, ceritakan hari Anda dalam beberapa kalimat atau tambahkan foto makanan terlebih dahulu.",
-  "brainZReportNoMetrics": "Belum ada hal terukur yang dapat diekstrak dari laporan ini. Setelah AI Otak diunduh, AI menyusun hari Anda secara otomatis.",
+  "brainZReportNoMetrics": "Belum ada hal terukur yang dapat diekstrak dari laporan ini.",
   "brainZReportResultProcessed": "{count} pengukuran diproses ke dalam Otak. Hari Anda kini menjadi bagian dari pola lintas bidang Anda.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Report (Harian)",
   "settingsRowZReportSub": "Catat hari Anda ke dalam Otak setiap malam melalui suara atau teks",
   "settingsRowBrainSettingsTitle": "Pengaturan Otak",
-  "settingsRowBrainSettingsSub": "Status model + unduh + privasi + reset Otak",
+  "settingsRowBrainSettingsSub": "Privasi + reset Otak",
   "settingsRowProgramsTitle": "Program",
   "settingsRowProgramsSub": "Program beberapa hari — reset pagi 21 hari, dan lainnya.",
   "settingsSectionFinance": "KEUANGAN",

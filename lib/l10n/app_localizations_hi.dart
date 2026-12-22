@@ -858,8 +858,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appLockTitle => 'LifeOS लॉक है';
 
   @override
-  String get appLockSubtitle =>
-      'आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।';
+  String get appLockSubtitle => 'जारी रखने के लिए अनलॉक करें।';
 
   @override
   String get appLockUnlock => 'अनलॉक करें';
@@ -1238,19 +1237,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 गोपनीयता';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
-
-  @override
   String get brainSettingsPreparing => 'तैयार हो रहा है…';
-
-  @override
-  String get brainSettingsDownloadAi => 'ब्रेन AI डाउनलोड करें';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI मॉडल डाउनलोड करें?';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'डाउनलोड करें';
 
   @override
   String get brainSettingsCycleSection => '🩸 मासिक धर्म / चक्र ट्रैकिंग';
@@ -1332,10 +1319,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस डिवाइस पर एन्क्रिप्टेड ब्रेन डेटाबेस खुल नहीं सका, इसलिए ब्रेन अस्थायी मेमोरी में चल रहा है: इस सत्र में लिखी गई कोई भी जानकारी सहेजी नहीं जाती और ऐप बंद करने पर मिट जाएगी। आम तौर पर ऐप फिर शुरू करने से यह ठीक हो जाता है।';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI ब्रेन अभी डाउनलोड नहीं हुआ है। डाउनलोड करने के बाद यह आपके दिनों की जानकारी अपने आप व्यवस्थित करता है और आप ब्रेन से निजी सवाल पूछ सकते हैं। तब तक ब्रेन केवल आपके हाथ से दर्ज की गई जानकारी में पैटर्न ढूँढ़ता है।';
-
-  @override
   String get brainSettingsModelLabel => 'मॉडल';
 
   @override
@@ -1346,12 +1329,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'लोड हो गया';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'डाउनलोड हो गया';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'डाउनलोड नहीं हुआ';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'क्षमताएँ';
@@ -1391,10 +1368,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'आपके ब्रेन में $count जानकारी वाले सेल हैं।';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI मॉडल डाउनलोड/लोड हो रहा है… पहला मॉडल बड़ा है (~2.4GB) — वाई-फ़ाई इस्तेमाल करने की सलाह है। पूरा होने पर स्थिति अपडेट होगी।';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1592,7 +1565,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी। AI ब्रेन डाउनलोड होने पर यह आपके दिन की जानकारी अपने आप व्यवस्थित करता है।';
+      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी।';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5963,8 +5936,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'ब्रेन सेटिंग';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट';
+  String get settingsRowBrainSettingsSub => 'गोपनीयता + ब्रेन रीसेट';
 
   @override
   String get settingsRowProgramsTitle => 'कार्यक्रम';

@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "「{a}」が高い日の{days}日後（n={highDays}）：「{b}」の平均 {highMean} ・低い日の{days}日後（n={lowDays}）：{lowMean}。",
   "brainInsightPendingNote": "「{a}」×「{b}」：共通の日がまだ足りません — あと必要な日数：{days}。",
   "appLockTitle": "LifeOS はロックされています",
-  "appLockSubtitle": "データはこのデバイス上で暗号化されたままです。続けるにはロックを解除してください。",
+  "appLockSubtitle": "続けるにはロックを解除してください。",
   "appLockUnlock": "ロックを解除",
   "appLockReason": "データを表示するには LifeOS のロックを解除してください",
   "appLockUnavailable": "アプリロックを使うには、Face ID、Touch ID、指紋、またはデバイスのパスコードを設定してください。",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "Brainの設定",
   "brainSettingsSubtitle": "Brainの利用状況、端末内保存、プライバシー設定を管理します。",
   "brainSettingsPrivacySection": "🔒 プライバシー",
-  "brainSettingsAiModelSection": "🧩 AIモデルの状態",
   "brainSettingsPreparing": "準備中…",
-  "brainSettingsDownloadAi": "Brain AIをダウンロード",
-  "brainModelDownloadConfirmTitle": "AIモデルをダウンロードしますか？",
-  "brainModelDownloadConfirmCta": "ダウンロード",
   "brainSettingsCycleSection": "🩸 月経・周期の記録",
   "brainSettingsCycleDesc": "すべてこの端末内に保存されます。有効にすると「今日」画面に周期カードが表示され、気分や睡眠とあわせて周期の段階が分析に使われます。",
   "brainSettingsOpenCycleTracking": "周期の記録を有効にする",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "AI Brainはまだダウンロードされていません。ダウンロードすると、一日の内容を自動で整理したり、自分についてBrainに質問したりできます。それまでは、手動入力した情報からパターンを探します。",
   "brainSettingsModelLabel": "モデル",
   "brainSettingsTierLabel": "プラン",
   "brainSettingsStatusLabel": "状態",
   "brainSettingsStatusLoaded": "読み込み済み",
-  "brainSettingsStatusDownloaded": "ダウンロード済み",
-  "brainSettingsStatusNotDownloaded": "未ダウンロード",
   "brainSettingsCapabilitiesLabel": "機能",
   "brainTierBasic": "基本（テキストのみ）",
   "brainTierStandard": "標準（テキスト＋RAG）",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "AIモデルをダウンロード・読み込み中です。最初のモデルは約2.4GBあるため、Wi-Fiをおすすめします。完了すると状態が更新されます。",
   "brainSettingsDownloadFailed": "モデルを読み込めませんでした。端末の空きメモリを確認してください。新規ダウンロードにはネットワーク接続、ダウンロードへの同意、検証済みのHugging Face認証情報が必要です。再試行できます。",
   "brainSettingsResetDone": "Brainをリセットしました。",
   "brainSettingsResetDialogBody": "Brain内のすべての知識セル（健康プロフィール、目標、処理済みの日々、抽出したパターン）を完全に削除します。",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 一日を処理",
   "brainZReportProcessing": "Brainが処理しています…",
   "brainZReportEmptyNote": "処理するには、まず一日の内容を数文で入力するか、食事の写真を追加してください。",
-  "brainZReportNoMetrics": "このレポートから測定可能な情報をまだ抽出できませんでした。AI Brainをダウンロードすると、一日の内容を自動で整理します。",
+  "brainZReportNoMetrics": "このレポートから測定可能な情報をまだ抽出できませんでした。",
   "brainZReportResultProcessed": "{count}件の測定値をBrainに取り込みました。この日のデータが分野をまたぐパターンに反映されます。",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Report（毎日）",
   "settingsRowZReportSub": "毎晩、音声やテキストで一日の内容をBrainに記録",
   "settingsRowBrainSettingsTitle": "Brainの設定",
-  "settingsRowBrainSettingsSub": "モデルの状態、ダウンロード、プライバシー、Brainのリセット",
+  "settingsRowBrainSettingsSub": "プライバシー、Brainのリセット",
   "settingsRowProgramsTitle": "プログラム",
   "settingsRowProgramsSub": "複数日にわたるプログラム — 21日間の朝のリセットなど",
   "settingsSectionFinance": "家計",

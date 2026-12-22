@@ -1480,7 +1480,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your data stays encrypted on this device. Unlock to continue.'**
+  /// **'Unlock to continue.'**
   String get appLockSubtitle;
 
   /// No description provided for @appLockUnlock.
@@ -2143,35 +2143,11 @@ abstract class AppLocalizations {
   /// **'🔒 PRIVACY'**
   String get brainSettingsPrivacySection;
 
-  /// No description provided for @brainSettingsAiModelSection.
-  ///
-  /// In en, this message translates to:
-  /// **'🧩 AI MODEL STATUS'**
-  String get brainSettingsAiModelSection;
-
   /// No description provided for @brainSettingsPreparing.
   ///
   /// In en, this message translates to:
   /// **'Preparing…'**
   String get brainSettingsPreparing;
-
-  /// No description provided for @brainSettingsDownloadAi.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Brain AI'**
-  String get brainSettingsDownloadAi;
-
-  /// No description provided for @brainModelDownloadConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Download the AI model?'**
-  String get brainModelDownloadConfirmTitle;
-
-  /// No description provided for @brainModelDownloadConfirmCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get brainModelDownloadConfirmCta;
 
   /// No description provided for @brainSettingsCycleSection.
   ///
@@ -2311,12 +2287,6 @@ abstract class AppLocalizations {
   /// **'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.'**
   String get brainStorageFallbackWarning;
 
-  /// No description provided for @brainSettingsModelNotDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'The AI brain isn\'t downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.'**
-  String get brainSettingsModelNotDownloaded;
-
   /// No description provided for @brainSettingsModelLabel.
   ///
   /// In en, this message translates to:
@@ -2340,18 +2310,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loaded'**
   String get brainSettingsStatusLoaded;
-
-  /// No description provided for @brainSettingsStatusDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloaded'**
-  String get brainSettingsStatusDownloaded;
-
-  /// No description provided for @brainSettingsStatusNotDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Not downloaded'**
-  String get brainSettingsStatusNotDownloaded;
 
   /// No description provided for @brainSettingsCapabilitiesLabel.
   ///
@@ -2424,12 +2382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your brain has {count} knowledge cells.'**
   String brainSettingsCellCount(Object count);
-
-  /// No description provided for @brainSettingsDownloadSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.'**
-  String get brainSettingsDownloadSnack;
 
   /// No description provided for @brainSettingsDownloadFailed.
   ///
@@ -2776,7 +2728,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportNoMetrics.
   ///
   /// In en, this message translates to:
-  /// **'Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.'**
+  /// **'Nothing measurable could be extracted from this report yet.'**
   String get brainZReportNoMetrics;
 
   /// No description provided for @brainZReportResultProcessed.
@@ -10844,7 +10796,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowBrainSettingsSub.
   ///
   /// In en, this message translates to:
-  /// **'Model status + download + privacy + reset the brain'**
+  /// **'Privacy + reset the brain'**
   String get settingsRowBrainSettingsSub;
 
   /// No description provided for @settingsRowProgramsTitle.

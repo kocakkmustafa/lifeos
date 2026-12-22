@@ -852,8 +852,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockTitle => 'LifeOS مقفل';
 
   @override
-  String get appLockSubtitle =>
-      'تبقى بياناتك مشفّرة على هذا الجهاز. افتح القفل للمتابعة.';
+  String get appLockSubtitle => 'افتح القفل للمتابعة.';
 
   @override
   String get appLockUnlock => 'فتح القفل';
@@ -1228,20 +1227,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 الخصوصية';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 حالة نموذج الذكاء الاصطناعي';
-
-  @override
   String get brainSettingsPreparing => 'جارٍ التحضير…';
-
-  @override
-  String get brainSettingsDownloadAi => 'تنزيل ذكاء العقل الاصطناعي';
-
-  @override
-  String get brainModelDownloadConfirmTitle =>
-      'هل تريد تنزيل نموذج الذكاء الاصطناعي؟';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'تنزيل';
 
   @override
   String get brainSettingsCycleSection => '🩸 تتبّع الحيض / الدورة';
@@ -1322,10 +1308,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح قاعدة بيانات العقل المشفّرة على هذا الجهاز؛ لذلك يعمل العقل في ذاكرة مؤقتة: كل ما يُكتب خلال هذه الجلسة لن يُحفَظ وسيُفقَد عند إغلاق التطبيق. غالبًا ما تحل إعادة تشغيل التطبيق المشكلة.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'لم يُنزَّل عقل الذكاء الاصطناعي بعد. بعد تنزيله، ينظّم أيامك تلقائيًا ويمكنك طرح أسئلة شخصية عليه. وحتى ذلك الحين، يستخرج العقل الأنماط من المعلومات التي تدخلها يدويًا فقط.';
-
-  @override
   String get brainSettingsModelLabel => 'النموذج';
 
   @override
@@ -1336,12 +1318,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'محمّل في الذاكرة';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'تم تنزيله';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'لم يُنزَّل';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'القدرات';
@@ -1381,10 +1357,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'عدد خلايا المعرفة في عقلك: $count.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'جارٍ تنزيل/تحميل نموذج الذكاء الاصطناعي… النموذج الأول كبير (نحو 2.4 غيغابايت) — يُنصح باستخدام Wi-Fi. تتحدّث الحالة عند اكتماله.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1582,7 +1554,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد. بعد تنزيل عقل الذكاء الاصطناعي، ينظّم يومك تلقائيًا.';
+      'لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5936,8 +5908,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'إعدادات العقل';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'حالة النموذج وتنزيله والخصوصية وإعادة ضبط العقل';
+  String get settingsRowBrainSettingsSub => 'الخصوصية وإعادة ضبط العقل';
 
   @override
   String get settingsRowProgramsTitle => 'البرامج';

@@ -507,7 +507,7 @@
     }
   },
   "appLockTitle": "LifeOS is locked",
-  "appLockSubtitle": "Your data stays encrypted on this device. Unlock to continue.",
+  "appLockSubtitle": "Unlock to continue.",
   "appLockUnlock": "Unlock",
   "appLockReason": "Unlock LifeOS to see your data",
   "appLockUnavailable": "Set up Face ID, Touch ID, fingerprint or a device passcode to use App lock.",
@@ -672,11 +672,7 @@
   "brainSettingsTopBar": "Brain Settings",
   "brainSettingsSubtitle": "Manage Brain availability, local storage and privacy choices.",
   "brainSettingsPrivacySection": "🔒 PRIVACY",
-  "brainSettingsAiModelSection": "🧩 AI MODEL STATUS",
   "brainSettingsPreparing": "Preparing…",
-  "brainSettingsDownloadAi": "Download Brain AI",
-  "brainModelDownloadConfirmTitle": "Download the AI model?",
-  "brainModelDownloadConfirmCta": "Download",
   "brainSettingsCycleSection": "🩸 PERIOD / CYCLE TRACKING",
   "brainSettingsCycleDesc": "Stays entirely on your device. If you turn it on, a cycle card appears on the Today screen; phase info joins your insights alongside mood/sleep.",
   "brainSettingsOpenCycleTracking": "Turn on cycle tracking",
@@ -708,13 +704,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "The AI brain isn't downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.",
   "brainSettingsModelLabel": "Model",
   "brainSettingsTierLabel": "Tier",
   "brainSettingsStatusLabel": "Status",
   "brainSettingsStatusLoaded": "Loaded",
-  "brainSettingsStatusDownloaded": "Downloaded",
-  "brainSettingsStatusNotDownloaded": "Not downloaded",
   "brainSettingsCapabilitiesLabel": "Capabilities",
   "brainTierBasic": "Basic (text only)",
   "brainTierStandard": "Standard (text + RAG)",
@@ -732,7 +725,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it's done.",
   "brainSettingsDownloadFailed": "Couldn't load the model. Check available device memory. New downloads need a network connection, download consent, and a verified Hugging Face credential. You can try again.",
   "brainSettingsResetDone": "Your brain has been reset.",
   "brainSettingsResetDialogBody": "ALL knowledge cells in your brain (health profile, goals, processed days, extracted patterns) will be permanently deleted.",
@@ -800,7 +792,7 @@
   "brainZReportProcessSection": "📝 PROCESS THE DAY",
   "brainZReportProcessing": "Brain is processing…",
   "brainZReportEmptyNote": "To process, first describe your day in a few sentences or add a food photo.",
-  "brainZReportNoMetrics": "Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.",
+  "brainZReportNoMetrics": "Nothing measurable could be extracted from this report yet.",
   "brainZReportResultProcessed": "{count} measurements were processed into the brain. Your day is now part of your cross-domain patterns.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2627,7 +2619,7 @@
   "settingsRowZReportTitle": "Z-Report (Daily)",
   "settingsRowZReportSub": "Log your day into the brain each evening by voice or text",
   "settingsRowBrainSettingsTitle": "Brain Settings",
-  "settingsRowBrainSettingsSub": "Model status + download + privacy + reset the brain",
+  "settingsRowBrainSettingsSub": "Privacy + reset the brain",
   "settingsRowProgramsTitle": "Programs",
   "settingsRowProgramsSub": "Multi-day programs — 21-day morning reset, etc.",
   "settingsSectionFinance": "FINANCE",

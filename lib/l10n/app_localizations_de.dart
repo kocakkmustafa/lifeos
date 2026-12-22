@@ -862,8 +862,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appLockTitle => 'LifeOS ist gesperrt';
 
   @override
-  String get appLockSubtitle =>
-      'Deine Daten bleiben verschlüsselt auf diesem Gerät. Entsperre, um fortzufahren.';
+  String get appLockSubtitle => 'Entsperre, um fortzufahren.';
 
   @override
   String get appLockUnlock => 'Entsperren';
@@ -1246,19 +1245,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 DATENSCHUTZ';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS DES KI-MODELLS';
-
-  @override
   String get brainSettingsPreparing => 'Wird vorbereitet…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Brain-KI herunterladen';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'KI-Modell herunterladen?';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Herunterladen';
 
   @override
   String get brainSettingsCycleSection => '🩸 PERIODEN- / ZYKLUSERFASSUNG';
@@ -1340,10 +1327,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die verschlüsselte Brain-Datenbank konnte auf diesem Gerät nicht geöffnet werden. Brain läuft deshalb im temporären Arbeitsspeicher: Alles, was du in dieser Sitzung schreibst, wird NICHT gespeichert und geht beim Schließen der App verloren. Ein Neustart der App behebt dies meistens.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'Das KI-Brain wurde noch nicht heruntergeladen. Nach dem Download strukturiert es deine Tage automatisch, und du kannst Brain persönliche Fragen stellen. Bis dahin findet Brain nur Muster in den Informationen, die du manuell eingibst.';
-
-  @override
   String get brainSettingsModelLabel => 'Modell';
 
   @override
@@ -1354,12 +1337,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Geladen';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Heruntergeladen';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Nicht heruntergeladen';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Funktionen';
@@ -1399,10 +1376,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Dein Brain hat $count Wissenszellen.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'KI-Modell wird heruntergeladen/geladen… Das erste Modell ist groß (~2,4GB) — WLAN empfohlen. Der Status wird nach Abschluss aktualisiert.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1602,7 +1575,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Aus diesem Bericht ließ sich noch nichts Messbares entnehmen. Nach dem Download deines KI-Brains wird dein Tag automatisch strukturiert.';
+      'Aus diesem Bericht ließ sich noch nichts Messbares entnehmen.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5992,7 +5965,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowBrainSettingsSub =>
-      'Modellstatus, Download, Datenschutz und Brain zurücksetzen';
+      'Datenschutz und Brain zurücksetzen';
 
   @override
   String get settingsRowProgramsTitle => 'Programme';

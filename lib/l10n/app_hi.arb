@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "\"{a}\" ज़्यादा वाले दिनों के बाद (n={highDays}): {days} दिन बाद \"{b}\" का औसत {highMean} · कम वाले दिनों के बाद (n={lowDays}): {lowMean}।",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": अभी पर्याप्त साझा दिन नहीं — और चाहिए: {days}।",
   "appLockTitle": "LifeOS लॉक है",
-  "appLockSubtitle": "आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।",
+  "appLockSubtitle": "जारी रखने के लिए अनलॉक करें।",
   "appLockUnlock": "अनलॉक करें",
   "appLockReason": "अपना डेटा देखने के लिए LifeOS अनलॉक करें",
   "appLockUnavailable": "ऐप लॉक इस्तेमाल करने के लिए Face ID, Touch ID, फ़िंगरप्रिंट या डिवाइस पासकोड सेट करें।",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "ब्रेन सेटिंग",
   "brainSettingsSubtitle": "ब्रेन की उपलब्धता, स्थानीय स्टोरेज और गोपनीयता के विकल्प सँभालें।",
   "brainSettingsPrivacySection": "🔒 गोपनीयता",
-  "brainSettingsAiModelSection": "🧩 AI मॉडल की स्थिति",
   "brainSettingsPreparing": "तैयार हो रहा है…",
-  "brainSettingsDownloadAi": "ब्रेन AI डाउनलोड करें",
-  "brainModelDownloadConfirmTitle": "AI मॉडल डाउनलोड करें?",
-  "brainModelDownloadConfirmCta": "डाउनलोड करें",
   "brainSettingsCycleSection": "🩸 मासिक धर्म / चक्र ट्रैकिंग",
   "brainSettingsCycleDesc": "यह पूरी तरह आपके डिवाइस पर रहता है। इसे चालू करने पर आज की स्क्रीन पर चक्र कार्ड दिखेगा; चक्र के चरण की जानकारी मनोदशा और नींद के साथ आपके विश्लेषण में शामिल होगी।",
   "brainSettingsOpenCycleTracking": "चक्र ट्रैकिंग चालू करें",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "AI ब्रेन अभी डाउनलोड नहीं हुआ है। डाउनलोड करने के बाद यह आपके दिनों की जानकारी अपने आप व्यवस्थित करता है और आप ब्रेन से निजी सवाल पूछ सकते हैं। तब तक ब्रेन केवल आपके हाथ से दर्ज की गई जानकारी में पैटर्न ढूँढ़ता है।",
   "brainSettingsModelLabel": "मॉडल",
   "brainSettingsTierLabel": "स्तर",
   "brainSettingsStatusLabel": "स्थिति",
   "brainSettingsStatusLoaded": "लोड हो गया",
-  "brainSettingsStatusDownloaded": "डाउनलोड हो गया",
-  "brainSettingsStatusNotDownloaded": "डाउनलोड नहीं हुआ",
   "brainSettingsCapabilitiesLabel": "क्षमताएँ",
   "brainTierBasic": "बेसिक (केवल पाठ)",
   "brainTierStandard": "स्टैंडर्ड (पाठ + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "AI मॉडल डाउनलोड/लोड हो रहा है… पहला मॉडल बड़ा है (~2.4GB) — वाई-फ़ाई इस्तेमाल करने की सलाह है। पूरा होने पर स्थिति अपडेट होगी।",
   "brainSettingsDownloadFailed": "मॉडल लोड नहीं हो सका। डिवाइस में उपलब्ध मेमोरी जाँचें। नए डाउनलोड के लिए नेटवर्क कनेक्शन, डाउनलोड की सहमति और सत्यापित Hugging Face क्रेडेंशियल चाहिए। आप फिर कोशिश कर सकते हैं।",
   "brainSettingsResetDone": "आपका ब्रेन रीसेट हो गया है।",
   "brainSettingsResetDialogBody": "आपके ब्रेन के सभी जानकारी वाले सेल (स्वास्थ्य प्रोफ़ाइल, लक्ष्य, प्रोसेस किए गए दिन, निकाले गए पैटर्न) हमेशा के लिए मिटा दिए जाएँगे।",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 दिन को प्रोसेस करें",
   "brainZReportProcessing": "ब्रेन प्रोसेस कर रहा है…",
   "brainZReportEmptyNote": "प्रोसेस करने के लिए पहले अपने दिन के बारे में कुछ वाक्य लिखें या खाने की तस्वीर जोड़ें।",
-  "brainZReportNoMetrics": "इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी। AI ब्रेन डाउनलोड होने पर यह आपके दिन की जानकारी अपने आप व्यवस्थित करता है।",
+  "brainZReportNoMetrics": "इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी।",
   "brainZReportResultProcessed": "{count} माप ब्रेन में प्रोसेस किए गए। आपका दिन अब अलग-अलग क्षेत्रों के पैटर्न का हिस्सा है।",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2299,7 +2291,7 @@
   "settingsRowZReportTitle": "Z-Report (दैनिक)",
   "settingsRowZReportSub": "हर शाम आवाज़ या पाठ से अपना दिन ब्रेन में दर्ज करें",
   "settingsRowBrainSettingsTitle": "ब्रेन सेटिंग",
-  "settingsRowBrainSettingsSub": "मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट",
+  "settingsRowBrainSettingsSub": "गोपनीयता + ब्रेन रीसेट",
   "settingsRowProgramsTitle": "कार्यक्रम",
   "settingsRowProgramsSub": "कई दिनों के कार्यक्रम — 21 दिनों में सुबह की नई शुरुआत आदि।",
   "settingsSectionFinance": "वित्त",

@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "Après les jours où « {a} » est plus élevé (n={highDays}) : « {b} » {days} jours plus tard en moyenne {highMean} · après les jours plus bas (n={lowDays}) : {lowMean}.",
   "brainInsightPendingNote": "« {a} » × « {b} » : pas encore assez de jours communs — encore nécessaires : {days}.",
   "appLockTitle": "LifeOS est verrouillé",
-  "appLockSubtitle": "Vos données restent chiffrées sur cet appareil. Déverrouillez pour continuer.",
+  "appLockSubtitle": "Déverrouillez pour continuer.",
   "appLockUnlock": "Déverrouiller",
   "appLockReason": "Déverrouillez LifeOS pour voir vos données",
   "appLockUnavailable": "Configurez Face ID, Touch ID, une empreinte ou un code de l’appareil pour utiliser le verrouillage.",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "Réglages du cerveau",
   "brainSettingsSubtitle": "Gérez la disponibilité du cerveau, le stockage local et vos choix de confidentialité.",
   "brainSettingsPrivacySection": "🔒 CONFIDENTIALITÉ",
-  "brainSettingsAiModelSection": "🧩 ÉTAT DU MODÈLE D’IA",
   "brainSettingsPreparing": "Préparation…",
-  "brainSettingsDownloadAi": "Télécharger l’IA du cerveau",
-  "brainModelDownloadConfirmTitle": "Télécharger le modèle d’IA ?",
-  "brainModelDownloadConfirmCta": "Télécharger",
   "brainSettingsCycleSection": "🩸 SUIVI DES RÈGLES / DU CYCLE",
   "brainSettingsCycleDesc": "Ces données restent entièrement sur votre appareil. Si vous l’activez, une carte du cycle apparaît sur l’écran Aujourd’hui ; les informations de phase rejoignent vos observations, avec l’humeur et le sommeil.",
   "brainSettingsOpenCycleTracking": "Activer le suivi du cycle",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "Le cerveau IA n’est pas encore téléchargé. Après le téléchargement, il structure automatiquement vos journées et vous pouvez lui poser des questions personnelles. D’ici là, il repère uniquement des tendances dans les informations que vous saisissez manuellement.",
   "brainSettingsModelLabel": "Modèle",
   "brainSettingsTierLabel": "Niveau",
   "brainSettingsStatusLabel": "État",
   "brainSettingsStatusLoaded": "Chargé",
-  "brainSettingsStatusDownloaded": "Téléchargé",
-  "brainSettingsStatusNotDownloaded": "Non téléchargé",
   "brainSettingsCapabilitiesLabel": "Fonctionnalités",
   "brainTierBasic": "Basique (texte seul)",
   "brainTierStandard": "Standard (texte + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "Téléchargement/chargement du modèle d’IA… Le premier modèle est volumineux (~2,4 Go) : Wi-Fi recommandé. L’état sera actualisé à la fin.",
   "brainSettingsDownloadFailed": "Impossible de charger le modèle. Vérifiez la mémoire disponible sur l’appareil. Un nouveau téléchargement nécessite une connexion réseau, votre accord et des identifiants Hugging Face vérifiés. Vous pouvez réessayer.",
   "brainSettingsResetDone": "Votre cerveau a été réinitialisé.",
   "brainSettingsResetDialogBody": "TOUTES les cellules de connaissances du cerveau (profil de santé, objectifs, journées traitées et tendances extraites) seront définitivement supprimées.",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 TRAITER LA JOURNÉE",
   "brainZReportProcessing": "Le cerveau traite les données…",
   "brainZReportEmptyNote": "Pour commencer, décrivez votre journée en quelques phrases ou ajoutez une photo de repas.",
-  "brainZReportNoMetrics": "Aucune mesure n’a encore pu être extraite de ce compte rendu. Une fois téléchargé, votre cerveau IA structurera automatiquement votre journée.",
+  "brainZReportNoMetrics": "Aucune mesure n’a encore pu être extraite de ce compte rendu.",
   "brainZReportResultProcessed": "{count} mesures ont été intégrées au cerveau. Votre journée contribue désormais à vos tendances croisées.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Report (quotidien)",
   "settingsRowZReportSub": "Racontez chaque soir votre journée au cerveau, à l’oral ou à l’écrit",
   "settingsRowBrainSettingsTitle": "Réglages du cerveau",
-  "settingsRowBrainSettingsSub": "État du modèle, téléchargement, confidentialité et réinitialisation du cerveau",
+  "settingsRowBrainSettingsSub": "Confidentialité et réinitialisation du cerveau",
   "settingsRowProgramsTitle": "Programmes",
   "settingsRowProgramsSub": "Programmes sur plusieurs jours — nouveau départ matinal en 21 jours, etc.",
   "settingsSectionFinance": "FINANCES",

@@ -832,7 +832,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockTitle => 'LifeOS はロックされています';
 
   @override
-  String get appLockSubtitle => 'データはこのデバイス上で暗号化されたままです。続けるにはロックを解除してください。';
+  String get appLockSubtitle => '続けるにはロックを解除してください。';
 
   @override
   String get appLockUnlock => 'ロックを解除';
@@ -1200,19 +1200,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 プライバシー';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AIモデルの状態';
-
-  @override
   String get brainSettingsPreparing => '準備中…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Brain AIをダウンロード';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AIモデルをダウンロードしますか？';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'ダウンロード';
 
   @override
   String get brainSettingsCycleSection => '🩸 月経・周期の記録';
@@ -1292,10 +1280,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'この端末で暗号化されたBrainデータベースを開けなかったため、一時メモリで動作しています。このセッションで書き込んだ内容は保存されず、アプリを閉じると失われます。通常はアプリの再起動で解消します。';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI Brainはまだダウンロードされていません。ダウンロードすると、一日の内容を自動で整理したり、自分についてBrainに質問したりできます。それまでは、手動入力した情報からパターンを探します。';
-
-  @override
   String get brainSettingsModelLabel => 'モデル';
 
   @override
@@ -1306,12 +1290,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => '読み込み済み';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'ダウンロード済み';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '未ダウンロード';
 
   @override
   String get brainSettingsCapabilitiesLabel => '機能';
@@ -1351,10 +1329,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Brainには$count個の知識セルがあります。';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AIモデルをダウンロード・読み込み中です。最初のモデルは約2.4GBあるため、Wi-Fiをおすすめします。完了すると状態が更新されます。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1548,8 +1522,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainZReportEmptyNote => '処理するには、まず一日の内容を数文で入力するか、食事の写真を追加してください。';
 
   @override
-  String get brainZReportNoMetrics =>
-      'このレポートから測定可能な情報をまだ抽出できませんでした。AI Brainをダウンロードすると、一日の内容を自動で整理します。';
+  String get brainZReportNoMetrics => 'このレポートから測定可能な情報をまだ抽出できませんでした。';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5818,7 +5791,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Brainの設定';
 
   @override
-  String get settingsRowBrainSettingsSub => 'モデルの状態、ダウンロード、プライバシー、Brainのリセット';
+  String get settingsRowBrainSettingsSub => 'プライバシー、Brainのリセット';
 
   @override
   String get settingsRowProgramsTitle => 'プログラム';

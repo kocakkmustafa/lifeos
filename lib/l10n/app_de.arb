@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "Nach Tagen mit höherem „{a}“ (n={highDays}): „{b}“ {days} Tage später im Schnitt {highMean} · nach niedrigeren Tagen (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "„{a}“ × „{b}“: noch nicht genug gemeinsame Tage — noch benötigt: {days}.",
   "appLockTitle": "LifeOS ist gesperrt",
-  "appLockSubtitle": "Deine Daten bleiben verschlüsselt auf diesem Gerät. Entsperre, um fortzufahren.",
+  "appLockSubtitle": "Entsperre, um fortzufahren.",
   "appLockUnlock": "Entsperren",
   "appLockReason": "Entsperre LifeOS, um deine Daten zu sehen",
   "appLockUnavailable": "Richte Face ID, Touch ID, Fingerabdruck oder einen Gerätecode ein, um die App-Sperre zu nutzen.",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "Brain-Einstellungen",
   "brainSettingsSubtitle": "Verfügbarkeit von Brain, lokalen Speicher und Datenschutzoptionen verwalten.",
   "brainSettingsPrivacySection": "🔒 DATENSCHUTZ",
-  "brainSettingsAiModelSection": "🧩 STATUS DES KI-MODELLS",
   "brainSettingsPreparing": "Wird vorbereitet…",
-  "brainSettingsDownloadAi": "Brain-KI herunterladen",
-  "brainModelDownloadConfirmTitle": "KI-Modell herunterladen?",
-  "brainModelDownloadConfirmCta": "Herunterladen",
   "brainSettingsCycleSection": "🩸 PERIODEN- / ZYKLUSERFASSUNG",
   "brainSettingsCycleDesc": "Bleibt vollständig auf deinem Gerät. Wenn du die Funktion aktivierst, erscheint eine Zykluskarte unter Heute; Phaseninformationen ergänzen deine Erkenntnisse neben Stimmung und Schlaf.",
   "brainSettingsOpenCycleTracking": "Zykluserfassung aktivieren",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "Das KI-Brain wurde noch nicht heruntergeladen. Nach dem Download strukturiert es deine Tage automatisch, und du kannst Brain persönliche Fragen stellen. Bis dahin findet Brain nur Muster in den Informationen, die du manuell eingibst.",
   "brainSettingsModelLabel": "Modell",
   "brainSettingsTierLabel": "Stufe",
   "brainSettingsStatusLabel": "Status",
   "brainSettingsStatusLoaded": "Geladen",
-  "brainSettingsStatusDownloaded": "Heruntergeladen",
-  "brainSettingsStatusNotDownloaded": "Nicht heruntergeladen",
   "brainSettingsCapabilitiesLabel": "Funktionen",
   "brainTierBasic": "Basis (nur Text)",
   "brainTierStandard": "Standard (Text + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "KI-Modell wird heruntergeladen/geladen… Das erste Modell ist groß (~2,4GB) — WLAN empfohlen. Der Status wird nach Abschluss aktualisiert.",
   "brainSettingsDownloadFailed": "Das Modell konnte nicht geladen werden. Prüfe den verfügbaren Gerätespeicher. Neue Downloads benötigen eine Netzwerkverbindung, deine Download-Zustimmung und verifizierte Zugangsdaten für Hugging Face. Du kannst es erneut versuchen.",
   "brainSettingsResetDone": "Dein Brain wurde zurückgesetzt.",
   "brainSettingsResetDialogBody": "ALLE Wissenszellen in deinem Brain (Gesundheitsprofil, Ziele, verarbeitete Tage, erkannte Muster) werden dauerhaft gelöscht.",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 TAG VERARBEITEN",
   "brainZReportProcessing": "Brain verarbeitet…",
   "brainZReportEmptyNote": "Beschreibe zuerst deinen Tag in wenigen Sätzen oder füge ein Essensfoto hinzu.",
-  "brainZReportNoMetrics": "Aus diesem Bericht ließ sich noch nichts Messbares entnehmen. Nach dem Download deines KI-Brains wird dein Tag automatisch strukturiert.",
+  "brainZReportNoMetrics": "Aus diesem Bericht ließ sich noch nichts Messbares entnehmen.",
   "brainZReportResultProcessed": "{count} Messwerte wurden in Brain verarbeitet. Dein Tag ist jetzt Teil deiner bereichsübergreifenden Muster.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Bericht (täglich)",
   "settingsRowZReportSub": "Erfasse deinen Tag jeden Abend per Sprache oder Text für Brain",
   "settingsRowBrainSettingsTitle": "Brain-Einstellungen",
-  "settingsRowBrainSettingsSub": "Modellstatus, Download, Datenschutz und Brain zurücksetzen",
+  "settingsRowBrainSettingsSub": "Datenschutz und Brain zurücksetzen",
   "settingsRowProgramsTitle": "Programme",
   "settingsRowProgramsSub": "Mehrtägige Programme — 21-Tage-Morgenneustart usw.",
   "settingsSectionFinance": "FINANZEN",

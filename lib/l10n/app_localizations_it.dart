@@ -861,8 +861,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get appLockTitle => 'LifeOS è bloccata';
 
   @override
-  String get appLockSubtitle =>
-      'I tuoi dati restano cifrati su questo dispositivo. Sblocca per continuare.';
+  String get appLockSubtitle => 'Sblocca per continuare.';
 
   @override
   String get appLockUnlock => 'Sblocca';
@@ -1244,19 +1243,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVACY';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATO DEL MODELLO IA';
-
-  @override
   String get brainSettingsPreparing => 'Preparazione…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Scarica Brain AI';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Scaricare il modello IA?';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Scarica';
 
   @override
   String get brainSettingsCycleSection => '🩸 MONITORAGGIO DEL CICLO MESTRUALE';
@@ -1339,10 +1326,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile aprire il database crittografato di Brain su questo dispositivo. Brain sta quindi utilizzando memoria temporanea: tutto ciò che viene scritto in questa sessione NON viene salvato e andrà perso alla chiusura dell\'app. Riavviare l\'app di solito risolve il problema.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'Il modello IA di Brain non è ancora stato scaricato. Dopo il download, organizza automaticamente le tue giornate e puoi rivolgergli domande personali. Fino ad allora, Brain trova solo schemi nelle informazioni che inserisci manualmente.';
-
-  @override
   String get brainSettingsModelLabel => 'Modello';
 
   @override
@@ -1353,12 +1336,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Caricato';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Scaricato';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Non scaricato';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Funzionalità';
@@ -1398,10 +1375,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Brain ha $count celle di conoscenza.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Download/caricamento del modello IA… Il primo modello è grande (~2,4GB): si consiglia il Wi-Fi. Lo stato si aggiornerà al termine.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1601,7 +1574,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Non è stato ancora possibile estrarre dati misurabili da questo resoconto. Dopo il download del modello IA, Brain organizzerà automaticamente la tua giornata.';
+      'Non è stato ancora possibile estrarre dati misurabili da questo resoconto.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -6007,8 +5980,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Impostazioni di Brain';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Stato del modello, download, privacy e reimpostazione di Brain';
+  String get settingsRowBrainSettingsSub => 'Privacy e reimpostazione di Brain';
 
   @override
   String get settingsRowProgramsTitle => 'Programmi';

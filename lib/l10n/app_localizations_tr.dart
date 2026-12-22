@@ -857,8 +857,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appLockTitle => 'LifeOS kilitli';
 
   @override
-  String get appLockSubtitle =>
-      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+  String get appLockSubtitle => 'Devam etmek için kilidi aç.';
 
   @override
   String get appLockUnlock => 'Kilidi aç';
@@ -1236,19 +1235,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 GİZLİLİK';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI MODEL DURUMU';
-
-  @override
   String get brainSettingsPreparing => 'Hazırlanıyor…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Beyin AI\'sını indir';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI modeli indirilsin mi?';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'İndir';
 
   @override
   String get brainSettingsCycleSection => '🩸 REGL / DÖNGÜ TAKİBİ';
@@ -1329,10 +1316,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1343,12 +1326,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Yüklü';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'İndirildi';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'İndirilmedi';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Yetenekler';
@@ -1388,10 +1365,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Beyninde $count bilgi hücresi var.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — Wi-Fi önerilir. Tamamlanınca durum güncellenir.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1588,7 +1561,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin indirildiğinde gününü otomatik olarak yapılandırır.';
+      'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5935,8 +5908,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Beyin Ayarları';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Model durumu + indirme + gizlilik + beyni sıfırla';
+  String get settingsRowBrainSettingsSub => 'Gizlilik + beyni sıfırla';
 
   @override
   String get settingsRowProgramsTitle => 'Programlar';

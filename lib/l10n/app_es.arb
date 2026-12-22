@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "Tras días con \"{a}\" más alto (n={highDays}): \"{b}\" {days} días después promedió {highMean} · tras días más bajos (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": aún no hay suficientes días en común — faltan: {days}.",
   "appLockTitle": "LifeOS está bloqueada",
-  "appLockSubtitle": "Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.",
+  "appLockSubtitle": "Desbloquea para continuar.",
   "appLockUnlock": "Desbloquear",
   "appLockReason": "Desbloquea LifeOS para ver tus datos",
   "appLockUnavailable": "Configura Face ID, Touch ID, huella o un código del dispositivo para usar el bloqueo de la app.",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "Configuración del Cerebro",
   "brainSettingsSubtitle": "Administra la disponibilidad del Cerebro, el almacenamiento local y las opciones de privacidad.",
   "brainSettingsPrivacySection": "🔒 PRIVACIDAD",
-  "brainSettingsAiModelSection": "🧩 ESTADO DEL MODELO DE IA",
   "brainSettingsPreparing": "Preparando…",
-  "brainSettingsDownloadAi": "Descargar IA del Cerebro",
-  "brainModelDownloadConfirmTitle": "¿Descargar el modelo de IA?",
-  "brainModelDownloadConfirmCta": "Descargar",
   "brainSettingsCycleSection": "🩸 SEGUIMIENTO DEL PERÍODO / CICLO",
   "brainSettingsCycleDesc": "Se guarda por completo en tu dispositivo. Si lo activas, aparecerá una tarjeta del ciclo en Hoy; la información de las fases se incorporará a tus análisis junto con el ánimo y el sueño.",
   "brainSettingsOpenCycleTracking": "Activar seguimiento del ciclo",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "Aún no descargaste la IA del Cerebro. Cuando la descargues, organizará tus días automáticamente y podrás hacerle preguntas personales. Mientras tanto, el Cerebro solo busca patrones en la información que ingresas manualmente.",
   "brainSettingsModelLabel": "Modelo",
   "brainSettingsTierLabel": "Nivel",
   "brainSettingsStatusLabel": "Estado",
   "brainSettingsStatusLoaded": "Cargado",
-  "brainSettingsStatusDownloaded": "Descargado",
-  "brainSettingsStatusNotDownloaded": "Sin descargar",
   "brainSettingsCapabilitiesLabel": "Funciones",
   "brainTierBasic": "Básico (solo texto)",
   "brainTierStandard": "Estándar (texto + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "Descargando/cargando el modelo de IA… El primer modelo es grande (~2.4GB); se recomienda Wi-Fi. El estado se actualizará al terminar.",
   "brainSettingsDownloadFailed": "No se pudo cargar el modelo. Revisa la memoria disponible del dispositivo. Las descargas nuevas requieren conexión, autorización de descarga y una credencial verificada de Hugging Face. Puedes reintentarlo.",
   "brainSettingsResetDone": "Tu Cerebro se reinició.",
   "brainSettingsResetDialogBody": "Se eliminarán permanentemente TODAS las celdas de conocimiento de tu Cerebro: perfil de salud, metas, días procesados y patrones extraídos.",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 PROCESAR EL DÍA",
   "brainZReportProcessing": "El Cerebro está procesando…",
   "brainZReportEmptyNote": "Para procesar, primero describe tu día en unas frases o agrega una foto de comida.",
-  "brainZReportNoMetrics": "Aún no se pudo extraer nada medible de este reporte. Cuando descargues la IA del Cerebro, organizará tu día automáticamente.",
+  "brainZReportNoMetrics": "Aún no se pudo extraer nada medible de este reporte.",
   "brainZReportResultProcessed": "Se procesaron {count} mediciones en el Cerebro. Tu día ya forma parte de los patrones entre áreas.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Report (diario)",
   "settingsRowZReportSub": "Registra tu día en el Cerebro cada noche por voz o texto",
   "settingsRowBrainSettingsTitle": "Configuración del Cerebro",
-  "settingsRowBrainSettingsSub": "Estado del modelo, descarga, privacidad y reinicio del Cerebro",
+  "settingsRowBrainSettingsSub": "Privacidad y reinicio del Cerebro",
   "settingsRowProgramsTitle": "Programas",
   "settingsRowProgramsSub": "Programas de varios días, como reinicio matutino de 21 días",
   "settingsSectionFinance": "FINANZAS",

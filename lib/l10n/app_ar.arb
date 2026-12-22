@@ -306,7 +306,7 @@
   "brainInsightDetailSplitLater": "بعد أيام \"{a}\" الأعلى (n={highDays}): متوسط \"{b}\" بعد {days} أيام {highMean} · بعد الأيام الأدنى (n={lowDays}): {lowMean}.",
   "brainInsightPendingNote": "\"{a}\" × \"{b}\": لا توجد أيام مشتركة كافية بعد — المطلوب أيضًا: {days}.",
   "appLockTitle": "LifeOS مقفل",
-  "appLockSubtitle": "تبقى بياناتك مشفّرة على هذا الجهاز. افتح القفل للمتابعة.",
+  "appLockSubtitle": "افتح القفل للمتابعة.",
   "appLockUnlock": "فتح القفل",
   "appLockReason": "افتح قفل LifeOS لرؤية بياناتك",
   "appLockUnavailable": "اضبط Face ID أو Touch ID أو بصمة الإصبع أو رمز مرور الجهاز لاستخدام قفل التطبيق.",
@@ -468,11 +468,7 @@
   "brainSettingsTopBar": "إعدادات العقل",
   "brainSettingsSubtitle": "أدِر إتاحة العقل والتخزين المحلي وخيارات الخصوصية.",
   "brainSettingsPrivacySection": "🔒 الخصوصية",
-  "brainSettingsAiModelSection": "🧩 حالة نموذج الذكاء الاصطناعي",
   "brainSettingsPreparing": "جارٍ التحضير…",
-  "brainSettingsDownloadAi": "تنزيل ذكاء العقل الاصطناعي",
-  "brainModelDownloadConfirmTitle": "هل تريد تنزيل نموذج الذكاء الاصطناعي؟",
-  "brainModelDownloadConfirmCta": "تنزيل",
   "brainSettingsCycleSection": "🩸 تتبّع الحيض / الدورة",
   "brainSettingsCycleDesc": "تبقى البيانات بالكامل على جهازك. عند التفعيل، تظهر بطاقة الدورة في شاشة اليوم، وتُضاف معلومات مراحلها إلى الرؤى مع المزاج والنوم.",
   "brainSettingsOpenCycleTracking": "تفعيل تتبّع الدورة",
@@ -504,13 +500,10 @@
   "@brainStorageFallbackWarning": {
     "description": "Shown instead of the encrypted-storage privacy claim when the brain DB fell back to in-memory (DEFTER L-027)."
   },
-  "brainSettingsModelNotDownloaded": "لم يُنزَّل عقل الذكاء الاصطناعي بعد. بعد تنزيله، ينظّم أيامك تلقائيًا ويمكنك طرح أسئلة شخصية عليه. وحتى ذلك الحين، يستخرج العقل الأنماط من المعلومات التي تدخلها يدويًا فقط.",
   "brainSettingsModelLabel": "النموذج",
   "brainSettingsTierLabel": "المستوى",
   "brainSettingsStatusLabel": "الحالة",
   "brainSettingsStatusLoaded": "محمّل في الذاكرة",
-  "brainSettingsStatusDownloaded": "تم تنزيله",
-  "brainSettingsStatusNotDownloaded": "لم يُنزَّل",
   "brainSettingsCapabilitiesLabel": "القدرات",
   "brainTierBasic": "أساسي (نص فقط)",
   "brainTierStandard": "قياسي (نص + RAG)",
@@ -528,7 +521,6 @@
       "count": {}
     }
   },
-  "brainSettingsDownloadSnack": "جارٍ تنزيل/تحميل نموذج الذكاء الاصطناعي… النموذج الأول كبير (نحو 2.4 غيغابايت) — يُنصح باستخدام Wi-Fi. تتحدّث الحالة عند اكتماله.",
   "brainSettingsDownloadFailed": "تعذّر تحميل النموذج. تحقّق من الذاكرة المتاحة على الجهاز. تتطلّب التنزيلات الجديدة اتصالًا بالشبكة وموافقة على التنزيل وبيانات اعتماد Hugging Face متحقّقًا منها. يمكنك المحاولة مجددًا.",
   "brainSettingsResetDone": "تمت إعادة ضبط عقلك.",
   "brainSettingsResetDialogBody": "ستُحذف نهائيًا جميع خلايا المعرفة في عقلك (الملف الصحي والأهداف والأيام المعالَجة والأنماط المستخرَجة).",
@@ -596,7 +588,7 @@
   "brainZReportProcessSection": "📝 معالجة اليوم",
   "brainZReportProcessing": "العقل يعالج البيانات…",
   "brainZReportEmptyNote": "للمعالجة، صِف يومك أولًا ببضع جمل أو أضف صورة طعام.",
-  "brainZReportNoMetrics": "لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد. بعد تنزيل عقل الذكاء الاصطناعي، ينظّم يومك تلقائيًا.",
+  "brainZReportNoMetrics": "لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد.",
   "brainZReportResultProcessed": "عدد القياسات التي أُدخلت إلى العقل: {count}. أصبح يومك جزءًا من أنماطك العابرة للمجالات.",
   "@brainZReportResultProcessed": {
     "placeholders": {
@@ -2300,7 +2292,7 @@
   "settingsRowZReportTitle": "Z-Report (يومي)",
   "settingsRowZReportSub": "سجّل يومك في العقل كل مساء بالصوت أو النص",
   "settingsRowBrainSettingsTitle": "إعدادات العقل",
-  "settingsRowBrainSettingsSub": "حالة النموذج وتنزيله والخصوصية وإعادة ضبط العقل",
+  "settingsRowBrainSettingsSub": "الخصوصية وإعادة ضبط العقل",
   "settingsRowProgramsTitle": "البرامج",
   "settingsRowProgramsSub": "برامج متعددة الأيام — مثل إعادة ضبط الصباح خلال 21 يومًا",
   "settingsSectionFinance": "المال",

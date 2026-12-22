@@ -857,8 +857,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get appLockTitle => 'LifeOS terkunci';
 
   @override
-  String get appLockSubtitle =>
-      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+  String get appLockSubtitle => 'Buka kunci untuk melanjutkan.';
 
   @override
   String get appLockUnlock => 'Buka kunci';
@@ -1239,19 +1238,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVASI';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
-
-  @override
   String get brainSettingsPreparing => 'Menyiapkan…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Unduh AI Otak';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Unduh model AI?';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Unduh';
 
   @override
   String get brainSettingsCycleSection => '🩸 PELACAKAN MENSTRUASI / SIKLUS';
@@ -1333,10 +1320,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Database Otak terenkripsi tidak dapat dibuka di perangkat ini, sehingga Otak berjalan di memori sementara: apa pun yang ditulis dalam sesi ini TIDAK disimpan dan akan hilang saat Anda menutup aplikasi. Memulai ulang aplikasi biasanya mengatasinya.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI Otak belum diunduh. Setelah diunduh, AI menyusun hari-hari Anda secara otomatis dan Anda dapat mengajukan pertanyaan pribadi kepada Otak. Sampai saat itu, Otak hanya menemukan pola dari informasi yang Anda masukkan secara manual.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1347,12 +1330,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Dimuat';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Diunduh';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Belum diunduh';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Kemampuan';
@@ -1392,10 +1369,6 @@ class AppLocalizationsId extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Otak Anda memiliki $count sel pengetahuan.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Mengunduh/memuat model AI… Model pertama berukuran besar (~2,4GB) — Wi-Fi disarankan. Status akan diperbarui setelah selesai.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1594,7 +1567,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Belum ada hal terukur yang dapat diekstrak dari laporan ini. Setelah AI Otak diunduh, AI menyusun hari Anda secara otomatis.';
+      'Belum ada hal terukur yang dapat diekstrak dari laporan ini.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5967,8 +5940,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Pengaturan Otak';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Status model + unduh + privasi + reset Otak';
+  String get settingsRowBrainSettingsSub => 'Privasi + reset Otak';
 
   @override
   String get settingsRowProgramsTitle => 'Program';
