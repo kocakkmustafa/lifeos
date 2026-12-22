@@ -95,7 +95,9 @@ void main() {
         test('owner check: a later same-id write by ${order.last ?? 'guest'} '
             'leaves the row of ${order.first ?? 'guest'}', () async {
           await as(order.first).repository.upsertCell(_cell(_mood, 1));
-          await tryWrite(order.last, _cell(_mood, 2));
+          await as(order.last).repository.upsertCell(_cell(_mood, 2));
+          final written = await as(order.last).repository.cellById(_mood);
+          expect(written?.data['value'], 2);
           final kept = await as(order.first).repository.cellById(_mood);
           expect(kept?.data['value'], 1);
         });
@@ -103,7 +105,9 @@ void main() {
 
       test('owner check: an unclaimed legacy row is not overwritten', () async {
         await raw.upsertCell(_cell(_mood, 7));
-        await tryWrite('b', _cell(_mood, 2));
+        await as('b').repository.upsertCell(_cell(_mood, 2));
+        final written = await as('b').repository.cellById(_mood);
+        expect(written?.data['value'], 2);
         final legacy = (await raw.cellById(_mood))!;
         expect(legacy.data, {'value': 7});
       });
