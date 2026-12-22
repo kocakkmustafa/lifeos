@@ -17,7 +17,7 @@ anything. The owner decides the final answers; nothing here was submitted.
 | 2 | Purchase history: product, status, expiry, transaction IDs, store payload incl. price/currency/storefront | each purchase/renewal (store webhooks; app sets `applicationUserName` = user id) | Supabase `subscriptions` via `apple-asn-v2` / `google-rtdn` | yes when signed in | no |
 | 3 | IDs of erased trackers/entries | signed-in user permanently erases archived trackers | `erase_tracker_records` RPC, `tracker_erasure_markers` | yes | no |
 | 4 | Account deletion request + receipt (user id) | user deletes account | `delete-account` edge function | yes (receipt retention UNKNOWN) | no |
-| 5 | Exact user-approved text (corrected: chat entry, journal and Z-Report; no screen calls the question task, which could add up to 8 earlier messages). Client limit 16 KB; the server policy can be lower | **only if online AI is enabled**, the user has an account, gave AI consent with the finance class and health consent, and approves the exact text | `ai-gateway` → Anthropic Claude Haiku 5.5; the text goes to the provider twice, first to count tokens; server stores ids (including the provider's request and message ids), SHA-256 of the text and of the reply, task, usage/cost, timestamps and the consent record — not raw text or reply | yes | no |
+| 5 | Exact user-approved text (corrected: chat entry, journal and Z-Report; no screen calls the question task, which could add up to 8 earlier messages). Client limit 16 KB; the server policy can be lower | **only if online AI is enabled**, the user has an account, gave AI consent with the finance class and health consent, and approves the exact text | `ai-gateway` → Anthropic Claude Haiku 5.5; the text goes to the provider twice, first to count tokens; server stores ids, SHA-256 of the text, task, usage/cost, timestamps and the consent record; when a settlement fails or the result is uncertain also the provider's request and message ids and SHA-256 of the reply — not raw text or reply | yes | no |
 | 6 | Crash/error events, 20% performance traces | **only if `SENTRY_DSN` is set, the switch is on and the crash report consent is given** (corrected; both default off, the consent needs an account); user/extras/headers stripped, technical error context can remain | Sentry | no | no |
 | 6b | Native crash/hang reports | corrected: the native handlers start only after the same switch and consent as row 6 (`lib/core/services/crash_reporting_runtime.dart`) | Sentry | possibly (installation id) | no |
 | 7 | Provider API keys the user saves (Hugging Face, CoinGecko) | user saves a key in Settings | validated directly with that provider; key stays in Keychain/Keystore | no | no |
@@ -92,9 +92,10 @@ claim is not an acceptance result. The API-first candidate keeps AI disabled,
 provider registry empty and budget unset. If separately activated, only exact
 user-approved text is sent through the authenticated gateway to the named
 provider/model; saved records, audio and photos are not automatically attached.
-The gateway retains request/account/session identifiers, the provider's request and
-message ids, SHA-256 of the text and of the reply, quota timestamps and usage/cost counters,
-without raw prompts or model replies in its quota ledger.
+The gateway retains request/account/session identifiers, SHA-256 of the text, quota
+timestamps and usage/cost counters; when a settlement fails or the result is uncertain
+also the provider's request and message ids and SHA-256 of the reply. It keeps no raw
+prompts or model replies in its quota ledger.
 The retired local inference route does not run at normal startup.
 
 Reconcile provider processing, diagnostics, optional sync, actual collected data,
