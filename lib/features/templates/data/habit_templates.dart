@@ -18,8 +18,6 @@ class HabitTemplates {
         _consistentSleepSchedule,
         _morningSunlight,
         _lutealHrvRest,
-        _periodHeatTherapy,
-        _perimenopauseCbti,
         _alcoholFreeDays,
         _dryJanuary,
         _auditSelfCheck,
@@ -110,21 +108,6 @@ class HabitTemplates {
     difficulty: TemplateDifficulty.intermediate,
     duration: '30 gün challenge',
     metadata: {'framework': 'SAVERS', 'totalMinutes': 60},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.preliminary,
-      citations: [
-        Citation(
-          source: 'Goyal M et al. (2014) — JAMA Internal Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              'Bileşenlerden meditasyon anksiyete/depresyon/ağrıda orta düzey iyileşme sağlar (47 RKÇ).',
-          url:
-              'https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/1809754',
-        ),
-      ],
-      caveat:
-          'SAVERS bileşenlerinin (meditasyon, egzersiz, yazma) tek tek kanıtı vardır; ancak "Miracle Morning" paketinin kendisini test eden RKÇ yoktur. Yoğun sabah rutinlerinde bırakılma oranı yüksektir.',
-    ),
     items: [
       TemplateItem(name: 'S — Silence', detail: '10 dk meditasyon/sessizlik'),
       TemplateItem(name: 'A — Affirmations', detail: '10 dk olumlu beyanlar'),
@@ -373,7 +356,7 @@ class HabitTemplates {
     items: [
       TemplateItem(name: '06:30 Uyanış', detail: 'Alarm dışarıda — kalkmak için yürümeli'),
       TemplateItem(name: '06:35 Güneş ışığı', detail: '10 dk dışarı (Huberman protokolü)'),
-      TemplateItem(name: '06:45 1 bardak su', detail: 'Sodyum + limon ops.'),
+      TemplateItem(name: '06:45 1 bardak su', detail: 'Limon isteğe bağlı'),
       TemplateItem(name: '06:50 Hareket', detail: '15 dk yoga/yürüyüş/mobility'),
       TemplateItem(name: '07:05 Duş + giyinme', detail: 'Soğuk duş ops. (Huberman)'),
       TemplateItem(name: '07:20 Kahvaltı', detail: 'Protein + lif ağırlıklı'),
@@ -408,16 +391,9 @@ class HabitTemplates {
           url:
               'https://www.sciencedirect.com/science/article/abs/pii/S1087079218301552',
         ),
-        Citation(
-          source: 'Windred DP et al. (2023) — Sleep (Oxford University Press)',
-          level: EvidenceLevel.cohort,
-          finding:
-              'Uyku düzenliliği, mortalite için uyku süresinden daha güçlü öngörücü (60.977 kişi, UK Biobank).',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/',
-        ),
       ],
       caveat:
-          'Sıcak duş etkisi orta düzeyde ve herkeste eşit değil. Uyku düzenliliği verisi kohorttur (nedensellik kurulamaz; ortalama yaş 62.8).',
+          'Sıcak duş etkisi orta düzeyde ve herkeste eşit değil.',
       safety:
           'Ciddi kardiyovasküler hastalık, hipotansiyon veya diyabetik nöropatide sıcak su sıcaklığı dikkatle ayarlanmalıdır.',
     ),
@@ -434,14 +410,13 @@ class HabitTemplates {
   static final _digitalDetox = const PresetTemplate(
     id: 'digital_detox',
     title: 'Dijital Detoks — 7 Gün',
-    subtitle: 'Sosyal medya bağımlılığı kırma',
+    subtitle: '7 gün sosyal medyasız',
     description:
         '7 gün boyunca sosyal medya yok. Bildirim minimize. Telefon başka '
         'oda. Çıktığında dopamin sıfırlanır.',
     rationale:
         'Cal Newport (Digital Minimalism): 30 gün önerse de 7 gün bile '
-        'dopamin baseline sıfırlamak için yeterli. Anksiyete + odak %40 '
-        'iyileşme raporlandı (Stanford studies).',
+        'dopamin baseline sıfırlamak için yeterli.',
     icon: Icons.phone_disabled_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.advanced,
@@ -466,13 +441,16 @@ class HabitTemplates {
         ),
       ],
       caveat:
-          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır (d=-0.02). Gerçek etki küçük ve bağlama bağlıdır — abartılı "%40 iyileşme" türü iddialar desteklenmez.',
+          'Çok alıntılanan Ward (2017) "telefonun varlığı zihinsel '
+          'kapasiteyi düşürür" bulgusu ön-kayıtlı replikasyonda '
+          'doğrulanamadı; 2024 meta-analizinde etki neredeyse sıfır '
+          '(d=-0.02). Gerçek etki küçük ve bağlama bağlıdır.',
     ),
     items: [
       TemplateItem(name: 'Gün 1', detail: 'Bütün sosyal app sil (geri yüklenebilir)'),
       TemplateItem(name: 'Gün 2-3', detail: 'En zor 48 saat. Sıkıntı normal.'),
       TemplateItem(name: 'Gün 4-5', detail: 'Odak ve uyku iyileşmeye başlar'),
-      TemplateItem(name: 'Gün 6-7', detail: 'Net zihin. Bağımlılık kırıldı.'),
+      TemplateItem(name: 'Gün 6-7', detail: 'Net zihin.'),
       TemplateItem(
         name: 'Sonrası',
         detail: 'Geri yüklerken kuralları belirle',
@@ -492,8 +470,7 @@ class HabitTemplates {
         'içinde sabit tut. Önceliği KALKMA saatini sabitlemeye ver — '
         'sirkadiyen ritmin çapası budur.',
     rationale:
-        'Uyku düzenliliği, mortalite için uyku SÜRESİNDEN bile daha güçlü bir '
-        'öngörücü çıktı. Sabit kalkma saati + sabah ışığı ritmi sabitler.',
+        'Sabit kalkma saati + sabah ışığı ritmi sabitler.',
     icon: Icons.bedtime_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -511,30 +488,14 @@ class HabitTemplates {
       ),
       TemplateItem(name: 'Yatma saatini sabitle', detail: '±30-60 dk pencere'),
       TemplateItem(name: 'Uyanınca ışık al', detail: '10-30 dk gün ışığı'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Vardiyalı çalışanlar ve jet-lag durumunda katı sabit takvim '
+            'ters etki yapabilir; bu grupta sirkadiyen uyku uzmanına '
+            'danışın.',
+      ),
     ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.cohort,
-      citations: [
-        Citation(
-          source: 'Windred DP et al. (2023) — Sleep (Oxford University Press)',
-          level: EvidenceLevel.cohort,
-          finding:
-              '60.977 UK Biobank katılımcısı: uyku düzenliliği tüm-nedenli mortalite için uyku süresinden daha güçlü öngörücü (%20-48 daha düşük risk).',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/',
-        ),
-        Citation(
-          source: 'Sletten TL et al. (2023) — Sleep Health (NSF paneli)',
-          level: EvidenceLevel.expertConsensus,
-          finding:
-              'Ulusal Uyku Vakfı uzman paneli: tutarlı uyku zamanlaması kardiyovasküler, metabolik ve mental sağlıkla ilişkili.',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/37684151/',
-        ),
-      ],
-      caveat:
-          'Kohort tasarımı — nedensellik kurulamaz; örneklem ortalama yaşı 62.8, genç yetişkinlere tam genellenemez.',
-      safety:
-          'Vardiyalı çalışanlar ve jet-lag durumunda katı sabit takvim ters etki yapabilir; bu grupta sirkadiyen uyku uzmanına danışın.',
-    ),
   );
 
   static final _morningSunlight = const PresetTemplate(
@@ -667,7 +628,8 @@ class HabitTemplates {
           source: 'O\'Donnell A et al. (2014) — Alcohol and Alcoholism',
           level: EvidenceLevel.systematicReview,
           finding:
-              '24 derleme / 56 RKÇ: kısa müdahaleler haftalık alkol tüketimini 19-51 g azalttı; içilmeyen gün sayısını artırmak temel mekanizmaydı.',
+              '24 derleme / 56 RKÇ kısa müdahaleleri inceledi; içilmeyen gün '
+              'sayısını artırmak temel mekanizmaydı.',
           url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3865817/',
         ),
       ],
@@ -681,14 +643,13 @@ class HabitTemplates {
   static final _dryJanuary = const PresetTemplate(
     id: 'dry_january',
     title: 'Geçici Çekimserlik (Dry January)',
-    subtitle: '28+ gün alkolsüz · biyolojik reset',
+    subtitle: '28+ gün alkolsüz',
     description:
         'En az 28 gün alkol tüketme. Başlangıç tarihini kaydet, her temiz '
-        'günü işaretle. Karaciğer enzimleri, insülin direnci ve kan '
-        'basıncındaki kazanımlar ~4. haftada belirginleşme eğilimindedir.',
+        'günü işaretle.',
     rationale:
-        '1 aylık çekimserlik insülin direncini, karaciğer enzimlerini ve kan '
-        'basıncını iyileştirir; çoğu kişi 6 ay sonra bile daha az içer.',
+        'Bir aylık ara, kendi içme alışkanlığını gözlemlemen için bir '
+        'fırsattır.',
     icon: Icons.event_available_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
@@ -697,31 +658,16 @@ class HabitTemplates {
     items: [
       TemplateItem(name: 'Başlangıç', detail: 'Tarihi kaydet'),
       TemplateItem(name: 'Her temiz gün', detail: 'İşaretle, seriyi kur'),
-      TemplateItem(name: '28 günü tamamla', detail: 'Kazanımlar ~4. haftada'),
+      TemplateItem(name: '28 günü tamamla', detail: 'Bitiş tarihini kaydet'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'KRİTİK: Alkol kullanım bozukluğunda yönetilmemiş ani '
+            'çekimserlik yoksunluk krizi riski taşır — medikal denetim '
+            'gerekir. AUDIT skoru ≥15 olanlar klinisyene '
+            'yönlendirilmelidir.',
+      ),
     ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.cohort,
-      citations: [
-        Citation(
-          source: 'Mehta G et al. (2018) — BMJ Open',
-          level: EvidenceLevel.cohort,
-          finding:
-              '1 aylık çekimserlik (n=94): insülin direncinde %25 azalma, GGT/ALT/AST düşüşü, kan basıncında ~5 mmHg azalma.',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/29730627/',
-        ),
-        Citation(
-          source: 'Strowger M et al. (2025) — Alcohol and Alcoholism',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '16 çalışma: başarılı katılımcılarda AUDIT skoru 1-6 ay düştü, uyku kalitesi %10 arttı.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12415855/',
-        ),
-      ],
-      caveat:
-          '16 çalışmadan yalnızca 1\'i RKÇ; geri kalanı motive gönüllülerle gözlemsel (hayatta-kalma yanlılığı). "4. hafta" eşiği çalışmalarda doğrudan referanslı değil; kısmi azaltma da fayda sağlayabilir.',
-      safety:
-          'KRİTİK: Alkol kullanım bozukluğunda yönetilmemiş ani çekimserlik yoksunluk krizi riski taşır — medikal denetim gerekir. AUDIT skoru ≥15 olanlar klinisyene yönlendirilmelidir.',
-    ),
   );
 
   static final _auditSelfCheck = const PresetTemplate(
@@ -814,9 +760,7 @@ class HabitTemplates {
         'kaydet. Arzuya boyun eğmeden, geçip gidecek bir dalga gibi izle. '
         'Kayıt biriktikçe tetikleyici örüntüleri belirir.',
     rationale:
-        'Farkındalık temelli teknikler arzulamayı azaltır; isteği bastırmak '
-        'yerine yargısız gözlemlemek "dalga" geçene kadar dayanmayı '
-        'kolaylaştırır.',
+        'İsteği bastırmak yerine yargılamadan gözlemlersin.',
     icon: Icons.waves_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.intermediate,
@@ -830,24 +774,14 @@ class HabitTemplates {
           name: 'Dalgayı izle',
           detail: 'Geçmesini bekle',
           note: 'Arzu bir dalga gibi yükselir ve düşer.'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Eş zamanlı anksiyete/depresyonda arzuları yalnız gözlemlemek '
+            'tetikleyici olabilir — klinisyen rehberliği önerilir; sosyal '
+            'destekle birleştir.',
+      ),
     ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.cohort,
-      citations: [
-        Citation(
-          source: 'Bowen S et al. (2014) — JAMA Psychiatry',
-          level: EvidenceLevel.rct,
-          finding:
-              'RKÇ (n=286, 12 ay): farkındalık temelli relaps önleme madde kullanım relapsını ve ağır içme günlerini azalttı (HR 0.47).',
-          url:
-              'https://www.researchgate.net/publication/260950252_Relative_Efficacy_of_Mindfulness-Based_Relapse_Prevention_Standard_Relapse_Prevention_and_Treatment_as_Usual_for_Substance_Use_Disorders_A_Randomized_Clinical_Trial',
-        ),
-      ],
-      caveat:
-          'İlgili meta-analizde yüksek heterojenite (I²=92%) nedeniyle GRADE kalitesi düşük. RKÇ\'lerin çoğu AUD tanılı kişilerle; tek başına dijital uygulamanın klinik etkisi doğrudan kanıtlanmamıştır.',
-      safety:
-          'Eş zamanlı anksiyete/depresyonda arzuları yalnız gözlemlemek tetikleyici olabilir — klinisyen rehberliği önerilir; sosyal destekle birleştir.',
-    ),
   );
 
   // ── Yeni: duruş / ergonomi / hareketsizlik (eksik-alan araştırmasından) ──
@@ -858,11 +792,9 @@ class HabitTemplates {
     subtitle: 'Otururken her 30 dk · 2-5 dk yürü',
     description:
         'Her 20-30 dakikalık kesintisiz oturmadan sonra 2-5 dakika hafif '
-        'tempolu yürü. Ayakta durmak tek başına yeterli değil — yürümek hem '
-        'glikozu hem insülini düşürür.',
+        'tempolu yürü.',
     rationale:
-        'Yemek sonrası kısa yürüyüş molaları kan şekeri ve insülin yükselişini '
-        'azaltır; etki en çok metabolik riski olanlarda belirgindir.',
+        'Günlük hayata kolayca eklenen bir hareket hedefi.',
     icon: Icons.directions_walk_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -873,37 +805,26 @@ class HabitTemplates {
       TemplateItem(name: '2-5 dk yürü', detail: 'Hafif tempo'),
       TemplateItem(
           name: 'Hareket et', detail: 'Sadece ayakta durmak yeterli değil'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Ortostatik hipotansiyonda yavaş kalk (özellikle yaşlılar / '
+            'antihipertansif kullananlar). Diz/kalça osteoartritinde '
+            'yürüyüş yerine uyarlanmış hareket tercih edilebilir.',
+      ),
     ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.cohort,
-      citations: [
-        Citation(
-          source: 'Buffey AJ et al. (2022) — Sports Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '7 RKÇ (n=461): hafif tempolu yürüyüş molası yemek-sonrası glikoz ve insülini azalttı; yürümek ayakta durmaktan üstün.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/',
-        ),
-      ],
-      caveat:
-          'Neredeyse tüm RKÇ tek-günlük laboratuvar tasarımı; bu sıklığın uzun-vadeli klinik etkisi büyük çalışmalarla kanıtlanmadı (WHO 2020: kantitatif mola aralığı için yetersiz kanıt). Fayda en çok metabolik riski olanlarda.',
-      safety:
-          'Ortostatik hipotansiyonda yavaş kalk (özellikle yaşlılar / antihipertansif kullananlar). Diz/kalça osteoartritinde yürüyüş yerine uyarlanmış hareket tercih edilebilir.',
-    ),
   );
 
   static final _sitStandDesk = const PresetTemplate(
     id: 'sit_stand_desk',
     title: 'Yükseklik Ayarlı Masa',
-    subtitle: 'Oturma süresini azalt · ağrı',
+    subtitle: 'Oturma süresini azalt',
     description:
         'Oturma-kalkma masasını AKTİF kullanarak günlük oturma süreni ~68-88 '
         'dakika azalt. Masanın tek başına işe yaraması için davranışsal '
         'hatırlatıcılarla destekle.',
     rationale:
-        'Ergonomik müdahaleler bel/sırt/boyun ağrısını küçük ama anlamlı ölçüde '
-        'azaltır; ancak masa tek başına değil, hatırlatıcı + hareketle birlikte '
-        'fayda verir.',
+        'Günlük hayata kolayca eklenen bir hareket hedefi.',
     icon: Icons.desktop_windows_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -913,23 +834,14 @@ class HabitTemplates {
       TemplateItem(name: 'Otur-kalk değiştir', detail: 'Gün içinde dönüşümlü'),
       TemplateItem(name: 'Hatırlatıcı kur', detail: 'Masa tek başına yetmez'),
       TemplateItem(name: 'Hareketle birleştir', detail: 'Yürüyüş molalarıyla'),
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Uzun süre hareketsiz AYAKTA durmak da alt-ekstremite '
+            'yorgunluğu ve varis riski taşır; genel fiziksel aktivitenin '
+            'yerini tutmaz.',
+      ),
     ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source: 'Santos W et al. (2025) — Journal of Clinical Medicine',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '24 RKÇ (n=4.086): ergonomik müdahaleler bel (OR 0.53), üst sırt (0.61) ve boyun (0.59) ağrısını azalttı; etki büyüklükleri küçük.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12073017/',
-        ),
-      ],
-      caveat:
-          'Davranışsal hatırlatıcı olmadan sit-stand masalar oturma süresinde kalıcı azalma sağlamaz. Etki büyüklükleri küçük (OR ~0.5-0.6); çoğu RKÇ takibi <6 ay.',
-      safety:
-          'Uzun süre hareketsiz AYAKTA durmak da alt-ekstremite yorgunluğu ve varis riski taşır; genel fiziksel aktivitenin yerini tutmaz.',
-    ),
   );
 
   static final _ergonomicSetup = const PresetTemplate(
@@ -941,9 +853,7 @@ class HabitTemplates {
         'uzakta; dirsekler ~90°, bilekler nötr; sandalye bel desteğiyle '
         'kalçalar ~90-100°. Egzersizle birleştir.',
     rationale:
-        'Çok bileşenli ergonomik düzenleme boyun ağrısını azaltır; spesifik '
-        'açı/mesafe parametreleri uzman konsensüsü + biyomekanik modellemeye '
-        'dayanır.',
+        'Ölçüler bir başlangıç noktasıdır; sana rahat gelene göre ayarla.',
     icon: Icons.chair_outlined,
     domain: TemplateDomain.habit,
     difficulty: TemplateDifficulty.beginner,
@@ -954,122 +864,13 @@ class HabitTemplates {
           name: 'Monitör', detail: 'Üst kenar göz hizası, 50-70 cm uzak'),
       TemplateItem(name: 'Dirsek/bilek', detail: '~90°, bilek nötr'),
       TemplateItem(name: 'Sandalye', detail: 'Bel desteği, kalça ~90-100°'),
-    ],
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source: 'Santos W et al. (2025) — Journal of Clinical Medicine',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '24 RKÇ: çok bileşenli ergonomik müdahaleler boyun ağrısını azalttı (OR 0.59); etki küçük, fonksiyonel yetersizlikte anlamlı iyileşme yok.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12073017/',
-        ),
-      ],
-      caveat:
-          'Spesifik parametreler (monitör yüksekliği, dirsek açısı) RKÇ\'den değil uzman konsensüsü ve biyomekanik modellemeden gelir; bireysel anatomi evrensel reçeteyi sınırlar. Ergonomi tek başına, egzersiz olmadan ağrı için daha az etkilidir.',
-      safety:
-          'Servikal omurga rahatsızlığı olanlar önemli çalışma istasyonu değişikliklerinden önce fizyoterapiste danışmalıdır.',
-    ),
-  );
-
-  // ── Kadın fizyolojisi: dismenore & perimenopoz pratikleri ──────────────
-  static final _periodHeatTherapy = const PresetTemplate(
-    id: 'period_heat_therapy',
-    title: 'Adet Ağrısına Lokal Isı',
-    subtitle: 'Dismenore · ibuprofen kadar etkili',
-    description:
-        'Adet ağrısı (dismenore) günlerinde alt karın/bel bölgesine ~40°C '
-        'lokal ısı uygula: günde 8-12 saat sıcak su torbası, ısı sargısı veya '
-        'termofor, özellikle ağrının en yoğun olduğu ilk 1-2 gün. Döngüye-bağlı '
-        'bir alışkanlık olarak takip et.',
-    rationale:
-        'Lokal ısı tedavisi primer dismenore ağrısını plaseboya göre anlamlı '
-        'azaltır; RKÇ\'lerde etkisi ibuprofen kadar güçlü, asetaminofenden '
-        'üstün bulunmuştur. İlaç gerektirmeyen, yan etkisi çok düşük bir '
-        'öz-bakım seçeneği.',
-    icon: Icons.local_fire_department_outlined,
-    domain: TemplateDomain.habit,
-    difficulty: TemplateDifficulty.beginner,
-    duration: 'Adet günleri',
-    metadata: {'phase': 'menstrual'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source: 'Jo J, Lee SH (2018) — Scientific Reports 8:16252',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '6 RKÇ meta-analizi: ısı tedavisi menstrüel ağrıyı plasebo ve analjeziklere kıyasla azalttı.',
-          url: 'https://www.nature.com/articles/s41598-018-34303-z',
-        ),
-        Citation(
-          source: 'Akin MD et al. (2001) — Obstetrics & Gynecology 97(3)',
-          level: EvidenceLevel.rct,
-          finding:
-              'Sürekli düşük-düzey topikal ısı (~12 saat/gün) primer dismenorede ibuprofen 400 mg kadar etkiliydi.',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/11239634/',
-        ),
-      ],
-      caveat:
-          'Meta-analizdeki çalışmaların sayısı az ve kalitesi değişken; etki genelde kısa sürelidir (uygulama sırasında).',
-      safety:
-          'Cilt yanığını önlemek için kaynağı doğrudan cilde değil ince kumaş üzerine koy, uyurken yüksek ısıda bırakma. Ağrı her ay ısı/ilaçla geçmeyecek kadar şiddetliyse, adet dışı pelvik ağrı, anormal kanama veya yeni başlayan şiddetli ağrı varsa sekonder nedenler (endometriozis vb.) için hekime/jinekoloğa başvur.',
-    ),
-    items: [
       TemplateItem(
-        name: '~40°C lokal ısı',
-        detail: 'Alt karın/bel, ince kumaş üzerine',
+        name: 'Dikkat',
+        detail:
+            'Servikal omurga rahatsızlığı olanlar önemli çalışma '
+            'istasyonu değişikliklerinden önce fizyoterapiste '
+            'danışmalıdır.',
       ),
-      TemplateItem(name: 'İlk 1-2 gün öncelikli', detail: 'Ağrının en yoğun zamanı'),
-      TemplateItem(name: 'Döngüye bağla', detail: 'Ağrılı günleri işaretle'),
-    ],
-  );
-
-  static final _perimenopauseCbti = const PresetTemplate(
-    id: 'perimenopause_cbti',
-    title: 'Perimenopoz Uykusu için CBT-I',
-    subtitle: 'Uyku-kısıtlama + uyaran-kontrolü',
-    description:
-        'Perimenopozda uyku sorunu (özellikle sıcak basmasıyla bölünen uyku) '
-        'için bilişsel-davranışçı uyku protokolü uygula: sabit kalkış saati, '
-        'yatakta yalnızca uykulu hissedince uzanma, 20 dk uyuyamazsan yataktan '
-        'kalk, yatak-zamanını gerçek uyku süresine göre daralt. Uyku/sıcak '
-        'basması günlüğüyle takip et.',
-    rationale:
-        'MsFLASH RKÇ\'si: CBT-I sıcak basması olan peri/postmenopozal kadınlarda '
-        'uykusuzluk şiddetini belirgin azalttı (ISI -9.9 puan; %70-84\'ü '
-        '"uykusuzluk yok" düzeyine geldi). Sıcak basması SIKLIĞINI değil, '
-        'uykuyu ve semptomun yaşamı bozma etkisini iyileştirir.',
-    icon: Icons.bedtime_outlined,
-    domain: TemplateDomain.habit,
-    difficulty: TemplateDifficulty.intermediate,
-    duration: '6-8 hafta',
-    metadata: {'phase': 'perimenopause'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.rct,
-      citations: [
-        Citation(
-          source: 'McCurry SM et al. (2016) — JAMA Internal Medicine 176(7) (MsFLASH)',
-          level: EvidenceLevel.rct,
-          finding:
-              'n=106 RKÇ: telefon-tabanlı CBT-I ile ISI skoru 9.9 puan düştü; %70-84\'ü uykusuzluk-yok aralığında. Sıcak basması sıklığı değişmedi.',
-          url: 'https://pubmed.ncbi.nlm.nih.gov/27213646/',
-        ),
-      ],
-      caveat:
-          'Tek merkezli MsFLASH RKÇ\'si; CBT-I sıcak basmasının sıklığını değil uykuyu iyileştirir. En iyi sonuç için terapist desteği/yapılandırılmış program gerekebilir.',
-      safety:
-          'Uyku-kısıtlama gündüz uykululuğunu artırabilir; araç kullanıyorsan dikkat et. Şiddetli/dirençli vazomotor semptomlar, gece terlemesiyle birlikte kilo kaybı veya düzensiz/yeniden başlayan kanama varsa hekime başvur; menopozal hormon tedavisi bir seçenek olabilir, doktorunla değerlendir.',
-    ),
-    items: [
-      TemplateItem(name: 'Sabit kalkış saati', detail: 'Hafta sonu dahil'),
-      TemplateItem(
-        name: 'Uykulu değilsen yataktan kalk',
-        detail: '20 dk kuralı',
-        note: 'Yatağı yalnızca uykuyla ilişkilendir (uyaran-kontrolü).',
-      ),
-      TemplateItem(name: 'Uyku/sıcak basması günlüğü', detail: 'Her gün kısa not'),
     ],
   );
 }

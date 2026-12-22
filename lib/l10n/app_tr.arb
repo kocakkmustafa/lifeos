@@ -3230,7 +3230,6 @@
   "onboardingMedicationFreqPlaceholder": "Sıklık (örn. günde 1)",
   "onboardingSupplementsLabel": "Takviyeler",
   "onboardingSupplementNamePlaceholder": "Takviye adı",
-  "onboardingSupplementDosePlaceholder": "Doz (örn. 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "Sıklık (örn. her gün)",
   "onboardingAllergiesLabel": "Alerjiler",
   "onboardingAllergiesHint": "örn. fıstık, penisilin",

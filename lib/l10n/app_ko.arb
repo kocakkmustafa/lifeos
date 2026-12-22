@@ -3231,7 +3231,6 @@
   "onboardingMedicationFreqPlaceholder": "빈도(예: 1일 1회)",
   "onboardingSupplementsLabel": "보충제",
   "onboardingSupplementNamePlaceholder": "보충제 이름",
-  "onboardingSupplementDosePlaceholder": "복용량(예: 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "빈도(예: 매일)",
   "onboardingAllergiesLabel": "알레르기",
   "onboardingAllergiesHint": "예: 땅콩, 페니실린",

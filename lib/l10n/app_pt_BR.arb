@@ -3231,7 +3231,6 @@
   "onboardingMedicationFreqPlaceholder": "Frequência (ex.: 1×/dia)",
   "onboardingSupplementsLabel": "Suplementos",
   "onboardingSupplementNamePlaceholder": "Nome do suplemento",
-  "onboardingSupplementDosePlaceholder": "Dose (ex.: 1000 UI)",
   "onboardingSupplementFreqPlaceholder": "Frequência (ex.: diariamente)",
   "onboardingAllergiesLabel": "Alergias",
   "onboardingAllergiesHint": "Ex.: amendoim, penicilina",

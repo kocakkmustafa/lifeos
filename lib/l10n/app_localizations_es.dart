@@ -7514,9 +7514,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nombre del suplemento';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (p. ej., 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frecuencia (p. ej., diaria)';
 
@@ -20844,9 +20841,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get onboardingSupplementNamePlaceholder => 'Nombre del suplemento';
-
-  @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (p. ej., 1000 IU)';
 
   @override
   String get onboardingSupplementFreqPlaceholder =>

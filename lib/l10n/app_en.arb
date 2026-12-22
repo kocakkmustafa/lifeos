@@ -3389,7 +3389,6 @@
   "onboardingMedicationFreqPlaceholder": "Frequency (e.g. 1×/day)",
   "onboardingSupplementsLabel": "Supplements",
   "onboardingSupplementNamePlaceholder": "Supplement name",
-  "onboardingSupplementDosePlaceholder": "Dose (e.g. 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "Frequency (e.g. daily)",
   "onboardingAllergiesLabel": "Allergies",
   "onboardingAllergiesHint": "e.g. peanuts, penicillin",

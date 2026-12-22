@@ -7505,9 +7505,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Name des Präparats';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (z. B. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Häufigkeit (z. B. täglich)';
 
