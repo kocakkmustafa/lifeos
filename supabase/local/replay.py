@@ -3,7 +3,8 @@
 
 The local stack starts without automatic grants (config.toml, auto_expose_new_tables = false), so a
 migration that forgets to close a function by name still looks closed there. This replay starts from
-the other side (replay_stubs.sql) and then runs supabase/tests/function_execute_contract.sql.
+the other side (replay_stubs.sql) and then runs the contracts that need no other fixture:
+function_execute_contract.sql and final_rights_contract.sql (L2-107).
 
 Own cluster in a temporary folder, UNIX socket only: no container, no network, no saved project, and
 no other local server is used. Needs initdb, pg_ctl and psql (PATH, or /usr/lib/postgresql/<n>/bin).
@@ -22,7 +23,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MIGRATIONS = ROOT / "supabase/migrations"
-CONTRACT = ROOT / "supabase/tests/function_execute_contract.sql"
+CONTRACTS = [ROOT / "supabase/tests" / name for name in ("function_execute_contract.sql", "final_rights_contract.sql")]
 
 
 def server_tools():
@@ -116,11 +117,12 @@ def main(argv):
             names = db.migrate(folder)
             if not names:
                 raise Failed(f"no migration in {folder}")
-            db.file(CONTRACT)
+            for contract in CONTRACTS:
+                db.file(contract)
     except Failed as error:
         print(f"❌ replay with hosted default rights: {error}", file=sys.stderr)
         return 1
-    print(f"✅ replay with hosted default rights: {len(names)} migrations, function rights as listed")
+    print(f"✅ replay with hosted default rights: {len(names)} migrations, all rights as listed")
     return 0
 
 

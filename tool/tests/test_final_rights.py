@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""L2-107: the rights contract notices every kind of new or widened object (no container, no network).
+
+Each case changes a freshly built database in one point and expects final_rights_contract.sql to name it.
+Called from tool/tests/test_local_gate_patterns.sh. Usage: python3 -I tool/tests/test_final_rights.py
+"""
+import importlib.util
+import pathlib
+import sys
+import unittest
+
+sys.dont_write_bytecode = True
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location("replay", ROOT / "supabase/local/replay.py")
+replay = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(replay)
+
+CONTRACT = ROOT / "supabase/tests/final_rights_contract.sql"
+NARROW = "20261223000000"
+BACK = ROOT / f"supabase/rollbacks/{NARROW}_narrow_job_role_rights.sql"
+
+# (change, way back, what the contract has to say)
+CASES = {
+    "new table, closed": (
+        "create table public.extra(id int); alter table public.extra enable row level security;"
+        " revoke all on public.extra from anon, authenticated, service_role",
+        "drop table public.extra", "table public.extra"),
+    "new table without row rules": (
+        "create table public.extra(id int)", "drop table public.extra", "table public.extra NO-ROW-SECURITY"),
+    "new view with its owner's rights": (
+        "create view public.extra as select 1 as x", "drop view public.extra", "view public.extra OWNER-RIGHTS"),
+    "new sequence": ("create sequence public.extra", "drop sequence public.extra", "sequence public.extra"),
+    "new schema": ("create schema extra", "drop schema extra", "schema extra"),
+    "new function": (
+        "create function public.extra() returns int language sql set search_path = '' as 'select 1';"
+        " revoke all on function public.extra() from public, anon, authenticated, service_role",
+        "drop function public.extra()", "function public.extra() caller-rights"),
+    "function that lost its search path": (
+        "alter function public.mcp_resolve(text) reset search_path",
+        "alter function public.mcp_resolve(text) set search_path = ''",
+        "function public.mcp_resolve(text) owner-rights OPEN-SEARCH-PATH service_role"),
+    "second, open policy": (
+        "create policy extra on public.trackers for select using (true)", "drop policy extra on public.trackers",
+        "policy public.trackers extra SELECT public using true check -"),
+    "policy that is gone": (
+        "drop policy trackers_delete_own on public.trackers",
+        "create policy trackers_delete_own on public.trackers for delete using (auth.uid() = user_id)",
+        "Listed, not in the database:\n  policy public.trackers trackers_delete_own DELETE"),
+    "row rules switched off": (
+        "alter table public.webhook_events disable row level security",
+        "alter table public.webhook_events enable row level security",
+        "table public.webhook_events NO-ROW-SECURITY"),
+    "column opened to accounts": (
+        "grant select (raw_payload) on public.subscriptions to authenticated",
+        "revoke select (raw_payload) on public.subscriptions from authenticated", "original_transaction_id,product_id,raw_payload"),
+    "table opened to guests": (
+        "grant select on public.user_profiles to anon", "revoke select on public.user_profiles from anon",
+        "table public.user_profiles anon=r"),
+    "right through PUBLIC": (
+        "grant select on public.user_profiles to public", "revoke select on public.user_profiles from public",
+        "table public.user_profiles anon=r authenticated=r"),
+    "job role may empty a table": (
+        "grant truncate on public.trackers to service_role", "revoke truncate on public.trackers from service_role",
+        "table public.trackers authenticated=rawd service_role=dD"),
+    "right for a new role": (
+        "create role extra_job; grant select on public.trackers to extra_job",
+        "drop owned by extra_job; drop role extra_job", "other role extra_job on public.trackers"),
+    "role inside a stronger role": (
+        "grant service_role to authenticated", "revoke service_role from authenticated",
+        "member authenticated of service_role"),
+    "open default for new tables": (
+        "alter default privileges for role postgres in schema public grant select on tables to anon",
+        "alter default privileges for role postgres in schema public revoke select on tables from anon",
+        "default tables anon=SELECT"),
+    "guard switched off": (
+        "alter table public.trackers disable trigger lifeos_erasure_guard",
+        "alter table public.trackers enable trigger lifeos_erasure_guard",
+        "public.lifeos_guard_erased_tracker_record DISABLED-OR-CHANGED"),
+    "new file bucket": (
+        "insert into storage.buckets(id, name) values ('extra', 'extra')", "delete from storage.buckets", "bucket extra"),
+    "file policy": (
+        "create policy extra on storage.objects for select using (true)", "drop policy extra on storage.objects",
+        "policy storage.objects extra SELECT public using true check -"),
+    "unknown job": (
+        "create schema cron; create table cron.job(jobname text, username text, command text);"
+        " insert into cron.job values ('extra', 'postgres', 'select 1')",
+        "drop schema cron cascade", "job extra as postgres: select 1"),
+}
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class FinalRights(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = replay.Replay(replay.server_tools())
+        cls.db.__enter__()
+        cls.addClassCleanup(cls.db.__exit__)
+        cls.db.migrate()
+
+    def complaint(self, db=None):
+        db = db or self.db
+        try:
+            db.file(CONTRACT)
+        except replay.Failed:
+            return (db.dir / "out").read_text(encoding="utf-8")  # the error itself is cut to its end
+        return ""
+
+    def test_every_change_is_named_and_its_way_back_is_clean(self):
+        self.assertEqual(self.complaint(), "")
+        for name, (change, back, said) in CASES.items():
+            with self.subTest(name):
+                self.db.sql(change)
+                try:
+                    self.assertIn(said, self.complaint())
+                finally:
+                    self.db.sql(back)
+        self.assertEqual(self.complaint(), "")
+
+    def test_the_contract_leaves_nothing_behind(self):
+        self.assertEqual(self.complaint(), "")
+        self.assertEqual(self.db.sql("select count(*) from storage.objects"), "0")
+        self.assertEqual(self.db.sql("select count(*) from storage.buckets"), "0")
+
+    def test_without_the_narrowing_the_contract_fails_and_the_way_back_restores_exactly_that(self):
+        with replay.Replay(replay.server_tools()) as db:
+            db.migrate(until="20261222999999")
+            before = self.complaint(db)
+            for said in ("table public.trackers authenticated=rawd service_role=dD", "default sequences anon=UPDATE",
+                         "function public.mcp_revoke(text) owner-rights authenticated service_role"):
+                self.assertIn(said, before)
+            db.migrate(after="20261222999999", until=NARROW)
+            db.file(BACK)
+            self.assertEqual(self.complaint(db), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -60,6 +60,16 @@ bütün migration'ları, postgres'in açtığı her fonksiyonun anon ve authenti
 PostgreSQL'de uygular (Supabase'in sunucu varsayılanı; `config.toml` bunu yerelde kapatır). Orada yalnız
 `REVOKE ... FROM PUBLIC` yetmez. `replay.py` kapsayıcı istemez: kendi geçici kümesini açar, Unix soketinden konuşur, siler.
 
+### Bütün haklar
+
+`supabase/tests/final_rights_contract.sql` (L2-107) şemadaki her nesneyi ve hakkı satır satır listeler: şema, tablo, görünüm,
+sıra, sütun hakkı, fonksiyon, satır kuralı, tetikleyici, dosya kovası, zamanlanmış iş. Listede olmayan yeni nesne de, listede olup
+hakkı değişen nesne de testi düşürür. Ardından misafir, oturum açmış hesap ve görev rolü (`service_role`) hakkı olmayan her
+işlemi gerçekten dener; hepsi reddedilmelidir. Aynı iki yerde koşar (yerel stack ve `replay.py`). Dosya denemesi yalnız
+`storage` tabloları olan veritabanında koşar; `replay.py` onları kendisi kurar. Zamanlanmış işler yalnız `pg_cron` olan yerde
+karşılaştırılır. Yeni nesne eklerken satırı aynı değişiklikte ekle ve o nesnenin kendi olumsuz testini yaz.
+`supabase/rollbacks/` bir migration'ın geri dönüşünü tutar; CLI bu klasörü okumaz, elle koşulur.
+
 ## Ayarlar
 
 - **Portlar (LifeOS 3100–3199):** API 3110 · DB 3111 · shadow 3114 · pooler 3115 (kapalı) · işlev denemesi 3120–3121. Yerel DB: `postgresql://postgres:postgres@127.0.0.1:3111/postgres` (yalnız yerel, atılabilir parola; sır değildir).
