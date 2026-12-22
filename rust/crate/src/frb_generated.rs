@@ -518,7 +518,6 @@ impl SseDecode for crate::write_rules::OperationFact {
         let mut var_finishedAtMs = <i64>::sse_decode(deserializer);
         let mut var_hasPrevious = <bool>::sse_decode(deserializer);
         let mut var_undone = <bool>::sse_decode(deserializer);
-        let mut var_superseded = <bool>::sse_decode(deserializer);
         return crate::write_rules::OperationFact {
             owner: var_owner,
             record_id: var_recordId,
@@ -529,7 +528,6 @@ impl SseDecode for crate::write_rules::OperationFact {
             finished_at_ms: var_finishedAtMs,
             has_previous: var_hasPrevious,
             undone: var_undone,
-            superseded: var_superseded,
         };
     }
 }
@@ -949,7 +947,6 @@ impl flutter_rust_bridge::IntoDart for crate::write_rules::OperationFact {
             self.finished_at_ms.into_into_dart().into_dart(),
             self.has_previous.into_into_dart().into_dart(),
             self.undone.into_into_dart().into_dart(),
-            self.superseded.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1451,7 +1448,6 @@ impl SseEncode for crate::write_rules::OperationFact {
         <i64>::sse_encode(self.finished_at_ms, serializer);
         <bool>::sse_encode(self.has_previous, serializer);
         <bool>::sse_encode(self.undone, serializer);
-        <bool>::sse_encode(self.superseded, serializer);
     }
 }
 

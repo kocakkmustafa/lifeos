@@ -60,7 +60,6 @@ fn operation(v: &Value) -> OperationLookup {
             finished_at_ms: v["finishedAtMs"].as_i64().unwrap(),
             has_previous: v["hasPrevious"].as_bool().unwrap(),
             undone: v["undone"].as_bool().unwrap(),
-            superseded: v["superseded"].as_bool().unwrap(),
         }),
     }
 }
@@ -96,7 +95,7 @@ fn shared_examples() {
     let doc: Value = serde_json::from_str(VECTORS_JSON).unwrap();
     let writes = doc["writes"].as_array().unwrap();
     let undos = doc["undos"].as_array().unwrap();
-    assert_eq!((writes.len(), undos.len()), (41, 41));
+    assert_eq!((writes.len(), undos.len()), (45, 49));
     for v in writes {
         let a = &v["ask"];
         let ask = WriteAsk {
@@ -138,10 +137,9 @@ fn shared_examples() {
 
 // ---- model: kararı uygulayan küçük depo ----
 
-/// Tek kayıtlı depo; satır silinince ya hiç kalmaz ya da silindi işaretiyle kalır.
+/// Tek kayıtlı depo; silinen satır silindi işaretiyle kalır.
 #[derive(Debug, Clone, Default, PartialEq)]
 struct Store {
-    marks_deletes: bool,
     row: Option<(RowFact, u8)>,
     journal: BTreeMap<String, (OperationFact, Option<u8>)>,
     order: Vec<String>,
@@ -150,9 +148,9 @@ struct Store {
 #[derive(Debug, Clone, Copy)]
 enum Step {
     Create(u8),
-    /// Görülen sürüm, şimdiki sürümden bu kadar geridedir.
-    Update(u8, i64),
-    Delete(i64),
+    /// Kullanıcının eskiden gördüğü kayıtlardan biriyle; `None` = şimdiki.
+    Update(u8, Option<usize>),
+    Delete(Option<usize>),
     /// Uygulanan işlemlerden biri.
     Undo(usize),
 }
@@ -201,9 +199,6 @@ impl Store {
         }
         let before = self.live();
         let revision = d.revision.unwrap();
-        for (f, _) in self.journal.values_mut() {
-            f.superseded = true;
-        }
         if let Some(t) = undoes {
             self.journal.get_mut(t).unwrap().0.undone = true;
         }
@@ -214,7 +209,7 @@ impl Store {
         };
         let op = match (d.action, before) {
             (WriteAction::Remove, Some(old)) => {
-                self.row = self.marks_deletes.then(|| (fact(true), old));
+                self.row = Some((fact(true), old));
                 RecordOp::Delete
             }
             (WriteAction::Put | WriteAction::Restore, _) => {
@@ -237,7 +232,6 @@ impl Store {
             finished_at_ms: NOW,
             has_previous: before.is_some(),
             undone: false,
-            superseded: false,
         };
         assert!(
             self.journal.insert(id.into(), (done, before)).is_none(),
@@ -285,8 +279,8 @@ impl Store {
 fn arb_step() -> impl Strategy<Value = Step> {
     prop_oneof![
         any::<u8>().prop_map(Step::Create),
-        (any::<u8>(), 0i64..3).prop_map(|(v, behind)| Step::Update(v, behind)),
-        (0i64..3).prop_map(Step::Delete),
+        (any::<u8>(), any::<Option<usize>>()).prop_map(|(v, seen)| Step::Update(v, seen)),
+        any::<Option<usize>>().prop_map(Step::Delete),
         any::<usize>().prop_map(Step::Undo),
     ]
 }
@@ -294,37 +288,47 @@ fn arb_step() -> impl Strategy<Value = Step> {
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(512))]
 
-    /// Her istek 1-3 kez sorulur (yanıt kaybolmuş gibi). Tekrar hiçbir şeyi değiştirmez; eski
-    /// sürümü gören istek yazmaz; geri alma tam önceki değere döner.
+    /// Her istek 1-3 kez, en sonda bir kez daha sorulur (yanıt kaybolmuş gibi). Tekrar hiçbir şeyi
+    /// değiştirmez; eski kaydı gören istek yazmaz; geri alma tam önceki değere döner.
     #[test]
     fn repeats_timeouts_and_changes_are_safe(
-        marks_deletes in any::<bool>(),
         steps in prop::collection::vec((arb_step(), 0usize..3), 1..25),
     ) {
-        let mut s = Store { marks_deletes, ..Store::default() };
+        let mut s = Store::default();
+        let mut seen: Vec<(i64, Option<u8>)> = Vec::new();
+        let mut asked = Vec::new();
         for (i, (step, repeats)) in steps.into_iter().enumerate() {
             let id = format!("op{i}");
-            let current = s.row.as_ref().map_or(1, |(r, _)| r.revision);
+            if let Some((r, v)) = &s.row {
+                seen.push((r.revision, (!r.deleted).then_some(*v)));
+            }
+            let looked_at = match step {
+                Step::Update(_, Some(n)) | Step::Delete(Some(n)) if !seen.is_empty() => {
+                    seen[n % seen.len()]
+                }
+                _ => seen.last().copied().unwrap_or((1, None)),
+            };
             let before = s.clone();
             let target = match step {
                 Step::Undo(n) if !s.order.is_empty() => Some(s.order[n % s.order.len()].clone()),
                 Step::Undo(_) => Some("none".to_owned()),
                 _ => None,
             };
-            let ask = |s: &mut Store| match step {
+            let undoes = target.clone();
+            let ask = move |s: &mut Store| match step {
                 Step::Create(v) => s.write(&id, RecordOp::Create, v, None),
-                Step::Update(v, b) => s.write(&id, RecordOp::Update, v, Some((current - b).max(1))),
-                Step::Delete(b) => s.write(&id, RecordOp::Delete, 0, Some((current - b).max(1))),
+                Step::Update(v, _) => s.write(&id, RecordOp::Update, v, Some(looked_at.0)),
+                Step::Delete(_) => s.write(&id, RecordOp::Delete, 0, Some(looked_at.0)),
                 Step::Undo(_) => s.undo(&id, target.as_ref().unwrap()),
             };
             let first = ask(&mut s);
             let after = s.clone();
             match first.verdict {
                 WriteVerdict::Apply => {
-                    if let Step::Update(_, b) | Step::Delete(b) = step {
-                        prop_assert!(b == 0 || current == 1, "eski sürüm yazıldı");
+                    if let Step::Update(..) | Step::Delete(_) = step {
+                        prop_assert_eq!(looked_at.1, before.live(), "görülmeyen kayda yazıldı");
                     }
-                    if let Some(t) = &target {
+                    if let Some(t) = &undoes {
                         prop_assert_eq!(s.live(), before.journal[t].1);
                     }
                     if let (Some((old, _)), Some((new, _))) = (&before.row, &s.row) {
@@ -342,6 +346,16 @@ proptest! {
                 } else {
                     prop_assert_eq!(again, first);
                 }
+            }
+            asked.push((ask, first));
+        }
+        let end = s.clone();
+        for (ask, first) in &asked {
+            if first.verdict == WriteVerdict::Apply {
+                let again = ask(&mut s);
+                prop_assert_eq!(&s, &end);
+                prop_assert_eq!(again.reason, WriteReason::AlreadyApplied);
+                prop_assert_eq!(again.revision, first.revision);
             }
         }
     }

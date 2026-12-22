@@ -41,9 +41,6 @@ class OperationFact {
   final bool hasPrevious;
   final bool undone;
 
-  /// Aynı kayda sonradan başka bir işlem uygulandı.
-  final bool superseded;
-
   const OperationFact({
     required this.owner,
     required this.recordId,
@@ -54,7 +51,6 @@ class OperationFact {
     required this.finishedAtMs,
     required this.hasPrevious,
     required this.undone,
-    required this.superseded,
   });
 
   @override
@@ -67,8 +63,7 @@ class OperationFact {
       revision.hashCode ^
       finishedAtMs.hashCode ^
       hasPrevious.hashCode ^
-      undone.hashCode ^
-      superseded.hashCode;
+      undone.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -83,8 +78,7 @@ class OperationFact {
           revision == other.revision &&
           finishedAtMs == other.finishedAtMs &&
           hasPrevious == other.hasPrevious &&
-          undone == other.undone &&
-          superseded == other.superseded;
+          undone == other.undone;
 }
 
 /// `readable` yanlışsa günlük okunamadı; `found` o zaman anlamsızdır.
@@ -199,7 +193,7 @@ enum WriteAction {
 class WriteAsk {
   final String operationId;
 
-  /// Yazılacak içeriğin özeti; aynı kimlikle başka içerik gelirse yazılmaz.
+  /// Yazılacak içeriğin özeti; aynı kimlikle başka içerik gelirse yazılmaz. `undo:` ile başlayamaz.
   final String contentKey;
   final RecordOp op;
   final String recordId;

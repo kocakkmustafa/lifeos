@@ -5,6 +5,9 @@
 //! yazılır; yanıt gelmezse aynı istek aynı işlem kimliğiyle yeniden sorulur. Bu kurallarla tekrar,
 //! zaman aşımı ve araya giren değişiklik aynı güvenli sonuca varır.
 //!
+//! Silinen kaydın satırı silindi işareti ve sürümüyle kalır; yalnız kalıcı silme onu kaldırır ve o
+//! kayıt kimliği bir daha kullanılmaz. Böylece bir kimliğin sürümü hiç baştan başlamaz.
+//!
 //! Dart eşi: `lib/domain/write_gate/write_rules.dart`; ortak örnekler
 //! `test/fixtures/write_rules/vectors.json`.
 
@@ -34,7 +37,7 @@ pub enum OperationStatus {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WriteAsk {
     pub operation_id: String,
-    /// Yazılacak içeriğin özeti; aynı kimlikle başka içerik gelirse yazılmaz.
+    /// Yazılacak içeriğin özeti; aynı kimlikle başka içerik gelirse yazılmaz. `undo:` ile başlayamaz.
     pub content_key: String,
     pub op: RecordOp,
     pub record_id: String,
@@ -74,8 +77,6 @@ pub struct OperationFact {
     /// Önceki değer hâlâ duruyor (süresi dolmadı, kalıcı silinmedi).
     pub has_previous: bool,
     pub undone: bool,
-    /// Aynı kayda sonradan başka bir işlem uygulandı.
-    pub superseded: bool,
 }
 
 /// `readable` yanlışsa günlük okunamadı; `found` o zaman anlamsızdır.
@@ -221,6 +222,7 @@ pub fn decide_write(
         RecordOp::Update | RecordOp::Delete => ask.expected_revision.is_some_and(|r| r >= 1),
     };
     if !revision_ok
+        || ask.content_key.starts_with(UNDO_PREFIX)
         || [
             &ask.operation_id,
             &ask.content_key,
@@ -272,9 +274,11 @@ pub fn decide_write(
     }
 }
 
+const UNDO_PREFIX: &str = "undo:";
+
 /// Geri alma işleminin günlükteki `content_key`i.
 pub fn undo_content_key(target_operation_id: &str) -> String {
-    format!("undo:{target_operation_id}")
+    format!("{UNDO_PREFIX}{target_operation_id}")
 }
 
 /// `operation`: `ask.operation_id`, `target`: `ask.target_operation_id` için günlük satırı.
@@ -317,6 +321,10 @@ pub fn decide_undo(
     if done.owner != ask.owner {
         return refused(WriteReason::OtherOwner);
     }
+    // Geri alma geri alınmaz; yoksa ilk işlem yeniden geçerliyken `undone` kalırdı.
+    if done.content_key.starts_with(UNDO_PREFIX) {
+        return refused(WriteReason::NothingToUndo);
+    }
     match done.status {
         OperationStatus::Applied => {}
         OperationStatus::Intent | OperationStatus::Compensating => {
@@ -329,7 +337,9 @@ pub fn decide_undo(
     if done.undone {
         return stop(WriteVerdict::Done, WriteReason::AlreadyUndone);
     }
-    if now_ms.saturating_sub(done.finished_at_ms) > UNDO_LIMIT_MS
+    // Saat geri alınmış olabilir, ama süre sınırından fazla değil. Taşma Dart'taki gibi sarar.
+    if done.finished_at_ms < now_ms.wrapping_sub(UNDO_LIMIT_MS)
+        || done.finished_at_ms > now_ms.wrapping_add(UNDO_LIMIT_MS)
         || (done.op != RecordOp::Create && !done.has_previous)
     {
         return refused(WriteReason::UndoExpired);
@@ -347,11 +357,14 @@ pub fn decide_undo(
             return stop(WriteVerdict::Done, WriteReason::AlreadyGone);
         }
         (RecordOp::Update, None) => return conflict(WriteReason::RecordMissing, found),
+        // İşareti bile kalmamış: kalıcı silinmiş, geri gelmez.
+        (RecordOp::Delete, None) if found.is_none() => {
+            return conflict(WriteReason::RecordMissing, None)
+        }
         (RecordOp::Delete, Some(r)) => return conflict(WriteReason::RecordExists, Some(r)),
         _ => {}
     }
-    // Silinen kaydın satırı kalmamış olabilir; o zaman araya girişi yalnız `superseded` gösterir.
-    if done.superseded || found.is_some_and(|r| r.revision != done.revision) {
+    if found.is_some_and(|r| r.revision != done.revision) {
         return conflict(WriteReason::RevisionChanged, found);
     }
     match done.op {

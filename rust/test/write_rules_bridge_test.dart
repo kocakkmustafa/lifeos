@@ -88,7 +88,6 @@ OperationLookup _operation(Object? v) => OperationLookup(
           finishedAtMs: v['finishedAtMs']! as int,
           hasPrevious: v['hasPrevious']! as bool,
           undone: v['undone']! as bool,
-          superseded: v['superseded']! as bool,
         )
       : null,
 );

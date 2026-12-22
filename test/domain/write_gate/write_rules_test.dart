@@ -20,8 +20,8 @@ void main() {
   final undos = (doc['undos']! as List).cast<Json>();
 
   test('number of examples is fixed and every answer occurs', () {
-    expect(writes, hasLength(41));
-    expect(undos, hasLength(41));
+    expect(writes, hasLength(45));
+    expect(undos, hasLength(49));
     Set<Object?> seen(String key) => {
       for (final v in [...writes, ...undos]) (v['expected']! as Json)[key],
     };
@@ -97,7 +97,6 @@ OperationFact _fact(Json j) => OperationFact(
   finishedAtMs: j['finishedAtMs']! as int,
   hasPrevious: j['hasPrevious']! as bool,
   undone: j['undone']! as bool,
-  superseded: j['superseded']! as bool,
 );
 
 RowFact _row(Json j) => RowFact(

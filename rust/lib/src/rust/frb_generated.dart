@@ -544,8 +544,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   OperationFact dco_decode_operation_fact(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return OperationFact(
       owner: dco_decode_String(arr[0]),
       recordId: dco_decode_String(arr[1]),
@@ -556,7 +556,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       finishedAtMs: dco_decode_i_64(arr[6]),
       hasPrevious: dco_decode_bool(arr[7]),
       undone: dco_decode_bool(arr[8]),
-      superseded: dco_decode_bool(arr[9]),
     );
   }
 
@@ -931,7 +930,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_finishedAtMs = sse_decode_i_64(deserializer);
     var var_hasPrevious = sse_decode_bool(deserializer);
     var var_undone = sse_decode_bool(deserializer);
-    var var_superseded = sse_decode_bool(deserializer);
     return OperationFact(
       owner: var_owner,
       recordId: var_recordId,
@@ -942,7 +940,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       finishedAtMs: var_finishedAtMs,
       hasPrevious: var_hasPrevious,
       undone: var_undone,
-      superseded: var_superseded,
     );
   }
 
@@ -1351,7 +1348,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_64(self.finishedAtMs, serializer);
     sse_encode_bool(self.hasPrevious, serializer);
     sse_encode_bool(self.undone, serializer);
-    sse_encode_bool(self.superseded, serializer);
   }
 
   @protected

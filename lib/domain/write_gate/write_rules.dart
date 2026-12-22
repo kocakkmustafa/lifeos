@@ -7,6 +7,10 @@
 /// the same request is asked again under the same operation id. A repeat, a
 /// timeout and a change in between then end in the same safe result.
 ///
+/// A deleted record keeps its row with the deletion mark and its version; only
+/// permanent deletion removes it, and that record id is never used again. So
+/// the versions of an id never start again.
+///
 /// Rust twin: `rust/crate/src/write_rules.rs` (bridge: `writeDecide`,
 /// `undoDecide`). Both pass `test/fixtures/write_rules/vectors.json`. Not yet
 /// used by [WriteGate.commit]; that follows with the single store.
@@ -26,6 +30,7 @@ class WriteAsk {
   final String operationId;
 
   /// Digest of the content; other content under the same id is not written.
+  /// Must not start with `undo:`.
   final String contentKey;
   final WriteOp op;
   final String recordId;
@@ -86,9 +91,6 @@ class OperationFact {
   final bool hasPrevious;
   final bool undone;
 
-  /// Another operation was applied to the same record later.
-  final bool superseded;
-
   const OperationFact({
     required this.owner,
     required this.recordId,
@@ -99,7 +101,6 @@ class OperationFact {
     required this.finishedAtMs,
     required this.hasPrevious,
     required this.undone,
-    required this.superseded,
   });
 }
 
@@ -248,6 +249,7 @@ WriteDecision decideWrite(
       ? expected == null
       : expected != null && expected >= 1;
   if (!revisionOk ||
+      ask.contentKey.startsWith(_undoPrefix) ||
       _blank(ask.operationId) ||
       _blank(ask.contentKey) ||
       _blank(ask.recordId) ||
@@ -294,8 +296,11 @@ WriteDecision decideWrite(
   );
 }
 
+const String _undoPrefix = 'undo:';
+
 /// The `contentKey` of an undo in the journal.
-String undoContentKey(String targetOperationId) => 'undo:$targetOperationId';
+String undoContentKey(String targetOperationId) =>
+    '$_undoPrefix$targetOperationId';
 
 /// [operation]: the journal entry of `ask.operationId`; [target]: the one of
 /// `ask.targetOperationId`. [row]: the row of the target's record.
@@ -329,6 +334,11 @@ WriteDecision decideUndo(
   final done = target.found;
   if (done == null) return _refused(WriteReason.nothingToUndo);
   if (done.owner != ask.owner) return _refused(WriteReason.otherOwner);
+  // An undo is not undone: the first operation would count again while its
+  // `undone` mark stayed.
+  if (done.contentKey.startsWith(_undoPrefix)) {
+    return _refused(WriteReason.nothingToUndo);
+  }
   switch (done.status) {
     case JournalStatus.applied:
       break;
@@ -343,7 +353,9 @@ WriteDecision decideUndo(
   if (done.undone) {
     return const WriteDecision(WriteVerdict.done, WriteReason.alreadyUndone);
   }
-  if (nowMs - done.finishedAtMs > kUndoLimitMs ||
+  // The clock may have been set back, but by no more than the limit.
+  if (done.finishedAtMs < nowMs - kUndoLimitMs ||
+      done.finishedAtMs > nowMs + kUndoLimitMs ||
       (done.op != WriteOp.create && !done.hasPrevious)) {
     return _refused(WriteReason.undoExpired);
   }
@@ -356,15 +368,14 @@ WriteDecision decideUndo(
   if (done.op == WriteOp.create && !live) {
     return const WriteDecision(WriteVerdict.done, WriteReason.alreadyGone);
   }
-  if (done.op == WriteOp.update && !live) {
+  // Without even a deletion mark it was erased for good and stays away.
+  if (stored == null || (done.op == WriteOp.update && !live)) {
     return _conflict(WriteReason.recordMissing, stored);
   }
   if (done.op == WriteOp.delete && live) {
     return _conflict(WriteReason.recordExists, stored);
   }
-  // A deleted record may have left no row; then only `superseded` shows that
-  // something happened in between.
-  if (done.superseded || (stored != null && stored.revision != done.revision)) {
+  if (stored.revision != done.revision) {
     return _conflict(WriteReason.revisionChanged, stored);
   }
   return _apply(
