@@ -4,13 +4,15 @@
 import 'package:lifeos/features/finance/finance_invalidate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureExplicitCurrencyCode;
+    show captureDayOf, captureExplicitCurrencyCode;
 import 'package:lifeos/domain/memory/memory_query.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart';
@@ -24,6 +26,7 @@ import 'package:lifeos/features/nehir/nehir_satir_karti.dart';
 import 'package:lifeos/features/nehir/nehir_strings.dart';
 import 'package:lifeos/features/nehir/nehir_taslak.dart';
 import 'package:lifeos/features/nehir/nehir_yazim.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
@@ -52,13 +55,37 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     super.dispose();
   }
 
+  CaptureDayReader _gunOkuyucu(DateTime now, bool dayFirst) {
+    final dil = Localizations.localeOf(context);
+    final d = DateFormat.MMMM(dil.toLanguageTag()).dateSymbols;
+    return (raw, {sleep = false}) => captureDayOf(
+      raw,
+      now: now,
+      dayFirst: dayFirst,
+      sleep: sleep,
+      languageCode: dil.languageCode,
+      monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
+    );
+  }
+
   Future<void> _gonder() async {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy) return;
     final b = NehirB.of(context);
     final dayFirst = Localizations.localeOf(context).languageCode != 'en';
     final now = DateTime.now();
-    final adaylar = parseCaptureCandidates(text, now: now, dayFirst: dayFirst);
+    final adaylar = nehirGunleri(
+      parseCaptureCandidates(
+        text,
+        now: now,
+        dayFirst: dayFirst,
+        languageCode: Localizations.localeOf(context).languageCode,
+      ),
+      seciliGun: ref.read(nehirSeciliGunProvider),
+      bugun: now,
+      languageCode: Localizations.localeOf(context).languageCode,
+      dayOf: _gunOkuyucu(now, dayFirst),
+    );
     final yanit = ref.read(nehirYanitProvider.notifier);
     setState(() => _busy = true);
     try {
@@ -401,6 +428,9 @@ class NehirOnayKarti extends ConsumerStatefulWidget {
 class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
   bool _busy = false;
 
+  /// Geçmiş günün ruh hâli değişecek: kullanıcı ayrıca onaylar.
+  MoodReplaceNeeded? _degisim;
+
   NehirTaslak get t => widget.taslak;
 
   @override
@@ -423,7 +453,10 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     }
   }
 
-  Future<void> _onayla({bool ikizeIzin = false}) async {
+  Future<void> _onayla({
+    bool ikizeIzin = false,
+    bool ruhHaliDegissin = false,
+  }) async {
     if (_busy) return;
     setState(() => _busy = true);
     final bekleyen = ref.read(nehirBekleyenProvider.notifier);
@@ -445,6 +478,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         },
         taslak: t,
         ikizeIzin: ikizeIzin,
+        ruhHaliDegissin: ruhHaliDegissin,
       );
       switch (sonuc) {
         case NehirYazimSonucu.yazildi:
@@ -478,6 +512,8 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
         case NehirYazimSonucu.hata:
           bekleyen.mesaj(t.id, b.writeError);
       }
+    } on MoodReplaceNeeded catch (e) {
+      if (mounted) setState(() => _degisim = e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -504,6 +540,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
       ),
     );
     if (sonuc == null || !mounted) return;
+    setState(() => _degisim = null);
     ref
         .read(nehirBekleyenProvider.notifier)
         .duzelt(t.id, tutar: sonuc.tutar, tarih: sonuc.tarih);
@@ -514,6 +551,7 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
     final b = NehirB.of(context);
     final s = NehirStrings.of(context);
     final p = LifePalette.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final gun = t.yazimGunu;
     final bugun = nehirBugun();
     final c = t.aday;
@@ -651,10 +689,25 @@ class _NehirOnayKartiState extends ConsumerState<NehirOnayKarti> {
                 key: ValueKey('nehir-ikiz-${t.id}'),
                 style: LifeType.caption(context).copyWith(color: p.warning),
               ),
+            if (_degisim case final d?)
+              Text(
+                '${l10n.chatEditFixTitle}\n'
+                '${l10n.chatFixRow('${b.kindLabel(c.kind)} ${d.from} · ${s.dateTitle(d.day)}', '${d.to}')}',
+                key: ValueKey('nehir-degisim-${t.id}'),
+                style: LifeType.caption(context).copyWith(color: p.warning),
+              ),
             Wrap(
               spacing: LifeTokens.space2,
               children: [
-                if (t.ikizBekliyor)
+                if (_degisim != null)
+                  _Dugme(
+                    key: ValueKey('nehir-degistir-${t.id}'),
+                    etiket: l10n.chatConfirmFix,
+                    onPressed: _busy
+                        ? null
+                        : () => _onayla(ruhHaliDegissin: true),
+                  )
+                else if (t.ikizBekliyor)
                   _Dugme(
                     key: ValueKey('nehir-ikiz-ekle-${t.id}'),
                     etiket: b.twinAdd,

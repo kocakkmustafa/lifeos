@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -858,8 +857,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appLockTitle => 'LifeOS kilitli';
 
   @override
-  String get appLockSubtitle =>
-      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+  String get appLockSubtitle => 'Devam etmek için kilidi aç.';
 
   @override
   String get appLockUnlock => 'Kilidi aç';
@@ -1237,23 +1235,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 GİZLİLİK';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI MODEL DURUMU';
-
-  @override
   String get brainSettingsPreparing => 'Hazırlanıyor…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Beyin AI\'sını indir';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI modeli indirilsin mi?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'İndir';
 
   @override
   String get brainSettingsCycleSection => '🩸 REGL / DÖNGÜ TAKİBİ';
@@ -1274,7 +1256,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
+      'AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
 
   @override
   String get aiReportTitle => 'AI yanıtını bildir';
@@ -1334,10 +1316,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1348,12 +1326,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Yüklü';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'İndirildi';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'İndirilmedi';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Yetenekler';
@@ -1393,14 +1365,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Beyninde $count bilgi hücresi var.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — Wi-Fi önerilir. Tamamlanınca durum güncellenir.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI beyni hazır ✅ — öneriler artık cihazda üretilecek.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1546,7 +1510,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
+      'Fotoğrafların analiz edilmedi: fotoğraf analizi şu an kullanılamıyor. Bugünün raporuna eklenmediler.';
 
   @override
   String get brainZReportAbsentValue => 'olmadı';
@@ -1597,7 +1561,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin indirildiğinde gününü otomatik olarak yapılandırır.';
+      'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5944,8 +5908,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Beyin Ayarları';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Model durumu + indirme + gizlilik + beyni sıfırla';
+  String get settingsRowBrainSettingsSub => 'Gizlilik + beyni sıfırla';
 
   @override
   String get settingsRowProgramsTitle => 'Programlar';
@@ -6294,12 +6257,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Silme işlemini doğrulayamadık.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Bunu cihazında kategorileyip çıkan güven skoruyla kaydedeceğim.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'Cihaz-içi AI hazır değil. Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
+      'Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9566,10 +9525,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'İkisi de varken manuel girişler otomatik veriyi geçersiz kılar.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi üçüncü taraflarla paylaşmayız. Tek istisna, kullanmayı seçerseniz çevrimiçi AI\'dır: yalnız her istek için onayladığınız metin AI sağlayıcısına gönderilir.';
 
   @override
   String get healthConnectMetricSteps => 'Adımlar';
@@ -15080,7 +15035,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Tahlil: $marker = $value $unit$unitNote · tarih: bugün';
+    return 'Tahlil: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15160,7 +15115,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Alışkanlık yapıldı: $name · tarih: bugün';
+    return 'Alışkanlık yapıldı: $name';
   }
 
   @override
@@ -15459,6 +15414,17 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Silme başladı ama bitmedi. Kalanı, uygulama bir dahaki açılışında kaldığı yerden sürdürür.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Silmeye başlayamadım, hiçbir şey silinmedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get chatEraseGone => 'Bu kayıt artık yok ya da sonradan değişmiş.';
 
   @override
   String chatFixRow(String item, String to) {

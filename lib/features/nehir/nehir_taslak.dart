@@ -14,8 +14,77 @@ import 'package:lifeos/features/finance/domain/providers/finance_owner_providers
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/application/memory/memory_query_service.dart';
 import 'package:lifeos/features/nehir/nehir_model.dart';
+
+/// Kullanıcı bir gün söyledi ama hangi gün olduğu belli değil. İz adayın
+/// düzenleme geçmişinde durur (taslakla birlikte kalıcıdır); onayda silinir.
+const kNehirGunSor = 'day_ask';
+
+/// Ölçüm/finans adaylarına metnin söylediği günü yazar; çözülemeyen gün
+/// [kNehirGunSor] ile işaretlenir ve kartta sorulur. "bugün" ekranda seçili
+/// gündür (değişmedi). Belge adayları aynen kalır.
+///
+/// Kayıt seçili güne yazılır (ADR-D01). Seçili gün [bugun] iken metindeki
+/// geçmiş gün geçerlidir; seçili gün başkayken metin üçüncü bir gün söylüyorsa
+/// sessizce seçim yapılmaz, gün sorulur.
+List<CaptureCandidate> nehirGunleri(
+  List<CaptureCandidate> adaylar, {
+  required DateTime seciliGun,
+  required DateTime bugun,
+  String? languageCode,
+  required CaptureDayReader dayOf,
+}) {
+  final secili = nehirGunu(seciliGun);
+  final okunan = resolveCaptureDays([
+    for (final c in adaylar)
+      (
+        raw: c.raw,
+        record: c.kind != CandidateKind.unknown && !c.kind.isDocument,
+        document: c.kind.isDocument,
+        sleep: c.kind == CandidateKind.sleep,
+      ),
+  ], dayOf: dayOf);
+  final gunler = [
+    for (final g in okunan)
+      if (g.date != null && secili != nehirGunu(bugun) && g.date != secili)
+        (date: null, ask: true, named: true)
+      else
+        g,
+  ];
+  return [
+    for (final (i, c) in adaylar.indexed)
+      if (gunler[i].date == null && !gunler[i].ask)
+        c
+      else
+        CaptureCandidate(
+          kind: c.kind,
+          raw: c.raw,
+          amount: c.amount,
+          unit: c.unit,
+          date: gunler[i].date,
+          provenance: SourceProvenance(
+            source: c.provenance.source,
+            sourceRef: c.provenance.sourceRef,
+            createdAt: c.provenance.createdAt,
+            // Gün okundu ya da soruluyor; geriye yalnız miktarın güveni kalır.
+            confidence: captureAmountSure(c, languageCode: languageCode)
+                ? 1
+                : c.provenance.confidence,
+            editHistory: [
+              if (gunler[i].ask)
+                EditRecord(
+                  at: c.provenance.createdAt,
+                  field: kNehirGunSor,
+                  from: null,
+                  to: null,
+                ),
+            ],
+          ),
+        ),
+  ];
+}
 
 class NehirTaslak {
   const NehirTaslak({
@@ -51,20 +120,27 @@ class NehirTaslak {
   /// Son yazım denemesinin kullanıcıya gösterilen sonucu (yazılmadıysa).
   final String? mesaj;
 
+  /// Söylenen gün çözülemedi; kullanıcı seçene kadar onaylanamaz.
+  bool get gunSorulur =>
+      aday.date == null &&
+      aday.provenance.editHistory.any((e) => e.field == kNehirGunSor);
+
   /// Kayıt günü: tarihli belge → adayın tarihi (yoksa null = sorulur);
-  /// ölçüm/finans → adayın tarihi ya da önerilen seçili gün.
+  /// ölçüm/finans → adayın tarihi ya da önerilen seçili gün (gün hiç
+  /// söylenmediyse).
   DateTime? get yazimGunu {
     final d = aday.date;
     if (d != null) return nehirGunu(d);
-    return aday.kind.requiresDate ? null : varsayilanGun;
+    return aday.kind.requiresDate || gunSorulur ? null : varsayilanGun;
   }
 
-  bool get tarihOneri => aday.date == null && !aday.kind.requiresDate;
+  bool get tarihOneri =>
+      aday.date == null && !aday.kind.requiresDate && !gunSorulur;
 
   /// Eksik alanlar (önerilen gün uygulanmış hâliyle).
   List<String> get eksikler {
     final gun = yazimGunu;
-    return _tarihli(gun).missingFields;
+    return [..._tarihli(gun).missingFields, if (gunSorulur) 'date'];
   }
 
   CaptureCandidate _tarihli(DateTime? gun) {
@@ -86,13 +162,28 @@ class NehirTaslak {
   /// düzeltmeden onaylanamaz (mevcut onay sheet'indeki "açıkça beyan" kuralı).
   bool get onaylanabilir =>
       eksikler.isEmpty &&
-      (!dusukGuven || kontrolEdildi || aday.provenance.editHistory.isNotEmpty);
+      (!dusukGuven || kontrolEdildi || _duzeltmeler.isNotEmpty);
+
+  /// Kullanıcının düzeltmeleri (gün sorusu izi hariç).
+  List<EditRecord> get _duzeltmeler => [
+    for (final e in aday.provenance.editHistory)
+      if (e.field != kNehirGunSor) e,
+  ];
 
   /// Yazılacak onaylı aday; onaylanamazsa null. Tarihi seçili güne öneri
   /// olarak bağlama yalnız burada, onay ANINDA olur.
   CaptureCandidate? onayAdayi(DateTime at) {
     if (!onaylanabilir) return null;
-    return _tarihli(yazimGunu).confirm(at);
+    final c = _tarihli(yazimGunu);
+    return CaptureCandidate(
+      kind: c.kind,
+      raw: c.raw,
+      amount: c.amount,
+      unit: c.unit,
+      date: c.date,
+      status: c.status,
+      provenance: c.provenance.copyWith(editHistory: _duzeltmeler),
+    ).confirm(at);
   }
 
   NehirTaslak kopya({

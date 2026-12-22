@@ -53,6 +53,12 @@ def rules_copy(known_entries=(), strict=False):
         cfg["required_files"], cfg["min_scanned_files"] = [], 0
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(cfg, fh)
+        for name in ("device_access.json", "y_rules.json"):
+            with open(os.path.join(dst, name), encoding="utf-8") as fh:
+                cfg = json.load(fh)
+            cfg["complete"] = False
+            with open(os.path.join(dst, name), "w", encoding="utf-8") as fh:
+                json.dump(cfg, fh)
     with open(os.path.join(dst, "known_violations.json"), "w", encoding="utf-8") as fh:
         json.dump({"version": 1, "entries": list(known_entries)}, fh)
     return tmp, dst
@@ -112,10 +118,16 @@ class Y4Tests(Base):
         self.assertEqual(self.rules_of(self.run_policy({path: ok})), [])
         self.assertIn("Y4-TRACE", self.rules_of(self.run_policy({path: bad})))
 
-    def test_new_package_outside_baseline_is_review_not_violation(self):
+    def test_new_package_outside_baseline_is_violation(self):
+        # L2-197: izinsiz bağımlılık artık yalnız yazılmaz, kırar.
         r = self.run_policy({"pubspec.lock": lock("flutter", "brand_new_pkg")})
-        self.assertEqual(self.rules_of(r, "review"), ["Y4-NEW"])
-        self.assertEqual(self.rules_of(r), [])
+        self.assertEqual(self.rules_of(r), ["Y4-NEW"])
+
+
+    def test_rust_bridge_lock_is_checked_too(self):
+        r = self.run_policy({"rust/pubspec.lock": lock("flutter", "firebase_analytics", "brand_new_pkg")})
+        self.assertEqual(self.rules_of(r), ["Y4-DENY", "Y4-NEW"])
+        self.assertEqual(self.rules_of(self.run_policy({"rust/pubspec.yaml": "name: x\n"})), ["SCAN-MISSING"])
 
 
 class Y5Tests(Base):
@@ -133,7 +145,7 @@ class Y5Tests(Base):
     def test_claim_with_runner_dependency_is_not_violation(self):
         r = self.run_policy({"README.md": self.CLAIM, "pubspec.lock": lock("flutter", "flutter_gemma")})
         self.assertTrue(r["facts"]["onDeviceAiPresent"])
-        self.assertEqual(self.rules_of(r), [])
+        self.assertEqual(self.rules_of(r), ["Y4-NEW"])  # Y5 yok; yeni paket yine de izin kaydı ister
 
     def test_claim_with_model_asset_is_not_violation(self):
         r = self.run_policy({"README.md": self.CLAIM, "assets/models/m.tflite": "x"})
@@ -179,6 +191,10 @@ class Y5PatternTests(Base):
         ("en", "The AI assistant: it stays on your phone."),
         ("en", "The AI assistant: everything never leaves your phone."),
         ("en", "The AI runs locally and is private."),
+        ("en", "Once your AI brain is downloaded, it structures your day."),
+        ("en", "Model status + privacy"),
+        ("tr", "AI beynin indirildiğinde gününü yapılandırır."),
+        ("tr", "Model durumu + gizlilik"),
         ("tr", "Bunu cihazında kategorileyip kaydedeceğim."),
         ("tr", "Bunu cihazınızda analiz eder, yapay zeka önerir."),
         ("tr", "Telefonunda öneri üretir; yapay zeka verini dışarı çıkarmaz."),
@@ -187,6 +203,24 @@ class Y5PatternTests(Base):
         ("tr", "Yerel yapay zeka ile çalışır."),
         ("tr", "Çevrimdışı yapay zeka kullanır."),
     ]
+
+    OTHER = {
+        "de": "Die KI läuft auf deinem Gerät.", "fr": "L'IA fonctionne sur ton appareil.", "es": "La IA funciona en tu dispositivo.",
+        "pt": "A IA funciona no seu dispositivo.", "it": "Il modello funziona sul tuo dispositivo.", "id": "AI berjalan di perangkat Anda.",
+        "pl": "AI działa na twoim urządzeniu.", "ja": "端末内のAIが答えます。", "ko": "기기 내 AI가 답합니다.", "zh": "AI 在你的设备上运行。",
+        "hi": "एआई आपके डिवाइस पर चलता है।", "ar": "يعمل الذكاء الاصطناعي على جهازك.",
+    }
+
+    def test_claim_in_one_other_language_only_is_caught(self):
+        for lang, text in self.OTHER.items():
+            with self.subTest(lang):
+                r = self.run_policy({"lib/l10n/app_%s.arb" % lang: json.dumps({"k": text})})
+                self.assertEqual(self.rules_of(r), ["Y5-CLAIM"], text)
+
+    def test_other_language_text_about_data_on_the_device_passes(self):
+        for text in ("Deine Daten bleiben auf deinem Gerät; die KI erhält nur freigegebenen Text.", "端末内の手動記録にAI同意は不要です。",
+                     "你的数据保留在此设备上；在线 AI 只会收到你批准的文本。"):
+            self.assertEqual(self.rules_of(self.run_policy({"lib/l10n/app_de.arb": json.dumps({"k": text})})), [], text)
 
     def test_each_new_pattern_fires(self):
         for lang, text in self.CASES:
@@ -376,12 +410,203 @@ class CliTests(Base):
         self.assertIn("sha256", data["inputs"]["pubspec.lock"])
         self.assertGreater(data["scannedFiles"], 0)
 
-    def test_review_only_does_not_break(self):
+    def test_new_package_exits_1(self):
         repo = make_repo({"pubspec.lock": lock("flutter", "brand_new_pkg")})
         rt, rdir = rules_copy()
         self.addCleanup(repo.cleanup), self.addCleanup(rt.cleanup)
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(PC.main(["--root", repo.name, "--rules", rdir]), 0)
+            self.assertEqual(PC.main(["--root", repo.name, "--rules", rdir]), 1)
+
+
+class EncryptionClaimTests(Base):
+    def test_claims_in_every_language_are_violations(self):
+        for text in ("End-to-end encrypted sync.", "Your data has end-to-end cloud encryption.", "E2EE backup.", "Zero-knowledge cloud.",
+                     "Uçtan uca şifreli eşitleme.", "Ende-zu-Ende-verschlüsselt.", "Chiffré de bout en bout.", "Cifrado de extremo a extremo.",
+                     "Criptografia de ponta a ponta.", "Dienkripsi ujung ke ujung.", "端到端加密", "エンドツーエンド暗号化", "종단간 암호화",
+                     "Your data is encrypted end-to-end.", "Everything is encrypted end to end.", "End-to-End-Verschlüsselung für alles.",
+                     "Szyfrowanie end-to-end.", "Dati crittografati end-to-end.", "Cifrado end-to-end.",
+                     "एंड-टू-एंड एन्क्रिप्टेड", "تشفير من طرف إلى طرف"):
+            r = self.run_policy({"lib/l10n/app_de.arb": json.dumps({"k": text})})
+            self.assertEqual(self.rules_of(r), ["Y5-ENCRYPT"], text)
+
+    def test_negation_and_plain_encryption_pass(self):
+        for text in ("Sync is not end-to-end encrypted.", "Eşitleme uçtan uca şifreli değildir.", "This creates an encrypted file."):
+            self.assertEqual(self.rules_of(self.run_policy({"README.md": text + "\n"})), [], text)
+
+    def test_claim_passes_only_when_encrypted_sync_is_on_by_default(self):
+        flag = "lib/core/sync/encrypted_sync_flags.dart"
+        for default, rules in (("false", ["Y5-ENCRYPT"]), ("true", [])):
+            r = self.run_policy({"README.md": "End-to-end encrypted sync.\n", flag: "return meta[_metaKey] as bool? ?? %s;\n" % default})
+            self.assertEqual(self.rules_of(r), rules)
+
+
+class RealTreeBreaks(unittest.TestCase):
+    """Gerçek ağacın ilgili dosyalarının kopyasında bilerek bozma: kopya temizdir, her bozma yakalanır."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = {k: PC.load(REAL_RULES, f) for k, f in (("device", "device_access.json"), ("y_rules", "y_rules.json"))}
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = tmp.name
+        d, files = self.rules["device"], set()
+        files.update([d["ios_plist"], d["android_manifest"], d["privacy_manifest"], *PC.glob_files(REPO, d["ios_strings"])])
+        for kind in ("ios_usage", "android_permissions", "collected_types"):
+            files.update(e["file"] for e in d[kind].values())
+        for rule in self.rules["y_rules"]["rules"].values():
+            for g in rule["guards"]:
+                files.update(g[k].split()[0] for k in ("file", "ci", "via") if k in g)
+        for rel in files:
+            os.makedirs(os.path.dirname(os.path.join(self.root, rel)), exist_ok=True)
+            shutil.copy(os.path.join(REPO, rel), os.path.join(self.root, rel))
+
+    def change(self, rel, old, new, count=1):
+        path = os.path.join(self.root, rel)
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn(old, text)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text.replace(old, new, count))
+
+    def details(self, check):
+        state = {"inputs": {}, "facts": {}, "scanned": set()}
+        return "\n".join(f["detail"] for f in check(self.root, self.rules, state))
+
+    MANIFEST = "android/app/src/main/AndroidManifest.xml"
+    PLIST = "ios/Runner/Info.plist"
+    PRIVACY = "ios/Runner/PrivacyInfo.xcprivacy"
+
+    def test_copy_is_clean(self):
+        self.assertEqual(self.details(PC.check_device_access), "")
+        self.assertEqual(self.details(PC.check_y_map), "")
+
+    def test_new_android_permission(self):
+        for tag in ("uses-permission", "uses-permission-sdk-23"):
+            self.change(self.MANIFEST, "<uses-permission ", '<%s android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission ' % tag)
+            self.assertIn("without a recorded reason: android.permission.ACCESS_FINE_LOCATION", self.details(PC.check_device_access))
+            self.change(self.MANIFEST, '<%s android:name="android.permission.ACCESS_FINE_LOCATION"/>' % tag, "")
+
+    def test_commented_permission_counts_as_removed(self):
+        self.change(self.MANIFEST, '<uses-permission android:name="android.permission.CAMERA"/>', '<!-- <uses-permission android:name="android.permission.CAMERA"/> -->')
+        self.assertIn("no longer declared: android.permission.CAMERA", self.details(PC.check_device_access))
+
+    def test_new_ios_permission(self):
+        self.change(self.PLIST, "<key>NSCameraUsageDescription</key>", "<key>NSLocalNetworkUsageDescription</key>\n\t<string>x</string>\n\t<key>NSCameraUsageDescription</key>")
+        self.assertIn("without a recorded reason: NSLocalNetworkUsageDescription", self.details(PC.check_device_access))
+
+    def test_permission_in_another_source_set_or_without_ns_prefix(self):
+        os.makedirs(os.path.join(self.root, "android/app/src/release"))
+        with open(os.path.join(self.root, "android/app/src/release/AndroidManifest.xml"), "w", encoding="utf-8") as fh:
+            fh.write('<manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="x.y.Z"/></manifest>')
+        self.change(self.PLIST, "<key>NSCameraUsageDescription</key>", "<key>NFCReaderUsageDescription</key>\n\t<string>x</string>\n\t<key>NSCameraUsageDescription</key>")
+        out = self.details(PC.check_device_access)
+        self.assertIn("without a recorded reason: x.y.Z", out)
+        self.assertIn("without a recorded reason: NFCReaderUsageDescription", out)
+
+    def test_translated_text_without_permission(self):
+        with open(os.path.join(self.root, "ios/Runner/tr.lproj/InfoPlist.strings"), "a", encoding="utf-8") as fh:
+            fh.write('\n"NSContactsUsageDescription" = "x";\n')
+        self.assertIn("translated permission text without a permission: NSContactsUsageDescription", self.details(PC.check_device_access))
+
+    def test_permission_whose_code_is_gone(self):
+        self.change("lib/core/services/connectivity_service.dart", "Connectivity()", "Nothing()", -1)
+        self.assertIn("no code behind it: android.permission.ACCESS_NETWORK_STATE", self.details(PC.check_device_access))
+
+    def test_privacy_manifest_tracking_new_type_and_purpose(self):
+        self.change(self.PRIVACY, "<key>NSPrivacyTracking</key>\n\t<false/>", "<key>NSPrivacyTracking</key>\n\t<true/>")
+        self.assertIn("tracking is declared", self.details(PC.check_device_access))
+        self.change(self.PRIVACY, "NSPrivacyCollectedDataTypeUserID<", "NSPrivacyCollectedDataTypePreciseLocation<")
+        self.change(self.PRIVACY, "PurposeAppFunctionality", "PurposeAnalytics")
+        out = self.details(PC.check_device_access)
+        self.assertIn("without a recorded reason: NSPrivacyCollectedDataTypePreciseLocation", out)
+        self.assertIn("no longer declared: NSPrivacyCollectedDataTypeUserID", out)
+        self.assertIn("purpose other than app functionality", out)
+
+    def test_unreadable_or_missing_sources(self):
+        for rel in (self.MANIFEST, self.PLIST, self.PRIVACY):
+            with open(os.path.join(self.root, rel), "w", encoding="utf-8") as fh:
+                fh.write("<broken")
+        self.assertEqual(self.details(PC.check_device_access).count("missing or unreadable"), 3)
+        for rel in (self.MANIFEST, self.PLIST, self.PRIVACY):
+            os.remove(os.path.join(self.root, rel))
+        self.assertEqual(self.details(PC.check_device_access).count("missing or unreadable"), 3)
+
+    GUARD = "test/architecture/product_rules_guard_test.dart"
+
+    def test_guard_renamed_skipped_commented_or_removed(self):
+        name = "kaynakta zamanlayıcı, metinde aciliyet dili yok"
+        self.change(self.GUARD, name, "başka ad")
+        self.assertIn("Y7: guard test not found", self.details(PC.check_y_map))
+        self.change(self.GUARD, "başka ad", name)
+        self.change(self.GUARD, "test('" + name, "// test('" + name)
+        self.assertIn("Y7: guard test not found", self.details(PC.check_y_map))
+        self.change(self.GUARD, "// test('" + name, "test('" + name)
+        self.assertEqual(self.details(PC.check_y_map), "")
+        self.change(self.GUARD, "expect(hits, isEmpty);\n    });", "expect(hits, isEmpty);\n    }, skip: 'later');")
+        self.assertIn("Y7: guard test is skipped", self.details(PC.check_y_map))
+        os.remove(os.path.join(self.root, self.GUARD))
+        self.assertIn("Y3: guard file is missing", self.details(PC.check_y_map))
+
+    def test_skipped_group_counts(self):
+        self.change(self.GUARD, "group('Y7: ödeme ekranında yapay geri sayım yok', () {", "group('Y7: ödeme ekranında yapay geri sayım yok', skip: true, () {")
+        self.assertIn("Y7: guard test is skipped", self.details(PC.check_y_map))
+
+    def test_licence_step_replaced_or_swallowed(self):
+        flow = ".github/workflows/gate-extras.yml"
+        for bad in ("run: bash tool/ci_local_extra.sh osv", "run: bash tool/ci_local_extra.sh license || true"):
+            self.change(flow, "run: bash tool/ci_local_extra.sh license", bad)
+            self.assertIn("Y11: does not run tool/ci_local_extra.sh license", self.details(PC.check_y_map))
+            self.change(flow, "      - name: lisans denetimi\n        " + bad, "      - name: lisans denetimi\n        run: bash tool/ci_local_extra.sh license")
+        self.assertEqual(self.details(PC.check_y_map), "")
+        self.change(flow, "      - name: lisans denetimi\n", "      - name: lisans denetimi\n        continue-on-error: true\n")
+        self.assertIn("Y11: does not run", self.details(PC.check_y_map))
+
+    def test_guard_step_that_does_not_really_run(self):
+        flow, step = ".github/workflows/gate-extras.yml", "        run: bash tool/ci_local_extra.sh license"
+        cases = [
+            ("  license:\n", "  license:\n    if: false\n"),
+            ("  license:\n", "  license:\n    continue-on-error: true\n"),
+            (step, "        if: github.ref == 'refs/heads/main'\n" + step),
+            (step, step + ' || echo "::warning::x"'),
+            (step, step + "; exit 0"),
+            (step, step.replace("bash", "echo bash")),
+            (step, "        run: |\n          exit 0\n          bash tool/ci_local_extra.sh license"),
+            ("  pull_request:\n    branches: [main, develop]\n", "  workflow_dispatch:\n"),
+            ("  pull_request:\n    branches: [main, develop]\n", "  pull_request:\n    branches: [develop]\n"),
+            ("  pull_request:\n", "  pull_request:\n    paths: [docs/**]\n"),
+        ]
+        for old, new in cases:
+            with self.subTest(new):
+                self.change(flow, old, new)
+                self.assertIn("Y11: does not run tool/ci_local_extra.sh license", self.details(PC.check_y_map))
+                self.change(flow, new, old)
+                self.assertEqual(self.details(PC.check_y_map), "")
+        self.change(".github/workflows/ci.yml", "        run: bash tool/android_components.sh", "        if: false\n        run: bash tool/android_components.sh")
+        self.assertIn("Y11: does not run tool/android_components.sh", self.details(PC.check_y_map))
+
+    def test_guard_inside_block_comment_is_missing(self):
+        self.change(self.GUARD, "  group('Y7: ödeme", "  /*\n  group('Y7: ödeme")
+        self.change(self.GUARD, "  group('Y10: uygulama", "  */\n  group('Y10: uygulama")
+        self.assertIn("Y7: guard test not found", self.details(PC.check_y_map))
+
+    def test_real_rule_files_are_switched_on(self):
+        for name, rules in self.rules.items():
+            self.assertIs(rules["complete"], True, name)
+
+    def test_guard_step_taken_out_of_ci(self):
+        self.change(".github/workflows/architecture.yml", "python3 -I tool/policy_check.py", "# python3 -I tool/policy_check.py")
+        self.assertIn("Y4: does not run tool/policy_check.py", self.details(PC.check_y_map))
+        self.change("tool/ci_local_extra.sh", "python3 -I tool/component_check.py", "true", -1)
+        self.assertIn("Y11: does not run tool/component_check.py", self.details(PC.check_y_map))
+
+    def test_rule_without_guard(self):
+        rules = json.loads(json.dumps(self.rules))
+        rules["y_rules"]["rules"]["Y9"]["guards"] = []
+        del rules["y_rules"]["rules"]["Y2"]
+        state = {"inputs": {}, "facts": {}, "scanned": set()}
+        self.assertEqual([f["detail"] for f in PC.check_y_map(self.root, rules, state)], ["Y2 has no guard", "Y9 has no guard"])
 
 
 class RealTreeContract(unittest.TestCase):

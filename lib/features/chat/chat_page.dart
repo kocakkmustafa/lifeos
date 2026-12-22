@@ -12,15 +12,22 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureExplicitCurrencyCode;
+    show
+        CaptureDay,
+        captureDayOf,
+        captureExplicitCurrencyCode,
+        splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
@@ -91,6 +98,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/widgets/ai_text_sharing.dart';
 import 'package:lifeos/shared/widgets/consent_required_card.dart';
 
+part 'chat_page_erase.dart';
 part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
 part 'chat_page_view.dart';
@@ -134,11 +142,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// ruh hâli, tahlil…) için [EditKind.multi]. Düzelt/sil bunu DEĞİŞTİRMEZ.
   EditKind? _lastWriteKind;
 
+  /// Günü yanıt bekleyen türler: bugünden başka gün söyleyip miktarı ya da günü
+  /// sorulan mesaj ("dün su içtim"). O türden günsüz kayıt, gün yanıtlanana
+  /// kadar sessizce bugüne yazılmaz. Taslakla birlikte saklanır.
+  ChatOpenDays get _openDays => ref.read(chatOpenDaysProvider.notifier);
+  OpenDays get _openDay => ref.read(chatOpenDaysProvider);
+
   @override
   void initState() {
     super.initState();
     // LIFE-UI-12: rotadan çıkınca yarım taslak bellekte korunur, dönünce gelir.
     _ctrl.text = ref.read(chatDraftProvider);
+    // Taslak yoksa eski konuşmanın gün sorusu da geri gelmez.
+    if (_ctrl.text.trim().isEmpty) {
+      Future.microtask(() {
+        if (mounted) _openDays.clear();
+      });
+    }
     _ctrl.addListener(() {
       ref.read(chatDraftProvider.notifier).set(_ctrl.text);
       setState(() {});
@@ -159,6 +179,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _epoch++;
     _busy = false;
     _ctrl.clear();
+    _openDays.clear();
+    _deletePhotos();
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
     // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
     // sıfırlanır: yeni hesap öncekinin konuşmasını görmez.
@@ -228,6 +250,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
     if (v != null) unawaited(v.dispose());
+    _deletePhotos();
     _ctrl.dispose();
     _scroll.dispose();
     super.dispose();
@@ -251,8 +274,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         Zone.current[#chatOwner] != currentCaptureOwnerRef();
   }
 
+  /// Kart durumunu değiştirir (görünüm uzantısı `setState` çağıramaz).
+  void _setCard(VoidCallback change) => setState(change);
+
+  /// Gönderim sayacı ([_Card.turn]).
+  int _turn = 0;
+
   void _add(_Msg m) {
     if (!mounted || _flowStale) return;
+    m.card?.turn = _turn;
     setState(() => _msgs.add(m));
     final spoken = m.text;
     // Uygulama kilitliyken (AppLockGate: Offstage + TickerMode kapalı +
@@ -306,6 +336,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     String? pendingId,
     DateTime? refDate,
   }) async {
+    _turn++;
     final s = ChatStrings.of(context);
     final l10n = AppLocalizations.of(context)!;
     final dayFirst = Localizations.localeOf(context).languageCode != 'en';
@@ -343,12 +374,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         if (!mounted) return;
         if (await _handleLocalLifestyle(text, s)) return;
         if (!mounted) return;
-        final rest = _handleLocalHealth(text, s);
-        if (rest == null) {
+        final lab = _handleLocalHealth(text, s);
+        final rest = lab?.rest;
+        if (lab == null || rest == null) {
           await _localCapture(text, s, dayFirst);
         } else if (rest.isNotEmpty) {
           // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
-          await _localCapture(rest, s, dayFirst);
+          if (_onlyLabDay(lab.dayText)) {
+            return; // yalnız tahlilin günü
+          }
+          await _localCapture(rest, s, dayFirst, whole: lab.dayText);
         }
         return;
       }
@@ -358,7 +393,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         rawText: text,
         // Bekleyen not sonraki gün işlenirse göreli tarih ('bugün') notun
         // yazıldığı güne göre okunur.
-        createdAt: refDate ?? DateTime.now(),
+        createdAt: refDate ?? ref.read(clockProvider).now(),
         localId: const Uuid().v4(),
       );
       final parse = ref.read(aiParseServiceProvider);
@@ -381,15 +416,30 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         _add(_Msg.text(_Who.assistant, s.noRecords, deleteId: pendingId));
         return;
       }
+      final day = ref.read(clockProvider).now();
+      final said = saidDays(
+        text,
+        now: input.createdAt,
+        dayFirst: dayFirst,
+        languageCode: _language,
+        monthNames: _monthNames,
+      );
       _add(
         _Msg.card(
           _Card(
             original: text,
             ai: result,
+            // Modelin günü metinde yazan günlerden biri değilse sorulur.
+            aiAsk: {
+              for (final (i, a) in result.actions.indexed)
+                if (a.type != 'unknown' &&
+                    _asksDay(a, result.actions, said, input.createdAt))
+                  i,
+            },
             input: input,
             grant: grant,
             pendingId: pendingId,
-            day: DateTime.now(),
+            day: day,
           ),
         ),
       );
@@ -514,7 +564,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   // ── Onay kartı ────────────────────────────────────────────────────
   Future<void> _approve(_Card c) async {
-    if (c.state != _CardState.idle) return;
+    if (c.state != _CardState.idle || c.dayMissing) return;
     final s = ChatStrings.of(context);
     final startRevision = BackupLifecycle.revision;
     final startOwner = currentCaptureOwnerRef();
@@ -537,11 +587,37 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (n > 0 && c.pendingId != null) {
         await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
       }
+      if (n > 0 && c.askDay) {
+        _openDays.kinds(
+          answered: {
+            for (final x in c.candidates ?? const <CaptureCandidate>[]) x.kind,
+          },
+        );
+        _openDays.labs(answered: {?c.health?.lab});
+      }
       setState(() {
         c.state = n > 0 ? _CardState.done : _CardState.idle;
         c.result = n > 0
             ? (c.health?.okText ?? s.applied(n))
             : (c.health?.edit == true ? s.editNotDone : s.nothingApplied);
+      });
+    } on MoodReplaceNeeded catch (e) {
+      // Hiçbir şey yazılmadı: geçmiş ruh hâli yalnız ayrı onayla değişir.
+      if (stale()) return _revoke(c);
+      setState(() {
+        c.applyStarted = false;
+        c.moodSwap = e;
+        c.state = _CardState.idle;
+      });
+    } on _EraseNotDone catch (e) {
+      if (stale()) return _revoke(c);
+      final w = c.health?.edits;
+      setState(() {
+        // Kayıt bittiyse kart da biter; vazgeçilecek bir şey kalmadı.
+        c.state = w == null || _writes.contains(w)
+            ? _CardState.idle
+            : _CardState.dismissed;
+        c.result = e.text;
       });
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
@@ -580,7 +656,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final ok = await c.health!.write();
     if (ok) {
       container.invalidate(bloodworkEntriesProvider);
-      final t = c.health!.track;
+      final t =
+          c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
       if (mounted && !_flowStale) {
         if (t != null) _writes.add(t);
         if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
@@ -589,45 +666,16 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return ok ? 1 : 0;
   }
 
-  /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
-  Future<void> _localCapture(String text, ChatStrings s, bool dayFirst) async {
-    final local = parseLocalChat(text, now: DateTime.now(), dayFirst: dayFirst);
-    if (local.recognized) {
-      // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
-      // onayı çift yazım üretmez.
-      for (final cand in local.ready) {
-        _add(
-          _Msg.card(
-            _Card(original: text, candidates: [cand], day: DateTime.now()),
-          ),
-        );
-      }
-      if (local.needAmount.isNotEmpty) {
-        _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
-      }
-      if (local.leftover.isNotEmpty) {
-        final ok = await ref
-            .read(chatPendingNotesProvider.notifier)
-            .add(local.leftover.join('; '));
-        if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
-      }
-      return;
-    }
-    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
-    if (!mounted) return;
-    if (ok) {
-      _add(_Msg.aiOff());
-    } else {
-      _ctrl.text = text;
-      _add(_Msg.text(_Who.assistant, s.saveFailed));
-    }
-  }
-
   // ── LIFE-UI-08e: düzelt / sil ────────────────────────────────────
   void _cancelEditCard(_Card c) {
     if (c.state != _CardState.idle) return;
     setState(() => c.state = _CardState.dismissed);
-    _add(_Msg.text(_Who.assistant, ChatStrings.of(context).editCancelled));
+    _add(
+      _Msg.text(
+        _Who.assistant,
+        _cancelText([c.health?.edits], ChatStrings.of(context)),
+      ),
+    );
   }
 
   bool _hasOpenEditCard() => _msgs.any(
@@ -641,18 +689,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<bool> _handleLocalEdit(String text, ChatStrings s) async {
     final pend = _pendingEdit;
     if ((pend != null || _hasOpenEditCard()) && isEditCancel(text)) {
+      final open = [
+        for (final m in _msgs)
+          if (m.card case final c?
+              when c.health?.edit == true && c.state == _CardState.idle)
+            c,
+      ];
       setState(() {
         _pendingEdit = null;
-        for (final m in _msgs) {
-          final c = m.card;
-          if (c != null &&
-              c.health?.edit == true &&
-              c.state == _CardState.idle) {
-            c.state = _CardState.dismissed;
-          }
+        for (final c in open) {
+          c.state = _CardState.dismissed;
         }
       });
-      _add(_Msg.text(_Who.assistant, s.editCancelled));
+      final of = [for (final c in open) c.health?.edits, ...?pend?.candidates];
+      _add(_Msg.text(_Who.assistant, _cancelText(of, s)));
       return true;
     }
     if (pend != null) {
@@ -666,7 +716,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       }
       // Seçim değil: yeni bir istek ya da başka mesaj; normal yola devam.
       if (RegExp(r'^\s*\d{1,3}\s*[.)]?\s*$').hasMatch(text)) {
-        _add(_Msg.text(_Who.assistant, s.editChoiceDropped));
+        final started = pend.candidates.any((w) => w.eraseStarted);
+        _add(
+          _Msg.text(
+            _Who.assistant,
+            started ? s.eraseUnfinished : s.editChoiceDropped,
+          ),
+        );
         return true;
       }
     }
@@ -816,15 +872,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   ) async {
     Object? cur;
     try {
-      cur = await _lookupWrite(w);
+      // Yarım kalmış silmede ana kayıt gitmiş olabilir; kalanı yine silinir.
+      cur = w.eraseStarted ? w : await _lookupWrite(w);
     } catch (_) {
       if (mounted) _add(_Msg.text(_Who.assistant, s.saveFailed));
       return;
     }
     if (!mounted) return;
-    if (cur == null) {
-      _writes.remove(w);
-      _add(_Msg.text(_Who.assistant, s.editChanged));
+    // Bu arada başka karttan silinmiş de olabilir.
+    if (cur == null || !_writes.contains(w)) {
+      final known = _writes.remove(w);
+      _add(_Msg.text(_Who.assistant, known ? s.editChanged : s.eraseGone));
       return;
     }
     final del = intent.op == EditOp.delete;
@@ -866,13 +924,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           day: DateTime.now(),
           health: _HealthItem(
             edit: true,
+            edits: w,
             title: del ? s.editDeleteTitle : s.editFixTitle,
             confirmLabel: del ? s.confirmDelete : s.confirmFix,
             okText: del ? s.deletedOk : s.fixedOk,
             rows: rows,
-            write: () async {
+            write: () => _oneAtATime(w, s, () async {
               // Onay anında yeniden doğrula: hâlâ var mı, değişmemiş mi.
-              final fresh = await _lookupWrite(w);
+              final fresh = w.eraseStarted ? w : await _lookupWrite(w);
               if (fresh == null) {
                 _writes.remove(w);
                 return false;
@@ -959,89 +1018,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   _writes.remove(w);
                 default:
                   if (!del || !kRecordKinds.contains(w.kind)) return false;
-                  final out = await ref
-                      .read(captureRecordEraserProvider)
-                      .erase(_specOf(w));
-                  if (out == CaptureEraseOutcome.notFound) {
-                    _writes.remove(w);
-                    return false;
-                  }
-                  // interrupted (hesap değişti, silme yarıda kesildi) başarı
-                  // sayılmaz: blocked gibi ele alınır.
-                  if (out == CaptureEraseOutcome.blocked ||
-                      out == CaptureEraseOutcome.interrupted) {
-                    if (mounted) _add(_Msg.text(_Who.assistant, s.editBlocked));
-                    return false;
-                  }
-                  _writes.remove(w);
-                  invalidateFinanceProviders(container.invalidate);
-                  container.invalidate(moodTodayProvider);
-                  container.invalidate(moodHistoryProvider);
-                  container.invalidate(sleepEntriesProvider);
-                  container.invalidate(brainCrossMetricInsightsProvider);
-                  container.invalidate(todayPriorityCardsProvider);
-                  container.invalidate(bloodworkEntriesProvider);
+                  await _eraseRecord(w, s, container);
               }
               return true;
-            },
+            }),
           ),
         ),
       ),
     );
-  }
-
-  /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
-  /// aksi hâlde kartlar/sorular eklendi ve dönen değer işlenmemiş KALAN metindir
-  /// ('' = kalan yok).
-  String? _handleLocalHealth(String text, ChatStrings s) {
-    final parsed = parseLocalHealth(
-      text,
-      markers: {
-        for (final m in kBloodMarkers)
-          m.id: LabMarkerInfo(m.id, m.name, m.unit),
-      },
-    );
-    if (!parsed.recognized) return null;
-    for (final lab in parsed.labs) {
-      final labId = const Uuid().v4();
-      _add(
-        _Msg.card(
-          _Card(
-            original: text,
-            day: DateTime.now(),
-            health: _HealthItem(
-              track: ChatWrite(
-                kind: EditKind.lab,
-                id: labId,
-                label: '${lab.markerId} ${_num(lab.value)}',
-                amount: lab.value,
-                day: _ymd(DateTime.now()),
-              ),
-              rows: [
-                s.labRow(lab, _num(lab.value)),
-                s.rawLine(lab.raw),
-                if (lab.hedged) s.hedgeNote,
-              ],
-              write: () async {
-                await ref
-                    .read(healthWriteRepositoryProvider)
-                    .saveBloodworkEntry({
-                      'id': labId,
-                      'markerId': lab.markerId,
-                      'value': lab.value,
-                      'date': DateTime.now().toIso8601String(),
-                    });
-                return true;
-              },
-            ),
-          ),
-        ),
-      );
-    }
-    if (parsed.labAsks.isNotEmpty) {
-      _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
-    }
-    return parsed.rest;
   }
 
   Future<int> _applyAi(_Card c) async {
@@ -1094,6 +1078,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       day: c.day,
       ownerRef: owner,
       currencyCode: code,
+      replaceMood: c.moodSwap != null,
     );
     if (r.heldTwins.isNotEmpty && r.written == 0 && mounted) {
       _add(_Msg.text(_Who.assistant, ChatStrings.of(context).twinSkipped));
@@ -1157,7 +1142,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           raw: cand.raw,
           candidateId: i < r.ids.length ? r.ids[i] : null,
           ownerRef: owner,
-          day: _ymd(day),
+          // Silme, kaydın yazıldığı günde arar ("dün" → dün).
+          day: _ymd(cand.date ?? day),
         ),
       );
     }
@@ -1186,7 +1172,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     setState(() {
       c.state = _CardState.dismissed;
       if (canRestore) {
-        _ctrl.text = c.original;
+        _ctrl.text = _fixText(c);
         _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
       }
     });
@@ -1255,10 +1241,30 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
   }
 
+  /// Bu konuşmada gösterilen fotoğraf kopyaları; sohbet kapanınca silinir.
+  final _photos = <String>[];
+
+  void _deletePhotos() {
+    for (final path in _photos) {
+      unawaited(AppTempFiles.deleteAfterUse(path));
+    }
+    _photos.clear();
+  }
+
   Future<void> _pickPhoto({required bool gallery}) async {
     final svc = ref.read(photoCaptureServiceProvider);
+    final epoch = _epoch;
+    final owner = currentCaptureOwnerRef();
     final path = gallery ? await svc.pickFromGallery() : await svc.takePhoto();
-    if (path == null || !mounted) return;
+    if (path == null) return;
+    // Seçici açıkken hesap değiştiyse fotoğraf yeni hesabın sohbetine girmez.
+    if (!mounted ||
+        epoch != _epoch ||
+        owner != currentCaptureOwnerRef() ||
+        BackupLifecycle.isWiping) {
+      return AppTempFiles.deleteAfterUse(path);
+    }
+    _photos.add(path);
     _add(_Msg.image(path));
     _add(_Msg.text(_Who.assistant, ChatStrings.of(context).photoReceived));
   }

@@ -1480,7 +1480,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your data stays encrypted on this device. Unlock to continue.'**
+  /// **'Unlock to continue.'**
   String get appLockSubtitle;
 
   /// No description provided for @appLockUnlock.
@@ -2143,41 +2143,11 @@ abstract class AppLocalizations {
   /// **'🔒 PRIVACY'**
   String get brainSettingsPrivacySection;
 
-  /// No description provided for @brainSettingsAiModelSection.
-  ///
-  /// In en, this message translates to:
-  /// **'🧩 AI MODEL STATUS'**
-  String get brainSettingsAiModelSection;
-
   /// No description provided for @brainSettingsPreparing.
   ///
   /// In en, this message translates to:
   /// **'Preparing…'**
   String get brainSettingsPreparing;
-
-  /// No description provided for @brainSettingsDownloadAi.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Brain AI'**
-  String get brainSettingsDownloadAi;
-
-  /// No description provided for @brainModelDownloadConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Download the AI model?'**
-  String get brainModelDownloadConfirmTitle;
-
-  /// No description provided for @brainModelDownloadConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.'**
-  String get brainModelDownloadConfirmBody;
-
-  /// No description provided for @brainModelDownloadConfirmCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get brainModelDownloadConfirmCta;
 
   /// No description provided for @brainSettingsCycleSection.
   ///
@@ -2212,7 +2182,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsReportDesc.
   ///
   /// In en, this message translates to:
-  /// **'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
+  /// **'See something the AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
   String get brainSettingsReportDesc;
 
   /// No description provided for @aiReportTitle.
@@ -2317,12 +2287,6 @@ abstract class AppLocalizations {
   /// **'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.'**
   String get brainStorageFallbackWarning;
 
-  /// No description provided for @brainSettingsModelNotDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'The AI brain isn\'t downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.'**
-  String get brainSettingsModelNotDownloaded;
-
   /// No description provided for @brainSettingsModelLabel.
   ///
   /// In en, this message translates to:
@@ -2346,18 +2310,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loaded'**
   String get brainSettingsStatusLoaded;
-
-  /// No description provided for @brainSettingsStatusDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloaded'**
-  String get brainSettingsStatusDownloaded;
-
-  /// No description provided for @brainSettingsStatusNotDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Not downloaded'**
-  String get brainSettingsStatusNotDownloaded;
 
   /// No description provided for @brainSettingsCapabilitiesLabel.
   ///
@@ -2430,18 +2382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your brain has {count} knowledge cells.'**
   String brainSettingsCellCount(Object count);
-
-  /// No description provided for @brainSettingsDownloadSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.'**
-  String get brainSettingsDownloadSnack;
-
-  /// No description provided for @brainSettingsDownloadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'AI brain ready ✅ — suggestions will now be generated on-device.'**
-  String get brainSettingsDownloadSuccess;
 
   /// No description provided for @brainSettingsDownloadFailed.
   ///
@@ -2698,7 +2638,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportPhotosNotAnalyzed.
   ///
   /// In en, this message translates to:
-  /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
+  /// **'Your photos were not analysed: photo analysis isn\'t available right now. They were not added to today\'s report.'**
   String get brainZReportPhotosNotAnalyzed;
 
   /// No description provided for @brainZReportAbsentValue.
@@ -2788,7 +2728,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportNoMetrics.
   ///
   /// In en, this message translates to:
-  /// **'Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.'**
+  /// **'Nothing measurable could be extracted from this report yet.'**
   String get brainZReportNoMetrics;
 
   /// No description provided for @brainZReportResultProcessed.
@@ -10856,7 +10796,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowBrainSettingsSub.
   ///
   /// In en, this message translates to:
-  /// **'Model status + download + privacy + reset the brain'**
+  /// **'Privacy + reset the brain'**
   String get settingsRowBrainSettingsSub;
 
   /// No description provided for @settingsRowProgramsTitle.
@@ -11471,16 +11411,10 @@ abstract class AppLocalizations {
   /// **'We couldn’t confirm the deletion.'**
   String get settingsMemoryDeleteUnconfirmed;
 
-  /// No description provided for @settingsMemoryAddPreviewAi.
-  ///
-  /// In en, this message translates to:
-  /// **'I will categorise this on your device and save the note with the resulting confidence score.'**
-  String get settingsMemoryAddPreviewAi;
-
   /// No description provided for @settingsMemoryAddPreviewNoAi.
   ///
   /// In en, this message translates to:
-  /// **'The on-device AI is not ready. I will save this as you wrote it, without a category.'**
+  /// **'I will save this as you wrote it, without a category.'**
   String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryFilterAll.
@@ -17190,12 +17124,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manual entries override automatic data when both exist.'**
   String get healthConnectPreferManualDescription;
-
-  /// No description provided for @healthConnectPrivacyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.'**
-  String get healthConnectPrivacyNote;
 
   /// No description provided for @healthConnectMetricSteps.
   ///
@@ -26700,7 +26628,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatLabRow.
   ///
   /// In en, this message translates to:
-  /// **'Lab value: {marker} = {value} {unit}{unitNote} · date: today'**
+  /// **'Lab value: {marker} = {value} {unit}{unitNote}'**
   String chatLabRow(String marker, String value, String unit, String unitNote);
 
   /// No description provided for @chatLabAskNoValue.
@@ -26814,7 +26742,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHabitDoneRow.
   ///
   /// In en, this message translates to:
-  /// **'Habit done: {name} · date: today'**
+  /// **'Habit done: {name}'**
   String chatHabitDoneRow(String name);
 
   /// No description provided for @chatHabitAlreadyDone.
@@ -27254,6 +27182,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
   String get chatEditBlocked;
+
+  /// No description provided for @chatEraseUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'I started deleting but did not finish. The rest continues the next time the app opens.'**
+  String get chatEraseUnfinished;
+
+  /// No description provided for @chatEraseNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not start deleting, so nothing was deleted. You can try again.'**
+  String get chatEraseNotStarted;
+
+  /// No description provided for @chatEraseGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is no longer there or has changed since.'**
+  String get chatEraseGone;
 
   /// No description provided for @chatFixRow.
   ///

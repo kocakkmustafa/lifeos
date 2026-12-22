@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -857,8 +856,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appLockTitle => 'LifeOS jest zablokowany';
 
   @override
-  String get appLockSubtitle =>
-      'Twoje dane pozostają zaszyfrowane na tym urządzeniu. Odblokuj, aby kontynuować.';
+  String get appLockSubtitle => 'Odblokuj, aby kontynuować.';
 
   @override
   String get appLockUnlock => 'Odblokuj';
@@ -1237,23 +1235,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRYWATNOŚĆ';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STAN MODELU AI';
-
-  @override
   String get brainSettingsPreparing => 'Przygotowywanie…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Pobierz AI Brain';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Pobrać model AI?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'Model AI działający na urządzeniu wymaga dużego pobrania (~2,4 GB). Zalecamy Wi-Fi — transmisja komórkowa może być płatna. To opcjonalne: pozostałe funkcje LifeOS działają bez niego, a Twoje dane nigdy nie opuszczają urządzenia.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Pobierz';
 
   @override
   String get brainSettingsCycleSection => '🩸 ŚLEDZENIE MIESIĄCZKI / CYKLU';
@@ -1274,7 +1256,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Widzisz błędną lub niestosowną odpowiedź AI na urządzeniu? Oznacz ją — zgłoszenie pozostanie prywatne na tym urządzeniu.';
+      'Widzisz błędną lub niestosowną odpowiedź AI? Oznacz ją — zgłoszenie pozostanie prywatne na tym urządzeniu.';
 
   @override
   String get aiReportTitle => 'Zgłoś odpowiedź AI';
@@ -1335,10 +1317,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się otworzyć zaszyfrowanej bazy Brain na tym urządzeniu, więc Brain działa w pamięci tymczasowej: dane zapisane w tej sesji NIE są utrwalane i zostaną utracone po zamknięciu aplikacji. Ponowne uruchomienie aplikacji zwykle rozwiązuje problem.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI Brain nie zostało jeszcze pobrane. Po pobraniu automatycznie porządkuje Twoje dni i pozwala zadawać osobiste pytania. Do tego czasu Brain szuka wzorców wyłącznie w informacjach wprowadzanych ręcznie.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1349,12 +1327,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Załadowany';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Pobrany';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Niepobrany';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Możliwości';
@@ -1395,14 +1367,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Liczba komórek wiedzy w Brain: $count.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Pobieranie/ładowanie modelu AI… Pierwszy model jest duży (~2,4 GB) — zalecamy Wi-Fi. Stan zaktualizuje się po zakończeniu.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI Brain gotowe ✅ — sugestie będą teraz generowane na urządzeniu.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1549,7 +1513,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Nie udało się przeanalizować zdjęć: AI na urządzeniu nie jest gotowe lub ten model nie odczytuje obrazów. Nie dodano ich do dzisiejszego raportu.';
+      'Zdjęcia nie zostały przeanalizowane: analiza zdjęć jest obecnie niedostępna. Nie dodano ich do dzisiejszego raportu.';
 
   @override
   String get brainZReportAbsentValue => 'nie wydarzyło się';
@@ -1600,7 +1564,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Z tego raportu nie udało się jeszcze wyodrębnić mierzalnych danych. Po pobraniu AI Brain Twój dzień będzie porządkowany automatycznie.';
+      'Z tego raportu nie udało się jeszcze wyodrębnić mierzalnych danych.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5978,8 +5942,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Ustawienia Brain';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Stan modelu, pobieranie, prywatność i reset Brain';
+  String get settingsRowBrainSettingsSub => 'Prywatność i reset Brain';
 
   @override
   String get settingsRowProgramsTitle => 'Programy';
@@ -6334,12 +6297,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie udało się potwierdzić usunięcia.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Przypiszę kategorię na Twoim urządzeniu i zapiszę notatkę z uzyskanym wynikiem pewności.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'AI na urządzeniu nie jest gotowe. Zapiszę tekst bez zmian, bez kategorii.';
+      'Zapiszę tekst bez zmian, bez kategorii.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -9649,10 +9608,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Gdy istnieją oba rodzaje danych, wpisy ręczne zastępują automatyczne.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Dane zdrowotne są przechowywane lokalnie na urządzeniu i szyfrowane przed synchronizacją w chmurze. Nie udostępniamy danych zdrowotnych stronom trzecim. Jedynym wyjątkiem jest AI online, jeśli zdecydujesz się z niego korzystać: do dostawcy AI trafia tylko tekst zatwierdzony przez Ciebie przy każdym żądaniu.';
 
   @override
   String get healthConnectMetricSteps => 'Kroki';
@@ -15266,7 +15221,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Wynik badania: $marker = $value $unit$unitNote · data: dziś';
+    return 'Wynik badania: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15346,7 +15301,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Nawyk wykonany: $name · data: dziś';
+    return 'Nawyk wykonany: $name';
   }
 
   @override
@@ -15642,6 +15597,18 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Niczego nie usunąłem: przy tym samym wpisie jest twoja własna notatka lub czynniki. Usuń go na jego ekranie.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Usuwanie rozpoczęło się, ale nie zostało ukończone. Reszta będzie kontynuowana przy następnym otwarciu aplikacji.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Nie udało się rozpocząć usuwania, nic nie zostało usunięte. Możesz spróbować ponownie.';
+
+  @override
+  String get chatEraseGone =>
+      'Tego wpisu już nie ma albo został później zmieniony.';
 
   @override
   String chatFixRow(String item, String to) {

@@ -46,6 +46,8 @@ class LabCandidate {
     required this.unitFromText,
     required this.raw,
     required this.hedged,
+    required this.slot,
+    required this.part,
   });
   final String markerId;
   final String markerName;
@@ -58,6 +60,12 @@ class LabCandidate {
   final bool unitFromText;
   final String raw;
   final bool hedged;
+
+  /// [LocalHealthParse.dayText] içindeki kaçıncı '¤' bu değerin yeridir.
+  final int slot;
+
+  /// Yalnız bu değerin metni ("hemoglobin 13,5").
+  final String part;
 }
 
 enum LabAskReason { noValue, ambiguousNumber, unitMismatch }
@@ -74,6 +82,7 @@ class LocalHealthParse {
     this.labs = const [],
     this.labAsks = const [],
     this.rest = '',
+    this.dayText = '',
   });
   final List<LabCandidate> labs;
   final List<LabAsk> labAsks;
@@ -82,6 +91,10 @@ class LocalHealthParse {
   /// market 200 TL" → "market 200 TL"). Sayfa bunu 08a yerel ayrıştırıcısına
   /// verir; hiçbir parça sessizce kaybolmaz.
   final String rest;
+
+  /// Mesaj, tahlil adları ve değerleri '¤' ile örtülü: kalanda gün aranır
+  /// ("HbA1c 5.7"deki 5.7 tarih değildir).
+  final String dayText;
   bool get recognized => labs.isNotEmpty || labAsks.isNotEmpty;
 }
 
@@ -292,6 +305,7 @@ LocalHealthParse parseLocalHealth(
       );
       continue;
     }
+    final slot = spans.length;
     spans.add((h.start, end));
     labs.add(
       LabCandidate(
@@ -302,22 +316,36 @@ LocalHealthParse parseLocalHealth(
         unitFromText: given != null,
         raw: text.trim(),
         hedged: hedged,
+        slot: slot,
+        part: (text.length == f.length ? text : f)
+            .substring(h.start, end)
+            .trim(),
       ),
     );
   }
 
   var rest = '';
+  var dayText = '';
   if (spans.isNotEmpty) {
     final src = text.length == f.length ? text : f;
     final b = StringBuffer();
+    final d = StringBuffer();
     var pos = 0;
     spans.sort((x, y) => x.$1.compareTo(y.$1));
     for (final (a, e) in spans) {
-      if (a > pos) b.write(src.substring(pos, a));
+      if (a > pos) {
+        b.write(src.substring(pos, a));
+        d.write(src.substring(pos, a));
+      }
       b.write(' ');
+      d.write(' ¤ ');
       if (e > pos) pos = e;
     }
-    if (pos < src.length) b.write(src.substring(pos));
+    if (pos < src.length) {
+      b.write(src.substring(pos));
+      d.write(src.substring(pos));
+    }
+    dayText = d.toString();
     rest = b
         .toString()
         .replaceAll(
@@ -331,5 +359,10 @@ LocalHealthParse parseLocalHealth(
         .trim();
     if (!RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(rest)) rest = '';
   }
-  return LocalHealthParse(labs: labs, labAsks: asks, rest: rest);
+  return LocalHealthParse(
+    labs: labs,
+    labAsks: asks,
+    rest: rest,
+    dayText: dayText,
+  );
 }
