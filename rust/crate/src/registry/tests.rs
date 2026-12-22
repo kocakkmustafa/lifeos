@@ -190,30 +190,33 @@ fn decisions_match_shared_vectors_and_records_come_back_unchanged() {
     }
 }
 
-/// L2-036: the records a captured sentence becomes, and those a wrong reading would make.
-/// Dart (`capture_meaning_test.dart`) builds the same texts from the sentences.
+/// L2-036: Dart (`capture_meaning_test.dart`) builds these records from captured sentences;
+/// this core has to judge the same texts the same way. It does not read the sentences.
 #[test]
-fn captured_sentences_keep_their_day_and_value() {
+fn records_of_captured_sentences_are_judged_as_in_dart() {
     let doc: Value = serde_json::from_str(CAPTURE_JSON).unwrap();
     let now = doc["nowMs"].as_i64().unwrap();
-    let said = doc["said"].as_array().unwrap();
-    let wrong = doc["wrong"].as_array().unwrap();
-    assert_eq!((said.len(), wrong.len()), (41, 8));
-    for row in said {
-        let name = &row["name"];
-        let text = row["record"].as_str().unwrap();
-        let got = decide_record(text, now);
-        assert_eq!(got.access, RecordAccess::Editable, "{name}");
-        assert!(got.violations.is_empty(), "{name}");
-        let record: Value = serde_json::from_str(text).unwrap();
-        assert_eq!(Value::Object(parse(&record).to_json()), record, "{name}");
-    }
-    for row in wrong {
-        let name = &row["name"];
-        let got = decide_record(row["record"].as_str().unwrap(), now);
-        assert_eq!(got.access, RecordAccess::Rejected, "{name}");
-        let codes: Vec<&str> = got.violations.iter().map(|v| v.as_str()).collect();
-        assert_eq!(json!(codes), row["violations"], "{name}");
+    for (key, count, access) in [
+        ("said", 42, RecordAccess::Editable),
+        ("wrong", 8, RecordAccess::Rejected),
+        // Wrong, but nothing in the record shows it: the writer has to prevent it.
+        ("unseen", 3, RecordAccess::Editable),
+    ] {
+        let rows = doc[key].as_array().unwrap();
+        assert_eq!(rows.len(), count, "{key}");
+        for row in rows {
+            let name = &row["name"];
+            let text = row["record"].as_str().unwrap();
+            let got = decide_record(text, now);
+            assert_eq!(got.access, access, "{name}");
+            let codes: Vec<&str> = got.violations.iter().map(|v| v.as_str()).collect();
+            let want = row.get("violations").cloned().unwrap_or(json!([]));
+            assert_eq!(json!(codes), want, "{name}");
+            if access == RecordAccess::Editable {
+                let record: Value = serde_json::from_str(text).unwrap();
+                assert_eq!(Value::Object(parse(&record).to_json()), record, "{name}");
+            }
+        }
     }
 }
 
