@@ -21,6 +21,7 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -453,10 +454,13 @@ void main() {
             expect(await snapshot(u), w.want[u], reason: 'owner $u');
           }
 
-          // Back in the old account: finished before the switch reports done.
-          final back = AccountSwitchBarrier.switchTo(from);
-          expect(back, isA<Future<void>>());
-          await back;
+          // Back in the old account: the switch itself starts the work and
+          // does not wait for it.
+          expect(
+            AccountSwitchBarrier.switchTo(from),
+            isNot(isA<Future<void>>()),
+          );
+          await c.read(captureEraseRecoveryProvider).idle.timeout(_limit);
           expect(records(), isEmpty);
           await expectWorld(w.want);
 
@@ -709,15 +713,282 @@ void main() {
     },
   );
 
-  test('total without a ledger, rewritten since the crash: not guessed, the '
-      'record stays', () async {
-    // Steps: record, call, Drift, Hive, journal, progress, then the total.
+  // Steps of an erase without a ledger: record, call, Drift, Hive, journal,
+  // progress, then the total (6), progress (7).
+  for (final (n, state) in const [(6, 'not subtracted'), (7, 'subtracted')]) {
+    test('total without a ledger, rewritten since the crash ($state): the '
+        'entries that are left prove the right total', () async {
+      await crashed('expense-ledgersiz', n);
+      await write('kahve 30 ₺ harcadım');
+      await start();
+      expect((await cell(spendingId()))!.data['value'], 150);
+      expect(records(), isEmpty);
+      await reopen('acct-a');
+      await start();
+      expect((await cell(spendingId()))!.data['value'], 150);
+      // Later erases of that day still end at the right total.
+      final tea = (await write('çay 20 ₺ harcadım')).single;
+      await c.read(captureRecordEraserProvider).erase(tea);
+      expect((await cell(spendingId()))!.data['value'], 150);
+    });
+  }
+
+  test('total without a ledger that the entries do not explain: not guessed, '
+      'the record stays', () async {
     await crashed('expense-ledgersiz', 6);
     await write('kahve 30 ₺ harcadım');
-    final total = (await cell(spendingId()))!.data['value'];
+    final x = (await cell(spendingId()))!;
+    await c
+        .read(brainServiceProvider)
+        .repo
+        .upsertCell(
+          x.copyWith(
+            data: {
+              ...x.data,
+              'base': (x.data['base']! as num) + 77,
+              'value': (x.data['value']! as num) + 77,
+            },
+          ),
+        );
     await start();
-    expect((await cell(spendingId()))!.data['value'], total);
+    expect((await cell(spendingId()))!.data['value'], 677);
     expect(records(), hasLength(1));
+  });
+
+  test('progress was saved but the row came back (power loss): deleted again '
+      'before the record is cleared', () async {
+    final w = await world('water', 'acct-a');
+    final box = Hive.box<Map>('health_daily_entries');
+    final before = {for (final k in box.keys) k: box.get(k)!};
+    final life = _Life()..dieAt = 3; // record, delete, progress 1
+    await expectLater(
+      CaptureRecordEraser(
+        _Faulty(c.read(captureEraseStoresProvider), life: life),
+        intents: _Intents(life),
+      ).erase(w.spec),
+      throwsA(isA<_Died>()),
+    );
+    final lost = before.keys.toSet().difference(box.keys.toSet()).single;
+    await box.put(lost, before[lost]!);
+    await reopen('acct-a');
+    await start();
+    expect(records(), isEmpty);
+    expect(Hive.box<Map>('health_daily_entries').containsKey(lost), isFalse);
+    await expectWorld(w.want);
+  });
+
+  const twins = {
+    'water': '250 ml su içtim',
+    'sleep': '7 saat uyudum',
+    'expense': 'market 450 ₺ harcadım',
+  };
+  for (final kind in twins.keys) {
+    for (final viaRecovery in [false, true]) {
+      test(
+        'two equal records of $kind, the erase of the first fails at every '
+        'step, ${viaRecovery ? 'is finished in the background and' : ''} '
+        'tapped again: the second record stays, its own erase works',
+        () async {
+          Future<(CaptureRecordSpec, CaptureRecordSpec)> two() async {
+            await close();
+            await temp.delete(recursive: true);
+            await temp.create();
+            ScopeService.setCurrentUserId('acct-a');
+            await open();
+            final a = (await write(twins[kind]!)).single;
+            final b = (await write(twins[kind]!)).single;
+            expect(a.candidateId, isNot(b.candidateId));
+            return (a, b);
+          }
+
+          var (first, second) = await two();
+          final probe = _Life();
+          await CaptureRecordEraser(
+            _Faulty(c.read(captureEraseStoresProvider), life: probe),
+            intents: _Intents(probe),
+          ).erase(first);
+          final one = await snapshot('acct-a');
+
+          for (var n = 1; n < probe.events - 1; n++) {
+            (first, second) = await two();
+            final life = _Life()..dieAt = n;
+            await expectLater(
+              CaptureRecordEraser(
+                _Faulty(c.read(captureEraseStoresProvider), life: life),
+                intents: _Intents(life),
+              ).erase(first),
+              throwsA(isA<_Died>()),
+            );
+            final eraser = c.read(captureRecordEraserProvider);
+            if (viaRecovery) expect((await eraser.recover()).completed, 1);
+            expect(
+              await eraser.erase(first),
+              CaptureEraseOutcome.erased,
+              reason: 'step $n',
+            );
+            expect(await snapshot('acct-a'), one, reason: 'step $n');
+            await reopen('acct-a');
+            await start();
+            expect(await snapshot('acct-a'), one, reason: 'step $n, reopened');
+            expect(
+              await c.read(captureRecordEraserProvider).erase(second),
+              CaptureEraseOutcome.erased,
+            );
+            final s = c.read(captureEraseStoresProvider);
+            expect(await s.healthEntries(_day), isEmpty);
+            expect(await s.financeEntries(_day), isEmpty);
+            expect(records(), isEmpty);
+          }
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+      );
+    }
+  }
+
+  // Guest -> first account of the device: the REAL adoption runs.
+  Future<void> adopt() =>
+      HiveService.adoptLegacyProfileAndStreakForCurrentScope();
+  Future<List<double>> healthOf(String? user) async {
+    final before = ScopeService.currentUserId();
+    ScopeService.setCurrentUserId(user);
+    final all = await c.read(captureEraseStoresProvider).healthEntries(_day);
+    ScopeService.setCurrentUserId(before);
+    return [for (final e in all) e.value]..sort();
+  }
+
+  for (final sameSession in [true, false]) {
+    for (final (kind, text, n) in const [
+      ('water', '250 ml su içtim', 1),
+      ('water', '250 ml su içtim', 2),
+      ('sleep', '7 saat uyudum', 1),
+      ('sleep', '7 saat uyudum', 2),
+    ]) {
+      test(
+        'guest erase of $kind died at step $n, first sign-in '
+        '${sameSession ? 'in the same session' : 'at the next start'}: the '
+        'entry does not come back in the account, the guest day is right',
+        () async {
+          await write(kind == 'water' ? '500 ml su içtim' : '6 saat uyudum');
+          final spec = (await write(text)).single;
+          final life = _Life()..dieAt = n;
+          await expectLater(
+            CaptureRecordEraser(
+              _Faulty(c.read(captureEraseStoresProvider), life: life),
+              intents: _Intents(life),
+            ).erase(spec),
+            throwsA(isA<_Died>()),
+          );
+          final kept = kind == 'water' ? 500.0 : 360.0;
+          if (sameSession) {
+            ScopeService.setCurrentUserId('acct-a');
+          } else {
+            await reopen('acct-a');
+          }
+          await adopt();
+          await start();
+          expect(await healthOf('acct-a'), [kept]);
+          ScopeService.setCurrentUserId(null);
+          await start();
+          expect(records(), isEmpty);
+          expect(
+            (await cell('$kind:$_dayKey'))!.data['value'],
+            kind == 'water' ? 500 : 6,
+          );
+          final box = Hive.box<Map>('health_daily_entries');
+          expect(
+            box.values.where(
+              (v) => v['value'] == (kind == 'water' ? 250 : 420),
+            ),
+            isEmpty,
+          );
+          await reopen('acct-a');
+          await adopt();
+          expect(await healthOf('acct-a'), [kept]);
+        },
+      );
+    }
+  }
+
+  test('guest adoption killed at every marker write: the erased entry never '
+      'reaches the account, the other one arrives once', () async {
+    for (var die = 0; die < 3; die++) {
+      await close();
+      await temp.delete(recursive: true);
+      await temp.create();
+      ScopeService.setCurrentUserId(null);
+      await open();
+      await write('500 ml su içtim');
+      final spec = (await write('250 ml su içtim')).single;
+      final life = _Life()..dieAt = 1;
+      await expectLater(
+        CaptureRecordEraser(
+          _Faulty(c.read(captureEraseStoresProvider), life: life),
+          intents: _Intents(life),
+        ).erase(spec),
+        throwsA(isA<_Died>()),
+      );
+      ScopeService.setCurrentUserId('acct-a');
+      var marks = 0;
+      Future<void> claim(Future<void> Function(Map<String, dynamic>) save) =>
+          GuestDataClaim.claim(
+            scope: 'acct-a',
+            unit: GuestDataClaim.healthUnit,
+            boxes: [Hive.box<Map>('health_daily_entries')],
+            decideWith: [Hive.box<Map>('health_daily_entries')],
+            readMeta: HiveService.readAppMeta,
+            writeMeta: save,
+          );
+      await expectLater(
+        claim((m) async {
+          if (marks++ == die) throw const _Died();
+          await HiveService.writeAppMeta(m);
+        }),
+        throwsA(isA<_Died>()),
+      );
+      await reopen('acct-a');
+      await claim(HiveService.writeAppMeta);
+      await start();
+      expect(await healthOf('acct-a'), [500.0], reason: 'killed at $die');
+      ScopeService.setCurrentUserId(null);
+      await start();
+      expect((await cell('water:$_dayKey'))!.data['value'], 500);
+      expect(records(), isEmpty);
+    }
+  });
+
+  test('a hung recovery does not block the next one', () async {
+    await crashed('water', 1);
+    await Hive.box<dynamic>('secure_settings').put('${_prefix}guest::1-0', {
+      'v': 1,
+      'kind': 'water',
+      'day': _dayKey,
+      'entry': 'gone',
+      'ledger': false,
+      'step': 0,
+    });
+    AccountSwitchBarrier.timeout = const Duration(milliseconds: 20);
+    final never = Completer<void>();
+    final inner = ProviderContainer(
+      overrides: [
+        captureRecordEraserProvider.overrideWithValue(
+          CaptureRecordEraser(
+            _Faulty(
+              c.read(captureEraseStoresProvider),
+              onWrite: (n) => n == 0 ? never.future : Future<void>.value(),
+            ),
+            intents: const CaptureEraseIntents(),
+          ),
+        ),
+      ],
+    );
+    await inner.read(captureEraseRecoveryProvider).start().timeout(_limit);
+    AccountSwitchBarrier.switchTo(null);
+    for (var i = 0; i < 100 && records().length > 1; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    expect(records().single, startsWith('${_prefix}acct-a::'));
+    never.complete();
+    await pumpEventQueue();
   });
 
   test('deleting the account drops its records only', () async {

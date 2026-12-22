@@ -113,15 +113,36 @@ class CaptureEraseIntents {
       Hive.isBoxOpen(_boxName) &&
       keysOf(Hive.box<dynamic>(_boxName), scope).isNotEmpty;
 
-  /// Eşzamanlı: [scope]'ta silmesi başlamış ve bitmemiş ana kayıt kimlikleri
-  /// (listeleme süzgeci). Kutu kapalıysa boş.
-  static Set<String> pendingEntryIds(String scope) {
-    if (!Hive.isBoxOpen(_boxName)) return const {};
+  /// Eşzamanlı: [scope]'un okunabilen bekleyen niyetleri; kutu kapalıysa null
+  /// (bekleyen var mı BİLİNMİYOR).
+  static List<CaptureEraseIntent>? pendingNow(String scope) {
+    if (!Hive.isBoxOpen(_boxName)) return null;
     final box = Hive.box<dynamic>(_boxName);
-    return {
-      for (final k in keysOf(box, scope))
-        ?CaptureEraseIntent.parse(box.get(k))?.entryId,
-    };
+    return [
+      for (final k in keysOf(box, scope)) ?CaptureEraseIntent.parse(box.get(k)),
+    ];
+  }
+
+  /// Silmesi başlamış ve bitmemiş ana kayıt kimlikleri (listeleme süzgeci).
+  static Set<String> pendingEntryIds(String scope) => {
+    for (final x in pendingNow(scope) ?? const <CaptureEraseIntent>[])
+      ?x.entryId,
+  };
+
+  /// Silinen ana kayıtların kutuları. Hive silmeyi diske BASMADAN döner:
+  /// ilerleme ya da niyetin kalkması onlardan önce kalıcı olursa, güç
+  /// kesintisinde satır geri gelir ve onu silecek niyet kalmaz.
+  static const _erasedFrom = [
+    'health_daily_entries',
+    'finance_daily_entries',
+    'finance_bridge_journal',
+    'bloodwork_entries',
+  ];
+
+  static Future<void> _flushErased() async {
+    for (final name in _erasedFrom) {
+      if (Hive.isBoxOpen(name)) await Hive.box<Map>(name).flush();
+    }
   }
 
   Future<Box<dynamic>> _box() async => Hive.isBoxOpen(_boxName)
@@ -153,12 +174,14 @@ class CaptureEraseIntents {
     final box = await _box();
     final raw = box.get(key);
     if (raw is! Map) return;
+    await _flushErased();
     await box.put(key, {...raw, 'step': step});
     await box.flush();
   }
 
   Future<void> clear(String key) async {
     final box = await _box();
+    await _flushErased();
     await box.delete(key);
     await box.flush();
   }

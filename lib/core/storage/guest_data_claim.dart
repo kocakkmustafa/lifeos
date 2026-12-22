@@ -1,6 +1,7 @@
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
@@ -23,6 +24,10 @@ import 'package:lifeos/core/storage/scope_key_move.dart';
 ///    misafir anahtarı kalmadıkça "bitti" yazılmaz, sonraki çağrı aynı hesapla
 ///    kaldığı yerden sürer.
 ///  * İkinci ve sonraki hesaplar misafir verisi almaz.
+///  * YENİ-66c: misafirin yarım kalmış silmesi varsa silinmekte olan sağlık
+///    kaydı TAŞINMAZ (niyetiyle misafirde kalır, gizlidir); o günün öteki
+///    hızlı kayıtları hesaba kopyalanır, misafirdeki eşleri durur ki silme
+///    misafirde bitince gün hücresi doğru hesaplansın ([_heldBack]).
 class GuestDataClaim {
   GuestDataClaim._();
 
@@ -109,13 +114,43 @@ class GuestDataClaim {
   static bool _has(Box<dynamic> box, String scope) =>
       box.keys.any((k) => k.toString().startsWith('$scope::'));
 
-  static bool _pending(Box<dynamic> box, String scope) {
+  /// Misafir anahtarları: silinmekte olanlar ve onlarla aynı günün öteki
+  /// hızlı kayıtları.
+  static ({Set<String> erasing, Set<String> siblings}) _heldBack(
+    List<Box<dynamic>> boxes,
+    List<CaptureEraseIntent> pending,
+  ) {
+    final guest = ScopeService.guestScope;
+    final erasing = {
+      for (final x in pending)
+        if (x.entryId != null) '$guest::${x.entryId}',
+    };
+    final days = {for (final x in pending) x.day};
+    final siblings = <String>{};
+    for (final box in boxes) {
+      for (final key in box.keys) {
+        final k = key.toString();
+        if (!k.startsWith('$guest::') || erasing.contains(k)) continue;
+        final v = box.get(key);
+        if (v is! Map || v['source'] != 'quick_capture') continue;
+        if (days.contains('${v['date']}'.split('T').first)) siblings.add(k);
+      }
+    }
+    return (erasing: erasing, siblings: siblings);
+  }
+
+  static bool _pending(
+    Box<dynamic> box,
+    String scope, [
+    Set<String> erasing = const {},
+  ]) {
     final prefix = '${ScopeService.guestScope}::';
     return box.keys
         .map((k) => k.toString())
         .any(
           (k) =>
               k.startsWith(prefix) &&
+              !erasing.contains(k) &&
               !box.containsKey('$scope::${k.substring(prefix.length)}'),
         );
   }
@@ -188,9 +223,36 @@ class GuestDataClaim {
       }
       await mark({unit: _moving});
     }
+    var held = (erasing: const <String>{}, siblings: const <String>{});
+    if (unit == healthUnit) {
+      final erasures = CaptureEraseIntents.pendingNow(guest);
+      // Niyetler okunamıyorsa silinmekte olan kayıt bilinemez: sonra yeniden.
+      if (erasures == null) return;
+      if (erasures.isNotEmpty) held = _heldBack(boxes, erasures);
+    }
     for (final box in boxes) {
       if (guestKey != null && scopeKey != null) {
         await ScopeKeyMove.moveKey(box, guestKey, scopeKey);
+      } else if (held.erasing.isNotEmpty || held.siblings.isNotEmpty) {
+        final prefix = '$guest::';
+        final keys = [
+          for (final k in box.keys)
+            if (k.toString().startsWith(prefix)) k.toString(),
+        ];
+        for (final k in keys) {
+          if (held.erasing.contains(k) || held.siblings.contains(k)) continue;
+          await ScopeKeyMove.moveKey(
+            box,
+            k,
+            '$scope::${k.substring(prefix.length)}',
+          );
+        }
+        // Kopyalar EN SON, "bitti" işaretinden hemen önce.
+        for (final k in keys.where(held.siblings.contains)) {
+          final to = '$scope::${k.substring(prefix.length)}';
+          if (!box.containsKey(to)) await box.put(to, box.get(k));
+        }
+        await box.flush();
       } else {
         await ScopeKeyMove.moveAllInto(box, scope: scope, fromScope: guest);
       }
@@ -200,7 +262,7 @@ class GuestDataClaim {
     // kaydını yazdı) misafirde kalır; ezilmez, silinmez, birimi bekletmez.
     final pending = guestKey != null && scopeKey != null
         ? boxes.any((b) => b.containsKey(guestKey) && !b.containsKey(scopeKey))
-        : boxes.any((b) => _pending(b, scope));
+        : boxes.any((b) => _pending(b, scope, held.erasing));
     if (pending) return;
     await mark({unit: true});
   }

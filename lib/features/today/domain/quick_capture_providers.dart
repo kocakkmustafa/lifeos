@@ -230,6 +230,10 @@ class CaptureEraseRecovery {
   final Ref _ref;
   Future<void> _tail = Future<void>.value();
 
+  /// Sıradaki tamamlama işleri bitince.
+  @visibleForTesting
+  Future<void> get idle => _tail;
+
   /// Depolar açılınca, ilk ekrandan ÖNCE beklenir: hesap değişimi kancasını
   /// bağlar ve geçerli hesabın işini bitirir. Asla fırlatmaz; bekleme
   /// [AccountSwitchBarrier.timeout] ile sınırlıdır (açılış kilitlenmez; iş
@@ -244,7 +248,10 @@ class CaptureEraseRecovery {
 
   Future<void>? _runIfPending() =>
       CaptureEraseIntents.hasPending(ScopeService.currentScope())
-      ? _tail = _tail.then((_) => _run())
+      // Takılan bir iş sonrakileri süresiz bekletmez.
+      ? _tail = _tail
+            .timeout(AccountSwitchBarrier.timeout, onTimeout: () {})
+            .then((_) => _run())
       : null;
 
   Future<void> _run() async {

@@ -30,11 +30,12 @@ abstract final class AccountSwitchBarrier {
   /// Geçişin süren işi bekleme üst sınırı (tasarım: 3 sn).
   static Duration timeout = const Duration(seconds: 3);
 
-  /// YENİ-66c: kapsam değişip kapı açılınca çağrılır. Yeni hesapta yarım
-  /// kalmış silme yoksa null (geçiş eşzamanlı kalır); varsa tamamlama işini
-  /// döndürür ve [switchTo] onu en çok [timeout] bekler: [whenApplied] ekranları
-  /// tamamlanmış veriyle tazeler. Güvenli silme (force) çağırmaz.
-  static Future<void>? Function()? onSwitched;
+  /// YENİ-66c: kapsam değişip kapı açılınca çağrılır (yeni hesabın yarım
+  /// kalmış silmelerini başlatır). [switchTo] onu BEKLEMEZ: bekleseydi arka
+  /// arkaya iki geçişin [whenApplied] işleri ters sırada koşabilir, widget
+  /// temizliği gecikirdi. Bitince ekranları işin kendisi tazeler. Güvenli
+  /// silme (force) çağırmaz; fırlatmamalıdır.
+  static void Function()? onSwitched;
 
   static int _active = 0;
   static Completer<void>? _drained;
@@ -99,7 +100,8 @@ abstract final class AccountSwitchBarrier {
     final before = ScopeService.generation;
     if (_pending == 0 && _active == 0) {
       ScopeService.setCurrentUserId(userId);
-      return _settle(before);
+      _notify(before);
+      return null;
     }
     // Kapı EŞZAMANLI kapanır: bu çağrıdan sonra başlayan hold geçişi bekler.
     _pending++;
@@ -121,16 +123,13 @@ abstract final class AccountSwitchBarrier {
       }
     });
     // Kapı açıldıktan SONRA: tamamlama işi [hold] kullanır.
-    return opened.then((_) => _settle(before));
+    return opened.then((_) => _notify(before));
   }
 
-  /// Kapsam değişmediyse (belirteç yenileme) ya da sırada geçiş varsa null.
-  static Future<void>? _settle(int before) {
-    if (ScopeService.generation == before || _pending > 0) return null;
-    return onSwitched
-        ?.call()
-        ?.timeout(timeout, onTimeout: () {})
-        .catchError((Object _) {});
+  /// Kapsam değişmediyse (belirteç yenileme) ya da sırada geçiş varsa çağırmaz.
+  static void _notify(int before) {
+    if (ScopeService.generation == before || _pending > 0) return;
+    onSwitched?.call();
   }
 
   /// [switchTo] dönüşünün ardından [then]: geçiş eşzamanlı uygulandıysa hemen
