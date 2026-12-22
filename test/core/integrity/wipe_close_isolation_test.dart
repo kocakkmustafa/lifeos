@@ -15,6 +15,8 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // LIFE-229A · sıfırlamada kapatma hataları tek tek yalıtılır, dosya silme
@@ -54,6 +56,15 @@ class _BrokenCipherExecutor extends Fake implements QueryExecutor {
       throw StateError('file is not a database');
   @override
   Future<void> close() async => throw StateError('delegate.close düştü');
+}
+
+/// Depo dolu: sıfırlama işaretinin yazımı diske inmez.
+class _FullDiskStore extends InMemorySharedPreferencesStore {
+  _FullDiskStore() : super.empty();
+  final failing = <String>{};
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      failing.contains(value) ? false : super.setValue(valueType, key, value);
 }
 
 /// Yerel oturum silinemiyor: silme, HİÇBİR dosyaya dokunmadan durur.
@@ -202,6 +213,49 @@ void main() {
       expect(await SecureWipeService.isResetPending(), isFalse);
     },
   );
+
+  group('işaret yazılamıyor (depo dolu)', () {
+    late _FullDiskStore disk;
+    setUp(() {
+      SharedPreferences.resetStatic();
+      SharedPreferencesStorePlatform.instance = disk = _FullDiskStore();
+    });
+    // Süreç ölür: bellekteki önbellek gider, diskteki kalır.
+    Future<String?> stateAfterRestart() {
+      SharedPreferences.resetStatic();
+      return FailureJournal.getWipeState();
+    }
+
+    test(
+      '«started» inmezse hiçbir şey silinmez ve yarım sıfırlama görünmez',
+      () async {
+        final main = dbFile('lifeos_encrypted.sqlite');
+        disk.failing.add('started');
+
+        await expectLater(wipe(), throwsA(isA<StateError>()));
+
+        expect(main.existsSync(), isTrue);
+        expect(values, isNotEmpty);
+        expect(await SecureWipeService.isResetPending(), isFalse);
+        expect(await stateAfterRestart(), isNot('started'));
+      },
+    );
+
+    test('silmeden duran sıfırlama, hiçbir işaret yazılamasa da sonraki '
+        'açılışta silmez', () async {
+      final main = dbFile('lifeos_encrypted.sqlite');
+      disk.failing.add('aborted');
+
+      await expectLater(
+        wipe(authClient: _StuckClient()),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(await stateAfterRestart(), isNot('started'));
+      expect(await SecureWipeService.checkAndResumeWipe(), isFalse);
+      expect(main.existsSync(), isTrue);
+    });
+  });
 
   test('closeAll: hepsi kapanır, ilk hata en sonda fırlar', () async {
     final bad = _Probe(closeThrows: true);

@@ -25,9 +25,6 @@ class SecureWipeService {
     @visibleForTesting SupabaseClient? authClient,
   }) => BackupLifecycle.wipe(() async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
-    // Silmesi başlamış eski bir sıfırlamanın işareti geri alınamaz.
-    var erasureBegan = await FailureJournal.getWipeState() == 'started';
-    await FailureJournal.setWipeState('started');
 
     // LIFE-229A: anahtar silindikten sonra silme başarısız olursa `reopenAll`
     // denenmez (anahtarsız yeniden açma asıl hatayı örter).
@@ -58,7 +55,7 @@ class SecureWipeService {
         }
       }
       ScopeService.setCurrentUserId(null);
-      erasureBegan = true;
+      await _markStarted();
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
       // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
       // why this list lives in one shared place).
@@ -101,9 +98,6 @@ class SecureWipeService {
     } catch (e) {
       debugPrint('[Wipe] ERROR during wipe: $e');
       // If failed, we don't mark as completed so it resumes on next boot.
-      // L2-013-R1: hiçbir şey silinmediyse işaret kalmaz; yoksa sonraki açılış
-      // kullanıcının sağlam gördüğü veriyi silerdi.
-      if (!erasureBegan) await FailureJournal.setWipeState('aborted');
       rethrow;
     } finally {
       try {
@@ -117,6 +111,26 @@ class SecureWipeService {
       }
     }
   });
+
+  /// İşaret İLK silmeden hemen önce yazılır (L2-013-R1): daha önce duran bir
+  /// sıfırlama iz bırakmaz, geri alınacak bir işaret de olmaz. Yazım diske
+  /// inmezse silme başlamaz; başarısız yazımın bellekte bıraktığı «started»
+  /// geri alınır (yarım kalmış eski bir sıfırlamanınki hariç).
+  static Future<void> _markStarted() async {
+    final resuming = await FailureJournal.getWipeState() == 'started';
+    try {
+      await FailureJournal.setWipeState('started');
+    } catch (_) {
+      if (!resuming) {
+        try {
+          await FailureJournal.setWipeState('aborted');
+        } catch (_) {
+          // Önbellek yine de değişti; diskte «started» hiç yoktu.
+        }
+      }
+      rethrow;
+    }
+  }
 
   /// Silmesi başlamış ama bitmemiş bir sıfırlama var mı: sonraki açılış onu
   /// sürdürür, bu yüzden bu sırada geri yükleme önerilmez. `null`: okunamadı.
