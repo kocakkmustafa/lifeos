@@ -7,3 +7,57 @@
 - Betik yalnız okuma yapmalı; depoyu değiştirmemeli, ağ kullanmamalı.
 - **LIFE-090a (Y4/Y5/Y11 otomatik denetimi)** için ayrılmış yerdir: kural denetimi `tool/ci_local.d/90-y-kurallari.sh` olarak eklenir. Aynı betik CI'a `architecture.yml` içinden de bağlanabilir.
 - Kanca yoksa adım "kanca yok" yazıp geçer.
+- `10-tool-tests.sh`: kapının kendi araç testleri (yalnız geçici dizine yazar).
+
+## CI eşliği haritası (L2-020)
+
+`tool/tests/test_ci_parity.py` aşağıdaki üç tabloyu okur; iş akışı, test dosyası ya da atlanan vaka değişip tablo değişmezse düşer.
+
+### İş haritası
+
+| Uzak iş | Yerel adım | Fark |
+|---|---|---|
+| `ci.yml:analyze` | `pubget` `analyze` | Aynı komutlar (`rust/` pub get aynı betik). |
+| `ci.yml:test` | `test` | Uzak: 6 parça, dosya başına. Yerel: tek koşu, iki aşama (`nested-flutter` ayrı). Parça kapsam özeti yalnız rapordur. |
+| `ci.yml:coverage` | `test` `diff_cov` | Aynı betik ve eşik (%80). "Parça birleşimi tam mı" adımı yalnız parçalı koşuya özgüdür. Yerel kapsama macOS golden'larını da içerir. |
+| `ci.yml:goldens` | `test` | Yerel `test` macOS'ta golden'ları da koşar; macOS dışında atlanır. Uzak atlamayı yasaklar, yerel saymaz. |
+| `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut; yerelde disk temizliği ve SDK kurulumu yok. |
+| `ci.yml:analyze_test` | `analyze` `test` `apk_smoke` `diff_cov` | Kapı işi (`Analyze + Test`); yereldeki karşılığı makbuz sonucudur. |
+| `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi ve elle koşuda çalışır. |
+| `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi ya da elle koşu (`build_apple`) ile çalışır. |
+| `ci.yml:ios_release_smoke` | YOK | Yerel kapıda karşılığı yok; elle: `BUILD_IOS=1 scripts/release_build_smoke.sh` (sabit Flutter yolu ister). Uzakta `v*` etiketi ya da elle koşu. |
+| `android-smoke.yml:android_smoke` | `aab_release` `elf_16kib` | Yalnız `--main`. Uzakta Android yollarına dokunan PR'da, pazartesileri ve elle. |
+| `architecture.yml:architecture-check` | `gates` `hooks` | Aynı betikler. |
+| `architecture.yml:edge-functions` | `deno` | Aynı betik; yerelde deno yoksa UNRUN. |
+| `gate-extras.yml:sql` | `sql` `hooks` | Uzak yığını kendi başlatır; yerelde stack yoksa UNRUN. Kalıp testi yerelde `hooks` içinde. |
+| `gate-extras.yml:rust` | `rust` `hooks` | Aynı betik (`rust/gates.sh`); sözleşme testi yerelde `hooks` içinde. |
+| `gate-extras.yml:secrets` | `secrets` | Aynı betik. |
+| `gate-extras.yml:osv` | `osv` | Aynı betik; yerelde araç ya da ağ yoksa UNRUN. |
+| `gate-extras.yml:license` | `license` | Aynı betik. |
+| `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
+
+Yalnız yerelde olan: `arch_test` (`test/architecture_test.dart` erken koşusu).
+
+### Bir kez koşmayan test dosyaları
+
+Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
+
+| Dosya | Uzak | Yerel | Neden |
+|---|---|---|---|
+| `test/architecture_test.dart` | 1 | 2 | Bilinçli tekrar: `arch_test` erken düşer, `test` adımı da koşar. |
+| `rust/test/*_test.dart` | 0 | 0 | AÇIK: hiçbir iş `dart test` çağırmıyor; testler macOS kitaplık yolunu (`.dylib`) bekliyor. |
+| `integration_test/*_test.dart` | 0 | 0 | Cihaz ya da simülatör ister; elle koşulur. |
+| `tool/test_ai_gateway_sql.py` | 0 | 0 | Elle: tek kullanımlık PostgreSQL (`--pg-bin`, `--migration`) ister. |
+| `supabase/drafts/*_contract.sql` | 0 | 0 | Taslak; uygulanmamış göçün sözleşmesi. |
+| `ios/RunnerTests/RunnerTests.swift` | 0 | 0 | Boş Xcode şablonu; hiçbir iş koşmaz. |
+| `macos/RunnerTests/RunnerTests.swift` | 0 | 0 | Boş Xcode şablonu; hiçbir iş koşmaz. |
+
+### Koşulla atlanan vakalar
+
+| Dosya | Ne zaman atlanır |
+|---|---|
+| `test/goldens/degisimler_golden_test.dart` | macOS dışında (uzakta `goldens` işi koşar). |
+| `test/core/database/encryption_test.dart` | Bir vaka macOS'ta: yalnız uzakta koşar, yerelde hiç. |
+| `supabase/functions/ai-gateway/secret_key_local_test.ts` | Yerel stack anahtarları verilmeden: kapıda uzakta da yerelde de atlanır. |
+| `supabase/functions/delete-account/supabase_secret_key_local_test.ts` | Aynı. |
+| `supabase/functions/google-rtdn/subscription_write_local_test.ts` | Aynı. |
