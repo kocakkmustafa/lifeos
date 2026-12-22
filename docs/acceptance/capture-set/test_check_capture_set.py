@@ -88,6 +88,13 @@ class CheckerTest(unittest.TestCase):
         self.example["final"]["adjudicator_id"] = "p-labellerc"
         self.assertEqual(self.run_check()[0], [])
 
+    def test_equal_numbers_agree_whatever_their_spelling(self):
+        def answer(value):
+            return {"decision": "record", "events": [{"value": value}]}
+        self.assertEqual(checker.comparable(answer(6)), checker.comparable(answer(6.0)))
+        self.assertNotEqual(checker.comparable(answer(6)), checker.comparable(answer(6.5)))
+        self.assertNotEqual(checker.comparable(answer(1)), checker.comparable(answer(True)))
+
     def test_unresolved_is_ask(self):
         self.example["labeller_2"]["answer"] = {"decision": "nothing", "events": []}
         self.example["final"]["resolution"] = "unresolved"
