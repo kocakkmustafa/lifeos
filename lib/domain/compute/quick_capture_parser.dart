@@ -16,6 +16,7 @@
 library;
 
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
+import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 
 enum CaptureType {
   expense,
@@ -64,8 +65,11 @@ bool isValidMoodCaptureAmount(double amount) =>
 /// Tek satırlık serbest girdiyi parçalara ayırır ve her parçayı sınıflar.
 /// Parça ayırıcıları: virgül (ondalık "7,5" HARİÇ — rakamlar arasındaki
 /// virgül bölmez), orta nokta, noktalı virgül, satır sonu, " ve ".
-List<CapturedEntry> parseQuickCapture(String input) => [
-  for (final s in splitCaptureSegments(input)) _parseSegment(s),
+///
+/// [languageCode] yalnız iki türlü okunabilen ayraçlı sayılar içindir
+/// ("1.500 EUR"); bilinmiyorsa böyle bir miktar boş kalır ve sorulur.
+List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
+  for (final s in splitCaptureSegments(input)) _parseSegment(s, languageCode),
 ];
 
 // "Nov 3, 2026" tarihindeki virgül ayırıcı değildir (yıl tutar sayılmasın).
@@ -111,8 +115,8 @@ List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
 ///
 /// Metin bugünden başka bir gün söylüyorsa sonuç DÜŞÜK güvenlidir: günü
 /// ([captureDayOf]) okumayan yüzey onu sessizce bugüne yazmasın, göstersin.
-CapturedEntry parseCaptureSegment(String segment) {
-  final e = _parseSegment(segment);
+CapturedEntry parseCaptureSegment(String segment, {String? languageCode}) {
+  final e = _parseSegment(segment, languageCode);
   if (!e.confident || e.type == CaptureType.unknown) return e;
   final day = captureDayOf(
     segment,
@@ -1204,7 +1208,7 @@ double? _waterMilliliters(String raw, double? number) {
 
 /// Gün ifadesi ("dün", "3 Kasım'da") sayı/sözcük kurallarından ÖNCE çıkarılır:
 /// gün sayısı hiçbir zaman tutar/miktar olmaz. Ham metin aynen saklanır.
-CapturedEntry _parseSegment(String source) {
+CapturedEntry _parseSegment(String source, [String? languageCode]) {
   final scan = _DayScan(
     source,
     captureDaysBefore(DateTime.now(), 0),
@@ -1213,7 +1217,7 @@ CapturedEntry _parseSegment(String source) {
     const [],
   );
   final text = _blank(source, scan.strip, ' ').trim();
-  final e = _parseUndated(text);
+  final e = _parseGrouped(text, languageCode);
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
   final lost = scan.conflict && _numbers.allMatches(text).length > 1;
   return CapturedEntry(
@@ -1237,6 +1241,27 @@ double? _moneyNumber(String s, double? first) {
     return null;
   }
   return _firstNumber(m.number);
+}
+
+/// Binlik ayraçlı sayıları düz yazıp sınıflar; iki türlü okunan miktar boş
+/// kalır (sorulur). Öbür dillerin gelir kalıpları ayraçlı sayıyı kendi eler.
+CapturedEntry _parseGrouped(String raw, String? languageCode) {
+  if (quickCaptureIncomeWords.hasMatch(raw)) return _parseUndated(raw);
+  final n = readGroupedNumbers(
+    raw,
+    currencies: _explicitCurrencyCodes(raw),
+    languageCode: languageCode,
+  );
+  final e = _parseUndated(n.text);
+  if (!n.unclear) return e;
+  final asked = switch (e.type) {
+    CaptureType.expense || CaptureType.income || CaptureType.water => e.type,
+    CaptureType.caffeine => CaptureType.unknown,
+    _ => null,
+  };
+  return asked == null
+      ? e
+      : CapturedEntry(type: asked, raw: raw, unit: e.unit, confident: false);
 }
 
 CapturedEntry _parseUndated(String raw) {

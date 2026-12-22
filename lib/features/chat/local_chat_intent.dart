@@ -162,7 +162,12 @@ LocalChatParse parseLocalChat(
     monthNames: monthNames,
     sleep: sleep,
   );
-  final all = parseCaptureCandidates(text, now: now, dayFirst: dayFirst);
+  final all = parseCaptureCandidates(
+    text,
+    now: now,
+    dayFirst: dayFirst,
+    languageCode: languageCode,
+  );
   // Mesajın bugünden başka günü. Belgenin (fatura, randevu) vadesi kaydın günü
   // değildir ama "dün fatura ödedim"deki geçmiş gün sayılır.
   CaptureDay? other;

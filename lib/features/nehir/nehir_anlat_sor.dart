@@ -75,7 +75,12 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final dayFirst = Localizations.localeOf(context).languageCode != 'en';
     final now = DateTime.now();
     final adaylar = nehirGunleri(
-      parseCaptureCandidates(text, now: now, dayFirst: dayFirst),
+      parseCaptureCandidates(
+        text,
+        now: now,
+        dayFirst: dayFirst,
+        languageCode: Localizations.localeOf(context).languageCode,
+      ),
       now: now,
       dayOf: _gunOkuyucu(now, dayFirst),
     );

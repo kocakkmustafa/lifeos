@@ -27,6 +27,7 @@ List<CaptureCandidate> parseCaptureCandidates(
   CaptureSource source = CaptureSource.userManual,
   String? sourceRef,
   bool dayFirst = true,
+  String? languageCode,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final segments = _mergeDateOnlySegments(
@@ -42,7 +43,7 @@ List<CaptureCandidate> parseCaptureCandidates(
     if (docKinds.isEmpty) {
       out.add(
         CaptureCandidate.fromCapturedEntry(
-          parseCaptureSegment(seg),
+          parseCaptureSegment(seg, languageCode: languageCode),
           createdAt: now,
           source: source,
           sourceRef: ref,
