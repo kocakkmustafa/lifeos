@@ -89,6 +89,24 @@ CASES = {
     "rewrite rule": (
         "create rule extra as on delete to public.trackers do instead nothing", "drop rule extra on public.trackers",
         "rule extra on public.trackers"),
+    "our rows behind a schema of the platform": (
+        "create schema graphql_public; create function graphql_public.extra() returns setof public.trackers"
+        " language sql security definer set search_path = '' as 'select * from public.trackers'",
+        "drop schema graphql_public cascade", "platform function graphql_public.extra() owner-rights"),
+    "view on our rows in a schema of the platform": (
+        "create view storage.extra as select * from public.trackers", "drop view storage.extra",
+        "platform view storage.extra"),
+    "account list opened to guests": (
+        "grant select (id) on auth.users to anon", "revoke select (id) on auth.users from anon",
+        "platform table auth.users anon=SELECT"),
+    "extension behind the API": (
+        "create extension pg_trgm schema public", "drop extension pg_trgm", "extension pg_trgm in public"),
+    "changes sent out": (
+        "create publication extra for table public.trackers", "drop publication extra", "publication extra sends public.trackers"),
+    "role that passes the row rules": (
+        "alter role authenticated bypassrls", "alter role authenticated nobypassrls", "role authenticated BYPASSRLS"),
+    "new login inside the job role": (
+        "create role extra_login login in role service_role", "drop role extra_login", "member extra_login of service_role"),
     "right that may be passed on": (
         "grant select on public.trackers to authenticated with grant option",
         "revoke grant option for select on public.trackers from authenticated", "authenticated=r*awd"),

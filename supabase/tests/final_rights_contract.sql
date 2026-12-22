@@ -7,9 +7,11 @@
 -- has another right. Adding a line is the moment to decide who may use the
 -- object and to write its own negative test.
 --
--- Out of its sight: what somebody puts into a schema of the platform (auth,
--- storage, cron ...). Only triggers there that call a function of ours, file
--- buckets, file policies and jobs are read.
+-- The platform's own schemas (auth, storage, cron ...) hold objects that change
+-- with its version, so they are not listed one by one. Read there: every policy,
+-- bucket and job, client rights on auth, and each function, view or trigger that
+-- reaches our tables or functions. A detour around that (a function that builds
+-- our table's name from pieces) is out of sight, and so are function bodies.
 --
 -- Not repeated here, because it is proven elsewhere:
 --   rls_contract.sql                  one account against the rows of another, blind and forged writes
@@ -158,6 +160,9 @@ policy public.weekly_insights weekly_insights_self_delete DELETE public using ow
 policy public.weekly_insights weekly_insights_self_insert INSERT public using - check own
 policy public.weekly_insights weekly_insights_self_select SELECT public using own check -
 policy public.weekly_insights weekly_insights_self_update UPDATE public using own check own
+role anon
+role authenticated
+role service_role BYPASSRLS
 schema ai_gateway_private service_role=U
 schema mcp_private service_role=U
 schema public anon=U authenticated=U service_role=U
@@ -315,7 +320,7 @@ SELECT format('policy %I.%I %s %s%s %s using %s check %s', p.schemaname, p.table
               CASE p.permissive WHEN 'PERMISSIVE' THEN '' ELSE ' ' || p.permissive END,
               array_to_string(p.roles, '+'), pg_temp.condition(p.qual), pg_temp.condition(p.with_check))
   FROM pg_catalog.pg_policies p
- WHERE p.schemaname IN (SELECT nspname FROM _ours) OR p.schemaname = 'storage';
+ WHERE p.schemaname <> 'cron'; -- pg_cron brings its own
 
 INSERT INTO _actual
 SELECT format('trigger %s%s', substr(pg_get_triggerdef(g.oid), length('CREATE TRIGGER ') + 1),
@@ -327,6 +332,47 @@ SELECT format('trigger %s%s', substr(pg_get_triggerdef(g.oid), length('CREATE TR
 INSERT INTO _actual
 SELECT format('rule %s on %s', w.rulename, t.name)
   FROM _relations t JOIN pg_catalog.pg_rewrite w ON w.ev_class = t.oid AND w.rulename <> '_RETURN';
+
+-- Functions and views of ours in a schema of the platform: graphql_public, for
+-- one, is open to the API like public.
+INSERT INTO _actual
+SELECT format('platform function %s%s', p.oid::regprocedure, CASE WHEN p.prosecdef THEN ' owner-rights' ELSE '' END)
+  FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+ WHERE n.nspname IN (SELECT name FROM _platform) AND n.nspname <> 'information_schema'
+   AND (p.prosrc ~* '\m(public|mcp_private|ai_gateway_private)"?\s*\.'
+        OR EXISTS (SELECT 1 FROM pg_catalog.pg_depend d WHERE d.classid = 'pg_catalog.pg_proc'::regclass
+                      AND d.objid = p.oid AND (d.refobjid IN (SELECT oid FROM _relations) OR d.refobjid IN (SELECT oid FROM _functions))))
+UNION
+SELECT format('platform view %s', w.ev_class::regclass)
+  FROM pg_catalog.pg_rewrite w
+  JOIN pg_catalog.pg_depend d ON d.classid = 'pg_catalog.pg_rewrite'::regclass AND d.objid = w.oid
+ WHERE (d.refobjid IN (SELECT oid FROM _relations) OR d.refobjid IN (SELECT oid FROM _functions))
+   AND w.ev_class NOT IN (SELECT oid FROM _relations)
+UNION
+SELECT format('platform table auth.%I %s=%s', c.relname, CASE a.grantee WHEN 0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee)::text END,
+              a.privilege_type)
+  FROM pg_catalog.pg_class c
+  LEFT JOIN pg_catalog.pg_attribute k ON k.attrelid = c.oid AND k.attacl IS NOT NULL
+ CROSS JOIN LATERAL (SELECT * FROM aclexplode(c.relacl) UNION ALL SELECT * FROM aclexplode(k.attacl)) a
+ WHERE c.relnamespace = 'auth'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm')
+   AND (a.grantee = 0 OR a.grantee IN ('anon'::regrole, 'authenticated'::regrole));
+
+-- An extension in a schema of ours puts its functions behind the API.
+INSERT INTO _actual
+SELECT format('extension %s in %s', e.extname, o.nspname) FROM pg_catalog.pg_extension e JOIN _ours o ON o.oid = e.extnamespace;
+
+-- Tables whose changes are sent out.
+INSERT INTO _actual
+SELECT format('publication %s sends %I.%I', p.pubname, p.schemaname, p.tablename)
+  FROM pg_catalog.pg_publication_tables p WHERE p.schemaname IN (SELECT nspname FROM _ours);
+
+-- What a role may do beside its rights on objects.
+INSERT INTO _actual
+SELECT format('role %s%s%s%s%s%s', r.rolname, CASE WHEN r.rolsuper THEN ' SUPERUSER' ELSE '' END,
+              CASE WHEN r.rolbypassrls THEN ' BYPASSRLS' ELSE '' END, CASE WHEN r.rolcreaterole THEN ' CREATEROLE' ELSE '' END,
+              CASE WHEN r.rolcreatedb THEN ' CREATEDB' ELSE '' END,
+              CASE WHEN has_database_privilege(r.oid, current_database(), 'CREATE') THEN ' CREATE-SCHEMA' ELSE '' END)
+  FROM pg_catalog.pg_roles r WHERE r.rolname IN (SELECT role FROM _roles);
 
 -- A right for any other role than the three above.
 INSERT INTO _actual
@@ -353,7 +399,11 @@ SELECT format('default %s %s=%s', CASE d.defaclobjtype WHEN 'r' THEN 'tables' EL
 INSERT INTO _actual
 SELECT format('member %s of %s', m.member::regrole, m.roleid::regrole)
   FROM pg_catalog.pg_auth_members m
- WHERE m.member IN ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole);
+ WHERE m.member IN ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole)
+    OR (m.roleid IN ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole)
+        -- The platform's own roles, which switch to the three.
+        AND pg_get_userbyid(m.member) NOT IN ('postgres', 'authenticator', 'dashboard_user')
+        AND pg_get_userbyid(m.member) NOT LIKE 'supabase\_%');
 
 DO $files_and_jobs$
 BEGIN
@@ -490,6 +540,12 @@ BEGIN
   END IF;
   IF EXISTS (SELECT 1 FROM pg_catalog.pg_class
               WHERE oid IN ('storage.objects'::regclass, 'storage.buckets'::regclass) AND NOT relrowsecurity) THEN
+    -- With the file service switched off the database image only has a first
+    -- draft of these tables; the service's own steps close them.
+    IF to_regclass('storage.s3_multipart_uploads') IS NULL THEN
+      RAISE NOTICE 'the file service is off in this database; file attempts run in the replay';
+      RETURN;
+    END IF;
     RAISE EXCEPTION 'row security is off on the file tables';
   END IF;
   INSERT INTO storage.buckets (id, name) VALUES ('l2-107', 'l2-107');
