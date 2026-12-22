@@ -22,7 +22,7 @@
   "urls": [
     "https://lifeos.app",
     "https://lifeos.app/destek",
-    "https://yulalab.com/privacy/lifeos"
+    "https://lifeos-legal.vercel.app/#privacy"
   ],
   "_draftVersionUrlReadback": {
     "observedOnUtcDate": "2026-09-23",
@@ -32,7 +32,7 @@
     "privacyPolicyUrl": "https://yulalab.com/privacy/lifeos",
     "userPrivacyChoicesUrl": "https://yulalab.com/delete-account/lifeos",
     "submissionState": "Draft; not added for review",
-    "note": "The urls array above is the frozen live 1.6.0 readback, except its privacy entry, which since 2026-12-22 names the address the app opens and is not a store observation. This object records the separate 1.6.1 draft and does not assert that the update is live."
+    "note": "The urls array above remains the frozen live 1.6.0 readback. This object records the separate 1.6.1 draft and does not assert that the update is live."
   },
   "localeCompleteThreshold": 100,
   "completeLocales": [
