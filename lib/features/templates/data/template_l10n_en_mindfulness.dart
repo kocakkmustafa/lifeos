@@ -26,13 +26,8 @@ const Map<String, String> _enContentMindfulness = {
       'The general slow-breathing evidence is strong; but there is no independent RCT directly testing the specific 4-4-4-4 "box" protocol — the benefit is largely attributed to the slow-breathing mechanism.',
 
   // ── 4_7_8_breathing ──
-  '4_7_8_breathing.description':
-      'Inhale 4 sec, hold 7 sec, exhale 8 sec. 4 repetitions = 1 set. In bed before '
-          'sleep. Dr. Andrew Weil: "a natural tranquilizer for anxiety".',
-  '4_7_8_breathing.rationale':
-      'An 8-sec exhale triggers parasympathetic dominance. The gentle CO2 rise from '
-          'a long exhale speeds sleep onset. Effective in the first session for most '
-          'people.',
+  '4_7_8_breathing.description': 'Inhale 4 sec, hold 7 sec, exhale 8 sec. 4 repetitions = 1 set. In bed before sleep.',
+  '4_7_8_breathing.rationale': 'An 8-sec exhale triggers parasympathetic dominance.',
   '4_7_8_breathing.item.0.name': '1. Inhale',
   '4_7_8_breathing.item.0.detail': '4 sec through the nose',
   '4_7_8_breathing.item.1.name': '2. Hold',
@@ -47,13 +42,8 @@ const Map<String, String> _enContentMindfulness = {
       'The calming mechanism of a long exhale is plausible; but there is no independent RCT directly testing the specific 4-7-8 protocol.',
 
   // ── wim_hof ──
-  'wim_hof.description':
-      '30-40 deep fast breaths → exhale fully → hold (until air hunger). 3-4 rounds. '
-          'Immunity + cold tolerance + energy.',
-  'wim_hof.rationale':
-      'Dutch clinical studies: modulation of the immune response (Kox et al. PNAS '
-          '2014). Controlled stress → resilience. Do it only in bed/seated — FORBIDDEN '
-          'in water/while driving.',
+  'wim_hof.description': '30-40 deep fast breaths → exhale fully → hold (until air hunger). 3-4 rounds.',
+  'wim_hof.rationale': 'Controlled stress → resilience. Do it only in bed/seated — FORBIDDEN in water/while driving.',
   'wim_hof.item.0.name': 'Round 1: 30 fast breaths',
   'wim_hof.item.0.detail': 'Inhale deeply, exhale lightly',
   'wim_hof.item.0.note': 'Hyperventilation — dizziness, normal.',
@@ -98,10 +88,7 @@ const Map<String, String> _enContentMindfulness = {
   'coherent_breathing.description':
       'Inhale 5.5 sec, exhale 5.5 sec. 5.5 breaths per minute. 5-20 min every day. '
           'Maximizes Heart Rate Variability.',
-  'coherent_breathing.rationale':
-      'Stephen Elliott\'s research: 5-6 breaths per minute is the optimal vagal '
-          'tone. The core protocol of HRV biofeedback clinics. Evidenced for anxiety, '
-          'depression, hypertension.',
+  'coherent_breathing.rationale': 'Stephen Elliott\'s research: 5-6 breaths per minute is the optimal vagal tone.',
   'coherent_breathing.item.0.name': 'Sit or lie down',
   'coherent_breathing.item.0.detail': 'A comfortable position',
   'coherent_breathing.item.1.name': 'Inhale',
@@ -133,10 +120,7 @@ const Map<String, String> _enContentMindfulness = {
   'mindfulness_10day.item.2.detail': 'Noticing thoughts and feelings',
   'mindfulness_10day.item.3.name': 'Day 10',
   'mindfulness_10day.item.3.detail': 'Integration of all techniques',
-  'mindfulness_10day.citation.0.finding':
-      '29 RCTs: MBSR reduces anxiety (SMD -0.29), depression (-0.32) and perceived stress (-0.41).',
-  'mindfulness_10day.citation.1.finding':
-      'Meditation reduces cortisol by a moderate amount; the effect becomes clear in high-stress groups.',
+  'mindfulness_10day.citation.0.finding': 'Meditation reduces cortisol by a moderate amount; the effect becomes clear in high-stress groups.',
   'mindfulness_10day.evidence.caveat':
       'The effect sizes are moderate; more modest in healthy individuals. Some participants reported transient adverse effects (anxiety, depersonalization).',
   'mindfulness_10day.evidence.safety':
@@ -158,20 +142,15 @@ const Map<String, String> _enContentMindfulness = {
   'vipassana.item.2.name': 'A single task',
   'vipassana.item.2.detail': 'Systematically scan the body',
   'vipassana.item.2.note': 'Head to toe, toe to head, non-judgmental observation.',
-  'vipassana.citation.0.finding':
-      '47 RCTs: mindfulness meditation programs provide moderate improvement in anxiety, depression and pain.',
-  'vipassana.evidence.caveat':
-      'The evidence is mostly for mindfulness/MBSR programs; traditional intensive (10-day) Vipassana retreats are directly less studied. Rare serious adverse events have been reported in intensive formats.',
+  'vipassana.item.3.name': 'Caution',
+  'vipassana.item.3.detail': 'Rare serious adverse events have been reported in intensive formats.',
 
   // ── loving_kindness ──
   'loving_kindness.description':
       '"May I be happy, may I be healthy, may I be at peace, may I live with ease." '
           'First for yourself, then for loved ones, then neutral people, then '
           'difficult people, then all beings.',
-  'loving_kindness.rationale':
-      'Barbara Fredrickson\'s Loving-Kindness Lab: 7 weeks of practice → a 32% rise '
-          'in positive emotions, improved vagal tone, stronger social connection. A '
-          'clinical add-on protocol for depression.',
+  'loving_kindness.rationale': 'Barbara Fredrickson\'s Loving-Kindness Lab: 7 weeks of practice → a 32% rise in positive emotions, improved vagal tone, stronger social connection.',
   'loving_kindness.item.0.name': '1. For yourself',
   'loving_kindness.item.0.detail': '3-5 min',
   'loving_kindness.item.0.note': 'Self-compassion first — the foundation for others.',
@@ -192,10 +171,7 @@ const Map<String, String> _enContentMindfulness = {
   'body_scan.description':
       '20-45 min lying down. Systematic attention from head to toe. Excellent for '
           'sleep, releases tense muscles.',
-  'body_scan.rationale':
-      'The main technique of MBSR (Mindfulness-Based Stress Reduction). Jon '
-          'Kabat-Zinn\'s clinical studies: evidenced for chronic pain, anxiety, sleep '
-          'disorders.',
+  'body_scan.rationale': 'The main technique of MBSR (Mindfulness-Based Stress Reduction).',
   'body_scan.item.0.name': 'Horizontal position',
   'body_scan.item.0.detail': 'On your back, arms free',
   'body_scan.item.1.name': 'Toes → head',
@@ -216,19 +192,14 @@ const Map<String, String> _enContentMindfulness = {
       '10 min as soon as you get out of bed. 5 min breath awareness + 3 min daily '
           'intentions + 2 min gratitude.',
   'morning_meditation_10.rationale':
-      'Morning meditation regulates the hypothalamic-pituitary-adrenal axis. '
-          'Reactive thinking falls through the day, intentional action rises. Tim '
-          'Ferriss: "don\'t do 5+ hours" — just 10 min is enough.',
+      'Reactive thinking falls through the day, intentional action rises. Tim Ferriss: "don\'t do 5+ hours" — just 10 min is enough.',
   'morning_meditation_10.item.0.name': '5 min',
   'morning_meditation_10.item.0.detail': 'Breath awareness',
   'morning_meditation_10.item.1.name': '3 min',
   'morning_meditation_10.item.1.detail': 'Daily intentions (3 priorities)',
   'morning_meditation_10.item.2.name': '2 min',
   'morning_meditation_10.item.2.detail': '3 gratitudes',
-  'morning_meditation_10.citation.0.finding':
-      '47 RCTs (n=3,515): mindfulness programs improve anxiety (SMD 0.38), depression (0.30) and pain (0.33).',
-  'morning_meditation_10.citation.1.finding':
-      'Practice frequency is a ~2× stronger predictor of benefit than session length.',
+  'morning_meditation_10.citation.0.finding': 'Practice frequency is a ~2× stronger predictor of benefit than session length.',
   'morning_meditation_10.evidence.caveat':
       'The frequency-superiority finding is observational (causation cannot be claimed). Regular short sessions are more effective than infrequent long ones.',
 
@@ -236,10 +207,7 @@ const Map<String, String> _enContentMindfulness = {
   'gratitude_3.description':
       'Write 3 things you are grateful for each night. Be SPECIFIC — not "my '
           'family", but "my mother\'s smile at dinner". Detail = emotional intensity.',
-  'gratitude_3.rationale':
-      'Sonja Lyubomirsky (The How of Happiness): 6 weeks of practice → a 25% rise in '
-          'happiness. Robert Emmons\'s UC Davis studies: a clinical drop in depression '
-          'and anxiety.',
+  'gratitude_3.rationale': 'Sonja Lyubomirsky (The How of Happiness): 6 weeks of practice → a 25% rise in happiness.',
   'gratitude_3.item.0.name': '1. A small moment',
   'gratitude_3.item.0.detail': 'A moment that made you smile today',
   'gratitude_3.item.0.note': 'A specific detail — emotion, sound, image.',
@@ -249,10 +217,7 @@ const Map<String, String> _enContentMindfulness = {
   'gratitude_3.item.2.name': '3. Something of your own',
   'gratitude_3.item.2.detail': 'Body, ability, opportunity',
   'gratitude_3.item.2.note': 'Notice what you take for granted.',
-  'gratitude_3.citation.0.finding':
-      '9 RCTs: 6+ sessions of gratitude practice reduce stress and depression symptoms (no effect below 4 sessions).',
-  'gratitude_3.citation.1.finding':
-      'A regular gratitude journal increases positive emotion; the physical effects remain weaker.',
+  'gratitude_3.citation.0.finding': 'A regular gratitude journal increases positive emotion; the physical effects remain weaker.',
   'gratitude_3.evidence.caveat':
       'The primary effect is on positive emotion; it is not enough on its own for depression.',
   'gratitude_3.evidence.safety':
@@ -275,12 +240,8 @@ const Map<String, String> _enContentMindfulness = {
   'morning_pages.item.2.detail': 'If there is nothing to write, "I am writing that there is nothing to write"',
   'morning_pages.item.3.name': 'Reading',
   'morning_pages.item.3.detail': 'Come back after 8 weeks → see the patterns',
-  'morning_pages.citation.0.finding':
-      'Expressive writing has a moderate-to-large effect in trauma/PTSD samples; a small effect in the general population.',
-  'morning_pages.citation.1.finding':
-      '42 RCTs: no significant effect was found in the healthy general population; only a very small effect in clinical samples.',
-  'morning_pages.evidence.caveat':
-      'In healthy individuals the effect is weak and inconsistent; the real benefit is in the context of chronic stress / post-trauma. Transient emotional discomfort in the first 1-2 days is normal.',
+  'morning_pages.citation.0.finding': '42 RCTs: no significant effect was found in the healthy general population; only a very small effect in clinical samples.',
+  'morning_pages.evidence.caveat': 'Transient emotional discomfort in the first 1-2 days is normal.',
   'morning_pages.evidence.safety':
       'In active PTSD, severe depression or ongoing trauma, it should be done under clinician supervision.',
 
@@ -288,10 +249,7 @@ const Map<String, String> _enContentMindfulness = {
   'stoic_evening.description':
       'From Marcus Aurelius\'s Meditations: What did I do badly today? What well? '
           'What did I learn for tomorrow? 10 min written or from memory.',
-  'stoic_evening.rationale':
-      'The Stoics have used it for 2000 years. Modern CBT (Cognitive Behavioral '
-          'Therapy) was born from this practice. The gold standard for thought-behavior '
-          'awareness.',
+  'stoic_evening.rationale': 'The Stoics have used it for 2000 years. The gold standard for thought-behavior awareness.',
   'stoic_evening.item.0.name': '1. What did I do badly?',
   'stoic_evening.item.0.detail': 'Non-judgmental, just observation',
   'stoic_evening.item.0.note': 'Not guilt, but noticing.',
@@ -301,6 +259,5 @@ const Map<String, String> _enContentMindfulness = {
   'stoic_evening.item.2.detail': 'What I learned from today',
   'stoic_evening.citation.0.finding':
       'A meta-analysis of 29 RCTs: structured positive reflection/writing increases wellbeing and optimism (d≈0.33).',
-  'stoic_evening.evidence.caveat':
-      'The included studies are of low-to-moderate quality and mostly university samples; regular repetition is needed for a lasting effect. Modern cognitive behavioral therapy (CBT) was inspired by this reflection practice.',
+  'stoic_evening.evidence.caveat': 'The included studies are of low-to-moderate quality and mostly university samples; regular repetition is needed for a lasting effect.',
 };

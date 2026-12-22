@@ -3365,7 +3365,6 @@
   "onboardingMedicationFreqPlaceholder": "Frecuencia (p. ej., 1×/día)",
   "onboardingSupplementsLabel": "Suplementos",
   "onboardingSupplementNamePlaceholder": "Nombre del suplemento",
-  "onboardingSupplementDosePlaceholder": "Dosis (p. ej., 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "Frecuencia (p. ej., diaria)",
   "onboardingAllergiesLabel": "Alergias",
   "onboardingAllergiesHint": "p. ej., cacahuates, penicilina",

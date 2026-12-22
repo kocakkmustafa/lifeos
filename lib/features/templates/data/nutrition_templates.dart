@@ -18,7 +18,6 @@ class NutritionTemplates {
         _carbCycling,
         _plantVariety,
         _fermentedFoods,
-        _periodOmega3,
       ];
 
   static final _cuttingDiet = const PresetTemplate(
@@ -52,7 +51,9 @@ class NutritionTemplates {
       caveat:
           'Şablondaki 2.0-2.4 g/kg hedefi güven aralığının üst sınırından gelir; ~1.6 g/kg çoğu kişi için yeterlidir (kesimde kas korumak için üst uç tercih edilebilir). 65 yaş üstü için 1.0-1.2 g/kg.',
       safety:
-          'Kronik böbrek hastalığında (evre 3-5) yüksek protein GFR düşüşünü hızlandırabilir → 0.6-0.8 g/kg kısıtlama; doktor onayı zorunludur. Amino asit metabolizma bozukluklarında (ör. fenilketonüri) kontrendike.',
+          'Böbrek hastalığın varsa protein miktarını doktorunla belirle. '
+          'Amino asit metabolizma bozukluklarında (ör. fenilketonüri) '
+          'kontrendike.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE − 500 (örn. 2000 kcal)'),
@@ -93,7 +94,7 @@ class NutritionTemplates {
       caveat:
           'Hafif kalori fazlası (+%5-10) yağ kazanımını sınırlar; aşırı surplus çoğunlukla yağ olarak depolanır.',
       safety:
-          'Kronik böbrek hastalığında yüksek protein alımı doktor onayı gerektirir.',
+          'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE + 250 (örn. 2750 kcal)'),
@@ -112,9 +113,8 @@ class NutritionTemplates {
         'Yeme kalitesi odaklı. Kalori dengeli, makrolar optimum. Body recomp '
         '(aynı anda kas + yağ kayb) için ideal.',
     rationale:
-        'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, eski '
-        'sporcu veya bayan sporcular için işe yarar. Stabil performans + '
-        'hormon dengesi.',
+        'Sürekli cut/bulk yorucu. Body recomp özellikle yeni başlayan, '
+        'eski sporcu veya bayan sporcular için işe yarar.',
     icon: Icons.balance,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
@@ -134,7 +134,7 @@ class NutritionTemplates {
       caveat:
           'Günlük toplam protein alımına öncelik verin; öğün dağılımının önemi (eşit vs. eşitsiz) literatürde hâlâ tartışmalı.',
       safety:
-          'Kronik böbrek hastalığında protein 0.6-0.8 g/kg ile sınırlanmalı (doktor gözetimi).',
+          'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE (örn. 2500 kcal)'),
@@ -147,42 +147,17 @@ class NutritionTemplates {
   static final _mediterraneanDiet = const PresetTemplate(
     id: 'mediterranean',
     title: 'Akdeniz Diyeti',
-    subtitle: 'Klinik onaylı · Kalp + uzun ömür',
+    subtitle: 'Zeytinyağı · balık · sebze · tam tahıl',
     description:
         'Zeytin yağı, balık, sebze, tam tahıl, kuruyemiş, baklagiller. '
         'Kırmızı et haftada 1-2. Şarap orta (opsiyonel). Şeker minimum.',
     rationale:
-        'PREDIMED çalışması (n=7447): %30 kalp krizi azalması. Lancet '
-        '2021: Alzheimer riski %33 düşük. Uzun ömür diyetleri arasında '
-        'en güçlü klinik kanıt.',
+        'Kolay bulunan, günlük besinlere dayanan çeşitli bir beslenme '
+        'düzeni.',
     icon: Icons.local_pizza,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yaşam tarzı',
-    metadata: {'evidenceLevel': 'A', 'focus': 'longevity_heart'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.metaAnalysis,
-      citations: [
-        Citation(
-          source:
-              'Hareer FA et al. (2024) — Nutrition & Dietetics (umbrella derleme)',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '238 RKÇ + 18 meta-analiz: Akdeniz diyeti kardiyovasküler mortaliteyi %10-67 azalttı.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11795232/',
-        ),
-        Citation(
-          source: 'Wang Y et al. (2023) — Nutrition Journal',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '76 çalışma (2.23M kişi): sağlıklı bitki-ağırlıklı örüntü T2D riskini %21, KVH\'yi %15, mortaliteyi %16 azalttı.',
-          url:
-              'https://consensus.app/papers/details/71b710504d4950e9bea5f97c924ad4d4/',
-        ),
-      ],
-      caveat:
-          'En güçlü kanıta sahip beslenme örüntüsü olsa da, meta-analizlerin %84\'ü düşük/çok-düşük kalite (Hareer 2024) ve veri büyük ölçüde gözlemsel — nedensellik temkinli yorumlanmalı.',
-    ),
     items: [
       TemplateItem(name: 'Zeytin yağı', detail: 'Günlük ana yağ kaynağı'),
       TemplateItem(name: 'Balık', detail: 'Haftada 2-3 (somon, sardalya)'),
@@ -202,9 +177,8 @@ class NutritionTemplates {
         'Karb <50 g/gün → glikoz tükenir → vücut ketonları kullanır. Yağ %70, '
         'Protein %25, Karb %5. İlk 2 hafta "keto flu" mümkün.',
     rationale:
-        'Klinik kanıt: epilepsi, PCOS, Tip 2 diyabet yönetimi. Hızlı su '
-        'kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik düşük (%50 '
-        'yıllık drop-off). Lifting performansı düşebilir.',
+        'Hızlı su kaybı + iştah baskılama. Uzun vadede sürdürülebilirlik '
+        'düşük (%50 yıllık drop-off). Lifting performansı düşebilir.',
     icon: Icons.fastfood,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.advanced,
@@ -219,13 +193,6 @@ class NutritionTemplates {
           finding:
               '12 ay+ VLCKD: düşük-yağlıya göre biraz daha fazla kilo kaybı (-0.91 kg) + TG düşüşü/HDL artışı; ANCAK LDL de yükseldi (+0.12 mmol/L).',
           url: 'https://doi.org/10.1017/S0007114513000548',
-        ),
-        Citation(
-          source: 'Ghasemi P et al. (2024) — Nutrition & Metabolism 21:50 (GRADE)',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              'Tip-2 diyabette HbA1c -0.29%, TG -18 mg/dL; LDL artışı anlamlı değil. Çoğu sonuç için kanıt kalitesi düşük/çok düşük.',
-          url: 'https://doi.org/10.1186/s12986-024-00824-w',
         ),
         Citation(
           source: 'Gardner CD et al. — DIETFITS, JAMA (2018)',
@@ -245,13 +212,21 @@ class NutritionTemplates {
       caveat:
           'Kanıt çoğunlukla kısa-orta vadeli (haftalar-24 ay); 5+ yıl sert sonlanım (kalp krizi/ölüm) verisi yetersiz ve çoğu sonuç için GRADE kalitesi düşük/çok düşük. LDL etkisi kişiden kişiye değişir — bireysel lipid takibi şart. Akdeniz/dengeli düşük-karb gibi diyetlere uzun-vadeli ÜSTÜNLÜĞÜ kanıtlanmış değil; fayda büyük ölçüde kilo kaybı + uyuma bağlı.',
       safety:
-          'Doktora danışmadan başlamamalı: Tip-1 diyabet (ketoasidoz), SGLT2-inhibitörü/insülin/sülfonilüre kullananlar (öglisemik DKA — doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme bozukluğu öyküsü. Başlangıçta ve 8-12 haftada lipid paneli kontrol ettir; böbrek taşı (~%5.9) için bol su; lif/potasyum/magnezyum/D-vitamini eksikliğine dikkat. Tip-2 diyabette ilaç dozları hızla değişebileceğinden kendi kendine uygulanmamalı.',
+          'Doktora danışmadan başlamamalı: Tip-1 diyabet (ketoasidoz), '
+          'SGLT2-inhibitörü/insülin/sülfonilüre kullananlar (öglisemik DKA — '
+          'doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri '
+          'karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme '
+          'bozukluğu öyküsü. Tip-2 diyabette ilaç dozları hızla '
+          'değişebileceğinden kendi kendine uygulanmamalı. '
+          'Başlangıçta ve 8-12. haftada kan yağlarını kontrol ettir; '
+          'böbrek taşı ile lif, potasyum, magnezyum ve D vitamini '
+          'eksikliği görülebilir.',
     ),
     items: [
       TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
       TemplateItem(name: 'Protein %25', detail: 'Et, balık, yumurta'),
       TemplateItem(name: 'Karb %5', detail: 'Yeşil yapraklı sebze sadece'),
-      TemplateItem(name: 'Elektrolit', detail: 'Na 5g, K 3g, Mg 400mg/gün'),
+      TemplateItem(name: 'Elektrolit', detail: 'Besinlerden gelen sodyum, potasyum ve magnezyum'),
       TemplateItem(name: 'Yasak', detail: 'Şeker, ekmek, makarna, meyve'),
     ],
   );
@@ -264,9 +239,7 @@ class NutritionTemplates {
         'En yaygın IF protokolü. Genellikle 13:00-21:00 yemek penceresi. '
         'Kahvaltıyı atla, öğleden sonra başla. Sabah sadece su/kahve/çay.',
     rationale:
-        'Krista Varady araştırmaları: kalori kontrolünde ekstra fayda az ama '
-        'iştah yönetimi ve insülin duyarlılığı iyileşir. Sosyal hayata '
-        'kolay entegre. Antrenman penceresi içinde olmalı.',
+        'Sosyal hayata kolay entegre. Antrenman penceresi içinde olmalı.',
     icon: Icons.access_time,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
@@ -275,14 +248,6 @@ class NutritionTemplates {
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
-        Citation(
-          source: 'Chen YE et al. (2026) — BMJ Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '41 RKÇ (2.287 kişi): erken zaman-kısıtlı yeme, geç pencereye göre kilo ve açlık insülinini daha fazla azalttı (yüksek kesinlik).',
-          url:
-              'https://consensus.app/papers/details/a26bb0a5c746598983efd099e2855c25/',
-        ),
         Citation(
           source: 'Chen W et al. (2023) — Frontiers in Nutrition',
           level: EvidenceLevel.metaAnalysis,
@@ -293,7 +258,9 @@ class NutritionTemplates {
         ),
       ],
       caveat:
-          'Faydanın büyük kısmı kalori kısıtlamasından gelebilir (Chang 2024); HbA1c üzerinde etki olmayabilir. >12 ay güvenlik verisi sınırlı. Erken pencere (ör. 08:00-18:00) geç pencereden üstün.',
+          'Faydanın büyük kısmı kalori kısıtlamasından gelebilir (Chang '
+          '2024); HbA1c üzerinde etki olmayabilir. >12 ay güvenlik verisi '
+          'sınırlı.',
       safety:
           'Gebelik/emzirmede kontrendike. İnsülin veya sülfonilüre kullanan diyabetlilerde ciddi hipoglisemi riski (ilaç zamanlaması tıbbi gözetimle). Yeme bozukluğu öyküsünde riski artırır; çocuk/ergenlerde önerilmez.',
     ),
@@ -311,39 +278,25 @@ class NutritionTemplates {
     subtitle: 'Vegan/Vegetariyan · Etik + sağlık',
     description:
         'Hayvansal protein yok/minimum. Baklagil, tofu, tempeh, seitan, '
-        'kuruyemiş ana protein. B12, D3, Omega-3 supplement zorunlu.',
+        'kuruyemiş ana protein. B12, D3 ve omega-3 için doktoruna danış.',
     rationale:
-        'EPIC-Oxford çalışması: %30 daha düşük tip 2 diyabet, %20 daha düşük '
-        'kalp hastalığı riski. Çevresel ayak izi en düşük diyet. Protein '
-        'planlanırsa eksiklik yok.',
+        'Çevresel ayak izi en düşük diyet.',
     icon: Icons.eco,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
     duration: 'Yaşam tarzı',
-    metadata: {'animalProducts': 'none', 'requiredSupps': ['B12', 'D3', 'Omega-3']},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.metaAnalysis,
-      citations: [
-        Citation(
-          source: 'Wang Y et al. (2023) — Nutrition Journal',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '76 çalışma (2.23M kişi): SAĞLIKLI bitki bazlı diyet T2D riskini %21, KVH\'yi %15, mortaliteyi %16 azalttı.',
-          url:
-              'https://consensus.app/papers/details/71b710504d4950e9bea5f97c924ad4d4/',
-        ),
-      ],
-      caveat:
-          'Fayda "sağlıklı" bitki bazlı örüntüye özgüdür; işlenmiş vegan ürünler bu faydayı sağlamaz. Kanıt gözlemsel (konfonder riski).',
-      safety:
-          'B12, D vitamini, omega-3, demir ve çinko izlenmeli/takviye edilmeli. Kronik böbrek hastalığında yüksek potasyumlu gıdalar hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
-    ),
+    metadata: {'animalProducts': 'none'},
     items: [
       TemplateItem(name: 'Protein', detail: 'Mercimek, nohut, tofu, tempeh, seitan'),
       TemplateItem(name: 'Karbonhidrat', detail: 'Tam tahıl, kinoa, batates'),
       TemplateItem(name: 'Yağ', detail: 'Avokado, zeytin yağı, ceviz'),
-      TemplateItem(name: 'Zorunlu supp.', detail: 'B12 1000mcg, D3 2000 IU, Algae Omega-3'),
-      TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot'),
+      TemplateItem(name: 'Doktoruna ya da eczacına danış', detail: 'B12, D3, omega-3'),
+      TemplateItem(name: 'Dikkat', detail: 'Demir, çinko, kalsiyum, iyot',
+        note:
+            'B12, D vitamini, omega-3, demir ve çinko konusunda doktoruna '
+            'danış. Kronik böbrek hastalığında yüksek potasyumlu gıdalar '
+            'hiperkalemi riski taşır (planlı tüketim, hekim gözetimi).',
+      ),
     ],
   );
 
@@ -355,9 +308,8 @@ class NutritionTemplates {
         'Sadece et, balık, yumurta, süt ürünleri. Sebze/meyve/tahıl yok. '
         'Genelde 30-90 günlük eliminasyon olarak kullanılır.',
     rationale:
-        'Bilimsel kanıt sınırlı. Otoimmün durumlarda (Crohn, romatoid) bazı '
-        'kişilerde işe yarayan eliminasyon yaklaşımı. Lif eksikliği, '
-        'mikrobiyom değişimi uzun vadede tartışmalı.',
+        'Bilimsel kanıt sınırlı. Lif eksikliği, mikrobiyom değişimi uzun '
+        'vadede tartışmalı.',
     icon: Icons.outdoor_grill,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.expert,
@@ -389,7 +341,7 @@ class NutritionTemplates {
     items: [
       TemplateItem(name: 'İzin verilen', detail: 'Sığır, kuzu, balık, yumurta, tereyağı'),
       TemplateItem(name: 'Süt ürünleri', detail: 'Toleranslıysa peynir, tereyağı, ekşi krema'),
-      TemplateItem(name: 'Tuz + su', detail: 'Yüksek sodyum + elektrolit'),
+      TemplateItem(name: 'Tuz + su', detail: 'Kendi alışkanlığına göre'),
       TemplateItem(name: 'Yasak', detail: 'Tahıl, baklagil, sebze, meyve, şeker'),
       TemplateItem(name: 'Süre', detail: '30 gün eliminasyon → değerlendir'),
     ],
@@ -499,9 +451,8 @@ class NutritionTemplates {
         'turşusu, kombucha). Çeşitlilik, tek üründen fazla tüketmekten daha '
         'önemlidir.',
     rationale:
-        'Yüksek-fermente gıda diyeti küçük bir denemede mikrobiyom çeşitliliğini '
-        'artırdı ve inflamatuvar belirteçleri düşürdü — ama bulgu henüz bağımsız '
-        'doğrulanmadı.',
+        'Küçük bir denemede mikrobiyom çeşitliliği arttı; bulgu henüz '
+        'bağımsız olarak doğrulanmadı.',
     icon: Icons.set_meal_outlined,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
@@ -520,7 +471,7 @@ class NutritionTemplates {
           source: 'Wastyk HC et al. (2021) — Cell',
           level: EvidenceLevel.rct,
           finding:
-              '10 haftalık RKÇ (n=36): yüksek fermente-gıda diyeti mikrobiyota alfa çeşitliliğini artırdı ve 19 inflamatuvar sitokini düşürdü.',
+              '10 haftalık RKÇ (n=36): mikrobiyota alfa çeşitliliği arttı.',
           url: 'https://pubmed.ncbi.nlm.nih.gov/34256014/',
         ),
       ],
@@ -529,53 +480,5 @@ class NutritionTemplates {
       safety:
           'Bağışıklığı baskılanmış bireyler (transplant, kemoterapi, ileri HIV) pastörize edilmemiş fermente ürünlerden kaçınmalı (bakteremi/fungemi). SIBO\'da kombucha/mayalı fermentler, histamin intoleransında yüksek-histaminli ürünler semptom yaratabilir.',
     ),
-  );
-
-  // ── Dismenore için anti-inflamatuar omega-3 ───────────────────────────
-  static final _periodOmega3 = const PresetTemplate(
-    id: 'period_omega3',
-    title: 'Dismenore için Omega-3',
-    subtitle: 'Anti-inflamatuar · 2-3 ay',
-    description:
-        'Daha uzun vadeli, anti-inflamatuar yaklaşım: 2-3 ay boyunca günlük '
-        'omega-3 (EPA+DHA) açısından zengin beslen veya balık yağı al '
-        '(çalışmalarda 300-1800 mg/gün uzun-zincirli omega-3). Bunu döngüye '
-        'değil, sürekli haftalık beslenme alışkanlığına bağla; etkiyi aylık '
-        'ağrı/ağrı-kesici günlüğüyle izle.',
-    rationale:
-        'Meta-analiz (12 çalışma, n=881): 2-3 aylık omega-3 kullanımı dismenore '
-        'ağrısını azalttı (d=-1.02) ve çalışmaların %86\'sında ağrı kesici '
-        'ihtiyacını düşürdü. Mekanizma anti-inflamatuar eikosanoid dengesi. '
-        'DÜRÜST not: çalışmaların %83\'ü "nötr" kalitede, etki abartılı olabilir.',
-    icon: Icons.set_meal_outlined,
-    domain: TemplateDomain.nutrition,
-    difficulty: TemplateDifficulty.beginner,
-    duration: '2-3 ay (sürekli)',
-    metadata: {'dose': '300-1800mg', 'onset': 'weeks'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.systematicReview,
-      citations: [
-        Citation(
-          source: 'Snipe RMJ et al. (2024) — Nutrition & Dietetics 81(1)',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '12 çalışma (n=881) derlemesi: omega-3 ağrıyı azalttı (Cohen d -1.02); analjezik kullanımını ölçen çalışmaların %86\'sında azalma.',
-          url: 'https://onlinelibrary.wiley.com/doi/full/10.1111/1747-0080.12835',
-        ),
-      ],
-      caveat:
-          'Dahil edilen çalışmaların çoğu "nötr" kalitede ve bir kısmı plasebo-kontrolsüz pre-post tasarımdır; etki büyüklüğü abartılı olabilir. Etki günler değil haftalar-aylar içinde beklenir, akut ağrı için uygun değildir.',
-      safety:
-          'Yüksek doz balık yağı kanama süresini uzatabilir ve antikoagülanlarla etkileşebilir; kanama bozukluğu/ameliyat öncesi veya kan sulandırıcı kullanımında hekime danış. Şiddetli, ilerleyen veya yeni başlayan dismenorede sekonder nedenler için jinekolojik değerlendirme gereklidir.',
-    ),
-    items: [
-      TemplateItem(name: '300-1800 mg/gün EPA+DHA', detail: 'Balık yağı veya yağlı balık'),
-      TemplateItem(
-        name: '2-3 ay sürekli',
-        detail: 'Döngüye değil, haftalık beslenmeye bağla',
-        note: 'Etki haftalar-aylar içinde; akut ağrı için değil.',
-      ),
-      TemplateItem(name: 'Aylık günlük', detail: 'Ağrı/ağrı-kesici takibi'),
-    ],
   );
 }

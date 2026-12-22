@@ -3365,7 +3365,6 @@
   "onboardingMedicationFreqPlaceholder": "Häufigkeit (z. B. 1×/Tag)",
   "onboardingSupplementsLabel": "Nahrungsergänzungsmittel",
   "onboardingSupplementNamePlaceholder": "Name des Präparats",
-  "onboardingSupplementDosePlaceholder": "Dosis (z. B. 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "Häufigkeit (z. B. täglich)",
   "onboardingAllergiesLabel": "Allergien",
   "onboardingAllergiesHint": "z. B. Erdnüsse, Penicillin",

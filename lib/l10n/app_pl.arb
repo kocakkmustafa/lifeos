@@ -4400,7 +4400,6 @@
   "onboardingMedicationFreqPlaceholder": "Częstotliwość (np. 1×/dzień)",
   "onboardingSupplementsLabel": "Suplementy",
   "onboardingSupplementNamePlaceholder": "Nazwa suplementu",
-  "onboardingSupplementDosePlaceholder": "Dawka (np. 1000 IU)",
   "onboardingSupplementFreqPlaceholder": "Częstotliwość (np. codziennie)",
   "onboardingAllergiesLabel": "Alergie",
   "onboardingAllergiesHint": "Np. orzeszki ziemne, penicylina",
