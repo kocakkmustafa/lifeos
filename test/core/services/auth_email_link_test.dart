@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 
@@ -152,6 +153,30 @@ void main() {
     );
     expect(failure.kind, AuthFailureKind.offline);
     expect(fixture.client.auth.currentSession, isNull);
+  });
+
+  for (final link in [_signup, _recovery]) {
+    test('${link.type}: an account that signs in meanwhile stays', () async {
+      await signOut();
+      fixture.onVerify = () => fixture.authAs('user-c');
+      final failure = await refusal(
+        fixture.service.openEmailLink(link, replacing: null),
+      );
+      await pumpEventQueue();
+      expect(failure.kind, AuthFailureKind.recoveryExpired);
+      expect(fixture.service.currentUser!.id, 'user-c');
+      expect(ScopeService.currentUserId(), 'user-c');
+    });
+  }
+
+  test('the agreed account signing out meanwhile does not stop it', () async {
+    fixture.onVerify = () => fixture.service.signOut();
+    final user = await fixture.service.openEmailLink(
+      _signup,
+      replacing: 'user-a',
+    );
+    expect(user.id, 'user-b');
+    expect(fixture.service.currentUser!.id, 'user-b');
   });
 
   test('a phone erased during the request keeps no session', () async {

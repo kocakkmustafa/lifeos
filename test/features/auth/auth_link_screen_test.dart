@@ -25,6 +25,7 @@ class _Auth extends Fake implements AuthService, EmailLinkAuthService {
   final opened = <(String, String?)>[];
   final mails = <String>[];
   Object? mailFailure;
+  Completer<void>? mailGate;
   bool ready = true;
   Completer<void>? preparing;
 
@@ -56,6 +57,7 @@ class _Auth extends Fake implements AuthService, EmailLinkAuthService {
     String? captchaToken,
   }) async {
     mails.add('signup $email $captchaToken');
+    await mailGate?.future;
     if (mailFailure != null) throw mailFailure!;
   }
 
@@ -77,8 +79,9 @@ class _NoBackend extends Fake implements AuthService {
 class _Host implements TurnstileHost {
   @override
   Widget build(BuildContext context) => const SizedBox();
+  int resets = 0;
   @override
-  Future<void> reset() async {}
+  Future<void> reset() async => resets++;
 }
 
 const _a = AuthUser(id: 'a', email: 'a@example.test');
@@ -135,6 +138,7 @@ void main() {
     WidgetTester t, {
     AuthService? service,
     String siteKey = '',
+    _Host? host,
     void Function(void Function(String))? onHost,
     Locale locale = const Locale('en'),
   }) async {
@@ -152,7 +156,7 @@ void main() {
             required void Function(String) onMessage,
           }) {
             onHost?.call(onMessage);
-            return _Host();
+            return host ?? _Host();
           }),
         ],
         child: MaterialApp.router(
@@ -380,6 +384,57 @@ void main() {
     expect(find.text('AT /'), findsOneWidget);
   });
 
+  testWidgets('left while waiting: a new tap joins the same request', (
+    t,
+  ) async {
+    final answer = Completer<Object>();
+    auth.answers.add(answer);
+    await mount(t);
+    await open(t, _url('x'));
+    await t.tap(byKey('auth_link_leave'));
+    await t.pumpAndSettle();
+    await open(t, _url('x'));
+    expect(find.text('Opening your link…'), findsOneWidget);
+    answer.complete(_b);
+    await t.pumpAndSettle();
+    expect(find.text('Email confirmed'), findsOneWidget);
+    expect(auth.opened, hasLength(1));
+  });
+
+  testWidgets('left while waiting, then no network: a new tap tries again', (
+    t,
+  ) async {
+    final answer = Completer<Object>();
+    auth.answers.addAll([answer, _b]);
+    await mount(t);
+    await open(t, _url('x'));
+    await t.tap(byKey('auth_link_leave'));
+    await t.pumpAndSettle();
+    answer.complete(const AuthFailure(AuthFailureKind.offline));
+    await t.pumpAndSettle();
+    expect(find.text('AT /'), findsOneWidget);
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    expect(find.text('Email confirmed'), findsOneWidget);
+    expect(auth.opened, hasLength(2));
+  });
+
+  testWidgets('left before anything was sent: a new tap starts again', (
+    t,
+  ) async {
+    auth.preparing = Completer();
+    await mount(t);
+    await open(t, _url('x'));
+    await t.tap(byKey('auth_link_leave'));
+    await t.pumpAndSettle();
+    auth.preparing = null;
+    auth.answers.add(_b);
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    expect(find.text('Email confirmed'), findsOneWidget);
+    expect(auth.opened, hasLength(1));
+  });
+
   testWidgets('a newer link replaces the open question', (t) async {
     auth.currentUser = _a;
     auth.answers.add(_b);
@@ -449,6 +504,40 @@ void main() {
     await t.tap(byKey('auth_link_send_signup'));
     await t.pumpAndSettle();
     expect(auth.mails, ['signup b@example.test captcha']);
+  });
+
+  testWidgets('a second damaged link asks for a new captcha', (t) async {
+    late void Function(String) post;
+    final host = _Host();
+    await mount(t, siteKey: 'site-key', host: host, onHost: (p) => post = p);
+    await open(t, _url('a.b'));
+    await t.pumpAndSettle();
+    post('{"type":"token","token":"old"}');
+    await t.pumpAndSettle();
+    await open(t, _url('c.d'));
+    await t.pumpAndSettle();
+    expect(host.resets, 1);
+    post('{"type":"token","token":"new"}');
+    await t.pumpAndSettle();
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'));
+    await t.pumpAndSettle();
+    expect(auth.mails, ['signup b@example.test new']);
+  });
+
+  testWidgets('a mail sent for one link is not shown for the next', (t) async {
+    auth.mailGate = Completer();
+    await mount(t);
+    await open(t, _url('a.b'));
+    await t.pumpAndSettle();
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'));
+    await t.pump();
+    expect(auth.mails, hasLength(1));
+    await open(t, _url('c.d'));
+    auth.mailGate!.complete();
+    await t.pumpAndSettle();
+    expect(byKey('auth_link_send_signup'), findsOneWidget);
   });
 
   for (final locale in AppLocalizations.supportedLocales) {

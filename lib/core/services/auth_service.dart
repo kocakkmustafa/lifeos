@@ -496,6 +496,13 @@ class SupabaseAuthService
     }
     // Not `revision`: signing in changes the scope and moves that one too.
     final erasure = BackupLifecycle.erasureRevision;
+    // The SDK saves the new session itself, over whatever is there by then.
+    Session? latest;
+    Session? before;
+    final watch = _client.auth.onAuthStateChange.listen((state) {
+      before = latest;
+      latest = state.session;
+    }, onError: (Object _) {});
     final AuthResponse response;
     try {
       // No timeout on purpose: the SDK would still save a late session after
@@ -506,7 +513,10 @@ class SupabaseAuthService
       );
     } catch (error) {
       throw AuthFailure(_emailLinkFailure(error));
+    } finally {
+      unawaited(watch.cancel());
     }
+    // From here on the link is spent: every refusal says so.
     final user = _fromUser(response.session?.user);
     if (user == null) throw const AuthFailure(AuthFailureKind.unavailable);
     if (BackupLifecycle.isWiping ||
@@ -515,11 +525,25 @@ class SupabaseAuthService
       try {
         await _client.auth.signOut(scope: SignOutScope.local);
       } catch (_) {}
-      throw const AuthFailure(AuthFailureKind.sessionChanged);
+      throw const AuthFailure(AuthFailureKind.recoveryExpired);
+    }
+    // Somebody signed in while the server answered: that account stays.
+    final present = latest?.accessToken == response.session!.accessToken
+        ? before
+        : latest;
+    if (present != null &&
+        present.user.id != replacing &&
+        present.user.id != user.id) {
+      if (currentUser?.id == user.id) {
+        try {
+          await _client.auth.recoverSession(jsonEncode(present.toJson()));
+        } catch (_) {}
+      }
+      throw const AuthFailure(AuthFailureKind.recoveryExpired);
     }
     // Another sign-in finished right after ours: do not name the wrong account.
     if (currentUser?.id != user.id) {
-      throw const AuthFailure(AuthFailureKind.sessionChanged);
+      throw const AuthFailure(AuthFailureKind.recoveryExpired);
     }
     return user;
   }

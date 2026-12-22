@@ -80,8 +80,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   @override
   void dispose() {
     widget.inbox?.removeListener(_next);
-    // A running request settles its own link.
-    if (!_busy) _letGo();
+    // A running request goes on; a new tap on the same link joins it.
+    _letGo();
     _email.dispose();
     super.dispose();
   }
@@ -103,6 +103,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _sentTo = null;
     _sendError = null;
     _captchaToken = null;
+    // Two failed links in a row keep the same challenge on screen.
+    unawaited(_turnstile.reset());
     _arrivals++;
     unawaited(_open(arrival.link));
   }
@@ -127,6 +129,11 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       }
       return;
     }
+    if (inbox.isRunning(link)) {
+      // Left while the request had no answer yet: wait for that same one.
+      await _spend(link, replacing: null);
+      return;
+    }
     final auth = _auth;
     if (auth is! EmailLinkAuthService) {
       _fail(AuthFailureKind.notInThisVersion);
@@ -138,10 +145,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     });
     final ready = await (auth as EmailLinkAuthService).prepareEmailLinks();
     _busy = false;
-    if (!mounted) {
-      inbox.release(link);
-      return;
-    }
+    if (!mounted) return;
     if (inbox.hasWaiting) {
       _next();
       return;
@@ -173,9 +177,12 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     AuthUser? user;
     var failure = AuthFailureKind.unavailable;
     try {
-      user = await (_auth as EmailLinkAuthService).openEmailLink(
+      user = await inbox.share(
         link,
-        replacing: replacing,
+        () => (_auth as EmailLinkAuthService).openEmailLink(
+          link,
+          replacing: replacing,
+        ),
       );
     } catch (error) {
       failure = classifyAuthFailure(error);
@@ -185,10 +192,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       inbox.finish(link, openedUserId: user?.id);
       _link = null;
     }
-    if (!mounted) {
-      if (_link != null) inbox.release(link);
-      return;
-    }
+    if (!mounted) return;
     if (inbox.hasWaiting) {
       _next();
     } else if (user != null) {

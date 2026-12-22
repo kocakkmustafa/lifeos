@@ -27,6 +27,9 @@ class AuthLinkInbox extends ChangeNotifier {
   /// Sunucunun son sözünü söylediği jetonlar → açılan hesap (ret ise `null`).
   final Map<String, String?> _spent = {};
 
+  /// Sunucuya giden, yanıtı beklenen istekler.
+  final Map<String, Future<Object?>> _running = {};
+
   bool get hasWaiting => _waiting != null;
 
   void offer(Uri uri) {
@@ -54,6 +57,24 @@ class AuthLinkInbox extends ChangeNotifier {
 
   /// İş sunucuya ulaşmadan bitti (vazgeçme, ağ yok): bağlantı yeniden açılabilir.
   void release(AuthLink link) => _open.remove(link.tokenHash);
+
+  /// [link] için süren istek varsa onu verir, yoksa [send] ile başlatır: ekrandan
+  /// çıkıp aynı bağlantıya yeniden dokunmak ikinci bir istek göndermez.
+  Future<T> share<T>(AuthLink link, Future<T> Function() send) {
+    final running = _running[link.tokenHash];
+    if (running is Future<T>) return running;
+    final sent = send();
+    _running[link.tokenHash] = sent;
+    // Gövdeli: `remove` hatalı isteğin kendisini döndürür, o zincire girmemeli.
+    void ended() {
+      _running.remove(link.tokenHash);
+    }
+
+    sent.then((_) => ended(), onError: (Object _) => ended());
+    return sent;
+  }
+
+  bool isRunning(AuthLink link) => _running.containsKey(link.tokenHash);
 
   bool isSpent(AuthLink link) => _spent.containsKey(link.tokenHash);
 
