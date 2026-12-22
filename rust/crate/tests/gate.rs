@@ -150,7 +150,7 @@ fn own_sources() -> Vec<(String, String)> {
             let rel = path.strip_prefix(&root).unwrap().display().to_string();
             if path.is_dir() {
                 dirs.push(path);
-            } else if rel != "frb_generated.rs" {
+            } else if rel.ends_with(".rs") && rel != "frb_generated.rs" {
                 files.push((rel, compact(&std::fs::read_to_string(&path).unwrap())));
             }
         }
