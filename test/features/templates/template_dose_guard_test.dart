@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/onboarding_recommender.dart';
 import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
@@ -114,6 +115,24 @@ void main() {
     }
   });
 
+  // The start screen after onboarding shows this text as it is.
+  test('the starter recommendations pass the same check', () {
+    for (final focus in OnboardingFocus.values) {
+      for (final minutes in [5, 15, 60]) {
+        for (final structured in [true, false]) {
+          final text = const OnboardingRecommender()
+              .recommend(
+                focus: focus,
+                minutesPerDay: minutes,
+                prefersStructure: structured,
+              )
+              .rationale;
+          expect(guardFindings(text, strict: false), isEmpty, reason: text);
+        }
+      }
+    }
+  });
+
   group('the guard itself', () {
     // Texts that stood in the templates before L2-197-R1.
     const oldTexts = <String, GuardRule>{
@@ -173,6 +192,8 @@ void main() {
       for (final text in [
         'Take the supplement twice a week',
         'Magnesium once a day',
+        'Magnesium deficiency is common, take it every day',
+        'Magnezyum eksikliği için her gün al',
         'Creatine every morning',
         'Magnesium jeden Tag',
         'Magnésium chaque jour',

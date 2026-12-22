@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/onboarding_recommender.dart';
 import 'package:lifeos/features/templates/data/template_l10n.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 
@@ -34,6 +35,24 @@ void main() {
     );
   });
 
+  // The start screen after onboarding shows this text as it is.
+  test('the starter recommendations pass the same check', () {
+    for (final focus in OnboardingFocus.values) {
+      for (final minutes in [5, 15, 60]) {
+        for (final structured in [true, false]) {
+          final text = const OnboardingRecommender()
+              .recommend(
+                focus: focus,
+                minutesPerDay: minutes,
+                prefersStructure: structured,
+              )
+              .rationale;
+          expect(claimFindings(text), isEmpty, reason: text);
+        }
+      }
+    }
+  });
+
   group('the guard itself', () {
     test('flags a condition next to a benefit', () {
       // Texts that stood in the templates before L2-197-R1, and new spellings.
@@ -50,6 +69,9 @@ void main() {
         'Yürüyüş diyabeti önler',
         'Reduce la ansiedad y el insomnio',
         'Reduz a depressão',
+        'Reduce la ansiedad en estudios clínicos',
+        'Evidência clínica: reduz a ansiedade',
+        'Günlük adımla kardiyometabolik fayda belirginleşir',
         'Verringert Angstzustände und Schlaflosigkeit',
         'Réduit l’anxiété et la douleur',
         'Riduce la depressione',
@@ -74,6 +96,7 @@ void main() {
         'RKÇ\'lerde etkisi ibuprofen kadar güçlü',
         'Its effect was as strong as ibuprofen',
         'As effective as a drug',
+        'İç çekme en hızlı sakinleştiricidir',
         'Dr. Andrew Weil: "a natural tranquilizer for anxiety"',
         'Suitable for cardiac rehabilitation',
         'CBT-I for sleep',
@@ -97,6 +120,7 @@ void main() {
         'In active PTSD or severe depression, do it under clinician supervision.',
         'Gratitude is not enough on its own for depression.',
         'With anxiety or depression, clinician guidance is recommended.',
+        'Con ansiedad o depresión, se recomienda orientación clínica.',
         'Contraindicated in type-1 diabetes; avoid it.',
         '管理されていない高血圧がある場合、医療上の許可を得てください。',
         '高血压未控制者禁用跑步。',
