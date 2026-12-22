@@ -3,6 +3,7 @@
 // Real files: encrypted Hive boxes and a brain database on disk; "restart"
 // closes both, drops the provider container and opens them again. Synthetic
 // data only.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/guest_memory_move.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -407,10 +409,14 @@ void main() {
 
   test('main.dart settles old rows before anybody can sign in', () {
     final main = File('lib/main.dart').readAsStringSync();
-    final call = main.indexOf('GuestLegacyRows.listen();');
+    final call = main.indexOf('GuestLegacyRows.listen(');
     expect(call, greaterThan(0));
     expect(main.indexOf('runApp(', call), greaterThan(call));
-    expect(main.indexOf('GuestLegacyRows.listen();', call + 1), -1);
+    expect(
+      main.indexOf('authEvents: container.read(authServiceProvider)', call),
+      greaterThan(call),
+    );
+    expect(main.indexOf('GuestLegacyRows.listen(', call + 1), -1);
     // Not after the app has started: the only start of the full app follows.
     expect(
       main.lastIndexOf("StartupTracker.mark('T4: before runApp')"),
@@ -733,20 +739,26 @@ void main() {
 
     // A confirmation link starts the app: the sign-in is there before storage
     // is, and the first-account claim runs right after it opened.
-    Future<void> signInWhileClosed({required bool byEvent}) async {
+    // [events]: (restored, account) as the auth service reports them.
+    Future<void> signInWhileClosed(List<(bool, String?)> events) async {
       await seedOld();
       await shutDown();
       HiveService.debugResetInitializedForTesting();
       expect(HiveService.readAppMeta(), isNull);
-      GuestLegacyRows.listen();
-      if (byEvent) ScopeService.setSessionRestoredOnly(false);
+      final auth = StreamController<AuthUser?>(sync: true);
+      addTearDown(auth.close);
+      GuestLegacyRows.listen(authEvents: auth.stream);
+      for (final (restored, id) in events) {
+        ScopeService.setSessionRestoredOnly(restored);
+        auth.add(id == null ? null : AuthUser(id: id, email: ''));
+      }
       ScopeService.setCurrentUserId('a');
       await boot();
       await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
     }
 
     test('nor when the sign-in came before storage was open', () async {
-      await signInWhileClosed(byEvent: true);
+      await signInWhileClosed([(true, null), (false, 'a')]);
       expect(await cellsOf('a'), isEmpty);
       expect(factsOf('a'), isEmpty);
       final offer = (await move().offer())!;
@@ -755,11 +767,18 @@ void main() {
       expect(factsOf(null), {'Old fact'});
     });
 
-    test('a stored session at a normal start still owns them', () async {
-      await signInWhileClosed(byEvent: false);
-      expect(await cellsOf('a'), {'old:1'});
-      expect(factsOf('a'), {'Old fact'});
-    });
+    for (final (name, events) in <(String, List<(bool, String?)>)>[
+      ('no event yet', []),
+      ('restored', [(true, 'a')]),
+      ('restored, then its token refreshed', [(true, 'a'), (false, 'a')]),
+    ]) {
+      test('a stored session at a normal start still owns them '
+          '($name)', () async {
+        await signInWhileClosed(events);
+        expect(await cellsOf('a'), {'old:1'});
+        expect(factsOf('a'), {'Old fact'});
+      });
+    }
 
     test('a guest phone without such rows keeps the usual rule', () async {
       GuestLegacyRows.listen();

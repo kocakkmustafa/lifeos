@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -28,12 +29,25 @@ abstract final class GuestLegacyRows {
   /// that starts the app); see [settleWaiting].
   static String? _waitingFor;
 
-  /// Called once at start, before anybody can sign in.
-  static void listen() {
+  static StreamSubscription<AuthUser?>? _events;
+  static bool _eventSeen = false;
+
+  /// The account whose stored session this run began with. A refreshed token
+  /// looks like a sign-in to [ScopeService.isRestoredSession]; it is not one.
+  static String? _restored;
+
+  /// Called once at start, before anybody can sign in. [authEvents] is
+  /// `AuthService.onAuthStateChange`: it sets the restored flag right before
+  /// it hands over the user.
+  static void listen({Stream<AuthUser?>? authEvents}) {
     if (_listening) return;
     _listening = true;
     _last = ScopeService.currentScope();
     ScopeService.changes.addListener(_onChange);
+    _events = authEvents?.listen((user) {
+      _eventSeen = true;
+      if (user != null && ScopeService.isRestoredSession) _restored = user.id;
+    }, onError: (Object _) {});
   }
 
   @visibleForTesting
@@ -41,6 +55,10 @@ abstract final class GuestLegacyRows {
     ScopeService.changes.removeListener(_onChange);
     _listening = false;
     _waitingFor = null;
+    unawaited(_events?.cancel());
+    _events = null;
+    _eventSeen = false;
+    _restored = null;
   }
 
   static void _onChange() {
@@ -52,8 +70,7 @@ abstract final class GuestLegacyRows {
       return;
     }
     if (HiveService.readAppMeta() == null) {
-      // Without an auth event this is the stored session, not a sign-in.
-      _waitingFor = ScopeService.authEventSeen ? _last : null;
+      _waitingFor = _last;
       return;
     }
     settleForGuest();
@@ -71,6 +88,9 @@ abstract final class GuestLegacyRows {
     final meta = HiveService.readAppMeta();
     if (meta == null) return;
     _waitingFor = null;
+    // The stored session, or nothing is known about where the account came
+    // from: the usual rule.
+    if (!_eventSeen || scope == _restored) return;
     bool undecided(String key) =>
         !meta.containsKey(key) &&
         LegacyScopeClaim.decide(
