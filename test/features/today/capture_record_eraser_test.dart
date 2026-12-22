@@ -958,7 +958,8 @@ void main() {
         'base: 0.0, contributions: {fin-1: 120.0}}]',
     'expense-ledgersiz 1':
         'health=[] | fin=[fin-1:expense:120.0] | cand=2 | '
-        'brain=1 [$spend={value: 120.0, source: quick_capture}]',
+        'brain=1 [$spend={value: 120.0, source: quick_capture, '
+        'settledErasures: [fin-0]}]',
     'mood 0': 'health=[] | fin=[] | cand=1 | brain=0 []',
   };
   for (final kind in writesOf.keys) {

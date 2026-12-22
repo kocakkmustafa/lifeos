@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -194,7 +195,10 @@ class _RiverpodEraseStores implements CaptureEraseStores {
 }
 
 final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
-  (ref) => CaptureRecordEraser(_RiverpodEraseStores(ref)),
+  (ref) => CaptureRecordEraser(
+    _RiverpodEraseStores(ref),
+    intents: const CaptureEraseIntents(),
+  ),
 );
 
 final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
