@@ -11,12 +11,12 @@ bad() { echo "FAIL - $1"; fail=1; }
 # mk <ad> → temiz sahte depo (tüm araçlar sahte; her adım PASS verir). Yol: $TMP/<ad>
 mk() {
   local R="$TMP/$1"
-  mkdir -p "$R/tool/tests" "$R/bin" "$R/lib" "$R/test" "$R/supabase/tests" "$R/rust/crate"
+  mkdir -p "$R/tool/tests" "$R/bin" "$R/lib" "$R/test" "$R/supabase/tests" "$R/supabase/local" "$R/rust/crate"
   cp "$ROOT/tool/ci_local.sh" "$ROOT/tool/ci_local_extra.sh" "$ROOT/tool/ci_local_test.sh" \
      "$ROOT/tool/ci_local_rust_pubget.sh" "$ROOT/tool/ci_local_diffcov.py" "$R/tool/"
   cp "$ROOT/rust/gates.sh" "$R/rust/"
   for s in architecture_check.sh honesty_check.sh edge_functions_check.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
-  for s in tool/license_check.py tool/policy_check.py tool/tests/test_policy_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs; do
+  for s in tool/license_check.py tool/policy_check.py tool/tests/test_policy_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs supabase/local/migration_proof.py supabase/local/replay.py; do
     printf 'import sys\nsys.exit(0)\n' > "$R/$s"
   done
   : > "$R/test/architecture_test.dart"; : > "$R/supabase/tests/a.sql"; : > "$R/rust/crate/Cargo.toml"; : > "$R/lib/a.dart"
@@ -81,6 +81,17 @@ R="$(mk f)"; : > "$R/iz.txt"; run "$R" of; rc=$?; L="$(last of)"
 R="$(mk g)"; git -C "$R" rm -q -r rust >/dev/null 2>&1; git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m rustsiz 2>/dev/null
 run "$R" og; rc=$?; L="$(last og)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · unrun=0 · skip=1(rust) · '; } && ok "rust/ yok: skip=1(rust), PASS" || bad "G skip: rc=$rc son='$L'"
+
+# I) sql adımının iki yardımcı betiği sonucu belirler: biri düşerse FAIL (çıkış 1); replay 77 verirse EKSİK (çıkış 2).
+for spec in "migration_proof 1" "replay 1" "replay 77"; do
+  set -- $spec
+  R="$(mk "i-$1-$2")"; printf 'import sys\nsys.exit(%s)\n' "$2" > "$R/supabase/local/$1.py"
+  git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -am dusen 2>/dev/null
+  run "$R" "oi-$1-$2"; rc=$?; L="$(last "oi-$1-$2")"
+  if [ "$2" = 77 ]; then want=2; pattern='^CI-LOCAL EKSİK · .* · unrun=1(sql) · '; else want=1; pattern='^CI-LOCAL FAIL · '; fi
+  { [ "$rc" -eq "$want" ] && echo "$L" | grep -q "$pattern" && [ "$(grep -cE $'\t(FAIL|UNRUN)\t' "$TMP/oi-$1-$2/steps.tsv")" = 1 ]; } \
+    && ok "$1 çıkış $2: makbuz çıkış $want" || bad "I $1 $2: rc=$rc son='$L'"
+done
 
 # H) Yeniden giriş koruması (iç içe kilit isteği yok). Sahte kilit aracı her çağrıyı ve KENDİ ortamındaki
 #    AGIR_IS_KILIDI_TUTULUYOR değerini kaydeder (arac=), sonra komutu koşar; sahte cargo (rust adımının çocuğu) aldığı
