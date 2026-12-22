@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -19,6 +21,7 @@ import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -508,18 +511,92 @@ class AccountDeletionService {
     }
   }
 
-  /// Files outside the owner-scoped stores: listed temporary files and folders
-  /// set aside by a transfer restore. They carry no owner; the live stores of
-  /// other accounts are not touched. Throws unless every one is gone.
-  Future<void> _eraseLeftoverFiles(Directory? documentsDir) async {
+  /// Files outside the owner-scoped stores, once the owner's records are gone.
+  /// They carry no owner, so what could be another account's only copy (a
+  /// set-aside folder without a completion record, the old backup folder) goes
+  /// only when no other account has data on this phone. Temporary files and
+  /// set-aside folders that cannot be deleted are tried again at every start.
+  Future<void> _eraseLeftoverFiles(
+    _OwnerPurgePlan plan,
+    Directory? documentsDir,
+  ) async {
+    final othersHaveData = await _othersHaveData(plan);
     await AppTempFiles.eraseListed(cacheDir: _tempDirFor(documentsDir));
-    await SetAsideFolders.eraseSetAside(
-      documentsDir: documentsDir ?? await getApplicationDocumentsDirectory(),
-      supportDir:
-          _supportDirOverride ??
-          documentsDir ??
-          await getApplicationSupportDirectory(),
+    await SetAsideFolders.eraseForOwner(
+      keepUnproven: othersHaveData,
+      documentsDir: documentsDir,
+      supportDir: _supportDirOverride ?? documentsDir,
     );
+    if (!othersHaveData) {
+      await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+    }
+  }
+
+  /// A pending transfer restore still needs its folders: checked BEFORE the
+  /// first deletion, so a refusal leaves every record in place.
+  Future<void> _requireNoPendingRestore(Directory? documentsDir) async {
+    final support =
+        _supportDirOverride ??
+        documentsDir ??
+        await getApplicationSupportDirectory();
+    if (SetAsideFolders.restorePending(support)) {
+      throw const AccountOwnerPurgeUnavailable();
+    }
+  }
+
+  /// Does any other account, or the guest area, own a record on this phone?
+  /// Rows without an owner (the unclaimed archive) do not count. Anything that
+  /// cannot be read counts as "yes": the caller then keeps more.
+  Future<bool> _othersHaveData(_OwnerPurgePlan plan) async {
+    try {
+      final own = '${plan.scope}::';
+      for (final name in HiveService.allAccountScopedBoxNames) {
+        if (!Hive.isBoxOpen(name)) {
+          if (await Hive.boxExists(name)) return true;
+          continue;
+        }
+        final keys = Hive.box<Map>(name).keys.whereType<String>();
+        if (keys.any((k) => k.contains('::') && !k.startsWith(own))) {
+          return true;
+        }
+      }
+      if (Hive.isBoxOpen('lifeos') &&
+          Hive.box<dynamic>('lifeos').keys.whereType<String>().any(
+            (k) =>
+                k.endsWith('::${JournalStore.baseKey}') && !k.startsWith(own),
+          )) {
+        return true;
+      }
+      // The guest slice of app_meta exists on every phone; accounts count.
+      final scopes = HiveService.readAppMeta()?['scopes'];
+      if (scopes is Map &&
+          scopes.keys.any(
+            (k) => k != plan.scope && k != ScopeService.guestScope,
+          )) {
+        return true;
+      }
+      final db = _ref.read(appDatabaseProvider);
+      for (final table in [
+        ...financeRollbackTables,
+        'capture_candidates',
+        'pending_capture_drafts',
+      ]) {
+        final rows = await db
+            .customSelect(
+              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?) LIMIT 1',
+              variables: [
+                Variable.withString(plan.financeOwnerRef),
+                Variable.withString(FinanceOwnerRefs.unclaimed),
+              ],
+            )
+            .get();
+        if (rows.isNotEmpty) return true;
+      }
+      final store = _ref.read(brainStoreProvider);
+      return await store.hasOtherOwners(plan.financeOwnerRef);
+    } catch (_) {
+      return true;
+    }
   }
 
   Directory? _tempDirFor(Directory? documentsDir) =>
@@ -541,7 +618,7 @@ class AccountDeletionService {
     if (userId != null && !await _purgeConsent(userId)) {
       throw StateError('consent history purge was not confirmed');
     }
-    await _eraseLeftoverFiles(documentsDir);
+    await _eraseLeftoverFiles(plan, documentsDir);
     final failed = await _dropStaleRollbackPoint(documentsDir);
     return (removed: removed, rollbackPointFailed: failed);
   });
@@ -758,6 +835,8 @@ class AccountDeletionService {
     }
     return _localPending = () async {
       await Future<void>.value();
+      plan.checkBeforeIrreversible();
+      await _requireNoPendingRestore(documentsDir);
       plan.checkBeforeIrreversible();
       final providerCredentials = await _requireProviderCredentialsRemoved();
       plan.checkBeforeIrreversible();

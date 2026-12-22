@@ -92,21 +92,6 @@ abstract final class SetAsideFolders {
         : _isStaging(name, folder: folder),
   );
 
-  /// Hesap silme: yalnız yana alınan klasörler.
-  static Future<void> eraseSetAside({
-    required Directory documentsDir,
-    required Directory supportDir,
-  }) async {
-    if (restorePending(supportDir)) {
-      throw StateError('A transfer restore is still pending');
-    }
-    await eraseForOwner(
-      keepUnproven: false,
-      documentsDir: documentsDir,
-      supportDir: supportDir,
-    );
-  }
-
   /// Açılışta, geri yükleme kapısından ÖNCE: silinmesi istenmiş ama kalmış
   /// adlar yeniden denenir; süren geri yükleme yoksa sahipsiz hazırlık
   /// klasörleri ve kesilmiş kopyalar silinir. Hata açılışı durdurmaz.

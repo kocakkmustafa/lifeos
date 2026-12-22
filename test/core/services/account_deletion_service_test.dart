@@ -35,6 +35,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
@@ -447,6 +448,10 @@ void main() {
     int? userVersion,
     Future<int?> Function()? readUserVersion,
     Future<void> Function(String state)? setWipeMarker,
+    // Keeps only this account's owned records (ownerless rows stay), plus one
+    // record of another account when [otherTrace] names a store.
+    String? onlyOwner,
+    String? otherTrace,
   }) async {
     final fixtureAuth =
         auth ?? FakeDeletableAuthService(currentUserId: 'user-a');
@@ -619,6 +624,43 @@ void main() {
             )
           : <String, Object?>{},
     };
+    if (onlyOwner != null) {
+      for (final name in HiveService.scopedBoxNamesForTesting) {
+        final box = Hive.box<Map>(name);
+        await box.deleteAll([
+          for (final key in box.keys)
+            if ('$key'.contains('::') && !'$key'.startsWith('$onlyOwner::'))
+              key,
+        ]);
+      }
+      await database.customStatement(
+        "DELETE FROM finance_transactions WHERE owner_ref NOT IN (?, '')",
+        ['acct:$onlyOwner'],
+      );
+    }
+    switch (otherTrace) {
+      case 'hive':
+        await Hive.box<Map>('lifeos_categories').put('user-b::x', {'v': 1});
+      case 'app_meta':
+        await HiveService.writeAppMeta({
+          'scopes': {'user-b': <String, Object?>{}},
+        });
+      case 'sql':
+        await database
+            .into(database.financeTransactions)
+            .insert(
+              FinanceTransactionsCompanion.insert(
+                id: 'tx-other',
+                ownerRef: const Value('acct:user-b'),
+                date: '2026-10-21',
+                type: 'expense',
+                amount: 1,
+                category: 'food',
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            );
+    }
     if (closedHive) await Hive.close();
     final before = _Snapshot(
       sql: await _sqlRows(database),
@@ -933,9 +975,11 @@ void main() {
     });
   });
 
-  group('files outside the owner-scoped stores (two accounts, one phone)', () {
-    const setAside = 'lifeos_yana_2026-12-01';
-    late List<File> leftovers;
+  group('files outside the owner-scoped stores', () {
+    late File proven;
+    late File unproven;
+    late File oldBackup;
+    late List<File> temporary;
     late File unlisted;
 
     File seed(String path) => File(path)
@@ -944,9 +988,11 @@ void main() {
 
     setUp(() {
       final cache = '${tempDir.path}/wipe_cache';
-      leftovers = [
-        seed('${dbDir.path}/$setAside/lifeos_encrypted.sqlite'),
-        seed('${tempDir.path}/$setAside/app_meta.hive'),
+      proven = seed('${tempDir.path}/lifeos_yana_2026-12-01/app_meta.hive');
+      SetAsideFolders.markCompleted([proven.parent], DateTime.utc(2026, 12));
+      unproven = seed('${dbDir.path}/lifeos_yana_2026-12-02/brain.sqlite');
+      oldBackup = seed('${dbDir.path}/lifeos_backups/backup.json');
+      temporary = [
         seed('$cache/share/lifeos-health-report.pdf'),
         seed('$cache/share_plus/lifeos-veri-2026-12-01.zip'),
         seed('$cache/zreport_1.m4a'),
@@ -954,38 +1000,64 @@ void main() {
       unlisted = seed('$cache/WebView/state');
     });
 
-    test('owner purge removes them; the other account keeps every '
-        'record', () async {
-      final run = await runAccountOperation(
-        operation: (service) =>
-            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
-      );
+    Future<Object?> purge(AccountDeletionService service) =>
+        service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir);
+
+    test('two accounts: the other one keeps every record and what may be its '
+        'only copy', () async {
+      final run = await runAccountOperation(operation: purge);
       expect(run.outcome, isA<LocalWipeReceipt>());
-      expect(leftovers.where((f) => f.existsSync()), isEmpty);
+      expect(proven.existsSync(), isFalse);
+      expect(temporary.where((f) => f.existsSync()), isEmpty);
+      expect(unproven.existsSync(), isTrue);
+      expect(oldBackup.existsSync(), isTrue);
       expect(unlisted.existsSync(), isTrue);
       expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
     });
 
-    test('account deletion removes them', () async {
+    test('one account: everything goes', () async {
+      final run = await runAccountOperation(
+        onlyOwner: 'user-a',
+        operation: purge,
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      for (final f in [proven, unproven, oldBackup, ...temporary]) {
+        expect(f.existsSync(), isFalse, reason: f.path);
+      }
+      expect(unlisted.existsSync(), isTrue);
+    });
+
+    for (final trace in ['hive', 'app_meta', 'sql']) {
+      test('one trace of another account ($trace) is enough to keep', () async {
+        await runAccountOperation(
+          onlyOwner: 'user-a',
+          otherTrace: trace,
+          operation: purge,
+        );
+        expect(unproven.existsSync() && oldBackup.existsSync(), isTrue);
+      });
+    }
+
+    test('account deletion removes all of them', () async {
       final run = await runAccountOperation(
         operation: (service) =>
             service.deleteAccountAndWipe(documentsDir: dbDir),
       );
       expect(run.outcome, isA<AccountDeletionReceipt>());
-      expect(leftovers.where((f) => f.existsSync()), isEmpty);
+      for (final f in [proven, unproven, oldBackup, unlisted, ...temporary]) {
+        expect(f.existsSync(), isFalse, reason: f.path);
+      }
       await expectDeviceWiped(run);
     });
 
-    test('a pending transfer restore keeps its way back and the purge is '
-        'not reported as done', () async {
-      final marker = seed('${tempDir.path}/tasima_geri_yukleme.json');
-      final run = await runAccountOperation(
-        operation: (service) =>
-            service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir),
-      );
-      expect(run.outcome, isNot(isA<LocalWipeReceipt>()));
-      expect(marker.existsSync(), isTrue);
-      expect(leftovers.take(2).every((f) => f.existsSync()), isTrue);
+    test('a pending transfer restore refuses the purge before any '
+        'work', () async {
+      seed('${tempDir.path}/${SetAsideFolders.restoreMarkerName}');
+      final run = await runAccountOperation(operation: purge);
+      expect(run.outcome, isA<AccountOwnerPurgeUnavailable>());
+      expectUntouched(run);
+      expect(proven.existsSync() && unproven.existsSync(), isTrue);
+      expect(temporary.every((f) => f.existsSync()), isTrue);
     });
   });
 
