@@ -14121,7 +14121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xferDeviceBackupNotice =>
-      'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here or turn on account sync. Account sync may not carry everything.';
+      'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.';
 
   @override
   String xferBackupNotice(String feature) {
