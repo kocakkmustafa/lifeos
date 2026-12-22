@@ -242,9 +242,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       return;
     }
     if (file == null) return;
+    if (!mounted) return AppTempFiles.deleteAfterUse(file.path);
 
-    setState(() => _loading = true);
     try {
+      setState(() => _loading = true);
       if (file.name.toLowerCase().endsWith('.zip')) {
         // Size is checked from the file's LENGTH, before a single byte is
         // read. Doing it inside readArchiveTextEntries was too late: the file

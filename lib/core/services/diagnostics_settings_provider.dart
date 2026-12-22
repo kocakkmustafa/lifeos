@@ -22,7 +22,12 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
   bool build() {
     // Rebuilds whenever a consent decision is recorded.
     ref.watch(consentSnapshotProvider);
-    ref.watch(consentAccountIdProvider); // sahip değişimi
+    final account = ref.watch(consentAccountIdProvider); // sahip değişimi
+    // The switch shows the last request while it is being saved: a quick
+    // second tap then asks for the opposite, not for the same thing again.
+    for (final r in _requested.reversed) {
+      if (r.$1 == account) return r.$2;
+    }
     try {
       return crashReportingAllowed();
     } catch (_) {
@@ -37,22 +42,28 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
   Future<void> setEnabled(bool value) async {
     // Compared with the last request, not only with the state: a quick
     // "on, off" must not drop the "off" while the "on" is still being saved.
-    if (_requested.isEmpty ? state == value : _requested.last == value) return;
-    _requested.add(value);
+    // Per account: another account's pending decision says nothing about ours.
+    final account = ref.read(consentAccountIdProvider);
+    final mine = _requested.where((r) => r.$1 == account);
+    if (mine.isEmpty ? state == value : mine.last.$2 == value) return;
+    _requested.add((account, value));
+    state = value;
     try {
       await _apply(value);
     } finally {
       _requested.removeAt(0);
+      // Now the truth: the stored record, or the next request still waiting.
+      if (ref.mounted) ref.invalidateSelf();
     }
   }
 
   /// Decisions in progress, oldest first (the consent service runs them in
   /// this order).
-  final _requested = <bool>[];
+  final _requested = <(String?, bool)>[];
 
   Future<void> _apply(bool value) async {
     final service = ref.read(consentServiceProvider);
-    final result = value
+    value
         ? await service.grant(
             ConsentPurpose.crashReport,
             source: 'settings.privacy',
@@ -61,8 +72,6 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
             ConsentPurpose.crashReport,
             source: 'settings.privacy',
           );
-    if (!result.changed || !ref.mounted) return;
-    state = crashReportingAllowed();
   }
 }
 
