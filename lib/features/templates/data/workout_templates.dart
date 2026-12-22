@@ -867,6 +867,7 @@ class WorkoutTemplates {
       TemplateItem(
         name: 'Dikkat',
         detail:
+            'Osteoporoz/eklem sorununda daha düşük yoğunlukla başla. '
             'Tanısız osteoporoz veya kemik kırılganlığı şüphesinde ≥%70 '
             '1RM\'e başlamadan önce DEXA taraması yaptır. Kontrolsüz '
             'hipertansiyon/KVH\'da program tıbbi gözetimde uyarlanmalı.',

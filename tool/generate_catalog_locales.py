@@ -267,8 +267,8 @@ def template_source(app: Path):
             raise Invalid(f'{part}: expected one English literal content map')
         merge(result, string_map(initializer(text, names[0]), names[0]), str(part))
         sources.append(part)
-    if len(sources) != 9 or len(result) != 1805:
-        raise Invalid(f'English template layout changed: {len(sources)} source files, {len(result)} keys; expected 9/1805')
+    if len(sources) != 9 or len(result) != 1823:
+        raise Invalid(f'English template layout changed: {len(sources)} source files, {len(result)} keys; expected 9/1823')
     enum_result = {}
     for name, enum_type, group in ENUM_MAPS:
         outer = initializer(main, name)

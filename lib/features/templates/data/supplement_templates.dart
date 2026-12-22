@@ -4,7 +4,9 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// Takviye takip şablonları (L2-197-R1, kural Y6).
 ///
 /// Şablonlar kullanıcının zaten kullandığı takviyeyi not etmesi içindir. Miktar,
-/// sıklık, süre ve "şuna iyi gelir" iddiası yazılmaz. Koruma: `test/features/templates/template_dose_guard_test.dart`.
+/// sıklık, süre ve "şuna iyi gelir" iddiası yazılmaz; kimlerin doktoruna sormadan
+/// kullanmaması gerektiği yazılır. Koruma:
+/// `test/features/templates/template_dose_guard_test.dart`.
 class SupplementTemplates {
   static List<PresetTemplate> get all => [
     _foundationalStack,
@@ -54,6 +56,13 @@ class SupplementTemplates {
       TemplateItem(name: 'Magnezyum Glisinat', detail: _ownAmount),
       TemplateItem(name: 'Omega-3 (EPA+DHA)', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Böbrek hastalığı, yüksek kalsiyum veya atriyal fibrilasyon '
+            'öykün varsa ya da kan sulandırıcı kullanıyorsan doktoruna '
+            'sormadan kullanma.',
+      ),
     ],
   );
 
@@ -73,6 +82,10 @@ class SupplementTemplates {
       TemplateItem(name: 'Kreatin Monohidrat', detail: _ownAmount),
       TemplateItem(name: 'Rhodiola', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail: 'Böbrek hastalığın varsa doktoruna sormadan kullanma.',
+      ),
     ],
   );
 
@@ -92,6 +105,14 @@ class SupplementTemplates {
       TemplateItem(name: 'Ashwagandha', detail: _ownAmount),
       TemplateItem(name: 'L-Teanin', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Böbrek veya otoimmün hastalığın varsa, gebeysen ya da tiroit '
+            'ilacı, sakinleştirici veya bağışıklık baskılayıcı '
+            'kullanıyorsan doktoruna sormadan kullanma. Sarılık olursa '
+            'hemen bırak ve doktora git.',
+      ),
     ],
   );
 
@@ -111,6 +132,10 @@ class SupplementTemplates {
       TemplateItem(name: 'Sitrülin Malat', detail: _ownAmount),
       TemplateItem(name: 'Kreatin', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail: 'Böbrek hastalığın varsa doktoruna sormadan kullanma.',
+      ),
     ],
   );
 
@@ -132,6 +157,12 @@ class SupplementTemplates {
       TemplateItem(name: 'Çinko', detail: _ownAmount),
       TemplateItem(name: 'İyot', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Leber kalıtsal optik nöropatisi varsa siyanokobalamin '
+            'kullanma; doktoruna danış.',
+      ),
     ],
   );
 
@@ -148,6 +179,12 @@ class SupplementTemplates {
     items: [
       TemplateItem(name: 'Prebiyotik lif', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'İnce bağırsakta aşırı bakteri çoğalması (SIBO) varsa kullanma. '
+            'İrritabl bağırsak sendromunda önce doktoruna sor.',
+      ),
     ],
   );
 
@@ -164,6 +201,15 @@ class SupplementTemplates {
     items: [
       TemplateItem(name: 'D3 Vitamini', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Böbrek taşı öykün, yüksek kalsiyum, paratiroit hastalığı, '
+            'sarkoidoz veya lenfoma varsa ya da tiyazid veya digoksin '
+            'kullanıyorsan doktoruna sormadan kullanma. Aşırı susama, '
+            'bulantı, kabızlık, halsizlik veya kafa karışıklığı olursa '
+            'bırak ve doktora git.',
+      ),
     ],
   );
 
@@ -180,6 +226,12 @@ class SupplementTemplates {
     items: [
       TemplateItem(name: 'Magnezyum', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Böbrek hastalığın varsa ya da antibiyotik, bifosfonat veya '
+            'tiroit ilacı kullanıyorsan doktoruna sormadan kullanma.',
+      ),
     ],
   );
 
@@ -196,6 +248,13 @@ class SupplementTemplates {
     items: [
       TemplateItem(name: 'Omega-3 (EPA+DHA)', detail: _ownAmount),
       _askFirst,
+      TemplateItem(
+        name: 'Dikkat',
+        detail:
+            'Atriyal fibrilasyon öykün varsa, kan sulandırıcı kullanıyorsan '
+            'veya ameliyat olacaksan doktoruna sormadan kullanma. Balık '
+            'alerjin varsa balık yağından kaçın.',
+      ),
     ],
   );
 }
