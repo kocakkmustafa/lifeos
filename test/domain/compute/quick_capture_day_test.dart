@@ -17,7 +17,7 @@ CaptureDay _day(String s, {String lang = 'tr', bool sleep = false}) =>
     );
 
 void main() {
-  setUpAll(() => initializeDateFormatting('es'));
+  setUpAll(initializeDateFormatting);
   group('çözülen gün', () {
     for (final (lang, text, date) in <(String, String, DateTime)>[
       ('tr', 'DÜN 50 lira', DateTime(2026, 12, 21)),
@@ -267,5 +267,177 @@ void main() {
     expect(parseCaptureSegment('geçen salı 50 lira').confident, isFalse);
     expect(parseCaptureSegment('bugün 50 lira').confident, isTrue);
     expect(parseCaptureSegment('dünya 50 lira').confident, isTrue);
+  });
+
+  // İkinci incelemeler (2026-12-22). Kuşkuda soru, yanlış gün/tutardan iyidir.
+  CaptureDay ui(String s, String lang) {
+    final d = DateFormat.MMMM(lang).dateSymbols;
+    return captureDayOf(
+      s,
+      now: _now,
+      dayFirst: lang != 'en',
+      languageCode: lang,
+      monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
+    );
+  }
+
+  group('para işaretinden önceki ondalık sayı tutardır', () {
+    for (final (lang, text, amount, date)
+        in <(String, String, double, DateTime?)>[
+          ('tr', '12.50 lira 2 kahve', 12.5, null),
+          ('tr', '12,50 lira 2 kahve', 12.5, null),
+          ('tr', "85.50 TL 3 Kasım'da harcadım", 85.5, DateTime(2026, 11, 3)),
+          ('tr', "85,50 TL 3 Kasım'da harcadım", 85.5, DateTime(2026, 11, 3)),
+          ('de', '3.50 EUR 2 Kaffee', 3.5, null),
+          ('de', '3.10 EUR 2 Kaffee', 3.1, null),
+          ('tr', "12.10 USD 15 Kasım'da", 12.1, DateTime(2026, 11, 15)),
+          ('tr', '12.50 ₺ 2 kahve', 12.5, null),
+          ('en', r'11/3 $4.50', 4.5, DateTime(2026, 11, 3)),
+          ('en', r'Nov 3 $12.50 lunch', 12.5, DateTime(2026, 11, 3)),
+          ('en', r'the 5th $40', 40, DateTime(2026, 12, 5)),
+          ('en', r'the 5th $4.50', 4.5, DateTime(2026, 12, 5)),
+          ('tr', "geçtiğimiz ayın 15'inde 200 TL", 200, DateTime(2026, 11, 15)),
+          (
+            'tr',
+            "geçtiğimiz ayın 15'inde 85.50 TL",
+            85.5,
+            DateTime(2026, 11, 15),
+          ),
+          ('tr', '2 ara sıcak 300 TL', 300, null),
+          ('tr', '2 ara sıcak 85.50 TL', 85.5, null),
+          ('tr', "3 Ara'da 450 TL", 450, DateTime(2026, 12, 3)),
+          ('tr', '3 Ara. 450 TL', 450, DateTime(2026, 12, 3)),
+          ('tr', '3 Ara 450 TL', 450, DateTime(2026, 12, 3)),
+        ]) {
+      test('[$lang] $text', () {
+        expect(parseQuickCapture(text).single.amount, amount);
+        final d = ui(text, lang);
+        expect((d.open, d.date), (false, date));
+      });
+    }
+
+    test('"3.11 USD 450": iki okuma da olası, tutar sorulur', () {
+      expect(parseQuickCapture('3.11 USD 450').single.amount, isNull);
+    });
+  });
+
+  group('gün sorulur, tutar doğru kalır', () {
+    for (final (lang, text, amount) in <(String, String, double)>[
+      ('de', 'am 12.11. 40 EUR', 40),
+      ('de', 'am 12.11. 40.50 EUR', 40.5),
+      ('tr', 'market 12.11 30 lira', 30),
+      ('tr', 'market 12.11 30.50 lira', 30.5),
+      ('tr', '12.11 market 30.50 lira', 30.5),
+      ('tr', '12.11-14.11 otel 900 TL', 900),
+      ('tr', '3-5 Kasım otel 900.50 TL', 900.5),
+      ('tr', "önceki ayın 15'inde 200 TL", 200),
+      ('en', r'the 2nd coffee $4', 4),
+      ('tr', '3 ara 450 TL', 450),
+    ]) {
+      test('[$lang] $text', () {
+        final d = ui(text, lang);
+        expect((d.open, d.date), (true, null));
+        expect(parseQuickCapture(text).single.amount, amount);
+      });
+    }
+  });
+
+  group('14 dil: gün sayısı yazılıysa çözülür', () {
+    for (final (lang, text, back) in [
+      ('de', 'vor 2 Tagen 40 EUR', 2),
+      ('de', 'vor 2 Tagen 40.50 EUR', 2),
+      ('es', 'hace 3 días 40 EUR', 3),
+      ('fr', 'il y a 3 jours 40 EUR', 3),
+      ('it', '3 giorni fa 40 EUR', 3),
+      ('pt', 'há 3 dias 40 EUR', 3),
+      ('pt', '3 dias atrás 40 EUR', 3),
+      ('id', '3 hari yang lalu Rp 50000', 3),
+      ('pl', '3 dni temu 40 zł', 3),
+      ('hi', '3 दिन पहले ₹500', 3),
+      ('ar', 'قبل 3 أيام 40 EUR', 3),
+      ('ja', '3日前 1200 JPY', 3),
+      ('zh', '3天前 120元', 3),
+      ('ko', '3일 전 ₩5000', 3),
+    ]) {
+      test('[$lang] $text', () {
+        final d = ui(text, lang);
+        expect((d.open, d.date), (false, DateTime(2026, 12, 22 - back)));
+      });
+    }
+  });
+
+  group('14 dil: geçmiş/gelecek sözcüğü en az sorulur', () {
+    for (final (lang, text) in [
+      ('tr', 'geçtiğimiz hafta 50 lira'),
+      ('tr', 'geçenlerde 50 lira'),
+      ('tr', 'haftaya 50 lira'),
+      ('en', 'next week 40 usd'),
+      ('de', 'letzten Montag 40 EUR'),
+      ('de', 'am Montag 40 EUR'),
+      ('de', 'vor zwei Wochen 40 EUR'),
+      ('de', 'letzte Woche 40 EUR'),
+      ('de', 'morgen 40 EUR'),
+      ('es', 'el lunes 40 EUR'),
+      ('es', 'la semana pasada 40 EUR'),
+      ('es', 'mañana 40 EUR'),
+      ('fr', 'lundi dernier 40 EUR'),
+      ('fr', 'la semaine dernière 40 EUR'),
+      ('fr', 'demain 40 EUR'),
+      ('it', 'lunedì scorso 40 EUR'),
+      ('it', 'due giorni fa 40 EUR'),
+      ('it', 'domani 40 EUR'),
+      ('pt', 'segunda-feira 40 EUR'),
+      ('pt', 'semana passada 40 EUR'),
+      ('pt', 'amanhã 40 EUR'),
+      ('id', 'minggu lalu Rp 50000'),
+      ('id', 'senin Rp 50000'),
+      ('id', 'besok Rp 50000'),
+      ('pl', 'w poniedziałek 40 zł'),
+      ('pl', 'w zeszłym tygodniu 40 zł'),
+      ('pl', 'tydzień temu 40 zł'),
+      ('pl', 'jutro 40 zł'),
+      ('hi', 'पिछले हफ्ते ₹500'),
+      ('hi', 'सोमवार ₹500'),
+      ('hi', 'परसों ₹500'),
+      ('ar', 'قبل يومين 40 EUR'),
+      ('ar', 'الأسبوع الماضي 40 EUR'),
+      ('ar', 'يوم الاثنين 40 EUR'),
+      ('ar', 'غدًا 40 EUR'),
+      ('ja', '先週 1200 JPY'),
+      ('ja', '月曜日 1200 JPY'),
+      ('ja', '明日 1200 JPY'),
+      ('zh', '上周 120元'),
+      ('zh', '前天 120元'),
+      ('zh', '星期一 120元'),
+      ('zh', '两天前 120元'),
+      ('ko', '지난주 ₩5000'),
+      ('ko', '월요일 ₩5000'),
+      ('ko', '그저께 ₩5000'),
+      ('ko', '내일 ₩5000'),
+    ]) {
+      test('[$lang] $text', () {
+        final d = ui(text, lang);
+        expect((d.open, d.date), (true, null));
+      });
+    }
+  });
+
+  group('yeni sözcükler günsüz cümleye gün eklemez', () {
+    for (final (lang, text) in [
+      ('tr', 'senin için 50 lira harcadım'),
+      ('tr', 'önceki ayakkabı 300 TL'),
+      ('tr', 'su 1.5 litre'),
+      ('tr', 'market 85.50 TL'),
+      ('de', 'heute Morgen 40 EUR'),
+      ('de', 'am Morgen 40 EUR'),
+      ('es', 'esta mañana 40 EUR'),
+      ('es', 'por la mañana 40 EUR'),
+      ('ko', '오전 커피 ₩5000'),
+      ('en', 'maybe 2 coffees 9 usd'),
+    ]) {
+      test('[$lang] $text', () {
+        expect(ui(text, lang).elsewhere, isFalse);
+      });
+    }
   });
 }

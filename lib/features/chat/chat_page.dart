@@ -135,16 +135,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// ruh hâli, tahlil…) için [EditKind.multi]. Düzelt/sil bunu DEĞİŞTİRMEZ.
   EditKind? _lastWriteKind;
 
-  /// Yanıt bekleyen gün: bugünden başka gün söyleyip miktarı ya da günü sorulan
-  /// mesaj ("dün su içtim"). Aynı türden günsüz kayıt, gün yanıtlanana kadar
-  /// sessizce bugüne yazılmaz; başka türden kayıt bunu kapatır.
-  ({String text, Set<CandidateKind> kinds})? _openDay;
+  /// Günü yanıt bekleyen türler: bugünden başka gün söyleyip miktarı ya da günü
+  /// sorulan mesaj ("dün su içtim"). O türden günsüz kayıt, gün yanıtlanana
+  /// kadar sessizce bugüne yazılmaz. Taslakla birlikte saklanır.
+  ChatOpenDays get _openDays => ref.read(chatOpenDaysProvider.notifier);
+  Set<CandidateKind> get _openDay => ref.read(chatOpenDaysProvider);
 
   @override
   void initState() {
     super.initState();
     // LIFE-UI-12: rotadan çıkınca yarım taslak bellekte korunur, dönünce gelir.
     _ctrl.text = ref.read(chatDraftProvider);
+    // Taslak yoksa eski konuşmanın gün sorusu da geri gelmez.
+    if (_ctrl.text.trim().isEmpty && _openDay.isNotEmpty) {
+      Future.microtask(() {
+        if (mounted) _openDays.set(const {});
+      });
+    }
     _ctrl.addListener(() {
       ref.read(chatDraftProvider.notifier).set(_ctrl.text);
       setState(() {});
@@ -165,6 +172,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _epoch++;
     _busy = false;
     _ctrl.clear();
+    _openDays.set(const {});
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
     // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
     // sıfırlanır: yeni hesap öncekinin konuşmasını görmez.
@@ -181,7 +189,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _pendingEdit = null;
       _writes.clear();
       _lastWriteKind = null;
-      _openDay = null;
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
@@ -404,13 +411,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           _Card(
             original: text,
             ai: result,
-            // Modelin günü kullanıcının yazdığı günle tutmuyorsa sorulur.
+            // Modelin günü metinde yazan günlerden biri değilse sorulur.
             aiAsk: {
               for (final (i, a) in result.actions.indexed)
                 if (a.type != 'unknown' &&
-                    (said.open ||
-                        (said.days.isNotEmpty &&
-                            !said.days.contains(DateTime.tryParse(a.date)))))
+                    (said.open || said.days.isNotEmpty) &&
+                    !said.days.contains(DateTime.tryParse(a.date)))
                   i,
             },
             input: input,
@@ -564,8 +570,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (n > 0 && c.pendingId != null) {
         await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
       }
+      if (n > 0 && c.askDay) {
+        _openDays.set(
+          _openDay.difference({
+            for (final x in c.candidates ?? const <CaptureCandidate>[]) x.kind,
+          }),
+        );
+      }
       setState(() {
-        if (n > 0 && c.askDay) _openDay = null;
         c.state = n > 0 ? _CardState.done : _CardState.idle;
         c.result = n > 0
             ? (c.health?.okText ?? s.applied(n))

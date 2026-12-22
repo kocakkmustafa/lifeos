@@ -22,27 +22,20 @@ extension _ChatLocalLife on _ChatPageState {
     String? whole,
   }) async {
     final now = ref.read(clockProvider).now();
-    LocalChatParse parse(String? before) => parseLocalChat(
+    final local = parseLocalChat(
       text,
       now: now,
       dayFirst: dayFirst,
       languageCode: _language,
       monthNames: _monthNames,
-      context: [?before, ?whole].join('\n'),
+      context: whole,
+      openKinds: _openDay,
     );
-    var local = parse(null);
-    final before = _openDay;
-    final kinds = {for (final c in local.ready) c.kind, ...local.askedKinds};
-    final follows = before != null && kinds.any(before.kinds.contains);
-    if (follows) local = parse(before.text);
-    if (local.elsewhere && local.askedKinds.isNotEmpty) {
-      _openDay = (
-        text: follows ? before.text : whole ?? text,
-        kinds: {...local.askedKinds, if (follows) ...before.kinds},
-      );
-    } else if (kinds.isNotEmpty) {
-      _openDay = null;
-    }
+    // Günü söylenmiş kayıt o türün sorusunu kapatır; başka türün kaydı kapatmaz.
+    _openDays.set({
+      ..._openDay.difference({for (final c in local.ready) c.kind}),
+      if (local.elsewhere) ...local.askedKinds,
+    });
     if (local.recognized) {
       // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
       // onayı çift yazım üretmez.
@@ -203,7 +196,9 @@ extension _ChatLocalLife on _ChatPageState {
 
     for (final d in parsed.habitDones) {
       // toggleHabit işaretliyi KALDIRIR: bugün zaten işaretliyse kart yok.
-      if (habitRepo.isHabitDone(d.habitId, DateTime.now())) {
+      // Gece yarısından sonra onaylanan kart kendi gününe yazar.
+      final day = ref.read(clockProvider).now();
+      if (habitRepo.isHabitDone(d.habitId, day)) {
         _add(_Msg.text(_Who.assistant, s.habitAlreadyDone(d.habitName)));
         continue;
       }
@@ -211,18 +206,19 @@ extension _ChatLocalLife on _ChatPageState {
         _Msg.card(
           _Card(
             original: text,
-            day: DateTime.now(),
+            day: day,
             health: _HealthItem(
+              showDay: true,
               rows: [
                 s.habitDoneRow(d),
                 s.rawLine(d.raw),
                 if (d.hedged) s.hedgeNote,
               ],
               write: () async {
-                if (habitRepo.isHabitDone(d.habitId, DateTime.now())) {
+                if (habitRepo.isHabitDone(d.habitId, day)) {
                   return false;
                 }
-                await habitRepo.toggleHabit(d.habitId, DateTime.now());
+                await habitRepo.toggleHabit(d.habitId, day);
                 container.invalidate(habitProvider);
                 return true;
               },

@@ -141,9 +141,10 @@ CaptureCandidate _dated(CaptureCandidate c, DateTime? date) => CaptureCandidate(
   return (days: days, open: open);
 }
 
-/// [context]: [text]'in geldiği daha geniş metin (başka bir yolun ayırdığı
-/// parça ya da miktarı sorulan önceki mesaj). Orada bugünden başka bir gün
-/// geçiyorsa günsüz kayıt bugün sayılmaz, günü sorulur.
+/// [context]: [text]'in geldiği mesajın tamamı (başka bir yolun ayırdığı
+/// parça). Orada bugünden başka bir gün geçiyorsa günsüz kayıt bugün sayılmaz,
+/// günü sorulur. [openKinds]: günü önceki bir mesajdan beri açık olan türler;
+/// yalnız onların günsüz kaydı sorulur, kalan nota eski gün yazılmaz.
 LocalChatParse parseLocalChat(
   String text, {
   required DateTime now,
@@ -151,6 +152,7 @@ LocalChatParse parseLocalChat(
   String? languageCode,
   List<String> monthNames = const [],
   String? context,
+  Set<CandidateKind> openKinds = const {},
 }) {
   CaptureDay dayOf(String raw, {bool sleep = false}) => captureDayOf(
     raw,
@@ -196,7 +198,8 @@ LocalChatParse parseLocalChat(
         if (!day.mentioned && carried != null) {
           day = dayOf(carried, sleep: sleep);
         }
-        if (day.open || (!day.mentioned && other != null)) {
+        if (day.open ||
+            (!day.mentioned && (other != null || openKinds.contains(c.kind)))) {
           needDay.add(_dated(c, null));
         } else {
           ready.add(day.date == null ? c : _dated(c, day.date));

@@ -62,6 +62,7 @@ class _HealthItem {
     required this.write,
     this.track,
     this.edit = false,
+    this.showDay = false,
     this.title,
     this.confirmLabel,
     this.okText,
@@ -77,6 +78,9 @@ class _HealthItem {
 
   /// LIFE-UI-08e: silme/düzeltme kartı (başlık, düğme ve sonuç metni özel).
   final bool edit;
+
+  /// Kart, kaydın yazılacağı günü gösterir.
+  final bool showDay;
   final String? title;
   final String? confirmLabel;
   final String? okText;
@@ -106,8 +110,10 @@ class _Card {
   final String? note;
   AiParseResult? ai;
 
-  /// Günü kullanıcının metniyle tutmayan AI eylemleri; gün seçilince boşalır.
-  Set<int> aiAsk;
+  /// Günü kullanıcının metniyle tutmayan AI eylemleri ve onlara seçilen gün;
+  /// seçim onaya kadar değiştirilebilir, öbür satırların günü değişmez.
+  final Set<int> aiAsk;
+  final aiPicked = <int, DateTime>{};
   final AiInput? input;
   final AiTextGrant? grant;
 
@@ -117,7 +123,7 @@ class _Card {
   /// Metindeki gün çözülemedi: kart gün seçtirir, seçilmeden onaylanamaz.
   final bool askDay;
   bool get dayMissing =>
-      aiAsk.isNotEmpty ||
+      aiAsk.any((i) => !aiPicked.containsKey(i)) ||
       (askDay && (candidates?.any((x) => x.date == null) ?? false));
   final _HealthItem? health;
   final String? pendingId;

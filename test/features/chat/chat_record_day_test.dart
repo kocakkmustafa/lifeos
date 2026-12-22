@@ -31,8 +31,9 @@ import '../../support/capture_world.dart';
 final _now = DateTime(2026, 12, 22, 14, 30); // salı
 
 class _AiParse implements AiParseService {
-  _AiParse(this.date);
+  _AiParse(this.date, [this.more = const []]);
   final String date;
+  final List<String> more;
   @override
   bool get requiresSharing => false;
   @override
@@ -44,11 +45,12 @@ class _AiParse implements AiParseService {
   Future<AiParseResult> parse(AiInput input) async => AiParseResult(
     confidence: 1,
     actions: [
-      AiAction(
-        type: 'health_log',
-        date: date,
-        data: const {'type': 'health_log', 'water_ml': 500},
-      ),
+      for (final d in [date, ...more])
+        AiAction(
+          type: 'health_log',
+          date: d,
+          data: const {'type': 'health_log', 'water_ml': 500},
+        ),
     ],
   );
 }
@@ -447,6 +449,84 @@ void main() {
     });
   });
 
+  group('açık gün yalnız kendi türü yanıtlanınca kapanır', () {
+    testWidgets('öbür türün günü seçildi', (tester) async {
+      final w = await _pump(tester);
+      await _send(tester, 'geçen salı 50 lira harcadım ve biraz su içtim');
+      await _tap(tester, 'Tarih seçin');
+      await tester.tap(find.text('15'));
+      await _tap(tester, 'Tamam');
+      await _tap(tester, 'Onayla');
+      expect(await _days(w), {'2026-12-15'});
+      await _send(tester, '500 ml su içtim');
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(w.health, isEmpty);
+    });
+
+    testWidgets('araya başka türden kayıt girdi', (tester) async {
+      final w = await _pump(tester);
+      await _send(tester, 'dün biraz su içtim');
+      await _send(tester, '50 lira harcadım');
+      await _tap(tester, 'Onayla');
+      expect(_k(w.finance.single.date), today);
+      await _send(tester, '500 ml su içtim');
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(w.health, isEmpty);
+    });
+
+    testWidgets('Düzelt, sohbetten çık, dön: soru taslakla gelir', (
+      tester,
+    ) async {
+      final w = await _pump(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(ChatPage)),
+      );
+      Future<void> show(Widget home) async {
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildAppTheme(brightness: Brightness.light),
+              locale: const Locale('tr'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: home,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await _send(tester, 'dün biraz su içtim');
+      await _send(tester, '500 ml su içtim');
+      await _tap(tester, 'Düzelt');
+      await show(const SizedBox());
+      await show(const ChatPage());
+      expect(find.text('500 ml su içtim'), findsOneWidget, reason: 'taslak');
+      await tester.tap(find.byKey(const ValueKey('chat-send')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('tarih gerekli'), findsOneWidget);
+      await _tap(tester, 'Onayla');
+      expect(await w.empty, isTrue);
+    });
+  });
+
+  testWidgets('bugünün kartı da gününü gösterir', (tester) async {
+    await _pump(tester);
+    await _send(tester, '50 lira harcadım');
+    expect(find.textContaining('22 Ara 2026'), findsOneWidget);
+  });
+
+  testWidgets('kalan not önceki sorunun gününü almaz', (tester) async {
+    await _pump(tester);
+    await _send(tester, 'dün biraz su içtim');
+    await _send(tester, '500 ml su içtim ve kahve 45');
+    expect('$_notes', contains('kahve 45'));
+    expect('$_notes', isNot(contains('dün')));
+  });
+
   testWidgets('kalan not gününü taşır', (tester) async {
     await _pump(tester);
     await _send(tester, 'dün 50 lira harcadım ve kahve 45');
@@ -461,6 +541,39 @@ void main() {
       expect(find.textContaining('22 Ara 2026'), findsOneWidget);
       await _tap(tester, 'Onayla');
       expect(apply.dates, [today]);
+    });
+
+    testWidgets('seçilen gün yalnız kendi satırına yazılır, düzeltilebilir', (
+      tester,
+    ) async {
+      final apply = _AiApply();
+      await _pump(
+        tester,
+        ai: _AiParse(yesterday, [today, today]),
+        aiApply: apply,
+      );
+      await _send(
+        tester,
+        'dün 500 ml su, geçen salı 300 ml su, geçen cuma 200 ml su içtim',
+      );
+      final pills = find.textContaining('Tarih seçin');
+      expect(pills, findsNWidgets(2));
+      Future<void> pick(int pill, String day) async {
+        await tester.ensureVisible(pills.at(pill));
+        await tester.pumpAndSettle();
+        await tester.tap(pills.at(pill));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(day));
+        await _tap(tester, 'Tamam');
+      }
+
+      await pick(0, '15');
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, isEmpty, reason: 'ikinci gün daha seçilmedi');
+      await pick(1, '18');
+      await pick(0, '14');
+      await _tap(tester, 'Onayla');
+      expect(apply.dates, [yesterday, '2026-12-14', '2026-12-18']);
     });
 
     testWidgets('metinle aynı gün: onaylanır', (tester) async {
