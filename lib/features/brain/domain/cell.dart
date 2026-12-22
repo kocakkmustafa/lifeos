@@ -100,6 +100,22 @@ class Cell {
     this.data = const {},
   });
 
+  /// Same cell under another id.
+  Cell withId(String newId) => newId == id
+      ? this
+      : Cell(
+          id: newId,
+          family: family,
+          domain: domain,
+          kind: kind,
+          label: label,
+          occurredAt: occurredAt,
+          recordedAt: recordedAt,
+          provenance: provenance,
+          confidence: confidence,
+          data: data,
+        );
+
   Cell copyWith({
     String? label,
     Map<String, Object?>? data,
@@ -155,4 +171,22 @@ class Edge {
     this.validFrom,
     this.validTo,
   });
+
+  /// Same edge under other ids.
+  Edge withIds({
+    required String id,
+    required String fromCellId,
+    required String toCellId,
+  }) => Edge(
+    id: id,
+    fromCellId: fromCellId,
+    toCellId: toCellId,
+    type: type,
+    provenance: provenance,
+    weight: weight,
+    confidence: confidence,
+    rationale: rationale,
+    validFrom: validFrom,
+    validTo: validTo,
+  );
 }
