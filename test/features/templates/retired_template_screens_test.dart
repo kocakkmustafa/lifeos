@@ -7,11 +7,13 @@ import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 import 'package:lifeos/domain/models/cross_module/routine_log.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
+import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 import 'package:lifeos/features/templates/screens/template_library_screen.dart';
 import 'package:lifeos/features/templates/screens/template_player_screen.dart';
 import 'package:lifeos/features/templates/screens/template_preview_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
 
 class _ReadOnlyRoutines implements RoutineRepository {
   _ReadOnlyRoutines(this.routine);
@@ -31,11 +33,16 @@ class _ReadOnlyRoutines implements RoutineRepository {
       throw StateError('Unexpected write: ${invocation.memberName}');
 }
 
-Widget _app(Widget home, {RoutineRepository? routines}) => ProviderScope(
+Widget _app(
+  Widget home, {
+  RoutineRepository? routines,
+  Brightness brightness = Brightness.light,
+}) => ProviderScope(
   overrides: [
     if (routines != null) routineRepositoryProvider.overrideWithValue(routines),
   ],
   child: MaterialApp(
+    theme: ThemeData(brightness: brightness),
     locale: const Locale('tr'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -120,6 +127,52 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Yalnızca zaten kullanıyorsan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode: only kept templates have a level and buttons', (
+    tester,
+  ) async {
+    _tall(tester);
+    for (final level in TemplateDifficulty.values) {
+      final template = TemplateRegistry.all.firstWhere(
+        (t) => t.difficulty == level,
+      );
+      await tester.pumpWidget(
+        _app(
+          TemplatePreviewScreen(templateId: template.id),
+          brightness: Brightness.dark,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final palette = LifePalette.of(
+        tester.element(find.byType(TemplatePreviewScreen)),
+      );
+      expect(palette.isDark, isTrue);
+      final icon = tester.widget<Icon>(find.byIcon(Icons.flag));
+      expect(icon.color, switch (level) {
+        TemplateDifficulty.beginner => palette.success,
+        TemplateDifficulty.intermediate => palette.warning,
+        TemplateDifficulty.advanced => palette.accent,
+        TemplateDifficulty.expert => palette.danger,
+      }, reason: template.id);
+      expect(find.text(tr.templatesUseCta), findsOneWidget);
+    }
+
+    await tester.tap(find.text(tr.templatesCustomizeFirst));
+    await tester.pump();
+    expect(find.byType(SnackBar), findsOneWidget);
+
+    await tester.pumpWidget(
+      _app(
+        const TemplatePreviewScreen(templateId: 'pms_aerobic'),
+        brightness: Brightness.dark,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.flag), findsNothing);
+    expect(find.text(tr.templatesUseCta), findsNothing);
+    expect(find.text(tr.templatesCustomizeFirst), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
