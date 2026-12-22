@@ -221,7 +221,6 @@ void main() {
       expect(find.text(_ask), findsNothing);
       expect(await env.mood(_today), 2);
       await _send(tester, 'son ruh hâli kaydını sil');
-      await _send(tester, '2'); // iki kayıt var: hangisi?
       await _tap(tester, 'Sil');
       expect(await env.mood(_today), 4);
     });
