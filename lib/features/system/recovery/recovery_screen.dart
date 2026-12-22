@@ -14,11 +14,16 @@ class RecoveryScreen extends StatefulWidget {
   final DbBootStatus status;
   final Object? error;
 
+  /// Silmesi başlamış ama bitmemiş bir sıfırlama var: [onRetry] onu sürdürür,
+  /// geri yükleme önerilmez.
+  final bool resetPending;
+
   const RecoveryScreen({
     super.key,
     required this.onRetry,
     required this.status,
     this.error,
+    this.resetPending = false,
   });
 
   @override
@@ -30,6 +35,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   static const String _resetToken = 'RESET';
 
   bool _isWiping = false;
+
+  /// Bu ekrandan başlatılan sıfırlama silme sırasında kaldı.
+  bool _resetInterrupted = false;
+
+  bool get _resetPending => widget.resetPending || _resetInterrupted;
 
   /// LIFE-142 PR3: "Eski telefonumdan yedeğim var" akışı bu ekranın içinde
   /// açılır (bu noktada bir Navigator/yönlendirici yoktur).
@@ -56,17 +66,24 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         : l10n.sysRecoveryKeyMissingBodyAndroid(feature);
   }
 
-  String get _errorMessage => _keyMissing
-      ? _keyMissingBody
-      : _keyAccessUnavailable
-      ? AppLocalizations.of(context)!.sysRecoveryKeyAccessUnavailable
-      : RecoveryOrchestrator.getInstruction(widget.error);
+  bool get _temporaryFault =>
+      RecoveryOrchestrator.isTemporaryFault(widget.error);
+
+  String get _errorMessage {
+    final l10n = AppLocalizations.of(context)!;
+    if (_resetPending) return l10n.sysRecoveryResetFailed(l10n.genericError);
+    if (_keyMissing) return _keyMissingBody;
+    if (_keyAccessUnavailable) return l10n.sysRecoveryKeyAccessUnavailable;
+    if (_temporaryFault) return l10n.genericError;
+    return RecoveryOrchestrator.getInstruction(widget.error);
+  }
 
   Future<void> _handleReset() async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.sysRecoveryResetTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -106,6 +123,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         builder: (ctx) {
           final controller = TextEditingController();
           return AlertDialog(
+            scrollable: true,
             title: Text(l10n.sysRecoveryConfirmTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
@@ -136,7 +154,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             widget.onRetry();
           }
         } catch (e) {
+          final pending = await SecureWipeService.isResetPending();
           if (mounted) {
+            setState(() => _resetInterrupted = pending);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(l10n.sysRecoveryResetFailed(e.toString())),
@@ -149,6 +169,15 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       }
     }
   }
+
+  Widget _resetNote(AppLocalizations l10n) => Text(
+    l10n.sysRecoveryKeyMissingResetNote,
+    style: TextStyle(
+      fontSize: 12,
+      color: LifePalette.of(context).inkTertiary,
+      height: 1.5,
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -232,15 +261,26 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   child: FilledButton(
                     onPressed: widget.onRetry,
                     style: FilledButton.styleFrom(
-                      backgroundColor: LifePalette.of(context).accent, // accent
+                      // Yarım kalan sıfırlamada bu düğme silmeyi sürdürür; adı
+                      // ve rengi bunu söyler.
+                      backgroundColor: _resetPending
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).accent, // accent
                       foregroundColor: LifePalette.of(context).onAccent,
                       minimumSize: const Size.fromHeight(48),
                       shape: const StadiumBorder(),
                     ),
-                    child: Text(l10n.sysRecoveryRetry),
+                    child: Text(
+                      _resetPending
+                          ? l10n.sysRecoveryResetEverything
+                          : l10n.sysRecoveryRetry,
+                    ),
                   ),
                 ),
-                if (_keyMissing) ...[
+                if (_resetPending) ...[
+                  const SizedBox(height: 10),
+                  _resetNote(l10n),
+                ] else if (_keyMissing) ...[
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
@@ -258,14 +298,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   // available but is secondary (text button) with its own
                   // plain-language warning, never the primary action.
                   const SizedBox(height: 28),
-                  Text(
-                    l10n.sysRecoveryKeyMissingResetNote,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: LifePalette.of(context).inkTertiary,
-                      height: 1.5,
-                    ),
-                  ),
+                  _resetNote(l10n),
                   const SizedBox(height: 4),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -277,7 +310,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       child: Text(l10n.sysRecoveryResetLocalDestructive),
                     ),
                   ),
-                ] else if (!_keyAccessUnavailable) ...[
+                ] else if (!_keyAccessUnavailable && !_temporaryFault) ...[
+                  // Geçici mi kalıcı mı bilinmiyor ya da dosya bozuk: önce
+                  // «Tekrar dene», sonra uyarısıyla sıfırlama.
+                  const SizedBox(height: 28),
+                  _resetNote(l10n),
                   const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,

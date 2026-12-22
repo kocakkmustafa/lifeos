@@ -20,7 +20,7 @@ import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/app_lock_gate.dart';
-import 'package:lifeos/core/integrity/db_open_guard.dart';
+import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -58,7 +58,8 @@ const _budget = Duration(seconds: 60);
 
 class _IdleSubscription extends Fake implements SubscriptionService {
   @override
-  Future<void> initialize() async {}
+  Future<void> initialize() async => starts++;
+  static int starts = 0;
 }
 
 class _Paths extends PathProviderPlatform {
@@ -96,6 +97,7 @@ void main() {
   late List<String> deletes;
   late int activeIdReads;
   late bool failKeyDeletion;
+  late bool failDbKeyRead;
   late bool dbKeyWrittenBeforeErasure;
   late AppLocalizations l10n;
   ProviderContainer? container;
@@ -122,6 +124,7 @@ void main() {
     deletes = [];
     activeIdReads = 0;
     failKeyDeletion = false;
+    failDbKeyRead = false;
     dbKeyWrittenBeforeErasure = false;
     messenger.setMockMethodCallHandler(channel, (call) async {
       final args = Map<Object?, Object?>.from(
@@ -131,6 +134,9 @@ void main() {
       switch (call.method) {
         case 'read':
           if (key == _activeId) activeIdReads++;
+          if (failDbKeyRead && _isDbKey(key!)) {
+            throw PlatformException(code: '-25308', message: 'locked');
+          }
           return secure[key];
         case 'write':
           writes.add(key!);
@@ -302,6 +308,15 @@ void main() {
       tester,
       db.customStatement("INSERT INTO l2010_probe VALUES ('old-data')"),
     );
+    final brain = container!.read(brainPersistenceOwnerProvider)!.database;
+    await pumpFuture(
+      tester,
+      brain.customStatement('CREATE TABLE l2013_probe (body TEXT)'),
+    );
+    await pumpFuture(
+      tester,
+      brain.customStatement("INSERT INTO l2013_probe VALUES ('old-brain')"),
+    );
     await killProcess(tester);
     expect(
       File('${documents.path}/lifeos_encrypted.sqlite').lengthSync(),
@@ -352,6 +367,9 @@ void main() {
   }
 
   final retryButton = find.widgetWithText(FilledButton, 'Try again');
+
+  /// Sıfırlama yarım kaldıysa birincil düğme yeniden denemenin SİLDİĞİNİ söyler.
+  final resumeReset = find.widgetWithText(FilledButton, 'RESET EVERYTHING');
 
   /// «Tekrar dene»: yeniden deneme anahtarı YENİDEN okuyana ve ekran
   /// yerleşene dek beklenir (kurtarma ekranı zaten görünürdü).
@@ -429,7 +447,7 @@ void main() {
 
       await expectFourthPath(tester);
       // Sayaç bu nedeni saysaydı 4. açılış genel hataya düşerdi (sınır 3).
-      for (var i = 0; i < DbOpenGuard.maxRetries + 1; i++) {
+      for (var i = 0; i < 4; i++) {
         await tapRetry(tester);
       }
       expect(await tester.runAsync(FailureJournal.getRetryCount), 0);
@@ -484,7 +502,14 @@ void main() {
     await firstLaunchWithData(tester);
     final saved = Map.of(secure);
     loseDbKeyOnly();
+    final oldDatabases = _bytes(documents);
     await expectFourthPath(tester);
+    await tapRetry(tester);
+    final untouched = _bytes(documents);
+    expect(untouched.keys.toSet(), oldDatabases.keys.toSet());
+    for (final entry in oldDatabases.entries) {
+      expect(untouched[entry.key], entry.value, reason: entry.key);
+    }
 
     secure.addAll(saved);
     await tapRetry(tester);
@@ -503,6 +528,17 @@ void main() {
       container!.read(brainStorageModeProvider),
       BrainStorageMode.encrypted,
     );
+    final brainRows = <Object?>[];
+    await pumpFuture(
+      tester,
+      container!
+          .read(brainPersistenceOwnerProvider)!
+          .database
+          .customSelect('SELECT body FROM l2013_probe')
+          .get()
+          .then((r) => brainRows.addAll(r.map((row) => row.data['body']))),
+    );
+    expect(brainRows, ['old-brain'], reason: 'eski beyin kaydı okunur');
   });
 
   /// Vazgeçilen her adımdan sonra: ekran yerinde, hiçbir şey silinmedi.
@@ -591,6 +627,7 @@ void main() {
     secure.clear();
     secure['leftover'] = 'x';
     await expectFourthPath(tester, realRoot: true);
+    final startsBefore = _IdleSubscription.starts;
 
     await resetViaScreen(tester);
     await pumpUntil(
@@ -600,6 +637,11 @@ void main() {
     );
 
     expect(recovery, findsNothing);
+    expect(
+      _IdleSubscription.starts,
+      greaterThan(startsBefore),
+      reason: 'mağaza dinleyicisi sıfırlamadan sonra yeniden kurulur',
+    );
     expect(secure.containsKey('leftover'), isFalse);
     expect(dbKeyWrittenBeforeErasure, isFalse, reason: 'önce eski veri gider');
     expect(secure.keys, contains('${_dbKeyPrefix}v1'));
@@ -619,7 +661,7 @@ void main() {
   });
 
   for (final (name, restart) in [
-    ('«Tekrar dene» silmeyi tamamlar', false),
+    ('ekrandaki düğme silmeyi tamamlar', false),
     ('uygulama ölüp yeniden açılınca silme tamamlanır', true),
   ]) {
     appTest('GERÇEK KÖK · silme ortada kalır: ekran söyler, $name', (
@@ -637,11 +679,14 @@ void main() {
         'silme hatası söylenmedi',
       );
       expect(
-        find.textContaining(l10n.sysRecoveryResetFailed('')),
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.textContaining(l10n.sysRecoveryResetFailed('')),
+        ),
         findsOneWidget,
       );
       expect(recovery, findsOneWidget);
-      expect(retryButton, findsOneWidget, reason: 'ekran yeniden kullanılır');
+      expect(resumeReset, findsOneWidget, reason: 'ekran yeniden kullanılır');
       expect(await tester.runAsync(FailureJournal.getWipeState), 'started');
       expect(secure.keys.where(_isDbKey), isEmpty, reason: 'yeni anahtar yok');
 
@@ -650,7 +695,7 @@ void main() {
         await killProcess(tester);
         await launch(tester, realRoot: true);
       } else {
-        await tester.tap(retryButton);
+        await tester.tap(resumeReset);
         await tester.pump();
       }
       await pumpUntil(
@@ -715,41 +760,213 @@ void main() {
     },
   );
 
-  // KARAKTERİZASYON (L2-013-R1 bulgusu): `RecoveryScreen`in ilk `AlertDialog`u
-  // kaydırılmaz; küçük ekranda 2 kat yazıyla uyarı metni taşar ve kesilir.
-  // Düğmeler ulaşılırdır, sıfırlama biter. `scrollable: true` gelince taşma
-  // beklentisi `isNull` olur.
-  appTest('GERÇEK KÖK · KARAKTERİZASYON · küçük ekran, 2 kat yazı: ilk uyarı '
-      'taşar, ama iki adım da kullanılır', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  appTest(
+    'GERÇEK KÖK · küçük ekran, 2 kat yazı: iki onayın da metninin tamamına '
+    'ulaşılır, sıfırlama biter',
+    (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await firstLaunchWithData(tester);
+      loseDbKeyOnly();
+      await expectFourthPath(
+        tester,
+        realRoot: true,
+        size: const Size(360, 640),
+      );
+      await tester.ensureVisible(
+        find.text(l10n.sysRecoveryResetLocalDestructive),
+      );
+      await tester.pump();
+      await openResetDialog(tester);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull, reason: 'ilk onay taşmaz');
+      final lastLine = find.text(l10n.sysRecoveryResetIrreversible);
+      await tester.ensureVisible(lastLine);
+      await tester.pump();
+      expect(lastLine.hitTestable(), findsOneWidget, reason: 'sonuna inilir');
+      await tester.tap(find.text(l10n.sysRecoveryResetEverything));
+      await tester.pump(const Duration(milliseconds: 300));
+      // Klavye açık: `autofocus` alanı gerçek telefonda onu hemen açar.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.takeException(), isNull, reason: 'ikinci onay sığar');
+      await tester.enterText(find.byType(TextField), 'RESET');
+      await tester.pump();
+      await tester.tap(find.text(l10n.sysRecoveryConfirm));
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.reset();
+      await pumpUntil(
+        tester,
+        () => appOpened.evaluate().isNotEmpty,
+        'sıfırlamadan sonra açılış',
+      );
+      expect(HiveService.isInitialized, isTrue);
+    },
+  );
+
+  final resetEntry = find.text('Reset local data (destructive)');
+  final transferEntry = find.byKey(const ValueKey('recovery-transfer-entry'));
+
+  Future<void> reachRecovery(WidgetTester tester) async {
+    await launch(tester, realRoot: true);
+    await pumpUntil(
+      tester,
+      () => recovery.evaluate().isNotEmpty,
+      'kurtarma ekranı gelmedi',
+    );
+  }
+
+  /// Dokunuştan sonra yükleme ekranı gelir; yeni sonuç ekranı beklenir.
+  Future<void> retryUntilSettled(WidgetTester tester) async {
+    await tester.tap(retryButton);
+    await tester.pump();
+    expect(recovery, findsNothing, reason: 'yeniden deneme başladı');
+    await pumpUntil(
+      tester,
+      () => recovery.evaluate().isNotEmpty || appOpened.evaluate().isNotEmpty,
+      'yeniden deneme bitmedi',
+    );
+  }
+
+  Future<void> expectOldDataOpen(WidgetTester tester) async {
+    expect(appOpened, findsOneWidget);
+    expect(await probeRows(tester), ['old-data']);
+    expect(deletes, isEmpty);
+    expect(await tester.runAsync(FailureJournal.getRetryCount), 0);
+  }
+
+  // Sayılan üç hatadan sonra veri tabanı bir daha HİÇ denenmiyordu.
+  for (final (name, byRestart) in [
+    ('«Tekrar dene»', false),
+    ('uygulamayı yeniden açmak', true),
+  ]) {
+    appTest(
+      'GERÇEK KÖK · anahtar deposu geçici okunamıyor: sıfırlama önerilmez; '
+      'beş hatadan sonra bile $name veriyi açar',
+      (tester) async {
+        await firstLaunchWithData(tester);
+        failDbKeyRead = true;
+        await reachRecovery(tester);
+        for (var i = 0; i < 4; i++) {
+          await retryUntilSettled(tester);
+        }
+        expect(recovery, findsOneWidget);
+        expect(find.text(l10n.sysRecoveryKeyAccessUnavailable), findsOneWidget);
+        expect(resetEntry, findsNothing);
+        expect(transferEntry, findsNothing);
+
+        failDbKeyRead = false;
+        if (byRestart) {
+          await killProcess(tester);
+          await launch(tester, realRoot: true);
+          await pumpUntil(
+            tester,
+            () => appOpened.evaluate().isNotEmpty,
+            'yeni açılış denemedi',
+          );
+        } else {
+          await retryUntilSettled(tester);
+        }
+        await expectOldDataOpen(tester);
+      },
+    );
+  }
+
+  appTest('GERÇEK KÖK · geri dönüş kopyası yazılamıyor (yer yok): sıfırlama '
+      'önerilmez; yer açılınca «Tekrar dene» veriyi açar', (tester) async {
+    await firstLaunchWithData(tester);
+    await launch(tester);
+    await pumpUntil(tester, () => ready.evaluate().isNotEmpty, 'açılış');
+    await pumpFuture(
+      tester,
+      container!
+          .read(appDatabaseProvider)
+          .customStatement('PRAGMA user_version = 21'),
+    );
+    await killProcess(tester);
+    // Kopyanın yazılacağı yol dolu bir dizin: gerçek `copySync` düşer.
+    final blocker = Directory(
+      '${documents.path}/${FinanceRollbackPoint.fileName}.tmp/x',
+    )..createSync(recursive: true);
+
+    await reachRecovery(tester);
+    for (var i = 0; i < 3; i++) {
+      await retryUntilSettled(tester);
+    }
+    expect(
+      tester.widget<RecoveryScreen>(recovery).error,
+      isA<FinanceRollbackPointUnavailable>().having(
+        (e) => e.toString(),
+        'neden',
+        contains('copy: '),
+      ),
+    );
+    expect(find.text(l10n.genericError), findsOneWidget);
+    expect(resetEntry, findsNothing);
+
+    blocker.parent.deleteSync(recursive: true);
+    await retryUntilSettled(tester);
+    await expectOldDataOpen(tester);
+  });
+
+  appTest('karşı örnek · GERÇEK KÖK · bozuk veri tabanı: önce «Tekrar dene», '
+      'altında uyarısıyla sıfırlama durur', (tester) async {
+    await firstLaunchWithData(tester);
+    File(
+      '${documents.path}/lifeos_encrypted.sqlite',
+    ).writeAsBytesSync(List<int>.generate(8192, (i) => (i * 31) & 0xFF));
+    await reachRecovery(tester);
+    expect(retryButton, findsOneWidget);
+    expect(resetEntry, findsOneWidget);
+    expect(find.text(l10n.sysRecoveryKeyMissingResetNote), findsOneWidget);
+    expect(
+      tester.getTopLeft(resetEntry).dy,
+      greaterThan(tester.getBottomLeft(retryButton).dy),
+    );
+  });
+
+  // Yarım kalmış sıfırlama sürerken geri yükleme önerilirse, sonraki açılış
+  // geri yüklenen veriyi siler.
+  appTest('GERÇEK KÖK · yarım kalmış sıfırlamada geri yükleme önerilmez, '
+      'yeniden açılışta da', (tester) async {
     await firstLaunchWithData(tester);
     loseDbKeyOnly();
-    await expectFourthPath(tester, realRoot: true, size: const Size(360, 640));
-    await tester.ensureVisible(
-      find.text(l10n.sysRecoveryResetLocalDestructive),
+    await expectFourthPath(tester, realRoot: true);
+    expect(transferEntry, findsOneWidget);
+
+    failKeyDeletion = true;
+    await resetViaScreen(tester);
+    await pumpUntil(
+      tester,
+      () => find.byType(SnackBar).evaluate().isNotEmpty,
+      'silme hatası söylenmedi',
     );
+    void expectOnlyResume() {
+      expect(transferEntry, findsNothing);
+      expect(retryButton, findsNothing);
+      expect(resetEntry, findsNothing);
+      expect(resumeReset, findsOneWidget);
+      expect(
+        find.text(l10n.sysRecoveryResetFailed(l10n.genericError)),
+        findsOneWidget,
+      );
+      expect(find.text(l10n.sysRecoveryKeyMissingResetNote), findsOneWidget);
+    }
+
+    expectOnlyResume();
+    await killProcess(tester);
+    await reachRecovery(tester);
+    expectOnlyResume();
+
+    failKeyDeletion = false;
+    await tester.tap(resumeReset);
     await tester.pump();
-    await openResetDialog(tester);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect('${tester.takeException()}', contains('overflowed'));
-    await tester.tap(find.text(l10n.sysRecoveryResetEverything));
-    await tester.pump(const Duration(milliseconds: 300));
-    // Klavye açık: `autofocus` alanı gerçek telefonda onu hemen açar.
-    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(tester.takeException(), isNull, reason: 'ikinci onay sığar');
-    await tester.enterText(find.byType(TextField), 'RESET');
-    await tester.pump();
-    await tester.tap(find.text(l10n.sysRecoveryConfirm));
-    tester.platformDispatcher.clearTextScaleFactorTestValue();
-    tester.view.reset();
     await pumpUntil(
       tester,
       () => appOpened.evaluate().isNotEmpty,
-      'sıfırlamadan sonra açılış',
+      'silme sürdürülmedi',
     );
-    expect(HiveService.isInitialized, isTrue);
+    expect(await tester.runAsync(FailureJournal.getWipeState), 'completed');
   });
 
   // Yapıştırma menüsü de bir Overlay ister; o da Navigator'dan gelir.

@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
@@ -33,6 +35,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
 
   DbBootStatus _status = DbBootStatus.idle;
   Object? _error;
+  bool _resetPending = false;
   bool _didRefreshRouter = false;
 
   /// LIFE-142 PR3: yarım kalmış taşıma geri yüklemesi kapısı. `proceed` dışında
@@ -94,11 +97,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
           break;
       }
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _status = DbBootStatus.failedStorageInit;
-        _error = e;
-      });
+      await _showFailure(DbBootStatus.failedStorageInit, e);
       return;
     }
 
@@ -121,11 +120,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
       try {
         await stale.close();
       } catch (e) {
-        if (!mounted) return;
-        setState(() {
-          _status = DbBootStatus.failedUnknown;
-          _error = e;
-        });
+        await _showFailure(DbBootStatus.failedUnknown, e);
         return;
       }
     }
@@ -142,17 +137,35 @@ class _BootScreenState extends ConsumerState<BootScreen>
           // Beyin deposu açılışı engellemez; bellek içi kalır.
           debugPrint('BootScreen: brain reopen failed: ${e.runtimeType}');
         }
+        // Silme mağaza dinleyicisini de kapatır; açıksa bu çağrı boştur.
+        if (mounted) {
+          unawaited(
+            ref
+                .read(subscriptionServiceProvider)
+                .initialize()
+                .catchError((Object _) {}),
+          );
+        }
       }
     }
 
-    if (mounted) {
-      setState(() {
-        _status = status;
-        if (status != DbBootStatus.success) {
-          _error = DatabaseBootManager.lastError;
-        }
-      });
+    if (status != DbBootStatus.success) {
+      await _showFailure(status, DatabaseBootManager.lastError);
+    } else if (mounted) {
+      setState(() => _status = status);
     }
+  }
+
+  /// Yarım kalmış bir sıfırlama varsa ekran bunu söyler ve geri yükleme
+  /// önermez: sonraki açılış geri yüklenen veriyi silerdi (L2-013-R1).
+  Future<void> _showFailure(DbBootStatus status, Object? error) async {
+    final resetPending = await SecureWipeService.isResetPending();
+    if (!mounted) return;
+    setState(() {
+      _status = status;
+      _error = error;
+      _resetPending = resetPending;
+    });
   }
 
   bool _retryBusy = false;
@@ -353,6 +366,7 @@ class _BootScreenState extends ConsumerState<BootScreen>
             child: RecoveryScreen(
               status: _status,
               error: _error,
+              resetPending: _resetPending,
               onRetry: _retryFullBoot,
             ),
           ),
