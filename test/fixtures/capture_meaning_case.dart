@@ -18,7 +18,9 @@ import 'package:lifeos/domain/registry/money.dart';
     return ('capture_input', {'rawText': e.raw, 'channel': 'text'});
   }
   (String, Map<String, Object?>) money(String direction) {
-    if (e.unit != 'tl') throw StateError('no example for ${e.unit}');
+    if (!captureCurrencyMatches(e, 'TRY')) {
+      throw StateError('not TRY: ${e.raw}');
+    }
     final Money m =
         (convertLegacyMoney(amount, currency: 'TRY') as ConversionOk<Money>)
             .value;
@@ -58,7 +60,8 @@ String? _record(String said, DateTime now) {
   if (day.open) return null;
   final date = day.date ?? now;
   // The first minute of the local day, with the offset in force THEN: not the
-  // offset of today, and not 00:00 where the clock skips it.
+  // offset of today, and not 00:00 where the clock skips it. convertLegacyTime
+  // does not know that last case (Cairo, 2026-04-24): it is one hour off there.
   final start = DateTime(date.year, date.month, date.day);
   final offset = start.timeZoneOffset.inMinutes;
   final (kind, payload) = _content(e);
