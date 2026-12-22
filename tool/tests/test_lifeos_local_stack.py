@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""L2-106 — yerel stack betiklerinin sözleşmesi (sahte docker/supabase/psql/python3; kapsayıcı ve ağ yok).
+
+tool/tests/test_local_gate_patterns.sh içinden koşar. Kullanım: python3 -I tool/tests/test_lifeos_local_stack.py
+"""
+import importlib.util
+import os
+import pathlib
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+sys.dont_write_bytecode = True
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "supabase/local/lifeos-local-stack.sh"
+COMMANDS = ("up", "migrations", "test", "functions", "prove", "status", "down")
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"supabase/local/{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+proof, probe, replay = load("migration_proof"), load("functions_probe"), load("replay")
+
+FAKES = {
+    # FAKE_DB: yes = LifeOS veritabanı ayakta · no = değil · once = yalnız ilk soruda ayakta
+    "docker": """
+case "$1 $2" in
+  "port supabase_db"*) echo "0.0.0.0:${FAKE_PORT:-3111}" ;;
+  "port supabase_kong"*) echo "0.0.0.0:${FAKE_API_PORT:-3110}" ;;
+  "context inspect") echo "${FAKE_CONTEXT_HOST:-unix:///fake.sock}" ;;
+  "ps --format")
+    echo supabase_db_someone-else
+    case "${FAKE_DB:-yes}" in
+      yes) echo supabase_db_lifeos-local; [ -n "${FAKE_NO_API:-}" ] || echo supabase_kong_lifeos-local ;;
+      once) [ -e "$FAKE/asked" ] || echo supabase_db_lifeos-local; : > "$FAKE/asked" ;;
+    esac ;;
+  "exec "*) echo "\\\\restrict $RANDOM$RANDOM"; echo "CREATE TABLE a;" ;;
+esac""",
+    "supabase": """
+env | grep -E '^(SUPABASE_|PG|DOCKER_)' | sort | sed 's/^/ENV /' >> "$FAKE/log"
+case "$1 $2" in
+  "status -o")
+    for _ in $(seq 100); do grep -q ENVFILE "$FAKE/log" && break; sleep 0.1; done
+    printf '{"API_URL":"%s","ANON_KEY":"a","SERVICE_ROLE_KEY":"s"}' "${FAKE_API:-http://127.0.0.1:3110}" ;;
+  "functions serve") [ "$3" = --env-file ] && [ -f "$4" ] && echo "ENVFILE [$(cat "$4")]" >> "$FAKE/log"; exec sleep 30 ;;
+esac""",
+    "psql": "",
+}
+# `prove` için: işlev denemesi yerine sayaçlı bir yanıt yazar; migration kanıtı sabittir.
+FAKE_PYTHON = """
+case "$2" in
+  *functions_probe.py)
+    cat > /dev/null
+    echo x >> "$FAKE/rounds"
+    if [ -n "${FAKE_DRIFT:-}" ]; then wc -l < "$FAKE/rounds" > "$3"; else echo same > "$3"; fi ;;
+  *) echo "migration kanıtı" ;;
+esac"""
+
+
+class Stack(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = pathlib.Path(self.tmp.name)
+        for name, body in FAKES.items():
+            self.fake(name, body)
+
+    def fake(self, name, body):
+        path = self.dir / name
+        path.write_text(f'#!/usr/bin/env bash\necho "{name} $*" >> "$FAKE/log"\n{body}\nexit 0\n', encoding="utf-8")
+        path.chmod(0o755)
+
+    def run_stack(self, command, script=SCRIPT, **env):
+        (self.dir / "log").write_text("")
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("SUPABASE_", "PG", "DOCKER_", "LIFEOS_"))}
+        done = subprocess.run(["bash", str(script), command], capture_output=True, text=True, timeout=60,
+                              env={**clean, "PATH": f"{self.dir}:{os.environ['PATH']}", "FAKE": str(self.dir),
+                                   "TMPDIR": str(self.dir), **env})
+        self.log = (self.dir / "log").read_text(encoding="utf-8")
+        return done
+
+    def calls(self, tool):
+        return [l[len(tool) + 1:] for l in self.log.splitlines() if l.startswith(tool + " ")]
+
+    def test_every_command_refuses_a_remote_database_before_any_tool(self):
+        for command in COMMANDS:
+            for url in ("postgresql://postgres@db.example.com:5432/postgres",
+                        "postgresql://u@evil.example/?x=@127.0.0.1:1",
+                        "postgresql://postgres@127.0.0.1:3111/postgres?host=db.example.com"):
+                with self.subTest(command=command, url=url):
+                    self.assertEqual(self.run_stack(command, SUPABASE_DB_URL=url).returncode, 3)
+                    self.assertEqual(self.log, "")
+
+    def test_every_command_refuses_a_remote_docker(self):
+        remote = ({"DOCKER_HOST": "tcp://10.0.0.1:2375"}, {"DOCKER_HOST": "ssh://u@example.com"},
+                  {"FAKE_CONTEXT_HOST": "ssh://u@example.com"},
+                  {"FAKE_CONTEXT_HOST": "tcp://127.0.0.1:2375", "LIFEOS_DOCKER_CONTEXT": "x"})
+        for command in COMMANDS:
+            for env in remote:
+                with self.subTest(command=command, env=env):
+                    self.assertEqual(self.run_stack(command, **env).returncode, 3)
+                    self.assertEqual(self.calls("supabase") + self.calls("psql"), [])
+
+    def test_foreign_settings_never_reach_the_cli(self):
+        foreign = {"SUPABASE_PROJECT_ID": "someone-else", "SUPABASE_ACCESS_TOKEN": "x", "SUPABASE_WORKDIR": "/x",
+                   "SUPABASE_DB_PORT": "5432", "PGHOSTADDR": "10.0.0.1", "DOCKER_CONTEXT": "other"}
+        for command in ("up", "status", "down"):
+            with self.subTest(command=command):
+                self.run_stack(command, **foreign)
+                seen = {l for l in self.log.splitlines() if l.startswith("ENV ")}
+                self.assertEqual(seen, {"ENV DOCKER_HOST=unix:///fake.sock", f"ENV SUPABASE_DB_URL={probe.DB_URL}"})
+
+    def test_up_resets_only_the_local_database_and_fails_on_an_empty_history(self):
+        done = self.run_stack("up")
+        self.assertEqual(self.calls("supabase"), ["start", "db reset --local"])
+        self.assertEqual(done.returncode, 1)  # sahte psql hiçbir migration döndürmez
+        self.assertIn("uygulanmamış: 20260101_baseline_trackers_schema.sql", done.stderr)
+
+    def test_no_reset_when_our_database_did_not_start(self):
+        self.assertEqual(self.run_stack("up", FAKE_DB="once").returncode, 2)
+        self.assertEqual(self.calls("supabase"), ["start"])
+
+    def test_a_foreign_service_on_our_port_stops_up(self):
+        with socket.socket() as busy:
+            busy.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # TIME_WAIT bind'i düşürmesin
+            try:
+                busy.bind(("127.0.0.1", 3110))
+                busy.listen()
+            except OSError:
+                pass  # port zaten dolu: sonuç aynı olmalı
+            self.assertEqual(self.run_stack("up", FAKE_DB="no").returncode, 6)
+        self.assertEqual(self.calls("supabase"), [])
+
+    def test_the_api_port_is_checked_while_our_database_is_up(self):
+        for command in ("up", "functions"):
+            with self.subTest(command=command):
+                self.assertEqual(self.run_stack(command, FAKE_API_PORT="55321").returncode, 6)
+                self.assertEqual(self.calls("supabase"), [])
+        with socket.socket() as busy:  # veritabanı bizim, API kapımız kapalı, 3110 başkasında
+            busy.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                busy.bind(("127.0.0.1", 3110))
+                busy.listen()
+            except OSError:
+                pass
+            self.assertEqual(self.run_stack("up", FAKE_NO_API="1").returncode, 6)
+        self.assertEqual(self.calls("supabase"), [])
+
+    def copy_of_the_stack(self):
+        root = self.dir / "copy"
+        (root / "supabase/local").mkdir(parents=True)
+        for name in ("supabase/config.toml", "supabase/local/lifeos-local-stack.sh"):
+            (root / name).write_bytes((ROOT / name).read_bytes())
+        return root
+
+    def test_an_env_file_that_sets_supabase_names_stops_every_start(self):
+        root, value = self.copy_of_the_stack(), "do-not-print-me"
+        script = root / "supabase/local/lifeos-local-stack.sh"
+        for place in (".env", ".env.local", "supabase/.env", "supabase/.env.development", "supabase/functions/.env"):
+            for line in (f"SUPABASE_PROJECT_ID={value}", f"  export SUPABASE_URL = {value}", f"SUPABASE_X: {value}",
+                         f"A=1\r\nSUPABASE_URL={value}\r\n"):
+                (root / place).parent.mkdir(exist_ok=True)
+                (root / place).write_text(line, encoding="utf-8", newline="")
+                with self.subTest(place=place, line=line):
+                    done = self.run_stack("up", script=script)
+                    self.assertEqual(done.returncode, 7)
+                    self.assertIn(place, done.stderr)
+                    self.assertNotIn(value, done.stdout + done.stderr)
+                    self.assertEqual(self.log, "")
+                (root / place).unlink()
+        (root / ".env").write_text(f"SUPABASE_URL={value}")
+        for command in COMMANDS:
+            with self.subTest(command=command):
+                # `down` hedefini --project-id ile verir; durdurma engellenmez.
+                self.assertEqual(self.run_stack(command, script=script).returncode, 0 if command == "down" else 7)
+
+    def test_env_files_without_supabase_names_and_the_example_do_not_stop_it(self):
+        root = self.copy_of_the_stack()
+        (root / ".env.example").write_text("SUPABASE_URL=x")
+        (root / "supabase/.env.example").write_text("SUPABASE_URL=x")
+        (root / ".env").write_text("# SUPABASE_URL=x\nOTHER=SUPABASE_URL=x\nMY_SUPABASE_URL=x\n")
+        self.assertEqual(self.run_stack("status", script=root / "supabase/local/lifeos-local-stack.sh").returncode, 0)
+
+    def test_commands_that_need_our_database_do_not_run_without_it(self):
+        for command in ("migrations", "test", "functions"):
+            with self.subTest(command=command):
+                self.assertEqual(self.run_stack(command, FAKE_DB="no").returncode, 2)
+                self.assertEqual(self.calls("supabase") + self.calls("psql"), [])
+
+    def test_a_database_of_ours_on_another_port_is_refused(self):
+        for command in ("up", "migrations", "test", "functions"):
+            with self.subTest(command=command):
+                self.assertEqual(self.run_stack(command, FAKE_PORT="5432").returncode, 6)
+                self.assertEqual(self.calls("psql"), [])
+                self.assertNotIn("db reset --local", self.calls("supabase"))
+
+    def test_down_stops_only_our_project_and_keeps_its_volume(self):
+        self.assertEqual(self.run_stack("down").returncode, 0)
+        self.assertEqual(self.calls("supabase"), ["stop --project-id lifeos-local"])
+
+    def test_functions_gives_no_provider_key_and_refuses_a_foreign_api(self):
+        done = self.run_stack("functions", FAKE_API="https://abc.example.com", ANTHROPIC_API_KEY="x")
+        self.assertEqual(done.returncode, 3, done.stderr)
+        # Only made-up values (L2-110), and never the key of the calling shell.
+        given = self.log.split("ENVFILE [")[1].split("]")[0].split("\n")
+        self.assertEqual(len(given), 8)
+        self.assertEqual({line.split("=", 1)[1] for line in given}, {"synthetic"})
+        self.assertNotIn("ANTHROPIC_API_KEY", self.log)
+        self.assertIn("rm -f supabase_edge_runtime_lifeos-local", self.calls("docker"))
+        self.assertEqual([c for c in self.calls("docker") if c.split()[0] in ("stop", "volume", "system", "rm")],
+                         ["rm -f supabase_edge_runtime_lifeos-local"])
+
+    def test_prove_runs_two_rounds_and_fails_when_they_differ(self):
+        self.fake("python3", FAKE_PYTHON)
+        done = self.run_stack("prove")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.calls("supabase").count("db reset --local"), 2)
+        self.assertIn("iki tur aynı", done.stdout)
+        (self.dir / "rounds").unlink()
+        done = self.run_stack("prove", FAKE_DRIFT="1")
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("ikinci tur birinciden farklı", done.stderr)
+
+
+class MigrationProof(unittest.TestCase):
+    FILES = ["1_a.sql", "2_b.sql", "3_c.sql"]
+    APPLIED = [("1", "a"), ("2", "b"), ("3", "c")]
+
+    def problems(self, files=None, applied=None, drafts=("DRAFT_share.sql.pending",)):
+        return proof.compare(files or self.FILES, self.APPLIED if applied is None else applied, list(drafts))
+
+    def test_same_list_passes(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_each_difference_is_named(self):
+        cases = {
+            "uygulanmamış: 3_c.sql": dict(applied=self.APPLIED[:2]),
+            # sayı aynı, liste farklı
+            "dosyası olmayan uygulanmış migration: 4_d": dict(applied=[*self.APPLIED[:2], ("4", "d")]),
+            "TASLAK uygulanmış: DRAFT_share.sql.pending (sürüm 9, ad share)": dict(applied=[*self.APPLIED, ("9", "share")]),
+            "uygulama sırası farklı; ilk fark 2. sırada: beklenen 2_b, uygulanan 3_c":
+                dict(applied=[("1", "a"), ("3", "c"), ("2", "b")]),
+            "CLI bu adı uygulamaz (<sürüm>_<ad>.sql değil): DRAFT_x.sql": dict(files=[*self.FILES, "DRAFT_x.sql"]),
+            "aynı sürüm iki dosyada: 3_d.sql": dict(files=[*self.FILES, "3_d.sql"]),
+        }
+        for message, change in cases.items():
+            with self.subTest(message):
+                self.assertIn(message, self.problems(**change))
+
+    def test_a_renamed_draft_is_named_even_when_its_file_is_active(self):
+        found = self.problems(files=[*self.FILES, "9_share.sql"], applied=[*self.APPLIED, ("9", "share")])
+        self.assertEqual(found, ["TASLAK uygulanmış: DRAFT_share.sql.pending (sürüm 9, ad share)"])
+
+    def test_draft_objects_are_looked_up_in_the_database(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "1_a.sql").write_text("create table public.kept (id int);")
+            (folder / "DRAFT_s.sql.pending").write_text(
+                "-- CREATE TABLE public.comment_only\nCREATE TABLE IF NOT EXISTS public.kept (id int);\n"
+                "CREATE OR REPLACE FUNCTION public.only_draft() returns int;")
+            fake = folder / "psql"
+            fake.write_text('#!/usr/bin/env bash\ncase "$*" in *schema_migrations*) echo "1|a" ;;\n'
+                            "*public.kept*|*comment_only*) exit 9 ;;\n*only_draft*) echo \"$FOUND\" ;; esac\n")
+            fake.chmod(0o755)
+            for found, code in (("function public.only_draft", 1), ("", 0)):
+                done = subprocess.run(
+                    [sys.executable, "-I", str(ROOT / "supabase/local/migration_proof.py"), probe.DB_URL, tmp],
+                    env={**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", "FOUND": found},
+                    capture_output=True, text=True)
+                self.assertEqual(done.returncode, code, done.stderr)
+                self.assertEqual("DRAFT_s.sql.pending → function public.only_draft" in done.stderr, bool(found))
+
+    def test_remote_address_is_refused(self):
+        for url in ("postgresql://postgres@db.example.com/postgres", f"{probe.DB_URL}?host=db.example.com"):
+            self.assertEqual(proof.main(["x", url]), 3)
+
+    def test_repository_drafts_define_objects_the_proof_can_see(self):
+        folder = ROOT / "supabase/migrations"
+        read = lambda p: proof.created_objects(p.read_text(encoding="utf-8"))
+        active = {o for p in folder.glob("*.sql") for o in read(p)}
+        for draft in folder.glob("*.pending"):
+            self.assertTrue(read(draft) - active, draft.name)
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class HostedDefaultRights(unittest.TestCase):
+    """Sunucu varsayılanı: postgres'in açtığı fonksiyonu anon ve authenticated çağırabilir."""
+
+    def check(self, migration):
+        with replay.Replay(replay.server_tools()) as db:
+            db.sql("create function public.%s returns int language sql as 'select 1'; %s" % migration)
+            try:
+                db.file(ROOT / "supabase/tests/function_execute_contract.sql")
+            except replay.Failed as error:
+                return str(error)
+        return ""
+
+    def test_revoke_from_public_alone_is_not_enough(self):
+        found = self.check(("left_open()", "revoke all on function public.left_open() from public"))
+        self.assertIn("anon -> public.left_open(); authenticated -> public.left_open()", found)
+
+    def test_revoke_by_name_closes_it(self):
+        found = self.check(("closed()", "revoke all on function public.closed() from public, anon, authenticated"))
+        self.assertNotIn("closed", found)
+        self.assertIn("listed function right(s) missing", found)  # liste iki yönlü
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class ReplayStopped(unittest.TestCase):
+    def test_sigterm_stops_the_server_and_removes_the_folder(self):
+        # /tmp: the socket path must stay short.
+        work = pathlib.Path(tempfile.mkdtemp(prefix="l2-106-", dir="/tmp"))
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        (work / "sql").mkdir()
+        started = work / "started"
+        (work / "sql/20260101_slow.sql").write_text(
+            f"\\! touch {started}\nselect pg_sleep(60);\n", encoding="utf-8")
+        run = subprocess.Popen(
+            [sys.executable, "-I", str(ROOT / "supabase/local/replay.py"), str(work / "sql")],
+            env={**os.environ, "TMPDIR": str(work)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(run.kill)
+        for _ in range(600):
+            if started.exists() or run.poll() is not None:
+                break
+            time.sleep(0.1)
+        self.assertTrue(started.exists(), "the slow migration never started")
+        folder = next(work.glob("lifeos-replay-*"))
+        server = int((folder / "pg/postmaster.pid").read_text().split()[0])
+        self.addCleanup(self.kill, server)
+        run.send_signal(signal.SIGTERM)
+        self.assertEqual(run.wait(timeout=60), 143)
+        self.assertEqual(list(work.glob("lifeos-replay-*")), [])
+        with self.assertRaises(ProcessLookupError):
+            os.kill(server, 0)
+
+    @staticmethod
+    def kill(pid):
+        try:
+            os.kill(pid, signal.SIGQUIT)
+        except ProcessLookupError:
+            pass
+
+
+class FunctionsProbe(unittest.TestCase):
+    def test_every_declared_function_is_probed(self):
+        self.assertEqual(probe.declared_functions(), set(probe.FUNCTIONS))
+
+    def test_deno_may_reach_only_the_two_local_ports(self):
+        for name in ("ai-gateway", "mcp"):
+            command = probe.deno_command(name)
+            self.assertEqual([a for a in command if a.startswith("--allow-") and "env" not in a],
+                             ["--allow-net=127.0.0.1:3120,127.0.0.1:3121"])
+            self.assertIn("--no-prompt", command)
+
+    def test_deno_does_not_inherit_a_provider_key(self):
+        os.environ["ANTHROPIC_API_KEY"] = "x"
+        self.addCleanup(os.environ.pop, "ANTHROPIC_API_KEY")
+        self.assertNotIn("ANTHROPIC_API_KEY", probe.DenoFunction("ai-gateway", {"SERVICE_ROLE_KEY": "s"}).env)
+
+    def test_a_wrong_status_code_or_body_is_a_failure(self):
+        results = probe.Results()
+        answer = (401, {"error": "unauthorized"})
+        results.check("edge", "mcp", "doğru", answer, 401, "unauthorized")
+        self.assertEqual(results.failed, 0)
+        results.check("edge", "mcp", "durum", answer, 503, "unauthorized")
+        results.check("edge", "mcp", "kod", answer, 401, "other")
+        results.check("edge", "mcp", "gövde", (200, {"ok": False}), 200, accept=lambda b: b["ok"])
+        self.assertEqual(results.failed, 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

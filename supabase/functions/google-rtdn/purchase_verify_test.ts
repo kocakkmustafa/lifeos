@@ -734,3 +734,29 @@ Deno.test("#585 P3: a stamp up to 1 day ahead answers bound (the trigger would d
   assert(far.get(TOKEN)?.status === "expired", "row repaired");
   assert(far.get(TOKEN)?.last_notification_type === "CLIENT_VERIFY");
 });
+
+Deno.test("verify: an oversize body is 413, also without a Content-Length", async () => {
+  const chunk = new TextEncoder().encode("x".repeat(4 * 1024));
+  for (const chunked of [false, true]) {
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 64) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    const s = setup();
+    const res = await s.handler(
+      new Request("https://x.test/google-rtdn/verify", {
+        method: "POST",
+        headers: { authorization: "Bearer user.jwt.value" },
+        body: chunked ? stream : "x".repeat(256 * 1024),
+        // deno-lint-ignore no-explicit-any
+        duplex: "half",
+      } as any),
+    );
+    assert(res.status === 413, `status ${res.status}`);
+    // Reading stopped at the limit: most of the 64 chunks were never asked for.
+    assert(sent < 8, `${sent} chunks were read`);
+  }
+});

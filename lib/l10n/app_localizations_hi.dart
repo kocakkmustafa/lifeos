@@ -8202,9 +8202,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'पूरक आहार का नाम';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'खुराक (जैसे 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'आवृत्ति (जैसे रोज़)';
 
   @override
@@ -11458,6 +11455,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'ऐप अभी आपके डेटा की सुरक्षा कुंजी तक नहीं पहुँच पा रहा है। सुरक्षित स्टोरेज उपलब्ध होने पर फिर कोशिश करें या सहायता से संपर्क करें। स्थानीय डेटा रीसेट करने से कुंजी का एक्सेस वापस नहीं आएगा।';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'आपका डेटा अब भी इस फ़ोन पर है। स्टोरेज खाली करें या थोड़ा इंतज़ार करें, फिर दोबारा कोशिश करें। समस्या बनी रहे, तो सहायता से संपर्क करें।';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'रीसेट पूरा नहीं हुआ है। कुछ डेटा पहले ही मिट चुका हो सकता है। जारी रखने पर बाकी डेटा भी मिट जाएगा।';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'ऐप कई बार शुरू होने पर भी आपका डेटा नहीं खोल पाया। डेटा अब भी इस फ़ोन पर है। पहले फ़ोन को रीस्टार्ट करें, ऐप अपडेट करें और दोबारा कोशिश करें। इससे मदद न मिले, तो सहायता से संपर्क करें या रीसेट करके नई शुरुआत करें।';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

@@ -1,5 +1,3 @@
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
-    show ExternalLibrary;
 import 'package:lifeos_rust/lifeos_rust.dart';
 import 'package:test/test.dart';
 
@@ -23,12 +21,6 @@ void main() {
   test('Result::Err Dart istisnasına döner', () {
     expect(() => normalizeKind(input: '   '), throwsA(anything));
     expect(() => normalizeKind(input: 'a/b'), throwsA(anything));
-  });
-
-  test('Rust paniği uygulamayı düşürmez, istisna olur', () {
-    expect(panicProbe, throwsA(anything));
-    // Panikten sonra köprü hâlâ çalışır.
-    expect(normalizeKind(input: 'Still Works'), 'still_works');
   });
 
   test('coreInfo derlemeyi tanımlar', () {

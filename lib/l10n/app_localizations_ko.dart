@@ -8011,9 +8011,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => '보충제 이름';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '복용량(예: 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '빈도(예: 매일)';
 
   @override
@@ -11171,6 +11168,18 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '현재 데이터 보안 키에 접근할 수 없습니다. 보안 저장소를 사용할 수 있을 때 다시 시도하거나 지원팀에 문의하세요. 로컬 데이터를 초기화해도 키 접근은 복구되지 않습니다.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '데이터는 아직 이 휴대전화에 있습니다. 저장 공간을 확보하거나 잠시 기다린 후 다시 시도하세요. 문제가 계속되면 지원팀에 문의하세요.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      '초기화가 끝나지 않았습니다. 일부 데이터가 이미 삭제되었을 수 있습니다. 계속하면 나머지도 삭제됩니다.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '앱을 여러 번 시작했지만 데이터를 열 수 없었습니다. 데이터는 아직 이 휴대전화에 있습니다. 먼저 휴대전화를 다시 시작하고 앱을 업데이트한 후 다시 시도하세요. 그래도 해결되지 않으면 지원팀에 문의하거나 초기화하고 새로 시작하세요.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

@@ -8276,9 +8276,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nom du complément';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex. : 1 000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Fréquence (ex. : chaque jour)';
 
@@ -11562,6 +11559,18 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'L’application ne peut actuellement pas accéder à la clé de sécurité de vos données. Réessayez lorsque le stockage sécurisé sera disponible ou contactez l’assistance. La réinitialisation des données locales ne rétablira pas l’accès à la clé.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Vos données sont toujours sur ce téléphone. Libérez de l’espace ou patientez un instant, puis réessayez. Si le problème persiste, contactez l’assistance.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'La réinitialisation n’est pas terminée. Certaines données sont peut-être déjà supprimées. Continuer supprime le reste.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'L’application n’a pas pu ouvrir vos données lors de plusieurs démarrages. Les données sont toujours sur ce téléphone. Redémarrez d’abord le téléphone, mettez l’application à jour, puis réessayez. Si cela ne suffit pas, contactez l’assistance ou réinitialisez et repartez de zéro.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

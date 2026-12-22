@@ -8213,9 +8213,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nama suplemen';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (mis. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frekuensi (mis. setiap hari)';
 
@@ -11468,6 +11465,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi. Jika masalah berlanjut, hubungi dukungan.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset belum selesai. Sebagian data mungkin sudah terhapus. Jika dilanjutkan, sisanya akan dihapus.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Aplikasi tidak dapat membuka data Anda pada beberapa kali mulai. Data masih ada di ponsel ini. Mulai ulang ponsel terlebih dahulu, perbarui aplikasi, lalu coba lagi. Jika tidak membantu, hubungi dukungan, atau reset dan mulai dari awal.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

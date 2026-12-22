@@ -8240,9 +8240,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nome do suplemento';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex.: 1000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frequência (ex.: diariamente)';
 
@@ -11514,6 +11511,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'O app não consegue acessar a chave de segurança dos seus dados agora. Tente novamente quando o armazenamento seguro estiver disponível ou contate o suporte. Redefinir os dados locais não restaurará o acesso à chave.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste celular. Libere espaço ou aguarde um momento e tente de novo. Se o problema continuar, contate o suporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'O app não conseguiu abrir seus dados em várias inicializações. Os dados ainda estão neste celular. Primeiro reinicie o celular, atualize o app e tente de novo. Se não resolver, contate o suporte ou redefina e comece do zero.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -24572,9 +24581,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get onboardingSupplementNamePlaceholder => 'Nome do suplemento';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dose (ex.: 1000 UI)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frequência (ex.: diariamente)';
 
@@ -27846,6 +27852,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'O app não consegue acessar a chave de segurança dos seus dados agora. Tente novamente quando o armazenamento seguro estiver disponível ou contate o suporte. Redefinir os dados locais não restaurará o acesso à chave.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste celular. Libere espaço ou aguarde um momento e tente de novo. Se o problema continuar, contate o suporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'O app não conseguiu abrir seus dados em várias inicializações. Os dados ainda estão neste celular. Primeiro reinicie o celular, atualize o app e tente de novo. Se não resolver, contate o suporte ou redefina e comece do zero.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

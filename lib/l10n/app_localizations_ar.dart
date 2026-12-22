@@ -8169,10 +8169,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'اسم المكمّل';
 
   @override
-  String get onboardingSupplementDosePlaceholder =>
-      'الجرعة (مثل 1000 وحدة دولية)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'التكرار (مثل يوميًا)';
 
   @override
@@ -11407,6 +11403,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'لا يستطيع التطبيق الوصول إلى مفتاح أمان بياناتك الآن. أعِد المحاولة عند إتاحة التخزين الآمن، أو تواصل مع الدعم. إعادة ضبط البيانات المحلية لن تُعيد الوصول إلى المفتاح.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'لا تزال بياناتك على هذا الهاتف. وفّر مساحة تخزين أو انتظر قليلًا، ثم حاول مجددًا. إذا استمرت المشكلة، فتواصل مع الدعم.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'لم تكتمل إعادة الضبط. ربما حُذفت بعض البيانات بالفعل. ستؤدي المتابعة إلى حذف الباقي.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'تعذّر على التطبيق فتح بياناتك في عدة مرات تشغيل. لا تزال البيانات على هذا الهاتف. أعد تشغيل الهاتف أولًا، وحدّث التطبيق، ثم حاول مجددًا. إذا لم ينجح ذلك، فتواصل مع الدعم أو أعد الضبط وابدأ من جديد.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

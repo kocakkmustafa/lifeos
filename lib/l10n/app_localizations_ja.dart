@@ -8000,9 +8000,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'サプリメント名';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '摂取量（例：1000IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '頻度（例：毎日）';
 
   @override
@@ -11144,6 +11141,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '現在、データのセキュリティキーにアクセスできません。安全な保存領域が利用できる状態で再試行するか、サポートにお問い合わせください。端末内データをリセットしても、キーへのアクセスは復旧しません。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'データはまだこの端末にあります。空き容量を増やすか、しばらく待ってから再試行してください。問題が続く場合は、サポートにお問い合わせください。';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'リセットは完了していません。一部のデータはすでに削除されている可能性があります。続行すると残りも削除されます。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'アプリを何度起動してもデータを開けませんでした。データはまだこの端末にあります。まず端末を再起動し、アプリを更新してから再試行してください。解決しない場合は、サポートに問い合わせるか、リセットして最初から始めてください。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

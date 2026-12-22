@@ -7933,9 +7933,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => '补充剂名称';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '剂量（例如：1000 IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '频率（例如：每天）';
 
   @override
@@ -11037,6 +11034,17 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -23521,9 +23529,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onboardingSupplementNamePlaceholder => '补充剂名称';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '剂量（例如：1000 IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '频率（例如：每天）';
 
   @override
@@ -26625,6 +26630,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

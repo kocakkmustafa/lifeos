@@ -8217,9 +8217,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nazwa suplementu';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dawka (np. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Częstotliwość (np. codziennie)';
 
@@ -11487,6 +11484,18 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'Aplikacja nie ma teraz dostępu do klucza zabezpieczającego Twoje dane. Spróbuj ponownie, gdy bezpieczna pamięć będzie dostępna, lub skontaktuj się z pomocą. Reset danych lokalnych nie przywróci dostępu do klucza.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Dane nadal są na tym telefonie. Proszę zwolnić miejsce lub odczekać chwilę, a potem spróbować ponownie. Jeśli problem się powtarza, proszę skontaktować się z pomocą.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset nie został ukończony. Część danych mogła już zostać usunięta. Kontynuowanie usunie resztę.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Aplikacja nie mogła otworzyć danych przy kilku uruchomieniach. Dane nadal są na tym telefonie. Najpierw proszę uruchomić telefon ponownie, zaktualizować aplikację i spróbować jeszcze raz. Jeśli to nie pomoże, proszę skontaktować się z pomocą albo zresetować dane i zacząć od nowa.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

@@ -40,20 +40,41 @@ class PendingWithdrawals {
   bool get isEmpty => _events.isEmpty;
 
   /// [next] (geri çekmeyi içeren, yazılamayan kayıt görüntüsü) içindeki
-  /// geri çekme olaylarını örtüye alır (çift başına en yenisi).
-  void hold(ConsentSnapshot next) {
+  /// geri çekme olaylarını örtüye alır (çift başına en yenisi). [before]da
+  /// zaten duran HESAPSIZ kanıt alınmaz: o eski bir karardır, bekleyen değil.
+  void hold(ConsentSnapshot next, {ConsentSnapshot? before}) {
     for (final e in next.entries) {
-      if (!e.granted) _events[(e.purpose, e.accountId)] = e;
+      if (e.granted) continue;
+      if (e.accountId == null &&
+          before?.entry(e.purpose, accountId: null) == e) {
+        continue;
+      }
+      _events[(e.purpose, e.accountId)] = e;
     }
   }
 
   /// [disk] görüntüsüne bekleyen geri çekmeleri ekler. Diskte o çiftin son
-  /// kararı zaten geri çekme ise dokunulmaz (kanıt çoğalmaz).
+  /// kararı zaten geri çekme ise dokunulmaz (kanıt çoğalmaz). Hesapsız bekleyen
+  /// geri çekme (oturum yokken, depo kapalıyken verilmiş karar) diskte açık
+  /// olan HER hesabı kapatır: o an hesaplar okunamadığı için yazılamamıştı.
   ConsentSnapshot apply(ConsentSnapshot disk) {
     if (_events.isEmpty) return disk;
     final add = [
       for (final e in _events.values)
         if (disk.entry(e.purpose, accountId: e.accountId)?.granted != false) e,
+      for (final open in disk.entries)
+        if (open.granted && open.accountId != null)
+          if (_events[(open.purpose, null)] case final e?
+              when !_events.containsKey((open.purpose, open.accountId)))
+            ConsentEntry(
+              purpose: e.purpose,
+              granted: false,
+              textVersion: e.textVersion,
+              scopeVersion: e.scopeVersion,
+              decidedAt: e.decidedAt,
+              source: e.source,
+              accountId: open.accountId,
+            ),
     ];
     if (add.isEmpty) return disk;
     return ConsentSnapshot([...disk.log, ...add]);

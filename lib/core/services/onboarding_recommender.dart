@@ -100,10 +100,9 @@ class OnboardingRecommender {
             'zone2_cardio',
           ],
           rationale:
-              'Az zamanın varsa adım hedefi en yüksek getirili başlangıçtır '
-              '(Paluch 2022, ~%40-53 mortalite azaltımı); daha fazla zamanın '
-              'varsa haftada 3 gün full-body kuvvet (ACSM) + sürdürülebilir '
-              'aerobik temel kurar.',
+              'Az zamanın varsa günlük adım hedefi kolay bir başlangıçtır; '
+              'daha fazla zamanın varsa haftada 3 gün full-body kuvvet (ACSM) '
+              '+ sürdürülebilir aerobik temel kurar.',
         );
       case OnboardingFocus.mind:
         return OnboardingRecommendation(
@@ -116,10 +115,9 @@ class OnboardingRecommender {
             'gratitude_3',
           ],
           rationale:
-              'Farkındalık meditasyonu stres/anksiyeteyi azaltır (Goyal 2014); '
-              'kısıtlı zamanda 30 saniyelik fizyolojik iç çekme en hızlı '
-              'sakinleştiricidir (Balban 2023). Şükran pratiği ruh halini '
-              'destekler.',
+              'Kısa bir farkındalık meditasyonu güne sakin bir başlangıçtır; '
+              'kısıtlı zamanda 30 saniyelik fizyolojik iç çekme kısa bir '
+              'seçenektir. Şükran pratiğinde günün iyi anlarını yazarsın.',
         );
       case OnboardingFocus.learning:
         return OnboardingRecommendation(
@@ -137,9 +135,8 @@ class OnboardingRecommender {
         return const OnboardingRecommendation(
           templateIds: ['mediterranean', 'daily_steps'],
           rationale:
-              'Beslenmede en güçlü kanıt Akdeniz örüntüsündedir (Hareer 2024); '
-              'günlük adım hedefiyle birleştiğinde kardiyometabolik fayda '
-              'belirginleşir.',
+              'Akdeniz tarzı beslenme kolay bulunan, günlük besinlere dayanır; '
+              'yanında günlük adım hedefiyle başlarsın.',
         );
       case OnboardingFocus.newHabit:
         return OnboardingRecommendation(

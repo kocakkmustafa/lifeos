@@ -12,6 +12,7 @@ import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
@@ -617,7 +618,14 @@ class FullExportService {
     final codec = ExportValueCodec();
     final items = <Object?>[];
     var excluded = 0;
+    // L2-021: kullanıcının sildiği ama silmesi henüz bitmemiş kayıtlar.
+    final erasing = CaptureEraseIntents.pendingEntryIds(accountScope);
     for (final key in box.keys) {
+      if (erasing.contains(key) ||
+          erasing.contains('$key'.split('$accountScope::').last)) {
+        excluded++;
+        continue;
+      }
       if (scope != null && !_ownedBy(scope, name, key, box.get(key))) {
         excluded++;
         continue;

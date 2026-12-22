@@ -29,9 +29,8 @@ BEGIN
     -- for the client roles on every public relation further below.
     FOREACH r IN ARRAY ARRAY['anon','authenticated','service_role'] LOOP
       FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE','DELETE'] LOOP
-        expected := (r='authenticated' AND t IN ('trackers','tracker_entries') AND p IN ('SELECT','INSERT','UPDATE','DELETE'))
-          OR (r='service_role' AND t IN ('subscriptions','webhook_events') AND p IN ('SELECT','INSERT','UPDATE','DELETE'))
-          OR (r='service_role' AND t NOT IN ('subscriptions','webhook_events') AND p='DELETE');
+        -- REVOKED_JOB_ROLE (L2-110): the job role works through owner-rights RPCs.
+        expected := r='authenticated' AND t IN ('trackers','tracker_entries');
         IF has_table_privilege(r,'public.'||t,p) IS DISTINCT FROM expected THEN
           RAISE EXCEPTION 'unexpected table privilege %.% % (expected %); check defaults/seed',r,t,p,expected;
         END IF;
@@ -40,17 +39,15 @@ BEGIN
       FOR c IN SELECT attname FROM pg_attribute
         WHERE attrelid=('public.'||t)::regclass AND attnum>0 AND NOT attisdropped LOOP
         FOREACH p IN ARRAY ARRAY['SELECT','INSERT','UPDATE'] LOOP
-          expected := (r='authenticated' AND t IN ('trackers','tracker_entries') AND p IN ('SELECT','INSERT','UPDATE'))
-            OR (r='service_role' AND t IN ('subscriptions','webhook_events') AND p IN ('SELECT','INSERT','UPDATE'));
+          expected := r='authenticated' AND t IN ('trackers','tracker_entries');
           IF r='authenticated' AND t='subscriptions' AND p='SELECT' THEN
             expected := c.attname = ANY(ARRAY['user_id','tier','status','expires_at',
               'grace_period_expires_at','product_id','latest_transaction_id',
               'original_transaction_id','last_notification_at']);
-          ELSIF r='service_role' AND t NOT IN ('subscriptions','webhook_events') THEN
-            expected := (p='SELECT' AND ((t='households' AND c.attname='owner_id')
-              OR (t='household_invitations' AND c.attname IN ('consumed_by','invited_by'))
-              OR (t NOT IN ('households','household_invitations') AND c.attname='user_id')))
-              OR (p='UPDATE' AND t='household_invitations' AND c.attname='consumed_by');
+          ELSIF r='service_role' AND t='subscriptions' AND p='SELECT' THEN
+            -- What ai_gateway_reserve reads to know the plan.
+            expected := c.attname = ANY(ARRAY['user_id','tier','product_id','status',
+              'environment','expires_at','grace_period_expires_at']);
           END IF;
           IF has_column_privilege(r,'public.'||t,c.attname,p) IS DISTINCT FROM expected THEN
             RAISE EXCEPTION 'unexpected column privilege %.%.% % (expected %)',r,t,c.attname,p,expected;
@@ -231,47 +228,51 @@ $fixtures$;
 SET LOCAL ROLE service_role;
 SELECT set_config('request.jwt.claims','{"role":"service_role"}',true);
 DO $backend$
-DECLARE n integer; t text;
+DECLARE t text; op text; step text; a constant uuid := '91100000-0000-0000-0000-000000000001';
 BEGIN
-  INSERT INTO public.subscriptions(user_id,store,product_id,tier,period,status,original_transaction_id,store_event_at)
-    VALUES('91100000-0000-0000-0000-000000000001','apple','p1','pro','monthly','active','grant-owner-a',now()+interval '1 minute')
-    ON CONFLICT(store,original_transaction_id) DO UPDATE SET tier=excluded.tier,store_event_at=excluded.store_event_at;
-  IF NOT EXISTS(SELECT 1 FROM public.subscriptions WHERE original_transaction_id='grant-owner-a' AND tier='pro') THEN
-    RAISE EXCEPTION 'service subscription UPSERT positive failed';
-  END IF;
-  INSERT INTO public.webhook_events(store,event_id,outcome) VALUES('google','grant-service-event','applied');
-  IF NOT EXISTS(SELECT 1 FROM public.webhook_events WHERE event_id='grant-service-event') THEN
-    RAISE EXCEPTION 'service ledger read/insert failed';
-  END IF;
-  UPDATE public.webhook_events SET outcome='duplicate' WHERE event_id='grant-service-event';
-  GET DIAGNOSTICS n=ROW_COUNT;
-  IF n<>1 THEN RAISE EXCEPTION 'service ledger update failed'; END IF;
-  DELETE FROM public.webhook_events WHERE event_id='grant-service-event';
-  GET DIAGNOSTICS n=ROW_COUNT;
-  IF n<>1 THEN RAISE EXCEPTION 'service ledger retry-delete failed'; END IF;
-  -- Exact delete-account filter column privileges, not just DELETE ACL bits.
-  UPDATE public.household_invitations SET consumed_by=null
-    WHERE consumed_by='91100000-0000-0000-0000-000000000001';
-  GET DIAGNOSTICS n=ROW_COUNT;
-  IF n<>1 THEN RAISE EXCEPTION 'service invitation nullify failed'; END IF;
+  -- No direct write or whole-row read on any of these tables.
+  FOREACH t IN ARRAY ARRAY['trackers','tracker_entries','subscriptions','webhook_events',
+    'households','household_members','household_invitations','user_profiles',
+    'weekly_insights','ai_memory_facts','device_health_kit'] LOOP
+    FOREACH op IN ARRAY ARRAY['SELECT * FROM public.%I','DELETE FROM public.%I',
+      'INSERT INTO public.%I DEFAULT VALUES'] LOOP
+      BEGIN
+        EXECUTE format(op,t);
+        RAISE EXCEPTION USING ERRCODE='P0002',MESSAGE=format('job role: accepted '||op,t);
+      EXCEPTION WHEN insufficient_privilege THEN NULL;
+      END;
+    END LOOP;
+  END LOOP;
   BEGIN
-    UPDATE public.household_invitations SET code='backend-overreach' WHERE invited_by='91100000-0000-0000-0000-000000000002';
-    RAISE EXCEPTION USING ERRCODE='P0002',MESSAGE='backend invitation overbroad update accepted';
+    UPDATE public.subscriptions SET tier='pro' WHERE user_id=a;
+    RAISE EXCEPTION USING ERRCODE='P0002',MESSAGE='job role changed a plan directly';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  DELETE FROM public.household_invitations WHERE invited_by='91100000-0000-0000-0000-000000000001';
-  GET DIAGNOSTICS n=ROW_COUNT;
-  IF n<>1 THEN RAISE EXCEPTION 'service invitation inviter delete failed'; END IF;
-  DELETE FROM public.household_members WHERE user_id='91100000-0000-0000-0000-000000000001';
-  GET DIAGNOSTICS n=ROW_COUNT;
-  IF n<>1 THEN RAISE EXCEPTION 'service membership delete failed'; END IF;
-  DELETE FROM public.households WHERE owner_id='91100000-0000-0000-0000-000000000001';
-  GET DIAGNOSTICS n=ROW_COUNT;
-  IF n<>1 THEN RAISE EXCEPTION 'service owned household delete failed'; END IF;
-  FOREACH t IN ARRAY ARRAY['tracker_entries','trackers','user_profiles','weekly_insights','ai_memory_facts','subscriptions','device_health_kit'] LOOP
-    EXECUTE format('DELETE FROM public.%I WHERE user_id=$1',t) USING '91100000-0000-0000-0000-000000000001'::uuid;
-    GET DIAGNOSTICS n=ROW_COUNT;
-    IF n<>1 THEN RAISE EXCEPTION 'service owner-filtered delete failed %: %',t,n; END IF;
+  BEGIN
+    UPDATE public.household_invitations SET consumed_by=null WHERE consumed_by=a;
+    RAISE EXCEPTION USING ERRCODE='P0002',MESSAGE='job role changed an invitation directly';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  -- The same work through the RPCs: a store write, the ledger, the clean-up.
+  PERFORM public.store_subscription_write(jsonb_build_object('user_id',a,'store','apple','product_id','p1',
+    'tier','pro','period','monthly','status','active','original_transaction_id','grant-owner-a',
+    'store_event_at',now()+interval '1 minute'));
+  IF NOT EXISTS(SELECT 1 FROM public.subscriptions WHERE user_id=a AND tier='pro') THEN
+    RAISE EXCEPTION 'service subscription write through the RPC failed';
+  END IF;
+  PERFORM public.webhook_event_insert('google','grant-service-event',null,null,null,'applied',null,null,null);
+  PERFORM public.webhook_event_settle('google','grant-service-event','duplicate');
+  IF public.webhook_event_outcome('google','grant-service-event') IS DISTINCT FROM 'duplicate' THEN
+    RAISE EXCEPTION 'service ledger through the RPCs failed';
+  END IF;
+  PERFORM public.webhook_event_release('google','grant-service-event');
+  IF public.webhook_event_outcome('google','grant-service-event') IS NOT NULL THEN
+    RAISE EXCEPTION 'service ledger release failed';
+  END IF;
+  FOREACH step IN ARRAY ARRAY['invitation-consumer','invitation-inviter','household-membership','owned-household',
+    'tracker-entries','trackers','profile','weekly-insights',
+    'ai-memory','subscriptions','device-health-kit','webhook-ledger-identity'] LOOP
+    PERFORM public.delete_account_cleanup_step(a,step);
   END LOOP;
 END
 $backend$;
@@ -279,6 +280,14 @@ RESET ROLE;
 DO $survivors$
 DECLARE n integer; t text;
 BEGIN
+ FOREACH t IN ARRAY ARRAY['tracker_entries','trackers','user_profiles','weekly_insights','ai_memory_facts','subscriptions','device_health_kit','household_members'] LOOP
+  EXECUTE format('SELECT count(*) FROM public.%I WHERE user_id=$1',t) INTO n USING '91100000-0000-0000-0000-000000000001'::uuid;
+  IF n<>0 THEN RAISE EXCEPTION 'rows of the deleted account left in %: %',t,n; END IF;
+ END LOOP;
+ IF EXISTS(SELECT 1 FROM public.households WHERE owner_id='91100000-0000-0000-0000-000000000001')
+   OR EXISTS(SELECT 1 FROM public.household_invitations WHERE invited_by='91100000-0000-0000-0000-000000000001') THEN
+  RAISE EXCEPTION 'household rows of the deleted account left';
+ END IF;
  FOREACH t IN ARRAY ARRAY['tracker_entries','trackers','user_profiles','weekly_insights','ai_memory_facts','subscriptions','device_health_kit'] LOOP
   EXECUTE format('SELECT count(*) FROM public.%I WHERE user_id=$1',t) INTO n USING '91100000-0000-0000-0000-000000000002'::uuid;
   IF n<>1 THEN RAISE EXCEPTION 'other owner did not survive cleanup %: %',t,n; END IF;
@@ -292,5 +301,5 @@ BEGIN
  END IF;
 END
 $survivors$;
-\echo 'PASS SQL service: actual UPSERT/ledger CRUD and all filtered deletion steps, unrelated owner preserved'
+\echo 'PASS SQL service: no direct table access, store write, ledger and every deletion step through RPCs, unrelated owner preserved'
 ROLLBACK;

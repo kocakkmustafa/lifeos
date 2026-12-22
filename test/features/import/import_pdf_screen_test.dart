@@ -1,12 +1,15 @@
 // LIFE-P1-01e — import ekranı PDF yolu (reviewer ÖNEMLİ 3).
 // Dosya seçici ve PDF okuyucu provider override ile sahtelenir; ağ/platform
 // kanalı yok.
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:lifeos/features/import/domain/import_providers.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
@@ -35,6 +38,7 @@ Future<void> _pickPdf(
   WidgetTester tester,
   PdfPageTextReader reader, {
   String name = 'ekstre.pdf',
+  String? path,
 }) async {
   tester.view.physicalSize = const Size(1170, 3200);
   tester.view.devicePixelRatio = 1.0;
@@ -46,7 +50,7 @@ Future<void> _pickPdf(
           (_) async => XFile.fromData(
             Uint8List.fromList([1, 2, 3]),
             name: name,
-            path: '/nonexistent/$name',
+            path: path ?? '/nonexistent/$name',
           ),
         ),
         pdfTextExtractionServiceProvider.overrideWithValue(
@@ -66,7 +70,71 @@ Future<void> _pickPdf(
   await tester.pumpAndSettle();
 }
 
+class _CachePath extends PathProviderPlatform {
+  _CachePath(this.cache);
+  final Directory cache;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+}
+
 void main() {
+  testWidgets('L2-021: seçicinin kopyası okununca silinir, kullanıcının kendi '
+      'dosyası kalır', (tester) async {
+    final previous = PathProviderPlatform.instance;
+    final root = Directory.systemTemp.createTempSync('lifeos_import_');
+    final cache = Directory('${root.path}/cache')..createSync();
+    PathProviderPlatform.instance = _CachePath(cache);
+    addTearDown(() {
+      PathProviderPlatform.instance = previous;
+      root.deleteSync(recursive: true);
+    });
+    final copy = File(
+      '${cache.path}/1b4e28ba-2fa1-31d2-883f-0016d3cca427/ekstre.pdf',
+    )..createSync(recursive: true);
+    final own = File('${root.path}/ekstre.pdf')..createSync();
+    await _pickPdf(tester, _FakeReader(['']), path: copy.path);
+    expect(copy.existsSync(), isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await _pickPdf(tester, _FakeReader(['']), path: own.path);
+    expect(own.existsSync(), isTrue);
+  });
+
+  testWidgets('L2-021: ekran seçici açıkken kapanırsa seçicinin kopyası yine '
+      'silinir', (tester) async {
+    final previous = PathProviderPlatform.instance;
+    final cache = Directory.systemTemp.createTempSync('lifeos_import_');
+    PathProviderPlatform.instance = _CachePath(cache);
+    addTearDown(() {
+      PathProviderPlatform.instance = previous;
+      cache.deleteSync(recursive: true);
+    });
+    final copy = File(
+      '${cache.path}/1b4e28ba-2fa1-31d2-883f-0016d3cca427/ekstre.csv',
+    )..createSync(recursive: true);
+    final picked = Completer<XFile?>();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          importFilePickerProvider.overrideWithValue((_) => picked.future),
+        ],
+        child: const MaterialApp(
+          locale: Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: ImportScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Dosya seç'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    picked.complete(XFile(copy.path));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(tester.takeException(), isNull);
+    expect(copy.existsSync(), isFalse);
+  });
+
   testWidgets('(a) metinsiz PDF: "metin bulunamadı, OCR yok" mesajı', (
     tester,
   ) async {
