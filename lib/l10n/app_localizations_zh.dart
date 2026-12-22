@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -14923,7 +14922,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
 
   @override
-  String get chatEraseNotStarted => '无法开始删除。记录仍在；你可以重试。';
+  String get chatEraseNotStarted => '无法开始删除，未删除任何内容。你可以重试。';
+
+  @override
+  String get chatEraseGone => '这条记录已不存在，或之后已被更改。';
 
   @override
   String chatFixRow(String item, String to) {
@@ -30517,7 +30519,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get chatEraseUnfinished => '删除已开始，但尚未完成。其余部分会在下次打开应用时继续。';
 
   @override
-  String get chatEraseNotStarted => '无法开始删除。记录仍在；你可以重试。';
+  String get chatEraseNotStarted => '无法开始删除，未删除任何内容。你可以重试。';
+
+  @override
+  String get chatEraseGone => '这条记录已不存在，或之后已被更改。';
 
   @override
   String chatFixRow(String item, String to) {

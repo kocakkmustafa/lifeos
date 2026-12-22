@@ -15625,7 +15625,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chatEraseNotStarted =>
-      'Não consegui iniciar a exclusão. O registro continua lá; você pode tentar de novo.';
+      'Não consegui iniciar a exclusão; nada foi excluído. Você pode tentar de novo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro não existe mais ou foi alterado depois.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -31965,7 +31969,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get chatEraseNotStarted =>
-      'Não consegui iniciar a exclusão. O registro continua lá; você pode tentar de novo.';
+      'Não consegui iniciar a exclusão; nada foi excluído. Você pode tentar de novo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro não existe mais ou foi alterado depois.';
 
   @override
   String chatFixRow(String item, String to) {

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -11997,7 +11996,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -15573,7 +15573,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get chatEraseNotStarted =>
-      'Penghapusan tidak dapat dimulai. Catatan masih ada; kamu bisa mencoba lagi.';
+      'Penghapusan tidak dapat dimulai, tidak ada yang dihapus. Kamu bisa mencoba lagi.';
+
+  @override
+  String get chatEraseGone =>
+      'Entri ini sudah tidak ada atau telah berubah sejak itu.';
 
   @override
   String chatFixRow(String item, String to) {

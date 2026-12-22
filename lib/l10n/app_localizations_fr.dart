@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15698,7 +15697,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get chatEraseNotStarted =>
-      'Je n’ai pas pu commencer la suppression. L’enregistrement est toujours là ; tu peux réessayer.';
+      'Je n’ai pas pu commencer la suppression, rien n’a été supprimé. Tu peux réessayer.';
+
+  @override
+  String get chatEraseGone =>
+      'Cette entrée n’existe plus ou a été modifiée depuis.';
 
   @override
   String chatFixRow(String item, String to) {

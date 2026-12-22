@@ -7980,7 +7980,8 @@
   "chatDelTracesRow": "Everything derived from it (day totals, linked entries) is deleted together. This cannot be undone.",
   "chatEditBlocked": "I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.",
   "chatEraseUnfinished": "I started deleting but did not finish. The rest continues the next time the app opens.",
-  "chatEraseNotStarted": "I could not start deleting. The record is still there; you can try again.",
+  "chatEraseNotStarted": "I could not start deleting, so nothing was deleted. You can try again.",
+  "chatEraseGone": "This entry is no longer there or has changed since.",
   "chatFixRow": "Will change: {item} → {to}",
   "@chatFixRow": {
     "placeholders": {

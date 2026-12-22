@@ -27252,8 +27252,14 @@ abstract class AppLocalizations {
   /// No description provided for @chatEraseNotStarted.
   ///
   /// In en, this message translates to:
-  /// **'I could not start deleting. The record is still there; you can try again.'**
+  /// **'I could not start deleting, so nothing was deleted. You can try again.'**
   String get chatEraseNotStarted;
+
+  /// No description provided for @chatEraseGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is no longer there or has changed since.'**
+  String get chatEraseGone;
 
   /// No description provided for @chatFixRow.
   ///
