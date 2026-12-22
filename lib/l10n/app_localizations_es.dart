@@ -11526,6 +11526,18 @@ class AppLocalizationsEs extends AppLocalizations {
       'La app no puede acceder ahora a la clave de seguridad de tus datos. Reinténtalo cuando esté disponible el almacenamiento seguro o contacta a soporte. Restablecer los datos locales no recuperará el acceso a la clave.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo. Si el problema continúa, contacte a soporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'El restablecimiento no ha terminado. Es posible que algunos datos ya se hayan eliminado. Si continúa, se eliminará el resto.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'La app no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la app y vuelva a intentarlo. Si no funciona, contacte a soporte o restablezca y empiece de nuevo.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Sus datos siguen en este teléfono, pero su clave de seguridad no se transfirió junto con ellos cuando se hizo la copia de seguridad o se cambió el teléfono.\n\nEn su teléfono anterior, actualice la app y cree un archivo de traslado con “$feature” en Configuración. O configure este teléfono de nuevo desde una copia de seguridad cifrada de la computadora.\n\nSi ya no tiene el teléfono anterior, estos datos no se pueden abrir. Puede restablecer y empezar de nuevo.';
   }
@@ -27886,6 +27898,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'La app no puede acceder ahora a la clave de seguridad de tus datos. Reinténtalo cuando esté disponible el almacenamiento seguro o contacta a soporte. Restablecer los datos locales no recuperará el acceso a la clave.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo. Si el problema continúa, contacte a soporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'El restablecimiento no ha terminado. Es posible que algunos datos ya se hayan eliminado. Si continúa, se eliminará el resto.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'La app no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la app y vuelva a intentarlo. Si no funciona, contacte a soporte o restablezca y empiece de nuevo.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

@@ -11560,6 +11560,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'L’application ne peut actuellement pas accéder à la clé de sécurité de vos données. Réessayez lorsque le stockage sécurisé sera disponible ou contactez l’assistance. La réinitialisation des données locales ne rétablira pas l’accès à la clé.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Vos données sont toujours sur ce téléphone. Libérez de l’espace ou patientez un instant, puis réessayez. Si le problème persiste, contactez l’assistance.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'La réinitialisation n’est pas terminée. Certaines données sont peut-être déjà supprimées. Continuer supprime le reste.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'L’application n’a pas pu ouvrir vos données lors de plusieurs démarrages. Les données sont toujours sur ce téléphone. Redémarrez d’abord le téléphone, mettez l’application à jour, puis réessayez. Si cela ne suffit pas, contactez l’assistance ou réinitialisez et repartez de zéro.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Vos données sont toujours sur ce téléphone, mais leur clé de sécurité n’a pas suivi lors de la sauvegarde ou du changement de téléphone.\n\nSur votre ancien téléphone, mettez à jour l’application et créez un fichier de transfert avec « $feature » dans les Réglages. Ou reconfigurez ce téléphone à partir d’une sauvegarde chiffrée de l’ordinateur.\n\nSi vous n’avez plus l’ancien téléphone, ces données ne peuvent pas être ouvertes. Vous pouvez réinitialiser et repartir de zéro.';
   }

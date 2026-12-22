@@ -3,13 +3,16 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/registry.dart';
 import 'api/search.dart';
 import 'api/simple.dart';
+import 'api/write_rules.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_io.dart';
+import 'write_rules.dart';
 
 abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustLibApiImplPlatform({
@@ -23,10 +26,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  ActiveSession dco_decode_active_session(dynamic raw);
+
+  @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
+  ActiveSession dco_decode_box_autoadd_active_session(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
+  OperationFact dco_decode_box_autoadd_operation_fact(dynamic raw);
+
+  @protected
+  OperationLookup dco_decode_box_autoadd_operation_lookup(dynamic raw);
+
+  @protected
+  RowFact dco_decode_box_autoadd_row_fact(dynamic raw);
+
+  @protected
+  RowLookup dco_decode_box_autoadd_row_lookup(dynamic raw);
+
+  @protected
   SearchIntentDto dco_decode_box_autoadd_search_intent_dto(dynamic raw);
+
+  @protected
+  UndoAsk dco_decode_box_autoadd_undo_ask(dynamic raw);
+
+  @protected
+  WriteAsk dco_decode_box_autoadd_write_ask(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -44,10 +74,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SearchParam> dco_decode_list_search_param(dynamic raw);
 
   @protected
+  OperationFact dco_decode_operation_fact(dynamic raw);
+
+  @protected
+  OperationLookup dco_decode_operation_lookup(dynamic raw);
+
+  @protected
+  OperationStatus dco_decode_operation_status(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
+
+  @protected
+  OperationFact? dco_decode_opt_box_autoadd_operation_fact(dynamic raw);
+
+  @protected
+  RowFact? dco_decode_opt_box_autoadd_row_fact(dynamic raw);
+
+  @protected
+  RecordOp dco_decode_record_op(dynamic raw);
+
+  @protected
+  RegistryAccess dco_decode_registry_access(dynamic raw);
+
+  @protected
+  RegistryDecisionDto dco_decode_registry_decision_dto(dynamic raw);
+
+  @protected
+  RowFact dco_decode_row_fact(dynamic raw);
+
+  @protected
+  RowLookup dco_decode_row_lookup(dynamic raw);
 
   @protected
   SearchIntentDto dco_decode_search_intent_dto(dynamic raw);
@@ -71,18 +131,69 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_u_8(dynamic raw);
 
   @protected
+  UndoAsk dco_decode_undo_ask(dynamic raw);
+
+  @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  WriteAction dco_decode_write_action(dynamic raw);
+
+  @protected
+  WriteAsk dco_decode_write_ask(dynamic raw);
+
+  @protected
+  WriteDecision dco_decode_write_decision(dynamic raw);
+
+  @protected
+  WriteReason dco_decode_write_reason(dynamic raw);
+
+  @protected
+  WriteVerdict dco_decode_write_verdict(dynamic raw);
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  ActiveSession sse_decode_active_session(SseDeserializer deserializer);
+
+  @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  ActiveSession sse_decode_box_autoadd_active_session(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  OperationFact sse_decode_box_autoadd_operation_fact(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  OperationLookup sse_decode_box_autoadd_operation_lookup(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RowFact sse_decode_box_autoadd_row_fact(SseDeserializer deserializer);
+
+  @protected
+  RowLookup sse_decode_box_autoadd_row_lookup(SseDeserializer deserializer);
 
   @protected
   SearchIntentDto sse_decode_box_autoadd_search_intent_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  UndoAsk sse_decode_box_autoadd_undo_ask(SseDeserializer deserializer);
+
+  @protected
+  WriteAsk sse_decode_box_autoadd_write_ask(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -100,10 +211,44 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<SearchParam> sse_decode_list_search_param(SseDeserializer deserializer);
 
   @protected
+  OperationFact sse_decode_operation_fact(SseDeserializer deserializer);
+
+  @protected
+  OperationLookup sse_decode_operation_lookup(SseDeserializer deserializer);
+
+  @protected
+  OperationStatus sse_decode_operation_status(SseDeserializer deserializer);
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
+
+  @protected
+  OperationFact? sse_decode_opt_box_autoadd_operation_fact(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RowFact? sse_decode_opt_box_autoadd_row_fact(SseDeserializer deserializer);
+
+  @protected
+  RecordOp sse_decode_record_op(SseDeserializer deserializer);
+
+  @protected
+  RegistryAccess sse_decode_registry_access(SseDeserializer deserializer);
+
+  @protected
+  RegistryDecisionDto sse_decode_registry_decision_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RowFact sse_decode_row_fact(SseDeserializer deserializer);
+
+  @protected
+  RowLookup sse_decode_row_lookup(SseDeserializer deserializer);
 
   @protected
   SearchIntentDto sse_decode_search_intent_dto(SseDeserializer deserializer);
@@ -129,13 +274,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_u_8(SseDeserializer deserializer);
 
   @protected
+  UndoAsk sse_decode_undo_ask(SseDeserializer deserializer);
+
+  @protected
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
+  WriteAction sse_decode_write_action(SseDeserializer deserializer);
+
+  @protected
+  WriteAsk sse_decode_write_ask(SseDeserializer deserializer);
+
+  @protected
+  WriteDecision sse_decode_write_decision(SseDeserializer deserializer);
+
+  @protected
+  WriteReason sse_decode_write_reason(SseDeserializer deserializer);
+
+  @protected
+  WriteVerdict sse_decode_write_verdict(SseDeserializer deserializer);
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_active_session(ActiveSession self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_active_session(
+    ActiveSession self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_i_64(
@@ -144,8 +316,38 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_operation_fact(
+    OperationFact self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_operation_lookup(
+    OperationLookup self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_row_fact(RowFact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_row_lookup(
+    RowLookup self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_search_intent_dto(
     SearchIntentDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_undo_ask(UndoAsk self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_write_ask(
+    WriteAsk self,
     SseSerializer serializer,
   );
 
@@ -171,6 +373,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_operation_fact(OperationFact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_operation_lookup(
+    OperationLookup self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_operation_status(
+    OperationStatus self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -178,6 +395,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     PlatformInt64? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_operation_fact(
+    OperationFact? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_row_fact(
+    RowFact? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_record_op(RecordOp self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_registry_access(
+    RegistryAccess self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_registry_decision_dto(
+    RegistryDecisionDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_row_fact(RowFact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_row_lookup(RowLookup self, SseSerializer serializer);
 
   @protected
   void sse_encode_search_intent_dto(
@@ -210,10 +460,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_undo_ask(UndoAsk self, SseSerializer serializer);
+
+  @protected
   void sse_encode_unit(void self, SseSerializer serializer);
 
   @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
+  void sse_encode_write_action(WriteAction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_write_ask(WriteAsk self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_write_decision(WriteDecision self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_write_reason(WriteReason self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_write_verdict(WriteVerdict self, SseSerializer serializer);
 }
 
 // Section: wire_class

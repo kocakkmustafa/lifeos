@@ -138,7 +138,6 @@ Future<ResyncRestoreResult> restoreResyncBackup(
   var restored = 0;
   var skipped = 0;
   Future<bool> put(ResyncBackupRecord r) async {
-    final data = Map<String, dynamic>.from(r.raw)..['updatedAtEpochMs'] = now;
     try {
       // LIFE-099c2f1 (adlı muafiyet "yedekten geri yükleme"): kayıt kilidi +
       // hesap denetimi KİLİT İÇİNDE, yazımdan hemen önce; geri alma verisi yok.
@@ -153,6 +152,13 @@ Future<ResyncRestoreResult> restoreResyncBackup(
             return false;
           }
         }
+        // L2-028: kullanıcı kaydı geri istedi; silme izi kalkar ve kayıt
+        // ondan KESİN sonra damgalanır (LWW'de silmeyi yenmesi için).
+        final deletedAt = HiveService.readTombstone(r.id)?['deletedAtEpochMs'];
+        final data = Map<String, dynamic>.from(r.raw)
+          ..['updatedAtEpochMs'] = deletedAt is int && deletedAt >= now
+              ? deletedAt + 1
+              : now;
         switch (r.kind) {
           case ResyncKind.tracker:
             await HiveService.writeTracker(r.id, data);
@@ -165,6 +171,10 @@ Future<ResyncRestoreResult> restoreResyncBackup(
               pendingSync: true,
               locallyCreated: true,
             );
+        }
+        // Önce kayıt, sonra iz: arada kesilirse iz tek başına kaybolmaz.
+        if (deletedAt != null && sameAccount()) {
+          await HiveService.deleteTombstone(r.id);
         }
         return true;
       });

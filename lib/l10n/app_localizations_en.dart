@@ -11419,6 +11419,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Your data is still on this phone. Free up storage or wait a moment, then try again. If this keeps happening, contact support.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'The app could not open your data on several starts. The data is still on this phone. First restart the phone, update the app and try again. If that does not help, contact support, or reset and start fresh.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Your data is still on this phone, but its security key did not come over with it when the phone was backed up or switched.\n\nOn your old phone, update the app and create a transfer file with “$feature” in Settings. Or set this phone up again from an encrypted computer backup.\n\nIf you no longer have the old phone, this data cannot be opened. You can reset and start fresh.';
   }

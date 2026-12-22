@@ -11541,6 +11541,18 @@ class AppLocalizationsIt extends AppLocalizations {
       'Al momento l\'app non può accedere alla chiave di sicurezza dei dati. Riprova quando l\'archivio sicuro è disponibile oppure contatta l\'assistenza. Reimpostare i dati locali non ripristinerà l\'accesso alla chiave.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'I suoi dati sono ancora su questo telefono. Liberi spazio o attenda un momento, poi riprovi. Se il problema continua, contatti l’assistenza.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'La reimpostazione non è terminata. Alcuni dati potrebbero essere già stati cancellati. Continuando verrà cancellato il resto.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'L’app non è riuscita ad aprire i suoi dati in diversi avvii. I dati sono ancora su questo telefono. Prima riavvii il telefono, aggiorni l’app e riprovi. Se non basta, contatti l’assistenza oppure reimposti e ricominci da zero.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'I suoi dati sono ancora su questo telefono, ma la relativa chiave di sicurezza non è stata trasferita insieme a essi quando il telefono è stato sottoposto a backup o sostituito.\n\nSul vecchio telefono aggiorni l\'app e crei un file di trasferimento con “$feature” nelle Impostazioni. Oppure configuri di nuovo questo telefono da un backup crittografato del computer.\n\nSe non ha più il vecchio telefono, questi dati non possono essere aperti. Può reimpostare e ricominciare da zero.';
   }

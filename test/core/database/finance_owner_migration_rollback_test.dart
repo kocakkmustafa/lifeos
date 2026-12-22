@@ -235,6 +235,61 @@ void main() {
     expect(FinanceRollbackPoint.pointFor(main).existsSync(), isFalse);
   });
 
+  test('a wrong key keeps the original error for the boot classifier', () {
+    expect(
+      () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: 'not-the-key',
+      ),
+      throwsA(isA<SqliteException>().having((e) => e.resultCode, 'code', 26)),
+    );
+  });
+
+  test('an older copy that cannot be read is replaced, not a dead end', () {
+    final old = FinanceRollbackPoint.ensureBeforeOwnerMigration(
+      mainDb: main,
+      key: _key,
+    )!;
+    final holder = sqlite3.open(old.path);
+    try {
+      _cipher(holder);
+      holder.execute('BEGIN EXCLUSIVE');
+      final fresh = FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: _key,
+      );
+      expect(fresh?.path, old.path);
+    } finally {
+      holder.close();
+    }
+    final db = sqlite3.open(old.path);
+    _cipher(db);
+    expect(db.select('PRAGMA integrity_check').single.values.single, 'ok');
+    db.close();
+  });
+
+  test('a read failure keeps the SQLite code', () {
+    // Page 1 stays readable (key and version), everything after it does not.
+    final bytes = main.readAsBytesSync();
+    for (var i = 4096; i < bytes.length; i++) {
+      bytes[i] ^= 0xff;
+    }
+    main.writeAsBytesSync(bytes);
+    expect(
+      () => FinanceRollbackPoint.ensureBeforeOwnerMigration(
+        mainDb: main,
+        key: _key,
+      ),
+      throwsA(
+        isA<FinanceRollbackPointUnavailable>().having(
+          (e) => e.reason,
+          'reason',
+          startsWith('read: SqliteException('),
+        ),
+      ),
+    );
+  });
+
   test('no point is taken for a fresh or already-migrated database', () async {
     final db = _open(main);
     await db.customSelect('SELECT 1').get();

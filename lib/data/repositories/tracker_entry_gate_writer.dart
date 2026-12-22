@@ -35,6 +35,26 @@ abstract final class TrackerEntryGateWriter {
   static const _uuid = Uuid();
   static const String kind = 'tracker_entry';
 
+  /// Kullanıcı düzenlemesi, aynı kaydın saklı sürümünden KESİN sonra damgalanır:
+  /// saklı sürüm bu cihazın saatinden ileride olabilir (başka cihaz ya da geri
+  /// yükleme) ve LWW düzenlemeyi ancak daha yeniyse korur. Yazımdan hemen önce
+  /// yeniden çağrılabilir; satır yoksa [data] olduğu gibi döner.
+  static Map<String, dynamic> laterThanStored(
+    String box,
+    String scope,
+    String id,
+    Map<String, dynamic> data,
+  ) {
+    final stored = HiveService.readTrackerRecordInScope(
+      box,
+      scope,
+      id,
+    )?['updatedAtEpochMs'];
+    final at = data['updatedAtEpochMs'];
+    if (stored is! int || (at is int && at > stored)) return data;
+    return {...data, 'updatedAtEpochMs': stored + 1};
+  }
+
   /// [data] = `TrackerEntry.toMap()`. Kalıcı silinmiş kimlik/izci: StateError
   /// (eski yolla aynı). Kapı yazımı uygulanmazsa StateError (değer içermez).
   static Future<void> write(
@@ -45,10 +65,14 @@ abstract final class TrackerEntryGateWriter {
     bool? locallyCreated,
   }) async {
     final ex = executor;
+    final scope = HiveService.currentScope();
+    Map<String, dynamic> edited() => op == WriteOp.update
+        ? laterThanStored('tracker_entries', scope, id, data)
+        : data;
     if (ex == null) {
       return HiveService.writeTrackerEntry(
         id,
-        data,
+        edited(),
         pendingSync: pendingSync,
         locallyCreated: locallyCreated,
       );
@@ -60,7 +84,6 @@ abstract final class TrackerEntryGateWriter {
     )) {
       throw StateError('Record was permanently erased');
     }
-    final scope = HiveService.currentScope();
     // Plan yükü (günlükteki `written`) planlama anındaki bayraklarla kurulur.
     // Hive'a ASIL yazım anında bayraklar güncel kayıttan yeniden hesaplanır
     // (aşağıda `_JournalWriteTracker.write`): commit içindeki await'ler
@@ -69,7 +92,7 @@ abstract final class TrackerEntryGateWriter {
     // yazılmasın. Geri alma etkisi: bayraklar kayarsa şimdiki kayıt ne `prior`
     // ne `written` olur → "interfered" (hiçbir hedefe yazılmaz, satır failed);
     // veri kaybı yok, muhafazakâr yön.
-    final stored = _stored(scope, id, data, pendingSync, locallyCreated);
+    final stored = _stored(scope, id, edited(), pendingSync, locallyCreated);
     // Doğrudan yol PLANDAKİ kapsama yazar: arada hesap değişse de kayıt
     // yanlış hesaba gitmez (HiveService.writeTrackerEntry kapsamı yeniden okur).
     // Bayraklar yazım anında güncel kayıttan (arada await yok).
@@ -77,7 +100,7 @@ abstract final class TrackerEntryGateWriter {
       'tracker_entries',
       scope,
       id,
-      _stored(scope, id, data, pendingSync, locallyCreated),
+      _stored(scope, id, edited(), pendingSync, locallyCreated),
     );
     final occurredAt = data['occurredAtEpochMs'];
     return commitRecord(
@@ -91,7 +114,8 @@ abstract final class TrackerEntryGateWriter {
       op: op,
       occurredAt: occurredAt is int ? occurredAt : null,
       direct: direct,
-      freshStored: () => _stored(scope, id, data, pendingSync, locallyCreated),
+      freshStored: () =>
+          _stored(scope, id, edited(), pendingSync, locallyCreated),
     );
   }
 

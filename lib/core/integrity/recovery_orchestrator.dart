@@ -55,11 +55,63 @@ class RecoveryOrchestrator {
     if (type.contains('hivekeyunavailableexception:')) {
       return !_isStoredKeyInvalidLength(type);
     }
-    return type.contains('errsecmissingentitlement') ||
+    // L2-013-R1: the database key read throws the bare plugin error
+    // ([EncryptionKeyManager]); "could not read" is never "no key".
+    return type.contains('platformexception(') ||
+        type.contains('errsecmissingentitlement') ||
         (type.contains('-34018') &&
             (type.contains('keychain') ||
                 type.contains('secure storage') ||
                 type.contains('application-identifier')));
+  }
+
+  /// SQLITE_PERM, BUSY, LOCKED, NOMEM, READONLY, IOERR, FULL, CANTOPEN.
+  /// CORRUPT (11) and NOTADB (26) are deliberately absent.
+  static const _temporarySqliteCodes = {3, 5, 6, 7, 8, 10, 13, 14};
+
+  /// L2-013-R1: faults that waiting or freeing space can solve. Erasing does
+  /// not solve them, so the screen offers no reset. Read from the text because
+  /// the cause arrives wrapped (migrator, background isolate, rollback point).
+  /// Anything not positively recognized is NOT temporary: `read:` and
+  /// `verification` of the rollback point can also mean a damaged file.
+  static bool isTemporaryFault(Object? failure) {
+    final type = failure?.toString() ?? '';
+    if (type.contains(
+      RegExp('FileSystemException|Path(NotFound|Access|Exists)Exception'),
+    )) {
+      return true;
+    }
+    if (type.contains('FinanceRollbackPointUnavailable') &&
+        type.contains(RegExp('open: |wal not empty'))) {
+      return true;
+    }
+    final code = RegExp(r'SqliteException\((\d+)\)').firstMatch(type)?.group(1);
+    return code != null &&
+        _temporarySqliteCodes.contains(int.parse(code) & 0xFF);
+  }
+
+  /// SQLITE_IOERR itself and its read results (READ, SHORT_READ, DATA,
+  /// CORRUPTFS). A full disk, a lock or a failed write is not in the list.
+  static const _readFaultSqliteCodes = {10, 266, 522, 8202, 8458};
+
+  /// L2-013: normally temporary, but a broken Android key store or a damaged
+  /// spot in the phone's storage gives the same error on every start. The
+  /// fault alone never proves it; the screen also asks how often it was seen
+  /// ([FailureJournal.recordStuckStart]).
+  static bool mayBePermanent(Object? failure) {
+    final cause = failure is EncryptedBoxKeyUnavailableException
+        ? failure.cause
+        : null;
+    final type = '$failure $cause'.toLowerCase();
+    if (isKeyAccessUnavailable(failure)) {
+      // A build signed without its key access: only an update solves it.
+      return !type.contains('errsecmissingentitlement') &&
+          !type.contains('-34018');
+    }
+    if (!isTemporaryFault(failure)) return false;
+    if (type.contains(RegExp(r'errno = 5\b'))) return true;
+    final code = RegExp(r'sqliteexception\((\d+)\)').firstMatch(type)?.group(1);
+    return code != null && _readFaultSqliteCodes.contains(int.parse(code));
   }
 
   static bool _isConfirmedKeyMismatch(String type) =>
@@ -73,7 +125,9 @@ class RecoveryOrchestrator {
     // Retrying cannot create a key that never came over; reset is the user's
     // own last resort and is never recommended by the app.
     if (isLocalDataKeyMissing(failureType)) return RecoveryOption.support;
-    if (failureType == null || isKeyAccessUnavailable(failureType)) {
+    if (failureType == null ||
+        isKeyAccessUnavailable(failureType) ||
+        isTemporaryFault(failureType)) {
       return RecoveryOption.retry;
     }
     final type = failureType.toString().toLowerCase();

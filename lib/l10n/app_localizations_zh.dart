@@ -11035,6 +11035,17 @@ class AppLocalizationsZh extends AppLocalizations {
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return '您的数据仍在这部手机上，但在手机备份或更换时，其安全密钥没有一并转移过来。\n\n请在旧手机上更新应用，并通过设置中的“$feature”创建迁移文件。或者，从加密的电脑备份中重新设置这部手机。\n\n如果您已不再拥有旧手机，这些数据将无法打开。您可以重置并重新开始。';
   }
@@ -26627,6 +26638,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '应用目前无法访问数据安全密钥。请在安全存储可用时重试，或联系支持。重置本地数据无法恢复密钥访问。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。如果问题仍然存在，请联系支持。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '应用多次启动都无法打开您的数据。数据仍在这部手机上。请先重启手机、更新应用，然后再试一次。如果仍然无效，请联系支持，或重置并重新开始。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

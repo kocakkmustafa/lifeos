@@ -20509,6 +20509,24 @@ abstract class AppLocalizations {
   /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
   String get sysRecoveryKeyAccessUnavailable;
 
+  /// No description provided for @sysRecoveryTemporaryFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone. Free up storage or wait a moment, then try again. If this keeps happening, contact support.'**
+  String get sysRecoveryTemporaryFault;
+
+  /// No description provided for @sysRecoveryResetUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.'**
+  String get sysRecoveryResetUnfinished;
+
+  /// No description provided for @sysRecoveryFaultPersists.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not open your data on several starts. The data is still on this phone. First restart the phone, update the app and try again. If that does not help, contact support, or reset and start fresh.'**
+  String get sysRecoveryFaultPersists;
+
   /// No description provided for @sysRecoveryKeyMissingBody.
   ///
   /// In en, this message translates to:

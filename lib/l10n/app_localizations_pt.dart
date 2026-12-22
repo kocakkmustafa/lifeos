@@ -11513,6 +11513,18 @@ class AppLocalizationsPt extends AppLocalizations {
       'O app não consegue acessar a chave de segurança dos seus dados agora. Tente novamente quando o armazenamento seguro estiver disponível ou contate o suporte. Redefinir os dados locais não restaurará o acesso à chave.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste celular. Libere espaço ou aguarde um momento e tente de novo. Se o problema continuar, contate o suporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'O app não conseguiu abrir seus dados em várias inicializações. Os dados ainda estão neste celular. Primeiro reinicie o celular, atualize o app e tente de novo. Se não resolver, contate o suporte ou redefina e comece do zero.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Seus dados ainda estão neste celular, mas a chave de segurança deles não veio junto quando o celular foi copiado ou trocado.\n\nNo celular antigo, atualize o app e crie um arquivo de transferência com “$feature” em Configurações. Ou configure este celular novamente a partir de um backup criptografado do computador.\n\nSe você não tem mais o celular antigo, estes dados não podem ser abertos. Você pode redefinir e começar do zero.';
   }
@@ -27852,6 +27864,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'O app não consegue acessar a chave de segurança dos seus dados agora. Tente novamente quando o armazenamento seguro estiver disponível ou contate o suporte. Redefinir os dados locais não restaurará o acesso à chave.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste celular. Libere espaço ou aguarde um momento e tente de novo. Se o problema continuar, contate o suporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'O app não conseguiu abrir seus dados em várias inicializações. Os dados ainda estão neste celular. Primeiro reinicie o celular, atualize o app e tente de novo. Se não resolver, contate o suporte ou redefina e comece do zero.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {

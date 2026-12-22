@@ -10,6 +10,7 @@ import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/system/recovery/boot_screen.dart';
@@ -29,12 +30,20 @@ class _BootPaths extends PathProviderPlatform {
   Future<String?> getTemporaryPath() async => '${root.path}/cache';
 }
 
+/// Counts the starts of the store listener; the plugin has no host here.
+class _CountingSubscription extends Fake implements SubscriptionService {
+  int starts = 0;
+  @override
+  Future<void> initialize() async => starts++;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory fixture;
   late PathProviderPlatform previousPaths;
   late ProviderContainer container;
   late AppDatabase database;
+  late _CountingSubscription subscription;
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('lifeos_recovery_boot_');
@@ -56,8 +65,10 @@ void main() {
       'vehicles_data',
     ).put('private', {'plate': 'private-plate'});
     database = AppDatabase.forTesting(NativeDatabase.memory());
+    subscription = _CountingSubscription();
     container = ProviderContainer(
       overrides: [
+        subscriptionServiceProvider.overrideWithValue(subscription),
         appDatabaseProvider.overrideWith((ref) {
           ref.onDispose(database.close);
           return database;
@@ -127,6 +138,8 @@ void main() {
               Hive.box<Map>('vehicles_data').containsKey('private'),
               !interrupted,
             );
+            // The wipe closes the store listener, so this start opens it again.
+            expect(subscription.starts, interrupted ? 1 : 0);
             await tester.runAsync(() async {
               expect(
                 await FailureJournal.getWipeState(),
