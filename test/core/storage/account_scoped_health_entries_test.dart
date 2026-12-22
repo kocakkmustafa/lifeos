@@ -16,6 +16,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -344,6 +345,28 @@ void main() {
     expect(json, isNotNull);
     expect(json, contains('b-benzersiz-kayit'));
     expect(json, isNot(contains('a-benzersiz-kayit')));
+  });
+
+  test('L2-021: silmesi yarım kalan kayıt dışa aktarıma girmez', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    await box().put('hesap-a::h1', {'id': 'h1', 'tag': 'siliniyor-kayit'});
+    await box().put('hesap-a::h2', {'id': 'h2', 'tag': 'duran-kayit'});
+    await const CaptureEraseIntents().begin(
+      'hesap-a',
+      const CaptureEraseIntent(kind: 'water', day: '2026-11-08', entryId: 'h1'),
+    );
+    final svc = FullExportService(
+      databases: const {},
+      appVersion: '9.9.9',
+      clock: () => DateTime.utc(2026, 12, 11),
+    );
+    final zip = {
+      for (final f in ZipDecoder().decodeBytes(await svc.buildZip()).files)
+        if (f.isFile) f.name: utf8.decode(f.content as List<int>),
+    };
+    final json = zip['boxes/health_daily_entries.json'];
+    expect(json, contains('duran-kayit'));
+    expect(json, isNot(contains('siliniyor-kayit')));
   });
 
   test(

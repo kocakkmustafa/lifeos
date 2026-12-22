@@ -14,6 +14,7 @@ import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/today/domain/quick_capture_launch.dart';
@@ -33,7 +34,6 @@ import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
-import 'package:lifeos/features/chat/chat_photo_cleanup.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart'
@@ -608,6 +608,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         c.moodSwap = e;
         c.state = _CardState.idle;
       });
+    } on _EraseNotDone catch (e) {
+      if (stale()) return _revoke(c);
+      setState(() {
+        c.state = _CardState.idle;
+        c.result = e.text;
+      });
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
       final profile = ref.read(currencyCodeProvider).asData?.value;
@@ -659,8 +665,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void _cancelEditCard(_Card c) {
     if (c.state != _CardState.idle) return;
     setState(() => c.state = _CardState.dismissed);
-    _add(_Msg.text(_Who.assistant, ChatStrings.of(context).editCancelled));
+    _add(_Msg.text(_Who.assistant, _cancelText([c], ChatStrings.of(context))));
   }
+
+  /// Başlamış bir silme vazgeçmekle durmaz: "hiçbir şeyi değiştirmedim" denmez.
+  String _cancelText(Iterable<_Card> cards, ChatStrings s) =>
+      cards.any((c) => c.health?.edits?.eraseStarted ?? false)
+      ? s.eraseUnfinished
+      : s.editCancelled;
 
   bool _hasOpenEditCard() => _msgs.any(
     (m) =>
@@ -673,18 +685,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<bool> _handleLocalEdit(String text, ChatStrings s) async {
     final pend = _pendingEdit;
     if ((pend != null || _hasOpenEditCard()) && isEditCancel(text)) {
+      final open = [
+        for (final m in _msgs)
+          if (m.card case final c?
+              when c.health?.edit == true && c.state == _CardState.idle)
+            c,
+      ];
       setState(() {
         _pendingEdit = null;
-        for (final m in _msgs) {
-          final c = m.card;
-          if (c != null &&
-              c.health?.edit == true &&
-              c.state == _CardState.idle) {
-            c.state = _CardState.dismissed;
-          }
+        for (final c in open) {
+          c.state = _CardState.dismissed;
         }
       });
-      _add(_Msg.text(_Who.assistant, s.editCancelled));
+      _add(_Msg.text(_Who.assistant, _cancelText(open, s)));
       return true;
     }
     if (pend != null) {
@@ -848,7 +861,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   ) async {
     Object? cur;
     try {
-      cur = await _lookupWrite(w);
+      // Yarım kalmış silmede ana kayıt gitmiş olabilir; kalanı yine silinir.
+      cur = w.eraseStarted ? w : await _lookupWrite(w);
     } catch (_) {
       if (mounted) _add(_Msg.text(_Who.assistant, s.saveFailed));
       return;
@@ -898,13 +912,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           day: DateTime.now(),
           health: _HealthItem(
             edit: true,
+            edits: w,
             title: del ? s.editDeleteTitle : s.editFixTitle,
             confirmLabel: del ? s.confirmDelete : s.confirmFix,
             okText: del ? s.deletedOk : s.fixedOk,
             rows: rows,
             write: () async {
               // Onay anında yeniden doğrula: hâlâ var mı, değişmemiş mi.
-              final fresh = await _lookupWrite(w);
+              final fresh = w.eraseStarted ? w : await _lookupWrite(w);
               if (fresh == null) {
                 _writes.remove(w);
                 return false;
@@ -991,28 +1006,47 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   _writes.remove(w);
                 default:
                   if (!del || !kRecordKinds.contains(w.kind)) return false;
-                  final out = await ref
-                      .read(captureRecordEraserProvider)
-                      .erase(_specOf(w));
-                  if (out == CaptureEraseOutcome.notFound) {
-                    _writes.remove(w);
-                    return false;
+                  void refresh() {
+                    invalidateFinanceProviders(container.invalidate);
+                    container.invalidate(moodTodayProvider);
+                    container.invalidate(moodHistoryProvider);
+                    container.invalidate(sleepEntriesProvider);
+                    container.invalidate(brainCrossMetricInsightsProvider);
+                    container.invalidate(todayPriorityCardsProvider);
+                    container.invalidate(bloodworkEntriesProvider);
                   }
-                  // interrupted (hesap değişti, silme yarıda kesildi) başarı
-                  // sayılmaz: blocked gibi ele alınır.
-                  if (out == CaptureEraseOutcome.blocked ||
-                      out == CaptureEraseOutcome.interrupted) {
-                    if (mounted) _add(_Msg.text(_Who.assistant, s.editBlocked));
-                    return false;
+
+                  final CaptureEraseOutcome out;
+                  try {
+                    out = await ref
+                        .read(captureRecordEraserProvider)
+                        .erase(
+                          _specOf(w),
+                          onUnfinished: () => w.eraseStarted = true,
+                        );
+                  } catch (_) {
+                    if (!w.eraseStarted) {
+                      throw _EraseNotDone(s.eraseNotStarted);
+                    }
+                    refresh(); // ana kayıt gitmiş olabilir
+                    throw _EraseNotDone(s.eraseUnfinished);
                   }
-                  _writes.remove(w);
-                  invalidateFinanceProviders(container.invalidate);
-                  container.invalidate(moodTodayProvider);
-                  container.invalidate(moodHistoryProvider);
-                  container.invalidate(sleepEntriesProvider);
-                  container.invalidate(brainCrossMetricInsightsProvider);
-                  container.invalidate(todayPriorityCardsProvider);
-                  container.invalidate(bloodworkEntriesProvider);
+                  switch (out) {
+                    case CaptureEraseOutcome.erased:
+                      _writes.remove(w);
+                      refresh();
+                    case CaptureEraseOutcome.notFound:
+                      _writes.remove(w);
+                      // Yarım kalan silme arkada bitmişse kayıt silinmiştir.
+                      if (!w.eraseStarted) return false;
+                      refresh();
+                    case CaptureEraseOutcome.blocked:
+                      throw _EraseNotDone(s.editBlocked);
+                    case CaptureEraseOutcome.interrupted:
+                      // Hesap değişti: kalanı o hesaba dönülünce silinir.
+                      w.eraseStarted = true;
+                      throw _EraseNotDone(s.eraseUnfinished);
+                  }
               }
               return true;
             },
@@ -1240,7 +1274,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _deletePhotos() {
     for (final path in _photos) {
-      unawaited(deletePickedPhoto(path));
+      unawaited(AppTempFiles.deleteAfterUse(path));
     }
     _photos.clear();
   }
@@ -1256,7 +1290,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         epoch != _epoch ||
         owner != currentCaptureOwnerRef() ||
         BackupLifecycle.isWiping) {
-      return deletePickedPhoto(path);
+      return AppTempFiles.deleteAfterUse(path);
     }
     _photos.add(path);
     _add(_Msg.image(path));

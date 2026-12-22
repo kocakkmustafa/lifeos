@@ -35,6 +35,9 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   final health = <DailyEntry>[];
   final finance = <DailyFinanceEntry>[];
   final drift = <String>{};
+
+  /// Amounts of soft-deleted Drift rows (production keeps the row itself).
+  final softDeleted = <String, double>{};
   final journal = <String>{};
   final labs = <String, Map<String, dynamic>>{};
   final brain = InMemoryBrainRepository();
@@ -149,6 +152,9 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   }) async {
     // Üretimle aynı sıra: Drift, Hive, günlük; her alt yazmadan önce kanca.
     beforeWrite?.call();
+    for (final e in finance.where((e) => e.id == id)) {
+      softDeleted[id] = e.amount;
+    }
     drift.remove(id);
     await Future<void>.value();
     beforeWrite?.call();
@@ -160,6 +166,8 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
 
   @override
   Future<bool> journalHas(String id) async => journal.contains(id);
+  @override
+  Future<double?> financeAmount(String id) async => softDeleted[id];
 
   @override
   String spendingCellId(DateTime day) =>

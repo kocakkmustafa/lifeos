@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
@@ -20,10 +21,10 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/brain/mood_brain_controller.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
-import 'package:lifeos/features/chat/chat_photo_cleanup.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import '../../support/capture_world.dart';
 
@@ -117,6 +118,25 @@ Future<void> _tap(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// Seçicinin geçici klasöre koyduğu kopya, eklentinin verdiği adla.
+File _pickedCopy() {
+  final dir = Directory.systemTemp.createTempSync('chat_photo');
+  final before = PathProviderPlatform.instance;
+  PathProviderPlatform.instance = _Cache(dir.path);
+  addTearDown(() {
+    PathProviderPlatform.instance = before;
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  });
+  return File('${dir.path}/image_picker_a.jpg')..writeAsBytesSync([1]);
+}
+
+class _Cache extends PathProviderPlatform {
+  _Cache(this.path);
+  final String path;
+  @override
+  Future<String?> getTemporaryPath() async => path;
+}
+
 class _Photos implements PhotoCaptureService {
   _Photos(this.path);
   final FutureOr<String> path;
@@ -132,11 +152,7 @@ void main() {
   testWidgets('seçilen fotoğrafın kopyası sohbet kapanınca silinir', (
     tester,
   ) async {
-    final dir = Directory.systemTemp.createTempSync('chat_photo');
-    addTearDown(() {
-      if (dir.existsSync()) dir.deleteSync(recursive: true);
-    });
-    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+    final file = _pickedCopy();
     await _pump(
       tester,
       overrides: [
@@ -160,11 +176,7 @@ void main() {
   testWidgets('seçici açıkken hesap değişti: fotoğraf görünmez, silinir', (
     tester,
   ) async {
-    final dir = Directory.systemTemp.createTempSync('chat_photo');
-    addTearDown(() {
-      if (dir.existsSync()) dir.deleteSync(recursive: true);
-    });
-    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
+    final file = _pickedCopy();
     final picked = Completer<String>();
     await _pump(
       tester,
@@ -195,8 +207,8 @@ void main() {
   test('geçici klasör dışındaki fotoğrafa dokunulmaz', () async {
     final dir = Directory('build').createTempSync('user_photo');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final file = File('${dir.path}/a.jpg')..writeAsBytesSync([1]);
-    await deletePickedPhoto(file.absolute.path);
+    final file = File('${dir.path}/image_picker_a.jpg')..writeAsBytesSync([1]);
+    await AppTempFiles.deleteAfterUse(file.absolute.path);
     expect(file.existsSync(), isTrue);
   });
 

@@ -1,8 +1,14 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/application/providers/clock_provider.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/app_health_logger.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -139,6 +145,16 @@ class _RiverpodEraseStores implements CaptureEraseStores {
   }
 
   @override
+  Future<double?> financeAmount(String id) async {
+    final owner = FinanceOwner.capture().ref;
+    final db = _ref.read(appDatabaseProvider);
+    final query = db.select(db.financeTransactions)
+      ..where((t) => t.id.equals(id))
+      ..where((t) => t.ownerRef.equals(owner));
+    return (await query.getSingleOrNull())?.amount;
+  }
+
+  @override
   String spendingCellId(DateTime day) {
     final k =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
@@ -194,9 +210,78 @@ class _RiverpodEraseStores implements CaptureEraseStores {
       _ref.read(healthWriteRepositoryProvider).deleteBloodworkEntry(id);
 }
 
-final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
-  (ref) => CaptureRecordEraser(_RiverpodEraseStores(ref)),
+final captureEraseStoresProvider = Provider<CaptureEraseStores>(
+  _RiverpodEraseStores.new,
 );
+
+final captureRecordEraserProvider = Provider<CaptureRecordEraser>(
+  (ref) => CaptureRecordEraser(
+    ref.watch(captureEraseStoresProvider),
+    intents: const CaptureEraseIntents(),
+  ),
+);
+
+/// YENİ-66c: yarım kalmış kayıt silmelerini tamamlayan açılış adımı.
+final captureEraseRecoveryProvider = Provider<CaptureEraseRecovery>(
+  CaptureEraseRecovery.new,
+);
+
+class CaptureEraseRecovery {
+  CaptureEraseRecovery(this._ref);
+  final Ref _ref;
+  Future<void> _tail = Future<void>.value();
+
+  /// Sıradaki tamamlama işleri bitince.
+  @visibleForTesting
+  Future<void> get idle => _tail;
+
+  /// Depolar açılınca, ilk ekrandan ÖNCE beklenir: hesap değişimi kancasını
+  /// bağlar ve geçerli hesabın işini bitirir. Asla fırlatmaz; bekleme
+  /// [AccountSwitchBarrier.timeout] ile sınırlıdır (açılış kilitlenmez; iş
+  /// arkada sürer, bitince ekranlar tazelenir).
+  Future<void> start() async {
+    AccountSwitchBarrier.onSwitched = _runIfPending;
+    await _runIfPending()?.timeout(
+      AccountSwitchBarrier.timeout,
+      onTimeout: () => _report('timeout', const []),
+    );
+  }
+
+  Future<void>? _runIfPending() =>
+      CaptureEraseIntents.hasPending(ScopeService.currentScope())
+      // Takılan bir iş sonrakileri süresiz bekletmez.
+      ? _tail = _tail
+            .timeout(AccountSwitchBarrier.timeout, onTimeout: () {})
+            .then((_) => _run())
+      : null;
+
+  Future<void> _run() async {
+    try {
+      final r = await _ref.read(captureRecordEraserProvider).recover();
+      if (r.left.isNotEmpty) _report('pending', r.left);
+      if (r.completed > 0) _ref.read(appRefreshProvider.notifier).bump();
+    } catch (e) {
+      _report('failed', ['${e.runtimeType}']);
+    }
+  }
+
+  /// Sessiz kalmaz: içeriksiz satır (yalnız hata türü adı) tanı günlüğüne
+  /// yazılır. Niyet yerinde durur, sonraki açılış yeniden dener.
+  void _report(String state, List<String> causes) {
+    debugPrint('capture_erase_recovery: $state $causes');
+    try {
+      _ref
+          .read(appHealthLoggerProvider)
+          .logWarn(
+            'capture_erase_recovery',
+            state,
+            data: {'left': causes.length, 'causes': causes.toSet().toList()},
+          );
+    } catch (e) {
+      debugPrint('capture_erase_recovery: log ${e.runtimeType}');
+    }
+  }
+}
 
 final quickCaptureApplyProvider = Provider<QuickCaptureApplyService>(
   (ref) => QuickCaptureApplyService(

@@ -63,6 +63,7 @@ class _HealthItem {
     this.track,
     this.trackOn,
     this.edit = false,
+    this.edits,
     this.showDay = false,
     this.lab,
     this.title,
@@ -83,6 +84,9 @@ class _HealthItem {
 
   /// LIFE-UI-08e: silme/düzeltme kartı (başlık, düğme ve sonuç metni özel).
   final bool edit;
+
+  /// Silme/düzeltme kartının hedefi.
+  final ChatWrite? edits;
 
   /// Kart, kaydın yazılacağı günü gösterir.
   final bool showDay;
@@ -165,4 +169,10 @@ class _Card {
       : ai != null
       ? ai!.actions.where((a) => a.type != 'unknown').length
       : candidates!.length;
+}
+
+/// Silme "Silindi" ile bitmedi; [text] kartta gösterilir.
+class _EraseNotDone implements Exception {
+  const _EraseNotDone(this.text);
+  final String text;
 }

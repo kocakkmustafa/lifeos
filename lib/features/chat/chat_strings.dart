@@ -286,5 +286,7 @@ class ChatStrings {
   String get healthDeleteNote => l.chatHealthDeleteNote;
   String get delTraces => l.chatDelTracesRow;
   String get editBlocked => l.chatEditBlocked;
+  String get eraseUnfinished => l.chatEraseUnfinished;
+  String get eraseNotStarted => l.chatEraseNotStarted;
   String fixRow(ChatWrite w, String to) => l.chatFixRow(editWrite(w), to);
 }

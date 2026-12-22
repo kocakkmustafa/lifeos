@@ -40,6 +40,9 @@ class ChatWrite {
   final String raw;
   final String? candidateId;
   final String ownerRef;
+
+  /// Silmesi başladı ama bitmedi: kalanı sonraki açılışta silinir.
+  bool eraseStarted = false;
 }
 
 /// En yeni önce. Bir günün tek ruh hâli vardır: üzerine yazılmış olan aday

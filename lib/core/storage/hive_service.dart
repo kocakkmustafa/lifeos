@@ -17,6 +17,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
@@ -1363,8 +1364,8 @@ class HiveService {
     _notifyDataChanged();
   }
 
-  static Map<String, dynamic>? readAppMeta() {
-    if (!_initialized) return null;
+  static Map<String, dynamic>? readAppMeta({bool orThrow = false}) {
+    if (!_initialized && !orThrow) return null; // [orThrow]: kapalı kutu atar
     final value = _metaBox.get('meta');
     return value == null ? null : Map<String, dynamic>.from(value);
   }
@@ -2478,12 +2479,10 @@ class HiveService {
       await writeAppMeta({...meta, 'scopes': scopes});
       deleted++;
     });
-    // LIFE-DEL-01: `secure_settings` is device-global (not in
-    // [_scopedBoxNames]) but holds ONE scope-keyed user-data key: the chat's
-    // pending notes (plain text the user typed). Only this scope's key and the
-    // pre-UI-09a unscoped legacy key are removed; every other key in the box
-    // (persona, integrity journal, on-device-LLM opt-in, health-connect flag)
-    // is a device/installation setting and stays.
+    // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this
+    // scope's pending chat notes (plus the unscoped legacy key) and unfinished
+    // erasures go; every other key (persona, integrity journal, on-device-LLM
+    // opt-in, health-connect flag) is a device setting and stays.
     await progress.attempt(() async {
       if (!Hive.isBoxOpen(_secureSettingsBoxName)) {
         // Closed is only safe when nothing is on disk: an unreadable box
@@ -2496,7 +2495,8 @@ class HiveService {
         return;
       }
       final box = _secureSettingsBox;
-      final keys = [chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey];
+      final keys = CaptureEraseIntents.keysOf(box, scope)
+        ..addAll([chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey]);
       var removed = 0;
       for (final key in keys) {
         if (!box.containsKey(key)) continue;

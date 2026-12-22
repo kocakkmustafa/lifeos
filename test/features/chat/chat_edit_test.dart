@@ -10,6 +10,8 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import '../../support/capture_world.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/features/chat/chat_life_providers.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
@@ -115,6 +117,51 @@ class _Mem {
   );
 }
 
+/// Silmenin bir adımında düşen depo.
+class _FaultyWorld extends CaptureWorld {
+  bool deleteFails = false;
+  bool candidateFails = false;
+  void Function()? onDelete;
+
+  @override
+  Future<void> deleteHealthEntry(String id, DateTime day) async {
+    if (deleteFails) throw StateError('depo');
+    await super.deleteHealthEntry(id, day);
+    onDelete?.call();
+  }
+
+  @override
+  Future<void> removeCandidate(String id, String ownerRef) async {
+    if (candidateFails) throw StateError('aday deposu');
+    await super.removeCandidate(id, ownerRef);
+  }
+}
+
+/// Bellekte kalıcı niyet; [locked]: niyet yazılamıyor (silme başlayamaz).
+class _MemIntents extends CaptureEraseIntents {
+  final rows = <String, CaptureEraseIntent>{};
+  bool locked = false;
+  @override
+  Future<String> begin(String scope, CaptureEraseIntent intent) async {
+    if (locked) throw StateError('kilitli');
+    final key = '$scope::${rows.length}';
+    rows[key] = intent;
+    return key;
+  }
+
+  @override
+  Future<void> advance(String key, int step) async {}
+  @override
+  Future<void> clear(String key) async => rows.remove(key);
+  @override
+  Future<List<String>> pending(String scope) async => [
+    for (final k in rows.keys)
+      if (k.startsWith('$scope::')) k,
+  ];
+  @override
+  Future<CaptureEraseIntent?> read(String key) async => rows[key];
+}
+
 class _Env {
   _Env(this.plans, this.grat, this.meds, this.habits, this.mem, this.world);
   final CaptureWorld world;
@@ -141,6 +188,8 @@ Future<_Env> _pump(
   String lang = 'tr',
   QuarterlyPlan? plan,
   List<String>? gratToday,
+  CaptureWorld? stores,
+  CaptureEraseIntents? intents,
 }) async {
   final plans = _MemPlans();
   if (plan != null) plans.plans.add(plan);
@@ -151,7 +200,7 @@ Future<_Env> _pump(
   final meds = _MemMeds();
   final habits = _MemHabits();
   final mem = _Mem();
-  final world = CaptureWorld();
+  final world = stores ?? CaptureWorld();
   var network = false;
   final container = ProviderContainer(
     overrides: [
@@ -164,7 +213,9 @@ Future<_Env> _pump(
           legacy: QuickCaptureApplyService(world),
         ),
       ),
-      captureRecordEraserProvider.overrideWithValue(CaptureRecordEraser(world)),
+      captureRecordEraserProvider.overrideWithValue(
+        CaptureRecordEraser(world, intents: intents),
+      ),
       chatPendingStoreProvider.overrideWithValue(mem.store),
       medsManagementRepoProvider.overrideWithValue(meds),
       habitRepositoryProvider.overrideWithValue(habits),
@@ -444,6 +495,128 @@ void main() {
       expect(find.textContaining('artık yok'), findsWidgets);
       expect(e.world.candidates.length, 0);
       expect(await e.world.brainCount, 0);
+    });
+  });
+
+  // Altı durumdan hiçbiri olmamış bir şeyi söylemez: başlamış bir silmeden
+  // sonra "hiçbir şeyi silmedim / değiştirmedim / yazılmadı" denmez.
+  group('silmenin sonucu dürüst söylenir', () {
+    const denials = [
+      'Hiçbir şey',
+      'hiçbir şey',
+      'Değişiklik yapılmadı',
+      'dokunmadım',
+      'Kayıt duruyor',
+    ];
+    const unfinished = 'Silme başladı ama bitmedi';
+    void noDenial() {
+      for (final d in denials) {
+        expect(find.textContaining(d), findsNothing, reason: d);
+      }
+    }
+
+    Future<(_FaultyWorld, _MemIntents)> card(WidgetTester tester) async {
+      final w = _FaultyWorld();
+      final i = _MemIntents();
+      await _pump(tester, stores: w, intents: i);
+      await _send(tester, '250 ml su içtim');
+      await _approve(tester, 'Onayla');
+      await _send(tester, 'son su kaydını sil');
+      return (w, i);
+    }
+
+    testWidgets('silindi', (tester) async {
+      final (w, i) = await card(tester);
+      await _approve(tester, 'Sil');
+      expect(find.text('Silindi.'), findsOneWidget);
+      expect(await w.empty, isTrue);
+      expect(i.rows, isEmpty);
+      noDenial();
+    });
+
+    testWidgets('kayıt yok', (tester) async {
+      final (w, _) = await card(tester);
+      w.health.clear();
+      await _approve(tester, 'Sil');
+      expect(find.textContaining('kayıt artık yok'), findsOneWidget);
+      expect(find.textContaining(unfinished), findsNothing);
+    });
+
+    testWidgets('engel: kullanıcının notu', (tester) async {
+      final e = await _pump(tester);
+      await _send(tester, 'ruh halim 4');
+      await _approve(tester, 'Onayla');
+      final id = 'mood:$_today';
+      final cell = (await e.world.brain.cellById('mood:$captureDayKey'))!;
+      await e.world.brain.upsertCell(
+        cell.copyWith(data: {...cell.data, 'note': 'zor gündü'}),
+      );
+      expect(await e.world.brain.cellById(id), isNull);
+      await _send(tester, 'son ruh hâli kaydını sil');
+      await _approve(tester, 'Sil');
+      expect(find.textContaining('senin kendi notun'), findsOneWidget);
+      expect(find.textContaining('artık yok'), findsNothing);
+      expect(await e.world.brain.cellById('mood:$captureDayKey'), isNotNull);
+    });
+
+    testWidgets('başlamadan hata: kayıt duruyor, yeniden denenir', (
+      tester,
+    ) async {
+      final (w, i) = await card(tester);
+      i.locked = true;
+      await _approve(tester, 'Sil');
+      expect(find.textContaining('Silmeye başlayamadım'), findsOneWidget);
+      expect(find.textContaining(unfinished), findsNothing);
+      expect(w.health, hasLength(1));
+      i.locked = false;
+      await _approve(tester, 'Sil');
+      expect(find.text('Silindi.'), findsOneWidget);
+      expect(await w.empty, isTrue);
+    });
+
+    for (final afterMain in [false, true]) {
+      testWidgets('başladıktan sonra hata '
+          '(${afterMain ? 'ana kayıt gitti' : 'ana kayıt duruyor'})', (
+        tester,
+      ) async {
+        final (w, i) = await card(tester);
+        afterMain ? w.candidateFails = true : w.deleteFails = true;
+        await _approve(tester, 'Sil');
+        expect(find.textContaining(unfinished), findsOneWidget);
+        expect(w.health, hasLength(afterMain ? 0 : 1));
+        expect(i.rows, hasLength(1));
+        noDenial();
+
+        // Vazgeçmek başlamış silmeyi durdurmaz.
+        await _send(tester, 'vazgeç');
+        expect(find.textContaining(unfinished), findsNWidgets(2));
+        noDenial();
+
+        // Yeniden istenince kalanı silinir.
+        w
+          ..candidateFails = false
+          ..deleteFails = false;
+        await _send(tester, 'son su kaydını sil');
+        noDenial();
+        await _approve(tester, 'Sil');
+        expect(find.text('Silindi.'), findsOneWidget);
+        expect(await w.empty, isTrue);
+        expect(i.rows, isEmpty);
+        noDenial();
+      });
+    }
+
+    testWidgets('yarıda hesap değişti: yeni hesap ne kartı ne yanlış sözü '
+        'görür', (tester) async {
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      final (w, i) = await card(tester);
+      w.onDelete = () => ScopeService.setCurrentUserId('acct-b');
+      await _approve(tester, 'Sil');
+      expect(i.rows, hasLength(1), reason: 'eski hesabın niyeti durur');
+      expect(w.health, isEmpty);
+      expect(find.text('Sil'), findsNothing);
+      expect(find.textContaining(unfinished), findsNothing);
+      noDenial();
     });
   });
 

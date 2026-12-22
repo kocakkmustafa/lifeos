@@ -15,6 +15,7 @@
 // Önce TÜM engeller denetlenir; engel varsa hiçbir depoya dokunulmaz.
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -68,8 +69,24 @@ enum CaptureEraseOutcome {
   blocked,
 
   /// İlk yazmadan SONRA hesap değişti: kalan adımlar yazılmadı (yeni hesabın
-  /// verisine dokunulmadı), eski hesapta silme yarım kalmış olabilir.
+  /// verisine dokunulmadı). Eski hesapta kalan adımların kalıcı niyeti durur
+  /// ([CaptureEraseIntents]); açılışta ya da hesaba dönüşte tamamlanır
+  /// ([CaptureRecordEraser.recover]).
   interrupted,
+}
+
+/// [CaptureRecordEraser.recover] sonucu (içeriksiz).
+final class CaptureEraseRecoveryReport {
+  const CaptureEraseRecoveryReport({this.completed = 0, this.left = const []});
+  final int completed;
+
+  /// Tamamlanamayan her niyetin hata türü adı; niyetler yerinde durur.
+  final List<String> left;
+}
+
+/// Niyet güvenle tamamlanamıyor: tahmin yürütülmez, niyet yerinde kalır.
+class _CannotComplete implements Exception {
+  const _CannotComplete();
 }
 
 /// Erase başında yakalanan nesil, ilk yazmadan sonra değişti.
@@ -86,12 +103,19 @@ class _BlockedByScope implements Exception {
 /// karşılaştırır. Denetim ile depo çağrısı aynı eşzamanlı adımdadır (arada
 /// await yok). Okumalar denetlenmez.
 class _GuardedStores implements CaptureEraseStores {
-  _GuardedStores(this._s) : gen = ScopeService.generation;
+  _GuardedStores(this._s)
+    : gen = ScopeService.generation,
+      scope = ScopeService.currentScope();
   final CaptureEraseStores _s;
   final int gen;
+  final String scope;
 
   /// En az bir yazma denendi (ilk yazmadan sonra uyuşmazlık = interrupted).
   bool wrote = false;
+
+  /// Kalıcı niyet yazıldı ya da eskisi sürdürülüyor: silme artık başlamıştır,
+  /// hata olsa da sonraki açılış kaldığı yerden devam eder.
+  bool started = false;
 
   bool get changed => ScopeService.generation != gen;
 
@@ -129,6 +153,8 @@ class _GuardedStores implements CaptureEraseStores {
 
   @override
   Future<bool> journalHas(String id) => _s.journalHas(id);
+  @override
+  Future<double?> financeAmount(String id) => _s.financeAmount(id);
   @override
   String spendingCellId(DateTime day) => _s.spendingCellId(day);
   @override
@@ -191,6 +217,10 @@ abstract interface class CaptureEraseStores {
   /// elle girilen harcama taşımaz).
   Future<bool> journalHas(String id);
 
+  /// Bu hesabın [id] finans işleminin tutarı; yumuşak silinmiş satır da okunur
+  /// (deftersiz hücrede yarım kalmış düşüm için). Bilinmiyorsa null.
+  Future<double?> financeAmount(String id);
+
   /// Harcama beyin hücresi kimliği (sahip nitelikli).
   String spendingCellId(DateTime day);
   Future<Cell?> brainCell(String id);
@@ -209,9 +239,55 @@ abstract interface class CaptureEraseStores {
 
 enum _Sel { none, deleted, blocked }
 
+/// Bir silmenin kalıcı niyetinin ömrü. Yalnız [begin] fırlatır; ilerleme ve
+/// kaldırma hatası silmeyi düşürmez (niyet kalır, adımlar tekrarlanabilir).
+class _Track {
+  _Track(this._store, [this._key]);
+  final CaptureEraseIntents? _store;
+  String? _key;
+
+  Future<void> begin(String scope, CaptureEraseIntent intent) async {
+    if (_key != null) return;
+    _key = await _store?.begin(scope, intent);
+  }
+
+  /// [scope]'ta silmesi bitmemiş ana kayıtlar.
+  Future<Set<String>> held(String scope) async {
+    final s = _store;
+    if (s == null) return const {};
+    return {
+      for (final k in await s.pending(scope)) ?(await s.read(k))?.entryId,
+    };
+  }
+
+  Future<void> step(int n) => _quiet((s, k) => s.advance(k, n));
+  Future<void> done() => _quiet((s, k) => s.clear(k));
+
+  Future<void> _quiet(
+    Future<void> Function(CaptureEraseIntents store, String key) run,
+  ) async {
+    final s = _store;
+    final k = _key;
+    if (s == null || k == null) return;
+    try {
+      await run(s, k);
+    } catch (_) {
+      // Niyet kalır; sonraki deneme aynı adımları zararsızca yineler.
+    }
+  }
+}
+
 class CaptureRecordEraser {
-  const CaptureRecordEraser(this._s);
+  const CaptureRecordEraser(this._s, {this._intents});
   final CaptureEraseStores _s;
+
+  /// Kalıcı niyet deposu (üretimde her zaman bağlı); null = niyet yazılmaz.
+  final CaptureEraseIntents? _intents;
+
+  /// Bu süreçte kalıcı niyetten TAMAMLANMIŞ silmeler (`<kapsam>::<aday>`).
+  /// Kullanıcıya "olmadı" denip arkada biten silmenin kartına yeniden basılırsa
+  /// eş değerli başka kayıt seçilmesin. Anahtar: depo örneği.
+  static final _finished = Expando<Set<String>>();
 
   static DateTime _d(DateTime x) => DateTime(x.year, x.month, x.day);
   static String _key(DateTime d) =>
@@ -236,15 +312,18 @@ class CaptureRecordEraser {
   /// Eşleşen finans girişi. Elle girilmiş aynı tutar/not kaydı seçilmez:
   /// harcamada AD-06 günlük satırı şartı; gelirde kategorisiz giriş önce gelir,
   /// yalnız kategorili eşleşmeler varsa tek olmaları gerekir (belirsizse
-  /// [ambiguous]: dokunulmaz).
+  /// [ambiguous]: dokunulmaz). [held]: başka bir işlemin yarım kalmış
+  /// silmesindeki kayıtlar; eş değerli de olsalar o işlemindir.
   Future<({DailyFinanceEntry? entry, bool ambiguous})> _finance(
     CaptureRecordSpec spec,
-    String type,
-  ) async {
+    String type, [
+    Set<String> held = const {},
+  ]) async {
     final a = spec.amount;
     if (a == null) return (entry: null, ambiguous: false);
     final hits = <DailyFinanceEntry>[];
     for (final e in await _s.financeEntries(_d(spec.day))) {
+      if (held.contains(e.id)) continue;
       // Farklı not = başka kayıt: eşleşmez.
       if (e.type != type || !_eq(e.amount, a) || (e.note ?? '') != spec.raw) {
         continue;
@@ -390,25 +469,293 @@ class CaptureRecordEraser {
   /// YENİ-66a: gövdenin TAMAMI (ilk okuma → aday silme) hesap değişimi
   /// bariyerini tutar; nesil bariyer içinde alınır, böylece geçiş beklerken
   /// başlayan silme yeni hesapta başlar.
-  Future<CaptureEraseOutcome> erase(CaptureRecordSpec spec) =>
-      AccountSwitchBarrier.hold(() async {
-        final g = _GuardedStores(_s);
-        try {
-          return await CaptureRecordEraser(g)._erase(spec, g);
-        } on _Interrupted {
-          return CaptureEraseOutcome.interrupted;
-        } on _BlockedByScope {
-          return CaptureEraseOutcome.blocked;
-        }
+  ///
+  /// Hata yükselir. Silme o sırada BAŞLAMIŞSA önce [onUnfinished] çağrılır:
+  /// çağıran "hiçbir şey silinmedi" diyemez. Çağrılmadıysa hiçbir şeye
+  /// dokunulmamıştır.
+  Future<CaptureEraseOutcome> erase(
+    CaptureRecordSpec spec, {
+    void Function()? onUnfinished,
+  }) => AccountSwitchBarrier.hold(() async {
+    final g = _GuardedStores(_s);
+    final t = _Track(_intents);
+    try {
+      final resumed = await _resumeSame(spec, g);
+      if (resumed != null) return resumed;
+      final out = await CaptureRecordEraser(g)._erase(spec, g, t);
+      await t.done();
+      return out;
+    } on _Interrupted {
+      return CaptureEraseOutcome.interrupted; // niyet yerinde kalır
+    } on _BlockedByScope {
+      await t.done(); // hiçbir şeye dokunulmadı
+      return CaptureEraseOutcome.blocked;
+    } catch (_) {
+      if (g.started || g.wrote) onUnfinished?.call();
+      rethrow;
+    }
+  });
+
+  /// AYNI işlemin yarım kalmış niyeti varsa yeniden kayıt SEÇMEZ, onu
+  /// tamamlar: seçim değere göredir ve başlanan kayıt gizli ya da silinmiş
+  /// olduğundan eş değerli ikinci kayıt seçilirdi. İşlem kimliği: tür, gün ve
+  /// aday (tahlilde kayıt kimliği). null: yarım iş yok, olağan silme koşar.
+  Future<CaptureEraseOutcome?> _resumeSame(
+    CaptureRecordSpec spec,
+    _GuardedStores g,
+  ) async {
+    final intents = _intents;
+    if (intents == null || !_ownedNow(spec)) return null;
+    final cand = spec.ownerRef.isEmpty ? null : spec.candidateId;
+    final day = _key(_d(spec.day));
+    for (final key in await intents.pending(g.scope)) {
+      final x = await intents.read(key);
+      if (x == null ||
+          x.kind != spec.kind.name ||
+          x.day != day ||
+          x.candidateId != cand ||
+          (spec.kind == EraseKind.lab && x.entryId != spec.labId)) {
+        continue;
+      }
+      await _finish(intents, key, x, g);
+      return x.entryId == null && spec.kind != EraseKind.mood
+          ? CaptureEraseOutcome.notFound
+          : CaptureEraseOutcome.erased;
+    }
+    return cand != null &&
+            (_finished[_s]?.contains('${g.scope}::$cand') ?? false)
+        ? CaptureEraseOutcome.erased
+        : null;
+  }
+
+  Future<void> _finish(
+    CaptureEraseIntents intents,
+    String key,
+    CaptureEraseIntent x,
+    _GuardedStores g,
+  ) async {
+    g.started = true;
+    await CaptureRecordEraser(g)._resume(x, g, _Track(intents, key));
+    final cand = x.candidateId;
+    if (cand != null) {
+      (_finished[_s] ??= <String>{}).add('${g.scope}::$cand');
+    }
+    await intents.clear(key);
+  }
+
+  static bool _ownedNow(CaptureRecordSpec spec) =>
+      spec.ownerRef.isEmpty ||
+      spec.ownerRef == FinanceOwnerRefs.forScope(ScopeService.currentScope());
+
+  /// YENİ-66c: geçerli hesabın yarım kalmış silmelerini TAMAMLAR (geri almaz:
+  /// kullanıcı silmeyi onayladı ve silinen içerik hiçbir yerde tutulmaz).
+  /// Kimlikle çalışır, tekrarlanabilir; yarıda kesilirse niyet yine kalır.
+  /// Okunamayan niyet ve güvenle bitirilemeyen iş yerinde bırakılır. Başka
+  /// hesabın niyetine bakılmaz: o hesabın satırlarını ancak o hesap okur,
+  /// niyeti de o etkin olunca koşar. Asla fırlatmaz.
+  Future<CaptureEraseRecoveryReport> recover() async {
+    final intents = _intents;
+    if (intents == null) return const CaptureEraseRecoveryReport();
+    final scope = ScopeService.currentScope();
+    final List<String> keys;
+    try {
+      keys = await intents.pending(scope);
+    } catch (e) {
+      return CaptureEraseRecoveryReport(left: ['${e.runtimeType}']);
+    }
+    var completed = 0;
+    final left = <String>[];
+    for (final key in keys) {
+      try {
+        await AccountSwitchBarrier.hold(() async {
+          final g = _GuardedStores(_s);
+          if (g.scope != scope) throw const _BlockedByScope();
+          final intent = await intents.read(key);
+          if (intent == null) throw const _CannotComplete();
+          await _finish(intents, key, intent, g);
+        });
+        completed++;
+      } catch (e) {
+        left.add('${e.runtimeType}'); // yalnız tür adı: içerik yok
+      }
+    }
+    return CaptureEraseRecoveryReport(completed: completed, left: left);
+  }
+
+  /// Sıra: önce ANA KAYIT (yarım satır listede görünmesin), sonra türev hücre,
+  /// sonra aday. Adımlar birbirinden bağımsız denenir: biri düşerse öbürleri
+  /// yine koşar, ilk hata en sonda yükselir (niyet kalır).
+  Future<void> _resume(CaptureEraseIntent x, _GuardedStores g, _Track t) async {
+    final kind = EraseKind.values.asNameMap()[x.kind];
+    final day = DateTime.tryParse(x.day);
+    final id = x.entryId;
+    if (kind == null || day == null) throw const _CannotComplete();
+    if (id == null &&
+        (kind == EraseKind.expense ||
+            kind == EraseKind.income ||
+            kind == EraseKind.lab)) {
+      throw const _CannotComplete();
+    }
+
+    Object? error;
+    StackTrace? stack;
+    Future<void> attempt(Future<void> Function() step) async {
+      try {
+        await step();
+      } on _Interrupted {
+        rethrow;
+      } on _BlockedByScope {
+        rethrow;
+      } catch (e, s) {
+        error ??= e;
+        stack ??= s;
+      }
+    }
+
+    // İlerlemeye bakılmaksızın kimlikle yeniden silinir (zararsız): satır güç
+    // kesintisinde geri gelmiş olabilir.
+    Future<void> primary(Future<void> Function(String id) delete) async {
+      if (id == null) return;
+      await attempt(() async {
+        await delete(id);
+        await RecordErasureHook.erased(id);
+        await t.step(1);
       });
+    }
+
+    // Kilit sırası silmedekiyle aynı: kayıt kilidi → hücre kilidi.
+    await RecordErasureHook.guard<void>(
+      [if (kind == EraseKind.mood) 'mood:${x.day}' else ?id],
+      () async {
+        switch (kind) {
+          case EraseKind.water:
+          case EraseKind.sleep:
+            await primary((id) => _s.deleteHealthEntry(id, day));
+          case EraseKind.expense:
+            await primary((id) => _s.deleteFinanceEntry(id, day));
+            if (x.step < 2) await attempt(() => _resumeSpending(x, day, id!));
+          case EraseKind.income:
+            await primary((id) => _s.deleteFinanceEntry(id, day));
+          case EraseKind.mood:
+            if (x.step < 1) await attempt(() => _resumeMood(x));
+          case EraseKind.lab:
+            await primary(_s.deleteBloodworkEntry);
+        }
+      },
+    );
+    if (kind == EraseKind.water) await attempt(() => _recomputeWater(day));
+    if (kind == EraseKind.sleep) await attempt(() => _recomputeSleep(day));
+    final cand = x.candidateId;
+    if (cand != null) {
+      await attempt(
+        () => _s.removeCandidate(cand, FinanceOwnerRefs.forScope(g.scope)),
+      );
+    }
+    if (error != null) Error.throwWithStackTrace(error!, stack!);
+  }
+
+  /// Defterli hücrede katkı kimlikle düşer. Deftersiz hücrede düşüm yapıldıysa
+  /// işareti hücrededir ([_settledKey]). Hücre o zamandan beri başka bir
+  /// yazımla değiştiyse işaret kaybolur: karar [_settleRewritten]'dadır.
+  Future<void> _resumeSpending(CaptureEraseIntent x, DateTime day, String id) {
+    final cellId = _s.spendingCellId(day);
+    if (x.ledger) return _removeSpending(day, id, null);
+    return _cellLocked(cellId, () async {
+      final c = await _s.brainCell(cellId);
+      if (c == null || x.cellRev == null || _settled(c).contains(id)) return;
+      final amount = await _s.financeAmount(id);
+      if (amount == null) throw const _CannotComplete();
+      if (_rev(c) != x.cellRev) return _settleRewritten(c, day, id, amount);
+      await _subtractAdditive(cellId, amount, id);
+    });
+  }
+
+  /// Yeniden yazılmış hücre. Defter dışı pay (defter yoksa toplamın tamamı)
+  /// KALAN girişlerin toplamıyla sınanır: eşitse düşüm zaten yapılmış; tam
+  /// silinen tutar kadar fazlaysa düşülür. Başka her fark bilinmeyen bir
+  /// kaynaktır: tahmin yürütülmez, niyet kalır. Hücre kilidi içinde çağrılır.
+  Future<void> _settleRewritten(
+    Cell c,
+    DateTime day,
+    String id,
+    double amount,
+  ) async {
+    final ledger = c.data['contributions'];
+    final base = ledger is Map
+        ? (c.data['base'] as num?)?.toDouble() ?? 0
+        : _val(c);
+    var left = 0.0;
+    var decoy = false; // fazlalık silinen kayıttan değil bundan da olabilir
+    for (final e in await _s.financeEntries(day)) {
+      if (e.type != 'expense' || e.id == id) continue;
+      if (ledger is Map && ledger.containsKey(e.id)) continue;
+      if (await _s.journalHas(e.id)) {
+        left += e.amount;
+      } else if (_eq(e.amount, amount)) {
+        decoy = true;
+      }
+    }
+    if (_eq(base, left)) return;
+    if (decoy) throw const _CannotComplete();
+    if (!_eq(base, left + amount)) throw const _CannotComplete();
+    final value = _val(c) - amount;
+    if (value <= 1e-6) return _s.removeBrainCell(c.id);
+    await _s.putBrainCell(
+      c.copyWith(
+        data: {...c.data, 'value': value, if (ledger is Map) 'base': left},
+      ),
+    );
+  }
+
+  /// Yalnız silinen beyan gider ve yerine geçtiği eski ruh hâli geri gelir.
+  /// Sonradan yazılmış ruh hâli yeni bir beyandır: kalır, altındaki silinen
+  /// beyanın izi çıkar. Kullanıcının notunu taşıyan hücre de kalır.
+  Future<void> _resumeMood(CaptureEraseIntent x) async {
+    final c = await _s.brainCell('mood:${x.day}');
+    if (c == null) return;
+    final undo = undoMood(
+      c,
+      (m) => m.data['source'] == _qc && _rev(m) == x.cellRev,
+    );
+    if (undo.state == MoodUndo.done) await _putOrRemoveMood(c.id, undo.cell);
+  }
+
+  /// Kayıt kilidi (erase:mood:<gün>) çağıranda tutuluyor: guard'lı
+  /// removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
+  Future<void> _putOrRemoveMood(String id, Cell? restored) => restored == null
+      ? _s.removeBrainCellLocked(id)
+      : _s.putBrainCell(restored);
 
   Future<CaptureEraseOutcome> _erase(
     CaptureRecordSpec spec,
     _GuardedStores g,
+    _Track t,
   ) async {
     final day = _d(spec.day);
     final a = spec.amount ?? 0;
     var found = true;
+    final cand = spec.ownerRef.isEmpty ? null : spec.candidateId;
+    // YENİ-66c: niyet, seçimden sonra ve İLK yazmadan önce kalıcı olur.
+    // Yazılamazsa fırlatır: henüz hiçbir şey silinmemiştir.
+    Future<void> begin({
+      String? entryId,
+      int? cellRev,
+      bool ledger = false,
+    }) async {
+      await t.begin(
+        g.scope,
+        CaptureEraseIntent(
+          kind: spec.kind.name,
+          day: _key(day),
+          entryId: entryId,
+          candidateId: cand,
+          cellRev: cellRev,
+          ledger: ledger,
+        ),
+      );
+      g.started = true;
+    }
+
     // Kayıt kilidi beklenirken hesap değişirse silme çağrıları YENİ hesabın
     // kapsamını çözer; bu yüzden nesil her guard gövdesinde yeniden denetlenir
     // ve değişmişse silme + sonraki adımlar atlanır (bool: silindi mi).
@@ -463,16 +810,16 @@ class CaptureRecordEraser {
       () => _health(spec, tracker, value),
       (e) => e.id,
       (e) async {
+        await begin(entryId: e.id);
         await _s.deleteHealthEntry(e.id, day);
         await RecordErasureHook.erased(e.id);
+        await t.step(1);
       },
     );
 
     // Hesap A'nın kartı ekranda kalıp B aktifken "sil" basılırsa B'nin aynı
     // gün/değer kaydı silinmesin: sahip güncel hesapla eşleşmiyorsa blocked.
-    if (spec.ownerRef.isNotEmpty &&
-        spec.ownerRef !=
-            FinanceOwnerRefs.forScope(ScopeService.currentScope())) {
+    if (!_ownedNow(spec)) {
       return CaptureEraseOutcome.blocked;
     }
 
@@ -483,19 +830,25 @@ class CaptureRecordEraser {
         final r = await eraseHealth(TrackerTypes.hydrationMl, a);
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         if (g.wrote && g.changed) throw const _Interrupted();
+        // Kayıt yoksa da iki yazma olabilir (türev + yetim aday).
+        if (r == _Sel.none && cand != null) await begin();
         await _recomputeWater(day);
+        await t.step(2);
         found = r == _Sel.deleted;
       case EraseKind.sleep:
         final r = await eraseHealth(TrackerTypes.sleepTstMin, a * 60);
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
         if (g.wrote && g.changed) throw const _Interrupted();
+        if (r == _Sel.none && cand != null) await begin();
         await _recomputeSleep(day);
+        await t.step(2);
         found = r == _Sel.deleted;
       case EraseKind.expense:
         // Kayıt yoksa katkıya dokunulmaz (tutar eşleşmesiyle katkı silinmez;
         // katkı kimliğe bağlıdır, kayıt silinmeden önce düşülür).
         final r = await eraseSelected<DailyFinanceEntry>(
-          () async => (await _finance(spec, 'expense')).entry,
+          () async =>
+              (await _finance(spec, 'expense', await t.held(g.scope))).entry,
           (f) => f.id,
           (f) async {
             // Katkı defteri finans KİMLİĞİYLE tutulur: katkı düşümü kimlikle
@@ -518,15 +871,25 @@ class CaptureRecordEraser {
             // çağrılır (düşüm çökse de kanca atlanmaz).
             // Hedef gövdede yeniden bulunur (eraseSelected): başka silme girişi
             // çoktan götürdüyse düşüm yapılmaz.
-            if (await _hasLedger(day)) {
+            // YENİ-66c: izlenen yol ve hücrenin sürümü niyete yazılır.
+            final c = await _s.brainCell(_s.spendingCellId(day));
+            final ledger = c != null && c.data['contributions'] is Map;
+            await begin(
+              entryId: f.id,
+              cellRev: c == null ? null : _rev(c),
+              ledger: ledger,
+            );
+            if (ledger) {
               await _removeSpending(day, f.id, f.amount);
               await _s.deleteFinanceEntry(f.id, day);
               await RecordErasureHook.erased(f.id);
             } else {
               await _s.deleteFinanceEntry(f.id, day);
               await RecordErasureHook.erased(f.id);
+              await t.step(1);
               await _removeSpending(day, f.id, f.amount);
             }
+            await t.step(2);
           },
         );
         if (r == _Sel.blocked) return CaptureEraseOutcome.blocked;
@@ -535,14 +898,16 @@ class CaptureRecordEraser {
         var ambiguous = false;
         final r = await eraseSelected<DailyFinanceEntry>(
           () async {
-            final x = await _finance(spec, 'income');
+            final x = await _finance(spec, 'income', await t.held(g.scope));
             ambiguous = x.ambiguous;
             return x.entry;
           },
           (f) => f.id,
           (f) async {
+            await begin(entryId: f.id);
             await _s.deleteFinanceEntry(f.id, day);
             await RecordErasureHook.erased(f.id);
+            await t.step(2);
           },
         );
         if (r == _Sel.blocked || ambiguous) return CaptureEraseOutcome.blocked;
@@ -560,24 +925,23 @@ class CaptureRecordEraser {
           }
           // mood_checkin ile yazılmış kullanıcı check-in'i bizim kaydımız
           // değil. Yerine geçtiği eski ruh hâli varsa o geri gelir.
-          final undo = undoMood(
-            c,
-            (x) => x.data['source'] == _qc && _eq(_val(x), a),
-          );
+          int? rev;
+          final undo = undoMood(c, (x) {
+            final ours = x.data['source'] == _qc && _eq(_val(x), a);
+            if (ours) rev = _rev(x);
+            return ours;
+          });
           if (undo.state != MoodUndo.done) {
             found = false;
             // Kullanıcının notu/şükrü/faktörü de giderdi: dokunma.
             userData = undo.state == MoodUndo.userText;
             return;
           }
-          final restored = undo.cell;
-          if (restored != null) {
-            await _s.putBrainCell(restored);
-            return;
-          }
-          // Kayıt kilidi (erase:mood:<gün>) bu gövdede tutuluyor: guard'lı
-          // removeBrainCell aynı anahtarı yeniden isteyip kilitlenirdi.
-          await _s.removeBrainCellLocked(c.id);
+          // Niyet SİLİNEN beyanın sürümünü taşır, günün üstteki hücresininkini
+          // değil: tamamlama yalnız onu çıkarır, geri gelen eskisini değil.
+          await begin(cellRev: rev);
+          await _putOrRemoveMood(mid, undo.cell);
+          await t.step(2);
         })) {
           return CaptureEraseOutcome.blocked;
         }
@@ -588,6 +952,7 @@ class CaptureRecordEraser {
           () async => lid != null && await _s.bloodworkExists(lid) ? lid : null,
           (x) => x,
           (x) async {
+            await begin(entryId: x);
             await _s.deleteBloodworkEntry(x);
             await RecordErasureHook.erased(x);
           },
@@ -602,25 +967,45 @@ class CaptureRecordEraser {
   /// Toplanan gün hücresinden [amount] düşer; kalan 0 ise hücre silinir.
   /// YALNIZ hücre kilidi içinden çağrılır ([_removeSpending]); kendisi kilit
   /// almaz (kilit yeniden girişli değil).
-  Future<void> _subtractAdditive(String id, double amount) async {
+  /// Düşümün işareti ([_settledKey]) aynı yazımda konur: yarıda kesilen silme
+  /// tamamlanırken ikinci kez düşülmez.
+  Future<void> _subtractAdditive(
+    String id,
+    double amount,
+    String entryId,
+  ) async {
     final c = await _s.brainCell(id);
     if (c == null) return;
     final left = _val(c) - amount;
     if (left <= 1e-6) {
       await _s.removeBrainCell(id);
     } else {
-      await _s.putBrainCell(c.copyWith(data: {...c.data, 'value': left}));
+      await _s.putBrainCell(
+        c.copyWith(
+          data: {
+            ...c.data,
+            'value': left,
+            _settledKey: [..._settled(c), entryId],
+          },
+        ),
+      );
     }
   }
 
-  /// Harcama hücresi finans kimliğiyle katkı defteri taşıyor mu.
-  Future<bool> _hasLedger(DateTime day) async {
-    final c = await _s.brainCell(_s.spendingCellId(day));
-    return c != null && c.data['contributions'] is Map;
-  }
+  /// Deftersiz hücrede tutarı düşülmüş (silinmiş) finans kimlikleri.
+  static const _settledKey = 'settledErasures';
+  static List<String> _settled(Cell c) => [
+    if (c.data[_settledKey] case final List<Object?> ids)
+      for (final id in ids) '$id',
+  ];
 
-  /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa tutar.
-  Future<void> _removeSpending(DateTime day, String entryId, double amount) {
+  /// Hücrenin sürümü: her yeni beyan `recordedAt`i yeniler, silmenin kendi
+  /// düşümü (copyWith) yenilemez.
+  static int _rev(Cell c) => c.recordedAt.millisecondsSinceEpoch;
+
+  /// AD-06: katkı defteri varsa o girdinin katkısı düşülür, yoksa [amount]
+  /// (null: deftersiz hücreye dokunulmaz).
+  Future<void> _removeSpending(DateTime day, String entryId, double? amount) {
     final id = _s.spendingCellId(day);
     // İki farklı harcama aynı gün hücresini paylaşır: oku-değiştir-yaz hücre
     // kilidi altında (kayıt kilidi → hücre kilidi sırası).
@@ -629,7 +1014,7 @@ class CaptureRecordEraser {
       if (c == null) return;
       final raw = c.data['contributions'];
       if (raw is! Map) {
-        await _subtractAdditive(id, amount);
+        if (amount != null) await _subtractAdditive(id, amount, entryId);
         return;
       }
       if (!raw.containsKey(entryId)) return;
