@@ -2,38 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// Eski düz yedeklere erişim: testte sahteyle değiştirilir.
-abstract interface class LegacyBackupGateway {
-  Future<LegacyBackupSummary> scan();
-  Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent);
-}
-
-class RealLegacyBackupGateway implements LegacyBackupGateway {
-  const RealLegacyBackupGateway();
-
-  @override
-  Future<LegacyBackupSummary> scan() async {
-    final summary = await LegacyBackupCleanup.scan();
-    // Kullanıcı karar verene dek dosyalar cihaz yedeğine girmesin (silmez).
-    if (!summary.isEmpty) await LegacyBackupCleanup.keepOutOfDeviceBackup();
-    return summary;
-  }
-
-  @override
-  Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) =>
-      LegacyBackupCleanup.deleteWithConsent(consent);
-}
-
-final legacyBackupGatewayProvider = Provider<LegacyBackupGateway>(
-  (ref) => const RealLegacyBackupGateway(),
-);
+export 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart'
+    show
+        LegacyBackupGateway,
+        RealLegacyBackupGateway,
+        legacyBackupGatewayProvider;
 
 /// Eski düz yedek dosyaları varsa kullanıcıya sorar. Onaysız hiçbir şey
 /// silinmez: "Sil" ayrıca bir onay penceresine götürür, "Şimdilik kalsın"
-/// yalnız kartı gizler.
+/// kartı gizler ve açılış bildirimini bu hesap için bir süre susturur
+/// ([LegacyBackupKeep]). Dosyaların kimin olduğu bilinemez; metin bunu söyler.
 class LegacyBackupCard extends ConsumerStatefulWidget {
   const LegacyBackupCard({super.key});
 
@@ -67,7 +49,9 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.xferLegacyConfirmTitle),
-        content: Text(l10n.xferLegacyConfirmBody),
+        content: Text(
+          '${l10n.xferLegacyConfirmBody}\n\n${l10n.xferLegacyShared}',
+        ),
         actions: [
           TextButton(
             key: const ValueKey('legacy-confirm-cancel'),
@@ -89,6 +73,7 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
           .read(legacyBackupGatewayProvider)
           .deleteWithConsent(const LegacyBackupDeletionConsent.userConfirmed());
       if (!mounted) return;
+      ref.invalidate(legacyBackupNoticeProvider);
       setState(() {
         _summary = LegacyBackupSummary.none;
         _busy = false;
@@ -97,7 +82,13 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
         context,
       ).showSnackBar(SnackBar(content: Text(l10n.xferLegacyDeleted)));
     } catch (_) {
-      if (mounted) setState(() => _busy = false);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.xferLegacyDeleteFailed)));
+      // Bir kısmı silinmiş olabilir: kart kalan sayıyı göstersin.
+      await _load();
     }
   }
 
@@ -121,6 +112,8 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
             const SizedBox(height: 6),
             Text(l10n.xferLegacyBody(_summary.fileCount)),
             const SizedBox(height: 6),
+            Text(l10n.xferLegacyShared),
+            const SizedBox(height: 6),
             Text(
               l10n.xferLegacyHint(l10n.xferFeatureName),
               style: TextStyle(color: palette.inkTertiary),
@@ -138,7 +131,10 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
                   key: const ValueKey('legacy-keep'),
                   onPressed: _busy
                       ? null
-                      : () => setState(() => _dismissed = true),
+                      : () {
+                          setState(() => _dismissed = true);
+                          keepLegacyBackups(ref);
+                        },
                   child: Text(l10n.xferLegacyKeep),
                 ),
               ],

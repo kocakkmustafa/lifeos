@@ -1,0 +1,297 @@
+// L2-026 · Eski açık yedekler kullanıcıya bildirilir: yedekleme ekranını hiç
+// açmasa da, başka bir hesap silindikten sonra da. Karar kalan kişinindir;
+// bildirim kendiliğinden hiçbir şeyi silmez.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/shell/app_shell.dart';
+import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/features/transfer/presentation/legacy_backup_card.dart';
+import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/app_theme.dart';
+
+/// Gerçek tarama ve silme, sahte belge klasöründe.
+class _Folder implements LegacyBackupGateway {
+  _Folder(this.documents);
+  final Directory documents;
+
+  @override
+  Future<LegacyBackupSummary> scan() =>
+      LegacyBackupCleanup.scan(documentsDir: documents);
+
+  @override
+  Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) =>
+      LegacyBackupCleanup.deleteWithConsent(consent, documentsDir: documents);
+}
+
+/// Bekletmeyen sahte (ekran testleri).
+class _Fake implements LegacyBackupGateway {
+  _Fake({this.failDelete = false});
+  int count = 3;
+  final bool failDelete;
+
+  @override
+  Future<LegacyBackupSummary> scan() async =>
+      LegacyBackupSummary(fileCount: count, bytes: 10);
+
+  @override
+  Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) async {
+    if (failDelete) {
+      count = 1; // bir kısmı silindi
+      throw const FileSystemException('synthetic');
+    }
+    count = 0;
+  }
+}
+
+class _Withdrawal extends PendingWithdrawalNoticeNotifier {
+  @override
+  PendingWithdrawalNotice build() => PendingWithdrawalNotice.permissionsClosed;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('kime, ne zaman bildirilir', () {
+    late Directory root;
+    late File backup;
+    late ProviderContainer container;
+
+    Future<int> reported() async =>
+        (await container.read(legacyBackupNoticeProvider.future)).fileCount;
+
+    Future<void> keep([Duration ago = Duration.zero]) async {
+      await LegacyBackupKeep.record(DateTime.now().subtract(ago));
+      container.invalidate(legacyBackupNoticeProvider);
+    }
+
+    setUp(() async {
+      BackupLifecycle.debugResetForTesting();
+      root = Directory.systemTemp.createTempSync('lifeos_l2_026_');
+      final documents = Directory('${root.path}/documents');
+      backup = File(
+        '${documents.path}/lifeos_backups/export_a/'
+        'lifeos_backup_20261101_101010.json',
+      )..createSync(recursive: true);
+      backup.writeAsStringSync('{"data":{}}');
+      final support = Directory('${root.path}/support')..createSync();
+      await HiveService.initForTesting(
+        support.path,
+        cipher: HiveAesCipher(List.generate(32, (i) => 200 - i)),
+      );
+      for (final scope in ['hesap-a', 'hesap-b']) {
+        ScopeService.setCurrentUserId(scope);
+        await HiveService.updateScopedMeta({'locale': 'tr'});
+      }
+      container = ProviderContainer(
+        overrides: [
+          legacyBackupGatewayProvider.overrideWithValue(_Folder(documents)),
+        ],
+      )..listen(legacyBackupNoticeProvider, (_, _) {});
+    });
+
+    tearDown(() async {
+      container.dispose();
+      ScopeService.setCurrentUserId(null);
+      await Hive.close();
+      root.deleteSync(recursive: true);
+    });
+
+    test('bulunan dosya bildirilir, dosyaya dokunulmaz', () async {
+      expect(await reported(), 1);
+      expect(backup.readAsStringSync(), '{"data":{}}');
+    });
+
+    test('"kalsın" yalnız kararı veren hesabı susturur', () async {
+      await keep();
+      expect(await reported(), 0);
+      ScopeService.setCurrentUserId('hesap-a');
+      expect(await reported(), 1);
+      ScopeService.setCurrentUserId(null);
+      expect(await reported(), 1);
+      ScopeService.setCurrentUserId('hesap-b');
+      expect(await reported(), 0);
+      expect(backup.existsSync(), isTrue);
+    });
+
+    test('hesap silindi, dosyalar kaldı: "kalsın" demiş olan kalan kişiye '
+        'yeniden sorulur', () async {
+      await keep();
+      expect(await reported(), 0);
+      await BackupLifecycle.wipe(() => HiveService.clearScopeData('hesap-a'));
+      expect(await reported(), 1);
+      expect(backup.existsSync(), isTrue);
+      // Yeni karar yeni durumla geçerlidir.
+      await keep();
+      expect(await reported(), 0);
+    });
+
+    test('ilk kaydını bu kararla açan misafir de sonraki silmede yeniden '
+        'sorulur', () async {
+      ScopeService.setCurrentUserId(null);
+      await keep();
+      expect(await reported(), 0);
+      await BackupLifecycle.wipe(() => HiveService.clearScopeData('hesap-a'));
+      expect(await reported(), 1);
+    });
+
+    test('karar süresi dolunca ya da saat geri alınınca yeniden '
+        'sorulur', () async {
+      await keep(LegacyBackupKeep.period - const Duration(minutes: 1));
+      expect(await reported(), 0);
+      await keep(LegacyBackupKeep.period + const Duration(minutes: 1));
+      expect(await reported(), 1);
+      await keep(const Duration(days: -2));
+      expect(await reported(), 1);
+    });
+
+    test('silme sürerken bildirim yok, bitince yeniden bakılır', () async {
+      expect(await reported(), 1);
+      await BackupLifecycle.wipe(() async {
+        expect(await reported(), 0);
+        backup.parent.parent.deleteSync(recursive: true);
+      });
+      expect(await reported(), 0);
+    });
+  });
+
+  group('kabuk afişi', () {
+    const banner = ValueKey('legacy-backup-banner');
+
+    Widget app({
+      required _Fake gateway,
+      String at = '/today',
+      bool withdrawal = false,
+    }) => ProviderScope(
+      overrides: [
+        legacyBackupGatewayProvider.overrideWithValue(gateway),
+        if (withdrawal)
+          pendingWithdrawalNoticeProvider.overrideWith(_Withdrawal.new),
+      ],
+      child: MaterialApp.router(
+        routerConfig: GoRouter(
+          initialLocation: at,
+          routes: [
+            ShellRoute(
+              builder: (_, state, child) =>
+                  AppShell(location: state.uri.path, child: child),
+              routes: [
+                GoRoute(
+                  path: '/today',
+                  builder: (_, _) => const Scaffold(body: Text('BUGUN')),
+                ),
+                GoRoute(
+                  path: '/settings/backup',
+                  builder: (_, _) => const Scaffold(body: LegacyBackupCard()),
+                ),
+              ],
+            ),
+          ],
+        ),
+        theme: buildAppTheme(),
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+
+    testWidgets('dosya varsa her ekranda görünür, içeriği iter; dosya yoksa '
+        'yoktur', (t) async {
+      final gateway = _Fake();
+      await t.pumpWidget(app(gateway: gateway));
+      await t.pumpAndSettle();
+      expect(find.byKey(banner), findsOneWidget);
+      expect(
+        t.getRect(find.byKey(banner)).bottom,
+        lessThanOrEqualTo(t.getRect(find.text('BUGUN')).top + 1),
+      );
+      await t.pumpWidget(const SizedBox());
+      gateway.count = 0;
+      await t.pumpWidget(app(gateway: gateway));
+      await t.pumpAndSettle();
+      expect(find.byKey(banner), findsNothing);
+    });
+
+    testWidgets('"Göz at" kararın verildiği ekrana götürür; orada afiş yok, '
+        'kart başkasının kaydı olabileceğini söyler', (t) async {
+      await t.pumpWidget(app(gateway: _Fake()));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
+      await t.pumpAndSettle();
+      expect(find.byKey(banner), findsNothing);
+      expect(find.byKey(const ValueKey('legacy-backup-card')), findsOneWidget);
+      expect(find.textContaining('başka kişilerin'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('legacy-delete')));
+      await t.pumpAndSettle();
+      // Onay penceresi de söyler.
+      expect(find.textContaining('başka kişilerin'), findsNWidgets(2));
+    });
+
+    testWidgets('silinince afiş de gider', (t) async {
+      await t.pumpWidget(app(gateway: _Fake()));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('legacy-delete')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('legacy-confirm-delete')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('legacy-backup-card')), findsNothing);
+      GoRouter.of(t.element(find.byType(Scaffold).first)).go('/today');
+      await t.pumpAndSettle();
+      expect(find.text('BUGUN'), findsOneWidget);
+      expect(find.byKey(banner), findsNothing);
+    });
+
+    testWidgets('silinemezse söylenir ve kart kalan sayıyı gösterir', (
+      t,
+    ) async {
+      await t.pumpWidget(
+        app(gateway: _Fake(failDelete: true), at: '/settings/backup'),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('legacy-delete')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('legacy-confirm-delete')));
+      await t.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        t.element(find.byType(LegacyBackupCard)),
+      )!;
+      expect(find.text(l10n.xferLegacyDeleteFailed), findsOneWidget);
+      expect(find.text(l10n.xferLegacyBody(1)), findsOneWidget);
+    });
+
+    testWidgets('izin afişi varken beklenir: aynı anda tek afiş', (t) async {
+      await t.pumpWidget(app(gateway: _Fake(), withdrawal: true));
+      await t.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('pending-withdrawal-banner')),
+        findsOneWidget,
+      );
+      expect(find.byKey(banner), findsNothing);
+    });
+
+    testWidgets('dar ekran, büyük yazı, uzun çeviri: taşma yok', (t) async {
+      t.view
+        ..physicalSize = const Size(320, 640)
+        ..devicePixelRatio = 1;
+      t.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pumpWidget(app(gateway: _Fake()));
+      await t.pumpAndSettle();
+      expect(find.byKey(banner), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  });
+}
