@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
@@ -2429,6 +2430,12 @@ class HiveService {
       box: () => Hive.box<Map>(_healthDailyEntriesBoxName),
       notify: _notifyDataChanged,
     );
+    await BloodworkEntryStore.adopt(
+      ready: _initialized,
+      readMeta: readAppMeta,
+      writeMeta: writeAppMeta,
+      notify: _notifyDataChanged,
+    );
   }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
@@ -2466,6 +2473,12 @@ class HiveService {
         deleted += await ScopeKeyMove.deleteScope(b, scope);
       });
     }
+    await progress.attempt(
+      () async => deleted += await BloodworkEntryStore.deleteScope(
+        scope,
+        () => Map<String, dynamic>.from(_metaBox.get('meta') ?? const {}),
+      ),
+    );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
       final rawScopes = meta['scopes'];

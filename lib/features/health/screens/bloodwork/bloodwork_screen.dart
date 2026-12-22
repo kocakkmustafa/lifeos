@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/app/di/repository_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog.dart';
 import 'package:lifeos/features/health/screens/bloodwork/bloodwork_catalog_copy.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -16,6 +17,7 @@ import 'package:lifeos/shared/design/tokens.dart';
 final bloodworkEntriesProvider = FutureProvider<List<Map<String, dynamic>>>((
   ref,
 ) async {
+  ref.watch(appRefreshProvider); // account change: read again
   final repo = ref.watch(healthWriteRepositoryProvider);
   return repo.getBloodworkEntries();
 });
