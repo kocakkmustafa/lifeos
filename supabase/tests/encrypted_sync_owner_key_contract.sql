@@ -83,7 +83,8 @@ BEGIN
   -- B cannot hand a row to A, and a delete without any filter stays with B.
   PERFORM pg_temp.act_as(b);
   PERFORM pg_temp.put(b, other, 'of B');
-  PERFORM pg_temp.refused(format('UPDATE public.encrypted_sync_records SET user_id = %L WHERE id = %L', a, other), '42501');
+  -- Without a filter: with one, the read rule alone would refuse it.
+  PERFORM pg_temp.refused(format('UPDATE public.encrypted_sync_records SET user_id = %L', a), '42501');
   DELETE FROM public.encrypted_sync_records;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'a delete without a filter reached % rows', n; END IF;
