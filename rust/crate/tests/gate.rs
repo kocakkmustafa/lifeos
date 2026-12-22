@@ -9,6 +9,8 @@
     clippy::disallowed_types
 )]
 
+use std::collections::BTreeSet;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -123,20 +125,157 @@ fn running_toolchain_is_the_pinned_one() {
     );
 }
 
+/// Dosyadaki `targets = [...]` listesi.
+fn targets(rel: &str) -> BTreeSet<String> {
+    between(&read(rel), "\ntargets = [", "]")
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .map(str::to_owned)
+        .collect()
+}
+
 #[test]
 fn dependency_list_covers_every_shipped_target() {
-    let list = |text: &str| {
-        between(text, "\ntargets = [", "]")
-            .split('"')
-            .skip(1)
-            .step_by(2)
-            .map(str::to_owned)
-            .collect::<std::collections::BTreeSet<_>>()
+    assert_eq!(targets("deny-shipped.toml"), targets("rust-toolchain.toml"));
+}
+
+/// `src` altındaki elle yazılmış dosyalar: (göreli yol, yorum satırları ve boşlukları atılmış metin).
+fn own_sources() -> Vec<(String, String)> {
+    let root = crate_dir().join("src");
+    let (mut dirs, mut files) = (vec![root.clone()], Vec::new());
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            let rel = path.strip_prefix(&root).unwrap().display().to_string();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if rel != "frb_generated.rs" {
+                files.push((rel, compact(&std::fs::read_to_string(&path).unwrap())));
+            }
+        }
+    }
+    assert!(files.iter().any(|(rel, _)| rel == "lib.rs"));
+    files
+}
+
+fn compact(source: &str) -> String {
+    source
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .flat_map(str::chars)
+        .filter(|c| !c.is_whitespace())
+        .collect()
+}
+
+/// Koşullu derlemede yalnız `#[cfg(test)]` ve `cfg!(debug_assertions)` izinli. Hedefe bağlı kod
+/// (`target_os = "android"`, `unix` …) ana makinede ne clippy'ye ne sembol testine görünür;
+/// `include!` ve `#[path]` da kodu bu taramanın dışına taşır.
+fn hidden_code(source: &str) -> Vec<String> {
+    let rest = source
+        .replace("#[cfg(test)]", "")
+        .replace("cfg!(debug_assertions)", "");
+    [
+        "cfg(",
+        "cfg!",
+        "cfg_attr(",
+        "cfg_select!",
+        "include!",
+        "#[path",
+    ]
+    .iter()
+    .flat_map(|needle| rest.match_indices(needle))
+    .map(|(at, _)| rest[at..].chars().take(60).collect())
+    .collect()
+}
+
+#[test]
+fn own_source_has_no_target_dependent_code() {
+    for (file, source) in own_sources() {
+        let found = hidden_code(&source);
+        assert!(found.is_empty(), "{file}: koşullu derleme {found:?}");
+    }
+    // Karşı örnekler: tarama kaçırmaz, izinliyi de yakalamaz.
+    for bad in [
+        "#[cfg(target_os = \"android\")]",
+        "#[cfg(all(test, unix))]",
+        "if cfg!(target_os = \"ios\") {}",
+        "#[cfg_attr(target_os = \"ios\", allow(dead_code))]",
+        "include!(\"gizli.txt\");",
+    ] {
+        assert!(!hidden_code(&compact(bad)).is_empty(), "{bad}");
+    }
+    assert!(hidden_code(&compact("#[cfg(test)]\nmod tests;\n// cfg(unix)")).is_empty());
+}
+
+/// Yasağı susturmaya izinli iki yer, bağlı oldukları öğeyle birlikte.
+const ALLOWED_SILENCERS: &[(&str, &str)] = &[
+    (
+        "lib.rs",
+        "#[allow(unsafe_code,clippy::unwrap_used,clippy::expect_used,clippy::indexing_slicing,clippy::panic)]modfrb_generated;",
+    ),
+    // R-00 panik denemesi; işlev kalkınca (LIFE-204) bu satır da kalkar.
+    ("api/simple.rs", "#[allow(clippy::panic)]pubfnpanic_probe()"),
+];
+
+/// `denied` içindeki bir kuralı susturan özniteliklerin listeleri.
+fn silencers(source: &str, denied: &[String]) -> Vec<String> {
+    ["allow(", "expect(", "warn("]
+        .iter()
+        .flat_map(|level| source.match_indices(level))
+        // Öznitelik: `#[allow(` ya da `#![allow(`; `.expect(` çağrısı değil.
+        .filter(|(at, _)| source[..*at].ends_with("#[") || source[..*at].ends_with("#!["))
+        .map(|(at, level)| between(&source[at..], level, ")").to_owned())
+        .filter(|list| list.split(',').any(|lint| denied.iter().any(|d| d == lint)))
+        .collect()
+}
+
+#[test]
+fn denied_lints_are_silenced_only_where_listed() {
+    let manifest = read("Cargo.toml");
+    let section = |name: &str, prefix: &str| -> Vec<String> {
+        let (_, rest) = manifest.split_once(&format!("\n[lints.{name}]\n")).unwrap();
+        rest.lines()
+            .take_while(|line| !line.starts_with('['))
+            .filter_map(|line| line.strip_suffix(" = \"deny\""))
+            .map(|lint| format!("{prefix}{lint}"))
+            .collect()
     };
-    assert_eq!(
-        list(&read("deny-shipped.toml")),
-        list(&read("rust-toolchain.toml"))
-    );
+    let mut denied = section("rust", "");
+    denied.extend(section("clippy", "clippy::"));
+    assert_eq!(denied.len(), 7, "yasak kural sayısı değişti: {denied:?}");
+    // Bu kuralları kapsayan gruplar.
+    for group in [
+        "warnings",
+        "clippy::all",
+        "clippy::style",
+        "clippy::restriction",
+    ] {
+        denied.push(group.to_owned());
+    }
+
+    for (file, mut source) in own_sources() {
+        // `tests.rs` muaf, çünkü yalnız `#[cfg(test)]` ile bağlanır; bağ burada denetlenir.
+        assert_eq!(
+            source.matches("modtests;").count(),
+            source.matches("#[cfg(test)]modtests;").count(),
+            "{file}: `mod tests;` #[cfg(test)] altında değil"
+        );
+        if file.rsplit('/').next() == Some("tests.rs") {
+            continue;
+        }
+        for (_, allowed) in ALLOWED_SILENCERS.iter().filter(|(f, _)| *f == file) {
+            assert_eq!(source.matches(allowed).count(), 1, "{file}: {allowed}");
+            source = source.replace(allowed, "");
+        }
+        let found = silencers(&source, &denied);
+        assert!(found.is_empty(), "{file}: susturulan yasak {found:?}");
+    }
+    // Karşı örnekler.
+    for bad in ["#[allow(dead_code, clippy::panic)]", "#![expect(warnings)]"] {
+        assert_eq!(silencers(&compact(bad), &denied).len(), 1, "{bad}");
+    }
+    assert!(silencers(&compact("#[allow(dead_code)] x.expect(\"a\")"), &denied).is_empty());
 }
 
 /// Çekirdek ağ açmaz, süreç başlatmaz, dosya değiştirmez (rust/README.md "Kurallar").
@@ -181,7 +320,17 @@ const FORBIDDEN: &[&str] = &[
     "rmdir",
     "unlink",
     "unlinkat",
+    "link",
+    "linkat",
+    "symlink",
+    "symlinkat",
+    "chmod",
+    "fchmod",
+    "fchmodat",
 ];
+
+/// Dizin okuma yalnız ELF'te aranır: Apple'da std'nin panik izi `opendir`'i kendisi içe aktarır.
+const FORBIDDEN_ELF: &[&str] = &["opendir", "fdopendir"];
 
 /// `nm -u` satırından yalın ad: `U connect@GLIBC_2.17` (ELF) ve `_connect$NOCANCEL` (Mach-O) → `connect`.
 fn symbol_name(line: &str, elf: bool) -> &str {
@@ -194,9 +343,14 @@ fn symbol_name(line: &str, elf: bool) -> &str {
     raw.split(['@', '$']).next().unwrap_or(raw)
 }
 
+fn is_elf(library: &Path) -> bool {
+    library.extension().is_some_and(|e| e == "so")
+}
+
 fn undefined_symbols(library: &Path) -> Vec<String> {
-    let elf = library.extension().is_some_and(|e| e == "so");
-    let out = Command::new("nm")
+    let elf = is_elf(library);
+    // Linux'taki `nm` Android ikilisini okuyamayabilir; CI, NDK'nın llvm-nm'ini NM ile verir.
+    let out = Command::new(std::env::var_os("NM").unwrap_or_else(|| "nm".into()))
         .args(if elf { &["-D", "-u"][..] } else { &["-u"][..] })
         .arg(library)
         .output()
@@ -243,16 +397,38 @@ fn build_host_library() -> PathBuf {
         .unwrap_or_else(|| panic!("cargo kitaplık yolunu bildirmedi"))
 }
 
-/// Ana makine kitaplığı her koşuda denetlenir. iOS/Android ikilileri için yolları ver:
+/// Koşan araç zincirinin ana makine üçlüsü (örn. `x86_64-unknown-linux-gnu`).
+fn host_triple() -> String {
+    let out = Command::new(std::env::var("CARGO").unwrap())
+        .arg("-vV")
+        .output()
+        .unwrap();
+    between(&String::from_utf8(out.stdout).unwrap(), "\nhost: ", "\n").to_owned()
+}
+
+/// Geçen testte de görünür: libtest yalnız `print!` ailesini tutar, doğrudan stderr yazımını tutmaz.
+fn report(line: &str) {
+    writeln!(std::io::stderr(), "semboller · {line}").unwrap();
+}
+
+/// Ana makine kitaplığı her koşuda denetlenir. iOS/Android ikilileri için cargo'nun yazdığı yolları ver
+/// (`target/<hedef>/release/...`; hedef yoldan okunur):
 /// `LIFEOS_RUST_LIBS=a.so:b.dylib cargo test --locked --test gate`.
 #[test]
 fn library_imports_no_forbidden_symbol() {
-    let host = build_host_library();
+    let mut unchecked = targets("rust-toolchain.toml");
     let extra = std::env::var_os("LIFEOS_RUST_LIBS").unwrap_or_default();
-    let libraries: Vec<PathBuf> = std::iter::once(host)
-        .chain(std::env::split_paths(&extra).filter(|p| !p.as_os_str().is_empty()))
-        .collect();
-    for library in libraries {
+    let mut libraries = vec![(host_triple(), build_host_library())];
+    for path in std::env::split_paths(&extra).filter(|p| !p.as_os_str().is_empty()) {
+        let target = path
+            .components()
+            .filter_map(|c| c.as_os_str().to_str())
+            .find(|c| unchecked.contains(*c))
+            .unwrap_or_else(|| panic!("{}: yolda gönderilen hedef yok", path.display()))
+            .to_owned();
+        libraries.push((target, path));
+    }
+    for (target, library) in libraries {
         let symbols = undefined_symbols(&library);
         // Boş ya da ayrıştırılamayan çıktı "temiz" sayılmasın: her ikili bellek ayırır.
         assert!(
@@ -262,14 +438,27 @@ fn library_imports_no_forbidden_symbol() {
         );
         let hits: Vec<_> = symbols
             .iter()
-            .filter(|s| FORBIDDEN.contains(&s.as_str()))
+            .filter(|s| {
+                FORBIDDEN.contains(&s.as_str())
+                    || (is_elf(&library) && FORBIDDEN_ELF.contains(&s.as_str()))
+            })
             .collect();
         assert!(
             hits.is_empty(),
             "{}: yasak sembol {hits:?}",
             library.display()
         );
+        let shipped = if unchecked.remove(&target) {
+            "gönderilen hedef"
+        } else {
+            "gönderilen hedef DEĞİL"
+        };
+        report(&format!(
+            "denetlendi: {target} ({shipped}) {}",
+            library.display()
+        ));
     }
+    report(&format!("denetlenmeyen gönderilen hedefler: {unchecked:?}"));
 }
 
 #[test]
