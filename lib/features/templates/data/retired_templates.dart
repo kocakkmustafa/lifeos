@@ -17,6 +17,8 @@ class RetiredTemplates {
     _Retired('probiotic_gut_brain', TemplateDomain.supplement),
     _Retired('period_omega3', TemplateDomain.nutrition),
     _Retired('period_heat_therapy', TemplateDomain.habit),
+    _Retired('perimenopause_cbti', TemplateDomain.habit),
+    _Retired('pms_aerobic', TemplateDomain.workout),
   ];
 }
 

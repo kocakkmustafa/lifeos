@@ -8,44 +8,7 @@ import 'package:lifeos/features/templates/data/template_registry.dart';
 import 'package:lifeos/features/templates/models/preset_template.dart';
 
 import 'template_dose_guard.dart';
-
-const _locales = <String, Locale>{
-  'tr': Locale('tr'),
-  'en': Locale('en'),
-  'es_419': Locale('es', '419'),
-  'pt_BR': Locale('pt', 'BR'),
-  'de': Locale('de'),
-  'fr': Locale('fr'),
-  'ja': Locale('ja'),
-  'ar': Locale('ar'),
-  'it': Locale('it'),
-  'ko': Locale('ko'),
-  'id': Locale('id'),
-  'pl': Locale('pl'),
-  'hi': Locale('hi'),
-  'zh_Hans': Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'),
-};
-
-/// Every localizable field of a template with its authored Turkish text.
-Map<String, String> _fields(PresetTemplate t) => {
-  'title': t.title,
-  'subtitle': t.subtitle,
-  'description': t.description,
-  'rationale': t.rationale,
-  if (t.duration != null) 'duration': t.duration!,
-  for (var i = 0; i < t.items.length; i++) ...{
-    'item.$i.name': t.items[i].name,
-    if (t.items[i].detail != null) 'item.$i.detail': t.items[i].detail!,
-    if (t.items[i].note != null) 'item.$i.note': t.items[i].note!,
-  },
-  if (t.evidence != null) ...{
-    for (var i = 0; i < t.evidence!.citations.length; i++)
-      if (t.evidence!.citations[i].finding != null)
-        'citation.$i.finding': t.evidence!.citations[i].finding!,
-    if (t.evidence!.caveat != null) 'evidence.caveat': t.evidence!.caveat!,
-    if (t.evidence!.safety != null) 'evidence.safety': t.evidence!.safety!,
-  },
-};
+import 'template_texts.dart';
 
 void main() {
   final retired = TemplateRegistry.retired;
@@ -60,8 +23,8 @@ void main() {
     final findings = <String>[];
     for (final t in templates) {
       final strict = strictIds.contains(t.id);
-      for (final field in _fields(t).entries) {
-        for (final locale in _locales.entries) {
+      for (final field in templateFields(t).entries) {
+        for (final locale in templateLocales.entries) {
           final text = TemplateL10n.resolveForLocale(
             locale.value,
             t.id,
@@ -93,7 +56,7 @@ void main() {
       );
       if (metadata.isNotEmpty) findings.add('metadata ${t.id}: ${t.metadata}');
     }
-    for (final locale in _locales.entries) {
+    for (final locale in templateLocales.entries) {
       final labels = [
         for (final v in TemplateDomain.values)
           TemplateL10n.domainLabelForLocale(locale.value, v),
@@ -122,9 +85,9 @@ void main() {
     final expected = {
       for (final t in templates)
         if (strictIds.contains(t.id))
-          for (final field in _fields(t).keys) '${t.id}.$field',
+          for (final field in templateFields(t).keys) '${t.id}.$field',
     };
-    for (final suffix in _locales.keys) {
+    for (final suffix in templateLocales.keys) {
       if (suffix == 'tr' || suffix == 'en') continue;
       final file = File(
         'lib/features/templates/data/l10n/template_$suffix.json',
@@ -136,7 +99,7 @@ void main() {
       expect(keys, expected, reason: suffix);
     }
     for (final t in templates.where((t) => strictIds.contains(t.id))) {
-      for (final field in _fields(t).keys) {
+      for (final field in templateFields(t).keys) {
         expect(
           TemplateL10n.resolveForLocale(
             const Locale('en'),

@@ -51,7 +51,9 @@ class NutritionTemplates {
       caveat:
           'Şablondaki 2.0-2.4 g/kg hedefi güven aralığının üst sınırından gelir; ~1.6 g/kg çoğu kişi için yeterlidir (kesimde kas korumak için üst uç tercih edilebilir). 65 yaş üstü için 1.0-1.2 g/kg.',
       safety:
-          'Kronik böbrek hastalığında (evre 3-5) yüksek protein GFR düşüşünü hızlandırabilir → 0.6-0.8 g/kg kısıtlama; doktor onayı zorunludur. Amino asit metabolizma bozukluklarında (ör. fenilketonüri) kontrendike.',
+          'Böbrek hastalığın varsa protein miktarını doktorunla belirle. '
+          'Amino asit metabolizma bozukluklarında (ör. fenilketonüri) '
+          'kontrendike.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE − 500 (örn. 2000 kcal)'),
@@ -92,7 +94,7 @@ class NutritionTemplates {
       caveat:
           'Hafif kalori fazlası (+%5-10) yağ kazanımını sınırlar; aşırı surplus çoğunlukla yağ olarak depolanır.',
       safety:
-          'Kronik böbrek hastalığında yüksek protein alımı doktor onayı gerektirir.',
+          'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE + 250 (örn. 2750 kcal)'),
@@ -133,7 +135,7 @@ class NutritionTemplates {
       caveat:
           'Günlük toplam protein alımına öncelik verin; öğün dağılımının önemi (eşit vs. eşitsiz) literatürde hâlâ tartışmalı.',
       safety:
-          'Kronik böbrek hastalığında protein 0.6-0.8 g/kg ile sınırlanmalı (doktor gözetimi).',
+          'Böbrek hastalığın varsa protein miktarını doktorunla belirle.',
     ),
     items: [
       TemplateItem(name: 'Kalori', detail: 'TDEE (örn. 2500 kcal)'),
@@ -146,42 +148,17 @@ class NutritionTemplates {
   static final _mediterraneanDiet = const PresetTemplate(
     id: 'mediterranean',
     title: 'Akdeniz Diyeti',
-    subtitle: 'Klinik onaylı · Kalp + uzun ömür',
+    subtitle: 'Zeytinyağı · balık · sebze · tam tahıl',
     description:
         'Zeytin yağı, balık, sebze, tam tahıl, kuruyemiş, baklagiller. '
         'Kırmızı et haftada 1-2. Şarap orta (opsiyonel). Şeker minimum.',
     rationale:
-        'PREDIMED çalışması (n=7447): %30 kalp krizi azalması. Lancet '
-        '2021: Alzheimer riski %33 düşük. Uzun ömür diyetleri arasında '
-        'en güçlü klinik kanıt.',
+        'Kolay bulunan, günlük besinlere dayanan çeşitli bir beslenme '
+        'düzeni.',
     icon: Icons.local_pizza,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
     duration: 'Yaşam tarzı',
-    metadata: {'evidenceLevel': 'A', 'focus': 'longevity_heart'},
-    evidence: EvidenceCard(
-      level: EvidenceLevel.metaAnalysis,
-      citations: [
-        Citation(
-          source:
-              'Hareer FA et al. (2024) — Nutrition & Dietetics (umbrella derleme)',
-          level: EvidenceLevel.systematicReview,
-          finding:
-              '238 RKÇ + 18 meta-analiz: Akdeniz diyeti kardiyovasküler mortaliteyi %10-67 azalttı.',
-          url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11795232/',
-        ),
-        Citation(
-          source: 'Wang Y et al. (2023) — Nutrition Journal',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '76 çalışma (2.23M kişi): sağlıklı bitki-ağırlıklı örüntü T2D riskini %21, KVH\'yi %15, mortaliteyi %16 azalttı.',
-          url:
-              'https://consensus.app/papers/details/71b710504d4950e9bea5f97c924ad4d4/',
-        ),
-      ],
-      caveat:
-          'En güçlü kanıta sahip beslenme örüntüsü olsa da, meta-analizlerin %84\'ü düşük/çok-düşük kalite (Hareer 2024) ve veri büyük ölçüde gözlemsel — nedensellik temkinli yorumlanmalı.',
-    ),
     items: [
       TemplateItem(name: 'Zeytin yağı', detail: 'Günlük ana yağ kaynağı'),
       TemplateItem(name: 'Balık', detail: 'Haftada 2-3 (somon, sardalya)'),
@@ -236,7 +213,12 @@ class NutritionTemplates {
       caveat:
           'Kanıt çoğunlukla kısa-orta vadeli (haftalar-24 ay); 5+ yıl sert sonlanım (kalp krizi/ölüm) verisi yetersiz ve çoğu sonuç için GRADE kalitesi düşük/çok düşük. LDL etkisi kişiden kişiye değişir — bireysel lipid takibi şart. Akdeniz/dengeli düşük-karb gibi diyetlere uzun-vadeli ÜSTÜNLÜĞÜ kanıtlanmış değil; fayda büyük ölçüde kilo kaybı + uyuma bağlı.',
       safety:
-          'Doktora danışmadan başlamamalı: Tip-1 diyabet (ketoasidoz), SGLT2-inhibitörü/insülin/sülfonilüre kullananlar (öglisemik DKA — doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme bozukluğu öyküsü. Başlangıçta ve 8-12 haftada lipid paneli kontrol ettir; böbrek taşı (~%5.9) için bol su; lif/potasyum/magnezyum/D-vitamini eksikliğine dikkat. Tip-2 diyabette ilaç dozları hızla değişebileceğinden kendi kendine uygulanmamalı.',
+          'Doktora danışmadan başlamamalı: Tip-1 diyabet (ketoasidoz), '
+          'SGLT2-inhibitörü/insülin/sülfonilüre kullananlar (öglisemik DKA — '
+          'doz hekimce ayarlanmalı), gebe/emziren, akut pankreatit, ileri '
+          'karaciğer/böbrek hastalığı, ailesel hiperkolesterolemi, yeme '
+          'bozukluğu öyküsü. Tip-2 diyabette ilaç dozları hızla '
+          'değişebileceğinden kendi kendine uygulanmamalı.',
     ),
     items: [
       TemplateItem(name: 'Yağ %70', detail: 'Avokado, zeytin yağı, kuruyemiş'),
@@ -255,9 +237,7 @@ class NutritionTemplates {
         'En yaygın IF protokolü. Genellikle 13:00-21:00 yemek penceresi. '
         'Kahvaltıyı atla, öğleden sonra başla. Sabah sadece su/kahve/çay.',
     rationale:
-        'Krista Varady araştırmaları: kalori kontrolünde ekstra fayda az ama '
-        'iştah yönetimi ve insülin duyarlılığı iyileşir. Sosyal hayata '
-        'kolay entegre. Antrenman penceresi içinde olmalı.',
+        'Sosyal hayata kolay entegre. Antrenman penceresi içinde olmalı.',
     icon: Icons.access_time,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.intermediate,
@@ -266,14 +246,6 @@ class NutritionTemplates {
     evidence: EvidenceCard(
       level: EvidenceLevel.metaAnalysis,
       citations: [
-        Citation(
-          source: 'Chen YE et al. (2026) — BMJ Medicine',
-          level: EvidenceLevel.metaAnalysis,
-          finding:
-              '41 RKÇ (2.287 kişi): erken zaman-kısıtlı yeme, geç pencereye göre kilo ve açlık insülinini daha fazla azalttı (yüksek kesinlik).',
-          url:
-              'https://consensus.app/papers/details/a26bb0a5c746598983efd099e2855c25/',
-        ),
         Citation(
           source: 'Chen W et al. (2023) — Frontiers in Nutrition',
           level: EvidenceLevel.metaAnalysis,
@@ -332,9 +304,8 @@ class NutritionTemplates {
         'Sadece et, balık, yumurta, süt ürünleri. Sebze/meyve/tahıl yok. '
         'Genelde 30-90 günlük eliminasyon olarak kullanılır.',
     rationale:
-        'Bilimsel kanıt sınırlı. Otoimmün durumlarda (Crohn, romatoid) bazı '
-        'kişilerde işe yarayan eliminasyon yaklaşımı. Lif eksikliği, '
-        'mikrobiyom değişimi uzun vadede tartışmalı.',
+        'Bilimsel kanıt sınırlı. Lif eksikliği, mikrobiyom değişimi uzun '
+        'vadede tartışmalı.',
     icon: Icons.outdoor_grill,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.expert,
@@ -476,9 +447,8 @@ class NutritionTemplates {
         'turşusu, kombucha). Çeşitlilik, tek üründen fazla tüketmekten daha '
         'önemlidir.',
     rationale:
-        'Yüksek-fermente gıda diyeti küçük bir denemede mikrobiyom çeşitliliğini '
-        'artırdı ve inflamatuvar belirteçleri düşürdü — ama bulgu henüz bağımsız '
-        'doğrulanmadı.',
+        'Küçük bir denemede mikrobiyom çeşitliliği arttı; bulgu henüz '
+        'bağımsız olarak doğrulanmadı.',
     icon: Icons.set_meal_outlined,
     domain: TemplateDomain.nutrition,
     difficulty: TemplateDifficulty.beginner,
@@ -497,7 +467,7 @@ class NutritionTemplates {
           source: 'Wastyk HC et al. (2021) — Cell',
           level: EvidenceLevel.rct,
           finding:
-              '10 haftalık RKÇ (n=36): yüksek fermente-gıda diyeti mikrobiyota alfa çeşitliliğini artırdı ve 19 inflamatuvar sitokini düşürdü.',
+              '10 haftalık RKÇ (n=36): mikrobiyota alfa çeşitliliği arttı.',
           url: 'https://pubmed.ncbi.nlm.nih.gov/34256014/',
         ),
       ],
