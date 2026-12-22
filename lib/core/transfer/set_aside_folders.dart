@@ -1,0 +1,133 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Taşıma geri yüklemesinin telefonda bıraktığı klasörler (L2-021): yana
+/// alınanlar (`lifeos_yana_<tarih>`), hazırlık klasörü ve sürdürme işareti.
+///
+/// Yana alınan klasör, başarısız bir geri yüklemenin dönüş yoludur; onu yalnız
+/// kullanıcının istediği TAM silme kaldırır (hesap silme dokunmaz: içindekinin
+/// kimin olduğu bilinemez). Silinemeyen girdi adıyla hatırlanır ve açılışta
+/// yeniden denenir; hiçbir işlem hata ATMAZ.
+abstract final class SetAsideFolders {
+  static const String restoreMarkerName = 'tasima_geri_yukleme.json';
+
+  /// Silinmesi istenmiş ama silinememiş adlar (içerik değil, tarihli ad).
+  static const String _pendingKey = 'lifeos_set_aside_erase_pending';
+
+  static final RegExp folderPattern = RegExp(
+    r'^lifeos_yana_\d{4}-\d{2}-\d{2}(_\d{1,3})?$',
+  );
+  static final RegExp _stagingPattern = RegExp(r'^tasima_hazirlik_\d{1,20}$');
+
+  /// Yerleştirme sırasında kesilmiş kopyalar (`<ad>.tmp`).
+  static final RegExp _partialPattern = RegExp(
+    r'^(lifeos_encrypted\.sqlite|brain\.sqlite|.+\.hive|tasima_geri_yukleme\.json)\.tmp$',
+  );
+
+  static bool _isStaging(String name, {required bool folder}) =>
+      (folder ? _stagingPattern : _partialPattern).hasMatch(name);
+
+  /// Süren (işaretli) bir geri yükleme var mı?
+  static bool restorePending(Directory supportDir) =>
+      File(p.join(supportDir.path, restoreMarkerName)).existsSync();
+
+  /// Tam silmenin ilk adımı: sürdürme işareti kalkar, sonraki açılış yarım
+  /// geri yüklemeyi değil silmeyi sürdürür. Hata atmaz; [eraseAll] yine dener.
+  static Future<void> dropRestoreMarker({Directory? supportDir}) async {
+    try {
+      final support = supportDir ?? await getApplicationSupportDirectory();
+      final marker = File(p.join(support.path, restoreMarkerName));
+      if (marker.existsSync()) marker.deleteSync();
+    } catch (_) {}
+  }
+
+  /// Tam silmenin son adımı (canlı veri ve anahtarlar silindikten sonra):
+  /// işaret, yana alınanlar, hazırlık klasörleri ve kesilmiş kopyalar.
+  static Future<void> eraseAll({
+    Directory? documentsDir,
+    Directory? supportDir,
+  }) => _eraseAndRemember(
+    documentsDir,
+    supportDir,
+    (name, {required folder}) =>
+        name == restoreMarkerName ||
+        (folder && folderPattern.hasMatch(name)) ||
+        _isStaging(name, folder: folder),
+  );
+
+  /// Açılışta, geri yükleme kapısından ÖNCE: silinmesi istenmiş ama kalmış
+  /// adlar yeniden denenir; süren geri yükleme yoksa sahipsiz hazırlık
+  /// klasörleri ve kesilmiş kopyalar silinir. Hata açılışı durdurmaz.
+  static Future<void> sweepAtStart({
+    Directory? documentsDir,
+    Directory? supportDir,
+  }) async {
+    try {
+      final support = supportDir ?? await getApplicationSupportDirectory();
+      final documents =
+          documentsDir ?? await getApplicationDocumentsDirectory();
+      final prefs = await SharedPreferences.getInstance();
+      final pending = prefs.getStringList(_pendingKey) ?? const [];
+      if (pending.isNotEmpty) {
+        await _eraseAndRemember(
+          documents,
+          support,
+          (name, {required folder}) => pending.contains(name),
+        );
+      }
+      if (restorePending(support)) return;
+      for (final entity in _entries([support, documents])) {
+        final name = p.basename(entity.path);
+        if (_isStaging(name, folder: entity is Directory)) _delete(entity);
+      }
+    } catch (_) {}
+  }
+
+  static Future<void> _eraseAndRemember(
+    Directory? documentsDir,
+    Directory? supportDir,
+    bool Function(String name, {required bool folder}) selects,
+  ) async {
+    try {
+      final left = <String>{};
+      final roots = [
+        supportDir ?? await getApplicationSupportDirectory(),
+        documentsDir ?? await getApplicationDocumentsDirectory(),
+      ];
+      final prefs = await SharedPreferences.getInstance();
+      for (final entity in _entries(roots)) {
+        final name = p.basename(entity.path);
+        if (selects(name, folder: entity is Directory) && !_delete(entity)) {
+          left.add(name);
+        }
+      }
+      if (left.isEmpty) {
+        await prefs.remove(_pendingKey);
+      } else {
+        debugPrint('[Wipe] Set-aside entries left: ${left.length}');
+        await prefs.setStringList(_pendingKey, left.toList());
+      }
+    } catch (error) {
+      debugPrint('[Wipe] Set-aside clean-up deferred: ${error.runtimeType}');
+    }
+  }
+
+  static List<FileSystemEntity> _entries(List<Directory> roots) => [
+    for (final root in roots)
+      if (root.existsSync()) ...root.listSync(followLinks: false),
+  ];
+
+  static bool _delete(FileSystemEntity entity) {
+    try {
+      entity.deleteSync(recursive: true);
+      return true;
+    } catch (_) {
+      return FileSystemEntity.typeSync(entity.path, followLinks: false) ==
+          FileSystemEntityType.notFound;
+    }
+  }
+}
