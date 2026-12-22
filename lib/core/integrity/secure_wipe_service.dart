@@ -25,10 +25,19 @@ class SecureWipeService {
     @visibleForTesting SupabaseClient? authClient,
   }) => BackupLifecycle.wipe(() async {
     debugPrint('[Wipe] Starting secure wipe protocol...');
-    await FailureJournal.setWipeState('started');
 
+    // LIFE-229A: anahtar silindikten sonra silme başarısız olursa `reopenAll`
+    // denenmez (anahtarsız yeniden açma asıl hatayı örter).
+    var keysDeleteAttempted = false;
+    var completed = false;
     try {
-      await PrivateDataResources.closeAll();
+      try {
+        await PrivateDataResources.closeAll();
+      } catch (e) {
+        // Kapatma hatası silmeyi durdurmaz: kaynaklar tek tek denendi, dosyalar
+        // yine silinir (kullanıcı kurtarma ekranında takılmaz).
+        debugPrint('[Wipe] Close failure isolated: ${e.runtimeType}');
+      }
       final client = authClient ?? SupabaseService.clientOrNull;
       if (client != null) {
         try {
@@ -46,6 +55,7 @@ class SecureWipeService {
         }
       }
       ScopeService.setCurrentUserId(null);
+      await _markStarted();
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
       // 1. Delete DB files (main Drift + Brain — see DatabaseFileWipe for
       // why this list lives in one shared place).
@@ -62,6 +72,7 @@ class SecureWipeService {
       const storage = FlutterSecureStorage(
         aOptions: AndroidOptions(resetOnError: false),
       );
+      keysDeleteAttempted = true;
       await storage.deleteAll();
       if ((await storage.readAll()).isNotEmpty) {
         throw StateError('Recovery secure-storage erasure was not confirmed');
@@ -82,21 +93,54 @@ class SecureWipeService {
       // 4. Mark as completed
       await FailureJournal.setWipeState('completed');
       await FailureJournal.reset();
+      completed = true;
       debugPrint('[Wipe] Secure wipe protocol completed successfully.');
     } catch (e) {
       debugPrint('[Wipe] ERROR during wipe: $e');
-      // If failed, we don't mark as completed so it resumes on next boot
+      // If failed, we don't mark as completed so it resumes on next boot.
       rethrow;
     } finally {
       try {
         // Interrupted recovery can resume in the same process at boot, without
         // an exit. The boot-owned Brain connection must be usable afterward.
-        await PrivateDataResources.reopenAll();
+        if (completed || !keysDeleteAttempted) {
+          await PrivateDataResources.reopenAll();
+        }
       } finally {
         PrivateDataResources.invalidateAll();
       }
     }
   });
+
+  /// İşaret İLK silmeden hemen önce yazılır (L2-013-R1): daha önce duran bir
+  /// sıfırlama iz bırakmaz, geri alınacak bir işaret de olmaz. Yazım diske
+  /// inmezse silme başlamaz; başarısız yazımın bellekte bıraktığı «started»
+  /// geri alınır (yarım kalmış eski bir sıfırlamanınki hariç).
+  static Future<void> _markStarted() async {
+    final resuming = await FailureJournal.getWipeState() == 'started';
+    try {
+      await FailureJournal.setWipeState('started');
+    } catch (_) {
+      if (!resuming) {
+        try {
+          await FailureJournal.setWipeState('aborted');
+        } catch (_) {
+          // Önbellek yine de değişti; diskte «started» hiç yoktu.
+        }
+      }
+      rethrow;
+    }
+  }
+
+  /// Silmesi başlamış ama bitmemiş bir sıfırlama var mı: sonraki açılış onu
+  /// sürdürür, bu yüzden bu sırada geri yükleme önerilmez. `null`: okunamadı.
+  static Future<bool?> isResetPending() async {
+    try {
+      return await FailureJournal.getWipeState() == 'started';
+    } catch (_) {
+      return null;
+    }
+  }
 
   static Future<bool> checkAndResumeWipe() async {
     final state = await FailureJournal.getWipeState();

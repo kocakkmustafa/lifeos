@@ -10269,6 +10269,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
 
   @override
+  String get sysRecoveryTemporaryFault => '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
+
+  @override
   String get sysRecoveryRetry => '再试一次';
 
   @override
@@ -22946,6 +22952,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get sysRecoveryKeyMissingResetNote => '重置会永久删除这部手机上的数据，且无法撤销。';
+
+  @override
+  String get sysRecoveryTemporaryFault => '您的数据仍在这部手机上。请释放存储空间或稍等片刻，然后再试一次。';
+
+  @override
+  String get sysRecoveryResetUnfinished => '重置尚未完成。部分数据可能已被删除。继续操作会删除其余数据。';
 
   @override
   String get sysRecoveryRetry => '再试一次';

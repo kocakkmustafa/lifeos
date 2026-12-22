@@ -10617,6 +10617,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sıfırlamak, bu telefondaki verileri kalıcı olarak siler ve geri alınamaz.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Verileriniz hâlâ bu telefonda. Depolama alanı açın ya da biraz bekleyin, sonra tekrar deneyin.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Sıfırlama bitmedi. Bazı veriler silinmiş olabilir. Devam ederseniz kalanlar da silinir.';
+
+  @override
   String get sysRecoveryRetry => 'Tekrar dene';
 
   @override

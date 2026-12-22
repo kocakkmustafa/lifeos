@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/database/database_file_wipe.dart';
+import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/error/global_error_notifier.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/system/presentation/safe_recovery_screen.dart';
@@ -106,13 +108,29 @@ void main() {
     return l10n;
   }
 
-  Future<void> openReset(WidgetTester tester, AppLocalizations l10n) async {
+  Future<void> openFirst(WidgetTester tester, AppLocalizations l10n) async {
     // The dialog future and its wipe continuation must share the real IO zone.
     await tester.runAsync(
       () => tester.tap(find.text(l10n.safeRecoveryResetLocal)),
     );
     await tester.pumpAndSettle();
     expect(find.text(l10n.safeRecoveryResetDialogBody), findsOneWidget);
+  }
+
+  /// Opens both steps; [word] is typed but not yet confirmed.
+  Future<void> openReset(
+    WidgetTester tester,
+    AppLocalizations l10n, {
+    String word = 'RESET',
+  }) async {
+    await openFirst(tester, l10n);
+    await tester.runAsync(
+      () => tester.tap(find.text(l10n.safeRecoveryResetDialogConfirm)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.sysRecoveryTypeToConfirm('RESET')), findsOneWidget);
+    await tester.enterText(find.byType(TextField), word);
+    await tester.pump();
   }
 
   for (final locale in ['en', 'tr']) {
@@ -122,7 +140,7 @@ void main() {
       final l10n = await mount(tester, locale);
       await openReset(tester, l10n);
       await tester.runAsync(() async {
-        await tester.tap(find.text(l10n.safeRecoveryResetDialogConfirm));
+        await tester.tap(find.text(l10n.sysRecoveryConfirm));
         await waitUntil(() => exits != 0);
       });
       await tester.pumpAndSettle();
@@ -141,7 +159,7 @@ void main() {
 
     testWidgets('$locale cancel never starts erasure or exit', (tester) async {
       final l10n = await mount(tester, locale);
-      await openReset(tester, l10n);
+      await openFirst(tester, l10n);
       await tester.tap(find.text(l10n.safeRecoveryResetDialogCancel));
       await tester.pumpAndSettle();
       expect(exits, 0);
@@ -156,7 +174,7 @@ void main() {
         final l10n = await mount(tester, locale);
         await openReset(tester, l10n);
         await tester.runAsync(() async {
-          await tester.tap(find.text(l10n.safeRecoveryResetDialogConfirm));
+          await tester.tap(find.text(l10n.sysRecoveryConfirm));
           await waitUntil(() => paths.documentReads > 0 || exits > 0);
           await Future<void>.delayed(const Duration(milliseconds: 10));
         });
@@ -176,7 +194,7 @@ void main() {
         paths.fail = false;
         await openReset(tester, l10n);
         await tester.runAsync(() async {
-          await tester.tap(find.text(l10n.safeRecoveryResetDialogConfirm));
+          await tester.tap(find.text(l10n.sysRecoveryConfirm));
           await waitUntil(() => exits > 0);
         });
         await tester.pumpAndSettle();
@@ -184,6 +202,37 @@ void main() {
         expect(erasedAtExit, isTrue);
       },
     );
+  }
+
+  testWidgets('one confirmation, a wrong word or cancel never erases', (
+    tester,
+  ) async {
+    final l10n = await mount(tester, 'en');
+    for (final (word, button) in [
+      ('reset', l10n.sysRecoveryConfirm),
+      ('', l10n.sysRecoveryConfirm),
+      ('RESET', l10n.sysRecoveryCancel),
+    ]) {
+      await openReset(tester, l10n, word: word);
+      await tester.runAsync(() => tester.tap(find.text(button)));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    }
+    expect(exits, 0);
+    expect(paths.documentReads, 0);
+    expect(privateFiles.every((file) => file.existsSync()), isTrue);
+  });
+
+  for (final (error, fatal) in [
+    ('SqliteException(5): database is locked', false),
+    ('SqliteException(11): sqlite database corrupt', true),
+  ]) {
+    test('fatal screen for "$error": $fatal', () {
+      GlobalErrorNotifier.reset();
+      addTearDown(GlobalErrorNotifier.reset);
+      ErrorHandler.handle(StateError(error), null);
+      expect(GlobalErrorNotifier.isFatalError.value, fatal);
+    });
   }
 
   testWidgets('ordinary restart exits without deleting local data', (
@@ -203,7 +252,7 @@ void main() {
     final l10n = await mount(tester, 'en');
     await openReset(tester, l10n);
     await tester.runAsync(() async {
-      await tester.tap(find.text(l10n.safeRecoveryResetDialogConfirm));
+      await tester.tap(find.text(l10n.sysRecoveryConfirm));
       await waitUntil(() => paths.documentReads > 0 || exits > 0);
     });
     await tester.pump();
@@ -232,7 +281,7 @@ void main() {
     'dialog dismissal never starts a wipe and permits another attempt',
     (tester) async {
       final l10n = await mount(tester, 'en');
-      await openReset(tester, l10n);
+      await openFirst(tester, l10n);
       await tester.runAsync(() async {
         Navigator.of(tester.element(find.byType(AlertDialog))).pop();
         await Future<void>(() {});
@@ -240,7 +289,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(exits, 0);
       expect(paths.documentReads, 0);
-      await openReset(tester, l10n);
+      await openFirst(tester, l10n);
       expect(find.byType(AlertDialog), findsOneWidget);
       await tester.tap(find.text(l10n.safeRecoveryResetDialogCancel));
       await tester.pumpAndSettle();
@@ -276,7 +325,7 @@ void main() {
       final l10n = await mount(tester, 'en');
       await openReset(tester, l10n);
       await tester.runAsync(() async {
-        await tester.tap(find.text(l10n.safeRecoveryResetDialogConfirm));
+        await tester.tap(find.text(l10n.sysRecoveryConfirm));
         await waitUntil(() => paths.documentReads > 0);
       });
       await tester.pumpWidget(const SizedBox.shrink());

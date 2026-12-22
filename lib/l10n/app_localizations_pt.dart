@@ -10734,6 +10734,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste telefone. Libere espaço ou aguarde um momento e tente de novo.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
+
+  @override
   String get sysRecoveryRetry => 'Tentar de novo';
 
   @override
@@ -24035,6 +24043,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get sysRecoveryKeyMissingResetNote =>
       'Redefinir apaga permanentemente os dados deste telefone. Não é possível desfazer.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Seus dados ainda estão neste telefone. Libere espaço ou aguarde um momento e tente de novo.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'A redefinição não terminou. Alguns dados talvez já tenham sido apagados. Se você continuar, o restante será apagado.';
 
   @override
   String get sysRecoveryRetry => 'Tentar de novo';
