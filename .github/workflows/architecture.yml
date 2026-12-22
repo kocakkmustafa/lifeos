@@ -72,6 +72,7 @@ jobs:
           python3 -I tool/tests/test_android_16kb_elf_check.py
           bash tool/tests/test_ci_local.sh
           bash tool/tests/test_ci_local_receipt.sh
+          python3 -I docs/acceptance/capture-set/test_check_capture_set.py
 
       - name: Validate ordinary catalogue generation
         run: |

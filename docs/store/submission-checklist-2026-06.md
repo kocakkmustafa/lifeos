@@ -4,6 +4,9 @@ Updated for the current source candidate. The historical filename is retained.
 This is a verification checklist, not evidence of upload, approval or publication.
 Do not copy old console answers, build numbers or product states into a new release.
 
+Store claim texts for 2.0, with the screen and limit behind each one, and the
+open 18+ store declaration: [claims-draft-2.0.md](claims-draft-2.0.md).
+
 ## 1. Seal the candidate and its evidence
 
 - [ ] Record the exact clean candidate commit/tree, Flutter 3.47.5 executable,
