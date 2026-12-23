@@ -355,9 +355,9 @@ class SupabaseAuthService
 
   final Duration _callTimeout;
 
-  /// Gives up after [_callTimeout]. A request given up on is also abandoned
-  /// on the wire ([AbandonableAuthHttpClient]): its late answer is never read,
-  /// so it cannot save a session over a newer sign-in.
+  /// Gives up after [_callTimeout]. The answer of a request given up on is
+  /// dropped unread ([AbandonableAuthHttpClient]), so it cannot save a
+  /// session over a newer sign-in.
   Future<T> _limited<T>(Future<T> Function() call) {
     final signal = AuthCallAbandon();
     return runAbandonable(signal, call).timeout(

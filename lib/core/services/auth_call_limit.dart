@@ -42,6 +42,10 @@ Future<T> runAbandonable<T>(
 /// fails, instead of answering, once its call was abandoned. The whole answer
 /// is read here first and checked again, so the library never reads a body
 /// that arrived after the limit. Requests outside such a call pass unchanged.
+///
+/// What it does not do: call back a request that already left (or that the
+/// start gate releases later). The server may still act on it; this device
+/// never takes its answer.
 class AbandonableAuthHttpClient extends http.BaseClient {
   AbandonableAuthHttpClient(this._inner);
 
@@ -52,13 +56,24 @@ class AbandonableAuthHttpClient extends http.BaseClient {
     final signal = Zone.current[AuthCallAbandon.zoneKey];
     if (signal is! AuthCallAbandon) return _inner.send(request);
     signal.throwIfAbandoned(request.url);
+    final sent = _inner.send(request);
+    var taken = false;
+    // An answer that loses the race is drained, so its connection is freed.
+    unawaited(
+      signal.whenAbandoned.then(
+        (_) => sent.then((late) {
+          if (!taken) late.stream.listen(null).cancel();
+        }, onError: (_) {}),
+      ),
+    );
     final streamed = await Future.any<http.StreamedResponse>([
-      _inner.send(request),
+      sent,
       signal.whenAbandoned.then<http.StreamedResponse>(
         (_) =>
             throw http.ClientException('Auth request abandoned', request.url),
       ),
     ]);
+    taken = true;
     final bytes = await streamed.stream.toBytes();
     signal.throwIfAbandoned(request.url);
     return http.StreamedResponse(

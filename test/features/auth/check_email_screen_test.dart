@@ -10,6 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
+import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/auth/check_email_screen.dart';
 import 'package:lifeos/features/auth/turnstile_widget.dart';
@@ -18,12 +20,23 @@ import 'package:lifeos/l10n/app_localizations.dart';
 const _email = 'fixture@example.test';
 
 class _Auth extends Fake implements AuthService {
-  _Auth({this.signInFailure, this.resendFailure});
+  _Auth({this.signInFailure, this.resendFailure, this.signUpFailure});
 
   final Object? signInFailure;
   final Object? resendFailure;
+  final Object? signUpFailure;
   final resends = <String?>[];
+  final signUpTokens = <String?>[];
+  final resets = <String?>[];
   int signUps = 0;
+
+  @override
+  Future<void> sendPasswordReset({
+    required String email,
+    String? captchaToken,
+  }) async {
+    resets.add(captchaToken);
+  }
 
   @override
   AuthUser? get currentUser => null;
@@ -48,6 +61,8 @@ class _Auth extends Fake implements AuthService {
     String? captchaToken,
   }) async {
     signUps++;
+    signUpTokens.add(captchaToken);
+    if (signUpFailure != null) throw signUpFailure!;
     return AuthUser(id: 'u', email: email);
   }
 
@@ -253,6 +268,178 @@ void main() {
         expect(ScopeService.generation, generation);
       },
     );
+
+    testWidgets(
+      'L2-117: with the robot check on, the reset from the check-email '
+      'screen never sends the token the sign-up spent',
+      (tester) async {
+        _bigView(tester);
+        final auth = _Auth();
+        final hosts = <_FakeHost>[];
+        void token(String t) {
+          for (final h in hosts) {
+            h.onMessage(jsonEncode({'type': 'token', 'token': t}));
+          }
+        }
+
+        await tester.pumpWidget(
+          _app(
+            auth,
+            const AuthScreen(popOnSuccess: false),
+            siteKey: 'fixture-site-key',
+            onHost: hosts.add,
+          ),
+        );
+        await tester.pumpAndSettle();
+        token('tok-1');
+        await tester.pump();
+        await _submitFromAuth(tester);
+        await tester.pumpAndSettle();
+        expect(auth.signUpTokens, ['tok-1']);
+        await tester.tap(find.byKey(const Key('check_email_reset')));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsOneWidget);
+        final loc = AppLocalizations.of(
+          tester.element(find.byType(AuthScreen)),
+        )!;
+        await tester.tap(find.text(loc.authSend));
+        await tester.pumpAndSettle();
+        expect(
+          auth.resets,
+          isEmpty,
+          reason: 'the spent token is not sent again',
+        );
+        expect(find.text(loc.authErrorCaptchaFailed), findsOneWidget);
+        // The fresh challenge answers: the reset goes with the new token.
+        token('tok-2');
+        await tester.pump();
+        await tester.tap(find.text(loc.authForgotPasswordLink));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(loc.authSend));
+        await tester.pumpAndSettle();
+        expect(auth.resets, ['tok-2']);
+        final submit = find.byKey(const Key('auth_submit'));
+        expect(
+          tester.widget<FilledButton>(submit).onPressed,
+          isNull,
+          reason: 'tok-2 is spent too; the submit waits for a fresh token',
+        );
+        token('tok-3');
+        await tester.pump();
+        expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+      },
+    );
+
+    testWidgets('L2-117: from a refused unconfirmed sign-in, "sign in" and '
+        '"forgot my password" keep the address', (tester) async {
+      _bigView(tester);
+      final auth = _Auth(
+        signInFailure: const AuthException(
+          'x',
+          statusCode: '400',
+          code: 'email_not_confirmed',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(auth, const AuthScreen(popOnSuccess: false)),
+      );
+      await tester.pumpAndSettle();
+      await _submitFromAuth(tester, signUp: false);
+      await tester.tap(find.byKey(const Key('check_email_sign_in')));
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckEmailScreen), findsNothing);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('auth_email')))
+            .controller!
+            .text,
+        _email,
+      );
+      await tester.enterText(find.byKey(const Key('auth_password')), 'x');
+      await tester.tap(find.byKey(const Key('auth_submit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('check_email_reset')));
+      await tester.pumpAndSettle();
+      final field = tester.widget<TextField>(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(field.controller!.text, _email);
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      await tester.tap(find.text(loc.authSend));
+      await tester.pumpAndSettle();
+      expect(auth.resets, [null]);
+      expect(find.text(loc.authResetLinkSent(_email)), findsOneWidget);
+    });
+
+    testWidgets('L2-117: system back from the check-email screen leaves the '
+        'sign-up form usable', (tester) async {
+      _bigView(tester);
+      await tester.pumpWidget(
+        _app(_Auth(), const AuthScreen(popOnSuccess: false)),
+      );
+      await tester.pumpAndSettle();
+      await _submitFromAuth(tester);
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      final submit = find.byKey(const Key('auth_submit'));
+      expect(find.byType(CheckEmailScreen), findsNothing);
+      expect(
+        find.descendant(of: submit, matching: find.text(loc.authCreateAccount)),
+        findsOneWidget,
+      );
+      // The password was cleared on purpose; with a new one the form sends.
+      await tester.enterText(
+        find.byKey(const Key('auth_password')),
+        'Fixture1!x',
+      );
+      await tester.pump();
+      expect(tester.widget<FilledButton>(submit).onPressed, isNotNull);
+    });
+
+    testWidgets(
+      'L2-117: a sign-up held by the mail limit reads the mail text',
+      (tester) async {
+        _bigView(tester);
+        final auth = _Auth(
+          signUpFailure: const AuthException(
+            'x',
+            statusCode: '429',
+            code: 'over_email_send_rate_limit',
+          ),
+        );
+        await tester.pumpWidget(
+          _app(auth, const AuthScreen(popOnSuccess: false)),
+        );
+        await tester.pumpAndSettle();
+        await _submitFromAuth(tester);
+        await tester.pumpAndSettle();
+        final loc = AppLocalizations.of(
+          tester.element(find.byType(AuthScreen)),
+        )!;
+        expect(find.text(loc.authErrorRateLimitedMail), findsOneWidget);
+        expect(find.text(loc.authErrorRateLimited), findsNothing);
+      },
+    );
+
+    test('L2-117: a mail request never says that an account exists', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l = lookupAppLocalizations(locale);
+        expect(
+          authFailureMessage(
+            l,
+            AuthFailureKind.emailAlreadyRegistered,
+            mailRequest: true,
+          ),
+          l.authCheckEmailResent,
+          reason: locale.toLanguageTag(),
+        );
+      }
+    });
 
     testWidgets('"use a different address" returns to the sign-up form', (
       tester,

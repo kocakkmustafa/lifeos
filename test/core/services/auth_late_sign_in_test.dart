@@ -116,6 +116,50 @@ void main() {
     },
   );
 
+  test('an answer whose body comes after the limit is dropped too', () async {
+    final body = StreamController<List<int>>();
+    var calls = 0;
+    final inner = MockClient.streaming((request, _) async {
+      calls++;
+      if (calls == 1) {
+        return http.StreamedResponse(
+          body.stream,
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      final fresh = session('user-new', 'new@example.test');
+      return http.StreamedResponse(
+        Stream.value(fresh.bodyBytes),
+        200,
+        headers: fresh.headers,
+      );
+    });
+    final client = SupabaseClient(
+      'https://lifeos-auth-fixture.invalid',
+      'fixture-publishable-key',
+      httpClient: AbandonableAuthHttpClient(inner),
+      authOptions: const AuthClientOptions(
+        autoRefreshToken: false,
+        authFlowType: AuthFlowType.implicit,
+      ),
+    );
+    addTearDown(client.dispose);
+    final service = SupabaseAuthService(
+      client: client,
+      callTimeout: const Duration(milliseconds: 50),
+    );
+    await expectLater(
+      service.signInWithPassword(email: 'old@example.test', password: 'x'),
+      throwsA(isA<AuthFailure>()),
+    );
+    await service.signInWithPassword(email: 'new@example.test', password: 'x');
+    body.add(session('user-old', 'old@example.test').bodyBytes);
+    await body.close();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(client.auth.currentUser?.id, 'user-new');
+  });
+
   test('a request outside an auth call passes the wrapper unchanged', () async {
     final client = AbandonableAuthHttpClient(
       MockClient((_) async => http.Response('ok', 200)),

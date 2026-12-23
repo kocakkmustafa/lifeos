@@ -37,6 +37,9 @@ String authFailureMessage(
   AuthFailureKind.sessionExpired => loc.authErrorSessionExpired,
   AuthFailureKind.sessionChanged => loc.authErrorSessionChanged,
   AuthFailureKind.passwordPolicy => loc.authErrorPasswordPolicy,
+  // A mail request never says that an account exists (L2-117).
+  AuthFailureKind.emailAlreadyRegistered when mailRequest =>
+    loc.authCheckEmailResent,
   AuthFailureKind.emailAlreadyRegistered => loc.authErrorEmailAlreadyRegistered,
   AuthFailureKind.captchaFailed => loc.authErrorCaptchaFailed,
   AuthFailureKind.unavailable => loc.authErrorUnavailable,
