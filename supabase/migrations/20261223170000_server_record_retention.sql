@@ -25,8 +25,19 @@
 --                      not removed at all yet: its late restore relies on the stored refund
 --                      until L2-181 asks Play's order (docs/RECORD_RETENTION.md).
 --   mcp_access_log     90 days from the call
---   mcp_snapshots      when the access ends (expired or revoked): nobody can read it any more
---   mcp_tokens         90 days after the access ended; its log goes with it
+--   mcp_snapshots      one minute after the access ended (expired or revoked): nobody can
+--                      read it any more, and a code exchange that began in time has finished
+--   mcp_tokens         90 days after the access ended, once its log shows no call of the last
+--                      90 days (a refused call after the end keeps it); its log goes with it.
+--                      A token that ran out and was never revoked ends at its expiry.
+--                      This is the only job that removes ended external access.
+--   cron_run_details   the run log of pg_cron (cron.job_run_details), 30 days from the end
+--                      of a run (its start when it has no end); the newest run and the newest
+--                      successful run of every job always stay, because the job alarms read
+--                      them (20261223100000). Nothing else prunes it: with four jobs every
+--                      five minutes and a handful hourly it gains about 1,300 rows a day,
+--                      roughly 470,000 rows in a year, and every alarm check reads it without
+--                      an index on the job. A row with neither start nor end stays.
 --
 -- What a deleted row cost stays in spend_days (20261223110000): the trigger there counts
 -- inserts and updates, never a delete, so the budget of the running day and month and
@@ -53,8 +64,9 @@ language sql immutable set search_path = '' as $$
     ('ownerless_purchases', (select st.keep from store st),
      'end of the calendar year in which the purchase ended (latest of expires_at, grace_period_expires_at, last_notification_at, updated_at)'),
     ('mcp_access_log', interval '90 days', 'at'),
-    ('mcp_snapshots', interval '0', 'end of the access'),
-    ('mcp_tokens', interval '90 days', 'end of the access')
+    ('mcp_snapshots', interval '1 minute', 'end of the access'),
+    ('mcp_tokens', interval '90 days', 'end of the access, and the last logged call'),
+    ('cron_run_details', interval '30 days', 'end_time, else start_time; never the newest or newest successful run of a job')
   ) as v(kind, keep, counted_from)
 $$;
 revoke all on function public.server_record_periods() from public, anon, authenticated;
@@ -136,6 +148,7 @@ declare
   log_rows integer;
   snapshots integer;
   tokens integer;
+  cron_runs integer := 0;
 begin
   if p_max_rows is null or p_max_rows < 1 or p_max_rows > 50000 then
     raise exception 'p_max_rows must be between 1 and 50000' using errcode = '22023';
@@ -205,17 +218,50 @@ begin
   delete from mcp_private.snapshots d using due where d.token_id = due.token_id;
   get diagnostics snapshots = row_count;
 
+  -- A token whose log still shows a call of the last 90 days stays, with that log.
   with due as (
     select t.token_id from mcp_private.tokens t
      where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
            < now_at - public.server_record_period('mcp_tokens')
+       and not exists (select 1 from mcp_private.access_log l
+                        where l.token_id = t.token_id
+                          and l.at >= now_at - public.server_record_period('mcp_tokens'))
      order by least(t.expires_at, coalesce(t.revoked_at, t.expires_at)), t.token_id
      limit p_max_rows for update skip locked)
-  delete from mcp_private.tokens d using due where d.token_id = due.token_id;
+  delete from mcp_private.tokens d using due
+   where d.token_id = due.token_id
+     -- Read again under the lock: a call logged since the selection keeps the token.
+     and not exists (select 1 from mcp_private.access_log l
+                      where l.token_id = d.token_id
+                        and l.at >= now_at - public.server_record_period('mcp_tokens'));
   get diagnostics tokens = row_count;
 
+  -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
+  -- function may not delete there, the other kinds still go: the answer says null and the
+  -- count of overdue rows keeps showing those rows to the alarm.
+  if pg_catalog.to_regclass('cron.job_run_details') is not null then
+    begin
+      with keep as (
+        select max(k.runid) as runid from cron.job_run_details k group by k.jobid
+        union
+        select max(k.runid) from cron.job_run_details k where k.status = 'succeeded' group by k.jobid),
+      due as (
+        select d.runid from cron.job_run_details d
+         where coalesce(d.end_time, d.start_time) < now_at - public.server_record_period('cron_run_details')
+           and d.runid not in (select keep.runid from keep)
+         order by coalesce(d.end_time, d.start_time), d.runid
+         limit p_max_rows for update skip locked)
+      delete from cron.job_run_details d using due where d.runid = due.runid;
+      get diagnostics cron_runs = row_count;
+    exception when insufficient_privilege then
+      raise warning 'purge_expired_server_records: may not delete from cron.job_run_details';
+      cron_runs := null;
+    end;
+  end if;
+
   return jsonb_build_object('ai_requests', ai, 'deletion_receipts', receipts, 'store_events', events,
-    'ownerless_purchases', purchases, 'mcp_access_log', log_rows, 'mcp_snapshots', snapshots, 'mcp_tokens', tokens);
+    'ownerless_purchases', purchases, 'mcp_access_log', log_rows, 'mcp_snapshots', snapshots, 'mcp_tokens', tokens,
+    'cron_run_details', cron_runs);
 end;
 $$;
 revoke all on function public.purge_expired_server_records(integer) from public, anon, authenticated;
@@ -285,14 +331,31 @@ begin
   select 'mcp_tokens', count(*) from mcp_private.tokens t
    where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
          < at_time - public.server_record_period('mcp_tokens')
+     and not exists (select 1 from mcp_private.access_log l
+                      where l.token_id = t.token_id and l.at >= at_time - public.server_record_period('mcp_tokens'))
   union all
   select 'mcp_tokens.access_log', count(*) from mcp_private.access_log x join mcp_private.tokens t using (token_id)
    where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
          < at_time - public.server_record_period('mcp_tokens')
+     and not exists (select 1 from mcp_private.access_log l
+                      where l.token_id = t.token_id and l.at >= at_time - public.server_record_period('mcp_tokens'))
   union all
   select 'mcp_tokens.snapshots', count(*) from mcp_private.snapshots x join mcp_private.tokens t using (token_id)
    where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
-         < at_time - public.server_record_period('mcp_tokens');
+         < at_time - public.server_record_period('mcp_tokens')
+     and not exists (select 1 from mcp_private.access_log l
+                      where l.token_id = t.token_id and l.at >= at_time - public.server_record_period('mcp_tokens'));
+  if pg_catalog.to_regclass('cron.job_run_details') is not null then
+    return query
+    select 'cron_run_details'::text, count(*) from cron.job_run_details d
+     where coalesce(d.end_time, d.start_time) < at_time - public.server_record_period('cron_run_details')
+       and d.runid not in (select max(k.runid) from cron.job_run_details k group by k.jobid
+                           union
+                           select max(k.runid) from cron.job_run_details k where k.status = 'succeeded'
+                            group by k.jobid);
+  else
+    return query select 'cron_run_details'::text, 0::bigint;
+  end if;
 end;
 $$;
 revoke all on function public.server_records_overdue(interval) from public, anon, authenticated;

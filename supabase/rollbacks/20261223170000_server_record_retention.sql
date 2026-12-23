@@ -6,7 +6,8 @@
 -- Rows the job removed do not come back; they are only in a backup taken before.
 -- After this, nothing removes the AI ledger except the manual purge of succeeded rows
 -- (as in 20261216200000), and deletion receipts, store events, ended store purchases
--- without an owner and ended MCP access stay without a time limit again. The texts must
+-- without an owner and ended MCP access stay without a time limit again (this job is the
+-- only one that removes ended external access), and the run log of pg_cron grows again. The texts must
 -- then not name these periods. Dropping the four functions below also drops the kind
 -- ownerless_purchases and the counts of the rows that go with others; nothing else of
 -- it exists.
