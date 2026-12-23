@@ -241,7 +241,8 @@ extension _ChatPageView on _ChatPageState {
   /// Günü çözülemeyen kayıt için kullanıcıya gün seçtirir (gelecek gün yok).
   /// [aiRow]: AI kartında yalnız o satırın günü.
   Future<void> _pickDay(_Card c, {int? aiRow}) async {
-    if (c.state != _CardState.idle || !c.askDay) return;
+    // A day pill shown for a live ask opens the picker too (L2-061).
+    if (c.state != _CardState.idle || (c.aiAsk.isEmpty && !c.askDay)) return;
     final today = DateUtils.dateOnly(c.day);
     final picked = await showDatePicker(
       context: context,
