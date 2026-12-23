@@ -99,29 +99,30 @@ class HiveBoxCopySource implements LegacyCopySource {
       );
     }
 
-    if (value is! Map) {
+    // An empty map is held too: its being there is kept.
+    if (value is! Map || value.isEmpty) {
       add(source, 'app_meta#other', '', value);
       return out;
     }
     for (final MapEntry(key: k, value: v) in value.entries) {
-      final ref = '$source/${jsonEncode('$k')}';
+      final ref = '$source/${legacyEncode(k)}';
       if (k is! String) {
         add(ref, 'app_meta#other', '', v);
       } else if (k != kLegacySliceContainer) {
         add(ref, legacyAppMetaPart(k), '', v);
-      } else if (v is! Map) {
+      } else if (v is! Map || v.isEmpty) {
         add(ref, legacyAppMetaContainerPart(v) ?? 'app_meta#other', '', v);
       } else {
         for (final MapEntry(key: scope, value: slice) in v.entries) {
-          final sref = '$ref/${jsonEncode('$scope')}';
+          final sref = '$ref/${legacyEncode(scope)}';
           final owner = readOwnerRef(LegacyOwnerSource.sliceKey, '$scope');
-          if (slice is! Map) {
+          if (slice is! Map || slice.isEmpty) {
             add(sref, 'app_meta#scopes.other', owner, slice);
             continue;
           }
           for (final MapEntry(key: sk, value: sv) in slice.entries) {
             add(
-              '$sref/${jsonEncode('$sk')}',
+              '$sref/${legacyEncode(sk)}',
               legacyAppMetaPart('$sk', inSlice: true),
               owner,
               sv,

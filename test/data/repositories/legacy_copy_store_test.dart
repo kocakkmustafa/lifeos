@@ -380,6 +380,19 @@ void main() {
     expect(await reader.claim('h1', 'acct:acct-b'), isTrue);
   });
 
+  test('two old values under one ref are a difference, never equal', () async {
+    final r = await LegacyCopier(db).run([
+      SettingsCopySource(
+        LegacySettingsArea.preferences,
+        'preferences',
+        () async => ['theme_mode', 'theme_mode'],
+        (_) async => 'dark',
+      ),
+    ]);
+    expect(r.equal, isFalse);
+    expect(r.sources.single.differences.values.single, contains('share a ref'));
+  });
+
   test('switch off: nothing is read and no row is written', () async {
     var asked = false;
     final r = await startLegacyCopyRuntime(
@@ -531,7 +544,10 @@ void main() {
           'acct-a': {
             'todayFocusAreas': ['sleep'],
             'odd': 1,
+            1: 'int key',
+            '1': 'text key',
           },
+          'acct-b': <String, Object?>{},
           'guest': 'not a map',
         },
         'userProfile': {'name': 'Invented'},
@@ -547,6 +563,14 @@ void main() {
             'acct:acct-a|app_meta#scopes.todayFocusAreas',
         'hive/app_meta/s:meta/"scopes"/"acct-a"/"odd"':
             'acct:acct-a|app_meta#scopes.other',
+        // An int key and its text form stay two values.
+        'hive/app_meta/s:meta/"scopes"/"acct-a"/${legacyEncode(1)}':
+            'acct:acct-a|app_meta#scopes.other',
+        'hive/app_meta/s:meta/"scopes"/"acct-a"/"1"':
+            'acct:acct-a|app_meta#scopes.other',
+        // An empty slice is kept as one value.
+        'hive/app_meta/s:meta/"scopes"/"acct-b"':
+            'acct:acct-b|app_meta#scopes.other',
         'hive/app_meta/s:meta/"scopes"/"guest"': 'guest|app_meta#scopes.other',
         'hive/app_meta/s:meta/"userProfile"': '|app_meta#userProfile',
       });

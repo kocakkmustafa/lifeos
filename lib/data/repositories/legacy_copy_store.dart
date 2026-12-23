@@ -248,10 +248,16 @@ class LegacyCopier {
   Future<void> _reconcile(String runId, LegacyCopySource s) async {
     final old = <String, Map<String, (String, Object?)>>{};
     final refused = <String, int>{};
+    final twiceRead = <String, int>{};
+    final seen = <String>{};
     String? after;
     while (true) {
       final page = await s.read(after: after, limit: batch);
       for (final v in page.values.where((v) => v.copied)) {
+        // Two values under one ref would hide one of them.
+        if (!seen.add(v.sourceRef)) {
+          twiceRead[v.ownerRef] = (twiceRead[v.ownerRef] ?? 0) + 1;
+        }
         try {
           final h = LegacyCopyPlan.holdOf(v);
           (old[v.ownerRef] ??= {})[v.sourceRef] = (
@@ -286,7 +292,12 @@ class LegacyCopier {
       (byRef[ref] ??= []).add((owner, payload));
     }
     final money = moneyOf['${s.store}/${s.name}'];
-    for (final owner in {...old.keys, ...byOwner.keys, ...refused.keys}) {
+    for (final owner in {
+      ...old.keys,
+      ...byOwner.keys,
+      ...refused.keys,
+      ...twiceRead.keys,
+    }) {
       final mine = old[owner] ?? const {};
       final matched = <(String, String)>[];
       final matchedValues = <(String, Object?)>[];
@@ -324,7 +335,9 @@ class LegacyCopier {
       ]);
       final digestHeld = LegacyCopyPlan.digest(matched);
       String? difference;
-      if (missing > 0) {
+      if ((twiceRead[owner] ?? 0) > 0) {
+        difference = '${twiceRead[owner]} old values share a ref with another';
+      } else if (missing > 0) {
         difference = '$missing old values without a hold';
       } else if (twice > 0) {
         difference = '$twice old values held under two owners';
