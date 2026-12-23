@@ -153,7 +153,7 @@ void main() {
           reason: 'never half: $mid',
         );
         // A cut that never fires (no outbox for this kind) saves at once.
-      expect(spendDay(mid), first?.state == StripItemState.saved ? 25000 : 0);
+        expect(spendDay(mid), first?.state == StripItemState.saved ? 25000 : 0);
         cut = null;
         final retry = await commit().choose(
           item,
