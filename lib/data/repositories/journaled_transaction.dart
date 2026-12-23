@@ -102,7 +102,11 @@ class DriftJournaledWriter implements JournaledWriter {
           if (existing.ownerRef != w.ownerRef) {
             return rejected('anahtar başka sahipte');
           }
-          return existing.recordId == w.recordId || existing.recordId.isEmpty
+          // An erased record's key is no duplicate: the record is gone.
+          if (existing.recordId.isEmpty) {
+            return rejected('anahtar silinmiş izde');
+          }
+          return existing.recordId == w.recordId
               ? WriteResult(
                   status: WriteStatus.applied,
                   journalId: id,
@@ -113,10 +117,19 @@ class DriftJournaledWriter implements JournaledWriter {
         try {
           await _db.transaction(() async {
             final prior = await family.read(w.recordId);
+            if (_foreign(prior, w.ownerRef)) throw const _ForeignOwner();
             cutAt?.call(TxStep.afterRead);
             await apply();
             cutAt?.call(TxStep.afterApply);
             final written = await family.read(w.recordId);
+            // The change may not give the record to another owner, nor take
+            // a named owner away.
+            if (_foreign(written, w.ownerRef) ||
+                (txOwnerOf(prior)?.isNotEmpty == true &&
+                    written != null &&
+                    txOwnerOf(written)?.isNotEmpty != true)) {
+              throw const _ForeignOwner();
+            }
             await _insertRow(
               journalId: id,
               w: w,
@@ -131,6 +144,9 @@ class DriftJournaledWriter implements JournaledWriter {
           });
         } on InverseKeyUnavailableException {
           return rejected('anahtar yok');
+        } on _ForeignOwner {
+          // Rolled back: the change of another owner's record left nothing.
+          return rejected('kayıt başka sahipte');
         } catch (e) {
           // Rolled back: nothing of it exists. Only the type, never a value.
           return WriteResult(
@@ -284,6 +300,10 @@ class DriftJournaledWriter implements JournaledWriter {
         try {
           await _db.transaction(() async {
             final now = await family.read(row.recordId);
+            if (_foreign(now, row.ownerRef) || _foreign(prior, row.ownerRef)) {
+              status = UndoStatus.foreignOwner;
+              return;
+            }
             if (!_same(now, written)) {
               if (!_same(now, prior)) {
                 status = UndoStatus.interfered;
@@ -327,6 +347,13 @@ class DriftJournaledWriter implements JournaledWriter {
     );
   }
 
+  /// [state] names an owner that is not [ownerRef] (`''` is the family's
+  /// rule, see [TxFamily.read]).
+  static bool _foreign(Map<String, Object?>? state, String ownerRef) {
+    final o = txOwnerOf(state);
+    return o != null && o.isNotEmpty && o != ownerRef;
+  }
+
   /// Same JSON value (maps by key, lists by order).
   static bool _same(Object? a, Object? b) {
     if (a is Map && b is Map) {
@@ -346,4 +373,9 @@ class DriftJournaledWriter implements JournaledWriter {
 
   static Map<String, Object?>? _map(Object? v) =>
       v == null ? null : Map<String, Object?>.from(v as Map);
+}
+
+/// Thrown inside the transaction when a record names another owner.
+class _ForeignOwner implements Exception {
+  const _ForeignOwner();
 }

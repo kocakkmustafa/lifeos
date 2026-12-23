@@ -20,7 +20,16 @@ abstract final class GateWrites {
   /// Writes one Hive record of [scope] through the gate; [direct] is the old
   /// way, used by the gate only where the plan says so. Throws when the plan
   /// is refused or the write failed (nothing is left half written).
-  static Future<void> hive(
+  ///
+  /// W1 (L2-039): [idempotencyKey] makes a repeated call (double tap, retry)
+  /// write once: the second answers `applied` + `duplicate` with the same
+  /// `journalId`. Null: a new key per call (old callers). The `journalId` of
+  /// an applied result undoes the write through
+  /// `JournaledWriters.current!.undo(journalId, ownerRef:)`, owner
+  /// `ownerRefForScope(scope)`. A result without `journalId` was written the
+  /// old way and has nothing to undo. A key used before for another record
+  /// or owner throws and writes nothing.
+  static Future<WriteResult> hive(
     StoreExecutor ex, {
     required String box,
     required String kind,
@@ -33,8 +42,10 @@ abstract final class GateWrites {
     required Future<void> Function() direct,
     Map<String, dynamic> Function()? freshStored,
     WriteSource source = WriteSource.ui,
-  }) => TrackerEntryGateWriter.commitRecord(
+    String? idempotencyKey,
+  }) => TrackerEntryGateWriter.commitRecordResult(
     ex,
+    idempotencyKey: idempotencyKey,
     box: box,
     kind: kind,
     label: label,

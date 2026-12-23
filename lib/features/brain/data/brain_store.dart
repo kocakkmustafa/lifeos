@@ -209,7 +209,9 @@ final class BrainStore {
         },
       );
       for (final logicalId in done.erasedCells.values) {
-        await RecordErasureHook.erased(logicalId);
+        // L2-039: the erased cells were the moved-from owner's (`from` is
+        // an owner key).
+        await RecordErasureHook.erased(logicalId, ownerRef: from);
       }
       return done;
     }

@@ -53,6 +53,7 @@ class WriteGateRuntime {
     TrackerEntryGateWriter.executor = null;
     JournaledWriters.current = null;
     RecordErasureHook.handler = null;
+    RecordErasureHook.ownedHandler = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
@@ -110,6 +111,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   TrackerEntryGateWriter.executor = null;
   JournaledWriters.current = null;
   RecordErasureHook.handler = null;
+  RecordErasureHook.ownedHandler = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
@@ -134,8 +136,15 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       planned: rt.executor,
       clock: clock,
     );
+    // L2-039: an erasure empties only the erasing owner's journal rows.
+    RecordErasureHook.ownedHandler = (id, owner) async {
+      await rt.journal.eraseRecordTrace(id, ownerRef: owner);
+    };
     RecordErasureHook.handler = (id) async {
-      await rt.journal.eraseRecordTrace(id);
+      await rt.journal.eraseRecordTrace(
+        id,
+        ownerRef: RecordErasureHook.currentOwnerRef(),
+      );
     };
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
