@@ -584,7 +584,7 @@ void main() {
 
   group('model rows keep their own records', () {
     test('a model workout never hides a model water of the same part', () {
-      const text = '30 dk koştum, 2 litre su içtim';
+      const text = '30 dk koşup 2 litre su içtim';
       final it = proposeStory(
         story(text),
         kinds.all,
@@ -604,7 +604,7 @@ void main() {
       );
       expect(it.map((i) => i.proposal.kindId), ['workout', 'measure']);
       final w = it.first.proposal as WorkoutProposal;
-      expect(w.span.of(text), '30 dk koştum');
+      expect(w.span.of(text), '30 dk koşup');
     });
   });
 

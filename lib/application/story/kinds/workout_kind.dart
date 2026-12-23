@@ -69,7 +69,7 @@ final _activities = <(WorkoutCategory, RegExp)>[
   (
     WorkoutCategory.cardio,
     _words(
-      'koş(?:tum|tuk|tu|arak|tuktan|maya|mak|ma)|koşu(?:ya|da|dan|m|yu|su)?|'
+      'koş(?:tum|tuk|tu|arak|tuktan|maya|mak|ma|up)|koşu(?:ya|da|dan|m|yu|su)?|'
       'koş(?=\\s)|kos(?:tum|tu|mak|u|ma)|'
       '(?<=^\\s*|\\bI\\s|\\bi\\s|\\bthen\\s|\\band\\s|\\bwe\\s)ran|'
       'run|running|went for a run|jog|jogged|jogging|'
