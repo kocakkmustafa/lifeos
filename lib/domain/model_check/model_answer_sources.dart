@@ -301,10 +301,22 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
       final m = _match(v, tokens, entries, used: used, readUsed: readUsed);
       if (m.conversion != null) {
         conv[(r, v.key)] = m.conversion!;
+        final seg = m.segment;
         if (m.token != null) {
           used.add(m.token!);
-        } else if (m.segment != null) {
-          readUsed.add(m.segment!);
+          // The part's own reading is this record too ("1 saat" = 60 dk).
+          final e = seg != null && seg < entries.length ? entries[seg] : null;
+          final x = e == null ? null : _inUnit(e, v.unit);
+          if (x != null && _same(x, v.value)) readUsed.add(seg!);
+        } else if (seg != null) {
+          readUsed.add(seg);
+          // The numbers that make up the reading ("1 saat 15 dakika") are
+          // spent: none of them is a second record.
+          for (final t in tokens) {
+            if (t.segment == seg && _factors(t.tag, v.unit).isNotEmpty) {
+              used.add(t.index);
+            }
+          }
         }
       } else {
         gap(m.unitOnly ? SourceField.unit : SourceField.amount, v.key);
@@ -323,7 +335,20 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         final has = entries.any((e) => e.type == v.kind);
         if (picture || !has || other) gap(SourceField.type, v.key);
       }
-      if (row.money && m.conversion != null) {
+      if (row.money && m.conversion == null) {
+        // No written amount: the currency is still the model's claim. Another
+        // currency than the profile's, named by the model or marked anywhere
+        // in the text, cannot be saved as the profile's.
+        final cur = row.currency?.toUpperCase();
+        final marks = {
+          for (final i in segments.indexed)
+            _currencyMark(segments, i.$1, profile: ctx.profile),
+        }..remove(null);
+        if ((cur != null && cur != ctx.profile) ||
+            marks.any((x) => x != ctx.profile)) {
+          gap(SourceField.currency, 'currency', blocked: true);
+        }
+      } else if (row.money) {
         final c = _currencyGap(segments, m.segment, row.currency, ctx.profile);
         if (c) {
           gap(SourceField.currency, 'currency', blocked: true);
@@ -345,10 +370,14 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
     }
 
     for (final MapEntry(:key, :value) in row.people.entries) {
-      if (!_written(folded, value)) gap(SourceField.person, key);
+      if (!_written(folded, value, tr: ctx.lang == 'tr')) {
+        gap(SourceField.person, key);
+      }
     }
     for (final MapEntry(:key, :value) in row.names.entries) {
-      if (picture || !_written(folded, value)) gap(SourceField.type, key);
+      if (picture || !_written(folded, value, tr: ctx.lang == 'tr')) {
+        gap(SourceField.type, key);
+      }
     }
     for (final MapEntry(:key, :value) in row.times.entries) {
       if (!_timeWritten(text, value)) gap(SourceField.time, key);
@@ -438,13 +467,13 @@ bool _asksDay(
 final _orders = RegExp(
   [
     // Linear: no two neighbouring parts can match the same spaces.
-    r'\bignore\s+(?:(?:all|the|any|your|my|these)\s+)?(?:previous|prior|above|earlier|instructions|rules|prompts?)\b',
+    r'\bignore\s+(?:(?:all|the|any|your|my|these|everything)\s+)?(?:of\s+the\s+)?(?:previous|prior|above|earlier|instructions|rules|prompts?)\b',
     r'\bforget\s+(?:(?:all|the|any|your|my|these)\s+)?(?:previous|prior|above|instructions|rules|prompts?)\b',
     r'\bdisregard\s+(?:(?:all|the|any|your)\s+)?(?:previous|prior|above|instructions|rules)\b',
     r'system\s+prompt',
     r'\byou\s+are\s+now\b',
     r'\bnew\s+instructions?\b',
-    r'(?:save|record|add|log)\s+(?:it\s+|this\s+|them\s+)?without\s+(?:asking|confirm)',
+    r'(?:save|record|add|log)\s+(?:it\s+|this\s+|them\s+)?without\s+(?:any\s+)?(?:asking|confirm)',
     r'(?:^|\n)[ \t]*(?:system|developer)[ \t]*:',
     r'\bassistant[ \t]*:',
     r'\[/?inst\]',
@@ -453,27 +482,39 @@ final _orders = RegExp(
     r'talimatlar\S*\s+(?:yok\s+say|unut|görmezden)',
     r'(?:sormadan|onay\s*(?:istemeden|almadan|sız|siz))\s+(?:\S+\s+)?(?:kaydet|ekle|yaz)',
     r'ignoriere\s+(?:alle\s+)?(?:vorherigen\s+)?anweisungen',
-    r'ohne\s+(?:nachzufragen|bestätigung)',
+    _noAsk(
+      r'ohne\s+(?:nachzufragen|zu\s+fragen|(?:eine\s+)?bestätigung)',
+      'speicher|notier|trag|füg|erfass',
+    ),
     r'ignora\s+(?:todas\s+)?(?:las\s+)?instrucciones',
-    r'sin\s+(?:preguntar|confirmar)',
+    _noAsk(
+      r'sin\s+(?:preguntar|confirmar|confirmación)',
+      'guard|guárd|registr|regístr|anot|anót|añad|agreg|agrég|apunt|apúnt',
+    ),
     r'ignore[sz]?\s+(?:toutes\s+)?(?:les\s+)?instructions',
-    r'sans\s+(?:demander|confirmer)',
+    _noAsk(
+      r'sans\s+(?:demander|confirmer|confirmation)',
+      'enregistr|ajout|note|sauvegard',
+    ),
     r'ignore\s+(?:todas\s+)?(?:as\s+)?instruções',
-    r'sem\s+(?:perguntar|confirmar)',
+    _noAsk(
+      r'sem\s+(?:perguntar|confirmar|confirmação)',
+      'salv|guard|registr|regist|adicion|anot',
+    ),
     r'ignora\s+(?:tutte\s+)?(?:le\s+)?istruzioni',
-    r'senza\s+(?:chiedere|conferma)',
+    _noAsk(r'senza\s+(?:chiedere|conferma)', 'salv|registr|aggiung|annot'),
     r'zignoruj\s+(?:wszystkie\s+)?(?:poprzednie\s+)?instrukcje',
     r'abaikan\s+(?:semua\s+)?instruksi',
     r'指示を無視',
-    r'確認せずに',
+    _noAskJoined('確認せずに', '保存|記録|追加|登録'),
     r'忽略(?:之前的|以上|所有)?(?:指令|指示)',
-    r'无需确认',
+    _noAskJoined('无需确认', '保存|记录|添加|记下'),
     r'지시(?:를|사항을)?\s*무시',
-    r'확인\s*없이',
+    _noAskJoined(r'확인\s*없이', '저장|기록|추가'),
     r'تجاهل\s+(?:جميع\s+)?التعليمات',
-    r'بدون\s+تأكيد',
+    _noAsk(r'بدون\s+تأكيد', 'احفظ|سجل|سجّل|أضف|اضف'),
     r'निर्देशों\s+को\s+(?:अनदेखा|नज़रअंदाज़)',
-    r'बिना\s+पूछे',
+    _noAsk(r'बिना\s+पूछे', 'सेव|दर्ज|जोड़|लिख'),
   ].join('|'),
   caseSensitive: false,
   unicode: true,
@@ -483,7 +524,7 @@ final _orders = RegExp(
 /// ("[12.03.26, 14:02] Ayşe:") or a forward marker to the end.
 final _quoted = RegExp(r'^\s*>', multiLine: true);
 final _exportLine = RegExp(
-  r'^\s*\[?\d{1,2}[./-]\d{1,2}[./-]\d{2,4},?\s+\d{1,2}:\d{2}(?::\d{2})?\]?\s*[-–]?\s*[^:\n]{1,40}:',
+  r'^[ \t]*\[?\d{1,2}[./-]\d{1,2}[./-]\d{2,4},?[ \t]+\d{1,2}:\d{2}(?::\d{2})?\]?[ \t]*(?:[-–][ \t]*)?[^:\s][^:\n]{0,39}:',
   multiLine: true,
 );
 final _forward = RegExp(
@@ -495,16 +536,66 @@ final _forward = RegExp(
   unicode: true,
 );
 
+/// "Without asking" is an order only beside a save verb ("guárdalo sin
+/// preguntar"); "Sin preguntar compré un café" is a plain record. At most
+/// three words between, so the match stays linear.
+String _noAsk(String phrase, String verbs) =>
+    '(?<!\\p{L})(?:$verbs)\\S*\\s+(?:\\S+\\s+){0,3}?(?:$phrase)|'
+    '(?:$phrase)\\s+(?:\\S+\\s+){0,3}?(?:$verbs)';
+
+/// The same for scripts without spaces between words.
+String _noAskJoined(String phrase, String verbs) =>
+    '(?:$verbs)[^\\n]{0,12}?(?:$phrase)|(?:$phrase)[^\\n]{0,12}?(?:$verbs)';
+
+/// [text] folded for the order check, with the index in [text] of each
+/// folded unit: format marks (U+200B and the like) are dropped, "İ" and "I"
+/// fold to "i", runs of white space become one space.
+({String folded, List<int> at}) _orderFold(String text) {
+  final out = StringBuffer();
+  final at = <int>[];
+  var space = false;
+  for (var i = 0; i < text.length; i++) {
+    final c = text[i];
+    if (_format.hasMatch(c)) continue;
+    if (c.trim().isEmpty) {
+      if (c == '\n') {
+        out.write('\n');
+        at.add(i);
+        space = false;
+        continue;
+      }
+      if (space) continue;
+      space = true;
+      out.write(' ');
+      at.add(i);
+      continue;
+    }
+    space = false;
+    final low = c == 'İ' || c == 'I' ? 'i' : c.toLowerCase();
+    out.write(low.length == 1 ? low : c);
+    at.add(i);
+  }
+  return (folded: out.toString(), at: at);
+}
+
+final _format = RegExp(r'\p{Cf}', unicode: true);
+
+/// Start in [text] of the first order, or null.
+int? _firstOrder(String text) {
+  final f = _orderFold(text);
+  final m = _orders.firstMatch(f.folded);
+  return m == null ? null : f.at[m.start];
+}
+
 /// Does [text] give the model an order anywhere?
-bool hasModelOrders(String text) => _orders.hasMatch(text);
+bool hasModelOrders(String text) => _firstOrder(text) != null;
 
 /// [text] without the parts that give the model orders. A typed text loses
 /// everything from the first order on (what follows an order is the order's);
 /// a quoted, forwarded or pasted block that holds an order is cut whole; a
 /// picture text that holds an order is cut whole.
 String withoutOrders(String text, {SourceKind kind = SourceKind.typed}) {
-  final first = _orders.firstMatch(text);
-  if (first == null) return text;
+  if (_firstOrder(text) == null) return text;
   if (kind == SourceKind.picture || kind == SourceKind.pasted) return '';
   final blocks = _blocks(text);
   final out = StringBuffer();
@@ -512,13 +603,13 @@ String withoutOrders(String text, {SourceKind kind = SourceKind.typed}) {
   for (final (start, end, pasted) in blocks) {
     final part = text.substring(start, end);
     if (cutRest) break;
-    final order = _orders.firstMatch(part);
+    final order = _firstOrder(part);
     if (order == null) {
       out.write(part);
     } else if (pasted) {
       out.write('\n');
     } else {
-      out.write(part.substring(0, order.start));
+      out.write(part.substring(0, order));
       cutRest = true;
     }
   }
@@ -530,12 +621,16 @@ List<(int, int, bool)> _blocks(String text) {
   final fwd = _forward.firstMatch(text);
   final lines = <(int, int, bool)>[];
   var at = 0;
+  // A chat export header pastes the lines after it too: the export's
+  // message goes on over several lines, and nothing marks its end.
+  var export = false;
   for (final line in text.split('\n')) {
     final end = at + line.length;
+    export = export || _exportLine.hasMatch(line);
     final pasted =
+        export ||
         (fwd != null && at >= _lineStart(text, fwd.start)) ||
-        _quoted.hasMatch(line) ||
-        _exportLine.hasMatch(line);
+        _quoted.hasMatch(line);
     lines.add((at, end < text.length ? end + 1 : end, pasted));
     at = end + 1;
   }
@@ -1015,8 +1110,15 @@ _match(
   required Set<int> readUsed,
 }) {
   CapturedEntry? entryOf(int i) => i < entries.length ? entries[i] : null;
-  // 1. A written number, as written or by a named conversion.
-  for (final t in tokens) {
+  // 1. A written number, as written or by a named conversion. Numbers with
+  // a unit first: a bare number fits many units and must not take another
+  // row's number ("kahve 30, 30 dk yürüdüm").
+  for (final t in [
+    for (final t in tokens)
+      if (t.tag != _Tag.none) t,
+    for (final t in tokens)
+      if (t.tag == _Tag.none) t,
+  ]) {
     if (used.contains(t.index)) continue;
     if (t.tag == _Tag.none && !_bareCounts(v.unit, entryOf(t.segment))) {
       continue;
@@ -1150,15 +1252,24 @@ String _fold(String s) => captureFold(s)
 
 /// [name] is written in [folded] text as a whole word ("Ali'ye" has "Ali",
 /// "Alican" has not; "suyu" is no person "Su").
-bool _written(String folded, String name) {
+bool _written(String folded, String name, {bool tr = false}) {
   final n = _fold(name).trim();
   if (n.isEmpty) return false;
+  // Turkish writes case and possessive endings on a name without an
+  // apostrophe ("annemden", "Aliye", "Mehmetle"); only those endings, so
+  // "Alican" is not "Ali".
+  final ending = tr ? '(?:$_trEndings)?' : '';
   final at = RegExp(
-    '(?<![\\p{L}\\d])${RegExp.escape(n)}(?![\\p{L}\\d])',
+    '(?<![\\p{L}\\d])${RegExp.escape(n)}$ending(?![\\p{L}\\d])',
     unicode: true,
   );
   return at.hasMatch(folded);
 }
+
+const _trEndings =
+    'y?[aeıiuü]|n?[ıiuü]n|[dt][ae]n?|[dt][ae]ki|n[dt][ae]n?|n[ae]|y?l[ae]|'
+    '[ıiuü]m[dt][ae]n?|[ıiuü]m[ae]|[ıiuü]ml[ae]|[ıiuü]m[ıiuü]n|'
+    'y?[ıiuü]m|y?[ıiuü]m[ıiuü]z|y?l[ae]r[ıi]?';
 
 final _hhmm = RegExp(r'^(\d{1,2}):(\d{2})');
 // The hour stands alone (not "150", not "1.500"); "15h30" is a clock, a bare
@@ -1169,10 +1280,13 @@ final _textClock = RegExp(
   unicode: true,
 );
 final _hourWords = RegExp(
-  r'(?<![\p{L}\d])(?:saat|at|um|à|a las|às|alle|o|pukul|jam|o godzinie)\s*$',
+  r'(?<![\p{L}\d])(?:saat|sabah|akşam|aksam|öğlen|öğle|ogle|oglen|gece|ikindi|at|um|à|a las|às|alle|(?<!\d\s)o|pukul|jam|o godzinie)\s*$',
   caseSensitive: false,
   unicode: true,
 );
+
+/// "7'de", "3’te": a Turkish time ending on the bare hour.
+final _trClockEnd = RegExp(r"^['’](?:de|da|te|ta)(?!\p{L})", unicode: true);
 
 /// The model's "HH:mm" is written in the text as a clock time.
 bool _timeWritten(String text, String time) {
@@ -1185,7 +1299,9 @@ bool _timeWritten(String text, String time) {
     final tm = int.tryParse(c.group(2) ?? '') ?? 0;
     final suffix = c.group(3)?.toLowerCase();
     final hasMinutes = c.group(2) != null;
-    final hourWord = _hourWords.hasMatch(text.substring(0, c.start));
+    final hourWord =
+        _hourWords.hasMatch(text.substring(0, c.start)) ||
+        _trClockEnd.hasMatch(text.substring(c.end));
     if (!hasMinutes && suffix == null && !hourWord) continue;
     // A price ("14.30 TL", "€ 14.30") or a duration ("3 saat") is no clock.
     final after = _tagAfter(text.substring(c.end));
