@@ -103,12 +103,22 @@ class GateTrackerStoryPort implements TrackerStoryPort {
         final ex = _executor();
         if (scope == null) return _refused('foreignOwner');
         if (ex == null) return _refused('noGate');
-        final active = existing(c.ownerRef)!.where((t) => !t.archived).length;
-        if (!allowsAnother(active)) return _refused('limit');
+        final id = trackerIdOf(c.recordId);
+        final known = existing(c.ownerRef)!;
+        // Inside the queue: a tracker of the same name made meanwhile (the
+        // screen, a sync) is never doubled; the item's own tracker is no other.
+        final name = trackerNameKey(title);
+        if (known.any((t) => t.id != id && trackerNameKey(t.title) == name)) {
+          return _refused('exists');
+        }
+        final active = known.where((t) => !t.archived && t.id != id).length;
+        if (!known.any((t) => t.id == id) && !allowsAnother(active)) {
+          return _refused('limit');
+        }
         lease.checkCurrent();
         final now = _clock().millisecondsSinceEpoch;
         final tracker = Tracker(
-          id: c.recordId,
+          id: id,
           title: title.trim(),
           icon: 'category',
           colorHex: '#5B8DEF',
@@ -125,7 +135,7 @@ class GateTrackerStoryPort implements TrackerStoryPort {
           StepsWriteRequest(
             kind: 'tracker',
             op: WriteOp.create,
-            recordId: c.recordId,
+            recordId: id,
             ownerRef: c.ownerRef,
             source: c.source,
             occurredAt: c.occurredAt.millisecondsSinceEpoch,
@@ -135,7 +145,7 @@ class GateTrackerStoryPort implements TrackerStoryPort {
                 stepNo: 0,
                 store: StoreKind.hive,
                 op: WriteOp.create,
-                target: 'trackers/$scope/${c.recordId}',
+                target: 'trackers/$scope/$id',
                 payload: tracker.toMap(),
               ),
             ],

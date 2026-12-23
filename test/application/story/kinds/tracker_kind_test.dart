@@ -241,18 +241,21 @@ void main() {
     });
   });
 
-  test('model check: a target the text does not hold leaves a gap', () {
-    final i = story('track my weight in kg, target 70');
-    final p = proposeAll(kind, i).single;
-    final row = kind.toModelRow(p);
-    expect(row.values.single.key, 'target');
-    final wrong = p.withField('target', const Quantity(75, 'kg'));
-    expect(kind.toModelRow(wrong).values.single.value, 75);
-    expect(
-      kind.fromModel(const {'type': 'tracker'}, 0, storyContextOf(i, now)),
-      isNull,
-    );
-  });
+  test(
+    'model row carries the target as written; the AI path takes nothing',
+    () {
+      final i = story('track my weight in kg, target 70');
+      final p = proposeAll(kind, i).single;
+      final row = kind.toModelRow(p);
+      expect(row.values.single.key, 'target');
+      final wrong = p.withField('target', const Quantity(75, 'kg'));
+      expect(kind.toModelRow(wrong).values.single.value, 75);
+      expect(
+        kind.fromModel(const {'type': 'tracker'}, 0, storyContextOf(i, now)),
+        isNull,
+      );
+    },
+  );
 
   test('json carries no more than the proposal', () {
     final i = story('track my weight in kg, target 70');
@@ -263,6 +266,98 @@ void main() {
       'title': 'weight',
       'unit': 'kg',
       'target': 70.0,
+    });
+  });
+
+  group('review round 1', () {
+    test('a target that reads two ways is asked; one way is taken', () {
+      TrackerProposal p(String t) => proposeAll(kind, story(t)).single;
+      expect(p('start tracking steps, goal 10.000').target!.value, isNull);
+      expect(p('start tracking steps, goal 10,000').target!.value, isNull);
+      expect(p('start tracking steps, goal 10000').targetValue, 10000);
+      expect(p('track my weight in kg, target 70,5').targetValue, 70.5);
+      expect(
+        p('adım takibi başlat, hedef 10.000').target!.value,
+        isNull,
+        reason: 'ten or ten thousand: asked, never 10',
+      );
+    });
+
+    test('Turkish I and İ: the same name', () {
+      expect(trackerNameKey('İlaç'), trackerNameKey('ilaç'));
+      expect(trackerNameKey('KILO'), trackerNameKey('kılo'));
+      expect(trackerNameKey('Kilo'), trackerNameKey('kilo'));
+      final k = TrackerKind(
+        port: _Port([const KnownTracker(id: 't1', title: 'ilaç', unit: 'kez')]),
+      );
+      final i = story('İlaç takibi başlat', lang: 'tr');
+      expect(
+        k.validate(proposeAll(k, i).single, storyContextOf(i, now)),
+        contains(const FieldProblem('title', 'exists')),
+      );
+    });
+
+    test('Turkish: a past or a forgotten tracking is no tracker', () {
+      for (final t in const [
+        'kilo takip etmeyi unuttum',
+        'dün kilo takip ettim',
+        'kilo takip edemedim',
+      ]) {
+        expect(proposeAll(kind, story(t, lang: 'tr')), isEmpty, reason: t);
+      }
+      // Counter example: the request itself.
+      expect(
+        proposeAll(kind, story('kilo takip et', lang: 'tr')),
+        hasLength(1),
+      );
+    });
+
+    test('Turkish: words of when are not the name', () {
+      final p = proposeAll(
+        kind,
+        story('bugünden itibaren kilo takibi başlat', lang: 'tr'),
+      ).single;
+      expect(p.titleValue, 'kilo');
+      final i = story('bugünden itibaren kilo takibi başlat', lang: 'tr');
+      expect(i.text.substring(p.title.span!.start, p.title.span!.end), 'kilo');
+    });
+
+    test('a word that is no unit is not taken as the unit', () {
+      final mood = proposeAll(kind, story('track my mood in the morning'));
+      expect(mood.single.unitValue, isNull);
+      final tr = proposeAll(
+        kind,
+        story('kilo takibi başlat, hedef 70 olsun', lang: 'tr'),
+      ).single;
+      expect(tr.targetValue, 70);
+      expect((tr.target!.value! as Quantity).unit, '');
+      // Counter example: a real unit is taken.
+      expect(
+        proposeAll(kind, story('track my weight in kg')).single.unitValue,
+        'kg',
+      );
+    });
+
+    test('a following record part is not swallowed by the tracker', () {
+      final i = story('track my weight in kg, I drank 2 glasses of water');
+      final p = proposeAll(kind, i).single;
+      expect(p.span.end, lessThanOrEqualTo(i.text.indexOf(',')));
+      // Counter example: a part that only carries the target belongs to it.
+      final j = story('track my weight in kg, target 70');
+      expect(proposeAll(kind, j).single.span.end, j.text.length);
+    });
+
+    test('the tracker id is a UUID, the same for the same key', () {
+      final a = trackerIdOf('tracker:story:in-1:x:1');
+      expect(
+        RegExp(
+          r'^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+        ).hasMatch(a),
+        isTrue,
+        reason: a,
+      );
+      expect(trackerIdOf('tracker:story:in-1:x:1'), a);
+      expect(trackerIdOf('tracker:story:in-1:x:2'), isNot(a));
     });
   });
 }

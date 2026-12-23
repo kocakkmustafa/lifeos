@@ -6,6 +6,7 @@
 /// limit of its own; the product's tracker limit is checked by the writer.
 library;
 
+import 'package:uuid/uuid.dart';
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -52,10 +53,54 @@ abstract final class TrackerStoryPorts {
   static TrackerStoryPort? current;
 }
 
-/// Same name for the person: case, outer spaces and inner runs of spaces do
-/// not count.
-String trackerNameKey(String s) =>
-    s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+/// Same name for the person: case (also Turkish I, İ, ı, i), outer spaces
+/// and inner runs of spaces do not count.
+String trackerNameKey(String s) => s
+    .trim()
+    .replaceAll('\u0307', '')
+    .replaceAll(RegExp('[İIı]'), 'i')
+    .toLowerCase()
+    .replaceAll(RegExp(r'\s+'), ' ');
+
+/// The tracker's id: a UUID (the sync tables key trackers by UUID), derived
+/// from the story's record id, so the same key always names the same tracker.
+String trackerIdOf(String storyRecordId) =>
+    const Uuid().v5(Namespace.url.value, 'lifeos:tracker:$storyRecordId');
+
+/// Units a tracker may carry. Any other word after "in" or before
+/// "cinsinden" is not taken: the unit is asked.
+const trackerUnits = <String>{
+  'kg', 'g', 'gr', 'lb', 'lbs', 'km', 'm', 'cm', 'mi', 'l', 'lt', 'ml', //
+  'litre', 'liter', 'litres', 'liters', 'pages', 'page', 'sayfa',
+  'steps', 'step', 'adım', 'minutes', 'minute', 'min', 'mins', 'dakika', 'dk',
+  'hours', 'hour', 'h', 'saat', 'times', 'kez', 'kere', 'glasses', 'glass',
+  'bardak', 'cups', 'cup', 'fincan', 'kcal', 'kalori', 'calories', '%',
+  'bpm', 'words', 'kelime', 'reps', 'tekrar', 'sets', 'set', 'servings',
+  'porsiyon', 'points', 'puan', 'score', 'skor',
+};
+
+bool _isUnit(String? w) => w != null && trackerUnits.contains(w.toLowerCase());
+
+/// Words before a Turkish start that say when or how, not what.
+final _leadFiller = RegExp(
+  r'^(?:(?:bugünden|yarından|şimdiden|artık|lütfen|bir|yeni|benim|bundan|sonra|itibaren|from|now|on|please|a|new|my)\s+)+',
+  caseSensitive: false,
+  unicode: true,
+);
+
+/// The number of a target as written. Null when it reads two ways
+/// ("10.000" is ten or ten thousand): then it is asked.
+double? _targetNumber(String raw) {
+  final t = raw.replaceAll(' ', '');
+  final direct = RegExp(r'^\d+(?:[.,]\d+)?$').hasMatch(t)
+      ? double.tryParse(t.replaceAll(',', '.'))
+      : null;
+  final grouped = double.tryParse(
+    t.replaceAll(RegExp(r'[.,](?=\d{3}(?!\d))'), '').replaceAll(',', '.'),
+  );
+  final reads = {?direct, ?grouped};
+  return reads.length == 1 ? reads.single : null;
+}
 
 class TrackerProposal extends Proposal {
   const TrackerProposal({
@@ -149,7 +194,7 @@ final _starts = <RegExp>[
   ),
   // tr: "kilo takibi başlat", "kitap okuma takip et", "takipçi kur: kilo"
   RegExp(
-    r'(?<name>[\p{L}][\p{L}\s]{0,40}?)\s+(?:takibi\s+(?:başlat|kur|aç)|takip\s+et)',
+    r'(?<name>[\p{L}][\p{L}\s]{0,40}?)\s+(?:takibi\s+(?:başlat|kur|aç)|takip\s+et)(?![\p{L}])',
     caseSensitive: false,
     unicode: true,
   ),
@@ -169,10 +214,32 @@ final _unit = RegExp(
 
 /// "target 70", "goal 30 pages", "hedef 70 kg", "hedefim 2".
 final _target = RegExp(
-  r'\b(?:target|goal|hedef(?:im)?)\s*:?\s*(?<n>\d+(?:[.,]\d+)?)(?:\s*(?<u>[\p{L}%]{1,12}))?',
+  r'\b(?:target|goal|hedef(?:im)?)\s*:?\s*(?<n>\d+(?:[.,]\d+)*)(?:\s*(?<u>[\p{L}%]{1,12}))?',
   caseSensitive: false,
   unicode: true,
 );
+
+/// A following part that carries nothing but a unit or a target ("in kg",
+/// "target 70") belongs to the tracker before it.
+bool _onlyUnitOrTarget(String q) {
+  final u = _unit.firstMatch(q);
+  final t = _target.firstMatch(q);
+  final unitOk =
+      u != null && ['a', 'b', 'c'].any((g) => _isUnit(u.namedGroup(g)));
+  if (!unitOk && t == null) return false;
+  final rest = q
+      .replaceAll(_unit, ' ')
+      .replaceAll(_target, ' ')
+      .replaceAll(
+        RegExp(
+          r'\b(?:and|with|ve|ile)\b|[\s,.;:!]+',
+          caseSensitive: false,
+          unicode: true,
+        ),
+        '',
+      );
+  return rest.isEmpty;
+}
 
 class TrackerWriter implements KindWriter {
   TrackerWriter([this._port]);
@@ -189,13 +256,21 @@ class TrackerWriter implements KindWriter {
     if (title == null || title.isEmpty || unit == null) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
     }
-    // Checked again at write time: a tracker of the same name made in
-    // between (another screen, another item) is never doubled.
+    // Checked again at write time (and once more inside the trackers' queue
+    // by the port): a tracker of the same name made in between is never
+    // doubled. The item's own tracker (same key chosen again) is no other.
     final known = port.existing(c.ownerRef);
     if (known == null) {
-      return const KindWriteResult(StoryWriteStatus.failed, error: 'unread');
+      return const KindWriteResult(
+        StoryWriteStatus.failed,
+        error: 'unread',
+        keySpent: false,
+      );
     }
-    if (known.any((t) => trackerNameKey(t.title) == trackerNameKey(title))) {
+    final own = trackerIdOf(c.recordId);
+    if (known.any(
+      (t) => t.id != own && trackerNameKey(t.title) == trackerNameKey(title),
+    )) {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'exists');
     }
     final r = await port.writeTracker(
@@ -204,15 +279,18 @@ class TrackerWriter implements KindWriter {
       unit: unit,
       target: p.targetValue,
     );
-    // A key whose earlier write was cut and rolled back (or failed) is not a
-    // saved tracker: never answered as a duplicate of a save.
-    if (r.duplicate && r.status != WriteStatus.applied) {
+    if (r.status == WriteStatus.rejected && r.error == 'noGate') {
+      return const KindWriteResult(StoryWriteStatus.noGate);
+    }
+    // A refusal of the port itself (no journal row) leaves the key free.
+    if (r.status == WriteStatus.failed && r.journalId == null) {
       return KindWriteResult(
         StoryWriteStatus.failed,
-        error: r.error ?? 'spent',
+        error: r.error,
+        keySpent: false,
       );
     }
-    return storyResultOf(r, c.recordId);
+    return storyResultOf(r, own);
   }
 
   /// A tracker has no derived rows.
@@ -266,9 +344,10 @@ class TrackerKind implements StoryKind {
     for (final re in _starts) {
       final m = re.firstMatch(text);
       if (m == null) continue;
-      final name = m.namedGroup('name')!.trim();
+      final said = m.namedGroup('name')!.trim();
+      final name = said.replaceFirst(_leadFiller, '').trim();
       if (name.isEmpty) continue;
-      final at = text.indexOf(name, m.start);
+      final at = text.indexOf(name, m.start + said.length - name.length);
       final placed = part.start >= 0 && at >= 0;
       final base = placed ? part.start : 0;
       SourceSpan? span(int s, int e) =>
@@ -291,7 +370,7 @@ class TrackerKind implements StoryKind {
         for (final q in ctx.parts.skip(part.index + 1)) {
           if (q.start < 0 ||
               _starts.any((re) => re.hasMatch(q.text)) ||
-              !(_unit.hasMatch(q.text) || _target.hasMatch(q.text))) {
+              !_onlyUnitOrTarget(q.text)) {
             break;
           }
           wideEnd = q.start + q.text.length - part.start;
@@ -307,13 +386,14 @@ class TrackerKind implements StoryKind {
       if (u != null) {
         for (final g in const ['a', 'b', 'c']) {
           final w = u.namedGroup(g);
-          if (w != null) {
+          if (w != null && _isUnit(w)) {
             unitWord = w;
             unitAt = wide.indexOf(w, u.start);
             break;
           }
         }
-      } else if (t?.namedGroup('u') != null) {
+      }
+      if (unitWord == null && _isUnit(t?.namedGroup('u'))) {
         unitWord = t!.namedGroup('u');
         unitAt = wide.indexOf(
           unitWord!,
@@ -332,13 +412,16 @@ class TrackerKind implements StoryKind {
       SourcedField? target;
       if (t != null) {
         final raw = t.namedGroup('n')!;
-        final n = double.tryParse(raw.replaceAll(',', '.'));
+        final n = _targetNumber(raw);
         final nAt = t.start + t.group(0)!.indexOf(raw);
         target = SourcedField(
           key: 'target',
           spec: QuantitySpec([unitWord ?? '']),
           value: placed && n != null && n.isFinite
-              ? Quantity(n, unitWord ?? '')
+              ? Quantity(
+                  n,
+                  _isUnit(t.namedGroup('u')) ? t.namedGroup('u')! : '',
+                )
               : null,
           span: span(nAt, nAt + raw.length),
           checkFields: const {SourceField.amount},
@@ -386,9 +469,14 @@ class TrackerKind implements StoryKind {
     final t = p as TrackerProposal;
     final title = t.titleValue?.trim();
     final unit = t.unitValue?.trim();
-    final known = (_port ?? TrackerStoryPorts.current)?.existing(
-      ctx.input.ownerRef,
-    );
+    List<KnownTracker>? known;
+    try {
+      known = (_port ?? TrackerStoryPorts.current)?.existing(
+        ctx.input.ownerRef,
+      );
+    } on Object {
+      known = null; // a closed store (a wipe under way): unchecked
+    }
     KnownTracker? same;
     if (title != null && known != null) {
       for (final k in known) {

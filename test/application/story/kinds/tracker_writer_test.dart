@@ -172,8 +172,18 @@ void main() {
       expect(trackers.single['targetValue'], 70);
       expect(await count(a), 1);
 
+      // The sync tables key trackers by UUID: the id is one, and the journal
+      // names the same record.
+      final id = trackers.single['id'] as String;
+      expect(id, matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-')));
+      expect(rows.single.recordId, id);
+
+      // The same open item chosen again (a stale copy): the gate's duplicate,
+      // saved with the same journal id, never "exists".
       final again = await commit().choose(it, ownerRefNow: a, now: now);
-      expect(again.state, isNot(StripItemState.undone));
+      expect(again.state, StripItemState.saved);
+      expect(again.note, StripNote.duplicate);
+      expect(again.journalId, saved.journalId);
       expect(HiveService.readTrackers(), hasLength(1));
       expect(await journal(), hasLength(1));
 
@@ -332,5 +342,53 @@ void main() {
     expect(it.note, StripNote.failed);
     expect(HiveService.readTrackers(), isEmpty);
     expect(await journal(), isEmpty);
+    // Nothing was written under the key: the next choose keeps it.
+    expect(it.attempt, item(a).attempt);
+  });
+
+  test(
+    'two items of the same name: the second is refused at write time',
+    () async {
+      final first = item(a);
+      final second = proposeStory(
+        StoryInput(
+          inputId: 'in-2',
+          text: 'track my Weight in kg',
+          ownerRef: a,
+          writtenAt: now,
+        ),
+        kinds.all,
+        now: now,
+      ).single;
+      expect(second.canChoose, isTrue);
+      await commit().choose(first, ownerRefNow: a, now: now);
+      final refused = await commit().choose(second, ownerRefNow: a, now: now);
+      expect(refused.state, isNot(StripItemState.saved));
+      expect(HiveService.readTrackers(), hasLength(1));
+      expect(await journal(), hasLength(1));
+    },
+  );
+
+  test('the limit is checked again inside the trackers queue', () async {
+    final it = item(a);
+    expect(it.canChoose, isTrue);
+    allow = false; // the limit was reached after the strip was shown
+    final r = await commit().choose(it, ownerRefNow: a, now: now);
+    expect(r.state, isNot(StripItemState.saved));
+    expect(HiveService.readTrackers(), isEmpty);
+    expect(await journal(), isEmpty);
+  });
+
+  test('no gate: the answer is noGate, nothing written', () async {
+    usePort(
+      GateTrackerStoryPort(
+        allowsOneMore: (_) => true,
+        executor: () => null,
+        clock: () => now,
+      ),
+    );
+    final r = await commit().choose(item(a), ownerRefNow: a, now: now);
+    expect(r.note, StripNote.noGate);
+    expect(HiveService.readTrackers(), isEmpty);
   });
 }
