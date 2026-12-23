@@ -1,6 +1,6 @@
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 
-/// FK3 — kişi kartı (kurucu kararı 2026-11-02: "Olsun, cihazda").
+/// FK3 — kişi kartı (karar 2026-11-02: "Olsun, cihazda").
 ///
 /// Yalnız cihazda, şifreli ana kutuda durur; sunucuya, senkrona ya da AI'ya
 /// gitmez. Kart yalnız kullanıcı onay kartında bir öneriyi seçince eklenir.
