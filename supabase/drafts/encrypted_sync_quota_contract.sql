@@ -42,7 +42,7 @@ CREATE FUNCTION pg_temp.age(rid uuid, ago interval) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN
   ALTER TABLE public.encrypted_sync_records DISABLE TRIGGER trg_encrypted_sync_records_server_deleted_at;
-  UPDATE public.encrypted_sync_records SET server_deleted_at = now() - ago WHERE id = rid;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, server_deleted_at = now() - ago WHERE id = rid;
   ALTER TABLE public.encrypted_sync_records ENABLE TRIGGER trg_encrypted_sync_records_server_deleted_at;
 END $$;
 
@@ -68,11 +68,11 @@ BEGIN
   SELECT * INTO u FROM pg_temp.usage_of(a);
   ASSERT u.c = 3 AND u.b = 600, format('insert counters wrong: %s/%s', u.c, u.b);
 
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = repeat('y', 150) WHERE id = r1;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, ciphertext_b64 = repeat('y', 150) WHERE id = r1;
   SELECT * INTO u FROM pg_temp.usage_of(a);
   ASSERT u.c = 3 AND u.b = 650, format('update delta wrong: %s/%s', u.c, u.b);
 
-  UPDATE public.encrypted_sync_records SET deleted_at = now() WHERE id = r2;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, deleted_at = now() WHERE id = r2;
   SELECT * INTO u FROM pg_temp.usage_of(a);
   ASSERT u.c = 3 AND u.b = 650, 'soft delete must not move counters (row still counts)';
 
@@ -125,11 +125,11 @@ DECLARE
   rid uuid; u record;
 BEGIN
   -- A tam dolu (4/4 kayıt). Yerinde güncelleme (aynı boyut) geçer.
-  UPDATE public.encrypted_sync_records SET device_id = 'dev2', updated_at = now()
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, device_id = 'dev2', updated_at = now()
    WHERE user_id = a;
-  UPDATE public.encrypted_sync_records SET deleted_at = now() WHERE user_id = a;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, deleted_at = now() WHERE user_id = a;
   -- Küçültme geçer.
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'z' WHERE user_id = a;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, ciphertext_b64 = 'z' WHERE user_id = a;
   SELECT * INTO u FROM pg_temp.usage_of(a);
   -- 4 satır × (ciphertext 1 + device_id 'dev2' 4): device_id de sayılır.
   ASSERT u.c = 4 AND u.b = 20, format('shrink counters wrong: %s/%s', u.c, u.b);
@@ -162,9 +162,9 @@ BEGIN
       OUT max_records bigint, OUT max_bytes bigint, OUT max_record_bytes integer
     ) AS $b$ SELECT 4::bigint, 1000::bigint, 500 $b$ LANGUAGE sql IMMUTABLE SET search_path = ''
   $f$;
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = repeat('x', 550) WHERE id = rid;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, ciphertext_b64 = repeat('x', 550) WHERE id = rid;
   ASSERT pg_temp.raises(
-    format('UPDATE public.encrypted_sync_records SET ciphertext_b64 = repeat(''x'', 650) WHERE id = %L', rid),
+    format('UPDATE public.encrypted_sync_records SET revision = revision + 1, ciphertext_b64 = repeat(''x'', 650) WHERE id = %L', rid),
     '53400'), 'growing an oversized legacy row must raise 53400';
 END $$;
 
@@ -193,13 +193,13 @@ BEGIN
   ASSERT u.b = 1200, 'setup: user must be over the byte cap (1200 > 1000)';
 
   -- Kotanın üstünde: nötr güncelleme ve soft-delete GEÇER.
-  UPDATE public.encrypted_sync_records SET device_id = device_id, updated_at = now() WHERE id = r1;  -- boyut aynı
-  UPDATE public.encrypted_sync_records SET deleted_at = now() WHERE id = r2;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, device_id = device_id, updated_at = now() WHERE id = r1;  -- boyut aynı
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, deleted_at = now() WHERE id = r2;
   -- Yeni kayıt (büyüten) REDDEDİLİR.
   ASSERT pg_temp.raises(format('SELECT pg_temp.ins(%L, 1)', f), '53400'),
     'over-quota user must not be able to grow';
   -- Hâlâ üstünde küçültme geçer (1200 → 1100, ama 1000'in üstü).
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = repeat('x', 300) WHERE id = r1;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, ciphertext_b64 = repeat('x', 300) WHERE id = r1;
   SELECT * INTO u FROM pg_temp.usage_of(f);
   ASSERT u.b = 1100, format('shrink while over quota: %s', u.b);
   -- Silme yer açar; 1000'in altına inince yeni kayıt sığar.
@@ -345,17 +345,17 @@ BEGIN
   INSERT INTO auth.users (id) VALUES (g);
   r := pg_temp.ins(g, 10, 'entry', NULL);
   ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = r) IS NULL, 'live row has no server stamp';
-  UPDATE public.encrypted_sync_records SET deleted_at = now() WHERE id = r;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, deleted_at = now() WHERE id = r;
   SELECT server_deleted_at INTO s1 FROM public.encrypted_sync_records WHERE id = r;
   ASSERT s1 IS NOT NULL, 'first soft-delete must stamp server_deleted_at';
   -- İstemci damgayı geriye yazmaya çalışır: yok sayılır.
   UPDATE public.encrypted_sync_records
-     SET server_deleted_at = now() - interval '999 days', deleted_at = now() - interval '999 days'
+     SET revision = revision + 1, server_deleted_at = now() - interval '999 days', deleted_at = now() - interval '999 days'
    WHERE id = r;
   SELECT server_deleted_at INTO s2 FROM public.encrypted_sync_records WHERE id = r;
   ASSERT s2 = s1, 'client must not move server_deleted_at';
   -- Silme geri alınınca damga temizlenir.
-  UPDATE public.encrypted_sync_records SET deleted_at = NULL WHERE id = r;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, deleted_at = NULL WHERE id = r;
   ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = r) IS NULL, 'undelete clears server stamp';
 END $$;
 
@@ -375,19 +375,19 @@ BEGIN
   r := pg_temp.ins(h, 1);                      -- ciphertext 1 bayt, diğer alanlar boş
   SELECT * INTO u FROM pg_temp.usage_of(h);
   ASSERT u.b = 1, format('setup row bytes: %s', u.b);
-  UPDATE public.encrypted_sync_records SET nonce_b64 = 'abcde', content_hash = 'h' WHERE id = r;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, nonce_b64 = 'abcde', content_hash = 'h' WHERE id = r;
   SELECT * INTO u FROM pg_temp.usage_of(h);
   ASSERT u.b = 7, format('nonce/hash must be counted (1+5+1): %s', u.b);
   -- device_id şişirme: ciphertext sabit, satır 600 bayt → tek kayıt sınırı (500) aşılır.
   ASSERT pg_temp.raises(
-    format('UPDATE public.encrypted_sync_records SET device_id = repeat(''d'', 600) WHERE id = %L', r), '53400'),
+    format('UPDATE public.encrypted_sync_records SET revision = revision + 1, device_id = repeat(''d'', 600) WHERE id = %L', r), '53400'),
     'oversized device_id must be rejected (row cap)';
   -- Sınır altında büyütme sayaca yansır (UPDATE OF device_id tetikler).
-  UPDATE public.encrypted_sync_records SET device_id = repeat('d', 200) WHERE id = r;
+  UPDATE public.encrypted_sync_records SET revision = revision + 1, device_id = repeat('d', 200) WHERE id = r;
   SELECT * INTO u FROM pg_temp.usage_of(h);
   ASSERT u.b = 207, format('device_id growth must be counted (1+5+1+200): %s', u.b);
   ASSERT pg_temp.raises(
-    format('UPDATE public.encrypted_sync_records SET nonce_b64 = repeat(''n'', 600) WHERE id = %L', r), '53400'),
+    format('UPDATE public.encrypted_sync_records SET revision = revision + 1, nonce_b64 = repeat(''n'', 600) WHERE id = %L', r), '53400'),
     'oversized nonce_b64 must be rejected (row cap)';
 END $$;
 

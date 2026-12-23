@@ -1,0 +1,45 @@
+{
+  "_comment": "TEST KEYS ONLY. Written on 2026-12-23 by TransferFormat.write as it stands on main; 1.6.1 could not write such a file. Large files: byte i is i mod 251.",
+  "codeBytesHex": "000102030405060708090a0b0c0d0e0f",
+  "code": "TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+  "header": {
+    "app": "lifeos",
+    "appVersion": "test-only",
+    "createdAt": "2026-12-23T00:00:00Z",
+    "dbSchema": 22,
+    "fmt": 1,
+    "saltHex": "101112131415161718191a1b1c1d1e1f"
+  },
+  "files": [
+    {
+      "name": "lifeos.hive",
+      "bytesHex": "74657374206f6e6c793a2066697273742066696c65"
+    },
+    {
+      "name": "empty.hive",
+      "bytesHex": ""
+    },
+    {
+      "name": "keys.json",
+      "bytesHex": "7b2274657374223a226f6e6c79227d"
+    }
+  ],
+  "packageBase64": "TFhUMQAAAIR7ImFwcCI6ImxpZmVvcyIsImFwcFZlcnNpb24iOiJ0ZXN0LW9ubHkiLCJjcmVhdGVkQXQiOiIyMDI2LTEyLTIzVDAwOjAwOjAwWiIsImRiU2NoZW1hIjoyMiwiZm10IjoxLCJzYWx0IjoiRUJFU0V4UVZGaGNZR1JvYkhCMGVIdz09In0AAAFebGM/0KI7PIkPfJsResZ5WVU6bEnmfTlWNlY/x+Ghwih+D1h0wgjLY8pQ9qpXp3Swd0DkoJx5/tt8gnSY1iDm1jeyW2b4NU8o93DIjRgpF1aKeeOwG4i+LiRHaT3B3lU3s0L0ZxVieCzimaP/H3vNV5babgo52TAFpmY+G0SWKYaI1U8I8bpsekm9yhrzpkeWHiq8ZMkv4YLaexHf30iMixIUEOcg8+B7tz2ok+vKrxJ/yq84GK5EhbwRSvgYQuj1PNkFira4F+K2yVZrOvuPEsSLhLNbOqtOm8zD2HUMFVU19ZAO/Fvb0iv+Tf4Doas7/Zy2Enjaq39Yjl99usVNfAF90DOSU337SXmJ5lzMdXVELJ7yBGYVFAY/vRPef7CLhdzKY9J2X4zTheM8j8lCgsC28AdRIKvE23lqr8ddMNPojmYoCnDKZCvJYY2FjfSehv0JNk6GxUJlyolrCfkAAAA03Y9ItmnCFvekkYNHno90T9tfQ0ow2QbgN3f4THkMFvmuzriBAJOyuI7CB5hrBYvuzt+BCA==",
+  "large": {
+    "files": [
+      {
+        "name": "a.sqlite",
+        "size": 200000
+      },
+      {
+        "name": "b.hive",
+        "size": 65536
+      },
+      {
+        "name": "c.hive",
+        "size": 1
+      }
+    ],
+    "packageSha256": "685e626a243dacc519d5ed2fe5ae8399e829fa30208f2d2df7d56a8d2eb466ab"
+  }
+}

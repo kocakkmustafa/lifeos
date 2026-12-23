@@ -1,4 +1,5 @@
-// LIFE-192 slice 3a: apple-asn-v2 /verify binds the owner of an unowned row
+// LIFE-192 slice 3a: apple-asn-v2 /verify (and google-rtdn /verify, L2-181)
+// binds the owner of an unowned row
 // through one narrow SECURITY DEFINER RPC
 // (supabase/migrations/20261216700000_store_subscription_bind_owner.sql), not a
 // `.from("subscriptions").update({ user_id })` chain. The SQL cannot run here,
@@ -9,7 +10,10 @@ const migrationUrl = new URL(
   "../../migrations/20261216700000_store_subscription_bind_owner.sql",
   import.meta.url,
 );
-const CALLER = "apple-asn-v2/index.ts";
+const CALLERS = [
+  ["apple-asn-v2/index.ts", "apple"],
+  ["google-rtdn/index.ts", "google"],
+] as const;
 
 function assert(ok: unknown, message = "assertion failed"): asserts ok {
   if (!ok) throw new Error(message);
@@ -35,42 +39,47 @@ async function code(f: string): Promise<string> {
   );
 }
 
-Deno.test("apple-asn-v2 no longer writes user_id through .update({ user_id })", async () => {
-  assert(
-    !/\.update\s*\(\s*\{\s*user_id\s*:/.test(await code(CALLER)),
-    `${CALLER} still binds the owner with .update({ user_id: ... })`,
-  );
-});
+for (const [CALLER, STORE] of CALLERS) {
+  Deno.test(`${CALLER} no longer writes user_id through .update({ user_id })`, async () => {
+    assert(
+      !/\.update\s*\(\s*\{\s*user_id\s*:/.test(await code(CALLER)),
+      `${CALLER} still binds the owner with .update({ user_id: ... })`,
+    );
+  });
 
-// PostgREST resolves an RPC by its argument NAMES (slice-1 review P2): a
-// misspelt key is PGRST202 at run time and /verify fails closed (500).
-Deno.test("apple-asn-v2 calls store_subscription_bind_owner once, store apple, with the migration's parameter names", async () => {
-  const calls = [
-    ...(await code(CALLER)).matchAll(
-      /\.rpc\s*(?:<[^>]*>)?\(\s*["']store_subscription_bind_owner["']\s*,\s*\{([^}]*)\}/g,
-    ),
-  ];
-  assert(calls.length === 1, `${calls.length} bind calls, expected 1`);
-  const body = calls[0][1];
-  const keys = [...body.matchAll(/\b(\w+)\s*:/g)].map((k) => k[1]).sort();
-  assert(
-    keys.join(",") === "p_otid,p_store,p_user",
-    `${CALLER} passes {${keys}}, migration expects {p_otid,p_store,p_user}`,
-  );
-  assert(/p_store\s*:\s*["']apple["']/.test(body), "must bind store 'apple'");
-});
+  // PostgREST resolves an RPC by its argument NAMES (slice-1 review P2): a
+  // misspelt key is PGRST202 at run time and /verify fails closed (500).
+  Deno.test(`${CALLER} calls store_subscription_bind_owner once, store ${STORE}, with the migration's parameter names`, async () => {
+    const calls = [
+      ...(await code(CALLER)).matchAll(
+        /\.rpc\s*(?:<[^>]*>)?\(\s*["']store_subscription_bind_owner["']\s*,\s*\{([^}]*)\}/g,
+      ),
+    ];
+    assert(calls.length === 1, `${calls.length} bind calls, expected 1`);
+    const body = calls[0][1];
+    const keys = [...body.matchAll(/\b(\w+)\s*:/g)].map((k) => k[1]).sort();
+    assert(
+      keys.join(",") === "p_otid,p_store,p_user",
+      `${CALLER} passes {${keys}}, migration expects {p_otid,p_store,p_user}`,
+    );
+    assert(
+      body.match(/p_store\s*:\s*["'](\w+)["']/)?.[1] === STORE,
+      `must bind store '${STORE}'`,
+    );
+  });
 
-// Review P3: only a boolean answer is a verdict; anything else must throw
-// (a 500 the store retries), never become a 403 owner_conflict.
-Deno.test("apple-asn-v2 maps true → bound, false → owner_conflict and throws otherwise", async () => {
-  const src = await code(CALLER);
-  assert(/data\s*===\s*true/.test(src), "true must map to bound");
-  assert(/data\s*===\s*false/.test(src), "false must map to owner_conflict");
-  assert(
-    /owner_bind_failed: unexpected answer/.test(src),
-    "a non-boolean answer must throw owner_bind_failed",
-  );
-});
+  // Review P3: only a boolean answer is a verdict; anything else must throw
+  // (a 500 the store retries), never become a 403 owner_conflict.
+  Deno.test(`${CALLER} maps true → bound, false → owner_conflict and throws otherwise`, async () => {
+    const src = await code(CALLER);
+    assert(/data\s*===\s*true/.test(src), "true must map to bound");
+    assert(/data\s*===\s*false/.test(src), "false must map to owner_conflict");
+    assert(
+      /owner_bind_failed: unexpected answer/.test(src),
+      "a non-boolean answer must throw owner_bind_failed",
+    );
+  });
+}
 
 Deno.test("the bind RPC is a pinned-path definer, closed to clients, one UPDATE of user_id, 22023 for bad input", async () => {
   const norm = normalizeSql(await Deno.readTextFile(migrationUrl));

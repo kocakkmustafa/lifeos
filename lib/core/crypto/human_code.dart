@@ -72,6 +72,27 @@ final class HumanCode {
     return bytes;
   }
 
+  /// Kod bu türün DAHA YENİ bir biçimine mi benziyor (`TC2-…`, `RK3-…`)?
+  ///
+  /// Yalnız doğru iletiyi seçmek içindir ("uygulamayı güncelle"); kod yine
+  /// açılmaz ve [parse] `null` verir. Sürüm hanesi yanlış yazılmış geçerli bir
+  /// v1 kodu yeni sayılmaz. v2–v9 için uzunluk bağlayıcı değildir.
+  static bool looksNewer(HumanCodeKind kind, String input) {
+    final normalized = _normalize(input);
+    if (normalized == null || normalized.length < 3) return false;
+    if (!normalized.startsWith(kind.prefix.substring(0, 2))) return false;
+    final version = normalized.codeUnitAt(2);
+    if (version < 0x32 || version > 0x39) return false; // '2'..'9'
+    final symbols = normalized.substring(3);
+    if (symbols.length < _minNewerSymbols ||
+        !symbols.split('').every(_alphabet.contains)) {
+      return false;
+    }
+    return parse(kind, '${kind.prefix}$symbols') == null;
+  }
+
+  static const int _minNewerSymbols = 16;
+
   static String _checkOf(HumanCodeKind kind, List<int> bytes) {
     final hash = digest.sha256.convert([
       ...utf8.encode('lifeos.human-code.v1.${kind.domainKind}'),
@@ -98,6 +119,10 @@ final class HumanCode {
   // eksi, NBSP, sıfır genişlikli karakterler.
   static final RegExp _dropped = RegExp(r'[\s\u0085\- ‐-―−﹘﹣－​-‍⁠﻿]');
 
+  // Yalnız ASCII harfler, `ı` ve `ſ` büyütülür: `ß` gibi harflerin büyüğü
+  // Dart'ta ve Rust'ta farklıdır, kod da farklı okunurdu.
+  static final RegExp _small = RegExp('[a-zıſ]');
+
   static String? _normalize(String input) {
     var start = 0;
     var end = input.length;
@@ -112,7 +137,7 @@ final class HumanCode {
     if (start >= end) return null;
     return input
         .substring(start, end)
-        .toUpperCase()
+        .replaceAllMapped(_small, (m) => m[0]!.toUpperCase())
         .replaceAll('O', '0')
         .replaceAll('I', '1')
         .replaceAll('L', '1')

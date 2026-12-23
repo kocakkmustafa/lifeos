@@ -47,11 +47,21 @@ export const APPLE_LEAF_OID = "1.2.840.113635.100.6.11.1";
 /** Marker extension on the intermediate that issues those leaves. */
 export const APPLE_INTERMEDIATE_OID = "1.2.840.113635.100.6.2.1";
 
+/** How far Apple's clock may run ahead of ours for a copy signed just now. */
+const SIGNED_DATE_SKEW_MS = 5 * 60_000;
+
 export interface VerifyOptions {
   /** Pinned trust anchor (PEM). Tests inject their own; production never does. */
   rootPem?: string;
   /** Clock for the validity-window check. */
   now?: Date;
+  /**
+   * L2-181: check the certificates at the payload's own `signedDate` instead of
+   * now. Only for a transaction kept on the buyer's device: Apple may have
+   * signed it with a certificate that has run out since. Such a copy is
+   * evidence of the purchase and never decides its status.
+   */
+  atSignedDate?: boolean;
 }
 
 export async function verifyAppleJws<T>(
@@ -84,11 +94,14 @@ export async function verifyAppleJws<T>(
     throw new Error("jws_cert_parse_failed");
   }
 
-  for (const c of [leaf, intermediate, root]) {
-    if (now < c.notBefore || now > c.notAfter) {
-      throw new Error("jws_cert_expired");
+  const requireValidAt = (at: Date) => {
+    for (const c of [leaf, intermediate, root]) {
+      if (at < c.notBefore || at > c.notAfter) {
+        throw new Error("jws_cert_expired");
+      }
     }
-  }
+  };
+  if (!options.atSignedDate) requireValidAt(now);
 
   const leafOk = await leaf.verify({
     publicKey: intermediate.publicKey,
@@ -119,6 +132,18 @@ export async function verifyAppleJws<T>(
   const { payload } = await jose.jwtVerify(jws, publicKey, {
     algorithms: ["ES256"],
   });
+  if (options.atSignedDate) {
+    // Signed, so the date is the signer's own word; none, or one in the
+    // future (beyond the difference of two clocks), is refused.
+    const signedDate = payload.signedDate;
+    if (
+      typeof signedDate !== "number" ||
+      signedDate > now.getTime() + SIGNED_DATE_SKEW_MS
+    ) {
+      throw new Error("jws_signed_date_invalid");
+    }
+    requireValidAt(new Date(signedDate));
+  }
   return payload as unknown as T;
 }
 

@@ -8,7 +8,8 @@ typedef CaptureDayReader = CaptureDay Function(String raw, {bool sleep});
 typedef CaptureDayPart = ({String raw, bool record, bool document, bool sleep});
 
 /// Parçaların günü, girişle aynı sırada. Sıra: parçanın kendi günü; ondan önce
-/// tek başına söylenen gün ("dün, 50 lira"); mesaj başka bir günden söz
+/// tek başına söylenen gün ("dün, 50 lira"); tek kayıttan sonra tek başına
+/// söylenen gün ("50 lira, dün"); mesaj başka bir günden söz
 /// ediyorsa ya da gün çözülemediyse [ask] (sessizce bugün SAYILMAZ). Gün hiç
 /// geçmiyorsa ya da düz "bugün" ise [date] null, [ask] false; [named] ikisini
 /// ayırır.
@@ -22,7 +23,19 @@ List<ResolvedDay> resolveCaptureDays(
     final d = dayOf(p.raw, sleep: p.sleep);
     return p.document ? d.past : d.elsewhere;
   });
-  String? carried;
+  // Tek kayıt var ve gün onun ardından tek başına söylendi.
+  final last = parts.isEmpty ? null : parts.last;
+  final trailing =
+      last != null &&
+          !last.record &&
+          !last.document &&
+          parts.where((p) => p.record).length == 1 &&
+          parts.where((p) => dayOf(p.raw, sleep: p.sleep).mentioned).length ==
+              1 &&
+          dayOf(last.raw).dateOnly
+      ? last.raw
+      : null;
+  String? carried = trailing;
   return [
     for (final p in parts)
       () {
@@ -47,6 +60,14 @@ List<ResolvedDay> resolveCaptureDays(
 /// [languageCode]: metni ilk okuyan dil; "1.500 EUR" ancak onunla tek okunur.
 bool captureAmountSure(CaptureCandidate c, {String? languageCode}) {
   if (c.provenance.confidence >= CaptureCandidate.reviewThreshold) return true;
-  final parts = parseQuickCapture(c.raw, languageCode: languageCode);
+  var parts = parseQuickCapture(c.raw, languageCode: languageCode);
+  // "balık aldım, 420 lira tuttu" tek adaydır: virgül onu yeniden bölmez.
+  if (parts.length > 1 &&
+      parts.where((e) => RegExp(r'\d').hasMatch(e.raw)).length <= 1) {
+    parts = parseQuickCapture(
+      c.raw.replaceAll(RegExp(r',(?!\d)'), ' '),
+      languageCode: languageCode,
+    );
+  }
   return parts.length == 1 && parts.single.confident;
 }

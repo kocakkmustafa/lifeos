@@ -8769,6 +8769,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pw2AlreadyPremium => 'أنت بالفعل على Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'عملية الشراء هذه تخص حساب LifeOS آخر. سجّل الدخول إلى ذلك الحساب لاستخدامها.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'سجّل الدخول إلى حسابك في LifeOS، ثم أعد الاستعادة.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'لم يؤكد المتجر وجود عملية شراء نشطة لهذا الحساب.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'تعذّر علينا التحقق من عملية الشراء الآن. لم يتغير شيء. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get onb2PlusActive => 'خطة Plus لديك نشطة';
+
+  @override
+  String get paywallPlusTitle => 'لديك خطة Plus. وتشمل:';
+
+  @override
+  String get paywallPlusOther =>
+      'الوظائف الأخرى جزء من Premium. للتبديل، ألغِ Plus من متجرك. وعند انتهاء مدتها يمكنك بدء Premium من هنا.';
+
+  @override
+  String get paywallManageSubscription => 'إدارة الاشتراك';
+
+  @override
   String get pw2GoPlus => 'الترقية إلى Plus';
 
   @override
@@ -16373,4 +16402,38 @@ class AppLocalizationsAr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'حتى $count طلبًا للذكاء الاصطناعي يوميًا.';
   }
+
+  @override
+  String get rk1Title => 'رمز الاسترداد الخاص بك';
+
+  @override
+  String get rk1Why =>
+      'بهذا الرمز يمكنك فتح بياناتك المتزامنة على هاتف جديد، حتى إن لم يعد هاتفك القديم معك.';
+
+  @override
+  String get rk1Keep =>
+      'اكتب الرمز على ورقة واحتفظ بها في مكان غير هاتفك. ويصلح أيضًا مدير كلمات مرور يمكنك فتحه من دون هذا الهاتف.';
+
+  @override
+  String get rk1Avoid =>
+      'لا تلتقط صورة للشاشة، ولا تحفظ الرمز في ملاحظة على هذا الهاتف، ولا ترسله إلى أي شخص. لن يطلبه منك أي شخص من فريقنا أبدًا.';
+
+  @override
+  String get rk1Lost =>
+      'إذا فقدت الرمز وكانت بياناتك لا تزال تُفتح على أحد هواتفك، فأنشئ رمزًا جديدًا هناك. وإذا لم يكن لديك هاتف كهذا أيضًا، فلن يستطيع أحد فتح بياناتك المتزامنة، ولا حتى نحن.';
+
+  @override
+  String get rk1Seen =>
+      'إذا كان من المحتمل أن شخصًا آخر رأى الرمز، فأنشئ رمزًا جديدًا فورًا وغيّر كلمة مرور حسابك. قد يظل الرمز القديم يعمل لمدة أسبوع على الأقل، ولكن فقط مع إمكانية الدخول إلى حسابك. وإذا كان أحد قد نسخ بياناتك من قبل، فلا يمكن استرجاع تلك النسخة.';
+
+  @override
+  String get rk1Confirm =>
+      'أدخل الرمز مرة أخرى لنتحقق من أنك دوّنته بشكل صحيح. لا تبدأ المزامنة إلا بعد ذلك.';
+
+  @override
+  String get rk1Invalid => 'لا يبدو هذا رمز استرداد. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get rk1Newer =>
+      'أُنشئ هذا الرمز بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى.';
 }

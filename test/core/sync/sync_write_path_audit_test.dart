@@ -31,6 +31,8 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 const _host = 'lifeos-write-path-audit.invalid';
 const _user = 'synthetic-audit-account';
 const _device = 'synthetic-audit-device';
@@ -89,6 +91,9 @@ class _RecordingRest {
         rows = rows.where(
           (r) => (r['id'] as String).compareTo(id.substring(3)) > 0,
         );
+      }
+      if (table == kEncryptedSyncTable) {
+        rows = afterChange(numbered(rows.toList()), query);
       }
       final list = rows.toList()
         ..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));

@@ -20,6 +20,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 typedef Row = Map<String, dynamic>;
 
 const _here = 'device-m';
@@ -103,11 +105,14 @@ void main() {
             {'id': atPush!['id']},
           ];
         } else if (id != null && id.startsWith('eq.')) {
-          body = atPush;
+          body = atPush == null ? null : numbered([atPush!]).single;
         } else if (request.method == 'GET' &&
             id == null &&
             request.url.pathSegments.last == kEncryptedSyncTable) {
-          body = hiddenReads-- > 0 ? const <Object>[] : served;
+          // Çekim sunucu sırasıyla, silme denetimi kimlikle okur.
+          final after = request.url.queryParameters['change_seq'];
+          final hidden = after == null ? hiddenReads-- > 0 : after != 'gt.0';
+          body = hidden ? const <Object>[] : numbered(served);
         }
         return http.Response(
           jsonEncode(body),
