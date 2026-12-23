@@ -17,7 +17,12 @@ void main() {
   Future<void> start(WidgetTester tester) async {
     router = GoRouter(
       initialLocation: '/home',
+      errorBuilder: (_, _) => const Scaffold(body: Text('UNKNOWN')),
       routes: [
+        GoRoute(
+          path: '/',
+          redirect: (_, state) => state.uri.path == '/' ? '/home' : null,
+        ),
         GoRoute(
           path: '/home',
           builder: (_, _) => const Scaffold(body: Text('HOME')),
@@ -91,6 +96,20 @@ void main() {
     await tester.tap(find.text('AUTH'));
     await tester.pumpAndSettle();
     expect(find.text('HOME'), findsOneWidget);
+  });
+
+  testWidgets('works from the page for an unknown address', (tester) async {
+    await start(tester);
+    await boot(tester);
+    notice.show(key.currentState!, loc);
+    router.go('/nowhere');
+    await tester.pumpAndSettle();
+    await tester.tap(signIn);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AUTH'));
+    await tester.pumpAndSettle();
+    expect(find.text('HOME'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('goes away with a sign-in and lets the next message through', (

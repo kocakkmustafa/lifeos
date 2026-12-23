@@ -171,7 +171,8 @@ def fresh_sign_in(check, keys):
 
         # Auth calls a confirmed address change `otp`; what protects is that it takes both mailboxes.
         moved = f"probe-{uuid.uuid4()}@example.invalid"
-        status, one = p.open(p.link("email_change_new", new_email=moved))
+        p.link("email_change_new", new_email=moved)
+        status, one = p.open({"type": "email_change", "email": moved, "token": p.code["token"]})
         check("an address change confirmed only from the new mailbox gives no session and changes nothing",
               status == 200 and "access_token" not in (one or {})
               and p.session(request(base.API_PORT, "POST", "/auth/v1/token?grant_type=password", p.key,

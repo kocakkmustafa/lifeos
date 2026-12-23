@@ -41,7 +41,11 @@ class SessionEndedNotice {
   }
 
   void _signIn() {
-    final top = _router.routerDelegate.currentConfiguration.last;
-    if (top.matchedLocation != '/auth') _router.push('/auth');
+    final pages = _router.routerDelegate.currentConfiguration;
+    // An unknown address shows the error page, which is no page to go back to.
+    if (pages.isEmpty) _router.go('/');
+    if (pages.isEmpty || pages.last.matchedLocation != '/auth') {
+      _router.push('/auth');
+    }
   }
 }

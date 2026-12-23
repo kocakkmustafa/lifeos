@@ -29,6 +29,7 @@ the app uses neither.
   A new key alone does not help, because the project goes on trusting the old one until it is **revoked**. Then end
   the sessions.
 - **A leaked service key**: it does not need a session. Make a new one, move the functions to it, delete the old one.
+  The legacy service key is itself a signed token: disable the legacy keys, then revoke the legacy signing secret.
 - **A known password**: whoever knows it signs in again. The person has to set a new one.
 - Data that was already read stays read.
 - An anonymous account can never sign in again, so it is left out unless `--include-anonymous` is given. The result

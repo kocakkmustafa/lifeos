@@ -22,7 +22,8 @@ export const MAX_AUTH_AGE_SECONDS = 600;
  * An address change is `email_change` only in the PKCE flow; confirmed with a
  * code or a plain link, Auth calls it `otp`. So this rule needs
  * `double_confirm_changes` (config.toml): then the change also takes the old
- * mailbox, and whoever has that can sign in anyway.
+ * mailbox, and whoever has that can sign in anyway. A phone change is `otp`
+ * too, so it also needs sign-in by phone to stay off (config.toml, auth.sms).
  */
 export const SIGN_IN_METHODS: readonly string[] = [
   "password",

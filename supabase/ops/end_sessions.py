@@ -61,7 +61,9 @@ begin
 
   -- Every new session and assistant token needs a lock on its account that this one excludes: a
   -- sign-in that is under way finishes first and is ended too.
-  perform 1 from auth.users where id = any(v_ids) order by id for update;
+  if p_end then
+    perform 1 from auth.users where id = any(v_ids) order by id for update;
+  end if;
 
   -- Auth keeps an open e-mail code in the account itself, next to the link in one_time_tokens.
   select count(*) into v_codes from auth.users where id = any(v_ids) and '' <> concat(

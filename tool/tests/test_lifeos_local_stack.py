@@ -434,6 +434,9 @@ class EndSessionsSql(unittest.TestCase):
         expires_at timestamptz not null, revoked_at timestamptz);
       create table mcp_private.snapshots (token_id text primary key references mcp_private.tokens);"""
 
+    CODES = ("confirmation_token", "recovery_token", "email_change_token_current", "email_change_token_new",
+             "phone_change_token", "reauthentication_token")
+
     def setUp(self):
         self.db = replay.Replay(replay.server_tools())
         self.db.__enter__()
@@ -445,7 +448,7 @@ class EndSessionsSql(unittest.TestCase):
               insert into auth.sessions(id, user_id) values ('{session}', '{who}'), (gen_random_uuid(), '{who}');
               insert into auth.refresh_tokens(user_id, session_id) values ('{who}', '{session}'), ('{who}', null);
               insert into auth.one_time_tokens(user_id) values ('{who}');
-              update auth.users set recovery_token = 'open' where id = '{who}';
+              update auth.users set {" = 'open', ".join(self.CODES)} = 'open' where id = '{who}';
               insert into auth.flow_state(user_id) values ('{who}');
               insert into mcp_private.tokens values ('t{n}', '{who}', now() + interval '1 day', null);
               insert into mcp_private.snapshots values ('t{n}')""")
@@ -459,7 +462,7 @@ class EndSessionsSql(unittest.TestCase):
           (select count(*) from auth.sessions where user_id = '{who}') || ' ' ||
           (select count(*) from auth.refresh_tokens where user_id = '{who}') || ' ' ||
           (select count(*) from auth.one_time_tokens where user_id = '{who}') || ' ' ||
-          (select count(*) from auth.users where id = '{who}' and recovery_token <> '') || ' ' ||
+          (select count(*) from auth.users where id = '{who}' and '' <> concat({", ".join(self.CODES)})) || ' ' ||
           (select count(*) from auth.flow_state where user_id = '{who}') || ' ' ||
           (select count(*) from mcp_private.tokens where user_id = '{who}' and revoked_at is null) || ' ' ||
           (select count(*) from mcp_private.snapshots s join mcp_private.tokens t using (token_id)
@@ -524,6 +527,10 @@ class EndSessionsSql(unittest.TestCase):
         self.step("end", account=self.A)
         with self.assertRaisesRegex(replay.Failed, "session ended"):
             self.ask("authenticated", token)
+
+        broken = json.dumps({"role": "authenticated", "sub": self.B, "session_id": "x"})
+        with self.assertRaises(replay.Failed):
+            self.ask("authenticated", broken)
 
     def hook(self):
         return self.db.sql("select coalesce((select setconfig::text from pg_db_role_setting s "
