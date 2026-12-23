@@ -307,6 +307,32 @@ void main() {
     }
   });
 
+  test(
+    'a table that only holds old rows belongs to the first account',
+    () async {
+      await db.customStatement(
+        'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
+        "gender, height_cm, weight_kg) VALUES ('u', 1, 1, 'old-name', 30, "
+        "'other', 170, 70)",
+      );
+      for (final (user, sees) in [('acct-a', true), ('acct-b', false)]) {
+        await use(user);
+        final bytes = await FullExportService(
+          databases: {'app_database': db},
+          appVersion: 'test',
+        ).buildZip();
+        final file = ZipDecoder()
+            .decodeBytes(bytes)
+            .files
+            .firstWhere((f) => f.name == 'db/user_profiles.json');
+        expect(
+          utf8.decode(file.content as List<int>).contains('old-name'),
+          sees,
+        );
+      }
+    },
+  );
+
   test('the upgrade keeps every row and names no owner', () async {
     final file = File('${dir.path}/old.db');
     final old = raw.sqlite3.open(file.path);

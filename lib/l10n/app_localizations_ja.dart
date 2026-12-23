@@ -6183,16 +6183,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorNoticeTitle => 'あなたのメンター';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence $days日分の記録にもとづいています。';
-  }
+  String get mentorNoticeBody => '記録から気づいたことがあります。アプリを開いて「インサイト」をご覧ください。';
 
   @override
   String get settingsMentorNoticeTitle => 'メンター通知';
 
   @override
   String get settingsMentorNoticeSub =>
-      '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
+      '確認済みの記録から気づいたことがあるときに届く短いメモです。内容と出典はアプリで読めます。根拠がない日は送りません。「毎日」を選んでいてルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';
@@ -7260,6 +7258,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => '毎日のルーティンをお知らせします';
+
+  @override
+  String get routineReminderTitle => 'ルーティンの時間です';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8411,9 +8412,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · メンター';
 
   @override
-  String get onb2NotifPreviewBody => '「夜のリラックスの時間が近づいています。一日を終える準備はできましたか？」';
-
-  @override
   String get onb2NotifFootnote => 'しつこい通知はありません。ルーティンの時間にだけ、そっと一度お知らせします。';
 
   @override
@@ -8576,6 +8574,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'すでにPremiumです';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。';
+
+  @override
+  String get restoreRefusedSignIn => 'LifeOSアカウントにサインインしてから、もう一度復元してください。';
+
+  @override
+  String get restoreRefusedNotConfirmed => 'ストアでこのアカウントの有効な購入を確認できませんでした。';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      '現在、購入を確認できません。変更は行われていません。後でもう一度お試しください。';
+
+  @override
+  String get onb2PlusActive => 'Plusプランは有効です';
+
+  @override
+  String get paywallPlusTitle => 'Plusプランをご利用中です。含まれる機能：';
+
+  @override
+  String get paywallPlusOther =>
+      'その他の機能はPremiumに含まれます。切り替えるには、ストアでPlusを解約してください。期間が終了すると、ここでPremiumを開始できます。';
+
+  @override
+  String get paywallManageSubscription => 'サブスクリプションを管理';
 
   @override
   String get pw2GoPlus => 'Plusにする';
@@ -13106,11 +13131,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '前回のAI処理の結果が不明です。テキストは保持されています。AIリクエストを追加する前に、サポートに確認を依頼してください。手動での記録は引き続き利用できます。';
+      '前回のAI処理の結果が不明です。テキストは保持されています。約10分後に新しいAIリクエストを送信できます。手動での記録は引き続き利用できます。';
 
   @override
   String get aiGatewayNotRetryable =>
-      'このテキストの前回の処理結果が不明なため、再送信できません。テキストは保持されています。サポートに確認を依頼するか、手動で記録してください。';
+      'このテキストの前回の処理結果が不明なため、まだ再送信できません。テキストは保持されています。約10分後にもう一度お試しいただくか、手動で記録してください。';
 
   @override
   String get aiGatewayModelRefused => 'AIはこのリクエストに応答しませんでした。テキストは保持されています。';
@@ -13730,9 +13755,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
   @override
   String get xferLegacyShared =>
       'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'これらのファイルのうち1つに、アプリにない記録が含まれている可能性があります。削除すると、その記録は元に戻せません。';
 
   @override
   String get xferLegacyReview => '確認する';
@@ -15876,4 +15906,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'AIへのリクエストは1日に最大$count回までです。';
   }
+
+  @override
+  String get rk1Title => '復元コード';
+
+  @override
+  String get rk1Why => 'このコードがあれば、古い端末が手元になくても、同期したデータを新しい端末で開けます。';
+
+  @override
+  String get rk1Keep =>
+      'コードを紙に書き、端末とは別の場所に保管してください。この端末がなくても開けるパスワード管理アプリでもかまいません。';
+
+  @override
+  String get rk1Avoid =>
+      'スクリーンショットを撮ったり、この端末のメモに保存したり、誰かに送ったりしないでください。当社の担当者がこのコードをお尋ねすることは決してありません。';
+
+  @override
+  String get rk1Lost =>
+      'コードをなくしても、お使いの端末のどれかでまだデータを開ける場合は、そこで新しいコードを作成してください。そのような端末もない場合、同期したデータは誰にも開けません。私たちにも開けません。';
+
+  @override
+  String get rk1Seen =>
+      'ほかの人にコードを見られた可能性がある場合は、すぐに新しいコードを作成し、アカウントのパスワードを変更してください。古いコードは少なくとも1週間は使えることがありますが、アカウントにもアクセスできる場合に限られます。すでに誰かがデータをコピーしていた場合、そのコピーは取り戻せません。';
+
+  @override
+  String get rk1Confirm => '正しく書き留めたことを確認するため、コードをもう一度入力してください。同期が始まるのはその後です。';
+
+  @override
+  String get rk1Invalid => '復元コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get rk1Newer =>
+      'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
 }

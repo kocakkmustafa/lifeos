@@ -21,6 +21,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
@@ -537,6 +538,9 @@ class AccountDeletionService {
     );
     if (!othersHaveData) {
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+      await LegacyBackupCleanup.deleteLeftoverSource(
+        documentsDir: documentsDir,
+      );
     }
   }
 
@@ -626,6 +630,11 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) => BackupLifecycle.wipe(() async {
+    // Compared while the records are still there; asked for again below.
+    await LegacyBackupCleanup.compareLeftoverSource(
+      documentsDir: documentsDir,
+      database: () => _container.read(appDatabaseProvider),
+    );
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await _purgeScopeData(plan.scope);
     final userId = plan.userId;

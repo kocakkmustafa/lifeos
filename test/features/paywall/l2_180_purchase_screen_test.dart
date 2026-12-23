@@ -258,7 +258,15 @@ void main() {
             findsNothing,
           );
           expect(find.textContaining(_storePrice), findsNothing);
-          expect(find.text(l10n.pw2AlreadyPremium), findsOneWidget);
+          // L2-181: Plus is not Premium; its holder reads what Plus includes.
+          expect(
+            find.text(
+              who.value == PremiumTier.plus
+                  ? l10n.paywallPlusTitle
+                  : l10n.pw2AlreadyPremium,
+            ),
+            findsOneWidget,
+          );
         });
       }
     }

@@ -6319,16 +6319,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorNoticeTitle => 'Mentörün';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence $days günlük kaydına dayanıyor.';
-  }
+  String get mentorNoticeBody =>
+      'Kayıtlarından çıkan bir gözlem var. Uygulamayı açıp “İçgörü” bölümüne bak.';
 
   @override
   String get settingsMentorNoticeTitle => 'Mentör bildirimi';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez. Rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
+      'Onayladığın kayıtlardan bir gözlem çıktığında kısa bir not. Gözlemi ve kaynağını uygulamada okursun. Dayanacak kayıt yoksa gönderilmez. “Günlük” seçiliyse ve rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
 
   @override
   String get settingsMentorNoticeDaily => 'Günlük';
@@ -7394,6 +7393,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Günlük rutinlerin için hatırlatma bildirimleri';
+
+  @override
+  String get routineReminderTitle => 'Rutin zamanı';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8584,10 +8586,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
 
   @override
-  String get onb2NotifPreviewBody =>
-      '\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"';
-
-  @override
   String get onb2NotifFootnote =>
       'Spam yok. Sadece seçtiğin rutinin saatinde, tek nazik dokunuş.';
 
@@ -8757,6 +8755,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Zaten Premium\'sun';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Bu satın alma başka bir LifeOS hesabına ait. Kullanmak için o hesapla giriş yap.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'LifeOS hesabına giriş yap, sonra yeniden geri yükle.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Mağaza bu hesap için etkin bir satın alma doğrulamadı.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Satın almayı şu anda kontrol edemedik. Hiçbir şey değişmedi. Daha sonra yeniden dene.';
+
+  @override
+  String get onb2PlusActive => 'Plus planın etkin';
+
+  @override
+  String get paywallPlusTitle => 'Plus planın var. İçindekiler:';
+
+  @override
+  String get paywallPlusOther =>
+      'Diğer işlevler Premium\'a dahil. Geçmek için mağazanda Plus\'ı iptal et. Süresi dolunca Premium\'u buradan başlatabilirsin.';
+
+  @override
+  String get paywallManageSubscription => 'Aboneliği yönet';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -13435,11 +13462,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
+      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yaklaşık on dakika sonra yeni bir AI isteği gönderebilirsiniz. Manuel kayıt ekleyebilirsiniz.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
+      'Bu metnin önceki işlem sonucu bilinmediği için şimdilik yeniden gönderilemez. Metniniz korundu. Yaklaşık on dakika sonra yeniden deneyin veya manuel kayıt ekleyin.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14073,9 +14100,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
   @override
   String get xferLegacyShared =>
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Bu dosyalardan birinde uygulamada bulunmayan kayıtlar olabilir. Silersen o kayıtlar bir daha geri gelmez.';
 
   @override
   String get xferLegacyReview => 'Göz at';
@@ -16280,4 +16312,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Günde en fazla $count yapay zekâ isteği.';
   }
+
+  @override
+  String get rk1Title => 'Kurtarma kodunuz';
+
+  @override
+  String get rk1Why =>
+      'Eski telefonunuz elinizde olmasa bile, eşitlenen verilerinizi bu kodla yeni telefonunuzda açabilirsiniz.';
+
+  @override
+  String get rk1Keep =>
+      'Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.';
+
+  @override
+  String get rk1Avoid =>
+      'Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Ekibimizden hiç kimse sizden bu kodu istemez.';
+
+  @override
+  String get rk1Lost =>
+      'Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.';
+
+  @override
+  String get rk1Seen =>
+      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+
+  @override
+  String get rk1Confirm =>
+      'Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.';
+
+  @override
+  String get rk1Invalid =>
+      'Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get rk1Newer =>
+      'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
 }

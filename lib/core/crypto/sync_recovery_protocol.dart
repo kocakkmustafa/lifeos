@@ -192,7 +192,15 @@ final class SyncRecoveryProtocol {
     if (proof.kind == SyncRecoveryProofKind.authenticatedSession ||
         !now.isBefore(context.expiresAt) ||
         context.generation < 1 ||
-        context.keyVersion < 1) {
+        context.keyVersion < 1 ||
+        // A zero byte separates the parts of salt and info.
+        [
+          context.accountBinding,
+          context.sourceDeviceId,
+          context.recipientDeviceId,
+          context.sessionId,
+          context.recipientPublicKeyDigest,
+        ].any((part) => part.contains('\u0000'))) {
       throw const SyncRecoveryRejected();
     }
   }

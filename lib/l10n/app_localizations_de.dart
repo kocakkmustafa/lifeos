@@ -6383,16 +6383,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mentorNoticeTitle => 'Dein Mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Grundlage: $days Tage deiner Einträge.';
-  }
+  String get mentorNoticeBody =>
+      'Es gibt eine Beobachtung aus deinen Einträgen. Öffne die App und sieh unter „Einblicke“ nach.';
 
   @override
   String get settingsMentorNoticeTitle => 'Mentor-Hinweis';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet. Wenn du eine Routine-Erinnerung hast, kommt sie darin statt separat.';
+      'Eine kurze Notiz, wenn es eine Beobachtung aus deinen bestätigten Einträgen gibt. Die Beobachtung und ihre Quelle liest du in der App. Ohne Grundlage wird nichts gesendet. Wenn du „Täglich“ gewählt und eine Routine-Erinnerung hast, kommt sie darin statt separat.';
 
   @override
   String get settingsMentorNoticeDaily => 'Täglich';
@@ -7478,6 +7477,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Tägliche Erinnerungen an deine Routinen';
+
+  @override
+  String get routineReminderTitle => 'Zeit für eine Routine';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8688,10 +8690,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
 
   @override
-  String get onb2NotifPreviewBody =>
-      '„Die abendliche Ruhephase steht an. Bereit, den Tag abzuschließen?“';
-
-  @override
   String get onb2NotifFootnote =>
       'Kein Spam. Ein sanfter Anstoß, nur zur Zeit deiner Routine.';
 
@@ -8862,6 +8860,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Du hast bereits Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Dieser Kauf gehört zu einem anderen LifeOS-Konto. Melde dich mit diesem Konto an, um ihn zu nutzen.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Melde dich bei deinem LifeOS-Konto an und stelle den Kauf dann erneut wieder her.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Der Store hat für dieses Konto keinen aktiven Kauf bestätigt.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Wir konnten den Kauf gerade nicht prüfen. Es hat sich nichts geändert. Versuche es später noch einmal.';
+
+  @override
+  String get onb2PlusActive => 'Dein Plus-Tarif ist aktiv';
+
+  @override
+  String get paywallPlusTitle => 'Du hast den Plus-Tarif. Er enthält:';
+
+  @override
+  String get paywallPlusOther =>
+      'Die übrigen Funktionen gehören zu Premium. Kündige zum Wechseln Plus in deinem Store. Sobald es abgelaufen ist, kannst du Premium hier starten.';
+
+  @override
+  String get paywallManageSubscription => 'Abo verwalten';
 
   @override
   String get pw2GoPlus => 'Plus wählen';
@@ -13610,11 +13637,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Das Ergebnis der vorherigen KI-Anfrage ist unbekannt. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung, bevor du weitere KI-Anfragen sendest. Du kannst weiterhin manuell Einträge hinzufügen.';
+      'Das Ergebnis der vorherigen KI-Anfrage ist unbekannt. Dein Text bleibt erhalten. In etwa zehn Minuten kannst du eine neue KI-Anfrage senden. Du kannst weiterhin manuell Einträge hinzufügen.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Das vorherige Ergebnis für diesen Text ist unbekannt, daher kann er nicht erneut gesendet werden. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung oder erfasse den Eintrag manuell.';
+      'Das vorherige Ergebnis für diesen Text ist unbekannt, daher kann er noch nicht erneut gesendet werden. Dein Text bleibt erhalten. Versuche es in etwa zehn Minuten noch einmal oder erfasse den Eintrag manuell.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14254,6 +14281,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Eine dieser Dateien enthält möglicherweise Einträge, die nicht in der App sind. Wenn du sie löschst, sind diese Einträge endgültig weg.';
 
   @override
   String get xferLegacyReview => 'Ansehen';
@@ -16489,4 +16520,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Bis zu $count KI-Anfragen pro Tag.';
   }
+
+  @override
+  String get rk1Title => 'Ihr Wiederherstellungscode';
+
+  @override
+  String get rk1Why =>
+      'Mit diesem Code können Sie Ihre synchronisierten Daten auf einem neuen Telefon öffnen, auch wenn Sie das alte nicht mehr haben.';
+
+  @override
+  String get rk1Keep =>
+      'Schreiben Sie den Code auf Papier und bewahren Sie ihn getrennt von Ihrem Telefon auf. Auch ein Passwortmanager, den Sie ohne dieses Telefon öffnen können, ist geeignet.';
+
+  @override
+  String get rk1Avoid =>
+      'Machen Sie keinen Screenshot, speichern Sie den Code nicht in einer Notiz auf diesem Telefon und senden Sie ihn niemandem. Niemand aus unserem Team wird Sie je danach fragen.';
+
+  @override
+  String get rk1Lost =>
+      'Wenn Sie den Code verlieren, Ihre Daten sich aber noch auf einem Ihrer Telefone öffnen lassen, erstellen Sie dort einen neuen Code. Haben Sie auch kein solches Telefon mehr, kann niemand Ihre synchronisierten Daten öffnen, auch wir nicht.';
+
+  @override
+  String get rk1Seen =>
+      'Wenn jemand anderes den Code gesehen haben könnte, erstellen Sie sofort einen neuen und ändern Sie das Passwort Ihres Kontos. Der alte Code kann noch mindestens eine Woche funktionieren, aber nur zusammen mit dem Zugang zu Ihrem Konto. Hat jemand Ihre Daten bereits kopiert, lässt sich diese Kopie nicht zurückholen.';
+
+  @override
+  String get rk1Confirm =>
+      'Geben Sie den Code noch einmal ein, damit wir prüfen können, ob Sie ihn richtig notiert haben. Erst danach beginnt die Synchronisierung.';
+
+  @override
+  String get rk1Invalid =>
+      'Das sieht nicht wie ein Wiederherstellungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.';
+
+  @override
+  String get rk1Newer =>
+      'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
 }

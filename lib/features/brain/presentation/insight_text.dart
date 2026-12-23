@@ -1,8 +1,7 @@
 import 'package:lifeos/l10n/app_localizations.dart';
 
-/// İçgörü etiket ve cümleleri, BuildContext gerektirmeden. Bildirim gibi
-/// widget ağacı dışındaki yüzeyler (FK1 mentör bildirimi) de aynı metni
-/// kullanır; hiçbir dil hardcoded değildir.
+/// İçgörü etiket ve cümleleri, BuildContext gerektirmeden. Yalnız
+/// uygulamanın içinde gösterilir, bildirim bu cümleleri taşımaz; hiçbir dil hardcoded değildir.
 String? canonicalInsightLabel(AppLocalizations l10n, String kind) {
   switch (kind) {
     case 'water':

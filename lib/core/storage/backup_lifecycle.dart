@@ -147,6 +147,13 @@ abstract final class BackupLifecycle {
   static File openDatabaseCopy(Directory documents) =>
       File(p.join(documents.path, 'lifeos_drift.sqlite.backup'));
 
+  /// The readable main database itself, its write-ahead log first: a deletion
+  /// that is cut short then still leaves a file that is found again.
+  static List<File> openDatabaseSource(Directory documents) => [
+    for (final suffix in ['-wal', '-shm', ''])
+      File(p.join(documents.path, 'lifeos_drift.sqlite$suffix')),
+  ];
+
   /// Only mobile exports belong to the app. macOS output is an explicit user
   /// file in Documents/Downloads/HOME and is never selected for deletion.
   /// An injected directory lets tests exercise cleanup without a mobile host.

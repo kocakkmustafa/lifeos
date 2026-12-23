@@ -208,7 +208,7 @@ verified here; do not find out on the live project).
 | `apple-asn-v2/verify`, `google-rtdn/verify` | `false` (same functions) | LIFE-182 purchase check: platform check stays off because of the webhook, so the `/verify` path requires the user's session JWT in code (`_shared/user_auth.ts`: `auth.getUser`, anonymous = 401) |
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
-| `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
+| `mcp` | `false` | callers hold a `lmcp_…` token of 15 minutes, not a JWT; the token digest is resolved in SQL with client, target, scope, expiry and revocation (see "External access") |
 
 These values come from reading the code. The values on the live project are
 read by the main account (SÖZ C, K23) and must equal this table; a difference is
@@ -297,6 +297,42 @@ The local fixtures in `google-rtdn/oidc_test.ts` and `handler_test.ts` cover
 negative identities and retries; actual remote configuration and provider
 delivery remain separate release acceptance.
 
+### External access (`mcp`, L2-166)
+
+Off: the app shows no entry without `ENABLE_MCP`, and `mcp_private.clients` is
+empty, so nobody can ask. The only way in is an OAuth 2.1 code grant for a public
+client with PKCE (S256). There is no client secret, refresh token, fixed key or
+test switch.
+
+1. A client is a row in `mcp_private.clients`: id, name, exact return addresses.
+2. The client sends the owner to the app with its id, return address, S256
+   challenge, target (`resource`) and scope. After the approval the app makes a
+   code and a key (32 random bytes each, base64url without padding for the code),
+   seals the snapshot with the key and calls `mcp_authorize`. The server gets the
+   SHA-256 of the code and the key sealed with the code: AES-256-GCM under
+   `SHA-256("lifeos-mcp-code|v1|" + code)`, additional data
+   `"lifeos-mcp-code|v1|" + tokenId`, stored as base64 of nonce, ciphertext, tag.
+   Example with fixed values: `mcp/testdata/code_grant.json`. The screen that
+   receives such a request does not exist yet.
+3. `POST <function url>/token`, form encoded: `grant_type=authorization_code`,
+   `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`. The code lives
+   five minutes and works once; the token lives 15. A second use of a code ends
+   the token too. An approval deletes the account's copies that ran out. The target is `<SUPABASE_URL>/functions/v1/mcp`.
+4. A scope is `read:<category>`. There is no writing tool.
+
+| Refused | Answer |
+|---|---|
+| any token that is not good now, whatever the reason | 401 `unauthorized` |
+| a tool or category outside the scope | 403, `insufficient_scope` in `WWW-Authenticate` |
+| code, client, return address or PKCE value wrong, used or expired | 400 `invalid_grant` |
+| a field missing or sent twice; another target; another grant type | 400 `invalid_request`; `invalid_target`; `unsupported_grant_type` |
+
+The log holds the tool (only a name of ours), category, count and outcome.
+`supabase/local/mcp_refusals.py` tries every case on the real function and a
+throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
+`20261223130000` first, then the function; with only one of them no
+token is accepted.
+
 ### Authority table
 
 `_shared/authority.json` lists, per function, what its service key is used for:
@@ -313,7 +349,7 @@ a later slice (YENI-50).
 
 apple-asn-v2 and google-rtdn touch `public.subscriptions` only through narrow
 SECURITY DEFINER RPCs (LIFE-192): `store_subscription_lookup` (read, slice 2),
-`store_subscription_bind_owner` (apple /verify owner bind, slice 3a) and
+`store_subscription_bind_owner` (/verify owner bind, slice 3a) and
 `store_subscription_write` (every row write, slice 3b; migration
 `20261216800000`). The write RPC is the SQL twin of the PostgREST
 upsert + update it replaces: insert if absent; otherwise a key present in the
@@ -493,8 +529,28 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   `account_id_mismatch` / `account_id_missing` / `owner_conflict`), writes,
   then acknowledges a pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
   409 `purchase_pending` writes nothing).
+- Purchases without an account (L2-181): a purchase made signed out, or before
+  the app sent an account id, can be bound ONCE. The body then also carries
+  `"bindUnlinked": true`, which the app sends only for a restore the user asked
+  for. Apple also needs `"signedTransaction"`, the transaction as the App Store
+  signed it on the device: a transactionId alone is a number and proves
+  nothing. It must name the same purchase and be the buyer's own, not a family
+  member's (`invalid_signed_transaction` and `signed_transaction_mismatch` 400,
+  `not_the_purchaser` 403). For Google the purchase token is the proof. A
+  purchase that names any account is never bound this way, the first account
+  stays the owner (`owner_conflict`), and a Google token that replaced another
+  account's token is refused too. The bind is
+  `store_subscription_bind_owner`, called after the write: its answer, not the
+  write's, says who owns the row.
+- Lifetime product (one-time): Apple reads Get Transaction Info (so the body
+  needs `signedTransaction`, which names the product), Google reads
+  `purchases.products.get`. `expires_at` is null. A refund ends it: Apple through
+  `revocationDate`, Google through `purchaseState` 1 or a
+  `voidedPurchaseNotification` with `productType` 2 on the webhook. A stored
+  Google refund is never undone by `/verify`.
 - Success: `200 {"ok": true, "status", "tier", "period", "product_id",
-  "expires_at"}` (Apple adds `"stale": true` when newer information is already
+  "expires_at"}` (Apple adds `"original_transaction_id"`, the key of the row,
+  and `"stale": true` when newer information is already
   stored, and then the fields are the STORED row's, the one that stays in
   force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
   `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
@@ -523,24 +579,21 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   This may close access (the store says expired) but never overwrites newly
   arrived payment information (the 10 min window), and the stale-row trigger
   still drops it if the stored event time is newer.
-- Design notes: if a row has no `user_id` and its stored
-  `store_event_at` is newer than the verification's stamp, the trigger drops the
-  write and the row stays unbound (very rare; worth a monitoring query for
-  Google rows with a null `user_id`).
+- A row with no `user_id` whose stored `store_event_at` is newer than the
+  verification's stamp keeps its fields (the trigger drops the write); only the
+  owner is bound.
 - Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
   timeout is the normal error branch (502 `store_api_failed` on `/verify`).
   Google also refuses a row already owned by another account (403
   `owner_conflict`) and acknowledges only an entitled purchase (active, grace
   period, or cancelled but not yet expired).
-- Old Apple purchases made without an `appAccountToken` cannot be bound
-  through `/verify` (403 `account_token_missing`); the webhook path still
-  handles them as before. `/verify` has no per-user rate limit yet (later).
+- `/verify` has no per-user rate limit yet (later).
 - Environment names (values never in the repo): Apple `APPLE_IAP_KEY_ID`,
   `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`; Google reuses
   `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `GOOGLE_PLAY_PACKAGE_NAME`.
 - Deploy: on H1 only; order: first the live migration (if any), then the
-  function, after the LIFE-182a secret step. The Flutter client call is not part
-  of this change.
+  function, after the LIFE-182a secret step. The app calls the route for a
+  restore that its own stored rows cannot answer.
 
 ## Local sanity-check
 

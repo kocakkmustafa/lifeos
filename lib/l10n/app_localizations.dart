@@ -11504,8 +11504,8 @@ abstract class AppLocalizations {
   /// No description provided for @mentorNoticeBody.
   ///
   /// In en, this message translates to:
-  /// **'{sentence} Based on {days} days of your records.'**
-  String mentorNoticeBody(String sentence, int days);
+  /// **'There is an observation from your records. Open the app and look under “Insights”.'**
+  String get mentorNoticeBody;
 
   /// No description provided for @settingsMentorNoticeTitle.
   ///
@@ -11516,7 +11516,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
+  /// **'A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -13314,6 +13314,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily reminders for your routines'**
   String get routineReminderChannelDesc;
+
+  /// No description provided for @routineReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a routine'**
+  String get routineReminderTitle;
 
   /// No description provided for @routineReminderBodyCalm.
   ///
@@ -15523,12 +15529,6 @@ abstract class AppLocalizations {
   /// **'LifeOS · Mentor'**
   String get onb2NotifPreviewApp;
 
-  /// No description provided for @onb2NotifPreviewBody.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Evening wind-down is coming up. Ready to close the day?\"'**
-  String get onb2NotifPreviewBody;
-
   /// No description provided for @onb2NotifFootnote.
   ///
   /// In en, this message translates to:
@@ -15840,6 +15840,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re already Premium'**
   String get pw2AlreadyPremium;
+
+  /// No description provided for @restoreRefusedOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another LifeOS account. Sign in to that account to use it.'**
+  String get restoreRefusedOtherAccount;
+
+  /// No description provided for @restoreRefusedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your LifeOS account, then restore again.'**
+  String get restoreRefusedSignIn;
+
+  /// No description provided for @restoreRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store did not confirm an active purchase for this account.'**
+  String get restoreRefusedNotConfirmed;
+
+  /// No description provided for @restoreRefusedUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check the purchase right now. Nothing has changed. Try again later.'**
+  String get restoreRefusedUnreachable;
+
+  /// No description provided for @onb2PlusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Plus plan is active'**
+  String get onb2PlusActive;
+
+  /// No description provided for @paywallPlusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the Plus plan. It includes:'**
+  String get paywallPlusTitle;
+
+  /// No description provided for @paywallPlusOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.'**
+  String get paywallPlusOther;
+
+  /// No description provided for @paywallManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get paywallManageSubscription;
 
   /// No description provided for @pw2GoPlus.
   ///
@@ -24004,13 +24052,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiGatewayReviewRequired.
   ///
   /// In en, this message translates to:
-  /// **'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.'**
+  /// **'The previous AI result is unknown. Your text is kept. You can send a new AI request in about ten minutes. You can still add records manually.'**
   String get aiGatewayReviewRequired;
 
   /// No description provided for @aiGatewayNotRetryable.
   ///
   /// In en, this message translates to:
-  /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
+  /// **'The previous result for this text is unknown, so it cannot be sent again yet. Your text is kept. Try again in about ten minutes or add the record manually.'**
   String get aiGatewayNotRetryable;
 
   /// No description provided for @aiGatewayModelRefused.
@@ -25004,6 +25052,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These files may also hold entries of other people who used the app on this phone.'**
   String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyOnlyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.'**
+  String get xferLegacyOnlyCopy;
 
   /// No description provided for @xferLegacyReview.
   ///
@@ -28688,6 +28742,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up to {count} AI requests a day.'**
   String aiDailyLimitNote(int count);
+
+  /// No description provided for @rk1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery code'**
+  String get rk1Title;
+
+  /// No description provided for @rk1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'With this code you can open your synced data on a new phone, even if your old one is gone.'**
+  String get rk1Why;
+
+  /// No description provided for @rk1Keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the code on paper and keep it somewhere other than your phone. A password manager that you can also open without this phone works too.'**
+  String get rk1Keep;
+
+  /// No description provided for @rk1Avoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.'**
+  String get rk1Avoid;
+
+  /// No description provided for @rk1Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose the code but your data still opens on one of your phones, create a new code there. If you have no such phone either, nobody can open your synced data, not even us.'**
+  String get rk1Lost;
+
+  /// No description provided for @rk1Seen.
+  ///
+  /// In en, this message translates to:
+  /// **'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.'**
+  String get rk1Seen;
+
+  /// No description provided for @rk1Confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.'**
+  String get rk1Confirm;
+
+  /// No description provided for @rk1Invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like a recovery code. Check it and try again.'**
+  String get rk1Invalid;
+
+  /// No description provided for @rk1Newer.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
+  String get rk1Newer;
 }
 
 class _AppLocalizationsDelegate

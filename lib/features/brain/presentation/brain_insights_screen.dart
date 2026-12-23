@@ -232,7 +232,7 @@ Future<void> _syncMentorMemory(
         ref.read(recentlyDerivedFactsProvider.notifier).show(added);
       }
       await ref.read(memoryFactsProvider.notifier).refresh();
-      // FK1: bildirim içeriği hafızadan kurulur; yeni olgu bildirime yansısın.
+      // FK1: bildirim ancak uygun olgu varken kurulur; yeni olgu sayılsın.
       ref.read(routineNotificationServiceProvider).rearmMentorNotice().ignore();
     }
   } catch (_) {

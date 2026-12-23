@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';
@@ -14,6 +16,7 @@ enum DbBootStatus {
   failedCorruption,
   failedMigration,
   failedNativeError,
+
   /// v2 L-098: Hive/anahtar katmanı açılamadı (şifreleme anahtarı okunamadı,
   /// kutu kilidi çözülemedi vb.). Kullanıcı verisi diskte BOZULMAMIŞ olarak
   /// durur — uygulama bilerek açılmaz, kurtarma ekranı gösterilir.
@@ -33,6 +36,12 @@ class DatabaseBootManager {
   static MigrationOrchestrator? _orchestrator;
 
   static DbBootStatus get status => _status;
+
+  static final _opened = Completer<void>();
+
+  /// Completes when the database has opened for the first time, also after a
+  /// retry, however long it takes. Never completes with an error.
+  static Future<void> get opened => _opened.future;
   static Object? get lastError => _lastError;
 
   /// The active migration orchestrator (non-null during migration).
@@ -87,6 +96,7 @@ class DatabaseBootManager {
       }
 
       _status = DbBootStatus.success;
+      if (!_opened.isCompleted) _opened.complete();
       if (kDebugMode) debugPrint('[Boot] DB Bootstrap success.');
       return _status;
     } catch (e) {

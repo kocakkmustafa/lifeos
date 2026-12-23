@@ -112,8 +112,14 @@ final class TransferHeader {
     } on FormatException {
       throw bad;
     }
-    if (decoded is! Map<String, dynamic> || decoded.length != 6) throw bad;
+    if (decoded is! Map<String, dynamic>) throw bad;
     final fmt = decoded['fmt'];
+    // Daha yeni biçim başlığa alan ekleyebilir; "dosya bozuk" değil
+    // "uygulamayı güncelle" denir. Hiçbir şey açılmaz.
+    if (fmt is int && fmt > supportedFmt && decoded['app'] == appName) {
+      throw const TransferFormatException(TransferFailure.newerFormat);
+    }
+    if (decoded.length != 6) throw bad;
     final app = decoded['app'];
     final appVersion = decoded['appVersion'];
     final dbSchema = decoded['dbSchema'];

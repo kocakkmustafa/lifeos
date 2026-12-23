@@ -2777,19 +2777,9 @@
   "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
   "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
   "mentorNoticeTitle": "Your mentor",
-  "mentorNoticeBody": "{sentence} Based on {days} days of your records.",
-  "@mentorNoticeBody": {
-    "placeholders": {
-      "sentence": {
-        "type": "String"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "mentorNoticeBody": "There is an observation from your records. Open the app and look under “Insights”.",
   "settingsMentorNoticeTitle": "Mentor notice",
-  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.",
+  "settingsMentorNoticeSub": "A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.",
   "settingsMentorNoticeDaily": "Daily",
   "settingsMentorNoticeWeekly": "Weekly",
   "settingsMentorNoticeOff": "Off",
@@ -3512,6 +3502,7 @@
   },
   "routineReminderChannelName": "Routine reminders",
   "routineReminderChannelDesc": "Daily reminders for your routines",
+  "routineReminderTitle": "Time for a routine",
   "routineReminderBodyCalm": "A gentle nudge: your routine is waiting — whenever you're ready.",
   "routineReminderBodyTough": "No excuses. Knock out today's routine — now.",
   "routineReminderBodyStoic": "What is within your control: this routine. Tend to it.",
@@ -3982,7 +3973,6 @@
   "onb2NotifTitle": "Want a reminder for your evening routine?",
   "onb2NotifSub": "In your mentor's voice, at most 1 a day. Turn it off any time.",
   "onb2NotifPreviewApp": "LifeOS · Mentor",
-  "onb2NotifPreviewBody": "\"Evening wind-down is coming up. Ready to close the day?\"",
   "onb2NotifFootnote": "No spam. One gentle nudge, only at your routine's time.",
   "privacyHookPermissionMicro": "Reminders are scheduled on your device — nothing about them leaves it.",
   "onb2NotifDecline": "Not now",
@@ -4038,6 +4028,14 @@
   "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
   "pw2AlreadyPremium": "You're already Premium",
+  "restoreRefusedOtherAccount": "This purchase belongs to another LifeOS account. Sign in to that account to use it.",
+  "restoreRefusedSignIn": "Sign in to your LifeOS account, then restore again.",
+  "restoreRefusedNotConfirmed": "The store did not confirm an active purchase for this account.",
+  "restoreRefusedUnreachable": "We couldn't check the purchase right now. Nothing has changed. Try again later.",
+  "onb2PlusActive": "Your Plus plan is active",
+  "paywallPlusTitle": "You have the Plus plan. It includes:",
+  "paywallPlusOther": "The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.",
+  "paywallManageSubscription": "Manage subscription",
   "pw2GoPlus": "Go Plus",
   "pw2PriceCaption": "{price}/mo · renews automatically · cancel anytime",
   "pw2PriceCaptionYearly": "{price}/yr · renews automatically · cancel anytime",
@@ -6437,8 +6435,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.",
-  "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.",
+  "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. You can send a new AI request in about ten minutes. You can still add records manually.",
+  "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again yet. Your text is kept. Try again in about ten minutes or add the record manually.",
   "aiGatewayModelRefused": "AI did not answer this request. Your text is kept.",
   "aiGatewayModelOutputInvalid": "The AI's reply could not be used. Your text is kept; you can try again later.",
   "supportSummaryTitle": "Support summary",
@@ -6976,6 +6974,7 @@
   "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
   "xferLegacyDeleted": "Old backup files deleted.",
   "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
+  "xferLegacyOnlyCopy": "One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.",
   "xferLegacyReview": "Review",
   "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
   "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",
@@ -8469,5 +8468,14 @@
   "pw2TermsCancel": "You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.",
   "pw2TermsImmediateStart": "By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.",
   "aiDailyLimitNote": "Up to {count} AI requests a day.",
-  "@aiDailyLimitNote": {"placeholders": {"count": {"type": "int"}}}
+  "@aiDailyLimitNote": {"placeholders": {"count": {"type": "int"}}},
+  "rk1Title": "Your recovery code",
+  "rk1Why": "With this code you can open your synced data on a new phone, even if your old one is gone.",
+  "rk1Keep": "Write the code on paper and keep it somewhere other than your phone. A password manager that you can also open without this phone works too.",
+  "rk1Avoid": "Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.",
+  "rk1Lost": "If you lose the code but your data still opens on one of your phones, create a new code there. If you have no such phone either, nobody can open your synced data, not even us.",
+  "rk1Seen": "If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.",
+  "rk1Confirm": "Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.",
+  "rk1Invalid": "That does not look like a recovery code. Check it and try again.",
+  "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again."
 }

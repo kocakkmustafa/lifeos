@@ -6405,16 +6405,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mentorNoticeTitle => 'Ton mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence D\'après $days jours de tes entrées.';
-  }
+  String get mentorNoticeBody =>
+      'Il y a une observation tirée de tes entrées. Ouvre l’app et regarde sous « Analyses ».';
 
   @override
   String get settingsMentorNoticeTitle => 'Note du mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
+      'Une courte note quand il y a une observation tirée de tes entrées confirmées. Tu lis l’observation et sa source dans l’app. Rien n\'est envoyé sans base. Si tu as choisi « Quotidienne » et que tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
 
   @override
   String get settingsMentorNoticeDaily => 'Quotidienne';
@@ -7505,6 +7504,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => 'Rappels quotidiens de vos routines';
+
+  @override
+  String get routineReminderTitle => 'C’est l’heure d’une routine';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8721,10 +8723,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
 
   @override
-  String get onb2NotifPreviewBody =>
-      '« Votre retour au calme du soir approche. Prêt à terminer la journée ? »';
-
-  @override
   String get onb2NotifFootnote =>
       'Aucun envoi intempestif. Un rappel discret, uniquement à l’heure de votre routine.';
 
@@ -8895,6 +8893,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Vous êtes déjà Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Cet achat est lié à un autre compte LifeOS. Connectez-vous à ce compte pour l\'utiliser.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Connectez-vous à votre compte LifeOS, puis relancez la restauration.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'La boutique n\'a confirmé aucun achat actif pour ce compte.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Impossible de vérifier l\'achat pour le moment. Rien n\'a changé. Réessayez plus tard.';
+
+  @override
+  String get onb2PlusActive => 'Votre formule Plus est active';
+
+  @override
+  String get paywallPlusTitle => 'Vous avez la formule Plus. Elle comprend :';
+
+  @override
+  String get paywallPlusOther =>
+      'Les autres fonctions font partie de Premium. Pour changer, résiliez Plus dans votre boutique. Une fois Plus arrivé à échéance, vous pourrez démarrer Premium ici.';
+
+  @override
+  String get paywallManageSubscription => 'Gérer l\'abonnement';
 
   @override
   String get pw2GoPlus => 'Passer à Plus';
@@ -13658,11 +13685,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Contactez l’assistance pour un examen avant d’envoyer d’autres demandes d’IA. Vous pouvez toujours ajouter des données manuellement.';
+      'Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Vous pourrez envoyer une nouvelle demande d’IA dans une dizaine de minutes. Vous pouvez toujours ajouter des données manuellement.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Le résultat précédent de ce texte est inconnu : il ne peut donc pas être envoyé à nouveau. Votre texte est conservé. Contactez l’assistance pour un examen ou ajoutez l’entrée manuellement.';
+      'Le résultat précédent de ce texte est inconnu : il ne peut donc pas encore être envoyé à nouveau. Votre texte est conservé. Réessayez dans une dizaine de minutes ou ajoutez l’entrée manuellement.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14300,9 +14327,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+
   @override
   String get xferLegacyShared =>
       'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'L’un de ces fichiers contient peut-être des entrées absentes de l’application. Si tu le supprimes, ces entrées seront perdues définitivement.';
 
   @override
   String get xferLegacyReview => 'Voir';
@@ -16544,4 +16576,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Jusqu’à $count requêtes d’IA par jour.';
   }
+
+  @override
+  String get rk1Title => 'Votre code de récupération';
+
+  @override
+  String get rk1Why =>
+      'Avec ce code, vous pouvez ouvrir vos données synchronisées sur un nouveau téléphone, même si vous n’avez plus l’ancien.';
+
+  @override
+  String get rk1Keep =>
+      'Notez le code sur papier et conservez-le ailleurs que dans votre téléphone. Un gestionnaire de mots de passe que vous pouvez aussi ouvrir sans ce téléphone convient également.';
+
+  @override
+  String get rk1Avoid =>
+      'Ne faites pas de capture d’écran, ne gardez pas le code dans une note sur ce téléphone et ne l’envoyez à personne. Personne de notre équipe ne vous le demandera jamais.';
+
+  @override
+  String get rk1Lost =>
+      'Si vous perdez le code mais que vos données s’ouvrent encore sur l’un de vos téléphones, créez-y un nouveau code. Si vous n’avez pas non plus de tel téléphone, personne ne peut ouvrir vos données synchronisées, pas même nous.';
+
+  @override
+  String get rk1Seen =>
+      'Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite et changez le mot de passe de votre compte. L’ancien code peut encore fonctionner pendant au moins une semaine, mais seulement avec un accès à votre compte. Si quelqu’un a déjà copié vos données, il n’est plus possible de retirer cette copie.';
+
+  @override
+  String get rk1Confirm =>
+      'Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté. La synchronisation ne commence qu’ensuite.';
+
+  @override
+  String get rk1Invalid =>
+      'Cela ne ressemble pas à un code de récupération. Vérifiez-le et réessayez.';
+
+  @override
+  String get rk1Newer =>
+      'Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez.';
 }

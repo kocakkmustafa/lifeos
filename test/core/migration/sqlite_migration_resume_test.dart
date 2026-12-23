@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,6 +8,7 @@ import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/migration/migration_journal.dart';
 import 'package:lifeos/core/migration/migration_orchestrator.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
+import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 // ignore: depend_on_referenced_packages
@@ -135,6 +137,41 @@ void main() {
     final journal = await MigrationJournal.load();
     await journal.writeState(MigrationState.swapping);
     await MigrationOrchestrator.ensureMigrated();
+    await expectedFinal();
+  });
+
+  test('a run cut after the rename whose journal is gone: nothing resumes, '
+      'the source is reported and goes with consent only', () async {
+    SharedPreferences.setMockInitialValues({});
+    await source();
+    final plain = File('${root.path}/lifeos_drift.sqlite');
+    final before = sqlite3.open(plain.path);
+    before.execute(
+      'INSERT INTO routines (id, module_type, name, frequency, created_at, '
+      "updated_at) VALUES ('r-1', 'life', 'walk', 'daily', 1, 1)",
+    );
+    before.close();
+    await plain.copy('${root.path}/kept.sqlite');
+    expect(await MigrationOrchestrator().run(), isTrue);
+    await File('${root.path}/kept.sqlite').rename(plain.path);
+    expect(await MigrationJournal.exists(), isFalse);
+
+    await MigrationOrchestrator.ensureMigrated();
+    expect(await MigrationOrchestrator().run(), isFalse);
+    expect(plain.existsSync(), isTrue);
+
+    final db = AppDatabase();
+    addTearDown(db.close);
+    final found = await LegacyBackupCleanup.scan(
+      documentsDir: root,
+      database: () => db,
+    );
+    expect(found.fileCount, 1);
+    expect(plain.existsSync(), isTrue);
+    await LegacyBackupCleanup.deleteWithConsent(
+      const LegacyBackupDeletionConsent.userConfirmed(),
+      documentsDir: root,
+    );
     await expectedFinal();
   });
 

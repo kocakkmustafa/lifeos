@@ -152,6 +152,9 @@ void main() {
       'entitlementAdoptedBy': 'acct-a',
       'userProfile': {'name': 'person-a'},
       'premiumTransactionId': 'purchase-a',
+      'isPremium': true,
+      'subscriptionTier': 'tier-a',
+      'subscriptionProductId': 'product-a',
       'scopes': {
         'acct-a': {'lastBackupPath': 'path-a'},
         'acct-b': {'lastBackupPath': 'path-b'},
@@ -174,8 +177,12 @@ void main() {
       expect(out['scopes'], {
         'acct-b': {'lastBackupPath': 'path-b'},
       });
+      expect(out, isNot(contains('isPremium')));
       final text = jsonEncode(out);
       for (final other in ['acct-a', 'person-a', 'purchase-a', 'path-a']) {
+        expect(text, isNot(contains(other)));
+      }
+      for (final other in ['tier-a', 'product-a']) {
         expect(text, isNot(contains(other)));
       }
     });
@@ -183,6 +190,7 @@ void main() {
     test('the first account sees its own values', () async {
       final out = await record('acct-a');
       expect(out['userProfile'], {'name': 'person-a'});
+      expect(out['subscriptionTier'], 'tier-a');
       expect(out['guestDataClaim'], {'owner': 'acct-a', 'profile': true});
       expect(out['scopes'], {
         'acct-a': {'lastBackupPath': 'path-a'},

@@ -15,7 +15,6 @@ import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/features/brain/domain/mentor_notice.dart';
-import 'package:lifeos/features/brain/presentation/insight_text.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -28,7 +27,18 @@ import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 
+/// Taps and buttons need no work of their own: a tap opens the app. The plugin
+/// asks for a top-level function; with one set it empties its lists of created,
+/// shown and dismissed notices at every start and return to the app.
+@pragma('vm:entry-point')
+Future<void> onReminderAction(ReceivedAction action) async {}
+
 /// Boundary around the platform notification scheduler.
+///
+/// The plugin and the system keep a planned notice outside the encrypted
+/// database, and the lock screen shows it. Titles, bodies, labels and payloads
+/// are therefore fixed, neutral texts: no name a person gave, no value, no
+/// health area. What the notice is about is read in the app.
 ///
 /// Production binds [AwesomeRoutineNotificationService] (provider at the
 /// bottom of this file) — reminders DO fire at OS level.
@@ -71,8 +81,8 @@ abstract class RoutineNotificationService {
   /// never kept armed.
   Future<void> rearmFinanceDue();
 
-  /// FK1 / K5 — tek bekleyen mentör bildirimini, onaylı kayıtlardan türemiş
-  /// hafıza olgusundan kurar. Sıklık kapalıysa ya da uygun olgu yoksa
+  /// FK1 / K5 — onaylı kayıtlardan türemiş bir hafıza olgusu varken tek bekleyen
+  /// mentör bildirimini sabit metinle kurar. Sıklık kapalıysa ya da uygun olgu yoksa
   /// bekleyen bildirimi iptal eder. Hafıza ya da tercih değişince çağrılır.
   Future<void> rearmMentorNotice();
 
@@ -199,6 +209,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   static const _assetDueNotifId = 900005;
   static const _mentorNoticeNotifId = 900006;
 
+  /// Raise the number when planned texts change in a way that must not wait
+  /// for the next change of a reminder.
+  static const _textsKey = 'reminder_texts_version';
+  static const _textsVersion = 1;
+
   /// Context-free copy follows the stored UI override, then the device.
   static AppLocalizations _l10n() => lookupAppLocalizations(
     AppLocale.resolve([
@@ -246,6 +261,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         debug: false,
       );
 
+      await _refreshPlanned();
+
       // Permissions are opt-in — only prompt if the caller wants an
       // interactive ask AND the user hasn't decided. Boot rehydrate passes
       // requestPermission:false so it never pre-empts onboarding's prompt;
@@ -259,6 +276,26 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
     } catch (e) {
       _log.warning('init failed (ignoring): $e');
       return false;
+    }
+  }
+
+  /// Planned reminders carry the current texts: once per version of the texts
+  /// everything planned is cancelled, also without permission and for routines
+  /// that are gone; [rehydrateAll] plans what is still wanted. If cancelling
+  /// fails, the next start tries again; the handler is set at every start.
+  static Future<void> _refreshPlanned() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final current = prefs.getInt(_textsKey) == _textsVersion;
+      if (!current) {
+        await AwesomeNotifications().cancelAll();
+        await prefs.setInt(_textsKey, _textsVersion);
+      }
+      await AwesomeNotifications().setListeners(
+        onActionReceivedMethod: onReminderAction,
+      );
+    } catch (e) {
+      _log.warning('planned reminders not refreshed: ${e.runtimeType}');
     }
   }
 
@@ -288,11 +325,10 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
         content: NotificationContent(
           id: id,
           channelKey: _channelKey,
-          title: routine.name,
+          title: l10n.routineReminderTitle,
           body: mentorNote == null
               ? _personaBody(l10n)
               : '${_personaBody(l10n)}\n$mentorNote',
-          payload: {'routineId': routine.id},
           notificationLayout: NotificationLayout.Default,
         ),
         schedule: NotificationCalendar(
@@ -487,20 +523,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
               fireAt: fireAt,
               enabledSensitive: enabled,
             );
-      final days = fact == null ? null : mentorNoticeSampleSize(fact);
       final l10n = _l10n();
-      final body = (fact == null || days == null)
+      // Only that there is something to read; the sentence stands in the app.
+      final body = fact == null || mentorNoticeSampleSize(fact) == null
           ? null
-          : l10n.mentorNoticeBody(
-              insightSentenceFor(
-                l10n,
-                a: fact.sourceRefs[0],
-                b: fact.sourceRefs[1],
-                lagDays: fact.lagDays ?? 0,
-                positive: fact.positive!,
-              ),
-              days,
-            );
+          : l10n.mentorNoticeBody;
 
       // "Günde en fazla 1 bildirim": rutin hatırlatması varsa not ayrı
       // gitmez, mentör saatine en yakın hatırlatmanın metnine eklenir.
