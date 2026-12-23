@@ -29,7 +29,7 @@ Her örneğin yanına onu hazırladığınız tarih ve saati yazın. Bir kere de
 - Tanınabilecek başka bir kişiye ait hiçbir şey: ad, yüz, numara, hesap, sağlık ya da para bilgisi (kişi adı gerekirse uydurun)
 - Çocuklara ait bilgiler
 - Parola, anahtar, kimlik, kart ya da hesap numarası, adres
-- Başkasının görmesini istemeyeceğiniz sağlık ayrıntıları
+- Gerçek sağlık bilgisi, kendinizin ya da bir başkasının; uydurma ayrıntılar sorun değil <!-- health-rule -->
 - Konum bilgisi taşıyan fotoğraflar (kameranın konum kaydını kapatın)
 - İnternetten alınmış ya da bir yapay zekâya yazdırılmış veya düzelttirilmiş metinler
 

@@ -29,7 +29,7 @@ Schreib zu jedem Beispiel Datum und Uhrzeit, wann du es erstellt hast. Nenn uns 
 - Nichts über eine andere erkennbare Person: Namen, Gesichter, Nummern, Konten, ihre Gesundheit oder ihr Geld (wenn du einen Namen brauchst, erfinde einen)
 - Nichts von oder über Kinder
 - Passwörter, Schlüssel, Ausweis-, Karten- oder Kontonummern oder Adressen
-- Gesundheitliche Details, die andere nicht sehen sollen
+- Echte Gesundheitsangaben jeder Art, eigene oder fremde (erfundene sind in Ordnung) <!-- health-rule -->
 - Fotos mit Standortdaten (schalte den Standort für die Kamera aus)
 - Texte aus dem Internet oder von einer KI geschriebene oder überarbeitete Texte
 

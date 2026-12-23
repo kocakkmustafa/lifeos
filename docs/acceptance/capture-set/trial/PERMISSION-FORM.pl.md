@@ -14,7 +14,7 @@ Yula Lab, **[NAZWA FIRMY I ADRES]**. Kontakt: support@yulalab.com
 
 Zdania, które wpisuję, nagrania mojego głosu i obrazy, które sam(a) wybieram i wysyłam, dla kanałów: tekst, głos, obraz i mieszany. Celem jest sprawdzenie, jak dokładnie LifeOS zapisuje wpisy. To, co wysyłam, **nie** służy do trenowania modeli AI.
 
-Głos jest daną osobową i może pozwolić zidentyfikować osobę mówiącą. Niektóre zdania mogą dotyczyć zdrowia. Proszono mnie, bym nie pisał(a) prawdziwych informacji o zdrowiu; zmyślone są w porządku.
+Głos jest daną osobową i może pozwolić zidentyfikować osobę mówiącą. Niektóre zdania mogą dotyczyć zdrowia. Proszono mnie, bym nie pisał(a) prawdziwych informacji o zdrowiu; zmyślone są w porządku. <!-- health-rule -->
 
 ### A3. Kto to widzi i gdzie jest przechowywane
 

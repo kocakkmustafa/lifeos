@@ -14,7 +14,7 @@ Yula Lab, **[RAZÃO SOCIAL E ENDEREÇO]**. Contato: support@yulalab.com
 
 Frases que eu digito, gravações da minha voz e imagens que eu escolho enviar, para os canais de texto, voz, imagem e misto. O objetivo é testar com que precisão o LifeOS registra as entradas. O que eu envio **não** é usado para treinar modelos de IA.
 
-A voz é um dado pessoal e pode identificar quem fala. Algumas frases podem tratar de saúde. Pedem que eu não escreva dados de saúde reais; dados inventados não têm problema.
+A voz é um dado pessoal e pode identificar quem fala. Algumas frases podem tratar de saúde. Pedem que eu não escreva dados de saúde reais; dados inventados não têm problema. <!-- health-rule -->
 
 ### A3. Quem vê e onde fica guardado
 

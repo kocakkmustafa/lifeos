@@ -29,7 +29,7 @@ Six exemples par personne :
 - Quoi que ce soit sur une autre personne reconnaissable : noms, visages, numéros, comptes, sa santé ou son argent (s'il faut un nom, inventez-le)
 - Rien qui vienne d'enfants ou qui les concerne
 - Mots de passe, clés, numéros d'identité, de carte ou de compte, adresses
-- Des détails de santé que vous ne voudriez pas que d'autres voient
+- Toute information de santé réelle, la vôtre ou celle d'un autre (des détails inventés conviennent) <!-- health-rule -->
 - Des photos contenant des données de localisation (désactivez la localisation de l'appareil photo)
 - Du texte copié sur internet, ou écrit ou retouché par une IA
 

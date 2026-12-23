@@ -29,7 +29,7 @@ Accanto a ogni esempio annota data e ora in cui l'hai fatto. Dicci una volta sol
 - Niente che riguardi un'altra persona riconoscibile: nomi, volti, numeri, conti, la sua salute o il suo denaro (se serve un nome, inventalo)
 - Niente di bambini o sui bambini
 - Password, chiavi, numeri di documento, di carta o di conto, né indirizzi
-- Dettagli sulla salute che non vorresti far vedere ad altri
+- Informazioni sanitarie reali di qualsiasi tipo, tue o di altri (i dettagli inventati vanno bene) <!-- health-rule -->
 - Foto con dati sulla posizione (disattiva la posizione della fotocamera)
 - Testi copiati da internet, o scritti o sistemati da un'IA
 

@@ -14,7 +14,7 @@ Yula Lab, **[NAMA USAHA DAN ALAMAT]**. Kontak: support@yulalab.com
 
 Kalimat yang saya ketik, rekaman suara saya, dan gambar yang saya pilih untuk dikirim, untuk saluran teks, suara, gambar, dan campuran. Tujuannya menguji seberapa akurat LifeOS mencatat entri. Apa yang saya kirim **tidak** dipakai untuk melatih model AI.
 
-Suara adalah data pribadi dan dapat mengenali orang yang berbicara. Sebagian kalimat mungkin tentang kesehatan. Saya diminta tidak menulis data kesehatan yang sebenarnya; yang karangan tidak masalah.
+Suara adalah data pribadi dan dapat mengenali orang yang berbicara. Sebagian kalimat mungkin tentang kesehatan. Saya diminta tidak menulis data kesehatan yang sebenarnya; yang karangan tidak masalah. <!-- health-rule -->
 
 ### A3. Siapa yang melihat dan di mana disimpan
 

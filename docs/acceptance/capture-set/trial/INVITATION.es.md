@@ -29,7 +29,7 @@ Junto a cada muestra, anota la fecha y la hora en que la hiciste. Dinos una sola
 - Nada sobre otra persona que se pueda reconocer: nombres, caras, números, cuentas, su salud o su dinero (si necesitas un nombre, invéntalo)
 - Nada de niños ni sobre niños
 - Contraseñas, claves, números de identificación, de tarjeta o de cuenta, ni direcciones
-- Detalles de salud que no quisieras que otros vean
+- Información de salud real de cualquier tipo, tuya o de otra persona (los detalles inventados están bien) <!-- health-rule -->
 - Fotos con datos de ubicación (desactiva la ubicación de la cámara)
 - Texto copiado de internet, o escrito o corregido por una IA
 

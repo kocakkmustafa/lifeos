@@ -29,7 +29,7 @@ Di samping setiap contoh, catat tanggal dan jam saat Anda membuatnya. Beri tahu 
 - Apa pun tentang orang lain yang bisa dikenali: nama, wajah, nomor, rekening, kesehatan atau uangnya (kalau perlu nama, karang saja)
 - Apa pun dari atau tentang anak-anak
 - Kata sandi, kunci, nomor identitas, kartu atau rekening, maupun alamat
-- Rincian kesehatan yang tidak ingin Anda perlihatkan kepada orang lain
+- Informasi kesehatan yang asli dalam bentuk apa pun, milik Anda atau orang lain (rincian karangan tidak masalah) <!-- health-rule -->
 - Foto yang memuat data lokasi (matikan lokasi pada kamera)
 - Teks yang disalin dari internet, atau ditulis atau dirapikan oleh AI
 

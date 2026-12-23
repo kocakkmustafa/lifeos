@@ -10,6 +10,7 @@
   "input": {"text": "SYNTHETIC placeholder, qq 12 xx"},
   "first_model_run_at": "never",
   "case_tags": [],
+  "health": false,
   "risk_group": "money",
   "labeller_1": {
     "labeller_id": "p-labellera",

@@ -29,7 +29,7 @@ Ao lado de cada amostra, anote a data e a hora em que você a fez. Diga uma úni
 - Nada sobre outra pessoa que possa ser reconhecida: nomes, rostos, números, contas, saúde ou dinheiro dela (se precisar de um nome, invente)
 - Nada de crianças ou sobre crianças
 - Senhas, chaves, números de documento, de cartão ou de conta, nem endereços
-- Detalhes de saúde que você não queira que outras pessoas vejam
+- Informações de saúde reais de qualquer tipo, suas ou de outra pessoa (detalhes inventados não têm problema) <!-- health-rule -->
 - Fotos com dados de localização (desligue a localização da câmera)
 - Texto copiado da internet, ou escrito ou corrigido por uma IA
 

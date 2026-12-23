@@ -29,7 +29,7 @@ Next to each sample, note the date and time you made it. Tell us once which coun
 - Anything about another person who could be recognised: names, faces, numbers, accounts, their health or money (if you need a name, invent one)
 - Anything from or about children
 - Passwords, keys, ID, card or account numbers, or addresses
-- Health details you would not want others to see
+- Real health information of any kind, yours or anyone else's (made-up details are fine) <!-- health-rule -->
 - Photos that carry location data (switch off location for your camera)
 - Text copied from the web, or written or polished by an AI
 

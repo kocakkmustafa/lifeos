@@ -136,6 +136,7 @@ class CheckerTest(unittest.TestCase):
         self.permissions["records"][0]["channels"] = ["mixed"]
         self.assertEqual(self.run_check()[0], [])  # written: text is enough
         self.example["source"]["origin"] = "spoken_by_contributor"
+        self.permissions["records"][0]["channels"] = ["mixed", "voice"]
         self.assert_error("input.media_path: required for mixed")
         self.example["input"] = file
         self.assert_error("input.transcript: required for mixed")
@@ -148,6 +149,63 @@ class CheckerTest(unittest.TestCase):
         self.assertEqual(self.run_check()[0], [])
         self.example["source"]["origin"] = "written_by_contributor"
         self.assert_error("input.text: required for mixed")
+
+    def health_answer(self):
+        event = {"area": "health", "type": "measurement", "metric": "sleep_hours", "unit": "h",
+                 "value": 7, "when": {"precision": "day", "date": "2000-01-02"}}
+        for key in ("labeller_1", "labeller_2", "final"):
+            self.example[key]["answer"] = {"decision": "record", "events": [event]}
+        self.example["risk_group"] = "health"
+
+    def test_health_field_is_required(self):
+        del self.example["health"]
+        self.assert_error("$.health: missing")
+
+    def test_health_sample_needs_the_health_box(self):
+        self.health_answer()
+        self.example["health"] = True
+        self.permissions["records"][0]["health_consent"] = False
+        self.assert_error("permission: health box not ticked")
+        del self.permissions["records"][0]["health_consent"]
+        self.assert_error("permission: health box not ticked")
+        self.permissions["records"][0]["health_consent"] = True
+        self.assertEqual(self.run_check()[0], [])
+
+    def test_health_answer_cannot_hide_behind_health_false(self):
+        self.health_answer()
+        self.example["health"] = False
+        self.assert_error("health: marked false but a label or the risk group is about health")
+
+    def test_mixed_with_voice_needs_the_voice_box(self):
+        media = self.data / "media/en/a.bin"
+        media.write_bytes(b"synthetic")
+        self.example.update(channel="mixed")
+        self.example["source"]["origin"] = "spoken_by_contributor"
+        self.example["input"] = {"media_path": "media/en/a.bin",
+                                 "media_sha256": hashlib.sha256(b"synthetic").hexdigest(),
+                                 "transcript": "synthetic voice placeholder"}
+        self.permissions["records"][0]["channels"] = ["mixed"]
+        self.assert_error("permission: voice box not ticked")
+        self.permissions["records"][0]["channels"] = ["mixed", "voice"]
+        self.assertEqual(self.run_check()[0], [])
+
+    def test_sound_through_another_channel_needs_the_voice_box(self):
+        media = self.data / "media/en/a.m4a"
+        media.write_bytes(b"synthetic")
+        self.example.update(channel="image")
+        self.example["source"]["origin"] = "image_by_contributor"
+        self.example["input"] = {"media_path": "media/en/a.m4a",
+                                 "media_sha256": hashlib.sha256(b"synthetic").hexdigest()}
+        self.permissions["records"][0]["channels"] = ["image"]
+        self.assert_error("permission: voice box not ticked")
+        # A transcript on a written sample is sound as well.
+        self.example.update(channel="text")
+        self.example["source"]["origin"] = "written_by_contributor"
+        self.example["input"] = {"text": "synthetic placeholder qq", "transcript": "x"}
+        self.permissions["records"][0]["channels"] = ["text"]
+        self.assert_error("permission: voice box not ticked")
+        self.permissions["records"][0]["channels"] = ["text", "voice"]
+        self.assertEqual(self.run_check()[0], [])
 
     def when(self, **when):
         for key in ("labeller_1", "labeller_2", "final"):

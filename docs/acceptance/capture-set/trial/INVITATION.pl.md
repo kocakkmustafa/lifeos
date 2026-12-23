@@ -29,7 +29,7 @@ Przy każdym przykładzie zapisz datę i godzinę jego przygotowania. Raz podaj 
 - Niczego o innej osobie, którą można rozpoznać: imion i nazwisk, twarzy, numerów, kont, jej zdrowia ani pieniędzy (jeśli potrzebne jest imię, wymyśl je)
 - Niczego od dzieci ani o dzieciach
 - Haseł, kluczy, numerów dokumentów, kart ani kont, adresów
-- Szczegółów o zdrowiu, których nie chcesz pokazywać innym
+- Prawdziwych informacji o zdrowiu, własnych ani cudzych (zmyślone szczegóły są w porządku) <!-- health-rule -->
 - Zdjęć z danymi o lokalizacji (wyłącz lokalizację w aparacie)
 - Tekstów skopiowanych z internetu albo napisanych lub poprawionych przez AI
 

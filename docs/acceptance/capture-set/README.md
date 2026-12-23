@@ -29,9 +29,12 @@ python3 -B -m unittest test_check_capture_set test_trial_texts
 
 Examples marked `synthetic: true` are checked but never counted. Never clear that mark on a fixture.
 
+## What the checker enforces from the permission form
+
+The boxes of the signed form go into `permissions.json`: `channels` holds the ticked boxes (`text`, `voice`, `image`, `mixed`) and `health_consent` the health box. Every example states `health` (true if it contains or is about health). It is refused if: `health` is true and the health box is empty; `health` is false but a label or the risk group is about health; the example carries sound (spoken origin, a transcript, or an audio or video file) in any channel and the voice box is empty.
+
 ## What the checker does not prove
 
-- That a mixed example may carry voice or health content: the register has one list of channels and no health field, so the person who keeps it checks the boxes of the signed form by hand.
 - That a person really wrote, spoke or signed anything, or that two labellers worked apart.
 - That the development list is complete.
 - Near-duplicates by meaning or across languages: it compares character trigrams (similarity 0.8 or more, digit values ignored; strings under 8 characters exactly) with each other and with strings in `lib`, `test`, `integration_test`, the Rust sources and tests, and Supabase functions. Voice and image are compared through their transcript only.

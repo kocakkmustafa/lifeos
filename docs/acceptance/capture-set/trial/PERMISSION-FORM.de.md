@@ -14,7 +14,7 @@ Yula Lab, **[FIRMENNAME UND ANSCHRIFT]**. Kontakt: support@yulalab.com
 
 Sätze, die ich tippe, Aufnahmen meiner Stimme und Bilder, die ich selbst auswähle und schicke, für die Kanäle Text, Sprache, Bild und gemischt. Zweck ist, zu testen, wie genau LifeOS Einträge erfasst. Was ich schicke, wird **nicht** zum Trainieren von KI-Modellen verwendet.
 
-Die Stimme ist ein personenbezogenes Datum und kann die sprechende Person erkennbar machen. Manche Sätze können die Gesundheit betreffen. Ich werde gebeten, keine echten Gesundheitsangaben zu schreiben; erfundene sind in Ordnung.
+Die Stimme ist ein personenbezogenes Datum und kann die sprechende Person erkennbar machen. Manche Sätze können die Gesundheit betreffen. Ich werde gebeten, keine echten Gesundheitsangaben zu schreiben; erfundene sind in Ordnung. <!-- health-rule -->
 
 ### A3. Wer es sieht und wo es liegt
 

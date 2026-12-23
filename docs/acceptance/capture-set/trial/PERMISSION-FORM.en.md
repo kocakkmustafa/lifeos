@@ -14,7 +14,7 @@ Yula Lab, **[TRADE NAME AND ADDRESS]**. Contact: support@yulalab.com
 
 Sentences I type, recordings of my voice and images I choose to send, for the text, voice, image and mixed channels. The purpose is to test how accurately LifeOS records entries. What I send is **not** used to train AI models.
 
-A voice is personal data and can identify the speaker. Some sentences may be about health. I am asked not to write real health details; made-up ones are fine.
+A voice is personal data and can identify the speaker. Some sentences may be about health. I am asked not to write real health details; made-up ones are fine. <!-- health-rule -->
 
 ### A3. Who sees it, and where it is kept
 
