@@ -1,6 +1,8 @@
 // L2-059: yerel para kuralları. Hiçbir tutar sessizce yanlış birimle ya da
 // yanlış büyüklükle yazılmaz: iki türlü okunan sorulur, tanınmayan kaydedilmez.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 
@@ -196,5 +198,22 @@ void main() {
       expect(_one('market 1,500 TL', languageCode: 'tr').amount, isNull);
       expect(_one('1.500 EUR').amount, isNull);
     });
+  });
+
+  group('L2-059: pension and a bare sterling amount after a comma', () {
+    final now = DateTime(2026, 12, 14, 12);
+    for (final (raw, amount) in <(String, double)>[
+      ('My pension came in today, £640', 640),
+      (r'My pension came in today, $640', 640),
+      ('my pension came in, 1,320 pounds', 1320),
+      ('emekli maaşım yattı, 18.000 TL', 18000),
+    ]) {
+      test(raw, () {
+        final c = parseCaptureCandidates(raw, now: now, languageCode: 'en');
+        expect(c.single.kind, CandidateKind.income, reason: '$c');
+        expect(c.single.amount, amount);
+        expect(c.single.needsReview, isFalse);
+      });
+    }
   });
 }
