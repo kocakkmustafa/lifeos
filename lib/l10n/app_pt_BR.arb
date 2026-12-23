@@ -6834,5 +6834,11 @@
   "guestMemoryMoved": "A memória da área de convidado agora está na sua conta.",
   "guestMemoryUnfinished": "A mudança ainda não terminou. O LifeOS vai concluí-la sozinho.",
   "guestMemoryNotMoved": "Nada foi movido. Você pode tentar de novo em Configurações.",
-  "guestMemoryCardTitle": "Memória na área de convidado"
+  "guestMemoryCardTitle": "Memória na área de convidado",
+  "pw2TermsPricePeriod": "{price} por mês",
+  "pw2TermsRenewal": "Renovação automática todo mês até você cancelar.",
+  "pw2TermsTrialEnd": "Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele a tempo: pelo menos 24 horas antes do fim na App Store ou antes do fim no Google Play.",
+  "pw2TermsCancel": "Você pode cancelar a qualquer momento em Assinaturas, na App Store ou no Google Play. Remover o app não cancela a assinatura.",
+  "pw2TermsImmediateStart": "Ao comprar, você pede que o Premium comece imediatamente. Nos casos previstos em lei, talvez você não possa mais exercer o direito de arrependimento depois disso. Ficam ressalvados seus direitos imperativos.",
+  "aiDailyLimitNote": "Até {count} solicitações de IA por dia."
 }

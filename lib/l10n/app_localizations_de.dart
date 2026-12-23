@@ -16448,4 +16448,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Gedächtnis im Gastbereich';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price pro Monat';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Verlängert sich automatisch jeden Monat, bis du kündigst.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Bietet dir der Store einen kostenlosen Testzeitraum an, wird daraus nach dem Ende ein kostenpflichtiges Monatsabonnement, wenn du nicht rechtzeitig kündigst: im App Store mindestens 24 Stunden vor dem Ende, bei Google Play vor dem Ende.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Du kannst jederzeit unter „Abonnements“ im App Store oder bei Google Play kündigen. Das Entfernen der App kündigt das Abonnement nicht.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Mit dem Kauf verlangst du, dass Premium sofort beginnt. Soweit das Gesetz es vorsieht, kann dein Widerrufsrecht danach entfallen. Deine zwingenden Rechte bleiben unberührt.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Bis zu $count KI-Anfragen pro Tag.';
+  }
 }

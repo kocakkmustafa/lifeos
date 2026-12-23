@@ -6834,5 +6834,11 @@
   "guestMemoryMoved": "Das Gast-Gedächtnis ist jetzt in deinem Konto.",
   "guestMemoryUnfinished": "Das Verschieben ist noch nicht fertig. LifeOS schließt es von selbst ab.",
   "guestMemoryNotMoved": "Es wurde nichts verschoben. Du kannst es in den Einstellungen erneut versuchen.",
-  "guestMemoryCardTitle": "Gedächtnis im Gastbereich"
+  "guestMemoryCardTitle": "Gedächtnis im Gastbereich",
+  "pw2TermsPricePeriod": "{price} pro Monat",
+  "pw2TermsRenewal": "Verlängert sich automatisch jeden Monat, bis du kündigst.",
+  "pw2TermsTrialEnd": "Bietet dir der Store einen kostenlosen Testzeitraum an, wird daraus nach dem Ende ein kostenpflichtiges Monatsabonnement, wenn du nicht rechtzeitig kündigst: im App Store mindestens 24 Stunden vor dem Ende, bei Google Play vor dem Ende.",
+  "pw2TermsCancel": "Du kannst jederzeit unter „Abonnements“ im App Store oder bei Google Play kündigen. Das Entfernen der App kündigt das Abonnement nicht.",
+  "pw2TermsImmediateStart": "Mit dem Kauf verlangst du, dass Premium sofort beginnt. Soweit das Gesetz es vorsieht, kann dein Widerrufsrecht danach entfallen. Deine zwingenden Rechte bleiben unberührt.",
+  "aiDailyLimitNote": "Bis zu {count} KI-Anfragen pro Tag."
 }

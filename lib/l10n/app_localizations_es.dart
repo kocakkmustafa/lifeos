@@ -16445,6 +16445,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memoria en el espacio de invitado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Se renueva automáticamente cada mes hasta que canceles.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la tienda te ofrece una prueba gratuita, al terminar pasa a ser una suscripción mensual de pago, salvo que canceles a tiempo: al menos 24 horas antes del final en App Store, o antes del final en Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Puedes cancelar en cualquier momento en Suscripciones, en App Store o Google Play. Desinstalar la app no cancela la suscripción.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Al comprar, pides que Premium comience de inmediato. En los casos previstos por la ley, es posible que después ya no puedas ejercer el derecho de desistimiento. Quedan a salvo tus derechos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hasta $count solicitudes de IA por día.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -32888,4 +32914,30 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get guestMemoryCardTitle => 'Memoria en el espacio de invitado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Se renueva automáticamente cada mes hasta que canceles.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la tienda te ofrece una prueba gratuita, al terminar pasa a ser una suscripción mensual de pago, salvo que canceles a tiempo: al menos 24 horas antes del final en App Store, o antes del final en Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Puedes cancelar en cualquier momento en Suscripciones, en App Store o Google Play. Desinstalar la app no cancela la suscripción.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Al comprar, pides que Premium comience de inmediato. En los casos previstos por la ley, es posible que después ya no puedas ejercer el derecho de desistimiento. Quedan a salvo tus derechos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hasta $count solicitudes de IA por día.';
+  }
 }

@@ -16342,4 +16342,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price प्रति माह';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'जब तक आप रद्द नहीं करते, हर महीने अपने आप नवीनीकृत होती है।';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'अगर स्टोर आपको मुफ़्त ट्रायल देता है, तो समय पर रद्द न करने पर वह खत्म होते ही सशुल्क मासिक सदस्यता बन जाता है। App Store पर खत्म होने से कम से कम 24 घंटे पहले और Google Play पर खत्म होने से पहले रद्द करें।';
+
+  @override
+  String get pw2TermsCancel =>
+      'आप App Store या Google Play के सदस्यता अनुभाग में कभी भी रद्द कर सकते हैं। ऐप हटाने से सदस्यता रद्द नहीं होती।';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'खरीदकर आप Premium को तुरंत शुरू करने का अनुरोध करते हैं। कानून में बताए गए मामलों में इसके बाद आप अनुबंध से हटने का अधिकार इस्तेमाल न कर पाएँ, ऐसा हो सकता है। आपके अनिवार्य अधिकार सुरक्षित हैं।';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'प्रतिदिन अधिकतम $count एआई अनुरोध।';
+  }
 }

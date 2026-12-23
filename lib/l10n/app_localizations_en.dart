@@ -16292,4 +16292,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memory in the guest area';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price per month';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renews automatically every month until you cancel.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Up to $count AI requests a day.';
+  }
 }

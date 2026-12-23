@@ -6834,5 +6834,11 @@
   "guestMemoryMoved": "La mémoire de l’espace invité est maintenant dans votre compte.",
   "guestMemoryUnfinished": "Le déplacement n’est pas encore terminé. LifeOS le terminera tout seul.",
   "guestMemoryNotMoved": "Rien n’a été déplacé. Vous pouvez réessayer dans les Réglages.",
-  "guestMemoryCardTitle": "Mémoire de l’espace invité"
+  "guestMemoryCardTitle": "Mémoire de l’espace invité",
+  "pw2TermsPricePeriod": "{price} par mois",
+  "pw2TermsRenewal": "Renouvellement automatique chaque mois jusqu’à la résiliation.",
+  "pw2TermsTrialEnd": "Si la boutique vous propose un essai gratuit, il devient à la fin un abonnement mensuel payant, sauf si vous résiliez à temps : au moins 24 heures avant la fin sur l’App Store, avant la fin sur Google Play.",
+  "pw2TermsCancel": "Vous pouvez résilier à tout moment dans Abonnements, sur l’App Store ou Google Play. Désinstaller l’application ne résilie pas l’abonnement.",
+  "pw2TermsImmediateStart": "En achetant, vous demandez que Premium commence immédiatement. Dans les cas prévus par la loi, il se peut que vous ne puissiez plus exercer ensuite votre droit de rétractation. Vos droits impératifs sont réservés.",
+  "aiDailyLimitNote": "Jusqu’à {count} requêtes d’IA par jour."
 }

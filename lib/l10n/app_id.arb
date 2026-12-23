@@ -6834,5 +6834,11 @@
   "guestMemoryMoved": "Memori area tamu kini ada di akun Anda.",
   "guestMemoryUnfinished": "Pemindahan belum selesai. LifeOS akan menyelesaikannya sendiri.",
   "guestMemoryNotMoved": "Tidak ada yang dipindahkan. Anda dapat mencoba lagi di Pengaturan.",
-  "guestMemoryCardTitle": "Memori di area tamu"
+  "guestMemoryCardTitle": "Memori di area tamu",
+  "pw2TermsPricePeriod": "{price} per bulan",
+  "pw2TermsRenewal": "Diperpanjang otomatis setiap bulan sampai Anda membatalkannya.",
+  "pw2TermsTrialEnd": "Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.",
+  "pw2TermsCancel": "Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.",
+  "pw2TermsImmediateStart": "Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku.",
+  "aiDailyLimitNote": "Hingga {count} permintaan AI per hari."
 }

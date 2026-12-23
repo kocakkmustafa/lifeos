@@ -15838,4 +15838,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'ゲスト領域のメモリー';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '月額$price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '解約するまで毎月自動更新されます。';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'ストアで無料トライアルが提供される場合、期限までに解約しないと、終了時に有料の月額サブスクリプションに移行します。App Storeでは終了の24時間前まで、Google Playでは終了前に解約してください。';
+
+  @override
+  String get pw2TermsCancel =>
+      'App StoreまたはGoogle Playの「サブスクリプション」からいつでも解約できます。アプリを削除しても解約にはなりません。';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '購入すると、Premiumをすぐに開始するよう依頼したことになります。法令に定めがある場合、その後は契約撤回の権利を行使できなくなることがあります。強行法規上の権利は影響を受けません。';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'AIへのリクエストは1日に最大$count回までです。';
+  }
 }

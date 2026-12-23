@@ -6834,5 +6834,11 @@
   "guestMemoryMoved": "Pamięć z obszaru gościa jest teraz na Twoim koncie.",
   "guestMemoryUnfinished": "Przenoszenie jeszcze się nie zakończyło. LifeOS dokończy je samodzielnie.",
   "guestMemoryNotMoved": "Nic nie zostało przeniesione. Możesz spróbować ponownie w Ustawieniach.",
-  "guestMemoryCardTitle": "Pamięć w obszarze gościa"
+  "guestMemoryCardTitle": "Pamięć w obszarze gościa",
+  "pw2TermsPricePeriod": "{price} miesięcznie",
+  "pw2TermsRenewal": "Odnawia się automatycznie co miesiąc, dopóki nie anulujesz.",
+  "pw2TermsTrialEnd": "Jeśli sklep oferuje Ci bezpłatny okres próbny, po zakończeniu zmienia się on w płatną subskrypcję miesięczną, chyba że anulujesz ją na czas: w App Store co najmniej 24 godziny przed końcem, w Google Play przed końcem.",
+  "pw2TermsCancel": "Możesz anulować w dowolnej chwili w sekcji Subskrypcje w App Store lub Google Play. Usunięcie aplikacji nie anuluje subskrypcji.",
+  "pw2TermsImmediateStart": "Kupując, żądasz natychmiastowego rozpoczęcia Premium. W przypadkach przewidzianych prawem skorzystanie z prawa odstąpienia od umowy może nie być potem możliwe. Twoje bezwzględnie obowiązujące prawa pozostają nienaruszone.",
+  "aiDailyLimitNote": "Do {count} zapytań do AI dziennie."
 }

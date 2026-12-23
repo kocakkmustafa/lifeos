@@ -16504,4 +16504,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Mémoire de l’espace invité';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price par mois';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renouvellement automatique chaque mois jusqu’à la résiliation.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la boutique vous propose un essai gratuit, il devient à la fin un abonnement mensuel payant, sauf si vous résiliez à temps : au moins 24 heures avant la fin sur l’App Store, avant la fin sur Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Vous pouvez résilier à tout moment dans Abonnements, sur l’App Store ou Google Play. Désinstaller l’application ne résilie pas l’abonnement.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'En achetant, vous demandez que Premium commence immédiatement. Dans les cas prévus par la loi, il se peut que vous ne puissiez plus exercer ensuite votre droit de rétractation. Vos droits impératifs sont réservés.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Jusqu’à $count requêtes d’IA par jour.';
+  }
 }

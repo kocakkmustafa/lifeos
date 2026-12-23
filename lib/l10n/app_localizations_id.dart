@@ -16363,4 +16363,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memori di area tamu';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price per bulan';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Diperpanjang otomatis setiap bulan sampai Anda membatalkannya.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hingga $count permintaan AI per hari.';
+  }
 }
