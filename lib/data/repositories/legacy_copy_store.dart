@@ -273,23 +273,25 @@ class LegacyCopier {
       'h-${sha256.convert(utf8.encode('$ownerRef\u0000$sourceRef')).toString().substring(0, 40)}';
 
   /// Inserts the hold, or replaces the payload of the existing hold when the
-  /// old value changed. An unclaimed value whose hold was claimed since (it
-  /// has another owner now) adds no second hold: the claimed hold takes the
-  /// changed value.
+  /// old value changed. An unclaimed value whose hold was claimed since
+  /// (the claimed hold keeps the id of the unclaimed one, [holdId] of `''`)
+  /// adds no second hold: that claimed hold takes the changed value. A hold
+  /// another owner has of the same ref (the value had their stamp once)
+  /// stays theirs and unchanged.
   Future<void> _put(LegacyHoldDraft h) async {
     if (h.ownerRef.isEmpty) {
-      final any = await db
+      final id = holdId('', h.sourceRef);
+      final claimed = await db
           .customSelect(
-            'SELECT owner_ref FROM legacy_holds WHERE source_ref = ?',
-            variables: [Variable.withString(h.sourceRef)],
+            'SELECT owner_ref FROM legacy_holds WHERE id = ?',
+            variables: [Variable.withString(id)],
           )
-          .get();
-      if (any.any((r) => r.read<String>('owner_ref').isNotEmpty) &&
-          !any.any((r) => r.read<String>('owner_ref').isEmpty)) {
+          .getSingleOrNull();
+      if (claimed != null && claimed.read<String>('owner_ref').isNotEmpty) {
         await db.customStatement(
           'UPDATE legacy_holds SET payload = ?, reason = ?, held_at = ? '
-          "WHERE source_ref = ? AND owner_ref <> '' AND payload IS NOT ?",
-          [h.payload, h.reason, _nowMs(), h.sourceRef, h.payload],
+          'WHERE id = ? AND payload IS NOT ?',
+          [h.payload, h.reason, _nowMs(), id, h.payload],
         );
         return;
       }
@@ -347,7 +349,7 @@ class LegacyCopier {
     final prefix = '${s.store}/${s.name}/';
     final holds = await db
         .customSelect(
-          'SELECT owner_ref, source_ref, payload FROM legacy_holds '
+          'SELECT id, owner_ref, source_ref, payload FROM legacy_holds '
           'WHERE substr(source_ref, 1, ?) = ?',
           variables: [
             Variable.withInt(prefix.length),
@@ -356,14 +358,22 @@ class LegacyCopier {
         )
         .get();
     final byOwner = <String, Map<String, String>>{};
-    final byRef = <String, List<(String, String)>>{};
+    // ref -> the hold claimed from its unclaimed value (owner, payload).
+    final claimedOf = <String, (String, String)>{};
     for (final r in holds) {
       final owner = r.read<String>('owner_ref');
       final ref = r.read<String>('source_ref');
       final payload = r.read<String>('payload');
       (byOwner[owner] ??= {})[ref] = payload;
-      (byRef[ref] ??= []).add((owner, payload));
+      if (owner.isNotEmpty && r.read<String>('id') == holdId('', ref)) {
+        claimedOf[ref] = (owner, payload);
+      }
     }
+    // ref -> the owner its old value has now.
+    final ownerNow = <String, String>{
+      for (final MapEntry(key: owner, value: refs) in old.entries)
+        for (final ref in refs.keys) ref: owner,
+    };
     final money = moneyOf['${s.store}/${s.name}'];
     for (final owner in {
       ...old.keys,
@@ -375,7 +385,7 @@ class LegacyCopier {
       final matched = <(String, String)>[];
       final matchedValues = <(String, Object?)>[];
       final oldValues = <(String, Object?)>[];
-      var missing = 0, changed = 0, twice = 0;
+      var missing = 0, changed = 0;
       final used = <String>{};
       for (final MapEntry(key: ref, value: (payload, value)) in mine.entries) {
         oldValues.add((ref, value));
@@ -383,11 +393,8 @@ class LegacyCopier {
         if (held != null) {
           used.add(ref);
         } else if (owner.isEmpty) {
-          // Claimed since: the hold has its new owner now. Held under two
-          // owners is a difference of its own.
-          final claimed = byRef[ref] ?? const <(String, String)>[];
-          if (claimed.length > 1) twice++;
-          held = claimed.firstOrNull?.$2;
+          // Claimed since: the hold has its new owner now.
+          held = claimedOf[ref]?.$2;
         }
         if (held == null) {
           missing++;
@@ -398,11 +405,21 @@ class LegacyCopier {
         matchedValues.add((ref, back));
         if (held != payload || !legacyDeepEquals(back, value)) changed++;
       }
-      // A hold claimed from the unclaimed values is counted there.
-      final claimedHere = owner.isEmpty ? const {} : (old[''] ?? const {});
-      final extra = (byOwner[owner]?.keys ?? const <String>[])
-          .where((r) => !used.contains(r) && !claimedHere.containsKey(r))
-          .length;
+      // A hold this owner claimed from a value that is still unclaimed is
+      // counted there. A hold whose old value has another owner now (a
+      // guest move, a stamp set later) is named as moved: it stays, and
+      // the handover waits for the person to see it.
+      var extra = 0, moved = 0;
+      for (final r in byOwner[owner]?.keys ?? const <String>[]) {
+        if (used.contains(r)) continue;
+        final now = ownerNow[r];
+        if (now == '' && claimedOf[r]?.$1 == owner) continue;
+        if (now != null && now != owner) {
+          moved++;
+        } else {
+          extra++;
+        }
+      }
       final digestOld = LegacyCopyPlan.digest([
         for (final e in mine.entries) (e.key, e.value.$1),
       ]);
@@ -412,12 +429,12 @@ class LegacyCopier {
         difference = '${twiceRead[owner]} old values share a ref with another';
       } else if (missing > 0) {
         difference = '$missing old values without a hold';
-      } else if (twice > 0) {
-        difference = '$twice old values held under two owners';
       } else if (changed > 0 || digestOld != digestHeld) {
         difference = '$changed holds differ from their old value';
       } else if ((refused[owner] ?? 0) > 0) {
         difference = '${refused[owner]} old values the codec refused';
+      } else if (moved > 0) {
+        difference = '$moved holds whose old value moved to another owner';
       } else if (extra > 0) {
         difference = '$extra holds without a current old value';
       }
@@ -482,7 +499,9 @@ class LegacyHoldReader {
 
   /// The person claims an unclaimed hold for [ownerRef]: sets the owner
   /// once. Refused (false) when the owner is not a claimed one, the hold is
-  /// not unclaimed any more, or its kept key names another scope.
+  /// not unclaimed any more, its kept key names another scope, or an owner
+  /// already holds the same old value (it had their stamp: it is theirs,
+  /// and the same owner cannot hold one ref twice).
   Future<bool> claim(String holdId, String ownerRef) async {
     if (!isClaimedOwnerRef(ownerRef)) return false;
     return db.transaction(() async {
@@ -495,6 +514,13 @@ class LegacyHoldReader {
         isSealed(row) ? null : legacyDecode(row.payload),
       );
       if (named.isNotEmpty && named != ownerRef) return false;
+      final owned = await db
+          .customSelect(
+            "SELECT 1 FROM legacy_holds WHERE source_ref = ? AND owner_ref <> ''",
+            variables: [Variable.withString(row.sourceRef)],
+          )
+          .get();
+      if (owned.isNotEmpty) return false;
       final n = await db.customUpdate(
         "UPDATE legacy_holds SET owner_ref = ? WHERE id = ? AND owner_ref = ''",
         variables: [Variable.withString(ownerRef), Variable.withString(holdId)],

@@ -342,6 +342,57 @@ void main() {
     },
   );
 
+  test(
+    'a value whose owner changes keeps the old owner\'s hold unchanged, '
+    'named as moved; its unclaimed hold is never given to another person',
+    () async {
+      final e = legacyBoxEntry('daily_log_entries', 'x')!;
+      const ref = 'hive/daily_log_entries/s:x1';
+      Future<LegacyCopyResult> runAs(String owner, Object value) =>
+          LegacyCopier(db).run([
+            _ListSource([
+              LegacyCopyValue(
+                sourceRef: ref,
+                entry: e,
+                ownerRef: owner,
+                value: value,
+              ),
+            ]),
+          ]);
+      Future<Map<String, Object?>> holdOf(String owner) async => {
+        for (final h in await holds())
+          if (h['owner_ref'] == owner) 'v': legacyDecode('${h['payload']}'),
+      };
+      // A's stamp is lost later: A's hold stays A's, the unclaimed value gets
+      // its own hold.
+      await runAs('acct:acct-a', {'v': 1});
+      final lost = await runAs('', {'v': 2});
+      expect(await holdOf('acct:acct-a'), {
+        'v': {'v': 1},
+      });
+      expect(await holdOf(''), {
+        'v': {'v': 2},
+      });
+      expect(lost.sources.single.differences['acct:acct-a'], contains('moved'));
+      expect(lost.sources.single.differences[''], isNull);
+      final reader = LegacyHoldReader(db);
+      final bare = (await reader.unclaimed()).single;
+      // Neither another person nor A (A holds that ref already) can claim it.
+      expect(await reader.claim(bare.id, 'acct:acct-b'), isFalse);
+      expect(await reader.claim(bare.id, 'acct:acct-a'), isFalse);
+      expect((await reader.unclaimed()).single.id, bare.id);
+      // A guest value moved to an account: the guest hold stays, named.
+      await db.customStatement('DELETE FROM legacy_holds');
+      await runAs('guest', {'v': 3});
+      final adopted = await runAs('acct:acct-a', {'v': 3});
+      expect(await holdOf('guest'), {
+        'v': {'v': 3},
+      });
+      expect(adopted.sources.single.differences['guest'], contains('moved'));
+      expect(adopted.sources.single.differences['acct:acct-a'], isNull);
+    },
+  );
+
   test('the owner a hold names refuses a claim by another person, whatever '
       'store it comes from', () async {
     // A snapshot day of B whose stamp is missing is held unclaimed.
