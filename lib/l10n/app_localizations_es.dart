@@ -16646,7 +16646,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyBudgetMonthOnly =>
-      'Los presupuestos son mensuales. Indica el importe del mes; no se convierte nada por ti.';
+      'Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.';
 
   @override
   String storyBudgetExists(String category) {
