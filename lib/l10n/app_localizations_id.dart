@@ -8388,6 +8388,50 @@ class AppLocalizationsId extends AppLocalizations {
   String get authCheckEmailChange => 'Gunakan alamat lain';
 
   @override
+  String get authLinkWorking => 'Membuka tautan Anda…';
+
+  @override
+  String get authLinkSwitchTitle => 'Ganti akun?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Anda masuk sebagai $email. Tautan ini membuka akun tujuan pengirimannya dan mengeluarkan Anda di ponsel ini. Buka hanya jika Anda yang meminta email ini.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Buka tautan';
+
+  @override
+  String get authLinkConfirmedTitle => 'Email dikonfirmasi';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Anda masuk sebagai $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Tautan ini tidak berfungsi';
+
+  @override
+  String get authLinkExpired =>
+      'Tautan sudah kedaluwarsa atau sudah digunakan. Jika email Anda sudah dikonfirmasi, cukup masuk. Jika belum, kirim email baru untuk Anda.';
+
+  @override
+  String get authLinkDamaged =>
+      'Tautan tidak lengkap, rusak, atau bukan dari LifeOS. Buka langsung dari email kami, atau kirim email baru untuk Anda.';
+
+  @override
+  String get authLinkSendConfirmation => 'Kirim email konfirmasi baru';
+
+  @override
+  String get authLinkSendReset => 'Kirim email reset baru';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Jika ada akun yang menunggu untuk $email, email baru sedang dikirim.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.';
 
@@ -14025,7 +14069,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri sebagai teks biasa.';
   }
 
   @override
@@ -14136,6 +14180,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'File cadangan lama dihapus.';
+
+  @override
+  String get xferLegacyShared =>
+      'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyReview => 'Tinjau';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'File cadangan lama tidak dapat dihapus. Silakan coba lagi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini. Baris jurnal syukur belum ada di file itu.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16319,4 +16378,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memori di area tamu';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price per bulan';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Diperpanjang otomatis setiap bulan sampai Anda membatalkannya.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hingga $count permintaan AI per hari.';
+  }
 }

@@ -36,7 +36,18 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    // L2-118: e-posta bağlantısı tek kullanımlıktır. Sistem etkinliği yeniden
+    // kurarken ya da son uygulamalardan açarken eski intent'i yeniden verir;
+    // bağlantı ikinci kez açılıp yanıltıcı "süresi dolmuş" iletisi göstermesin.
+    private fun dropReplayedLink(savedInstanceState: Bundle?) {
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if ((savedInstanceState != null || fromHistory) && intent.data?.scheme == "https") {
+            intent.data = null
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        dropReplayedLink(savedInstanceState) // Flutter adresi super içinde okur.
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
         // YENİ-57: kurucu kararıyla ekran görüntüsü engellenmez; FLAG_SECURE yazılmaz.

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/config/ai_limits.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
@@ -156,6 +157,15 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
             aiOn ? l10n.settingsMemoryHero : l10n.settingsMemoryHeroNoAi,
             style: LifeType.cardTitle(context),
           ),
+          if (aiOn) ...[
+            const SizedBox(height: 4),
+            // L2-180: the daily AI limit, stated once and quietly, here only.
+            Text(
+              l10n.aiDailyLimitNote(kAiDailyRequestLimit),
+              key: const ValueKey('ai-daily-limit-note'),
+              style: LifeType.caption(context).copyWith(color: p.inkTertiary),
+            ),
+          ],
           const SizedBox(height: 8),
           Semantics(
             header: true,

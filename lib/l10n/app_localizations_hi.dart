@@ -8380,6 +8380,50 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
 
   @override
+  String get authLinkWorking => 'आपका लिंक खुल रहा है…';
+
+  @override
+  String get authLinkSwitchTitle => 'खाता बदलें?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'आप $email से साइन इन हैं। यह लिंक उस खाते को खोलता है जिसे यह भेजा गया था और इस फ़ोन पर आपको साइन आउट कर देता है। इसे तभी खोलें जब यह ईमेल आपने माँगा हो।';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'लिंक खोलें';
+
+  @override
+  String get authLinkConfirmedTitle => 'ईमेल की पुष्टि हो गई';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'आप $email से साइन इन हैं।';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'यह लिंक काम नहीं आया';
+
+  @override
+  String get authLinkExpired =>
+      'इसका समय समाप्त हो गया है या यह पहले इस्तेमाल हो चुका है। अगर आपके ईमेल की पुष्टि हो चुकी है, तो बस साइन इन करें। नहीं तो खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkDamaged =>
+      'यह अधूरा है, खराब है या LifeOS का नहीं है। इसे सीधे हमारे ईमेल से खोलें या खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkSendConfirmation => 'नया पुष्टि ईमेल भेजें';
+
+  @override
+  String get authLinkSendReset => 'नया रीसेट ईमेल भेजें';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'अगर $email के लिए कोई खाता इंतज़ार में है, तो नया ईमेल भेजा जा रहा है।';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
 
@@ -14007,7 +14051,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें आपकी प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
+    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
   }
 
   @override
@@ -14118,6 +14162,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+  @override
+  String get xferLegacyShared =>
+      'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';
+
+  @override
+  String get xferLegacyReview => 'देखें';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'पुरानी बैकअप फ़ाइलें मिटाई नहीं जा सकीं। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'आपके फ़ोन के अपने बैकअप (iCloud या Google) में आपका LifeOS डेटा शामिल नहीं होता। फ़ोन बदलने से पहले यहाँ ट्रांसफ़र फ़ाइल बनाएँ। कृतज्ञता डायरी की पंक्तियाँ अभी उस फ़ाइल में नहीं हैं।';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16298,4 +16356,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price प्रति माह';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'जब तक आप रद्द नहीं करते, हर महीने अपने आप नवीनीकृत होती है।';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'अगर स्टोर आपको मुफ़्त ट्रायल देता है, तो समय पर रद्द न करने पर वह खत्म होते ही सशुल्क मासिक सदस्यता बन जाता है। App Store पर खत्म होने से कम से कम 24 घंटे पहले और Google Play पर खत्म होने से पहले रद्द करें।';
+
+  @override
+  String get pw2TermsCancel =>
+      'आप App Store या Google Play के सदस्यता अनुभाग में कभी भी रद्द कर सकते हैं। ऐप हटाने से सदस्यता रद्द नहीं होती।';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'खरीदकर आप Premium को तुरंत शुरू करने का अनुरोध करते हैं। कानून में बताए गए मामलों में इसके बाद आप अनुबंध से हटने का अधिकार इस्तेमाल न कर पाएँ, ऐसा हो सकता है। आपके अनिवार्य अधिकार सुरक्षित हैं।';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'प्रतिदिन अधिकतम $count एआई अनुरोध।';
+  }
 }

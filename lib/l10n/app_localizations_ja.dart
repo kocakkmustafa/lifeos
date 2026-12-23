@@ -8165,6 +8165,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCheckEmailChange => '別のアドレスを使う';
 
   @override
+  String get authLinkWorking => 'リンクを開いています…';
+
+  @override
+  String get authLinkSwitchTitle => 'アカウントを切り替えますか？';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email でログイン中です。このリンクは送信先のアカウントを開き、この端末の現在のログインを終了します。ご自身でこのメールをリクエストした場合のみ開いてください。';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'リンクを開く';
+
+  @override
+  String get authLinkConfirmedTitle => 'メールアドレスを確認しました';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email でログインしました。';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'このリンクは使えませんでした';
+
+  @override
+  String get authLinkExpired =>
+      '期限切れか、すでに使われています。メールアドレスが確認済みなら、そのままログインしてください。まだの場合は、新しいメールを送信してください。';
+
+  @override
+  String get authLinkDamaged =>
+      'リンクが不完全か、壊れているか、LifeOS のものではありません。LifeOS からのメールで直接開くか、新しいメールを送信してください。';
+
+  @override
+  String get authLinkSendConfirmation => '確認メールを再送信';
+
+  @override
+  String get authLinkSendReset => 'リセット用メールを再送信';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email に手続き待ちのアカウントがある場合、新しいメールが届きます。';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
 
@@ -13686,6 +13730,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+  @override
+  String get xferLegacyShared =>
+      'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
+
+  @override
+  String get xferLegacyReview => '確認する';
+
+  @override
+  String get xferLegacyDeleteFailed => '古いバックアップファイルを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'スマートフォン本体のバックアップ（iCloud または Google）には、LifeOS のデータは含まれません。機種変更の前に、ここで移行ファイルを作成してください。感謝日記の内容は、まだこのファイルに含まれません。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15794,4 +15851,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'ゲスト領域のメモリー';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '月額$price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '解約するまで毎月自動更新されます。';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'ストアで無料トライアルが提供される場合、期限までに解約しないと、終了時に有料の月額サブスクリプションに移行します。App Storeでは終了の24時間前まで、Google Playでは終了前に解約してください。';
+
+  @override
+  String get pw2TermsCancel =>
+      'App StoreまたはGoogle Playの「サブスクリプション」からいつでも解約できます。アプリを削除しても解約にはなりません。';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '購入すると、Premiumをすぐに開始するよう依頼したことになります。法令に定めがある場合、その後は契約撤回の権利を行使できなくなることがあります。強行法規上の権利は影響を受けません。';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'AIへのリクエストは1日に最大$count回までです。';
+  }
 }

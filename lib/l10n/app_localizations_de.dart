@@ -8428,6 +8428,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authCheckEmailChange => 'Andere Adresse verwenden';
 
   @override
+  String get authLinkWorking => 'Dein Link wird geöffnet …';
+
+  @override
+  String get authLinkSwitchTitle => 'Konto wechseln?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Du bist als $email angemeldet. Dieser Link meldet das Konto an, an das er geschickt wurde, und meldet dich auf diesem Telefon ab. Öffne ihn nur, wenn du diese E-Mail angefordert hast.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Link öffnen';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-Mail bestätigt';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Du bist als $email angemeldet.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Dieser Link hat nicht funktioniert';
+
+  @override
+  String get authLinkExpired =>
+      'Er ist abgelaufen oder wurde bereits verwendet. Wenn deine E-Mail schon bestätigt ist, melde dich einfach an. Sonst schick dir eine neue E-Mail.';
+
+  @override
+  String get authLinkDamaged =>
+      'Er ist unvollständig, beschädigt oder nicht von LifeOS. Öffne ihn direkt aus unserer E-Mail oder schick dir eine neue.';
+
+  @override
+  String get authLinkSendConfirmation => 'Neue Bestätigungs-E-Mail senden';
+
+  @override
+  String get authLinkSendReset => 'Neue E-Mail zum Zurücksetzen senden';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Falls es zu $email ein passendes Konto gibt, ist eine neue E-Mail unterwegs.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'In dieser Version ist die Anmeldung mit einem Konto nicht verfügbar. Deine Daten bleiben auf diesem Telefon.';
 
@@ -14095,7 +14139,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Alte Sicherungsdateien aus früheren Versionen: $count. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Ihre Einträge als Klartext.';
+    return 'Alte Sicherungsdateien aus früheren Versionen: $count. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Einträge als Klartext.';
   }
 
   @override
@@ -14206,6 +14250,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Alte Sicherungsdateien gelöscht.';
+
+  @override
+  String get xferLegacyShared =>
+      'Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.';
+
+  @override
+  String get xferLegacyReview => 'Ansehen';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei. Einträge des Dankbarkeitstagebuchs sind in dieser Datei noch nicht enthalten.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16404,4 +16463,30 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Gedächtnis im Gastbereich';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price pro Monat';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Verlängert sich automatisch jeden Monat, bis du kündigst.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Bietet dir der Store einen kostenlosen Testzeitraum an, wird daraus nach dem Ende ein kostenpflichtiges Monatsabonnement, wenn du nicht rechtzeitig kündigst: im App Store mindestens 24 Stunden vor dem Ende, bei Google Play vor dem Ende.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Du kannst jederzeit unter „Abonnements“ im App Store oder bei Google Play kündigen. Das Entfernen der App kündigt das Abonnement nicht.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Mit dem Kauf verlangst du, dass Premium sofort beginnt. Soweit das Gesetz es vorsieht, kann dein Widerrufsrecht danach entfallen. Deine zwingenden Rechte bleiben unberührt.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Bis zu $count KI-Anfragen pro Tag.';
+  }
 }

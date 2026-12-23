@@ -27,6 +27,19 @@ void main() {
       expect(l.toString(), isNot(contains('SECRETtoken')));
     });
 
+    // Posta şablonunun adresi: uygulama dili eklenebilir, sonda eğik çizgi yok.
+    for (final type in ['signup', 'recovery']) {
+      test('$type: lang eklenebilir, sondaki eğik çizgi kabul edilmez', () {
+        const base = 'https://links.yulalab.com/lifeos/auth/confirm';
+        final query = 'token_hash=abc_DEF-123&type=$type&lang=tr';
+        final l = parseAuthLink(Uri.parse('$base?$query'));
+        expect(l?.tokenHash, 'abc_DEF-123');
+        expect(l?.type, type);
+        expect(authLinkRedirect(Uri.parse('$base?$query')), kAuthLinkOpenPath);
+        expect(parseAuthLink(Uri.parse('$base/?$query')), isNull);
+      });
+    }
+
     // Host büyük/küçük harfe duyarsızdır (RFC 3986); Uri.parse küçültür.
     test('büyük harfli host aynı alan adıdır', () {
       final l = parseAuthLink(
@@ -149,13 +162,35 @@ void main() {
       }
     }
 
-    test('kendi bağlantımız sorgusuz köke gider', () {
+    test('kendi bağlantımız sorgusuz bağlantı ekranına gider', () {
       hepsi(const [
         '/lifeos/auth/confirm?token_hash=x&type=signup',
         'https://links.yulalab.com/lifeos/auth/confirm?token_hash=x&type=signup',
         'https://LINKS.YULALAB.COM/lifeos/auth/confirm?token_hash=x&type=signup',
         'https://links.yulalab.com/lifeos/auth',
-      ], '/');
+      ], kAuthLinkOpenPath);
+    });
+
+    test('bağlantı sayfasının düğmesi de bağlantı ekranını açar', () {
+      const uri =
+          'io.supabase.lifeos://login-callback?token_hash=x&type=signup';
+      hepsi(const [uri], kAuthLinkOpenPath);
+      final link = parseAuthLink(Uri.parse(uri))!;
+      expect((link.tokenHash, link.type), ('x', 'signup'));
+      // SDK bu adresi işlemez: jeton tek yerde harcanır.
+      expect(isAuthCallbackLink(Uri.parse(uri)), isFalse);
+      // SDK'nın kendi dönüşleri ve başka konaklar bugünkü gibi kalır.
+      hepsi(const [
+        'io.supabase.lifeos://login-callback?code=x',
+        'io.supabase.lifeos://reset-password',
+        'io.supabase.lifeos://baska?token_hash=x&type=signup',
+      ], null);
+      expect(
+        parseAuthLink(
+          Uri.parse('io.supabase.lifeos://baska?token_hash=x&type=signup'),
+        ),
+        isNull,
+      );
     });
 
     test('yabancı ya da önek dışı bağlantı reddedilir', () {

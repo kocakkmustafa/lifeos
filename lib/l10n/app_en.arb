@@ -3877,6 +3877,42 @@
   },
   "authCheckEmailResent": "Email sent again.",
   "authCheckEmailChange": "Use a different address",
+  "authLinkWorking": "Opening your link…",
+  "@authLinkWorking": {},
+  "authLinkSwitchTitle": "Switch accounts?",
+  "@authLinkSwitchTitle": {},
+  "authLinkSwitchBody": "You're signed in as {email}. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.",
+  "@authLinkSwitchBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authLinkSwitchConfirm": "Open the link",
+  "@authLinkSwitchConfirm": {},
+  "authLinkConfirmedTitle": "Email confirmed",
+  "@authLinkConfirmedTitle": {},
+  "authLinkConfirmedBody": "You're signed in as {email}.",
+  "@authLinkConfirmedBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authLinkFailedTitle": "This link didn't work",
+  "@authLinkFailedTitle": {},
+  "authLinkExpired": "It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.",
+  "@authLinkExpired": {},
+  "authLinkDamaged": "It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.",
+  "@authLinkDamaged": {},
+  "authLinkSendConfirmation": "Send a new confirmation email",
+  "@authLinkSendConfirmation": {},
+  "authLinkSendReset": "Send a new reset email",
+  "@authLinkSendReset": {},
+  "authLinkSent": "If {email} has an account that needs it, a new email is on its way.",
+  "@authLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
   "authErrorNotInThisVersion": "Account sign-in isn't available in this version. Your data stays on this phone.",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroTitleNoAi": "Your whole life, in one place.",
@@ -6874,7 +6910,7 @@
   "xferResumeFailedBody": "LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.",
   "xferResumeAbandon": "Give up this move",
   "xferLegacyTitle": "Old unencrypted backups",
-  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.",
+  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.",
   "@xferLegacyBody": {
     "placeholders": {
       "count": {
@@ -6939,6 +6975,10 @@
   "xferLegacyConfirmTitle": "Delete the old backup files?",
   "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
   "xferLegacyDeleted": "Old backup files deleted.",
+  "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
+  "xferLegacyReview": "Review",
+  "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
+  "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",
   "xferBackupNotice": "New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.",
   "@xferBackupNotice": {
     "placeholders": {
@@ -8421,5 +8461,13 @@
   "guestMemoryNotMoved": "Nothing was moved. You can try again in Settings.",
   "@guestMemoryNotMoved": {"description": "Shown when the move could not start."},
   "guestMemoryCardTitle": "Memory in the guest area",
-  "@guestMemoryCardTitle": {"description": "Title of the card on the memory screen while the guest memory can still move."}
+  "@guestMemoryCardTitle": {"description": "Title of the card on the memory screen while the guest memory can still move."},
+  "pw2TermsPricePeriod": "{price} per month",
+  "@pw2TermsPricePeriod": {"placeholders": {"price": {"type": "String"}}},
+  "pw2TermsRenewal": "Renews automatically every month until you cancel.",
+  "pw2TermsTrialEnd": "If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.",
+  "pw2TermsCancel": "You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.",
+  "pw2TermsImmediateStart": "By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.",
+  "aiDailyLimitNote": "Up to {count} AI requests a day.",
+  "@aiDailyLimitNote": {"placeholders": {"count": {"type": "int"}}}
 }

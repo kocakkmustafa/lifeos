@@ -107,6 +107,12 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                 style: LifeType.body(context),
                 key: const ValueKey('backup-no-plain-notice'),
               ),
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context)!.xferDeviceBackupNotice,
+                key: const ValueKey('device-backup-notice'),
+                style: LifeType.body(context),
+              ),
               const SizedBox(height: 12),
               FilledButton(
                 key: const ValueKey('backup-open-transfer'),

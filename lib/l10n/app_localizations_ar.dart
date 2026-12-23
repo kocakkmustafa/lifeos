@@ -8340,6 +8340,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authCheckEmailChange => 'استخدام عنوان آخر';
 
   @override
+  String get authLinkWorking => 'جارٍ فتح الرابط…';
+
+  @override
+  String get authLinkSwitchTitle => 'هل تريد تبديل الحساب؟';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'أنت مسجّل الدخول بحساب $email. يفتح هذا الرابط الحساب الذي أُرسل إليه ويسجّل خروجك من هذا الهاتف. لا تفتحه إلا إذا طلبت هذه الرسالة بنفسك.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'فتح الرابط';
+
+  @override
+  String get authLinkConfirmedTitle => 'تم تأكيد البريد الإلكتروني';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'أنت مسجّل الدخول بحساب $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'لم يعمل هذا الرابط';
+
+  @override
+  String get authLinkExpired =>
+      'انتهت صلاحيته أو استُخدم بالفعل. إذا كان بريدك الإلكتروني مؤكدًا، فما عليك سوى تسجيل الدخول. وإلا فأرسل إلى نفسك رسالة جديدة.';
+
+  @override
+  String get authLinkDamaged =>
+      'الرابط ناقص أو تالف أو ليس من LifeOS. افتحه مباشرة من رسالتنا أو أرسل إلى نفسك رسالة جديدة.';
+
+  @override
+  String get authLinkSendConfirmation => 'إرسال رسالة تأكيد جديدة';
+
+  @override
+  String get authLinkSendReset => 'إرسال رسالة إعادة ضبط جديدة';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'إذا كان هناك حساب بانتظار الإجراء للعنوان $email، فستصل رسالة جديدة قريبًا.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'تسجيل الدخول إلى الحساب غير متاح في هذا الإصدار. تبقى بياناتك على هذا الهاتف.';
 
@@ -13974,7 +14018,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلاتك كنص عادي.';
+    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلات كنص عادي.';
   }
 
   @override
@@ -14098,6 +14142,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+  @override
+  String get xferLegacyShared =>
+      'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
+
+  @override
+  String get xferLegacyReview => 'عرض';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'تعذّر حذف ملفات النسخ الاحتياطي القديمة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا. لا يتضمن هذا الملف سطور يوميات الامتنان بعد.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16289,4 +16347,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'الذاكرة في منطقة الضيف';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price شهريًا';
+  }
+
+  @override
+  String get pw2TermsRenewal => 'يتجدّد تلقائيًا كل شهر إلى أن تلغيه.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'إذا عرض عليك المتجر تجربة مجانية، فإنها تتحول عند انتهائها إلى اشتراك شهري مدفوع ما لم تلغِ في الوقت المناسب: قبل النهاية بـ 24 ساعة على الأقل في App Store، وقبل النهاية في Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'يمكنك الإلغاء في أي وقت من قسم الاشتراكات في App Store أو Google Play. إزالة التطبيق لا تلغي الاشتراك.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'بالشراء تطلب أن يبدأ Premium فورًا. في الحالات التي ينص عليها القانون، قد لا تتمكن بعد ذلك من ممارسة حق العدول. حقوقك الإلزامية محفوظة.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'حتى $count طلبًا للذكاء الاصطناعي يوميًا.';
+  }
 }

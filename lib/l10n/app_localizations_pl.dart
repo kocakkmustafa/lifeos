@@ -8398,6 +8398,51 @@ class AppLocalizationsPl extends AppLocalizations {
   String get authCheckEmailChange => 'Użyj innego adresu';
 
   @override
+  String get authLinkWorking => 'Otwieranie linku…';
+
+  @override
+  String get authLinkSwitchTitle => 'Zmienić konto?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Korzystasz z konta $email. Ten link otwiera konto, na które został wysłany, i wylogowuje Cię na tym telefonie. Otwórz go tylko wtedy, gdy ta wiadomość została wysłana na Twoją prośbę.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Otwórz link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail potwierdzony';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Korzystasz teraz z konta $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Ten link nie zadziałał';
+
+  @override
+  String get authLinkExpired =>
+      'Wygasł lub został już użyty. Jeśli Twój e-mail jest już potwierdzony, po prostu się zaloguj. W przeciwnym razie wyślij sobie nową wiadomość.';
+
+  @override
+  String get authLinkDamaged =>
+      'Jest niepełny, uszkodzony lub nie pochodzi z LifeOS. Otwórz go bezpośrednio z naszej wiadomości albo wyślij sobie nową.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Wyślij nową wiadomość z potwierdzeniem';
+
+  @override
+  String get authLinkSendReset => 'Wyślij nową wiadomość resetującą';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Jeśli dla adresu $email jest oczekujące konto, nowa wiadomość jest już w drodze.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'Logowanie na konto jest niedostępne w tej wersji. Twoje dane zostają na tym telefonie.';
 
@@ -14189,6 +14234,20 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Stare pliki kopii zapasowych zostały usunięte.';
+  @override
+  String get xferLegacyShared =>
+      'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';
+
+  @override
+  String get xferLegacyReview => 'Zobacz';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Nie udało się usunąć starych plików kopii zapasowych. Spróbuj ponownie.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia. Wpisów z dziennika wdzięczności jeszcze w nim nie ma.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16398,4 +16457,30 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Pamięć w obszarze gościa';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price miesięcznie';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Odnawia się automatycznie co miesiąc, dopóki nie anulujesz.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Jeśli sklep oferuje Ci bezpłatny okres próbny, po zakończeniu zmienia się on w płatną subskrypcję miesięczną, chyba że anulujesz ją na czas: w App Store co najmniej 24 godziny przed końcem, w Google Play przed końcem.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Możesz anulować w dowolnej chwili w sekcji Subskrypcje w App Store lub Google Play. Usunięcie aplikacji nie anuluje subskrypcji.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Kupując, żądasz natychmiastowego rozpoczęcia Premium. W przypadkach przewidzianych prawem skorzystanie z prawa odstąpienia od umowy może nie być potem możliwe. Twoje bezwzględnie obowiązujące prawa pozostają nienaruszone.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Do $count zapytań do AI dziennie.';
+  }
 }

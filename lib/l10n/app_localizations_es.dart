@@ -8434,6 +8434,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authCheckEmailChange => 'Usar otra dirección';
 
   @override
+  String get authLinkWorking => 'Abriendo tu enlace…';
+
+  @override
+  String get authLinkSwitchTitle => '¿Cambiar de cuenta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Tu sesión está abierta con $email. Este enlace abre la cuenta a la que se envió y cierra tu sesión en este teléfono. Ábrelo solo si pediste este correo.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir el enlace';
+
+  @override
+  String get authLinkConfirmedTitle => 'Correo confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Iniciaste sesión con $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este enlace no funcionó';
+
+  @override
+  String get authLinkExpired =>
+      'Venció o ya se usó. Si tu correo ya está confirmado, solo inicia sesión. Si no, envíate un correo nuevo.';
+
+  @override
+  String get authLinkDamaged =>
+      'Está incompleto, dañado o no es de LifeOS. Ábrelo directamente desde nuestro correo o envíate uno nuevo.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Enviar un nuevo correo de confirmación';
+
+  @override
+  String get authLinkSendReset => 'Enviar un nuevo correo de restablecimiento';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si hay una cuenta pendiente para $email, un correo nuevo va en camino.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
 
@@ -14096,7 +14141,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.';
+    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.';
   }
 
   @override
@@ -14209,6 +14254,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+  @override
+  String get xferLegacyShared =>
+      'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyReview => 'Revisar';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado. Las líneas del diario de gratitud aún no están en ese archivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16400,6 +16459,32 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memoria en el espacio de invitado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Se renueva automáticamente cada mes hasta que canceles.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la tienda te ofrece una prueba gratuita, al terminar pasa a ser una suscripción mensual de pago, salvo que canceles a tiempo: al menos 24 horas antes del final en App Store, o antes del final en Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Puedes cancelar en cualquier momento en Suscripciones, en App Store o Google Play. Desinstalar la app no cancela la suscripción.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Al comprar, pides que Premium comience de inmediato. En los casos previstos por la ley, es posible que después ya no puedas ejercer el derecho de desistimiento. Quedan a salvo tus derechos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hasta $count solicitudes de IA por día.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -24832,6 +24917,51 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get authCheckEmailChange => 'Usar otra dirección';
 
   @override
+  String get authLinkWorking => 'Abriendo tu enlace…';
+
+  @override
+  String get authLinkSwitchTitle => '¿Cambiar de cuenta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Tu sesión está abierta con $email. Este enlace abre la cuenta a la que se envió y cierra tu sesión en este teléfono. Ábrelo solo si pediste este correo.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir el enlace';
+
+  @override
+  String get authLinkConfirmedTitle => 'Correo confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Iniciaste sesión con $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este enlace no funcionó';
+
+  @override
+  String get authLinkExpired =>
+      'Venció o ya se usó. Si tu correo ya está confirmado, solo inicia sesión. Si no, envíate un correo nuevo.';
+
+  @override
+  String get authLinkDamaged =>
+      'Está incompleto, dañado o no es de LifeOS. Ábrelo directamente desde nuestro correo o envíate uno nuevo.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Enviar un nuevo correo de confirmación';
+
+  @override
+  String get authLinkSendReset => 'Enviar un nuevo correo de restablecimiento';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si hay una cuenta pendiente para $email, un correo nuevo va en camino.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
 
@@ -30494,7 +30624,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.';
+    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.';
   }
 
   @override
@@ -30607,6 +30737,21 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+  @override
+  String get xferLegacyShared =>
+      'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyReview => 'Revisar';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
+
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado. Las líneas del diario de gratitud aún no están en ese archivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -32798,4 +32943,30 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get guestMemoryCardTitle => 'Memoria en el espacio de invitado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price al mes';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Se renueva automáticamente cada mes hasta que canceles.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la tienda te ofrece una prueba gratuita, al terminar pasa a ser una suscripción mensual de pago, salvo que canceles a tiempo: al menos 24 horas antes del final en App Store, o antes del final en Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Puedes cancelar en cualquier momento en Suscripciones, en App Store o Google Play. Desinstalar la app no cancela la suscripción.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Al comprar, pides que Premium comience de inmediato. En los casos previstos por la ley, es posible que después ya no puedas ejercer el derecho de desistimiento. Quedan a salvo tus derechos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hasta $count solicitudes de IA por día.';
+  }
 }
