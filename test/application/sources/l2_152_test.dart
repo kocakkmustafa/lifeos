@@ -480,7 +480,8 @@ void main() {
     );
   });
 
-  test('a read just after midnight leaves out a night that may still grow; '
+  test('a read just after midnight leaves out the whole day of a night that '
+      'may still grow; '
       'a workout after a `to` before today is no record', () async {
     port.sleep.addAll([
       _s(
@@ -515,9 +516,11 @@ void main() {
       _req('acct:a', types: {'sleep'}),
       SourceCancelFlag(),
     );
-    expect(r.records.map((x) => (x.ref.externalId, x.value)), [
-      ('sleep:2026-12-19', 8.0),
-    ], reason: 'the nap ends 3 h before the read: not yet a night');
+    expect(
+      r.records,
+      isEmpty,
+      reason: 'the nap ends 3 h before the read: the 19th waits whole',
+    );
     final later = HealthSourceAdapter(
       sourceId: 'healthkit',
       platform: HealthPlatform.appleHealth,
@@ -528,7 +531,9 @@ void main() {
       _req('acct:a', types: {'sleep'}),
       SourceCancelFlag(),
     );
-    expect(r2.records.single.value, 9.0, reason: 'the nap is its own night');
+    expect(r2.records.map((x) => (x.ref.externalId, x.value)), [
+      ('sleep:2026-12-19', 9.0),
+    ], reason: 'the nap is its own night; one record of the whole day');
 
     final w = await adapter.read(
       _req('acct:a', types: {'workout'}, to: DateTime(2026, 12, 19)),

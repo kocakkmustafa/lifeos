@@ -303,22 +303,23 @@ const _nightGap = Duration(hours: 4);
 /// runs until a gap of [_nightGap]; it belongs to the local day it ends, so a
 /// stage that ends before midnight belongs to the same night. Overlaps of two
 /// devices are joined: no minute counts twice. A night that ends less than
-/// [_nightGap] before [readAt] may still grow (the person sleeps again): it
-/// is left out until a later read, never written as a part.
+/// [_nightGap] before [readAt] may still grow (the person sleeps again): its
+/// whole day is left out until a later read, never written as a part (a
+/// day's total is one record, and a first write is never replaced).
 Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
   final list = [
     for (final x in s)
       if (x.to.isAfter(x.from)) x,
   ]..sort((a, b) => a.from.compareTo(b.from));
   final out = <String, int>{};
+  final held = <String>{};
   var asleep = Duration.zero;
   DateTime? curFrom, curTo, nightEnd;
   void closeNight() {
     if (curTo != null) asleep += curTo!.difference(curFrom!);
-    if (nightEnd != null &&
-        asleep > Duration.zero &&
-        !nightEnd!.add(_nightGap).isAfter(readAt)) {
+    if (nightEnd != null && asleep > Duration.zero) {
       final day = _day(nightEnd!.toLocal());
+      if (nightEnd!.add(_nightGap).isAfter(readAt)) held.add(day);
       out[day] = (out[day] ?? 0) + asleep.inMinutes;
     }
     asleep = Duration.zero;
@@ -339,7 +340,7 @@ Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
     if (nightEnd == null || curTo!.isAfter(nightEnd!)) nightEnd = curTo;
   }
   closeNight();
-  return out;
+  return out..removeWhere((day, _) => held.contains(day));
 }
 
 /// A measure proposal that came from a source record: it names the record
