@@ -11,7 +11,9 @@
 --   (b) the newest run of a job stays at any age, also one that is still running, and so
 --       does its newest successful run;
 --   (c) the count of overdue rows sees what the job will take, and nothing after it;
---   (d) a batch of one takes the oldest; a repeat changes nothing.
+--   (d) a batch of one takes the oldest; a repeat changes nothing;
+--   (e) the overdue alarm waits the time of its rule after watched_since;
+--   (f) without the right to delete in the run log the job answers null and goes on.
 \set ON_ERROR_STOP on
 begin;
 
@@ -43,8 +45,54 @@ insert into _runs values
   ('j3-newest',   9140003, 'failed', interval '35 days 1 minute', interval '35 days', 8),
   -- the only run of a job, still running after 40 days: the stuck alarm reads it, it stays
   ('j4-running',  9140004, 'running', interval '40 days', null, 9);
-insert into cron.job_run_details (jobid, command, status, start_time, end_time)
-select r.jobid, r.label, r.status, now() - r.start_ago, now() - r.end_ago from _runs r order by r.ord;
+-- The run ids are given: the default of the real table draws from pg_cron's own sequence
+-- (cron.runid_seq), on which the hosted stack grants postgres nothing; neither the job nor its
+-- count draws a run id, so the test grants no right the real schema lacks.
+insert into cron.job_run_details (jobid, runid, command, status, start_time, end_time)
+select r.jobid, 914000000 + r.ord, r.label, r.status, now() - r.start_ago, now() - r.end_ago from _runs r order by r.ord;
+
+-- (e) The alarm on overdue rows waits the time of its rule after it began to watch: rows that
+--     were overdue before the first run of the job are its first work, not an alarm.
+do $$
+declare
+  r ops_private.rules;
+  m record;
+begin
+  select * into r from ops_private.rules where kind = 'retention_overdue' and subject = 'server-records';
+  assert r.active and r.limit_time = interval '3 hours', '(e) rule: ' || r::text;
+  r.watched_since := now() - r.limit_time + interval '1 minute';
+  select * into m from ops_private.measure(r);
+  assert not m.firing, '(e) alarm before the job had its time';
+  r.watched_since := now() - r.limit_time - interval '1 minute';
+  select * into m from ops_private.measure(r);
+  -- j1-old and j3-open are more than three hours past their 30 days.
+  assert m.firing and m.amount >= 2, '(e) no alarm once the time is over: ' || m::text;
+end $$;
+
+-- (f) Where the owner of the job may not delete in the run log, the other kinds still go:
+--     the answer says null for the log and its rows stay. A trigger raises the error the
+--     missing right would raise.
+create function public.l2140_refuse_for_test() returns trigger language plpgsql as $f$
+begin
+  raise exception 'refused for the test' using errcode = 'insufficient_privilege';
+end $f$;
+create trigger l2140_refuse before delete on cron.job_run_details
+  for each row execute function public.l2140_refuse_for_test();
+set local role service_role;
+do $$
+declare
+  got jsonb;
+begin
+  got := public.purge_expired_server_records(1);
+  assert got ? 'cron_run_details' and got -> 'cron_run_details' = 'null'::jsonb, '(f) answer: ' || got::text;
+  assert jsonb_typeof(got -> 'ai_requests') = 'number', '(f) the other kinds stopped: ' || got::text;
+end $$;
+reset role;
+drop trigger l2140_refuse on cron.job_run_details;
+do $$
+begin
+  assert (select count(*) from cron.job_run_details where jobid between 9140001 and 9140004) = 9, '(f) rows went';
+end $$;
 
 set local role service_role;
 do $$
