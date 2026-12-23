@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/features/paywall/premium_feature_gate.dart';
@@ -26,7 +27,12 @@ import 'package:lifeos/features/health/presentation/screens/routine_management_s
 import 'package:lifeos/features/health/presentation/screens/stress_mind_screen.dart';
 import 'package:lifeos/features/health/presentation/screens/pss10_screen.dart';
 
-final List<RouteBase> healthRoutes = [
+final List<RouteBase> healthRoutes = buildHealthRoutes();
+
+/// [unlinkedScreens] yayın derlemesinde kapalıdır: `/health/pss10` tanımsız olur.
+List<RouteBase> buildHealthRoutes({
+  bool unlinkedScreens = kUnlinkedScreens,
+}) => [
   // ── Domain dashboards ──────────────────────────────────
   GoRoute(path: '/health', builder: (_, _) => const HealthScreen()),
   GoRoute(path: '/health-dashboard', redirect: (_, _) => '/health'),
@@ -113,7 +119,8 @@ final List<RouteBase> healthRoutes = [
     builder: (_, _) => const StressMindScreen(),
   ),
   // LIFE-212: bilinçli bağlantısız (PSS-10 duraklatıldı); /quick-add gibi istisna.
-  GoRoute(path: '/health/pss10', builder: (_, _) => const PSS10Screen()),
+  if (unlinkedScreens)
+    GoRoute(path: '/health/pss10', builder: (_, _) => const PSS10Screen()),
 
   // ── Today > Health front screens ───────────────────────
   GoRoute(

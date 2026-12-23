@@ -1,0 +1,147 @@
+{
+  "about": "The one list of feature switches, build settings and hidden routes (L2-199). tool/build_settings.py reads it: Gradle, Xcode, the build scripts and CI stop before the app is compiled when a value differs. Names only, never a value of a key or an address.",
+  "rules": {
+    "any": "may be missing; a switch is true or false",
+    "off": "must be passed as false",
+    "on": "must be passed as true",
+    "off-or-missing": "false, or not passed",
+    "set": "must be passed, not empty, in the expected form",
+    "empty": "must be passed and be empty",
+    "empty-or-missing": "empty, or not passed",
+    "is:<value>": "must be passed as exactly this value",
+    "is-or-missing:<value>": "exactly this value, or not passed"
+  },
+  "channels": {
+    "debug": "debug and profile builds, tests",
+    "smoke": "unsigned release compilation in CI; never submitted",
+    "closed_test": "release build for testers only",
+    "store": "release build that may reach the public store, also when testers get it first"
+  },
+  "channel_marker": "BUILD_ENV",
+  "entry_point": "lib/main.dart",
+  "defines": {
+    "BUILD_ENV": {
+      "type": "text", "read_as": "_kBuildEnv", "file": "lib/main.dart", "routes": [],
+      "debug": "is-or-missing:development", "smoke": "is:smoke", "closed_test": "is:closed_test", "store": "is:production",
+      "why": "Names the channel of a release build; without it a release build stops."
+    },
+    "SUPABASE_URL": {
+      "type": "text", "read_as": "supabaseUrl", "file": "lib/config/supabase_config.dart", "routes": [],
+      "form": "supabase_url",
+      "debug": "any", "smoke": "empty-or-missing", "closed_test": "set", "store": "set",
+      "why": "Public address of the account service."
+    },
+    "SUPABASE_ANON_KEY": {
+      "type": "text", "read_as": "supabaseAnonKey", "file": "lib/config/supabase_config.dart", "routes": [],
+      "form": "supabase_public_key",
+      "debug": "any", "smoke": "empty-or-missing", "closed_test": "set", "store": "set",
+      "why": "Public key only; a service or secret key is refused in every channel."
+    },
+    "SENTRY_DSN": {
+      "type": "text", "read_as": "_kSentryDsn", "file": "lib/main.dart", "routes": [],
+      "form": "sentry_dsn",
+      "debug": "any", "smoke": "empty-or-missing", "closed_test": "set", "store": "set",
+      "why": "Crash reports; sent only after the user agrees."
+    },
+    "TURNSTILE_SITE_KEY": {
+      "type": "text", "read_as": "turnstileSiteKeyProvider", "file": "lib/features/auth/turnstile_widget.dart", "routes": [],
+      "debug": "any", "smoke": "empty-or-missing", "closed_test": "empty", "store": "empty",
+      "why": "The robot check is not offered in this version."
+    },
+    "E2E": {
+      "type": "switch", "read_as": "kE2E", "file": "lib/core/config/runtime_flags.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Test sign-in without an account."
+    },
+    "ENABLE_AI_GATEWAY": {
+      "type": "switch", "read_as": "AiConfig.gatewayEnabled", "file": "lib/core/config/ai_config.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Online AI."
+    },
+    "ENABLE_CLOUD_SYNC": {
+      "type": "switch", "read_as": "kCloudSyncAvailable", "file": "lib/core/config/runtime_flags.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Sync between phones; its screen stays reachable and says that it is off."
+    },
+    "ENABLE_NEHIR": {
+      "type": "switch", "read_as": "kNehirPrototype", "file": "lib/core/config/runtime_flags.dart", "routes": ["/nehir"],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Prototype of the day river as start screen."
+    },
+    "ENABLE_CASHFLOW_FORECAST": {
+      "type": "switch", "read_as": "kCashflowForecast", "file": "lib/core/config/runtime_flags.dart", "routes": ["/finance/forecast"],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Cash flow forecast."
+    },
+    "ENABLE_MCP": {
+      "type": "switch", "read_as": "McpConfig.enabled", "file": "lib/features/settings/domain/mcp_connect_service.dart", "routes": ["/settings/mcp"],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Access for an outside assistant."
+    },
+    "ENABLE_EVENT_BRIDGE": {
+      "type": "switch", "read_as": "kEventBridgeEnabled", "file": "lib/core/config/runtime_flags.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Local event bridge; no screen."
+    }
+  },
+  "constants": {
+    "kPremiumGatingEnabled": {"file": "lib/core/services/premium_service.dart", "value": true, "why": "Paid features need a purchase."},
+    "kDevMode": {"file": "lib/core/services/premium_service.dart", "value": false, "why": "Would open every paid feature."}
+  },
+  "facts": {
+    "about": "Fixed true or false values that switch no feature; cloudAiEnabled is the closed old path that nothing reads.",
+    "names": {
+      "cloudAiEnabled": false,
+      "androidResetOnError": false,
+      "claimsHardwareBacked": false,
+      "timeUse24HourFormat": true,
+      "dataRetentionKeepMonthlySummariesForever": true,
+      "dataRetentionKeepYearlySummariesForever": true
+    }
+  },
+  "derived": {
+    "kForceAuthOnStart": {"file": "lib/core/config/runtime_flags.dart", "is": "kE2E", "routes": []},
+    "kUnlinkedScreens": {
+      "file": "lib/core/config/runtime_flags.dart", "is": "!kReleaseMode",
+      "routes": ["/quick-add", "/health/pss10"],
+      "why": "Screens no other screen links to; every release build leaves them out."
+    }
+  },
+  "stored": {
+    "EncryptedSyncFlags.setEnabled": {"file": "lib/core/sync/encrypted_sync_flags.dart", "value": false, "why": "Kept on the phone; nothing in the app may turn it on."},
+    "writeDebugPremiumOverride": {"file": "lib/core/storage/hive_service.dart", "value": false, "why": "Old test hook on the phone; nothing in the app may write it."},
+    "readDebugPremiumOverride": {"file": "lib/core/storage/hive_service.dart", "value": false, "why": "Nothing in the app may obey the old test hook."}
+  },
+  "environment": {
+    "LIFEOS_UNSIGNED_PREPARATION": "1 makes an unsigned package; 0 or missing needs the signing files",
+    "LIFEOS_BUILD_CHANNEL": "closed_test or store, for the signed iOS script",
+    "LIFEOS_FLUTTER_BIN": "absolute Flutter path of the smoke compilation",
+    "BUILD_IOS": "1 compiles iOS instead of Android in the smoke compilation",
+    "SUPABASE_URL": "value of the setting with the same name",
+    "SUPABASE_ANON_KEY": "value of the setting with the same name",
+    "SENTRY_DSN": "value of the setting with the same name",
+    "APPLE_KEY_ID": "signing key name of the iOS script",
+    "APPLE_ISSUER_ID": "signing issuer name of the iOS script",
+    "BYOK_TEST_MODE": "1 only in the tests of build_store.sh",
+    "BYOK_SIGNING_SPY": "only in the tests of build_store.sh",
+    "BYOK_BUILD_SPY": "only in the tests of build_store.sh",
+    "PROVIDER_ROTATION_RECEIPT": "evidence file of build_store.sh",
+    "PROVIDER_ROTATION_RECEIPT_SHA256": "its checksum",
+    "PROVIDER_BINARY_SCAN_RECEIPT": "evidence file of build_store.sh",
+    "PROVIDER_BINARY_SCAN_RECEIPT_SHA256": "its checksum",
+    "PROVIDER_PRIVACY_PARITY_RECEIPT": "evidence file of build_store.sh",
+    "PROVIDER_PRIVACY_PARITY_RECEIPT_SHA256": "its checksum",
+    "PROVIDER_INDEPENDENT_R2_RECEIPT": "evidence file of build_store.sh",
+    "PROVIDER_INDEPENDENT_R2_RECEIPT_SHA256": "its checksum",
+    "EXPECTED_CANDIDATE_COMMIT": "commit the evidence must name",
+    "EXPECTED_CANDIDATE_TREE": "tree the evidence must name",
+    "UNSIGNED_ANDROID_ARTIFACT": "package the evidence must name",
+    "UNSIGNED_IOS_ARTIFACT": "package the evidence must name"
+  },
+  "added_by_flutter": [
+    "FLUTTER_VERSION", "FLUTTER_CHANNEL", "FLUTTER_GIT_URL", "FLUTTER_FRAMEWORK_REVISION",
+    "FLUTTER_ENGINE_REVISION", "FLUTTER_DART_VERSION", "FLUTTER_BUILD_NAME", "FLUTTER_BUILD_NUMBER",
+    "FLUTTER_ENABLED_FEATURE_FLAGS"
+  ],
+  "added_by_flutter_debug_only": ["INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE"]
+}

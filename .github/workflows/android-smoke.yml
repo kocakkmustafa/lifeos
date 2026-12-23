@@ -78,6 +78,6 @@ jobs:
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=BUILD_ENV=smoke
       - name: Verify Android 16 KiB ELF alignment
         run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab

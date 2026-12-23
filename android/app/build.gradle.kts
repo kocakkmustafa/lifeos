@@ -42,6 +42,36 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
     dependsOn(verifyReleaseSigningIntent)
 }
 
+// L2-199: a missing, unknown or wrong build setting stops the build before any
+// task runs. The one list is tool/policy/build_settings.json. The values go
+// through the environment, so they do not show in the process list.
+val buildSettingsTask = Regex("(?:compileFlutterBuild|pre)(Debug|Profile|Release)(?:Build)?")
+gradle.taskGraph.whenReady {
+    allTasks.filter { it.project == project }
+        .mapNotNull { buildSettingsTask.matchEntire(it.name)?.groupValues?.get(1)?.lowercase() }
+        .distinct()
+        .forEach { mode ->
+            val root = rootProject.projectDir.parentFile
+            val check = ProcessBuilder(
+                "python3", "-I", "tool/build_settings.py", "build",
+                "--platform", "android", "--mode", mode,
+            ).directory(root).redirectErrorStream(true)
+            check.environment().apply {
+                put("LIFEOS_DART_DEFINES", project.findProperty("dart-defines")?.toString().orEmpty())
+                put("LIFEOS_FRONT_END_OPTIONS", project.findProperty("extra-front-end-options")?.toString().orEmpty())
+                put("LIFEOS_TARGET", project.findProperty("target")?.toString().orEmpty())
+                put("LIFEOS_UNSIGNED_PREPARATION", providers.environmentVariable("LIFEOS_UNSIGNED_PREPARATION").orNull.orEmpty())
+            }
+            val run = try {
+                check.start()
+            } catch (e: java.io.IOException) {
+                throw GradleException("python3 is required to check the build settings.", e)
+            }
+            val output = run.inputStream.bufferedReader().readText()
+            if (run.waitFor() != 0) throw GradleException(output.trim())
+        }
+}
+
 configurations.all {
     resolutionStrategy {
         force("androidx.activity:activity:1.9.3")

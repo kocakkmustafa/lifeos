@@ -24,6 +24,17 @@ fi
 
 echo "▶ flutter run · AI gateway disabled by default"
 
+# L2-199: a release run names its channel, otherwise the build stops (tool/policy/build_settings.json).
+for arg in "$@"; do
+  if [[ "$arg" == "--release" ]]; then
+    settings="$(mktemp)"
+    trap 'rm -f "$settings"' EXIT
+    python3 -I tool/build_settings.py write --channel closed_test --out "$settings"
+    flutter run "$@" --dart-define-from-file="$settings"
+    exit
+  fi
+done
+
 exec flutter run "$@" \
   --dart-define=SUPABASE_URL="${SUPABASE_URL:-}" \
   --dart-define=SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-}" \
