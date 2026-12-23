@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +11,9 @@ import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/purchase_verification.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
+import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
@@ -54,6 +59,13 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   bool _isPurchasing = false;
   String? _errorMessage;
 
+  // L2-181: a refused restore is told here, also when the store delivers the
+  // purchase after the restore call returned. One restore can answer several
+  // purchases; the most useful reason stays.
+  StreamSubscription<RestoreRefusal>? _refusals;
+  bool _restoreAsked = false;
+  RestoreRefusal? _refusal;
+
   // Apple 3.1.2: the paywall must carry FUNCTIONAL Terms of Use (EULA)
   // and Privacy Policy links — underlined-but-dead text gets rejected.
   //
@@ -74,10 +86,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   void initState() {
     super.initState();
+    _refusals = ref.read(restoreRefusalsProvider).stream.listen((refusal) {
+      if (!mounted || !_restoreAsked) return;
+      if (_refusal != null && _refusal!.index >= refusal.index) return;
+      setState(() => _refusal = refusal);
+    });
   }
 
   @override
   void dispose() {
+    unawaited(_refusals?.cancel());
     _termsTap.dispose();
     _privacyTap.dispose();
     super.dispose();
@@ -177,6 +195,17 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   if (_errorMessage != null) ...[
                     const SizedBox(height: 12),
                     _ErrorBanner(message: _errorMessage!),
+                  ],
+                  // A right that is there needs no explanation of a refusal.
+                  if (_refusal != null && !_isSubscribed()) ...[
+                    const SizedBox(height: 12),
+                    Semantics(
+                      liveRegion: true,
+                      child: _ErrorBanner(
+                        key: const ValueKey('paywall-restore-refusal'),
+                        message: restoreRefusalText(l10n, _refusal!),
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 16),
                   // 10.3 gizlilik cümle #5 + 10.7 TR fiyat ilkesi — paywall'ın
@@ -435,7 +464,29 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return tier == PremiumTier.plus || tier == PremiumTier.pro;
   }
 
-  List<Widget> _subscribedContent(AppLocalizations l10n) => [
+  /// The store's own page: the only place where a subscription ends.
+  Future<void> _openStoreSubscriptions() async {
+    final url = defaultTargetPlatform == TargetPlatform.android
+        ? 'https://play.google.com/store/account/subscriptions'
+        : 'https://apps.apple.com/account/subscriptions';
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+    if (!opened && mounted) {
+      setState(
+        () => _errorMessage = AppLocalizations.of(context)!.genericError,
+      );
+    }
+  }
+
+  /// L2-181: an old Plus plan can still renew or be restored, and a function
+  /// outside it leads here. Plus is not Premium, so the screen says what Plus
+  /// includes and how to change. It offers no second plan beside a running one.
+  List<Widget> _plusContent(AppLocalizations l10n) => [
     Container(
       key: const ValueKey('paywall-subscribed'),
       width: double.infinity,
@@ -444,11 +495,66 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         border: Border.all(color: LifePalette.of(context).line),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        l10n.pw2AlreadyPremium,
-        style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.paywallPlusTitle,
+            style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 8),
+          for (final row in [
+            l10n.pw2RowTrackers,
+            l10n.pw2RowMonthly,
+            l10n.settingsRowDoctorReportTitle,
+            if (watchAiAvailable(ref)) l10n.pw2RowAiJournal,
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('✓ $row', style: LifeType.body(context)),
+            ),
+          const SizedBox(height: 8),
+          Text(l10n.paywallPlusOther, style: LifeType.body(context)),
+        ],
       ),
     ),
+    const SizedBox(height: 12),
+    SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        key: const ValueKey('paywall-manage-subscription'),
+        onPressed: _openStoreSubscriptions,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: LifePalette.of(context).inkPrimary,
+          side: BorderSide(color: LifePalette.of(context).line),
+          shape: const StadiumBorder(),
+        ),
+        child: Text(
+          l10n.paywallManageSubscription,
+          textAlign: TextAlign.center,
+        ),
+      ),
+    ),
+  ];
+
+  List<Widget> _subscribedContent(AppLocalizations l10n) => [
+    if (ref.read(premiumServiceProvider).currentTier == PremiumTier.plus)
+      ..._plusContent(l10n)
+    else
+      Container(
+        key: const ValueKey('paywall-subscribed'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          border: Border.all(color: LifePalette.of(context).line),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          l10n.pw2AlreadyPremium,
+          style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
+        ),
+      ),
     const SizedBox(height: 12),
     SizedBox(
       width: double.infinity,
@@ -535,10 +641,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() {
       _isPurchasing = true;
       _errorMessage = null;
+      _restoreAsked = true;
+      _refusal = null;
     });
     try {
       await ref.read(subscriptionServiceProvider).restorePurchases();
       if (!mounted) return;
+      // A refusal is the answer; "appears after verification" would contradict
+      // it.
+      if (_refusal != null) return;
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,
@@ -840,7 +951,7 @@ class _StoreFailBlock extends StatelessWidget {
 
 class _ErrorBanner extends StatelessWidget {
   final String message;
-  const _ErrorBanner({required this.message});
+  const _ErrorBanner({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/purchase_verification.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
+import 'package:lifeos/features/paywall/restore_refusal_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -23,10 +27,10 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Who actually sees this: buyers whose purchase carried no store account
 /// token — the population `v_unattributed_purchases` counts server-side. Their
 /// `subscriptions` row has a NULL user_id, so `reconcileFromServer` filtering
-/// on user_id can never reach it. Today they are silently fine until they
-/// reinstall, at which point they have nothing and no idea why. Retrying can
-/// find a row already verified for this account; it cannot transfer an
-/// unattributed purchase or another account's subscription to this one.
+/// on user_id can never reach it, and they would lose it on a reinstall.
+/// Retrying finds a row already verified for this account, or asks the server
+/// to bind the unattributed purchase to it once (L2-181). It never moves a
+/// purchase that belongs to another account; the refusal is told instead.
 class EntitlementRepairBanner extends ConsumerStatefulWidget {
   const EntitlementRepairBanner({super.key});
 
@@ -38,6 +42,30 @@ class EntitlementRepairBanner extends ConsumerStatefulWidget {
 class _EntitlementRepairBannerState
     extends ConsumerState<EntitlementRepairBanner> {
   bool _busy = false;
+  bool _asked = false;
+  StreamSubscription<RestoreRefusal>? _refusals;
+
+  @override
+  void initState() {
+    super.initState();
+    _refusals = ref.read(restoreRefusalsProvider).stream.listen((refusal) {
+      if (!mounted || !_asked) return;
+      _asked = false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            restoreRefusalText(AppLocalizations.of(context)!, refusal),
+          ),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_refusals?.cancel());
+    super.dispose();
+  }
 
   Future<void> _repair() async {
     setState(() => _busy = true);
@@ -46,6 +74,7 @@ class _EntitlementRepairBannerState
       // read on this device.
       await ref.read(premiumServiceProvider).reconcileFromServer();
       if (ref.read(premiumServiceProvider).needsEntitlementRepair) {
+        _asked = true;
         await ref.read(subscriptionServiceProvider).restorePurchases();
       }
     } catch (_) {
