@@ -1,6 +1,7 @@
 import 'package:lifeos/core/services/supabase_service.dart' as supabase;
 import 'package:lifeos/features/health/models/health_models.dart' as models;
-import 'package:lifeos/core/storage/hive_service.dart' as hive;
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/health_records_store.dart';
 
 /// v2 L-043 — SÖKÜLEN DÖRT OKUYUCU.
 ///
@@ -25,6 +26,9 @@ abstract class HealthRepository {
 }
 
 class HealthRepositoryImpl implements HealthRepository {
+  /// Reads the records of this scope only.
+  final String _scope = ScopeService.currentScope();
+
   // Helper to generate keys
   String _key(String prefix, DateTime date) =>
       '${prefix}_${date.year}_${date.month}_${date.day}';
@@ -36,7 +40,7 @@ class HealthRepositoryImpl implements HealthRepository {
     final key = _key('meds', date);
     try {
       // Read real data from local cache if present; never fabricate.
-      final cached = hive.HiveService.healthV2CacheBox.get(key);
+      final cached = HealthRecordsStore.store.get(_scope, key);
       if (cached != null) {
         final list = (cached['list'] as List)
             .map((e) => Map<String, dynamic>.from(e))

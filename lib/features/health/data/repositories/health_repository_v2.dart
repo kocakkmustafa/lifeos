@@ -1,5 +1,6 @@
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
-import 'package:lifeos/core/storage/hive_service.dart' as hive;
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Extended health repository with CRUD + range queries for all new data types.
@@ -61,15 +62,17 @@ abstract class HealthRepositoryV2 {
 
 /// Concrete implementation using Hive for local storage with mock data.
 class HealthRepositoryV2Impl implements HealthRepositoryV2 {
+  /// Reads and writes the records of this scope only.
+  final String _scope = ScopeService.currentScope();
   final _lifetime = PrivateDataLifetime();
 
   Map? _readCache(String key) {
     _lifetime.checkCurrent();
-    return hive.HiveService.healthV2CacheBox.get(key);
+    return HealthRecordsStore.store.get(_scope, key);
   }
 
   Future<void> _writeCache(String key, Map<String, dynamic> value) =>
-      _lifetime.run(() => hive.HiveService.healthV2CacheBox.put(key, value));
+      _lifetime.run(() => HealthRecordsStore.store.put(_scope, key, value));
 
   String _key(String prefix, DateTime date) =>
       '${prefix}_${date.year}_${date.month}_${date.day}';

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/health/domain/services/preventive_screening_service.dart';
 import 'package:lifeos/features/health/presentation/widgets/health_detail_parts.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -17,8 +18,9 @@ class HealthTimelineScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final reminders = ref.watch(preventiveRemindersProvider);
-    final bloodTests = ref.watch(bloodTestsProvider).value ?? const [];
-    final documents = ref.watch(medicalDocumentsProvider).value ?? const [];
+    final bloodTests = ref.watch(bloodTestsProvider).valueIfRead ?? const [];
+    final documents =
+        ref.watch(medicalDocumentsProvider).valueIfRead ?? const [];
     final l10n = AppLocalizations.of(context)!;
     final s = LifeStrings.of(context);
     final overdue = reminders.where((r) => r.isOverdue).toList();
