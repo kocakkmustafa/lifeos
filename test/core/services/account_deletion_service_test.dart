@@ -1763,6 +1763,12 @@ void main() {
       ...financeRollbackTables,
       'capture_candidates',
       'pending_capture_drafts',
+      // Schema 27 (L2-038): rows named by owner_ref. The owner purge
+      // (OwnedRows.deleteOf) removes only the deleted owner's rows; rows of
+      // other owners and unclaimed '' rows stay (owned_rows_test).
+      'records',
+      'record_outbox',
+      'legacy_holds',
     };
     // No owner column and the schema may not change, so erasure empties the
     // whole table (the local database belongs to the device's single user).
