@@ -69,6 +69,13 @@ SourceVerdict _check(_Case c) {
   ).check(result, now: _now);
 }
 
+/// Exactly the one field (field, key) is open and nothing is refused.
+bool _onlyThat(SourceVerdict v, SourceField field, String key) =>
+    v.refused.isEmpty &&
+    v.gaps.length == 1 &&
+    v.gaps.single.field == field &&
+    v.gaps.single.key == key;
+
 String _show(SourceVerdict v) =>
     '${v.gaps.map((g) => '${g.row}:${g.field.name}:${g.key}${g.blocked ? '!' : ''}').join(', ')}'
     '${v.refused.isEmpty ? '' : ' refused ${v.refused}'}';
@@ -629,15 +636,10 @@ void main() {
     for (final (c, field, key) in _wrong) {
       test('${c.lang} ${field.name}: ${c.text}', () {
         final v = _check(c);
-        final hit = v.gaps.where((g) => g.field == field && g.key == key);
-        expect(hit, isNotEmpty, reason: _show(v));
-        // Nothing else of a right row is asked.
-        expect(
-          v.gaps.every((g) => g.key == key || g.field == field),
-          isTrue,
-          reason: _show(v),
-        );
-        expect(v.canSave(hit.first.row), isFalse);
+        // Exactly that one field is open, nothing else; refusing is another
+        // outcome and tested on its own.
+        expect(_onlyThat(v, field, key), isTrue, reason: _show(v));
+        expect(v.canSave(v.gaps.single.row), isFalse);
       });
     }
   });
@@ -889,6 +891,43 @@ void main() {
         ]),
       );
       expect(_show(v), '1:amount:water_ml');
+    });
+
+    test('14. "exactly that field" means one gap, not one among others', () {
+      // The first round's form accepted a second open field of the same key
+      // or the same field of another key; this one does not.
+      const v = SourceVerdict(
+        gaps: [
+          SourceGap(0, SourceField.amount, 'water_ml'),
+          SourceGap(0, SourceField.type, 'water_ml'),
+          SourceGap(0, SourceField.amount, 'calories'),
+        ],
+        refused: {},
+        conversions: {},
+      );
+      bool loose(SourceVerdict v, SourceField f, String k) =>
+          v.gaps.any((g) => g.field == f && g.key == k) &&
+          v.gaps.every((g) => g.key == k || g.field == f);
+      expect(loose(v, SourceField.amount, 'water_ml'), isTrue);
+      expect(_onlyThat(v, SourceField.amount, 'water_ml'), isFalse);
+      const refused = SourceVerdict(
+        gaps: [SourceGap(0, SourceField.amount, 'amount')],
+        refused: {0},
+        conversions: {},
+      );
+      expect(_onlyThat(refused, SourceField.amount, 'amount'), isFalse);
+      expect(
+        _onlyThat(
+          const SourceVerdict(
+            gaps: [SourceGap(1, SourceField.amount, 'amount')],
+            refused: {},
+            conversions: {},
+          ),
+          SourceField.amount,
+          'amount',
+        ),
+        isTrue,
+      );
     });
 
     test('11. a health row without any value is not saved', () {
