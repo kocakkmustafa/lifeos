@@ -207,7 +207,8 @@ void main() {
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
       // 51: YENİ-10f `app_meta_personal` (app_meta'dan taşınan kişisel veri).
-      expect(FullExportService.userBoxes.length, 51);
+      // 52: L2-018 `health_v2_cache`.
+      expect(FullExportService.userBoxes.length, 52);
     },
   );
 

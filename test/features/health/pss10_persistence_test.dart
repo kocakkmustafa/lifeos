@@ -61,25 +61,31 @@ void main() {
   });
 
   test('bozuk kayıt atlanır; geçerli olan okunur', () async {
-    await HiveService.healthV2CacheBox.put(Pss10Repository.storageKey, {
-      'list': [
-        {'id': 'bad'},
-        _r('ok', DateTime(2026, 11, 2), List.filled(10, 1)).toJson(),
-        _r('short', DateTime(2026, 11, 3), [1, 2]).toJson(),
-      ],
-    });
+    await Hive.box<Map>('health_v2_cache').put(
+      'guest::${Pss10Repository.storageKey}',
+      {
+        'list': [
+          {'id': 'bad'},
+          _r('ok', DateTime(2026, 11, 2), List.filled(10, 1)).toJson(),
+          _r('short', DateTime(2026, 11, 3), [1, 2]).toJson(),
+        ],
+      },
+    );
     final all = await Pss10Repository().getAll();
     expect(all.map((e) => e.id), ['ok']);
   });
 
   test('save: Map olmayan öğeyi atlar, geçerli kayıtları korur', () async {
-    await HiveService.healthV2CacheBox.put(Pss10Repository.storageKey, {
-      'list': [
-        'garbage',
-        42,
-        _r('keep', DateTime(2026, 11, 2), List.filled(10, 1)).toJson(),
-      ],
-    });
+    await Hive.box<Map>('health_v2_cache').put(
+      'guest::${Pss10Repository.storageKey}',
+      {
+        'list': [
+          'garbage',
+          42,
+          _r('keep', DateTime(2026, 11, 2), List.filled(10, 1)).toJson(),
+        ],
+      },
+    );
     await Pss10Repository().save(
       _r('new', DateTime(2026, 11, 3), List.filled(10, 2)),
     );
@@ -94,7 +100,7 @@ void main() {
         _r('w1', DateTime(2026, 11, 18), List.filled(10, 3)),
       );
       expect(await Pss10Repository().getAll(), hasLength(1));
-      await HiveService.healthV2CacheBox.flush();
+      await Hive.box<Map>('health_v2_cache').flush();
       String names() => support
           .listSync()
           .map((f) => f.uri.pathSegments.last)
