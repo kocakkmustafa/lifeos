@@ -79,6 +79,20 @@ Deno.test("a malformed request never reaches the database", async () => {
     400,
     "invalid_grant",
   );
+  for (
+    const odd of [
+      { client_id: "a\u0000b" },
+      { client_id: "x".repeat(65) },
+      { redirect_uri: "https://client.example/cb\u0000" },
+      { redirect_uri: "https://" + "x".repeat(500) },
+    ] as Record<string, string>[]
+  ) {
+    await status(
+      post(new URLSearchParams({ ...form, ...odd })),
+      400,
+      "invalid_grant",
+    );
+  }
   for (const name of Object.keys(form)) {
     const { [name]: _, ...rest } = form;
     await status(post(new URLSearchParams(rest)), 400, "invalid_request");

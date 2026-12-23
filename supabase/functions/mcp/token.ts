@@ -97,7 +97,12 @@ export function createTokenHandler(deps: TokenDependencies) {
     ) return refuse("invalid_request");
     if (resource !== deps.resource) return refuse("invalid_target");
     // Everything below is one answer: which part was wrong is not told.
-    if (!/^[A-Za-z0-9_-]{43}$/.test(code)) return refuse("invalid_grant");
+    // What no row can hold is not sent to the database, which would log it.
+    if (
+      !/^[A-Za-z0-9_-]{43}$/.test(code) ||
+      !/^[A-Za-z0-9._-]{3,64}$/.test(clientId) ||
+      !/^[\x21-\x7e]{1,500}$/.test(redirectUri)
+    ) return refuse("invalid_grant");
     let granted: Redeemed | null;
     try {
       granted = await deps.redeem(

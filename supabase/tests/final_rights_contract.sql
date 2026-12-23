@@ -54,6 +54,7 @@ function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
+function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function public.ai_gateway_admission_stopped() caller-rights service_role
 function public.ai_gateway_budget_status() owner-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role

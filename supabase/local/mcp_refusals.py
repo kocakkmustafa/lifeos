@@ -3,7 +3,7 @@
 
 Own throwaway cluster like supabase/local/replay.py: no container, no network, no saved project. The
 cases are in supabase/functions/mcp/refusals_local_test.ts; here the cluster is built, and at the end its
-log is searched for the private words the test sent.
+log is searched for the private words the test sent and for the row of a broken rule.
 
 usage: python3 -I supabase/local/mcp_refusals.py
 exit:  0 passed, 1 failed, 77 PostgreSQL server tools not found
@@ -37,12 +37,13 @@ def main():
                  "--allow-env=LIFEOS_REPLAY_SOCKET,LIFEOS_REPLAY_PSQL",
                  "--config", f"{FUNCTION}/deno.json", str(test)],
                 cwd=replay.ROOT, env={**db.env, "LIFEOS_REPLAY_SOCKET": str(db.dir), "LIFEOS_REPLAY_PSQL": psql})
-            leaked = private in (db.dir / "log").read_text(encoding="utf-8", errors="replace")
+            log = (db.dir / "log").read_text(encoding="utf-8", errors="replace")
+            leaked = private in log or "Failing row contains" in log
     except replay.Failed as error:
         print(f"❌ {error}", file=sys.stderr)
         return 1
     if leaked:
-        print("❌ the database wrote private words into its log", file=sys.stderr)
+        print("❌ the database wrote private words or a refused row into its log", file=sys.stderr)
     return 1 if done.returncode or leaked else 0
 
 

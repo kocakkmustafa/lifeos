@@ -182,8 +182,10 @@ function runTool(
     };
   }
   if (name === "get_daily_metrics") {
-    const category = String(args.category ?? "");
-    if (!categories.includes(category)) return null;
+    const category = args.category;
+    if (typeof category !== "string" || !categories.includes(category)) {
+      return null;
+    }
     const from = typeof args.from === "string" ? args.from : snap.from;
     const to = typeof args.to === "string" ? args.to : snap.to;
     const rows = scoped
@@ -342,10 +344,11 @@ export function createMcpHandler(
     const id = msg.id;
     // Non-tool methods are logged too so the database counter sees them.
     if (
+      typeof msg.method === "string" &&
       ["initialize", "notifications/initialized", "ping", "tools/list"]
-        .includes(String(msg.method))
+        .includes(msg.method)
     ) {
-      await safeLog(token.tokenId, String(msg.method), null, 0, "ok");
+      await safeLog(token.tokenId, msg.method, null, 0, "ok");
     }
     switch (msg.method) {
       case "initialize":
@@ -367,7 +370,8 @@ export function createMcpHandler(
       case "tools/list":
         return json({ jsonrpc: "2.0", id, result: { tools: TOOLS } });
       case "tools/call": {
-        const name = String(msg.params?.name ?? "");
+        const asked = msg.params?.name;
+        const name = typeof asked === "string" ? asked : "";
         const args = (msg.params?.arguments ?? {}) as Record<string, unknown>;
         let snap: Snapshot;
         try {

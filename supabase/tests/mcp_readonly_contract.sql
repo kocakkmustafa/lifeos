@@ -51,7 +51,8 @@ do $$ begin
   begin
     perform pg_temp.approve('b', array['secrets']);
     raise exception 'unknown category accepted';
-  exception when check_violation then null;
+  exception when raise_exception then
+    if sqlerrm <> 'invalid_request' then raise; end if;
   end;
 end $$;
 
@@ -104,11 +105,13 @@ end $$;
 -- Sunucu: çözer, günlüğe yazar (içerik yok), sayar.
 reset role;
 -- Açık bir kaydın süresi 20 dakikayı geçemez; onayı olmayan kayıt açık olamaz.
-do $$ begin
+do $$ declare rule text; begin
   begin
-    update mcp_private.tokens set expires_at = now() + interval '200 days' where token_id = repeat('a', 32);
+    update mcp_private.tokens set expires_at = created_at + interval '21 minutes' where token_id = repeat('a', 32);
     raise exception 'too long expiry accepted';
-  exception when check_violation then null;
+  exception when check_violation then
+    get stacked diagnostics rule = constraint_name;
+    assert rule = 'tokens_open_is_short', rule;
   end;
   begin
     insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at)

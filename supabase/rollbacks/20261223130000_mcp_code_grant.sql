@@ -1,6 +1,8 @@
 -- Way back of 20261223130000_mcp_code_grant.sql: run it, then put back the `mcp`
 -- function that calls mcp_resolve(text). Every open access ends and the entered
 -- clients are deleted. Bodies copied from 20261223030000.
+alter table mcp_private.tokens
+  drop constraint tokens_open_needs_grant, drop constraint tokens_open_is_short;
 update mcp_private.tokens set revoked_at = now() where revoked_at is null;
 delete from mcp_private.snapshots;
 
@@ -8,7 +10,6 @@ drop function public.mcp_authorize(text,text,text,text[],text,text,text,text,tex
 drop function public.mcp_redeem(text,text,text,text,text);
 drop function public.mcp_resolve(text,text);
 alter table mcp_private.tokens
-  drop constraint tokens_open_needs_grant, drop constraint tokens_open_is_short,
   drop column client_id, drop column redirect_uri, drop column resource, drop column code_challenge,
   drop column code_sha256, drop column wrapped_key, drop column redeemed_at;
 drop table mcp_private.clients;
@@ -33,6 +34,37 @@ begin
   insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size)
   values (p_token_id, p_nonce, p_ciphertext, octet_length(p_ciphertext));
 end $$;
+
+create or replace function public.mcp_refresh(
+  p_token_id text, p_categories text[], p_nonce text, p_ciphertext text
+) returns void language plpgsql security definer set search_path = '' as $$
+declare t mcp_private.tokens%rowtype;
+begin
+  -- Before the row lock, in the same order as consent_record.
+  perform ai_gateway_private.consent_lock(auth.uid());
+  select * into t from mcp_private.tokens
+    where token_id = p_token_id and user_id = auth.uid() for update;
+  if not found or t.revoked_at is not null or t.expires_at <= now() then
+    raise exception 'token_inactive' using errcode = 'P0001';
+  end if;
+  if not (p_categories <@ t.categories) then
+    raise exception 'scope_can_only_shrink' using errcode = 'P0001';
+  end if;
+  if cardinality(p_categories) = 0 then
+    update mcp_private.tokens set revoked_at = now() where token_id = p_token_id;
+    delete from mcp_private.snapshots where token_id = p_token_id;
+    return;
+  end if;
+  if not ai_gateway_private.consent_active(t.user_id, 'external_access') then
+    raise exception 'consent_required' using errcode = 'P0001';
+  end if;
+  update mcp_private.tokens set categories = p_categories where token_id = p_token_id;
+  insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size, updated_at)
+  values (p_token_id, p_nonce, p_ciphertext, octet_length(p_ciphertext), now())
+  on conflict (token_id) do update set nonce = excluded.nonce,
+    ciphertext = excluded.ciphertext, byte_size = excluded.byte_size, updated_at = now();
+end $$;
+drop function mcp_private.copy_is_valid(text[], text, text);
 
 create or replace function public.mcp_resolve(p_token_id text)
 returns jsonb language sql security definer set search_path = '' as $$

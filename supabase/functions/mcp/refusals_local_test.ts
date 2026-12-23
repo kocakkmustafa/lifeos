@@ -76,7 +76,8 @@ async function start() {
         body.map(([k, v]) => `${k} => ${quote(v)}`).join()
       })`,
     );
-    return new Response(answer || "null");
+    // As PostgREST: a function that returns nothing is a 204.
+    return answer ? new Response(answer) : new Response(null, { status: 204 });
   };
   try {
     Deno.serve = ((h: typeof serve) => {
@@ -358,8 +359,8 @@ Deno.test({
     await t.step("no scope: no approval", async () => {
       await clean();
       await refusesApproval(ANA, [], {}, "invalid_request");
-      await refusesApproval(ANA, ["secrets"], {}, "tokens_categories_check");
-      await refusesApproval(ANA, ["write:life"], {}, "tokens_categories_check");
+      await refusesApproval(ANA, ["secrets"], {}, "invalid_request");
+      await refusesApproval(ANA, ["write:life"], {}, "invalid_request");
     });
 
     await t.step("a scope taken back closes at the next request", async () => {
@@ -521,7 +522,8 @@ Deno.test({
         let said = "";
         try {
           await psql(
-            `update mcp_private.tokens set ${change} where token_id = '${c.id}'`,
+            // Written past the functions, so the row may not count as logged.
+            `set log_min_messages = panic; update mcp_private.tokens set ${change} where token_id = '${c.id}'`,
           );
         } catch (e) {
           said = String(e);
@@ -636,11 +638,91 @@ Deno.test({
       assert((await exchange(g.form)).status === 200, "the right one works");
     });
 
+    await t.step(
+      "a value that cannot be stored is refused before",
+      async () => {
+        await clean();
+        // The runner fails when the database logs the row of a broken rule.
+        for (
+          const name of [
+            "p_client_id",
+            "p_redirect_uri",
+            "p_resource",
+            "p_code_challenge",
+            "p_challenge_method",
+            "p_code_sha256",
+            "p_token_id",
+            "p_key_sha256",
+            "p_wrapped_key",
+            "p_nonce",
+            "p_ciphertext",
+          ]
+        ) {
+          for (const value of [null, "", "§".repeat(2_100)]) {
+            if (name === "p_ciphertext" && value) continue;
+            await refusesApproval(
+              ANA,
+              ["life"],
+              { [name]: value },
+              "invalid_request",
+            );
+          }
+        }
+        const c = await connect(ANA, ["life"]);
+        for (
+          const rest of [
+            `null, ${c.copy}`,
+            `'{life}', null, 'x'`,
+            `'{life}', 'short', 'x'`,
+            `'{life}', ${quote("n".repeat(16))}, ''`,
+            `'{life}', ${quote("n".repeat(16))}, null`,
+            `'{life}', ${quote("n".repeat(16))}, repeat('x', 2000001)`,
+          ]
+        ) {
+          let said = "";
+          try {
+            await as(ANA, `public.mcp_refresh('${c.id}', ${rest})`);
+          } catch (e) {
+            said = String(e);
+          }
+          assert(
+            said.includes("invalid_request"),
+            `${rest.slice(0, 40)}: ${said}`,
+          );
+        }
+        assert((await use(c.token)).status === 200, "the access is unchanged");
+      },
+    );
+
+    await t.step("what ran out is deleted at the next approval", async () => {
+      await clean();
+      const never = await approve(ANA, ["life"]);
+      const used = await connect(ANA, ["life"]);
+      const bora = await approve(BORA, ["life"]);
+      const live = await approve(ANA, ["life"]);
+      await psql(
+        `update mcp_private.tokens set created_at = now() - interval '6 minutes', expires_at = now() where token_id <> '${live.id}'`,
+      );
+      await approve(ANA, ["life"]);
+      const left = await psql(
+        `select string_agg(token_id, ',' order by token_id) from mcp_private.tokens left join mcp_private.snapshots s using (token_id)
+          where token_id = any (${
+          list([never.id, used.id, bora.id, live.id])
+        }) and (wrapped_key is not null or s.token_id is not null)`,
+      );
+      assert(left === [bora.id, live.id].sort().join(), left);
+      assert((await exchange(live.form)).status === 200, "the open one stays");
+    });
+
     await t.step("nothing personal in a log", async () => {
       await clean();
       const c = await connect(ANA, ["life"]);
       await use(c.token, `${PRIVATE} tool`, { category: PRIVATE });
       await use(c.token, "get_daily_metrics", { category: PRIVATE });
+      const odd = { toString: 1, valueOf: 1 };
+      const got = await use(c.token, "get_daily_metrics", { category: odd });
+      assert(got.status === 403, got.text);
+      assert((await use(c.token, odd as unknown as string)).status === 403);
       await use(c.token, "get_daily_metrics", {
         category: "life",
         metric: PRIVATE,
@@ -652,13 +734,14 @@ Deno.test({
       );
       assert(
         rows === "(unknown)||denied\nget_daily_metrics||denied\n" +
+            "get_daily_metrics||denied\n(unknown)||denied\n" +
             "get_daily_metrics|life|ok\n(unknown)||error",
         rows,
       );
       assert(logged.length === 0, `console: ${logged.join("\n")}`);
       assert(
         (await as(ANA, `count(*) from public.mcp_access_log('${c.id}')`))
-          .endsWith("4"),
+          .endsWith("6"),
       );
     });
   },

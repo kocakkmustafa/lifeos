@@ -29,9 +29,7 @@ create table mcp_private.clients (
 alter table mcp_private.clients enable row level security;
 revoke all on mcp_private.clients from public, anon, authenticated, service_role;
 
-update mcp_private.tokens set revoked_at = now() where revoked_at is null;
-delete from mcp_private.snapshots;
-
+-- First, because it locks the table until the end: nobody writes in between.
 alter table mcp_private.tokens
   add column client_id text references mcp_private.clients(client_id),
   add column redirect_uri text check (char_length(redirect_uri) <= 500),
@@ -40,7 +38,12 @@ alter table mcp_private.tokens
   add column code_sha256 text unique check (code_sha256 ~ '^[0-9a-f]{64}$'),
   -- base64 of 12 bytes nonce, 32 bytes key and 16 bytes tag; gone once redeemed.
   add column wrapped_key text check (wrapped_key ~ '^[A-Za-z0-9+/]{80}$'),
-  add column redeemed_at timestamptz,
+  add column redeemed_at timestamptz;
+
+update mcp_private.tokens set revoked_at = now() where revoked_at is null;
+delete from mcp_private.snapshots;
+
+alter table mcp_private.tokens
   add constraint tokens_open_needs_grant check (
     revoked_at is not null
     or (client_id is not null and redirect_uri is not null and resource is not null
@@ -49,6 +52,18 @@ alter table mcp_private.tokens
   -- Five minutes for the code and fifteen for the token.
   add constraint tokens_open_is_short check (
     revoked_at is not null or expires_at <= created_at + interval '20 minutes');
+
+-- What an account may store. Asked before the write: a broken CHECK would put the
+-- whole row into the database's log.
+create function mcp_private.copy_is_valid(p_categories text[], p_nonce text, p_ciphertext text)
+returns boolean language sql immutable set search_path = '' as $$
+  select coalesce(cardinality(p_categories) between 1 and 5
+    and p_categories <@ array['health','finance','relationships','education','life']
+    and char_length(p_nonce) between 16 and 32
+    and octet_length(p_ciphertext) between 1 and 2000000, false);
+$$;
+revoke all on function mcp_private.copy_is_valid(text[], text, text)
+  from public, anon, authenticated, service_role;
 
 drop function public.mcp_register(text,text,text[],text,timestamptz,text,text);
 drop function public.mcp_resolve(text);
@@ -75,21 +90,64 @@ begin
   if not found
      or p_challenge_method is distinct from 'S256'
      or coalesce(p_code_challenge, '') !~ '^[A-Za-z0-9_-]{43}$'
-     or coalesce(p_resource, '') !~ '^https://[^ #]+$'
-     or coalesce(cardinality(p_categories), 0) = 0
-     or p_wrapped_key is null then
+     or coalesce(p_resource, '') !~ '^https://[^ #]+$' or char_length(p_resource) > 300
+     or char_length(p_redirect_uri) > 500
+     or coalesce(p_code_sha256, '') !~ '^[0-9a-f]{64}$'
+     or coalesce(p_token_id, '') !~ '^[0-9a-f]{32}$'
+     or coalesce(p_key_sha256, '') !~ '^[0-9a-f]{64}$'
+     or coalesce(p_wrapped_key, '') !~ '^[A-Za-z0-9+/]{80}$'
+     or not mcp_private.copy_is_valid(p_categories, p_nonce, p_ciphertext) then
     raise exception 'invalid_request' using errcode = 'P0001';
   end if;
   if (select count(*) from mcp_private.tokens
       where user_id = uid and revoked_at is null and expires_at > now()) >= 5 then
     raise exception 'too_many_tokens' using errcode = 'P0001';
   end if;
+  -- What ran out is of no more use to anybody: the copy goes, and a key never fetched.
+  update mcp_private.tokens set revoked_at = coalesce(revoked_at, now()), wrapped_key = null
+   where user_id = uid and wrapped_key is not null and (revoked_at is not null or expires_at <= now());
+  delete from mcp_private.snapshots s using mcp_private.tokens t
+   where s.token_id = t.token_id and t.user_id = uid and t.expires_at <= now();
   insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at,
     client_id, redirect_uri, resource, code_challenge, code_sha256, wrapped_key)
   values (p_token_id, uid, p_key_sha256, p_categories, client_name, now() + interval '5 minutes',
     p_client_id, p_redirect_uri, p_resource, p_code_challenge, p_code_sha256, p_wrapped_key);
   insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size)
   values (p_token_id, p_nonce, p_ciphertext, octet_length(p_ciphertext));
+end $$;
+
+-- As before, and what cannot be stored is refused before the write.
+create or replace function public.mcp_refresh(
+  p_token_id text, p_categories text[], p_nonce text, p_ciphertext text
+) returns void language plpgsql security definer set search_path = '' as $$
+declare t mcp_private.tokens%rowtype;
+begin
+  -- Before the row lock, in the same order as consent_record.
+  perform ai_gateway_private.consent_lock(auth.uid());
+  select * into t from mcp_private.tokens
+    where token_id = p_token_id and user_id = auth.uid() for update;
+  if not found or t.revoked_at is not null or t.expires_at <= now() then
+    raise exception 'token_inactive' using errcode = 'P0001';
+  end if;
+  if not (p_categories <@ t.categories) then
+    raise exception 'scope_can_only_shrink' using errcode = 'P0001';
+  end if;
+  if cardinality(p_categories) = 0 then
+    update mcp_private.tokens set revoked_at = now() where token_id = p_token_id;
+    delete from mcp_private.snapshots where token_id = p_token_id;
+    return;
+  end if;
+  if not ai_gateway_private.consent_active(t.user_id, 'external_access') then
+    raise exception 'consent_required' using errcode = 'P0001';
+  end if;
+  if not mcp_private.copy_is_valid(p_categories, p_nonce, p_ciphertext) then
+    raise exception 'invalid_request' using errcode = 'P0001';
+  end if;
+  update mcp_private.tokens set categories = p_categories where token_id = p_token_id;
+  insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size, updated_at)
+  values (p_token_id, p_nonce, p_ciphertext, octet_length(p_ciphertext), now())
+  on conflict (token_id) do update set nonce = excluded.nonce,
+    ciphertext = excluded.ciphertext, byte_size = excluded.byte_size, updated_at = now();
 end $$;
 
 -- Null for every refusal: the caller learns nothing about the reason.

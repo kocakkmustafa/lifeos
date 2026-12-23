@@ -27,7 +27,8 @@ export function supabasePorts(
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error("database_unavailable");
-    return await res.json();
+    // A function that returns nothing answers 204 without a body.
+    return res.status === 204 ? null : await res.json();
   };
   return {
     resource,

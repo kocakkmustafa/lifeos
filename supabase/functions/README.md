@@ -317,7 +317,7 @@ test switch.
 3. `POST <function url>/token`, form encoded: `grant_type=authorization_code`,
    `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`. The code lives
    five minutes and works once; the token lives 15. A second use of a code ends
-   the token too. The target is `<SUPABASE_URL>/functions/v1/mcp`.
+   the token too. An approval deletes the account's copies that ran out. The target is `<SUPABASE_URL>/functions/v1/mcp`.
 4. A scope is `read:<category>`. There is no writing tool.
 
 | Refused | Answer |
