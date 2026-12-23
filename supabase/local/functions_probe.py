@@ -4,13 +4,14 @@
 Anahtarlar argümanla ya da ortamla değil stdin'den gelir ve hiçbir yere yazılmaz:
   supabase status -o json | python3 -I supabase/local/functions_probe.py [kayıt dosyası]
 
-İki çalışma ortamı:
+Üç çalışma ortamı:
   edge  yerel Edge Runtime, API kapısı üzerinden (`supabase functions serve`): platformun
         verify_jwt denetimi ve işlevin kendisi.
   deno  ai-gateway ve mcp. transport.ts dosyaları https olmayan SUPABASE_URL'i reddeder;
         yerel Edge Runtime ise http://kong:8000 verir. Bu yüzden ikisi edge'de kapalı (503)
         kalır ve aynı index.ts burada `deno run` ile, 127.0.0.1'deki bir https aracısının
         arkasında çalıştırılır. Deno'nun ağ izni yalnız iki yerel porttur: sağlayıcıya çıkamaz.
+  rest  ops-alarm'ın çağırdığı veritabanı fonksiyonları, PostgREST üzerinden.
 
 Sağlayıcı anahtarı verilmez; beklenen yanıt belgelenmiş reddir.
 Çıkış: 0 hepsi beklendiği gibi · 1 sapma · 2 ortam hazır değil · 3 adres yerel değil
@@ -190,6 +191,33 @@ def probe_edge(results, keys):
         c("ops-alarm", "değerleri yok", call("ops-alarm", body={}), 503, "unavailable")
 
 
+# ── rest ────────────────────────────────────────────────────────────────────
+def probe_rest(results, keys):
+    """Alarm işlevinin çağırdığı fonksiyonlar, onun geldiği yoldan: PostgREST, safeupdate yüklü.
+
+    psql ve pg_cron o modülü yüklemez; koşulsuz bir UPDATE orada geçer, burada düşer.
+    """
+    def call(method, path, body=None):
+        key = keys["SERVICE_ROLE_KEY"]
+        return request(API_PORT, method, f"/rest/v1/{path}", {"apikey": key, **bearer(key)}, body)
+
+    c = lambda *a, **k: results.check("rest", "ops-alarm", *a, **k)
+    # Önce modülün gerçekten yüklü olduğu. Görev rolünün bu tabloda hakkı yok: yüklü değilse de satır silinmez.
+    c("koşulsuz silme reddedilir (safeupdate yüklü)", call("DELETE", "trackers"), 400,
+      accept=lambda b: b["code"] == "21000")
+    # Her tur aynı yerden başlar: bekleyen bildirim var, kimse almamış.
+    local_sql("delete from ops_private.alarms where id is not null; delete from ops_private.accepted_rights where line is not null;"
+            " update ops_private.watcher set lease = null, lease_until = null where singleton")
+    for name, more in (("ops_alarm_failed", {"p_code": 0}), ("ops_alarm_sent", {})):
+        taken = call("POST", "rpc/ops_alarm_take", {})
+        c(f"ops_alarm_take, sonra {name}", taken, 200, accept=lambda b: b["lease"] and b["notices"])
+        lease = (taken[1] or {}).get("lease") or str(uuid.uuid4())
+        c(name, call("POST", f"rpc/{name}", {"p_lease": lease, **more}), 200, accept=lambda b: b is True)
+    c("ops_call_refused", call("POST", "rpc/ops_call_refused", {"p_source": "mcp", "p_count": 1}), 200,
+      accept=lambda b: b is True)
+    c("ops_alarm_status", call("POST", "rpc/ops_alarm_status", {}), 200, accept=lambda b: b["mailOn"] is False)
+
+
 # ── deno ────────────────────────────────────────────────────────────────────
 class TlsShim(http.server.BaseHTTPRequestHandler):
     """https://127.0.0.1:3120 → http://127.0.0.1:3110; başka hedefi yoktur."""
@@ -339,6 +367,7 @@ def main(argv):
 
     results = Results()
     probe_edge(results, keys)
+    probe_rest(results, keys)
     with tempfile.TemporaryDirectory() as tmp:
         cert, key = f"{tmp}/cert.pem", f"{tmp}/key.pem"
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",

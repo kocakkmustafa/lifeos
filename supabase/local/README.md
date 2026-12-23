@@ -61,6 +61,12 @@ bütün migration'ları, postgres'in açtığı her fonksiyonun anon ve authenti
 PostgreSQL'de uygular (Supabase'in sunucu varsayılanı; `config.toml` bunu yerelde kapatır). Orada yalnız
 `REVOKE ... FROM PUBLIC` yetmez. `replay.py` kapsayıcı istemez: kendi geçici kümesini açar, Unix soketinden konuşur, siler.
 
+### Koşulsuz yazma
+
+`supabase/tests/unconditional_write_contract.sql` (L2-148) uygulama şemalarındaki her fonksiyonun metninde koşulsuz
+`UPDATE` ve `DELETE` arar. API bağlantısı `safeupdate` yüklüyse böyle bir komutu reddeder; psql ve pg_cron reddetmez.
+`functions` ayrıca alarm fonksiyonlarını PostgREST üzerinden çağırır ve önce modülün yüklü olduğunu gösterir.
+
 ### Bütün haklar
 
 `supabase/tests/final_rights_contract.sql` (L2-107) şemadaki her nesneyi ve hakkı satır satır listeler: şema, tablo, görünüm,

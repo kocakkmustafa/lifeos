@@ -2,7 +2,8 @@
 -- late job, backup or deletion. The function ops-alarm answers 502 afterwards and
 -- the three functions that count refused calls log that the count was not taken;
 -- both can stay deployed. The two entries in the store for secrets stay: delete
--- them by hand if the alarms do not come back.
+-- them by hand if the alarms do not come back. A backup job that reports with
+-- ops_private.backup_done() must stop doing so first: the call fails afterwards.
 do $$
 declare job text;
 begin
