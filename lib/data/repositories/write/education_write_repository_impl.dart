@@ -31,8 +31,9 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    // Another person's profile of this device is not overwritten.
-    await ownedOnly(_writes.putEducationProfile(OwnerAtWrite.now(), prepared));
+    // Another person's profile of this device is not overwritten; the
+    // refusal reaches the caller ([NotOwnedRecord]), nothing is dropped.
+    await _writes.putEducationProfile(OwnerAtWrite.now(), prepared);
   }
 
   @override

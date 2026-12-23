@@ -7,12 +7,14 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/write/education_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -843,7 +845,10 @@ void main() {
         expect(written, isNot(before));
 
         ScopeService.setCurrentUserId(_b);
-        await repos.education.insertEducationProfile(profile('other'));
+        await expectLater(
+          repos.education.insertEducationProfile(profile('other')),
+          throwsA(isA<NotOwnedRecord>()),
+        );
         expect(await _snapshot(), written);
         expect(await _journal(), hasLength(1));
         expect(
@@ -863,6 +868,68 @@ void main() {
         expect(await _snapshot(), before);
       },
     );
+
+    Future<void> claimBy(String scope) async {
+      await HiveService.writeAppMeta({
+        'schemaVersion': 1,
+        GuestDataClaim.metaKey: {GuestDataClaim.ownerField: scope},
+      });
+    }
+
+    test('after the first account took the bare rows over, an undo of the '
+        'guest removes nothing of that account', () async {
+      final g = _bind();
+      await repos.routines.createCustom(
+        name: 'r',
+        moduleType: 'life',
+        frequency: 'daily',
+      );
+      final routineId = (await _rows('routines')).single['id']! as String;
+      await repos.routines.markCompleted(routineId, DateTime(2026, 12, 2));
+      await repos.education.insertEducationProfile(profile('p'));
+      final journal = await _journal();
+      expect(journal.map((j) => j['owner_ref']).toSet(), {'guest'});
+      expect(journal, hasLength(3));
+
+      await claimBy(_a);
+      await OwnedRows.adopt(db);
+      final adopted = await _snapshot();
+      expect((await _rows('routines')).single['owner_ref'], _owner());
+
+      for (final j in journal.reversed) {
+        final undo = await g.undo(
+          j['journal_id']! as String,
+          ownerRef: 'guest',
+        );
+        expect(undo.status, UndoStatus.interfered, reason: '${j['kind']}');
+      }
+      expect(await _snapshot(), adopted);
+    });
+
+    test('a claim without the rows adopted yet already keeps the guest\'s '
+        'undo away from the account\'s profile and log', () async {
+      final g = _bind();
+      await repos.routines.createCustom(
+        name: 'r',
+        moduleType: 'life',
+        frequency: 'daily',
+      );
+      final routineId = (await _rows('routines')).single['id']! as String;
+      await repos.routines.markCompleted(routineId, DateTime(2026, 12, 2));
+      await repos.education.insertEducationProfile(profile('p'));
+      final journal = await _journal();
+
+      await claimBy(_a);
+      final claimed = await _snapshot();
+      for (final j in journal.reversed) {
+        final undo = await g.undo(
+          j['journal_id']! as String,
+          ownerRef: 'guest',
+        );
+        expect(undo.status, UndoStatus.interfered, reason: '${j['kind']}');
+      }
+      expect(await _snapshot(), claimed);
+    });
 
     test(
       'without a gate the device owner writes the profile the old way',

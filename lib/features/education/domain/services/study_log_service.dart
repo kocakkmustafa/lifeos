@@ -48,13 +48,15 @@ class StudyLogService {
   Future<String?> resolveCourseId(
     String? courseName, {
     bool createIfMissing = false,
+    OwnerAtWrite? owner,
   }) async {
     final name = courseName?.trim() ?? '';
     if (name.isEmpty) return null;
+    final who = owner ?? OwnerAtWrite.now();
 
-    final courses = await (_db.selectOwn(
+    final courses = await (_db.select(
       _db.courses,
-    )..where((t) => t.deletedAt.isNull())).get();
+    )..where((t) => t.deletedAt.isNull() & who.owns(_db.courses))).get();
     final lower = name.toLowerCase();
     for (final c in courses) {
       if (c.id == name) return c.id; // zaten ID verilmişse aynen kabul
@@ -65,7 +67,7 @@ class StudyLogService {
     final id = _uuid.v4();
     final now = DateTime.now().toUtc();
     await _writes.upsertCourse(
-      OwnerAtWrite.now(),
+      who,
       CoursesCompanion.insert(
         id: id,
         name: name,
@@ -93,12 +95,19 @@ class StudyLogService {
     bool completed = true,
   }) async {
     if (minutes <= 0) return false;
+    // One owner for the lookup, a course made here and the log.
+    final owner = OwnerAtWrite.now();
 
     var resolved = courseId;
     if (resolved != null) {
       final exists =
-          await (_db.selectOwn(_db.courses)
-                ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
+          await (_db.select(_db.courses)
+                ..where(
+                  (t) =>
+                      t.id.equals(resolved!) &
+                      t.deletedAt.isNull() &
+                      owner.owns(_db.courses),
+                )
                 ..limit(1))
               .getSingleOrNull();
       if (exists == null) resolved = null;
@@ -106,6 +115,7 @@ class StudyLogService {
     resolved ??= await resolveCourseId(
       courseName,
       createIfMissing: createCourseIfMissing,
+      owner: owner,
     );
     if (resolved == null) return false;
 
@@ -113,7 +123,7 @@ class StudyLogService {
     // The course is checked again inside the write (owner taken once): a
     // course deleted or of another person in between writes nothing.
     return _writes.insertStudyLog(
-      OwnerAtWrite.now(),
+      owner,
       StudyDailyLogsCompanion.insert(
         id: _uuid.v4(),
         date: dayKey(date ?? now),

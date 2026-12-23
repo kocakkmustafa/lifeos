@@ -126,9 +126,9 @@ class RoutineWrites {
                       ..limit(1))
                     .getSingleOrNull();
             if (parent == null) throw const NotOwnedRecord();
-            await _db
-                .into(_db.routineLogs)
-                .insert(row, mode: InsertMode.insertOrReplace);
+            // A plain insert: an id that exists (of anyone) is never
+            // replaced or moved under this routine.
+            await _db.into(_db.routineLogs).insert(row);
           },
         ),
       );

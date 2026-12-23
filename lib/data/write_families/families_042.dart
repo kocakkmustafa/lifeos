@@ -13,7 +13,12 @@ library;
 
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/core/services/owner_refs.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
@@ -146,6 +151,48 @@ List<TxFamily> families042(AppDatabase db) => [
 
 Map<String, Object?> _json(DataClass d) => d.toJson();
 
+/// Key of the owner the record belongs to NOW, kept in the read state next
+/// to the row's own fields. A row without a named owner (`''`, or a table
+/// without an owner column) belongs to whoever owns the device's bare
+/// records, and a child row to its parent's owner. When the first account
+/// takes the bare records over, or a parent changes hands, the state differs
+/// from the written one and an undo of the earlier owner is refused as a
+/// later change: it would remove or put back a row of the new owner.
+const _ownerMark = '_owner_now';
+
+/// Owner key of the device's bare records; '?' when `app_meta` cannot be
+/// read (then nobody owns them, as [OwnedBox.ownsBare] says).
+String _bareOwner() {
+  final meta = HiveService.readAppMeta();
+  if (meta == null) return '?';
+  return FinanceOwnerRefs.forScope(
+    GuestDataClaim.ownerOf(meta) ?? ScopeService.guestScope,
+  );
+}
+
+String _effective(String ref) => ref.isEmpty ? _bareOwner() : ref;
+
+Future<String?> _ownerNow(
+  AppDatabase db,
+  String table,
+  String keyColumn,
+  String key,
+) async {
+  if (OwnedRows.archive.contains(table)) return _bareOwner();
+  final child = OwnedRows.children[table];
+  final sql = child == null
+      ? 'SELECT "${OwnedRows.column}" AS o FROM "$table" '
+            'WHERE "$keyColumn" = ?'
+      : 'SELECT p."${OwnedRows.column}" AS o FROM "${child.parent}" p '
+            'JOIN "$table" c ON p."id" = c."${child.key}" '
+            'WHERE c."$keyColumn" = ?';
+  final row = await db
+      .customSelect(sql, variables: [Variable.withString(key)])
+      .getSingleOrNull();
+  final ref = row?.read<String?>('o');
+  return ref == null ? null : _effective(ref);
+}
+
 /// One row of a table with a text `id` primary key.
 class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
   _RowFamily(
@@ -188,7 +235,11 @@ class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
     final row = await (_db.select(
       _table,
     )..where((_) => _id.equals(key))).getSingleOrNull();
-    return row == null ? null : _json(row as DataClass);
+    if (row == null) return null;
+    return {
+      ..._json(row as DataClass),
+      _ownerMark: await _ownerNow(_db, _table.actualTableName, keyColumn, key),
+    };
   }
 
   @override
@@ -218,7 +269,10 @@ class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
     // before the insert would fail on their foreign key).
     await _db
         .into(_table)
-        .insert(_fromJson(Map.of(state)), mode: InsertMode.insertOrReplace);
+        .insert(
+          _fromJson(Map.of(state)..remove(_ownerMark)),
+          mode: InsertMode.insertOrReplace,
+        );
   }
 }
 
@@ -254,6 +308,7 @@ class _AssetFamily implements TxFamily {
             .get();
     if (asset == null && records.isEmpty && reminders.isEmpty) return null;
     return {
+      if (asset != null) _ownerMark: _effective(asset.ownerRef),
       'asset': asset == null ? null : _json(asset),
       'records': [for (final r in records) _json(r)],
       'reminders': [for (final r in reminders) _json(r)],
