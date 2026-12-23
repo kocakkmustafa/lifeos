@@ -11,10 +11,37 @@ const EVERY = 10;
 const PAUSE_MS = 10_000;
 const REPORT_MS = 5_000;
 
-/** 401 and 403, a store notice whose signature is not the store's, and a code
- * for external access that is wrong, used or expired. */
+/** L2-184: the answers of a restore that the store's own ownership rules
+ * refuse rightly (the purchase belongs to another account, or carries no or
+ * another account mark). A shared store account meets them in normal use, so
+ * they are counted apart and never raise the alarm. */
+const OWNERSHIP_VERDICTS = new Set([
+  "owner_conflict",
+  "not_the_purchaser",
+  "account_token_missing",
+  "account_token_mismatch",
+  "account_id_missing",
+  "account_id_mismatch",
+]);
+
+/** A 403 whose body is exactly one of the ownership verdicts above. */
+export async function isOwnershipVerdict(res: Response): Promise<boolean> {
+  if (res.status !== 403) return false;
+  try {
+    const body = JSON.parse(await res.clone().text());
+    return typeof body === "object" && body !== null &&
+      Object.keys(body).length === 1 && OWNERSHIP_VERDICTS.has(body.error);
+  } catch {
+    return false;
+  }
+}
+
+/** 401 and 403 (except an ownership verdict), a store notice whose signature
+ * is not the store's, and a code for external access that is wrong, used or
+ * expired. */
 export async function isRefusal(res: Response): Promise<boolean> {
-  if (res.status === 401 || res.status === 403) return true;
+  if (res.status === 401) return true;
+  if (res.status === 403) return !await isOwnershipVerdict(res);
   if (res.status !== 400) return false;
   return /"invalid_(signature|grant)"/.test(await res.clone().text());
 }
@@ -29,6 +56,8 @@ export function countingRefusals(
   let pending = 0;
   let last = -Infinity;
   let busy = false;
+  // L2-184: rightly refused restores of this instance, logged as a number only.
+  let verdicts = 0;
 
   const flush = async () => {
     busy = true;
@@ -54,6 +83,11 @@ export function countingRefusals(
       if (await isRefusal(res)) {
         pending++;
         if (!busy) keepAlive(flush());
+      } else if (await isOwnershipVerdict(res)) {
+        verdicts++;
+        if (verdicts === 1 || verdicts % EVERY === 0) {
+          console.info(`${name}: ${verdicts} restores refused by ownership`);
+        }
       }
     } catch {
       console.error(`${name}: refused calls were not counted`);
