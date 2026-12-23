@@ -8,6 +8,7 @@ import 'package:lifeos/app/di/repository_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/repositories/journal_gate_writer.dart';
 import 'package:lifeos/domain/models/cross_module/daily_entry.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart';
 
@@ -199,15 +200,12 @@ class JournalProvider extends StateNotifier<JournalState> {
     final removedDate = getEntryById(id)?.date;
     final scope = ScopeService.currentScope(); // await'ten önce
     try {
-      final raw = HiveService.readJournalEntriesRaw();
-      if (raw.isNotEmpty) {
-        final data = [
-          for (final m in raw)
-            if (JournalEntry.fromMap(m).id != id)
-              JournalEntry.fromMap(m).toMap(),
-        ];
-        await HiveService.writeJournalEntries(data, scope: scope);
-      }
+      // L2-041: kalıcı silme; silinen metin günlüğün geri alma verisinde
+      // kalmaz (JournalGateWriter.erase).
+      await JournalGateWriter.erase(
+        scope,
+        (m) => JournalEntry.fromMap(m).id == id,
+      );
       _loadEntries();
       final hook = onEntryPersisted;
       if (hook != null && removedDate != null) {
@@ -333,13 +331,16 @@ class JournalProvider extends StateNotifier<JournalState> {
   Future<void> _saveEntry(JournalEntry entry) async {
     final scope = ScopeService.currentScope(); // await'ten önce
     try {
-      final entries = <Map<String, dynamic>>[];
-      for (final map in HiveService.readJournalEntriesRaw()) {
-        final e = JournalEntry.fromMap(map);
-        if (e.id != entry.id) entries.add(e.toMap());
-      }
-      entries.add(entry.toMap());
-      await HiveService.writeJournalEntries(entries, scope: scope);
+      // L2-041: yazma kapısından; liste yazım anında güncel listeden kurulur.
+      await JournalGateWriter.save(scope, (current) {
+        final entries = <Map<String, dynamic>>[];
+        for (final map in current) {
+          final e = JournalEntry.fromMap(map);
+          if (e.id != entry.id) entries.add(e.toMap());
+        }
+        entries.add(entry.toMap());
+        return entries;
+      });
     } catch (e) {
       debugPrint('Failed to save entry: $e');
       rethrow;
