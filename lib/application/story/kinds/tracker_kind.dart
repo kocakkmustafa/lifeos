@@ -200,6 +200,14 @@ class TrackerWriter implements KindWriter {
       unit: unit,
       target: p.targetValue,
     );
+    // A key whose earlier write was cut and rolled back (or failed) is not a
+    // saved tracker: never answered as a duplicate of a save.
+    if (r.duplicate && r.status != WriteStatus.applied) {
+      return KindWriteResult(
+        StoryWriteStatus.failed,
+        error: r.error ?? 'spent',
+      );
+    }
     return storyResultOf(r, c.recordId);
   }
 

@@ -25,6 +25,7 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -115,6 +116,9 @@ void main() {
 
   StoryCommit commit() => StoryCommit(
     kinds: kinds,
+    activeOwner: () => 'acct:${ScopeService.currentUserId()}',
+    isUndone: (j) async =>
+        (await db.select(db.writeJournals).get()).any((r) => r.undoOf == j),
     gate: () => DriftJournaledWriter(db, families: const {}, planned: exec),
   );
 
@@ -195,6 +199,35 @@ void main() {
       );
       expect(HiveService.readTrackers(), isEmpty);
       expect(await count(a), 0);
+      // The gate's transaction takes the intent row back with the cut: no row
+      // says applied.
+      expect((await journal()).where((r) => r.status == 'applied'), isEmpty);
+
+      // Next start: Recovery rolls the intent row back. The same key again is
+      // never answered as saved (nothing was written under it); a new attempt
+      // (new key) writes exactly one tracker.
+      await Recovery.run(exec, (_) async => null);
+      expect((await journal()).where((r) => r.status == 'intent'), isEmpty);
+      expect(HiveService.readTrackers(), isEmpty);
+      final sameKey = await commit().choose(it, ownerRefNow: a, now: now);
+      expect(sameKey.state, StripItemState.open);
+      expect(sameKey.note, StripNote.failed);
+      expect(HiveService.readTrackers(), isEmpty);
+      final retry = await commit().choose(
+        it.copyWith(attempt: it.attempt + 1),
+        ownerRefNow: a,
+        now: now,
+      );
+      expect(retry.state, StripItemState.saved);
+      expect(HiveService.readTrackers(), hasLength(1));
+      expect(await count(a), 1);
+      final again = await commit().choose(
+        it.copyWith(attempt: it.attempt + 1),
+        ownerRefNow: a,
+        now: now,
+      );
+      expect(again.state, isNot(StripItemState.undone));
+      expect(HiveService.readTrackers(), hasLength(1));
     },
   );
 
