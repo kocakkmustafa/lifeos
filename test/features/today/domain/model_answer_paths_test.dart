@@ -34,7 +34,22 @@ const _unused = {'narrative_extract'};
 /// Readers of a model answer -> the gateway task they read.
 const _readers = {
   'AiParseResult.fromJson(': 'journal_extract',
+  'AiAction.fromJson(': 'journal_extract',
   'parseExtractedMetrics(': 'metrics_extract',
+  'ExtractedMetric(': 'metrics_extract',
+  'ExtractedMetric.absent(': 'metrics_extract',
+};
+
+const _gateway = 'lib/core/services/ai_gateway.dart';
+
+/// Screens that only ask the person to share a text for a task (the answer
+/// goes to the listed caller, never to a store from here).
+const _consentAsks = {
+  'journal_extract': {
+    'lib/features/chat/chat_page.dart',
+    'lib/features/today/presentation/screens/ai_journal_entry_screen.dart',
+  },
+  'metrics_extract': {'lib/features/brain/presentation/z_report_screen.dart'},
 };
 
 List<File> _dart() => Directory('lib')
@@ -57,12 +72,26 @@ void main() {
   });
 
   test('every gateway call is a listed way, in its listed file', () {
-    final call = RegExp(r'\.execute\(\s*\w+,\s*AiTextTask\.(\w+)');
+    // Any `.execute(` whose first argument is not a text literal (a database
+    // statement) is a gateway call: it must name its task literally, so a
+    // task held in a variable cannot slip past this list.
+    final call = RegExp(r'\.execute\(\s*');
+    final task = RegExp(r'^[^;]*?AiTextTask\.(\w+)');
     final found = <String, Set<String>>{};
     for (final f in _dart()) {
-      for (final m in call.allMatches(f.readAsStringSync())) {
-        final task = AiTextTask.values.byName(m.group(1)!).wire;
-        (found[task] ??= {}).add(_rel(f));
+      if (_rel(f) == _gateway) continue;
+      final s = f.readAsStringSync();
+      for (final m in call.allMatches(s)) {
+        final rest = s.substring(m.end);
+        if (rest.startsWith("'") || rest.startsWith('"')) continue;
+        final t = task.firstMatch(rest);
+        expect(
+          t,
+          isNotNull,
+          reason: 'a gateway call without a literal task in ${_rel(f)}',
+        );
+        final wire = AiTextTask.values.byName(t!.group(1)!).wire;
+        (found[wire] ??= {}).add(_rel(f));
       }
     }
     for (final MapEntry(:key, :value) in found.entries) {
@@ -71,6 +100,20 @@ void main() {
       expect(value, {_paths[key]!.caller}, reason: key);
     }
     expect(found.keys.toSet(), _paths.keys.toSet());
+  });
+
+  test('every use of a gateway task is a listed caller or a consent ask', () {
+    final use = RegExp(r'AiTextTask\.(\w+)');
+    final names = {for (final t in AiTextTask.values) t.name};
+    for (final f in _dart()) {
+      if (_rel(f) == _gateway) continue;
+      for (final m in use.allMatches(f.readAsStringSync())) {
+        if (!names.contains(m.group(1))) continue; // `AiTextTask.wire` in docs
+        final wire = AiTextTask.values.byName(m.group(1)!).wire;
+        final allowed = {?_paths[wire]?.caller, ...?_consentAsks[wire]};
+        expect(allowed, contains(_rel(f)), reason: '$wire in ${_rel(f)}');
+      }
+    }
   });
 
   test('every reader of a model answer is listed', () {
@@ -83,6 +126,7 @@ void main() {
           // Where the reader itself is defined.
           'lib/features/today/domain/models/ai_entry_models.dart',
           'lib/features/brain/brain_service.dart',
+          'lib/features/brain/domain/z_report_pipeline.dart',
         };
         expect(allowed, contains(_rel(f)), reason: '$key in ${_rel(f)}');
       }
