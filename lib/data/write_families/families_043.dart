@@ -26,12 +26,31 @@ abstract final class FinanceKinds {
   /// One import run: all its transactions in one row of the journal.
   static const importBatch = 'finance_import';
 
-  /// Record id of a finance profile (primary key owner + user).
+  /// Record id of a finance profile (primary key owner + user); both parts
+  /// encoded, so no two keys share one id.
   static String profileId(String ownerRef, String userId) =>
-      'finance_profiles:$ownerRef/$userId';
+      'finance_profiles:${_pair(ownerRef, userId)}';
 
-  /// Record id of one import run.
-  static String importId(String batchId) => 'finance_import:$batchId';
+  /// Record id of one import run of one owner.
+  static String importId(String ownerRef, String batchId) =>
+      'finance_import:${_pair(ownerRef, batchId)}';
+
+  static String _pair(String a, String b) =>
+      '${Uri.encodeComponent(a)}/${Uri.encodeComponent(b)}';
+
+  /// The two parts of an id after [prefix], or null.
+  static (String, String)? parsePair(String id, String prefix) {
+    if (!id.startsWith(prefix)) return null;
+    final parts = id.substring(prefix.length).split('/');
+    if (parts.length != 2) return null;
+    try {
+      final a = Uri.decodeComponent(parts[0]);
+      final b = Uri.decodeComponent(parts[1]);
+      return a.isEmpty || b.isEmpty ? null : (a, b);
+    } on ArgumentError {
+      return null;
+    }
+  }
 
   /// Id of the [index]-th transaction of an import run (fixed by the run).
   static String importTxId(String batchId, int index) =>
@@ -111,14 +130,8 @@ class _ProfileFamily implements TxFamily {
   @override
   String get kind => FinanceKinds.profile;
 
-  static (String, String)? _key(String recordId) {
-    const prefix = 'finance_profiles:';
-    if (!recordId.startsWith(prefix)) return null;
-    final rest = recordId.substring(prefix.length);
-    final cut = rest.lastIndexOf('/');
-    if (cut < 0) return null;
-    return (rest.substring(0, cut), rest.substring(cut + 1));
-  }
+  static (String, String)? _key(String recordId) =>
+      FinanceKinds.parsePair(recordId, 'finance_profiles:');
 
   SimpleSelectStatement<$FinanceProfilesTable, FinanceProfileData> _select(
     (String, String) key,
@@ -158,45 +171,35 @@ class _ImportBatchFamily implements TxFamily {
   @override
   String get kind => FinanceKinds.importBatch;
 
-  static String? _batch(String recordId) {
-    const prefix = 'finance_import:';
-    if (!recordId.startsWith(prefix)) return null;
-    final batch = recordId.substring(prefix.length);
-    return batch.isEmpty ? null : batch;
-  }
-
-  /// Rows of exactly this run: `imp-<batch>-<n>` with a number at the end,
-  /// never a row of a run whose id only starts with [batch].
-  Future<List<FinanceTransactionData>> _rows(String batch) async {
+  /// Rows of exactly this run and this owner: `imp-<batch>-<n>` with a
+  /// number at the end, never a row of a run whose id only starts with the
+  /// batch, never a row of another owner.
+  Future<List<FinanceTransactionData>> _rows(String recordId) async {
+    final key = FinanceKinds.parsePair(recordId, 'finance_import:');
+    if (key == null) return const [];
+    final (owner, batch) = key;
     final prefix = '$financeImportIdPrefix$batch-';
     final digits = RegExp(r'^[0-9]+$');
+    final candidates =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(owner))
+              ..where((t) => t.id.like('${_escape(prefix)}%', escapeChar: r'\'))
+              ..orderBy([(t) => OrderingTerm(expression: t.id)]))
+            .get();
     return [
-      for (final r in await _candidates(batch))
+      for (final r in candidates)
         if (r.id.startsWith(prefix) &&
             digits.hasMatch(r.id.substring(prefix.length)))
           r,
     ];
   }
 
-  Future<List<FinanceTransactionData>> _candidates(String batch) =>
-      (_db.select(_db.financeTransactions)
-            ..where(
-              (t) => t.id.like(
-                '$financeImportIdPrefix${_escape(batch)}-%',
-                escapeChar: r'\',
-              ),
-            )
-            ..orderBy([(t) => OrderingTerm(expression: t.id)]))
-          .get();
-
   static String _escape(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
 
   @override
   Future<Map<String, Object?>?> read(String recordId) async {
-    final batch = _batch(recordId);
-    if (batch == null) return null;
-    final rows = await _rows(batch);
+    final rows = await _rows(recordId);
     if (rows.isEmpty) return null;
     return {
       'rows': [for (final r in rows) r.toJson()],
@@ -205,9 +208,10 @@ class _ImportBatchFamily implements TxFamily {
 
   @override
   Future<void> restore(String recordId, Map<String, Object?>? state) async {
-    final batch = _batch(recordId);
-    if (batch == null) throw ArgumentError.value(recordId, 'recordId');
-    for (final r in await _rows(batch)) {
+    if (FinanceKinds.parsePair(recordId, 'finance_import:') == null) {
+      throw ArgumentError.value(recordId, 'recordId');
+    }
+    for (final r in await _rows(recordId)) {
       await (_db.delete(
         _db.financeTransactions,
       )..where((t) => t.id.equals(r.id))).go();

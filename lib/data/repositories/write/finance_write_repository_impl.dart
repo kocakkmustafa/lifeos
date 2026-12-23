@@ -342,11 +342,12 @@ class FinanceWriteRepositoryImpl
     });
   }
 
-  /// One gate write for the whole run (kind `finance_import`): every row is
-  /// inserted for the captured owner in one transaction with one journal
+  /// One gate write for the whole run (kind `finance_import`): every new row
+  /// is inserted for the captured owner in one transaction with one journal
   /// row, or nothing is. A row of the run that already exists must be this
   /// owner's identical row (a repeated run); anything else is a conflict and
-  /// nothing of the run is stored.
+  /// nothing of the run is stored. A repeat that adds nothing leaves no
+  /// journal row.
   @override
   Future<void> insertImportBatch(
     String batchId,
@@ -360,36 +361,43 @@ class FinanceWriteRepositoryImpl
       }
     }
     final rows = List<FinanceTransaction>.unmodifiable(transactions);
-    await financeGateWrite<void>(
-      kind: FinanceKinds.importBatch,
-      op: WriteOp.create,
-      recordId: FinanceKinds.importId(batchId),
-      ownerRef: owner.ref,
-      source: WriteSource.import,
-      idempotencyKey: 'import-$batchId',
-      body: () => db.transaction(() async {
-        owner.check();
-        for (final t in rows) {
-          final existing = await (db.select(
-            db.financeTransactions,
-          )..where((r) => r.id.equals(t.id))).getSingleOrNull();
-          if (existing != null) {
-            if (existing.ownerRef != owner.ref ||
-                existing.deletedAt != null ||
-                existing.amount != t.amount ||
-                existing.type != t.type ||
-                existing.date != t.date) {
-              throw const FinanceTransactionConflict();
+    try {
+      await financeGateWrite<void>(
+        kind: FinanceKinds.importBatch,
+        op: WriteOp.create,
+        recordId: FinanceKinds.importId(owner.ref, batchId),
+        ownerRef: owner.ref,
+        source: WriteSource.import,
+        body: () => db.transaction(() async {
+          owner.check();
+          var inserted = 0;
+          for (final t in rows) {
+            final existing = await (db.select(
+              db.financeTransactions,
+            )..where((r) => r.id.equals(t.id))).getSingleOrNull();
+            if (existing != null) {
+              if (existing.ownerRef != owner.ref ||
+                  existing.deletedAt != null ||
+                  existing.amount != t.amount ||
+                  existing.type != t.type ||
+                  existing.date != t.date) {
+                throw const FinanceTransactionConflict();
+              }
+              continue;
             }
-            continue;
+            await db
+                .into(db.financeTransactions)
+                .insert(t.toCompanion().copyWith(ownerRef: Value(owner.ref)));
+            inserted++;
           }
-          await db
-              .into(db.financeTransactions)
-              .insert(t.toCompanion().copyWith(ownerRef: Value(owner.ref)));
-        }
-        owner.check();
-      }),
-    );
+          owner.check();
+          if (inserted == 0) throw const _AlreadyStored();
+        }),
+      );
+    } on _AlreadyStored {
+      owner.check();
+      return;
+    }
     owner.check();
     final bus = domainEventBus;
     if (bus == null) return;
@@ -421,14 +429,51 @@ class FinanceWriteRepositoryImpl
   }
 
   @override
-  Future<Set<String>> importIdsKnown(Set<String> ids) async {
+  Future<Set<String>> importIdsTakenBack(Set<String> ids) async {
     if (ids.isEmpty) return const {};
-    final rows =
+    final owner = FinanceOwner.capture();
+    final present =
         await (db.selectOnly(db.financeTransactions)
               ..addColumns([db.financeTransactions.id])
               ..where(db.financeTransactions.id.isIn(ids)))
             .get();
-    return {for (final r in rows) r.read(db.financeTransactions.id)!};
+    owner.check();
+    final stored = {
+      for (final r in present) r.read(db.financeTransactions.id)!,
+    };
+    final out = <String>{};
+    final undone = <String, bool>{};
+    for (final id in ids) {
+      if (stored.contains(id) || !id.startsWith(financeImportIdPrefix)) {
+        continue;
+      }
+      final cut = id.lastIndexOf('-');
+      if (cut <= financeImportIdPrefix.length) continue;
+      final batch = id.substring(financeImportIdPrefix.length, cut);
+      final taken = undone[batch] ??= await _runTakenBack(owner.ref, batch);
+      owner.check();
+      if (taken) out.add(id);
+    }
+    return out;
+  }
+
+  /// True when a journal row of this owner's run [batch] was undone.
+  Future<bool> _runTakenBack(String ownerRef, String batch) async {
+    final row = await db
+        .customSelect(
+          'SELECT 1 FROM write_journals j JOIN write_journals u '
+          'ON u.undo_of = j.journal_id '
+          'WHERE j.record_id = ?1 AND j.owner_ref = ?2 AND j.kind = ?3 '
+          'LIMIT 1',
+          variables: [
+            Variable.withString(FinanceKinds.importId(ownerRef, batch)),
+            Variable.withString(ownerRef),
+            Variable.withString(FinanceKinds.importBatch),
+          ],
+          readsFrom: {db.writeJournals},
+        )
+        .getSingleOrNull();
+    return row != null;
   }
 }
 

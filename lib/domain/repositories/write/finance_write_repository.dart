@@ -42,15 +42,16 @@ abstract interface class FinanceImportBatchWriter {
 
   Future<List<FinanceTransaction>> importedOn(String day);
 
-  /// Which of [ids] exist in the main database at all (any state, any
-  /// owner). A movement whose id is missing there was taken back.
-  Future<Set<String>> importIdsKnown(Set<String> ids);
+  /// Which of [ids] (imported ids of the current owner) belong to a run
+  /// that was taken back by undo and are no longer in the main database.
+  /// Only these movements may be removed by the mirror.
+  Future<Set<String>> importIdsTakenBack(Set<String> ids);
 }
 
 /// Id prefix of the finance rows written by an import run.
 const financeImportIdPrefix = 'imp-';
 
-/// Id of the [index]-th finance row of import run [batchId]. Fixed by the
-/// run, so a repeated run finds the rows of the first one.
+/// Id of the finance row of import run [batchId] that comes from the plan
+/// item [index]. Fixed by the plan, so a repeated run finds its rows.
 String financeImportTxId(String batchId, int index) =>
     '$financeImportIdPrefix$batchId-$index';

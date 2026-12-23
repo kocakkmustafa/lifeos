@@ -130,40 +130,43 @@ class FinanceRepository {
     }, owner: bound);
   }
 
-  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) => _entryWrite(
-    entry.id,
-    (token, owner) async {
-      final previous = _entries.get(entry.id);
-      // A known ID of another owner or of the unclaimed archive is never
-      // overwritten; the denial does not reveal which of them it was.
-      if (previous != null && !FinanceOwnerEnvelope.owns(previous, owner.ref)) {
-        throw const FinanceOwnerMutationDenied();
+  /// [owner]: the owner captured once by a caller that writes several rows
+  /// (import mirror); a switch in between makes this write fail, never land
+  /// under the next owner.
+  Future<DailyFinanceEntry> addEntry(
+    DailyFinanceEntry entry, {
+    FinanceOwner? owner,
+  }) => _entryWrite(entry.id, owner: owner, (token, owner) async {
+    final previous = _entries.get(entry.id);
+    // A known ID of another owner or of the unclaimed archive is never
+    // overwritten; the denial does not reveal which of them it was.
+    if (previous != null && !FinanceOwnerEnvelope.owns(previous, owner.ref)) {
+      throw const FinanceOwnerMutationDenied();
+    }
+    final row = FinanceOwnerEnvelope.stamp(entry.toJson(), owner.ref);
+    if (previous != null &&
+        previous.containsKey(ManualFinanceIntent.metadataKey)) {
+      final original = ManualFinanceIntent.decode(previous, token.scope);
+      final state = ManualFinanceIntent.state(previous);
+      final changed = original.payload != ManualFinanceIntent.rowPayload(row);
+      if (state == 'cancelled' || (state == 'pending' && changed)) {
+        throw const ManualFinanceConflict();
       }
-      final row = FinanceOwnerEnvelope.stamp(entry.toJson(), owner.ref);
-      if (previous != null &&
-          previous.containsKey(ManualFinanceIntent.metadataKey)) {
-        final original = ManualFinanceIntent.decode(previous, token.scope);
-        final state = ManualFinanceIntent.state(previous);
-        final changed = original.payload != ManualFinanceIntent.rowPayload(row);
-        if (state == 'cancelled' || (state == 'pending' && changed)) {
-          throw const ManualFinanceConflict();
-        }
-        // A legitimate edit after ACK supersedes the old replay receipt in
-        // the SAME row put. General two-store edit atomicity is unchanged.
-        row[ManualFinanceIntent.metadataKey] = state == 'complete' && changed
-            ? original.metadata('superseded')
-            : previous[ManualFinanceIntent.metadataKey];
-      }
+      // A legitimate edit after ACK supersedes the old replay receipt in
+      // the SAME row put. General two-store edit atomicity is unchanged.
+      row[ManualFinanceIntent.metadataKey] = state == 'complete' && changed
+          ? original.metadata('superseded')
+          : previous[ManualFinanceIntent.metadataKey];
+    }
+    token.check(entry.id);
+    await _entries.put(entry.id, row);
+    if (row.containsKey(ManualFinanceIntent.metadataKey)) {
       token.check(entry.id);
-      await _entries.put(entry.id, row);
-      if (row.containsKey(ManualFinanceIntent.metadataKey)) {
-        token.check(entry.id);
-        await _entries.flush();
-        token.check(entry.id);
-      }
-      return entry;
-    },
-  );
+      await _entries.flush();
+      token.check(entry.id);
+    }
+    return entry;
+  });
 
   Future<void> prepareManual(
     ManualFinanceIntent intent,
@@ -382,7 +385,10 @@ class FinanceRepository {
     return results;
   }
 
-  Future<void> deleteEntry(String id) => _entryWrite(id, (token, owner) async {
+  Future<void> deleteEntry(
+    String id, {
+    FinanceOwner? owner,
+  }) => _entryWrite(id, owner: owner, (token, owner) async {
     // Missing, legacy and foreign IDs: the same no-op; nothing is deleted.
     // Yarım kalmış bir silme satırı bellekten kaldırmış ama basmamış olabilir.
     if (_ownedOrNull(id, owner) == null) return _entries.flush();

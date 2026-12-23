@@ -55,6 +55,7 @@ class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
     await _ref.read(financeEntryServiceProvider).recordImportBatch(batchId, [
       for (final l in lines)
         (
+          index: l.index,
           type: l.type,
           amount: l.amount,
           category: l.category,

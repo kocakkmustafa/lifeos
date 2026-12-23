@@ -1,4 +1,5 @@
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_coordinator.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -28,6 +29,7 @@ typedef DriftTxInsert = Future<void> Function(FinanceTransaction tx);
 
 /// One finance row of an import run (L2-043).
 typedef ImportFinanceRow = ({
+  int index,
   String type,
   double amount,
   String? category,
@@ -185,6 +187,7 @@ class FinanceEntryService {
     }
 
     checkOwner();
+    final owner = FinanceOwner.capture();
     for (final r in rows) {
       if (!r.amount.isFinite) {
         throw ArgumentError.value(r.amount, 'amount', 'Amount must be finite.');
@@ -194,7 +197,7 @@ class FinanceEntryService {
     final entries = <DailyFinanceEntry>[
       for (var i = 0; i < rows.length; i++)
         DailyFinanceEntry(
-          id: financeImportTxId(batchId, i),
+          id: financeImportTxId(batchId, rows[i].index),
           date: DateTime(
             rows[i].date.year,
             rows[i].date.month,
@@ -225,9 +228,22 @@ class FinanceEntryService {
         ),
     ]);
     checkOwner();
+    owner.check();
+    final manual = _manual;
     for (final e in entries) {
-      await _hiveAdd(e);
+      if (manual != null) {
+        // The same owner as the main database rows, captured once.
+        await manual.repository.addEntry(e, owner: owner);
+      } else {
+        await _hiveAdd(e);
+      }
       checkOwner();
+      owner.check();
+    }
+    if (manual != null) {
+      for (final d in {for (final e in entries) e.date}) {
+        manual.onLocalChanged?.call(d);
+      }
     }
     return [for (final e in entries) e.id];
   }

@@ -7,7 +7,6 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
-import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
@@ -18,11 +17,13 @@ import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/finance_entry_service.dart';
 import 'package:lifeos/features/finance/domain/finance_import_mirror.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_coordinator.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 import 'package:lifeos/features/import/domain/import_apply_service.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
@@ -368,7 +369,7 @@ void main() {
       _tx(financeImportTxId('ab-1', 0), 2),
     ]);
     final first = (await _journal()).firstWhere(
-      (r) => r['record_id'] == FinanceKinds.importId('ab'),
+      (r) => r['record_id'] == FinanceKinds.importId(_owner(), 'ab'),
     );
     expect(
       (await gate.undo(
@@ -424,23 +425,24 @@ void main() {
         'adds the missing movements, totals equal', () async {
       _bind();
       final day = DateTime(2026, 12, 1);
-      var added = 0;
-      var cutOn = true;
+      final cutRepo = _CutRepo();
+      await cutRepo.ensureBoxOpen();
       final service = FinanceEntryService.withManual(
-        (e) async {
-          if (cutOn && added == 1) {
-            throw StateError('cut between the stores');
-          }
-          added++;
-          await repo.addEntry(e);
-        },
+        (_) async => fail('the movements go through the repository'),
         (_) async => fail('import must not use the single-row path'),
-        coordinator: ManualFinanceCoordinator(repo, guarded),
+        coordinator: ManualFinanceCoordinator(cutRepo, guarded),
         importWriter: guarded,
       );
       final lines = [
-        for (final a in [10.0, 20.0, 30.0])
-          (type: 'expense', amount: a, category: 'food', note: null, date: day),
+        for (final (i, a) in [(0, 10.0), (1, 20.0), (2, 30.0)])
+          (
+            index: i,
+            type: 'expense',
+            amount: a,
+            category: 'food',
+            note: null,
+            date: day,
+          ),
       ];
       await expectLater(
         service.recordImportBatch('b3', lines),
@@ -455,7 +457,7 @@ void main() {
       expect(await mirror.mirrorDay(day), 0); // twice: one result
 
       // Running the same batch again stores nothing new in either store.
-      cutOn = false;
+      cutRepo.cutOn = false;
       await service.recordImportBatch('b3', lines);
       expect(movements(day), 60);
       expect(await budget(), 60);
@@ -476,7 +478,14 @@ void main() {
         importWriter: guarded,
       );
       final lines = [
-        (type: 'expense', amount: 5.0, category: 'food', note: null, date: day),
+        (
+          index: 0,
+          type: 'expense',
+          amount: 5.0,
+          category: 'food',
+          note: null,
+          date: day,
+        ),
       ];
       await expectLater(
         service.recordImportBatch('b4', lines),
@@ -498,6 +507,63 @@ void main() {
       expect(await FinanceImportMirror(repo, guarded).mirrorDay(day), 1);
       expect(movements(day), 0);
     });
+
+    test('two accounts: the mirror of B never shows the rows A imported, and '
+        'a switch during the import of A stops before B gets a row', () async {
+      _bind();
+      final day = DateTime(2026, 12, 1);
+      await guarded.insertImportBatch('ba', [
+        _tx(financeImportTxId('ba', 0), 8),
+      ]);
+      await AccountSwitchBarrier.switchTo('synthetic-b');
+      expect(await FinanceImportMirror(repo, guarded).mirrorDay(day), 0);
+      expect(repo.listEntriesByDate(day), isEmpty);
+
+      await AccountSwitchBarrier.switchTo('synthetic-a');
+      final service = FinanceEntryService.withManual(
+        repo.addEntry,
+        (_) async {},
+        coordinator: ManualFinanceCoordinator(repo, guarded),
+        importWriter: _SwitchAfterInsert(guarded),
+      );
+      await expectLater(
+        service.recordImportBatch('bb', [
+          (
+            index: 0,
+            type: 'expense',
+            amount: 3.0,
+            category: 'food',
+            note: null,
+            date: day,
+          ),
+        ]),
+        throwsA(anything),
+      );
+      expect(ScopeService.currentScope(), 'synthetic-b');
+      expect(repo.listEntriesByDate(day), isEmpty);
+      final rows = await _rows('finance_transactions');
+      expect({for (final r in rows) r['owner_ref']}, {'acct:synthetic-a'});
+    });
+
+    test(
+      'a movement of a run is removed only after that run was undone',
+      () async {
+        _bind();
+        final day = DateTime(2026, 12, 1);
+        // An import id whose row is missing without an undo in the journal
+        // (for example an older database put back): the movement is kept.
+        await repo.addEntry(
+          DailyFinanceEntry(
+            id: financeImportTxId('lost', 0),
+            date: day,
+            type: 'expense',
+            amount: 2,
+          ),
+        );
+        expect(await FinanceImportMirror(repo, guarded).mirrorDay(day), 0);
+        expect(repo.listEntriesByDate(day), hasLength(1));
+      },
+    );
 
     test(
       'an import whose finance unit fails writes nothing else either',
@@ -580,4 +646,40 @@ class _NoDup implements ImportDedupSource {
       false;
   @override
   Future<bool> routineLogExists(String id, DateTime d) async => false;
+}
+
+/// Stores the run, then switches the account before the movements are written.
+class _SwitchAfterInsert implements FinanceImportBatchWriter {
+  _SwitchAfterInsert(this._inner);
+  final FinanceWriteRepositoryImpl _inner;
+
+  @override
+  Future<void> insertImportBatch(String b, List<FinanceTransaction> t) async {
+    await _inner.insertImportBatch(b, t);
+    await AccountSwitchBarrier.switchTo('synthetic-b');
+  }
+
+  @override
+  Future<List<FinanceTransaction>> importedOn(String day) =>
+      _inner.importedOn(day);
+
+  @override
+  Future<Set<String>> importIdsTakenBack(Set<String> ids) =>
+      _inner.importIdsTakenBack(ids);
+}
+
+/// Movements store that dies after its first write of a run.
+class _CutRepo extends FinanceRepository {
+  var cutOn = true;
+  var added = 0;
+
+  @override
+  Future<DailyFinanceEntry> addEntry(
+    DailyFinanceEntry entry, {
+    FinanceOwner? owner,
+  }) {
+    if (cutOn && added == 1) throw StateError('cut between the stores');
+    added++;
+    return super.addEntry(entry, owner: owner);
+  }
 }

@@ -72,6 +72,7 @@ abstract interface class ImportFinanceBatchSink {
 /// Bir finans satırı (gün kovasına yuvarlanmış tarih).
 class ImportFinanceLine {
   const ImportFinanceLine({
+    required this.index,
     required this.type,
     required this.amount,
     this.category,
@@ -79,6 +80,10 @@ class ImportFinanceLine {
     required this.date,
   });
 
+  /// Place of the row in the plan: the row's id is fixed by plan and place,
+  /// so applying the same plan again (also with more rows chosen) stores
+  /// each row once.
+  final int index;
   final String type;
   final double amount;
   final String? category;
@@ -336,6 +341,7 @@ class ImportApplyService {
         for (var i = 0; i < plan.items.length; i++)
           if (selected(i) && _isFinance(plan.items[i].row.kind))
             ImportFinanceLine(
+              index: i,
               type: plan.items[i].row.kind == ImportRowKind.financeExpense
                   ? 'expense'
                   : 'income',
