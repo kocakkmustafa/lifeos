@@ -33,7 +33,7 @@ Deno.test("ai-gateway: stopped by the switch, before the caller is looked at", (
   expectAnswers(
     completeEnv("ai-gateway"),
     () => import("./index.ts?stopped"),
-    { main: { path: "/ai-gateway", status: 503 } },
+    { main: { path: "/ai-gateway", status: 503, error: "service_paused" } },
     false,
   ));
 
@@ -41,6 +41,25 @@ Deno.test("ai-gateway: a switch that cannot be read counts as stopped", () =>
   expectAnswers(
     completeEnv("ai-gateway"),
     () => import("./index.ts?unreadable"),
-    { main: { path: "/ai-gateway", status: 503 } },
+    { main: { path: "/ai-gateway", status: 503, error: "service_paused" } },
     "unreadable",
+  ));
+
+// L2-223: giving and taking back consent pass a stopped switch; they reach no
+// model. Without a session both end at the caller check (401), not at 503.
+Deno.test("ai-gateway: consent routes pass the stopped switch", () =>
+  expectAnswers(
+    completeEnv("ai-gateway"),
+    () => import("./index.ts?consent"),
+    {
+      give: { path: "/ai-gateway", status: 401, method: "PUT" },
+      take: { path: "/ai-gateway", status: 401, method: "DELETE" },
+      ask: {
+        path: "/ai-gateway",
+        status: 503,
+        method: "GET",
+        error: "service_paused",
+      },
+    },
+    false,
   ));

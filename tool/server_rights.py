@@ -11,6 +11,11 @@ Sources, all in this repository:
   supabase/rights.json                      what the code cannot say: who calls a server function, and the
                                              one-sentence reasons where something holds more than it needs
 
+The "needs" column of a database function lists the tables its body names in insert, update, delete,
+from and join; statements built at run time (execute) and calls to other functions (perform, select f())
+are not followed, so the called function's own row says what it touches. Two functions of one name are
+two rows, each with its own arguments.
+
 usage: python3 -I tool/server_rights.py           write docs/SERVER_RIGHTS.md
        python3 -I tool/server_rights.py --check   exit 1 when the file is not what the code gives
 """
@@ -161,13 +166,13 @@ def build():
             raise Wrong(f"{f['name']}: no migration creates it")
         override = hand.get("databaseFunctions", {}).get(f"{f['name']}({f['args']})", {})
         k = override.get("kind", kind(f))
-        if k not in reasons:
+        if k not in reasons and "reason" not in override:
             raise Wrong(f"{f['name']}: no reason for {k}")
         names[f["name"]] = names.get(f["name"], 0) + 1
         table_db.append(
             f"| `{f['name']}({f['args']})` | {callers(f)} |"
             f" {'owner (`postgres`)' if f['rights'] == 'owner-rights' else 'the caller'} |"
-            f" {override.get('need', uses(defs[-1][1]))} | {way_back(defs)} | {reasons[k]} |")
+            f" {override.get('need', uses(defs[-1][1]))} | {way_back(defs)} | {override.get('reason', reasons.get(k))} |")
     unused = set(hand.get("databaseFunctions", {})) - {
         f"{f['name']}({f['args']})" for f in contract_functions()}
     if unused:

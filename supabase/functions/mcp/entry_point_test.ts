@@ -40,7 +40,7 @@ Deno.test("mcp: stopped by the switch, before the caller is looked at", () =>
   expectAnswers(
     completeEnv("mcp"),
     () => import("./index.ts?stopped"),
-    { main: { path: "/mcp", status: 503 } },
+    { main: { path: "/mcp", status: 503, error: "service_paused" } },
     false,
   ));
 
@@ -48,6 +48,6 @@ Deno.test("mcp: a switch that cannot be read counts as stopped", () =>
   expectAnswers(
     completeEnv("mcp"),
     () => import("./index.ts?unreadable"),
-    { main: { path: "/mcp", status: 503 } },
+    { main: { path: "/mcp", status: 503, error: "service_paused" } },
     "unreadable",
   ));

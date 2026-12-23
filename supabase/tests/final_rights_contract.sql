@@ -135,22 +135,22 @@ policy public.ai_memory_facts ai_memory_facts_self_delete DELETE public using ow
 policy public.ai_memory_facts ai_memory_facts_self_insert INSERT public using - check own
 policy public.ai_memory_facts ai_memory_facts_self_select SELECT public using own check -
 policy public.ai_memory_facts ai_memory_facts_self_update UPDATE public using own check own
-policy public.ai_memory_facts sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.ai_memory_facts sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.daily_snapshots daily_snapshots_self_delete DELETE public using own check -
 policy public.daily_snapshots daily_snapshots_self_insert INSERT public using - check own
 policy public.daily_snapshots daily_snapshots_self_select SELECT public using own check -
 policy public.daily_snapshots daily_snapshots_self_update UPDATE public using own check own
-policy public.daily_snapshots sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.daily_snapshots sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.device_health_kit device_health_kit_self_delete DELETE public using own check -
 policy public.device_health_kit device_health_kit_self_insert INSERT public using - check own
 policy public.device_health_kit device_health_kit_self_select SELECT public using own check -
 policy public.device_health_kit device_health_kit_self_update UPDATE public using own check own
-policy public.device_health_kit sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.device_health_kit sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.encrypted_sync_records encrypted_sync_records_delete_own DELETE public using own check -
 policy public.encrypted_sync_records encrypted_sync_records_insert_own INSERT public using - check own
 policy public.encrypted_sync_records encrypted_sync_records_select_own SELECT public using own check -
 policy public.encrypted_sync_records encrypted_sync_records_update_own UPDATE public using own check own
-policy public.encrypted_sync_records sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.encrypted_sync_records sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.household_invitations household_invitations_owner_insert INSERT public using - check ((invited_by=auth.uid())AND(EXISTS(SELECT1FROMpublic.householdshWHERE((h.id=household_invitations.household_id)AND(h.owner_id=auth.uid())))))
 policy public.household_invitations household_invitations_owner_select SELECT public using (EXISTS(SELECT1FROMpublic.householdshWHERE((h.id=household_invitations.household_id)AND(h.owner_id=auth.uid())))) check -
 policy public.household_members household_members_owner_delete DELETE public using (EXISTS(SELECT1FROMpublic.householdshWHERE((h.id=household_members.household_id)AND(h.owner_id=auth.uid())))) check -
@@ -165,35 +165,35 @@ policy public.subscriptions subscriptions_self_select SELECT public using own ch
 policy public.sync_pairing_sessions sync_pairing_sessions_insert_own INSERT public using - check own
 policy public.sync_pairing_sessions sync_pairing_sessions_select_own SELECT public using own check -
 policy public.sync_pairing_sessions sync_pairing_sessions_update_own UPDATE public using own check own
-policy public.sync_pairing_sessions sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.sync_pairing_sessions sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.sync_recovery_wrappers sync_recovery_wrappers_delete_superseded DELETE public using ((auth.uid()=user_id)AND(EXISTS(SELECT1FROMpublic.sync_recovery_wrappersnWHERE((n.user_id=sync_recovery_wrappers.user_id)AND(n.generation>sync_recovery_wrappers.generation)AND(n.created_at<(now()-'7days'::interval)))))) check -
 policy public.sync_recovery_wrappers sync_recovery_wrappers_insert_own INSERT public using - check own
 policy public.sync_recovery_wrappers sync_recovery_wrappers_select_own SELECT public using own check -
-policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
-policy public.tracker_entries sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
+policy public.tracker_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries tracker_entries_delete_own DELETE public using own check -
 policy public.tracker_entries tracker_entries_insert_own INSERT public using - check own
 policy public.tracker_entries tracker_entries_select_own SELECT public using own check -
 policy public.tracker_entries tracker_entries_update_own UPDATE public using own check own
-policy public.tracker_erasure_markers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.tracker_erasure_markers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_erasure_markers tracker_erasure_markers_insert_own INSERT authenticated using - check own
 policy public.tracker_erasure_markers tracker_erasure_markers_select_own SELECT authenticated using own check -
-policy public.trackers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.trackers sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.trackers trackers_delete_own DELETE public using own check -
 policy public.trackers trackers_insert_own INSERT public using - check own
 policy public.trackers trackers_select_own SELECT public using own check -
 policy public.trackers trackers_update_own UPDATE public using own check own
-policy public.user_categories sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.user_categories sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_categories user_categories_delete_own DELETE authenticated using own check -
 policy public.user_categories user_categories_insert_own INSERT authenticated using - check own
 policy public.user_categories user_categories_select_own SELECT authenticated using own check -
 policy public.user_categories user_categories_update_own UPDATE authenticated using own check own
-policy public.user_entries sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.user_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_entries user_entries_delete_own DELETE authenticated using own check -
 policy public.user_entries user_entries_insert_own INSERT authenticated using - check own
 policy public.user_entries user_entries_select_own SELECT authenticated using own check -
 policy public.user_entries user_entries_update_own UPDATE authenticated using own check own
-policy public.user_profiles sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.user_profiles sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.user_profiles user_profiles_delete_own DELETE public using own check -
 policy public.user_profiles user_profiles_insert_own INSERT public using - check own
 policy public.user_profiles user_profiles_select_own SELECT public using own check -
@@ -202,7 +202,7 @@ policy public.user_profiles user_profiles_self_insert INSERT public using - chec
 policy public.user_profiles user_profiles_self_select SELECT public using own check -
 policy public.user_profiles user_profiles_self_update UPDATE public using own check own
 policy public.user_profiles user_profiles_update_own UPDATE public using own check own
-policy public.weekly_insights sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
+policy public.weekly_insights sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.weekly_insights weekly_insights_self_delete DELETE public using own check -
 policy public.weekly_insights weekly_insights_self_insert INSERT public using - check own
 policy public.weekly_insights weekly_insights_self_select SELECT public using own check -

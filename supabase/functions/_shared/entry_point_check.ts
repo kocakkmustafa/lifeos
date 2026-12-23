@@ -5,7 +5,12 @@ import { REQUIRED_ENV } from "./required_env.ts";
 import { type FunctionName, LEGACY_KEY_NAME } from "./service_key.ts";
 
 type Handler = (req: Request) => Response | Promise<Response>;
-type Expected = Record<string, { path: string; status: number }>;
+type Expected = Record<
+  string,
+  // L2-223: `error` is the expected `{"error": ...}` code; `method` is POST
+  // when absent.
+  { path: string; status: number; error?: string; method?: string }
+>;
 
 /** Every name the given routes need, with a value that opens nothing. */
 export function completeEnv(
@@ -64,16 +69,24 @@ export async function expectAnswers(
     console.error = (...parts: unknown[]) => logged.push(parts.join(" "));
     await load();
     if (!served) throw new Error("index.ts did not call Deno.serve");
-    for (const [route, { path, status }] of Object.entries(expected)) {
+    for (const [route, want] of Object.entries(expected)) {
+      const method = want.method ?? "POST";
       const res = await served(
-        new Request(`https://local.invalid${path}`, {
-          method: "POST",
-          body: "{}",
+        new Request(`https://local.invalid${want.path}`, {
+          method,
+          body: method === "GET" ? undefined : "{}",
         }),
       );
-      await res.body?.cancel();
-      if (res.status !== status) {
-        throw new Error(`${route}: ${res.status}, expected ${status}`);
+      let got: unknown = undefined;
+      if (want.error === undefined) {
+        await res.body?.cancel();
+      } else {
+        got = (await res.json().catch(() => ({}))).error;
+      }
+      if (res.status !== want.status || got !== want.error) {
+        throw new Error(
+          `${route}: ${res.status} ${got}, expected ${want.status} ${want.error}`,
+        );
       }
     }
   } finally {

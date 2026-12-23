@@ -206,7 +206,13 @@ class _MemoryRest {
     if (!tables.containsKey(table)) {
       throw StateError('Unsupported fake endpoint: ${request.url.path}');
     }
-    if (servicePaused) {
+    // Like the policy sync_stop: a read that meets no row of the account
+    // answers nothing; one that meets a row, and every write, is refused.
+    if (servicePaused &&
+        (request.method != 'GET' ||
+            tables[table]!.values.any(
+              (row) => _matches(row, request.url.queryParameters),
+            ))) {
       return _reply(request, {
         'code': 'PT423',
         'message': 'service_paused',
@@ -977,10 +983,16 @@ void main() {
     final meta = HiveService.readScopedMeta();
     expect(meta['syncStatus'], 'service_paused', reason: syncContext());
     expect(meta['lastSyncError'], 'server');
+    final asked = rest.requests.length - before;
     expect(
-      rest.requests.length - before,
-      1,
-      reason: 'A stopped server is asked once, not retried at once',
+      asked,
+      inInclusiveRange(1, 6),
+      reason: 'A stopped server is asked one run long, not retried at once',
+    );
+    expect(
+      rest.requests.skip(before).where((r) => r.method != 'GET'),
+      isEmpty,
+      reason: 'Nothing is written while stopped',
     );
     expect(localIds(), contains(_id(310)), reason: 'No local data loss');
     expect(
@@ -1010,7 +1022,7 @@ void main() {
     );
 
     await SyncService.syncNow(manual: true);
-    expect(rest.requests.length, pausedRequests + 1);
+    expect(rest.requests.length, greaterThan(pausedRequests));
     expect(HiveService.readScopedMeta()['syncStatus'], 'service_paused');
 
     rest.servicePaused = false;

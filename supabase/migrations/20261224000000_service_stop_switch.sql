@@ -127,6 +127,7 @@ grant execute on function public.service_open(text) to service_role;
 -- A policy calls its function with the rights of the account that asks.
 grant execute on function public.sync_open() to authenticated;
 
+-- The sub-select makes the database ask once per statement, not once per row.
 -- Every table the app reads or writes account data in. A new one gets the
 -- policy in its own migration (supabase/tests/service_stop_contract.sql
 -- fails without it); public.subscriptions stays readable on purpose: it only
@@ -142,7 +143,7 @@ begin
   ] loop
     execute format(
       'create policy sync_stop on public.%I as restrictive for all to authenticated '
-      'using (public.sync_open()) with check (public.sync_open())', t);
+      'using ((select public.sync_open())) with check ((select public.sync_open()))', t);
   end loop;
 end
 $$;

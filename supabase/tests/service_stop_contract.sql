@@ -36,7 +36,8 @@ BEGIN
        SELECT 1 FROM pg_policies p
         WHERE p.schemaname = 'public' AND p.tablename = c.relname AND p.policyname = 'sync_stop'
           AND p.permissive = 'RESTRICTIVE' AND p.cmd = 'ALL' AND p.roles = '{authenticated}'
-          AND p.qual = 'public.sync_open()' AND p.with_check = 'public.sync_open()');
+          AND p.qual = '( SELECT public.sync_open() AS sync_open)'
+          AND p.with_check = '( SELECT public.sync_open() AS sync_open)');
   IF missing IS NOT NULL THEN
     RAISE EXCEPTION 'tables an account can reach without the stop policy: %', missing;
   END IF;
@@ -179,9 +180,20 @@ SELECT pg_temp.expect('sync', ARRAY[
   ['delete entry', 'stopped service_paused'], ['erase rpc', 'stopped service_paused'],
   ['read encrypted', 'rows 0'], ['read markers', 'rows 0'], ['read plan', 'rows 1'],
   ['job ai', 'true'], ['job external', 'true'], ['job sync', 'false']]);
-SELECT pg_temp.expect('sync empty', ARRAY[
-  ['read trackers', 'rows 0'], ['read entries', 'rows 0'], ['add tracker', 'stopped service_paused'],
-  ['change tracker', 'rows 0'], ['delete entry', 'rows 0'], ['read plan', 'rows 0']]);
+-- An account with no row of its own: a write is refused; a read or change
+-- answers nothing or is refused, as the plan of the database meets rows.
+SELECT pg_temp.expect('sync empty', ARRAY[['add tracker', 'stopped service_paused'], ['read plan', 'rows 0']]);
+DO $$
+DECLARE
+  bad text;
+BEGIN
+  SELECT string_agg(way || ' = ' || answer, '; ') INTO bad FROM _seen
+   WHERE step = 'sync empty' AND answer NOT IN ('rows 0', 'stopped service_paused');
+  IF bad IS NOT NULL THEN
+    RAISE EXCEPTION 'sync stopped, account without rows: %', bad;
+  END IF;
+END
+$$;
 DO $$
 BEGIN
   IF (SELECT count(*) FROM public.trackers WHERE user_id = '22300000-0000-0000-0000-000000000001') <> 1

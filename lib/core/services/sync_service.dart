@@ -663,6 +663,9 @@ class SyncService {
     _SyncLifetime lifetime,
     Object error,
   ) async {
+    if (isSyncBlocked(error)) {
+      return lifetime.local(() => recordSyncBlock(error));
+    }
     // YENİ-10e: düz `app_meta`ya ham metin yazılmaz; yalnız sabit kod.
     final code = error is _PlainPathClosed
         ? kSyncErrPlainPathClosed
