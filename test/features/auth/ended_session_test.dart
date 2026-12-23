@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/core/services/auth_failure.dart';
@@ -187,6 +188,18 @@ void main() {
         await tester.runAsync(() => _refresh(fixture));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byType(SnackBar),
+          findsNothing,
+          reason:
+              'the router has no page yet: the sign-in would be the only one',
+        );
+        final delegate = app_router.router.routerDelegate;
+        await delegate.setNewRoutePath(
+          app_router.router.configuration.findMatch(Uri.parse('/')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
         expect(find.byType(SnackBar), findsOneWidget);
         expect(
           find.textContaining(
@@ -207,6 +220,25 @@ void main() {
           app_router.router.routeInformationProvider.value.uri.path,
           '/auth',
         );
+
+        // It happens again, and this time somebody signs in another way.
+        await tester.runAsync(() async {
+          fixture.sessionEnded = false;
+          await fixture.authAs('user-a');
+          fixture.sessionEnded = true;
+          await _refresh(fixture);
+        });
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(SnackBar), findsOneWidget);
+        await tester.runAsync(() async {
+          fixture.sessionEnded = false;
+          await fixture.authAs('user-a');
+          await pumpEventQueue();
+        });
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(SnackBar), findsNothing);
         expect(tester.takeException(), isNull);
         expect(find.byType(AuthScreen), findsNothing, reason: 'boot is held');
       } finally {
@@ -219,6 +251,12 @@ void main() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
         app_router.router.go('/');
+        // The next run starts without a page again, as an app does.
+        app_router.router.routerDelegate.currentConfiguration = RouteMatchList(
+          matches: const [],
+          uri: Uri(),
+          pathParameters: const {},
+        );
         await tester.runAsync(fixture.dispose);
       }
     });

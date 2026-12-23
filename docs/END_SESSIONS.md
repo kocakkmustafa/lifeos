@@ -54,6 +54,13 @@ before every request: the token's session must still exist. It costs one indexed
 ## What people see
 
 The app notices at the next renewal of its token, or at the next start. It says that the person was signed out, that
-the records are still on the phone, and offers the sign-in. After signing in to the same account everything is there
-again, including what was written without a connection before. App versions without this message turn to the signed-out
-view without a word; the records stay on the phone there too.
+the records are still on the phone, and offers the sign-in. After signing in to the **same** account everything is
+there again, including what was written without a connection before. App versions without this message turn to the
+signed-out view without a word; the records stay on the phone there too.
+
+- What somebody records while signed out stays in the signed-out view; it does not move into the account.
+- If the account itself no longer exists (deleted on another phone, or an anonymous account ended with
+  `--include-anonymous`), its records stay on the phone but no sign-in can show them again. The app gets the same
+  answer from the server as for an ended session and shows the same message.
+- Keys for outside services that the person entered stay on the phone, as they do not belong to the session. The app's
+  own "Sign out" deletes them.

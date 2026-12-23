@@ -24,6 +24,7 @@ import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 import 'package:lifeos/app/router.dart';
+import 'package:lifeos/app/session_ended_notice.dart';
 
 import 'package:lifeos/core/error/global_error_notifier.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
@@ -46,6 +47,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   AuthFailureKind? _pendingAuthFailure;
   Object? _lastAuthError;
   bool _authFeedbackScheduled = false;
+  final _sessionEnded = SessionEndedNotice(router);
 
   /// Geçiş eşzamanlı uygulandıysa [then] hemen, beklediyse uygulanınca koşar.
   static void _afterSwitch(FutureOr<void> switched, void Function() then) =>
@@ -75,18 +77,15 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       final failure = _pendingAuthFailure;
       final loc = context == null ? null : AppLocalizations.of(context);
       if (messenger == null || loc == null || failure == null) return;
+      if (failure == AuthFailureKind.sessionEnded) {
+        if (!_sessionEnded.canShow) return; // Again when the router has a page.
+        _pendingAuthFailure = null;
+        _sessionEnded.show(messenger, loc);
+        return;
+      }
       _pendingAuthFailure = null;
       messenger.showSnackBar(
-        SnackBar(
-          content: Text(authFailureMessage(loc, failure)),
-          // Stays until it is read: the account's records are out of view.
-          action: failure == AuthFailureKind.sessionEnded
-              ? SnackBarAction(
-                  label: loc.authSignIn,
-                  onPressed: () => router.push('/auth'),
-                )
-              : null,
-        ),
+        SnackBar(content: Text(authFailureMessage(loc, failure))),
       );
     });
   }
@@ -95,6 +94,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    router.routerDelegate.addListener(_scheduleAuthFeedback);
     _onDataChanged = () {
       if (!mounted || BackupLifecycle.isWiping) return;
       ref.read(appRefreshProvider.notifier).bump();
@@ -121,6 +121,12 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     );
     _authSub = authService.onAuthStateChange.listen((user) {
       if (!mounted || BackupLifecycle.isWiping) return;
+      if (user != null) {
+        if (_pendingAuthFailure == AuthFailureKind.sessionEnded) {
+          _pendingAuthFailure = null;
+        }
+        _sessionEnded.close();
+      }
       // YENİ-66a: süren kalıcı silme varsa geçiş onu bekler; kapsama bağlı
       // sonraki işler geçiş UYGULANINCA koşar (yoksa aynı karede, bugünkü gibi).
       _afterSwitch(AccountSwitchBarrier.switchTo(user?.id), () {
@@ -168,6 +174,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
     _authSub?.cancel();
     _recoverySub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+    router.routerDelegate.removeListener(_scheduleAuthFeedback);
     super.dispose();
   }
 
