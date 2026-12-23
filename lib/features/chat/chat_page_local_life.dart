@@ -178,13 +178,15 @@ extension _ChatLocalLife on _ChatPageState {
     ChatStrings s,
     bool dayFirst, {
     String? whole,
+    String? languageCode,
   }) async {
     final now = ref.read(clockProvider).now();
     final local = parseLocalChat(
       text,
       now: now,
       dayFirst: dayFirst,
-      languageCode: _language,
+      // L2-053: kayıt parçası kendi dilinin kurallarıyla okunur.
+      languageCode: languageCode ?? _language,
       monthNames: _monthNames,
       context: whole,
       openKinds: _openDay.kinds,

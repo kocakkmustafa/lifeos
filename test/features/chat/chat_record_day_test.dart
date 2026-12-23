@@ -279,7 +279,6 @@ void main() {
       ('tr', 'birkaç gün önce 7 saat uyudum'),
       ('tr', 'salı günü 50 lira'),
       ('tr', '31 Şubat 50 lira harcadım'),
-      ('tr', 'yarın 50 lira harcayacağım'),
       ('en', 'spent 50 TL a few days ago'),
       ('en', 'spent 50 TL on Tuesday'),
       ('en', 'mood 4 last week'),
@@ -294,6 +293,19 @@ void main() {
         expect(await w.empty, isTrue, reason: 'gün seçilmeden yazılmaz');
       });
     }
+
+    // L2-053: gelecekteki harcama bir plandır; yönlendiricide durur, ne kart
+    // ne bekleyen not olur (eskiden gün sorulan kart çıkıyordu).
+    testWidgets('[tr] yarın 50 lira harcayacağım: plan, kart yok', (
+      tester,
+    ) async {
+      final w = await _pump(tester);
+      final l = await AppLocalizations.delegate.load(const Locale('tr'));
+      await _send(tester, 'yarın 50 lira harcayacağım');
+      expect(find.text(l.routePlanNotSaved), findsOneWidget);
+      expect(find.text(l.chatApprove), findsNothing);
+      expect(await w.empty, isTrue);
+    });
 
     testWidgets('gün seçilince o güne yazılır ve geri alınır', (tester) async {
       final w = await _pump(tester);
