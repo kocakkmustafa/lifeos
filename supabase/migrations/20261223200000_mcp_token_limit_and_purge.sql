@@ -10,8 +10,9 @@
 --     too_many_tokens). A trigger on the table
 --     holds it, so it covers every function that writes a token, now and later;
 --   * an hourly job removes the sealed copy of every token that can no longer
---     be used, and a token row with its access log 90 days after it ended. The
---     log shows the owner less than 90 days, so nothing visible is lost.
+--     be used, and a token row with its access log 90 days after it ended and
+--     after its last logged call. The log shows the owner less than 90 days,
+--     so nothing visible is lost.
 -- Tokens in use are not touched. No function signature or right changes.
 -- Way back: supabase/rollbacks/20261223200000_mcp_token_limit_and_purge.sql.
 
@@ -39,12 +40,17 @@ returns bigint language plpgsql security invoker set search_path = '' as $$
 declare
   v_deleted bigint;
 begin
+  -- A minute after the end: a code exchange that began in time may still be
+  -- making its token live.
   delete from mcp_private.snapshots s using mcp_private.tokens t
     where s.token_id = t.token_id
-      and (t.revoked_at is not null or t.expires_at <= now());
+      and (t.revoked_at is not null or t.expires_at <= now() - interval '1 minute');
   -- least() ignores a null: a token that was never revoked ended at expires_at.
+  -- A token whose log still shows a call of the last 90 days stays with it.
   delete from mcp_private.tokens t
-    where least(t.revoked_at, t.expires_at) < now() - interval '90 days';
+    where least(t.revoked_at, t.expires_at) < now() - interval '90 days'
+      and not exists (select 1 from mcp_private.access_log l
+                       where l.token_id = t.token_id and l.at > now() - interval '90 days');
   get diagnostics v_deleted = row_count;
   return v_deleted;
 end $$;

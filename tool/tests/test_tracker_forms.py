@@ -146,6 +146,9 @@ class TrackerForms(unittest.TestCase):
         for insert, reason in (
                 ("trackers(user_id) values ('%s')", "trackers without title: 1"),
                 ("trackers(user_id, title, value_type) values ('%s', 'x', 'odd')", "unknown value_type: 1"),
+                ("trackers(user_id, title, value_type) values ('%s', 'x', null)", "unknown value_type: 1"),
+                ("trackers(user_id, title, value_type, created_at) values ('%s', 'x', 'number', null)",
+                 "trackers without a time: 1"),
                 ("tracker_entries(user_id, occurred_at) values ('%s', now())", "tracker_entries without tracker_id: 1"),
                 ("user_categories(user_id) values ('%s')", "user_categories rows without content: 1"),
                 ("user_entries(user_id) values ('%s')", "user_entries rows without content: 1")):
@@ -163,7 +166,7 @@ class TrackerForms(unittest.TestCase):
                 db = self.database(older=older, until=BEFORE_JOIN)
                 if not older:
                     db.sql(f"insert into auth.users(id) values ('{USER}')")
-                    db.sql(f"insert into public.trackers(user_id, title) values ('{USER}', 'Water')")
+                    db.sql(f"insert into public.trackers(user_id, title, value_type) values ('{USER}', 'Water', 'number')")
                 db.migrate(after=BEFORE_JOIN)
                 # The app does not ask for another title, and sync writes by id.
                 db.sql(app_row("b0000000-0000-4000-8000-0000000000bb", "Water", 1))
@@ -185,11 +188,11 @@ class TrackerForms(unittest.TestCase):
     def test_missing_values_of_the_fresh_form_get_the_column_default(self):
         db = self.database(until=BEFORE_JOIN)
         db.sql(f"insert into auth.users(id) values ('{USER}'); insert into public.trackers"
-               "(user_id, title, is_archived, created_at, updated_at) values "
-               f"('{USER}', 'x', null, null, '2026-03-01 00:00+00')")
+               "(user_id, title, value_type, sort_order, is_archived, created_at, updated_at) values "
+               f"('{USER}', 'x', 'scale', null, null, '2026-02-01 00:00+00', '2026-03-01 00:00+00')")
         db.migrate(after=BEFORE_JOIN)
-        self.assertEqual(db.sql("select title, sort_order, is_archived, value_type, created_at = updated_at,"
-                                " updated_at = '2026-03-01 00:00+00' from public.trackers"), "x|0|f|number|t|t")
+        self.assertEqual(db.sql("select title, sort_order, is_archived, value_type, created_at = '2026-02-01 00:00+00',"
+                                " updated_at = '2026-03-01 00:00+00' from public.trackers"), "x|0|f|scale|t|t")
 
 
 if __name__ == "__main__":

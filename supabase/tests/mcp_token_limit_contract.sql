@@ -96,14 +96,33 @@ begin
   -- expired only 80 days ago, but revoked 91 days ago: the revocation counts
   perform pg_temp.age(pg_temp.token(4), interval '120 days', interval '80 days');
   update mcp_private.tokens set revoked_at = now() - interval '91 days' where token_id = pg_temp.token(4);
+  -- each logged call happened while its token was still in use
+  update mcp_private.access_log l set at = least(t.revoked_at, t.expires_at) - interval '1 minute'
+    from mcp_private.tokens t
+   where l.token_id = t.token_id and t.token_id in (pg_temp.token(2), pg_temp.token(3), pg_temp.token(4));
+  -- never revoked, ended 91 days ago, but its log shows a call of last week
+  assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', 5) = 'ok', '(c) approval 5';
+  update mcp_private.tokens set created_at = now() - interval '91 days 5 minutes',
+         expires_at = now() - interval '91 days' where token_id = pg_temp.token(5);
+  insert into mcp_private.access_log(token_id, tool, outcome, at)
+    values (pg_temp.token(5), 't', 'denied', now() - interval '7 days');
+  -- never revoked, ended 92 days ago, nothing logged since
+  assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', 6) = 'ok', '(c) approval 6';
+  update mcp_private.tokens set created_at = now() - interval '92 days 5 minutes',
+         expires_at = now() - interval '92 days' where token_id = pg_temp.token(6);
 
+  -- never revoked: a code that ran out 30 seconds ago keeps its copy a little (after the last
+  -- approval, which removes copies of ended codes itself)
+  update mcp_private.tokens set created_at = now() - interval '330 seconds',
+         expires_at = now() - interval '30 seconds' where token_id = pg_temp.token(1);
   n := mcp_private.purge_ended_tokens();
-  assert n = 2, '(c) removed ' || n;
+  assert n = 3, '(c) removed ' || n;
   assert (select array_agg(token_id order by token_id) from mcp_private.tokens
            where user_id = '31111111-1111-1111-1111-111111111111')
-    = array[pg_temp.token(1), pg_temp.token(2)], '(c) wrong tokens left';
+    = array[pg_temp.token(1), pg_temp.token(2), pg_temp.token(5)], '(c) wrong tokens left';
+  assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(5)), '(c) copy of 5 kept';
   assert (select count(*) from mcp_private.access_log l join mcp_private.tokens t using (token_id)
-           where t.user_id = '31111111-1111-1111-1111-111111111111') = 2, '(c) access log';
+           where t.user_id = '31111111-1111-1111-1111-111111111111') = 3, '(c) access log';
   assert exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(1)), '(c) copy in use removed';
   assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(2)), '(c) ended copy kept';
   assert exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(100001)), '(c) foreign copy removed';

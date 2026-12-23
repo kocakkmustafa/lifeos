@@ -41,6 +41,13 @@ BEGIN
     RAISE EXCEPTION 'service_role right on a new function differs from the project default';
   END IF;
 
+  -- No default of postgres, in any schema, opens new functions to a client.
+  IF EXISTS (SELECT 1 FROM pg_default_acl d, aclexplode(d.defaclacl) a
+              WHERE d.defaclrole = 'postgres'::regrole AND d.defaclobjtype = 'f'
+                AND a.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole)) THEN
+    RAISE EXCEPTION 'a default of postgres still opens new functions to PUBLIC, anon or authenticated';
+  END IF;
+
   IF has_function_privilege('authenticated', 'public.consume_household_invitation(text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'a signed-in user may still accept a household invitation';
   END IF;

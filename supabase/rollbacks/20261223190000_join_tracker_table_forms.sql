@@ -1,12 +1,19 @@
 -- Way back from 20261223190000_join_tracker_table_forms.sql to the older form
 -- (supabase/local/older_tracker_form.sql). Not a migration: the CLI never reads
--- this folder. Run it by hand in ONE transaction, then mark the migration as
--- reverted in the history.
+-- this folder. Run it by hand (the file is one transaction), then mark the
+-- migration as reverted in the history.
 --
 -- It refuses, before any change, when going back would lose something written
 -- since: a device_id, a number the older types cannot hold, or two trackers of
 -- one account with the same title.
--- A database that was built fresh from the migrations does not need it: reset it.
+-- It is written for a database that started from that older form. A database
+-- that was built fresh from the migrations does not need it: reset it. Any
+-- other starting point: restore the copy taken before the migration.
+BEGIN;
+SELECT pg_catalog.set_config('lock_timeout', '10s', true);
+SELECT pg_catalog.set_config('extra_float_digits', '3', true);
+-- Nobody writes between the checks and the change.
+LOCK TABLE public.trackers, public.tracker_entries IN ACCESS EXCLUSIVE MODE;
 DO $$
 DECLARE
   problems text[] := '{}';
@@ -18,11 +25,13 @@ BEGIN
   IF n > 0 THEN problems := problems || format('tracker_entries with a device_id: %s', n); END IF;
   SELECT count(*) INTO n FROM public.trackers
    WHERE scale_min <> trunc(scale_min) OR scale_max <> trunc(scale_max)
-      OR abs(scale_min) > 2147483647 OR abs(scale_max) > 2147483647;
+      OR scale_min NOT BETWEEN -2147483648 AND 2147483647
+      OR scale_max NOT BETWEEN -2147483648 AND 2147483647;
   IF n > 0 THEN problems := problems || format('trackers with a scale that is no integer: %s', n); END IF;
   -- Range first: a value outside double precision would raise an error, not a count.
   SELECT count(*) INTO n FROM public.tracker_entries
-   WHERE CASE WHEN value_num IS NULL OR value_num = 0 THEN false
+   WHERE CASE WHEN value_num IS NULL OR value_num = 0
+                   OR value_num IN ('NaN', 'Infinity', '-Infinity') THEN false
               WHEN abs(value_num) > 1.7976931348623157e308 OR abs(value_num) < 5e-324 THEN true
               ELSE value_num::float8::text::numeric <> value_num END;
   IF n > 0 THEN problems := problems || format('tracker_entries with a value finer than double precision: %s', n); END IF;
@@ -68,8 +77,9 @@ DECLARE
 BEGIN
   FOR r IN SELECT * FROM view_rights_before_back LOOP
     EXECUTE format('GRANT %s ON public.v_tracker_daily_agg TO %s%s', r.privilege_type,
-                   CASE WHEN r.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(r.grantee::regrole::text) END,
+                   CASE WHEN r.grantee = 0 THEN 'PUBLIC' ELSE r.grantee::regrole::text END,
                    CASE WHEN r.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
   END LOOP;
 END $$;
 DROP TABLE view_rights_before_back;
+COMMIT;

@@ -23,6 +23,8 @@
 -- Waiting for the lock ends after 10 seconds instead of holding up every
 -- reader behind it; then run the file again.
 SELECT pg_catalog.set_config('lock_timeout', '10s', true);
+-- A double read as text keeps every digit only with this setting.
+SELECT pg_catalog.set_config('extra_float_digits', '3', true);
 
 -- ── 1. Refuse first ────────────────────────────────────────────────────────
 DO $$
@@ -34,8 +36,12 @@ BEGIN
   SELECT count(*) INTO n FROM public.trackers WHERE title IS NULL;
   IF n > 0 THEN problems := problems || format('trackers without title: %s', n); END IF;
   SELECT count(*) INTO n FROM public.trackers
-   WHERE value_type NOT IN ('number', 'boolean', 'text', 'scale');
+   WHERE value_type IS NULL OR value_type NOT IN ('number', 'boolean', 'text', 'scale');
   IF n > 0 THEN problems := problems || format('trackers with an unknown value_type: %s', n); END IF;
+  SELECT count(*) INTO n FROM public.trackers WHERE created_at IS NULL OR updated_at IS NULL;
+  IF n > 0 THEN problems := problems || format('trackers without a time: %s', n); END IF;
+  SELECT count(*) INTO n FROM public.tracker_entries WHERE created_at IS NULL OR updated_at IS NULL;
+  IF n > 0 THEN problems := problems || format('tracker_entries without a time: %s', n); END IF;
   SELECT count(*) INTO n FROM public.tracker_entries WHERE tracker_id IS NULL;
   IF n > 0 THEN problems := problems || format('tracker_entries without tracker_id: %s', n); END IF;
   FOREACH t IN ARRAY ARRAY['user_categories', 'user_entries'] LOOP
@@ -103,20 +109,14 @@ BEGIN
 END $$;
 
 -- ── 4. Defaults and NOT NULL ───────────────────────────────────────────────
--- Only rows without a value are touched, and only with the column's default.
+-- Only rows without a value are touched, and only with the default both forms
+-- give the column (0, false, an empty object). A missing type or time has no
+-- such default: step 1 refused it.
 UPDATE public.trackers SET
   sort_order = coalesce(sort_order, 0),
-  is_archived = coalesce(is_archived, false),
-  value_type = coalesce(value_type, 'number'),
-  created_at = coalesce(created_at, updated_at, now()),
-  updated_at = coalesce(updated_at, created_at, now())
- WHERE sort_order IS NULL OR is_archived IS NULL OR value_type IS NULL
-    OR created_at IS NULL OR updated_at IS NULL;
-UPDATE public.tracker_entries SET
-  meta = coalesce(meta, '{}'::jsonb),
-  created_at = coalesce(created_at, updated_at, now()),
-  updated_at = coalesce(updated_at, created_at, now())
- WHERE meta IS NULL OR created_at IS NULL OR updated_at IS NULL;
+  is_archived = coalesce(is_archived, false)
+ WHERE sort_order IS NULL OR is_archived IS NULL;
+UPDATE public.tracker_entries SET meta = '{}'::jsonb WHERE meta IS NULL;
 
 ALTER TABLE public.trackers
   ALTER COLUMN title SET NOT NULL,
@@ -198,7 +198,7 @@ DECLARE
 BEGIN
   FOR r IN SELECT * FROM view_rights_before_join LOOP
     EXECUTE format('GRANT %s ON public.v_tracker_daily_agg TO %s%s', r.privilege_type,
-                   CASE WHEN r.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(r.grantee::regrole::text) END,
+                   CASE WHEN r.grantee = 0 THEN 'PUBLIC' ELSE r.grantee::regrole::text END,
                    CASE WHEN r.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
   END LOOP;
 END $$;
