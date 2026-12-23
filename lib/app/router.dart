@@ -50,6 +50,7 @@ import 'package:lifeos/app/routes/education_routes.dart';
 import 'package:lifeos/app/routes/life_routes.dart';
 import 'package:lifeos/app/routes/nehir_routes.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/app/routes/settings_routes.dart';
 import 'package:lifeos/features/routines/routines_list_screen.dart';
 import 'package:lifeos/features/routines/routine_detail_screen.dart';
@@ -70,6 +71,8 @@ final router = buildAppRouter();
 GoRouter buildAppRouter({
   bool nehirEnabled = kNehirPrototype,
   bool cashflowForecastEnabled = kCashflowForecast,
+  bool mcpEnabled = McpConfig.enabled,
+  bool unlinkedScreens = kUnlinkedScreens,
   AuthLinkInbox? linkInbox,
 }) => GoRouter(
   initialLocation: nehirEnabled ? '/nehir' : '/home',
@@ -220,11 +223,11 @@ GoRouter buildAppRouter({
         GoRoute(path: '/journal', redirect: (_, _) => '/today'),
 
         // ── Imported route groups ──────────────────────────────
-        ...healthRoutes,
+        ...buildHealthRoutes(unlinkedScreens: unlinkedScreens),
         ...buildFinanceRoutes(cashflowForecastEnabled: cashflowForecastEnabled),
         ...educationRoutes,
         ...lifeRoutes,
-        ...settingsRoutes,
+        ...buildSettingsRoutes(mcpEnabled: mcpEnabled),
 
         // ── Today > Life Center ────────────────────────────────
         GoRoute(
@@ -246,7 +249,11 @@ GoRouter buildAppRouter({
         ),
 
         // ── Quick add & Search ─────────────────────────────────
-        GoRoute(path: '/quick-add', builder: (_, _) => const QuickAddScreen()),
+        if (unlinkedScreens)
+          GoRoute(
+            path: '/quick-add',
+            builder: (_, _) => const QuickAddScreen(),
+          ),
         GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
         GoRoute(
           path: '/recommend',

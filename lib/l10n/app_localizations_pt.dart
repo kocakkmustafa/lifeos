@@ -16468,6 +16468,41 @@ class AppLocalizationsPt extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Até $count solicitações de IA por dia.';
   }
+
+  @override
+  String get rk1Title => 'Seu código de recuperação';
+
+  @override
+  String get rk1Why =>
+      'Com este código, você pode abrir seus dados sincronizados em um celular novo, mesmo que não tenha mais o antigo.';
+
+  @override
+  String get rk1Keep =>
+      'Escreva o código em papel e guarde-o em um lugar separado do seu celular. Um gerenciador de senhas que você também consiga abrir sem este celular também serve.';
+
+  @override
+  String get rk1Avoid =>
+      'Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Ninguém da nossa equipe pedirá esse código a você.';
+
+  @override
+  String get rk1Lost =>
+      'Se você perder o código, mas seus dados ainda abrirem em um dos seus celulares, crie um novo código nele. Se também não tiver um celular assim, ninguém poderá abrir seus dados sincronizados, nem mesmo nós.';
+
+  @override
+  String get rk1Seen =>
+      'Se outra pessoa pode ter visto o código, crie um novo imediatamente e altere a senha da sua conta. O código antigo ainda pode funcionar por pelo menos uma semana, mas somente junto com o acesso à sua conta. Se alguém já copiou seus dados, não é possível reaver essa cópia.';
+
+  @override
+  String get rk1Confirm =>
+      'Digite o código mais uma vez para verificarmos se você o anotou corretamente. A sincronização só começa depois disso.';
+
+  @override
+  String get rk1Invalid =>
+      'Isso não parece um código de recuperação. Confira e tente novamente.';
+
+  @override
+  String get rk1Newer =>
+      'Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -32934,4 +32969,39 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String aiDailyLimitNote(int count) {
     return 'Até $count solicitações de IA por dia.';
   }
+
+  @override
+  String get rk1Title => 'Seu código de recuperação';
+
+  @override
+  String get rk1Why =>
+      'Com este código, você pode abrir seus dados sincronizados em um celular novo, mesmo que não tenha mais o antigo.';
+
+  @override
+  String get rk1Keep =>
+      'Escreva o código em papel e guarde-o em um lugar separado do seu celular. Um gerenciador de senhas que você também consiga abrir sem este celular também serve.';
+
+  @override
+  String get rk1Avoid =>
+      'Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Ninguém da nossa equipe pedirá esse código a você.';
+
+  @override
+  String get rk1Lost =>
+      'Se você perder o código, mas seus dados ainda abrirem em um dos seus celulares, crie um novo código nele. Se também não tiver um celular assim, ninguém poderá abrir seus dados sincronizados, nem mesmo nós.';
+
+  @override
+  String get rk1Seen =>
+      'Se outra pessoa pode ter visto o código, crie um novo imediatamente e altere a senha da sua conta. O código antigo ainda pode funcionar por pelo menos uma semana, mas somente junto com o acesso à sua conta. Se alguém já copiou seus dados, não é possível reaver essa cópia.';
+
+  @override
+  String get rk1Confirm =>
+      'Digite o código mais uma vez para verificarmos se você o anotou corretamente. A sincronização só começa depois disso.';
+
+  @override
+  String get rk1Invalid =>
+      'Isso não parece um código de recuperação. Confira e tente novamente.';
+
+  @override
+  String get rk1Newer =>
+      'Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente.';
 }

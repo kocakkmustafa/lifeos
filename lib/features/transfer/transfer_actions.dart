@@ -5,8 +5,10 @@ import 'package:file_selector/file_selector.dart' as selector;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'package:lifeos/core/crypto/human_code.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
+import 'package:lifeos/core/transfer/transfer_format.dart';
 import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/core/transfer/transfer_runtime.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
@@ -95,7 +97,15 @@ class RealTransferActions implements TransferActions {
   @override
   Future<TransferRestoreResult?> restore(File package, String codeText) async {
     final code = TransferCode.parse(codeText);
-    if (code == null) return null;
+    if (code == null) {
+      if (HumanCode.looksNewer(HumanCodeKind.transfer, codeText)) {
+        throw const TransferRestoreException(
+          TransferRestoreFailure.packageRejected,
+          packageFailure: TransferFailure.newerFormat,
+        );
+      }
+      return null;
+    }
     final service = await TransferRuntime.restoreService(
       afterReopen: onStorageReopened,
     );
