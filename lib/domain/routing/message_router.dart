@@ -253,12 +253,25 @@ final _too = RegExp(
 
 final _sentenceMark = RegExp(r'[.!?…;。！？؟\n]');
 
-/// A number with at most one word beside it ("300 lira", "\$600", "50").
+/// A number with at most a currency or unit word beside it ("300 lira",
+/// "\$600", "600 dollars"); "dinner \$30" names a thing and is a record.
 bool _bareAmount(String text) {
   if (!_digit.hasMatch(text)) return false;
-  final words = RegExp(r'[\p{L}\p{M}]+', unicode: true).allMatches(text).length;
-  return words <= 1;
+  final words = [
+    for (final m in RegExp(r'[\p{L}\p{M}]+', unicode: true).allMatches(text))
+      routeFold(m.group(0)!),
+  ];
+  return words.isEmpty ||
+      (words.length == 1 && _unitWord.hasMatch(words.single));
 }
+
+final _unitWord = RegExp(
+  r'^(?:lira|tl|try|kurus|bin|dollars?|usd|bucks|euros?|eur|pounds?|gbp|'
+  r'yen|won|rupees?|rs|reais|real|zl|zlotych|zloty|ribu|rb|rp|juta|riyal|'
+  r'ريال|درهم|جنيه|دولار|रुपये|रुपए|元|块|円|원|만원|ml|lt|litre|liter|saat|'
+  r'hours?|dk|min|minutes?)$',
+  unicode: true,
+);
 
 final _endsSentence = RegExp(r'[.!?…;。！？؟]\s*$');
 
@@ -351,20 +364,6 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     if (n == null || n.route == MessageRoute.record) continue;
     out[i] = RoutedPart(p.text, n.route, p.language);
   }
-  // A bare amount ("Yarın markete gideceğim, 300 lira", "need to buy tires,
-  // 600 dollars", "kahve almadım, 50 lira") is the amount of the plan or
-  // negation before it in the same sentence, never a record of its own.
-  for (var i = 1; i < out.length; i++) {
-    final p = out[i];
-    final before = out[i - 1].route;
-    if (p.route != MessageRoute.record ||
-        (before != MessageRoute.plan && before != MessageRoute.negation) ||
-        !sameSentence(i) ||
-        !_bareAmount(p.text)) {
-      continue;
-    }
-    out[i] = RoutedPart(p.text, before, p.language);
-  }
   // "corrige o almoço pra 35, não 53", "make it 250, not 280": a short "not
   // <number>" after a change is part of that change, not a negation.
   for (var i = 1; i < out.length; i++) {
@@ -396,6 +395,20 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
               : c.kind == CandidateKind.bill,
         );
     if (docs) out[i] = RoutedPart(p.text, MessageRoute.record, p.language);
+  }
+  // After the documents: an unpaid bill keeps its amount. A bare amount ("Yarın markete gideceğim, 300 lira", "need to buy tires,
+  // 600 dollars", "kahve almadım, 50 lira") is the amount of the plan or
+  // negation before it in the same sentence, never a record of its own.
+  for (var i = 1; i < out.length; i++) {
+    final p = out[i];
+    final before = out[i - 1].route;
+    if (p.route != MessageRoute.record ||
+        (before != MessageRoute.plan && before != MessageRoute.negation) ||
+        !sameSentence(i) ||
+        !_bareAmount(p.text)) {
+      continue;
+    }
+    out[i] = RoutedPart(p.text, before, p.language);
   }
   return RoutedMessage(t, out, msgLang);
 }
