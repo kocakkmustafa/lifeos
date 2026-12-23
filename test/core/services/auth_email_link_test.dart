@@ -221,6 +221,31 @@ void main() {
     expect(fixture.service.currentUser!.id, 'user-b');
   });
 
+  for (final link in [_signup, _recovery]) {
+    for (final opened in ['user-b', 'user-a']) {
+      test('${link.type}: agreement taken back, the link was for $opened: '
+          'nothing changes', () async {
+        fixture.verifyUserId = opened;
+        final before = fixture.client.auth.currentSession!.accessToken;
+        var agreed = true;
+        fixture.onVerify = () async => agreed = false;
+        final failure = await refusal(
+          fixture.service.openEmailLink(
+            link,
+            replacing: 'user-a',
+            stillAgreed: () => agreed,
+          ),
+        );
+        await pumpEventQueue();
+        expect(failure.kind, AuthFailureKind.recoveryExpired);
+        expect(fixture.client.auth.currentSession!.accessToken, before);
+        expect(fixture.service.isRecoverySession, isFalse);
+        expect(fixture.events, isEmpty);
+        expect(fixture.requests.last.url.path, '/auth/v1/logout');
+      });
+    }
+  }
+
   test('the agreed account signs in anew: that session stays', () async {
     fixture.onVerify = () async {
       await fixture.service.signOut();

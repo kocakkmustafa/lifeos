@@ -5931,8 +5931,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Contactez l’assistance pour un examen avant d’envoyer d’autres demandes d’IA. Vous pouvez toujours ajouter des données manuellement.",
-  "aiGatewayNotRetryable": "Le résultat précédent de ce texte est inconnu : il ne peut donc pas être envoyé à nouveau. Votre texte est conservé. Contactez l’assistance pour un examen ou ajoutez l’entrée manuellement.",
+  "aiGatewayReviewRequired": "Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Vous pourrez envoyer une nouvelle demande d’IA dans une dizaine de minutes. Vous pouvez toujours ajouter des données manuellement.",
+  "aiGatewayNotRetryable": "Le résultat précédent de ce texte est inconnu : il ne peut donc pas encore être envoyé à nouveau. Votre texte est conservé. Réessayez dans une dizaine de minutes ou ajoutez l’entrée manuellement.",
   "aiGatewayModelRefused": "L’IA n’a pas répondu à cette demande. Votre texte est conservé.",
   "aiGatewayModelOutputInvalid": "La réponse de l’IA n’a pas pu être utilisée. Votre texte est conservé ; vous pouvez réessayer plus tard.",
   "supportSummaryTitle": "Résumé pour l’assistance",

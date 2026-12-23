@@ -43,6 +43,7 @@ class _Auth extends Fake implements AuthService, EmailLinkAuthService {
   Future<AuthUser> openEmailLink(
     AuthLink link, {
     required String? replacing,
+    bool Function()? stillAgreed,
   }) async {
     opened.add((link.tokenHash, replacing));
     var answer = answers.removeAt(0);

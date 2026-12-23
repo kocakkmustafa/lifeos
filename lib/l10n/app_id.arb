@@ -5931,8 +5931,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.",
-  "aiGatewayNotRetryable": "Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.",
+  "aiGatewayReviewRequired": "Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Anda dapat mengirim permintaan AI baru dalam sekitar sepuluh menit. Anda tetap dapat menambahkan catatan secara manual.",
+  "aiGatewayNotRetryable": "Hasil sebelumnya untuk teks ini tidak diketahui, sehingga belum dapat dikirim lagi. Teks Anda dipertahankan. Coba lagi dalam sekitar sepuluh menit atau tambahkan catatan secara manual.",
   "aiGatewayModelRefused": "AI tidak menjawab permintaan ini. Teks Anda dipertahankan.",
   "aiGatewayModelOutputInvalid": "Jawaban AI tidak dapat digunakan. Teks Anda dipertahankan; Anda dapat mencoba lagi nanti.",
   "supportSummaryTitle": "Ringkasan dukungan",

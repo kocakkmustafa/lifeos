@@ -239,8 +239,9 @@ class AiGatewayClient {
     try {
       return _validPolicy(await _http('GET', owner));
     } on AiGatewayException catch (e) {
-      // Configured, but this account needs a support review first; the
-      // entry stays visible so the user sees that message, not silence.
+      // Configured, but the last result of this account is still unknown (the
+      // server ends that after ten minutes); the entry stays visible so the
+      // user sees that message, not silence.
       return e.code == 'review_required';
     }
   }

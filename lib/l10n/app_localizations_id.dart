@@ -13546,11 +13546,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.';
+      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Anda dapat mengirim permintaan AI baru dalam sekitar sepuluh menit. Anda tetap dapat menambahkan catatan secara manual.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.';
+      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga belum dapat dikirim lagi. Teks Anda dipertahankan. Coba lagi dalam sekitar sepuluh menit atau tambahkan catatan secara manual.';
 
   @override
   String get aiGatewayModelRefused =>

@@ -227,7 +227,14 @@ abstract interface class EmailLinkAuthService {
   /// nobody is signed in); if another account is current by then, nothing is
   /// sent. Every failure is an [AuthFailure]: SDK errors never leave this call.
   /// A link the server refuses is [AuthFailureKind.recoveryExpired].
-  Future<AuthUser> openEmailLink(AuthLink link, {required String? replacing});
+  ///
+  /// [stillAgreed] is asked when the answer arrives: once the user took the
+  /// agreement back, the session of the link is not taken over.
+  Future<AuthUser> openEmailLink(
+    AuthLink link, {
+    required String? replacing,
+    bool Function()? stillAgreed,
+  });
 }
 
 final class AuthSignOutReceipt {
@@ -535,6 +542,7 @@ class SupabaseAuthService
   Future<AuthUser> openEmailLink(
     AuthLink link, {
     required String? replacing,
+    bool Function()? stillAgreed,
   }) async {
     if (BackupLifecycle.isWiping) {
       throw const AuthFailure(AuthFailureKind.unavailable);
@@ -566,6 +574,7 @@ class SupabaseAuthService
       final present = _client.auth.currentSession;
       if (opened == null ||
           erased() ||
+          stillAgreed?.call() == false ||
           // Somebody signed in while the server answered: that session stays,
           // also when it is the agreed account signing in anew. A renewed token
           // of the agreed session is still that session.

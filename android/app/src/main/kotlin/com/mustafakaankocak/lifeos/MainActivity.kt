@@ -39,9 +39,11 @@ class MainActivity : FlutterFragmentActivity() {
     // L2-118: e-posta bağlantısı tek kullanımlıktır. Sistem etkinliği yeniden
     // kurarken ya da son uygulamalardan açarken eski intent'i yeniden verir;
     // bağlantı ikinci kez açılıp yanıltıcı "süresi dolmuş" iletisi göstermesin.
+    // İkisi de aynı bağlantıdır: https adresi ve sayfa düğmesinin şeması.
     private fun dropReplayedLink(savedInstanceState: Bundle?) {
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
-        if ((savedInstanceState != null || fromHistory) && intent.data?.scheme == "https") {
+        val isMailLink = intent.data?.scheme in setOf("https", "io.supabase.lifeos")
+        if ((savedInstanceState != null || fromHistory) && isMailLink) {
             intent.data = null
         }
     }

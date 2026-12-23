@@ -24010,13 +24010,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiGatewayReviewRequired.
   ///
   /// In en, this message translates to:
-  /// **'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.'**
+  /// **'The previous AI result is unknown. Your text is kept. You can send a new AI request in about ten minutes. You can still add records manually.'**
   String get aiGatewayReviewRequired;
 
   /// No description provided for @aiGatewayNotRetryable.
   ///
   /// In en, this message translates to:
-  /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
+  /// **'The previous result for this text is unknown, so it cannot be sent again yet. Your text is kept. Try again in about ten minutes or add the record manually.'**
   String get aiGatewayNotRetryable;
 
   /// No description provided for @aiGatewayModelRefused.
