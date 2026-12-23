@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "예산: {category} · 월 {amount}",
   "storyBudgetLimitOnly": "한도만 저장됩니다. 지출은 내 거래 내역에서 계산됩니다.",
   "storyBudgetMonthOnly": "예산은 월 단위로 저장됩니다. 월 금액을 입력하세요. 대신 환산하지 않습니다.",
-  "storyBudgetExists": "{category}에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다."
+  "storyBudgetExists": "{category}에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다.",
+  "storyFinanceGoalTitle": "저축 목표: {name} · {amount}",
+  "storyFinanceGoalApart": "인생 목표가 아니라 돈 목표에 저장됩니다.",
+  "storyFinanceGoalCurrencyKept": "이 목표는 {currency}(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.",
+  "storyFinanceGoalExists": "{name}에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다."
 }

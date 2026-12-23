@@ -6755,5 +6755,9 @@
   "storyBudgetTitle": "Bütçe: {category} · ayda {amount}",
   "storyBudgetLimitOnly": "Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.",
   "storyBudgetMonthOnly": "Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.",
-  "storyBudgetExists": "{category} için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz."
+  "storyBudgetExists": "{category} için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.",
+  "storyFinanceGoalTitle": "Birikim hedefi: {name} · {amount}",
+  "storyFinanceGoalApart": "Yaşam hedeflerine değil, para hedeflerine kaydedilir.",
+  "storyFinanceGoalCurrencyKept": "Bu hedef {currency} olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.",
+  "storyFinanceGoalExists": "{name} için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz."
 }

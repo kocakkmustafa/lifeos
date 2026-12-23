@@ -16650,4 +16650,23 @@ class AppLocalizationsPl extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category ma już budżet. Zastąp go lub zachowaj; drugi nie zostanie utworzony.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Cel oszczędnościowy: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Zapisywany w celach finansowych, nie w celach życiowych.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Ten cel jest prowadzony w $currency. Zmiana w innej walucie nie jest wprowadzana, nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ma już cel oszczędnościowy. Zastąp go albo zachowaj; drugi nie zostanie utworzony.';
+  }
 }

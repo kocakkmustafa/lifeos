@@ -16091,4 +16091,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '저축 목표: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '인생 목표가 아니라 돈 목표에 저장됩니다.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '이 목표는 $currency(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
 }

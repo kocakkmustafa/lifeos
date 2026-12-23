@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "Anggaran: {category} · {amount} per bulan",
   "storyBudgetLimitOnly": "Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.",
   "storyBudgetMonthOnly": "Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.",
-  "storyBudgetExists": "{category} sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat."
+  "storyBudgetExists": "{category} sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.",
+  "storyFinanceGoalTitle": "Target tabungan: {name} · {amount}",
+  "storyFinanceGoalApart": "Disimpan di target uangmu, bukan di target hidupmu.",
+  "storyFinanceGoalCurrencyKept": "Target ini disimpan dalam {currency}. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.",
+  "storyFinanceGoalExists": "{name} sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat."
 }

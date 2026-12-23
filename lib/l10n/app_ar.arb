@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "الميزانية: {category} · {amount} شهريًا",
   "storyBudgetLimitOnly": "يُحفظ الحد فقط؛ ويُحسب إنفاقك من معاملاتك.",
   "storyBudgetMonthOnly": "تُحفظ الميزانيات شهريًا. اكتب المبلغ الشهري؛ لا يُحوَّل شيء نيابةً عنك.",
-  "storyBudgetExists": "لـ{category} ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية."
+  "storyBudgetExists": "لـ{category} ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية.",
+  "storyFinanceGoalTitle": "هدف الادخار: {name} · {amount}",
+  "storyFinanceGoalApart": "يُحفظ في أهدافك المالية، لا في أهداف حياتك.",
+  "storyFinanceGoalCurrencyKept": "يُحتفظ بهذا الهدف بعملة {currency}. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.",
+  "storyFinanceGoalExists": "لدى {name} هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ."
 }

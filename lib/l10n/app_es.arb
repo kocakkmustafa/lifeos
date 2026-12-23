@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "Presupuesto: {category} · {amount} al mes",
   "storyBudgetLimitOnly": "Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.",
   "storyBudgetMonthOnly": "Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.",
-  "storyBudgetExists": "{category} ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo."
+  "storyBudgetExists": "{category} ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.",
+  "storyFinanceGoalTitle": "Meta de ahorro: {name} · {amount}",
+  "storyFinanceGoalApart": "Se guarda en tus metas de dinero, no en tus metas de vida.",
+  "storyFinanceGoalCurrencyKept": "Esta meta se lleva en {currency}. Un cambio en otra moneda no se hace y no se convierte nada.",
+  "storyFinanceGoalExists": "{name} ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda."
 }

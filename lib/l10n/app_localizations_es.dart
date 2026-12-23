@@ -16652,6 +16652,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de ahorro: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Se guarda en tus metas de dinero, no en tus metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33301,5 +33320,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String storyBudgetExists(String category) {
     return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de ahorro: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Se guarda en tus metas de dinero, no en tus metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
   }
 }

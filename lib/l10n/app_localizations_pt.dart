@@ -16630,6 +16630,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category já tem um orçamento. Substitua ou mantenha; um segundo não é criado.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de economia: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Salvo nas suas metas de dinheiro, não nas suas metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta é mantida em $currency. Uma mudança em outra moeda não é feita e nada é convertido.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33257,5 +33276,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String storyBudgetExists(String category) {
     return '$category já tem um orçamento. Substitua ou mantenha; um segundo não é criado.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de economia: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Salvo nas suas metas de dinheiro, não nas suas metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta é mantida em $currency. Uma mudança em outra moeda não é feita e nada é convertido.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada.';
   }
 }

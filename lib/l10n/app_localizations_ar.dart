@@ -16536,4 +16536,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String storyBudgetExists(String category) {
     return 'لـ$category ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'هدف الادخار: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'يُحفظ في أهدافك المالية، لا في أهداف حياتك.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'يُحتفظ بهذا الهدف بعملة $currency. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return 'لدى $name هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ.';
+  }
 }

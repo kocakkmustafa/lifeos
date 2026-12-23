@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "बजट: {category} · {amount} प्रति माह",
   "storyBudgetLimitOnly": "केवल सीमा सहेजी जाती है; आपका खर्च आपके लेन-देन से गिना जाता है।",
   "storyBudgetMonthOnly": "बजट महीने के हिसाब से रखे जाते हैं। मासिक राशि लिखें; आपके लिए कुछ बदला नहीं जाता।",
-  "storyBudgetExists": "{category} का बजट पहले से है। उसे बदलें या रखें; दूसरा नहीं बनाया जाता।"
+  "storyBudgetExists": "{category} का बजट पहले से है। उसे बदलें या रखें; दूसरा नहीं बनाया जाता।",
+  "storyFinanceGoalTitle": "बचत लक्ष्य: {name} · {amount}",
+  "storyFinanceGoalApart": "यह आपके पैसों के लक्ष्यों में सहेजा जाता है, जीवन के लक्ष्यों में नहीं।",
+  "storyFinanceGoalCurrencyKept": "यह लक्ष्य {currency} में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।",
+  "storyFinanceGoalExists": "{name} के लिए पहले से एक बचत लक्ष्य है। इसे बदलें या रखें; दूसरा नहीं बनाया जाता।"
 }

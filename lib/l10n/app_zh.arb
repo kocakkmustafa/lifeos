@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "预算：{category} · 每月 {amount}",
   "storyBudgetLimitOnly": "只保存上限；你的支出按你的收支记录计算。",
   "storyBudgetMonthOnly": "预算按月保存。请填写每月金额；不会替你换算。",
-  "storyBudgetExists": "{category}已有预算。请替换或保留；不会再建第二个。"
+  "storyBudgetExists": "{category}已有预算。请替换或保留；不会再建第二个。",
+  "storyFinanceGoalTitle": "储蓄目标：{name} · {amount}",
+  "storyFinanceGoalApart": "保存到你的理财目标，而不是人生目标。",
+  "storyFinanceGoalCurrencyKept": "此目标以 {currency} 记录。不会用其他货币修改，也不会换算。",
+  "storyFinanceGoalExists": "{name} 已有储蓄目标。替换或保留它；不会再建第二个。"
 }

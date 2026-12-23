@@ -16655,4 +16655,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category hat schon ein Budget. Ersetze es oder behalte es; ein zweites wird nicht angelegt.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Sparziel: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Wird bei deinen Geldzielen gespeichert, nicht bei deinen Lebenszielen.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Dieses Ziel wird in $currency geführt. Eine Änderung in einer anderen Währung wird nicht gemacht, nichts wird umgerechnet.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return 'Für $name gibt es schon ein Sparziel. Ersetze es oder behalte es; ein zweites wird nicht angelegt.';
+  }
 }

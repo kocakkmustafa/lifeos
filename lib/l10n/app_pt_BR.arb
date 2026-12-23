@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "Orçamento: {category} · {amount} por mês",
   "storyBudgetLimitOnly": "Só o limite é salvo; seus gastos são contados a partir das suas movimentações.",
   "storyBudgetMonthOnly": "Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.",
-  "storyBudgetExists": "{category} já tem um orçamento. Substitua ou mantenha; um segundo não é criado."
+  "storyBudgetExists": "{category} já tem um orçamento. Substitua ou mantenha; um segundo não é criado.",
+  "storyFinanceGoalTitle": "Meta de economia: {name} · {amount}",
+  "storyFinanceGoalApart": "Salvo nas suas metas de dinheiro, não nas suas metas de vida.",
+  "storyFinanceGoalCurrencyKept": "Esta meta é mantida em {currency}. Uma mudança em outra moeda não é feita e nada é convertido.",
+  "storyFinanceGoalExists": "{name} já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada."
 }

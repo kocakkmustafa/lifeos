@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "Budget : {category} · {amount} par mois",
   "storyBudgetLimitOnly": "Seule la limite est enregistrée ; tes dépenses sont comptées à partir de tes mouvements.",
   "storyBudgetMonthOnly": "Les budgets sont mensuels. Indique le montant du mois ; rien n'est converti à ta place.",
-  "storyBudgetExists": "{category} a déjà un budget. Remplace-le ou garde-le ; un second n'est pas créé."
+  "storyBudgetExists": "{category} a déjà un budget. Remplace-le ou garde-le ; un second n'est pas créé.",
+  "storyFinanceGoalTitle": "Objectif d'épargne : {name} · {amount}",
+  "storyFinanceGoalApart": "Enregistré dans tes objectifs financiers, pas dans tes objectifs de vie.",
+  "storyFinanceGoalCurrencyKept": "Cet objectif est tenu en {currency}. Une modification dans une autre devise n'est pas faite, rien n'est converti.",
+  "storyFinanceGoalExists": "{name} a déjà un objectif d'épargne. Remplace-le ou garde-le ; un second n'est pas créé."
 }

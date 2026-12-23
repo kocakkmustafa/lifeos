@@ -15850,6 +15850,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category已有预算。请替换或保留；不会再建第二个。';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '储蓄目标：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '保存到你的理财目标，而不是人生目标。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '此目标以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31697,5 +31715,23 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String storyBudgetExists(String category) {
     return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '储蓄目标：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '保存到你的理财目标，而不是人生目标。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '此目标以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
   }
 }

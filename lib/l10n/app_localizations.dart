@@ -28946,6 +28946,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{category} already has a budget. Replace it or keep it; a second one is not made.'**
   String storyBudgetExists(String category);
+
+  /// L2-072: confirm strip item of a savings goal from chat: the goal's name and its target (amount with currency, already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal: {name} · {amount}'**
+  String storyFinanceGoalTitle(String name, String amount);
+
+  /// L2-072: the goal is saved among the money goals only, never among the person's life goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your money goals, not to your life goals.'**
+  String get storyFinanceGoalApart;
+
+  /// L2-072: the saved goal is kept in its own currency; a change told in another currency is not made and nothing is converted.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is kept in {currency}. A change in another currency is not made, and nothing is converted.'**
+  String storyFinanceGoalCurrencyKept(String currency);
+
+  /// L2-072: a goal of this name already exists; the person replaces its target or keeps it. A second goal of the same name is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has a savings goal. Replace it or keep it; a second one is not made.'**
+  String storyFinanceGoalExists(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -8527,5 +8527,13 @@
   "storyBudgetMonthOnly": "Budgets are kept per month. Give the monthly amount; nothing is converted for you.",
   "@storyBudgetMonthOnly": {"description": "L2-071: the sentence named another period (day, week, year); budgets are kept per month, the amount is not converted, so the item cannot be saved as it is."},
   "storyBudgetExists": "{category} already has a budget. Replace it or keep it; a second one is not made.",
-  "@storyBudgetExists": {"description": "L2-071: the category already has a budget; the person replaces it or keeps it. A second budget for the same category is not made.", "placeholders": {"category": {"type": "String"}}}
+  "@storyBudgetExists": {"description": "L2-071: the category already has a budget; the person replaces it or keeps it. A second budget for the same category is not made.", "placeholders": {"category": {"type": "String"}}},
+  "storyFinanceGoalTitle": "Savings goal: {name} · {amount}",
+  "@storyFinanceGoalTitle": {"description": "L2-072: confirm strip item of a savings goal from chat: the goal's name and its target (amount with currency, already formatted).", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
+  "storyFinanceGoalApart": "Saved to your money goals, not to your life goals.",
+  "@storyFinanceGoalApart": {"description": "L2-072: the goal is saved among the money goals only, never among the person's life goals."},
+  "storyFinanceGoalCurrencyKept": "This goal is kept in {currency}. A change in another currency is not made, and nothing is converted.",
+  "@storyFinanceGoalCurrencyKept": {"description": "L2-072: the saved goal is kept in its own currency; a change told in another currency is not made and nothing is converted.", "placeholders": {"currency": {"type": "String"}}},
+  "storyFinanceGoalExists": "{name} already has a savings goal. Replace it or keep it; a second one is not made.",
+  "@storyFinanceGoalExists": {"description": "L2-072: a goal of this name already exists; the person replaces its target or keeps it. A second goal of the same name is not made.", "placeholders": {"name": {"type": "String"}}}
 }

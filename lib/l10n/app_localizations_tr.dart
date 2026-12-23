@@ -16447,4 +16447,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Birikim hedefi: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Yaşam hedeflerine değil, para hedeflerine kaydedilir.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Bu hedef $currency olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
 }

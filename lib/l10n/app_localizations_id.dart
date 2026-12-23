@@ -16570,4 +16570,23 @@ class AppLocalizationsId extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Target tabungan: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Disimpan di target uangmu, bukan di target hidupmu.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Target ini disimpan dalam $currency. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat.';
+  }
 }

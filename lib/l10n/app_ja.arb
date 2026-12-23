@@ -6887,5 +6887,9 @@
   "storyBudgetTitle": "予算：{category} · 月{amount}",
   "storyBudgetLimitOnly": "保存されるのは上限だけです。支出はあなたの記録から数えます。",
   "storyBudgetMonthOnly": "予算は月ごとです。月の金額を入力してください。自動で換算はしません。",
-  "storyBudgetExists": "{category}にはすでに予算があります。置き換えるか、そのままにしてください。2つ目は作りません。"
+  "storyBudgetExists": "{category}にはすでに予算があります。置き換えるか、そのままにしてください。2つ目は作りません。",
+  "storyFinanceGoalTitle": "貯金目標：{name} · {amount}",
+  "storyFinanceGoalApart": "人生の目標ではなく、お金の目標に保存されます。",
+  "storyFinanceGoalCurrencyKept": "この目標は{currency}で管理されています。別の通貨での変更は行われず、換算もされません。",
+  "storyFinanceGoalExists": "{name}にはすでに貯金目標があります。置き換えるか、そのままにしてください。2つ目は作られません。"
 }

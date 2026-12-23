@@ -16549,4 +16549,23 @@ class AppLocalizationsHi extends AppLocalizations {
   String storyBudgetExists(String category) {
     return '$category का बजट पहले से है। उसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
   }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'बचत लक्ष्य: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'यह आपके पैसों के लक्ष्यों में सहेजा जाता है, जीवन के लक्ष्यों में नहीं।';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'यह लक्ष्य $currency में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name के लिए पहले से एक बचत लक्ष्य है। इसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
 }
