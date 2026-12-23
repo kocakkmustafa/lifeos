@@ -355,9 +355,10 @@ final fatsTargetProvider = StateProvider<double>((ref) => 75);
 /// (DEFTER L-019: iki yüzey farklı sayı söylüyordu ve değer hiçbir ekrandan
 /// değiştirilemiyordu). Yazım için `setHydrationGoalMl` kullanın —
 /// yalnız state'i set etmek kalıcılığı ATLAR.
-final hydrationGoalMlProvider = StateProvider<double>(
-  (ref) => HiveService.readHydrationGoalMl().toDouble(),
-);
+final hydrationGoalMlProvider = StateProvider<double>((ref) {
+  ref.watch(ownedRecordsProvider);
+  return HiveService.readHydrationGoalMl().toDouble();
+});
 
 /// Hedefi hem ekranda hem diskte günceller.
 Future<void> setHydrationGoalMl(WidgetRef ref, int ml) async {

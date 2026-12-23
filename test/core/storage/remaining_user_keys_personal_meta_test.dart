@@ -82,7 +82,7 @@ void main() {
     expect(HiveService.readDebugPremiumOverride(), isTrue);
     expect(NotificationService.hydrationInterval, 45);
     final box = Hive.box<dynamic>(PersonalMetaBox.boxName);
-    expect(box.get('hydrationGoalMl'), 3333);
+    expect(box.get('guest::hydrationGoalMl'), 3333);
     expect((box.get('reviewActiveDays') as List).length, 1);
   });
 
