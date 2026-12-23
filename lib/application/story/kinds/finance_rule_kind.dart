@@ -375,7 +375,7 @@ Future<List<FinanceRule>> ownerRulesOf(
   String ownerRef,
 ) async => [
   for (final r in await store.all())
-    if (r[financeRuleOwnerKey] == ownerRef) FinanceRule.fromMap(r),
+    if (FinanceOwnerEnvelope.owns(r, ownerRef)) FinanceRule.fromMap(r),
 ];
 
 // ── Store and writer ─────────────────────────────────────────────────────
@@ -507,11 +507,17 @@ class FinanceRuleKind implements StoryKind, KindPrepare {
   Future<Proposal> prepare(Proposal p, String ownerRef) async {
     final rows = this.rows;
     if (p is! FinanceRuleProposal || rows == null) return p;
-    return previewFinanceRule(
-      p,
-      await rows.of(ownerRef),
-      await ownerRulesOf(store, ownerRef),
-    );
+    try {
+      return previewFinanceRule(
+        p,
+        await rows.of(ownerRef),
+        await ownerRulesOf(store, ownerRef),
+      );
+    } on Object {
+      // A row that cannot be read leaves the item without a preview: asked,
+      // never chosen on a partial look.
+      return p;
+    }
   }
 
   @override

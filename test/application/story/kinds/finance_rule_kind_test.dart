@@ -710,6 +710,29 @@ void main() {
       },
     );
 
+    test('an unreadable rule row leaves the item asked, never a partial '
+        'preview', () async {
+      await store.put('r-bad', {
+        'value': 'Migros',
+        financeRuleOwnerKey: ownerA,
+      });
+      final c = commitOf(kind);
+      final ready = await c.prepare(
+        itemOf(kind, "Migros'u hep market kategorisine koy"),
+        writtenAt,
+      );
+      expect(waitsForPreview(ready), isTrue);
+    });
+
+    test('a rule row without an owner stamp is not the owner\'s', () async {
+      await store.put('r-old', _rule('r-old', 'Migros', 'ev').toMap());
+      final ready = await commitOf(kind).prepare(
+        itemOf(kind, "Migros'u hep market kategorisine koy"),
+        writtenAt,
+      );
+      expect(ready.problems, isEmpty);
+    });
+
     test('another account signed in: nothing is read', () async {
       final c = commitOf(kind);
       final item = itemOf(kind, "Migros'u hep market kategorisine koy");
