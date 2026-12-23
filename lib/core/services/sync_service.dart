@@ -1274,10 +1274,9 @@ class SyncService {
       lifetime.client,
       checkCurrent: lifetime.checkCurrent,
     );
-    // LIFE-217 / L2-123: kök anahtar yalnız SyncRootGate'ten gelir. Sunucu bu
-    // hesabın kökünü, şifreli kaydını ya da sarmalını biliyorsa ve cihazda o
-    // anahtar yoksa yeni kök üretilmez: `SyncRootNeedsPairing` fırlar, hiçbir
-    // şey yazılmaz. Yeni kök yalnız sunucu tek adımda kabul ettiğinde doğar.
+    // LIFE-217 / L2-123: kök anahtar yalnız SyncRootGate'ten gelir. Sunucu
+    // hesabın kökünü, kaydını ya da sarmalını bilip cihazda o anahtar yoksa
+    // `SyncRootNeedsPairing`: hiçbir şey yazılmaz, yeni kök üretilmez.
     final key = await SyncRootGate(
       server: SupabaseSyncRootServer(
         lifetime.client,
