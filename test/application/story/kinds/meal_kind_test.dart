@@ -156,6 +156,9 @@ void main() {
       expect(w, hasLength(1), reason: 'the workout stays its own');
       expect(only('2 litre su ve tost yedim').foodsValue, 'tost yedim');
       expect(only('işe gittim ve tost yedim').foodsValue, 'tost yedim');
+      final plan = only('yarın spor salonu, bugün tost yedim');
+      expect(plan.foodsValue, isNot(contains('yarın')));
+      expect(plan.dayValue, today);
     });
   });
 
@@ -359,8 +362,11 @@ void main() {
         'Adım 8000\nSu 2 litre',
       ]) {
         expect(
-          items(t, id: 'pic', origin: StoryOrigin.picture)
-              .where((i) => i.proposal is MealProposal),
+          items(
+            t,
+            id: 'pic',
+            origin: StoryOrigin.picture,
+          ).where((i) => i.proposal is MealProposal),
           isEmpty,
           reason: t,
         );

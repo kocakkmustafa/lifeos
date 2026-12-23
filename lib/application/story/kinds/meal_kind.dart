@@ -492,7 +492,13 @@ class MealKind implements StoryKind, KindDuplicates {
     caseSensitive: false,
   );
 
+  /// Day words start another doing or a plan ("yarın spor salonu").
+  static final _dayWords = _words(
+    'yarın|yarin|bugün|bugun|dün|dun|tomorrow|today|yesterday|tonight',
+  );
+
   static bool _foodLike(String s) =>
+      !_dayWords.hasMatch(s) &&
       !_verb.hasMatch(s) &&
       !_otherKinds.hasMatch(s) &&
       !_money.hasMatch(s) &&
@@ -509,6 +515,7 @@ class MealKind implements StoryKind, KindDuplicates {
       final p = ctx.parts[j];
       final end = p.start + p.part.text.length;
       if (p.start < 0 ||
+          p.route != MessageRoute.record ||
           end > edge ||
           !_joint.hasMatch(ctx.input.text.substring(end, edge)) ||
           !_foodLike(p.part.text)) {
