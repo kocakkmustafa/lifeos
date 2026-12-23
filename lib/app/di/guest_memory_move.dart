@@ -31,6 +31,7 @@ import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/guest_pending_erase.dart';
+import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// What the question (or the card in Settings) is about.
@@ -218,7 +219,9 @@ class GuestMemoryMove {
         final resumed = _facts.guestMemoryState(scope)?.job?.isMoving ?? false;
         final job = await _facts.beginGuestMove(
           scope,
-          cells: plan.cells.keys.toSet(),
+          cells: plan.cells.map(
+            (id, cell) => MapEntry(id, brainCellVersion(cell)),
+          ),
         );
         if (job == null) return GuestMemoryMoveResult.notStarted;
         begun = true;
@@ -283,11 +286,7 @@ class GuestMemoryMove {
               from: _guest,
               to: _owner(job.scope),
               pendingErase: erase,
-              eligible: resumed
-                  ? (cell) =>
-                        !cell.recordedAt.isAfter(job.at) &&
-                        (job.cells?.contains(cell.id) ?? true)
-                  : null,
+              eligible: resumed ? (cell) => _wasAnswered(job, cell) : null,
             );
       }
       await _facts.finishGuestMove(job.scope);
@@ -301,6 +300,14 @@ class GuestMemoryMove {
       debugPrint('Guest memory: old rule stays (${e.runtimeType})');
     }
     return true;
+  }
+
+  /// What the guest writes after the yes stays with the guest, also when it
+  /// replaces a cell the answer was about.
+  static bool _wasAnswered(GuestMemoryJob job, Cell cell) {
+    if (cell.recordedAt.isAfter(job.at)) return false;
+    final cells = job.cells;
+    return cells == null || cells[cell.id] == brainCellVersion(cell);
   }
 
   Future<void> _releaseLegacyRule(String scope) async {

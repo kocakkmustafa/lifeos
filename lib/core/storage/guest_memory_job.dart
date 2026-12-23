@@ -37,10 +37,11 @@ final class GuestMemoryJob {
   /// after this moment alone: they were not part of the question.
   final DateTime at;
 
-  /// Stored ids of the brain cells the answer was about, until the brain part
-  /// is done. [at] alone does not tell: a day report is dated to its day, not
-  /// to the moment it was written. Null: not noted.
-  final Set<String>? cells;
+  /// The brain cells the answer was about, stored id -> version, until the
+  /// brain part is done. [at] alone does not tell: a day report is dated to its
+  /// day, not to the moment it was written, and written again it keeps its id.
+  /// Null: not noted.
+  final Map<String, String>? cells;
   final bool brainDone;
   final bool factsDone;
 
@@ -83,7 +84,7 @@ final class GuestMemoryJob {
       'v': _version,
       'answer': answer.name,
       'at': at.millisecondsSinceEpoch,
-      'cells': ?cells?.toList(),
+      'cells': ?cells,
       'brain': brainDone,
       'facts': factsDone,
       'rejectionMarker': true,
@@ -101,7 +102,7 @@ final class GuestMemoryJob {
       scope: scope,
       answer: answer,
       at: DateTime.fromMillisecondsSinceEpoch(at),
-      cells: cells is List ? cells.whereType<String>().toSet() : null,
+      cells: cells is Map ? cells.map((k, v) => MapEntry('$k', '$v')) : null,
       brainDone: raw['brain'] == true,
       factsDone: raw['facts'] == true,
     );

@@ -445,6 +445,74 @@ void main() {
     expect(GuestMemoryJob.read(box.real, 'a')!.cells, isNull);
   });
 
+  group('a day report the answer was about', () {
+    const report = 'zr:2026-12-01:sleep';
+    const old = {'value': 6, 'note': 'short night'};
+
+    /// The yes is stored, nothing has moved; the app starts as a guest.
+    Future<void> cutAfterYes() async {
+      await seedGuest();
+      final brain = container.read(brainStoreProvider).session.repository;
+      await brain.upsertCell(_cell(report, data: old));
+      expect((await signIn('a'))!.cells, 3);
+      box
+        ..steps = 0
+        ..dieAt = 1;
+      expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+      await restart();
+      ScopeService.setCurrentUserId(null);
+    }
+
+    Future<void> write(Map<String, Object?> data) => container
+        .read(brainStoreProvider)
+        .session
+        .repository
+        .upsertCell(_cell(report, data: data)); // same id, same dates
+
+    Future<Object?> valueFor(String? user) async {
+      ScopeService.setCurrentUserId(user);
+      final repo = container.read(brainStoreProvider).session.repository;
+      return (await repo.cellById(report))?.data['value'];
+    }
+
+    test('stays with the guest when it was written again after the yes; the '
+        'account can still take it with a new yes', () async {
+      await cutAfterYes();
+      await write(const {'value': 8, 'note': 'slept in'});
+      ScopeService.setCurrentUserId('b');
+      await move().resume();
+      expect(await cellsOf('a'), guestCells);
+      expect(await cellsOf(null), {report});
+      expect(await valueFor(null), 8);
+      expect(factsOf('a'), guestFacts);
+
+      final offer = (await signIn('a'))!;
+      expect((offer.cells, offer.answered, offer.unfinished), (1, true, false));
+      expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+      expect(await valueFor('a'), 8);
+      expect(await cellsOf(null), isEmpty);
+    });
+
+    test('stays also when the account itself repeats the yes', () async {
+      await cutAfterYes();
+      await write(const {'value': 8});
+      await signIn('a');
+      expect(await move().accept('a'), GuestMemoryMoveResult.moved);
+      expect(await cellsOf('a'), guestCells);
+      expect(await valueFor(null), 8);
+    });
+
+    test('moves when nobody touched it, or it was saved unchanged', () async {
+      await cutAfterYes();
+      await write({'note': old['note'], 'value': 6.0});
+      ScopeService.setCurrentUserId('b');
+      await move().resume();
+      expect(await cellsOf('a'), {...guestCells, report});
+      expect(await valueFor('a'), 6);
+      expect(await cellsOf(null), isEmpty);
+    });
+  });
+
   test('in the guest area an interrupted move waits: the guest may be '
       'writing or erasing the same cells', () async {
     await seedGuest();
@@ -681,6 +749,22 @@ void main() {
       expect(cells.single.data['value'], 200);
       expect(await cellsOf(null), isEmpty);
       expect(CaptureEraseIntents.hasPending('guest'), isTrue);
+    });
+
+    test('does not hold back a corrected cell when the move was cut', () async {
+      await seedErase();
+      await signIn('a');
+      box
+        ..steps = 0
+        ..dieAt = 1;
+      expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+      await restart();
+      ScopeService.setCurrentUserId('b');
+      await move().resume();
+      expect(await cellsOf('a'), {'water:$today'});
+      final cells = await DriftBrainRepository(db).queryCells();
+      expect(cells.single.data['value'], 200);
+      expect(await cellsOf(null), isEmpty);
     });
 
     test('that cannot be read stops everything', () async {
