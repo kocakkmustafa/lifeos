@@ -36,13 +36,9 @@ class _Item {
   final Set<MessageRoute> labels;
 }
 
-List<_Item> _load() {
+List<_Item> _load(String file) {
   final raw =
-      jsonDecode(
-            File(
-              'test/fixtures/routing/route_set_unseen.json',
-            ).readAsStringSync(),
-          )
+      jsonDecode(File('test/fixtures/routing/$file').readAsStringSync())
           as List;
   return [
     for (final e in raw.cast<Map<String, dynamic>>())
@@ -108,36 +104,53 @@ void _report(String name, Score total, Map<String, Score> per) {
   }
 }
 
+/// The second unseen set (280, 20 per language), frozen in its own commit
+/// after the repair round and measured once with the repaired router
+/// (2026-12-23); these are the numbers of that one run.
+const Score? _floorOwn2 = (right: 247, asked: 8, wrong: 25);
+const Score? _floorForeign2 = (right: 239, asked: 8, wrong: 33);
+
 void main() {
-  final items = _load();
-
-  test('the frozen set is whole: 560 messages, 40 per language', () {
-    expect(items, hasLength(560));
-    final per = <String, int>{};
-    for (final it in items) {
-      per[it.lang] = (per[it.lang] ?? 0) + 1;
-    }
-    expect(per.values.toSet(), {40});
-    expect(per.keys, hasLength(14));
-  });
-
-  for (final (name, floor, app) in [
-    ('app language = message language', _floorOwn, (String l) => l),
-    (
-      'foreign app language',
-      _floorForeign,
-      (String l) => l == 'tr' ? 'en' : 'tr',
-    ),
+  for (final (file, size, perLang, own, foreign) in [
+    ('route_set_unseen.json', 560, 40, _floorOwn, _floorForeign),
+    ('route_set_unseen2.json', 280, 20, _floorOwn2, _floorForeign2),
   ]) {
-    test(name, () {
-      final (total, per, misses) = _measure(items, app);
-      _report(name, total, per);
-      if (Platform.environment['ROUTE_SET_DETAILS'] == '1') {
-        // ignore: avoid_print
-        misses.forEach(print);
+    group(file, () {
+      final items = _load(file);
+
+      test(
+        'the frozen set is whole: $size messages, $perLang per language',
+        () {
+          expect(items, hasLength(size));
+          final per = <String, int>{};
+          for (final it in items) {
+            per[it.lang] = (per[it.lang] ?? 0) + 1;
+          }
+          expect(per.values.toSet(), {perLang});
+          expect(per.keys, hasLength(14));
+        },
+      );
+
+      for (final (name, floor, app) in [
+        ('app language = message language', own, (String l) => l),
+        (
+          'foreign app language',
+          foreign,
+          (String l) => l == 'tr' ? 'en' : 'tr',
+        ),
+      ]) {
+        test(name, () {
+          final (total, per, misses) = _measure(items, app);
+          _report('$file · $name', total, per);
+          if (Platform.environment['ROUTE_SET_DETAILS'] == '1') {
+            // ignore: avoid_print
+            misses.forEach(print);
+          }
+          expect(floor, isNotNull, reason: 'the one run gives the floor');
+          expect(total.right, greaterThanOrEqualTo(floor!.right));
+          expect(total.wrong, lessThanOrEqualTo(floor.wrong));
+        });
       }
-      expect(total.right, greaterThanOrEqualTo(floor.right));
-      expect(total.wrong, lessThanOrEqualTo(floor.wrong));
     });
   }
 }
