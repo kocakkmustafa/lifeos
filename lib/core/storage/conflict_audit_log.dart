@@ -11,8 +11,8 @@ List<Map<String, dynamic>> addConflictAudit(
   required int max,
 }) {
   Set<String> versions(Map<String, dynamic> a) => {
-    jsonEncode(a['localSnapshot']),
-    jsonEncode(a['remoteSnapshot']),
+    jsonEncode(a['localSnapshot'], toEncodable: (value) => '$value'),
+    jsonEncode(a['remoteSnapshot'], toEncodable: (value) => '$value'),
   };
   final added = versions(audit);
   for (final a in kept) {
@@ -23,7 +23,7 @@ List<Map<String, dynamic>> addConflictAudit(
   final all = [audit, ...kept];
   while (all.length > max) {
     final spare = all.lastIndexWhere((a) => a['needsReview'] != true);
-    all.removeAt(spare > 0 ? spare : all.length - 1);
+    all.removeAt(spare >= 0 ? spare : all.length - 1);
   }
   return all;
 }

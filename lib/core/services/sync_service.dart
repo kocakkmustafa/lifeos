@@ -1541,8 +1541,7 @@ class SyncService {
   /// the device running this code. Passing the running device made the rule
   /// asymmetric as soon as a third device had touched the record — each side
   /// kept its own value and no later sync repaired it.
-  /// Callers fall back to the running device only when the local row has never
-  /// carried one.
+  /// A row that never carried one counts as ''.
   @foundation.visibleForTesting
   static bool isRemoteNewerForTesting(
     int remoteUpdated,
@@ -1607,8 +1606,11 @@ class SyncService {
     void Function() checkCurrent,
   ) async {
     if (result.audit != null) {
-      await HiveService.appendConflictAudit(result.audit!.toMap());
+      final added = await HiveService.appendConflictAudit(
+        result.audit!.toMap(),
+      );
       checkCurrent();
+      if (!added) return;
       await HiveService.appendLog({
         'level': 'warn',
         'tag': 'sync',

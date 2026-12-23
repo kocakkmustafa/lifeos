@@ -21,6 +21,15 @@ void main() {
     expect(addConflictAudit(first, swapped, max: 5), first);
   });
 
+  test('a value that JSON does not know does not lose the audit', () {
+    final odd = {
+      ...audit('a', 'b'),
+      'localSnapshot': {'meta': DateTime.utc(2026)},
+    };
+    expect(addConflictAudit([], odd, max: 5), [odd]);
+    expect(addConflictAudit([odd], odd, max: 5), [odd]);
+  });
+
   test('another version, time or entry is a new one, first in the list', () {
     final first = [audit('a', 'b')];
     for (final next in [
@@ -45,5 +54,6 @@ void main() {
       audit('d', 'x', review: true),
       ...all.take(2),
     ]);
+    expect(addConflictAudit(all, audit('d', 'x'), max: 3), all);
   });
 }

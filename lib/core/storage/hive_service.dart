@@ -1727,9 +1727,10 @@ class HiveService {
     await clearLogs();
   }
 
-  static Future<void> appendConflictAudit(Map<String, dynamic> audit) async {
+  /// False when the same two versions were already recorded.
+  static Future<bool> appendConflictAudit(Map<String, dynamic> audit) async {
     final box = _conflictAuditsBox;
-    if (box == null) return;
+    if (box == null) return true;
     try {
       final existing = box.get(_conflictAuditsKey);
       final logs = <Map<String, dynamic>>[];
@@ -1738,14 +1739,14 @@ class HiveService {
           if (item is Map) logs.add(Map<String, dynamic>.from(item));
         }
       }
-      await box.put(
-        _conflictAuditsKey,
-        addConflictAudit(logs, audit, max: _conflictAuditsMax),
-      );
+      final all = addConflictAudit(logs, audit, max: _conflictAuditsMax);
+      if (identical(all, logs)) return false;
+      await box.put(_conflictAuditsKey, all);
     } catch (error, stackTrace) {
       debugPrint('Failed to append conflict audit: $error');
       debugPrint(stackTrace.toString());
     }
+    return true;
   }
 
   static List<Map<String, dynamic>> readConflictAudits({int limit = 200}) {

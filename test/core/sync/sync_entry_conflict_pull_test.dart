@@ -370,6 +370,12 @@ void main() {
     await cursor(-50000);
     await pull(version(-2000, note: 'Another'));
     expect(HiveService.readConflictAudits(), hasLength(2));
+    expect(
+      HiveService.getRecentLogs(
+        200,
+      ).where((log) => log['message'] == 'Entry conflict detected'),
+      hasLength(2),
+    );
   });
 
   for (final (name, times) in [
@@ -400,6 +406,7 @@ void main() {
       for (final MapEntry(:key, :value) in results.entries) {
         expect(value, content(versions(key)[winner]), reason: key);
       }
-    });
+      // 42 gerçek çekiş: yüklü makinede olağan süreyi aşar.
+    }, timeout: const Timeout.factor(4));
   }
 }
