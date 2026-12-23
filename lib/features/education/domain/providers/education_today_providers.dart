@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
@@ -11,11 +12,13 @@ import 'package:lifeos/domain/compute/education/education_compute_service.dart';
 // ─── Repository singletons ───────────────────────────────────────
 
 final educationTaskRepoProvider = Provider<EducationTaskRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
   return EducationTaskRepository(const SystemClock());
 });
 
 final dailyTaskProgressRepoProvider =
     Provider<DailyTaskProgressRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
   return DailyTaskProgressRepository();
 });
 
@@ -46,10 +49,9 @@ class EducationTasksNotifier extends StateNotifier<List<EducationTaskItem>> {
       // to store reviewers and violate the no-mock-data product rule.)
       final tasks = _taskRepo.listTasksDueOn(_date);
       state = tasks;
-      debugPrint(
-          'EducationTasksNotifier: Loaded ${tasks.length} tasks for $_date');
-    } catch (e) {
-      debugPrint('EducationTasksNotifier: Failed to init: $e');
+      debugPrint('EducationTasksNotifier: Loaded');
+    } catch (_) {
+      debugPrint('EducationTasksNotifier: Failed to init');
     }
   }
 
@@ -100,10 +102,9 @@ class DailyProgressNotifier extends StateNotifier<List<DailyTaskProgress>> {
       await _progressRepo.ensureBoxOpen();
       final entries = _progressRepo.listByDate(_date);
       state = entries;
-      debugPrint(
-          'DailyProgressNotifier: Loaded ${entries.length} progress entries');
-    } catch (e) {
-      debugPrint('DailyProgressNotifier: Failed to init: $e');
+      debugPrint('DailyProgressNotifier: Loaded');
+    } catch (_) {
+      debugPrint('DailyProgressNotifier: Failed to init');
     }
   }
 

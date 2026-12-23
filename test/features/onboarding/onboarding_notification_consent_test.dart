@@ -50,12 +50,17 @@ void main() {
       subscriptionProductsProvider.overrideWith((ref) async => const []),
     ],
   );
-  List<String> scheduledRoutineIds() => calls
+  List<int> scheduledIds() => calls
       .where((call) => call.method == 'createNewNotification')
       .map((call) => (call.arguments as Map)['content'] as Map?)
-      .map((content) => (content?['payload'] as Map?)?['routineId'])
-      .whereType<String>()
+      .map((content) => content?['id'])
+      .whereType<int>()
       .toList();
+  // The notification id of a routine, as the service derives it.
+  int noticeId(String routineId) => routineId.codeUnits.fold(
+    0,
+    (hash, code) => (hash * 31 + code) & 0x7FFFFFFF,
+  );
 
   setUp(() async {
     fixture = await Directory.systemTemp.createTemp('lifeos_notif_consent_');
@@ -302,7 +307,7 @@ void main() {
               decision == 'accept' ? '22:30' : isNull,
             );
             expect(
-              scheduledRoutineIds().where((value) => value == id).isNotEmpty,
+              scheduledIds().where((value) => value == noticeId(id)).isNotEmpty,
               decision == 'accept',
             );
             await tester.pumpWidget(const SizedBox.shrink());
@@ -329,8 +334,11 @@ void main() {
                 calls.any((call) => call.method == 'requestNotifications'),
                 isFalse,
               );
-              expect(scheduledRoutineIds().contains(id), decision == 'accept');
-              expect(scheduledRoutineIds(), contains(manual));
+              expect(
+                scheduledIds().contains(noticeId(id)),
+                decision == 'accept',
+              );
+              expect(scheduledIds(), contains(noticeId(manual)));
             });
           } finally {
             await tester.pumpWidget(const SizedBox.shrink());
@@ -493,7 +501,7 @@ void main() {
           hasLength(1),
         );
         expect(
-          scheduledRoutineIds().where((value) => value == id),
+          scheduledIds().where((value) => value == noticeId(id)),
           hasLength(2),
         );
       } finally {
@@ -520,7 +528,7 @@ void main() {
         await tester.runAsync(
           () => AwesomeRoutineNotificationService(db).rehydrateAll(),
         );
-        expect(scheduledRoutineIds(), isNot(contains(id)));
+        expect(scheduledIds(), isNot(contains(noticeId(id))));
         expect(calls.where((c) => c.method == 'requestNotifications'), isEmpty);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
@@ -580,7 +588,7 @@ void main() {
             }
             permissionGate!.complete();
             await settleIO(tester);
-            expect(scheduledRoutineIds(), isEmpty);
+            expect(scheduledIds(), isEmpty);
             expect(
               (await tester.runAsync(
                 () => repo.metadataFor(id),

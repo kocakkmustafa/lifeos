@@ -45,12 +45,18 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
 
   Future<void> _confirmAndDelete() async {
     final l10n = AppLocalizations.of(context)!;
+    // Onay, kişiye gösterilen metin neyse onu kapsar.
+    final onlyCopy = _summary.keptSource;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.xferLegacyConfirmTitle),
         content: Text(
-          '${l10n.xferLegacyConfirmBody}\n\n${l10n.xferLegacyShared}',
+          [
+            l10n.xferLegacyConfirmBody,
+            if (onlyCopy) l10n.xferLegacyOnlyCopy,
+            l10n.xferLegacyShared,
+          ].join('\n\n'),
         ),
         actions: [
           TextButton(
@@ -73,7 +79,9 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
     try {
       await ref
           .read(legacyBackupGatewayProvider)
-          .deleteWithConsent(const LegacyBackupDeletionConsent.userConfirmed());
+          .deleteWithConsent(
+            LegacyBackupDeletionConsent.userConfirmed(withOnlyCopy: onlyCopy),
+          );
       if (!mounted) return;
       setState(() {
         _summary = LegacyBackupSummary.none;
@@ -115,12 +123,19 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
             const SizedBox(height: 6),
             Text(l10n.xferLegacyBody(_summary.fileCount)),
             const SizedBox(height: 6),
+            if (_summary.keptSource) ...[
+              Text(l10n.xferLegacyOnlyCopy),
+              const SizedBox(height: 6),
+            ],
             Text(l10n.xferLegacyShared),
-            const SizedBox(height: 6),
-            Text(
-              l10n.xferLegacyHint(l10n.xferFeatureName),
-              style: TextStyle(color: palette.inkTertiary),
-            ),
+            // A copy made from the app would lack those very entries.
+            if (!_summary.keptSource) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.xferLegacyHint(l10n.xferFeatureName),
+                style: TextStyle(color: palette.inkTertiary),
+              ),
+            ],
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,

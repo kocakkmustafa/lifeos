@@ -1,58 +1,48 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for habits and habit logs using Hive.
 class HabitRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String habitsBoxName = 'life_habits';
-  static const String logsBoxName = 'life_habit_logs';
+  static const String habitsBoxName = OwnedRecordStores.habitsBox;
+  static const String logsBoxName = OwnedRecordStores.habitLogsBox;
 
-  Box<Map>? _habitsBox;
-  Box<Map>? _logsBox;
+  /// The records of the account this repository was made for.
+  final OwnedView<Map> _habitsView;
+  final OwnedView<Map> _logsView;
+
+  HabitRepository._(String scope)
+    : _habitsView = OwnedRecordStores.habits.view(scope),
+      _logsView = OwnedRecordStores.habitLogs.view(scope);
+
+  HabitRepository() : this._(ScopeService.currentScope());
 
   Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
   Future<void> _ensureBoxOpen() async {
-    _lifetime.checkCurrent();
-    _habitsBox ??= Hive.isBoxOpen(habitsBoxName)
-        ? Hive.box<Map>(habitsBoxName)
-        : await EncryptedBoxOpener.open<Map>(habitsBoxName);
-    _lifetime.checkCurrent();
-    _logsBox ??= Hive.isBoxOpen(logsBoxName)
-        ? Hive.box<Map>(logsBoxName)
-        : await EncryptedBoxOpener.open<Map>(logsBoxName);
+    for (final box in [_habitsView, _logsView]) {
+      _lifetime.checkCurrent();
+      await box.open();
+    }
   }
 
   bool get isReady =>
-      _lifetime.isCurrent &&
-      (_habitsBox?.isOpen ?? false) &&
-      (_logsBox?.isOpen ?? false);
+      _lifetime.isCurrent && _habitsView.isOpen && _logsView.isOpen;
 
-  Box<Map> get _habits {
+  OwnedView<Map> get _habits {
     _lifetime.checkCurrent();
-    if (_habitsBox == null) {
-      throw StateError(
-        'HabitRepository: _habitsBox is null. '
-        'Call ensureBoxOpen() before accessing habits.',
-      );
-    }
-    return _habitsBox!;
+    return _habitsView;
   }
 
-  Box<Map> get _logs {
+  OwnedView<Map> get _logs {
     _lifetime.checkCurrent();
-    if (_logsBox == null) {
-      throw StateError(
-        'HabitRepository: _logsBox is null. '
-        'Call ensureBoxOpen() before accessing logs.',
-      );
-    }
-    return _logsBox!;
+    return _logsView;
   }
 
   // ── HABITS CRUD ──────────────────────────────────────────────
@@ -60,9 +50,7 @@ class HabitRepository {
   Future<List<Habit>> getHabits() => _lifetime.run(() async {
     await _ensureBoxOpen();
     final results = <Habit>[];
-    for (final key in _habits.keys) {
-      final raw = _habits.get(key);
-      if (raw == null) continue;
+    for (final raw in _habits.values) {
       try {
         results.add(Habit.fromJson(Map<String, dynamic>.from(raw)));
       } catch (_) {

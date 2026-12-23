@@ -1,51 +1,41 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for EducationTaskItem records.
 /// Stores tasks as JSON maps in a dedicated Hive box.
 class EducationTaskRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String boxName = 'education_tasks';
+  static const String boxName = OwnedRecordStores.educationTasksBox;
 
-  Box<Map>? _boxCache;
+  /// The records of the account this repository was made for.
+  final _view = OwnedRecordStores.educationTasks.view(
+    ScopeService.currentScope(),
+  );
 
   /// [clock] is accepted for DI parity with other repositories; it is not
   /// currently used since mock seeding was removed.
   EducationTaskRepository(Clock clock);
 
-  Box<Map> get _box {
+  OwnedView<Map> get _box {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) {
-      _boxCache = Hive.box<Map>(boxName);
-      return _boxCache!;
-    }
-    throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
+    return _view;
   }
 
-  Future<Box<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+  Future<OwnedView<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
-  Future<Box<Map>> _ensureBoxOpen() async {
+  Future<OwnedView<Map>> _ensureBoxOpen() async {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) {
-      _boxCache = Hive.box<Map>(boxName);
-    } else {
-      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
-      debugPrint('EducationTaskRepo: Opened box $boxName on demand');
-    }
-    return _boxCache!;
+    await _view.open();
+    _lifetime.checkCurrent();
+    return _view;
   }
 
-  bool get isReady {
-    if (!_lifetime.isCurrent) return false;
-    if (_boxCache != null && _boxCache!.isOpen) return true;
-    return Hive.isBoxOpen(boxName);
-  }
+  bool get isReady => _lifetime.isCurrent && _view.isOpen;
 
   // ── CREATE ─────────────────────────────────────────────────────
 

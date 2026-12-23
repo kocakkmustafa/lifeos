@@ -1,4 +1,5 @@
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 
 part 'daily_models.g.dart';
 
@@ -58,6 +59,14 @@ class DailySummary {
       date: date ?? this.date,
     );
   }
+
+  /// By content: the same day read from two keys is one record.
+  @override
+  bool operator ==(Object other) =>
+      other is DailySummary && ScopeKeyMove.deepEq(toJson(), other.toJson());
+
+  @override
+  int get hashCode => date.hashCode;
 }
 
 // ─── NEW: Tracked Value for Event Sourcing ──────────────────────────

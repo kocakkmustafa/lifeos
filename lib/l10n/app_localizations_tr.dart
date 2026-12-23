@@ -6319,16 +6319,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get mentorNoticeTitle => 'Mentörün';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence $days günlük kaydına dayanıyor.';
-  }
+  String get mentorNoticeBody =>
+      'Kayıtlarından çıkan bir gözlem var. Uygulamayı açıp “İçgörü” bölümüne bak.';
 
   @override
   String get settingsMentorNoticeTitle => 'Mentör bildirimi';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Yalnız onayladığın kayıtlardan kurulan kısa bir not; kaynağıyla. Dayanacak kayıt yoksa gönderilmez. Rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
+      'Onayladığın kayıtlardan bir gözlem çıktığında kısa bir not. Gözlemi ve kaynağını uygulamada okursun. Dayanacak kayıt yoksa gönderilmez. “Günlük” seçiliyse ve rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
 
   @override
   String get settingsMentorNoticeDaily => 'Günlük';
@@ -7394,6 +7393,9 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Günlük rutinlerin için hatırlatma bildirimleri';
+
+  @override
+  String get routineReminderTitle => 'Rutin zamanı';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8586,10 +8588,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"';
 
   @override
   String get onb2NotifFootnote =>
@@ -14110,6 +14108,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Bu dosyalardan birinde uygulamada bulunmayan kayıtlar olabilir. Silersen o kayıtlar bir daha geri gelmez.';
 
   @override
   String get xferLegacyReview => 'Göz at';

@@ -66,3 +66,29 @@ export async function expectAnswers(
     throw new Error("a value was logged");
   }
 }
+
+/**
+ * L2-148: a caller this function turns away is counted under the function's own
+ * name, with a number and nothing else.
+ */
+export async function expectCounted(
+  fn: FunctionName,
+  load: () => Promise<unknown>,
+  expected: Expected,
+): Promise<void> {
+  const realFetch = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = ((input: URL | string, init?: RequestInit) => {
+    calls.push(`${new URL(String(input)).pathname} ${init?.body}`);
+    return Promise.resolve(Response.json(true));
+  }) as typeof fetch;
+  try {
+    await expectAnswers(completeEnv(fn), load, expected);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  const wanted =
+    `/rest/v1/rpc/ops_call_refused {"p_source":"${fn}","p_count":1}`;
+  if (calls.join("|") !== wanted) throw new Error(`called: ${calls}`);
+}

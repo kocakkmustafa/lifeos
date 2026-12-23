@@ -6388,16 +6388,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorNoticeTitle => 'Tu mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Basado en $days días de tus registros.';
-  }
+  String get mentorNoticeBody =>
+      'Hay una observación a partir de tus registros. Abre la app y mira en «Perspectivas».';
 
   @override
   String get settingsMentorNoticeTitle => 'Aviso del mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
+      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si eliges «Diario» y tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -7481,6 +7480,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Recordatorios diarios para tus rutinas';
+
+  @override
+  String get routineReminderTitle => 'Es hora de una rutina';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8695,10 +8697,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '“Se acerca la rutina para terminar el día. ¿Listo para cerrar la jornada?”.';
 
   @override
   String get onb2NotifFootnote =>
@@ -14291,6 +14289,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Uno de estos archivos puede contener registros que no están en la aplicación. Si lo eliminas, esos registros se perderán para siempre.';
 
   @override
   String get xferLegacyReview => 'Revisar';
@@ -22940,16 +22942,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get mentorNoticeTitle => 'Tu mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Basado en $days días de tus registros.';
-  }
+  String get mentorNoticeBody =>
+      'Hay una observación a partir de tus registros. Abre la app y mira en «Perspectivas».';
 
   @override
   String get settingsMentorNoticeTitle => 'Aviso del mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
+      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si eliges «Diario» y tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -24033,6 +24034,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routineReminderChannelDesc =>
       'Recordatorios diarios para tus rutinas';
+
+  @override
+  String get routineReminderTitle => 'Es hora de una rutina';
 
   @override
   String get routineReminderBodyCalm =>
@@ -25247,10 +25251,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '“Se acerca la rutina para terminar el día. ¿Listo para cerrar la jornada?”.';
 
   @override
   String get onb2NotifFootnote =>
@@ -30843,6 +30843,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Uno de estos archivos puede contener registros que no están en la aplicación. Si lo eliminas, esos registros se perderán para siempre.';
 
   @override
   String get xferLegacyReview => 'Revisar';

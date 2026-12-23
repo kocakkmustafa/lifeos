@@ -13,13 +13,12 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+import 'package:lifeos/app/after_database_opens.dart';
 import 'package:lifeos/app/app.dart';
 import 'package:lifeos/app/router.dart' show router;
 import 'package:lifeos/features/chat/chat_launch.dart';
 import 'package:lifeos/app/private_data_boundary.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
-import 'package:lifeos/core/database/database_boot_manager.dart';
-import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/gratitude_journal_store.dart';
@@ -27,9 +26,6 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
-import 'package:lifeos/core/services/home_widget_service.dart';
-import 'package:lifeos/core/services/memory_facts_service.dart';
-import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
@@ -254,7 +250,7 @@ Future<void> main() async {
     // the user happens to re-save a routine. Fire-and-forget (unawaited)
     // so this never delays first paint; every failure mode inside is
     // caught so it can never crash app launch.
-    unawaited(_rehydrateRoutineNotifications(container));
+    unawaited(runAfterDatabaseOpens(container));
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
     unawaited(_keepDataOutOfDeviceBackup());
@@ -338,23 +334,6 @@ Future<void> _keepDataOutOfDeviceBackup() async {
   }
 }
 
-/// Faz 1.7: re-arms every persisted routine's reminder notification on app
-/// boot. [RoutineNotificationService.rehydrateAll] itself is idempotent
-/// (cancel-then-recreate per routine, reusing the same [schedule] path the
-/// routine builder and onboarding use) and no-ops when notification
-/// permission isn't granted — so it's safe to call unconditionally on every
-/// launch, not just after onboarding.
-///
-/// Local storage is intentionally NOT opened in [main]'s `bootstrap()` —
-/// `BootScreen` (mounted by `runApp`) owns `HiveService.init()` plus the
-/// plaintext→encrypted DB migration (`DatabaseBootManager` /
-/// `MigrationOrchestrator`), which must finish before anything queries
-/// `AppDatabase`. Querying earlier could race that migration (Drift's lazy
-/// connection would create the encrypted file on first touch, making the
-/// migrator believe migration already happened). So this waits for
-/// [DatabaseBootManager] to report [DbBootStatus.success] before touching
-/// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
-/// can't poll forever in the background.
 /// LIFE-UI-09c: paylaşım / "anlat" girişleri sohbeti açar (zaten açıksa
 /// yeniden itmez; sohbet sayfası sağlayıcıları kendisi tüketir).
 void _openChat() {
@@ -412,68 +391,5 @@ void _listenQuickCapture(ProviderContainer container) {
           .invokeMethod<String>('takeLaunchUrl')
           .then((raw) => handle(parse(raw)), onError: (_) {}),
     );
-  }
-}
-
-Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
-  try {
-    // init() is otherwise only called from the onboarding "enable
-    // reminders" step. On relaunch (no onboarding replay) the notification
-    // CHANNEL must be re-created before rehydrate can schedule — but pass
-    // requestPermission:false so this boot path never fires the OS permission
-    // prompt out of context (onboarding still owns the contextual ask).
-    // Idempotent by contract, internally try/catch-guarded.
-    final notifSvc = container.read(routineNotificationServiceProvider);
-    await notifSvc.init(requestPermission: false);
-
-    const pollInterval = Duration(milliseconds: 500);
-    const maxAttempts = 60; // ~30s ceiling — generous for a slow migration
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      final status = DatabaseBootManager.status;
-      if (status == DbBootStatus.success) {
-        await notifSvc.rehydrateAll();
-        // A/1: the finance-due reminder follows the current finance owner.
-        // Deferred one turn so the account lifetime has already moved on.
-        ScopeService.changes.addListener(
-          () => Future<void>(notifSvc.rearmFinanceDue),
-        );
-        // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
-        // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
-        unawaited(container.read(homeWidgetServiceProvider).updateToday());
-        // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
-        // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
-        // düşürmez, sonraki açılışta yeniden denenir.
-        unawaited(
-          container
-              .read(memoryFactsServiceProvider)
-              .purgeIfDue()
-              .then((_) {}, onError: (Object _) {}),
-        );
-        return;
-      }
-      final stillBooting =
-          status == DbBootStatus.idle ||
-          status == DbBootStatus.loading ||
-          status == DbBootStatus.migrating;
-      if (!stillBooting) {
-        // Terminal failure (RecoveryScreen is showing) — DB isn't safe to
-        // touch; skip rehydrate for this launch rather than wait forever.
-        if (kDebugMode) {
-          debugPrint(
-            '[Notifications] rehydrate skipped — DB boot failed ($status)',
-          );
-        }
-        return;
-      }
-      await Future.delayed(pollInterval);
-    }
-    if (kDebugMode) {
-      debugPrint('[Notifications] rehydrate skipped — DB boot timed out');
-    }
-  } catch (e, s) {
-    ErrorHandler.handle(e, s);
-    if (kDebugMode) {
-      debugPrint('[Notifications] rehydrate failed (graceful): $e');
-    }
   }
 }

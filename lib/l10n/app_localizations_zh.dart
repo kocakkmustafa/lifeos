@@ -6125,16 +6125,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorNoticeTitle => '你的导师';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence 基于你 $days 天的记录。';
-  }
+  String get mentorNoticeBody => '从你的记录中得出了一条观察。打开应用，在“洞察”中查看。';
 
   @override
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
   String get settingsMentorNoticeSub =>
-      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -7199,6 +7197,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => '你的例行事项每日提醒';
+
+  @override
+  String get routineReminderTitle => '例行事项时间到了';
 
   @override
   String get routineReminderBodyCalm => '温柔提醒：你的例行事项在等你，准备好时再开始。';
@@ -8339,9 +8340,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · 导师';
-
-  @override
-  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
 
   @override
   String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
@@ -13618,6 +13616,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyOnlyCopy => '其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。';
 
   @override
   String get xferLegacyReview => '查看';
@@ -21886,16 +21887,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mentorNoticeTitle => '你的导师';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence 基于你 $days 天的记录。';
-  }
+  String get mentorNoticeBody => '从你的记录中得出了一条观察。打开应用，在“洞察”中查看。';
 
   @override
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
   String get settingsMentorNoticeSub =>
-      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -22960,6 +22959,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routineReminderChannelDesc => '你的例行事项每日提醒';
+
+  @override
+  String get routineReminderTitle => '例行事项时间到了';
 
   @override
   String get routineReminderBodyCalm => '温柔提醒：你的例行事项在等你，准备好时再开始。';
@@ -24100,9 +24102,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · 导师';
-
-  @override
-  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
 
   @override
   String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
@@ -29379,6 +29378,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyOnlyCopy => '其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。';
 
   @override
   String get xferLegacyReview => '查看';
