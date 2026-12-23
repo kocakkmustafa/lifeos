@@ -52,7 +52,6 @@ void main() {
         ('lunch 50 kr', 'en', 50, ['SEK', 'NOK', 'DKK']),
         ('kr. 50 lunch', 'en', 50, ['SEK', 'NOK', 'DKK']),
         ('lunch 90 kroner', 'en', 90, ['NOK', 'DKK']),
-        ('lunch 30 lei', 'en', 30, ['RON']),
         ('lunch 50 de lei', 'en', 50, ['RON']),
         ('lunch 20 Fr.', 'en', 20, ['CHF']),
         ('déjeuner 20 francs', 'fr', 20, ['CHF']),
@@ -138,11 +137,75 @@ void main() {
           expect(captureCurrencyMatches(e, p) && _money(e), isFalse);
         }
       }
-      // Yapıştırılmış bölünmez boşluk USD'ye düşmez.
-      expect(
-        captureExplicitCurrencyCode('lunch 50 de lei', profileCurrency: 'USD'),
-        isNot('USD'),
-      );
+      // Yapıştırılmış bölünmez boşluk USD'ye düşmez, RON profilinde okunur.
+      const nbsp = 'lunch 50\u00A0de\u00A0lei';
+      expect(captureExplicitCurrencyCode(nbsp, profileCurrency: 'USD'), isNull);
+      expect(captureExplicitCurrencyCode(nbsp, profileCurrency: 'RON'), 'RON');
+    });
+
+    // Son inceleme: çıplak "lei" her yazılışta sorulur; okunan tek biçim
+    // "<sayı> de lei"dir (her boşluk, her harf büyüklüğü) ya da "RON".
+    test('çıplak "lei" hiçbir yazılışta tutar yazmaz', () {
+      for (final raw in [
+        'lunch 30 lei',
+        'cafea 15 lei.',
+        'cafea 15 LEI',
+        'cafea 15 Lei',
+        'cafea 15lei',
+        'cafea 15  lei',
+        'cafea 15 \t lei',
+        'cafea 15\u00A0 lei',
+        'cafea 15 lEi',
+        'cafea 15\u200Blei',
+        'cafea 50 de\u200Blei',
+        'cafea 50de lei',
+        'Ne ha pagati 30 lei.',
+        'Compie gli anni il 12 lei',
+      ]) {
+        for (final e in parseQuickCapture(raw, languageCode: 'en')) {
+          for (final p in ['RON', 'MDL', 'EUR', 'USD', 'TRY']) {
+            expect(
+              _money(e) && captureCurrencyMatches(e, p),
+              isFalse,
+              reason: '$raw · $p',
+            );
+          }
+        }
+        for (final p in [null, 'RON', 'EUR']) {
+          expect(
+            captureExplicitCurrencyCode(raw, profileCurrency: p),
+            isNull,
+            reason: '$raw · $p',
+          );
+        }
+      }
+    });
+
+    test('"<sayı> de lei" her boşluk ve harf büyüklüğüyle okunur', () {
+      for (final raw in [
+        'paid 50 de lei',
+        'paid 50 de  lei',
+        'paid 50  de lei',
+        'paid 50 de\u00A0 lei',
+        'paid 50 DE LEI',
+        'paid 50 de LEI',
+        'paid 50 De Lei',
+        'cafea 50 de lei azi',
+      ]) {
+        final e = _one(raw, languageCode: 'en');
+        expect(e.type, CaptureType.expense, reason: raw);
+        expect(e.amount, 50, reason: raw);
+        expect(captureCurrencyMatches(e, 'RON'), isTrue, reason: raw);
+        expect(captureCurrencyMatches(e, 'MDL'), isTrue, reason: raw);
+        for (final p in ['EUR', 'USD', 'TRY']) {
+          expect(captureCurrencyMatches(e, p), isFalse, reason: '$raw · $p');
+        }
+        expect(captureExplicitCurrencyCode(raw, profileCurrency: 'RON'), 'RON');
+      }
+      // "RON" yazılırsa okunur.
+      final ron = _one('cafea 15 RON', languageCode: 'en');
+      expect(ron.amount, 15);
+      expect(captureCurrencyMatches(ron, 'RON'), isTrue);
     });
 
     test('درهم ve ريال ekli biçimleriyle profille çözülür', () {

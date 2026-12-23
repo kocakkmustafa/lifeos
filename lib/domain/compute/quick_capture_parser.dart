@@ -980,8 +980,10 @@ bool _hasCurrency(String raw) =>
 // through to a bare amount or a caffeine count.
 final _unsupportedCurrency = RegExp(
   '(?<![$_ltr])(rub|ars|clp|twd|uyu)(?![$_ltr])|'
-  // L2-060: sayıdan sonra cümle ortasındaki "lei" leu da zamir de olabilir.
-  r'(?<=\d\s?)lei(?!\s*[.!?]?\s*$)|'
+  // L2-060: "lei" leu da İtalyanca zamir de olabilir. Okunan tek biçim
+  // "<sayı> de lei"dir; öbür her "lei" (çıplak, bitişik, başka boşlukla)
+  // sorulur, tutar ne ilk sayı ne profilin birimi diye yazılır.
+  '(?<![$_ltr])(?<!\\d\\s+de\\s+)lei(?![$_ltr])|'
   // Listede olmayan harf önekli her dolar ("AR\$", "CL\$", "NT\$", "BR\$")
   // tanınmaz: USD sayılmaz, kaydedilmez.
   r'(?<![a-zA-Z])(?!(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$)[a-zA-Z]{1,3}\$',

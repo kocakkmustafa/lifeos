@@ -178,12 +178,11 @@ final _localSign = RegExp(
   '(?!\\s*(?:مدريد|سوسيداد|بيتيس|مايوركا|سرقسطة|بلد الوليد))|'
   // Danca ve Norveççe tutardan önce de yazar: "kr. 50", "kr 50".
   r'(?<![\p{L}\p{N}])[Kk]r\.?\s?(?=\d)|'
-  // Rumence: "50 de lei" her yerde; çıplak "lei" yalnız cümle sonunda
-  // ("cafea 15 lei"). İtalyancada "lei" zamirdir ("Alle 5 lei è uscita",
-  // "Il 12 lei compie gli anni"): ardından sözcük gelen "lei" para sayılmaz,
-  // parça sorulur ([_unsupportedCurrency]); birim tahmin edilmez.
-  r'(?<=\d\s)de\s[Ll]ei(?![\p{L}\p{N}])|'
-  r'(?<=\d\s?)(?:[Ll]ei|LEI)(?=\s*[.!?]?\s*$)|'
+  // Rumence: yalnız "50 de lei" okunur (her boşluk, her harf büyüklüğü).
+  // Çıplak "lei" İtalyancada zamirdir ("Alle 5 lei è uscita", "Il 12 lei
+  // compie gli anni") ve okunmaz: parça sorulur ([_unsupportedCurrency]);
+  // "RON" yazılırsa o okunur. Birim tahmin edilmez.
+  r'(?<=\d\s+)[Dd][Ee]\s+[Ll][Ee][Ii](?![\p{L}\p{N}])|'
   // "dólares" ABD doları ya da profildeki dolardır, sayı gerekmez ("dollars").
   r'(?<![\p{L}\p{N}])[Dd][óÓ]lar(?:es)?(?![\p{L}\p{N}])',
   unicode: true,
@@ -201,7 +200,7 @@ String _localCode(String sign) => switch (sign
   'kronur' || 'krónur' => 'ISK',
   'kč' || 'koruna' || 'korun' || 'koruny' => 'CZK',
   'ft' || 'forint' || 'forints' || 'forintot' || 'forintok' => 'HUF',
-  'lei' || 'de lei' => 'RON|MDL',
+  'de lei' => 'RON|MDL',
   'rand' || 'rands' => 'ZAR',
   'dirham' || 'dirhams' || 'dh' || 'dhs' => 'AED|MAD',
   final w when w.startsWith('درهم') || w.startsWith('دراهم') => 'AED|MAD',
