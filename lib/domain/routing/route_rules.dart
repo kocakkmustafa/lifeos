@@ -63,7 +63,8 @@ const kRouteRules = <String, RouteRules>{
         r'ne kadar|kac\p{L}*|nasil|nerede|ne zaman|hangi\p{L}*|kim|neden|'
         r'nicin|niye|acaba',
     change:
-        r'duzelt\p{L}*|degistir\p{L}*|sil|silin|silsene|silebilir\p{L}*|'
+        // "değiştirdim/değiştirttim" (had the tyres changed) is a record.
+        r'duzelt\p{L}*|degistir(?![dt])\p{L}*|sil|silin|silsene|silebilir\p{L}*|'
         r'sildir|kaldir\p{L}*|guncelle\p{L}*|geri al\p{L}*|yanlis\p{L}*|'
         r'hatali|aslinda|olacakti|'
         '$_n\\s*(?:\\p{L}+\\s+)?degil(?:\\s|,)+(?:\\p{L}+\\s+)?$_n|'
@@ -74,15 +75,22 @@ const kRouteRules = <String, RouteRules>{
         r'\p{L}+(?:acag|eceg)\p{L}*|'
         r'(?!(?:icecek|yiyecek|giyecek|yakacak|bacak|gelecek|ecek)(?:ler|lar)?(?!\p{L}))'
         r'\p{L}+(?:acak|ecek)(?:sin|ler|lar|tim|tik|im|iz)?|'
-        r'\p{L}{2,}(?:mali|meli)(?:yim|yiz|sin)?|'
-        r'\p{L}+(?:r|maz|mez)(?:sa|se)[mkn]?|'
+        // "-malı/-meli" asks a duty only with a person ending or at the end
+        // of the part: "kıymalı pide", "elmalı turta" are dishes.
+        r'\p{L}{2,}(?:mali|meli)(?:yim|yiz|sin|ydim|ydi)|'
+        r'\p{L}{2,}(?:mali|meli)[.!]?$|'
+        // Conditional "-rsa/-rse" after a stem of two letters or more
+        // ("alırsam", "gidersek"); "dirsek", "kursa", "bağırsak" are nouns.
+        r'varsa|(?!bagirsak)\p{L}{2,}[aeiou]r(?:sa|se)[mkn]?(?!\p{L})|'
+        r'\p{L}+(?:maz|mez)(?:sa|se)[mkn]?(?!\p{L})|'
         r'istiyorum|isterim|isterdim|planliyorum|dusunuyorum|lazim|'
         r'gerek\p{L}*|hedef\p{L}*|butce\p{L}*|niyet\p{L}*|hatirlat\p{L}*|'
         r'yarin|haftaya|gelecek (?:hafta|ay|yil)|onumuzdeki|eger|belki',
     negation:
         r'\p{L}+(?:ma|me)(?:d[iu]m|d[iu]k|d[iu]|m[iu]s\p{L}*)|'
         r'\p{L}+m[iu]yor\p{L}*|\p{L}+(?:amad|emed)\p{L}*|'
-        r'degil\p{L}*|hic|yok|olmadi|atladim|unuttum|sifir',
+        // "ip atladım" is jumping rope, not a skipped thing.
+        r'degil\p{L}*|hic|yok|olmadi|(?<!ip )atladim|unuttum|sifir',
   ),
   'en': RouteRules(
     questionStart:
@@ -91,7 +99,9 @@ const kRouteRules = <String, RouteRules>{
         r'(?:i|we|my)',
     questionAny: r'how (?:much|many|long|often)|did i|do i|have i',
     change:
-        r'change\p{L}*|correct(?!ly)\p{L}*|fix|update\p{L}*|edit\p{L}*|'
+        // "oil change", "tire change" are services; an "editor" is a person.
+        r'(?<!oil |tire |tyre |battery |filter )change\p{L}*|'
+        r'correct(?!ly)\p{L}*|fix|update\p{L}*|edit(?!or)\p{L}*|'
         r'delete\p{L}*|remove\p{L}*|undo|erase|instead of|was wrong|'
         r'wrong (?:entry|amount|number|day)|make (?:it|that)|'
         r'set (?:it|that) to|should (?:be|have been)|'
@@ -99,9 +109,12 @@ const kRouteRules = <String, RouteRules>{
         'not $_n\\s*(?:\\p{L}+\\s+)?but',
     plan:
         r"will|\p{L}+'ll|won't|wont|going to|gonna|want to|wanna|"
-        r'plan\p{L}* to|planning|need to|have to|has to|got to|gotta|must|'
+        // "got to the airport" is a trip; only "I've got to" is a duty.
+        r"plan\p{L}* to|planning|need to|have to|has to|(?:i've|ive|i have|we've) got to|gotta|must|"
         r"should|would like|i'd like|hope to|tomorrow|next (?:week|month|year|time)|"
-        r'if|budget\p{L}*|goal\p{L}*|target\p{L}*|remind\p{L}*|intend\p{L}*|'
+        // "Target \$45" is a shop; a target is a plan with "my" or a verb.
+        r'if|budget\p{L}*|goal\p{L}*|(?:my|the|a) target|target (?:is|of|for)|'
+        r'remind\p{L}*|intend\p{L}*|'
         r'aim\p{L}* to',
     negation:
         r"didn't|didnt|did not|don't|dont|do not|doesn't|doesnt|haven't|"

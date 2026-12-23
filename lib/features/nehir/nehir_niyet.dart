@@ -78,6 +78,15 @@ class NehirAyrim {
   }
 }
 
+bool _kayitParcasinda(String raw, RoutedMessage yol) {
+  final r = raw.trim().toLowerCase();
+  if (r.isEmpty) return false;
+  return yol.of(MessageRoute.record).any((p) {
+    final t = p.text.toLowerCase();
+    return t.contains(r) || r.contains(t);
+  });
+}
+
 /// [adayla]: kayıt metninden (ve onun dilinden) aday çıkarır; Nehir'de
 /// `parseCaptureCandidates` + `nehirGunleri`.
 NehirAyrim nehirAyir(
@@ -90,6 +99,15 @@ NehirAyrim nehirAyir(
   final kayitMetni = yol.recordText;
   final adaylar = kayitMetni == null
       ? const <CaptureCandidate>[]
+      : !yol.onlyRecords
+      // Karışık mesaj: ayrıştırıcı tüm metni görür (plandan sonraki tutar
+      // sorulur, "said no thanks" fiyatı kayıt yapmaz, vade günü faturaya
+      // gider: L2-058'in ikinci korumaları), yalnız kayıt parçalarına düşen
+      // adaylar kalır.
+      ? [
+          for (final c in adayla(text, yol.recordLanguage))
+            if (_kayitParcasinda(c.raw, yol)) c,
+        ]
       : adayla(kayitMetni, yol.recordLanguage);
   var soruMetni = yol.questionText;
   if (soruMetni == null && !yol.has(MessageRoute.change)) {

@@ -180,6 +180,36 @@ void main() {
     });
   });
 
+  group('nouns that look like rule words stay records (L2-058 sets)', () {
+    for (final (lang, text) in [
+      ('tr', 'kıymalı pide 220 TL'),
+      ('tr', 'elmalı turta 90 TL'),
+      ('tr', 'bağırsak ilacı 150 TL'),
+      ('tr', 'dirsek kremi 120 TL'),
+      ('tr', '10 dk ip atladım'),
+      ('tr', 'lastikleri değiştirttim 6.800 TL'),
+      ('en', 'Target \$45'),
+      ('en', 'Got to the airport by taxi for \$40'),
+      ('en', 'received 500 euros from my editor'),
+      ('en', 'oil change 54.99 dollars'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [r], app: lang));
+    }
+    test('the rule words themselves still decide', () {
+      expectRoutes('spor yapmalıyım', [p]);
+      expectRoutes('para kalırsa ayakkabı alacağım', [p]);
+      expectRoutes('kahvaltıyı atladım', [n]);
+      expectRoutes('dünkü kahveyi değiştir', [c]);
+      expectRoutes("I've got to pay rent", [p], app: 'en');
+      expectRoutes('my target is 10000 steps', [p], app: 'en');
+      expectRoutes('change the lunch to 45', [c], app: 'en');
+      expectRoutes('edit the last entry', [c], app: 'en');
+    });
+    test('an unpaid bill stays a record', () {
+      expectRoutes('Electricity bill not paid yet \$50', [r], app: 'en');
+    });
+  });
+
   test('a decimal comma is no joint', () {
     final m = routeMessage('hemoglobin 13,5 değil', appLanguage: 'tr');
     expect(m.parts.single.text, 'hemoglobin 13,5 değil');

@@ -11,6 +11,8 @@
 // Pure Dart: no network, no AI, no storage.
 library;
 
+import 'package:lifeos/domain/capture/capture_candidate.dart'
+    show CandidateKind;
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart'
     show parseCaptureCandidates;
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
@@ -296,15 +298,23 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     out[i] = RoutedPart(p.text, n.route, p.language);
   }
   // A coming appointment, bill or warranty is a record with its own date:
-  // "yarın 14:00 doktor randevum var" is not a plan to leave out.
+  // "yarın 14:00 doktor randevum var" is not a plan to leave out, and an
+  // unpaid bill ("bill not paid yet \$50") is a bill that asks.
   for (var i = 0; i < out.length; i++) {
     final p = out[i];
-    if (p.route != MessageRoute.plan) continue;
-    final docs = parseCaptureCandidates(
-      p.text,
-      now: DateTime.now(),
-      languageCode: p.language,
-    ).any((c) => c.kind.requiresDate);
+    if (p.route != MessageRoute.plan && p.route != MessageRoute.negation) {
+      continue;
+    }
+    final docs =
+        parseCaptureCandidates(
+          p.text,
+          now: DateTime.now(),
+          languageCode: p.language,
+        ).any(
+          (c) => p.route == MessageRoute.plan
+              ? c.kind.requiresDate
+              : c.kind == CandidateKind.bill,
+        );
     if (docs) out[i] = RoutedPart(p.text, MessageRoute.record, p.language);
   }
   return RoutedMessage(t, out, msgLang);
