@@ -26,7 +26,7 @@ import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_commit.dart'
-    show kKeyOfOtherOwner, kKeyOfOtherRecord;
+    show kKeyOfOtherOwner, kKeyOfOtherRecord, kOpenStepOfRecord;
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -270,8 +270,11 @@ abstract final class TrackerEntryGateWriter {
     if (result.status == WriteStatus.rejected) {
       // A key of another record or owner: the old way would write a second
       // time under the same key.
+      // An open step of the record that could not be resolved: the old way
+      // would be set back by its later rollback.
       if (result.error == kKeyOfOtherRecord ||
-          result.error == kKeyOfOtherOwner) {
+          result.error == kKeyOfOtherOwner ||
+          result.error == kOpenStepOfRecord) {
         throw StateError('$label write rejected (${result.error})');
       }
       debugPrint('${box}_gate: kapı reddetti, doğrudan');

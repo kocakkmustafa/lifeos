@@ -102,7 +102,11 @@ class DriftJournaledWriter implements JournaledWriter {
           if (existing.ownerRef != w.ownerRef) {
             return rejected('anahtar başka sahipte');
           }
-          return existing.recordId == w.recordId || existing.recordId.isEmpty
+          // An erased record's key is no duplicate: the record is gone.
+          if (existing.recordId.isEmpty) {
+            return rejected('anahtar silinmiş izde');
+          }
+          return existing.recordId == w.recordId
               ? WriteResult(
                   status: WriteStatus.applied,
                   journalId: id,
