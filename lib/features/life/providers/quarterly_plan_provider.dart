@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
@@ -7,9 +8,12 @@ import 'package:lifeos/features/life/data/repositories/quarterly_plan_repository
 
 const _uuid = Uuid();
 
-final quarterlyPlanRepositoryProvider = Provider<QuarterlyPlanRepository>(
-  (ref) => QuarterlyPlanRepository(),
-);
+final quarterlyPlanRepositoryProvider = Provider<QuarterlyPlanRepository>((
+  ref,
+) {
+  ref.watch(ownedRecordsProvider);
+  return QuarterlyPlanRepository();
+});
 
 /// State for the quarterly plan feature.
 class QuarterlyPlanState {
@@ -50,6 +54,7 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
   @override
   QuarterlyPlanState build() {
+    ref.watch(quarterlyPlanRepositoryProvider);
     _lifetime++;
     ref.onDispose(() {
       _lifetime++;
@@ -107,38 +112,42 @@ class QuarterlyPlanNotifier extends Notifier<QuarterlyPlanState> {
 
   /// Update vision statement for the active plan.
   Future<void> updateVision(String planId, String vision) async {
-    final plan = await _repo.getPlanById(planId);
+    final repo = _repo;
+    final plan = await repo.getPlanById(planId);
     if (plan == null) return;
-    await _repo.savePlan(plan.copyWith(vision: vision));
+    await repo.savePlan(plan.copyWith(vision: vision));
     await _loadData();
   }
 
   /// Add a goal to a plan.
   Future<void> addGoal(String planId, QuarterlyGoal goal) async {
-    final plan = await _repo.getPlanById(planId);
+    final repo = _repo;
+    final plan = await repo.getPlanById(planId);
     if (plan == null) return;
     final updatedGoals = [...plan.goals, goal];
-    await _repo.savePlan(plan.copyWith(goals: updatedGoals));
+    await repo.savePlan(plan.copyWith(goals: updatedGoals));
     await _loadData();
   }
 
   /// Update an existing goal.
   Future<void> updateGoal(String planId, QuarterlyGoal updatedGoal) async {
-    final plan = await _repo.getPlanById(planId);
+    final repo = _repo;
+    final plan = await repo.getPlanById(planId);
     if (plan == null) return;
     final updatedGoals = plan.goals.map((g) {
       return g.id == updatedGoal.id ? updatedGoal : g;
     }).toList();
-    await _repo.savePlan(plan.copyWith(goals: updatedGoals));
+    await repo.savePlan(plan.copyWith(goals: updatedGoals));
     await _loadData();
   }
 
   /// Remove a goal from a plan.
   Future<void> removeGoal(String planId, String goalId) async {
-    final plan = await _repo.getPlanById(planId);
+    final repo = _repo;
+    final plan = await repo.getPlanById(planId);
     if (plan == null) return;
     final updatedGoals = plan.goals.where((g) => g.id != goalId).toList();
-    await _repo.savePlan(plan.copyWith(goals: updatedGoals));
+    await repo.savePlan(plan.copyWith(goals: updatedGoals));
     await _loadData();
   }
 

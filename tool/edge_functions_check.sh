@@ -26,6 +26,8 @@ run deno test --frozen --no-prompt --config "$F/ai-gateway/deno.json" "$F/ai-gat
 run deno test --frozen --no-prompt --config "$F/google-rtdn/deno.json" "$F/google-rtdn/"
 run deno test --frozen --no-prompt --allow-read=supabase/migrations --config "$F/delete-account/deno.json" "$F/delete-account/"
 run deno test --frozen --no-prompt --allow-read="$F/mcp/testdata" --config "$F/mcp/deno.json" "$F/mcp/"
+run deno check --frozen --config "$F/ops-alarm/deno.json" "$F/ops-alarm/index.ts"
+run deno test --frozen --no-prompt --allow-read="$F/ops-alarm/testdata" --config "$F/ops-alarm/deno.json" "$F/ops-alarm/"
 # L2-166: dış erişimde her yanlış çağıran, gerçek işlev + geçici PostgreSQL ile. Sunucu araçları yoksa
 # yerelde UNRUN yazılır; CI'da eksik araç hatadır.
 echo "▶ supabase/local/mcp_refusals.py"

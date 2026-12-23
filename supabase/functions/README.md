@@ -2,12 +2,13 @@
 
 Direct-store subscription event processing — no RevenueCat.
 
-This directory ships five Deno-based Edge Functions. Two receive webhooks from
+This directory ships six Deno-based Edge Functions. Two receive webhooks from
 Apple App Store Server Notifications V2 and Google Play Real-Time Developer
 Notifications, verify their authenticity, and project the events onto a
 single `public.subscriptions` table that the Flutter app reads from. The
-other three are the account-deletion endpoint, the AI gateway and the
-read-only MCP endpoint for external AI clients.
+others are the account-deletion endpoint, the AI gateway, the read-only MCP
+endpoint for external AI clients, and the alarm mail
+(`docs/MAINTENANCE_TIMES.md`).
 
 ```
 supabase/functions/
@@ -17,6 +18,7 @@ supabase/functions/
 ├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
 ├── ai-gateway/               AI gateway (docs/AI_GATEWAY.md) (deno.json, deno.lock; no remote imports)
 ├── mcp/                      read-only external AI access   (deno.json, deno.lock; no remote imports)
+├── ops-alarm/                mails the alarms of the database (deno.json, deno.lock; no remote imports)
 └── README.md                 this file
 ```
 
@@ -90,6 +92,7 @@ notification after a 503 only for a limited time. Needed for:
 | `delete-account` | `SUPABASE_ANON_KEY` |
 | `ai-gateway` | nothing to start; without `ANTHROPIC_API_KEY` it answers no model request and shows no policy, consent can still be given and withdrawn |
 | `mcp` | nothing more |
+| `ops-alarm` | `OPS_CALL_KEY`, `OPS_MAIL_HOST`, `OPS_MAIL_USER`, `OPS_MAIL_PASSWORD`, `OPS_MAIL_FROM`, `OPS_MAIL_TO` |
 
 Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
 (production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
@@ -107,11 +110,17 @@ Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
 | `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |
 | `RTDN_PUSH_SA_EMAIL`              | authorized deploy | google-rtdn | Required exact verified push service-account email; distinct from Play API credentials |
-| `SUPABASE_URL`                    | auto-injected    | all five     | provided by Supabase Edge runtime |
-| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five (read only in `_shared/service_key.ts`) | provided by Supabase Edge runtime; legacy key, the fallback when no own `sb_secret_` entry exists (LIFE-192) |
-| `SUPABASE_SECRET_KEYS`            | auto-injected    | all five     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
+| `SUPABASE_URL`                    | auto-injected    | all six     | provided by Supabase Edge runtime |
+| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all six (read only in `_shared/service_key.ts`) | provided by Supabase Edge runtime; legacy key, the fallback when no own `sb_secret_` entry exists (LIFE-192) |
+| `SUPABASE_SECRET_KEYS`            | auto-injected    | all six     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
 | `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
+| `OPS_CALL_KEY`                    | manual (secret)  | ops-alarm    | own key of the calling job, 32 characters or more; the same value lies in the database's store for secrets as `ops_alarm_call_key` |
+| `OPS_MAIL_HOST`                   | manual           | ops-alarm    | mail server that takes TLS on port 465 |
+| `OPS_MAIL_USER`                   | manual (secret)  | ops-alarm    | sign-in name of the sending mailbox |
+| `OPS_MAIL_PASSWORD`               | manual (secret)  | ops-alarm    | password for that one use, not the one of the account |
+| `OPS_MAIL_FROM`                   | manual (secret)  | ops-alarm    | sender, one plain address |
+| `OPS_MAIL_TO`                     | manual (secret)  | ops-alarm    | receiver, one plain address; never written into code, test or note |
 | `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key
@@ -209,6 +218,7 @@ verified here; do not find out on the live project).
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
 | `mcp` | `false` | callers hold a `lmcp_…` token of 15 minutes, not a JWT; the token digest is resolved in SQL with client, target, scope, expiry and revocation (see "External access") |
+| `ops-alarm` | `false` | called by a job of the database with a key of its own (`x-ops-call-key`), compared in code |
 
 These values come from reading the code. The values on the live project are
 read by the main account (SÖZ C, K23) and must equal this table; a difference is
@@ -297,6 +307,16 @@ The local fixtures in `google-rtdn/oidc_test.ts` and `handler_test.ts` cover
 negative identities and retries; actual remote configuration and provider
 delivery remain separate release acceptance.
 
+### Refused callers
+
+`mcp`, `apple-asn-v2` and `google-rtdn` count the callers they turn away (401,
+403, a store notice with a wrong signature, and an external access code that is
+refused with `invalid_grant`) through `ops_call_refused`: the name of the function and a number, nothing about the caller. Many in an hour are
+an alarm. `delete-account` and `ai-gateway` are not counted: the platform turns
+callers without a valid session away before the function starts. Without
+migration `20261223100000` the count is not taken and one line is logged; the
+answers stay the same.
+
 ### External access (`mcp`, L2-166)
 
 Off: the app shows no entry without `ENABLE_MCP`, and `mcp_private.clients` is
@@ -368,10 +388,14 @@ change a value of the gateway policy or an external access token.
 Order for a project that still runs older functions. `supabase db push` applies
 every pending file at once, so it does not fit here; apply the files one by one
 and record each version.
-1. Migrations up to `20261223000000`.
+1. Migrations up to `20261223000000`; `20261223100000` too (three functions count
+   refused callers with it), at any place after `20261203100000`; and
+   `20261223030000` and `20261223110000` with its amounts before `ai-gateway`,
+   and `20261223130000` before `mcp`. None of them needs `20261223010000`.
 2. The secrets of the table above, for the functions that will be deployed.
-3. Deploy the functions, one call each to see that they answer. `ai-gateway` and
-   `mcp` carry a lock file for the first time: deploy one of them first.
+3. Deploy the functions, one call each to see that they answer. `ai-gateway`,
+   `mcp` and `ops-alarm` carry a lock file for the first time: deploy one of
+   them first.
 4. `20261223010000`. A version from before the RPCs still uses the tables and is
    refused from here on.
 
@@ -456,7 +480,7 @@ project, and the live steps belong to the main account, SÖZ C/K23):
 | # | Step | Who | Back out |
 |---|---|---|---|
 | 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
-| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the five named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the six named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
 | 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
 | 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named entry: it falls back to the legacy key |
 | 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
@@ -605,6 +629,8 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
+deno check --frozen --config supabase/functions/ops-alarm/deno.json supabase/functions/ops-alarm/index.ts
+deno test --frozen --no-prompt --allow-read=supabase/functions/ops-alarm/testdata --config supabase/functions/ops-alarm/deno.json supabase/functions/ops-alarm/
 deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql supabase/functions/_shared/
 ```
 

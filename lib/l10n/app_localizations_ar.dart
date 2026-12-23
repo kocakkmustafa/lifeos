@@ -6314,16 +6314,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mentorNoticeTitle => 'مرشدك';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence بناءً على $days يومًا من سجلاتك.';
-  }
+  String get mentorNoticeBody =>
+      'توجد ملاحظة مستخلصة من سجلاتك. افتح التطبيق وانظر في قسم «رؤى».';
 
   @override
   String get settingsMentorNoticeTitle => 'تنبيه المرشد';
 
   @override
   String get settingsMentorNoticeSub =>
-      'ملاحظة قصيرة مبنية فقط على سجلاتك المؤكدة، مع مصدرها. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا كان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.';
+      'تنبيه قصير عند وجود ملاحظة مستخلصة من سجلاتك المؤكدة. تقرأ الملاحظة ومصدرها في التطبيق. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا اخترت «يوميًا» وكان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.';
 
   @override
   String get settingsMentorNoticeDaily => 'يوميًا';
@@ -7408,6 +7407,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => 'تذكيرات يومية بروتيناتك';
+
+  @override
+  String get routineReminderTitle => 'حان وقت الروتين';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8592,10 +8594,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · المرشد';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '«اقترب موعد التهدئة المسائية. هل أنت مستعد لإنهاء اليوم؟»';
 
   @override
   String get onb2NotifFootnote =>
@@ -14175,6 +14173,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'قد يحتوي أحد هذه الملفات على سجلات غير موجودة في التطبيق. إذا حذفته، فستُفقد تلك السجلات نهائيًا.';
 
   @override
   String get xferLegacyReview => 'عرض';

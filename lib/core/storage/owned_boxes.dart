@@ -3,6 +3,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
@@ -13,12 +14,14 @@ abstract final class OwnedBoxes {
     BloodworkEntryStore.boxName,
     HealthRecordsStore.boxName,
     PersonalMetaBox.boxName,
+    ...OwnedRecordStores.names,
   };
 
   static final List<OwnedBox<dynamic>> all = [
     BloodworkEntryStore.store,
     HealthRecordsStore.store,
     PersonalMetaBox.store,
+    ...OwnedRecordStores.all,
   ];
 
   static OwnedBox<dynamic>? byName(String name) =>
@@ -35,10 +38,10 @@ abstract final class OwnedBoxes {
                 ? Hive.box<dynamic>(name)
                 : Hive.box<Map>(name))
             .keys;
-    return keys.whereType<String>().any(
+    return keys.any(
       (k) =>
-          k.contains('::') && !k.startsWith('$scope::') ||
-          (owned?.isBareRecord(k) ?? false) && !OwnedBox.ownsBare(scope),
+          '$k'.contains('::') && !'$k'.startsWith('$scope::') ||
+          (owned?.isBareOfOthers(k, scope) ?? false),
     );
   }
 
@@ -54,6 +57,6 @@ abstract final class OwnedBoxes {
     final box = byName(name);
     return box != null &&
         OwnedBox.isBare(key) &&
-        (!box.isBareRecord(key) || OwnedBox.ownsBare(scope));
+        !box.isBareOfOthers(key, scope);
   }
 }

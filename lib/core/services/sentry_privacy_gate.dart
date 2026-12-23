@@ -28,6 +28,12 @@ void configureSentryPrivacyGates(SentryFlutterOptions options) {
   options.enablePrintBreadcrumbs = false;
   options.enableAutoNativeBreadcrumbs = false;
   options.enableAppLifecycleBreadcrumbs = true;
+  // L2-148: the handlers of the platform (iOS: all crashes; Android: uncaught
+  // Java/Kotlin errors) write the error text into their report and upload it
+  // without passing `beforeSend`, the filter below. They stay off until such a
+  // report has the same filter. Android still reports a crash in native code:
+  // that report names the signal and carries no error text.
+  options.enableNativeCrashHandling = false;
   options.beforeBreadcrumb = (breadcrumb, hint) {
     if (!crashReportingAllowed()) return null;
     return _sanitizedBreadcrumb(breadcrumb);
@@ -88,6 +94,90 @@ void _sanitizeEventEnvelope(SentryEvent event) {
           ),
   );
   event.fingerprint = null;
+  _dropErrorText(event);
+}
+
+/// L2-148: an error text is written by whoever threw it and can quote what the
+/// user typed ("Invalid value: ..."). Type, place and stack find the fault; the
+/// texts around them stay on the phone. Built anew from the fields that are
+/// kept, so a field a later SDK adds does not slip through.
+void _dropErrorText(SentryEvent event) {
+  event
+    ..message = null
+    ..tags = null
+    ..culprit = null
+    ..logger = null
+    ..serverName = null
+    ..exceptions = event.exceptions?.map(_withoutText).toList()
+    ..threads = event.threads
+        ?.map(
+          (thread) => SentryThread(
+            id: thread.id,
+            crashed: thread.crashed,
+            current: thread.current,
+            stacktrace: _codeOnly(thread.stacktrace),
+          ),
+        )
+        .toList();
+  // For an error this is the open route, which can hold the id of a record. A
+  // trace needs its name.
+  if (event is! SentryTransaction) event.transaction = null;
+}
+
+SentryException _withoutText(SentryException error) {
+  final mechanism = error.mechanism;
+  return SentryException(
+    type: error.type,
+    value: null,
+    module: error.module,
+    threadId: error.threadId,
+    stackTrace: _codeOnly(error.stackTrace),
+    mechanism: mechanism == null
+        ? null
+        : Mechanism(
+            type: mechanism.type,
+            handled: mechanism.handled,
+            synthetic: mechanism.synthetic,
+            isExceptionGroup: mechanism.isExceptionGroup,
+            exceptionId: mechanism.exceptionId,
+            parentId: mechanism.parentId,
+          ),
+  );
+}
+
+/// Where in the code, without source lines and variable values.
+SentryStackTrace? _codeOnly(SentryStackTrace? trace) {
+  if (trace == null) return null;
+  return SentryStackTrace(
+    lang: trace.lang,
+    snapshot: trace.snapshot,
+    // Needed to read the stack of a build with shortened names.
+    // ignore: invalid_use_of_internal_member
+    baseAddr: trace.baseAddr,
+    // ignore: invalid_use_of_internal_member
+    buildId: trace.buildId,
+    frames: [
+      for (final frame in trace.frames)
+        SentryStackFrame(
+          absPath: frame.absPath,
+          fileName: frame.fileName,
+          function: frame.function,
+          module: frame.module,
+          lineNo: frame.lineNo,
+          colNo: frame.colNo,
+          inApp: frame.inApp,
+          package: frame.package,
+          native: frame.native,
+          platform: frame.platform,
+          imageAddr: frame.imageAddr,
+          symbolAddr: frame.symbolAddr,
+          instructionAddr: frame.instructionAddr,
+          rawFunction: frame.rawFunction,
+          stackStart: frame.stackStart,
+          symbol: frame.symbol,
+        ),
+    ],
+  );
 }
 
 Breadcrumb? _sanitizedBreadcrumb(Breadcrumb? breadcrumb) {

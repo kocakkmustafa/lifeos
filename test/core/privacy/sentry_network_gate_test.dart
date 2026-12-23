@@ -558,5 +558,113 @@ void main() {
         expect(result.toJson().toString(), isNot(contains('seeded')));
       },
     );
+
+    // L2-148: an error text is written by whoever threw it and can quote what
+    // the user typed. Type, place and stack are enough to find the fault.
+    test('no text of an error leaves with an error event', () async {
+      await _enableWithConsent();
+      final frame = SentryStackFrame(
+        absPath: 'package:lifeos/a.dart',
+        function: 'save',
+        lineNo: 7,
+        contextLine: 'seeded-source',
+        preContext: const ['seeded-before'],
+        postContext: const ['seeded-after'],
+        vars: const {'title': 'seeded-variable'},
+        instructionAddr: '0x10',
+        imageAddr: '0x20',
+        symbolAddr: '0x30',
+      );
+      SentryStackTrace stack() => SentryStackTrace(
+        frames: [frame],
+        // ignore: invalid_use_of_internal_member
+        baseAddr: '0x40',
+        // ignore: invalid_use_of_internal_member
+        buildId: 'build-id',
+      );
+      SentryException failure(String type) => SentryException(
+        type: type,
+        value: 'Invalid value: "seeded-journal"',
+        module: 'dart.core',
+        threadId: 1,
+        throwable: const FormatException('seeded-throwable'),
+        unknown: const {'raw': 'seeded-unknown'},
+        stackTrace: stack(),
+        mechanism: Mechanism(
+          type: 'runZonedGuarded',
+          handled: false,
+          description: 'seeded-description',
+          helpLink: 'https://help.invalid/?q=seeded-link',
+          source: 'seeded-source-name',
+          meta: const {'code': 'seeded-meta'},
+          data: const {'path': 'seeded-data'},
+          exceptionId: 1,
+          parentId: 0,
+        ),
+      );
+      final event = SentryEvent(
+        message: SentryMessage(
+          'seeded-message',
+          template: 'seeded-template %s',
+          params: const ['seeded-param'],
+        ),
+        exceptions: [failure('FormatException'), failure('StateError')],
+        threads: [
+          SentryThread(
+            id: 2,
+            name: 'seeded-thread',
+            crashed: true,
+            stacktrace: SentryStackTrace(frames: [frame]),
+          ),
+        ],
+        tags: const {'screen': 'seeded-tag'},
+        transaction: '/record/seeded-id',
+        culprit: 'seeded-culprit',
+        logger: 'seeded-logger',
+        serverName: 'seeded-host',
+        release: 'app@2.0.0',
+        debugMeta: DebugMeta(
+          images: [DebugImage(type: 'elf', debugId: 'id')],
+        ),
+      );
+      final result = await options.beforeSend!(event, Hint());
+      final json = result!.toJson();
+      expect(json.toString(), isNot(contains('seeded')));
+      // What the fault is found with is still there.
+      expect(json['release'], 'app@2.0.0');
+      final values = (json['exception'] as Map)['values'] as List;
+      expect(values.map((e) => (e as Map)['type']), [
+        'FormatException',
+        'StateError',
+      ]);
+      final first = values.first as Map;
+      expect(first.keys, isNot(contains('value')));
+      expect(first['module'], 'dart.core');
+      expect(first['mechanism'], {
+        'type': 'runZonedGuarded',
+        'handled': false,
+        'exception_id': 1,
+        'parent_id': 0,
+      });
+      final kept = ((first['stacktrace'] as Map)['frames'] as List).single;
+      expect(kept, containsPair('function', 'save'));
+      expect(kept, containsPair('lineno', 7));
+      // A release build has shortened names: these lead back to the code.
+      expect(kept, containsPair('instruction_addr', '0x10'));
+      expect(kept, containsPair('image_addr', '0x20'));
+      expect(kept, containsPair('symbol_addr', '0x30'));
+      expect(((json['debug_meta'] as Map)['images'] as List), hasLength(1));
+      final built = result.exceptions!.first.stackTrace!;
+      // ignore: invalid_use_of_internal_member
+      expect((built.baseAddr, built.buildId), ('0x40', 'build-id'));
+      final thread = ((json['threads'] as Map)['values'] as List).single;
+      expect(thread, containsPair('crashed', true));
+    });
+
+    // The same text in a crash that the platform's own handler writes never
+    // passes beforeSend, so that handler stays off until it has a filter too.
+    test('the platform crash handler that cannot be filtered is off', () {
+      expect(options.enableNativeCrashHandling, isFalse);
+    });
   });
 }

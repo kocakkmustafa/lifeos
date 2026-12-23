@@ -11504,8 +11504,8 @@ abstract class AppLocalizations {
   /// No description provided for @mentorNoticeBody.
   ///
   /// In en, this message translates to:
-  /// **'{sentence} Based on {days} days of your records.'**
-  String mentorNoticeBody(String sentence, int days);
+  /// **'There is an observation from your records. Open the app and look under “Insights”.'**
+  String get mentorNoticeBody;
 
   /// No description provided for @settingsMentorNoticeTitle.
   ///
@@ -11516,7 +11516,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
+  /// **'A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -13314,6 +13314,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Daily reminders for your routines'**
   String get routineReminderChannelDesc;
+
+  /// No description provided for @routineReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a routine'**
+  String get routineReminderTitle;
 
   /// No description provided for @routineReminderBodyCalm.
   ///
@@ -15522,12 +15528,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LifeOS · Mentor'**
   String get onb2NotifPreviewApp;
-
-  /// No description provided for @onb2NotifPreviewBody.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Evening wind-down is coming up. Ready to close the day?\"'**
-  String get onb2NotifPreviewBody;
 
   /// No description provided for @onb2NotifFootnote.
   ///
@@ -25052,6 +25052,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These files may also hold entries of other people who used the app on this phone.'**
   String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyOnlyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.'**
+  String get xferLegacyOnlyCopy;
 
   /// No description provided for @xferLegacyReview.
   ///

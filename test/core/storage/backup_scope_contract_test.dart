@@ -368,7 +368,7 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         '(testte eşleşir)',
   ),
   'lib/core/storage/owned_box.dart::name': (
-    count: 4,
+    count: 1,
     reason:
         'L2-018 OwnedBox: name of a store in OwnedBoxes.names (all in _boxes); '
         'reads a box that is already open, the store itself opens it by '
