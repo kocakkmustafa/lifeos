@@ -317,7 +317,9 @@ class MealWriter implements KindWriter {
         value: k?.value,
         unit: MealKind.kcalUnit,
         day: day,
-        meta: {'meal': ?p.mealValue?.name, 'foods': foods, 'grams': ?g?.value},
+        // Every key the meal owns is sent, also unsaid (null): a replace
+        // never keeps an old meal or grams the new words did not say.
+        meta: {'meal': p.mealValue?.name, 'foods': foods, 'grams': g?.value},
       ),
     );
     // A key whose earlier write was cut and rolled back (or failed) saved

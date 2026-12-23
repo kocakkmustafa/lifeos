@@ -63,7 +63,11 @@ void main() {
     final stored = h.data.data.values.single;
     expect(stored['type'], 'diet_kcal');
     expect(stored['value'], isNull);
-    expect(stored['meta'], {'foods': 'tavuk ve pilav yedim'});
+    expect(stored['meta'], {
+      'meal': null,
+      'foods': 'tavuk ve pilav yedim',
+      'grams': null,
+    });
     expect(await kcal(a), isEmpty);
 
     final said = await c.choose(
@@ -127,6 +131,7 @@ void main() {
     expect(h.data.data.values.single['meta'], {
       'meal': 'lunch',
       'foods': 'öğle yemeğinde tavuk pilav yedim',
+      'grams': null,
     });
   });
 
@@ -134,7 +139,7 @@ void main() {
       'and undo brings the old one back', () async {
     final c = h.commit();
     final first = await c.choose(
-      items('öğle yemeğinde 500 kcal tavuk yedim', a).single,
+      items('öğle yemeğinde 500 kcal 300 gram tavuk yedim', a).single,
       ownerRefNow: a,
       now: now,
     );
@@ -158,6 +163,11 @@ void main() {
     // The new words say no calorie: none is kept, the old one is not
     // carried over as if said.
     expect(await kcal(a), isEmpty);
+    expect(
+      (h.data.data.values.single['meta']! as Map)['grams'],
+      isNull,
+      reason: 'grams not said again are not kept',
+    );
     await c.undo(replaced, ownerRefNow: a);
     expect(await kcal(a), {'kcal': 500});
   });
