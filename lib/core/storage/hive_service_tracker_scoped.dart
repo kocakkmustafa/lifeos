@@ -5,7 +5,8 @@
 /// `putTrackerRecordInScope`, `deleteTrackerRecordInScope` buraya bağlanır.
 ///
 /// Mantıksal kutu adı: `trackers` | `tracker_entries` | `tracker_plans` |
-/// `lifestyle` (LIFE-099c2d; mezar taşı denetimi yok);
+/// `lifestyle` (LIFE-099c2d; mezar taşı denetimi yok) | `streak_days`
+/// (L2-041: seri gün durumu, anahtar = gün; mezar taşı denetimi yok);
 /// başka ad [ArgumentError]. Oturum kapsamına BAKILMAZ; kapsam çağırandandır.
 /// Put haritayı OLDUĞU GİBİ yazar (localSync* alanları dahil, ayıklama yok);
 /// kalıcı silinmiş kimlik reddedilir (`writeTracker`/`writeTrackerEntry`/
@@ -32,6 +33,8 @@ abstract final class _TrackerScoped {
     'tracker_plans' => HiveService._plansBox,
     // LIFE-099c2d: yaşam tarzı kutusu (etkinlik + `lf_<tarih>` faktörü).
     'lifestyle' => HiveService._lifestyleBox,
+    // L2-041: seri gün durumu (`<kapsam>::<YYYY-MM-DD>` → {'status': ad}).
+    'streak_days' => Hive.box<Map>(HiveService._streakDayStatusesBoxName),
     _ => throw ArgumentError.value(box, 'box', 'bilinmeyen izci kutusu'),
   };
 
@@ -59,8 +62,9 @@ abstract final class _TrackerScoped {
     Map<String, dynamic> stored,
   ) async {
     final b = _box(box);
-    // Yaşam tarzı kutusu senkron/mezar taşı kapsamı dışı: eski yol da denetlemez.
-    final tracked = box != 'lifestyle';
+    // Yaşam tarzı ve seri gün kutusu senkron/mezar taşı kapsamı dışı: eski yol
+    // da denetlemez.
+    final tracked = box != 'lifestyle' && box != 'streak_days';
     final parent = box == 'trackers' || !tracked
         ? null
         : stored['trackerId'] ?? stored['categoryId'];
@@ -89,4 +93,41 @@ abstract final class _TrackerScoped {
 Map<String, dynamic>? readRecordByStorageKey(String box, String storageKey) {
   final v = _TrackerScoped._box(box).get(storageKey);
   return v == null ? null : Map<String, dynamic>.from(v);
+}
+
+/// L2-041 — günlük listesi (ana kutu, `<kapsam>::journal_entries`), kapsam
+/// AÇIKÇA verilir (yazma kapısının `TrackerHiveExecutor`u kullanır). Liste
+/// tek kayıttır; değer `writeJournalEntries` ile aynı biçimde yazılır.
+List<Map<String, dynamic>>? readJournalListInScope(String scope) {
+  final raw = Hive.box<dynamic>(
+    HiveService._mainBoxName,
+  ).get(JournalStore.key(scope));
+  if (raw is! List) return null;
+  return [
+    for (final item in raw)
+      if (item is Map) Map<String, dynamic>.from(item),
+  ];
+}
+
+/// [scope]'un günlük listesini yazar (eski `writeJournalEntries` ile aynı).
+Future<void> putJournalListInScope(
+  String scope,
+  List<Map<String, dynamic>> entries,
+) async {
+  if (!HiveService._initialized) {
+    throw StateError('HiveService not initialised: journal not written');
+  }
+  await Hive.box<dynamic>(
+    HiveService._mainBoxName,
+  ).put(JournalStore.key(scope), entries);
+  HiveService._notifyDataChanged();
+}
+
+/// [scope]'un günlük listesini siler (yalnız yazma kapısının geri alması:
+/// liste önceden yoktu).
+Future<void> deleteJournalListInScope(String scope) async {
+  await Hive.box<dynamic>(
+    HiveService._mainBoxName,
+  ).delete(JournalStore.key(scope));
+  HiveService._notifyDataChanged();
 }

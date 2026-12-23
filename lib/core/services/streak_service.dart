@@ -1,5 +1,6 @@
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/utils/date_keys.dart';
+import 'package:lifeos/data/repositories/streak_gate_writer.dart';
 
 // ─── ENUMS ───────────────────────────────────────────────────────────────────
 
@@ -279,14 +280,14 @@ class StreakService {
   /// Mark today with a specific user status (rest / sick / injured).
   static Future<void> markTodayStatus(UserStatus status) async {
     final todayKey = dateKeyFromDate(DateTime.now());
-    await HiveService.writeStreakDayStatus(todayKey, status);
+    await StreakGateWriter.setDay(todayKey, status.name);
     await HiveService.writeCurrentUserStatus(status);
   }
 
   /// Clear today's status back to active.
   static Future<void> clearTodayStatus() async {
     final todayKey = dateKeyFromDate(DateTime.now());
-    await HiveService.removeStreakDayStatus(todayKey);
+    await StreakGateWriter.clearDay(todayKey);
     await HiveService.writeCurrentUserStatus(UserStatus.active);
   }
 

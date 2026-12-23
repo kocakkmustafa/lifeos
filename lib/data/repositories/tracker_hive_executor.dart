@@ -2,7 +2,9 @@
 ///
 /// Hedef adresleme: `target = '<kutu>/<kapsam>/<kimlik>'`. Kutu mantıksal
 /// izci kutularından biridir: `trackers`, `tracker_entries`, `tracker_plans`
-/// ve (LIFE-099c2d) yaşam tarzı kutusu `lifestyle` (iç kutu eşlemesi
+/// ve (LIFE-099c2d) yaşam tarzı kutusu `lifestyle`; (L2-041) seri gün durumu
+/// `streak_days` ve günlük listesi `journal` (kimlik [journalListId]; değer
+/// `{'entries': [...]}` olarak taşınır, kutuda liste olarak durur) (iç kutu eşlemesi
 /// `HiveService`tedir; `lifestyle` mezar taşı denetimine tabi değildir). Kutu/anahtar ayrımı
 /// [HiveDataExecutor.parseTarget] ile yapılır; anahtar ilk `/` ile kapsam ve
 /// kimliğe bölünür. Kapsam ya da kimlik boşsa [FormatException] atılır.
@@ -47,7 +49,32 @@ class TrackerHiveExecutor implements StoreExecutor {
     'tracker_entries',
     'tracker_plans',
     'lifestyle', // LIFE-099c2d: yaşam tarzı kutusu (LifestyleGateWriter)
+    'streak_days', // L2-041: seri gün durumu (StreakGateWriter)
+    journalBox, // L2-041: günlük listesi (JournalGateWriter)
   };
+
+  /// L2-041 — günlük listesinin mantıksal kutusu ve tek kimliği.
+  static const String journalBox = 'journal';
+  static const String journalListId = 'journal_entries';
+
+  static Map<String, Object?>? _journalRead(String scope) {
+    final list = readJournalListInScope(scope);
+    return list == null ? null : {'entries': list};
+  }
+
+  static List<Map<String, dynamic>> _journalEntries(Map<String, Object?> p) {
+    final raw = p['entries'];
+    if (raw is! List) {
+      throw const FormatException('günlük yükü {entries: [...]} olmalı');
+    }
+    return [
+      for (final item in raw)
+        if (item is Map)
+          Map<String, dynamic>.from(item)
+        else
+          throw const FormatException('günlük girişi harita olmalı'),
+    ];
+  }
 
   /// `'<kutu>/<kapsam>/<kimlik>'` hedefini üretir.
   static String target(String box, String scope, String id) =>
@@ -89,6 +116,7 @@ class TrackerHiveExecutor implements StoreExecutor {
   Future<Map<String, Object?>?> read(StoreKind store, String target) async {
     final r = _route(store, target);
     if (r == null) return _others.read(store, target);
+    if (r.$1 == journalBox) return _journalRead(r.$2);
     final m = HiveService.readTrackerRecordInScope(r.$1, r.$2, r.$3);
     return m == null ? null : Map<String, Object?>.from(m);
   }
@@ -101,6 +129,9 @@ class TrackerHiveExecutor implements StoreExecutor {
   ) async {
     final r = _route(store, target);
     if (r == null) return _others.write(store, target, payload);
+    if (r.$1 == journalBox) {
+      return putJournalListInScope(r.$2, _journalEntries(payload));
+    }
     await HiveService.putTrackerRecordInScope(
       r.$1,
       r.$2,
@@ -113,6 +144,7 @@ class TrackerHiveExecutor implements StoreExecutor {
   Future<void> delete(StoreKind store, String target) async {
     final r = _route(store, target);
     if (r == null) return _others.delete(store, target);
+    if (r.$1 == journalBox) return deleteJournalListInScope(r.$2);
     // NOT: bu adım mezar taşı YAZMAZ (eski yol writeTombstone'u ayrı yazar).
     // delete'i kapıya bağlayan dilim mezar taşını da kapsamalı; yoksa
     // senkron silmeyi iletemez / eski cihaz kaydı geri getirebilir.
