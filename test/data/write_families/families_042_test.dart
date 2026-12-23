@@ -25,7 +25,7 @@ import 'package:lifeos/domain/models/education/education_profile.dart';
 import 'package:lifeos/domain/models/education/study_daily_log.dart';
 import 'package:lifeos/domain/models/education/study_program.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/assets/providers/assets_providers.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
 import 'package:lifeos/features/education/domain/services/study_plan_service.dart';
@@ -605,6 +605,27 @@ void main() {
   });
 
   group('rules of the writers', () {
+    test('the gate refuses another owner\'s record with the reason the '
+        'writers answer as NotOwnedRecord', () async {
+      final a = await _asset(repos);
+      ScopeService.setCurrentUserId(_b);
+      final g = _bind();
+      final r = await g.run(
+        TxWrite(
+          kind: Kinds042.asset,
+          op: WriteOp.update,
+          recordId: a['asset']!,
+          ownerRef: _owner(_b),
+          source: WriteSource.ui,
+          occurredAt: 1,
+          idempotencyKey: 'k-foreign',
+        ),
+        () async {},
+      );
+      expect(r.status, WriteStatus.rejected);
+      expect(r.error, kGateForeignOwnerReason);
+    });
+
     test('onboarding education rows on a course that is not the person\'s '
         'are refused, not dropped', () async {
       final course = (await _course(repos))['course']!;
