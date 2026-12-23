@@ -267,8 +267,16 @@ class SyncKeyService {
     await _storage.delete(key: _activeVersionKey(userId));
     for (var version = 1; version <= upToVersion; version++) {
       await _storage.delete(key: _keyStorageKey(userId, version));
-      await _storage.delete(key: _pendingStorageKey(userId, version));
-      await _storage.delete(key: _confirmedStorageKey(userId, version));
+      // L2-123 items are removed only where they exist, so the delete flow
+      // of a device without them is unchanged.
+      for (final name in [
+        _pendingStorageKey(userId, version),
+        _confirmedStorageKey(userId, version),
+      ]) {
+        if (await _storage.read(key: name) != null) {
+          await _storage.delete(key: name);
+        }
+      }
     }
   }
 
