@@ -16,6 +16,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_commit.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart'
     show kJournalSchemaVersion;
@@ -48,6 +49,7 @@ class DriftJournaledWriter implements JournaledWriter {
     this._db, {
     required Map<String, TxFamily> families,
     this.cipher,
+    this.planned,
     DateTime Function()? clock,
     @visibleForTesting this.cutAt,
   }) : _families = Map.unmodifiable(families),
@@ -59,6 +61,10 @@ class DriftJournaledWriter implements JournaledWriter {
 
   /// Seals the prior and the written state. Null: kept plain (tests).
   final InverseCipher? cipher;
+
+  /// Executor of the journaled plans (Hive, brain): their rows undo through
+  /// [undoPlanned]. Null: such a row answers `unknown`.
+  final StoreExecutor? planned;
 
   /// Test hook: called at every [TxStep]; a throw cuts the transaction.
   final void Function(TxStep step)? cutAt;
@@ -93,6 +99,9 @@ class DriftJournaledWriter implements JournaledWriter {
       () async {
         final existing = await _row(id);
         if (existing != null) {
+          if (existing.ownerRef != w.ownerRef) {
+            return rejected('anahtar başka sahipte');
+          }
           return existing.recordId == w.recordId || existing.recordId.isEmpty
               ? WriteResult(
                   status: WriteStatus.applied,
@@ -104,10 +113,19 @@ class DriftJournaledWriter implements JournaledWriter {
         try {
           await _db.transaction(() async {
             final prior = await family.read(w.recordId);
+            if (_foreign(prior, w.ownerRef)) throw const _ForeignOwner();
             cutAt?.call(TxStep.afterRead);
             await apply();
             cutAt?.call(TxStep.afterApply);
             final written = await family.read(w.recordId);
+            // The change may not give the record to another owner, nor take
+            // a named owner away.
+            if (_foreign(written, w.ownerRef) ||
+                (txOwnerOf(prior)?.isNotEmpty == true &&
+                    written != null &&
+                    txOwnerOf(written)?.isNotEmpty != true)) {
+              throw const _ForeignOwner();
+            }
             await _insertRow(
               journalId: id,
               w: w,
@@ -122,6 +140,9 @@ class DriftJournaledWriter implements JournaledWriter {
           });
         } on InverseKeyUnavailableException {
           return rejected('anahtar yok');
+        } on _ForeignOwner {
+          // Rolled back: the change of another owner's record left nothing.
+          return rejected('kayıt başka sahipte');
         } catch (e) {
           // Rolled back: nothing of it exists. Only the type, never a value.
           return WriteResult(
@@ -201,6 +222,18 @@ class DriftJournaledWriter implements JournaledWriter {
   Future<UndoResult> undo(String journalId, {required String ownerRef}) async {
     final first = await _row(journalId);
     if (first == null) return const UndoResult(UndoStatus.unknown);
+    if (!_families.containsKey(first.kind)) {
+      // Not a family of the main database: a Hive or brain plan.
+      final ex = planned;
+      return ex == null
+          ? const UndoResult(UndoStatus.unknown)
+          : undoPlanned(
+              ex,
+              journalId,
+              ownerRef: ownerRef,
+              nowMs: _clock().toUtc().millisecondsSinceEpoch,
+            );
+    }
     return _locked(
       {
         recordEraseLockKey(first.recordId),
@@ -239,18 +272,34 @@ class DriftJournaledWriter implements JournaledWriter {
             );
           }
           final step = decodeInverse(bytes).single;
+          if (step['store'] != StoreKind.drift.name) {
+            return const UndoResult(UndoStatus.unknown);
+          }
           prior = _map(step['prior']);
           written = _map(step['written']);
         } on Object {
           return const UndoResult(UndoStatus.failed);
         }
-        final hadOutbox = await (_db.select(
-          _db.recordOutbox,
-        )..where((t) => t.journalId.equals(journalId))).get();
+        // Only the queue entry of this owner's write (owner checked above).
+        final hadOutbox = await _db
+            .customSelect(
+              'SELECT 1 FROM record_outbox WHERE journal_id = ? '
+              'AND owner_ref = ? LIMIT 1',
+              variables: [
+                Variable.withString(journalId),
+                Variable.withString(row.ownerRef),
+              ],
+              readsFrom: {_db.recordOutbox},
+            )
+            .get();
         var status = UndoStatus.undone;
         try {
           await _db.transaction(() async {
             final now = await family.read(row.recordId);
+            if (_foreign(now, row.ownerRef) || _foreign(prior, row.ownerRef)) {
+              status = UndoStatus.foreignOwner;
+              return;
+            }
             if (!_same(now, written)) {
               if (!_same(now, prior)) {
                 status = UndoStatus.interfered;
@@ -294,6 +343,13 @@ class DriftJournaledWriter implements JournaledWriter {
     );
   }
 
+  /// [state] names an owner that is not [ownerRef] (`''` is the family's
+  /// rule, see [TxFamily.read]).
+  static bool _foreign(Map<String, Object?>? state, String ownerRef) {
+    final o = txOwnerOf(state);
+    return o != null && o.isNotEmpty && o != ownerRef;
+  }
+
   /// Same JSON value (maps by key, lists by order).
   static bool _same(Object? a, Object? b) {
     if (a is Map && b is Map) {
@@ -313,4 +369,9 @@ class DriftJournaledWriter implements JournaledWriter {
 
   static Map<String, Object?>? _map(Object? v) =>
       v == null ? null : Map<String, Object?>.from(v as Map);
+}
+
+/// Thrown inside the transaction when a record names another owner.
+class _ForeignOwner implements Exception {
+  const _ForeignOwner();
 }

@@ -86,7 +86,8 @@ class LegacyHolds extends Table {
   /// Row id (a uuid), so the hold can be named in an export and a reader.
   TextColumn get id => text()();
 
-  /// Whose value it is; `''` like any bare row (see [OwnedRows]).
+  /// Whose value it is; `''` = unclaimed: never adopted, shown or deleted
+  /// with an account ([OwnedRows.unclaimedStays]). Writers name the owner.
   TextColumn get ownerRef => text()
       .withDefault(const Constant(''))
       .clientDefault(OwnedRows.forWrite)();

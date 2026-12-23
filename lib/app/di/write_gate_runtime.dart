@@ -131,6 +131,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
       db,
       families: writeFamilies(db),
       cipher: inverseCipherOf(rt.executor),
+      planned: rt.executor,
       clock: clock,
     );
     RecordErasureHook.handler = (id) async {
