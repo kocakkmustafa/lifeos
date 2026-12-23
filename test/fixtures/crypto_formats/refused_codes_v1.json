@@ -1,0 +1,209 @@
+{
+  "_comment": "TEST KEYS ONLY. No line may open anything. newer = the app should answer: update the app. Read by Dart and Rust.",
+  "refused": [
+    {
+      "kind": "recovery",
+      "why": "one symbol changed",
+      "input": "RK1-100G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "last symbol cut off",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "half of the code",
+      "input": "RK1-000G-40R4-0M30-E209",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "only the prefix",
+      "input": "RK1",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "empty",
+      "input": "",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "only spaces",
+      "input": " \n ",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "code of the other kind",
+      "input": "TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "later version, same length",
+      "input": "RK2-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": true
+    },
+    {
+      "kind": "recovery",
+      "why": "later version, longer",
+      "input": "RK3-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD",
+      "newer": true
+    },
+    {
+      "kind": "recovery",
+      "why": "version 9, small letters and spaces",
+      "input": " rk9 2345 6789 abcd efgh jkmn pqrs tvwx yz01 ",
+      "newer": true
+    },
+    {
+      "kind": "recovery",
+      "why": "later version of the other kind",
+      "input": "TC2-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "version digit mistyped, the rest is a right v1 code",
+      "input": "RK2-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "later version, too short to be a code",
+      "input": "RK2-ABCD",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "later version with a letter outside the alphabet",
+      "input": "RK2-UBCD-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "version 0",
+      "input": "RK0-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "two-digit version",
+      "input": "RK10-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "recovery",
+      "why": "32-byte kit text of 1.6.1",
+      "input": "lifeos-rk.v1.mXkcVnbJD92q7RWCF281mLERPtIvE4ad6OmRrDXpn1A.NEvHicZ3KPXcD9n56uR1P32Ccq7xrxwJ053-gQ-JSGY",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "one symbol changed",
+      "input": "TC1-100G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "last symbol cut off",
+      "input": "TC1-000G-40R4-0M30-E209-185G-R38E-1W91-BGS",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "half of the code",
+      "input": "TC1-000G-40R4-0M30-E209",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "only the prefix",
+      "input": "TC1",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "empty",
+      "input": "",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "only spaces",
+      "input": " \n ",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "code of the other kind",
+      "input": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "later version, same length",
+      "input": "TC2-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": true
+    },
+    {
+      "kind": "transfer",
+      "why": "later version, longer",
+      "input": "TC3-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD-ABCD",
+      "newer": true
+    },
+    {
+      "kind": "transfer",
+      "why": "version 9, small letters and spaces",
+      "input": " tc9 2345 6789 abcd efgh jkmn pqrs tvwx yz01 ",
+      "newer": true
+    },
+    {
+      "kind": "transfer",
+      "why": "later version of the other kind",
+      "input": "RK2-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "version digit mistyped, the rest is a right v1 code",
+      "input": "TC2-000G-40R4-0M30-E209-185G-R38E-1W91-BGSJ",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "later version, too short to be a code",
+      "input": "TC2-ABCD",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "later version with a letter outside the alphabet",
+      "input": "TC2-UBCD-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "version 0",
+      "input": "TC0-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "two-digit version",
+      "input": "TC10-2345-6789-ABCD-EFGH-JKMN-PQRS-TVWX-YZ01",
+      "newer": false
+    },
+    {
+      "kind": "transfer",
+      "why": "32-byte kit text of 1.6.1",
+      "input": "lifeos-rk.v1.mXkcVnbJD92q7RWCF281mLERPtIvE4ad6OmRrDXpn1A.NEvHicZ3KPXcD9n56uR1P32Ccq7xrxwJ053-gQ-JSGY",
+      "newer": false
+    }
+  ]
+}
