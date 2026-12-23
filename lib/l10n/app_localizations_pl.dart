@@ -14238,6 +14238,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'Jeden z tych plików może zawierać wpisy, których nie ma w aplikacji. Jeśli go usuniesz, te wpisy przepadną na zawsze.';
+
+  @override
   String get xferLegacyReview => 'Zobacz';
 
   @override

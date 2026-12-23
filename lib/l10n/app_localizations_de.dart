@@ -14254,6 +14254,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'Eine dieser Dateien enthält möglicherweise Einträge, die nicht in der App sind. Wenn du sie löschst, sind diese Einträge endgültig weg.';
+
+  @override
   String get xferLegacyReview => 'Ansehen';
 
   @override

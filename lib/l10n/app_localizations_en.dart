@@ -14123,6 +14123,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'These files may also hold entries of other people who used the app on this phone.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.';
+
+  @override
   String get xferLegacyReview => 'Review';
 
   @override

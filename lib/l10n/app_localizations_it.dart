@@ -14278,6 +14278,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'Uno di questi file potrebbe contenere voci che non sono nell’app. Se lo elimini, quelle voci andranno perse per sempre.';
+
+  @override
   String get xferLegacyReview => 'Vedi';
 
   @override

@@ -14077,6 +14077,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'Bu dosyalardan birinde uygulamada bulunmayan kayıtlar olabilir. Silersen o kayıtlar bir daha geri gelmez.';
+
+  @override
   String get xferLegacyReview => 'Göz at';
 
   @override

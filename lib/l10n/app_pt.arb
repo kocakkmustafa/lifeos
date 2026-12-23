@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "Eles serão excluídos deste celular e não poderão ser recuperados.",
   "xferLegacyDeleted": "Arquivos de backup antigos excluídos.",
   "xferLegacyShared": "Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.",
+  "xferLegacyOnlyCopy": "Um desses arquivos pode conter registros que não estão no aplicativo. Se você o excluir, esses registros serão perdidos para sempre.",
   "xferLegacyReview": "Ver",
   "xferLegacyDeleteFailed": "Não foi possível excluir os arquivos de backup antigos. Tente novamente.",
   "xferDeviceBackupNotice": "O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.",

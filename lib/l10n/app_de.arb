@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "Sie werden von diesem Telefon gelöscht und können nicht wiederhergestellt werden.",
   "xferLegacyDeleted": "Alte Sicherungsdateien gelöscht.",
   "xferLegacyShared": "Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.",
+  "xferLegacyOnlyCopy": "Eine dieser Dateien enthält möglicherweise Einträge, die nicht in der App sind. Wenn du sie löschst, sind diese Einträge endgültig weg.",
   "xferLegacyReview": "Ansehen",
   "xferLegacyDeleteFailed": "Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.",
   "xferDeviceBackupNotice": "Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei. Einträge des Dankbarkeitstagebuchs sind in dieser Datei noch nicht enthalten.",

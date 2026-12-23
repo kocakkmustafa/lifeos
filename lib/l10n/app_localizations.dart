@@ -25005,6 +25005,12 @@ abstract class AppLocalizations {
   /// **'These files may also hold entries of other people who used the app on this phone.'**
   String get xferLegacyShared;
 
+  /// No description provided for @xferLegacyOnlyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.'**
+  String get xferLegacyOnlyCopy;
+
   /// No description provided for @xferLegacyReview.
   ///
   /// In en, this message translates to:

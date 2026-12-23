@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "Verranno eliminati da questo telefono e non potranno essere recuperati.",
   "xferLegacyDeleted": "Vecchi file di backup eliminati.",
   "xferLegacyShared": "Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.",
+  "xferLegacyOnlyCopy": "Uno di questi file potrebbe contenere voci che non sono nell’app. Se lo elimini, quelle voci andranno perse per sempre.",
   "xferLegacyReview": "Vedi",
   "xferLegacyDeleteFailed": "Non è stato possibile eliminare i vecchi file di backup. Riprovi.",
   "xferDeviceBackupNotice": "Il backup del suo telefono (iCloud o Google) non include i suoi dati di LifeOS. Prima di cambiare telefono, crei qui un file di trasferimento. Le righe del diario della gratitudine non sono ancora in quel file.",

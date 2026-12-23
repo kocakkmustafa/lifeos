@@ -14304,6 +14304,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'L’un de ces fichiers contient peut-être des entrées absentes de l’application. Si tu le supprimes, ces entrées seront perdues définitivement.';
+
+  @override
   String get xferLegacyReview => 'Voir';
 
   @override

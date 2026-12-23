@@ -13590,6 +13590,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
 
   @override
+  String get xferLegacyOnlyCopy => '其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。';
+
+  @override
   String get xferLegacyReview => '查看';
 
   @override
@@ -29289,6 +29292,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyOnlyCopy => '其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。';
 
   @override
   String get xferLegacyReview => '查看';

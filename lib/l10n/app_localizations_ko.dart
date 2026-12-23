@@ -13779,6 +13779,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      '이 파일 중 하나에 앱에 없는 기록이 들어 있을 수 있어요. 삭제하면 그 기록은 되돌릴 수 없어요.';
+
+  @override
   String get xferLegacyReview => '살펴보기';
 
   @override

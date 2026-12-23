@@ -13734,6 +13734,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'これらのファイルのうち1つに、アプリにない記録が含まれている可能性があります。削除すると、その記録は元に戻せません。';
+
+  @override
   String get xferLegacyReview => '確認する';
 
   @override

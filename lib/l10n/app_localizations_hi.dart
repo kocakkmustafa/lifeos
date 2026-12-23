@@ -14166,6 +14166,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'इनमें से एक फ़ाइल में ऐसी प्रविष्टियाँ हो सकती हैं जो ऐप में नहीं हैं। उसे हटाने पर वे प्रविष्टियाँ हमेशा के लिए चली जाएँगी।';
+
+  @override
   String get xferLegacyReview => 'देखें';
 
   @override

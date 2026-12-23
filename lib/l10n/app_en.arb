@@ -6966,6 +6966,7 @@
   "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
   "xferLegacyDeleted": "Old backup files deleted.",
   "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
+  "xferLegacyOnlyCopy": "One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.",
   "xferLegacyReview": "Review",
   "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
   "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",

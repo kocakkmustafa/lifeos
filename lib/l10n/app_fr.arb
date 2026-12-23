@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "Ils seront supprimés de ce téléphone et ne pourront pas être récupérés.",
   "xferLegacyDeleted": "Anciens fichiers de sauvegarde supprimés.",
   "xferLegacyShared": "Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.",
+  "xferLegacyOnlyCopy": "L’un de ces fichiers contient peut-être des entrées absentes de l’application. Si tu le supprimes, ces entrées seront perdues définitivement.",
   "xferLegacyReview": "Voir",
   "xferLegacyDeleteFailed": "Les anciens fichiers de sauvegarde n’ont pas pu être supprimés. Veuillez réessayer.",
   "xferDeviceBackupNotice": "La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert. Les lignes du journal de gratitude ne figurent pas encore dans ce fichier.",

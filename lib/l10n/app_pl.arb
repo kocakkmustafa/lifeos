@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "Zostaną usunięte z tego telefonu i nie będzie można ich przywrócić.",
   "xferLegacyDeleted": "Stare pliki kopii zapasowych zostały usunięte.",
   "xferLegacyShared": "Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.",
+  "xferLegacyOnlyCopy": "Jeden z tych plików może zawierać wpisy, których nie ma w aplikacji. Jeśli go usuniesz, te wpisy przepadną na zawsze.",
   "xferLegacyReview": "Zobacz",
   "xferLegacyDeleteFailed": "Nie udało się usunąć starych plików kopii zapasowych. Spróbuj ponownie.",
   "xferDeviceBackupNotice": "Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia. Wpisów z dziennika wdzięczności jeszcze w nim nie ma.",

@@ -14258,6 +14258,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'Uno de estos archivos puede contener registros que no están en la aplicación. Si lo eliminas, esos registros se perderán para siempre.';
+
+  @override
   String get xferLegacyReview => 'Revisar';
 
   @override
@@ -30738,6 +30742,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Uno de estos archivos puede contener registros que no están en la aplicación. Si lo eliminas, esos registros se perderán para siempre.';
 
   @override
   String get xferLegacyReview => 'Revisar';

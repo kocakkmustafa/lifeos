@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "この端末から削除され、元に戻せません。",
   "xferLegacyDeleted": "古いバックアップファイルを削除しました。",
   "xferLegacyShared": "これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。",
+  "xferLegacyOnlyCopy": "これらのファイルのうち1つに、アプリにない記録が含まれている可能性があります。削除すると、その記録は元に戻せません。",
   "xferLegacyReview": "確認する",
   "xferLegacyDeleteFailed": "古いバックアップファイルを削除できませんでした。もう一度お試しください。",
   "xferDeviceBackupNotice": "スマートフォン本体のバックアップ（iCloud または Google）には、LifeOS のデータは含まれません。機種変更の前に、ここで移行ファイルを作成してください。感謝日記の内容は、まだこのファイルに含まれません。",

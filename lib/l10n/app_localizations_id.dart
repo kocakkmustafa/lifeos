@@ -14184,6 +14184,10 @@ class AppLocalizationsId extends AppLocalizations {
       'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'Salah satu file ini mungkin berisi entri yang tidak ada di aplikasi. Jika kamu menghapusnya, entri itu hilang selamanya.';
+
+  @override
   String get xferLegacyReview => 'Tinjau';
 
   @override

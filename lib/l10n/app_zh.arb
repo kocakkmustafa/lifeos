@@ -6590,6 +6590,7 @@
   "xferLegacyConfirmBody": "它们将从这部手机上删除，且无法恢复。",
   "xferLegacyDeleted": "旧的备份文件已删除。",
   "xferLegacyShared": "这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。",
+  "xferLegacyOnlyCopy": "其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。",
   "xferLegacyReview": "查看",
   "xferLegacyDeleteFailed": "无法删除旧的备份文件。请重试。",
   "xferDeviceBackupNotice": "手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。",

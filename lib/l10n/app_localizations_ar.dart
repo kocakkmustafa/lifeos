@@ -14146,6 +14146,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
 
   @override
+  String get xferLegacyOnlyCopy =>
+      'قد يحتوي أحد هذه الملفات على سجلات غير موجودة في التطبيق. إذا حذفته، فستُفقد تلك السجلات نهائيًا.';
+
+  @override
   String get xferLegacyReview => 'عرض';
 
   @override
