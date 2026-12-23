@@ -349,6 +349,24 @@ export interface GooglePlaySubscriptionPurchaseV2 {
   };
 }
 
+/**
+ * Subset of purchases.products.get, the answer for a one-time product (the old
+ * lifetime purchase).
+ *
+ * Reference: https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.products
+ */
+export interface GooglePlayProductPurchase {
+  productId?: string;
+  orderId?: string;
+  /** 0 purchased, 1 canceled (also after a refund), 2 pending. */
+  purchaseState?: number;
+  /** 0 not yet acknowledged, 1 acknowledged. */
+  acknowledgementState?: number;
+  /** Absent for a normal purchase; 0 is a licence tester's. */
+  purchaseType?: number;
+  obfuscatedExternalAccountId?: string;
+}
+
 export type GoogleSubscriptionState =
   | "SUBSCRIPTION_STATE_UNSPECIFIED"
   | "SUBSCRIPTION_STATE_PENDING"

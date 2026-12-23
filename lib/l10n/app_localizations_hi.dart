@@ -8813,6 +8813,35 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pw2AlreadyPremium => 'आप पहले से Premium हैं';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'यह खरीदारी किसी दूसरे LifeOS खाते की है। इसे इस्तेमाल करने के लिए उस खाते में साइन इन करें।';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'अपने LifeOS खाते में साइन इन करें, फिर दोबारा रीस्टोर करें।';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'स्टोर ने इस खाते के लिए किसी सक्रिय खरीदारी की पुष्टि नहीं की।';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'हम अभी खरीदारी की जाँच नहीं कर सके। कुछ भी नहीं बदला है। बाद में फिर कोशिश करें।';
+
+  @override
+  String get onb2PlusActive => 'आपका Plus प्लान सक्रिय है';
+
+  @override
+  String get paywallPlusTitle => 'आपके पास Plus प्लान है। इसमें शामिल है:';
+
+  @override
+  String get paywallPlusOther =>
+      'बाकी सुविधाएँ Premium का हिस्सा हैं। बदलने के लिए अपने स्टोर में Plus रद्द करें। उसकी अवधि खत्म होने पर आप यहाँ Premium शुरू कर सकते हैं।';
+
+  @override
+  String get paywallManageSubscription => 'सदस्यता प्रबंधित करें';
+
+  @override
   String get pw2GoPlus => 'Plus लें';
 
   @override
@@ -16383,4 +16412,39 @@ class AppLocalizationsHi extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'प्रतिदिन अधिकतम $count एआई अनुरोध।';
   }
+
+  @override
+  String get rk1Title => 'आपका रिकवरी कोड';
+
+  @override
+  String get rk1Why =>
+      'इस कोड से आप अपना सिंक किया हुआ डेटा नए फ़ोन पर खोल सकते हैं, भले ही पुराना फ़ोन आपके पास न हो।';
+
+  @override
+  String get rk1Keep =>
+      'कोड को काग़ज़ पर लिखें और फ़ोन से अलग किसी जगह रखें। ऐसा पासवर्ड मैनेजर भी ठीक है जिसे आप इस फ़ोन के बिना भी खोल सकें।';
+
+  @override
+  String get rk1Avoid =>
+      'स्क्रीनशॉट न लें, कोड को इस फ़ोन के किसी नोट में न रखें और किसी को न भेजें। हमारी टीम का कोई भी व्यक्ति आपसे यह कोड कभी नहीं माँगेगा।';
+
+  @override
+  String get rk1Lost =>
+      'अगर कोड खो जाए, लेकिन आपका डेटा आपके किसी फ़ोन पर अब भी खुलता हो, तो वहाँ नया कोड बनाएँ। अगर ऐसा कोई फ़ोन भी न हो, तो आपका सिंक किया हुआ डेटा कोई नहीं खोल सकता, हम भी नहीं।';
+
+  @override
+  String get rk1Seen =>
+      'अगर संभव है कि किसी और ने कोड देख लिया हो, तो तुरंत नया कोड बनाएँ और अपने खाते का पासवर्ड बदलें। पुराना कोड कम से कम एक हफ़्ते तक काम कर सकता है, लेकिन केवल आपके खाते तक पहुँच के साथ। अगर किसी ने पहले ही आपका डेटा कॉपी कर लिया है, तो वह कॉपी वापस नहीं ली जा सकती।';
+
+  @override
+  String get rk1Confirm =>
+      'कोड एक बार फिर दर्ज करें, ताकि हम जाँच सकें कि आपने उसे सही लिखा है। सिंक इसके बाद ही शुरू होता है।';
+
+  @override
+  String get rk1Invalid =>
+      'यह रिकवरी कोड नहीं लगता। इसे जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get rk1Newer =>
+      'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
 }
