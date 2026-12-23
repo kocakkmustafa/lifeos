@@ -11,6 +11,7 @@ import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/services/auth_call_limit.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/password_update_transport.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
@@ -329,8 +330,8 @@ void requireConfirmedAccountDeletionResponse(
 }
 
 /// Longest wait for one sign-in, sign-up or mail request (L2-117). After it
-/// the form stops its spinner with the "try again" text; a request that still
-/// lands later only does what the user asked anyway.
+/// the form stops its spinner with the "try again" text and the request is
+/// abandoned: its answer, should it still come, is dropped unread.
 const authCallTimeout = Duration(seconds: 20);
 
 class SupabaseAuthService
@@ -353,10 +354,19 @@ class SupabaseAuthService
 
   final Duration _callTimeout;
 
-  Future<T> _limited<T>(Future<T> call) => call.timeout(
-    _callTimeout,
-    onTimeout: () => throw const AuthFailure(AuthFailureKind.unavailable),
-  );
+  /// Gives up after [_callTimeout]. A request given up on is also abandoned
+  /// on the wire ([AbandonableAuthHttpClient]): its late answer is never read,
+  /// so it cannot save a session over a newer sign-in.
+  Future<T> _limited<T>(Future<T> Function() call) {
+    final signal = AuthCallAbandon();
+    return runAbandonable(signal, call).timeout(
+      _callTimeout,
+      onTimeout: () {
+        signal.abandon();
+        throw const AuthFailure(AuthFailureKind.unavailable);
+      },
+    );
+  }
 
   final SupabaseClient? _clientOverride;
   final Future<bool> Function() _sessionReady;
@@ -433,7 +443,7 @@ class SupabaseAuthService
     String? captchaToken,
   }) async {
     final response = await _limited(
-      _client.auth.signInWithPassword(
+      () => _client.auth.signInWithPassword(
         email: email,
         password: password,
         captchaToken: captchaToken,
@@ -449,7 +459,7 @@ class SupabaseAuthService
     String? captchaToken,
   }) async {
     final response = await _limited(
-      _client.auth.signUp(
+      () => _client.auth.signUp(
         email: email,
         password: password,
         emailRedirectTo: 'io.supabase.lifeos://login-callback',
@@ -468,7 +478,7 @@ class SupabaseAuthService
     String? captchaToken,
   }) async {
     await _limited(
-      _client.auth.resend(
+      () => _client.auth.resend(
         type: OtpType.signup,
         email: email,
         emailRedirectTo: 'io.supabase.lifeos://login-callback',
@@ -664,7 +674,7 @@ class SupabaseAuthService
     String? captchaToken,
   }) async {
     await _limited(
-      _client.auth.resetPasswordForEmail(
+      () => _client.auth.resetPasswordForEmail(
         email,
         redirectTo: 'io.supabase.lifeos://reset-password',
         captchaToken: captchaToken,
