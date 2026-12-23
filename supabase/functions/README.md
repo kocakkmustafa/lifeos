@@ -352,7 +352,9 @@ change a value of the gateway policy or an external access token.
 Order for a project that still runs older functions. `supabase db push` applies
 every pending file at once, so it does not fit here; apply the files one by one
 and record each version.
-1. Migrations up to `20261223000000`.
+1. Migrations up to `20261223000000`, then `20261223100000` (three functions
+   count refused callers with it) and, before `ai-gateway`, `20261223030000`.
+   Neither needs `20261223010000`.
 2. The secrets of the table above, for the functions that will be deployed.
 3. Deploy the functions, one call each to see that they answer. `ai-gateway` and
    `mcp` carry a lock file for the first time: deploy one of them first.

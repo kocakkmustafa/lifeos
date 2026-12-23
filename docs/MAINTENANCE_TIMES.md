@@ -83,9 +83,14 @@ and "marked as sent". It is never lost that way.
 
 ## Switching on
 
-1. Migration `20261223100000_ops_alarms.sql`.
-2. The values of `ops-alarm` (`supabase/functions/README.md`), then deploy it,
-   and the three functions that count refused callers.
+Each step needs the ones before it.
+
+1. Migration `20261223100000_ops_alarms.sql`, after those up to
+   `20261223000000`. It needs none of the three between; `20261223010000` waits
+   for the functions ("Authority table" in `supabase/functions/README.md`).
+2. The values of `ops-alarm` (same file), then deploy it. The three functions
+   that count refused callers are deployed when their own values and migrations
+   are in place; until then their doors are not counted, the rest works.
 3. In the database's store for secrets: `ops_alarm_url` (the address of the
    function) and `ops_alarm_call_key` (the same value as `OPS_CALL_KEY`). The
    extension pg_net is on.

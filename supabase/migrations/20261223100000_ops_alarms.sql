@@ -11,6 +11,10 @@
 -- the fault lasts and closes it after 15 quiet minutes. Opening and closing
 -- each write one notice; the function ops-alarm fetches the notices and mails
 -- them. Mail is off until ops_private.alarm_mail_on() is called by hand.
+--
+-- Each update and delete names its rows, the single one as well: an API
+-- connection may refuse a statement without a condition
+-- (supabase/tests/unconditional_write_contract.sql).
 
 create schema ops_private;
 revoke all on schema ops_private from public, anon, authenticated, service_role;
@@ -217,7 +221,7 @@ returns bigint language plpgsql security definer set search_path = '' as $$
 declare changed bigint;
 begin
   select count(*) into changed from ops_private.rights_changed();
-  delete from ops_private.accepted_rights;
+  delete from ops_private.accepted_rights where line is not null;
   insert into ops_private.accepted_rights select distinct r from ops_private.rights_now() r;
   return changed;
 end
@@ -233,7 +237,8 @@ begin
     raise exception 'both amounts are needed, in US dollars' using errcode = '22023';
   end if;
   update ops_private.watcher
-     set ai_day_nano_usd = p_day_usd * 1000000000, ai_month_nano_usd = p_month_usd * 1000000000;
+     set ai_day_nano_usd = p_day_usd * 1000000000, ai_month_nano_usd = p_month_usd * 1000000000
+   where singleton;
 end
 $$;
 
@@ -407,7 +412,7 @@ begin
   delete from ops_private.budget_days where day < current_date - 62;
   delete from ops_private.alarms a where a.closed_at < now() - interval '90 days'
      and not exists (select 1 from ops_private.notices n where n.alarm_id = a.id and n.sent_at is null);
-  update ops_private.watcher set last_check_at = now();
+  update ops_private.watcher set last_check_at = now() where singleton;
 end
 $$;
 
@@ -419,7 +424,7 @@ begin
   if p_finished_at is null or p_finished_at > now() + interval '5 minutes' then
     raise exception 'the backup time is missing or in the future' using errcode = '22023';
   end if;
-  update ops_private.backup_state set finished_at = greatest(finished_at, p_finished_at);
+  update ops_private.backup_state set finished_at = greatest(finished_at, p_finished_at) where singleton;
 end
 $$;
 
@@ -457,7 +462,8 @@ begin
   if v_waiting = 0 and not v_daily then return jsonb_build_object('lease', null, 'busy', false); end if;
 
   v_lease := pg_catalog.gen_random_uuid();
-  update ops_private.watcher set lease = v_lease, lease_until = now() + interval '3 minutes', lease_daily = v_daily;
+  update ops_private.watcher set lease = v_lease, lease_until = now() + interval '3 minutes', lease_daily = v_daily
+   where singleton;
   update ops_private.notices set lease = null where lease is not null and sent_at is null;
   update ops_private.notices set lease = v_lease
    where id in (select n.id from ops_private.notices n where n.sent_at is null order by n.id limit 50);
@@ -580,7 +586,7 @@ begin
     raise exception 'watch_budget() was not called: no amount to compare the AI cost with' using errcode = '55000';
   end if;
   -- Raises when a value is missing. The first mail comes from this call.
-  update ops_private.watcher set mail_on_since = now(), last_daily_at = null;
+  update ops_private.watcher set mail_on_since = now(), last_daily_at = null where singleton;
   perform ops_private.call_sender();
   if exists (select 1 from cron.job where jobname = 'ops-alarm-send') then
     perform cron.unschedule('ops-alarm-send');
@@ -599,7 +605,7 @@ begin
      and exists (select 1 from cron.job where jobname = 'ops-alarm-send') then
     perform cron.unschedule('ops-alarm-send');
   end if;
-  update ops_private.watcher set mail_on_since = null;
+  update ops_private.watcher set mail_on_since = null where singleton;
   update ops_private.rules set active = false where subject = 'ops-alarm-send' or kind = 'mail_failing';
   perform ops_private.accept_send_job();
 end
