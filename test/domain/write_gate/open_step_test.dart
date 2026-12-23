@@ -15,9 +15,13 @@ import 'write_gate_test_support.dart';
 const _t = 'streak_days/a/d1';
 const _k = 'hive/$_t';
 
-WritePlan _plan(String key, Map<String, Object?> payload) => WriteGate.planHive(
+WritePlan _plan(
+  String key,
+  Map<String, Object?> payload, {
+  String target = _t,
+}) => WriteGate.planHive(
   HiveWriteRequest(
-    target: _t,
+    target: target,
     op: WriteOp.update,
     recordId: 'd1',
     payload: payload,
@@ -84,6 +88,59 @@ void main() {
     // Still open for Recovery (compensate marks it before it reads).
     expect(ex.journals['j-w1']!.status, JournalStatus.compensating);
     expect(ex.journals.containsKey('j-w2'), isFalse);
+  });
+
+  test('an open row of another owner with the same id is left to Recovery '
+      'and never blocks the write', () async {
+    final ex = await _cutWrite(); // open row of acct:a, record d1
+    const tb = 'streak_days/b/d1';
+    final r = await WriteGate.commit(
+      _plan('w2', {'status': 'done'}, target: tb),
+      ex,
+    );
+    expect(r.status, WriteStatus.applied);
+    expect(ex.journals['j-w1']!.status, JournalStatus.intent);
+    expect(ex.data[_k], {'status': 'done'});
+    expect(ex.data['hive/$tb'], {'status': 'done'});
+  });
+
+  test('a finished row of an erased record is no duplicate; a key of another '
+      'owner never touches its open row', () async {
+    final ex = FakeExecutor()..data[_k] = {'status': 'none'};
+    expect(
+      (await WriteGate.commit(_plan('w0', {'status': 'x'}), ex)).ok,
+      isTrue,
+    );
+    final j = ex.journals['j-w0']!;
+    ex.journals['j-w0'] = JournalEntry(
+      journalId: j.journalId,
+      ts: j.ts,
+      source: j.source,
+      origin: j.origin,
+      kind: j.kind,
+      op: j.op,
+      recordId: '',
+      occurredAt: 0,
+      status: j.status,
+      stepCount: j.stepCount,
+      schemaVersion: j.schemaVersion,
+      inverseEnc: JournalEntry.emptyInverse,
+      ownerRef: j.ownerRef,
+    );
+    final again = await WriteGate.commit(_plan('w0', {'status': 'x'}), ex);
+    expect(again.status, WriteStatus.rejected);
+    expect(again.error, kKeyOfErasedTrace);
+
+    final cut = await _cutWrite();
+    final before = cut.snapshot();
+    final other = await WriteGate.commit(
+      _plan('w1', {'status': 'done'}, target: 'streak_days/b/d1'),
+      cut,
+    );
+    expect(other.status, WriteStatus.rejected);
+    expect(other.error, kKeyOfOtherOwner);
+    expect(cut.journals['j-w1']!.status, JournalStatus.intent);
+    expect(cut.snapshot(), before);
   });
 
   test('an undo resolves an open row of the record before it reads its '
