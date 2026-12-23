@@ -7,35 +7,12 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
+import 'package:lifeos/core/storage/legacy_backup_gateway.dart';
 import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
-/// Eski düz yedeklere erişim: testte sahteyle değiştirilir.
-abstract interface class LegacyBackupGateway {
-  Future<LegacyBackupSummary> scan();
-  Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent);
-}
-
-class RealLegacyBackupGateway implements LegacyBackupGateway {
-  const RealLegacyBackupGateway();
-
-  @override
-  Future<LegacyBackupSummary> scan() async {
-    final summary = await LegacyBackupCleanup.scan();
-    // Kullanıcı karar verene dek dosyalar cihaz yedeğine girmesin (silmez).
-    if (!summary.isEmpty) await LegacyBackupCleanup.keepOutOfDeviceBackup();
-    return summary;
-  }
-
-  @override
-  Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) =>
-      LegacyBackupCleanup.deleteWithConsent(consent);
-}
-
-final legacyBackupGatewayProvider = Provider<LegacyBackupGateway>(
-  (ref) => const RealLegacyBackupGateway(),
-);
+export 'package:lifeos/core/storage/legacy_backup_gateway.dart';
 
 /// Uygulama kabuğunun göstereceği eski açık yedekler; karar verilmişse boş.
 /// Hesap değişince ve bir silme bitince yeniden bakılır.
@@ -66,6 +43,7 @@ final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
     // Önce tarama: karar "kalsın" olsa da klasör cihaz yedeği dışında kalır.
     final summary = await ref.read(legacyBackupGatewayProvider).scan();
     if (summary.unreadable case final type?) log('listing failed', type);
+    if (summary.keptSource) log('source kept', 'NotProvenCopied');
     return !summary.isEmpty && _kept() ? LegacyBackupSummary.none : summary;
   } catch (error) {
     log('scan failed', '${error.runtimeType}');

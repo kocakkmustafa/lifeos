@@ -38,12 +38,18 @@ class _Folder implements LegacyBackupGateway {
 
 /// Bekletmeyen sahte (ekran testleri).
 class _Fake implements LegacyBackupGateway {
-  _Fake({this.failDelete = false, this.failScan = false, this.unreadable});
+  _Fake({
+    this.failDelete = false,
+    this.failScan = false,
+    this.unreadable,
+    this.kept = false,
+  });
   int count = 3;
   int scans = 0;
   final bool failDelete;
   final bool failScan;
   final String? unreadable;
+  final bool kept;
 
   @override
   Future<LegacyBackupSummary> scan() async {
@@ -53,6 +59,7 @@ class _Fake implements LegacyBackupGateway {
       fileCount: count,
       bytes: 10,
       unreadable: unreadable,
+      keptSource: kept,
     );
   }
 
@@ -312,6 +319,23 @@ void main() {
       await t.pump(const Duration(minutes: 1));
       expect(container.read(legacyBackupNoticeProvider).value?.fileCount, 1);
       expect(log.entries.single.error, contains('PathAccessException'));
+    });
+
+    testWidgets('durması gereken kaynak afişe girmez, hata günlüğüne '
+        'yazılır', (t) async {
+      final log = AppHealthLogger();
+      final container = ProviderContainer(
+        overrides: [
+          legacyBackupGatewayProvider.overrideWithValue(
+            _Fake(kept: true)..count = 0,
+          ),
+          appHealthLoggerProvider.overrideWithValue(log),
+        ],
+      )..listen(legacyBackupNoticeProvider, (_, _) {});
+      addTearDown(container.dispose);
+      await t.pump(const Duration(minutes: 1));
+      expect(container.read(legacyBackupNoticeProvider).value?.isEmpty, isTrue);
+      expect(log.entries.single.error, contains('NotProvenCopied'));
     });
 
     testWidgets('silinince afiş de gider', (t) async {

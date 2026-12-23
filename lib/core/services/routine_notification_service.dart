@@ -27,8 +27,8 @@ import 'package:lifeos/domain/compute/reengagement.dart';
 import 'package:lifeos/domain/models/cross_module/routine.dart';
 
 /// Taps and buttons need no work of their own: a tap opens the app. The plugin
-/// asks for a top-level function; while one is set it keeps no list of created,
-/// shown and dismissed notices.
+/// asks for a top-level function; with one set it empties its lists of created,
+/// shown and dismissed notices at every start and return to the app.
 @pragma('vm:entry-point')
 Future<void> onReminderAction(ReceivedAction action) async {}
 
@@ -80,8 +80,8 @@ abstract class RoutineNotificationService {
   /// never kept armed.
   Future<void> rearmFinanceDue();
 
-  /// FK1 / K5 — tek bekleyen mentör bildirimini, onaylı kayıtlardan türemiş
-  /// hafıza olgusundan kurar. Sıklık kapalıysa ya da uygun olgu yoksa
+  /// FK1 / K5 — onaylı kayıtlardan türemiş bir hafıza olgusu varken tek bekleyen
+  /// mentör bildirimini sabit metinle kurar. Sıklık kapalıysa ya da uygun olgu yoksa
   /// bekleyen bildirimi iptal eder. Hafıza ya da tercih değişince çağrılır.
   Future<void> rearmMentorNotice();
 
@@ -280,17 +280,19 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
 
   /// Planned reminders carry the current texts: once per version of the texts
   /// everything planned is cancelled, also without permission and for routines
-  /// that are gone; [rehydrateAll] plans what is still wanted. If a step
-  /// fails, the next start tries again.
+  /// that are gone; [rehydrateAll] plans what is still wanted. If cancelling
+  /// fails, the next start tries again; the handler is set at every start.
   static Future<void> _refreshPlanned() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final current = prefs.getInt(_textsKey) == _textsVersion;
-      if (!current) await AwesomeNotifications().cancelAll();
-      final emptied = await AwesomeNotifications().setListeners(
+      if (!current) {
+        await AwesomeNotifications().cancelAll();
+        await prefs.setInt(_textsKey, _textsVersion);
+      }
+      await AwesomeNotifications().setListeners(
         onActionReceivedMethod: onReminderAction,
       );
-      if (!current && emptied) await prefs.setInt(_textsKey, _textsVersion);
     } catch (e) {
       _log.warning('planned reminders not refreshed: ${e.runtimeType}');
     }

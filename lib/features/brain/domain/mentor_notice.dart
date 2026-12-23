@@ -42,7 +42,7 @@ DateTime? mentorNoticeFireTime({
 
 /// Bildirimin haber verdiği olgu. Yalnız türetilmiş, silinmemiş, iki
 /// kaynağı olan ve hassas kategorisi açık olgular aday olur. Gün gün
-/// sırayla döner (aynı cümle her akşam tekrarlanmasın); sıra kimliğe göre
+/// sırayla döner (hep aynı olgu seçilmesin); sıra kimliğe göre
 /// kararlıdır.
 MemoryFact? pickMentorNoticeFact(
   List<MemoryFact> facts, {

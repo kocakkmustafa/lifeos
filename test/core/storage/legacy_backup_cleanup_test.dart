@@ -1,6 +1,10 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as raw;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:path/path.dart' as p;
@@ -137,55 +141,124 @@ void main() {
 
   group('kesilen şifrelemeden kalan düz kaynak', () {
     late File encrypted;
-    late List<File> source;
+    late File source;
+    late AppDatabase open;
 
-    setUp(() {
+    void insert(raw.Database db, String id, String note) =>
+        db.execute('INSERT INTO records (id, note) VALUES (?, ?)', [id, note]);
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
       managed.deleteSync(recursive: true);
-      encrypted = File(p.join(documents.path, 'lifeos_encrypted.sqlite'));
-      source = BackupLifecycle.openDatabaseSource(documents);
-      for (final file in source) {
-        file.writeAsStringSync('rows');
-      }
+      encrypted = File(p.join(documents.path, 'lifeos_encrypted.sqlite'))
+        ..writeAsStringSync('db');
+      source = BackupLifecycle.openDatabaseSource(documents).last;
+      final db = raw.sqlite3.open(source.path);
+      db.execute('CREATE TABLE records (id TEXT PRIMARY KEY, note TEXT)');
+      db.execute('CREATE TABLE counted (id INTEGER PRIMARY KEY, note TEXT)');
+      insert(db, 'a', 'one');
+      insert(db, 'b', 'two');
+      db.execute("INSERT INTO counted (id, note) VALUES (1, 'first')");
+      db.close();
+      open = AppDatabase.forTesting(NativeDatabase.memory());
+      await open.customStatement(
+        'CREATE TABLE records (id TEXT PRIMARY KEY, note TEXT)',
+      );
+      await open.customStatement(
+        'CREATE TABLE counted (id INTEGER PRIMARY KEY, note TEXT)',
+      );
     });
 
-    Future<int> counted() async =>
-        (await LegacyBackupCleanup.scan(documentsDir: documents)).fileCount;
+    tearDown(() => open.close());
+
+    Future<void> run(String sql) => open.customStatement(sql);
+
+    Future<void> copyAll() async {
+      // "a" was edited since: the record is there, that is what counts.
+      await run("INSERT INTO records VALUES ('a', 'changed'), ('b', 'two')");
+      await run("INSERT INTO counted VALUES (1, 'first'), (2, 'new')");
+    }
+
+    Future<LegacyBackupSummary> scan() =>
+        LegacyBackupCleanup.scan(documentsDir: documents, database: () => open);
 
     Future<void> delete() => LegacyBackupCleanup.deleteWithConsent(
       const LegacyBackupDeletionConsent.userConfirmed(),
       documentsDir: documents,
     );
 
-    test('günlük kaybolduysa bir sayılır ve yalnız onayla, günlük dosyalarıyla '
-        'birlikte silinir', () async {
-      encrypted.writeAsStringSync('db');
-      final summary = await LegacyBackupCleanup.scan(documentsDir: documents);
+    test('bütün kayıtları veri tabanındaysa bir sayılır, yalnız onayla '
+        'silinir; sonradan silinen kayıt yanıtı değiştirmez', () async {
+      await copyAll();
+      final summary = await scan();
       expect(summary.fileCount, 1);
-      expect(summary.bytes, 12);
-      expect(source.every((f) => f.existsSync()), isTrue);
+      expect(summary.bytes, source.lengthSync());
+      expect(summary.keptSource, isFalse);
+      await run("DELETE FROM records WHERE id = 'b'");
+      expect((await scan()).fileCount, 1);
+      expect(source.existsSync(), isTrue);
       await delete();
-      expect(source.any((f) => f.existsSync()), isFalse);
+      expect(
+        BackupLifecycle.openDatabaseSource(
+          documents,
+        ).any((f) => f.existsSync()),
+        isFalse,
+      );
       expect(encrypted.readAsStringSync(), 'db');
-      expect(await counted(), 0);
+      expect((await scan()).isEmpty, isTrue);
     });
 
-    test('ana dosya gitmiş, yazma günlüğü kalmışsa yine sayılır', () async {
-      encrypted.writeAsStringSync('db');
-      source.last.deleteSync();
-      expect(await counted(), 1);
+    test('tek kopya olabilecek kaynak ne sayılır ne silinir', () async {
+      Future<void> stays(String reason) async {
+        final summary = await scan();
+        expect(summary.isEmpty, isTrue, reason: reason);
+        expect(summary.keptSource, isTrue, reason: reason);
+        await delete();
+        await LegacyBackupCleanup.compareLeftoverSource(
+          documentsDir: documents,
+          database: () => open,
+        );
+        await LegacyBackupCleanup.deleteLeftoverSource(documentsDir: documents);
+        expect(source.existsSync(), isTrue, reason: reason);
+      }
+
+      await stays('empty database');
+      await run("INSERT INTO records VALUES ('a', 'one')");
+      await run("INSERT INTO counted VALUES (1, 'first')");
+      await stays('one record is missing');
+      await run("INSERT INTO records VALUES ('b', 'two')");
+      await run("UPDATE counted SET note = 'another first'");
+      await stays('same number, other row');
+      await run('DROP TABLE counted');
+      await stays('table is missing');
+      source.writeAsStringSync('not a database');
+      await stays('unreadable source');
+    });
+
+    test('yanıt o dosyaya aittir: başka bir kaynak yeniden '
+        'karşılaştırılır', () async {
+      await copyAll();
+      expect((await scan()).fileCount, 1);
+      final db = raw.sqlite3.open(source.path);
+      insert(db, 'c', 'three' * 2000);
+      db.close();
+      expect((await scan()).keptSource, isTrue);
       await delete();
-      expect(source.any((f) => f.existsSync()), isFalse);
+      expect(source.existsSync(), isTrue);
     });
 
     test('şifreli veri tabanı yoksa ya da şifreleme sürüyorsa ne sayılır ne '
         'silinir', () async {
-      expect(await counted(), 0);
+      await copyAll();
+      expect((await scan()).fileCount, 1);
+      encrypted.deleteSync();
+      expect((await scan()).isEmpty, isTrue);
       await delete();
       encrypted.writeAsStringSync('db');
       journal().writeAsStringSync('{"state":"swapping"}');
-      expect(await counted(), 0);
+      expect((await scan()).isEmpty, isTrue);
       await delete();
-      expect(source.every((f) => f.existsSync()), isTrue);
+      expect(source.existsSync(), isTrue);
     });
   });
 

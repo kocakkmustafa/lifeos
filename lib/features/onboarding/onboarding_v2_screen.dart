@@ -892,7 +892,8 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      l10n.onb2NotifPreviewBody,
+                      '${l10n.routineReminderTitle}\n'
+                      '${l10n.routineReminderBodyCalm}',
                       style: LifeType.body(context).copyWith(fontSize: 13.5),
                     ),
                     const SizedBox(height: 4),

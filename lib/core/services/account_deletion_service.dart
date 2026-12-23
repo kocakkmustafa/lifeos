@@ -644,6 +644,11 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) => BackupLifecycle.wipe(() async {
+    // Compared while the records are still there; asked for again below.
+    await LegacyBackupCleanup.compareLeftoverSource(
+      documentsDir: documentsDir,
+      database: () => _container.read(appDatabaseProvider),
+    );
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await _purgeScopeData(plan.scope);
     final userId = plan.userId;

@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show GeneratedDatabase;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'package:lifeos/core/migration/migration_journal.dart';
+import 'package:lifeos/core/storage/leftover_source.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -23,6 +25,7 @@ final class LegacyBackupSummary {
     required this.fileCount,
     required this.bytes,
     this.unreadable,
+    this.keptSource = false,
   });
 
   static const LegacyBackupSummary none = LegacyBackupSummary(
@@ -36,6 +39,10 @@ final class LegacyBackupSummary {
   /// Klasör sonuna dek listelenemediyse hatanın türü (ileti dosya yolu
   /// taşıyabilir). [fileCount] o zaman en az sayıdır.
   final String? unreadable;
+
+  /// Düz kaynak duruyor ama kayıtlarının hepsinin şifreli veri tabanında
+  /// olduğu gösterilemedi: tek kopya olabilir. Sayılmaz, silinmez.
+  final bool keptSource;
 
   bool get isEmpty => fileCount == 0;
 }
@@ -53,7 +60,13 @@ abstract final class LegacyBackupCleanup {
   /// Hiçbir şeyi değiştirmez. Mobil olmayan ortamda ve klasör yoksa boştur.
   /// Listelenemeyen klasör sıfır sayılmaz: içinden dosya sayılamadıysa
   /// kendisi bir sayılır, kişiye yine sorulur.
-  static Future<LegacyBackupSummary> scan({Directory? documentsDir}) async {
+  ///
+  /// [database]: açık ana veri tabanı; yalnız düz kaynak bulunduysa istenir
+  /// ([LeftoverSource]).
+  static Future<LegacyBackupSummary> scan({
+    Directory? documentsDir,
+    GeneratedDatabase Function()? database,
+  }) async {
     final root = await _root(documentsDir);
     if (root == null) return LegacyBackupSummary.none;
     var count = 0;
@@ -66,7 +79,11 @@ abstract final class LegacyBackupCleanup {
       } catch (_) {}
     }
     final source = await _leftoverSource(root.parent);
-    if (source.isNotEmpty) {
+    final copied =
+        source.isNotEmpty &&
+        await LeftoverSource.isCopied(root.parent, database: database?.call());
+    final keptSource = source.isNotEmpty && !copied;
+    if (copied) {
       count++; // ana dosya ve günlüğü tek veri tabanıdır
       for (final file in source) {
         try {
@@ -76,7 +93,11 @@ abstract final class LegacyBackupCleanup {
     }
     final type = await FileSystemEntity.type(root.path, followLinks: false);
     if (type != FileSystemEntityType.directory) {
-      return LegacyBackupSummary(fileCount: count, bytes: bytes);
+      return LegacyBackupSummary(
+        fileCount: count,
+        bytes: bytes,
+        keptSource: keptSource,
+      );
     }
     final outside = count;
     String? unreadable;
@@ -100,6 +121,7 @@ abstract final class LegacyBackupCleanup {
       fileCount: count,
       bytes: bytes,
       unreadable: unreadable,
+      keptSource: keptSource,
     );
   }
 
@@ -161,11 +183,32 @@ abstract final class LegacyBackupCleanup {
     return found;
   }
 
+  /// Silinecek kayıtlar henüz dururken karşılaştırır; yanıt
+  /// [deleteLeftoverSource] için saklanır. Fırlatmaz.
+  static Future<void> compareLeftoverSource({
+    required GeneratedDatabase Function() database,
+    Directory? documentsDir,
+  }) async {
+    try {
+      final documents = documentsDir ?? await _documents();
+      if (documents == null || (await _leftoverSource(documents)).isEmpty) {
+        return;
+      }
+      await LeftoverSource.isCopied(documents, database: database());
+    } catch (_) {
+      // Karşılaştırılamadı: dosya durur.
+    }
+  }
+
   /// Onayla silme ve telefonda başka kimsenin verisi yokken hesap silme.
+  /// Yalnız [LeftoverSource.isCopied] daha önce evet dediyse siler: tek kopya
+  /// olabilecek dosya durur.
   static Future<void> deleteLeftoverSource({Directory? documentsDir}) async {
     final documents = documentsDir ?? await _documents();
     if (documents == null) return;
-    for (final file in await _leftoverSource(documents)) {
+    final source = await _leftoverSource(documents);
+    if (source.isEmpty || !await LeftoverSource.isCopied(documents)) return;
+    for (final file in source) {
       await file.delete();
     }
   }

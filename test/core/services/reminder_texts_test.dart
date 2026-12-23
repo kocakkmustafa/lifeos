@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Locale;
 
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
 import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
@@ -14,9 +15,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
+import 'package:lifeos/core/services/mentor_persona_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -127,6 +130,15 @@ class _Plugin extends MethodChannelAwesomeNotifications {
     };
     return await methodChannel.invokeMethod<bool>('setEventHandles') ?? false;
   }
+}
+
+class _Documents extends PathProviderPlatform {
+  _Documents(this.path);
+  final String path;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
+  @override
+  Future<String?> getTemporaryPath() async => path;
 }
 
 void main() {
@@ -259,11 +271,15 @@ void main() {
     for (final locale in AppLocale.supported) {
       final l10n = lookupAppLocalizations(locale);
       await language(locale);
-      for (final rhythm in MentorNoticeFrequency.values) {
+      for (final (rhythm, persona) in [
+        for (final r in MentorNoticeFrequency.values)
+          for (final p in MentorPersona.values) (r, p),
+      ]) {
         await frequency(rhythm);
+        await MentorPersonaService.setPersona(persona);
         calls.clear();
         await service.rehydrateAll();
-        final reason = '${_tag(locale)} ${rhythm.name}';
+        final reason = '${_tag(locale)} ${rhythm.name} ${persona.name}';
         final notices = planned();
         final ids = {
           for (final n in notices) (n['content']! as Map)['id'] as int,
@@ -291,6 +307,8 @@ void main() {
         }
         for (final kind in _healthKinds) {
           final name = canonicalInsightLabel(l10n, kind)!;
+          // In Hindi the word for meditation is also the one for attention.
+          if (name == 'ध्यान' && persona == MentorPersona.stoic) continue;
           expect(_names(all, name, locale), isFalse, reason: '$reason: $name');
         }
         for (final notice in notices) {
@@ -369,19 +387,59 @@ void main() {
     test('a failed step is tried again at the next start and does not stop '
         'the reminders', () async {
       final service = AwesomeRoutineNotificationService(db);
-      for (final method in ['cancelAllNotifications', 'setEventHandles']) {
-        failing = method;
-        calls.clear();
-        expect(await service.init(requestPermission: false), isTrue);
-        expect(steps(), contains('cancelAllNotifications'), reason: method);
-      }
-      failing = null;
+      failing = 'cancelAllNotifications';
+      expect(await service.init(requestPermission: false), isTrue);
+      expect(await service.init(requestPermission: false), isTrue);
+      expect(steps(), ['cancelAllNotifications', 'cancelAllNotifications']);
+      // Only the handler fails: nothing is cancelled a second time.
+      failing = 'setEventHandles';
       calls.clear();
-      await service.init(requestPermission: false);
-      expect(steps(), ['cancelAllNotifications', 'setEventHandles']);
+      expect(await service.init(requestPermission: false), isTrue);
+      expect(await service.init(requestPermission: false), isTrue);
+      expect(steps(), [
+        'cancelAllNotifications',
+        'setEventHandles',
+        'setEventHandles',
+      ]);
     });
 
-    test('the plugin gets a handler for taps only: it then keeps no list of '
+    test('a start that opens the database only after a retry plans them '
+        'too', () async {
+      await fill();
+      final paths = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _Documents(root.path);
+      addTearDown(() => PathProviderPlatform.instance = paths);
+      final service = AwesomeRoutineNotificationService(db);
+      await service.init(requestPermission: false);
+      var planned = false;
+      final start = DatabaseBootManager.opened.then((_) async {
+        await service.rehydrateAll();
+        planned = true;
+      });
+      final broken = File(
+        '${root.path}/broken.sqlite',
+      )..writeAsStringSync('not a database, long enough to be read as one' * 9);
+      final closed = AppDatabase.forTesting(NativeDatabase(broken));
+      expect(
+        await DatabaseBootManager.bootstrap(closed),
+        isNot(DbBootStatus.success),
+      );
+      await closed.close();
+      await pumpEventQueue();
+      expect(planned, isFalse);
+      expect(await DatabaseBootManager.bootstrap(db), DbBootStatus.success);
+      await start;
+      expect(steps(), contains('createNewNotification'));
+      final main = File('lib/main.dart').readAsStringSync();
+      final wait = main.indexOf('await DatabaseBootManager.opened;');
+      expect(
+        wait,
+        greaterThan(main.indexOf('.init(requestPermission: false)')),
+      );
+      expect(main.indexOf('.rehydrateAll();'), greaterThan(wait));
+    });
+
+    test('the plugin gets a handler for taps and none for the lists of '
         'created, shown and dismissed notices', () async {
       await AwesomeRoutineNotificationService(
         db,

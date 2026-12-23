@@ -358,9 +358,8 @@ Future<void> _keepDataOutOfDeviceBackup() async {
 /// `AppDatabase`. Querying earlier could race that migration (Drift's lazy
 /// connection would create the encrypted file on first touch, making the
 /// migrator believe migration already happened). So this waits for
-/// [DatabaseBootManager] to report [DbBootStatus.success] before touching
-/// the routines table, bounded so a stuck/failed boot (RecoveryScreen)
-/// can't poll forever in the background.
+/// [DatabaseBootManager.opened] before touching the routines table: a failed
+/// boot (RecoveryScreen) that opens after a retry counts too.
 /// LIFE-UI-09c: paylaşım / "anlat" girişleri sohbeti açar (zaten açıksa
 /// yeniden itmez; sohbet sayfası sağlayıcıları kendisi tüketir).
 void _openChat() {
@@ -429,53 +428,33 @@ Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
     // requestPermission:false so this boot path never fires the OS permission
     // prompt out of context (onboarding still owns the contextual ask).
     // Idempotent by contract, internally try/catch-guarded.
-    final notifSvc = container.read(routineNotificationServiceProvider);
-    await notifSvc.init(requestPermission: false);
+    await container
+        .read(routineNotificationServiceProvider)
+        .init(requestPermission: false);
 
-    const pollInterval = Duration(milliseconds: 500);
-    const maxAttempts = 60; // ~30s ceiling — generous for a slow migration
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      final status = DatabaseBootManager.status;
-      if (status == DbBootStatus.success) {
-        await notifSvc.rehydrateAll();
-        // A/1: the finance-due reminder follows the current finance owner.
-        // Deferred one turn so the account lifetime has already moved on.
-        ScopeService.changes.addListener(
-          () => Future<void>(notifSvc.rearmFinanceDue),
-        );
-        // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
-        // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
-        unawaited(container.read(homeWidgetServiceProvider).updateToday());
-        // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
-        // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
-        // düşürmez, sonraki açılışta yeniden denenir.
-        unawaited(
-          container
-              .read(memoryFactsServiceProvider)
-              .purgeIfDue()
-              .then((_) {}, onError: (Object _) {}),
-        );
-        return;
-      }
-      final stillBooting =
-          status == DbBootStatus.idle ||
-          status == DbBootStatus.loading ||
-          status == DbBootStatus.migrating;
-      if (!stillBooting) {
-        // Terminal failure (RecoveryScreen is showing) — DB isn't safe to
-        // touch; skip rehydrate for this launch rather than wait forever.
-        if (kDebugMode) {
-          debugPrint(
-            '[Notifications] rehydrate skipped — DB boot failed ($status)',
-          );
-        }
-        return;
-      }
-      await Future.delayed(pollInterval);
-    }
-    if (kDebugMode) {
-      debugPrint('[Notifications] rehydrate skipped — DB boot timed out');
-    }
+    // init() may have cancelled everything planned: also a start that needs
+    // a retry or a long migration plans the reminders again.
+    await DatabaseBootManager.opened;
+    // Read only now: a retry opens a new database.
+    final notifSvc = container.read(routineNotificationServiceProvider);
+    await notifSvc.rehydrateAll();
+    // A/1: the finance-due reminder follows the current finance owner.
+    // Deferred one turn so the account lifetime has already moved on.
+    ScopeService.changes.addListener(
+      () => Future<void>(notifSvc.rearmFinanceDue),
+    );
+    // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
+    // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
+    unawaited(container.read(homeWidgetServiceProvider).updateToday());
+    // YENİ-61c: silinen hafıza olgularının 30 günlük süresi (günde en çok
+    // bir kez). Hive ancak açılış başarılı olunca açıktır; hata açılışı
+    // düşürmez, sonraki açılışta yeniden denenir.
+    unawaited(
+      container
+          .read(memoryFactsServiceProvider)
+          .purgeIfDue()
+          .then((_) {}, onError: (Object _) {}),
+    );
   } catch (e, s) {
     ErrorHandler.handle(e, s);
     if (kDebugMode) {

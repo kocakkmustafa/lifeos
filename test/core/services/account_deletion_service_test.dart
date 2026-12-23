@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as raw;
 
 import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
@@ -1018,12 +1019,21 @@ void main() {
     late File oldBackup;
     late List<File> temporary;
     late File unlisted;
-    late List<File> plainSource;
+    late File plainSource;
     late PathProviderPlatform paths;
 
     File seed(String path) => File(path)
       ..createSync(recursive: true)
       ..writeAsStringSync('synthetic');
+
+    void sourceWith(String transaction) {
+      SharedPreferences.setMockInitialValues({});
+      if (plainSource.existsSync()) plainSource.deleteSync();
+      final db = raw.sqlite3.open(plainSource.path);
+      db.execute('CREATE TABLE finance_transactions (id TEXT PRIMARY KEY)');
+      db.execute('INSERT INTO finance_transactions VALUES (?)', [transaction]);
+      db.close();
+    }
 
     setUp(() {
       final cache = '${tempDir.path}/wipe_cache';
@@ -1037,10 +1047,8 @@ void main() {
         seed('$cache/zreport_1.m4a'),
       ];
       unlisted = seed('$cache/WebView/state');
-      plainSource = [
-        for (final file in BackupLifecycle.openDatabaseSource(dbDir))
-          seed(file.path),
-      ];
+      plainSource = BackupLifecycle.openDatabaseSource(dbDir).last;
+      sourceWith('tx-acct:user-a');
       paths = PathProviderPlatform.instance;
       PathProviderPlatform.instance = _TempPath(tempDir.path);
     });
@@ -1058,8 +1066,10 @@ void main() {
       expect(temporary.where((f) => f.existsSync()), isEmpty);
       expect(unproven.existsSync(), isTrue);
       expect(oldBackup.existsSync(), isTrue);
-      expect(plainSource.every((f) => f.existsSync()), isTrue);
+      expect(plainSource.existsSync(), isTrue);
       expect(unlisted.existsSync(), isTrue);
+      // The one new setting is about the file, not about a person.
+      expect(run.after.prefs.remove('leftover_source_proven'), isNotNull);
       expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
     });
 
@@ -1076,10 +1086,23 @@ void main() {
         operation: purge,
       );
       expect(run.outcome, isA<LocalWipeReceipt>());
-      for (final f in [proven, oldBackup, ...plainSource, ...temporary]) {
+      for (final f in [proven, oldBackup, plainSource, ...temporary]) {
         expect(f.existsSync(), isFalse, reason: f.path);
       }
       expect(unlisted.existsSync(), isTrue);
+    });
+
+    test('one account: a source with a record the database lacks may be the '
+        'only copy and stays', () async {
+      unproven.parent.deleteSync(recursive: true);
+      sourceWith('tx-elsewhere');
+      final run = await runAccountOperation(
+        onlyOwner: 'user-a',
+        operation: purge,
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(oldBackup.existsSync(), isFalse);
+      expect(plainSource.existsSync(), isTrue);
     });
 
     test('a given-up move: its set-aside folder and the old backups stay, '
