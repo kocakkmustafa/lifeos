@@ -29,6 +29,21 @@ class SupabaseService {
   static Future<bool> initialize() =>
       _initializing ??= _initialize().whenComplete(() => _initializing = null);
 
+  /// [initialize] gibi, ama saklanan oturum okunamadıysa da biter: istemci
+  /// vardır ve sonraki başarılı okumayı dinleyicilerine bildirir. İstemci hiç
+  /// kurulamadıysa hata verir.
+  static Future<void> initializeClient() async {
+    try {
+      await initialize();
+    } catch (_) {
+      try {
+        client;
+        return;
+      } catch (_) {}
+      rethrow;
+    }
+  }
+
   /// Saklanan oturum okundu mu? SDK istemcisi, oturum anahtarlıktan okunmadan
   /// ÖNCE var olur; okuma hata verirse "kimse oturum açmamış" görünür ama
   /// bilinmiyordur. Hesap değiştirecek iş yalnız `true` iken başlar.

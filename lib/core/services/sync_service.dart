@@ -150,18 +150,7 @@ class SyncService {
   static Future<void> startBackground() async {
     if (_started || !SupabaseService.isConfigured || kE2E) return;
     _started = true;
-    try {
-      await SupabaseService.initialize();
-    } catch (_) {
-      // The stored session could not be read. The client is there all the same
-      // and tells the listener below when a later read succeeds.
-      try {
-        SupabaseService.client;
-      } catch (_) {
-        _started = false; // No client: the next call starts again.
-        rethrow;
-      }
-    }
+    await SupabaseService.initializeClient();
     _authSub ??= SupabaseService.client.auth.onAuthStateChange.listen((data) {
       if (data.session != null && isEnabled) {
         _timer ??= Timer.periodic(_interval, (_) => syncNow());
