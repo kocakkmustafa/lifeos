@@ -6,6 +6,10 @@
 \o /dev/null
 
 begin;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+alter default privileges for role postgres grant execute on functions to public;
 insert into auth.users(id, email, created_at)
   select ('11400000-0000-4000-8000-00000000000' || n)::uuid, 'l2114-' || n || '@example.test', now() - interval '1 hour' from generate_series(1, 6) n;
 insert into auth.sessions(id, user_id)

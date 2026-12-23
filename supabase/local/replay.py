@@ -23,7 +23,8 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MIGRATIONS = ROOT / "supabase/migrations"
-CONTRACTS = [ROOT / "supabase/tests" / name for name in ("function_execute_contract.sql", "final_rights_contract.sql")]
+CONTRACTS = [ROOT / "supabase/tests" / name for name in ("function_execute_contract.sql", "final_rights_contract.sql",
+                                                            "function_default_rights_contract.sql")]
 
 
 def server_tools():
