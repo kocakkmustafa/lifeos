@@ -176,7 +176,7 @@ class HealthSourceAdapter implements SourceAdapter {
           owner: owner,
         );
         return [
-          for (final e in _nights(s).entries)
+          for (final e in _nights(s, readAt: readAt).entries)
             if (e.key.compareTo(_day(from)) >= 0 &&
                 closed(DateTime.parse(e.key)) &&
                 DateTime.parse(e.key).isBefore(end) &&
@@ -196,7 +196,10 @@ class HealthSourceAdapter implements SourceAdapter {
         for (final w in s) {
           final start = w.from.toLocal();
           final minutes = (w.to.difference(w.from).inSeconds / 60).round();
-          if (!closed(start) || start.isBefore(from) || minutes <= 0) {
+          if (!closed(start) ||
+              start.isBefore(from) ||
+              !start.isBefore(end) ||
+              minutes <= 0) {
             continue;
           }
           out.add(
@@ -299,8 +302,10 @@ const _nightGap = Duration(hours: 4);
 /// Minutes asleep per night. The periods of all devices are sorted; a night
 /// runs until a gap of [_nightGap]; it belongs to the local day it ends, so a
 /// stage that ends before midnight belongs to the same night. Overlaps of two
-/// devices are joined: no minute counts twice.
-Map<String, int> _nights(List<HealthSample> s) {
+/// devices are joined: no minute counts twice. A night that ends less than
+/// [_nightGap] before [readAt] may still grow (the person sleeps again): it
+/// is left out until a later read, never written as a part.
+Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
   final list = [
     for (final x in s)
       if (x.to.isAfter(x.from)) x,
@@ -310,7 +315,9 @@ Map<String, int> _nights(List<HealthSample> s) {
   DateTime? curFrom, curTo, nightEnd;
   void closeNight() {
     if (curTo != null) asleep += curTo!.difference(curFrom!);
-    if (nightEnd != null && asleep > Duration.zero) {
+    if (nightEnd != null &&
+        asleep > Duration.zero &&
+        !nightEnd!.add(_nightGap).isAfter(readAt)) {
       final day = _day(nightEnd!.toLocal());
       out[day] = (out[day] ?? 0) + asleep.inMinutes;
     }

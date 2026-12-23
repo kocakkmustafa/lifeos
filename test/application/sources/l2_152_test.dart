@@ -480,6 +480,63 @@ void main() {
     );
   });
 
+  test('a read just after midnight leaves out a night that may still grow; '
+      'a workout after a `to` before today is no record', () async {
+    port.sleep.addAll([
+      _s(
+        'n',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 18, 23),
+        DateTime(2026, 12, 19, 7),
+      ),
+      // A nap in the evening of the 19th: the person may sleep again soon.
+      _s(
+        'nap',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 19, 21),
+        DateTime(2026, 12, 19, 22),
+      ),
+    ]);
+    port.workouts.add(
+      _s(
+        'late',
+        HealthReadType.workout,
+        DateTime(2026, 12, 19, 18),
+        DateTime(2026, 12, 19, 18, 30),
+      ),
+    );
+    final early = HealthSourceAdapter(
+      sourceId: 'healthkit',
+      platform: HealthPlatform.appleHealth,
+      now: () => DateTime(2026, 12, 20, 1),
+      port: port,
+    );
+    final r = await early.read(
+      _req('acct:a', types: {'sleep'}),
+      SourceCancelFlag(),
+    );
+    expect(r.records.map((x) => (x.ref.externalId, x.value)), [
+      ('sleep:2026-12-19', 8.0),
+    ], reason: 'the nap ends 3 h before the read: not yet a night');
+    final later = HealthSourceAdapter(
+      sourceId: 'healthkit',
+      platform: HealthPlatform.appleHealth,
+      now: () => DateTime(2026, 12, 20, 2, 30),
+      port: port,
+    );
+    final r2 = await later.read(
+      _req('acct:a', types: {'sleep'}),
+      SourceCancelFlag(),
+    );
+    expect(r2.records.single.value, 9.0, reason: 'the nap is its own night');
+
+    final w = await adapter.read(
+      _req('acct:a', types: {'workout'}, to: DateTime(2026, 12, 19)),
+      SourceCancelFlag(),
+    );
+    expect(w.records, isEmpty, reason: 'the 19th is outside the period');
+  });
+
   test('a platform error of one type: the other types come as read, the '
       'broken one is shown not available, never as read or empty', () async {
     sample();
