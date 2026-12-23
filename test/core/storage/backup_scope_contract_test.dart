@@ -91,10 +91,19 @@ const Map<String, Decision> _mainTables = {
   // (FullExportService.excludedTables; aşağıdaki test doğrular).
   'WriteJournals': _viaTransfer,
   'WriteJournalSteps': _viaTransfer,
+  // L2-038: the new record store (empty until it is switched on). Records and
+  // the protected area are exported by owner; the outbox is a local queue.
+  'Records': _viaTransfer,
+  'RecordOutbox': _viaTransfer,
+  'LegacyHolds': _viaTransfer,
 };
 
 /// Yalnız yerel günlük tabloları: dışa aktarım/eşitleme dışı olmak ZORUNDA.
-const Set<String> _localOnlyTables = {'write_journals', 'write_journal_steps'};
+const Set<String> _localOnlyTables = {
+  'write_journals',
+  'write_journal_steps',
+  'record_outbox',
+};
 
 /// BrainDatabase (brain.sqlite) tabloları.
 const Map<String, Decision> _brainTables = {
