@@ -390,17 +390,34 @@ void main() {
     await use('acct-a');
     await fill(db, 'old', ref: '');
     await fill(db, 'b', ref: 'acct:acct-b');
+    for (final id in ['u', 'v']) {
+      await db.customStatement(
+        'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
+        "gender, height_cm, weight_kg) VALUES ('$id', 1, 1, 'old-name', 30, "
+        "'other', 170, 70)",
+      );
+      await db.customStatement(
+        'INSERT INTO life_profiles (user_id, life_score, '
+        "created_at, updated_at) VALUES ('$id', 1, 1, 1)",
+      );
+    }
     await db.customStatement(
-      'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
-      "gender, height_cm, weight_kg) VALUES ('u', 1, 1, 'old-name', 30, "
-      "'other', 170, 70)",
+      'INSERT INTO finance_profiles (user_id, monthly_income, '
+      'monthly_fixed_expense, risk_profile, created_at, updated_at) '
+      "VALUES ('v', 1, 1, 'low', 1, 1)",
     );
-    Future<int> profiles() async =>
-        (await db.customSelect('SELECT id FROM user_profiles').get()).length;
+    Future<List<String>> profiles() async => [
+      for (final r
+          in await db.customSelect('SELECT id FROM user_profiles').get())
+        r.read<String>('id'),
+    ];
+    await db.customStatement('PRAGMA foreign_keys = ON');
     await OwnedRows.deleteOf(db, 'acct-c');
-    expect(await profiles(), 1);
+    expect(await profiles(), ['u', 'v']);
     await OwnedRows.deleteOf(db, 'acct-a');
-    expect(await profiles(), 0);
+    // The finance profile keeps its parent.
+    expect(await profiles(), ['v']);
+    expect(await db.customSelect('SELECT 1 FROM life_profiles').get(), isEmpty);
     for (final table in [...tables, ...childTables]) {
       final left = await db.customSelect('SELECT id FROM "$table"').get();
       expect(
@@ -414,6 +431,35 @@ void main() {
     await Hive.close();
     await expectLater(OwnedRows.deleteOf(db, 'acct-b'), throwsA(anything));
     expect(await db.customSelect('SELECT id FROM routines').get(), isNotEmpty);
+  });
+
+  test('the deletion takes every table before the ones it refers to', () async {
+    final order = [
+      ...OwnedRows.children.keys,
+      ...OwnedRows.roots.keys,
+      ...OwnedRows.archive,
+    ];
+    final wrong = <String>[];
+    var seen = 0;
+    for (final t in db.allTables) {
+      final name = t.actualTableName;
+      final keys = await db
+          .customSelect('PRAGMA foreign_key_list("$name")')
+          .get();
+      for (final k in keys) {
+        final parent = k.read<String>('table');
+        if (!order.contains(parent)) continue;
+        seen++;
+        // Kept by its own condition, see the test above.
+        if (name == 'finance_profiles' && parent == 'user_profiles') continue;
+        if (!order.contains(name) ||
+            order.indexOf(name) > order.indexOf(parent)) {
+          wrong.add('$name -> $parent');
+        }
+      }
+    }
+    expect(seen, greaterThan(9));
+    expect(wrong, isEmpty);
   });
 
   test('reminders follow the account', () async {

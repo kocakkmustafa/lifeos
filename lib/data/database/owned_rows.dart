@@ -135,8 +135,12 @@ abstract final class OwnedRows {
         HiveService.readAppMeta(orThrow: true);
         var deleted = 0;
         for (final table in [...children.keys, ...roots.keys, ...archive]) {
+          // The parent of a finance profile that stays has to stay too.
+          final only = table == 'user_profiles'
+              ? ' AND "id" NOT IN (SELECT "user_id" FROM "finance_profiles")'
+              : '';
           deleted += await db.customUpdate(
-            'DELETE FROM "$table" WHERE ${condition(table, scope)}',
+            'DELETE FROM "$table" WHERE ${condition(table, scope)}$only',
             updates: {
               db.allTables.firstWhere((t) => t.actualTableName == table),
             },

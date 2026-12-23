@@ -49,8 +49,14 @@ abstract final class OwnedBoxes {
   }
 
   static Future<void> adopt(bool ready, void Function() notify) async {
-    for (final box in all) {
-      await box.adopt(ready, notify);
+    if (!ready) return;
+    // The start waits for this: the disk is asked for all boxes at once.
+    final onDisk = await Future.wait([
+      for (final box in all)
+        box.exists().then<bool?>((v) => v, onError: (Object _) => null),
+    ]);
+    for (final (i, box) in all.indexed) {
+      await box.adopt(ready, notify, onDisk: onDisk[i]);
     }
   }
 
