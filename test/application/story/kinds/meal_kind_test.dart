@@ -133,6 +133,17 @@ void main() {
       }
     });
 
+    test('the meal\'s words never cover another doing', () {
+      for (final (t, l, foods) in const [
+        ('I ran 5 km and ate a burger', 'en', 'ate a burger'),
+        ('30 dk yürüdükten sonra tost yedim', 'tr', 'tost yedim'),
+        ('pilav yedikten sonra 30 dk yürüdüm', 'tr', 'pilav yedikten'),
+        ('2 litre su içip tost yedim', 'tr', 'tost yedim'),
+      ]) {
+        expect(only(t, lang: l).foodsValue, foods, reason: t);
+      }
+    });
+
     test('two named meals are two meals, never one with the first', () {
       for (final t in const [
         'kahvaltıda yumurta ve öğle yemeğinde tavuk yedim',

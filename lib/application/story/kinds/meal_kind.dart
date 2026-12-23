@@ -435,11 +435,12 @@ class MealKind implements StoryKind, KindDuplicates {
     // the run.
     var run = <(String, int)>[];
     for (var i = 0; i < segs.length; i++) {
-      final (seg, at) = segs[i];
+      var (seg, at) = segs[i];
       final eats =
           (_ate.hasMatch(seg) || _hadMeal.hasMatch(seg)) &&
           !_notNow.hasMatch(seg);
       if (eats) {
+        (seg, at) = _ownWords(seg, at);
         if (at < 0) {
           out.add(_unplaced(part, ctx));
         } else {
@@ -523,6 +524,35 @@ class MealKind implements StoryKind, KindDuplicates {
   static final _dayWords = _words(
     'yarın|yarin|bugün|bugun|dün|dun|tomorrow|today|yesterday|tonight',
   );
+
+  /// Before the eating verb, words after another doing ("I ran 5 km and",
+  /// "2 litre su içip"); after it, another doing ("pilav yedikten sonra 30
+  /// dk yürüdüm") are not the meal's.
+  static final _otherDoing = RegExp(
+    '${_otherKinds.pattern}|${_verb.pattern}|\\d+(?:[.,]\\d+)?\\s*(?:km|kilometre|metre|meters?|miles?)(?![$_l])|'
+    '(?<![$_l])(?:[$_l]+(?:ip|ıp|up|üp)|sonra|ardından|then|after|and)'
+    '(?![$_l])',
+    caseSensitive: false,
+  );
+
+  static (String, int) _ownWords(String seg, int at) {
+    final eat = _ate.firstMatch(seg) ?? _hadMeal.firstMatch(seg);
+    if (eat == null || at < 0) return (seg, at);
+    var from = 0;
+    for (final m in _otherDoing.allMatches(seg.substring(0, eat.start))) {
+      from = m.end;
+    }
+    var to = seg.length;
+    final rest = seg.substring(eat.end);
+    if (_otherKinds.hasMatch(rest) || _verb.hasMatch(rest)) to = eat.end;
+    while (from < eat.start && seg[from] == ' ') {
+      from++;
+    }
+    // Keep a number with its unit (calories, grams) that the meal says.
+    final kept = seg.substring(0, from);
+    if (_kcal.hasMatch(kept) || _grams.hasMatch(kept)) from = 0;
+    return (seg.substring(from, to), at + from);
+  }
 
   static bool _foodLike(String s) =>
       !_dayWords.hasMatch(s) &&
