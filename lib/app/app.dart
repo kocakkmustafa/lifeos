@@ -77,7 +77,16 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
       if (messenger == null || loc == null || failure == null) return;
       _pendingAuthFailure = null;
       messenger.showSnackBar(
-        SnackBar(content: Text(authFailureMessage(loc, failure))),
+        SnackBar(
+          content: Text(authFailureMessage(loc, failure)),
+          // Stays until it is read: the account's records are out of view.
+          action: failure == AuthFailureKind.sessionEnded
+              ? SnackBarAction(
+                  label: loc.authSignIn,
+                  onPressed: () => router.push('/auth'),
+                )
+              : null,
+        ),
       );
     });
   }
