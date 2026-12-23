@@ -16662,4 +16662,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Exemple, rien n’est enregistré : $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Fermer la suggestion';
 }

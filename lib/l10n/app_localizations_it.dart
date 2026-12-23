@@ -16625,4 +16625,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Esempio, non viene salvato nulla: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Chiudi suggerimento';
 }

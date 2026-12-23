@@ -16603,6 +16603,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Ejemplo, no se guarda nada: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Cerrar sugerencia';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33204,4 +33212,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Ejemplo, no se guarda nada: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Cerrar sugerencia';
 }

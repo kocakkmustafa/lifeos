@@ -6876,5 +6876,7 @@
   "routePlanNotSaved": "Isso parece um plano, então nada foi salvo. Escreva de novo quando tiver acontecido.",
   "routeNegationNotSaved": "Você disse que não aconteceu, então nada foi salvo.",
   "routeChangeAsk": "Para alterar um registro anterior, abra-o e corrija ou apague lá. Nada novo foi salvo.",
-  "routeQuestionOffline": "Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo."
+  "routeQuestionOffline": "Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.",
+  "storyBubbleExample": "Exemplo, nada é salvo: {text}",
+  "storyBubbleClose": "Fechar sugestão"
 }

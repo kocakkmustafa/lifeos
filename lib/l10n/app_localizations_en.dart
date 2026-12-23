@@ -16450,4 +16450,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'I can\'t answer questions while AI is off. Nothing was saved from the question.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Example, nothing is saved: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Close suggestion';
 }

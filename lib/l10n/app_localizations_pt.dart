@@ -16581,6 +16581,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Exemplo, nada é salvo: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Fechar sugestão';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33160,4 +33168,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Exemplo, nada é salvo: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Fechar sugestão';
 }

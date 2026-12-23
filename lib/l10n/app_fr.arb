@@ -6876,5 +6876,7 @@
   "routePlanNotSaved": "Cela ressemble à un projet, rien n'a donc été enregistré. Écris-le à nouveau une fois que c'est fait.",
   "routeNegationNotSaved": "Tu as dit que cela n'a pas eu lieu, rien n'a donc été enregistré.",
   "routeChangeAsk": "Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n'a été enregistré.",
-  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré."
+  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré.",
+  "storyBubbleExample": "Exemple, rien n’est enregistré : {text}",
+  "storyBubbleClose": "Fermer la suggestion"
 }

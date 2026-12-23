@@ -8505,5 +8505,9 @@
   "routeChangeAsk": "To change an earlier entry, open it and correct or delete it there. Nothing new was saved.",
   "@routeChangeAsk": {"description": "Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved."},
   "routeQuestionOffline": "I can't answer questions while AI is off. Nothing was saved from the question.",
-  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."}
+  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."},
+  "storyBubbleExample": "Example, nothing is saved: {text}",
+  "@storyBubbleExample": {"description": "Suggestion bubble of the chat that shows an example story; the example is never saved.", "placeholders": {"text": {"type": "String"}}},
+  "storyBubbleClose": "Close suggestion",
+  "@storyBubbleClose": {"description": "Tooltip of the close button of a chat suggestion bubble; a closed bubble is not shown again."}
 }

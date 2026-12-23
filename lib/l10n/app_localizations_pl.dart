@@ -16601,4 +16601,12 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Przykład, nic nie zostanie zapisane: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Zamknij sugestię';
 }

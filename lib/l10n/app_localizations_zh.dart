@@ -15807,6 +15807,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '示例，不会保存任何内容：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '关闭建议';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31612,4 +31620,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '示例，不会保存任何内容：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '关闭建议';
 }

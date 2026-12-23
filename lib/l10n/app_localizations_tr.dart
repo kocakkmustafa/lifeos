@@ -16398,4 +16398,12 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Örnek, hiçbir şey kaydedilmez: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Öneriyi kapat';
 }

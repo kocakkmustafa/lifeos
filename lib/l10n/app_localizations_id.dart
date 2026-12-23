@@ -16521,4 +16521,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Contoh, tidak ada yang disimpan: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Tutup saran';
 }

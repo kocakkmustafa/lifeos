@@ -16500,4 +16500,12 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'उदाहरण, कुछ भी सहेजा नहीं जाता: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'सुझाव बंद करें';
 }

@@ -16044,4 +16044,12 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '예시, 아무것도 저장되지 않음: $text';
+  }
+
+  @override
+  String get storyBubbleClose => '제안 닫기';
 }

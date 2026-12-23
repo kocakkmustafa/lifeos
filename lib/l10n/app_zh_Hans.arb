@@ -6876,5 +6876,7 @@
   "routePlanNotSaved": "这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。",
   "routeNegationNotSaved": "你说这件事没有发生，所以没有保存任何内容。",
   "routeChangeAsk": "要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。",
-  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。"
+  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。",
+  "storyBubbleExample": "示例，不会保存任何内容：{text}",
+  "storyBubbleClose": "关闭建议"
 }

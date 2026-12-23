@@ -15985,4 +15985,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
+
+  @override
+  String storyBubbleExample(String text) {
+    return '例（何も保存されません）：$text';
+  }
+
+  @override
+  String get storyBubbleClose => '提案を閉じる';
 }

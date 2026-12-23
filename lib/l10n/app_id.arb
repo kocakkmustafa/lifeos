@@ -6876,5 +6876,7 @@
   "routePlanNotSaved": "Ini terdengar seperti rencana, jadi tidak ada yang disimpan. Tulis lagi setelah terjadi.",
   "routeNegationNotSaved": "Kamu bilang itu tidak terjadi, jadi tidak ada yang disimpan.",
   "routeChangeAsk": "Untuk mengubah catatan sebelumnya, buka catatan itu lalu perbaiki atau hapus di sana. Tidak ada yang baru disimpan.",
-  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu."
+  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.",
+  "storyBubbleExample": "Contoh, tidak ada yang disimpan: {text}",
+  "storyBubbleClose": "Tutup saran"
 }

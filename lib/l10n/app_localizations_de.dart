@@ -16606,4 +16606,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Beispiel, nichts wird gespeichert: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Vorschlag schließen';
 }

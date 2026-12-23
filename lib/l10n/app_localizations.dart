@@ -28880,6 +28880,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
+
+  /// Suggestion bubble of the chat that shows an example story; the example is never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Example, nothing is saved: {text}'**
+  String storyBubbleExample(String text);
+
+  /// Tooltip of the close button of a chat suggestion bubble; a closed bubble is not shown again.
+  ///
+  /// In en, this message translates to:
+  /// **'Close suggestion'**
+  String get storyBubbleClose;
 }
 
 class _AppLocalizationsDelegate

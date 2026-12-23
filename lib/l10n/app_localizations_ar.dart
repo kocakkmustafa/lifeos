@@ -16487,4 +16487,12 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'مثال، لا يُحفظ أي شيء: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'إغلاق الاقتراح';
 }
