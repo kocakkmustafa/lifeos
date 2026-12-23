@@ -3,7 +3,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
-import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// L2-018: habits, plans, life centre, study, insight and feedback records
 /// keep their owner. Of two versions of one record the owner's is shown and
@@ -142,11 +142,13 @@ abstract final class OwnedRecordStores {
   );
 
   /// Only read today; the records come from earlier installs.
-  static final dailySummaries = OwnedBox<DailySummary>(
+  static final dailySummaries = OwnedBox(
     dailySummariesBox,
     openEncrypted: HiveService.openDailySummariesTyped,
     claimUnit: 'dailySummaries',
-    combine: _ownFirst,
+    // Objects without an equality of their own: compared by their content.
+    combine: (own, bare) =>
+        (joined: own, whole: ScopeKeyMove.deepEq(own.toJson(), bare.toJson())),
   );
 
   /// Patterns a person hid, and `smartq|<kind>|<metric>`: questions asked.

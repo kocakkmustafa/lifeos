@@ -1,7 +1,5 @@
 import 'package:hive_ce/hive.dart';
 
-import 'package:lifeos/features/today/domain/models/daily_models.dart';
-
 /// LIFE-245: bir kutudaki kaydı bir anahtardan ötekine KAYIPSIZ taşır.
 ///
 /// Sıra: yaz → diske it → geri oku → eşitse eski anahtarı sil. Doğrulama
@@ -84,9 +82,6 @@ class ScopeKeyMove {
         if (!deepEq(a[i], b[i])) return false;
       }
       return true;
-    }
-    if (a is DailySummary && b is DailySummary) {
-      return deepEq(a.toJson(), b.toJson());
     }
     return a == b;
   }
