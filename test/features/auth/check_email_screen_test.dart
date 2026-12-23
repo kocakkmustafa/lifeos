@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
 import 'package:lifeos/features/auth/check_email_screen.dart';
 import 'package:lifeos/features/auth/turnstile_widget.dart';
@@ -226,6 +227,30 @@ void main() {
           ),
         );
         expect(field.controller!.text, _email);
+      },
+    );
+
+    testWidgets(
+      'L2-117: a sign-up waiting for its mail leaves the guest as is',
+      (tester) async {
+        _bigView(tester);
+        ScopeService.setCurrentUserId(null);
+        final generation = ScopeService.generation;
+        await tester.pumpWidget(
+          _app(_Auth(), const AuthScreen(popOnSuccess: false)),
+        );
+        await tester.pumpAndSettle();
+        await _submitFromAuth(tester);
+        expect(find.byType(CheckEmailScreen), findsOneWidget);
+        // No half account: the guest's scope (and so every guest entry) is
+        // untouched until the confirmed account signs in and the guest claim
+        // runs (its own tests).
+        expect(ScopeService.currentScope(), 'guest');
+        expect(ScopeService.generation, generation);
+        await tester.tap(find.byKey(const Key('check_email_change')));
+        await tester.pumpAndSettle();
+        expect(ScopeService.currentScope(), 'guest');
+        expect(ScopeService.generation, generation);
       },
     );
 
