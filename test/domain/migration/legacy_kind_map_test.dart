@@ -42,8 +42,8 @@ final _boxCalls = RegExp(
 const Map<String, String> _dynamicBoxes = {
   'app/di/legacy_copy_runtime.dart:name':
       'L2-045 copy: loop over the boxes the map names; isBoxOpen, then box '
-      'with each value type a box is opened with; boxExists reports a '
-      'closed one; reads open ones only',
+      'with each value type a box is opened with; boxExists finds a closed '
+      'one, read once with the export\'s read-only open',
   "app/di/legacy_copy_runtime.dart:'\${name}__enc'":
       'L2-045 copy: boxExists of the encrypted twin of a box the map names',
   'core/security/encrypted_box_opener.dart:name':
@@ -144,6 +144,9 @@ const Map<String, String> _notPrefsReceivers = {
   'features/brain/presentation/brain_insights_screen.dart:data': 'a map',
   'core/storage/leftover_source.dart:wanted': 'a set',
   'core/services/memory_facts_service.dart:box': 'Hive box',
+  'app/di/legacy_copy_runtime.dart:box':
+      'Hive box of the L2-045 copy, read whole after the export\'s '
+      'read-only open',
 };
 
 /// Receivers of preference-like calls that are neither preference names
