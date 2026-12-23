@@ -57,15 +57,15 @@ BEGIN
   IF content <> 'of B' THEN RAISE EXCEPTION 'B reads %', content; END IF;
 
   -- Replace as the client does, then blindly by id, then as an upsert.
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'B2', content_hash = 'B2'
+  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'B2', content_hash = 'B2', revision = 2
    WHERE user_id = b AND id = same AND content_hash = 'of B';
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'B replaced % rows', n; END IF;
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'B3' WHERE id = same;
+  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'B3', revision = 3 WHERE id = same;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'an update by id reached % rows', n; END IF;
   INSERT INTO public.encrypted_sync_records SELECT * FROM public.encrypted_sync_records WHERE id = same
-    ON CONFLICT (user_id, id) DO UPDATE SET ciphertext_b64 = 'B4';
+    ON CONFLICT (user_id, id) DO UPDATE SET ciphertext_b64 = 'B4', revision = 4;
 
   PERFORM pg_temp.act_as(a);
   SELECT ciphertext_b64 INTO STRICT content FROM public.encrypted_sync_records WHERE id = same;
@@ -76,7 +76,7 @@ BEGIN
   PERFORM public.erase_tracker_records('{}', ARRAY[same]);
   PERFORM pg_temp.refused(format('SELECT pg_temp.put(%L, %L, %L)', b, same, 'back'), '23514');
   PERFORM pg_temp.act_as(a);
-  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'A2' WHERE user_id = a AND id = same;
+  UPDATE public.encrypted_sync_records SET ciphertext_b64 = 'A2', revision = 2 WHERE user_id = a AND id = same;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'A lost its row or its right to it when B erased'; END IF;
 

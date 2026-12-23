@@ -8827,6 +8827,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get pw2AlreadyPremium => 'Kamu sudah Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Pembelian ini milik akun LifeOS lain. Masuk ke akun itu untuk memakainya.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Masuk ke akun LifeOS kamu, lalu pulihkan lagi.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Toko tidak mengonfirmasi pembelian aktif untuk akun ini.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Kami belum bisa memeriksa pembelian saat ini. Tidak ada yang berubah. Coba lagi nanti.';
+
+  @override
+  String get onb2PlusActive => 'Paket Plus kamu aktif';
+
+  @override
+  String get paywallPlusTitle => 'Kamu punya paket Plus. Isinya:';
+
+  @override
+  String get paywallPlusOther =>
+      'Fungsi lainnya termasuk dalam Premium. Untuk beralih, batalkan Plus di toko kamu. Setelah masa Plus habis, kamu bisa memulai Premium di sini.';
+
+  @override
+  String get paywallManageSubscription => 'Kelola langganan';
+
+  @override
   String get pw2GoPlus => 'Beralih ke Plus';
 
   @override

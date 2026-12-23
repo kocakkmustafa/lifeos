@@ -210,17 +210,20 @@ void main() {
 
   group('encrypted push cursor safety', () {
     for (final recordType in const ['tracker', 'entry', 'plan', 'tombstone']) {
-      test('$recordType skipped write does not advance the accepted cursor', () {
-        const initial = EncryptedPushCursorState(maxAcceptedAtEpochMs: 100);
+      test(
+        '$recordType skipped write does not advance the accepted cursor',
+        () {
+          const initial = EncryptedPushCursorState(maxAcceptedAtEpochMs: 100);
 
-        final next = initial.record(
-          candidateUpdatedAtEpochMs: 200,
-          outcome: EncryptedSyncWriteOutcome.skipped,
-        );
+          final next = initial.record(
+            candidateUpdatedAtEpochMs: 200,
+            outcome: EncryptedSyncWriteOutcome.skipped,
+          );
 
-        expect(next.maxAcceptedAtEpochMs, 100);
-        expect(next.hadSkippedWrite, isTrue);
-      });
+          expect(next.maxAcceptedAtEpochMs, 100);
+          expect(next.hadSkippedWrite, isTrue);
+        },
+      );
     }
 
     test('inserted, replaced, and unchanged writes advance normally', () {
@@ -246,12 +249,13 @@ void main() {
     test('a skipped CAS keeps the strict-pull window open for its winner', () {
       const previousCursor = 100;
       const unseenWinnerUpdatedAt = 200;
-      final state = const EncryptedPushCursorState(
-        maxAcceptedAtEpochMs: previousCursor,
-      ).record(
-        candidateUpdatedAtEpochMs: unseenWinnerUpdatedAt,
-        outcome: EncryptedSyncWriteOutcome.skipped,
-      );
+      final state =
+          const EncryptedPushCursorState(
+            maxAcceptedAtEpochMs: previousCursor,
+          ).record(
+            candidateUpdatedAtEpochMs: unseenWinnerUpdatedAt,
+            outcome: EncryptedSyncWriteOutcome.skipped,
+          );
 
       final nextCursor = encryptedSyncNextRunCursor(
         previousCursor: previousCursor,
@@ -264,26 +268,29 @@ void main() {
       expect(unseenWinnerUpdatedAt, greaterThan(nextCursor));
     });
 
-    test('a run without skips retains the existing max-seen/wall-clock policy', () {
-      expect(
-        encryptedSyncNextRunCursor(
-          previousCursor: 100,
-          maxSeen: 300,
-          wallClockNow: 250,
-          hadSkippedWrite: false,
-        ),
-        300,
-      );
-      expect(
-        encryptedSyncNextRunCursor(
-          previousCursor: 100,
-          maxSeen: 200,
-          wallClockNow: 250,
-          hadSkippedWrite: false,
-        ),
-        250,
-      );
-    });
+    test(
+      'a run without skips retains the existing max-seen/wall-clock policy',
+      () {
+        expect(
+          encryptedSyncNextRunCursor(
+            previousCursor: 100,
+            maxSeen: 300,
+            wallClockNow: 250,
+            hadSkippedWrite: false,
+          ),
+          300,
+        );
+        expect(
+          encryptedSyncNextRunCursor(
+            previousCursor: 100,
+            maxSeen: 200,
+            wallClockNow: 250,
+            hadSkippedWrite: false,
+          ),
+          250,
+        );
+      },
+    );
   });
 }
 

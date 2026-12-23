@@ -8506,6 +8506,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
+  String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
+
+  @override
+  String get restoreRefusedSignIn => '请登录你的 LifeOS 账户，然后重新恢复购买。';
+
+  @override
+  String get restoreRefusedNotConfirmed => '商店未确认此账户有有效的购买。';
+
+  @override
+  String get restoreRefusedUnreachable => '目前无法核实此购买。没有任何更改。请稍后重试。';
+
+  @override
+  String get onb2PlusActive => '你的 Plus 方案已生效';
+
+  @override
+  String get paywallPlusTitle => '你正在使用 Plus 方案，其中包括：';
+
+  @override
+  String get paywallPlusOther =>
+      '其他功能属于 Premium。如需切换，请在商店中取消 Plus。到期后，你可以在这里开通 Premium。';
+
+  @override
+  String get paywallManageSubscription => '管理订阅';
+
+  @override
   String get pw2GoPlus => '升级至 Plus';
 
   @override
@@ -24240,6 +24265,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2AlreadyPremium => '你已是 Premium 用户';
+
+  @override
+  String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
+
+  @override
+  String get restoreRefusedSignIn => '请登录你的 LifeOS 账户，然后重新恢复购买。';
+
+  @override
+  String get restoreRefusedNotConfirmed => '商店未确认此账户有有效的购买。';
+
+  @override
+  String get restoreRefusedUnreachable => '目前无法核实此购买。没有任何更改。请稍后重试。';
+
+  @override
+  String get onb2PlusActive => '你的 Plus 方案已生效';
+
+  @override
+  String get paywallPlusTitle => '你正在使用 Plus 方案，其中包括：';
+
+  @override
+  String get paywallPlusOther =>
+      '其他功能属于 Premium。如需切换，请在商店中取消 Plus。到期后，你可以在这里开通 Premium。';
+
+  @override
+  String get paywallManageSubscription => '管理订阅';
 
   @override
   String get pw2GoPlus => '升级至 Plus';

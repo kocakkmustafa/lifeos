@@ -1,0 +1,13 @@
+{
+  "_comment": "Fixed test values, no real secret. The key is the one of dart_envelope.json; wrappedKey is one value, joined by the reader.",
+  "code": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+  "codeVerifier": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+  "codeChallenge": "7w_YNF9DSfIdPf_pRjSq646_kPr-2-o9NAl16JGghdM",
+  "wrappedKey": [
+    "BwcHBwcHBwcHBwcH",
+    "dS/V34D8wrNunZbX",
+    "HDNoTkwL3oWsYYjp",
+    "Nj2jTjfn39o0hp8f",
+    "Kcsvv0X0NupEsibW"
+  ]
+}

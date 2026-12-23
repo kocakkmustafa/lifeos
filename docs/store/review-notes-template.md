@@ -35,9 +35,9 @@ these choices. No blanket anonymity or no-sharing claim is made.
 
 SUBSCRIPTIONS
 Me -> Plans / Upgrade opens the paywall.
-New sales use one Premium subscription with monthly/yearly store products.
-Product IDs: lifeos.premium.monthly and lifeos.premium.yearly.
-Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.
+New sales use one Premium subscription with one monthly store product.
+Product ID: lifeos.premium.monthly.
+Yearly and legacy Plus/Pro products are restore/migration-only and are not offered for new sale.
 Prices come from the store. Restore and policy links are in the paywall.
 
 ONLINE AI

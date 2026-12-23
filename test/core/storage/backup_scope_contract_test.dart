@@ -346,11 +346,11 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
     count: 1,
     reason: '`_open<T>(key)`: key = name.toLowerCase(); asıl ad sınıflı',
   ),
-  'lib/core/services/account_deletion_service.dart::name': (
+  'lib/core/storage/owned_boxes.dart::name': (
     count: 2,
     reason:
-        'yalnız okur: HiveService.allAccountScopedBoxNames sabitleri üzerinde '
-        'döner, açık kutuda başka hesabın anahtarı var mı bakar; kutu açmaz',
+        'yalnız okur: HiveService.allAccountScopedBoxNames sabitleri için '
+        'açık kutuda başka hesabın anahtarı var mı bakar; kutu açmaz',
   ),
   'lib/features/templates/screens/template_preview_screen.dart::c.url!': (
     count: 1,
@@ -368,7 +368,7 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         '(testte eşleşir)',
   ),
   'lib/core/storage/owned_box.dart::name': (
-    count: 3,
+    count: 4,
     reason:
         'L2-018 OwnedBox: name of a store in OwnedBoxes.names (all in _boxes); '
         'reads a box that is already open, the store itself opens it by '

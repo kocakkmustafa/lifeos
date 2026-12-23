@@ -107,7 +107,16 @@ class OwnerKey(unittest.TestCase):
             # The draft's own contract signs in with the older, single claim.
             db.sql("create or replace function auth.uid() returns uuid language sql stable as"
                    " $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$")
+            # A record deleted before the draft comes: the draft stamps it.
+            owner = "eeeeeeee-0000-0000-0000-0000000000ee"
+            db.sql(f"insert into auth.users (id) values ('{owner}')")
+            db.sql(f"begin; set local request.jwt.claim.sub = '{owner}';"
+                   " insert into public.encrypted_sync_records (id, user_id, record_type, schema_version, key_version,"
+                   " nonce_b64, ciphertext_b64, content_hash, device_id, updated_at, deleted_at) values"
+                   f" (gen_random_uuid(), '{owner}', 'tombstone', 1, 1, '', 'x', '', '', now(), now()); commit")
             db.file(ROOT / "supabase/migrations/DRAFT_encrypted_sync_quota_and_tombstone_purge.sql.pending")
+            self.assertEqual(db.sql("select count(*) from public.encrypted_sync_records"
+                                    " where server_deleted_at is not null"), "1")
             self.assertIn("QUOTA CONTRACT OK", db.file(ROOT / "supabase/drafts/encrypted_sync_quota_contract.sql"))
 
 

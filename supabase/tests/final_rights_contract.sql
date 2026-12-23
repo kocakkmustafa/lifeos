@@ -54,6 +54,7 @@ function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
+function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function public.ai_gateway_admission_stopped() caller-rights service_role
 function public.ai_gateway_budget_status() owner-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role
@@ -76,13 +77,15 @@ function public.consent_record(uuid,jsonb) owner-rights authenticated
 function public.consume_household_invitation(text) owner-rights authenticated service_role
 function public.delete_account_cleanup_step(uuid,text) owner-rights service_role
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
+function public.encrypted_sync_records_number_change() caller-rights
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
+function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
+function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
-function public.mcp_register(text,text,text[],text,timestamp with time zone,text,text) owner-rights authenticated
-function public.mcp_resolve(text) owner-rights service_role
+function public.mcp_resolve(text,text) owner-rights service_role
 function public.mcp_revoke(text) owner-rights authenticated
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
@@ -186,6 +189,7 @@ table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
 table mcp_private.access_log service_role=r
+table mcp_private.clients
 table mcp_private.snapshots service_role=rd
 table mcp_private.tokens service_role=rd
 table public.account_deletion_receipts
@@ -215,6 +219,7 @@ trigger policy_version_changed BEFORE UPDATE ON ai_gateway_private.policy FOR EA
 trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd, created_at, plan ON ai_gateway_private.requests FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.count_spend()
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
+trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 view ai_gateway_private.v_request_counters_by_plan
