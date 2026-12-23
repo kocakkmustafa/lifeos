@@ -3,6 +3,8 @@
 Haiku 5.5 remains selected. Everything here is source/mock preparation. Production
 registry is empty, no Anthropic secret is loaded, policy is disabled and global
 budget is NULL. No real provider call, live migration, deployment or spend occurred.
+The day and month budgets that apply since L2-113 are described in "Daily and
+monthly budget" below.
 
 ## Economic policy A
 
@@ -39,6 +41,61 @@ The same count replay is idempotent; another count/owner/lease/settled request i
 rejected. **No generation starts without confirmed repricing.** A lost or late DB
 acknowledgment causes no retry; the server charges/holds its current row reserve,
 never a stale amount supplied by the worker.
+
+## Daily and monthly budget (L2-113)
+
+Migration `20261223110000_ai_gateway_budget.sql`. The policy row holds every
+amount; nothing is repeated in the functions.
+
+| Amount | Column | Value |
+|---|---|---|
+| Requests per account and UTC day | `daily_requests` | 20 |
+| Budget per UTC day | `daily_budget_nano_usd` | set by the operator; the migration starts with 1 USD |
+| Budget per UTC month | `monthly_budget_nano_usd` | set by the operator; the migration starts with 10 USD |
+| Share of trials and store tests in both budgets | `unpaid_budget_percent` | 20 % |
+
+The app says the 20 from `lib/core/config/ai_limits.dart`;
+`test/core/config/ai_limits_test.dart` compares both. An enabled policy without
+both budgets is refused by the database and by the function.
+
+- **One step.** `ai_gateway_reserve` locks the policy row, counts, compares and
+  writes the reserve in one transaction. `supabase/local/ai_gateway_races.py`
+  sends 15 requests at the same moment and shows that the limit, the budget and
+  one id hold, and that they do not without the lock.
+- **What counts as one request:** an admitted request, whatever came of it,
+  because the provider may have charged for it. Not counted: a refusal before
+  admission, a repeat with the same id, and a request that ended before the paid
+  call could start. The last one gets the state `released`
+  (`ai_gateway_release`): its reserve goes back at once, nothing is charged and
+  the answer is `503 provider_unavailable`. It is only possible while the token
+  count is not confirmed; after that the uncertain rule below applies. An account
+  has at most 60 of these a day (three times the limit), and the health view
+  counts them as errors.
+- **What the budget counts:** the day and the month of admission; an open
+  request with its whole reserve, a settled one with its cost, an uncertain one
+  with its protective charge. `spend_days` keeps the sums, also when request rows
+  are deleted.
+- **70 %:** a note in `budget_alerts`, nothing else changes.
+- **90 %:** no background work (`429 background_paused`) and no trial or store
+  test. A request marks itself with `"background": true`; without it, it is a
+  request a person is waiting for. The mark is a courtesy of our own app, not a
+  protection.
+- **100 %:** no request at all, also not one whose reserve no longer fits
+  (`429 budget_limit`).
+- **People who pay come first.** Trials and store tests share at most
+  `unpaid_budget_percent` of each budget, trials alone three quarters of that, and
+  trials fill at most half of the global places (the migration makes them at least two; with a single one a trial can hold it).
+  Requests of a trial or a store test do not count against the 20 of a plan bought
+  the same day.
+- **Alarm.** `public.ai_gateway_budget_status()` (service role) returns the
+  amounts and the notes. The gateway sends no message itself.
+- **Order.** The migration first, then the function: the older function works with
+  the new schema, the new function refuses a policy without a budget. On the way
+  back the function first, then `supabase/rollbacks/`, which stops while the
+  gateway is on and no total budget is set.
+
+The budget holds what our own ledger knows. The provider's own spend limit stays
+necessary for the reasons in the next section.
 
 ## Usage, debt and limits of this control
 
@@ -136,8 +193,9 @@ entitlement rows authorize paid AI: Premium (and the legacy Plus/Pro rows, kept 
 metrics. Sandbox counts since owner decision 2026-10-30 (migration
 `20261030120000_ai_gateway_count_sandbox_subscribers.sql`): App Review and
 TestFlight purchase in Sandbox, and a reviewer who buys Premium must get the AI
-the paywall promises (Guideline 2.1). The 20 requests per UTC day limit and the
-no-global-ceiling rule are identical for both environments.
+the paywall promises (Guideline 2.1). The 20 requests per UTC day are the same for
+both environments; Sandbox shares the smaller part of the budget with the trials
+(L2-113).
 Known current Premium and legacy product IDs retain their existing mapping.
 Free/anonymous/other-owner, expired/refunded/revoked/hold/paused rows or rows
 from any other environment cannot grant paid use. No client subscription flag,
