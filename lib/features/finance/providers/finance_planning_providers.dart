@@ -4,6 +4,8 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/finance_planning_writes.dart';
+import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
 import 'package:lifeos/features/finance/domain/services/currency_service.dart';
 import 'package:lifeos/domain/compute/finance_reflection.dart';
 import 'package:lifeos/features/finance/data/finance_prefs_store.dart';
@@ -24,9 +26,10 @@ import 'package:lifeos/features/finance/domain/providers/finance_owner_providers
 /// denied edit throws [FinanceOwnerMutationDenied]; a delete of a missing,
 /// foreign or unclaimed ID is the same silent no-op.
 class FinancePlanningRepository {
-  FinancePlanningRepository(this._db);
+  FinancePlanningRepository(this._db) : _writes = FinancePlanningWrites(_db);
 
   final AppDatabase _db;
+  final FinancePlanningWrites _writes;
   final _uuid = const Uuid();
 
   Future<List<T>> _ownedRead<T>(
@@ -41,7 +44,11 @@ class FinancePlanningRepository {
 
   /// Creates with a fresh ID, or edits [id] only if this owner holds it.
   /// Returns the row ID. A caller-chosen ID never creates a row.
+  ///
+  /// L2-043: the Drift write and its journal row run in one transaction
+  /// behind the write gate ([FinancePlanningWrites]).
   Future<String> _createOrEditOwned<T extends Table, D>(
+    String kind,
     TableInfo<T, D> table,
     String? id,
     Insertable<D> Function(String id, String ownerRef) build,
@@ -50,41 +57,46 @@ class FinancePlanningRepository {
     final ownerRef = owner.ref;
     if (id == null) {
       final newId = _uuid.v4();
-      await _db.into(table).insert(build(newId, ownerRef));
+      await _writes.create(
+        kind,
+        table,
+        newId,
+        ownerRef,
+        build(newId, ownerRef),
+        check: owner.check,
+      );
       owner.check();
       return newId;
     }
-    final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
-    final ownerColumn =
-        table.columnsByName['owner_ref']! as GeneratedColumn<String>;
-    final deletedColumn =
-        table.columnsByName['deleted_at']! as GeneratedColumn<DateTime>;
-    // Only this owner's ACTIVE row; deleted/foreign/unclaimed/missing => 0.
-    final updated =
-        await (_db.update(table)..where(
-              (_) =>
-                  idColumn.equals(id) &
-                  ownerColumn.equals(ownerRef) &
-                  deletedColumn.isNull(),
-            ))
-            .write(build(id, ownerRef));
+    // Only this owner's ACTIVE row; deleted/foreign/unclaimed/missing => no.
+    final updated = await _writes.editActive(
+      kind,
+      table,
+      id,
+      ownerRef,
+      build(id, ownerRef),
+      check: owner.check,
+    );
     owner.check();
-    if (updated != 1) throw const FinanceOwnerMutationDenied();
+    if (!updated) throw const FinanceOwnerMutationDenied();
     return id;
   }
 
   Future<void> _softDeleteOwned<T extends Table, D>(
+    String kind,
     TableInfo<T, D> table,
     String id,
     Insertable<D> tombstone,
   ) async {
     final owner = FinanceOwner.capture();
-    final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
-    final ownerColumn =
-        table.columnsByName['owner_ref']! as GeneratedColumn<String>;
-    await (_db.update(table)
-          ..where((_) => idColumn.equals(id) & ownerColumn.equals(owner.ref)))
-        .write(tombstone);
+    await _writes.softDelete(
+      kind,
+      table,
+      id,
+      owner.ref,
+      tombstone,
+      check: owner.check,
+    );
     owner.check();
   }
 
@@ -113,6 +125,7 @@ class FinancePlanningRepository {
     _requireFinite(monthlyLimit, 'monthlyLimit');
     final now = DateTime.now().toUtc();
     return _createOrEditOwned(
+      FinanceKinds.budget,
       _db.financeBudgets,
       id,
       (rowId, owner) => FinanceBudgetsCompanion(
@@ -156,6 +169,7 @@ class FinancePlanningRepository {
   }
 
   Future<void> deleteBudget(String id) => _softDeleteOwned(
+    FinanceKinds.budget,
     _db.financeBudgets,
     id,
     FinanceBudgetsCompanion(deletedAt: Value(DateTime.now().toUtc())),
@@ -185,6 +199,7 @@ class FinancePlanningRepository {
     _requireFinite(monthlyContribution, 'monthlyContribution');
     final now = DateTime.now().toUtc();
     return _createOrEditOwned(
+      FinanceKinds.goal,
       _db.financeGoals,
       id,
       (rowId, owner) => FinanceGoalsCompanion(
@@ -203,6 +218,7 @@ class FinancePlanningRepository {
   }
 
   Future<void> deleteGoal(String id) => _softDeleteOwned(
+    FinanceKinds.goal,
     _db.financeGoals,
     id,
     FinanceGoalsCompanion(deletedAt: Value(DateTime.now().toUtc())),
@@ -233,6 +249,7 @@ class FinancePlanningRepository {
     }
     final now = DateTime.now().toUtc();
     return _createOrEditOwned(
+      FinanceKinds.asset,
       _db.assets,
       id,
       (rowId, owner) => AssetsCompanion(
@@ -250,6 +267,7 @@ class FinancePlanningRepository {
   }
 
   Future<void> deleteAsset(String id) => _softDeleteOwned(
+    FinanceKinds.asset,
     _db.assets,
     id,
     AssetsCompanion(deletedAt: Value(DateTime.now().toUtc())),
@@ -279,6 +297,7 @@ class FinancePlanningRepository {
     _requireFinite(amount, 'amount');
     final now = DateTime.now().toUtc();
     return _createOrEditOwned(
+      FinanceKinds.subscription,
       _db.subscriptions,
       id,
       (rowId, owner) => SubscriptionsCompanion(
@@ -299,6 +318,7 @@ class FinancePlanningRepository {
   }
 
   Future<void> deleteSubscription(String id) => _softDeleteOwned(
+    FinanceKinds.subscription,
     _db.subscriptions,
     id,
     SubscriptionsCompanion(deletedAt: Value(DateTime.now().toUtc())),
@@ -364,21 +384,19 @@ class FinancePlanningRepository {
   /// dokunmaz (upsert'in insertOrReplace'i meta'yı ezerdi).
   Future<void> advanceSubscription(String id, String nextChargeDate) async {
     final owner = FinanceOwner.capture();
-    final updated =
-        await (_db.update(_db.subscriptions)..where(
-              (t) =>
-                  t.id.equals(id) &
-                  t.ownerRef.equals(owner.ref) &
-                  t.deletedAt.isNull(),
-            ))
-            .write(
-              SubscriptionsCompanion(
-                nextChargeDate: Value(nextChargeDate),
-                updatedAt: Value(DateTime.now().toUtc()),
-              ),
-            );
+    final updated = await _writes.editActive(
+      FinanceKinds.subscription,
+      _db.subscriptions,
+      id,
+      owner.ref,
+      SubscriptionsCompanion(
+        nextChargeDate: Value(nextChargeDate),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+      check: owner.check,
+    );
     owner.check();
-    if (updated != 1) throw const FinanceOwnerMutationDenied();
+    if (!updated) throw const FinanceOwnerMutationDenied();
   }
 
   // ── Transactions (real, for the hub timeline) ────────────
