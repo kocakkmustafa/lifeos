@@ -273,6 +273,7 @@ AiAnswerSource aiAnswerSourceFor(
   BuildContext context,
   AiInput input, {
   String? profileCurrency,
+  DateTime? now,
 }) {
   final locale = Localizations.localeOf(context);
   final d = DateFormat.MMMM(locale.toLanguageTag()).dateSymbols;
@@ -282,6 +283,7 @@ AiAnswerSource aiAnswerSourceFor(
     languageCode: locale.languageCode,
     dayFirst: locale.languageCode != 'en',
     monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
+    now: now,
   );
 }
 

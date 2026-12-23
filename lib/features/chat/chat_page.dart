@@ -424,8 +424,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         context,
         input,
         profileCurrency: ref.read(currencyCodeProvider).asData?.value,
+        // The card, its live check and the write check read one clock.
+        now: day,
       );
-      final verdict = source.check(result, now: day);
+      final verdict = source.check(result);
       _add(
         _Msg.card(
           _Card(

@@ -39,7 +39,8 @@ class AiAnswerSource {
     this.languageCode,
     this.dayFirst = true,
     this.monthNames = const [],
-  });
+    DateTime? now,
+  }) : now = now ?? DateTime.now();
 
   /// From the input the model read; `audio_transcript` is the person's words
   /// as transcribed, `photo_caption` is a picture's printed text.
@@ -49,6 +50,7 @@ class AiAnswerSource {
     String? languageCode,
     bool dayFirst = true,
     List<String> monthNames = const [],
+    DateTime? now,
   }) => AiAnswerSource(
     text: input.rawText,
     reference: input.createdAt,
@@ -62,9 +64,14 @@ class AiAnswerSource {
     languageCode: languageCode,
     dayFirst: dayFirst,
     monthNames: monthNames,
+    now: now,
   );
 
   final String text;
+
+  /// The clock the card showed the answer with: an empty model date is this
+  /// day. The card and the write check use the same one.
+  final DateTime now;
   final DateTime reference;
   final SourceKind kind;
   final String? profileCurrency;
@@ -82,7 +89,7 @@ class AiAnswerSource {
     text,
     aiModelRows(result),
     reference: reference,
-    now: now ?? DateTime.now(),
+    now: now ?? this.now,
     kind: kind,
     profileCurrency: profileCurrency,
     languageCode: languageCode,
@@ -137,19 +144,25 @@ ModelRow _row(AiAction a) {
         day: day,
       );
     case 'health_log':
+      final values = [
+        ?value('calories', ValueUnit.kcal),
+        ?value('protein_g', ValueUnit.grams),
+        ?value('carbs_g', ValueUnit.grams),
+        ?value('fats_g', ValueUnit.grams),
+        ?value('water_ml', ValueUnit.ml, CaptureType.water),
+        ?value('sleep_hours', ValueUnit.hours, CaptureType.sleep),
+        ?value('cardio_minutes', ValueUnit.minutes, CaptureType.workout),
+      ];
+      final claims = {
+        for (final k in ['workout_completed', 'stretch_completed'])
+          if (d[k] is bool) k: CaptureType.workout,
+      };
       return ModelRow(
-        values: [
-          ?value('calories', ValueUnit.kcal),
-          ?value('protein_g', ValueUnit.grams),
-          ?value('carbs_g', ValueUnit.grams),
-          ?value('fats_g', ValueUnit.grams),
-          ?value('water_ml', ValueUnit.ml, CaptureType.water),
-          ?value('sleep_hours', ValueUnit.hours, CaptureType.sleep),
-          ?value('cardio_minutes', ValueUnit.minutes, CaptureType.workout),
-        ],
-        claims: {
-          for (final k in ['workout_completed', 'stretch_completed'])
-            if (d[k] is bool) k: CaptureType.workout,
+        values: values,
+        claims: claims,
+        // A row with no value at all would save an empty day: not a record.
+        missing: {
+          if (values.isEmpty && claims.isEmpty) 'values': SourceField.amount,
         },
         people: people,
         times: times,
