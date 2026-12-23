@@ -4,7 +4,9 @@
 A deletion receipt three years and four hours after its end opens `retention_overdue/server-records`
 (one three years and two hours after it does not: the hourly job may still be on its way); a run of
 public.purge_expired_server_records() ends it. The way back switches the three rules of the job off,
-so an open alarm ends by itself; the migration again switches them on.
+so an open alarm ends by itself; the migration again switches them on. The alarm waits the time of its
+rule (three hours) after it began to watch, so that rows overdue before the first run of the job are its
+first work: the tests start with a rule that has watched for longer, and one case walks the wait itself.
 
 Throwaway cluster with the stand-ins of tool/tests/test_ops_alarms.py (pg_cron, pg_net, secrets).
 usage: python3 -I tool/tests/test_server_record_retention_alarm.py
@@ -22,6 +24,11 @@ replay = ops.replay
 
 NAME = "20261223170000_server_record_retention.sql"
 RULE = "retention_overdue/server-records"
+# The rule has watched one minute longer than its own time: the job has had its chance.
+WATCHED_LONG = ("update ops_private.rules set watched_since = now() - limit_time - interval '1 minute'"
+                " where kind = 'retention_overdue' and subject = 'server-records'")
+WATCHED_NOW = ("update ops_private.rules set watched_since = now() - limit_time + interval '1 minute'"
+               " where kind = 'retention_overdue' and subject = 'server-records'")
 
 
 class RetentionAlarm(unittest.TestCase):
@@ -52,6 +59,7 @@ class RetentionAlarm(unittest.TestCase):
                    " (select distinct subject from ops_private.rules where kind = 'job_late' and active) r")
             db.sql(f"insert into auth.users (id, email) values ('{ops.USER}', 'person@example.invalid')")
             db.sql("select ops_private.watch_budget(10, 100); select ops_private.accept_rights()")
+            db.sql(WATCHED_LONG)
             subprocess.run([str(cls.tools / "psql"), "-X", "-q", "-h", str(db.dir), "-U", "postgres", "-d", "template1",
                             "-c", "create database start template postgres"], env=db.env, check=True, capture_output=True)
         except BaseException:
@@ -111,8 +119,21 @@ class RetentionAlarm(unittest.TestCase):
         self.sql((replay.MIGRATIONS / NAME).read_text(encoding="utf-8"))
         self.assertEqual(self.sql("select count(*) from ops_private.rules where active and"
                                   " subject in ('purge-expired-server-records', 'server-records')"), "3")
+        # Watched again from now: the job first has its time.
+        self.check()
+        self.assertNotIn(f"{RULE}=1", self.open())
+        self.sql(WATCHED_LONG)
         self.check()
         self.assertIn(f"{RULE}=1", self.open())
+
+    def test_the_alarm_waits_the_time_of_its_rule_after_it_began_to_watch(self):
+        self.receipt("receipt-late", "3 years 4 hours")
+        self.sql(WATCHED_NOW)
+        self.check()
+        self.assertEqual(self.open(), [], "rows overdue before the job had its time are its first work")
+        self.sql(WATCHED_LONG)
+        self.check()
+        self.assertEqual(self.open(), [f"{RULE}=1"], "once the time is over the rows open the alarm")
 
 
 if __name__ == "__main__":
