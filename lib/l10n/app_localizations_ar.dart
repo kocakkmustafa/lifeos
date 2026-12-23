@@ -13494,11 +13494,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. تواصل مع الدعم للمراجعة قبل إرسال طلبات أخرى. ما زال بإمكانك إضافة السجلات يدويًا.';
+      'نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. يمكنك إرسال طلب جديد للذكاء الاصطناعي بعد نحو عشر دقائق. ما زال بإمكانك إضافة السجلات يدويًا.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا. احتُفظ بنصك. تواصل مع الدعم للمراجعة أو أضف السجل يدويًا.';
+      'نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا الآن. احتُفظ بنصك. حاول مرة أخرى بعد نحو عشر دقائق أو أضف السجل يدويًا.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14142,6 +14142,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+
   @override
   String get xferLegacyShared =>
       'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';

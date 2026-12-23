@@ -6,6 +6,9 @@
 -- stays. spend_days also knows what deleted accounts have cost: save it first.
 begin; -- so that the check below stops everything, whatever runs this file
 do $$ begin
+  if to_regprocedure('ai_gateway_private.close_open_requests()') is not null then
+    raise exception 'first the way back of 20261223120000';
+  end if;
   if exists (select 1 from ai_gateway_private.policy where enabled and total_budget_nano_usd is null) then
     raise exception 'switch the gateway off or set total_budget_nano_usd first: no budget would be left';
   end if;

@@ -941,7 +941,7 @@ export function createAiGateway(deps: Dependencies) {
         } catch { /* not released: the rule below applies */ }
       }
       // An HTTP error/abort is not proof of zero bill. Keep/charge the entire
-      // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry or on a timer.
+      // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry. The database ends the review after ten minutes; the charge stays.
       try {
         await deps.settle(caller, id, lease, reserveAmount, "uncertain");
       } catch { /* held in DB */ }
