@@ -1,3 +1,5 @@
+import 'package:uuid/uuid.dart';
+
 import 'package:lifeos/domain/compute/import_model.dart';
 
 /// v2 L6 WP2 — onaylı import uygulaması.
@@ -57,6 +59,36 @@ abstract class ImportSinks {
     required bool done,
     String? note,
   });
+}
+
+/// L2-043 — bir içe aktarımın finans satırlarını TEK birim olarak yazan
+/// sink. Bütçe toplamları ile hareket listesi, kesilen bir içe aktarımda da
+/// ayrışmaz: ya hepsi ya hiçbiri (bkz. FinanceEntryService.recordImportBatch).
+/// Aynı [batchId] ikinci kez gelirse yeni satır yazılmaz.
+abstract interface class ImportFinanceBatchSink {
+  Future<void> addFinanceBatch(String batchId, List<ImportFinanceLine> lines);
+}
+
+/// Bir finans satırı (gün kovasına yuvarlanmış tarih).
+class ImportFinanceLine {
+  const ImportFinanceLine({
+    required this.index,
+    required this.type,
+    required this.amount,
+    this.category,
+    this.note,
+    required this.date,
+  });
+
+  /// Place of the row in the plan: the row's id is fixed by plan and place,
+  /// so applying the same plan again (also with more rows chosen) stores
+  /// each row once.
+  final int index;
+  final String type;
+  final double amount;
+  final String? category;
+  final String? note;
+  final DateTime date;
 }
 
 /// Uygulamadan ÖNCE, hedef yüzeyde aynı gün için eşdeğer bir kayıt olup
@@ -123,13 +155,18 @@ class ImportPlanItem {
 /// bu yüzden [routineIdByHabit] haritası kullanılır (anahtar = habitName).
 /// Haritada karşılığı olmayan habitName → `noTarget`.
 class ImportPlan {
-  const ImportPlan(
+  ImportPlan(
     this.items, {
     this.targetAssetId,
     this.routineIdByHabit = const {},
-  });
+    String? batchId,
+  }) : batchId = batchId ?? const Uuid().v4();
 
   final List<ImportPlanItem> items;
+
+  /// L2-043 — bu planın kimliği: finans satırlarının kimlikleri buna bağlıdır,
+  /// aynı plan iki kez uygulanırsa finans satırları bir kez yazılır.
+  final String batchId;
   final String? targetAssetId;
   final Map<String, String> routineIdByHabit;
 }
@@ -158,6 +195,9 @@ class ImportApplyService {
   final ImportDedupSource _dedup;
 
   static DateTime _bucket(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  static bool _isFinance(ImportRowKind k) =>
+      k == ImportRowKind.financeExpense || k == ImportRowKind.financeIncome;
 
   /// [rows] için uygulama planı çıkarır — HENÜZ YAZMAZ. Her satır `apply` /
   /// `duplicate` / `noTarget` kararına ayrılır; UI bu planı gösterip
@@ -283,15 +323,44 @@ class ImportApplyService {
     var skippedNoTarget = 0;
     final byKind = <ImportRowKind, int>{};
 
+    bool selected(int i) {
+      final item = plan.items[i];
+      if (item.decision == ImportRowDecision.noTarget) return false;
+      return item.decision != ImportRowDecision.duplicate ||
+          includeDuplicates ||
+          includeDuplicateIndexes.contains(i);
+    }
+
+    // L2-043: with a batch sink every selected finance row is written FIRST,
+    // as one unit; a cut before or inside it writes no finance row at all.
+    final batch = _sinks is ImportFinanceBatchSink
+        ? _sinks as ImportFinanceBatchSink
+        : null;
+    if (batch != null) {
+      final lines = <ImportFinanceLine>[
+        for (var i = 0; i < plan.items.length; i++)
+          if (selected(i) && _isFinance(plan.items[i].row.kind))
+            ImportFinanceLine(
+              index: i,
+              type: plan.items[i].row.kind == ImportRowKind.financeExpense
+                  ? 'expense'
+                  : 'income',
+              amount: plan.items[i].row.amount!,
+              category: plan.items[i].row.category,
+              note: plan.items[i].row.note,
+              date: _bucket(plan.items[i].row.date),
+            ),
+      ];
+      if (lines.isNotEmpty) await batch.addFinanceBatch(plan.batchId, lines);
+    }
+
     for (var i = 0; i < plan.items.length; i++) {
       final item = plan.items[i];
       if (item.decision == ImportRowDecision.noTarget) {
         skippedNoTarget++;
         continue;
       }
-      if (item.decision == ImportRowDecision.duplicate &&
-          !includeDuplicates &&
-          !includeDuplicateIndexes.contains(i)) {
+      if (!selected(i)) {
         skippedDuplicates++;
         continue;
       }
@@ -301,23 +370,27 @@ class ImportApplyService {
 
       switch (row.kind) {
         case ImportRowKind.financeExpense:
-          await _sinks.addFinance(
-            'expense',
-            row.amount!,
-            row.category,
-            row.note,
-            day,
-          );
+          if (batch == null) {
+            await _sinks.addFinance(
+              'expense',
+              row.amount!,
+              row.category,
+              row.note,
+              day,
+            );
+          }
           await _sinks.financeCell(row.amount!, day);
 
         case ImportRowKind.financeIncome:
-          await _sinks.addFinance(
-            'income',
-            row.amount!,
-            row.category,
-            row.note,
-            day,
-          );
+          if (batch == null) {
+            await _sinks.addFinance(
+              'income',
+              row.amount!,
+              row.category,
+              row.note,
+              day,
+            );
+          }
 
         case ImportRowKind.mood:
           await _sinks.setMood(row.mood!, day, note: row.note);
