@@ -324,6 +324,7 @@ class _AssetFamily implements TxFamily {
             .get();
     if (asset == null && records.isEmpty && reminders.isEmpty) return null;
     return {
+      if (asset != null) kTxOwnerField: asset.ownerRef,
       if (asset != null) _ownerMark: _effective(asset.ownerRef),
       'asset': asset == null ? null : _json(asset),
       'records': [for (final r in records) _json(r)],
