@@ -24,6 +24,8 @@ begin
       start_time timestamptz, end_time timestamptz);
   end if;
 end $$;
+-- Only the rows of this file count (rolled back with the rest).
+delete from cron.job_run_details where true;
 
 create temp table _runs (label text primary key, jobid bigint not null, status text not null,
   start_ago interval not null, end_ago interval, ord integer not null) on commit drop;

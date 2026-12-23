@@ -35,8 +35,8 @@
 --                      of a run (its start when it has no end); the newest run and the newest
 --                      successful run of every job always stay, because the job alarms read
 --                      them (20261223100000). Nothing else prunes it: with four jobs every
---                      five minutes and a handful hourly it gains about 1,300 rows a day,
---                      roughly 470,000 rows in a year, and every alarm check reads it without
+--                      five minutes and two hourly it gains about 1,200 rows a day,
+--                      roughly 440,000 rows in a year, and every alarm check reads it without
 --                      an index on the job. A row with neither start nor end stays.
 --
 -- What a deleted row cost stays in spend_days (20261223110000): the trigger there counts
@@ -148,6 +148,7 @@ declare
   log_rows integer;
   snapshots integer;
   tokens integer;
+  token_ids text[];
   cron_runs integer := 0;
 begin
   if p_max_rows is null or p_max_rows < 1 or p_max_rows > 50000 then
@@ -219,7 +220,10 @@ begin
   get diagnostics snapshots = row_count;
 
   -- A token whose log still shows a call of the last 90 days stays, with that log.
-  with due as (
+  -- First the due tokens are locked; the delete is a new statement and reads the log again,
+  -- so a call logged after the selection began keeps its token. A call logged after the
+  -- lock waits for it (the log row locks its token) and then finds no token.
+  select coalesce(array_agg(x.token_id), '{}') into token_ids from (
     select t.token_id from mcp_private.tokens t
      where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
            < now_at - public.server_record_period('mcp_tokens')
@@ -227,15 +231,12 @@ begin
                         where l.token_id = t.token_id
                           and l.at >= now_at - public.server_record_period('mcp_tokens'))
      order by least(t.expires_at, coalesce(t.revoked_at, t.expires_at)), t.token_id
-     limit p_max_rows for update skip locked)
-  delete from mcp_private.tokens d using due
-   where d.token_id = due.token_id
-     -- Read again under the lock: a call logged since the selection keeps the token.
-     -- Not reachable by a test: a new log row locks its token (FOR KEY SHARE), so the
-     -- selection skips a token with an open insert and an insert waits for this delete.
+     limit p_max_rows for update skip locked) x;
+  delete from mcp_private.tokens d
+   where d.token_id = any(token_ids)
      and not exists (select 1 from mcp_private.access_log l
-                      where l.token_id = d.token_id
-                        and l.at >= now_at - public.server_record_period('mcp_tokens'));
+                     where l.token_id = d.token_id
+                       and l.at >= now_at - public.server_record_period('mcp_tokens'));
   get diagnostics tokens = row_count;
 
   -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
@@ -363,7 +364,7 @@ $$;
 revoke all on function public.server_records_overdue(interval) from public, anon, authenticated;
 grant execute on function public.server_records_overdue(interval) to service_role;
 
--- 5. From the second reader of L2-114: a slow call that ran into its timeout keeps its
+-- 5. p95_ms: a slow call that ran into its timeout keeps its
 --    time in p95_ms after the row was closed. Only a time that the closing itself wrote
 --    is left out: a settlement by the function always comes before the closing time.
 create or replace view public.admin_health_summary with (security_invoker = true) as

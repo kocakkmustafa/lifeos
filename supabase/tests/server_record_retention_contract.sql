@@ -10,9 +10,11 @@
 --       of the tenth calendar year after it ended and stays one second before; a running one
 --       of every running state, a lifetime one that was not refunded, a Google lifetime one
 --       even when refunded (until L2-181) and one with an owner stay at any age.
---       A token goes 90 days after its end only when its log shows no call of the last
---       90 days (both sides ten minutes apart), also when it ran out and was never
---       revoked; a sealed copy goes one minute after the end of its access, not before.
+--       Each half of the purchase rules on its own (cancelled, Google, lifetime by period
+--       or by product id). A token goes 90 days after its end only when its log shows no
+--       call of the last 90 days (both sides ten minutes apart), also when it ran out and
+--       was never revoked; its end is the revocation when that came first. A sealed copy
+--       goes one minute after the end of its access, not five seconds after it.
 --       The run log of pg_cron: server_record_retention_cron_contract.sql.
 --   (c) the count of overdue rows sees what the job will take, and nothing after it, and
 --       the rows that go with them (receipt and review rows, log rows and snapshots).
@@ -20,8 +22,8 @@
 --       next run; a run that stops changes nothing and the next one does its work.
 --   (e) the money: what deleted AI rows cost stays in the day and month budget and in
 --       the totals.
---   (f) p95_ms keeps a slow call that ran into its timeout after the row was closed
---       (second reader of L2-114), and leaves out the time the closing wrote.
+--   (f) p95_ms keeps a slow call that ran into its timeout after the row was closed,
+--       and leaves out the time the closing wrote.
 \set ON_ERROR_STOP on
 begin;
 -- The job does its calendar in UTC; a session in another zone must not move a limit.
@@ -76,6 +78,10 @@ delete from mcp_private.access_log;
 delete from mcp_private.snapshots;
 delete from mcp_private.tokens;
 delete from public.subscriptions;
+-- The run log of pg_cron, where there is one: only the rows of this file count.
+do $$ begin
+  if pg_catalog.to_regclass('cron.job_run_details') is not null then delete from cron.job_run_details where true; end if;
+end $$;
 insert into auth.users(id) values ('14000000-0000-4000-8000-000000000001');
 
 create temp table _ids (name text primary key, id uuid not null) on commit drop;
@@ -176,6 +182,23 @@ select null, 'google', 'fixture.pro.lifetime', 'pro', 'lifetime', 'refunded', 'g
        b.at - interval '2 years', b.at - interval '3 years', b.at - interval '2 years'
   from (select (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' as at) b;
 
+-- Each half of the rules on its own: a cancelled purchase and a Google monthly one go one
+-- second after the end; a lifetime one known by its period only or by its product id only
+-- stays, at Apple when not refunded, at Google even when refunded.
+insert into public.subscriptions(user_id, store, product_id, tier, period, status, original_transaction_id,
+  expires_at, last_notification_at, created_at, updated_at)
+select null, v.store, v.product, 'pro', v.period, v.status, v.otid,
+       b.at + v.expires, b.at - interval '1 day', b.at - interval '3 years', b.at - interval '2 years'
+  from (select (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' as at) b,
+       (values
+    ('cancelled-old', 'apple', 'fixture.pro.monthly', 'monthly', 'cancelled', interval '-1 second'),
+    ('google-monthly-old', 'google', 'fixture.pro.monthly', 'monthly', 'expired', interval '-1 second'),
+    ('period-lifetime', 'apple', 'fixture.pro.plain', 'lifetime', 'expired', interval '-2 years'),
+    ('product-lifetime', 'apple', 'fixture.pro.lifetime', 'yearly', 'expired', interval '-2 years'),
+    ('google-period-lifetime', 'google', 'fixture.pro.plain', 'lifetime', 'refunded', interval '-2 years'),
+    ('google-product-lifetime', 'google', 'fixture.pro.lifetime', 'yearly', 'refunded', interval '-2 years')
+  ) as v(otid, store, product, period, status, expires);
+
 -- Tokens: "gone" ended 90 days and ten minutes ago, "ended" ended a day ago, "live"
 -- ends in an hour (as a revocation in the future, which every version of the token
 -- table allows). A token goes only when its log shows no call of the last 90 days.
@@ -193,7 +216,13 @@ insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label,
    now() - interval '150 days', now() - interval '60 days', now() - interval '140 days'),
   -- revoked after it had expired: its end is the expiry
   (repeat('6', 32), '14000000-0000-4000-8000-000000000001', repeat('f', 64), array['life'], 'late',
-   now() - interval '120 days', now() - interval '100 days', now() - interval '10 days');
+   now() - interval '120 days', now() - interval '100 days', now() - interval '10 days'),
+  -- revoked 91 days ago, would have expired 80 days ago: its end is the revocation, it goes
+  (repeat('c', 32), '14000000-0000-4000-8000-000000000001', repeat('8', 64), array['life'], 'revoked-early',
+   now() - interval '100 days', now() - interval '80 days', now() - interval '91 days'),
+  -- revoked five minutes ago, would expire in ten days: its sealed copy goes
+  (repeat('d', 32), '14000000-0000-4000-8000-000000000001', repeat('9', 64), array['life'], 'revoked-now',
+   now() - interval '1 day', now() + interval '10 days', now() - interval '5 minutes');
 -- Tokens that were never revoked: their end is the expiry. Such a token carries its grant
 -- (20261223130000) and lives at most 20 minutes; these were redeemed.
 insert into mcp_private.clients(client_id, name, redirect_uris)
@@ -209,8 +238,8 @@ select v.token_id, '14000000-0000-4000-8000-000000000001', v.key, array['life'],
     (repeat('7', 32), repeat('1', 64), 'expired', interval '91 days', '1'),
     -- ran out five seconds ago: its sealed copy stays for the first minute
     (repeat('8', 32), repeat('2', 64), 'just-ended', interval '5 seconds', '2'),
-    -- ran out five minutes ago: its sealed copy goes
-    (repeat('9', 32), repeat('3', 64), 'minutes-ago', interval '5 minutes', '3'),
+    -- ran out 70 seconds ago: its sealed copy goes
+    (repeat('9', 32), repeat('3', 64), 'minutes-ago', interval '70 seconds', '3'),
     -- ended 100 days ago; the last call in its log is ten minutes younger than 90 days: it stays
     (repeat('a', 32), repeat('4', 64), 'recent-call', interval '100 days', '4'),
     -- ended 110 days ago, the due token that ended first; the last call in its log is ten
@@ -225,7 +254,8 @@ insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size) values
   -- of a token that is due: goes with it at the latest
   (repeat('7', 32), repeat('n', 16), 'x', 1),
   (repeat('8', 32), repeat('n', 16), 'x', 1),
-  (repeat('9', 32), repeat('n', 16), 'x', 1);
+  (repeat('9', 32), repeat('n', 16), 'x', 1),
+  (repeat('d', 32), repeat('n', 16), 'x', 1);
 insert into mcp_private.access_log(token_id, at, tool, outcome) values
   (repeat('1', 32), now() - interval '100 days', 'read', 'ok'),
   (repeat('2', 32), now() - interval '90 days 10 minutes', 'read', 'ok'),
@@ -250,7 +280,7 @@ begin
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
     from public.server_records_overdue(interval '0') o;
   assert got = 'ai_requests=5 ai_requests.receipts=1 ai_requests.reviews=1 cron_run_details=0 deletion_receipts=2 mcp_access_log=4'
-               ' mcp_snapshots=4 mcp_tokens=4 mcp_tokens.access_log=3 mcp_tokens.snapshots=1 ownerless_purchases=3 store_events=1',
+               ' mcp_snapshots=5 mcp_tokens=5 mcp_tokens.access_log=3 mcp_tokens.snapshots=1 ownerless_purchases=5 store_events=1',
     '(c) overdue before: ' || got;
   -- Ten minutes late is not late with a grace of an hour.
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
@@ -258,8 +288,8 @@ begin
   -- (store_events, ownerless_purchases: in the first hour of a year the hour of grace reaches
   -- into the year before)
   assert got = 'ai_requests=0 ai_requests.receipts=0 ai_requests.reviews=0 cron_run_details=0 deletion_receipts=0 mcp_access_log=2'
-               ' mcp_snapshots=3 mcp_tokens=2 mcp_tokens.access_log=1 mcp_tokens.snapshots=1 ownerless_purchases='
-               || 2 + (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
+               ' mcp_snapshots=3 mcp_tokens=3 mcp_tokens.access_log=1 mcp_tokens.snapshots=1 ownerless_purchases='
+               || 2 + 3 * (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
                        = date_trunc('year', now() at time zone 'UTC'))::int
                || ' store_events='
                || (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
@@ -316,7 +346,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 2, "mcp_access_log": 2, "mcp_snapshots": 3, "mcp_tokens": 3, "cron_run_details": 0}'::jsonb,
+  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 4, "mcp_access_log": 2, "mcp_snapshots": 4, "mcp_tokens": 4, "cron_run_details": 0}'::jsonb,
     '(b) second run: ' || got::text;
 end $$;
 -- Read as the owner: the job's role cannot read every one of these tables.
@@ -332,12 +362,13 @@ begin
     = array['receipt-done-new', 'receipt-late-end', 'receipt-open-new'], '(b) receipts left';
   assert (select array_agg(event_id) from public.webhook_events) = array['event-new'], '(b) store events left';
   assert (select array_agg(original_transaction_id order by original_transaction_id collate "C") from public.subscriptions)
-    = array['expiry-new', 'google-lifetime-refunded', 'grace-new', 'in-grace', 'lifetime', 'lifetime-cancelled',
-            'lifetime-expired', 'notified-new', 'on-hold', 'owned-old', 'paused', 'running', 'updated-new'],
+    = array['expiry-new', 'google-lifetime-refunded', 'google-period-lifetime', 'google-product-lifetime', 'grace-new',
+            'in-grace', 'lifetime', 'lifetime-cancelled', 'lifetime-expired', 'notified-new', 'on-hold', 'owned-old',
+            'paused', 'period-lifetime', 'product-lifetime', 'running', 'updated-new'],
     '(b) purchases left: ' || (select string_agg(original_transaction_id, ' ' order by original_transaction_id collate "C")
                                  from public.subscriptions);
   assert (select array_agg(label order by label collate "C") from mcp_private.tokens)
-    = array['early', 'ended', 'just-ended', 'kept', 'live', 'minutes-ago', 'recent-call'],
+    = array['early', 'ended', 'just-ended', 'kept', 'live', 'minutes-ago', 'recent-call', 'revoked-now'],
     '(b) tokens left: ' || (select string_agg(label, ' ' order by label collate "C") from mcp_private.tokens);
   assert (select array_agg(token_id order by token_id) from mcp_private.snapshots) = array[repeat('4', 32), repeat('8', 32)],
     '(b) snapshots left';
