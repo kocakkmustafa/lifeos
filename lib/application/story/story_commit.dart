@@ -141,6 +141,20 @@ class StoryCommit {
     final recordId = replace
         ? item.existing!.recordId
         : '${p.kindId}:$writeKey';
+    // The entry is kept BEFORE the write, from the item the person chose (a
+    // restart cannot rebuild their choices); an entry of an earlier write of
+    // this key stays. Any answer without a record takes it back.
+    final planned = storyJournalId(writeKey);
+    final added = await _remember(
+      owner,
+      item.copyWith(journalId: planned),
+      recordId: recordId,
+      onlyIfMissing: true,
+    );
+    Future<void> takeBack() async {
+      if (added) await _forget(owner, planned);
+    }
+
     final r = await kind.writer.write(
       p,
       KindWriteContext(
@@ -159,6 +173,7 @@ class StoryCommit {
       case StoryWriteStatus.duplicate:
         final jid = r.journalId ?? storyJournalId(writeKey);
         if (r.status == StoryWriteStatus.duplicate && await _isUndone(jid)) {
+          await takeBack();
           return item.copyWith(
             state: StripItemState.undone,
             journalId: jid,
@@ -173,22 +188,28 @@ class StoryCommit {
               : StripNote.none,
         );
         await _settle(kind, owner, p);
-        // A duplicate answer keeps the entry the first write left (the
-        // person's choices of that write); only a missing one is added.
-        await _remember(
-          owner,
-          saved,
-          recordId: r.recordId ?? recordId,
-          onlyIfMissing: r.status == StoryWriteStatus.duplicate,
-        );
+        if (jid != planned) {
+          // A gate with its own journal ids: the entry moves to that id.
+          await _remember(
+            owner,
+            saved,
+            recordId: r.recordId ?? recordId,
+            onlyIfMissing: true,
+          );
+          await takeBack();
+        }
         return saved;
       case StoryWriteStatus.noGate:
+        await takeBack();
         return item.copyWith(note: StripNote.noGate);
       case StoryWriteStatus.foreignOwner:
+        await takeBack();
         return item.copyWith(note: StripNote.foreignOwner);
       case StoryWriteStatus.rejected:
+        await takeBack();
         return item.copyWith(note: StripNote.rejected);
       case StoryWriteStatus.failed:
+        await takeBack();
         // A gate that keeps a row under a failed key: the next choose takes
         // a new one, so a retry writes exactly once. A gate that left nothing
         // keeps the key, so a restart never has to look past gaps for it.
@@ -200,23 +221,23 @@ class StoryCommit {
   }
 
   /// Keeps the way back to the words of a saved [item] under its journal id.
-  /// One entry per journal id; [onlyIfMissing] (a duplicate answer, a
-  /// restore) never replaces the entry of the first write.
-  Future<void> _remember(
+  /// One entry per journal id; [onlyIfMissing] never replaces the entry of an
+  /// earlier write. True when this call added it.
+  Future<bool> _remember(
     String owner,
     StripItem item, {
     String? recordId,
     bool onlyIfMissing = false,
   }) async {
     final store = _origins(), jid = item.journalId;
-    if (store == null || jid == null) return;
+    if (store == null || jid == null) return false;
     // Only into the scope signed in now: never a guest entry after a claim,
     // never an account that signed out meanwhile.
-    if (_activeOwner() != owner) return;
+    if (_activeOwner() != owner) return false;
     final p = item.proposal;
     try {
-      if (onlyIfMissing && await store.of(owner, jid) != null) return;
-      if (_activeOwner() != owner) return;
+      if (onlyIfMissing && await store.of(owner, jid) != null) return false;
+      if (_activeOwner() != owner) return false;
       await store.put(
         owner,
         jid,
@@ -226,8 +247,10 @@ class StoryCommit {
           recordId: recordId,
         ),
       );
+      return true;
     } on Object {
-      // Kept again by the next restore of the strip.
+      // Missing, never wrong: the write goes on without its entry.
+      return false;
     }
   }
 
@@ -295,17 +318,10 @@ class StoryCommit {
           }
           continue;
         }
+        // No entry is made here: a rebuilt item lacks the person's choices
+        // (an entity picked on a clash), and the entry was kept before the
+        // write. One that failed then stays missing, never wrong.
         it = probe.copyWith(state: StripItemState.saved, journalId: jid);
-        // A cut between the write and its origin entry: kept now, never over
-        // the entry the write left.
-        if (ownerOf(it, ownerRef) case final owner?) {
-          await _remember(
-            owner,
-            it,
-            recordId: _recordIdOf(it, jid),
-            onlyIfMissing: true,
-          );
-        }
         break;
       }
       out.add(it);
@@ -498,15 +514,6 @@ class StoryCommit {
       state: verdict.refused.contains(0) ? StripItemState.refused : null,
     );
   }
-}
-
-/// The record a journal id [jid] ('j-' + key) of [item] wrote: the replaced
-/// record for a ':replace' key, else '<kindId>:<key>'.
-String _recordIdOf(StripItem item, String jid) {
-  final key = jid.startsWith('j-') ? jid.substring(2) : jid;
-  return key.endsWith(':replace') && item.existing != null
-      ? item.existing!.recordId
-      : '${item.proposal.kindId}:$key';
 }
 
 /// The owner of a restored [item]: the source read's owner for a source

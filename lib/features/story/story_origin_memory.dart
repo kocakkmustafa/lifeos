@@ -9,9 +9,10 @@ import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/domain/story/story_origin.dart';
 
-/// Personal meta key. Value: `{'stories': {inputId: text}, 'refs': {journal
-/// id: StoryOriginRef.toJson() without its story}}`: a story with five
-/// records is kept once.
+/// Personal meta key. Value: one flat map, `'s:<inputId>'` -> the story and
+/// `'r:<journal id>'` -> StoryOriginRef.toJson() without its story, so a
+/// story with five records is kept once and the box's join of two owners'
+/// values (a guest claimed by an account) keeps every entry of both.
 const String storyOriginsKey = 'story_origins';
 
 /// The scope of an owner key ('guest' or 'acct:<scope>').
@@ -53,17 +54,11 @@ class PersonalMetaOriginStore implements StoryOriginStore {
     final stories = <String, String>{};
     final refs = <String, Map<String, Object?>>{};
     if (raw is Map) {
-      final s = raw['stories'], r = raw['refs'];
-      if (s is Map) {
-        for (final e in s.entries) {
-          if (e.value is String) stories['${e.key}'] = e.value as String;
-        }
-      }
-      if (r is Map) {
-        for (final e in r.entries) {
-          if (e.value is Map) {
-            refs['${e.key}'] = Map<String, Object?>.from(e.value as Map);
-          }
+      for (final e in raw.entries) {
+        final k = '${e.key}', v = e.value;
+        if (k.startsWith('s:') && v is String) stories[k.substring(2)] = v;
+        if (k.startsWith('r:') && v is Map) {
+          refs[k.substring(2)] = Map<String, Object?>.from(v);
         }
       }
     }
@@ -87,7 +82,10 @@ class PersonalMetaOriginStore implements StoryOriginStore {
       final used = {for (final r in refs.values) r['input']};
       stories.removeWhere((id, _) => !used.contains(id));
       await write({
-        storyOriginsKey: {'stories': stories, 'refs': refs},
+        storyOriginsKey: {
+          for (final e in stories.entries) 's:${e.key}': e.value,
+          for (final e in refs.entries) 'r:${e.key}': e.value,
+        },
       }, scope: scope);
     });
     // The queue goes on after a failure; the caller sees the failure.
@@ -100,12 +98,15 @@ class PersonalMetaOriginStore implements StoryOriginStore {
       _change(ownerRef, (stories, refs) {
         final json = ref.toJson()..remove('story');
         final old = refs[journalId];
+        // A record without words (a source item) never empties the story of
+        // an input that has one.
+        final keep = ref.story.isEmpty && stories[ref.inputId] != null;
         if (old != null &&
             '$old' == '$json' &&
-            stories[ref.inputId] == ref.story) {
+            (keep || stories[ref.inputId] == ref.story)) {
           return false;
         }
-        stories[ref.inputId] = ref.story;
+        if (!keep) stories[ref.inputId] = ref.story;
         refs[journalId] = json;
         return true;
       });

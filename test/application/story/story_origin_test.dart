@@ -22,10 +22,15 @@ final now = DateTime(2026, 3, 10, 21);
 class _Gate implements JournaledWriter {
   final rows = <String, String>{};
   final undone = <String>{};
+  bool failNext = false;
 
   @override
   Future<WriteResult> run(TxWrite w, Future<void> Function() apply) async {
     final id = 'j-${w.idempotencyKey}';
+    if (failNext) {
+      failNext = false;
+      return WriteResult(status: WriteStatus.rolledBack, journalId: id);
+    }
     if (rows.containsKey(id)) {
       return WriteResult(
         status: WriteStatus.applied,
@@ -248,8 +253,9 @@ void main() {
       expect(u.state, StripItemState.undone);
     });
 
-    test('a cut between the write and its entry: the restore keeps it, one '
-        'movement, one entry', () async {
+    test('the entry is kept before the write; when that failed it stays '
+        'missing (a restore never makes one from a rebuilt item), the next '
+        'choose of the same item adds it once', () async {
       final item = await one('dün 85 TL harcadım');
       origins.failNextPut = true;
       final saved = await commit.choose(item, ownerRefNow: 'acct:a');
@@ -261,16 +267,29 @@ void main() {
         isUndone: (j) async => gate.undone.contains(j),
       );
       expect(back.single.state, StripItemState.saved);
-      expect(await origins.of('acct:a', saved.journalId!), isNotNull);
-      // Restored twice and chosen again: still one of each.
-      await commit.restore(
-        [item],
-        isApplied: (j) async => gate.rows.containsKey(j),
-        isUndone: (j) async => gate.undone.contains(j),
-      );
-      await commit.choose(back.single, ownerRefNow: 'acct:a');
+      expect(origins.count, 0);
+      final again = await commit.choose(item, ownerRefNow: 'acct:a');
+      expect(again.note, StripNote.duplicate);
       expect(port.written, hasLength(1));
       expect(origins.count, 1);
+    });
+
+    test('a write that wrote nothing takes its entry back', () async {
+      final item = await one('dün 85 TL harcadım');
+      gate.failNext = true;
+      final failed = await commit.choose(item, ownerRefNow: 'acct:a');
+      expect(failed.note, StripNote.failed);
+      expect(origins.count, 0);
+      kinds = StoryKinds.forTest([ExpenseKind(port: _NoPort())]);
+      final r = await StoryCommit(
+        kinds: kinds,
+        activeOwner: () => active,
+        isUndone: (j) async => false,
+        gate: () => gate,
+        origins: () => origins,
+      ).choose(item, ownerRefNow: 'acct:a');
+      expect(r.note, StripNote.rejected);
+      expect(origins.count, 0);
     });
 
     test('a long story keeps its first characters, the span clipped', () {
@@ -560,26 +579,21 @@ void main() {
       expect(port.written, hasLength(1));
     });
 
-    test(
-      'the entry names its record; a cut entry gets it by the restore',
-      () async {
-        final item = await one('dün 85 TL harcadım');
-        final saved = await commit.choose(item, ownerRefNow: 'acct:a');
-        final ref = (await origins.of('acct:a', saved.journalId!))!;
-        expect(ref.recordId, port.written.single);
-        await origins.forgetRecord('acct:a', ref.recordId!);
-        expect(origins.count, 0);
-        await commit.restore(
-          [item],
-          isApplied: (j) async => gate.rows.containsKey(j),
-          isUndone: (j) async => gate.undone.contains(j),
-        );
-        expect(
-          (await origins.of('acct:a', saved.journalId!))!.recordId,
-          port.written.single,
-        );
-      },
-    );
+    test('the entry names its record; a permanent delete finds it, a restore '
+        'never brings it back', () async {
+      final item = await one('dün 85 TL harcadım');
+      final saved = await commit.choose(item, ownerRefNow: 'acct:a');
+      final ref = (await origins.of('acct:a', saved.journalId!))!;
+      expect(ref.recordId, port.written.single);
+      await origins.forgetRecord('acct:a', ref.recordId!);
+      expect(origins.count, 0);
+      await commit.restore(
+        [item],
+        isApplied: (j) async => gate.rows.containsKey(j),
+        isUndone: (j) async => gate.undone.contains(j),
+      );
+      expect(origins.count, 0);
+    });
 
     test('a forget that failed at the undo is done by the next restore; '
         'reopen and choose again keep one entry', () async {
@@ -654,6 +668,18 @@ void main() {
       expect((ready.proposal as ExpenseProposal).entity, isNull);
     });
   });
+}
+
+/// A family that refuses every write.
+class _NoPort extends _Port {
+  @override
+  Future<WriteResult> writeMovement(
+    KindWriteContext c, {
+    required Money amount,
+    required String day,
+    required bool income,
+    required String note,
+  }) async => const WriteResult(status: WriteStatus.rejected, error: 'x');
 }
 
 /// A proposal with the given fields only.
