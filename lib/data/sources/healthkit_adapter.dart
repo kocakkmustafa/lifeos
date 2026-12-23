@@ -1,0 +1,315 @@
+/// L2-152 — Apple Health as a source of the strip (requests/L2-151.md
+/// sections 4, 5 and 10). [HealthSourceAdapter] reads through
+/// [HealthReadPorts.current]; Health Connect (L2-153) uses the same class
+/// with its own platform and id.
+///
+/// - Steps: the platform's own day total (Watch and phone not added twice);
+///   a day without steps gives no record, never 0.
+/// - Sleep: the asleep periods of a night joined (overlaps of two devices
+///   counted once), the night belongs to the day it ends.
+/// - Workout: one record per platform workout (its id), minutes.
+/// - Today is open: it is left out and counted nowhere.
+/// - A day total's id is '<type>:<day>' (one record per day and type): a
+///   later total of a finished day is known, never a second record.
+library;
+
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/data/sources/health_read_port.dart';
+import 'package:lifeos/domain/capture/capture_candidate_days.dart'
+    show ResolvedDay;
+import 'package:lifeos/domain/sources/source_adapter.dart';
+import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+
+/// Error codes of a health read.
+const kHealthNoPort = 'health_unavailable';
+const kHealthNoConsent = 'health_no_consent';
+const kHealthPlatformError = 'health_platform_error';
+
+const _typeNames = <HealthReadType, String>{
+  HealthReadType.steps: 'steps',
+  HealthReadType.sleep: 'sleep',
+  HealthReadType.workout: 'workout',
+};
+
+DateTime _systemNow() => DateTime.now();
+
+String _day(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+class HealthSourceAdapter implements SourceAdapter {
+  const HealthSourceAdapter({
+    required this.sourceId,
+    required this.platform,
+    this.release = KindRelease.off,
+    this.now = _systemNow,
+    this.port,
+  });
+
+  @override
+  final SourceId sourceId;
+  final HealthPlatform platform;
+  @override
+  final KindRelease release;
+  final DateTime Function() now;
+
+  /// Tests give their own; else [HealthReadPorts.current].
+  final HealthReadPort? port;
+
+  HealthReadPort? get _port {
+    final p = port ?? HealthReadPorts.current;
+    return p != null && p.platform == platform ? p : null;
+  }
+
+  @override
+  Set<String> get types => _typeNames.values.toSet();
+
+  Set<HealthReadType> _ofNames(Set<String> names) => {
+    for (final e in _typeNames.entries)
+      if (names.contains(e.value)) e.key,
+  };
+
+  Map<String, TypeAccess> _named(Map<HealthReadType, TypeAccess> a) => {
+    for (final e in a.entries) _typeNames[e.key]!: e.value,
+  };
+
+  Map<String, TypeAccess> _unavailable(Set<String> t) => {
+    for (final n in t.intersection(types)) n: TypeAccess.unavailable,
+  };
+
+  @override
+  Future<Map<String, TypeAccess>> access(Set<String> t) async {
+    final p = _port;
+    return p == null ? _unavailable(t) : _named(await p.access(_ofNames(t)));
+  }
+
+  @override
+  Future<Map<String, TypeAccess>> askAccess(Set<String> t) async {
+    final p = _port;
+    return p == null ? _unavailable(t) : _named(await p.askAccess(_ofNames(t)));
+  }
+
+  @override
+  Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
+    final readAt = now();
+    SourceRead failed(String code) => SourceRead(
+      sourceId: sourceId,
+      readAt: readAt,
+      records: const [],
+      error: code,
+    );
+    SourceRead cancelled() => SourceRead(
+      sourceId: sourceId,
+      readAt: readAt,
+      records: const [],
+      cancelled: true,
+    );
+    final p = _port;
+    if (p == null) return failed(kHealthNoPort);
+    final asked = _ofNames(r.types);
+    try {
+      final access = await p.access(asked);
+      final today = DateTime(readAt.year, readAt.month, readAt.day);
+      final from = DateTime(r.from.year, r.from.month, r.from.day);
+      final end = r.to.isBefore(today) ? r.to : today;
+      bool granted(HealthReadType t) =>
+          (access[t] ?? TypeAccess.notAsked) == TypeAccess.granted;
+      bool closed(DateTime d) => _day(d).compareTo(_day(today)) < 0;
+      final records = <SourceRecord>[];
+      SourceRecord rec(
+        String type,
+        String id,
+        String day,
+        num value, {
+        DateTime? start,
+        DateTime? stop,
+        String? origin,
+      }) => SourceRecord(
+        ref: SourceRecordRef(
+          sourceId: sourceId,
+          externalId: '$type:$id',
+          readAt: readAt,
+          origin: origin,
+        ),
+        type: type,
+        day: day,
+        start: start,
+        end: stop,
+        value: value,
+      );
+
+      if (asked.contains(HealthReadType.steps) &&
+          granted(HealthReadType.steps)) {
+        for (var d = from; d.isBefore(end); d = _next(d)) {
+          if (cancel.cancelled) return cancelled();
+          final n = await p.stepsTotal(d, _next(d));
+          if (n != null && n > 0) {
+            records.add(rec('steps', _day(d), _day(d), n));
+          }
+        }
+      }
+      if (cancel.cancelled) return cancelled();
+      if (asked.contains(HealthReadType.sleep) &&
+          granted(HealthReadType.sleep)) {
+        // A night that ends on the first day began the evening before.
+        final s = await p.samples(
+          HealthReadType.sleep,
+          from.subtract(const Duration(hours: 12)),
+          end,
+        );
+        for (final e in _nights(s).entries) {
+          final day = e.key;
+          if (day.compareTo(_day(from)) < 0 || !closed(DateTime.parse(day))) {
+            continue;
+          }
+          if (DateTime.parse(day).isBefore(end) && e.value > 0) {
+            final hours = (e.value / 60 * 100).round() / 100;
+            records.add(rec('sleep', day, day, hours));
+          }
+        }
+      }
+      if (cancel.cancelled) return cancelled();
+      if (asked.contains(HealthReadType.workout) &&
+          granted(HealthReadType.workout)) {
+        final s = await p.samples(HealthReadType.workout, from, end);
+        for (final w in s) {
+          final start = w.from.toLocal();
+          final minutes = w.to.difference(w.from).inMinutes;
+          if (!closed(start) || start.isBefore(from) || minutes <= 0) {
+            continue;
+          }
+          records.add(
+            rec(
+              'workout',
+              w.id,
+              _day(start),
+              minutes,
+              start: w.from,
+              stop: w.to,
+              origin: w.origin,
+            ),
+          );
+        }
+      }
+      if (cancel.cancelled) return cancelled();
+      return SourceRead(
+        sourceId: sourceId,
+        readAt: readAt,
+        records: records,
+        access: _named({
+          for (final t in asked) t: access[t] ?? TypeAccess.notAsked,
+        }),
+      );
+    } on HealthConsentMissing {
+      return failed(kHealthNoConsent);
+    } on Object {
+      return failed(kHealthPlatformError);
+    }
+  }
+
+  @override
+  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) {
+    final type = switch (rec.type) {
+      'steps' => MeasureType.steps,
+      'sleep' => MeasureType.sleep,
+      'workout' => MeasureType.workout,
+      _ => null,
+    };
+    final v = rec.value;
+    if (type == null || v is! num || !v.isFinite || v <= 0) return null;
+    if (!kinds.any((k) => k.id == MeasureKind.kindId)) return null;
+    return SourceMeasureProposal(
+      ref: rec.ref,
+      base: MeasureProposal(
+        partIndex: -1,
+        span: const SourceSpan(0, 0),
+        type: type,
+        value: SourcedField(
+          key: 'value',
+          spec: QuantitySpec([type.unit]),
+          value: Quantity(v.toDouble(), type.unit),
+          checkFields: const {SourceField.amount, SourceField.type},
+        ),
+        day: SourcedField(
+          key: 'day',
+          spec: const DaySpec(),
+          value: rec.day,
+          checkFields: const {SourceField.day},
+        ),
+        writtenAt: rec.ref.readAt,
+      ),
+    );
+  }
+
+  @override
+  String rejectReason(SourceRecord rec) => 'no_target_yet';
+}
+
+/// The next local day (summer time safe).
+DateTime _next(DateTime d) => DateTime(d.year, d.month, d.day + 1);
+
+/// Minutes asleep per night (the local day the period ends), overlapping
+/// periods of two devices joined so no minute counts twice.
+Map<String, int> _nights(List<HealthSample> s) {
+  final byDay = <String, List<HealthSample>>{};
+  for (final x in s) {
+    if (!x.to.isAfter(x.from)) continue;
+    (byDay[_day(x.to.toLocal())] ??= []).add(x);
+  }
+  return {
+    for (final e in byDay.entries)
+      e.key: () {
+        final list = [...e.value]..sort((a, b) => a.from.compareTo(b.from));
+        var total = Duration.zero;
+        DateTime? curFrom, curTo;
+        for (final x in list) {
+          if (curTo == null || x.from.isAfter(curTo)) {
+            if (curTo != null) total += curTo.difference(curFrom!);
+            curFrom = x.from;
+            curTo = x.to;
+          } else if (x.to.isAfter(curTo)) {
+            curTo = x.to;
+          }
+        }
+        if (curTo != null) total += curTo.difference(curFrom!);
+        return total.inMinutes;
+      }(),
+  };
+}
+
+/// A measure proposal that came from a source record: it names the record
+/// (requests/L2-151.md 3.5) and keeps it through a fix.
+class SourceMeasureProposal extends MeasureProposal {
+  SourceMeasureProposal({required this.ref, required MeasureProposal base})
+    : super(
+        partIndex: base.partIndex,
+        span: base.span,
+        type: base.type,
+        value: base.value,
+        day: base.day,
+        writtenAt: base.writtenAt,
+      );
+
+  final SourceRecordRef ref;
+
+  @override
+  SourceRecordRef? get source => ref;
+
+  @override
+  Proposal withField(String key, Object? value) => SourceMeasureProposal(
+    ref: ref,
+    base: super.withField(key, value) as MeasureProposal,
+  );
+
+  @override
+  Proposal withDay(ResolvedDay day) => this;
+
+  @override
+  Map<String, Object?> toJson() => {
+    ...super.toJson(),
+    'source': '${ref.sourceId}/${ref.externalId}',
+  };
+}

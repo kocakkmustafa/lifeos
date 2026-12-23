@@ -1,0 +1,181 @@
+/// L2-152 — the one thin port over the `health` package for the source
+/// strip (requests/L2-151.md section 10 points 1 and 2). It is the only file
+/// of this path that imports the package. Every call asks the consent
+/// callback first: without consent nothing is read and the platform is not
+/// called. Errors are thrown, never answered as empty or 0; the adapter turns
+/// them into `SourceRead.error`.
+library;
+
+import 'package:health/health.dart';
+
+import 'package:lifeos/domain/sources/source_types.dart';
+
+/// Types this path reads: those a kind takes (steps, sleep, workout). Heart
+/// rate and weight come when a kind takes them.
+enum HealthReadType { steps, sleep, workout }
+
+/// One platform record, in our own terms.
+class HealthSample {
+  const HealthSample({
+    required this.id,
+    required this.type,
+    required this.from,
+    required this.to,
+    this.value,
+    this.origin,
+  });
+
+  /// The platform's record id (stable over reads).
+  final String id;
+  final HealthReadType type;
+  final DateTime from;
+  final DateTime to;
+
+  /// The number the platform gives (steps, kg, bpm); null for a session.
+  final num? value;
+
+  /// App or device ("Watch"); shown, never used to decide.
+  final String? origin;
+}
+
+abstract interface class HealthReadPort {
+  /// Apple Health on iOS, Health Connect on Android; null = none here.
+  HealthPlatform? get platform;
+  Future<Map<HealthReadType, TypeAccess>> access(Set<HealthReadType> types);
+  Future<Map<HealthReadType, TypeAccess>> askAccess(Set<HealthReadType> types);
+
+  /// The platform's own total of steps in [from, to) (it removes the doubles
+  /// of Watch and phone); null = the platform has none.
+  Future<int?> stepsTotal(DateTime from, DateTime to);
+
+  /// Records of [type] in [from, to).
+  Future<List<HealthSample>> samples(
+    HealthReadType type,
+    DateTime from,
+    DateTime to,
+  );
+}
+
+enum HealthPlatform { appleHealth, healthConnect }
+
+/// Set by `lib/app/di` (with the consent of health data); null = no port,
+/// the health sources answer unavailable.
+abstract final class HealthReadPorts {
+  static HealthReadPort? current;
+}
+
+/// Consent is off: nothing reached the platform.
+class HealthConsentMissing implements Exception {
+  const HealthConsentMissing();
+}
+
+const _platformTypes = <HealthReadType, List<HealthDataType>>{
+  HealthReadType.steps: [HealthDataType.STEPS],
+  HealthReadType.sleep: [HealthDataType.SLEEP_ASLEEP],
+  HealthReadType.workout: [HealthDataType.WORKOUT],
+};
+
+/// The port over the `health` package.
+class PackageHealthReadPort implements HealthReadPort {
+  PackageHealthReadPort({
+    required this.platform,
+    required bool Function() consented,
+    Health? health,
+  }) : _consented = consented, // ignore: prefer_initializing_formals
+       _health = health ?? Health();
+
+  @override
+  final HealthPlatform? platform;
+  final bool Function() _consented;
+  final Health _health;
+  bool _configured = false;
+
+  Future<Health> _ready() async {
+    if (!_consented()) throw const HealthConsentMissing();
+    if (!_configured) {
+      await _health.configure();
+      _configured = true;
+    }
+    return _health;
+  }
+
+  List<HealthDataType> _of(Set<HealthReadType> types) => [
+    for (final t in types) ..._platformTypes[t]!,
+  ];
+
+  @override
+  Future<Map<HealthReadType, TypeAccess>> access(
+    Set<HealthReadType> types,
+  ) async {
+    if (!_consented()) return {for (final t in types) t: TypeAccess.notAsked};
+    final h = await _ready();
+    final out = <HealthReadType, TypeAccess>{};
+    for (final t in types) {
+      final has = await h.hasPermissions(
+        _platformTypes[t]!,
+        permissions: [
+          for (final _ in _platformTypes[t]!) HealthDataAccess.READ,
+        ],
+      );
+      // Apple Health never tells whether a read was allowed (null): a
+      // refused type simply gives no records (no data, never 0).
+      out[t] = switch (has) {
+        true => TypeAccess.granted,
+        false => TypeAccess.refused,
+        null when platform == HealthPlatform.appleHealth => TypeAccess.granted,
+        null => TypeAccess.notAsked,
+      };
+    }
+    return out;
+  }
+
+  @override
+  Future<Map<HealthReadType, TypeAccess>> askAccess(
+    Set<HealthReadType> types,
+  ) async {
+    final h = await _ready();
+    final list = _of(types);
+    final ok = await h.requestAuthorization(
+      list,
+      permissions: [for (final _ in list) HealthDataAccess.READ],
+    );
+    if (!ok) return {for (final t in types) t: TypeAccess.refused};
+    if (platform == HealthPlatform.appleHealth) {
+      return {for (final t in types) t: TypeAccess.granted};
+    }
+    return access(types);
+  }
+
+  @override
+  Future<int?> stepsTotal(DateTime from, DateTime to) async {
+    final n = await (await _ready()).getTotalStepsInInterval(from, to);
+    // The package answers 0 for "no data": no record, never a 0.
+    return n > 0 ? n : null;
+  }
+
+  @override
+  Future<List<HealthSample>> samples(
+    HealthReadType type,
+    DateTime from,
+    DateTime to,
+  ) async {
+    final points = await (await _ready()).getHealthDataFromTypes(
+      types: _platformTypes[type]!,
+      startTime: from,
+      endTime: to,
+    );
+    return [
+      for (final p in points)
+        HealthSample(
+          id: p.uuid,
+          type: type,
+          from: p.dateFrom,
+          to: p.dateTo,
+          value: p.value is NumericHealthValue
+              ? (p.value as NumericHealthValue).numericValue
+              : null,
+          origin: p.sourceName.isEmpty ? null : p.sourceName,
+        ),
+    ];
+  }
+}
