@@ -59,8 +59,8 @@ class EducationTrackerRepository {
       if (raw == null) continue;
       try {
         list.add(trackerFromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('EducationTrackerRepo: corrupt $key: $e');
+      } catch (_) {
+        debugPrint('EducationTrackerRepo: corrupt entry');
       }
     }
     return list;

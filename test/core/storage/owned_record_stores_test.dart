@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -13,6 +14,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/insights/smart_question.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
@@ -35,7 +37,12 @@ import 'package:lifeos/features/life/providers/quarterly_plan_provider.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/data/repositories/lifecenter_repository.dart';
 import 'package:lifeos/features/lifecenter/domain/providers/lifecenter_providers.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
+import 'package:lifeos/features/today/domain/providers/health_entry_providers.dart';
+import 'package:lifeos/features/weekly/weekly_providers.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
 
 final _day = DateTime(2026, 12, 5);
 
@@ -557,6 +564,26 @@ void main() {
       await restart('acct-a');
       expect(HiveService.dailySummariesBox.keys, ['acct-a::2026-12-05']);
     });
+
+    test('a stopped guest move of a day summary leaves no copy', () async {
+      await HiveService.writeAppMeta({
+        'guestDataClaim': {'owner': 'acct-a', 'dailySummaries': 'moving'},
+      });
+      final box = HiveService.dailySummariesBox;
+      await box.put('guest::2026-12-05', _summary(30));
+      await box.put('acct-a::2026-12-05', _summary(30));
+      await restart('acct-a');
+      expect(HiveService.dailySummariesBox.keys, ['acct-a::2026-12-05']);
+    });
+
+    test('a record changed during its move keeps the newer version', () async {
+      final box = await EncryptedBoxOpener.open<Map>('life_habits');
+      await box.put('h', {'name': 'old'});
+      final move = ScopeKeyMove.moveKey(box, 'h', 'acct-a::h');
+      await box.put('h', {'name': 'new'});
+      expect(await move, isFalse);
+      expect(box.get('h'), {'name': 'new'});
+    });
   });
 
   test('question marks of earlier installs go to the account they name, '
@@ -635,6 +662,80 @@ void main() {
       expect(
         (await QuarterlyPlanRepository().getPlanById('s'))?.title,
         'text-s',
+      );
+    });
+
+    test('the day score is saved for the account of its records', () async {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final snapshots = raw('lifecenter_alignment_snapshots');
+      Future<List<String>> saved() async {
+        await pumpEventQueue(times: 50);
+        return [for (final k in snapshots.keys) '$k'.split('::').first];
+      }
+
+      await use('acct-a');
+      await DailyEntryRepository().ensureBoxOpen();
+      c.listen(alignmentScoreProvider(_day), (_, _) {});
+      await c
+          .read(healthEntriesProvider(_day).notifier)
+          .addEntry(
+            DailyEntry(
+              date: _day,
+              trackerType: TrackerTypes.hydrationMl,
+              value: 900,
+            ),
+          );
+      expect(await saved(), ['acct-a']);
+      await use('acct-b');
+      expect(await saved(), ['acct-a']);
+      expect(c.read(alignmentScoreProvider(_day)).score, isNull);
+    });
+
+    test('the weekly insights are read again for the next account', () async {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      c.listen(weeklyInsightsSourceProvider, (_, _) {});
+      await use('acct-a');
+      await HiveService.writeWeeklyInsight({'startDate': '2026-11-30'});
+      c.invalidate(weeklyInsightsSourceProvider);
+      expect(await c.read(weeklyInsightsSourceProvider.future), hasLength(1));
+      await use('acct-b');
+      expect(await c.read(weeklyInsightsSourceProvider.future), isEmpty);
+    });
+
+    testWidgets('a report belongs to the account its sheet was opened in', (
+      tester,
+    ) async {
+      ScopeService.setCurrentUserId('acct-a');
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showAiReportSheet(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TextField)))!;
+      await tester.tap(find.text(l10n.aiReportReasonOther));
+      await tester.pump();
+      ScopeService.setCurrentUserId('acct-b');
+      await tester.runAsync(() async {
+        await tester.tap(find.text(l10n.aiReportSubmit));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      await tester.pumpAndSettle();
+      expect(
+        [for (final k in raw('ai_feedback').keys) '$k'.split('::').first],
+        ['acct-a'],
       );
     });
 

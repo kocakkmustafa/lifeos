@@ -52,10 +52,7 @@ class DailyTaskProgressRepository {
       _lifetime.run(() async {
         await _ensureBoxOpen();
         await _box.put(entry.id, entry.toJson());
-        debugPrint(
-          'DailyTaskProgressRepo: Added progress for task ${entry.taskId} '
-          '(${entry.progressPercent}%, ${entry.minutesWorked}min)',
-        );
+        debugPrint('DailyTaskProgressRepo: Added progress');
         return entry;
       });
 
@@ -77,8 +74,8 @@ class DailyTaskProgressRepository {
             entryDate.day == bucket.day) {
           results.add(DailyTaskProgress.fromJson(map));
         }
-      } catch (e) {
-        debugPrint('DailyTaskProgressRepo: corrupt entry $key: $e');
+      } catch (_) {
+        debugPrint('DailyTaskProgressRepo: corrupt entry');
       }
     }
     return results;
@@ -125,7 +122,7 @@ class DailyTaskProgressRepository {
       _lifetime.run(() async {
         await _ensureBoxOpen();
         await _box.put(entry.id, entry.toJson());
-        debugPrint('DailyTaskProgressRepo: Updated ${entry.id}');
+        debugPrint('DailyTaskProgressRepo: Updated entry');
         return entry;
       });
 
@@ -134,7 +131,7 @@ class DailyTaskProgressRepository {
   Future<void> deleteProgress(String id) => _lifetime.run(() async {
     await _ensureBoxOpen();
     await _box.delete(id);
-    debugPrint('DailyTaskProgressRepo: Deleted $id');
+    debugPrint('DailyTaskProgressRepo: Deleted entry');
   });
 
   // ── DAILY COMPLETION TRACKING ─────────────────────────────────
@@ -156,7 +153,7 @@ class DailyTaskProgressRepository {
     final key = _completionKey(date);
     final completion = DailyEducationCompletion(date: date, notified: true);
     await _completionBox.put(key, completion.toJson());
-    debugPrint('DailyTaskProgressRepo: Marked notified for $key');
+    debugPrint('DailyTaskProgressRepo: Marked notified');
   });
 
   bool wasNotifiedToday(DateTime date) {

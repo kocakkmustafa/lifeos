@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/models/plan_models.dart';
@@ -85,6 +86,7 @@ final healthEntriesProvider =
       // `appRefreshProvider` artırır) liste yeni hesabın kapsamından yeniden
       // okunur, önceki hesabın önbelleği ekranda kalmaz.
       ref.watch(appRefreshProvider);
+      ref.watch(ownedRecordsProvider);
       final repo = ref.watch(dailyEntryRepositoryProvider);
       return HealthEntriesNotifier(repo, date);
     });

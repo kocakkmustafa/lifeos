@@ -80,8 +80,8 @@ class RoutineTemplateRepository {
       if (raw == null) continue;
       try {
         list.add(templateFromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('RoutineTemplateRepo: corrupt $key: $e');
+      } catch (_) {
+        debugPrint('RoutineTemplateRepo: corrupt entry');
       }
     }
     return list;

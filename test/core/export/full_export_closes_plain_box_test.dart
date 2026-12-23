@@ -24,10 +24,10 @@ void main() {
     tmp = await Directory.systemTemp.createTemp('full_export_close_plain');
     Hive.init(tmp.path);
     final a = await Hive.openBox<Map>(closed);
-    await a.put('h1', {'name': 'su-ic'});
+    await a.put('guest::h1', {'name': 'su-ic'});
     await a.close();
     final b = await Hive.openBox<Map>(preOpen);
-    await b.put('p1', {'ders': 'mat'});
+    await b.put('guest::p1', {'ders': 'mat'});
     await b.close();
   });
 
@@ -84,10 +84,10 @@ void main() {
       expect(Hive.isBoxOpen(closed), isFalse);
       expect(Hive.isBoxOpen(preOpen), isTrue);
       expect(identical(Hive.box<Map>(preOpen), live), isTrue);
-      expect(live.get('p1'), {'ders': 'mat'});
+      expect(live.get('guest::p1'), {'ders': 'mat'});
       if (hasKey) {
         final b = await EncryptedBoxOpener.open<Map>(closed);
-        expect(b.get('h1'), {'name': 'su-ic'});
+        expect(b.get('guest::h1'), {'name': 'su-ic'});
         expect(await EncryptedBoxOpener.isCommitted(closed), isTrue);
         final bytes = await File('${tmp.path}/$closed.hive').readAsBytes();
         expect(

@@ -60,8 +60,8 @@ class EducationTaskEntityRepository {
       if (raw == null) continue;
       try {
         list.add(taskEntityFromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('EducationTaskEntityRepo: corrupt $key: $e');
+      } catch (_) {
+        debugPrint('EducationTaskEntityRepo: corrupt entry');
       }
     }
     return list;

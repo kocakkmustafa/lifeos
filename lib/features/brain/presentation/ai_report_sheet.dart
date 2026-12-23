@@ -20,16 +20,18 @@ const String aiFeedbackBoxName = OwnedRecordStores.aiFeedbackBox;
 /// [contextType]/[contextId] tie the report to the specific AI output it is
 /// about (e.g. `brain_correlation` / `sleep__mood`), so on-device quality
 /// review can tell WHICH kind of output users flag — still zero network.
+/// [scope]: whose report it is; the current account by default.
 Future<void> saveAiFeedback({
   required String reason,
   String note = '',
   String? contextType,
   String? contextId,
+  String? scope,
 }) async {
   try {
     final now = DateTime.now();
     final store = OwnedRecordStores.aiFeedback;
-    final view = store.view(ScopeService.currentScope());
+    final view = store.view(scope ?? ScopeService.currentScope());
     await view.open();
     final id = '${now.microsecondsSinceEpoch}_${store.openKeys.length}';
     await view.put(id, <String, dynamic>{
@@ -87,6 +89,9 @@ class _AiReportSheet extends StatefulWidget {
 class _AiReportSheetState extends State<_AiReportSheet> {
   String? _reasonKey;
   bool _includeAnswer = false;
+
+  /// The report belongs to the account the sheet was opened in.
+  final _scope = ScopeService.currentScope();
   final _noteCtrl = TextEditingController();
 
   @override
@@ -185,6 +190,7 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                         note: _noteCtrl.text,
                         contextType: widget.contextType,
                         contextId: widget.contextId,
+                        scope: _scope,
                       );
                       navigator.pop();
                       messenger.showSnackBar(
@@ -226,6 +232,7 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                         note: _noteCtrl.text,
                         contextType: widget.contextType,
                         contextId: widget.contextId,
+                        scope: _scope,
                       );
                       final opened = await launchUrl(
                         aiReportMailUri(

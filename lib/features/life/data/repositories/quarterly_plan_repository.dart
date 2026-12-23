@@ -39,8 +39,8 @@ class QuarterlyPlanRepository {
         if (!now.isBefore(plan.startDate) && !now.isAfter(plan.endDate)) {
           return plan;
         }
-      } catch (e) {
-        debugPrint('QuarterlyPlanRepository: failed to parse plan: $e');
+      } catch (_) {
+        debugPrint('QuarterlyPlanRepository: failed to parse plan');
       }
     }
     return null;
@@ -53,8 +53,8 @@ class QuarterlyPlanRepository {
     for (final raw in _plans.values) {
       try {
         plans.add(QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('QuarterlyPlanRepository: skipping invalid plan: $e');
+      } catch (_) {
+        debugPrint('QuarterlyPlanRepository: skipping invalid plan');
       }
     }
     plans.sort((a, b) => b.startDate.compareTo(a.startDate));
@@ -68,8 +68,8 @@ class QuarterlyPlanRepository {
     if (raw == null) return null;
     try {
       return QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw));
-    } catch (e) {
-      debugPrint('QuarterlyPlanRepository: failed to parse plan $id: $e');
+    } catch (_) {
+      debugPrint('QuarterlyPlanRepository: failed to parse plan');
       return null;
     }
   }
