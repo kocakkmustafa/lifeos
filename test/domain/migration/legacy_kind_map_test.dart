@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/services/owner_refs.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
@@ -10,9 +12,12 @@ import 'package:lifeos/domain/registry/kind_registry.dart';
 // and settings key must have exactly one entry, no entry may name something
 // that is not there any more, and removing any single entry turns it red.
 
+// Annotation arguments may span lines; the class may be sealed, base,
+// interface, abstract or final, with further annotations in between.
 final _hiveRe = RegExp(
-  r'@HiveType\([^)]*\)[^\n]*\n(?:\s*(?://|@)[^\n]*\n)*\s*'
-  r'(?:abstract\s+|final\s+)?(?:class|enum)\s+(\w+)',
+  r'@HiveType\((?:[^()]|\([^()]*\))*\)[\s\S]*?^[ \t]*'
+  r'(?:(?:abstract|final|sealed|base|interface)\s+)*(?:class|enum)\s+(\w+)',
+  multiLine: true,
 );
 final _driftRe = RegExp(
   r'^class\s+(\w+)\s+extends\s+Table\s*\{',
@@ -86,14 +91,18 @@ const Map<String, String> _dynamicBoxes = {
 
 // Settings keys: preferences, the secure settings box and secure storage.
 // Group 1 = literal key, group 2 = identifier.
+const String _prefsTarget =
+    r"(?:\b(?:prefs|_prefs|preferences|sp|p|instance)\s*[!?]?|"
+    r"\(await\s+SharedPreferences\.getInstance\(\)\))\s*\.\s*";
 final _prefsCalls = <RegExp>[
   RegExp(
-    r"\b(?:prefs|_prefs|preferences|sp|p|instance)\s*\.\s*"
+    '$_prefsTarget'
     r"(?:get|set)(?:String|Bool|Int|Double|StringList)?\(\s*"
     r"(?:'([^']+)'|([A-Za-z_][\w.]*))",
   ),
   RegExp(
-    r"\b(?:prefs|_prefs|preferences|sp)\s*\.\s*(?:remove|containsKey)\(\s*"
+    '$_prefsTarget'
+    r"(?:remove|containsKey)\(\s*"
     r"(?:'([^']+)'|([A-Za-z_][\w.]*))",
   ),
   RegExp(r"\.(?:read|write|delete)\(\s*key:\s*(?:'([^']+)'|([A-Za-z_][\w.]*))"),
@@ -320,16 +329,385 @@ _Inv _inventory() {
     hive: _scan(_hiveRe),
     drift: _scan(_driftRe),
     brain: _cellFamilies(),
-    boxes: {...declared, ...boxes.found},
+    boxes: {...declared, ...boxes.found, ..._boxCollections()},
     settings: {
       ...PersonalMetaBox.keys,
       ...prefs.found,
       ...secure.found,
       ..._dynamicKeys.values,
       ..._indirectKeys.keys,
+      ..._directSecureKeys(),
     },
-    secureSettings: {...secure.found, ..._indirectKeys.keys},
+    secureSettings: {
+      ...secure.found,
+      ..._indirectKeys.keys,
+      ..._directSecureKeys(),
+    },
   );
+}
+
+// ---- Files that name the secure settings box ----
+
+/// Every file that names the `secure_settings` box, with what it does there.
+/// A file that writes keys with `box.put` names the entry of its key family;
+/// a new file that names the box fails the test until it is listed.
+const Map<String, String> _secureSettingsFiles = {
+  'core/storage/hive_service.dart':
+      'wrapper: read/write/deleteSecureSetting, callers scanned',
+  'core/storage/capture_erase_intents.dart': 'capture_erase_v1::<scope>::<id>',
+  'core/transfer/transfer_restore_service.dart': 'names the box, writes no key',
+  'core/export/full_export_service.dart': 'names the box, writes no key',
+};
+
+/// Key families written with `box.put` straight into `secure_settings`.
+Set<String> _directSecureKeys() => {
+  for (final v in _secureSettingsFiles.values)
+    if (v.contains('<scope>')) v,
+};
+
+// ---- Box name collections (`const … boxNames = {…}`) ----
+
+/// Const collections named like box lists that hold no Hive box names.
+const Map<String, String> _notBoxCollections = {
+  'trackerBoxes': 'logical gate stores of TrackerHiveExecutor, not Hive boxes',
+};
+
+final _boxCollection = RegExp(
+  r'const\s+(?:Set|List|Map)<[^>]*>\s+(\w*[Bb]ox(?:es|Names?)\w*)\s*=\s*'
+  r'(?:const\s*)?[{\[]([^}\]]*)[}\]]',
+);
+
+/// Literal box names in const box collections (map: the values).
+Set<String> _boxCollections() => {
+  for (final f in _files)
+    for (final m in _boxCollection.allMatches(f.text))
+      if (!_notBoxCollections.containsKey(m.group(1)))
+        for (final l in RegExp(
+          r"(?:^|[,{\[\s]|:\s*)'([a-z0-9_]+)'(?!\s*:)",
+        ).allMatches(m.group(2)!.replaceAll(RegExp(r'//[^\n]*'), '')))
+          l.group(1)!,
+};
+
+// ---- app_meta keys written by the code ----
+
+/// Text inside the brackets that open at [open].
+String _argAt(String text, int open) {
+  var depth = 0;
+  for (var i = open; i < text.length; i++) {
+    final c = text[i];
+    if (c == '(' || c == '{' || c == '[') depth++;
+    if (c == ')' || c == '}' || c == ']') {
+      depth--;
+      if (depth == 0) return text.substring(open + 1, i);
+    }
+  }
+  return '';
+}
+
+/// Keys (literal or identifier) of the map literal at depth 1 of [arg].
+List<String> _mapKeys(String arg) {
+  final out = <String>[];
+  final key = RegExp(r"""^(?:'([^'$]+)'|([A-Za-z_][\w.]*))\s*:(?!:)""");
+  var depth = 0;
+  for (var i = 0; i < arg.length; i++) {
+    final c = arg[i];
+    if (c == '{' || c == '[' || c == '(') {
+      depth++;
+    } else if (c == '}' || c == ']' || c == ')') {
+      depth--;
+    } else if (depth == 1) {
+      final before = arg.substring(0, i).trimRight();
+      if (!before.endsWith('{') && !before.endsWith(',')) continue;
+      if (i > 0 && RegExp(r'[\w.]').hasMatch(arg[i - 1])) continue;
+      final m = key.firstMatch(arg.substring(i));
+      if (m != null) {
+        out.add(m.group(1) != null ? "'${m.group(1)}'" : m.group(2)!);
+      }
+    }
+  }
+  return out;
+}
+
+const _topWriters = ['writeAppMeta(', 'writeMeta('];
+const _sliceWriters = ['updateScopedMeta(', 'writeScopedMeta('];
+
+/// Identifiers used as app_meta keys that are not constants, with the key
+/// they stand for. A new one fails the test until it is resolved or listed.
+const Map<String, List<String>> _metaKeyParams = {
+  'core/storage/legacy_scope_claim.dart:metaKey': [
+    'brainLegacyClaim',
+    'memoryLegacyClaim',
+  ],
+};
+
+typedef _MetaWrites = ({
+  Set<String> top,
+  Set<String> slice,
+  Set<String> unresolved,
+});
+
+_MetaWrites _metaWrites() {
+  final top = <String>{};
+  final slice = <String>{};
+  final unresolved = <String>{};
+  void add(Set<String> into, String path, String raw) {
+    if (raw.startsWith("'")) {
+      into.add(raw.substring(1, raw.length - 1));
+      return;
+    }
+    final hit = _consts.resolve(path, raw);
+    final listed = _metaKeyParams['$path:$raw'];
+    if (hit != null) {
+      into.add(hit);
+    } else if (listed != null) {
+      into.addAll(listed);
+    } else {
+      unresolved.add('$path:$raw');
+    }
+  }
+
+  for (final f in _files) {
+    if (f.path == 'domain/migration/legacy_kind_map.dart') continue;
+    var writes = false;
+    for (final (calls, into) in [(_topWriters, top), (_sliceWriters, slice)]) {
+      for (final call in calls) {
+        for (
+          var i = f.text.indexOf(call);
+          i >= 0;
+          i = f.text.indexOf(call, i + 1)
+        ) {
+          if (i > 0 && RegExp(r'\w').hasMatch(f.text[i - 1])) continue;
+          writes = true;
+          final arg = _argAt(f.text, i + call.length - 1);
+          final open = arg.indexOf('{');
+          if (open < 0 || arg.substring(0, open).trim().isNotEmpty) continue;
+          for (final k in _mapKeys(arg.substring(open))) {
+            add(into, f.path, k);
+          }
+        }
+      }
+    }
+    if (!writes) continue;
+    // `meta['x'] = …` / `cleaned['x'] = …` before a whole-map write.
+    for (final m in RegExp(
+      r"""\b(?:meta|cleaned)\[\s*('[^'$]+'|[A-Za-z_][\w.]*)\s*\]\s*=(?!=)""",
+    ).allMatches(f.text)) {
+      add(top, f.path, m.group(1)!);
+    }
+  }
+  return (top: top, slice: slice, unresolved: unresolved);
+}
+
+/// Problems of a part key table [keys] against the code: a key written by the
+/// code that no part of its level names, a key named twice in one level, a
+/// named key that is not in the code.
+List<String> _metaProblems(Map<String, List<String>> keys, _MetaWrites w) {
+  final out = <String>[];
+  final split = lookupLegacyKind(LegacyStore.box, 'app_meta')!;
+  final top = <String>[];
+  final slice = <String>[];
+  for (final p in split.parts) {
+    final ks = keys[p];
+    if (ks == null || ks.isEmpty) {
+      out.add('part $p names no key');
+      continue;
+    }
+    (p.startsWith('app_meta#scopes.') ? slice : top).addAll(ks);
+  }
+  for (final (what, list, written) in [
+    ('top-level', top, w.top),
+    ('slice', slice, w.slice),
+  ]) {
+    final dup = list.where((k) => list.where((x) => x == k).length > 1);
+    if (dup.isNotEmpty) out.add('$what key in two parts: ${dup.toSet()}');
+    final missing = written.difference(list.toSet());
+    if (missing.isNotEmpty) out.add('$what key without part: $missing');
+    if (!list.contains(kLegacyOtherKeys)) out.add('$what without catch-all');
+  }
+  final literals = {
+    for (final f in _files)
+      if (f.path != 'domain/migration/legacy_kind_map.dart')
+        for (final m in RegExp(r"'([A-Za-z_][\w.]*)'").allMatches(f.text))
+          m.group(1)!,
+    ..._consts.qualified.values,
+  };
+  for (final k in {...top, ...slice}) {
+    if (k != kLegacyOtherKeys && !literals.contains(k)) {
+      out.add('key $k is not in the code');
+    }
+  }
+  return out;
+}
+
+// ---- Key families of one box bound to the code ----
+
+/// Key families of `health_v2_cache` (HealthRecordsStore) built by the code.
+/// `_rangeKey('x')` and the helpers taking a `String prefix` → `x_list`,
+/// `_key('x', date)` → `x_<y>_<m>_<d>`, `'${_rangeKey('bio')}_$m'` →
+/// `bio_list_<metric>`, constants passed to `store.get/put(scope, key)`.
+({Set<String> found, Set<String> unresolved}) _healthFamilies() {
+  final found = <String>{};
+  final unresolved = <String>{};
+  for (final f in _files) {
+    if (!f.text.contains('HealthRecordsStore')) continue;
+    if (f.path.startsWith('core/')) continue; // the store and its registry
+    final prefixFns = {
+      for (final m in RegExp(
+        r'\b(_\w+)(?:<\w+>)?\(\s*String prefix',
+      ).allMatches(f.text))
+        m.group(1)!,
+    };
+    for (final fn in prefixFns) {
+      for (final m in RegExp(
+        '\\b$fn(?:<\\w+>)?\\(\\s*\'(\\w+)\'',
+      ).allMatches(f.text)) {
+        final p = m.group(1)!;
+        if (fn == '_key') {
+          found.add('${p}_<y>_<m>_<d>');
+        } else if (f.text.substring(m.end).startsWith(')}_')) {
+          found.add('${p}_list_<metric>');
+        } else {
+          found.add('${p}_list');
+        }
+      }
+    }
+    for (final m in RegExp(
+      r'(?:HealthRecordsStore\.store|_store)\.(?:get|put|delete)\(\s*\w+,\s*([A-Za-z_]\w*)',
+    ).allMatches(f.text)) {
+      final id = m.group(1)!;
+      final hit = _consts.resolve(f.path, id);
+      if (hit != null) {
+        found.add(hit);
+      } else if (!_healthLocalKeys.contains('${f.path}:$id')) {
+        unresolved.add('${f.path}:$id');
+      }
+    }
+  }
+  return (found: found, unresolved: unresolved);
+}
+
+/// Local key variables built from `_key`/`_rangeKey` of the same file (whose
+/// calls are scanned above). A new one fails the test until it is listed.
+const Set<String> _healthLocalKeys = {
+  'features/health/data/repositories/health_repository_v2.dart:key',
+  'features/health/repositories/health_repository.dart:key',
+};
+
+/// Keys of the main `lifeos` box: `readBox/writeBox(key)` of HiveService.
+/// `JournalStore.key(scope)` stands for the journal family.
+Set<String> _lifeosFamilies() {
+  final out = <String>{};
+  for (final f in _files) {
+    for (final m in RegExp(
+      r"\b(?:readBox|writeBox)\(\s*(?:'([^']+)'|([A-Za-z_][\w.]*))",
+    ).allMatches(f.text)) {
+      final id = m.group(2);
+      if (m.group(1) != null) {
+        out.add(m.group(1)!);
+      } else if (id == 'String') {
+        continue; // the declaration
+      } else if (id == 'JournalStore.key') {
+        out.add(_consts.resolve(f.path, 'JournalStore.baseKey')!);
+      } else {
+        out.add(_consts.resolve(f.path, id!) ?? '?$id');
+      }
+    }
+  }
+  return out;
+}
+
+/// Families a box split names (the part names after `#`, `*` = other).
+Set<String> _partFamilies(String box) => {
+  for (final p in lookupLegacyKind(LegacyStore.box, box)!.parts)
+    ...legacyPartKeys(p),
+};
+
+// ---- Owner sources against OwnedRows ----
+
+String _snake(String pascal) => pascal
+    .replaceAllMapped(RegExp(r'(?<=[a-z0-9])([A-Z])'), (m) => '_${m.group(1)}')
+    .toLowerCase();
+
+/// Body of the Drift table class [name].
+String? _tableBody(String name) {
+  for (final f in _files) {
+    final m = RegExp(
+      '^class\\s+$name\\s+extends\\s+Table\\s*\\{',
+      multiLine: true,
+    ).firstMatch(f.text);
+    if (m != null) return _argAt(f.text, m.end - 1);
+  }
+  return null;
+}
+
+/// Problems of the Drift owner sources of [map] against OwnedRows and the
+/// table columns.
+List<String> _ownerProblems(List<LegacyKindEntry> map) {
+  final out = <String>[];
+  for (final e in map.where((e) => e.store == LegacyStore.drift)) {
+    final table = _snake(e.name);
+    final body = _tableBody(e.name) ?? '';
+    final hasOwner = RegExp(r'\bget\s+ownerRef\b').hasMatch(body);
+    final child = OwnedRows.children[table];
+    final src = e.ownerSource;
+    if (child != null) {
+      if (src != LegacyOwnerSource.parentRow || e.parent == null) {
+        out.add('${e.name}: child of ${child.parent} must name parentRow');
+      } else if (_snake(e.parent!) != child.parent) {
+        out.add('${e.name}: parent ${e.parent} is not ${child.parent}');
+      }
+    } else if (OwnedRows.archive.contains(table)) {
+      if (src != LegacyOwnerSource.device) {
+        out.add('${e.name}: archive table must be device');
+      }
+    } else if (OwnedRows.roots.containsKey(table) || hasOwner) {
+      if (src != LegacyOwnerSource.ownerColumn) {
+        out.add('${e.name}: table with owner_ref must be ownerColumn');
+      }
+    } else if (src == LegacyOwnerSource.ownerColumn) {
+      out.add('${e.name}: ownerColumn without an owner_ref column');
+    } else if (src == LegacyOwnerSource.parentRow) {
+      if (e.parent == null || _tableBody(e.parent!) == null) {
+        out.add('${e.name}: parentRow names no Drift parent');
+      }
+    }
+    if (src == LegacyOwnerSource.ownerColumn && !hasOwner) {
+      out.add('${e.name}: ownerColumn but the class has no ownerRef');
+    }
+  }
+  return out;
+}
+
+// ---- Old fields of a mapped entry ----
+
+/// Old field names of a Hive type (`@HiveField … name;`) or Drift table
+/// (`get name =>`); null for any other store (no field list can be read).
+Set<String>? _sourceFields(LegacyKindEntry e) {
+  if (e.store == LegacyStore.drift) {
+    final body = _tableBody(e.name);
+    if (body == null) return null;
+    return {
+      for (final m in RegExp(r'\bget\s+(\w+)\s*=>').allMatches(body))
+        if (m.group(1) != 'primaryKey' && m.group(1) != 'tableName')
+          m.group(1)!,
+    };
+  }
+  if (e.store != LegacyStore.hive) return null;
+  for (final f in _files) {
+    final m = RegExp(
+      '^(?:[a-z]+\\s+)*class\\s+${e.name}\\b[^{]*\\{',
+      multiLine: true,
+    ).firstMatch(f.text);
+    if (m == null) continue;
+    final body = _argAt(f.text, m.end - 1);
+    return {
+      for (final h in RegExp(
+        r'@HiveField\([^)]*\)\s*(?:@\w+(?:\([^)]*\))?\s*)*final\s+[\w<>?, ]+\s+(\w+)\s*;',
+      ).allMatches(body))
+        h.group(1)!,
+    };
+  }
+  return null;
 }
 
 /// Every reason [map] does not match [inv]; empty when it does.
@@ -393,11 +771,23 @@ List<String> _problems(List<LegacyKindEntry> map, _Inv inv) {
 }
 
 /// Reasons a mapped [e] would lose a field; empty when it carries all.
-List<String> _lossOf(LegacyKindEntry e) {
+/// [fields] = the old fields; default: read from the source ([_sourceFields]).
+List<String> _lossOf(LegacyKindEntry e, {Set<String>? fields}) {
   final spec = e.kind == null ? null : lookupKind(e.kind!, 1);
   if (spec == null) return ['unknown kind ${e.kind}'];
   final out = <String>[];
   if (e.carries.isEmpty) out.add('no field list');
+  final old = fields ?? _sourceFields(e);
+  if (old == null) {
+    out.add('no scanned field list for ${e.store.name}/${e.name}');
+  } else {
+    final dropped = old.difference(e.carries.keys.toSet());
+    if (dropped.isNotEmpty) out.add('old fields not carried: $dropped');
+    final unknown = e.carries.keys.toSet().difference(old);
+    if (unknown.isNotEmpty) {
+      out.add('carries fields the source lacks: $unknown');
+    }
+  }
   final targets = {
     for (final f in spec.fields) f.name,
     ...kLegacyEnvelopeFields,
@@ -512,21 +902,22 @@ void main() {
       kKindIntent,
       carries: {'title': 'title', 'monthlyLimit': 'limit'},
     );
-    expect(_lossOf(lossy), isNotEmpty);
+    expect(_lossOf(lossy, fields: {'title', 'monthlyLimit'}), isNotEmpty);
     const empty = LegacyKindEntry.mapsTo(
       LegacyStore.drift,
       'Y',
       kKindIntent,
       carries: {},
     );
-    expect(_lossOf(empty), isNotEmpty);
+    expect(_lossOf(empty, fields: const {}), isNotEmpty);
     const whole = LegacyKindEntry.mapsTo(
       LegacyStore.drift,
       'Z',
       kKindIntent,
       carries: {'id': 'id', 'title': 'title', 'status': 'status'},
     );
-    expect(_lossOf(whole), isEmpty);
+    expect(_lossOf(whole, fields: {'id', 'title', 'status'}), isEmpty);
+    expect(_lossOf(whole, fields: {'id', 'title', 'status', 'x'}), isNotEmpty);
   });
 
   test('intent-like targets and plans that drop fields are protected', () {
@@ -672,7 +1063,7 @@ void main() {
       'lifeos_db_key_<id>',
       'lifeos.provider_credential.v1.<suffix>',
       'lifeos.sync_recovery.device_key.v1.<binding>',
-      'mcp.tokens.v1',
+      'mcp.key.<tokenId>',
       'supabase.auth.token',
       'sync key material (per account)',
       'transfer key material (per transfer)',
@@ -695,5 +1086,276 @@ void main() {
       LegacyOutcome.exempt,
     );
     expect(lookupLegacyKind(LegacyStore.hive, 'YokBoyleTip'), isNull);
+  });
+
+  group('round 2: parts bound to the code', () {
+    late final _MetaWrites w;
+    setUpAll(() => w = _metaWrites());
+
+    test('every app_meta key the code writes has exactly one part', () {
+      expect(w.unresolved, isEmpty, reason: 'app_meta key without a name');
+      expect(w.top, containsAll(['crashReportingEnabled', 'schemaVersion']));
+      expect(w.slice, containsAll(['uncategorizedCategoryId', 'entitlement']));
+      expect(_metaProblems(kLegacyPartKeys, w), isEmpty);
+      // Stale listed parameters fail too.
+      for (final k in _metaKeyParams.keys) {
+        final path = k.substring(0, k.indexOf(':'));
+        final id = k.substring(k.indexOf(':') + 1);
+        expect(
+          _files.singleWhere((f) => f.path == path).text,
+          contains('$id:'),
+          reason: k,
+        );
+        expect(_consts.resolve(path, id), isNull, reason: '$k resolves');
+        for (final v in _metaKeyParams[k]!) {
+          expect(
+            _files.any((f) => f.text.contains("'$v'") && f.path != path),
+            isTrue,
+            reason: v,
+          );
+        }
+      }
+    });
+
+    test('removing any written app_meta key from its part fails', () {
+      for (final MapEntry(:key, :value) in kLegacyPartKeys.entries) {
+        for (final k in value) {
+          final level = key.startsWith('app_meta#scopes.') ? w.slice : w.top;
+          if (!level.contains(k) && k != kLegacyOtherKeys) continue;
+          final less = {
+            for (final e in kLegacyPartKeys.entries)
+              e.key: e.key == key ? [...e.value.where((x) => x != k)] : e.value,
+          };
+          expect(_metaProblems(less, w), isNotEmpty, reason: '$key: $k');
+        }
+      }
+      // A new key family written by the code without a part fails.
+      final more = (
+        top: {...w.top, 'brandNewFamily'},
+        slice: w.slice,
+        unresolved: w.unresolved,
+      );
+      expect(_metaProblems(kLegacyPartKeys, more), isNotEmpty);
+    });
+
+    test('old personal meta keys still in app_meta are held unclaimed', () {
+      expect(
+        kLegacyPartKeys['app_meta#personal_legacy']!.toSet(),
+        PersonalMetaBox.keys,
+      );
+      final e = lookupLegacyKind(LegacyStore.box, 'app_meta#personal_legacy')!;
+      expect(e.outcome, LegacyOutcome.protectedArea);
+      expect(e.ownerSource, LegacyOwnerSource.device);
+      expect(heldOwnerRef(e, 'acct:x'), '');
+    });
+
+    test('health_v2_cache parts are exactly the key families of the code', () {
+      final h = _healthFamilies();
+      expect(h.unresolved, isEmpty, reason: 'health key without a name');
+      expect(h.found, contains('fitness_<y>_<m>_<d>'));
+      expect(h.found, contains('bio_list_<metric>'));
+      expect(h.found, contains('health_routines'));
+      expect(_partFamilies('health_v2_cache'), {...h.found, kLegacyOtherKeys});
+    });
+
+    test('lifeos parts are exactly the keys of the code', () {
+      final l = _lifeosFamilies();
+      expect(l, {'journal_entries', 'people_cards_v1'});
+      expect(_partFamilies('lifeos'), {...l, kLegacyOtherKeys});
+    });
+
+    test('every file that names secure_settings is known', () {
+      final naming = {
+        for (final f in _files)
+          if (f.text.contains("'secure_settings'") &&
+              f.path != 'domain/migration/legacy_kind_map.dart')
+            f.path,
+      };
+      expect(naming, _secureSettingsFiles.keys.toSet());
+      for (final MapEntry(:key, :value) in _secureSettingsFiles.entries) {
+        if (!value.contains('<scope>')) continue;
+        final base = value.substring(0, value.indexOf('::'));
+        final text = _files.singleWhere((f) => f.path == key).text;
+        expect(text, contains("'$base'"), reason: key);
+        expect(text, contains('.put('), reason: key);
+      }
+      final ss = lookupLegacyKind(LegacyStore.box, 'secure_settings')!;
+      expect(ss.parts, contains('capture_erase_v1::<scope>::<id>'));
+    });
+
+    test('box names in const box collections are in the inventory', () {
+      final listed = _boxCollections();
+      expect(listed, contains('app_health_logs'));
+      expect(inv.boxes, containsAll(listed));
+    });
+  });
+
+  group('round 2: owners', () {
+    test('owner sources agree with OwnedRows and the owner columns', () {
+      expect(_ownerProblems(kLegacyKindMap), isEmpty);
+      // The check itself: a child without its parent, a root marked device.
+      final wrong = [
+        for (final e in kLegacyKindMap)
+          if (e.name == 'RoutineLogs')
+            const LegacyKindEntry.protectChild(
+              LegacyStore.drift,
+              'RoutineLogs',
+              'r',
+              parent: 'Courses',
+            )
+          else if (e.name == 'Routines')
+            const LegacyKindEntry.protect(
+              LegacyStore.drift,
+              'Routines',
+              'r',
+              LegacyOwnerSource.device,
+            )
+          else
+            e,
+      ];
+      expect(_ownerProblems(wrong).length, 2);
+      // Every child of OwnedRows has an entry that names it.
+      for (final MapEntry(:key, :value) in OwnedRows.children.entries) {
+        final e = kLegacyKindMap.singleWhere(
+          (e) => e.store == LegacyStore.drift && _snake(e.name) == key,
+        );
+        expect(_snake(e.parent!), value.parent, reason: key);
+      }
+    });
+
+    test('each key form reads its owner; bare keys read none', () {
+      LegacyOwnerSource at(LegacyStore s, String n) =>
+          lookupLegacyKind(s, n)!.ownerSource;
+      final chat = at(LegacyStore.setting, 'chat_pending_notes_v1');
+      expect(chat, LegacyOwnerSource.scopeSuffix);
+      expect(readOwnerRef(chat, 'chat_pending_notes_v1::u1'), 'acct:u1');
+      expect(readOwnerRef(chat, 'chat_pending_notes_v1::guest'), 'guest');
+      expect(readOwnerRef(chat, 'chat_pending_notes_v1'), '');
+      // The old reading (scope first) would have named the base key.
+      expect(
+        readOwnerRef(LegacyOwnerSource.scopeKey, 'chat_pending_notes_v1::u1'),
+        'acct:chat_pending_notes_v1',
+      );
+      for (final p in lookupLegacyKind(LegacyStore.box, 'app_meta')!.parts) {
+        if (!p.startsWith('app_meta#scopes.')) continue;
+        expect(at(LegacyStore.box, p), LegacyOwnerSource.sliceKey, reason: p);
+      }
+      expect(readOwnerRef(LegacyOwnerSource.sliceKey, 'u1'), 'acct:u1');
+      expect(readOwnerRef(LegacyOwnerSource.sliceKey, 'a::b'), '');
+      final erase = at(LegacyStore.setting, 'capture_erase_v1::<scope>::<id>');
+      expect(erase, LegacyOwnerSource.scopeInfix);
+      expect(readOwnerRef(erase, 'capture_erase_v1::u1::42'), 'acct:u1');
+      expect(readOwnerRef(erase, 'capture_erase_v1::u1'), '');
+      final hidden = at(LegacyStore.box, 'brain_hidden_insights');
+      expect(hidden, LegacyOwnerSource.scopeKeyOrPipe);
+      expect(readOwnerRef(hidden, 'smartq|u1|sleep|hours'), 'acct:u1');
+      expect(readOwnerRef(hidden, 'u1::smartq|sleep|hours'), 'acct:u1');
+      expect(readOwnerRef(hidden, 'smartq|sleep'), '');
+      expect(
+        readOwnerRef(LegacyOwnerSource.scopeKey, 'u1::x::aside'),
+        'acct:u1',
+      );
+      expect(readOwnerRef(LegacyOwnerSource.scopeKey, 'bare'), '');
+      expect(readOwnerRef(LegacyOwnerSource.device, 'u1::x'), '');
+      expect(readOwnerRef(LegacyOwnerSource.ownerColumn, 'acct:u1'), 'acct:u1');
+      expect(readOwnerRef(LegacyOwnerSource.ownerColumn, 'acct:'), '');
+      // The key forms are the ones the code builds.
+      String src(String p) => _files.singleWhere((f) => f.path == p).text;
+      expect(
+        src('core/storage/hive_service.dart'),
+        contains(r"'$chatPendingNotesBaseKey::$scope'"),
+      );
+      expect(
+        src('core/storage/capture_erase_intents.dart'),
+        contains(r"'$_base::$scope::'"),
+      );
+      expect(
+        src('core/storage/owned_record_stores.dart'),
+        contains("questionPrefix = 'smartq|'"),
+      );
+    });
+
+    test('only what FinanceOwnerRefs.forScope writes counts as claimed', () {
+      for (final s in ['guest', 'u1', '3f2a9c1e-0b7d-4e55-9a41-2c6d8e0f1a2b']) {
+        expect(ownerRefForScope(s), FinanceOwnerRefs.forScope(s), reason: s);
+        expect(isClaimedOwnerRef(FinanceOwnerRefs.forScope(s)), isTrue);
+      }
+      for (final r in [
+        '',
+        'acct:',
+        'acct: ',
+        'acct:a::b',
+        'acct:guest',
+        'acct:a|b',
+        'acct:-a',
+        ' guest',
+        'guest::x',
+        'ACCT:u1',
+        'u1',
+      ]) {
+        expect(isClaimedOwnerRef(r), isFalse, reason: "'$r'");
+      }
+    });
+
+    test('a mapped entry read with no owner is held unclaimed', () {
+      const mapped = LegacyKindEntry.mapsTo(
+        LegacyStore.box,
+        'm',
+        kKindIntent,
+        carries: {'title': 'title', 'status': 'status'},
+      );
+      expect(heldOwnerRef(mapped, ''), '');
+      expect(heldOwnerRef(mapped, 'acct:'), '');
+      expect(heldOwnerRef(mapped, 'acct: '), '');
+      expect(heldOwnerRef(mapped, 'acct:guest'), '');
+      expect(targetFor(mapped, 'acct:a::b'), LegacyOutcome.protectedArea);
+      expect(heldOwnerRef(mapped, 'acct:u1'), 'acct:u1');
+    });
+  });
+
+  test('round 2: wrongly exempt stores are protected now', () {
+    for (final (s, n) in [
+      (LegacyStore.box, 'health_baselines_rolling'),
+      (LegacyStore.box, 'lifeos_events'),
+      (LegacyStore.box, 'lifeos_snapshots'),
+      (LegacyStore.box, 'streak_user_status'),
+      (LegacyStore.box, 'weekly_insights'),
+      (LegacyStore.box, 'onboarding_flags'),
+      (LegacyStore.setting, 'mcp.tokens.v1'),
+      (LegacyStore.box, 'app_meta#consents'),
+    ]) {
+      expect(
+        lookupLegacyKind(s, n)?.outcome,
+        LegacyOutcome.protectedArea,
+        reason: n,
+      );
+    }
+    expect(kLegacyPartKeys['app_meta#consents'], ['crashReportingEnabled']);
+  });
+
+  test('round 2: a mapped entry must carry every scanned old field', () {
+    const partial = LegacyKindEntry.mapsTo(
+      LegacyStore.hive,
+      'DailyTask',
+      kKindIntent,
+      carries: {'title': 'title', 'isCompleted': 'status'},
+    );
+    expect(_sourceFields(partial), containsAll(['title', 'progress']));
+    expect(_lossOf(partial).join(), contains('progress'));
+    const box = LegacyKindEntry.mapsTo(
+      LegacyStore.box,
+      'today_focus',
+      kKindIntent,
+      carries: {'title': 'title', 'status': 'status'},
+    );
+    expect(_lossOf(box).join(), contains('no scanned field list'));
+    const drift = LegacyKindEntry.mapsTo(
+      LegacyStore.drift,
+      'Routines',
+      kKindIntent,
+      carries: {'title': 'title', 'id': 'id'},
+    );
+    expect(_sourceFields(drift), contains('frequency'));
+    expect(_lossOf(drift), isNotEmpty);
   });
 }
