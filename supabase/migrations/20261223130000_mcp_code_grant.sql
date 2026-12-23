@@ -19,6 +19,7 @@ create table mcp_private.clients (
   name text not null check (char_length(name) between 1 and 60),
   -- Compared as a whole. https, or http to the caller's own machine.
   redirect_uris text[] not null check (
+    array_to_string(redirect_uris, ' ') ~ '^[ -~]+$' and
     cardinality(redirect_uris) between 1 and 10
     and array_position(redirect_uris, null) is null
     and array_to_string(redirect_uris, ' ') ~
@@ -103,17 +104,18 @@ begin
       where user_id = uid and revoked_at is null and expires_at > now()) >= 5 then
     raise exception 'too_many_tokens' using errcode = 'P0001';
   end if;
-  -- What ran out is of no more use to anybody: the copy goes, and a key never fetched.
-  update mcp_private.tokens set revoked_at = coalesce(revoked_at, now()), wrapped_key = null
-   where user_id = uid and wrapped_key is not null and (revoked_at is not null or expires_at <= now());
-  delete from mcp_private.snapshots s using mcp_private.tokens t
-   where s.token_id = t.token_id and t.user_id = uid and t.expires_at <= now();
   insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at,
     client_id, redirect_uri, resource, code_challenge, code_sha256, wrapped_key)
   values (p_token_id, uid, p_key_sha256, p_categories, client_name, now() + interval '5 minutes',
     p_client_id, p_redirect_uri, p_resource, p_code_challenge, p_code_sha256, p_wrapped_key);
   insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size)
   values (p_token_id, p_nonce, p_ciphertext, octet_length(p_ciphertext));
+  -- What ran out is of no more use to anybody: the copy goes, and a key never fetched.
+  -- Last: the insert holds the account's row, so a deletion of the account cannot cross.
+  update mcp_private.tokens set revoked_at = coalesce(revoked_at, now()), wrapped_key = null
+   where user_id = uid and wrapped_key is not null and (revoked_at is not null or expires_at <= now());
+  delete from mcp_private.snapshots s using mcp_private.tokens t
+   where s.token_id = t.token_id and t.user_id = uid and t.expires_at <= now();
 end $$;
 
 -- As before, and what cannot be stored is refused before the write.

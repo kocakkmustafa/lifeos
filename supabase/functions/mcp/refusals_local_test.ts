@@ -76,8 +76,10 @@ async function start() {
         body.map(([k, v]) => `${k} => ${quote(v)}`).join()
       })`,
     );
-    // As PostgREST: a function that returns nothing is a 204.
-    return answer ? new Response(answer) : new Response(null, { status: 204 });
+    // As PostgREST: a function without a result is a 204, a null is a body.
+    return name === "mcp_log"
+      ? new Response(null, { status: 204 })
+      : new Response(answer || "null");
   };
   try {
     Deno.serve = ((h: typeof serve) => {
@@ -567,6 +569,29 @@ Deno.test({
       await clean();
       for (
         const uri of [
+          "http://client.example/cb",
+          "https://*.example/cb",
+          "https://client.example/*",
+          "https://client.example/cb#x",
+          "https://client.example/ö",
+          "https://client.example@evil.example/cb",
+          "javascript:alert(1)",
+        ]
+      ) {
+        let said = "";
+        try {
+          await psql(
+            `set log_min_messages = panic; insert into mcp_private.clients(client_id, name, redirect_uris) values ('open-client', 'x', ${
+              list([uri])
+            })`,
+          );
+        } catch (e) {
+          said = String(e);
+        }
+        assert(said.includes("clients_redirect_uris_check"), `${uri}: ${said}`);
+      }
+      for (
+        const uri of [
           "https://evil.example/callback",
           `${BACK}/`,
           `${BACK}?x=1`,
@@ -711,6 +736,11 @@ Deno.test({
         }) and (wrapped_key is not null or s.token_id is not null)`,
       );
       assert(left === [bora.id, live.id].sort().join(), left);
+      const whole = await psql(
+        `select count(*) from mcp_private.tokens join mcp_private.snapshots using (token_id)
+          where wrapped_key is not null and revoked_at is null and token_id in ('${bora.id}', '${live.id}')`,
+      );
+      assert(whole === "2", "another account's and an open one are untouched");
       assert((await exchange(live.form)).status === 200, "the open one stays");
     });
 
