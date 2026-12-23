@@ -475,6 +475,13 @@ class MealKind implements StoryKind, KindDuplicates {
     ];
     if (placed.isEmpty || placed.first.index != part.index) return const [];
     if (placed.any((p) => _notNow.hasMatch(p.part.text))) return const [];
+    // A receipt (money) or another kind's picture (steps, water, sleep)
+    // shows no meal.
+    if (placed.any(
+      (p) => _money.hasMatch(p.part.text) || _otherKinds.hasMatch(p.part.text),
+    )) {
+      return const [];
+    }
     return [
       _proposal([for (final p in placed) (p.part.text, p.start)], part, ctx),
     ];

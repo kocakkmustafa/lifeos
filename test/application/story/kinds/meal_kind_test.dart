@@ -353,6 +353,20 @@ void main() {
       expect(pic.single.canChoose, isFalse);
     });
 
+    test('a receipt or another kind\'s picture is no meal', () {
+      for (final t in const [
+        'MIGROS\nEkmek 25 TL\nSüt 40 TL',
+        'Adım 8000\nSu 2 litre',
+      ]) {
+        expect(
+          items(t, id: 'pic', origin: StoryOrigin.picture)
+              .where((i) => i.proposal is MealProposal),
+          isEmpty,
+          reason: t,
+        );
+      }
+    });
+
     test('picture and words of one meal: one item, two alternatives', () async {
       final pic = items('Tavuk pilav', id: 'pic', origin: StoryOrigin.picture);
       final typed = items('öğle yemeğinde tavuk pilav yedim', id: 'typed');
