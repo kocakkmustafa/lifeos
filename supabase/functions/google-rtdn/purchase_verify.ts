@@ -163,7 +163,8 @@ export function oneTimeAsPurchase(
 ): GooglePlaySubscriptionPurchaseV2 {
   return {
     lineItems: [{
-      productId,
+      // What Play names wins over what was asked: another product is refused.
+      productId: product.productId ?? productId,
       latestSuccessfulOrderId: product.orderId,
       autoRenewingPlan: { autoRenewEnabled: false },
     }],

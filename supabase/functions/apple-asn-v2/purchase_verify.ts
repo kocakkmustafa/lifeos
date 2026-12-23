@@ -53,6 +53,8 @@ export type AppleVerifyDependencies = {
     environment: AppleEnvironment,
   ): Promise<string>;
   verifyJws<T>(jws: string): Promise<T>;
+  /** The same check for the copy kept on the device, whose certificate may have run out. */
+  verifyDeviceJws<T>(jws: string): Promise<T>;
   findExisting(originalTransactionId: string): Promise<ExistingAppleRow>;
   writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
   /**
@@ -145,7 +147,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     let shown: AppleJWSTransactionDecodedPayload | null = null;
     if (signedTransaction !== null) {
       try {
-        shown = await deps.verifyJws<AppleJWSTransactionDecodedPayload>(
+        shown = await deps.verifyDeviceJws<AppleJWSTransactionDecodedPayload>(
           signedTransaction,
         );
       } catch (_err) {
@@ -299,7 +301,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       // same purchase, sent for a restore, may bind it; a family member's
       // copy is not the purchase.
       if (
-        !bindUnlinked || !shown ||
+        !bindUnlinked || !shown || renewal?.appAccountToken ||
         shown.originalTransactionId !== transaction.originalTransactionId ||
         shown.environment !== transaction.environment
       ) {

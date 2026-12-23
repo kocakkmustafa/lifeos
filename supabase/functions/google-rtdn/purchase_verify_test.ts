@@ -982,3 +982,36 @@ Deno.test("L2-181 acknowledge: the lifetime product uses purchases/products", as
   await acknowledgeSubscription("t", "app", LIFETIME, "tok", fetchFn);
   assert(urls[0].includes(`/purchases/products/${LIFETIME}/tokens/tok`));
 });
+
+Deno.test("L2-181 verify: a token of another one-time product is refused", async () => {
+  const s = setup({
+    product: { purchaseState: 0, productId: "other.product" },
+  });
+  const [status, body] = await verify(s, BIND_LIFETIME);
+  assert(status === 400 && body.error === "product_mismatch", `${body.error}`);
+  assert(s.rows.size === 0 && s.acks.length === 0);
+});
+
+Deno.test("L2-181 verify: a row of another account is refused before any write", async () => {
+  let writes = 0;
+  const s = setup({
+    rows: new Map([[TOKEN, stored({ user_id: OTHER })]]),
+    purchase: purchase(),
+    beforeWrite: () => {
+      writes++;
+    },
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "owner_conflict", `${body.error}`);
+  assert(writes === 0, "no write was tried");
+});
+
+Deno.test("L2-181 verify: an unowned stored row is bound when Play names this account", async () => {
+  const newer = new Date(Date.now() + 60_000).toISOString();
+  const s = setup({
+    rows: new Map([[TOKEN, stored({ user_id: null, store_event_at: newer })]]),
+    purchase: purchase(),
+  });
+  assert((await verify(s, { ...BIND, bindUnlinked: undefined }))[0] === 200);
+  assert(s.rows.get(TOKEN)?.user_id === USER && s.binds.length === 1);
+});

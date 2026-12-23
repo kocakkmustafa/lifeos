@@ -25,6 +25,7 @@ async function build(opts: {
   leafOid?: boolean;
   interOid?: boolean;
   leafSignedByRogue?: boolean;
+  signedDate?: number;
 }) {
   const now = Date.now();
   const nb = new Date(now - 86_400_000), na = new Date(now + 86_400_000);
@@ -62,8 +63,14 @@ async function build(opts: {
   });
   const b64 = (c: x509.X509Certificate) =>
     btoa(String.fromCharCode(...new Uint8Array(c.rawData)));
-  const token = await new jose.SignJWT({ hello: "world" })
-    .setProtectedHeader({ alg: "ES256", x5c: [b64(leaf), b64(inter), b64(root)] })
+  const token = await new jose.SignJWT({
+    hello: "world",
+    ...(opts.signedDate === undefined ? {} : { signedDate: opts.signedDate }),
+  })
+    .setProtectedHeader({
+      alg: "ES256",
+      x5c: [b64(leaf), b64(inter), b64(root)],
+    })
     .sign(leafK.privateKey);
   return { token, rootPem: await pem(root) };
 }
@@ -124,5 +131,39 @@ Deno.test("expired chain is rejected", async () => {
       now: new Date(Date.now() + 10 * 86_400_000),
     }),
     "jws_cert_expired",
+  );
+});
+
+Deno.test("L2-181: a device copy is checked at its signing date, nothing else is", async () => {
+  const later = new Date(Date.now() + 10 * 86_400_000);
+  const good = await build({ signedDate: Date.now() });
+  const at = (token: string, rootPem: string, now = later) =>
+    verifyAppleJws<{ hello: string }>(token, {
+      rootPem,
+      now,
+      atSignedDate: true,
+    });
+  const kept = await at(good.token, good.rootPem);
+  if (kept.hello !== "world") throw new Error("payload lost");
+  await rejects(
+    verifyAppleJws(good.token, { rootPem: good.rootPem, now: later }),
+    "jws_cert_expired",
+  );
+
+  const outside = await build({ signedDate: Date.now() + 5 * 86_400_000 });
+  await rejects(at(outside.token, outside.rootPem), "jws_cert_expired");
+  await rejects(
+    at(outside.token, outside.rootPem, new Date()),
+    "jws_signed_date_invalid",
+  );
+  const undated = await build({});
+  await rejects(at(undated.token, undated.rootPem), "jws_signed_date_invalid");
+  const rogue = await build({
+    signedDate: Date.now(),
+    leafSignedByRogue: true,
+  });
+  await rejects(
+    at(rogue.token, rogue.rootPem),
+    "jws_leaf_not_signed_by_intermediate",
   );
 });

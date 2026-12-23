@@ -122,6 +122,8 @@ function setup(opts: {
   timeout?: boolean;
   /** Get Transaction Info answer: an originalTransactionId, or "notfound". */
   infoOriginal?: string | "notfound" | "error" | "timeout" | "badjws";
+  /** Signed renewal info beside the transaction. */
+  renewal?: Record<string, unknown>;
 } = {}) {
   const store = opts.store ?? makeStore();
   let apiCalls = 0;
@@ -145,6 +147,7 @@ function setup(opts: {
           originalTransactionId: "2000000000001",
           status: opts.status ?? 1,
           signedTransactionInfo: jws(tx(opts.tx)),
+          signedRenewalInfo: opts.renewal && jws(opts.renewal),
         }],
       });
     },
@@ -168,6 +171,7 @@ function setup(opts: {
       );
     },
     verifyJws: fakeVerify,
+    verifyDeviceJws: fakeVerify,
     findExisting: store.findExisting,
     writeSubscription: store.writeSubscription,
     bindOwner: (id, userId) => store.bindOwner(id, userId),
@@ -901,6 +905,7 @@ function lifetimeSetup(info: Record<string, unknown> | Error) {
         ? Promise.reject(info)
         : Promise.resolve(jws(tx(info))),
     verifyJws: fakeVerify,
+    verifyDeviceJws: fakeVerify,
     findExisting: store.findExisting,
     writeSubscription: store.writeSubscription,
     bindOwner: (id, userId) => store.bindOwner(id, userId),
@@ -940,6 +945,8 @@ Deno.test("L2-181 verify: an unclear lifetime answer writes nothing", async () =
       [new Error("apple_api_failed: 503"), 502],
       [new AppleApiNotFound(), 404],
       [lifetimeTx({ type: "Consumable" }), 400],
+      // A subscription answer for a one-time purchase, whatever its type says.
+      [unlinkedTx({ type: "Non-Consumable" }), 400],
       [unlinkedTx(), 400],
     ] as const
   ) {
@@ -948,4 +955,14 @@ Deno.test("L2-181 verify: an unclear lifetime answer writes nothing", async () =
     assert(status === want, `status ${status}, expected ${want}`);
     assert(s.store.writes === 0 && s.store.binds === 0);
   }
+});
+
+Deno.test("L2-181 verify: a renewal that names an account is never overruled, trusted or not", async () => {
+  const s = setup({
+    tx: unlinkedTx(),
+    renewal: { appAccountToken: OTHER, originalTransactionId: "7" },
+  });
+  const [status, body] = await verify(s.handler, bindBody());
+  assert(status === 403 && body.error === "account_token_missing");
+  assert(s.store.writes === 0 && s.store.binds === 0);
 });

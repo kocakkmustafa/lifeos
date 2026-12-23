@@ -570,6 +570,7 @@ Deno.test("L2-181: a voided one-time purchase ends the lifetime right, without n
     productType: 2,
     refundType: 1,
   };
+  const before = Date.now();
   const res = await f.handler(f.request("voided", undefined, voided));
   assert(res.status === 200, `status ${res.status}`);
   assert(f.rows.length === 1, "one write");
@@ -581,10 +582,8 @@ Deno.test("L2-181: a voided one-time purchase ends the lifetime right, without n
     "lifetime product",
   );
   assert(row.user_id === null, "the stored owner is left to the database");
-  assert(
-    row.store_event_at === new Date(1790899200000).toISOString(),
-    "event time",
-  );
+  // Final: a late delivery must not lose against a restore checked in between.
+  assert(Date.parse(row.store_event_at!) >= before, "receipt time");
 });
 
 Deno.test("L2-181: a failed write of a voided one-time purchase is retried", async () => {

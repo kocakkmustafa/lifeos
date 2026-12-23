@@ -52,6 +52,13 @@ export interface VerifyOptions {
   rootPem?: string;
   /** Clock for the validity-window check. */
   now?: Date;
+  /**
+   * L2-181: check the certificates at the payload's own `signedDate` instead of
+   * now. Only for a transaction kept on the buyer's device: Apple may have
+   * signed it with a certificate that has run out since. Such a copy is
+   * evidence of the purchase and never decides its status.
+   */
+  atSignedDate?: boolean;
 }
 
 export async function verifyAppleJws<T>(
@@ -84,11 +91,14 @@ export async function verifyAppleJws<T>(
     throw new Error("jws_cert_parse_failed");
   }
 
-  for (const c of [leaf, intermediate, root]) {
-    if (now < c.notBefore || now > c.notAfter) {
-      throw new Error("jws_cert_expired");
+  const requireValidAt = (at: Date) => {
+    for (const c of [leaf, intermediate, root]) {
+      if (at < c.notBefore || at > c.notAfter) {
+        throw new Error("jws_cert_expired");
+      }
     }
-  }
+  };
+  if (!options.atSignedDate) requireValidAt(now);
 
   const leafOk = await leaf.verify({
     publicKey: intermediate.publicKey,
@@ -119,6 +129,15 @@ export async function verifyAppleJws<T>(
   const { payload } = await jose.jwtVerify(jws, publicKey, {
     algorithms: ["ES256"],
   });
+  if (options.atSignedDate) {
+    // Signed, so the date is the signer's own word; none, or one in the
+    // future, is refused.
+    const signedDate = payload.signedDate;
+    if (typeof signedDate !== "number" || signedDate > now.getTime()) {
+      throw new Error("jws_signed_date_invalid");
+    }
+    requireValidAt(new Date(signedDate));
+  }
   return payload as unknown as T;
 }
 

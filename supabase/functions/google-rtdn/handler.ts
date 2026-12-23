@@ -271,7 +271,10 @@ export function createRtdnHandler(deps: RtdnDependencies) {
               purchaseToken: voided.purchaseToken,
               sku: PRODUCT_IDS.proLifetime,
             },
-            storeEventAt,
+            // A refund of a one-time purchase is final and has no later event.
+            // With its own time, a late delivery would lose against a restore
+            // checked in between, and nothing else would end the right.
+            new Date().toISOString(),
             deps,
           );
         }
