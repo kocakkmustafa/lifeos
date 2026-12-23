@@ -1,5 +1,18 @@
 {
   "records": [
-    {"id": "perm-synthetic-1", "person_id": "p-synthetic1", "channels": ["text", "voice", "image", "mixed"], "granted_on": "2000-01-01", "withdrawn_on": null, "signed_form": "SYNTHETIC-not-a-form"}
+    {
+      "id": "perm-synthetic-1",
+      "person_id": "p-synthetic1",
+      "channels": [
+        "text",
+        "voice",
+        "image",
+        "mixed"
+      ],
+      "granted_on": "2000-01-01",
+      "withdrawn_on": null,
+      "signed_form": "SYNTHETIC-not-a-form",
+      "health_consent": true
+    }
   ]
 }

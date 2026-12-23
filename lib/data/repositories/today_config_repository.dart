@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/onboarding/onboarding_state.dart';
 
@@ -120,7 +121,7 @@ class TodayConfigRepository {
 
   /// Seed routine cards from existing Routines table.
   Future<void> seedRoutineCards() async {
-    final routines = await _db.select(_db.routines).get();
+    final routines = await _db.selectOwn(_db.routines).get();
     final existing = await getAll();
     final existingRoutineIds = existing
         .where((c) => c.cardType == 'routine')

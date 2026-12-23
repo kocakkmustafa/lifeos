@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -42,7 +44,7 @@ class StudyLogService {
     final name = courseName?.trim() ?? '';
     if (name.isEmpty) return null;
 
-    final courses = await (_db.select(
+    final courses = await (_db.selectOwn(
       _db.courses,
     )..where((t) => t.deletedAt.isNull())).get();
     final lower = name.toLowerCase();
@@ -87,7 +89,7 @@ class StudyLogService {
     var resolved = courseId;
     if (resolved != null) {
       final exists =
-          await (_db.select(_db.courses)
+          await (_db.selectOwn(_db.courses)
                 ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
                 ..limit(1))
               .getSingleOrNull();
@@ -123,7 +125,7 @@ class StudyLogService {
   ) async {
     final s = dayKey(start);
     final e = dayKey(end);
-    return (_db.select(_db.studyDailyLogs)
+    return (_db.selectOwn(_db.studyDailyLogs)
           ..where((t) => t.deletedAt.isNull())
           ..where((t) => t.date.isBiggerOrEqualValue(s))
           ..where((t) => t.date.isSmallerOrEqualValue(e))
@@ -144,7 +146,7 @@ class StudyLogService {
   /// Kurs → toplam dakika (analitiğin "konu dağılımı" bölümü).
   Future<Map<String, int>> minutesByCourse(DateTime start, DateTime end) async {
     final logs = await logsBetween(start, end);
-    final courses = await (_db.select(
+    final courses = await (_db.selectOwn(
       _db.courses,
     )..where((t) => t.deletedAt.isNull())).get();
     final nameById = {for (final c in courses) c.id: c.name};
@@ -157,9 +159,11 @@ class StudyLogService {
   }
 }
 
-final studyLogServiceProvider = Provider<StudyLogService>(
-  (ref) => StudyLogService(ref.watch(appDatabaseProvider)),
-);
+final studyLogServiceProvider = Provider<StudyLogService>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
+  return StudyLogService(ref.watch(appDatabaseProvider));
+});
 
 /// Bugünün çalışma oturumları — Pomodoro ekranı bunu okur (oturumlar artık
 /// ekrandan çıkınca uçmaz).

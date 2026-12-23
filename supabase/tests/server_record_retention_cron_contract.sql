@@ -13,7 +13,9 @@
 --   (c) the count of overdue rows sees what the job will take, and nothing after it;
 --   (d) a batch of one takes the oldest; a repeat changes nothing;
 --   (e) the overdue alarm waits the time of its rule after watched_since;
---   (f) without the right to delete in the run log the job answers null and goes on.
+--   (f) without the right to delete in the run log the job answers null and goes on (the job
+--       is handed to a role of the test without that right; no trigger, no owner change on
+--       the platform's table).
 \set ON_ERROR_STOP on
 begin;
 
@@ -70,14 +72,37 @@ begin
 end $$;
 
 -- (f) Where the owner of the job may not delete in the run log, the other kinds still go:
---     the answer says null for the log and its rows stay. A trigger raises the error the
---     missing right would raise.
-create function public.l2140_refuse_for_test() returns trigger language plpgsql as $f$
+--     the answer says null for the log and its rows stay. The run log belongs to the platform
+--     where pg_cron is real (no trigger or owner change there), so the job is handed for this
+--     case to a role of the test that holds the rights of every other kind but none in the run
+--     log (it may read it only where postgres may pass that right on), and handed back.
+create role l2140_no_prune nologin;
+grant l2140_no_prune to current_user;
+grant usage on schema public, mcp_private, ai_gateway_private to l2140_no_prune;
+grant create on schema public to l2140_no_prune;
+grant select, insert, update, delete on all tables in schema public, mcp_private, ai_gateway_private
+  to l2140_no_prune;
+grant execute on all functions in schema public to l2140_no_prune;
+do $$
+declare
+  owner_was regrole := (select p.proowner::regrole from pg_catalog.pg_proc p
+                         where p.oid = 'public.purge_expired_server_records(integer)'::regprocedure);
 begin
-  raise exception 'refused for the test' using errcode = 'insufficient_privilege';
-end $f$;
-create trigger l2140_refuse before delete on cron.job_run_details
-  for each row execute function public.l2140_refuse_for_test();
+  perform pg_catalog.set_config('l2140.owner_was', owner_was::text, true);
+  begin
+    grant usage on schema cron to l2140_no_prune;
+    grant select on cron.job_run_details to l2140_no_prune;
+  exception when insufficient_privilege then
+    null;
+  end;
+  if pg_catalog.has_table_privilege('l2140_no_prune', 'cron.job_run_details', 'DELETE') then
+    raise exception '(f) the test role may delete in the run log';
+  end if;
+  raise notice '(f) runs without the right to delete; may read the run log: %',
+    pg_catalog.has_schema_privilege('l2140_no_prune', 'cron', 'USAGE')
+    and pg_catalog.has_table_privilege('l2140_no_prune', 'cron.job_run_details', 'SELECT');
+end $$;
+alter function public.purge_expired_server_records(integer) owner to l2140_no_prune;
 set local role service_role;
 do $$
 declare
@@ -88,7 +113,11 @@ begin
   assert jsonb_typeof(got -> 'ai_requests') = 'number', '(f) the other kinds stopped: ' || got::text;
 end $$;
 reset role;
-drop trigger l2140_refuse on cron.job_run_details;
+do $$
+begin
+  execute format('alter function public.purge_expired_server_records(integer) owner to %s',
+                 pg_catalog.current_setting('l2140.owner_was'));
+end $$;
 do $$
 begin
   assert (select count(*) from cron.job_run_details where jobid between 9140001 and 9140004) = 9, '(f) rows went';
