@@ -73,7 +73,7 @@ Use `ask` when a careful person could not record without guessing: two readings 
 6. Final labels are fixed before any model sees the example.
 7. A labeller or adjudicator works on a copy in which the contributor's name is replaced by the pseudonym, signs the confidentiality pledge (`trial/LABELLER-PLEDGE.*.md`) first, and deletes the copy when the work is done. Samples with voice stay in Türkiye: a labeller who lives abroad starts only after the transfer contract exists.
 
-`health` is true when the sample contains or is about health (the contributor's own, made-up or not); then the giver's health box must be ticked. It is false only if no label has a health event. `risk_group` follows the final answer. If it is `ask`: `delete_or_overwrite` for such a request, otherwise `must_ask`. If not, the first that applies: `health` (any health event), `money` (a movement or an amount), `negation` or `time` (any `absent` value is one of these two), else `time`, `negation` or `standard` as fits.
+`health` is true when the sample is about health. Contributors are asked to send no real health information of anyone, only made-up details, but made-up health sentences are still health: then the giver's health box must be ticked. A sample that looks like real health information is deleted, not kept (section 11). `health` is false only if no label has a health event. `risk_group` follows the final answer. If it is `ask`: `delete_or_overwrite` for such a request, otherwise `must_ask`. If not, the first that applies: `health` (any health event), `money` (a movement or an amount), `negation` or `time` (any `absent` value is one of these two), else `time`, `negation` or `standard` as fits.
 
 ## 10. Cases every language needs
 
@@ -99,6 +99,7 @@ Each language needs at least one of each, tagged in `case_tags`: `punctuation`, 
 ## 11. Never collect
 
 - Real diaries, messages, bank statements, health records or photos of real life, even with permission.
+- Real health information of anyone, written, spoken or photographed. Made-up health details are fine.
 - Anything about another identifiable person: names, faces, numbers, accounts, their health or money. Contributors use made-up names.
 - Data from children.
 - Passwords, keys, ID, card or account numbers, addresses, location data in images.

@@ -145,17 +145,19 @@ class CheckerTest(unittest.TestCase):
         self.example["source"]["origin"] = "image_by_contributor"
         self.example["input"] = text
         self.assert_error("input.media_path: required for mixed")
-        self.example["input"] = file
+        (self.data / "media/en/a.jpg").write_bytes(b"synthetic")
+        self.example["input"] = {**file, "media_path": "media/en/a.jpg"}
         self.assertEqual(self.run_check()[0], [])
         self.example["source"]["origin"] = "written_by_contributor"
         self.assert_error("input.text: required for mixed")
 
-    def health_answer(self):
+    def health_answer(self, risk=True):
         event = {"area": "health", "type": "measurement", "metric": "sleep_hours", "unit": "h",
                  "value": 7, "when": {"precision": "day", "date": "2000-01-02"}}
         for key in ("labeller_1", "labeller_2", "final"):
             self.example[key]["answer"] = {"decision": "record", "events": [event]}
-        self.example["risk_group"] = "health"
+        if risk:
+            self.example["risk_group"] = "health"
 
     def test_health_field_is_required(self):
         del self.example["health"]
@@ -174,6 +176,13 @@ class CheckerTest(unittest.TestCase):
     def test_health_answer_cannot_hide_behind_health_false(self):
         self.health_answer()
         self.example["health"] = False
+        self.assert_error("health: marked false but a label or the risk group is about health")
+        # Each half alone is enough: health events without the risk group, and the reverse.
+        self.health_answer(risk=False)
+        self.example["risk_group"] = "standard"
+        self.assert_error("health: marked false but a label or the risk group is about health")
+        self.example = template("example.template.json")
+        self.example["risk_group"] = "health"
         self.assert_error("health: marked false but a label or the risk group is about health")
 
     def test_mixed_with_voice_needs_the_voice_box(self):
@@ -206,6 +215,28 @@ class CheckerTest(unittest.TestCase):
         self.assert_error("permission: voice box not ticked")
         self.permissions["records"][0]["channels"] = ["text", "voice"]
         self.assertEqual(self.run_check()[0], [])
+
+    def test_any_unknown_file_name_counts_as_sound(self):
+        for name in ("rec.bin", "rec.M4A", "rec.aiff", "rec.wmv", "rec.mov", "rec"):
+            media = self.data / "media/en" / name
+            media.write_bytes(b"synthetic")
+            self.example.update(channel="image")
+            self.example["source"]["origin"] = "image_by_contributor"
+            self.example["input"] = {"media_path": f"media/en/{name}",
+                                     "media_sha256": hashlib.sha256(b"synthetic").hexdigest()}
+            self.permissions["records"][0]["channels"] = ["image"]
+            self.assert_error("permission: voice box not ticked")
+        (self.data / "media/en/p.PNG").write_bytes(b"synthetic")
+        self.example["input"]["media_path"] = "media/en/p.PNG"
+        self.assertEqual(self.run_check()[0], [])
+
+    def test_register_boxes_must_have_the_right_type(self):
+        record = self.permissions["records"][0]
+        for bad in ({"channels": {"voice": False}}, {"channels": "novoice text"},
+                    {"channels": None}, {"channels": ["text", "sound"]},
+                    {"health_consent": "true"}):
+            self.permissions["records"][0] = {**record, **bad}
+            self.assert_error("permissions.json: perm-synthetic-1: channels must be a list")
 
     def when(self, **when):
         for key in ("labeller_1", "labeller_2", "final"):

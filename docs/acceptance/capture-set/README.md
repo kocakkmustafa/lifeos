@@ -35,6 +35,8 @@ The boxes of the signed form go into `permissions.json`: `channels` holds the ti
 
 ## What the checker does not prove
 
+- That a measurement outside area `health` (for example sleep hours under `life`) is not health: only the area `health` and the risk group set the flag. The product owner decides which metrics count.
+- That a media file is what its name says: any file that is not a known still image is treated as sound.
 - That a person really wrote, spoke or signed anything, or that two labellers worked apart.
 - That the development list is complete.
 - Near-duplicates by meaning or across languages: it compares character trigrams (similarity 0.8 or more, digit values ignored; strings under 8 characters exactly) with each other and with strings in `lib`, `test`, `integration_test`, the Rust sources and tests, and Supabase functions. Voice and image are compared through their transcript only.

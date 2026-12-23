@@ -34,8 +34,11 @@ METRICS = {
 TYPE_FIELDS = {"movement": {"amount_minor", "currency", "direction"},
                "measurement": {"metric", "unit", "value", "absent"},
                "asset": {"amount_minor", "currency"}}
-SOUND_FILES = {".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus", ".flac", ".caf", ".amr",
-               ".mp4", ".mov", ".3gp", ".webm", ".mkv", ".m4v"}
+# A media file counts as sound unless it is a known still image: the file name
+# is the contributor's, so an unknown or misleading extension must not hide sound.
+STILL_IMAGES = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".gif", ".bmp",
+                ".tif", ".tiff"}
+BOXES = {"text", "voice", "image", "mixed"}
 ORIGIN = {"text": "written_by_contributor", "voice": "spoken_by_contributor",
           "image": "image_by_contributor"}  # mixed takes any of them
 NEEDED = {"written_by_contributor": ["text"],
@@ -180,8 +183,9 @@ def check_answer(answer, where):
 def has_sound(example):
     """A recording, a transcript or an audio or video file, in any channel."""
     given = example["input"]
+    media = given.get("media_path")
     return (example["source"]["origin"] == "spoken_by_contributor" or "transcript" in given
-            or Path(given.get("media_path", "")).suffix.lower() in SOUND_FILES)
+            or (media is not None and Path(media).suffix.lower() not in STILL_IMAGES))
 
 
 def check_example(example, permissions, development, data_dir):
@@ -343,6 +347,12 @@ def load(data_dir, development_path):
         if record["id"] in permissions:
             errors.append(f"permissions.json: permission id used twice: {record['id']}")
         permissions[record["id"]] = record
+        boxes = record.get("channels")
+        if (not isinstance(boxes, list) or not all(b in BOXES for b in boxes)
+                or not isinstance(record.get("health_consent", False), bool)):
+            errors.append(f"permissions.json: {record['id']}: channels must be a list of "
+                          "text, voice, image, mixed and health_consent true or false")
+            record["channels"], record["health_consent"] = [], False
     listed = (json.loads(development_path.read_text(encoding="utf-8"))
               if development_path.is_file() else {})
     development = {key: listed.get(key) or [] for key in ("person_ids", "event_families")}

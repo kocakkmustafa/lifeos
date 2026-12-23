@@ -14,7 +14,7 @@ Yula Lab, **[TİCARİ UNVAN VE ADRES]**. İletişim: support@yulalab.com
 
 Kendi yazdığım cümleler, ses kayıtlarım ve seçip gönderdiğim görseller; yazı, ses, görsel ve karışık örnek kanalları için. Amaç, LifeOS'un girilen kayıtları ne kadar doğru kaydettiğini ölçmektir. Gönderdiklerim yapay zekâ modeli eğitmekte **kullanılmaz**.
 
-Ses kişisel veridir ve sahibini tanıtabilir. Bazı cümleler sağlıkla ilgili olabilir. Benden gerçek sağlık bilgisi yazmamam istenir; uydurulmuş olanlar sorun değildir. <!-- health-rule -->
+Ses kişisel veridir ve sahibini tanıtabilir. Bazı cümleler sağlıkla ilgili olabilir. Benden, kendimin ya da bir başkasının gerçek sağlık bilgisini yazmamam, söylememem ve fotoğraflamamam istenir; uydurulmuş ayrıntılar sorun değildir. <!-- health-rule -->
 
 ### A3. Kim görür, nerede saklanır?
 
