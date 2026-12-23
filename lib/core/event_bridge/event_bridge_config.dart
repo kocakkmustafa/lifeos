@@ -1,4 +1,4 @@
-/// LIFE-P2-02 köprü yapılandırması. Değerler kurucu kararına kadar VARSAYILANDIR
+/// LIFE-P2-02 köprü yapılandırması. Değerler karar verilene kadar VARSAYILANDIR
 /// (tasarım notu §5.5); koda dağılmasın diye tek yerde adlandırılmıştır.
 class EventBridgeConfig {
   const EventBridgeConfig({
@@ -10,11 +10,11 @@ class EventBridgeConfig {
   });
 
   /// Kabul edilen olayın alıcıda saklanma süresi (varsayılan 30 gün,
-  /// kurucu kararına kadar).
+  /// karar verilene kadar).
   final Duration eventRetention;
 
   /// Rıza süresi: `expires_at = granted_at + consentValidity` (varsayılan 90 gün,
-  /// kurucu kararına kadar).
+  /// karar verilene kadar).
   final Duration consentValidity;
 
   /// `expires_at - issued_at` en çok bu kadar olabilir (CORE-P1-02: 15 dk).

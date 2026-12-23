@@ -44,7 +44,6 @@ GATE-HIVE	features/brain/data/people_store.dart	1
 GATE-HIVE	features/health/integrations/health_platform_service_impl.dart	1
 PRES-STORE	features/assets/screens/asset_detail_screen.dart	data/database/app_database.dart
 PRES-STORE	features/assets/screens/assets_list_screen.dart	data/database/app_database.dart
-PRES-STORE	features/brain/presentation/ai_report_sheet.dart	pkg:hive_ce
 PRES-STORE	features/education/screens/courses_screen.dart	data/database/app_database.dart
 PRES-STORE	features/education/screens/weekly_planning_screen.dart	data/database/app_database.dart
 PRES-STORE	features/education/widgets/course_row.dart	data/database/app_database.dart
@@ -55,4 +54,4 @@ PRES-STORE	features/system/recovery/boot_screen.dart	core/database/database_prov
 PRES-STORE	features/system/recovery/recovery_screen.dart	core/database/database_boot_manager.dart
 SHARED-FEAT	shared/widgets/ai_text_sharing.dart	features/brain/domain/crisis_signal.dart
 SIZE	core/services/sync_service.dart	1732
-SIZE	core/storage/hive_service.dart	3212
+SIZE	core/storage/hive_service.dart	3211

@@ -92,7 +92,7 @@ void main() {
     // yokluğu, yokluk kanıtı değil; ekibin kendi notu da "boşluk ölçülmüş,
     // İDDİA DEĞİL" (DEFTER L-118). Store metninde zaten yasak olan
     // karşılaştırmalı üstünlük dili uygulama içinde duruyordu.
-    // Owner rule 2026-10-23: until the AI provider is live, no AI promise.
+    // Rule 2026-10-23: until the AI provider is live, no AI promise.
     expect(find.text('Hayatının tamamı, tek bir yerde.'), findsOneWidget);
     expect(find.text('Hayatının tamamını gören bir AI.'), findsNothing);
     expect(

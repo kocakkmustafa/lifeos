@@ -61,6 +61,10 @@ enum CandidateKind {
   /// gösterilir. Ölçüm/finans satırları ("su 250" iki kez) meşru tekrardır; onlar
   /// için yalnız açık kaynak eşleşmesi engeller.
   bool get isDocument => requiresDate || this == receipt;
+
+  /// Günü ileriye bakan belge (randevu, garanti): içindeki çözülemeyen gün
+  /// ("on the weekend") kendi sorusudur, mesajın öbür kayıtlarını açmaz.
+  bool get looksAhead => this == appointment || this == warranty;
 }
 
 enum CandidateStatus { pending, confirmed, rejected }
@@ -172,6 +176,10 @@ class CaptureCandidate {
 
   /// Kalıcı depoda saklanan takvim günü (`YYYY-MM-DD`); tarihsizse null.
   String? get dateKey => date == null ? null : _ymd(date!);
+
+  /// Çevresindeki metin kuşku düşürdü (parçanın kendisi açık olsa da): bu
+  /// güven parça tek başına yeniden okununca da yükselmez, kayıt sorulur.
+  static const double contextDoubt = 0.3;
 
   /// Bu eşiğin altı önizlemede "gözden geçir" olarak vurgulanır.
   static const double reviewThreshold = 0.7;

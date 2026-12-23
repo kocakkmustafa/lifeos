@@ -22,7 +22,7 @@ void main() {
     expect(values, hasLength(3));
     expect(values, everyElement('YES'));
   });
-  test('launcher master is the founder-selected dark folded L', () {
+  test('launcher master is the selected dark folded L', () {
     expect(
       sha256
           .convert(

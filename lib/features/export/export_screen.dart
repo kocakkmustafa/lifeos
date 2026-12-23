@@ -1,4 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
@@ -280,7 +279,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   Future<void> _export(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final ok = await ref.read(exportControllerProvider.notifier).exportToFile();
-    if (!mounted) return;
+    if (!context.mounted) return;
     if (!ok) {
       ScaffoldMessenger.of(
         context,
