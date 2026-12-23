@@ -14,7 +14,8 @@
 // for the transaction as the App Store signed it on the buyer's device
 // (`signedTransaction`) and for `bindUnlinked: true`, which the app sends only
 // when the user asked for a restore. The first account stays the owner; a
-// token that names another account is never overruled.
+// token that names a living account is never overruled. When every account the
+// purchase names is proven to be gone, the same proof binds it the same way.
 import {
   authenticateUser,
   type GetUser,
@@ -37,6 +38,7 @@ import {
   type AppleEnvironment,
   buildSubscriptionRow,
   type ExistingSubscription,
+  redactUserId,
   type WriteResult,
 } from "./handler.ts";
 import type { AppleStatusResult } from "./app_store_api.ts";
@@ -56,6 +58,11 @@ export type AppleVerifyDependencies = {
   /** The same check for the copy kept on the device, whose certificate may have run out. */
   verifyDeviceJws<T>(jws: string): Promise<T>;
   findExisting(originalTransactionId: string): Promise<ExistingAppleRow>;
+  /**
+   * True only when no account with this id exists any more; `witness` is an
+   * account known to exist. Throws when that cannot be said.
+   */
+  accountGone(accountId: string, witness: string): Promise<boolean>;
   writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
   /**
    * Binds an UNOWNED row to `userId` without touching any other field. Atomic:
@@ -296,28 +303,59 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       (renewalTrusted ? renewal?.appAccountToken : undefined) ??
       shown?.appAccountToken;
     const unlinked = token === undefined || token === null;
+    // Only the buyer's signed transaction of this same purchase, sent for a
+    // restore, is a proof; a family member's copy is not the purchase.
+    const shownHere = bindUnlinked && !!shown &&
+      shown.originalTransactionId === transaction.originalTransactionId &&
+      shown.environment === transaction.environment;
+    const purchaser = shown?.inAppOwnershipType === "PURCHASED" &&
+      transaction.inAppOwnershipType === "PURCHASED";
+    // Accounts the purchase names that are proven to be gone.
+    const goneAccounts: string[] = [];
     if (unlinked) {
-      // Nothing names an account. Only the buyer's signed transaction of this
-      // same purchase, sent for a restore, may bind it; a family member's
-      // copy is not the purchase.
-      if (
-        !bindUnlinked || !shown || renewal?.appAccountToken ||
-        shown.originalTransactionId !== transaction.originalTransactionId ||
-        shown.environment !== transaction.environment
-      ) {
+      // Nothing names an account.
+      if (!shownHere || renewal?.appAccountToken) {
         return jsonResponse({ error: "account_token_missing" }, 403);
       }
-      if (
-        shown.inAppOwnershipType !== "PURCHASED" ||
-        transaction.inAppOwnershipType !== "PURCHASED"
-      ) {
+      if (!purchaser) {
         return jsonResponse({ error: "not_the_purchaser" }, 403);
       }
     } else if (typeof token !== "string" || !UUID_RE.test(token)) {
       return jsonResponse({ error: "account_token_missing" }, 403);
     } else if (token.toLowerCase() !== userId) {
-      return jsonResponse({ error: "account_token_mismatch" }, 403);
+      // Another account. The proof comes first, so that nobody else learns from
+      // the answer whether that account still exists.
+      if (!shownHere) {
+        return jsonResponse({ error: "account_token_mismatch" }, 403);
+      }
+      if (!purchaser) {
+        return jsonResponse({ error: "not_the_purchaser" }, 403);
+      }
+      // Every account named anywhere in the purchase has to be gone.
+      for (
+        const name of [
+          token,
+          renewal?.appAccountToken,
+          shown?.appAccountToken,
+        ]
+      ) {
+        if (name === undefined || name === null) continue;
+        const id = String(name).toLowerCase();
+        if (id === userId || goneAccounts.includes(id)) continue;
+        let gone = false;
+        try {
+          gone = UUID_RE.test(id) && await deps.accountGone(id, userId);
+        } catch (_err) {
+          console.error("apple-asn-v2/verify: account lookup failed");
+          return jsonResponse({ error: "account_lookup_failed" }, 500);
+        }
+        if (!gone) {
+          return jsonResponse({ error: "account_token_mismatch" }, 403);
+        }
+        goneAccounts.push(id);
+      }
     }
+    const byProof = unlinked || goneAccounts.length > 0;
 
     let existing: ExistingAppleRow;
     try {
@@ -350,6 +388,10 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     row.last_notification_type = "CLIENT_VERIFY";
     row.last_notification_subtype = null;
     row.raw_payload = { source: "client_verify", transaction, renewal };
+    // The id of a deleted account is not kept.
+    for (const id of goneAccounts) {
+      row.raw_payload = redactUserId(row.raw_payload, id);
+    }
 
     const summary = {
       ok: true,
@@ -423,7 +465,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     // the write; the database then keeps its row and drops ours, owner
     // included. The bind is one conditional update, so its answer is the proof
     // of who owns the purchase.
-    if (unlinked) {
+    if (byProof) {
       try {
         const bound = await deps.bindOwner(
           transaction.originalTransactionId,

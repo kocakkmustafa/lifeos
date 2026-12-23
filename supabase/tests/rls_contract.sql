@@ -270,6 +270,11 @@ BEGIN
                           -- from clients (store_subscription_lookup_contract.sql
                           -- and measured just below).
                           'store_subscription_lookup',
+                          -- L2-181: says whether an account is gone; one
+                          -- boolean, called only by apple-asn-v2 and
+                          -- google-rtdn with the service role, EXECUTE revoked
+                          -- from clients (store_account_gone_contract.sql).
+                          'store_account_gone',
                           -- LIFE-192 slice 3a: binds the owner of an unowned
                           -- store row (first owner stays); called only by
                           -- apple-asn-v2 /verify with the service role; fixed

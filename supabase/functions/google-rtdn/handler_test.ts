@@ -40,6 +40,7 @@ function fixture() {
   let modernOrder = false;
   let state: string | undefined = "SUBSCRIPTION_STATE_ACTIVE";
   const deps: RtdnDependencies = {
+    claimantGone: () => Promise.resolve(false),
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: async () => unauthorized ? "oidc_verify_failed" : null,
     fetchPurchase: async () => {

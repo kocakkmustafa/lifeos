@@ -121,7 +121,7 @@ function withoutDeletedOwner<
 }
 
 /** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
-function redactUserId<T>(
+export function redactUserId<T>(
   value: T,
   userId: string,
   marker = "[deleted-user]",
@@ -140,6 +140,11 @@ export type RtdnDependencies = {
   upsertSubscription(
     row: SubscriptionRow,
   ): Promise<{ error: UpsertError | null }>;
+  /**
+   * L2-181: true only when the account a purchase names is gone and the row of
+   * this token has another, present owner. Throws when that cannot be said.
+   */
+  claimantGone(purchaseToken: string, claimedUserId: string): Promise<boolean>;
   recordEvent(
     store: string,
     eventId: string,
@@ -380,6 +385,7 @@ async function handleSubscription(
   // entitlement away is still applied, to the bound owner; anything else is
   // acknowledged (200, no Pub/Sub retry loop) and recorded, without any id.
   let ownerConflict = false;
+  let boundAfterDeletion = false;
   if (error?.kind === "owner_conflict") {
     ownerConflict = true;
     console.warn(
@@ -396,7 +402,22 @@ async function handleSubscription(
         "[other-account]",
       );
     }
-    if (!RESTRICTIVE.includes(row.status)) {
+    // L2-181: the buyer restored the purchase of a deleted account into a new
+    // one. Play keeps naming the deleted id, so a renewal arrives like this; it
+    // belongs to the present owner.
+    if (!RESTRICTIVE.includes(row.status) && claimedUserId) {
+      try {
+        boundAfterDeletion = await deps.claimantGone(
+          n.purchaseToken,
+          claimedUserId,
+        );
+      } catch (_err) {
+        console.error("google-rtdn: account lookup failed");
+        return jsonResponse({ error: "account_lookup_failed" }, 500);
+      }
+      if (boundAfterDeletion) ownerConflict = false;
+    }
+    if (!RESTRICTIVE.includes(row.status) && !boundAfterDeletion) {
       await deps.recordEvent(
         "google",
         `${n.purchaseToken}:owner_conflict:${storeEventAt ?? "na"}`,
@@ -451,7 +472,7 @@ async function handleSubscription(
       notificationType: String(n.notificationType),
       outcome: ownerConflict
         ? "owner_conflict"
-        : row.user_id
+        : row.user_id || boundAfterDeletion
         ? "applied"
         : "unattributed",
       environment: row.environment ?? "Unknown",

@@ -849,7 +849,9 @@ class SubscriptionService {
   /// No row of this account answers a purchase the user asked to restore: it
   /// was bought signed out, before purchases carried an account, or its store
   /// notification never arrived. The server checks it with the store and binds
-  /// it at most once; then the row is read like any other. A refusal is told to
+  /// it at most once; then the row is read like any other. A purchase that names
+  /// another account is asked about too: only the server knows whether that
+  /// account still exists, and a living one keeps it. A refusal is told to
   /// the user and leaves the present entitlement as it is.
   Future<bool> _checkRestoredPurchase(
     PurchaseDetails purchase,
@@ -867,11 +869,6 @@ class SubscriptionService {
     final userId = owner.userId;
     if (userId == null) {
       _refusals?.add(RestoreRefusal.signIn);
-      return false;
-    }
-    final account = _nativeAccountId(purchase);
-    if (account != null && account != userId.toLowerCase()) {
-      _refusals?.add(RestoreRefusal.otherAccount);
       return false;
     }
     // Without a connection every purchase would wait for its own time limit.

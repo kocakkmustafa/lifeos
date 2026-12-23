@@ -500,12 +500,30 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   signed it on the device: a transactionId alone is a number and proves
   nothing. It must name the same purchase and be the buyer's own, not a family
   member's (`invalid_signed_transaction` and `signed_transaction_mismatch` 400,
-  `not_the_purchaser` 403). For Google the purchase token is the proof. A
-  purchase that names any account is never bound this way, the first account
-  stays the owner (`owner_conflict`), and a Google token that replaced another
-  account's token is refused too. The bind is
+  `not_the_purchaser` 403). For Google the purchase token is the proof. The
+  first account stays the owner (`owner_conflict`), and a Google token that
+  replaced another account's token is refused too. The bind is
   `store_subscription_bind_owner`, called after the write: its answer, not the
   write's, says who owns the row.
+- Purchases of a deleted account (L2-181): with the same body and the same
+  proof, a purchase that names another account is bound like an unlinked one,
+  but only when `store_account_gone` (migration `20261223180000`) answers that
+  no such account exists. A living account, also one whose deletion is still
+  running, keeps it: the answer is the usual 403. No clear answer is 500
+  `account_lookup_failed` and binds nothing. The proof is checked before the
+  question, so a request without it learns nothing about that account; a family
+  member's copy is `not_the_purchaser` either way. The stores keep naming the
+  deleted id, so the webhooks ask the same question before they refuse a
+  renewal as `owner_conflict`: the new owner's row is renewed.
+- Refunds before such a bind: Apple's signed answer carries `revocationDate`.
+  Google's `purchases.products.get` may still say "purchased" and the stored
+  refund went with the deleted account, so `orders.get` is asked for a one-time
+  product that gets a new owner: `REFUNDED` and `CANCELED` never grant, a refund
+  under way or an order that does not fit is 409 `refund_unclear`, a failed read
+  is 502 `store_api_failed`. It uses `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`; the
+  service account needs "View financial data, orders, and cancellation survey
+  responses" and "Manage orders and subscriptions" in Play Console. Nothing
+  about a refund is kept after a deletion.
 - Lifetime product (one-time): Apple reads Get Transaction Info (so the body
   needs `signedTransaction`, which names the product), Google reads
   `purchases.products.get`. `expires_at` is null. A refund ends it: Apple through
@@ -569,7 +587,7 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql supabase/functions/_shared/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql,supabase/migrations/20261223180000_store_account_gone.sql supabase/functions/_shared/
 ```
 
 ### Local stack probe

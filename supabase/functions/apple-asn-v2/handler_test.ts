@@ -70,6 +70,8 @@ function fixture(
   existing: ExistingSubscription = null,
   opts: {
     lookupFails?: boolean;
+    /** Whether an account still exists cannot be said. */
+    goneFails?: boolean;
     releaseFails?: boolean;
     /** The read sees an UNOWNED row, but this account binds it before the write. */
     boundBeforeWrite?: string;
@@ -114,16 +116,30 @@ function fixture(
         staleRead = false;
         return Promise.resolve({ user_id: null, store_event_at: null });
       }
+      const cur = db.get("otid-1");
       return Promise.resolve(
-        existing ? { ...existing, user_id: db.get("otid-1")!.user_id } : null,
+        cur
+          ? { store_event_at: null, ...existing, user_id: cur.user_id }
+          : null,
       );
+    },
+    accountGone: (id, witness) => {
+      if (opts.goneFails) return Promise.reject(new Error("db down"));
+      if (witness !== db.get("otid-1")?.user_id) {
+        return Promise.reject(new Error("the witness is the stored owner"));
+      }
+      return Promise.resolve(deleted.has(id));
     },
     writeSubscription: (row) => {
       if (opts.errorFirst && writeErrors > 0) {
         writeErrors--;
         return Promise.resolve({ kind: "error" as const, message: "db boom" });
       }
-      if (row.user_id && deleted.has(row.user_id)) {
+      const owner = db.get(row.original_transaction_id)?.user_id;
+      if (
+        row.user_id && deleted.has(row.user_id) &&
+        (!owner || owner === row.user_id)
+      ) {
         return Promise.resolve({ kind: "fk_owner_missing" as const });
       }
       if (writeErrors-- > 0) {
@@ -487,6 +503,47 @@ Deno.test("non-restrictive notification (token B) that loses the bind race stays
   assert((await res.json()).reason === "owner_conflict", "conflict");
   assert(f.upserts() === 0, "no write");
   assert(f.gates.get("uuid-1") === "owner_conflict", "ledger");
+});
+
+Deno.test("L2-181: a renewal that names a deleted account reaches the present owner", async () => {
+  for (
+    const [label, f] of [
+      [
+        "read-time",
+        fixture({ user_id: OWNER, store_event_at: null }, {
+          deletedOwners: [OTHER],
+        }),
+      ],
+      [
+        "race",
+        fixture({ user_id: OWNER, store_event_at: null }, {
+          boundBeforeWrite: OWNER,
+          deletedOwners: [OTHER],
+        }),
+      ],
+    ] as const
+  ) {
+    const res = await f.send(body({ tx: { appAccountToken: OTHER } }));
+    assert(res.status === 200, `${label}: status ${res.status}`);
+    assert(f.upserts() === 1, `${label}: renewed`);
+    assert(f.rows[0].status === "active", `${label}: ${f.rows[0].status}`);
+    assert(f.db.get("otid-1")!.user_id === OWNER, `${label}: owner stays`);
+    assert(f.gates.get("uuid-1") === "applied", `${label}: ledger`);
+    assertNoOtherAccount(f.rows[0].raw_payload, label);
+  }
+});
+
+Deno.test("L2-181: no clear answer about the named account keeps Apple's retry alive", async () => {
+  for (const boundBeforeWrite of [undefined, OWNER]) {
+    const f = fixture({ user_id: OWNER, store_event_at: null }, {
+      boundBeforeWrite,
+      goneFails: true,
+    });
+    const res = await f.send(body({ tx: { appAccountToken: OTHER } }));
+    assert(res.status === 500, `status ${res.status}`);
+    assert(f.upserts() === 0, "no write");
+    assert(!f.gates.has("uuid-1"), "the gate is open for the retry");
+  }
 });
 
 Deno.test("a signed renewal info from another environment or transaction cannot supply the owner token", async () => {
@@ -856,6 +913,7 @@ Deno.test("lookup failure AND failed gate cleanup: Apple's retry is processed, n
 Deno.test("a write that throws releases the gate and answers 500", async () => {
   const f = fixture();
   const handler = createAppleHandler({
+    accountGone: () => Promise.resolve(false),
     bundleId: BUNDLE,
     allowedEnvironments: ["Production"],
     verifyJws: <T>(s: string) => Promise.resolve(JSON.parse(s.slice(3)) as T),

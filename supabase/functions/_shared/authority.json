@@ -5,6 +5,7 @@
     "secretKeyName": "apple_asn_v2",
     "tables": {},
     "rpc": [
+      "store_account_gone",
       "store_subscription_bind_owner",
       "store_subscription_lookup",
       "store_subscription_write",
@@ -20,6 +21,7 @@
     "secretKeyName": "google_rtdn",
     "tables": {},
     "rpc": [
+      "store_account_gone",
       "store_subscription_bind_owner",
       "store_subscription_lookup",
       "store_subscription_write",
