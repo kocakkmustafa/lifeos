@@ -229,6 +229,56 @@ String legacyOwnerOf(LegacyKindEntry e, String key, Object? value) {
   return heldOwnerRef(e, raw);
 }
 
+/// Owner any part of a hold names, whatever owner it was held under: the
+/// key read by its entry's own owner source (an `o:<owner>|` prefix also
+/// without its stamp) and an owner stamp in the value. `''` when nothing
+/// names one. A claim by another owner is refused (L2-045 section 2).
+String legacyNamedOwner(String sourceRef, Object? value) {
+  final stamp = value is Map ? value['_financeOwnerV1'] : null;
+  if (stamp is String && isClaimedOwnerRef(stamp)) return stamp;
+  final parts = sourceRef.split('/');
+  if (parts.length < 3) return '';
+  final rest = parts.sublist(2).join('/');
+  switch (parts.first) {
+    case 'setting':
+      final area = LegacySettingsArea.values
+          .where((a) => a.name == parts[1])
+          .firstOrNull;
+      return _keyOwner(
+        area == null ? null : legacySettingEntry(area, rest),
+        rest,
+      );
+    case 'hive':
+      if (parts[1] == 'app_meta' || !rest.startsWith('s:')) return '';
+      final key = rest.substring(2);
+      final area = switch (parts[1]) {
+        'secure_settings' => LegacySettingsArea.secureSettings,
+        'app_meta_personal' => LegacySettingsArea.personalMeta,
+        _ => null,
+      };
+      return _keyOwner(
+        area != null
+            ? legacySettingEntry(area, key)
+            : legacyBoxEntry(parts[1], key),
+        key,
+      );
+    default:
+      return '';
+  }
+}
+
+String _keyOwner(LegacyKindEntry? e, String key) {
+  final prefixed = readQualifiedKeyOwner(key);
+  if (prefixed.isNotEmpty) return prefixed;
+  final src = e?.ownerSource ?? LegacyOwnerSource.scopeKey;
+  return switch (src) {
+    LegacyOwnerSource.ownerColumn ||
+    LegacyOwnerSource.ownerKeyPrefix ||
+    LegacyOwnerSource.ownerKeyAndStamp => '',
+    _ => readOwnerRef(src, key),
+  };
+}
+
 /// True for the `<scope>::<id>::aside` key of an owned box (L2-018).
 bool legacyIsAsideKey(String key) {
   final segs = key.split('::');

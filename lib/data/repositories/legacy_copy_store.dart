@@ -391,7 +391,10 @@ class LegacyHoldReader {
         db.legacyHolds,
       )..where((t) => t.id.equals(holdId))).getSingleOrNull();
       if (row == null || row.ownerRef.isNotEmpty) return false;
-      final named = legacyKeyScopeOwner(row.sourceRef);
+      final named = legacyNamedOwner(
+        row.sourceRef,
+        isSealed(row) ? null : legacyDecode(row.payload),
+      );
       if (named.isNotEmpty && named != ownerRef) return false;
       final n = await db.customUpdate(
         "UPDATE legacy_holds SET owner_ref = ? WHERE id = ? AND owner_ref = ''",
@@ -402,14 +405,4 @@ class LegacyHoldReader {
       return n == 1;
     });
   }
-}
-
-/// Owner a kept key names by its scope (`hive/<box>/s:<scope>::<id>`);
-/// `''` when the key names none.
-String legacyKeyScopeOwner(String sourceRef) {
-  final parts = sourceRef.split('/');
-  if (parts.length < 3 || parts.first != 'hive') return '';
-  final key = parts.sublist(2).join('/');
-  if (!key.startsWith('s:')) return '';
-  return readOwnerRef(LegacyOwnerSource.scopeKey, key.substring(2));
 }

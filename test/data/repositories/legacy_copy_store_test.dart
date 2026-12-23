@@ -318,10 +318,10 @@ void main() {
       expect(await reader.claim(bare.id, 'acct:acct-b'), isTrue);
       expect(await reader.claim(bare.id, 'acct:acct-a'), isFalse);
       expect(
-        legacyKeyScopeOwner('hive/daily_log_entries/s:acct-a::d1'),
+        legacyNamedOwner('hive/daily_log_entries/s:acct-a::d1', null),
         'acct:acct-a',
       );
-      expect(legacyKeyScopeOwner('hive/daily_log_entries/s:bare1'), '');
+      expect(legacyNamedOwner('hive/daily_log_entries/s:bare1', null), '');
       final again = await LegacyCopier(db).run(sources());
       expect(
         (await holds()).where((x) => '${x['source_ref']}'.endsWith('s:bare1')),
@@ -330,6 +330,45 @@ void main() {
       expect(again.sources.first.differences[''], isNull);
     },
   );
+
+  test('the owner a hold names refuses a claim by another person, whatever '
+      'store it comes from', () async {
+    // A snapshot day of B whose stamp is missing is held unclaimed.
+    expect(
+      legacyNamedOwner(
+        'hive/finance_portfolio_snapshots/s:o:acct:acct-b|2026-01-01',
+        {'v': 1},
+      ),
+      'acct:acct-b',
+    );
+    // A preference qualified for B.
+    expect(
+      legacyNamedOwner('setting/preferences/o:acct:acct-b|budget', 1),
+      'acct:acct-b',
+    );
+    // An owner stamp in the value.
+    expect(
+      legacyNamedOwner('drift/x/["1"]', {'_financeOwnerV1': 'acct:acct-b'}),
+      'acct:acct-b',
+    );
+    expect(legacyNamedOwner('drift/finance_transactions/["f3"]', {}), '');
+    expect(legacyNamedOwner('hive/daily_log_entries/i:7', null), '');
+    // A key of a scope-suffix entry names its scope LAST, not first.
+    expect(
+      legacyNamedOwner('setting/preferences/chat_pending_notes_v1::acct-b', 1),
+      'acct:acct-b',
+    );
+    await db.customStatement(
+      'INSERT INTO legacy_holds (id, owner_ref, legacy_store, source_ref, '
+      'legacy_name, reason, payload, held_at) VALUES (\'h1\', \'\', '
+      "'setting', "
+      "'setting/preferences/o:acct:acct-b|budget', 'x', 'r', "
+      "'${legacyEncode(1)}', 1)",
+    );
+    final reader = LegacyHoldReader(db);
+    expect(await reader.claim('h1', 'acct:acct-a'), isFalse);
+    expect(await reader.claim('h1', 'acct:acct-b'), isTrue);
+  });
 
   test('switch off: nothing is read and no row is written', () async {
     var asked = false;
