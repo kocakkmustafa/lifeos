@@ -31,6 +31,9 @@ abstract final class OwnedRows {
     'alignment_days': 'date',
     'weekly_summaries': 'week_start_date',
     'monthly_summaries': 'month',
+    'records': 'source_ref',
+    'record_outbox': null,
+    'legacy_holds': 'source_ref',
   };
 
   /// Child table → its parent's id column and the parent table.

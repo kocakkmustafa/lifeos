@@ -19,6 +19,7 @@ import 'package:lifeos/data/database/tables/summary_tables.dart';
 import 'package:lifeos/data/database/tables/alignment_tables.dart';
 import 'package:lifeos/data/database/tables/capture_tables.dart';
 import 'package:lifeos/data/database/tables/write_journal_tables.dart';
+import 'package:lifeos/data/database/tables/record_store_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -70,6 +71,9 @@ part 'app_database.g.dart';
     PendingCaptureDrafts,
     WriteJournals,
     WriteJournalSteps,
+    Records,
+    RecordOutbox,
+    LegacyHolds,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -189,8 +193,13 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// Row count and content digest of the tables that get an owner.
+  /// Owned tables the step to 26 found: those of schema 27 come later.
+  static Iterable<String> get _rootsOf26 => OwnedRows.roots.keys.where(
+    (t) => !const {'records', 'record_outbox', 'legacy_holds'}.contains(t),
+  );
+
   Future<Map<String, String>> _ownedRowDigests() async => {
-    for (final table in OwnedRows.roots.keys)
+    for (final table in _rootsOf26)
       table: financeRowsDigest(
         (await customSelect(
           'SELECT * FROM "$table"',
@@ -201,12 +210,45 @@ class AppDatabase extends _$AppDatabase {
 
   /// All steps and the comparison run in one transaction: a failure leaves
   /// the database at its previous version.
+  Future<void> _migrateRecordStoreV27(Migrator m) async {
+    await transaction(() async {
+      Future<Set<String>> columnsOf(String table) async => {
+        for (final c in await customSelect('PRAGMA table_info("$table")').get())
+          c.read<String>('name'),
+      };
+      final journal = await columnsOf('write_journals');
+      if (!journal.contains('owner_ref')) {
+        await m.addColumn(writeJournals, writeJournals.ownerRef);
+      }
+      if (!journal.contains('undo_of')) {
+        await m.addColumn(writeJournals, writeJournals.undoOf);
+      }
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_write_journals_owner_record '
+        'ON write_journals (owner_ref, record_id)',
+      );
+      for (final table in <TableInfo<Table, dynamic>>[
+        records,
+        recordOutbox,
+        legacyHolds,
+      ]) {
+        if ((await columnsOf(table.actualTableName)).isEmpty) {
+          await m.createTable(table);
+        }
+      }
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_records_owner_kind '
+        'ON records (owner_ref, kind)',
+      );
+    });
+  }
+
   Future<void> _migrateRowOwnerV26(Migrator m) async {
     await customStatement('PRAGMA foreign_keys = OFF');
     try {
       await transaction(() async {
         final before = await _ownedRowDigests();
-        for (final name in OwnedRows.roots.keys) {
+        for (final name in _rootsOf26) {
           final table = allTables.firstWhere((t) => t.actualTableName == name);
           final columns = await customSelect(
             'PRAGMA table_info("$name")',
@@ -570,6 +612,12 @@ class AppDatabase extends _$AppDatabase {
       // per owner. Nothing but the new column changes.
       if (from < 26) {
         await _migrateRowOwnerV26(m);
+      }
+      // v26 → v27: the new record store, its outbox, the protected area and
+      // the journal's owner (L2-038). Only adds; repeats safely after a cut
+      // because every step looks first. The old reader of 26 opens the file.
+      if (from < 27) {
+        await _migrateRecordStoreV27(m);
       }
     },
     beforeOpen: (details) async {
