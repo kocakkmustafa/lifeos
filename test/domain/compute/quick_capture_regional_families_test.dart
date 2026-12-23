@@ -88,6 +88,17 @@ void main() {
         expect(captureCurrencyMatches(e, 'SEK'), isTrue);
       });
 
+      test('"50 de lei" tutarı lei\'ye bitişik sayıdır, ilk sayı değil', () {
+        // İnceleme: önce "2 cafele 50 de lei" RON profilinde 2 yazıyordu.
+        for (final raw in ['2 cafele 50 de lei', 'taxi 3 km, 40 de lei']) {
+          for (final e in parseQuickCapture(raw, languageCode: 'en')) {
+            if (!_money(e)) continue;
+            // Ya bitişik tutar ya da sorulur; ilk sayı (2, 3) asla.
+            expect(e.amount, anyOf(50, 40, isNull), reason: raw);
+          }
+        }
+      });
+
       test('binlik görünümlü yerel tutar sorulur, uydurulmaz', () {
         for (final raw in [
           'lunch 1.500 Ft',
@@ -100,6 +111,30 @@ void main() {
       });
     },
   );
+
+  group('inceleme: gerçek tutar bozulmaz, Arapça ekli biçim okunur', () {
+    for (final (raw, lang, amount) in <(String, String, double)>[
+      ('Il 12 lei compie gli anni, regalo 40 euro', 'it', 40),
+      ('Zahnarzt 1 Krone 650 €', 'de', 650),
+    ]) {
+      test(raw, () {
+        expect(captureExplicitCurrencyCode(raw), 'EUR');
+        final money = parseQuickCapture(raw, languageCode: lang).where(_money);
+        expect(money.map((e) => e.amount), everyElement(amount), reason: raw);
+      });
+    }
+
+    test('درهم ve ريال ekli biçimleriyle profille çözülür', () {
+      for (final (raw, code) in [
+        ('غداء 40 درهم', 'AED'),
+        ('غداء 30 درهماً', 'AED'),
+        ('غداء 50 ريالاً', 'SAR'),
+      ]) {
+        expect(captureExplicitCurrencyCode(raw, profileCurrency: code), code);
+        expect(captureExplicitCurrencyCode(raw, profileCurrency: 'EUR'), null);
+      }
+    });
+  });
 
   group('"dólares" dolardır: yerin doları ya da ABD doları', () {
     test('peso, avro ve ABD profilinde', () {
@@ -136,6 +171,11 @@ void main() {
       ('am Rand 5 km gelaufen', 'de'),
       ('mi peso 70 kg', 'es'),
       ('Kreis 3 Kr', 'de'),
+      // İnceleme karşı örnekleri: zamir, saat, cuma, kulüp.
+      ('Alle 5 lei è uscita', 'it'),
+      ('alle 17:30 lei arriva', 'it'),
+      ('Gym Mo-Do 8-18 Fr 8-14', 'de'),
+      ('برشلونة 2 ريال مدريد 1', 'ar'),
     ];
     for (final (raw, lang) in cases) {
       test(raw, () {
