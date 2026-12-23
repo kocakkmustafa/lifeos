@@ -37,6 +37,9 @@ const _sentences = <String, (String, String)>{
   "Uber'i hep ulaşım olarak işaretle": ('Uber', 'ulaşım'),
   "Spotify'ı otomatik olarak eğlence kategorisine at": ('Spotify', 'eğlence'),
   "her zaman Trendyol'u alışveriş olarak kaydet": ('Trendyol', 'alışveriş'),
+  'Migros’u hep market kategorisine koy': ('Migros', 'market'),
+  "Uber'i hep ulaşım olarak kaydedin": ('Uber', 'ulaşım'),
+  "Shell'i bundan sonra yakıt olarak yazsın": ('Shell', 'yakıt'),
   // English
   'always put Starbucks under coffee': ('Starbucks', 'coffee'),
   'from now on categorize Uber as transport': ('Uber', 'transport'),
@@ -118,6 +121,8 @@ void main() {
       "Migros'ta 250 TL harcadım",
       'spent 40 dollars at Tesco',
       'should I always put Uber under transport?',
+      // A statement, not an asking form: no rule.
+      "Migros'u hep market kategorisine koydum",
     ]) {
       test('no proposal: $text', () {
         expect(proposeAll(kind, inputOf(text)), isEmpty);
@@ -144,6 +149,12 @@ void main() {
       "Uber'i hep ulaşım olarak işaretleme",
       'nunca pongas Uber como transporte',
       "Migros'u hep market kategorisine koymasın",
+      "Migros'u hep market kategorisine koymayın",
+      "Migros'u hep market kategorisine koymuyorum",
+      "Migros'u hep market kategorisine koymamalısın",
+      "Migros'u hep market kategorisine koyamazsın",
+      'Migros’u hep market kategorisine koyma',
+      'don’t always put Uber under transport',
       'put all my Uber rides under transport',
     ]) {
       test('a negation is no rule: $text', () {
@@ -270,6 +281,30 @@ void main() {
         'conflict': false,
         'exists': false,
       });
+    });
+
+    test('the preview matches exactly what the rules engine matches', () {
+      // The engine lower-cases note and rule value as they are (contains):
+      // the preview counts the same rows, the dotted capital included.
+      final p = previewFinanceRule(one('always put İKEA under furniture'), [
+        const RulePreviewRow('t1', 'İKEA Ümraniye', 'general'),
+        const RulePreviewRow('t2', 'IKEA online', 'general'),
+        const RulePreviewRow('t3', 'ikea', 'general'),
+        const RulePreviewRow('t4', 'I K E A', 'general'),
+      ], const []);
+      expect(p.pattern, 'İKEA');
+      bool engine(String note) =>
+          note.toLowerCase().contains(p.pattern!.toLowerCase());
+      expect(
+        p.preview!.matching,
+        [
+          'İKEA Ümraniye',
+          'IKEA online',
+          'ikea',
+          'I K E A',
+        ].where(engine).length,
+      );
+      expect(p.preview!.matching, 3);
     });
 
     test(

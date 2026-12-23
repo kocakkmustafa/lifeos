@@ -119,11 +119,12 @@ final _markBefore = RegExp(
 );
 final _yearLike = RegExp(r'^(?:19|20)\d{2}$');
 
-/// Words that may follow a plain amount without naming a currency.
+/// Words that may follow a plain amount without naming a currency. A word of
+/// time or frequency ("2 ay önce", "2 a month", "2 por semana") makes the
+/// number a count, never money: those are not here.
 final _frame = RegExp(
-  '^\\s*(?:\$|[.,;!?)]|(?:bütçe|budget|hedef|goal|için|for|per|a|her|ayda|'
-  'aylık|monthly|month|ay|limit|olsun|tutar|toplam|total|presupuesto|'
-  'budgetiert|im|al|por|pro)(?![$_l]))',
+  '^\\s*(?:\$|[.,;!?)]|(?:bütçe|budget|hedef|goal|için|for|'
+  'limit|olsun|tutar|toplam|total|presupuesto|budgetiert)(?![$_l]))',
   caseSensitive: false,
 );
 
@@ -152,7 +153,7 @@ List<MoneyWords> findMoney(
     final after = text.substring(m.end);
     final before = text.substring(0, m.start);
     // Glued to letters ("15inde", "5'inde", "A101"): no amount.
-    if (RegExp("^'?[$_l]").hasMatch(after) && !_markAfter.hasMatch(after) ||
+    if (RegExp("^['’]?[$_l]").hasMatch(after) && !_markAfter.hasMatch(after) ||
         RegExp('[$_l\\d]\$').hasMatch(before) &&
             !_markBefore.hasMatch(before)) {
       continue;

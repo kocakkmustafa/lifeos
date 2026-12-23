@@ -70,24 +70,34 @@ final _trGroup = _re(
 /// "gitsin", "girsin": a wish for every movement, not one change.
 final _trWish = _re(r'(?<!\p{L})(?:git|gir|düş|yazıl|kaydedil)s[ıi]n(?!\p{L})');
 
+/// Verb stems a rule is asked with (with their soft forms).
+const _trStem =
+    '(?:koy|yaz|kaydet|kayded|ekle|işaretle|say|at|geçir|gir|git|gid|düş)';
+
+/// The asking forms only, a closed list: bare, "-sın", "-(y)ın(ız)",
+/// "-(y)alım", "-sana", "-ar mısın", "-(y)abilir misin". Any other form
+/// (negative, past, a statement) proposes nothing.
 const _trVerb =
-    r'\s+(?:koy|yaz|kaydet|ekle|işaretle|say|at|geçir|gir|git|düş)\p{L}*';
+    '\\s+$_trStem'
+    '(?:s[ıiuü]n(?:l[ae]r)?|s[ae]n[ae]|y?[ıiuü]n(?:[ıiuü]z)?|y?[ae]l[ıi]m|'
+    '[aeıiuü]?r\\s+m[ıiuü]s[ıiuü]n(?:[ıiuü]z)?|'
+    'y?[ae]bilir\\s+misin(?:iz)?)?(?!\\p{L})';
 const _trTrig =
     r'(?:(?:hep|her zaman|bundan sonra|artık|daima|otomatik(?: olarak)?)\s+)?';
 final _rules = <String, List<RegExp>>{
   'tr': [
     _re(
       '(?:^|\\s)$_trTrig'
-      "(?:(?<p>$_w)'(?:y?[ıiuü]|n[ıiuü])|(?<p2>$_w(?:\\s$_w)?)\\s+(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?)"
+      "(?:(?<p>$_w)['’](?:y?[ıiuü]|n[ıiuü])|(?<p2>$_w(?:\\s$_w)?)\\s+(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?)"
       '\\s+$_trTrig(?<c>$_cw(?:\\s(?!kategori)$_cw)?)'
-      "(?:\\s+kategorisine|\\s+olarak|'y?[ea])"
+      "(?:\\s+kategorisine|\\s+olarak|['’]y?[ea])"
       '$_trVerb',
     ),
     // "harcamalarımı market kategorisine koy" names no shop: asked.
     _re(
       '(?:^|\\s)$_trTrig(?<p>harcamalarımı|hepsini|her şeyi|tümünü)'
       '\\s+$_trTrig(?<c>$_cw)'
-      "(?:\\s+kategorisine|\\s+olarak|'y?[ea])"
+      "(?:\\s+kategorisine|\\s+olarak|['’]y?[ea])"
       '$_trVerb',
     ),
   ],
@@ -133,8 +143,10 @@ final _rules = <String, List<RegExp>>{
 
 /// "never", "don't", a Turkish verb in the negative: no rule.
 final _negation = _re(
-  r"(?<!\p{L})(?:don't|dont|do not|never|asla|hiçbir zaman|nunca|no|nie|niemals|kein)(?!\p{L})|"
-  r'(?<!\p{L})(?:koy|yaz|kaydet|ekle|işaretle|say|at|geçir|gir|git|düş)m[ae](?:s[ıi]n)?(?!\p{L})',
+  r"(?<!\p{L})(?:don['’]t|dont|do not|never|asla|hiçbir zaman|nunca|no|nie|niemals|kein)(?!\p{L})|"
+  // Every negative form of a rule verb: "koyma", "koymayın", "koymuyorum",
+  // "koymamalısın", "koyamazsın".
+  '(?<!\\p{L})$_trStem(?:m[ae]|m[ıiuü]yor|y?[ae]m[ae]z?)\\p{L}*',
 );
 
 /// Words that name no shop: a rule on them would take everything.
@@ -178,7 +190,9 @@ const _leading = {
 String? _group(RegExpMatch m, String name) =>
     m.groupNames.contains(name) ? m.namedGroup(name) : null;
 
-String _fold(String s) => s.replaceAll('İ', 'i').toLowerCase().trim();
+/// Exactly the rules engine's comparison (plain lower case), so the preview
+/// counts what the engine will match.
+String _fold(String s) => s.toLowerCase();
 
 // ── Proposal ─────────────────────────────────────────────────────────────
 
@@ -299,17 +313,17 @@ FinanceRuleProposal previewFinanceRule(
 ) {
   final pattern = p.pattern, category = p.category;
   if (pattern == null || category == null) return p;
-  final pat = _fold(pattern), cat = _fold(category);
+  final pat = _fold(pattern), cat = _fold(category.trim());
   String? conflict, same;
   for (final r in rules) {
     // The engine feeds the note to merchant and description alike.
     if (!r.enabled ||
         r.field == FinanceRuleField.amount ||
         r.field == FinanceRuleField.account ||
-        _fold(r.value) != pat) {
+        _fold(r.value.trim()) != pat) {
       continue;
     }
-    if (_fold(r.targetCategory ?? '') == cat) {
+    if (_fold((r.targetCategory ?? '').trim()) == cat) {
       same ??= r.id;
     } else {
       conflict ??= r.id;
@@ -320,7 +334,7 @@ FinanceRuleProposal previewFinanceRule(
   for (final row in rows) {
     if (!_fold(row.note).contains(pat)) continue;
     matching++;
-    final c = _fold(row.category);
+    final c = _fold(row.category.trim());
     if (c == cat) {
       there++;
     } else if (c.isNotEmpty && c != 'general') {
@@ -433,7 +447,7 @@ List<FieldProblem> financeRuleProblems(FinanceRuleProposal p) {
     }
   }
   final cat = p.category;
-  if (cat != null && (_fold(cat).isEmpty || cat.length > 60)) {
+  if (cat != null && (cat.trim().isEmpty || cat.length > 60)) {
     out.add(const FieldProblem('category', 'invalid'));
   }
   if (!p.previewCurrent) {

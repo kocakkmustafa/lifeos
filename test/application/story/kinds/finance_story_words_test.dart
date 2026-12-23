@@ -110,6 +110,21 @@ void main() {
       );
       expect(one('paid 50 pesos', profile: 'USD').money, isNull);
       expect(one('paid 50 widgets', profile: 'USD').money, isNull);
+      // A word of time or frequency makes the number a count.
+      expect(one('kira 2 ay önce ödedim', lang: 'tr').money, isNull);
+      expect(one('paid 2 a month').money, isNull);
+      expect(one('2 per week').money, isNull);
+      expect(one('2 aylık abonelik', lang: 'tr').money, isNull);
+      expect(one('2 por semana', lang: 'es').money, isNull);
+      expect(
+        findMoney(
+          'kira her ayın 5’inde',
+          offset: 0,
+          language: 'tr',
+          profileCurrency: 'TRY',
+        ),
+        isEmpty,
+      );
       expect(one('50  TL', lang: 'tr').money, const Money(5000, 'TRY'));
       expect(one('TL 50', lang: 'tr').money, const Money(5000, 'TRY'));
       expect(one('₩15.000 lunch').money, isNull);
