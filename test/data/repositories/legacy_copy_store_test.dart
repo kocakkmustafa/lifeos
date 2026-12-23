@@ -367,6 +367,37 @@ void main() {
     expect((await holds()).length, 3);
   });
 
+  test('a copy that fails at start returns null and throws nothing', () async {
+    final r = await startLegacyCopyRuntime(
+      db,
+      enabled: true,
+      sources: [
+        SettingsCopySource(
+          LegacySettingsArea.preferences,
+          'preferences',
+          () async => throw StateError('disk'),
+          (_) async => 1,
+        ),
+      ],
+    );
+    expect(r, isNull);
+    expect(await holds(), isEmpty);
+  });
+
+  test('the start screen starts the copy in the background after the '
+      'write gate', () {
+    final src = File(
+      'lib/features/system/recovery/boot_screen.dart',
+    ).readAsStringSync();
+    final gate = src.indexOf('unawaited(startWriteGateRuntime(db));');
+    final copy = src.indexOf(
+      'unawaited(Future<void>(() => startLegacyCopyRuntime(db)));',
+    );
+    expect(gate, greaterThan(0));
+    expect(copy, greaterThan(gate));
+    expect('startLegacyCopyRuntime('.allMatches(src).length, 1);
+  });
+
   test('drift rows: owner from owner_ref, from the parent row', () async {
     await db.customStatement(
       'INSERT INTO routines (id, owner_ref, module_type, name, frequency, '
