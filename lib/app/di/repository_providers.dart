@@ -1,3 +1,4 @@
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_today_providers.dart';
 import 'package:lifeos/data/repositories/hive_today_focus_store.dart';
 import 'package:lifeos/domain/today/priority/today_focus.dart';
@@ -106,11 +107,15 @@ final crossModuleWriteRepositoryProvider = Provider<CrossModuleWriteRepository>(
 final crossModuleReadRepositoryProvider = Provider<CrossModuleReadRepository>((
   ref,
 ) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return CrossModuleReadRepositoryImpl(db);
 });
 
 final healthReadRepositoryProvider = Provider<HealthReadRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return HealthReadRepositoryImpl(db);
 });
@@ -123,16 +128,22 @@ final financeReadRepositoryProvider = Provider<FinanceReadRepository>((ref) {
 final educationReadRepositoryProvider = Provider<EducationReadRepository>((
   ref,
 ) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return EducationReadRepositoryImpl(db);
 });
 
 final lifeReadRepositoryProvider = Provider<LifeReadRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return LifeReadRepositoryImpl(db);
 });
 
 final alignmentRepositoryProvider = Provider<AlignmentRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return AlignmentRepositoryImpl(db);
 });

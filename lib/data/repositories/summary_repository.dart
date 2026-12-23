@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart' as domain;
 import 'package:lifeos/domain/summary/entities/monthly_summary.dart' as domain;
@@ -14,21 +16,33 @@ class SummaryRepository {
   // ── Weekly Summaries ───────────────────────────────────────────────────
 
   Future<void> upsertWeeklySummary(domain.WeeklySummary summary) async {
-    await _db.into(_db.weeklySummaries).insertOnConflictUpdate(
+    final now = DateTime.now();
+    await _db.into(_db.weeklySummaries).insert(
           db.WeeklySummariesCompanion.insert(
-            id: summary.id,
+            id: const Uuid().v4(),
             weekStartDate: summary.weekStartDate,
             weekEndDate: summary.weekEndDate,
             aggregatedMetricsJson: summary.metricsJson,
             sourceVersionHash: Value(summary.sourceVersionHash),
             createdAt: summary.createdAt,
-            updatedAt: DateTime.now(),
+            updatedAt: now,
+          ),
+          // One row per owner and period; the row keeps its id.
+          onConflict: DoUpdate(
+            (_) => db.WeeklySummariesCompanion(
+              weekEndDate: Value(summary.weekEndDate),
+              aggregatedMetricsJson: Value(summary.metricsJson),
+              sourceVersionHash: Value(summary.sourceVersionHash),
+              createdAt: Value(summary.createdAt),
+              updatedAt: Value(now),
+            ),
+            target: [_db.weeklySummaries.ownerRef, _db.weeklySummaries.weekStartDate],
           ),
         );
   }
 
   Future<domain.WeeklySummary?> getWeeklySummary(String weekStartDate) async {
-    final query = _db.select(_db.weeklySummaries)
+    final query = _db.selectOwn(_db.weeklySummaries)
       ..where((t) => t.weekStartDate.equals(weekStartDate))
       ..where((t) => t.deletedAt.isNull());
     final row = await query.getSingleOrNull();
@@ -40,7 +54,7 @@ class SummaryRepository {
       String month) async {
     // A week belongs to a month if its start date is inside the month.
     // 'month' format is 'YYYY-MM'.
-    final query = _db.select(_db.weeklySummaries)
+    final query = _db.selectOwn(_db.weeklySummaries)
       ..where((t) => t.weekStartDate.like('$month-%'))
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
@@ -54,20 +68,31 @@ class SummaryRepository {
   // ── Monthly Summaries ──────────────────────────────────────────────────
 
   Future<void> upsertMonthlySummary(domain.MonthlySummary summary) async {
-    await _db.into(_db.monthlySummaries).insertOnConflictUpdate(
+    final now = DateTime.now();
+    await _db.into(_db.monthlySummaries).insert(
           db.MonthlySummariesCompanion.insert(
-            id: summary.id,
+            id: const Uuid().v4(),
             month: summary.month,
             aggregatedMetricsJson: summary.metricsJson,
             sourceWeekHash: Value(summary.sourceWeekHash),
             createdAt: summary.createdAt,
-            updatedAt: DateTime.now(),
+            updatedAt: now,
+          ),
+          // One row per owner and period; the row keeps its id.
+          onConflict: DoUpdate(
+            (_) => db.MonthlySummariesCompanion(
+              aggregatedMetricsJson: Value(summary.metricsJson),
+              sourceWeekHash: Value(summary.sourceWeekHash),
+              createdAt: Value(summary.createdAt),
+              updatedAt: Value(now),
+            ),
+            target: [_db.monthlySummaries.ownerRef, _db.monthlySummaries.month],
           ),
         );
   }
 
   Future<domain.MonthlySummary?> getMonthlySummary(String month) async {
-    final query = _db.select(_db.monthlySummaries)
+    final query = _db.selectOwn(_db.monthlySummaries)
       ..where((t) => t.month.equals(month))
       ..where((t) => t.deletedAt.isNull());
     final row = await query.getSingleOrNull();

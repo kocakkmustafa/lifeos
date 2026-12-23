@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -145,7 +146,7 @@ class DriftImportDedupSource implements ImportDedupSource {
     double? amount,
   ) async {
     final dayStr = _iso(day);
-    final query = _db.select(_db.assetMaintenanceRecords)
+    final query = _db.selectOwn(_db.assetMaintenanceRecords)
       ..where((t) => t.deletedAt.isNull())
       ..where((t) => t.assetId.equals(assetId))
       ..where((t) => t.date.equals(dayStr))
@@ -166,7 +167,7 @@ class DriftImportDedupSource implements ImportDedupSource {
   Future<bool> routineLogExists(String routineId, DateTime day) async {
     final dayStr = _iso(day);
     final row =
-        await (_db.select(_db.routineLogs)
+        await (_db.selectOwn(_db.routineLogs)
               ..where((t) => t.deletedAt.isNull())
               ..where((t) => t.routineId.equals(routineId))
               ..where((t) => t.date.equals(dayStr))

@@ -183,7 +183,7 @@ void main() {
       databases: const {},
       appVersion: '9.9.9',
       boxOpener: (name) async =>
-          name == 'lifeos_daily' ? _MapBox({'k': value}) : null,
+          name == 'lifeos_daily' ? _MapBox({'guest::k': value}) : null,
     );
     final zip = _unzip(await svc.buildZip());
     final json = zip['boxes/lifeos_daily.json']!;
