@@ -149,9 +149,11 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
   ) async {
     final rows = await _db
         .customSelect(
-          'SELECT journal_id, status FROM write_journals '
-          'WHERE record_id = ?1 AND owner_ref = ?2 AND kind = ?3 '
-          'AND undo_of IS NULL ORDER BY rowid',
+          'SELECT j.journal_id, j.status, EXISTS (SELECT 1 FROM '
+          'write_journals u WHERE u.undo_of = j.journal_id) AS undone '
+          'FROM write_journals j '
+          'WHERE j.record_id = ?1 AND j.owner_ref = ?2 AND j.kind = ?3 '
+          'AND j.undo_of IS NULL ORDER BY j.rowid',
           variables: [
             Variable.withString(FinanceImportRuns.runId(ownerRef, batchId)),
             Variable.withString(ownerRef),
@@ -162,7 +164,7 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
         .get();
     String? last;
     for (final r in rows) {
-      if (r.read<String>('status') == 'applied') {
+      if (r.read<String>('status') == 'applied' && r.read<int>('undone') == 0) {
         last = r.read<String>('journal_id');
       }
     }
