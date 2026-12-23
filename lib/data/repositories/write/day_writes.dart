@@ -1,0 +1,193 @@
+/// L2-044 — the remaining Drift writes of a day (day closure, AI entries)
+/// behind the gate of the main database (contract `requests/L2-038.md`
+/// sections 0, 4 and 5). One record per call, the owner taken once by the
+/// caller ([OwnerAtWrite]); without a gate the change runs as before.
+///
+/// Kinds: the day summary row ([Kinds044.dailyEntry]), the day's alignment
+/// ([Kinds044.dailyAlignment]), the closed day's status
+/// ([Kinds044.dailyStatus]; the table has no owner column: one row per
+/// date on the device, the journal row carries the closing owner); the
+/// health row of a day reuses L2-042's kind, a money movement L2-043's.
+library;
+
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/write_families/families_042.dart';
+import 'package:lifeos/data/write_families/families_043.dart';
+import 'package:lifeos/data/write_families/families_044.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+
+class DayWrites {
+  DayWrites(this._db);
+  final AppDatabase _db;
+
+  static const _uuid = Uuid();
+
+  /// Writes the health row of [date] of [owner]: [build] gets the saved row
+  /// (or null) inside the write and returns the row to store (a throw there
+  /// rolls all of it back).
+  Future<void> upsertHealthDay(
+    OwnerAtWrite owner,
+    String date,
+    HealthDailyLogsCompanion Function(HealthDailyLogData? saved) build,
+  ) async {
+    await ownedGateWrite<void>(
+      _db,
+      kind: Kinds042.healthDay,
+      op: WriteOp.update,
+      recordId: Kinds042.healthDayId(owner.scope, date),
+      owner: owner,
+      body: () async {
+        final saved = await (selectOf(
+          _db,
+          owner,
+          _db.healthDailyLogs,
+        )..where((t) => t.date.equals(date))).getSingleOrNull();
+        final row = build(saved).copyWith(ownerRef: Value(owner.rowOwner));
+        await _db.into(_db.healthDailyLogs).insertOnConflictUpdate(row);
+      },
+    );
+  }
+
+  /// Adds one money movement of [ownerRef] (its id is minted here).
+  Future<String> insertFinanceTx(
+    String ownerRef,
+    FinanceTransactionsCompanion Function(String id) build,
+  ) async {
+    final id = _uuid.v4();
+    await financeGateWrite<void>(
+      kind: FinanceKinds.transaction,
+      op: WriteOp.create,
+      recordId: id,
+      ownerRef: ownerRef,
+      body: () async {
+        await _db
+            .into(_db.financeTransactions)
+            .insert(
+              build(id).copyWith(id: Value(id), ownerRef: Value(ownerRef)),
+            );
+      },
+    );
+    return id;
+  }
+
+  /// Sets the alignment of [date] of [owner] (one row per owner and day:
+  /// a second value replaces the first, its id and creation time stay).
+  Future<void> upsertAlignment(
+    OwnerAtWrite owner,
+    String date,
+    double score,
+    DateTime now,
+  ) async {
+    await ownedGateWrite<void>(
+      _db,
+      kind: Kinds044.dailyAlignment,
+      op: WriteOp.update,
+      recordId: Kinds044.dailyAlignmentId(owner.scope, date),
+      owner: owner,
+      body: () async {
+        final saved = await (selectOf(
+          _db,
+          owner,
+          _db.dailyAlignmentLogs,
+        )..where((t) => t.date.equals(date))).getSingleOrNull();
+        await _db
+            .into(_db.dailyAlignmentLogs)
+            .insertOnConflictUpdate(
+              DailyAlignmentLogsCompanion.insert(
+                ownerRef: Value(saved?.ownerRef ?? owner.rowOwner),
+                id: saved?.id ?? _uuid.v4(),
+                date: date,
+                alignmentScore: score,
+                createdAt: saved?.createdAt ?? now,
+                updatedAt: now,
+              ),
+            );
+      },
+    );
+  }
+
+  /// Writes the day summary row of [date] of [owner] when there is none;
+  /// an existing row stays as it is. True when a row was written.
+  Future<bool> ensureDailyEntry(
+    OwnerAtWrite owner,
+    String date,
+    DateTime now, {
+    bool health = false,
+    bool finance = false,
+    bool education = false,
+    bool life = false,
+  }) async {
+    var wrote = false;
+    await ownedGateWrite<void>(
+      _db,
+      kind: Kinds044.dailyEntry,
+      op: WriteOp.create,
+      recordId: Kinds044.dailyEntryId(owner.scope, date),
+      owner: owner,
+      body: () async {
+        final saved = await (selectOf(
+          _db,
+          owner,
+          _db.dailyEntries,
+        )..where((t) => t.date.equals(date))).getSingleOrNull();
+        if (saved != null) return;
+        await _db
+            .into(_db.dailyEntries)
+            .insert(
+              DailyEntriesCompanion.insert(
+                ownerRef: Value(owner.rowOwner),
+                id: _uuid.v4(),
+                date: date,
+                hasHealthEntry: health,
+                hasFinanceEntry: finance,
+                hasEducationEntry: education,
+                hasLifeEntry: life,
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+        wrote = true;
+      },
+    );
+    return wrote;
+  }
+
+  /// Marks [date] closed with [aligned] (one row per date on the device,
+  /// written by [owner]'s closure).
+  Future<void> closeDay(
+    OwnerAtWrite owner,
+    String date,
+    bool aligned,
+    DateTime now,
+  ) async {
+    await ownedGateWrite<void>(
+      _db,
+      kind: Kinds044.dailyStatus,
+      op: WriteOp.update,
+      recordId: Kinds044.dailyStatusId(date),
+      owner: owner,
+      body: () async {
+        final saved = await (_db.select(
+          _db.dailyStatus,
+        )..where((t) => t.date.equals(date))).getSingleOrNull();
+        await _db
+            .into(_db.dailyStatus)
+            .insertOnConflictUpdate(
+              DailyStatusCompanion.insert(
+                id: saved?.id ?? now.millisecondsSinceEpoch.toString(),
+                date: date,
+                dayAligned: Value(aligned),
+                closed: const Value(true),
+                createdAt: saved?.createdAt ?? now,
+                updatedAt: now,
+              ),
+            );
+      },
+    );
+  }
+}

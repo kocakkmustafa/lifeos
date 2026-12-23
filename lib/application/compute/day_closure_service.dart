@@ -1,6 +1,7 @@
-import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/owned_rows.dart';
+import 'package:lifeos/data/repositories/write/day_writes.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/routine_compute_service.dart';
 
@@ -16,9 +17,9 @@ class DayClosureService {
     final dateStr = _formatDate(date);
 
     final allRoutines = await _db.selectOwn(_db.routines).get();
-    final dayLogs = await (_db.selectOwn(_db.routineLogs)
-          ..where((l) => l.date.equals(dateStr)))
-        .get();
+    final dayLogs = await (_db.selectOwn(
+      _db.routineLogs,
+    )..where((l) => l.date.equals(dateStr))).get();
 
     int criticalTotal = 0;
     int criticalCompleted = 0;
@@ -45,8 +46,9 @@ class DayClosureService {
       }
     }
 
-    final alignmentScore =
-        scheduledTotal > 0 ? (completedTotal / scheduledTotal * 100) : 100.0;
+    final alignmentScore = scheduledTotal > 0
+        ? (completedTotal / scheduledTotal * 100)
+        : 100.0;
 
     final dayAligned = _compute.isDayAligned(
       alignmentScore: alignmentScore,
@@ -54,43 +56,20 @@ class DayClosureService {
       criticalCompleted: criticalCompleted,
     );
 
-    await _db.into(_db.dailyStatus).insertOnConflictUpdate(
-          DailyStatusCompanion.insert(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            date: dateStr,
-            dayAligned: Value(dayAligned),
-            closed: const Value(true),
-            createdAt: DateTime.now(),
-            updatedAt: DateTime.now(),
-          ),
-        );
-
-    final existing = await (_db.selectOwn(_db.dailyEntries)
-          ..where((e) => e.date.equals(dateStr)))
-        .getSingleOrNull();
-
-    if (existing == null) {
-      await _db.into(_db.dailyEntries).insert(
-            DailyEntriesCompanion.insert(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              date: dateStr,
-              hasHealthEntry: false,
-              hasFinanceEntry: false,
-              hasEducationEntry: false,
-              hasLifeEntry: false,
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            ),
-          );
-    }
+    // L2-044: the owner is taken once; both rows go through the gate.
+    final owner = OwnerAtWrite.now();
+    final now = DateTime.now();
+    final writes = DayWrites(_db);
+    await writes.closeDay(owner, dateStr, dayAligned, now);
+    await writes.ensureDailyEntry(owner, dateStr, now);
   }
 
   Future<List<String>> getMissedRoutineIds(DateTime yesterday) async {
     final dateStr = _formatDate(yesterday);
     final allRoutines = await _db.selectOwn(_db.routines).get();
-    final dayLogs = await (_db.selectOwn(_db.routineLogs)
-          ..where((l) => l.date.equals(dateStr)))
-        .get();
+    final dayLogs = await (_db.selectOwn(
+      _db.routineLogs,
+    )..where((l) => l.date.equals(dateStr))).get();
 
     final missed = <String>[];
 
@@ -102,8 +81,9 @@ class DayClosureService {
       );
       if (!scheduled) continue;
 
-      final logsOfRoutine =
-          dayLogs.where((l) => l.routineId == routine.id).toList();
+      final logsOfRoutine = dayLogs
+          .where((l) => l.routineId == routine.id)
+          .toList();
       final completed = logsOfRoutine.any((l) => l.completed);
       // Bilinçli atlanan gün (L2.2) "missed" DEĞİLDİR — kullanıcı beyan etti.
       final skipped = logsOfRoutine.any((l) => l.skipped);
@@ -116,25 +96,10 @@ class DayClosureService {
   }
 
   Future<void> ensureTodayEntry() async {
-    final dateStr = _formatDate(DateTime.now());
-    final existing = await (_db.selectOwn(_db.dailyEntries)
-          ..where((e) => e.date.equals(dateStr)))
-        .getSingleOrNull();
-
-    if (existing == null) {
-      await _db.into(_db.dailyEntries).insert(
-            DailyEntriesCompanion.insert(
-              id: DateTime.now().millisecondsSinceEpoch.toString(),
-              date: dateStr,
-              hasHealthEntry: false,
-              hasFinanceEntry: false,
-              hasEducationEntry: false,
-              hasLifeEntry: false,
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            ),
-          );
-    }
+    final now = DateTime.now();
+    await DayWrites(
+      _db,
+    ).ensureDailyEntry(OwnerAtWrite.now(), _formatDate(now), now);
   }
 
   String _formatDate(DateTime d) =>
