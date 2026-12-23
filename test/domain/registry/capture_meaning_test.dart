@@ -99,4 +99,4 @@ void main() {
   }
 }
 
-const _counts = {'said': 42, 'asked': 2, 'wrong': 8, 'unseen': 3};
+const _counts = {'said': 43, 'asked': 1, 'wrong': 8, 'unseen': 3};
