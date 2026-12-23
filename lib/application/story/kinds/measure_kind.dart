@@ -212,8 +212,7 @@ class MeasureTotal implements KindTotal {
 }
 
 class MeasureKind implements StoryKind {
-  MeasureKind({MeasureEntryPort? port, this.release = KindRelease.off})
-    : _port = port;
+  MeasureKind({this._port, this.release = KindRelease.off});
 
   static const kindId = 'measure';
   final MeasureEntryPort? _port;
@@ -402,32 +401,75 @@ class MeasureKind implements StoryKind {
     final input = ctx.input;
     final part = partIndex >= 0 ? ctx.parts[partIndex] : null;
     final value = v.toDouble();
-    final place = part != null && part.start >= 0
-        ? numberSpan(part.text, part.start, value, otherwise: type.conversion)
+    final placed = part != null && part.start >= 0;
+    // The value counts only when the part's words hold it as written or in
+    // the unit the kind converts from; otherwise it is asked.
+    final written = _writtenAs(type, value);
+    final SourceConversion? how = !placed || !value.isFinite || value <= 0
+        ? null
+        : readsAsWritten(part.text, value)
+        ? SourceConversion.asWritten
+        : written != null && readsAsWritten(part.text, written)
+        ? type.conversion
         : null;
+    final place = how == null
+        ? null
+        : numberSpan(
+            part!.text,
+            part.start,
+            how == SourceConversion.asWritten ? value : written!,
+          );
     final date = row['date'];
     final day = date is String && parseStoryDay(date) != null ? date : null;
     return MeasureProposal(
       partIndex: partIndex,
       span: part?.span ?? const SourceSpan(0, 0),
       type: type,
-      value: SourcedField(
-        key: 'value',
-        spec: QuantitySpec([type.unit]),
-        value: Quantity(value, type.unit),
-        span: place?.$1,
-        conversion: place?.$2 ?? type.conversion,
-        checkFields: const {SourceField.amount, SourceField.type},
-      ),
-      day: SourcedField(
-        key: 'day',
-        spec: const DaySpec(),
-        value: day ?? storyDay(input.writtenAt),
-        conversion: SourceConversion.dayWords,
-        checkFields: const {SourceField.day},
-      ),
+      value: how == null || !_inRange(type, value)
+          ? _askedValue(type)
+          : SourcedField(
+              key: 'value',
+              spec: QuantitySpec([type.unit]),
+              value: Quantity(value, type.unit),
+              span: place?.$1,
+              conversion: how,
+              checkFields: const {SourceField.amount, SourceField.type},
+            ),
+      day: day != null
+          ? SourcedField(
+              key: 'day',
+              spec: const DaySpec(),
+              value: day,
+              conversion: SourceConversion.dayWords,
+              checkFields: const {SourceField.day},
+            )
+          : placed
+          ? storyDayField(
+              (date: null, ask: false, named: false),
+              writtenAt: input.writtenAt,
+              text: input.text,
+              near: part.start,
+            )
+          : const SourcedField(
+              key: 'day',
+              spec: DaySpec(),
+              checkFields: {SourceField.day},
+            ),
       writtenAt: input.writtenAt,
+      raw: day == null && placed ? part.text : '',
+      dayPhrase: day == null && placed
+          ? ctx.dayOf(part.text, sleep: type == MeasureType.sleep).phrase
+          : null,
       storyText: input.text,
     );
   }
 }
+
+/// The number as the person would write it when the kept unit differs
+/// (2000 ml written as 2 litres, 7 h as 420 minutes, 90 min as 1.5 hours).
+double? _writtenAs(MeasureType type, double value) => switch (type) {
+  MeasureType.water => value / 1000,
+  MeasureType.sleep => value * 60,
+  MeasureType.workout => value / 60,
+  _ => null,
+};

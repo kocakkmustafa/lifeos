@@ -29,12 +29,10 @@ String storyJournalId(String key) => 'j-$key';
 class StoryCommit {
   StoryCommit({
     required this.kinds,
-    required String Function() activeOwner,
-    required Future<bool> Function(String journalId) isUndone,
+    required this._activeOwner,
+    required this._isUndone,
     JournaledWriter? Function()? gate,
-  }) : _gate = gate ?? (() => JournaledWriters.current),
-       _activeOwner = activeOwner,
-       _isUndone = isUndone;
+  }) : _gate = gate ?? (() => JournaledWriters.current);
 
   /// Reads the journal: an undo row exists for this journal id. A repeated
   /// key whose row was undone is answered as undone, never as saved.

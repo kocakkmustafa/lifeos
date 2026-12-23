@@ -55,6 +55,14 @@ class FakeExpensePort implements ExpenseMovementPort {
   final AppDatabase db;
   final settled = <String>[];
 
+  /// Derived day rows (the strip row a screen total reads): written only by
+  /// [settle], so a cut between `applied` and `settle` leaves them stale
+  /// until the next settle repairs them.
+  final derived = <String, int>{};
+
+  /// Cut the next settle once (between the journaled write and settle).
+  bool cutNextSettle = false;
+
   @override
   Future<WriteResult> writeMovement(
     KindWriteContext c, {
@@ -98,8 +106,20 @@ class FakeExpensePort implements ExpenseMovementPort {
   @override
   Future<void> settle(String ownerRef, String day) async {
     if (activeOwnerRef() != ownerRef) throw StateError('scope');
+    if (cutNextSettle) {
+      cutNextSettle = false;
+      throw StateError('cut before settle');
+    }
+    final sum = await FinancePlanningRepository(
+      db,
+    ).expenseTotalsBetween(day, day);
+    derived['$ownerRef $day'] =
+        (sum.values.fold<double>(0, (s, v) => s + v) * 100).round();
     settled.add('$ownerRef $day');
   }
+
+  /// The derived row of a day as a screen reads it (0 when none).
+  int derivedDay(String ownerRef, String day) => derived['$ownerRef $day'] ?? 0;
 
   /// The finance screens' own sums (hub month, weekly card day range), in
   /// minor units of the profile currency the store keeps.

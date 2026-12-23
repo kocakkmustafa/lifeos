@@ -88,17 +88,33 @@ final _number = RegExp(r'\d+(?:[.,\s]\d{3})*(?:[.,]\d+)?');
   SourceConversion otherwise = SourceConversion.wordsToNumber,
 }) {
   final matches = _number.allMatches(segment).toList();
-  if (matches.isEmpty) return null;
+  if (matches.isEmpty) {
+    // Spelled numbers: the whole segment is the source, never a wrong digit.
+    return segment.trim().isEmpty
+        ? null
+        : (SourceSpan(offset, offset + segment.length), otherwise);
+  }
   for (final m in matches) {
-    if (_reads(m.group(0)!).any((n) => (n - value).abs() < 1e-9)) {
+    final r = _reads(m.group(0)!).toSet();
+    if (r.isNotEmpty && r.every((n) => (n - value).abs() < 1e-9)) {
       return (
         SourceSpan(offset + m.start, offset + m.end),
         SourceConversion.asWritten,
       );
     }
   }
-  final m = matches.first;
-  return (SourceSpan(offset + m.start, offset + m.end), otherwise);
+  // No number reads as [value]: the whole segment, not the first number.
+  return (SourceSpan(offset, offset + segment.length), otherwise);
+}
+
+/// True when a number written in [segment] reads exactly as [value] (every
+/// reading of an ambiguous separator must agree).
+bool readsAsWritten(String segment, double value) {
+  for (final m in _number.allMatches(segment)) {
+    final r = _reads(m.group(0)!).toSet();
+    if (r.isNotEmpty && r.every((n) => (n - value).abs() < 1e-9)) return true;
+  }
+  return false;
 }
 
 /// Every way [s] can be read: decimal comma or point, or grouped thousands.
@@ -114,7 +130,9 @@ Iterable<double> _reads(String s) sync* {
 
 /// The gate's answer in story terms.
 KindWriteResult storyResultOf(WriteResult r, String recordId) {
-  if (r.duplicate) {
+  // Only an applied row is a duplicate: a rolled-back or failed key wrote
+  // nothing.
+  if (r.duplicate && r.status == WriteStatus.applied) {
     return KindWriteResult(
       StoryWriteStatus.duplicate,
       journalId: r.journalId,

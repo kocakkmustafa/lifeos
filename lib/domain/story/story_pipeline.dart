@@ -200,6 +200,9 @@ List<StripItem> proposeStory(
     for (final (ri, row) in modelRows.indexed) {
       for (final (ki, kind) in kinds.indexed) {
         final pi = _partOfRow(row, kind, ctx);
+        // A number the model took only from a question, negation or unread
+        // plan part: the row is not a record of this kind.
+        if (pi == _notReadable) continue;
         final p = kind.fromModel(row, pi, ctx);
         if (p == null) continue;
         found.add(_Found(p, kind, ki, row: ri));
@@ -218,7 +221,8 @@ List<StripItem> proposeStory(
     final String itemId;
     if (first.row != null && p.partIndex < 0) {
       itemId = '${input.inputId}:-1:${first.row}';
-    } else if (p.partIndex >= 0 && ctx.parts[p.partIndex].start < 0) {
+    } else if (p.partIndex >= 0 &&
+        (ctx.parts[p.partIndex].start < 0 || p.span.start == p.span.end)) {
       final k = unplaced.update(p.partIndex, (v) => v + 1, ifAbsent: () => 0);
       itemId = '${input.inputId}:${p.partIndex}:u$k';
     } else {
@@ -338,22 +342,33 @@ class _Found {
 
 /// A model row belongs to the first part the kind may read whose words hold
 /// one of its numbers; else -1 (its fields then have no span).
-int _partOfRow(Map<String, Object?> row, StoryKind kind, StoryContext ctx) {
-  final numbers = <String>{
-    for (final v in row.values)
-      if (v is num && v.isFinite)
-        v == v.roundToDouble() ? '${v.round()}' : '$v',
+/// [_partOfRow]: a number of the row stands only in parts the kind may not
+/// read.
+const _notReadable = -2;
+
+/// The numbers of a model row: top-level values and the values of its
+/// nested `data` map (health rows keep them there).
+Set<String> _rowNumbers(Map<String, Object?> row) {
+  String text(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
+  final data = row['data'];
+  return {
+    for (final v in [...row.values, if (data is Map) ...data.values])
+      if (v is num && v.isFinite) text(v),
   };
+}
+
+int _partOfRow(Map<String, Object?> row, StoryKind kind, StoryContext ctx) {
+  final numbers = _rowNumbers(row);
+  bool has(String text) => numbers.any(
+    (n) => RegExp('(?<![0-9])${RegExp.escape(n)}(?![0-9])').hasMatch(text),
+  );
+  var elsewhere = false;
   for (final part in ctx.parts) {
-    if (!kindReads(kind, part.route)) continue;
-    final digits = part.text;
-    for (final n in numbers) {
-      if (RegExp('(?<![0-9])${RegExp.escape(n)}(?![0-9])').hasMatch(digits)) {
-        return part.index;
-      }
-    }
+    if (!has(part.text)) continue;
+    if (kindReads(kind, part.route)) return part.index;
+    elsewhere = true;
   }
-  return -1;
+  return elsewhere ? _notReadable : -1;
 }
 
 /// Days per proposal: one `resolveCaptureDays` over the segments of the
@@ -441,7 +456,13 @@ List<List<_Found>> _groups(List<_Found> found) {
   final groups = <List<_Found>>[];
   for (final f in sorted) {
     final g = groups.isEmpty ? null : groups.last;
-    if (g != null && g.any((o) => _overlap(o.proposal, f.proposal))) {
+    // Two model rows are two records, never alternatives of one item.
+    if (g != null &&
+        g.any(
+          (o) =>
+              (o.row == null || f.row == null || o.row == f.row) &&
+              _overlap(o.proposal, f.proposal),
+        )) {
       g.add(f);
     } else {
       groups.add([f]);

@@ -134,7 +134,7 @@ void main() {
     test(
       'a cut at ${step.name} leaves all or nothing; a retry writes once',
       () async {
-        final t0 = await totals(ownerA);
+        expect(spendDay(await totals(ownerA)), 0);
         final item = proposeStory(
           story('dün 250 TL harcadım'),
           kinds.all,
@@ -180,14 +180,37 @@ void main() {
         }
         cut = null;
         final after = await totals(ownerA);
-        expect(
-          [0, 25000].contains(spendDay(after)),
-          isTrue,
-          reason: 'never half: $after',
+        final undone = (await journal()).any(
+          (r) => r.undoOf == retry.journalId && r.status == 'applied',
         );
+        // Exact: the journal says whether the undo landed; the total follows.
+        expect(spendDay(after), undone ? 0 : 25000, reason: '$after');
       },
     );
   }
+
+  test('a cut between applied and settle: the write and the undo stand, '
+      'the stale derived row is repaired by the next settle', () async {
+    final item = proposeStory(
+      story('dün 250 TL harcadım'),
+      kinds.all,
+      now: now,
+    ).single;
+    port.cutNextSettle = true;
+    final saved = await commit().choose(item, ownerRefNow: ownerA, now: now);
+    expect(saved.state, StripItemState.saved);
+    expect(spendDay(await totals(ownerA)), 25000);
+    expect(port.derivedDay(ownerA, yesterday), 0, reason: 'stale until settle');
+    await port.settle(ownerA, yesterday);
+    expect(port.derivedDay(ownerA, yesterday), 25000);
+    port.cutNextSettle = true;
+    final u = await commit().undo(saved, ownerRefNow: ownerA);
+    expect(u.state, StripItemState.undone);
+    expect(spendDay(await totals(ownerA)), 0);
+    expect(port.derivedDay(ownerA, yesterday), 25000, reason: 'stale');
+    await port.settle(ownerA, yesterday);
+    expect(port.derivedDay(ownerA, yesterday), 0);
+  });
 
   test(
     'another owner taps undo or choose: nothing changes for either',
