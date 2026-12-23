@@ -794,8 +794,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
   /// Persist daily health sync data to Hive.
   Future<void> syncToHive(DailyHealthSync data) async {
-    // LIFE-248: kapsam yakalanmadıysa yazılmaz; yoksa o anki (yeni) hesaba
-    // yazılırdı.
+    // LIFE-248: kapsam yakalanmadıysa yazılmaz.
     final accountScope = data.accountScope;
     if (accountScope == null) return;
     try {

@@ -17,9 +17,17 @@ abstract final class AppMetaExport {
     'entitlementAdoptedBy',
   };
 
+  /// Values of a person that older layouts keep at the top level.
+  static const _personal = <String>{
+    'userProfile',
+    'isPremium',
+    'subscriptionTier',
+    'subscriptionProductId',
+  };
+
   static bool _isPersonal(String key) =>
       PersonalMetaBox.personalKeys.contains(key) ||
-      key == 'userProfile' ||
+      _personal.contains(key) ||
       key.startsWith('premium');
 
   static Map<String, dynamic> of(Map<dynamic, dynamic> meta, String scope) {

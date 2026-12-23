@@ -2,7 +2,6 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
-import 'package:lifeos/core/storage/personal_boxes.dart';
 
 /// Personal records without a screen today. They keep their owner, so the
 /// export and the account deletion treat them like all others.
@@ -13,7 +12,7 @@ abstract final class OwnedArchiveStores {
     captureEventsBox,
     healthBaselinesBox,
     vehiclesBox,
-    PersonalBoxes.legacyDaily,
+    legacyDailyBox,
     eventsBox,
     snapshotsBox,
   };
@@ -34,6 +33,7 @@ abstract final class OwnedArchiveStores {
   static const String captureEventsBox = 'l3_capture_events';
   static const String healthBaselinesBox = 'health_baselines_rolling';
   static const String vehiclesBox = 'vehicles_data';
+  static const String legacyDailyBox = 'lifeos_daily';
   static const String eventsBox = 'lifeos_events';
   static const String snapshotsBox = 'lifeos_snapshots';
 
@@ -73,8 +73,8 @@ abstract final class OwnedArchiveStores {
     combine: _ownFirst,
   );
   static final legacyDaily = OwnedBox<Map>(
-    PersonalBoxes.legacyDaily,
-    openEncrypted: () => PersonalBoxes.open(PersonalBoxes.legacyDaily),
+    legacyDailyBox,
+    openEncrypted: () => EncryptedBoxOpener.open<Map>(legacyDailyBox),
     claimUnit: 'legacyDaily',
     combine: _ownFirst,
   );
