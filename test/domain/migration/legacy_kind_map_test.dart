@@ -41,7 +41,8 @@ final _boxCalls = RegExp(
 /// unresolved argument fails the test until it is resolved or named here.
 const Map<String, String> _dynamicBoxes = {
   'app/di/legacy_copy_runtime.dart:name':
-      'L2-045 copy: loop over the boxes the map names; only reads open ones',
+      'L2-045 copy: loop over the boxes the map names; isBoxOpen then box, '
+      'reads open ones only',
   'core/security/encrypted_box_opener.dart:name':
       'generic opener; its callers name the box',
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'':
@@ -198,6 +199,8 @@ const Map<String, String> _passThrough = {
       'erasure loop over keys already present; names no key',
   'core/privacy/consent_store.dart:key':
       'loop over recordsKey, unreadableKey, syncedKey of the same file',
+  'app/di/legacy_copy_runtime.dart:k':
+      'L2-045 copy reads each preference key getKeys() lists; names no key',
 };
 
 /// How often each dynamic argument ([_dynamicBoxes], [_dynamicKeys],
@@ -208,7 +211,8 @@ const Map<String, int> _unresolvedCounts = {
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'': 3,
   'core/security/encrypted_box_opener.dart:stagingName': 1,
   'core/transfer/transfer_restore_service.dart:name': 1,
-  'app/di/legacy_copy_runtime.dart:name': 1,
+  'app/di/legacy_copy_runtime.dart:name': 2,
+  'app/di/legacy_copy_runtime.dart:k': 1,
   'core/storage/hive_service.dart:String': 5,
   'core/storage/hive_service.dart:name': 6,
   'core/storage/hive_service.dart:entry.value': 1,
@@ -493,6 +497,8 @@ const Map<String, String> _secureSettingsFiles = {
   'core/storage/capture_erase_intents.dart': 'capture_erase_v1::<scope>::<id>',
   'core/transfer/transfer_restore_service.dart': 'names the box, writes no key',
   'core/export/full_export_service.dart': 'names the box, writes no key',
+  'data/repositories/legacy_copy_sources.dart':
+      'L2-045 copy: names the box to pick the settings area, writes no key',
 };
 
 /// Key families written with `box.put` straight into `secure_settings`.
