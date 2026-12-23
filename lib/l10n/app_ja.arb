@@ -6916,5 +6916,6 @@
   "stripFixDone": "完了",
   "chatUndone": "元に戻しました：{n}件の記録を取り消しました。",
   "chatSendNoteAgain": "もう一度送る",
-  "chatPendingMaybeSaved": "このメモは保存済みかもしれません（保存中にアプリが閉じました）：「{text}」。確認してから、もう一度送るか削除してください。"
+  "chatPendingMaybeSaved": "このメモは保存済みかもしれません（保存中にアプリが閉じました）：「{text}」。確認してから、もう一度送るか削除してください。",
+  "stripKeepSeparately": "別々に残す"
 }

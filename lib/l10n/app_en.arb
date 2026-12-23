@@ -8585,5 +8585,7 @@
   "chatSendNoteAgain": "Send again",
   "@chatSendNoteAgain": {"description": "Chat: button that processes a pending note again as a new card; nothing is saved before the person approves the card."},
   "chatPendingMaybeSaved": "This note may already be saved (the app closed while saving it): \"{text}\". Check it, then send it again or delete it.",
-  "@chatPendingMaybeSaved": {"description": "Chat: a pending note whose saving had started when the app closed; it may already be saved and is not saved again by itself.", "placeholders": {"text": {"type": "String"}}}
+  "@chatPendingMaybeSaved": {"description": "Chat: a pending note whose saving had started when the app closed; it may already be saved and is not saved again by itself.", "placeholders": {"text": {"type": "String"}}},
+  "stripKeepSeparately": "Keep separately",
+  "@stripKeepSeparately": {"description": "Confirm strip: on an item merged from two messages, takes the other message's reading out as its own item so both can be kept; nothing is saved."}
 }

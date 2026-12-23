@@ -16770,4 +16770,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Questa nota potrebbe essere già salvata (l\'app si è chiusa durante il salvataggio): «$text». Controllala, poi inviala di nuovo o eliminala.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Tieni separati';
 }

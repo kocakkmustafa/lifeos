@@ -16539,4 +16539,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"$text\". Kontrol et, sonra yeniden gönder ya da sil.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Ayrı tut';
 }

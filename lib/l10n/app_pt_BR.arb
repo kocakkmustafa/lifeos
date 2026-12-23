@@ -6916,5 +6916,6 @@
   "stripFixDone": "Pronto",
   "chatUndone": "{n, plural, =1{Desfeito: 1 registro foi removido.} other{Desfeito: {n} registros foram removidos.}}",
   "chatSendNoteAgain": "Enviar de novo",
-  "chatPendingMaybeSaved": "Esta nota pode já estar salva (o app fechou enquanto salvava): \"{text}\". Confira e depois envie de novo ou apague."
+  "chatPendingMaybeSaved": "Esta nota pode já estar salva (o app fechou enquanto salvava): \"{text}\". Confira e depois envie de novo ou apague.",
+  "stripKeepSeparately": "Manter separado"
 }

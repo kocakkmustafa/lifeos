@@ -16595,4 +16595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'This note may already be saved (the app closed while saving it): \"$text\". Check it, then send it again or delete it.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Keep separately';
 }

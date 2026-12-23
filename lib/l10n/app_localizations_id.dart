@@ -16662,4 +16662,7 @@ class AppLocalizationsId extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Catatan ini mungkin sudah tersimpan (aplikasi tertutup saat menyimpannya): \"$text\". Periksa dulu, lalu kirim lagi atau hapus.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Simpan terpisah';
 }

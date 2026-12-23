@@ -16725,6 +16725,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Esta nota pode já estar salva (o app fechou enquanto salvava): \"$text\". Confira e depois envie de novo ou apague.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Manter separado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33448,4 +33451,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String chatPendingMaybeSaved(String text) {
     return 'Esta nota pode já estar salva (o app fechou enquanto salvava): \"$text\". Confira e depois envie de novo ou apague.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Manter separado';
 }

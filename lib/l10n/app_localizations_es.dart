@@ -16749,6 +16749,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «$text». Revísala y luego envíala de nuevo o bórrala.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Mantener por separado';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33496,4 +33499,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String chatPendingMaybeSaved(String text) {
     return 'Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «$text». Revísala y luego envíala de nuevo o bórrala.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Mantener por separado';
 }

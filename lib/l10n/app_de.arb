@@ -6916,5 +6916,6 @@
   "stripFixDone": "Fertig",
   "chatUndone": "{n, plural, =1{Rückgängig: 1 Eintrag wurde entfernt.} other{Rückgängig: {n} Einträge wurden entfernt.}}",
   "chatSendNoteAgain": "Erneut senden",
-  "chatPendingMaybeSaved": "Diese Notiz ist vielleicht schon gespeichert (die App wurde beim Speichern geschlossen): „{text}“. Prüfe sie, dann sende sie erneut oder lösche sie."
+  "chatPendingMaybeSaved": "Diese Notiz ist vielleicht schon gespeichert (die App wurde beim Speichern geschlossen): „{text}“. Prüfe sie, dann sende sie erneut oder lösche sie.",
+  "stripKeepSeparately": "Getrennt behalten"
 }

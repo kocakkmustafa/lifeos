@@ -15939,6 +15939,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
   }
+
+  @override
+  String get stripKeepSeparately => '分开保留';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31876,4 +31879,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String chatPendingMaybeSaved(String text) {
     return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
   }
+
+  @override
+  String get stripKeepSeparately => '分开保留';
 }

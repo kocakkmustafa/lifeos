@@ -16748,4 +16748,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Ta notatka może być już zapisana (aplikacja zamknęła się podczas zapisu): „$text”. Sprawdź ją, a potem wyślij ponownie lub usuń.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Zachowaj osobno';
 }

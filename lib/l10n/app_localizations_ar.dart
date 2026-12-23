@@ -16622,4 +16622,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'ربما حُفظت هذه الملاحظة بالفعل (أُغلق التطبيق أثناء حفظها): \"$text\". تحقّق منها، ثم أرسلها مرة أخرى أو احذفها.';
   }
+
+  @override
+  String get stripKeepSeparately => 'الاحتفاظ بشكل منفصل';
 }

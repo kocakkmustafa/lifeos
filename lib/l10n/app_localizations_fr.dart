@@ -16809,4 +16809,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Cette note est peut-être déjà enregistrée (l\'app s\'est fermée pendant l\'enregistrement) : « $text ». Vérifie-la, puis renvoie-la ou supprime-la.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Garder séparément';
 }

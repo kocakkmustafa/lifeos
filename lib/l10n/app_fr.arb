@@ -6916,5 +6916,6 @@
   "stripFixDone": "OK",
   "chatUndone": "{n, plural, =1{Annulé : 1 entrée a été retirée.} other{Annulé : {n} entrées ont été retirées.}}",
   "chatSendNoteAgain": "Renvoyer",
-  "chatPendingMaybeSaved": "Cette note est peut-être déjà enregistrée (l'app s'est fermée pendant l'enregistrement) : « {text} ». Vérifie-la, puis renvoie-la ou supprime-la."
+  "chatPendingMaybeSaved": "Cette note est peut-être déjà enregistrée (l'app s'est fermée pendant l'enregistrement) : « {text} ». Vérifie-la, puis renvoie-la ou supprime-la.",
+  "stripKeepSeparately": "Garder séparément"
 }

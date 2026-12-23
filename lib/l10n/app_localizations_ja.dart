@@ -16117,4 +16117,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'このメモは保存済みかもしれません（保存中にアプリが閉じました）：「$text」。確認してから、もう一度送るか削除してください。';
   }
+
+  @override
+  String get stripKeepSeparately => '別々に残す';
 }

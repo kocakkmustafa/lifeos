@@ -16638,4 +16638,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'यह नोट शायद पहले ही सहेजा जा चुका है (सहेजते समय ऐप बंद हो गया): \"$text\"। जाँच लें, फिर दोबारा भेजें या हटाएँ।';
   }
+
+  @override
+  String get stripKeepSeparately => 'अलग रखें';
 }

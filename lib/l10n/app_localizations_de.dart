@@ -16752,4 +16752,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String chatPendingMaybeSaved(String text) {
     return 'Diese Notiz ist vielleicht schon gespeichert (die App wurde beim Speichern geschlossen): „$text“. Prüfe sie, dann sende sie erneut oder lösche sie.';
   }
+
+  @override
+  String get stripKeepSeparately => 'Getrennt behalten';
 }

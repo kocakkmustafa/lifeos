@@ -29120,6 +29120,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This note may already be saved (the app closed while saving it): \"{text}\". Check it, then send it again or delete it.'**
   String chatPendingMaybeSaved(String text);
+
+  /// Confirm strip: on an item merged from two messages, takes the other message's reading out as its own item so both can be kept; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep separately'**
+  String get stripKeepSeparately;
 }
 
 class _AppLocalizationsDelegate

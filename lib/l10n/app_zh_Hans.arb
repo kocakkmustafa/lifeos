@@ -6916,5 +6916,6 @@
   "stripFixDone": "完成",
   "chatUndone": "已撤销：撤回了 {n} 条记录。",
   "chatSendNoteAgain": "再次发送",
-  "chatPendingMaybeSaved": "这条笔记可能已经保存（保存时应用关闭了）：“{text}”。请先检查，然后再次发送或删除。"
+  "chatPendingMaybeSaved": "这条笔记可能已经保存（保存时应用关闭了）：“{text}”。请先检查，然后再次发送或删除。",
+  "stripKeepSeparately": "分开保留"
 }
