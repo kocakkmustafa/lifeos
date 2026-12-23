@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/today/entities/today_card_type.dart';
 import 'package:lifeos/domain/today/entities/today_integrity_report.dart';
@@ -22,7 +23,7 @@ class ConfigIntegrityService {
     final routineIds = <String>{};
 
     try {
-      final routines = await _db.select(_db.routines).get();
+      final routines = await _db.selectOwn(_db.routines).get();
       routineIds.addAll(routines.map((r) => r.id));
     } catch (_) {}
 

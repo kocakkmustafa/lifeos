@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart' as domain;
 import 'package:lifeos/domain/summary/entities/monthly_summary.dart' as domain;
@@ -28,7 +29,7 @@ class SummaryRepository {
   }
 
   Future<domain.WeeklySummary?> getWeeklySummary(String weekStartDate) async {
-    final query = _db.select(_db.weeklySummaries)
+    final query = _db.selectOwn(_db.weeklySummaries)
       ..where((t) => t.weekStartDate.equals(weekStartDate))
       ..where((t) => t.deletedAt.isNull());
     final row = await query.getSingleOrNull();
@@ -40,7 +41,7 @@ class SummaryRepository {
       String month) async {
     // A week belongs to a month if its start date is inside the month.
     // 'month' format is 'YYYY-MM'.
-    final query = _db.select(_db.weeklySummaries)
+    final query = _db.selectOwn(_db.weeklySummaries)
       ..where((t) => t.weekStartDate.like('$month-%'))
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
@@ -67,7 +68,7 @@ class SummaryRepository {
   }
 
   Future<domain.MonthlySummary?> getMonthlySummary(String month) async {
-    final query = _db.select(_db.monthlySummaries)
+    final query = _db.selectOwn(_db.monthlySummaries)
       ..where((t) => t.month.equals(month))
       ..where((t) => t.deletedAt.isNull());
     final row = await query.getSingleOrNull();

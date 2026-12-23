@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/routines/domain/routine_frequency_label.dart';
@@ -65,7 +67,7 @@ class RoutineRepository {
   /// preserving its user edits. Explicit library copies may still be created.
   Future<bool> ensureFromTemplate(PresetTemplate t) async {
     final created = await _db.transaction(() async {
-      final active = await (_db.select(
+      final active = await (_db.selectOwn(
         _db.routines,
       )..where((r) => r.deletedAt.isNull())).get();
       for (final row in active) {
@@ -170,7 +172,7 @@ class RoutineRepository {
 
   /// Active (non-deleted) routines, optionally filtered by module.
   Future<List<Routine>> listActive({String? moduleType}) async {
-    final query = _db.select(_db.routines)
+    final query = _db.selectOwn(_db.routines)
       ..where((r) => r.deletedAt.isNull())
       ..orderBy([(r) => OrderingTerm.desc(r.createdAt)]);
     if (moduleType != null) {
@@ -191,7 +193,7 @@ class RoutineRepository {
     final dateStr =
         '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
     final rows =
-        await (_db.select(_db.routineLogs)..where(
+        await (_db.selectOwn(_db.routineLogs)..where(
               (l) =>
                   l.date.equals(dateStr) &
                   l.completed.equals(true) &
@@ -285,7 +287,7 @@ class RoutineRepository {
   /// Fetch a single routine by id (or null if soft-deleted / missing).
   Future<Routine?> byId(String id) async {
     final row =
-        await (_db.select(_db.routines)
+        await (_db.selectOwn(_db.routines)
               ..where((r) => r.id.equals(id) & r.deletedAt.isNull())
               ..limit(1))
             .getSingleOrNull();
@@ -303,7 +305,7 @@ class RoutineRepository {
     final since = DateTime.now().subtract(Duration(days: days));
     final sinceStr =
         '${since.year}-${since.month.toString().padLeft(2, '0')}-${since.day.toString().padLeft(2, '0')}';
-    final query = _db.select(_db.routineLogs)
+    final query = _db.selectOwn(_db.routineLogs)
       ..where(
         (l) =>
             l.routineId.equals(routineId) &
@@ -334,7 +336,7 @@ class RoutineRepository {
     Map<String, dynamic>? metadata,
   }) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(
+    await (_db.updateOwn(
       _db.routines,
     )..where((r) => r.id.equals(routineId))).write(
       RoutinesCompanion(
@@ -367,7 +369,7 @@ class RoutineRepository {
   /// Returns an empty map if missing/malformed so callers can index safely.
   Future<Map<String, dynamic>> metadataFor(String routineId) async {
     final row =
-        await (_db.select(_db.routines)
+        await (_db.selectOwn(_db.routines)
               ..where((r) => r.id.equals(routineId))
               ..limit(1))
             .getSingleOrNull();
@@ -383,7 +385,7 @@ class RoutineRepository {
   /// hide it via the `deletedAt IS NULL` filter.
   Future<void> softDelete(String routineId) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.routines)..where((r) => r.id.equals(routineId)))
+    await (_db.updateOwn(_db.routines)..where((r) => r.id.equals(routineId)))
         .write(RoutinesCompanion(deletedAt: Value(now), updatedAt: Value(now)));
 
     onMutated?.call();
@@ -421,6 +423,8 @@ class RoutineRepository {
 }
 
 final routineRepositoryProvider = Provider<RoutineRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return RoutineRepository(db);
 });

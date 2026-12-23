@@ -1,7 +1,13 @@
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 
 @DataClassName('RoutineData')
 class Routines extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
   TextColumn get moduleType => text()();
   TextColumn get name => text()();
@@ -113,6 +119,11 @@ class ProgramDays extends Table {
 
 @DataClassName('ProgramEnrollmentData')
 class ProgramEnrollments extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
   TextColumn get programId => text().references(Programs, #id)();
   /// ISO date 'YYYY-MM-DD' when the user enrolled — drives currentDay calc.
@@ -133,8 +144,13 @@ class ProgramEnrollments extends Table {
 
 @DataClassName('DailyEntryData')
 class DailyEntries extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
-  TextColumn get date => text().unique()();
+  TextColumn get date => text()();
   BoolColumn get hasHealthEntry => boolean()();
   BoolColumn get hasEducationEntry => boolean()();
   BoolColumn get hasFinanceEntry => boolean()();
@@ -146,6 +162,11 @@ class DailyEntries extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
 }
 
 @DataClassName('LegacyWeeklySummaryData')

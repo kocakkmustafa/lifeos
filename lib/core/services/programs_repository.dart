@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -262,7 +264,7 @@ class ProgramsRepository {
 
   Future<List<ProgramEnrollment>> activeEnrollments() async {
     final rows =
-        await (_db.select(_db.programEnrollments)
+        await (_db.selectOwn(_db.programEnrollments)
               ..where((e) => e.deletedAt.isNull() & e.status.equals('active'))
               ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
             .get();
@@ -271,7 +273,7 @@ class ProgramsRepository {
 
   Future<String> enroll(String programId) => _db.transaction(() async {
     final active =
-        await (_db.select(_db.programEnrollments)
+        await (_db.selectOwn(_db.programEnrollments)
               ..where(
                 (e) =>
                     e.programId.equals(programId) &
@@ -305,7 +307,7 @@ class ProgramsRepository {
   /// Automatic enrollment retries continue to use [enroll].
   Future<String> restart(String programId) => _db.transaction(() async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.programEnrollments)..where(
+    await (_db.updateOwn(_db.programEnrollments)..where(
           (e) =>
               e.programId.equals(programId) &
               e.deletedAt.isNull() &
@@ -322,7 +324,7 @@ class ProgramsRepository {
 
   Future<void> markDayCompleted(String enrollmentId, int dayNumber) async {
     final row =
-        await (_db.select(_db.programEnrollments)
+        await (_db.selectOwn(_db.programEnrollments)
               ..where((e) => e.id.equals(enrollmentId))
               ..limit(1))
             .getSingleOrNull();
@@ -330,7 +332,7 @@ class ProgramsRepository {
     final existing = _decodeIntList(row.completedDaysJson).toSet();
     existing.add(dayNumber);
     final now = DateTime.now().toUtc();
-    await (_db.update(
+    await (_db.updateOwn(
       _db.programEnrollments,
     )..where((e) => e.id.equals(enrollmentId))).write(
       ProgramEnrollmentsCompanion(
@@ -342,7 +344,7 @@ class ProgramsRepository {
 
   Future<void> abandonEnrollment(String enrollmentId) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(
+    await (_db.updateOwn(
       _db.programEnrollments,
     )..where((e) => e.id.equals(enrollmentId))).write(
       ProgramEnrollmentsCompanion(
@@ -360,7 +362,7 @@ class ProgramsRepository {
     final now = _now().toUtc();
     final nowStr = now.toIso8601String();
     final row =
-        await (_db.select(_db.programEnrollments)
+        await (_db.selectOwn(_db.programEnrollments)
               ..where((e) => e.id.equals(enrollmentId))
               ..limit(1))
             .getSingleOrNull();
@@ -371,7 +373,7 @@ class ProgramsRepository {
     // reading back via a parallel timestamp comparison on resume.
     // Simpler: just write status; resume uses today as the pause-end
     // marker and shifts startDate by the days between updatedAt and now.
-    await (_db.update(
+    await (_db.updateOwn(
       _db.programEnrollments,
     )..where((e) => e.id.equals(enrollmentId))).write(
       ProgramEnrollmentsCompanion(
@@ -389,7 +391,7 @@ class ProgramsRepository {
   /// day the user paused on. Status flips back to 'active'.
   Future<void> resumeEnrollment(String enrollmentId) async {
     final row =
-        await (_db.select(_db.programEnrollments)
+        await (_db.selectOwn(_db.programEnrollments)
               ..where((e) => e.id.equals(enrollmentId))
               ..limit(1))
             .getSingleOrNull();
@@ -416,7 +418,7 @@ class ProgramsRepository {
     final newStartStr =
         '${shifted.year}-${shifted.month.toString().padLeft(2, '0')}-${shifted.day.toString().padLeft(2, '0')}';
 
-    await (_db.update(
+    await (_db.updateOwn(
       _db.programEnrollments,
     )..where((e) => e.id.equals(enrollmentId))).write(
       ProgramEnrollmentsCompanion(
@@ -466,7 +468,7 @@ class ProgramsRepository {
   /// screen so paused programs still show up under "Aktif".
   Future<List<ProgramEnrollment>> allEnrollments() async {
     final rows =
-        await (_db.select(_db.programEnrollments)
+        await (_db.selectOwn(_db.programEnrollments)
               ..where((e) => e.deletedAt.isNull())
               ..orderBy([(e) => OrderingTerm.desc(e.createdAt)]))
             .get();
@@ -802,6 +804,8 @@ List<(int, String, String)> _habitFormation66Days() {
 }
 
 final programsRepositoryProvider = Provider<ProgramsRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return ProgramsRepository(db);
 });

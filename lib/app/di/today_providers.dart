@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
@@ -24,6 +25,8 @@ final todayConfigRepositoryProvider = Provider<TodayConfigRepository>((ref) {
 });
 
 final todayBuilderServiceProvider = Provider<TodayBuilderServiceV2>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   final onboardingRepo = ref.watch(onboardingRepositoryProvider);
   final routineCompute = ref.watch(routineComputeProvider);

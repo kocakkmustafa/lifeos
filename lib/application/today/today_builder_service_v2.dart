@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/onboarding_repository.dart';
 import 'package:lifeos/domain/onboarding/onboarding_state.dart';
@@ -73,11 +74,11 @@ class TodayBuilderServiceV2 {
     final routines = <String, RoutineData>{};
     final routineLogs = <String, List<RoutineLogData>>{};
     try {
-      final allRoutines = await _db.select(_db.routines).get();
+      final allRoutines = await _db.selectOwn(_db.routines).get();
       for (final r in allRoutines) {
         routines[r.id] = r;
       }
-      final allLogs = await _db.select(_db.routineLogs).get();
+      final allLogs = await _db.selectOwn(_db.routineLogs).get();
       for (final l in allLogs) {
         routineLogs.putIfAbsent(l.routineId, () => []).add(l);
       }

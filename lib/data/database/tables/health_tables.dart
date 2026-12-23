@@ -1,3 +1,4 @@
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/tables/core_tables.dart';
 
@@ -108,8 +109,13 @@ class SupplementLists extends Table {
 
 @DataClassName('HealthDailyLogData')
 class HealthDailyLogs extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
-  TextColumn get date => text().unique()(); // YYYY-MM-DD
+  TextColumn get date => text()(); // YYYY-MM-DD
   IntColumn get caloriesConsumed => integer()();
   IntColumn get protein => integer()();
   IntColumn get carbs => integer()();
@@ -126,4 +132,9 @@ class HealthDailyLogs extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
 }

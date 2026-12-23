@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/domain/alignment/entities/alignment_reason.dart';
 import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
 import 'package:lifeos/domain/alignment/services/alignment_calculator.dart';
@@ -15,11 +16,11 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
 
   @override
   Future<AlignmentDayInput> fetchDaySnapshot(String dateKey) async {
-    final allRoutines = await (_db.select(_db.routines)
+    final allRoutines = await (_db.selectOwn(_db.routines)
           ..where((t) => t.deletedAt.isNull()))
         .get();
 
-    final logsQuery = _db.select(_db.routineLogs)
+    final logsQuery = _db.selectOwn(_db.routineLogs)
       ..where((t) => t.date.equals(dateKey))
       ..where((t) => t.deletedAt.isNull());
     final logs = await logsQuery.get();
@@ -80,7 +81,7 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
     final now = DateTime.now().toUtc();
 
     String? existingId;
-    final existing = await (_db.select(_db.alignmentDays)
+    final existing = await (_db.selectOwn(_db.alignmentDays)
           ..where((t) => t.date.equals(dateKey)))
         .getSingleOrNull();
     existingId = existing?.id;

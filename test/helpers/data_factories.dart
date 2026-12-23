@@ -17,6 +17,7 @@ HealthDailyLogData testHealthDailyLog({
 }) {
   final now = DateTime.now();
   return HealthDailyLogData(
+    ownerRef: 'guest',
     id: id ?? 'id-$date',
     date: date,
     waterMl: waterMl,
@@ -69,6 +70,7 @@ DailyEntryData testDailyEntry({
 }) {
   final now = DateTime.now();
   return DailyEntryData(
+    ownerRef: 'guest',
     id: id ?? 'entry-$date',
     date: date,
     hasHealthEntry: hasHealthEntry,
@@ -95,6 +97,7 @@ AlignmentDay testAlignmentDay({
 }) {
   final now = DateTime.now();
   return AlignmentDay(
+    ownerRef: 'guest',
     id: id ?? 'align-$date',
     date: date,
     overallScore: overallScore,

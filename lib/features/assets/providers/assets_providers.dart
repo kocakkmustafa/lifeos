@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/asset_reminders.dart';
@@ -23,14 +25,14 @@ class AssetsRepository {
 
   // ── Assets ───────────────────────────────────────────────
   Future<List<PhysicalAssetData>> getAssets() {
-    return (_db.select(_db.physicalAssets)
+    return (_db.selectOwn(_db.physicalAssets)
           ..where((t) => t.deletedAt.isNull())
           ..orderBy([(t) => OrderingTerm(expression: t.name)]))
         .get();
   }
 
   Future<PhysicalAssetData?> getAsset(String id) {
-    return (_db.select(_db.physicalAssets)
+    return (_db.selectOwn(_db.physicalAssets)
           ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
         .getSingleOrNull();
   }
@@ -58,7 +60,7 @@ class AssetsRepository {
     // createdAt'i ezmemek için mevcut satırı önce çek.
     final existing = id == null
         ? null
-        : await (_db.select(_db.physicalAssets)
+        : await (_db.selectOwn(_db.physicalAssets)
               ..where((t) => t.id.equals(id)))
             .getSingleOrNull();
     await _db.into(_db.physicalAssets).insert(
@@ -89,18 +91,18 @@ class AssetsRepository {
   /// soft-delete eder (T15 silme-senkron zemini).
   Future<void> softDeleteAsset(String id) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.physicalAssets)..where((t) => t.id.equals(id)))
+    await (_db.updateOwn(_db.physicalAssets)..where((t) => t.id.equals(id)))
         .write(PhysicalAssetsCompanion(deletedAt: Value(now)));
-    await (_db.update(_db.assetMaintenanceRecords)
+    await (_db.updateOwn(_db.assetMaintenanceRecords)
           ..where((t) => t.assetId.equals(id)))
         .write(AssetMaintenanceRecordsCompanion(deletedAt: Value(now)));
-    await (_db.update(_db.assetReminders)
+    await (_db.updateOwn(_db.assetReminders)
           ..where((t) => t.assetId.equals(id)))
         .write(AssetRemindersCompanion(deletedAt: Value(now)));
   }
 
   Future<void> updateMileage(String id, double km) async {
-    await (_db.update(_db.physicalAssets)..where((t) => t.id.equals(id)))
+    await (_db.updateOwn(_db.physicalAssets)..where((t) => t.id.equals(id)))
         .write(PhysicalAssetsCompanion(
       mileageKm: Value(km),
       updatedAt: Value(DateTime.now().toUtc()),
@@ -109,7 +111,7 @@ class AssetsRepository {
 
   // ── Maintenance records ──────────────────────────────────
   Future<List<AssetMaintenanceRecordData>> getRecords(String assetId) {
-    return (_db.select(_db.assetMaintenanceRecords)
+    return (_db.selectOwn(_db.assetMaintenanceRecords)
           ..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull())
           ..orderBy([
             (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)
@@ -151,10 +153,10 @@ class AssetsRepository {
   /// Kaydı soft-delete eder; köprü temizliği için silinen satırın
   /// `financeTxId`'sini döndürür (null olabilir).
   Future<String?> softDeleteRecord(String id) async {
-    final existing = await (_db.select(_db.assetMaintenanceRecords)
+    final existing = await (_db.selectOwn(_db.assetMaintenanceRecords)
           ..where((t) => t.id.equals(id)))
         .getSingleOrNull();
-    await (_db.update(_db.assetMaintenanceRecords)
+    await (_db.updateOwn(_db.assetMaintenanceRecords)
           ..where((t) => t.id.equals(id)))
         .write(AssetMaintenanceRecordsCompanion(
             deletedAt: Value(DateTime.now().toUtc())));
@@ -162,7 +164,7 @@ class AssetsRepository {
   }
 
   Future<void> setRecordFinanceTx(String recordId, String? txId) async {
-    await (_db.update(_db.assetMaintenanceRecords)
+    await (_db.updateOwn(_db.assetMaintenanceRecords)
           ..where((t) => t.id.equals(recordId)))
         .write(AssetMaintenanceRecordsCompanion(
       financeTxId: Value(txId),
@@ -172,7 +174,7 @@ class AssetsRepository {
 
   // ── Reminders ────────────────────────────────────────────
   Future<List<AssetReminderData>> getReminders(String assetId) {
-    return (_db.select(_db.assetReminders)
+    return (_db.selectOwn(_db.assetReminders)
           ..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull()))
         .get();
   }
@@ -189,7 +191,7 @@ class AssetsRepository {
     final resolvedId = id ?? _uuid.v4();
     final existing = id == null
         ? null
-        : await (_db.select(_db.assetReminders)
+        : await (_db.selectOwn(_db.assetReminders)
               ..where((t) => t.id.equals(id)))
             .getSingleOrNull();
     await _db.into(_db.assetReminders).insert(
@@ -209,7 +211,7 @@ class AssetsRepository {
   }
 
   Future<void> softDeleteReminder(String id) async {
-    await (_db.update(_db.assetReminders)..where((t) => t.id.equals(id)))
+    await (_db.updateOwn(_db.assetReminders)..where((t) => t.id.equals(id)))
         .write(AssetRemindersCompanion(
             deletedAt: Value(DateTime.now().toUtc())));
   }
@@ -263,7 +265,7 @@ class AssetsRepository {
   }
 
   Future<List<AssetReminderData>> getAllActiveReminders() {
-    return (_db.select(_db.assetReminders)..where((t) => t.deletedAt.isNull()))
+    return (_db.selectOwn(_db.assetReminders)..where((t) => t.deletedAt.isNull()))
         .get();
   }
 
@@ -298,6 +300,8 @@ class AssetsRepository {
 }
 
 final assetsRepositoryProvider = Provider<AssetsRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   return AssetsRepository(ref.watch(appDatabaseProvider));
 });
 

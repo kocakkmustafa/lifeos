@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:drift/drift.dart';
@@ -124,7 +125,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     // Since date is unique but id is PK, we handle stable ID for the same date.
     String? existingId;
     if (companion.date.present) {
-      final existing = await (db.select(
+      final existing = await (db.selectOwn(
         db.healthDailyLogs,
       )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
       existingId = existing?.id;

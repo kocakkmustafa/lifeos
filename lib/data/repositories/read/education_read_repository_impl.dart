@@ -1,3 +1,4 @@
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/read/education_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';
@@ -21,7 +22,7 @@ class EducationReadRepositoryImpl implements EducationReadRepository {
 
   @override
   Future<List<Course>> getActiveCourses() async {
-    final data = await (_db.select(_db.courses)..where((t) => t.deletedAt.isNull())).get();
+    final data = await (_db.selectOwn(_db.courses)..where((t) => t.deletedAt.isNull())).get();
     return data.map<Course>(CourseMapper.fromData).toList();
   }
 
@@ -30,7 +31,7 @@ class EducationReadRepositoryImpl implements EducationReadRepository {
     required int limit,
     String? lastDate,
   }) async {
-    final query = _db.select(_db.studyDailyLogs)
+    final query = _db.selectOwn(_db.studyDailyLogs)
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
         (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),

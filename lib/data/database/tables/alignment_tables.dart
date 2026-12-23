@@ -1,9 +1,15 @@
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 
 @DataClassName('AlignmentDay')
 class AlignmentDays extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
-  TextColumn get date => text().unique()(); // YYYY-MM-DD local
+  TextColumn get date => text()(); // YYYY-MM-DD local
   IntColumn get overallScore => integer()(); // 0..100
   IntColumn get routineScore => integer()(); // 0..100
   IntColumn get selfScore => integer().nullable()(); // 0..100 nullable
@@ -17,4 +23,9 @@ class AlignmentDays extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
 }

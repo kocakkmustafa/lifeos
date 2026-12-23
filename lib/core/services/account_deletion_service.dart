@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
@@ -24,7 +25,6 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
-import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/finance/data/finance_owner_purge.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -391,7 +391,7 @@ class AccountDeletionService {
     return List.unmodifiable(receipts);
   }
 
-  /// Runs the real owner purge (finance rows, health logs, brain cells).
+  /// Runs the real owner purge (finance rows, own rows, brain cells).
   @visibleForTesting
   Future<int> purgeOwnerRecordsForTest(String ownerRef) =>
       _purgeFinanceOwner(ownerRef);
@@ -401,28 +401,16 @@ class AccountDeletionService {
     if (override != null) return override(ownerRef);
     final db = _container.read(appDatabaseProvider);
     final rows = await FinanceOwnerPurge(db).purge(ownerRef);
-    // LIFE-DEL-01: `health_daily_logs` (written by the chat's health_log) has
-    // no owner column and the schema may not change, so it cannot be purged
-    // per owner. The local database belongs to this device's single user, so
-    // account erasure empties the whole table.
-    final healthLogs = await purgeOwnerlessHealthLogs(db);
+    final own = await OwnedRows.deleteOf(
+      db,
+      ownerRef == FinanceOwnerRefs.guest
+          ? ScopeService.guestScope
+          : ownerRef.replaceFirst('acct:', ''),
+    );
     final cells = await _container
         .read(brainStoreProvider)
         .purgeOwner(ownerRef);
-    return rows + healthLogs + cells;
-  }
-
-  /// Deletes EVERY row of `health_daily_logs` and verifies it is empty.
-  /// Public for the erasure test; see [_purgeFinanceOwner] for why this table
-  /// is purged wholesale rather than per owner.
-  @visibleForTesting
-  static Future<int> purgeOwnerlessHealthLogs(AppDatabase db) async {
-    final deleted = await db.delete(db.healthDailyLogs).go();
-    final left = await db.select(db.healthDailyLogs).get();
-    if (left.isNotEmpty) {
-      throw const FinanceOwnerPurgeIncomplete('health_daily_logs');
-    }
-    return deleted;
+    return rows + own + cells;
   }
 
   Future<void> _cancelNotifications() async {
@@ -606,6 +594,7 @@ class AccountDeletionService {
         ...financeRollbackTables,
         'capture_candidates',
         'pending_capture_drafts',
+        ...OwnedRows.roots.keys,
       ]) {
         final rows = await db
             .customSelect(

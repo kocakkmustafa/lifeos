@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/read/life_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:lifeos/data/mappers/life/life_mappers.dart';
@@ -21,7 +22,7 @@ class LifeReadRepositoryImpl implements LifeReadRepository {
 
   @override
   Future<List<LongTermGoal>> getLongTermGoals() async {
-    final data = await (_db.select(_db.longTermGoals)..where((t) => t.deletedAt.isNull())).get();
+    final data = await (_db.selectOwn(_db.longTermGoals)..where((t) => t.deletedAt.isNull())).get();
     return data.map<LongTermGoal>(LongTermGoalMapper.fromData).toList();
   }
 
@@ -30,7 +31,7 @@ class LifeReadRepositoryImpl implements LifeReadRepository {
     required int limit,
     String? lastDate,
   }) async {
-    final query = _db.select(_db.dailyAlignmentLogs)
+    final query = _db.selectOwn(_db.dailyAlignmentLogs)
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
         (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),

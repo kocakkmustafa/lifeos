@@ -1,6 +1,7 @@
 // ignore_for_file: library_private_types_in_public_api
 import 'package:drift/drift.dart' hide Column;
 
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/today/entities/today_card_type.dart';
 import 'package:lifeos/domain/today/entities/card_completion_status.dart';
@@ -52,7 +53,7 @@ class CompletionEvaluators {
     String entityType,
     String dateKey,
   ) async {
-    final entry = await (_db.select(_db.dailyEntries)
+    final entry = await (_db.selectOwn(_db.dailyEntries)
           ..where((e) => e.date.equals(dateKey)))
         .getSingleOrNull();
 
@@ -81,7 +82,7 @@ class CompletionEvaluators {
     String dateKey,
     Map<String, dynamic> payload,
   ) async {
-    final entry = await (_db.select(_db.dailyEntries)
+    final entry = await (_db.selectOwn(_db.dailyEntries)
           ..where((e) => e.date.equals(dateKey)))
         .getSingleOrNull();
 
@@ -92,7 +93,7 @@ class CompletionEvaluators {
   }
 
   Future<_CompletionResult> _evaluateAlignment(String dateKey) async {
-    final entry = await (_db.select(_db.dailyAlignmentLogs)
+    final entry = await (_db.selectOwn(_db.dailyAlignmentLogs)
           ..where((e) => e.date.equals(dateKey)))
         .getSingleOrNull();
 
@@ -111,7 +112,7 @@ class CompletionEvaluators {
       return const _CompletionResult(CardCompletionStatus.error, 0.0);
     }
 
-    final log = await (_db.select(_db.routineLogs)
+    final log = await (_db.selectOwn(_db.routineLogs)
           ..where(
               (l) => l.routineId.equals(routineId) & l.date.equals(dateKey)))
         .getSingleOrNull();

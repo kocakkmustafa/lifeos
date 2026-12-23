@@ -1,3 +1,4 @@
+import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/tables/core_tables.dart';
 
@@ -25,6 +26,11 @@ class LifeProfiles extends Table {
 
 @DataClassName('LongTermGoalData')
 class LongTermGoals extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
   TextColumn get horizon => text()(); // 1Y / 3Y / 5Y / 10Y
   TextColumn get title => text().withDefault(const Constant(''))();
@@ -64,8 +70,13 @@ class GoalProgressLogs extends Table {
 
 @DataClassName('DailyAlignmentLogData')
 class DailyAlignmentLogs extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
-  TextColumn get date => text().unique()();
+  TextColumn get date => text()();
   RealColumn get alignmentScore => real()();
 
   DateTimeColumn get createdAt => dateTime()();
@@ -74,4 +85,9 @@ class DailyAlignmentLogs extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, date},
+  ];
 }

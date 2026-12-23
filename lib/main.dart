@@ -1,3 +1,5 @@
+import 'package:lifeos/app/di/account_rows_follow.dart';
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/localization/locale_preferences.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
 
@@ -431,11 +433,18 @@ Future<void> _rehydrateRoutineNotifications(ProviderContainer container) async {
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       final status = DatabaseBootManager.status;
       if (status == DbBootStatus.success) {
-        await notifSvc.rehydrateAll();
+        final rows = AccountRowsFollow(
+          container.read(appDatabaseProvider),
+          notifSvc,
+        );
+        await rows.run();
         // A/1: the finance-due reminder follows the current finance owner.
         // Deferred one turn so the account lifetime has already moved on.
         ScopeService.changes.addListener(
-          () => Future<void>(notifSvc.rearmFinanceDue),
+          () => Future<void>(() async {
+            await notifSvc.rearmFinanceDue();
+            await rows.run();
+          }).catchError(ErrorHandler.handle),
         );
         // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
         // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).
