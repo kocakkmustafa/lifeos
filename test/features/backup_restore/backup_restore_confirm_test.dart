@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/error/app_failure.dart';
+import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/features/backup_restore/backup_restore_screen.dart';
@@ -132,6 +133,15 @@ void main() {
 
     expect(fake.restores, 1);
     expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.text(
+          appFailureMessage(l10n, const StorageFailure(cause: _raw)).toString(),
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(find.text(l10n.backupRestoreCompleted), findsNothing);
     expect(find.textContaining(_raw), findsNothing);
   });
