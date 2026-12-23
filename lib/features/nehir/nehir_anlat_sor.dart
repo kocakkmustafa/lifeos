@@ -31,6 +31,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Girdi satırı: metin alanı + gönder + Alanlar.
@@ -55,7 +56,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     super.dispose();
   }
 
-  CaptureDayReader _gunOkuyucu(DateTime now, bool dayFirst) {
+  CaptureDayReader _gunOkuyucu(DateTime now, bool? dayFirst) {
     final dil = Localizations.localeOf(context);
     final d = DateFormat.MMMM(dil.toLanguageTag()).dateSymbols;
     return (raw, {sleep = false}) => captureDayOf(
@@ -64,6 +65,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
       dayFirst: dayFirst,
       sleep: sleep,
       languageCode: dil.languageCode,
+      countryCode: captureCountryOf(context),
       monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
     );
   }
@@ -72,7 +74,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy) return;
     final b = NehirB.of(context);
-    final dayFirst = Localizations.localeOf(context).languageCode != 'en';
+    final dayFirst = captureDayFirstOf(context);
     final now = DateTime.now();
     final adaylar = nehirGunleri(
       parseCaptureCandidates(
