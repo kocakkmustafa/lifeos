@@ -1015,16 +1015,13 @@ void main() {
 
     test('U2. a bare number does not take a number with a unit', () {
       final v = _check(
-        _c('tr', '30 dk yürüdüm, kahve 30', [
+        _c('tr', 'kahve 30, 30 dk yürüdüm', [
           _health({'cardio_minutes': 30}),
           _fin(30),
         ]),
       );
-      expect(
-        v.gapsOf(1).where((g) => g.field == SourceField.amount),
-        isEmpty,
-        reason: _show(v),
-      );
+      // Before: the bare 30 went to the walk, the price was asked.
+      expect(_show(v), '');
     });
 
     test('U3. Turkish endings on a name, not a longer name', () {
