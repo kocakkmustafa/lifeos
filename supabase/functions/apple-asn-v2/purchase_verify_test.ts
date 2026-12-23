@@ -124,11 +124,20 @@ function setup(opts: {
   infoOriginal?: string | "notfound" | "error" | "timeout" | "badjws";
   /** Signed renewal info beside the transaction. */
   renewal?: Record<string, unknown>;
+  /** Accounts that no longer exist; every other id lives. */
+  gone?: string[] | "unclear";
 } = {}) {
+  const asked: string[] = [];
   const store = opts.store ?? makeStore();
   let apiCalls = 0;
   let infoCalls = 0;
   const handler = createAppleVerifyHandler({
+    accountGone: (id, witness) => {
+      asked.push(`${id}:${witness}`);
+      return opts.gone === "unclear"
+        ? Promise.reject(new Error("account_lookup_failed"))
+        : Promise.resolve((opts.gone ?? []).includes(id));
+    },
     bundleId: BUNDLE,
     allowedEnvironments: ["Production"],
     getUser: () =>
@@ -178,6 +187,7 @@ function setup(opts: {
   });
   return {
     infoCalls: () => infoCalls,
+    asked,
     handler,
     store,
     calls: () => apiCalls,
@@ -459,6 +469,7 @@ Deno.test("webhook delay: entitlement is present before any webhook; an older we
 
   // A late webhook carrying OLDER information (EXPIRED signed before the verify).
   const webhook = createAppleHandler({
+    accountGone: () => Promise.reject(new Error("not this path")),
     bundleId: BUNDLE,
     allowedEnvironments: ["Production"],
     verifyJws: fakeVerify,
@@ -896,6 +907,7 @@ function lifetimeSetup(
   const store = makeStore();
   let statusCalls = 0;
   const handler = createAppleVerifyHandler({
+    accountGone: () => Promise.reject(new Error("not this path")),
     bundleId: BUNDLE,
     allowedEnvironments: ["Production"],
     getUser: () => Promise.resolve({ id: USER, isAnonymous: false }),
@@ -987,4 +999,165 @@ Deno.test("L2-181 verify: the device copy has its own check, the store's answer 
   const old = lifetimeSetup(lifetimeTx({ signedDate: 1 }), strict);
   assert((await verify(old.handler, body))[0] === 502);
   assert(old.store.writes === 0 && old.store.binds === 0);
+});
+
+// ─── L2-181: the account a purchase names was deleted ────────────────────────
+
+const GONE = "33333333-3333-4333-8333-333333333333";
+const NEXT = "44444444-4444-4444-8444-444444444444";
+const goneTx = (over: Record<string, unknown> = {}) =>
+  unlinkedTx({ appAccountToken: GONE, ...over });
+
+Deno.test("L2-181 deleted: a receipt of a deleted account is bound once, without its id", async () => {
+  const store = makeStore();
+  const s = setup({
+    store,
+    tx: goneTx({ appAccountToken: GONE.toUpperCase() }),
+    gone: [GONE],
+  });
+  const [status, body] = await verify(s.handler, bindBody(goneTx()));
+  assert(status === 200 && body.status === "active", `status ${status}`);
+  assert(store.rows.get(OTID)?.user_id === USER && store.binds === 1, "bound");
+  assert(s.asked.join() === `${GONE}:${USER}`, `asked ${s.asked}`);
+  assert(!JSON.stringify([...store.rows]).toLowerCase().includes(GONE));
+
+  const second = setup({
+    store,
+    tx: goneTx(),
+    gone: [GONE],
+    user: { id: NEXT, isAnonymous: false },
+  });
+  const [refused, why] = await verify(second.handler, bindBody(goneTx()));
+  assert(refused === 403 && why.error === "owner_conflict", `${why.error}`);
+  assert(store.rows.get(OTID)?.user_id === USER);
+});
+
+Deno.test("L2-181 deleted: a living account, or one being deleted, keeps its receipt", async () => {
+  // While a deletion runs the account still exists, its rows may be gone.
+  const s = setup({ tx: goneTx(), gone: [] });
+  const [status, body] = await verify(s.handler, bindBody(goneTx()));
+  assert(status === 403 && body.error === "account_token_mismatch");
+  assert(s.store.writes === 0 && s.store.binds === 0);
+});
+
+Deno.test("L2-181 deleted: no clear answer binds nothing", async () => {
+  const s = setup({ tx: goneTx(), gone: "unclear" });
+  const [status, body] = await verify(s.handler, bindBody(goneTx()));
+  assert(status === 500 && body.error === "account_lookup_failed");
+  assert(s.store.writes === 0 && s.store.binds === 0);
+});
+
+Deno.test("L2-181 deleted: without the buyer's proof the answer tells nothing about the account", async () => {
+  const full = bindBody(goneTx());
+  const family = goneTx({ inAppOwnershipType: "FAMILY_SHARED" });
+  const cases: Array<
+    [Record<string, unknown>, Record<string, unknown>, string]
+  > = [
+    // A bare number, no restore, or the signed copy of another purchase.
+    [goneTx(), { transactionId: full.transactionId }, "account_token_mismatch"],
+    [
+      goneTx(),
+      { transactionId: full.transactionId, bindUnlinked: true },
+      "account_token_mismatch",
+    ],
+    [goneTx(), { ...full, bindUnlinked: undefined }, "account_token_mismatch"],
+    [
+      goneTx(),
+      bindBody(goneTx({ originalTransactionId: "2999999999999" })),
+      "account_token_mismatch",
+    ],
+    // A family member's copy, whichever side says so.
+    [family, bindBody(family), "not_the_purchaser"],
+    [goneTx(), bindBody(family), "not_the_purchaser"],
+    [family, bindBody(goneTx()), "not_the_purchaser"],
+  ];
+  for (const [answer, body, error] of cases) {
+    // The same answer whether the account lives or not, and it is not asked.
+    for (const gone of [[GONE], []]) {
+      const s = setup({ tx: answer, gone });
+      const [status, out] = await verify(s.handler, body);
+      assert(status === 403 && out.error === error, `${out.error}`);
+      assert(s.asked.length === 0, "asked");
+      assert(s.store.writes === 0 && s.store.binds === 0);
+    }
+  }
+});
+
+Deno.test("L2-181 deleted: every account the receipt names has to be gone", async () => {
+  const renewal = (appAccountToken: string, over = {}) => ({
+    appAccountToken,
+    originalTransactionId: OTID,
+    environment: "Production",
+    ...over,
+  });
+  const cases = [
+    { shown: goneTx({ appAccountToken: OTHER }) },
+    { shown: goneTx({ appAccountToken: "not-a-uuid" }) },
+    { shown: goneTx(), renewal: renewal(OTHER) },
+    // Not trusted as an owner, but it still names a living account.
+    { shown: goneTx(), renewal: renewal(OTHER, { environment: "Sandbox" }) },
+  ];
+  for (const c of cases) {
+    const s = setup({ tx: goneTx(), renewal: c.renewal, gone: [GONE] });
+    const [status, body] = await verify(s.handler, bindBody(c.shown));
+    assert(status === 403 && body.error === "account_token_mismatch");
+    assert(s.store.writes === 0 && s.store.binds === 0);
+  }
+  // Two deleted accounts: neither id is kept.
+  const s = setup({
+    tx: goneTx(),
+    renewal: renewal(NEXT),
+    gone: [GONE, NEXT],
+  });
+  assert((await verify(s.handler, bindBody(goneTx())))[0] === 200);
+  const kept = JSON.stringify([...s.store.rows]);
+  assert(!kept.includes(GONE) && !kept.includes(NEXT));
+});
+
+Deno.test("L2-181 deleted: two new accounts at once, one gets it", async () => {
+  const lost = makeStore();
+  lost.bindOwner = () => Promise.resolve("owner_conflict");
+  const s = setup({ store: lost, tx: goneTx(), gone: [GONE] });
+  const [status, body] = await verify(s.handler, bindBody(goneTx()));
+  assert(status === 403 && body.error === "owner_conflict");
+});
+
+Deno.test("L2-181 refund: Apple's signed answer tells it after the account is gone", async () => {
+  const revocationDate = Date.parse("2026-12-12T00:00:00Z");
+  const s = lifetimeSetup(lifetimeTx({ revocationDate }));
+  assert(s.store.rows.size === 0, "nothing is stored any more");
+  const [, body] = await verify(s.handler, bindBody(lifetimeTx()));
+  assert(body.status === "revoked", `${body.status}`);
+  const sub = setup({ tx: goneTx({ revocationDate }), gone: [GONE] });
+  const [, again] = await verify(sub.handler, bindBody(goneTx()));
+  assert(again.status === "revoked", `${again.status}`);
+});
+
+Deno.test("L2-181 refund: a revoked purchase never binds a stored row that still grants", async () => {
+  const revocationDate = Date.parse("2026-12-12T00:00:00Z");
+  for (const race of [false, true]) {
+    // First a normal purchase, to have the row a notification leaves unowned.
+    const first = setup({ tx: goneTx(), gone: [GONE] });
+    assert((await verify(first.handler, bindBody(goneTx())))[0] === 200);
+    const newer: SubscriptionRow = {
+      ...first.store.rows.get(OTID)!,
+      user_id: null,
+      status: "active",
+      store_event_at: "2099-01-01T00:00:00Z",
+    };
+    const store = makeStore();
+    if (race) {
+      // The newer row lands between the read and the write; ours is dropped.
+      store.writeSubscription = () => {
+        store.rows.set(OTID, newer);
+        return Promise.resolve({ kind: "written" });
+      };
+    } else {
+      store.rows.set(OTID, newer);
+    }
+    const s = setup({ store, tx: goneTx({ revocationDate }), gone: [GONE] });
+    const [status, body] = await verify(s.handler, bindBody(goneTx()));
+    assert(status === 200 && body.status === "revoked", `${body.status}`);
+    assert(store.binds === 0 && !store.rows.get(OTID)!.user_id, `${race}`);
+  }
 });
