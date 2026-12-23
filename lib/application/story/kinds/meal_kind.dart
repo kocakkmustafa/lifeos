@@ -712,7 +712,12 @@ class MealKind implements StoryKind, KindDuplicates {
       );
     }
 
-    final meal = MealTime.ofName(data['meal']);
+    // The meal only when the part's words name that meal.
+    final said = MealTime.ofName(data['meal']);
+    final hit = said == null || !placed
+        ? null
+        : _mealWords.firstWhere((w) => w.$1 == said).$2.firstMatch(part.text);
+    final meal = hit == null ? null : said;
     final foods = data['foods'];
     final date = row['date'];
     final day = date is String && parseStoryDay(date) != null ? date : null;
@@ -725,6 +730,7 @@ class MealKind implements StoryKind, KindDuplicates {
               key: 'meal',
               spec: ChoiceSpec(MealTime.options),
               value: meal.option,
+              span: SourceSpan(part!.start + hit!.start, part.start + hit.end),
             ),
       foods: foods is String && foods.trim().isNotEmpty
           ? SourcedField(

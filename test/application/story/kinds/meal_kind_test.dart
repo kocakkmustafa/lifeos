@@ -300,7 +300,23 @@ void main() {
         'meal': 'dinner',
       }).single;
       expect((ok.proposal as MealProposal).kcalValue?.value, 600);
-      expect((ok.proposal as MealProposal).mealValue, MealTime.dinner);
+      expect(
+        (ok.proposal as MealProposal).mealValue,
+        isNull,
+        reason: 'a meal the words do not name is not the model\'s to give',
+      );
+      final named = model('akşam yemeğinde 600 kcal makarna yedim', {
+        'foods': 'makarna',
+        'calories': 600,
+        'meal': 'dinner',
+      }).single;
+      expect((named.proposal as MealProposal).mealValue, MealTime.dinner);
+      expect(
+        (named.proposal as MealProposal).meal.span?.of(
+          'akşam yemeğinde 600 kcal makarna yedim',
+        ),
+        'akşam yemeğinde',
+      );
       expect(ok.canChoose, isTrue);
       final guessed = model('bir tabak makarna yedim', {
         'foods': 'makarna',
