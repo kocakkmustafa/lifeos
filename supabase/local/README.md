@@ -23,7 +23,7 @@ Docker kapalıysa macOS'ta Docker Desktop'ı açar (en çok 3 dakika bekler). Co
 | `up` | kur + sıfırla + migration kanıtı |
 | `migrations` | yalnız migration kanıtı (salt okur) |
 | `test` | `supabase/tests/*.sql` sözleşmelerini yerel veritabanına koşar (`tool/rls_contract_check.sh`) |
-| `functions` | Edge Runtime'ı geçici açar, beş işlevi yerel kimlikle çağırır (`functions_probe.py`), sonra kapatır |
+| `functions` | Edge Runtime'ı geçici açar, altı işlevi yerel kimlikle çağırır (`functions_probe.py`), sonra kapatır |
 | `prove` | L2-106 kabulü: `up` + `test` + `functions`, boş veritabanından iki tur; iki tur farklıysa düşer |
 | `status` / `down` | durum / durdur (yerel volume korunur) |
 
@@ -61,6 +61,12 @@ bütün migration'ları, postgres'in açtığı her fonksiyonun anon ve authenti
 PostgreSQL'de uygular (Supabase'in sunucu varsayılanı; `config.toml` bunu yerelde kapatır). Orada yalnız
 `REVOKE ... FROM PUBLIC` yetmez. `replay.py` kapsayıcı istemez: kendi geçici kümesini açar, Unix soketinden konuşur, siler.
 
+### Koşulsuz yazma
+
+`supabase/tests/unconditional_write_contract.sql` (L2-148) uygulama şemalarındaki her fonksiyonun metninde koşulsuz
+`UPDATE` ve `DELETE` arar. API bağlantısı `safeupdate` yüklüyse böyle bir komutu reddeder; psql ve pg_cron reddetmez.
+`functions` ayrıca alarm fonksiyonlarını PostgREST üzerinden çağırır ve önce modülün yüklü olduğunu gösterir.
+
 ### Bütün haklar
 
 `supabase/tests/final_rights_contract.sql` (L2-107) şemadaki her nesneyi ve hakkı satır satır listeler: şema, tablo, görünüm,
@@ -70,6 +76,12 @@ işlemi gerçekten dener; hepsi reddedilmelidir. Aynı iki yerde koşar (yerel s
 `storage` tabloları olan veritabanında koşar; `replay.py` onları kendisi kurar. Zamanlanmış işler yalnız `pg_cron` olan yerde
 karşılaştırılır. Yeni nesne eklerken satırı aynı değişiklikte ekle ve o nesnenin kendi olumsuz testini yaz.
 `supabase/rollbacks/` bir migration'ın geri dönüşünü tutar; CLI bu klasörü okumaz, elle koşulur.
+
+### Aynı anda gelen AI istekleri
+
+`supabase/local/ai_gateway_races.py` (L2-113) kendi geçici kümesinde 15 bağlantıdan aynı anda istek yollar: bir hesabın günlük
+sınırı, bütün hesapların ortak bütçesi ve aynı kimlikle tekrar. Sonra aynı soruları kilidi çıkarılmış fonksiyona sorar; orada
+üçü de aşılmalıdır, yoksa istekler gerçekten karşılaşmamıştır. `ci_local_extra.sh sql` içinde koşar.
 
 ## Ayarlar
 

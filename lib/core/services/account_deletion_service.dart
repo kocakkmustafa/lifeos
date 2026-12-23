@@ -20,9 +20,10 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
-import 'package:lifeos/core/storage/user_profile_store.dart';
+import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -73,11 +74,14 @@ final class ProviderSignOutReceipt {
 
 final class ProviderSignOutService {
   ProviderSignOutService(
-    this._ref, {
+    Ref ref, {
     @visibleForTesting DeleteProviderCredential? deleteProviderCredential,
-  }) : _deleteProviderCredentialOverride = deleteProviderCredential;
+  }) : _container = ref.container,
+       _deleteProviderCredentialOverride = deleteProviderCredential;
 
-  final Ref _ref;
+  /// The container, not the `Ref`: a running sign-out outlives a rebuild of
+  /// its provider and still reads services after its waits.
+  final ProviderContainer _container;
   final DeleteProviderCredential? _deleteProviderCredentialOverride;
 
   Future<ProviderDeletionReceipt> _deleteProviderCredential(
@@ -85,7 +89,7 @@ final class ProviderSignOutService {
   ) {
     final override = _deleteProviderCredentialOverride;
     if (override != null) return override(provider);
-    return _ref.read(providerCredentialServiceProvider).delete(provider);
+    return _container.read(providerCredentialServiceProvider).delete(provider);
   }
 
   Future<ProviderSignOutReceipt> signOutPreservingLocalData() async {
@@ -110,7 +114,7 @@ final class ProviderSignOutService {
     }
 
     var remoteRevocationConfirmed = true;
-    final auth = _ref.read(authServiceProvider);
+    final auth = _container.read(authServiceProvider);
     if (auth is SignOutReceiptAuthService) {
       final receiptAuth = auth as SignOutReceiptAuthService;
       final receipt = await receiptAuth.signOutWithReceipt();
@@ -256,7 +260,7 @@ final class _OwnerPurgePlan {
   String get financeOwnerRef => FinanceOwnerRefs.forScope(scope);
 
   static _OwnerPurgePlan? capture({
-    required Ref ref,
+    required ProviderContainer container,
     required bool account,
     String? requestedUserId,
   }) {
@@ -264,7 +268,7 @@ final class _OwnerPurgePlan {
     final current = ScopeService.currentUserId();
     if (account) {
       if (current == null) return null;
-      final authUser = ref.read(authServiceProvider).currentUser?.id;
+      final authUser = container.read(authServiceProvider).currentUser?.id;
       if (authUser != current) return null;
       return _OwnerPurgePlan._(current, BackupLifecycle.revision);
     }
@@ -272,7 +276,7 @@ final class _OwnerPurgePlan {
     // scope (an account must also be the authenticated user).
     if (requestedUserId != current) return null;
     if (current != null &&
-        ref.read(authServiceProvider).currentUser?.id != current) {
+        container.read(authServiceProvider).currentUser?.id != current) {
       return null;
     }
     return _OwnerPurgePlan._(current, BackupLifecycle.revision);
@@ -318,7 +322,7 @@ final class _OwnerPurgePlan {
 /// erasure is a different operation than account deletion).
 class AccountDeletionService {
   AccountDeletionService(
-    this._ref, {
+    Ref ref, {
     @visibleForTesting DeleteProviderCredentials? deleteProviderCredentials,
     // [clearWidget]/[cancelNotifications] are used by the account-deletion
     // device wipe (LIFE-DEL-02). The other device-global seams below are kept
@@ -338,7 +342,9 @@ class AccountDeletionService {
     @visibleForTesting Directory? tempDir,
     @visibleForTesting Future<void> Function(String state)? setWipeMarker,
     @visibleForTesting Future<bool> Function(String userId)? purgeConsent,
-  }) : _setWipeMarkerOverride = setWipeMarker,
+    @visibleForTesting this.clearLimit = const Duration(seconds: 5),
+  }) : _container = ref.container,
+       _setWipeMarkerOverride = setWipeMarker,
        _purgeConsentOverride = purgeConsent,
        _clearWidgetOverride = clearWidget,
        _cancelNotificationsOverride = cancelNotifications,
@@ -350,7 +356,9 @@ class AccountDeletionService {
        _purgeScopeDataOverride = purgeScopeData,
        _readUserVersionOverride = readUserVersion;
 
-  final Ref _ref;
+  /// The container, not the `Ref`: a running request outlives a rebuild of
+  /// its provider and still reads stores after its waits.
+  final ProviderContainer _container;
   static const _uuid = Uuid();
   final DeleteProviderCredentials? _deleteProviderCredentialsOverride;
   final DeleteSyncKeys? _deleteSyncKeysOverride;
@@ -363,6 +371,11 @@ class AccountDeletionService {
   final CancelNotifications? _cancelNotificationsOverride;
   final Directory? _supportDirOverride;
   final Directory? _tempDirOverride;
+
+  /// How long the deletion waits for each platform plugin.
+  @visibleForTesting
+  final Duration clearLimit;
+
   // Process-wide: a rebuilt provider or a second instance joins the running
   // request instead of issuing a second remote deletion.
   static Future<AccountDeletionReceipt>? _accountPending;
@@ -371,7 +384,7 @@ class AccountDeletionService {
   Future<List<ProviderDeletionReceipt>> _deleteProviderCredentials() async {
     final override = _deleteProviderCredentialsOverride;
     if (override != null) return override();
-    final service = _ref.read(providerCredentialServiceProvider);
+    final service = _container.read(providerCredentialServiceProvider);
     final receipts = <ProviderDeletionReceipt>[];
     for (final provider in ProviderId.values) {
       receipts.add(await service.delete(provider));
@@ -387,14 +400,16 @@ class AccountDeletionService {
   Future<int> _purgeFinanceOwner(String ownerRef) async {
     final override = _purgeFinanceOwnerOverride;
     if (override != null) return override(ownerRef);
-    final db = _ref.read(appDatabaseProvider);
+    final db = _container.read(appDatabaseProvider);
     final rows = await FinanceOwnerPurge(db).purge(ownerRef);
     // LIFE-DEL-01: `health_daily_logs` (written by the chat's health_log) has
     // no owner column and the schema may not change, so it cannot be purged
     // per owner. The local database belongs to this device's single user, so
     // account erasure empties the whole table.
     final healthLogs = await purgeOwnerlessHealthLogs(db);
-    final cells = await _ref.read(brainStoreProvider).purgeOwner(ownerRef);
+    final cells = await _container
+        .read(brainStoreProvider)
+        .purgeOwner(ownerRef);
     return rows + healthLogs + cells;
   }
 
@@ -415,7 +430,7 @@ class AccountDeletionService {
     try {
       final override = _cancelNotificationsOverride;
       if (override != null) return await override();
-      await _ref.read(routineNotificationServiceProvider).cancelAll();
+      await _container.read(routineNotificationServiceProvider).cancelAll();
     } catch (_) {
       // Best effort and content-free: never the reason erasure fails.
     }
@@ -425,7 +440,7 @@ class AccountDeletionService {
     try {
       final override = _clearWidgetOverride;
       if (override != null) return await override();
-      await _ref.read(homeWidgetServiceProvider).clear();
+      await _container.read(homeWidgetServiceProvider).clear();
     } catch (_) {
       // Best effort and content-free.
     }
@@ -454,7 +469,7 @@ class AccountDeletionService {
   Future<bool> _purgeConsent(String userId) =>
       _purgeConsentOverride?.call(userId) ??
       // Kuyruklu servis: eşzamanlı kararlarla sıralı, arayüz durumu tazelenir.
-      _ref.read(consentServiceProvider).purgeAccount(userId);
+      _container.read(consentServiceProvider).purgeAccount(userId);
 
   Future<void> _deleteSyncKeys(String userId) =>
       _deleteSyncKeysOverride?.call(userId) ??
@@ -490,7 +505,7 @@ class AccountDeletionService {
         if (override != null) {
           version = await override();
         } else {
-          final row = await _ref
+          final row = await _container
               .read(appDatabaseProvider)
               .customSelect('PRAGMA user_version')
               .getSingle();
@@ -535,6 +550,9 @@ class AccountDeletionService {
     );
     if (!othersHaveData) {
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+      await LegacyBackupCleanup.deleteLeftoverSource(
+        documentsDir: documentsDir,
+      );
     }
   }
 
@@ -558,17 +576,14 @@ class AccountDeletionService {
       final own = '${plan.scope}::';
       for (final name in HiveService.allAccountScopedBoxNames) {
         if (!Hive.isBoxOpen(name)) {
-          if (await Hive.boxExists(name)) return true;
+          // The staging file of the encrypted opener holds records too.
+          if (await Hive.boxExists(name) ||
+              await Hive.boxExists('${name}__enc')) {
+            return true;
+          }
           continue;
         }
-        // Same type as the store that opened it: Hive refuses any other.
-        final box = name == UserProfileStore.boxName
-            ? Hive.box<dynamic>(name)
-            : Hive.box<Map>(name);
-        final keys = box.keys.whereType<String>();
-        if (keys.any((k) => k.contains('::') && !k.startsWith(own))) {
-          return true;
-        }
+        if (OwnedBoxes.holdsOthers(name, plan.scope)) return true;
       }
       final mainOpen = Hive.isBoxOpen('lifeos');
       if (!mainOpen && await Hive.boxExists('lifeos')) return true;
@@ -590,7 +605,7 @@ class AccountDeletionService {
               ))) {
         return true;
       }
-      final db = _ref.read(appDatabaseProvider);
+      final db = _container.read(appDatabaseProvider);
       for (final table in [
         ...financeRollbackTables,
         'capture_candidates',
@@ -607,7 +622,7 @@ class AccountDeletionService {
             .get();
         if (rows.isNotEmpty) return true;
       }
-      final store = _ref.read(brainStoreProvider);
+      final store = _container.read(brainStoreProvider);
       return await store.hasOtherOwners(plan.financeOwnerRef);
     } catch (_) {
       return true;
@@ -626,6 +641,11 @@ class AccountDeletionService {
     _OwnerPurgePlan plan,
     Directory? documentsDir,
   ) => BackupLifecycle.wipe(() async {
+    // Compared while the records are still there; asked for again below.
+    await LegacyBackupCleanup.compareLeftoverSource(
+      documentsDir: documentsDir,
+      database: () => _container.read(appDatabaseProvider),
+    );
     var removed = await _purgeFinanceOwner(plan.financeOwnerRef);
     removed += await _purgeScopeData(plan.scope);
     final userId = plan.userId;
@@ -656,8 +676,11 @@ class AccountDeletionService {
     // home-screen widget summary outlive the database: remove them first, while
     // the providers are still alive (the wipe invalidates them). Both services
     // swallow their own failures without logging content.
-    await _cancelNotifications();
-    await _clearWidget();
+    // The remote account is gone by now: a plugin that never answers must not
+    // hold the wipe.
+    for (final clear in [_cancelNotifications, _clearWidget]) {
+      await clear().timeout(clearLimit, onTimeout: () {});
+    }
     final userId = plan.userId;
     if (userId != null) await _deleteSyncKeys(userId);
     return SecureWipeService.wipeAllData(
@@ -707,7 +730,7 @@ class AccountDeletionService {
     if (_localPending != null) {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
-    final plan = _OwnerPurgePlan.capture(ref: _ref, account: true);
+    final plan = _OwnerPurgePlan.capture(container: _container, account: true);
     if (plan == null) {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
@@ -725,7 +748,7 @@ class AccountDeletionService {
     Directory? documentsDir, {
     required bool afterFreshSignIn,
   }) async {
-    final auth = _ref.read(authServiceProvider);
+    final auth = _container.read(authServiceProvider);
     // Recheck after one async boundary, before ANY side effect.
     await Future<void>.value();
     plan.checkBeforeIrreversible();
@@ -841,7 +864,7 @@ class AccountDeletionService {
       return Future.error(const AccountOwnerPurgeUnavailable());
     }
     final plan = _OwnerPurgePlan.capture(
-      ref: _ref,
+      container: _container,
       account: false,
       requestedUserId: userId,
     );

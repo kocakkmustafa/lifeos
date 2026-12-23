@@ -27,6 +27,7 @@ import Vision
       BackupExclusionBridge.register(with: registrar)
     }
     PrivacyCover.installOnce()
+    DeviceBackupExclusion.installOnce()
   }
 }
 
@@ -320,11 +321,65 @@ struct LifeOSAppShortcuts: AppShortcutsProvider {
   }
 }
 
+/// L2-026: uygulamanın yerel verisi (şifreli veri tabanları, `-wal`/`-shm`,
+/// Hive kutuları, göç ve geri yükleme kopyaları) iPhone'un iCloud/bilgisayar
+/// yedeğine girmez. İki veri klasörünün kendisi ve doğrudan içindekiler
+/// işaretlenir; klasördeki bayrak içindekileri de kapsar. Yeniden yaratılan
+/// dosya bayrağını yitirebilir: işaret her açılışta ve uygulama her arka plana
+/// geçtiğinde yeniden konur (sistem yedeği o zaman alır). Dosya yazmaz, silmez.
+enum DeviceBackupExclusion {
+  private static var observer: NSObjectProtocol?
+
+  static func installOnce() {
+    guard observer == nil else { return }
+    observer = NotificationCenter.default.addObserver(
+      forName: UIScene.didEnterBackgroundNotification, object: nil, queue: .main
+    ) { _ in _ = apply() }
+  }
+
+  static var dataFolders: [URL] {
+    [.documentDirectory, .applicationSupportDirectory].compactMap {
+      FileManager.default.urls(for: $0, in: .userDomainMask).first
+    }
+  }
+
+  /// Hepsi işaretlendiyse true. Bağlantı izlenmez, işaretlenmez.
+  static func apply(to folders: [URL] = dataFolders) -> Bool {
+    let files = FileManager.default
+    var done = true
+    for folder in folders where files.fileExists(atPath: folder.path) {
+      guard
+        let children = try? files.contentsOfDirectory(
+          at: folder, includingPropertiesForKeys: [.isSymbolicLinkKey])
+      else {
+        done = false
+        continue
+      }
+      for item in [folder] + children {
+        var url = item
+        if (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+          continue
+        }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+          try url.setResourceValues(values)
+        } catch {
+          // Arada silinen geçici dosya (ör. `-shm`) hata sayılmaz.
+          if files.fileExists(atPath: url.path) { done = false }
+        }
+      }
+    }
+    return done
+  }
+}
+
 /// LIFE-142 — `Documents/lifeos_backups` içindeki düz JSON yedekler iPhone'un
 /// iCloud/bilgisayar yedeğine girmesin diye klasörü yedekten hariç işaretler
 /// (`isExcludedFromBackup`; içindeki dosyalar da hariç sayılır). Yalnız bu
-/// bayrağı koyar/okur: dosya yazmaz, silmez, taşımaz. Yol yalnız `lifeos_backups`
-/// adlı, Documents'ın doğrudan altındaki gerçek klasör olabilir.
+/// bayrağı koyar/okur: dosya yazmaz, silmez, taşımaz. Yol yalnız Documents'ın
+/// doğrudan altındaki gerçek `lifeos_backups` klasörü ya da (L2-026) şifreleme
+/// öncesi sürümün veri tabanı dosyaları olabilir (`backup_exclusion.dart`).
 private final class BackupExclusionBridge: NSObject, FlutterPlugin {
   static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(
@@ -333,13 +388,17 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
   }
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    if call.method == "excludeAppData" {
+      result(DeviceBackupExclusion.apply())
+      return
+    }
     guard call.method == "exclude" || call.method == "isExcluded" else {
       result(FlutterMethodNotImplemented)
       return
     }
     guard let args = call.arguments as? [String: Any],
       let path = args["path"] as? String,
-      var url = Self.managedFolder(path)
+      var url = Self.managedItem(path)
     else {
       result(FlutterError(code: "invalid_path", message: nil, details: nil))
       return
@@ -359,21 +418,28 @@ private final class BackupExclusionBridge: NSObject, FlutterPlugin {
     }
   }
 
-  /// Documents/lifeos_backups, gerçek klasör (bağlantı değil); başka yol reddedilir.
-  private static func managedFolder(_ path: String) -> URL? {
+  private static let openDatabaseFiles: Set<String> = [
+    "lifeos_drift.sqlite", "lifeos_drift.sqlite-wal", "lifeos_drift.sqlite-shm",
+    "lifeos_drift.sqlite.backup",
+  ]
+
+  /// Gerçek klasör ya da dosya (bağlantı değil); başka yol reddedilir.
+  private static func managedItem(_ path: String) -> URL? {
     guard
       let documents = FileManager.default.urls(
         for: .documentDirectory, in: .userDomainMask
       ).first
     else { return nil }
-    let url = URL(fileURLWithPath: path, isDirectory: true)
-    guard url.lastPathComponent == "lifeos_backups",
+    let name = (path as NSString).lastPathComponent
+    let isFolder = name == "lifeos_backups"
+    let url = URL(fileURLWithPath: path, isDirectory: isFolder)
+    guard isFolder || openDatabaseFiles.contains(name),
       url.deletingLastPathComponent().resolvingSymlinksInPath().path
         == documents.resolvingSymlinksInPath().path
     else { return nil }
     var isDir: ObjCBool = false
     guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir),
-      isDir.boolValue,
+      isDir.boolValue == isFolder,
       (try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)) == nil
     else { return nil }
     return url

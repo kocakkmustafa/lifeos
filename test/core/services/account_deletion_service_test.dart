@@ -15,9 +15,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as raw;
 
 import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
@@ -36,6 +39,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
@@ -219,6 +223,14 @@ List<ProviderDeletionReceipt> completeProviderReceipts() => [
       retryFrom: ProviderDeletionPhase.complete,
     ),
 ];
+
+/// Where the journal of an unfinished encryption would be.
+class _TempPath extends PathProviderPlatform {
+  _TempPath(this.path);
+  final String path;
+  @override
+  Future<String?> getTemporaryPath() async => path;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -528,6 +540,13 @@ void main() {
               callbacks.add('scope-purge:$scope');
               final removed = await HiveService.clearScopeData(scope);
               // The main store closes before the leftover files are judged.
+              if (otherTrace == 'personal_meta-staging') {
+                final name = '${PersonalMetaBox.boxName}__enc';
+                await (await Hive.openBox<dynamic>(name)).close();
+              }
+              if (otherTrace == 'personal_meta-closed') {
+                await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
+              }
               if (otherTrace == 'closed') {
                 await Hive.box<dynamic>('lifeos').close();
               }
@@ -663,6 +682,17 @@ void main() {
         await (await Hive.openBox<dynamic>(
           UserProfileStore.boxName,
         )).put(UserProfileStore.scopedKey('user-b'), {'v': 1});
+      case 'personal_meta':
+        await (await Hive.openBox<dynamic>(
+          PersonalMetaBox.boxName,
+        )).put('user-b::permaScores', {'v': 1});
+      case 'personal_meta-bare':
+        // No first account is known: the value is the guest's.
+        await (await Hive.openBox<dynamic>(
+          PersonalMetaBox.boxName,
+        )).put('permaScores', {'v': 1});
+      case 'personal_meta-closed':
+        await Hive.openBox<dynamic>(PersonalMetaBox.boxName);
       case 'closed':
         await (await Hive.openBox<dynamic>(
           'lifeos',
@@ -1009,10 +1039,21 @@ void main() {
     late File oldBackup;
     late List<File> temporary;
     late File unlisted;
+    late File plainSource;
+    late PathProviderPlatform paths;
 
     File seed(String path) => File(path)
       ..createSync(recursive: true)
       ..writeAsStringSync('synthetic');
+
+    void sourceWith(String transaction) {
+      SharedPreferences.setMockInitialValues({});
+      if (plainSource.existsSync()) plainSource.deleteSync();
+      final db = raw.sqlite3.open(plainSource.path);
+      db.execute('CREATE TABLE finance_transactions (id TEXT PRIMARY KEY)');
+      db.execute('INSERT INTO finance_transactions VALUES (?)', [transaction]);
+      db.close();
+    }
 
     setUp(() {
       final cache = '${tempDir.path}/wipe_cache';
@@ -1026,7 +1067,13 @@ void main() {
         seed('$cache/zreport_1.m4a'),
       ];
       unlisted = seed('$cache/WebView/state');
+      plainSource = BackupLifecycle.openDatabaseSource(dbDir).last;
+      sourceWith('tx-acct:user-a');
+      paths = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _TempPath(tempDir.path);
     });
+
+    tearDown(() => PathProviderPlatform.instance = paths);
 
     Future<Object?> purge(AccountDeletionService service) =>
         service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir);
@@ -1039,7 +1086,10 @@ void main() {
       expect(temporary.where((f) => f.existsSync()), isEmpty);
       expect(unproven.existsSync(), isTrue);
       expect(oldBackup.existsSync(), isTrue);
+      expect(plainSource.existsSync(), isTrue);
       expect(unlisted.existsSync(), isTrue);
+      // The one new setting is about the file, not about a person.
+      expect(run.after.prefs.remove('leftover_source_proven'), isNotNull);
       expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
     });
 
@@ -1049,17 +1099,43 @@ void main() {
       final profile = await Hive.openBox<dynamic>(UserProfileStore.boxName);
       await profile.put(UserProfileStore.scopedKey('user-a'), {'v': 1});
       for (final name in HiveService.accountScopedPersonalBoxNames.skip(1)) {
-        await (await Hive.openBox<Map>(name)).put('user-a::x', {'v': 1});
+        final type = FullExportService.boxValueType(name);
+        if (type == 'DailySummary') {
+          await HiveService.openDailySummariesPlainTyped();
+          continue;
+        }
+        if (type == 'String') {
+          final texts = await Hive.openBox<String>(name);
+          await texts.put('user-a::x', '{}');
+          continue;
+        }
+        final box = type == 'dynamic'
+            ? await Hive.openBox<dynamic>(name)
+            : await Hive.openBox<Map>(name);
+        await box.put('user-a::x', {'v': 1});
       }
       final run = await runAccountOperation(
         onlyOwner: 'user-a',
         operation: purge,
       );
       expect(run.outcome, isA<LocalWipeReceipt>());
-      for (final f in [proven, oldBackup, ...temporary]) {
+      for (final f in [proven, oldBackup, plainSource, ...temporary]) {
         expect(f.existsSync(), isFalse, reason: f.path);
       }
       expect(unlisted.existsSync(), isTrue);
+    });
+
+    test('one account: a source with a record the database lacks may be the '
+        'only copy and stays', () async {
+      unproven.parent.deleteSync(recursive: true);
+      sourceWith('tx-elsewhere');
+      final run = await runAccountOperation(
+        onlyOwner: 'user-a',
+        operation: purge,
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(oldBackup.existsSync(), isFalse);
+      expect(plainSource.existsSync(), isTrue);
     });
 
     test('a given-up move: its set-aside folder and the old backups stay, '
@@ -1092,6 +1168,10 @@ void main() {
     for (final trace in [
       'hive',
       'profile',
+      'personal_meta',
+      'personal_meta-bare',
+      'personal_meta-closed',
+      'personal_meta-staging',
       'app_meta',
       'app_meta-unreadable',
       'sql',

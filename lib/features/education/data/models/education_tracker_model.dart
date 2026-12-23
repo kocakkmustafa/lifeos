@@ -114,9 +114,9 @@ EducationTracker trackerFromJson(Map<String, dynamic> json) {
     isActive: json['isActive'] as bool? ?? true,
     priority: _PriorityX.fromString(json['priority'] as String?),
     colorTag: _ColorTagX.fromString(json['colorTag'] as String?),
-    goal: _goalFromJson(json['goal'] as Map<String, dynamic>?),
+    goal: _goalFromJson((json['goal'] as Map?)?.cast()),
     scheduleTemplateId: json['scheduleTemplateId'] as String?,
-    metadata: _metaFromJson(json['metadata'] as Map<String, dynamic>?),
+    metadata: _metaFromJson((json['metadata'] as Map?)?.cast()),
     archivedAt: json['archivedAt'] != null
         ? DateTime.parse(json['archivedAt'] as String)
         : null,

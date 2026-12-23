@@ -6402,16 +6402,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorNoticeTitle => 'Il tuo mentore';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Basato su $days giorni dei tuoi dati.';
-  }
+  String get mentorNoticeBody =>
+      'C’è un’osservazione dai tuoi dati. Apri l’app e guarda in “Approfondimenti”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Nota del mentore';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.';
+      'Una breve nota quando c’è un’osservazione dai dati che hai confermato. L’osservazione e la fonte si leggono nell’app. Senza dati su cui basarsi non viene inviata. Se hai scelto «Giornaliera» e hai un promemoria di routine, arriva al suo interno invece che a parte.';
 
   @override
   String get settingsMentorNoticeDaily => 'Giornaliera';
@@ -7496,6 +7495,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Promemoria giornalieri per le tue routine';
 
   @override
+  String get routineReminderTitle => 'È ora di una routine';
+
+  @override
   String get routineReminderBodyCalm =>
       'Un piccolo invito: la tua routine ti aspetta, quando vuoi.';
 
@@ -8445,6 +8447,50 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authCheckEmailChange => 'Usa un altro indirizzo';
 
   @override
+  String get authLinkWorking => 'Apertura del link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Cambiare account?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Hai effettuato l’accesso come $email. Questo link apre l’account a cui è stato inviato e ti disconnette su questo telefono. Aprilo solo se hai richiesto tu questa e-mail.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Apri il link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail confermata';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Hai effettuato l’accesso come $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Questo link non ha funzionato';
+
+  @override
+  String get authLinkExpired =>
+      'È scaduto o è già stato usato. Se la tua e-mail è già confermata, ti basta accedere. Altrimenti inviati una nuova e-mail.';
+
+  @override
+  String get authLinkDamaged =>
+      'È incompleto, danneggiato o non proviene da LifeOS. Aprilo direttamente dalla nostra e-mail oppure inviatene una nuova.';
+
+  @override
+  String get authLinkSendConfirmation => 'Invia una nuova e-mail di conferma';
+
+  @override
+  String get authLinkSendReset => 'Invia una nuova e-mail di reimpostazione';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Se c’è un account in attesa per $email, una nuova e-mail è in arrivo.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.';
 
@@ -8660,10 +8706,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · Mentore';
 
   @override
-  String get onb2NotifPreviewBody =>
-      '«È quasi ora di rilassarti per la sera. Vuoi concludere la giornata?»';
-
-  @override
   String get onb2NotifFootnote =>
       'Niente spam. Un promemoria gentile, solo all\'orario della tua routine.';
 
@@ -8834,6 +8876,35 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Sei già Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Questo acquisto appartiene a un altro account LifeOS. Accedi a quell\'account per usarlo.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Accedi al tuo account LifeOS, poi ripristina di nuovo.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Lo store non ha confermato alcun acquisto attivo per questo account.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Al momento non è stato possibile verificare l\'acquisto. Non è cambiato nulla. Riprova più tardi.';
+
+  @override
+  String get onb2PlusActive => 'Il tuo piano Plus è attivo';
+
+  @override
+  String get paywallPlusTitle => 'Hai il piano Plus. Include:';
+
+  @override
+  String get paywallPlusOther =>
+      'Le altre funzioni fanno parte di Premium. Per cambiare, annulla Plus nel tuo store. Quando sarà scaduto, potrai avviare Premium qui.';
+
+  @override
+  String get paywallManageSubscription => 'Gestisci abbonamento';
 
   @override
   String get pw2GoPlus => 'Passa a Plus';
@@ -13590,11 +13661,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'L\'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Contatta l\'assistenza per una verifica prima di inviare altre richieste IA. Puoi ancora aggiungere registrazioni manualmente.';
+      'L\'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Potrai inviare una nuova richiesta IA tra circa dieci minuti. Puoi ancora aggiungere registrazioni manualmente.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'L\'esito precedente per questo testo è sconosciuto, quindi non può essere inviato di nuovo. Il testo è conservato. Contatta l\'assistenza per una verifica oppure aggiungi la registrazione manualmente.';
+      'L\'esito precedente per questo testo è sconosciuto, quindi non può ancora essere inviato di nuovo. Il testo è conservato. Riprova tra circa dieci minuti oppure aggiungi la registrazione manualmente.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14119,7 +14190,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono le sue voci come testo normale.';
+    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono voci come testo normale.';
   }
 
   @override
@@ -14230,6 +14301,25 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+
+  @override
+  String get xferLegacyShared =>
+      'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Uno di questi file potrebbe contenere voci che non sono nell’app. Se lo elimini, quelle voci andranno perse per sempre.';
+
+  @override
+  String get xferLegacyReview => 'Vedi';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Non è stato possibile eliminare i vecchi file di backup. Riprovi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Il backup del suo telefono (iCloud o Google) non include i suoi dati di LifeOS. Prima di cambiare telefono, crei qui un file di trasferimento. Le righe del diario della gratitudine non sono ancora in quel file.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16355,4 +16445,133 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Non ora';
+
+  @override
+  String get guestMemoryTitle =>
+      'Spostare la memoria dell\'area ospite nel tuo account?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Mentre usavi questo telefono senza accedere, LifeOS ha creato una memoria nell\'area ospite: note ricavate dalle tue voci, i collegamenti tra loro e informazioni e analisi su di te.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Elementi che si possono spostare: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Elementi che restano nell\'area ospite, perché il tuo account ha già i propri per le stesse cose o la sua memoria è piena: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Destinazione: questo account';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Destinazione: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Se li sposti, apparterranno solo a questo account e lasceranno l\'area ospite. L\'operazione non si può annullare.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Se li tieni separati, non cambia nulla. Potrai spostarli più tardi nelle Impostazioni, in “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'I dati sul denaro restano comunque nell\'area ospite. Le informazioni sul denaro presenti nella memoria si spostano con essa.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Se nell\'area ospite c\'erano un profilo, un diario o dati sulla salute, appartengono già a questo account.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Il profilo, il diario e i dati sulla salute dell\'area ospite restano nell\'area ospite.';
+
+  @override
+  String get guestMemoryKeep => 'Tieni separati';
+
+  @override
+  String get guestMemoryMove => 'Sposta nel mio account';
+
+  @override
+  String get guestMemoryMoved =>
+      'La memoria dell\'area ospite ora è nel tuo account.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Lo spostamento non è ancora finito. LifeOS lo completerà da solo.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Non è stato spostato nulla. Puoi riprovare nelle Impostazioni.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memoria nell\'area ospite';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price al mese';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Si rinnova automaticamente ogni mese finché non annulli.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Se lo store ti offre una prova gratuita, al termine diventa un abbonamento mensile a pagamento, a meno che tu non annulli in tempo: almeno 24 ore prima della fine su App Store, prima della fine su Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Puoi annullare in qualsiasi momento in Abbonamenti, su App Store o Google Play. Rimuovere l\'app non annulla l\'abbonamento.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Con l\'acquisto chiedi che Premium inizi subito. Nei casi previsti dalla legge, potresti non poter più esercitare in seguito il diritto di recesso. Restano salvi i tuoi diritti inderogabili.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Fino a $count richieste di IA al giorno.';
+  }
+
+  @override
+  String get rk1Title => 'Il suo codice di recupero';
+
+  @override
+  String get rk1Why =>
+      'Con questo codice può aprire i suoi dati sincronizzati su un telefono nuovo, anche se non ha più quello vecchio.';
+
+  @override
+  String get rk1Keep =>
+      'Scriva il codice su carta e lo conservi in un luogo diverso dal telefono. Va bene anche un gestore di password che possa aprire anche senza questo telefono.';
+
+  @override
+  String get rk1Avoid =>
+      'Non faccia screenshot, non conservi il codice in una nota su questo telefono e non lo invii a nessuno. Nessuno del nostro team glielo chiederà mai.';
+
+  @override
+  String get rk1Lost =>
+      'Se perde il codice ma i suoi dati si aprono ancora su uno dei suoi telefoni, crei lì un nuovo codice. Se non ha più nemmeno un telefono così, nessuno può aprire i suoi dati sincronizzati, nemmeno noi.';
+
+  @override
+  String get rk1Seen =>
+      'Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo e cambi la password del suo account. Il vecchio codice può funzionare ancora per almeno una settimana, ma solo insieme all\'accesso al suo account. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.';
+
+  @override
+  String get rk1Confirm =>
+      'Inserisca il codice ancora una volta, così possiamo verificare che lo abbia annotato correttamente. La sincronizzazione inizia solo dopo.';
+
+  @override
+  String get rk1Invalid =>
+      'Questo non sembra un codice di recupero. Lo controlli e riprovi.';
+
+  @override
+  String get rk1Newer =>
+      'Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l\'app su questo telefono e riprovi.';
 }

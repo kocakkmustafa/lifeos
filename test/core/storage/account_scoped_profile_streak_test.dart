@@ -10,6 +10,8 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/owned_archive_stores.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
@@ -331,6 +333,11 @@ void main() {
       'streak': true,
       'health': true,
       'journal': true,
+      'bloodwork': true,
+      'healthRecords': true,
+      'personalMeta': true,
+      for (final b in [...OwnedRecordStores.all, ...OwnedArchiveStores.all])
+        b.claimUnit: true,
     });
     await boot(); // sonraki açılış
     ScopeService.setCurrentUserId('hesap-a');

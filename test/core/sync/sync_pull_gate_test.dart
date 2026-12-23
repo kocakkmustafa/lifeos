@@ -244,6 +244,19 @@ void main() {
     expect(HiveService.readTombstone('p1'), isNull);
   });
 
+  test('plan zaten aynıysa yalnız yenilen silme izi kalkar', () async {
+    await HiveService.writeTrackerPlan('p1', plan(100));
+    await HiveService.writeTombstoneRaw({...laterMark, 'deletedAtEpochMs': 50});
+    await pullPlan(100);
+    expect(HiveService.readTombstone('p1'), isNull);
+    expect(HiveService.readTrackerPlan('p1')!['title'], 'Uzak');
+    expect(await applied(), isEmpty, reason: 'plan yeniden yazılmaz');
+
+    await HiveService.writeTombstoneRaw(laterMark);
+    await pullPlan(100);
+    expect(HiveService.readTombstone('p1')!['deletedAtEpochMs'], 300);
+  });
+
   test('plan yazıldıktan sonra gelen daha yeni silme izi kalkmaz', () async {
     await HiveService.writeTombstoneRaw({...laterMark, 'deletedAtEpochMs': 50});
     afterApplied = () => HiveService.writeTombstoneRaw(laterMark);

@@ -365,8 +365,8 @@ Deno.test("the lock reader names a missing hash, a missing package and a URL", (
 Deno.test("every function has a deno.json; remote imports come with a deno.lock", async () => {
   const names = await functionDirs();
   assert(
-    names.length >= 5,
-    `expected the five functions, found ${names.join(",")}`,
+    names.length >= 6,
+    `expected the six functions, found ${names.join(",")}`,
   );
   let sharedRemote = false;
   if (await exists(new URL("_shared/", functionsDir))) {

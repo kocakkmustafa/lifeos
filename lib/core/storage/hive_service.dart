@@ -17,9 +17,14 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/conflict_audit_log.dart';
+import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
+import 'package:lifeos/core/storage/owned_boxes.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
@@ -824,7 +829,6 @@ class HiveService {
   }
 
   static Box<Map> get _onboardingBox => Hive.box<Map>(_onboardingBoxName);
-  static Box<Map> get healthV2CacheBox => Hive.box<Map>(_healthV2CacheBoxName);
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
 
@@ -1457,16 +1461,12 @@ class HiveService {
   static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
       UserProfileStore.write(profile);
 
-  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
-  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
-    readLegacy: _legacyUserProfileRaw,
-    adoptedBy: _profileOwner,
-    deleteLegacy: () async {
-      final cur = readAppMeta() ?? {};
-      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
-      await writeAppMeta(rest);
-      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
-    },
+  /// YENİ-10a, L2-018: `app_meta` içindeki profiller → `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => AppMetaProfileMigration.run(
+    readMeta: readAppMeta,
+    writeMeta: writeAppMeta,
+    compactMeta: () => _metaBox.compact(),
+    topLevelOwner: _profileOwner,
   );
 
   /// Veri anahtarı hazır mı (anahtarsızken şifreli kutuya yazılmaz).
@@ -1728,9 +1728,10 @@ class HiveService {
     await clearLogs();
   }
 
-  static Future<void> appendConflictAudit(Map<String, dynamic> audit) async {
+  /// False when the same two versions were already recorded.
+  static Future<bool> appendConflictAudit(Map<String, dynamic> audit) async {
     final box = _conflictAuditsBox;
-    if (box == null) return;
+    if (box == null) return true;
     try {
       final existing = box.get(_conflictAuditsKey);
       final logs = <Map<String, dynamic>>[];
@@ -1739,15 +1740,14 @@ class HiveService {
           if (item is Map) logs.add(Map<String, dynamic>.from(item));
         }
       }
-      logs.insert(0, Map<String, dynamic>.from(audit));
-      if (logs.length > _conflictAuditsMax) {
-        logs.removeRange(_conflictAuditsMax, logs.length);
-      }
-      await box.put(_conflictAuditsKey, logs);
+      final all = addConflictAudit(logs, audit, max: _conflictAuditsMax);
+      if (identical(all, logs)) return false;
+      await box.put(_conflictAuditsKey, all);
     } catch (error, stackTrace) {
       debugPrint('Failed to append conflict audit: $error');
       debugPrint(stackTrace.toString());
     }
+    return true;
   }
 
   static List<Map<String, dynamic>> readConflictAudits({int limit = 200}) {
@@ -2345,14 +2345,9 @@ class HiveService {
   /// Boxes whose keys are prefixed by [ScopeService.currentScope()] — a
   /// single box can hold MULTIPLE scopes' data (e.g. guest-mode entries
   /// alongside a later-logged-in user's), so wiping "my data" means
-  /// deleting only my scope's keys, never the whole box. Found 2026-08-19
-  /// (LIFEOS-P0-03) by checking every box HiveService owns for
-  /// ScopeService usage — [clearAllUserData] previously only knew about
-  /// the first five; the other four (_aiContextBox/_weeklyInsightsBox/
-  /// _dailyLogEntriesBox/_healthInventoryBox) are ALSO scoped but were
-  /// never cleared, meaning a user's AI-summary cache, weekly insights,
-  /// daily log entries, and health inventory all survived "delete my
-  /// data" untouched.
+  /// deleting only my scope's keys, never the whole box (LIFEOS-P0-03). Boxes
+  /// made up of scoped keys are listed here or below in
+  /// [accountScopedPersonalBoxNames].
   static const Set<String> _scopedBoxNames = {
     _categoriesBoxName,
     _entriesBoxName,
@@ -2381,6 +2376,7 @@ class HiveService {
     _streakDayStatusesBoxName,
     _streakUserStatusBoxName,
     _aiMemoryFactsBoxName,
+    ...OwnedBoxes.names,
   };
 
   /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
@@ -2419,6 +2415,7 @@ class HiveService {
       box: () => Hive.box<dynamic>(_mainBoxName),
       notify: _notifyDataChanged,
     );
+    await OwnedBoxes.adopt(_initialized, _notifyDataChanged);
   }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
@@ -2447,15 +2444,16 @@ class HiveService {
         if (keys.isNotEmpty) await _compactSafely(box, progress);
       });
     }
-    // LIFE-245: profil ve seri kutuları hesaba bağlı; yalnız bu hesabın
-    // anahtarları (kapsamsız/başka hesap kalır).
+    // LIFE-245: profil ve seri kutularında yalnız bu hesabın anahtarları.
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
     // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
     for (final box in accountScopedPersonalBoxNames.skip(1)) {
       await progress.attempt(
-        () async => deleted += await PersonalBoxes.deleteScopeKeys(box, scope),
+        () async => deleted +=
+            await (OwnedBoxes.byName(box)?.deleteScope(scope) ??
+                PersonalBoxes.deleteScopeKeys(box, scope)),
       );
     }
     await progress.attempt(
@@ -2472,11 +2470,12 @@ class HiveService {
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
-      final rawScopes = meta['scopes'];
-      if (rawScopes is! Map || !rawScopes.containsKey(scope)) return;
-      final scopes = Map<String, dynamic>.from(rawScopes)..remove(scope);
-      await writeAppMeta({...meta, 'scopes': scopes});
-      deleted++;
+      final own = AppMetaProfileMigration.withoutAccount(meta, scope);
+      final rest = LegacyBackupKeep.forgetIn(own ?? meta);
+      if (identical(rest, meta)) return;
+      await writeAppMeta(rest);
+      await _compactSafely(_metaBox, progress);
+      if (own != null) deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this
     // scope's pending chat notes (plus the unscoped legacy key) and unfinished
@@ -3076,7 +3075,7 @@ class HiveService {
 
   static List<Map<String, dynamic>> readRecentEducationEntries(int days) {
     try {
-      final box = Hive.box<Map>(_educationDailyProgressBoxName);
+      final box = OwnedRecordStores.educationProgress.view(_scope());
       final cutoff = DateTime.now().subtract(Duration(days: days));
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values

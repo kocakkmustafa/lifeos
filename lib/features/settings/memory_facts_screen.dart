@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/core/config/ai_limits.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
@@ -13,6 +14,7 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart'
     show lifeSwitchTheme;
+import 'package:lifeos/features/settings/guest_memory_question.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/life_strings.dart';
 import 'package:lifeos/shared/design/life_strings_ben_a.dart';
@@ -155,6 +157,15 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
             aiOn ? l10n.settingsMemoryHero : l10n.settingsMemoryHeroNoAi,
             style: LifeType.cardTitle(context),
           ),
+          if (aiOn) ...[
+            const SizedBox(height: 4),
+            // L2-180: the daily AI limit, stated once and quietly, here only.
+            Text(
+              l10n.aiDailyLimitNote(kAiDailyRequestLimit),
+              key: const ValueKey('ai-daily-limit-note'),
+              style: LifeType.caption(context).copyWith(color: p.inkTertiary),
+            ),
+          ],
           const SizedBox(height: 8),
           Semantics(
             header: true,
@@ -167,6 +178,7 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          const GuestMemoryCard(),
 
           // Composer
           Row(
@@ -624,8 +636,8 @@ class _MemoryControls extends ConsumerWidget {
   }
 }
 
-/// Bildirim içeriği hafızadan kurulduğu için hafıza ya da sıklık değişince
-/// bekleyen mentör bildirimi yeniden kurulur. Platform/DB yoksa (testler,
+/// Bildirim ancak hafızada uygun bir olgu varken kurulur: hafıza ya da sıklık
+/// değişince bekleyen mentör bildirimi yeniden kurulur. Platform/DB yoksa (testler,
 /// erken açılış) sessizce atlanır; bir sonraki açılış yeniden kurar.
 void _rearmMentorNotice(WidgetRef ref) {
   try {

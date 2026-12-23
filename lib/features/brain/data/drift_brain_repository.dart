@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
@@ -15,7 +16,11 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 /// Enum'lar `.name` (TEXT) olarak saklanır, `.values.byName` ile çözülür.
 /// `data` Map'i ve embedding List'i JSON string olarak tutulur (dart:convert).
 class DriftBrainRepository
-    implements BrainRepository, BrainReviewRepository, BrainPhysicalLookup {
+    implements
+        BrainRepository,
+        BrainReviewRepository,
+        BrainPhysicalLookup,
+        BrainOwnerMoveStorage {
   DriftBrainRepository(this._db);
 
   final BrainDatabase _db;
@@ -109,6 +114,51 @@ class DriftBrainRepository
 
   Future<void> _deleteEdges(Expression<bool> Function($EdgesTable) where) =>
       (_db.delete(_db.edges)..where(where)).go();
+
+  Future<void> _deleteCells(Expression<bool> Function($CellsTable) where) =>
+      (_db.delete(_db.cells)..where(where)).go();
+
+  Future<void> _deleteVectors(Expression<bool> Function($VectorsTable) where) =>
+      (_db.delete(_db.vectors)..where(where)).go();
+
+  /// Vectors live in the same database, so cells, relations and vectors move
+  /// in this one transaction. Rows are renamed in place: columns this class
+  /// does not map are kept.
+  @override
+  Future<BrainOwnerMovePlan> applyOwnerMove(
+    BrainOwnerMovePlan Function(List<Cell> cells, List<Edge> edges) plan, {
+    void Function(BrainOwnerMovePlan plan)? onApplied,
+  }) => _db.transaction(() async {
+    final change = plan(
+      await queryCells(),
+      (await _db.select(_db.edges).get()).map(_edgeFromRow).toList(),
+    );
+    for (final id in change.edges.keys) {
+      await _deleteEdges((e) => e.id.equals(id));
+    }
+    for (final id in change.erasedCells.keys) {
+      await _deleteVectors((v) => v.cellId.equals(id));
+      await removeCell(id);
+    }
+    for (final MapEntry(key: old, value: cell) in change.cells.entries) {
+      await (_db.update(_db.cells)..where((c) => c.id.equals(old))).write(
+        CellsCompanion(
+          id: Value(cell.id),
+          dataJson: Value(jsonEncode(cell.data)),
+        ),
+      );
+      // Left over from an earlier cell with this id: nobody's.
+      await _deleteVectors((v) => v.cellId.equals(cell.id));
+      await (_db.update(_db.vectors)..where((v) => v.cellId.equals(old))).write(
+        VectorsCompanion(cellId: Value(cell.id)),
+      );
+    }
+    for (final edge in change.edges.values.nonNulls) {
+      await upsertEdge(edge);
+    }
+    onApplied?.call(change);
+    return change;
+  });
 
   @override
   Future<Edge?> edgeById(String id) async {
@@ -214,11 +264,9 @@ class DriftBrainRepository
     batch.validateUndo(cells, edges, vectors);
     await _deleteEdges((e) => e.id.isIn(batch.edges.map((e) => e.id)));
     checkCurrent?.call();
-    await (_db.delete(
-      _db.vectors,
-    )..where((v) => v.cellId.isIn(batch.ids))).go();
+    await _deleteVectors((v) => v.cellId.isIn(batch.ids));
     checkCurrent?.call();
-    await (_db.delete(_db.cells)..where((c) => c.id.isIn(batch.ids))).go();
+    await _deleteCells((c) => c.id.isIn(batch.ids));
     checkCurrent?.call();
     final remainingCells = await (_db.select(
       _db.cells,
@@ -337,7 +385,7 @@ class DriftBrainRepository
   @override
   Future<void> removeCell(String id) async {
     await _db.transaction(() async {
-      await (_db.delete(_db.cells)..where((t) => t.id.equals(id))).go();
+      await _deleteCells((t) => t.id.equals(id));
       await _deleteEdges(
         (t) => t.fromCellId.equals(id) | t.toCellId.equals(id),
       );

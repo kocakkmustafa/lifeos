@@ -2,12 +2,13 @@
 
 Direct-store subscription event processing — no RevenueCat.
 
-This directory ships five Deno-based Edge Functions. Two receive webhooks from
+This directory ships six Deno-based Edge Functions. Two receive webhooks from
 Apple App Store Server Notifications V2 and Google Play Real-Time Developer
 Notifications, verify their authenticity, and project the events onto a
 single `public.subscriptions` table that the Flutter app reads from. The
-other three are the account-deletion endpoint, the AI gateway and the
-read-only MCP endpoint for external AI clients.
+others are the account-deletion endpoint, the AI gateway, the read-only MCP
+endpoint for external AI clients, and the alarm mail
+(`docs/MAINTENANCE_TIMES.md`).
 
 ```
 supabase/functions/
@@ -17,6 +18,7 @@ supabase/functions/
 ├── delete-account/           signed-in user deletes the account (deno.json, deno.lock)
 ├── ai-gateway/               AI gateway (docs/AI_GATEWAY.md) (deno.json, deno.lock; no remote imports)
 ├── mcp/                      read-only external AI access   (deno.json, deno.lock; no remote imports)
+├── ops-alarm/                mails the alarms of the database (deno.json, deno.lock; no remote imports)
 └── README.md                 this file
 ```
 
@@ -90,10 +92,11 @@ notification after a 503 only for a limited time. Needed for:
 | `delete-account` | `SUPABASE_ANON_KEY` |
 | `ai-gateway` | nothing to start; without `ANTHROPIC_API_KEY` it answers no model request and shows no policy, consent can still be given and withdrawn |
 | `mcp` | nothing more |
+| `ops-alarm` | `OPS_CALL_KEY`, `OPS_MAIL_HOST`, `OPS_MAIL_USER`, `OPS_MAIL_PASSWORD`, `OPS_MAIL_FROM`, `OPS_MAIL_TO` |
 
 Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
 (production purchases only), `DELETE_ACCOUNT_ALLOWED_ORIGINS` (no browser),
-`AI_TEXT_CLASS_DETECT` (off), `RTDN_REQUIRE_OIDC` (no effect).
+`RTDN_REQUIRE_OIDC` (no effect).
 
 | Name                              | Source           | Used by      | Notes |
 |-----------------------------------|------------------|--------------|-------|
@@ -107,12 +110,17 @@ Optional, and closed on that point when empty: `APPLE_ALLOWED_ENVIRONMENTS`
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` | GCP / Play Cons. | google-rtdn  | JSON key or base64-encoded JSON for a service account with the `androidpublisher` scope |
 | `RTDN_PUSH_AUDIENCE`              | authorized deploy | google-rtdn | Required exact OIDC audience configured on the Pub/Sub push subscription |
 | `RTDN_PUSH_SA_EMAIL`              | authorized deploy | google-rtdn | Required exact verified push service-account email; distinct from Play API credentials |
-| `SUPABASE_URL`                    | auto-injected    | all five     | provided by Supabase Edge runtime |
-| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all five (read only in `_shared/service_key.ts`) | provided by Supabase Edge runtime; legacy key, the fallback when no own `sb_secret_` entry exists (LIFE-192) |
-| `SUPABASE_SECRET_KEYS`            | auto-injected    | all five     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
+| `SUPABASE_URL`                    | auto-injected    | all six     | provided by Supabase Edge runtime |
+| `SUPABASE_SERVICE_ROLE_KEY`       | auto-injected    | all six (read only in `_shared/service_key.ts`) | provided by Supabase Edge runtime; legacy key, the fallback when no own `sb_secret_` entry exists (LIFE-192) |
+| `SUPABASE_SECRET_KEYS`            | auto-injected    | all six     | JSON object, name to `sb_secret_…` key; each function reads only its own entry (`_shared/service_key.ts`), else falls back to `SUPABASE_SERVICE_ROLE_KEY` (LIFE-192) |
 | `SUPABASE_ANON_KEY`               | auto-injected    | delete-account | `getUser` with the caller's JWT |
 | `ANTHROPIC_API_KEY`               | manual (secret)  | ai-gateway   | provider key; without it no provider is registered and the gateway stays closed |
-| `AI_TEXT_CLASS_DETECT`            | manual           | ai-gateway   | YENI-12 switch, default off: only `1` or `true` (any case, trimmed) makes the gateway also read health/finance classes from the request text (it can only raise the consent classes a request needs); off = task floor and client declaration only |
+| `OPS_CALL_KEY`                    | manual (secret)  | ops-alarm    | own key of the calling job, 32 characters or more; the same value lies in the database's store for secrets as `ops_alarm_call_key` |
+| `OPS_MAIL_HOST`                   | manual           | ops-alarm    | mail server that takes TLS on port 465 |
+| `OPS_MAIL_USER`                   | manual (secret)  | ops-alarm    | sign-in name of the sending mailbox |
+| `OPS_MAIL_PASSWORD`               | manual (secret)  | ops-alarm    | password for that one use, not the one of the account |
+| `OPS_MAIL_FROM`                   | manual (secret)  | ops-alarm    | sender, one plain address |
+| `OPS_MAIL_TO`                     | manual (secret)  | ops-alarm    | receiver, one plain address; never written into code, test or note |
 | `RTDN_REQUIRE_OIDC`               | manual           | google-rtdn  | legacy flag: `index.ts` reads it and passes it on as `requireOidc`, but nothing branches on that field (`oidc.ts` only declares it); it cannot turn verification off (see Deploy) |
 
 ### Generating the Google service-account key
@@ -209,7 +217,8 @@ verified here; do not find out on the live project).
 | `apple-asn-v2/verify`, `google-rtdn/verify` | `false` (same functions) | LIFE-182 purchase check: platform check stays off because of the webhook, so the `/verify` path requires the user's session JWT in code (`_shared/user_auth.ts`: `auth.getUser`, anonymous = 401) |
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
-| `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
+| `mcp` | `false` | callers hold a `lmcp_…` token of 15 minutes, not a JWT; the token digest is resolved in SQL with client, target, scope, expiry and revocation (see "External access") |
+| `ops-alarm` | `false` | called by a job of the database with a key of its own (`x-ops-call-key`), compared in code |
 
 These values come from reading the code. The values on the live project are
 read by the main account (SÖZ C, K23) and must equal this table; a difference is
@@ -298,6 +307,52 @@ The local fixtures in `google-rtdn/oidc_test.ts` and `handler_test.ts` cover
 negative identities and retries; actual remote configuration and provider
 delivery remain separate release acceptance.
 
+### Refused callers
+
+`mcp`, `apple-asn-v2` and `google-rtdn` count the callers they turn away (401,
+403, a store notice with a wrong signature, and an external access code that is
+refused with `invalid_grant`) through `ops_call_refused`: the name of the function and a number, nothing about the caller. Many in an hour are
+an alarm. `delete-account` and `ai-gateway` are not counted: the platform turns
+callers without a valid session away before the function starts. Without
+migration `20261223100000` the count is not taken and one line is logged; the
+answers stay the same.
+
+### External access (`mcp`, L2-166)
+
+Off: the app shows no entry without `ENABLE_MCP`, and `mcp_private.clients` is
+empty, so nobody can ask. The only way in is an OAuth 2.1 code grant for a public
+client with PKCE (S256). There is no client secret, refresh token, fixed key or
+test switch.
+
+1. A client is a row in `mcp_private.clients`: id, name, exact return addresses.
+2. The client sends the owner to the app with its id, return address, S256
+   challenge, target (`resource`) and scope. After the approval the app makes a
+   code and a key (32 random bytes each, base64url without padding for the code),
+   seals the snapshot with the key and calls `mcp_authorize`. The server gets the
+   SHA-256 of the code and the key sealed with the code: AES-256-GCM under
+   `SHA-256("lifeos-mcp-code|v1|" + code)`, additional data
+   `"lifeos-mcp-code|v1|" + tokenId`, stored as base64 of nonce, ciphertext, tag.
+   Example with fixed values: `mcp/testdata/code_grant.json`. The screen that
+   receives such a request does not exist yet.
+3. `POST <function url>/token`, form encoded: `grant_type=authorization_code`,
+   `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`. The code lives
+   five minutes and works once; the token lives 15. A second use of a code ends
+   the token too. An approval deletes the account's copies that ran out. The target is `<SUPABASE_URL>/functions/v1/mcp`.
+4. A scope is `read:<category>`. There is no writing tool.
+
+| Refused | Answer |
+|---|---|
+| any token that is not good now, whatever the reason | 401 `unauthorized` |
+| a tool or category outside the scope | 403, `insufficient_scope` in `WWW-Authenticate` |
+| code, client, return address or PKCE value wrong, used or expired | 400 `invalid_grant` |
+| a field missing or sent twice; another target; another grant type | 400 `invalid_request`; `invalid_target`; `unsupported_grant_type` |
+
+The log holds the tool (only a name of ours), category, count and outcome.
+`supabase/local/mcp_refusals.py` tries every case on the real function and a
+throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
+`20261223130000` first, then the function; with only one of them no
+token is accepted.
+
 ### Authority table
 
 `_shared/authority.json` lists, per function, what its service key is used for:
@@ -314,7 +369,7 @@ a later slice (YENI-50).
 
 apple-asn-v2 and google-rtdn touch `public.subscriptions` only through narrow
 SECURITY DEFINER RPCs (LIFE-192): `store_subscription_lookup` (read, slice 2),
-`store_subscription_bind_owner` (apple /verify owner bind, slice 3a) and
+`store_subscription_bind_owner` (/verify owner bind, slice 3a) and
 `store_subscription_write` (every row write, slice 3b; migration
 `20261216800000`). The write RPC is the SQL twin of the PostgREST
 upsert + update it replaces: insert if absent; otherwise a key present in the
@@ -333,10 +388,14 @@ change a value of the gateway policy or an external access token.
 Order for a project that still runs older functions. `supabase db push` applies
 every pending file at once, so it does not fit here; apply the files one by one
 and record each version.
-1. Migrations up to `20261223000000`.
+1. Migrations up to `20261223000000`; `20261223100000` too (three functions count
+   refused callers with it), at any place after `20261203100000`; and
+   `20261223030000` and `20261223110000` with its amounts before `ai-gateway`,
+   and `20261223130000` before `mcp`. None of them needs `20261223010000`.
 2. The secrets of the table above, for the functions that will be deployed.
-3. Deploy the functions, one call each to see that they answer. `ai-gateway` and
-   `mcp` carry a lock file for the first time: deploy one of them first.
+3. Deploy the functions, one call each to see that they answer. `ai-gateway`,
+   `mcp` and `ops-alarm` carry a lock file for the first time: deploy one of
+   them first.
 4. `20261223010000`. A version from before the RPCs still uses the tables and is
    refused from here on.
 
@@ -421,7 +480,7 @@ project, and the live steps belong to the main account, SÖZ C/K23):
 | # | Step | Who | Back out |
 |---|---|---|---|
 | 1 | Code that picks headers by key shape is live while the legacy key is still the secret (done in code; deploy) | main account | previous function version |
-| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the five named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
+| 2 | Create `sb_secret_…` (and, if used, `sb_publishable_…`) keys in the Dashboard and enter them (LIFE-192a). Legacy keys stay valid beside them. Until step 3's live check has passed, none of the six named entries is created (the check is made with `default`, which no function reads); named keys are then created function by function, `mcp` and `ai-gateway` first, the others after. The moment a named entry exists its function switches to that `sb_secret_…` key on its next start, and whether supabase-js 2.45.4 (`apple-asn-v2`, `google-rtdn`, `delete-account`) reaches REST and Auth with it is unresolved | founder | delete or disable the named entry: the function falls back to the legacy key |
 | 3 | Live check: a call with the new key (`apikey` only, and supabase-js's own headers) reaches REST and Auth; and whether a function can read another's secret ("Still open" above). A refusal means a supabase-js upgrade per function before step 4 | main account | none needed (read-only checks) |
 | 4 | Point the functions at the new key. `SUPABASE_` names cannot be set as secrets. The code already reads the injected `SUPABASE_SECRET_KEYS` dictionary by function name (`_shared/service_key.ts`; falls back to the legacy key, so deploying it changes nothing until a named `sb_secret_…` entry exists); the live work is creating those per-function keys (LIFE-192a, founder), only after step 3 has passed and in the order of step 2, and the smoke per function after each one. `delete-account` calls `getUser` with `SUPABASE_ANON_KEY` (index.ts line 88): it moves to `SUPABASE_PUBLISHABLE_KEYS`. `verify_jwt` stays as in the table above; the behaviour of `verify_jwt = true` functions with a publishable key is not verified. Smoke per function | main account | delete or disable that function's named entry: it falls back to the legacy key |
 | 5 | Disable the legacy keys in the Dashboard (the docs call it reversible) | founder / main account | re-activate them |
@@ -494,8 +553,49 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   `account_id_mismatch` / `account_id_missing` / `owner_conflict`), writes,
   then acknowledges a pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
   409 `purchase_pending` writes nothing).
+- Purchases without an account (L2-181): a purchase made signed out, or before
+  the app sent an account id, can be bound ONCE. The body then also carries
+  `"bindUnlinked": true`, which the app sends only for a restore the user asked
+  for. Apple also needs `"signedTransaction"`, the transaction as the App Store
+  signed it on the device: a transactionId alone is a number and proves
+  nothing. It must name the same purchase and be the buyer's own, not a family
+  member's (`invalid_signed_transaction` and `signed_transaction_mismatch` 400,
+  `not_the_purchaser` 403). For Google the purchase token is the proof. The
+  first account stays the owner (`owner_conflict`), and a Google token that
+  replaced another account's token is refused too. The bind is
+  `store_subscription_bind_owner`, called after the write: its answer, not the
+  write's, says who owns the row.
+- Purchases of a deleted account (L2-181): with the same body and the same
+  proof, a purchase that names another account is bound like an unlinked one,
+  but only when `store_account_gone` (migration `20261223180000`) answers that
+  no such account exists. A living account, also one whose deletion is still
+  running, keeps it: the answer is the usual 403. No clear answer is 500
+  `account_lookup_failed` and binds nothing. The proof is checked before the
+  question, so a request without it learns nothing about that account; a family
+  member's copy is `not_the_purchaser` either way. The stores keep naming the
+  deleted id, so the webhooks ask the same question before they refuse a
+  renewal as `owner_conflict`: the new owner's row is renewed.
+- Refunds before such a bind: Apple's signed answer carries `revocationDate`.
+  Google's `purchases.products.get` may still say "purchased" and the stored
+  refund went with the deleted account, so `orders.get` is asked for a one-time
+  product that gets a new owner: `REFUNDED` and `CANCELED` never grant, a refund
+  under way or an order that does not fit is 409 `refund_unclear`, a failed read
+  is 502 `store_api_failed`. It uses `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`; the
+  service account needs "View financial data, orders, and cancellation survey
+  responses" and "Manage orders and subscriptions" in Play Console. Nothing
+  about a refund is kept after a deletion.
+  A purchase the store took back is never bound to a stored row that still
+  grants, and a later Apple event that still carries `revocationDate` counts as
+  revoked; only `REFUND_REVERSED` gives the right back.
+- Lifetime product (one-time): Apple reads Get Transaction Info (so the body
+  needs `signedTransaction`, which names the product), Google reads
+  `purchases.products.get`. `expires_at` is null. A refund ends it: Apple through
+  `revocationDate`, Google through `purchaseState` 1 or a
+  `voidedPurchaseNotification` with `productType` 2 on the webhook. A stored
+  Google refund is never undone by `/verify`.
 - Success: `200 {"ok": true, "status", "tier", "period", "product_id",
-  "expires_at"}` (Apple adds `"stale": true` when newer information is already
+  "expires_at"}` (Apple adds `"original_transaction_id"`, the key of the row,
+  and `"stale": true` when newer information is already
   stored, and then the fields are the STORED row's, the one that stays in
   force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
   `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
@@ -524,24 +624,21 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   This may close access (the store says expired) but never overwrites newly
   arrived payment information (the 10 min window), and the stale-row trigger
   still drops it if the stored event time is newer.
-- Design notes: if a row has no `user_id` and its stored
-  `store_event_at` is newer than the verification's stamp, the trigger drops the
-  write and the row stays unbound (very rare; worth a monitoring query for
-  Google rows with a null `user_id`).
+- A row with no `user_id` whose stored `store_event_at` is newer than the
+  verification's stamp keeps its fields (the trigger drops the write); only the
+  owner is bound.
 - Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
   timeout is the normal error branch (502 `store_api_failed` on `/verify`).
   Google also refuses a row already owned by another account (403
   `owner_conflict`) and acknowledges only an entitled purchase (active, grace
   period, or cancelled but not yet expired).
-- Old Apple purchases made without an `appAccountToken` cannot be bound
-  through `/verify` (403 `account_token_missing`); the webhook path still
-  handles them as before. `/verify` has no per-user rate limit yet (later).
+- `/verify` has no per-user rate limit yet (later).
 - Environment names (values never in the repo): Apple `APPLE_IAP_KEY_ID`,
   `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`; Google reuses
   `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `GOOGLE_PLAY_PACKAGE_NAME`.
 - Deploy: on H1 only; order: first the live migration (if any), then the
-  function, after the LIFE-182a secret step. The Flutter client call is not part
-  of this change.
+  function, after the LIFE-182a secret step. The app calls the route for a
+  restore that its own stored rows cannot answer.
 
 ## Local sanity-check
 
@@ -553,20 +650,24 @@ deno test --frozen --no-prompt --config supabase/functions/ai-gateway/deno.json 
 deno test --frozen --no-prompt --config supabase/functions/google-rtdn/deno.json supabase/functions/google-rtdn/
 deno test --frozen --no-prompt --allow-read=supabase/migrations --config supabase/functions/delete-account/deno.json supabase/functions/delete-account/
 deno test --frozen --no-prompt --allow-read=supabase/functions/mcp/testdata --config supabase/functions/mcp/deno.json supabase/functions/mcp/
-deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql supabase/functions/_shared/
+deno check --frozen --config supabase/functions/ops-alarm/deno.json supabase/functions/ops-alarm/index.ts
+deno test --frozen --no-prompt --allow-read=supabase/functions/ops-alarm/testdata --config supabase/functions/ops-alarm/deno.json supabase/functions/ops-alarm/
+deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql,supabase/migrations/20261223180000_store_account_gone.sql supabase/functions/_shared/
 ```
 
 ### Local stack probe
 
-Three test files make real calls with `sb_secret_…` keys against the local stack
+Four test files make real calls with `sb_secret_…` keys against the local stack
 (LIFE-013, API on port 3110): `ai-gateway/secret_key_local_test.ts`,
-`delete-account/supabase_secret_key_local_test.ts` and
+`delete-account/supabase_secret_key_local_test.ts`,
+`google-rtdn/restore_local_test.ts` (L2-181: restoring a deleted account's
+purchase, with a synthetic Google; its command is in its header) and
 `google-rtdn/subscription_write_local_test.ts` (LIFE-192 3b: the old PostgREST
 subscription write and `store_subscription_write` on twin rows give the same
 rows and answers; needs migration `20261216800000` on the stack and not yet
 `20261223010000`, see its header). Without the three names
 below the tests are reported as ignored, so the commands above stay as they are.
-They create one disposable account on the local stack and remove it again.
+They create disposable accounts on the local stack and remove them again.
 `_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or
 `localhost`, and any key that is not in the new shape. The names, from
 `supabase status -o env` of the running local stack (`API_URL`, `SECRET_KEY`,

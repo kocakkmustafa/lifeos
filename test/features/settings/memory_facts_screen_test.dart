@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/guest_memory_move.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -59,6 +61,7 @@ Future<void> _pump(
   _Service service, {
   String locale = 'en',
   bool aiAvailable = false,
+  GuestMemoryOffer? offer,
 }) async {
   tester.view.physicalSize = const Size(800, 1400);
   tester.view.devicePixelRatio = 1;
@@ -69,6 +72,8 @@ Future<void> _pump(
       overrides: [
         memoryFactsServiceProvider.overrideWithValue(service),
         aiAvailableProvider.overrideWith((_) async => aiAvailable),
+        if (offer != null)
+          guestMemoryOfferProvider.overrideWith((_) async => offer),
       ],
       child: MaterialApp(
         locale: Locale(locale),
@@ -92,6 +97,26 @@ Future<void> _submit(WidgetTester tester, String text) async {
 
 void main() {
   for (final locale in ['en', 'tr']) {
+    testWidgets('$locale guest memory that can still move has its card', (
+      tester,
+    ) async {
+      ScopeService.setCurrentUserId('a');
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      await _pump(
+        tester,
+        _Service(),
+        locale: locale,
+        offer: const GuestMemoryOffer(
+          scope: 'a',
+          cells: 1,
+          facts: 0,
+          answered: true,
+        ),
+      );
+      await tester.pump();
+      expect(find.byKey(const Key('guestMemoryCardMove')), findsOneWidget);
+    });
+
     testWidgets('$locale memory empty copy is localized and promises only saved notes', (
       tester,
     ) async {
@@ -156,11 +181,18 @@ void main() {
         'aiAvailable=$aiAvailable',
         (tester) async {
           final l10n = lookupAppLocalizations(Locale(locale));
-          await _pump(tester, _Service(), locale: locale, aiAvailable: aiAvailable);
+          await _pump(
+            tester,
+            _Service(),
+            locale: locale,
+            aiAvailable: aiAvailable,
+          );
           // Guard the premise: the override really flips the screen's AI mode.
           expect(
             find.text(
-              aiAvailable ? l10n.settingsMemoryHero : l10n.settingsMemoryHeroNoAi,
+              aiAvailable
+                  ? l10n.settingsMemoryHero
+                  : l10n.settingsMemoryHeroNoAi,
             ),
             findsOneWidget,
           );
@@ -293,34 +325,36 @@ void main() {
     expect(service.addCalls, 1);
   });
 
-  testWidgets('add always writes the user statement uncategorized at full confidence', (
-    tester,
-  ) async {
-    final service = _Service();
-    await _pump(tester, service);
-    await _submit(tester, 'A');
-    await tester.pump();
-    expect(service.addCalls, 1);
-    expect(service.lastContent, 'A');
-    expect(service.lastCategory, isNull);
-    expect(service.lastConfidence, 1.0);
-    expect(_draft(tester), isEmpty);
-    expect(find.text('"A"'), findsOneWidget);
-  });
+  testWidgets(
+    'add always writes the user statement uncategorized at full confidence',
+    (tester) async {
+      final service = _Service();
+      await _pump(tester, service);
+      await _submit(tester, 'A');
+      await tester.pump();
+      expect(service.addCalls, 1);
+      expect(service.lastContent, 'A');
+      expect(service.lastCategory, isNull);
+      expect(service.lastConfidence, 1.0);
+      expect(_draft(tester), isEmpty);
+      expect(find.text('"A"'), findsOneWidget);
+    },
+  );
 
-  testWidgets('add stays uncategorized at full confidence when AI is available', (
-    tester,
-  ) async {
-    final service = _Service();
-    await _pump(tester, service, aiAvailable: true);
-    await _submit(tester, 'B');
-    await tester.pump();
-    expect(service.addCalls, 1);
-    expect(service.lastContent, 'B');
-    expect(service.lastCategory, isNull);
-    expect(service.lastConfidence, 1.0);
-    expect(_draft(tester), isEmpty);
-  });
+  testWidgets(
+    'add stays uncategorized at full confidence when AI is available',
+    (tester) async {
+      final service = _Service();
+      await _pump(tester, service, aiAvailable: true);
+      await _submit(tester, 'B');
+      await tester.pump();
+      expect(service.addCalls, 1);
+      expect(service.lastContent, 'B');
+      expect(service.lastCategory, isNull);
+      expect(service.lastConfidence, 1.0);
+      expect(_draft(tester), isEmpty);
+    },
+  );
 
   testWidgets(
     'pending duplicate deletion is single-flight and removes only confirmed ID',
@@ -369,4 +403,20 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  // L2-180: the daily AI limit is one quiet line, only while AI is on.
+  testWidgets('the daily AI limit is one quiet line when AI is on', (
+    tester,
+  ) async {
+    await _pump(tester, _Service(), aiAvailable: true);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ai-daily-limit-note')), findsOneWidget);
+    expect(find.text('Up to 20 AI requests a day.'), findsOneWidget);
+  });
+
+  testWidgets('no daily AI limit line when AI is off', (tester) async {
+    await _pump(tester, _Service(), aiAvailable: false);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ai-daily-limit-note')), findsNothing);
+  });
 }

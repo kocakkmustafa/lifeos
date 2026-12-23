@@ -13,6 +13,7 @@ import {
   GoogleSubscriptionNotification,
   GoogleSubscriptionState,
   periodFromProductId,
+  PRODUCT_IDS,
   SubscriptionRow,
   SubscriptionStatus,
   tierFromProductId,
@@ -28,6 +29,11 @@ const MAX_BODY_BYTES = 64 * 1024;
  * SQL (20261211000000_redrive_owner_conflict.sql).
  */
 const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
+
+/** voidedPurchaseNotification.productType: 1 subscription, 2 one-time. */
+const VOIDED_ONE_TIME = 2;
+/** voidedPurchaseNotification.refundType: 1 full, 2 quantity-based partial. */
+const VOIDED_PARTIAL = 2;
 
 export type WebhookFields = {
   userId?: string | null;
@@ -115,7 +121,7 @@ function withoutDeletedOwner<
 }
 
 /** Replaces every occurrence of a (deleted) user id inside a JSON-able value. */
-function redactUserId<T>(
+export function redactUserId<T>(
   value: T,
   userId: string,
   marker = "[deleted-user]",
@@ -134,6 +140,11 @@ export type RtdnDependencies = {
   upsertSubscription(
     row: SubscriptionRow,
   ): Promise<{ error: UpsertError | null }>;
+  /**
+   * L2-181: true only when the account a purchase names is gone and the row of
+   * this token has another, present owner. Throws when that cannot be said.
+   */
+  claimantGone(purchaseToken: string, claimedUserId: string): Promise<boolean>;
   recordEvent(
     store: string,
     eventId: string,
@@ -246,10 +257,32 @@ export function createRtdnHandler(deps: RtdnDependencies) {
       }
 
       if (notification.voidedPurchaseNotification) {
-        console.log(
-          "google-rtdn: voidedPurchaseNotification received",
-          notification.voidedPurchaseNotification,
-        );
+        const voided = notification.voidedPurchaseNotification;
+        console.log("google-rtdn: voidedPurchaseNotification received");
+        // L2-181: a refund of a one-time purchase arrives ONLY here (its own
+        // notification type 2 covers a pending purchase that was canceled),
+        // and it has no expiry that would end it. The lifetime product is the
+        // only one-time product. A subscription's refund reaches us as its own
+        // subscription notification with the state read from Play; a
+        // quantity-based partial refund (2) does not void the purchase.
+        if (
+          voided.productType === VOIDED_ONE_TIME &&
+          voided.refundType !== VOIDED_PARTIAL
+        ) {
+          return await handleOneTimeProduct(
+            {
+              version: notification.version,
+              notificationType: 2,
+              purchaseToken: voided.purchaseToken,
+              sku: PRODUCT_IDS.proLifetime,
+            },
+            // A refund of a one-time purchase is final and has no later event.
+            // With its own time, a late delivery would lose against a restore
+            // checked in between, and nothing else would end the right.
+            new Date().toISOString(),
+            deps,
+          );
+        }
         return jsonResponse({ ok: true, kind: "voided" }, 200);
       }
 
@@ -290,9 +323,13 @@ async function handleSubscription(
   try {
     purchase = await deps.fetchPurchase(n.purchaseToken);
   } catch (err) {
+    // A network error can name the URL, and the URL holds the purchase token:
+    // the buyer's proof of a restore does not go into the log.
     console.error(
       "google-rtdn: failed to fetch SubscriptionPurchaseV2",
-      err,
+      String(err)
+        .replaceAll(n.purchaseToken, "[token]")
+        .replaceAll(encodeURIComponent(n.purchaseToken), "[token]"),
     );
     // FAIL-CLOSED: without the authoritative SubscriptionPurchaseV2 we cannot
     // trust the notification type alone to grant entitlement (the old fallback
@@ -321,7 +358,7 @@ async function handleSubscription(
   // person who paid. Surfaced in public.v_unattributed_purchases.
   if (!row.user_id) {
     console.warn(
-      `google-rtdn: UNATTRIBUTED purchase — no obfuscatedExternalAccountId on otid=${row.original_transaction_id}. The buyer cannot receive this entitlement until it is back-filled.`,
+      `google-rtdn: UNATTRIBUTED purchase — no obfuscatedExternalAccountId. The buyer cannot receive this entitlement until it is back-filled.`,
     );
   }
 
@@ -333,7 +370,7 @@ async function handleSubscription(
   if (error?.kind === "fk_owner_missing") {
     const deletedUserId = row.user_id;
     console.warn(
-      `google-rtdn: owner no longer exists; writing otid=${row.original_transaction_id} unowned`,
+      "google-rtdn: owner no longer exists; writing the purchase unowned",
     );
     row.user_id = null;
     if (deletedUserId) {
@@ -352,10 +389,11 @@ async function handleSubscription(
   // entitlement away is still applied, to the bound owner; anything else is
   // acknowledged (200, no Pub/Sub retry loop) and recorded, without any id.
   let ownerConflict = false;
+  let boundAfterDeletion = false;
   if (error?.kind === "owner_conflict") {
     ownerConflict = true;
     console.warn(
-      `google-rtdn: owner conflict on otid=${row.original_transaction_id}`,
+      "google-rtdn: owner conflict; the bound owner stays",
     );
     // The claimed id belongs to another account: it is not written to the
     // bound owner's row (readable by that owner) nor to a redrive payload.
@@ -368,7 +406,22 @@ async function handleSubscription(
         "[other-account]",
       );
     }
-    if (!RESTRICTIVE.includes(row.status)) {
+    // L2-181: the buyer restored the purchase of a deleted account into a new
+    // one. Play keeps naming the deleted id, so a renewal arrives like this; it
+    // belongs to the present owner.
+    if (!RESTRICTIVE.includes(row.status) && claimedUserId) {
+      try {
+        boundAfterDeletion = await deps.claimantGone(
+          n.purchaseToken,
+          claimedUserId,
+        );
+      } catch (_err) {
+        console.error("google-rtdn: account lookup failed");
+        return jsonResponse({ error: "account_lookup_failed" }, 500);
+      }
+      if (boundAfterDeletion) ownerConflict = false;
+    }
+    if (!RESTRICTIVE.includes(row.status) && !boundAfterDeletion) {
       await deps.recordEvent(
         "google",
         `${n.purchaseToken}:owner_conflict:${storeEventAt ?? "na"}`,
@@ -423,7 +476,7 @@ async function handleSubscription(
       notificationType: String(n.notificationType),
       outcome: ownerConflict
         ? "owner_conflict"
-        : row.user_id
+        : row.user_id || boundAfterDeletion
         ? "applied"
         : "unattributed",
       environment: row.environment ?? "Unknown",
@@ -455,9 +508,8 @@ async function handleOneTimeProduct(
   // expiry; revocation is the only way to lose it (handled below by status).
   //
   // We do NOT call the Play Developer API here — the notification carries
-  // enough information for a single non-consumable purchase. If the founder
-  // later needs richer state (e.g., refunds), wire in
-  // `purchases.products.get` mirroring the subscription path.
+  // enough information for a single non-consumable purchase. The owner is not
+  // in it: /verify binds the row (purchase_verify.ts).
 
   // "refunded", not "cancelled". ONE_TIME_PRODUCT_CANCELED means a refund was
   // issued, and a lifetime purchase has no expiry — so mapping it to

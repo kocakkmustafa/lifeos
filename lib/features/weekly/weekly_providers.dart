@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/account_scope_provider.dart';
 import 'package:lifeos/app/di/summary_providers.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart';
@@ -108,8 +109,10 @@ bool weeklySummaryHasData(WeeklySummary? s) {
 ///
 /// Testlerde override edilebilsin diye kaynak ayrı bir provider'da.
 final weeklyInsightsSourceProvider =
-    FutureProvider<List<Map<String, dynamic>>>(
-        (ref) async => HiveService.readWeeklyInsights());
+    FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  ref.watch(accountScopeProvider);
+  return HiveService.readWeeklyInsights();
+});
 
 /// İçgörüler 7 GÜNLÜK NOT bloğuna göre tarihlenir — takvim haftasıyla hizalı
 /// DEĞİLDİR. Bu yüzden yalnız görüntülenen haftayla ÖRTÜŞEN kayıt döner ve

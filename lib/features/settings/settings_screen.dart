@@ -233,26 +233,16 @@ class SettingsScreen extends ConsumerWidget {
             _r(
               l10n.settingsRowExportTitle,
               l10n.settingsRowExportSub,
-              // Pro gate: data export (PDF/CSV) — PremiumFeature.exportPdf.
-              () async {
-                if (!ref
-                    .read(premiumServiceProvider)
-                    .hasAccess(PremiumFeature.exportPdf)) {
-                  await showPaywall(
-                    context,
-                    contextLabel: l10n.settingsRowExportTitle,
-                  );
-                  return;
-                }
-                if (context.mounted) context.push('/settings/export');
-              },
+              // L2-180: exporting one's own records is free; no gate, no
+              // paywall on any way to it (see also your_data_screen.dart).
+              () => context.push('/settings/export'),
             ),
             _r(
               l10n.settingsRowImportTitle,
               l10n.settingsRowImportSub,
               () => context.push('/settings/import'),
             ),
-            // Faz 2.2: doktor/terapist PDF raporu (Pro — exportPdf).
+            // Faz 2.2: doktor/terapist PDF raporu (Premium — doctorReport).
             _r(
               l10n.settingsRowDoctorReportTitle,
               l10n.settingsRowDoctorReportSub,
@@ -1030,13 +1020,13 @@ class _SectionLabel extends StatelessWidget {
 
 /// Faz 2.2 — doktor/terapist PDF raporu akışı.
 ///
-/// Pro gate: [PremiumFeature.exportPdf]; free kullanıcıyı paywall'a taşır.
+/// Premium gate: [PremiumFeature.doctorReport]; free kullanıcıyı paywall'a taşır.
 /// PDF üretimi tamamen cihazda; sistem paylaşım sayfası kullanıcı onayıdır.
 Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context)!;
 
   final premium = ref.read(premiumServiceProvider);
-  if (!premium.hasAccess(PremiumFeature.exportPdf)) {
+  if (!premium.hasAccess(PremiumFeature.doctorReport)) {
     await showPaywall(context, contextLabel: l10n.settingsRowDoctorReportTitle);
     return;
   }

@@ -2777,19 +2777,9 @@
   "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
   "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
   "mentorNoticeTitle": "Your mentor",
-  "mentorNoticeBody": "{sentence} Based on {days} days of your records.",
-  "@mentorNoticeBody": {
-    "placeholders": {
-      "sentence": {
-        "type": "String"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "mentorNoticeBody": "There is an observation from your records. Open the app and look under “Insights”.",
   "settingsMentorNoticeTitle": "Mentor notice",
-  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.",
+  "settingsMentorNoticeSub": "A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.",
   "settingsMentorNoticeDaily": "Daily",
   "settingsMentorNoticeWeekly": "Weekly",
   "settingsMentorNoticeOff": "Off",
@@ -3512,6 +3502,7 @@
   },
   "routineReminderChannelName": "Routine reminders",
   "routineReminderChannelDesc": "Daily reminders for your routines",
+  "routineReminderTitle": "Time for a routine",
   "routineReminderBodyCalm": "A gentle nudge: your routine is waiting — whenever you're ready.",
   "routineReminderBodyTough": "No excuses. Knock out today's routine — now.",
   "routineReminderBodyStoic": "What is within your control: this routine. Tend to it.",
@@ -3877,6 +3868,42 @@
   },
   "authCheckEmailResent": "Email sent again.",
   "authCheckEmailChange": "Use a different address",
+  "authLinkWorking": "Opening your link…",
+  "@authLinkWorking": {},
+  "authLinkSwitchTitle": "Switch accounts?",
+  "@authLinkSwitchTitle": {},
+  "authLinkSwitchBody": "You're signed in as {email}. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.",
+  "@authLinkSwitchBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authLinkSwitchConfirm": "Open the link",
+  "@authLinkSwitchConfirm": {},
+  "authLinkConfirmedTitle": "Email confirmed",
+  "@authLinkConfirmedTitle": {},
+  "authLinkConfirmedBody": "You're signed in as {email}.",
+  "@authLinkConfirmedBody": {
+    "placeholders": {
+      "email": {}
+    }
+  },
+  "authLinkFailedTitle": "This link didn't work",
+  "@authLinkFailedTitle": {},
+  "authLinkExpired": "It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.",
+  "@authLinkExpired": {},
+  "authLinkDamaged": "It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.",
+  "@authLinkDamaged": {},
+  "authLinkSendConfirmation": "Send a new confirmation email",
+  "@authLinkSendConfirmation": {},
+  "authLinkSendReset": "Send a new reset email",
+  "@authLinkSendReset": {},
+  "authLinkSent": "If {email} has an account that needs it, a new email is on its way.",
+  "@authLinkSent": {
+    "placeholders": {
+      "email": {}
+    }
+  },
   "authErrorNotInThisVersion": "Account sign-in isn't available in this version. Your data stays on this phone.",
   "onb2HeroTitle": "An AI that sees your whole life.",
   "onb2HeroTitleNoAi": "Your whole life, in one place.",
@@ -3946,7 +3973,6 @@
   "onb2NotifTitle": "Want a reminder for your evening routine?",
   "onb2NotifSub": "In your mentor's voice, at most 1 a day. Turn it off any time.",
   "onb2NotifPreviewApp": "LifeOS · Mentor",
-  "onb2NotifPreviewBody": "\"Evening wind-down is coming up. Ready to close the day?\"",
   "onb2NotifFootnote": "No spam. One gentle nudge, only at your routine's time.",
   "privacyHookPermissionMicro": "Reminders are scheduled on your device — nothing about them leaves it.",
   "onb2NotifDecline": "Not now",
@@ -4002,6 +4028,14 @@
   "pw2OfferConfirmationNote": "Before you confirm, the store shows the price, billing terms and any offer available to you.",
   "pw2GoPro": "Go Premium",
   "pw2AlreadyPremium": "You're already Premium",
+  "restoreRefusedOtherAccount": "This purchase belongs to another LifeOS account. Sign in to that account to use it.",
+  "restoreRefusedSignIn": "Sign in to your LifeOS account, then restore again.",
+  "restoreRefusedNotConfirmed": "The store did not confirm an active purchase for this account.",
+  "restoreRefusedUnreachable": "We couldn't check the purchase right now. Nothing has changed. Try again later.",
+  "onb2PlusActive": "Your Plus plan is active",
+  "paywallPlusTitle": "You have the Plus plan. It includes:",
+  "paywallPlusOther": "The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.",
+  "paywallManageSubscription": "Manage subscription",
   "pw2GoPlus": "Go Plus",
   "pw2PriceCaption": "{price}/mo · renews automatically · cancel anytime",
   "pw2PriceCaptionYearly": "{price}/yr · renews automatically · cancel anytime",
@@ -6401,8 +6435,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.",
-  "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.",
+  "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. You can send a new AI request in about ten minutes. You can still add records manually.",
+  "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again yet. Your text is kept. Try again in about ten minutes or add the record manually.",
   "aiGatewayModelRefused": "AI did not answer this request. Your text is kept.",
   "aiGatewayModelOutputInvalid": "The AI's reply could not be used. Your text is kept; you can try again later.",
   "supportSummaryTitle": "Support summary",
@@ -6874,7 +6908,7 @@
   "xferResumeFailedBody": "LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.",
   "xferResumeAbandon": "Give up this move",
   "xferLegacyTitle": "Old unencrypted backups",
-  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.",
+  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.",
   "@xferLegacyBody": {
     "placeholders": {
       "count": {
@@ -6939,6 +6973,11 @@
   "xferLegacyConfirmTitle": "Delete the old backup files?",
   "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
   "xferLegacyDeleted": "Old backup files deleted.",
+  "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
+  "xferLegacyOnlyCopy": "One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.",
+  "xferLegacyReview": "Review",
+  "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
+  "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",
   "xferBackupNotice": "New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.",
   "@xferBackupNotice": {
     "placeholders": {
@@ -8387,5 +8426,56 @@
   "smartQuestionAnswer": "Open chat",
   "@smartQuestionAnswer": {"description": "Smart question: button that opens the chat to answer."},
   "smartQuestionDismiss": "Not now",
-  "@smartQuestionDismiss": {"description": "Smart question: button that dismisses the question."}
+  "@smartQuestionDismiss": {"description": "Smart question: button that dismisses the question."},
+  "guestMemoryTitle": "Move the guest memory to your account?",
+  "@guestMemoryTitle": {"description": "Title of the question after sign-in when the guest area has a memory."},
+  "guestMemoryWhat": "While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.",
+  "@guestMemoryWhat": {"description": "Guest memory question: what would move."},
+  "guestMemoryCount": "Entries that can move: {count}",
+  "@guestMemoryCount": {"description": "Guest memory question: how many entries can move.", "placeholders": {"count": {"type": "int"}}},
+  "guestMemoryStaying": "Staying in the guest area, because your account has its own entry for the same thing or its memory is full: {count}.",
+  "@guestMemoryStaying": {"description": "Guest memory question and result: how many entries stay in the guest area even after a yes.", "placeholders": {"count": {"type": "int"}}},
+  "guestMemoryToThisAccount": "To: this account",
+  "@guestMemoryToThisAccount": {"description": "Guest memory question: target when the account has no e-mail address."},
+  "guestMemoryToAccount": "To: {account}",
+  "@guestMemoryToAccount": {"description": "Guest memory question: target account; {account} is its e-mail address.", "placeholders": {"account": {"type": "String"}}},
+  "guestMemoryYesMeans": "If you move them, they belong only to this account and leave the guest area. This can’t be undone.",
+  "@guestMemoryYesMeans": {"description": "Guest memory question: what moving means."},
+  "guestMemoryNoMeans": "If you keep them separate, nothing changes. You can still move them later in Settings, under “{screen}”.",
+  "@guestMemoryNoMeans": {"description": "Guest memory question: what saying no means; {screen} is the name of the memory row in Settings.", "placeholders": {"screen": {"type": "String"}}},
+  "guestMemoryMoneyStays": "Money records stay in the guest area either way. Facts about money in the memory move with it.",
+  "@guestMemoryMoneyStays": {"description": "Guest memory question: money records never move."},
+  "guestMemoryRecordsHere": "If the guest area had a profile, journal or health entries, they already belong to this account.",
+  "@guestMemoryRecordsHere": {"description": "Guest memory question: the guest area's other records were already taken over by this account."},
+  "guestMemoryRecordsStay": "The guest area’s profile, journal and health entries stay in the guest area.",
+  "@guestMemoryRecordsStay": {"description": "Guest memory question: the guest area's other records are not part of this account."},
+  "guestMemoryKeep": "Keep separate",
+  "@guestMemoryKeep": {"description": "Guest memory question: button that leaves everything where it is."},
+  "guestMemoryMove": "Move to my account",
+  "@guestMemoryMove": {"description": "Guest memory question and memory screen: button that moves the memory."},
+  "guestMemoryMoved": "The guest memory is now in your account.",
+  "@guestMemoryMoved": {"description": "Shown after the guest memory has moved."},
+  "guestMemoryUnfinished": "The move isn’t finished yet. LifeOS will complete it by itself.",
+  "@guestMemoryUnfinished": {"description": "Shown when the move was interrupted; the app finishes it by itself."},
+  "guestMemoryNotMoved": "Nothing was moved. You can try again in Settings.",
+  "@guestMemoryNotMoved": {"description": "Shown when the move could not start."},
+  "guestMemoryCardTitle": "Memory in the guest area",
+  "@guestMemoryCardTitle": {"description": "Title of the card on the memory screen while the guest memory can still move."},
+  "pw2TermsPricePeriod": "{price} per month",
+  "@pw2TermsPricePeriod": {"placeholders": {"price": {"type": "String"}}},
+  "pw2TermsRenewal": "Renews automatically every month until you cancel.",
+  "pw2TermsTrialEnd": "If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.",
+  "pw2TermsCancel": "You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.",
+  "pw2TermsImmediateStart": "By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.",
+  "aiDailyLimitNote": "Up to {count} AI requests a day.",
+  "@aiDailyLimitNote": {"placeholders": {"count": {"type": "int"}}},
+  "rk1Title": "Your recovery code",
+  "rk1Why": "With this code you can open your synced data on a new phone, even if your old one is gone.",
+  "rk1Keep": "Write the code on paper and keep it somewhere other than your phone. A password manager that you can also open without this phone works too.",
+  "rk1Avoid": "Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.",
+  "rk1Lost": "If you lose the code but your data still opens on one of your phones, create a new code there. If you have no such phone either, nobody can open your synced data, not even us.",
+  "rk1Seen": "If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.",
+  "rk1Confirm": "Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.",
+  "rk1Invalid": "That does not look like a recovery code. Check it and try again.",
+  "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again."
 }

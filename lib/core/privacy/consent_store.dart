@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
+import 'package:lifeos/core/privacy/consent_process_memory.dart';
 import 'package:lifeos/core/privacy/consent_queue.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/domain/consent/consent.dart';
@@ -81,9 +83,11 @@ class SecureSettingsConsentStore implements ConsentStore {
 
   /// Tam cihaz silmesinden sonra (`SecureWipeService.wipeAllData`): bellekteki
   /// bekleyen geri çekmeler silinen hesabın kimliğini taşıyabilir; bir sonraki
-  /// yazımla temiz depoya geri yazılmasınlar. Bayrak önbelleği de bırakılır.
+  /// yazımla temiz depoya geri yazılmasınlar. Bayrak önbelleği ve eşitleme
+  /// notları da bırakılır.
   static void forgetPendingAfterErasure() {
     _pending.clear();
+    ConsentProcessMemory.clear();
     PendingWithdrawalFlag.forgetAfterErasure();
   }
 
@@ -138,7 +142,11 @@ class SecureSettingsConsentStore implements ConsentStore {
   /// bellekte her açılışta sürer (güvenli yön). `true`: yazıldı ya da gerek yok.
   /// Depo kapalıyken bellekte kalmış geri çekme de burada diske işlenir.
   /// Kararlarla aynı sırada koşar: eski görüntüyle yeni bir izni ezmez.
+  ///
+  /// Açılışın izin kayıtlarını okuduğu yer burasıdır (`onConsentReadable`):
+  /// ikisi de okunabildiyse ağ kapısı açılır (L2-024).
   static Future<bool> persistBootClosure() async {
+    StartNetworkGate.openAfterRead();
     if (!PendingWithdrawalFlag.carriedOver && !hasUnsavedWithdrawal) {
       return true;
     }
@@ -195,12 +203,14 @@ class SecureSettingsConsentStore implements ConsentStore {
   String? readSyncedScope(String account) => _synced()[account];
 
   @override
-  Future<bool> writeSyncedScope(String account, String scope) async {
-    final json = jsonEncode({..._synced(), account: scope});
-    await secureWriter(syncedKey, json);
-    // Yalnız bu hesabın izi: o arada başka hesabınki değişmiş olabilir.
-    return _synced()[account] == scope;
-  }
+  Future<bool> writeSyncedScope(String account, String scope) =>
+      // Harita sırayla okunup yazılır: iç içe iki yazım birbirinin hesabını
+      // ezmez, silinmiş bir hesabı da geri getirmez.
+      ConsentQueue.synced.run(() async {
+        final json = jsonEncode({..._synced(), account: scope});
+        await secureWriter(syncedKey, json);
+        return _synced()[account] == scope;
+      });
 
   @override
   Future<bool> purgeAccount(String account) async {
@@ -221,13 +231,15 @@ class SecureSettingsConsentStore implements ConsentStore {
       return unreadableOk && HiveService.isSecureSettingsOpen;
     }
     final recordsOk = next == current || await write(next);
-    // Yazımdan SONRA okunur: o arada başka hesabın durumu değişmiş olabilir.
-    final json = jsonEncode(_synced()..remove(account));
-    await secureWriter(syncedKey, json);
+    final syncedOk = await ConsentQueue.synced.run(() async {
+      final json = jsonEncode(_synced()..remove(account));
+      await secureWriter(syncedKey, json);
+      return HiveService.readSecureSetting(syncedKey) == json;
+    });
     return unreadableOk &&
         recordsOk &&
-        HiveService.isSecureSettingsOpen &&
-        HiveService.readSecureSetting(syncedKey) == json;
+        syncedOk &&
+        HiveService.isSecureSettingsOpen;
   }
 
   @override

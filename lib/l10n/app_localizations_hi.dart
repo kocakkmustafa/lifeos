@@ -6349,16 +6349,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorNoticeTitle => 'आपका मेंटर';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence आपके $days दिनों के रिकॉर्ड पर आधारित।';
-  }
+  String get mentorNoticeBody =>
+      'आपके रिकॉर्ड से एक अवलोकन मिला है। ऐप खोलें और “अंतर्दृष्टि” में देखें।';
 
   @override
   String get settingsMentorNoticeTitle => 'मेंटर सूचना';
 
   @override
   String get settingsMentorNoticeSub =>
-      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
+      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपने “रोज़” चुना है और आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -7441,6 +7440,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी दिनचर्याओं के लिए रोज़ के रिमाइंडर';
 
   @override
+  String get routineReminderTitle => 'दिनचर्या का समय';
+
+  @override
   String get routineReminderBodyCalm =>
       'एक हल्की याद: आपकी दिनचर्या इंतज़ार कर रही है — जब भी आप तैयार हों।';
 
@@ -8380,6 +8382,50 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
 
   @override
+  String get authLinkWorking => 'आपका लिंक खुल रहा है…';
+
+  @override
+  String get authLinkSwitchTitle => 'खाता बदलें?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'आप $email से साइन इन हैं। यह लिंक उस खाते को खोलता है जिसे यह भेजा गया था और इस फ़ोन पर आपको साइन आउट कर देता है। इसे तभी खोलें जब यह ईमेल आपने माँगा हो।';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'लिंक खोलें';
+
+  @override
+  String get authLinkConfirmedTitle => 'ईमेल की पुष्टि हो गई';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'आप $email से साइन इन हैं।';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'यह लिंक काम नहीं आया';
+
+  @override
+  String get authLinkExpired =>
+      'इसका समय समाप्त हो गया है या यह पहले इस्तेमाल हो चुका है। अगर आपके ईमेल की पुष्टि हो चुकी है, तो बस साइन इन करें। नहीं तो खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkDamaged =>
+      'यह अधूरा है, खराब है या LifeOS का नहीं है। इसे सीधे हमारे ईमेल से खोलें या खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkSendConfirmation => 'नया पुष्टि ईमेल भेजें';
+
+  @override
+  String get authLinkSendReset => 'नया रीसेट ईमेल भेजें';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'अगर $email के लिए कोई खाता इंतज़ार में है, तो नया ईमेल भेजा जा रहा है।';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
 
@@ -8593,10 +8639,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · मार्गदर्शक';
 
   @override
-  String get onb2NotifPreviewBody =>
-      '“शाम को शांत होने का समय आने वाला है। दिन पूरा करने के लिए तैयार हैं?”';
-
-  @override
   String get onb2NotifFootnote =>
       'कोई स्पैम नहीं। केवल दिनचर्या के समय एक हल्की याद।';
 
@@ -8767,6 +8809,35 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'आप पहले से Premium हैं';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'यह खरीदारी किसी दूसरे LifeOS खाते की है। इसे इस्तेमाल करने के लिए उस खाते में साइन इन करें।';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'अपने LifeOS खाते में साइन इन करें, फिर दोबारा रीस्टोर करें।';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'स्टोर ने इस खाते के लिए किसी सक्रिय खरीदारी की पुष्टि नहीं की।';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'हम अभी खरीदारी की जाँच नहीं कर सके। कुछ भी नहीं बदला है। बाद में फिर कोशिश करें।';
+
+  @override
+  String get onb2PlusActive => 'आपका Plus प्लान सक्रिय है';
+
+  @override
+  String get paywallPlusTitle => 'आपके पास Plus प्लान है। इसमें शामिल है:';
+
+  @override
+  String get paywallPlusOther =>
+      'बाकी सुविधाएँ Premium का हिस्सा हैं। बदलने के लिए अपने स्टोर में Plus रद्द करें। उसकी अवधि खत्म होने पर आप यहाँ Premium शुरू कर सकते हैं।';
+
+  @override
+  String get paywallManageSubscription => 'सदस्यता प्रबंधित करें';
 
   @override
   String get pw2GoPlus => 'Plus लें';
@@ -13479,11 +13550,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'पिछले AI नतीजे की स्थिति अज्ञात है। आपका लिखा हुआ रखा गया है। और AI अनुरोध भेजने से पहले समीक्षा के लिए सहायता से संपर्क करें। आप अभी भी खुद रिकॉर्ड जोड़ सकते हैं।';
+      'पिछले AI नतीजे की स्थिति अज्ञात है। आपका लिखा हुआ रखा गया है। आप लगभग दस मिनट बाद नया AI अनुरोध भेज सकते हैं। आप अभी भी खुद रिकॉर्ड जोड़ सकते हैं।';
 
   @override
   String get aiGatewayNotRetryable =>
-      'इस पाठ के पिछले नतीजे की स्थिति अज्ञात है, इसलिए इसे फिर नहीं भेजा जा सकता। आपका पाठ सुरक्षित रखा गया है। समीक्षा के लिए सहायता से संपर्क करें या रिकॉर्ड हाथ से जोड़ें।';
+      'इस पाठ के पिछले नतीजे की स्थिति अज्ञात है, इसलिए इसे अभी फिर नहीं भेजा जा सकता। आपका पाठ सुरक्षित रखा गया है। लगभग दस मिनट बाद फिर कोशिश करें या रिकॉर्ड हाथ से जोड़ें।';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14007,7 +14078,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें आपकी प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
+    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
   }
 
   @override
@@ -14118,6 +14189,25 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+
+  @override
+  String get xferLegacyShared =>
+      'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'इनमें से एक फ़ाइल में ऐसी प्रविष्टियाँ हो सकती हैं जो ऐप में नहीं हैं। उसे हटाने पर वे प्रविष्टियाँ हमेशा के लिए चली जाएँगी।';
+
+  @override
+  String get xferLegacyReview => 'देखें';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'पुरानी बैकअप फ़ाइलें मिटाई नहीं जा सकीं। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'आपके फ़ोन के अपने बैकअप (iCloud या Google) में आपका LifeOS डेटा शामिल नहीं होता। फ़ोन बदलने से पहले यहाँ ट्रांसफ़र फ़ाइल बनाएँ। कृतज्ञता डायरी की पंक्तियाँ अभी उस फ़ाइल में नहीं हैं।';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16230,4 +16320,133 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'अभी नहीं';
+
+  @override
+  String get guestMemoryTitle =>
+      'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
+
+  @override
+  String get guestMemoryWhat =>
+      'जब आप साइन इन किए बिना यह फ़ोन इस्तेमाल कर रहे थे, तब LifeOS ने अतिथि क्षेत्र में एक याददाश्त बनाई: आपकी प्रविष्टियों से बने नोट, उनके आपसी संबंध, और आपके बारे में बातें और विश्लेषण।';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'ले जाई जा सकने वाली प्रविष्टियाँ: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि आपके खाते में उसी चीज़ की अपनी प्रविष्टि है या उसकी याददाश्त भर चुकी है: $count।';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'कहाँ: यह खाता';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'कहाँ: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'ले जाने पर ये सिर्फ़ इसी खाते की हो जाएँगी और अतिथि क्षेत्र से हट जाएँगी। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'अलग रखने पर कुछ नहीं बदलता। आप इन्हें बाद में सेटिंग में “$screen” से ले जा सकते हैं।';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं। याददाश्त में मौजूद पैसों की बातें उसके साथ जाती हैं।';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'अगर अतिथि क्षेत्र में प्रोफ़ाइल, डायरी या सेहत की प्रविष्टियाँ थीं, तो वे पहले से इसी खाते की हैं।';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'अतिथि क्षेत्र की प्रोफ़ाइल, डायरी और सेहत की प्रविष्टियाँ अतिथि क्षेत्र में ही रहती हैं।';
+
+  @override
+  String get guestMemoryKeep => 'अलग रखें';
+
+  @override
+  String get guestMemoryMove => 'मेरे खाते में ले जाएँ';
+
+  @override
+  String get guestMemoryMoved =>
+      'अतिथि क्षेत्र की याददाश्त अब आपके खाते में है।';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'ले जाना अभी पूरा नहीं हुआ है। LifeOS इसे अपने आप पूरा करेगा।';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'कुछ भी नहीं ले जाया गया। आप सेटिंग में फिर से कोशिश कर सकते हैं।';
+
+  @override
+  String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price प्रति माह';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'जब तक आप रद्द नहीं करते, हर महीने अपने आप नवीनीकृत होती है।';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'अगर स्टोर आपको मुफ़्त ट्रायल देता है, तो समय पर रद्द न करने पर वह खत्म होते ही सशुल्क मासिक सदस्यता बन जाता है। App Store पर खत्म होने से कम से कम 24 घंटे पहले और Google Play पर खत्म होने से पहले रद्द करें।';
+
+  @override
+  String get pw2TermsCancel =>
+      'आप App Store या Google Play के सदस्यता अनुभाग में कभी भी रद्द कर सकते हैं। ऐप हटाने से सदस्यता रद्द नहीं होती।';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'खरीदकर आप Premium को तुरंत शुरू करने का अनुरोध करते हैं। कानून में बताए गए मामलों में इसके बाद आप अनुबंध से हटने का अधिकार इस्तेमाल न कर पाएँ, ऐसा हो सकता है। आपके अनिवार्य अधिकार सुरक्षित हैं।';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'प्रतिदिन अधिकतम $count एआई अनुरोध।';
+  }
+
+  @override
+  String get rk1Title => 'आपका रिकवरी कोड';
+
+  @override
+  String get rk1Why =>
+      'इस कोड से आप अपना सिंक किया हुआ डेटा नए फ़ोन पर खोल सकते हैं, भले ही पुराना फ़ोन आपके पास न हो।';
+
+  @override
+  String get rk1Keep =>
+      'कोड को काग़ज़ पर लिखें और फ़ोन से अलग किसी जगह रखें। ऐसा पासवर्ड मैनेजर भी ठीक है जिसे आप इस फ़ोन के बिना भी खोल सकें।';
+
+  @override
+  String get rk1Avoid =>
+      'स्क्रीनशॉट न लें, कोड को इस फ़ोन के किसी नोट में न रखें और किसी को न भेजें। हमारी टीम का कोई भी व्यक्ति आपसे यह कोड कभी नहीं माँगेगा।';
+
+  @override
+  String get rk1Lost =>
+      'अगर कोड खो जाए, लेकिन आपका डेटा आपके किसी फ़ोन पर अब भी खुलता हो, तो वहाँ नया कोड बनाएँ। अगर ऐसा कोई फ़ोन भी न हो, तो आपका सिंक किया हुआ डेटा कोई नहीं खोल सकता, हम भी नहीं।';
+
+  @override
+  String get rk1Seen =>
+      'अगर संभव है कि किसी और ने कोड देख लिया हो, तो तुरंत नया कोड बनाएँ और अपने खाते का पासवर्ड बदलें। पुराना कोड कम से कम एक हफ़्ते तक काम कर सकता है, लेकिन केवल आपके खाते तक पहुँच के साथ। अगर किसी ने पहले ही आपका डेटा कॉपी कर लिया है, तो वह कॉपी वापस नहीं ली जा सकती।';
+
+  @override
+  String get rk1Confirm =>
+      'कोड एक बार फिर दर्ज करें, ताकि हम जाँच सकें कि आपने उसे सही लिखा है। सिंक इसके बाद ही शुरू होता है।';
+
+  @override
+  String get rk1Invalid =>
+      'यह रिकवरी कोड नहीं लगता। इसे जाँचें और फिर से कोशिश करें।';
+
+  @override
+  String get rk1Newer =>
+      'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
 }

@@ -126,13 +126,15 @@ void main() {
       expect(_cells(tester, l10n.pw2RowTrackers), ['5', '∞']);
       expect(_cells(tester, l10n.pw2RowMonthly), ['–', '✓']);
       expect(_cells(tester, l10n.pw2RowAnalytics), ['–', '✓']);
+      // L2-180: the doctor report is the one export that asks for Premium.
+      expect(_cells(tester, l10n.settingsRowDoctorReportTitle), ['–', '✓']);
       expect(_cells(tester, l10n.pw2RowAiJournal), ['–', '✓']);
       expect(_cells(tester, l10n.pw2RowVoiceZ), ['–', '✓']);
     },
   );
 
   testWidgets(
-    'entitled user: purchase button disabled, purchase never called',
+    'entitled user: no offer at all, purchase never called, restore works',
     (tester) async {
       bigView(tester);
       final service = _CountingSubscription();
@@ -143,18 +145,13 @@ void main() {
       final l10n = AppLocalizations.of(
         tester.element(find.byType(PaywallScreen)),
       )!;
-      final button = find.byKey(const ValueKey('premium-purchase-button'));
-      expect(tester.widget<FilledButton>(button).onPressed, isNull);
       expect(
-        find.descendant(
-          of: button,
-          matching: find.text(l10n.pw2AlreadyPremium),
-        ),
-        findsOneWidget,
+        find.byKey(const ValueKey('premium-purchase-button')),
+        findsNothing,
       );
-      await tester.tap(button, warnIfMissed: false);
-      await tester.pumpAndSettle();
-      expect(service.purchaseCalls, 0);
+      expect(find.text(l10n.pw2AlreadyPremium), findsOneWidget);
+      expect(find.text(l10n.pw2GoPro), findsNothing);
+      expect(find.textContaining(r'$9.99'), findsNothing);
 
       // Geri yükleme düğmesi kalır ve çalışır.
       await tester.tap(find.text(l10n.restorePurchases));
@@ -186,19 +183,14 @@ void main() {
     expect(service.purchaseCalls, 1);
   });
 
-  testWidgets('Plus holder is not blocked: button open, purchase called', (
-    tester,
-  ) async {
+  testWidgets('Plus holder (off sale) sees no offer either', (tester) async {
     bigView(tester);
     final service = _CountingSubscription();
     await tester.pumpWidget(_harness(service: service, tier: PremiumTier.plus));
     await tester.pumpAndSettle();
-    final button = find.byKey(const ValueKey('premium-purchase-button'));
-    expect(tester.widget<FilledButton>(button).onPressed, isNotNull);
-    await tester.ensureVisible(button);
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(service.purchaseCalls, 1);
+    expect(find.byKey(const ValueKey('premium-purchase-button')), findsNothing);
+    expect(find.byKey(const ValueKey('paywall-subscribed')), findsOneWidget);
+    expect(service.purchaseCalls, 0);
   });
 
   group('fresh entitlement read (real Hive)', () {
@@ -254,16 +246,8 @@ void main() {
       ).read(appRefreshProvider.notifier).bump();
       await tester.pumpAndSettle();
 
-      expect(tester.widget<FilledButton>(button).onPressed, isNull);
-      expect(
-        find.descendant(
-          of: button,
-          matching: find.text(l10n.pw2AlreadyPremium),
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(button, warnIfMissed: false);
-      await tester.pumpAndSettle();
+      expect(button, findsNothing);
+      expect(find.text(l10n.pw2AlreadyPremium), findsOneWidget);
       expect(service.purchaseCalls, 0);
     });
   });

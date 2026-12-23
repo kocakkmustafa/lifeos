@@ -60,4 +60,6 @@ Tabloda olmayan her test dosyası uzakta 1, yerelde 1 kez koşmalıdır.
 | `test/core/database/encryption_test.dart` | Bir vaka macOS'ta: yalnız uzakta koşar, yerelde hiç. |
 | `supabase/functions/ai-gateway/secret_key_local_test.ts` | Yerel stack anahtarları verilmeden: kapıda uzakta da yerelde de atlanır. |
 | `supabase/functions/delete-account/supabase_secret_key_local_test.ts` | Aynı. |
+| `supabase/functions/google-rtdn/restore_local_test.ts` | Aynı. |
 | `supabase/functions/google-rtdn/subscription_write_local_test.ts` | Aynı. |
+| `supabase/functions/mcp/refusals_local_test.ts` | Geçici veritabanı verilmeden: dizin koşusunda atlanır. `tool/edge_functions_check.sh` içindeki `supabase/local/mcp_refusals.py` adımı veritabanını kurar ve onu uzakta da yerelde de koşar. |

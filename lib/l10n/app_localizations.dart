@@ -11504,8 +11504,8 @@ abstract class AppLocalizations {
   /// No description provided for @mentorNoticeBody.
   ///
   /// In en, this message translates to:
-  /// **'{sentence} Based on {days} days of your records.'**
-  String mentorNoticeBody(String sentence, int days);
+  /// **'There is an observation from your records. Open the app and look under “Insights”.'**
+  String get mentorNoticeBody;
 
   /// No description provided for @settingsMentorNoticeTitle.
   ///
@@ -11516,7 +11516,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
+  /// **'A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -13315,6 +13315,12 @@ abstract class AppLocalizations {
   /// **'Daily reminders for your routines'**
   String get routineReminderChannelDesc;
 
+  /// No description provided for @routineReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a routine'**
+  String get routineReminderTitle;
+
   /// No description provided for @routineReminderBodyCalm.
   ///
   /// In en, this message translates to:
@@ -15055,6 +15061,78 @@ abstract class AppLocalizations {
   /// **'Use a different address'**
   String get authCheckEmailChange;
 
+  /// No description provided for @authLinkWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your link…'**
+  String get authLinkWorking;
+
+  /// No description provided for @authLinkSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch accounts?'**
+  String get authLinkSwitchTitle;
+
+  /// No description provided for @authLinkSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.'**
+  String authLinkSwitchBody(Object email);
+
+  /// No description provided for @authLinkSwitchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link'**
+  String get authLinkSwitchConfirm;
+
+  /// No description provided for @authLinkConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get authLinkConfirmedTitle;
+
+  /// No description provided for @authLinkConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}.'**
+  String authLinkConfirmedBody(Object email);
+
+  /// No description provided for @authLinkFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link didn\'t work'**
+  String get authLinkFailedTitle;
+
+  /// No description provided for @authLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.'**
+  String get authLinkExpired;
+
+  /// No description provided for @authLinkDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.'**
+  String get authLinkDamaged;
+
+  /// No description provided for @authLinkSendConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new confirmation email'**
+  String get authLinkSendConfirmation;
+
+  /// No description provided for @authLinkSendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new reset email'**
+  String get authLinkSendReset;
+
+  /// No description provided for @authLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account that needs it, a new email is on its way.'**
+  String authLinkSent(Object email);
+
   /// No description provided for @authErrorNotInThisVersion.
   ///
   /// In en, this message translates to:
@@ -15451,12 +15529,6 @@ abstract class AppLocalizations {
   /// **'LifeOS · Mentor'**
   String get onb2NotifPreviewApp;
 
-  /// No description provided for @onb2NotifPreviewBody.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Evening wind-down is coming up. Ready to close the day?\"'**
-  String get onb2NotifPreviewBody;
-
   /// No description provided for @onb2NotifFootnote.
   ///
   /// In en, this message translates to:
@@ -15768,6 +15840,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You\'re already Premium'**
   String get pw2AlreadyPremium;
+
+  /// No description provided for @restoreRefusedOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another LifeOS account. Sign in to that account to use it.'**
+  String get restoreRefusedOtherAccount;
+
+  /// No description provided for @restoreRefusedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your LifeOS account, then restore again.'**
+  String get restoreRefusedSignIn;
+
+  /// No description provided for @restoreRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store did not confirm an active purchase for this account.'**
+  String get restoreRefusedNotConfirmed;
+
+  /// No description provided for @restoreRefusedUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check the purchase right now. Nothing has changed. Try again later.'**
+  String get restoreRefusedUnreachable;
+
+  /// No description provided for @onb2PlusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Plus plan is active'**
+  String get onb2PlusActive;
+
+  /// No description provided for @paywallPlusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the Plus plan. It includes:'**
+  String get paywallPlusTitle;
+
+  /// No description provided for @paywallPlusOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.'**
+  String get paywallPlusOther;
+
+  /// No description provided for @paywallManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get paywallManageSubscription;
 
   /// No description provided for @pw2GoPlus.
   ///
@@ -23932,13 +24052,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiGatewayReviewRequired.
   ///
   /// In en, this message translates to:
-  /// **'The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.'**
+  /// **'The previous AI result is unknown. Your text is kept. You can send a new AI request in about ten minutes. You can still add records manually.'**
   String get aiGatewayReviewRequired;
 
   /// No description provided for @aiGatewayNotRetryable.
   ///
   /// In en, this message translates to:
-  /// **'The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.'**
+  /// **'The previous result for this text is unknown, so it cannot be sent again yet. Your text is kept. Try again in about ten minutes or add the record manually.'**
   String get aiGatewayNotRetryable;
 
   /// No description provided for @aiGatewayModelRefused.
@@ -24768,7 +24888,7 @@ abstract class AppLocalizations {
   /// No description provided for @xferLegacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.'**
   String xferLegacyBody(int count);
 
   /// No description provided for @todayPriorityTitle.
@@ -24926,6 +25046,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Old backup files deleted.'**
   String get xferLegacyDeleted;
+
+  /// No description provided for @xferLegacyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'These files may also hold entries of other people who used the app on this phone.'**
+  String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyOnlyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.'**
+  String get xferLegacyOnlyCopy;
+
+  /// No description provided for @xferLegacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get xferLegacyReview;
+
+  /// No description provided for @xferLegacyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The old backup files could not be deleted. Please try again.'**
+  String get xferLegacyDeleteFailed;
+
+  /// No description provided for @xferDeviceBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.'**
+  String get xferDeviceBackupNotice;
 
   /// No description provided for @xferBackupNotice.
   ///
@@ -28454,6 +28604,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get smartQuestionDismiss;
+
+  /// Title of the question after sign-in when the guest area has a memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the guest memory to your account?'**
+  String get guestMemoryTitle;
+
+  /// Guest memory question: what would move.
+  ///
+  /// In en, this message translates to:
+  /// **'While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.'**
+  String get guestMemoryWhat;
+
+  /// Guest memory question: how many entries can move.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries that can move: {count}'**
+  String guestMemoryCount(int count);
+
+  /// Guest memory question and result: how many entries stay in the guest area even after a yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Staying in the guest area, because your account has its own entry for the same thing or its memory is full: {count}.'**
+  String guestMemoryStaying(int count);
+
+  /// Guest memory question: target when the account has no e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'To: this account'**
+  String get guestMemoryToThisAccount;
+
+  /// Guest memory question: target account; {account} is its e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {account}'**
+  String guestMemoryToAccount(String account);
+
+  /// Guest memory question: what moving means.
+  ///
+  /// In en, this message translates to:
+  /// **'If you move them, they belong only to this account and leave the guest area. This can’t be undone.'**
+  String get guestMemoryYesMeans;
+
+  /// Guest memory question: what saying no means; {screen} is the name of the memory row in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'If you keep them separate, nothing changes. You can still move them later in Settings, under “{screen}”.'**
+  String guestMemoryNoMeans(String screen);
+
+  /// Guest memory question: money records never move.
+  ///
+  /// In en, this message translates to:
+  /// **'Money records stay in the guest area either way. Facts about money in the memory move with it.'**
+  String get guestMemoryMoneyStays;
+
+  /// Guest memory question: the guest area's other records were already taken over by this account.
+  ///
+  /// In en, this message translates to:
+  /// **'If the guest area had a profile, journal or health entries, they already belong to this account.'**
+  String get guestMemoryRecordsHere;
+
+  /// Guest memory question: the guest area's other records are not part of this account.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest area’s profile, journal and health entries stay in the guest area.'**
+  String get guestMemoryRecordsStay;
+
+  /// Guest memory question: button that leaves everything where it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep separate'**
+  String get guestMemoryKeep;
+
+  /// Guest memory question and memory screen: button that moves the memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to my account'**
+  String get guestMemoryMove;
+
+  /// Shown after the guest memory has moved.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest memory is now in your account.'**
+  String get guestMemoryMoved;
+
+  /// Shown when the move was interrupted; the app finishes it by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'The move isn’t finished yet. LifeOS will complete it by itself.'**
+  String get guestMemoryUnfinished;
+
+  /// Shown when the move could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was moved. You can try again in Settings.'**
+  String get guestMemoryNotMoved;
+
+  /// Title of the card on the memory screen while the guest memory can still move.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory in the guest area'**
+  String get guestMemoryCardTitle;
+
+  /// No description provided for @pw2TermsPricePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month'**
+  String pw2TermsPricePeriod(String price);
+
+  /// No description provided for @pw2TermsRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically every month until you cancel.'**
+  String get pw2TermsRenewal;
+
+  /// No description provided for @pw2TermsTrialEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.'**
+  String get pw2TermsTrialEnd;
+
+  /// No description provided for @pw2TermsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.'**
+  String get pw2TermsCancel;
+
+  /// No description provided for @pw2TermsImmediateStart.
+  ///
+  /// In en, this message translates to:
+  /// **'By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.'**
+  String get pw2TermsImmediateStart;
+
+  /// No description provided for @aiDailyLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} AI requests a day.'**
+  String aiDailyLimitNote(int count);
+
+  /// No description provided for @rk1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recovery code'**
+  String get rk1Title;
+
+  /// No description provided for @rk1Why.
+  ///
+  /// In en, this message translates to:
+  /// **'With this code you can open your synced data on a new phone, even if your old one is gone.'**
+  String get rk1Why;
+
+  /// No description provided for @rk1Keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the code on paper and keep it somewhere other than your phone. A password manager that you can also open without this phone works too.'**
+  String get rk1Keep;
+
+  /// No description provided for @rk1Avoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.'**
+  String get rk1Avoid;
+
+  /// No description provided for @rk1Lost.
+  ///
+  /// In en, this message translates to:
+  /// **'If you lose the code but your data still opens on one of your phones, create a new code there. If you have no such phone either, nobody can open your synced data, not even us.'**
+  String get rk1Lost;
+
+  /// No description provided for @rk1Seen.
+  ///
+  /// In en, this message translates to:
+  /// **'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.'**
+  String get rk1Seen;
+
+  /// No description provided for @rk1Confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.'**
+  String get rk1Confirm;
+
+  /// No description provided for @rk1Invalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That does not look like a recovery code. Check it and try again.'**
+  String get rk1Invalid;
+
+  /// No description provided for @rk1Newer.
+  ///
+  /// In en, this message translates to:
+  /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
+  String get rk1Newer;
 }
 
 class _AppLocalizationsDelegate

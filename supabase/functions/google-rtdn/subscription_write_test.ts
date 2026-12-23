@@ -101,7 +101,11 @@ function wired(
   f: ReturnType<typeof fakeDb>,
   ids: Ids,
   deleted: Set<string> = new Set(),
-  opts: { state?: string; events?: Array<{ id: string; e: Row }> } = {},
+  opts: {
+    state?: string;
+    events?: Array<{ id: string; e: Row }>;
+    goneFails?: boolean;
+  } = {},
 ) {
   let n = 0;
   // Like Postgres: a write that would STORE a user missing from auth.users
@@ -110,6 +114,11 @@ function wired(
   // FK check); a conditional UPDATE that matches no row stores nothing either.
   for (const id of deleted) f.deleted.add(id.toLowerCase());
   const handler = createRtdnHandler({
+    // Mirrors index.ts: another owner's row, and is the named account gone?
+    claimantGone: (_token, claimed) =>
+      opts.goneFails
+        ? Promise.reject(new Error("account_lookup_failed"))
+        : Promise.resolve(f.deleted.has(claimed.toLowerCase())),
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: async () => null,
     fetchPurchase: async () =>
@@ -281,6 +290,7 @@ Deno.test("YENI-74: a failed restrictive rewrite after an owner conflict leaves 
     const events: Array<{ id: string; e: Row }> = [];
     const writes: SubscriptionRow[] = [];
     const handler = createRtdnHandler({
+      claimantGone: () => Promise.resolve(false),
       packageName: "com.mustafakaankocak.lifeos",
       verifyPushOidc: async () => null,
       fetchPurchase: async () =>
@@ -404,6 +414,8 @@ Deno.test("YENI-74 writeSubscription: an owned write on a row bound to another u
 Deno.test("YENI-74 /verify: a different owner bound between the read and the write is 403 owner_conflict", async () => {
   const f = fakeDb();
   const handler = createGoogleVerifyHandler({
+    fetchOrder: () => Promise.reject(new Error("not this path")),
+    accountGone: () => Promise.reject(new Error("not this path")),
     getUser: () => Promise.resolve({ id: OTHER, isAnonymous: false }),
     fetchPurchase: () =>
       Promise.resolve({
@@ -425,6 +437,8 @@ Deno.test("YENI-74 /verify: a different owner bound between the read and the wri
       error: upsertErrorFromWrite(await writeSubscription(f.db, row)),
     }),
     acknowledge: () => Promise.resolve(),
+    fetchProduct: () => Promise.reject(new Error("not this path")),
+    bindOwner: () => Promise.reject(new Error("not this path")),
   });
   const res = await handler(
     new Request("https://x.test/google-rtdn/verify", {
@@ -614,23 +628,44 @@ const DELETED = "5d4c3b2a-aaaa-4bbb-8ccc-ddddeeeeffff";
 
 // YENI-74: on a row bound to a live user, INSERT ... DO NOTHING stores nothing
 // and the conditional UPDATE matches no row, so no FK check fires: it is an
-// owner conflict (another owner's active state is not applied), not 23503.
-Deno.test("YENI-45 x YENI-62 x YENI-74: deleted buyer on a row bound to a live user -> 200 owner_conflict, live owner and row kept, deleted id absent", async () => {
+// owner conflict, not 23503. L2-181: the live owner restored this purchase
+// after the first account was deleted, so its renewals are the live owner's.
+Deno.test("L2-181: a renewal that names a deleted buyer reaches the live owner, deleted id absent", async () => {
+  const f = fakeDb([boundRow(OTHER)]);
+  const events: Array<{ id: string; e: Row }> = [];
+  const res = await wired(
+    f,
+    { obfuscatedExternalAccountId: DELETED },
+    new Set([DELETED]),
+    { events },
+  )();
+  assert(res.status === 200, `status ${res.status}`);
+  assert((await res.json()).skipped === undefined, "not skipped");
+  const r = f.get()!;
+  assert(r.user_id === OTHER, `live owner overwritten: ${r.user_id}`);
+  assert(r.status === "active", "the renewal is written");
+  assert(r.expires_at === "2099-01-01T00:00:00Z", "with its new end");
+  assert(
+    !JSON.stringify([r, events]).toLowerCase().includes(DELETED),
+    "deleted id stored",
+  );
+  assert(
+    events.filter((x) => x.e.outcome).map((x) => x.e.outcome).join() ===
+      "applied",
+    "ledger says applied",
+  );
+});
+
+Deno.test("L2-181: no clear answer about the named account is 500 and writes nothing", async () => {
   const f = fakeDb([boundRow(OTHER)]);
   const res = await wired(
     f,
     { obfuscatedExternalAccountId: DELETED },
     new Set([DELETED]),
+    { goneFails: true },
   )();
-  assert(res.status === 200, `status ${res.status}`);
-  assert((await res.json()).reason === "owner_conflict", "owner_conflict");
-  const r = f.get()!;
-  assert(r.user_id === OTHER, `live owner overwritten: ${r.user_id}`);
-  assert(r.status === "expired", "another owner's active state not applied");
-  assert(
-    !JSON.stringify(r).toLowerCase().includes(DELETED),
-    "deleted id stored in the row",
-  );
+  assert(res.status === 500, `status ${res.status}`);
+  assert(f.get()!.status === "expired" && f.patches.length === 0, "untouched");
 });
 
 Deno.test("YENI-45 x YENI-74: deleted buyer on an UNOWNED row -> update hits the FK, unowned retry writes, deleted id absent", async () => {
@@ -752,6 +787,7 @@ function rtdnHandler(
   purchase: Row,
 ) {
   return createRtdnHandler({
+    claimantGone: () => Promise.resolve(false),
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: async () => null,
     fetchPurchase: async () =>
@@ -898,6 +934,8 @@ Deno.test("LIFE-192 3b site G5 (/verify): p_row = the built row, all 17 keys, CL
   const f = fakeDb();
   const rec = recordingUpsert(f);
   const handler = createGoogleVerifyHandler({
+    fetchOrder: () => Promise.reject(new Error("not this path")),
+    accountGone: () => Promise.reject(new Error("not this path")),
     getUser: () => Promise.resolve({ id: BUYER, isAnonymous: false }),
     fetchPurchase: () =>
       Promise.resolve({
@@ -913,6 +951,8 @@ Deno.test("LIFE-192 3b site G5 (/verify): p_row = the built row, all 17 keys, CL
     findOwner: () => Promise.resolve(null),
     upsertSubscription: rec.upsertSubscription,
     acknowledge: () => Promise.resolve(),
+    fetchProduct: () => Promise.reject(new Error("not this path")),
+    bindOwner: () => Promise.reject(new Error("not this path")),
   });
   const res = await handler(
     new Request("https://x.test/google-rtdn/verify", {

@@ -11,7 +11,9 @@ import 'package:lifeos/app/shell/dock_sections.dart';
 import 'package:lifeos/app/shell/pending_withdrawal_banner.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/features/settings/guest_memory_question.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
+import 'package:lifeos/features/transfer/presentation/legacy_backup_notice.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -76,7 +78,16 @@ class _AppShellState extends ConsumerState<AppShell> {
     final bannerShown =
         ref.watch(pendingWithdrawalNoticeProvider) !=
         PendingWithdrawalNotice.none;
-    final topBars = offline || bannerShown;
+    // L2-026: eski açık yedekler. İzin afişi öncelikli (aynı anda tek afiş);
+    // kararın verildiği ekranda aynı bilgi kartta durur.
+    final legacy = ref.watch(legacyBackupNoticeProvider).value;
+    final legacyShown =
+        legacy != null &&
+        !legacy.isEmpty &&
+        !bannerShown &&
+        widget.location != '/settings/backup' &&
+        widget.location != '/settings/transfer';
+    final topBars = offline || bannerShown || legacyShown;
 
     // Üst şeritler (çevrimdışı, YENİ-56 afişi) içeriği iter: üst üste binmez,
     // çentik payını yalnız ilk görünen şerit kullanır, içerik payı bırakır.
@@ -123,6 +134,8 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
             // YENİ-56: izinler açılışta kapatıldıysa tek seferlik bilgi afişi.
             PendingWithdrawalBanner(avoidTopInset: !offline),
+            if (legacyShown)
+              LegacyBackupBanner(summary: legacy, avoidTopInset: !offline),
             Expanded(
               child: MediaQuery(
                 data: showDock
@@ -147,6 +160,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             bottom: 0,
             child: LifeGlassGroup(child: LifeMainTabs(activeId: section)),
           ),
+        const GuestMemoryQuestion(),
       ],
     );
   }

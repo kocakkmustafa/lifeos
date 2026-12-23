@@ -22,7 +22,7 @@ void main() {
     tmp = await Directory.systemTemp.createTemp('full_export_box_types');
     Hive.init(tmp.path);
     final habits = await Hive.openBox<Map>('life_habits');
-    await habits.put('h1', {'name': 'su-ic'});
+    await habits.put('guest::h1', {'name': 'su-ic'});
     await habits.close();
     final summaries = await Hive.openBox<DailySummary>('daily_summaries');
     await summaries.close();
@@ -30,10 +30,10 @@ void main() {
     await prefs.put('currency', 'TRY');
     await prefs.close();
     final events = await Hive.openBox<String>('lifeos_events');
-    await events.put('e1', 'olay-metni');
+    await events.put('guest::e1', 'olay-metni');
     await events.close();
     final plans = await Hive.openBox<Map>('education_plans');
-    await plans.put('p1', {'ders': 'mat'});
+    await plans.put('guest::p1', {'ders': 'mat'});
     await plans.close();
   });
 
@@ -61,8 +61,8 @@ void main() {
       // LIFE-257: kendi düz açtığı kutuyu kapatır.
       expect(Hive.isBoxOpen('life_habits'), isFalse);
       final again = await EncryptedBoxOpener.open<Map>('life_habits');
-      expect(again.get('h1'), {'name': 'su-ic'});
-      expect(Hive.box<Map>('life_habits').get('h1'), {'name': 'su-ic'});
+      expect(again.get('guest::h1'), {'name': 'su-ic'});
+      expect(Hive.box<Map>('life_habits').get('guest::h1'), {'name': 'su-ic'});
     },
   );
 
@@ -82,7 +82,7 @@ void main() {
       'TRY',
     );
     expect(
-      (await EncryptedBoxOpener.open<String>('lifeos_events')).get('e1'),
+      (await EncryptedBoxOpener.open<String>('lifeos_events')).get('guest::e1'),
       'olay-metni',
     );
     expect(
@@ -115,7 +115,7 @@ void main() {
       EncryptedBoxOpener.debugCipherProvider = () async =>
           HiveAesCipher(testKey);
       final back = await EncryptedBoxOpener.open<Map>('education_plans');
-      expect(back.get('p1'), {'ders': 'mat'});
+      expect(back.get('guest::p1'), {'ders': 'mat'});
     },
   );
 

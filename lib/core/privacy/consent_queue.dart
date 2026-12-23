@@ -26,4 +26,8 @@ class ConsentQueue {
 
   /// Sunucu istekleri (PUT / DELETE).
   static final server = ConsentQueue();
+
+  /// Eşitleme izlerinin haritasını okuyup yazan işler. En içteki sıra: iş
+  /// buradayken diğer sıralara girmez.
+  static final synced = ConsentQueue();
 }

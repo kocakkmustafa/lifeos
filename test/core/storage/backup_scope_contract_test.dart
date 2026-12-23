@@ -172,6 +172,7 @@ const Map<String, BoxClass> _boxes = {
   'daily_summaries': BoxClass.user,
   'health_daily_entries': BoxClass.user,
   'health_inventory': BoxClass.user,
+  'health_v2_cache': BoxClass.user, // L2-018
   'health_baselines_rolling': BoxClass.user,
   'bloodwork_entries': BoxClass.user,
   'education_tasks': BoxClass.user,
@@ -205,7 +206,6 @@ const Map<String, BoxClass> _boxes = {
   // Önbellek: yeniden üretilebilir ama TÜRETİLMİŞ KİŞİSEL VERİ tutabilir
   // (bkz. [_cacheNote]); taşımada dosya olarak gider.
   'ai_summary_cache': BoxClass.cache,
-  'health_v2_cache': BoxClass.cache,
   // Sistem/işletim kayıtları: kullanıcı verisi değil (taşıma doğrulayıcısı da
   // bunları veri saymaz: HiveBoxTransferValidator.systemBoxes).
   'box_cipher_registry': BoxClass.system,
@@ -346,11 +346,11 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
     count: 1,
     reason: '`_open<T>(key)`: key = name.toLowerCase(); asıl ad sınıflı',
   ),
-  'lib/core/services/account_deletion_service.dart::name': (
+  'lib/core/storage/owned_boxes.dart::name': (
     count: 2,
     reason:
-        'yalnız okur: HiveService.allAccountScopedBoxNames sabitleri üzerinde '
-        'döner, açık kutuda başka hesabın anahtarı var mı bakar; kutu açmaz',
+        'yalnız okur: HiveService.allAccountScopedBoxNames sabitleri için '
+        'açık kutuda başka hesabın anahtarı var mı bakar; kutu açmaz',
   ),
   'lib/features/templates/screens/template_preview_screen.dart::c.url!': (
     count: 1,
@@ -366,6 +366,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'YENİ-10 dilim 2 `PersonalBoxes.open`: ad PersonalBoxes.names ya da '
         'legacyDaily sabitinden gelir; hepsi _boxes\'ta kullanıcı sınıfı '
         '(testte eşleşir)',
+  ),
+  'lib/core/storage/owned_box.dart::name': (
+    count: 1,
+    reason:
+        'L2-018 OwnedBox: name of a store in OwnedBoxes.names (all in _boxes); '
+        'reads a box that is already open, the store itself opens it by '
+        'constant',
   ),
   'lib/core/export/full_export_service.dart::name': (
     count: 2,
@@ -671,7 +678,7 @@ void main() {
       for (final e in _boxes.entries)
         if (e.value == BoxClass.cache) e.key: _cacheNote,
     };
-    expect(cacheBoxes.keys, {'ai_summary_cache', 'health_v2_cache'});
+    expect(cacheBoxes.keys, {'ai_summary_cache'});
     for (final note in cacheBoxes.values) {
       expect(note, contains('türetilmiş kişisel veri'));
     }

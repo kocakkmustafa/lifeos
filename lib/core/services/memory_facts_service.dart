@@ -7,9 +7,12 @@ import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
+import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
+import 'package:lifeos/core/storage/scope_key_move.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 
 /// Manages the AI Companion's long-term memory cards. Backed by the encrypted
@@ -45,11 +48,14 @@ class MemoryFactsService {
 
   /// YENI-80a: rows written before per-account keys (key == plain id) go to
   /// the one account the device knows, else stay hidden from everyone.
-  static String? _resolveLegacyOwner(String scope) => LegacyScopeClaim.resolve(
-    currentScope: scope,
-    metaKey: GuestDataClaim.memoryLegacyMetaKey,
-    tokenOf: (s) => s,
-  );
+  static String? _resolveLegacyOwner(String scope) {
+    GuestLegacyRows.settleWaiting();
+    return LegacyScopeClaim.resolve(
+      currentScope: scope,
+      metaKey: GuestDataClaim.memoryLegacyMetaKey,
+      tokenOf: (s) => s,
+    );
+  }
 
   /// Current scope; null (fail closed: read and write nothing) if unknown.
   String? _scope() {
@@ -62,7 +68,26 @@ class MemoryFactsService {
   /// Rows this scope owns: its `<scope>::<id>` rows, plus unscoped legacy
   /// rows (key == id) when the legacy rule gives them to this scope.
   /// Key -> raw row. Never contains another scope's or hidden legacy rows.
+  ///
+  /// L2-022: a guest row whose move was cut between "written to the account"
+  /// and "removed here" already belongs to the account: the guest area does
+  /// not show it.
   Map<String, Map> _mine(Box<Map> box, String scope) {
+    final out = _rows(box, scope);
+    if (scope != ScopeService.guestScope || out.isEmpty) return out;
+    for (final job in GuestMemoryJob.unfinished(box)) {
+      if (job.factsDone) continue;
+      out.removeWhere(
+        (_, raw) => ScopeKeyMove.deepEq(
+          box.get(_key(job.scope, raw['id'] as String)),
+          raw,
+        ),
+      );
+    }
+    return out;
+  }
+
+  Map<String, Map> _rows(Box<Map> box, String scope) {
     final legacyVisible = _legacyOwnerOf(scope) == scope;
     final out = <String, Map>{};
     for (final key in box.keys) {
@@ -97,7 +122,13 @@ class MemoryFactsService {
   /// The guest area never adopts: its claim is not final (the first account
   /// that appears claims the legacy rows), so the guest reads and edits them
   /// in place ([_rowKey]) and they stay claimable.
+  ///
+  /// L2-022: every mutation starts here, so an interrupted move of guest facts
+  /// is finished first; nobody edits a row that is still in two places.
   Future<void> _adoptLegacy(Box<Map> box, String scope) async {
+    for (final job in GuestMemoryJob.unfinished(box)) {
+      if (!job.factsDone) await _moveGuestFacts(box, job);
+    }
     if (scope == ScopeService.guestScope) return;
     if (_legacyOwnerOf(scope) != scope) return;
     for (final key in box.keys.toList()) {
@@ -108,6 +139,155 @@ class MemoryFactsService {
       if (!box.containsKey(scoped)) await box.put(scoped, raw);
       await box.delete(key);
     }
+  }
+
+  // ── L2-022: the guest area's facts, moved to one account on request ──
+
+  /// Guest rows that would move to [to] now, as (old key, new key).
+  ///
+  /// Never moved: a row whose id or (while active) sentence the account
+  /// already has, and active facts beyond the free room under [maxFacts]; the
+  /// most recently used go first. They stay in the guest area untouched.
+  /// Deleted rows move along: a rejected insight stays rejected and a deleted
+  /// fact still expires.
+  List<({String from, String to, bool active})> _movable(
+    Box<Map> box,
+    String to,
+  ) {
+    bool active(Map raw) => raw['deleted'] != true;
+    final theirs = _rows(box, to).values;
+    final ids = {for (final raw in theirs) raw['id']};
+    final sentences = {
+      for (final raw in theirs)
+        if (active(raw)) raw['content'],
+    };
+    var room = maxFacts - theirs.where(active).length;
+    String used(Map raw) => '${raw['lastUsedAt'] ?? raw['addedAt']}';
+    final mine = _rows(box, ScopeService.guestScope).entries.toList()
+      ..sort((a, b) => used(b.value).compareTo(used(a.value)));
+    final out = <({String from, String to, bool active})>[];
+    for (final MapEntry(:key, value: raw) in mine) {
+      if (!ids.add(raw['id'])) continue;
+      final live = active(raw);
+      if (live && (room <= 0 || !sentences.add(raw['content']))) continue;
+      if (live) room--;
+      out.add((from: key, to: _key(to, raw['id'] as String), active: live));
+    }
+    return out;
+  }
+
+  /// Runs inside the queue. Row by row: write, flush, read back, then remove
+  /// the old one ([ScopeKeyMove]); it can be cut anywhere and repeated.
+  Future<GuestMemoryJob> _moveGuestFacts(
+    Box<Map> box,
+    GuestMemoryJob job,
+  ) async {
+    // Rows an earlier, interrupted run had already written to the account.
+    for (final MapEntry(:key, value: raw) in _rows(
+      box,
+      ScopeService.guestScope,
+    ).entries) {
+      final there = box.get(_key(job.scope, raw['id'] as String));
+      if (ScopeKeyMove.deepEq(there, raw)) await box.delete(key);
+    }
+    for (final row in _movable(box, job.scope)) {
+      if (!await ScopeKeyMove.moveKey(box, row.from, row.to)) {
+        throw StateError('Guest memory fact could not be moved');
+      }
+    }
+    final done = job.done(facts: true);
+    await done.save(box);
+    return done;
+  }
+
+  /// [scope]'s answer, how many visible guest facts could move to it, how many
+  /// would stay ([_movable]) and whether another account's move is unfinished. Null: storage unavailable.
+  ({GuestMemoryJob? job, int facts, int staying, bool otherUnfinished})?
+  guestMemoryState(String scope) {
+    final box = _box();
+    if (box == null || !box.isOpen) return null;
+    final facts = _movable(box, scope).where((row) => row.active).length;
+    final visible = _mine(
+      box,
+      ScopeService.guestScope,
+    ).values.where((raw) => raw['deleted'] != true).length;
+    return (
+      job: GuestMemoryJob.read(box, scope),
+      facts: facts,
+      staying: visible > facts ? visible - facts : 0,
+      otherUnfinished: GuestMemoryJob.unfinished(
+        box,
+      ).any((job) => job.scope != scope),
+    );
+  }
+
+  /// Unfinished moves of any account; null: storage unavailable.
+  List<GuestMemoryJob>? unfinishedGuestMoves() {
+    final box = _box();
+    return box == null || !box.isOpen ? null : GuestMemoryJob.unfinished(box);
+  }
+
+  /// Does any fact still lie under its bare id, from before per-account keys?
+  bool? hasUnscopedFacts() {
+    final box = _box();
+    if (box == null || !box.isOpen) return null;
+    return box.keys.any((key) => key is String && box.get(key)?['id'] == key);
+  }
+
+  /// Writes the "move" answer of [scope], about the brain cells [cells]
+  /// (stored id -> version). An unfinished job is returned as it is; null while
+  /// another account's move is unfinished.
+  Future<GuestMemoryJob?> beginGuestMove(
+    String scope, {
+    Map<String, String>? cells,
+  }) => _serial(() async {
+    final box = _guestMoveBox(scope);
+    for (final job in GuestMemoryJob.unfinished(box)) {
+      return job.scope == scope ? job : null;
+    }
+    final job = GuestMemoryJob(
+      scope: scope,
+      answer: GuestMemoryAnswer.moving,
+      at: DateTime.now(),
+      cells: cells,
+    );
+    await job.save(box);
+    return job;
+  });
+
+  /// Writes the "keep apart" answer. A move already begun is not undone.
+  Future<void> declineGuestMove(String scope) => _serial(() async {
+    final box = _guestMoveBox(scope);
+    if (GuestMemoryJob.read(box, scope)?.isMoving ?? false) return;
+    await GuestMemoryJob(
+      scope: scope,
+      answer: GuestMemoryAnswer.separate,
+      at: DateTime.now(),
+    ).save(box);
+  });
+
+  /// Marks the brain part of [scope]'s move as finished, moves the facts and
+  /// closes the job. Without an unfinished job it does nothing.
+  Future<void> finishGuestMove(String scope) => _serial(() async {
+    final box = _guestMoveBox(scope);
+    var job = GuestMemoryJob.read(box, scope);
+    if (job == null || !job.isMoving) return;
+    if (!job.brainDone) {
+      job = job.done(brain: true);
+      await job.save(box);
+    }
+    if (job.isMoving) await _moveGuestFacts(box, job);
+  });
+
+  Box<Map> _guestMoveBox(String scope) {
+    if (scope.isEmpty || scope == ScopeService.guestScope) {
+      throw ArgumentError.value(scope, 'scope');
+    }
+    final box = _box();
+    if (box == null || !box.isOpen) {
+      throw StateError('Memory facts box is not open.');
+    }
+    return box;
   }
 
   /// Hard cap on stored (non-deleted) facts. ~50 sentences ≈ ~500 tokens.

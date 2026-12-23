@@ -5,6 +5,7 @@ import 'package:health/health.dart' as health_pkg;
 import 'package:lifeos/features/health/integrations/health_platform_service.dart';
 import 'package:lifeos/features/health/data/models/health_timeseries_models.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 
@@ -150,8 +151,12 @@ class DailyHealthSync {
   /// LIFE-248: toplama başlarken yakalanan hesap kapsamı; yazım buna gider.
   final String? accountScope;
 
+  /// Ends with an erasure of local data: values collected before are dropped.
+  final PrivateDataLifetime lifetime;
+
   DailyHealthSync({
     this.accountScope,
+    PrivateDataLifetime? lifetime,
     required this.date,
     required this.steps,
     required this.heartRates,
@@ -163,7 +168,7 @@ class DailyHealthSync {
     this.bloodOxygen,
     required this.activeCalories,
     required this.basalCalories,
-  });
+  }) : lifetime = lifetime ?? PrivateDataLifetime();
 
   Map<String, dynamic> toJson() => {
     'date': date.toIso8601String(),
@@ -753,6 +758,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
   /// Fetch all daily health data and aggregate it.
   Future<DailyHealthSync> fetchAllDailyData(DateTime date) async {
     final accountScope = ScopeService.currentScope();
+    final lifetime = PrivateDataLifetime();
     final startOfDay = DateTime(date.year, date.month, date.day);
     final endOfDay = startOfDay.add(const Duration(days: 1));
 
@@ -771,6 +777,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
     return DailyHealthSync(
       accountScope: accountScope,
+      lifetime: lifetime,
       date: date,
       steps: steps,
       heartRates: heartRates,
@@ -787,22 +794,24 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
 
   /// Persist daily health sync data to Hive.
   Future<void> syncToHive(DailyHealthSync data) async {
-    // LIFE-248: kapsam yakalanmadıysa yazılmaz; yoksa o anki (yeni) hesaba
-    // yazılırdı.
+    // LIFE-248: kapsam yakalanmadıysa yazılmaz.
     final accountScope = data.accountScope;
     if (accountScope == null) return;
     try {
       final dateKey = data.date.toIso8601String().split('T')[0];
       final jsonData = data.toJson();
 
-      await HiveService.writeHealthEntry(
-        dateKey,
-        jsonData,
-        scope: accountScope,
-      );
+      await data.lifetime.run(() async {
+        await HiveService.writeHealthEntry(
+          dateKey,
+          jsonData,
+          scope: accountScope,
+        );
 
-      await PersonalMetaBox.write({
-        'lastHealthSyncTime': DateTime.now().toIso8601String(),
+        if (ScopeService.currentScope() != accountScope) return;
+        await PersonalMetaBox.write({
+          'lastHealthSyncTime': DateTime.now().toIso8601String(),
+        }, scope: accountScope);
       });
 
       debugPrint('[HealthPlatformService] Synced to Hive for $dateKey');

@@ -6183,16 +6183,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorNoticeTitle => 'あなたのメンター';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence $days日分の記録にもとづいています。';
-  }
+  String get mentorNoticeBody => '記録から気づいたことがあります。アプリを開いて「インサイト」をご覧ください。';
 
   @override
   String get settingsMentorNoticeTitle => 'メンター通知';
 
   @override
   String get settingsMentorNoticeSub =>
-      '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
+      '確認済みの記録から気づいたことがあるときに届く短いメモです。内容と出典はアプリで読めます。根拠がない日は送りません。「毎日」を選んでいてルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';
@@ -7262,6 +7260,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get routineReminderChannelDesc => '毎日のルーティンをお知らせします';
 
   @override
+  String get routineReminderTitle => 'ルーティンの時間です';
+
+  @override
   String get routineReminderBodyCalm =>
       'そっとお知らせします。ルーティンは、準備ができたときにいつでも取り組めます。';
 
@@ -8165,6 +8166,50 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authCheckEmailChange => '別のアドレスを使う';
 
   @override
+  String get authLinkWorking => 'リンクを開いています…';
+
+  @override
+  String get authLinkSwitchTitle => 'アカウントを切り替えますか？';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email でログイン中です。このリンクは送信先のアカウントを開き、この端末の現在のログインを終了します。ご自身でこのメールをリクエストした場合のみ開いてください。';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'リンクを開く';
+
+  @override
+  String get authLinkConfirmedTitle => 'メールアドレスを確認しました';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email でログインしました。';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'このリンクは使えませんでした';
+
+  @override
+  String get authLinkExpired =>
+      '期限切れか、すでに使われています。メールアドレスが確認済みなら、そのままログインしてください。まだの場合は、新しいメールを送信してください。';
+
+  @override
+  String get authLinkDamaged =>
+      'リンクが不完全か、壊れているか、LifeOS のものではありません。LifeOS からのメールで直接開くか、新しいメールを送信してください。';
+
+  @override
+  String get authLinkSendConfirmation => '確認メールを再送信';
+
+  @override
+  String get authLinkSendReset => 'リセット用メールを再送信';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email に手続き待ちのアカウントがある場合、新しいメールが届きます。';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'このバージョンではアカウントへのログインは利用できません。データはこの端末に保存されたままです。';
 
@@ -8367,9 +8412,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · メンター';
 
   @override
-  String get onb2NotifPreviewBody => '「夜のリラックスの時間が近づいています。一日を終える準備はできましたか？」';
-
-  @override
   String get onb2NotifFootnote => 'しつこい通知はありません。ルーティンの時間にだけ、そっと一度お知らせします。';
 
   @override
@@ -8532,6 +8574,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'すでにPremiumです';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。';
+
+  @override
+  String get restoreRefusedSignIn => 'LifeOSアカウントにサインインしてから、もう一度復元してください。';
+
+  @override
+  String get restoreRefusedNotConfirmed => 'ストアでこのアカウントの有効な購入を確認できませんでした。';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      '現在、購入を確認できません。変更は行われていません。後でもう一度お試しください。';
+
+  @override
+  String get onb2PlusActive => 'Plusプランは有効です';
+
+  @override
+  String get paywallPlusTitle => 'Plusプランをご利用中です。含まれる機能：';
+
+  @override
+  String get paywallPlusOther =>
+      'その他の機能はPremiumに含まれます。切り替えるには、ストアでPlusを解約してください。期間が終了すると、ここでPremiumを開始できます。';
+
+  @override
+  String get paywallManageSubscription => 'サブスクリプションを管理';
 
   @override
   String get pw2GoPlus => 'Plusにする';
@@ -13062,11 +13131,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '前回のAI処理の結果が不明です。テキストは保持されています。AIリクエストを追加する前に、サポートに確認を依頼してください。手動での記録は引き続き利用できます。';
+      '前回のAI処理の結果が不明です。テキストは保持されています。約10分後に新しいAIリクエストを送信できます。手動での記録は引き続き利用できます。';
 
   @override
   String get aiGatewayNotRetryable =>
-      'このテキストの前回の処理結果が不明なため、再送信できません。テキストは保持されています。サポートに確認を依頼するか、手動で記録してください。';
+      'このテキストの前回の処理結果が不明なため、まだ再送信できません。テキストは保持されています。約10分後にもう一度お試しいただくか、手動で記録してください。';
 
   @override
   String get aiGatewayModelRefused => 'AIはこのリクエストに応答しませんでした。テキストは保持されています。';
@@ -13686,6 +13755,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
+  @override
+  String get xferLegacyShared =>
+      'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'これらのファイルのうち1つに、アプリにない記録が含まれている可能性があります。削除すると、その記録は元に戻せません。';
+
+  @override
+  String get xferLegacyReview => '確認する';
+
+  @override
+  String get xferLegacyDeleteFailed => '古いバックアップファイルを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'スマートフォン本体のバックアップ（iCloud または Google）には、LifeOS のデータは含まれません。機種変更の前に、ここで移行ファイルを作成してください。感謝日記の内容は、まだこのファイルに含まれません。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15731,4 +15818,124 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => '今はしない';
+
+  @override
+  String get guestMemoryTitle => 'ゲスト領域のメモリーをアカウントに移しますか？';
+
+  @override
+  String get guestMemoryWhat =>
+      'ログインせずにこの端末を使っていた間に、LifeOSはゲスト領域にメモリーを作りました。記録から作られたメモ、そのつながり、あなたについての情報や分析です。';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '移せる項目：$count件';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'アカウントに同じ内容についての別の記録があるか、アカウントのメモリーがいっぱいのため、ゲスト領域に残る項目：$count件。';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '移動先：このアカウント';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '移動先：$account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      '移すと、このアカウントだけのものになり、ゲスト領域からはなくなります。元に戻すことはできません。';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '分けたままにすると、何も変わりません。あとから設定の「$screen」で移すこともできます。';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'お金の記録は、どちらの場合もゲスト領域に残ります。メモリーにあるお金についての情報は、メモリーと一緒に移ります。';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'ゲスト領域にプロフィール、日記、健康の記録があった場合、それらはすでにこのアカウントのものです。';
+
+  @override
+  String get guestMemoryRecordsStay => 'ゲスト領域のプロフィール、日記、健康の記録は、ゲスト領域に残ります。';
+
+  @override
+  String get guestMemoryKeep => '分けたままにする';
+
+  @override
+  String get guestMemoryMove => 'アカウントに移す';
+
+  @override
+  String get guestMemoryMoved => 'ゲスト領域のメモリーをアカウントに移しました。';
+
+  @override
+  String get guestMemoryUnfinished => '移動はまだ終わっていません。LifeOSが自動で完了します。';
+
+  @override
+  String get guestMemoryNotMoved => '何も移されていません。設定からもう一度試せます。';
+
+  @override
+  String get guestMemoryCardTitle => 'ゲスト領域のメモリー';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '月額$price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '解約するまで毎月自動更新されます。';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'ストアで無料トライアルが提供される場合、期限までに解約しないと、終了時に有料の月額サブスクリプションに移行します。App Storeでは終了の24時間前まで、Google Playでは終了前に解約してください。';
+
+  @override
+  String get pw2TermsCancel =>
+      'App StoreまたはGoogle Playの「サブスクリプション」からいつでも解約できます。アプリを削除しても解約にはなりません。';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '購入すると、Premiumをすぐに開始するよう依頼したことになります。法令に定めがある場合、その後は契約撤回の権利を行使できなくなることがあります。強行法規上の権利は影響を受けません。';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'AIへのリクエストは1日に最大$count回までです。';
+  }
+
+  @override
+  String get rk1Title => '復元コード';
+
+  @override
+  String get rk1Why => 'このコードがあれば、古い端末が手元になくても、同期したデータを新しい端末で開けます。';
+
+  @override
+  String get rk1Keep =>
+      'コードを紙に書き、端末とは別の場所に保管してください。この端末がなくても開けるパスワード管理アプリでもかまいません。';
+
+  @override
+  String get rk1Avoid =>
+      'スクリーンショットを撮ったり、この端末のメモに保存したり、誰かに送ったりしないでください。当社の担当者がこのコードをお尋ねすることは決してありません。';
+
+  @override
+  String get rk1Lost =>
+      'コードをなくしても、お使いの端末のどれかでまだデータを開ける場合は、そこで新しいコードを作成してください。そのような端末もない場合、同期したデータは誰にも開けません。私たちにも開けません。';
+
+  @override
+  String get rk1Seen =>
+      'ほかの人にコードを見られた可能性がある場合は、すぐに新しいコードを作成し、アカウントのパスワードを変更してください。古いコードは少なくとも1週間は使えることがありますが、アカウントにもアクセスできる場合に限られます。すでに誰かがデータをコピーしていた場合、そのコピーは取り戻せません。';
+
+  @override
+  String get rk1Confirm => '正しく書き留めたことを確認するため、コードをもう一度入力してください。同期が始まるのはその後です。';
+
+  @override
+  String get rk1Invalid => '復元コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get rk1Newer =>
+      'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
 }

@@ -3,10 +3,12 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/conflict_rules.dart';
 import 'api/registry.dart';
 import 'api/search.dart';
 import 'api/simple.dart';
 import 'api/write_rules.dart';
+import 'conflict_rules.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi' as ffi;
@@ -56,7 +58,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   UndoAsk dco_decode_box_autoadd_undo_ask(dynamic raw);
 
   @protected
+  VersionFact dco_decode_box_autoadd_version_fact(dynamic raw);
+
+  @protected
+  VersionLookup dco_decode_box_autoadd_version_lookup(dynamic raw);
+
+  @protected
   WriteAsk dco_decode_box_autoadd_write_ask(dynamic raw);
+
+  @protected
+  ConflictAction dco_decode_conflict_action(dynamic raw);
+
+  @protected
+  ConflictDecision dco_decode_conflict_decision(dynamic raw);
+
+  @protected
+  ConflictReason dco_decode_conflict_reason(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -93,6 +110,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RowFact? dco_decode_opt_box_autoadd_row_fact(dynamic raw);
+
+  @protected
+  VersionFact? dco_decode_opt_box_autoadd_version_fact(dynamic raw);
 
   @protected
   RecordOp dco_decode_record_op(dynamic raw);
@@ -135,6 +155,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  VersionFact dco_decode_version_fact(dynamic raw);
+
+  @protected
+  VersionLookup dco_decode_version_lookup(dynamic raw);
+
+  @protected
+  VersionState dco_decode_version_state(dynamic raw);
 
   @protected
   WriteAction dco_decode_write_action(dynamic raw);
@@ -193,7 +222,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   UndoAsk sse_decode_box_autoadd_undo_ask(SseDeserializer deserializer);
 
   @protected
+  VersionFact sse_decode_box_autoadd_version_fact(SseDeserializer deserializer);
+
+  @protected
+  VersionLookup sse_decode_box_autoadd_version_lookup(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   WriteAsk sse_decode_box_autoadd_write_ask(SseDeserializer deserializer);
+
+  @protected
+  ConflictAction sse_decode_conflict_action(SseDeserializer deserializer);
+
+  @protected
+  ConflictDecision sse_decode_conflict_decision(SseDeserializer deserializer);
+
+  @protected
+  ConflictReason sse_decode_conflict_reason(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -232,6 +278,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RowFact? sse_decode_opt_box_autoadd_row_fact(SseDeserializer deserializer);
+
+  @protected
+  VersionFact? sse_decode_opt_box_autoadd_version_fact(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RecordOp sse_decode_record_op(SseDeserializer deserializer);
@@ -278,6 +329,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  VersionFact sse_decode_version_fact(SseDeserializer deserializer);
+
+  @protected
+  VersionLookup sse_decode_version_lookup(SseDeserializer deserializer);
+
+  @protected
+  VersionState sse_decode_version_state(SseDeserializer deserializer);
 
   @protected
   WriteAction sse_decode_write_action(SseDeserializer deserializer);
@@ -346,8 +406,38 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_undo_ask(UndoAsk self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_version_fact(
+    VersionFact self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_version_lookup(
+    VersionLookup self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_write_ask(
     WriteAsk self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_conflict_action(
+    ConflictAction self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_conflict_decision(
+    ConflictDecision self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_conflict_reason(
+    ConflictReason self,
     SseSerializer serializer,
   );
 
@@ -409,6 +499,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_version_fact(
+    VersionFact? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_record_op(RecordOp self, SseSerializer serializer);
 
   @protected
@@ -464,6 +560,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_version_fact(VersionFact self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_version_lookup(VersionLookup self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_version_state(VersionState self, SseSerializer serializer);
 
   @protected
   void sse_encode_write_action(WriteAction self, SseSerializer serializer);

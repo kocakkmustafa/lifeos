@@ -234,12 +234,12 @@ BEGIN
   --   user would be wrong rather than merely inconvenient. Unlike the
   --   invitation function it is NOT reachable by anyone: EXECUTE is revoked
   --   from public/anon/authenticated, asserted below.
-  --   mcp_register / mcp_refresh / mcp_revoke / mcp_access_log (K6-A,
+  --   mcp_authorize / mcp_refresh / mcp_revoke / mcp_access_log (K6-A,
   --   20261102000000_mcp_readonly.sql) — the token table lives in the
   --   mcp_private schema, which authenticated cannot touch (USAGE revoked);
   --   these four are the ONLY door, each bound to auth.uid() inside the body.
   --   EXECUTE: authenticated yes, anon/public no (asserted below).
-  --   mcp_resolve / mcp_log — called only by the `mcp` edge function with the
+  --   mcp_resolve / mcp_redeem / mcp_log — called only by the `mcp` edge function with the
   --   service role; EXECUTE is revoked from public/anon/authenticated
   --   (asserted below). Behaviour is covered by mcp_readonly_contract.sql.
   SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO missing
@@ -247,9 +247,16 @@ BEGIN
   JOIN pg_namespace ns ON ns.oid = p.pronamespace
   WHERE ns.nspname = 'public' AND p.prosecdef
     AND p.proname NOT IN ('consume_household_invitation',
+                          -- L2-112: the account's own consent decisions, bound to
+                          -- auth.uid() in the body (consent_decisions_contract.sql).
+                          'consent_record',
+                          -- L2-148: alarms and their counters; called only by edge
+                          -- functions with the job role. Checked right below.
+                          'ops_alarm_take', 'ops_alarm_sent', 'ops_alarm_failed',
+                          'ops_alarm_status', 'ops_call_refused',
                           'redrive_failed_subscription_writes',
-                          'mcp_register', 'mcp_refresh', 'mcp_revoke',
-                          'mcp_access_log', 'mcp_resolve', 'mcp_log',
+                          'mcp_authorize', 'mcp_refresh', 'mcp_revoke',
+                          'mcp_access_log', 'mcp_resolve', 'mcp_redeem', 'mcp_log',
                           -- called only by the delete-account edge function with
                           -- the service role; closed-case body, EXECUTE revoked
                           -- from clients (delete_account_cleanup_rpc_contract.sql).
@@ -267,6 +274,11 @@ BEGIN
                           -- from clients (store_subscription_lookup_contract.sql
                           -- and measured just below).
                           'store_subscription_lookup',
+                          -- L2-181: says whether an account is gone; one
+                          -- boolean, called only by apple-asn-v2 and
+                          -- google-rtdn with the service role, EXECUTE revoked
+                          -- from clients (store_account_gone_contract.sql).
+                          'store_account_gone',
                           -- LIFE-192 slice 3a: binds the owner of an unowned
                           -- store row (first owner stays); called only by
                           -- apple-asn-v2 /verify with the service role; fixed
@@ -281,7 +293,36 @@ BEGIN
                           -- revoked from clients
                           -- (store_subscription_write_contract.sql and
                           -- measured just below).
-                          'store_subscription_write');
+                          'store_subscription_write',
+                          -- L2-113: both AI budgets, what they have used and the
+                          -- level noted; amounts only, no account, no argument, one
+                          -- fixed SELECT. The two tables it reads are closed to
+                          -- every role, the service role too
+                          -- (ai_gateway_budget_contract.sql), so with the caller's
+                          -- rights it would need a grant on both; measured just below.
+                          'ai_gateway_budget_status');
+
+  -- The ai_gateway_budget_status claim is measured: exactly one, and nobody but
+  -- its owner and the service role may execute it.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname = 'ai_gateway_budget_status') <> 1 THEN
+    RAISE EXCEPTION 'expected exactly 1 ai_gateway_budget_status function in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname = 'ai_gateway_budget_status'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE')
+            OR NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
+            OR EXISTS (SELECT 1
+                         FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
+                        WHERE a.grantee NOT IN (p.proowner, 'service_role'::regrole)))
+  ) THEN
+    RAISE EXCEPTION 'ai_gateway_budget_status (SECURITY DEFINER, service-role only) is EXECUTE-able by another role, or not by the service role';
+  END IF;
 
   -- The store_subscription_write claim is measured, like the bind below.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
@@ -354,22 +395,36 @@ BEGIN
     RAISE EXCEPTION 'a webhook_event_* SECURITY DEFINER function (service-role only) is EXECUTE-able by anon/authenticated';
   END IF;
 
+  -- L2-148: the alarm functions, the same two measurements.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname LIKE 'ops\_%') <> 5 THEN
+    RAISE EXCEPTION 'expected exactly 5 ops_* functions in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public' AND p.proname LIKE 'ops\_%'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION 'an ops_* SECURITY DEFINER function (service-role only) is EXECUTE-able by anon/authenticated';
+  END IF;
+
   -- The mcp_* claims are measured too, for the same reason as the re-drive:
   -- a DROP + CREATE would silently restore EXECUTE to public.
   -- Existence first: a renamed function must not make the checks below vacuous.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
        WHERE ns.nspname = 'public'
-         AND p.proname IN ('mcp_register', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                           'mcp_resolve', 'mcp_log')) <> 6 THEN
-    RAISE EXCEPTION 'expected exactly 6 mcp_* functions in public; update this allowlist with the migration';
+         AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
+                           'mcp_resolve', 'mcp_redeem', 'mcp_log')) <> 7 THEN
+    RAISE EXCEPTION 'expected exactly 7 mcp_* functions in public; update this allowlist with the migration';
   END IF;
   IF EXISTS (
     SELECT 1
       FROM pg_proc p
       JOIN pg_namespace ns ON ns.oid = p.pronamespace
      WHERE ns.nspname = 'public'
-       AND p.proname IN ('mcp_register', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                         'mcp_resolve', 'mcp_log')
+       AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
+                         'mcp_resolve', 'mcp_redeem', 'mcp_log')
        AND has_function_privilege('anon', p.oid, 'EXECUTE')
   ) THEN
     RAISE EXCEPTION 'an mcp_* SECURITY DEFINER function is EXECUTE-able by anon';
@@ -379,10 +434,10 @@ BEGIN
       FROM pg_proc p
       JOIN pg_namespace ns ON ns.oid = p.pronamespace
      WHERE ns.nspname = 'public'
-       AND p.proname IN ('mcp_resolve', 'mcp_log')
+       AND p.proname IN ('mcp_resolve', 'mcp_redeem', 'mcp_log')
        AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
   ) THEN
-    RAISE EXCEPTION 'mcp_resolve/mcp_log (service-role only) are EXECUTE-able by authenticated';
+    RAISE EXCEPTION 'mcp_resolve/mcp_redeem/mcp_log (service-role only) are EXECUTE-able by authenticated';
   END IF;
 
   -- The allowlist entry above claims the re-drive is unreachable. Claims about

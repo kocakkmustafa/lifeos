@@ -6,6 +6,7 @@
          Used by `xcodebuild -exportArchive` when shipping to App Store Connect.
          The build pipeline:
            1. flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
+              and the settings file of the channel (README, "Build")
            2. xcrun altool --upload-app -f build/ios/ipa/LifeOS.ipa
          All teamID and bundle identifier values must match Xcode signing settings. -->
 

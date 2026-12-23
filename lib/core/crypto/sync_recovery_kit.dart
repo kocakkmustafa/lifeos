@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart' as digest;
 import 'package:cryptography/cryptography.dart';
 
+import 'package:lifeos/core/crypto/human_code.dart';
+
 final class SyncRecoveryKitInvalid implements Exception {
   const SyncRecoveryKitInvalid();
 
@@ -11,17 +13,45 @@ final class SyncRecoveryKitInvalid implements Exception {
 }
 
 /// User-held, offline recovery material. It is random, not password-derived.
+///
+/// Two spellings exist (docs/crypto/rk1-tc1-formats.md): the 32-byte
+/// `lifeos-rk.v1` text, which must stay readable, and the 16-byte RK1 code
+/// that people write down. Each has its own derivation labels, so one can
+/// never open what the other closed.
 final class SyncRecoveryKit {
-  SyncRecoveryKit._(this._bytes);
+  SyncRecoveryKit._(this._bytes) : _labelScope = 'lifeos.option-c';
+
+  SyncRecoveryKit._fromCode(this._bytes) : _labelScope = 'lifeos.option-c.rk1';
 
   static const byteLengthRequired = 32;
   static const _prefix = 'lifeos-rk';
   static const _version = 'v1';
   static const _checksumDomain = 'lifeos.option-c.recovery-kit.v1\u0000';
   final List<int> _bytes;
+  final String _labelScope;
 
   int get byteLength => _bytes.length;
-  String get encoded => _canonicalEnvelope(_bytes);
+  String get encoded => byteLength == RecoveryCode.byteLength
+      ? RecoveryCode.encode(_bytes)
+      : _canonicalEnvelope(_bytes);
+
+  /// A new kit whose spelling is an RK1 code (16 bytes, 128 bits).
+  factory SyncRecoveryKit.generateCode() => SyncRecoveryKit._fromCode(
+    List<int>.unmodifiable(
+      SecretKeyData.random(length: RecoveryCode.byteLength).bytes,
+    ),
+  );
+
+  /// Reads an RK1 code. The 16 bytes enter HKDF as they are: they are not
+  /// stretched to 32 bytes first, because that would add no strength.
+  factory SyncRecoveryKit.parseCode(String code) {
+    final bytes = RecoveryCode.parse(code);
+    // One repeated byte is a broken generator, never a real code.
+    if (bytes == null || bytes.every((byte) => byte == bytes.first)) {
+      throw const SyncRecoveryKitInvalid();
+    }
+    return SyncRecoveryKit._fromCode(List<int>.unmodifiable(bytes));
+  }
 
   factory SyncRecoveryKit.generate() {
     while (true) {
@@ -71,7 +101,7 @@ final class SyncRecoveryKit {
     Future<List<int>> bytesFor(String label) async => (await hkdf.deriveKey(
       secretKey: secret,
       nonce: salt,
-      info: utf8.encode('lifeos.option-c.$label.v1'),
+      info: utf8.encode('$_labelScope.$label.v1'),
     )).extractBytes();
 
     final wrapping = await bytesFor('wrap');

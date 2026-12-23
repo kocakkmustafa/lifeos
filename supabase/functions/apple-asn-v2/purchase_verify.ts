@@ -7,6 +7,15 @@
 // (index.ts writeSubscription: first owner wins, older info never replaces
 // newer). Ports are injected so tests run offline; nothing here logs a receipt,
 // a JWS or a key.
+//
+// L2-181: a purchase WITHOUT an appAccountToken (bought signed out, or before
+// the app sent the token) and the old one-time lifetime product can be bound
+// once. A transactionId is a number and proves nothing, so this path also asks
+// for the transaction as the App Store signed it on the buyer's device
+// (`signedTransaction`) and for `bindUnlinked: true`, which the app sends only
+// when the user asked for a restore. The first account stays the owner; a
+// token that names a living account is never overruled. When every account the
+// purchase names is proven to be gone, the same proof binds it the same way.
 import {
   authenticateUser,
   type GetUser,
@@ -29,6 +38,7 @@ import {
   type AppleEnvironment,
   buildSubscriptionRow,
   type ExistingSubscription,
+  redactUserId,
   type WriteResult,
 } from "./handler.ts";
 import type { AppleStatusResult } from "./app_store_api.ts";
@@ -45,7 +55,14 @@ export type AppleVerifyDependencies = {
     environment: AppleEnvironment,
   ): Promise<string>;
   verifyJws<T>(jws: string): Promise<T>;
+  /** The same check for the copy kept on the device, whose certificate may have run out. */
+  verifyDeviceJws<T>(jws: string): Promise<T>;
   findExisting(originalTransactionId: string): Promise<ExistingAppleRow>;
+  /**
+   * True only when no account with this id exists any more; `witness` is an
+   * account known to exist. Throws when that cannot be said.
+   */
+  accountGone(accountId: string, witness: string): Promise<boolean>;
   writeSubscription(row: SubscriptionRow): Promise<WriteResult>;
   /**
    * Binds an UNOWNED row to `userId` without touching any other field. Atomic:
@@ -68,11 +85,16 @@ export type ExistingAppleRow =
   })
   | null;
 
-const MAX_BODY_BYTES = 4 * 1024;
+// One transaction JWS with its three certificates is 5 to 7 KiB.
+const MAX_BODY_BYTES = 16 * 1024;
 const TRANSACTION_ID_RE = /^[0-9]{1,32}$/;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CATALOG = new Set<string>(Object.values(PRODUCT_IDS));
+
+/** A one-time product has no subscription status, only its transaction. */
+const isOneTime = (productId: string | undefined) =>
+  productId === PRODUCT_IDS.proLifetime;
 
 /** App Store Server API `status` field -> our status. */
 export function statusFromApple(code: number | undefined): SubscriptionStatus {
@@ -98,24 +120,78 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     const userId = auth.userId;
 
     let transactionId: string;
+    let signedTransaction: string | null = null;
+    let bindUnlinked = false;
     try {
       const body = JSON.parse(await readLimitedText(req, MAX_BODY_BYTES)) as {
         transactionId?: unknown;
         originalTransactionId?: unknown;
+        signedTransaction?: unknown;
+        bindUnlinked?: unknown;
       };
       const raw = body.transactionId ?? body.originalTransactionId;
       if (typeof raw !== "string" || !TRANSACTION_ID_RE.test(raw)) {
         return jsonResponse({ error: "invalid_transaction_id" }, 400);
       }
       transactionId = raw;
+      if (body.signedTransaction !== undefined) {
+        if (
+          typeof body.signedTransaction !== "string" || !body.signedTransaction
+        ) {
+          return jsonResponse({ error: "invalid_signed_transaction" }, 400);
+        }
+        signedTransaction = body.signedTransaction;
+      }
+      bindUnlinked = body.bindUnlinked === true;
     } catch (err) {
       if (err instanceof BodyTooLargeError) return tooLargeResponse();
       return jsonResponse({ error: "invalid_json" }, 400);
     }
 
+    // The buyer's own signed transaction: evidence for the unlinked path below,
+    // and the way to know a one-time product before a store call. It never
+    // decides the status; the store's current answer does.
+    let shown: AppleJWSTransactionDecodedPayload | null = null;
+    if (signedTransaction !== null) {
+      try {
+        shown = await deps.verifyDeviceJws<AppleJWSTransactionDecodedPayload>(
+          signedTransaction,
+        );
+      } catch (_err) {
+        return jsonResponse({ error: "invalid_signed_transaction" }, 400);
+      }
+      if (
+        shown.transactionId !== transactionId &&
+        shown.originalTransactionId !== transactionId
+      ) {
+        return jsonResponse({ error: "signed_transaction_mismatch" }, 400);
+      }
+      if (shown.bundleId !== deps.bundleId) {
+        return jsonResponse({ error: "bundle_id_mismatch" }, 400);
+      }
+      if (!deps.allowedEnvironments.includes(shown.environment)) {
+        return jsonResponse({ error: "environment_mismatch" }, 400);
+      }
+    }
+    const oneTime = isOneTime(shown?.productId);
+
     let result: AppleStatusResult;
     try {
-      result = await deps.fetchStatus(transactionId);
+      // For a one-time product the store's current word is Get Transaction
+      // Info: signed again on every call, with the revocation date after a
+      // refund. "Active" (1) here only means "not a subscription state".
+      result = oneTime && shown
+        ? {
+          environment: shown.environment,
+          lastTransactions: [{
+            status: 1,
+            signedTransactionInfo: await deps.fetchTransactionInfo(
+              transactionId,
+              shown.environment,
+            ),
+          }],
+        }
+        : await deps.fetchStatus(transactionId);
     } catch (err) {
       if (err instanceof AppleApiNotFound) {
         return jsonResponse({ error: "transaction_not_found" }, 404);
@@ -147,7 +223,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
         tx.transactionId === transactionId ||
         tx.originalTransactionId === transactionId
       );
-      if (!match) {
+      if (!match && !oneTime) {
         // An OLDER renewal id is neither the original nor the latest one:
         // resolve its originalTransactionId through Get Transaction Info (a
         // signed answer, verified like the rest), then take the status entry
@@ -208,19 +284,78 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     if (!CATALOG.has(transaction.productId)) {
       return jsonResponse({ error: "unknown_product" }, 400);
     }
+    // A one-time product read as a subscription, or the reverse, has no
+    // trustworthy status.
+    if (
+      oneTime !== isOneTime(transaction.productId) ||
+      (oneTime && transaction.type !== "Non-Consumable")
+    ) {
+      return jsonResponse({ error: "product_mismatch" }, 400);
+    }
 
     // Binding: the purchase must have been made for THIS account.
     const renewalTrusted = !!renewal &&
       renewal.environment === transaction.environment &&
       renewal.originalTransactionId === transaction.originalTransactionId;
+    // The store's answer names the account first; the shown copy only when the
+    // answer names none.
     const token = transaction.appAccountToken ??
-      (renewalTrusted ? renewal?.appAccountToken : undefined);
-    if (typeof token !== "string" || !UUID_RE.test(token)) {
+      (renewalTrusted ? renewal?.appAccountToken : undefined) ??
+      shown?.appAccountToken;
+    const unlinked = token === undefined || token === null;
+    // Only the buyer's signed transaction of this same purchase, sent for a
+    // restore, is a proof; a family member's copy is not the purchase.
+    const shownHere = bindUnlinked && !!shown &&
+      shown.originalTransactionId === transaction.originalTransactionId &&
+      shown.environment === transaction.environment;
+    const purchaser = shown?.inAppOwnershipType === "PURCHASED" &&
+      transaction.inAppOwnershipType === "PURCHASED";
+    // Accounts the purchase names that are proven to be gone.
+    const goneAccounts: string[] = [];
+    if (unlinked) {
+      // Nothing names an account.
+      if (!shownHere || renewal?.appAccountToken) {
+        return jsonResponse({ error: "account_token_missing" }, 403);
+      }
+      if (!purchaser) {
+        return jsonResponse({ error: "not_the_purchaser" }, 403);
+      }
+    } else if (typeof token !== "string" || !UUID_RE.test(token)) {
       return jsonResponse({ error: "account_token_missing" }, 403);
+    } else if (token.toLowerCase() !== userId) {
+      // Another account. The proof comes first, so that nobody else learns from
+      // the answer whether that account still exists.
+      if (!shownHere) {
+        return jsonResponse({ error: "account_token_mismatch" }, 403);
+      }
+      if (!purchaser) {
+        return jsonResponse({ error: "not_the_purchaser" }, 403);
+      }
+      // Every account named anywhere in the purchase has to be gone.
+      for (
+        const name of [
+          token,
+          renewal?.appAccountToken,
+          shown?.appAccountToken,
+        ]
+      ) {
+        if (name === undefined || name === null) continue;
+        const id = String(name).toLowerCase();
+        if (id === userId || goneAccounts.includes(id)) continue;
+        let gone = false;
+        try {
+          gone = UUID_RE.test(id) && await deps.accountGone(id, userId);
+        } catch (_err) {
+          console.error("apple-asn-v2/verify: account lookup failed");
+          return jsonResponse({ error: "account_lookup_failed" }, 500);
+        }
+        if (!gone) {
+          return jsonResponse({ error: "account_token_mismatch" }, 403);
+        }
+        goneAccounts.push(id);
+      }
     }
-    if (token.toLowerCase() !== userId) {
-      return jsonResponse({ error: "account_token_mismatch" }, 403);
-    }
+    const byProof = unlinked || goneAccounts.length > 0;
 
     let existing: ExistingAppleRow;
     try {
@@ -253,6 +388,10 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     row.last_notification_type = "CLIENT_VERIFY";
     row.last_notification_subtype = null;
     row.raw_payload = { source: "client_verify", transaction, renewal };
+    // The id of a deleted account is not kept.
+    for (const id of goneAccounts) {
+      row.raw_payload = redactUserId(row.raw_payload, id);
+    }
 
     const summary = {
       ok: true,
@@ -261,6 +400,9 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       period: row.period,
       product_id: row.product_id,
       expires_at: row.expires_at ?? null,
+      // The device may hold an older transaction than the stored one; this is
+      // the id under which it finds the row.
+      original_transaction_id: row.original_transaction_id,
     };
 
     // Older information never replaces newer (same rule as the webhook). The
@@ -274,6 +416,8 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       // bound to this user, who proved the purchase above, as the Google route
       // does; only the owner changes, the newer stored fields stay.
       if (!existing.user_id) {
+        // Never bind a stored right to a purchase that Apple took back.
+        if (transaction.revocationDate) return jsonResponse(summary, 200);
         let bound: "bound" | "owner_conflict";
         try {
           bound = await deps.bindOwner(
@@ -295,6 +439,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
         period: existing.period ?? row.period,
         product_id: existing.product_id ?? row.product_id,
         expires_at: existing.expires_at ?? null,
+        original_transaction_id: row.original_transaction_id,
         stale: true,
       }, 200);
     }
@@ -317,6 +462,25 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     if (written.kind !== "written") {
       console.error("apple-asn-v2/verify: subscription write failed");
       return jsonResponse({ error: "db_write_failed" }, 500);
+    }
+    // A notification may have stored a newer, unowned row between the read and
+    // the write; the database then keeps its row and drops ours, owner
+    // included. The bind is one conditional update, so its answer is the proof
+    // of who owns the purchase. A purchase that Apple took back is not bound: the
+    // kept row could still grant.
+    if (byProof && !transaction.revocationDate) {
+      try {
+        const bound = await deps.bindOwner(
+          transaction.originalTransactionId,
+          userId,
+        );
+        if (bound === "owner_conflict") {
+          return jsonResponse({ error: "owner_conflict" }, 403);
+        }
+      } catch (_err) {
+        console.error("apple-asn-v2/verify: owner bind failed");
+        return jsonResponse({ error: "db_write_failed" }, 500);
+      }
     }
     return jsonResponse(summary, 200);
   };

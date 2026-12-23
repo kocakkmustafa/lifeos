@@ -47,7 +47,7 @@ open 18+ store declaration: [claims-draft-2.0.md](claims-draft-2.0.md).
 ## 3. App Store Connect — account-holder verification
 
 - [ ] Read the actual version/build and product states in the selected app.
-  New sales are Premium monthly/yearly only. Legacy Plus/Pro are restore-only;
+  New sales are Premium monthly only. Yearly and Plus/Pro are restore-only;
   do not attach or re-enable them for new sales from an old checklist.
 - [ ] Confirm the current Premium products and any required version association
   in the console. Check live store-fetched prices, restore, unavailable-product

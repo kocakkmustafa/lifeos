@@ -2,7 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/app_meta_export.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/owned_box.dart';
+import 'package:lifeos/core/storage/owned_join.dart';
 
 /// YENİ-10 dilim 6: `app_meta.meta` haritasındaki KİŞİSEL içerik anahtarları
 /// (hatırlatıcılar, PERMA/SWLS/OKR/alışkanlık kayıtları) düz `app_meta`
@@ -11,10 +16,9 @@ import 'package:lifeos/core/storage/hive_service.dart';
 /// Kutu `EncryptedBoxOpener` defteriyle açılır (dilim 1, 4, 5 deseni);
 /// "şifreli dene, olmazsa düzden göç" YOK (Hive CE yanlış/eksik anahtarla
 /// açılan kutuyu sessizce siler). Anahtar = eski üst düzey meta anahtarı,
-/// değer = eski değer (biçim değişmez). Bu anahtarlar hesap kapsamlı DEĞİLDİR
-/// (eskiden de üst düzey anahtardı): hesap silme kutuyu defter + disk
-/// taramasıyla siler, hesap-kapsamlı temizlik (`clearScopeData`) bunlara
-/// eskiden de dokunmuyordu ve dokunmaz.
+/// değer = eski değer (biçim değişmez). L2-018: [personalKeys] hesaba ya da
+/// misafire aittir (`<scope>::<anahtar>`, [OwnedBox]); kalan anahtarlar
+/// cihazındır ve yalın anahtarla durur.
 ///
 /// Düz kalanlar (`app_meta`): şema/göç sürümü, cihaz kimliği, tema/dil, rıza
 /// bayrakları (açılışta anahtarsız eşzamanlı okunur, LIFE-224), eşitleme
@@ -55,18 +59,70 @@ class PersonalMetaBox {
     'debugPremiumOverride',
   };
 
+  /// Keys that belong to an account or the guest; the rest is of the device.
+  static const Set<String> personalKeys = {
+    'reminders',
+    'permaScores',
+    'swlsAssessments',
+    'okrCycles',
+    'okrObjectives',
+    'okrKeyResults',
+    'okrHealthChecks',
+    'okrMetricLinks',
+    'habitLogs',
+    'habitStacks',
+    'hydrationGoalMl',
+    'hydrationReminderMin',
+    'lastHealthSyncTime',
+  };
+
+  static final store = OwnedBox<dynamic>(
+    boxName,
+    openEncrypted: _openRegistered,
+    claimUnit: 'personalMeta',
+    // A key nobody knows is never taken for one of the device.
+    isPersonal: (id) => personalKeys.contains(id) || !keys.contains(id),
+    combine: OwnedJoin.values,
+  );
+
+  /// Export: [value] of box [name] as far as it belongs to [scope].
+  static Object? exportable(String name, Object? value, String scope) =>
+      name == 'app_meta' && value is Map
+      ? AppMetaExport.of(value, scope)
+      : value;
+
+  /// Opens the box only with the data key and as a registered box: the same
+  /// rule as in [write].
+  static Future<Box<dynamic>> _openRegistered() async {
+    if (!HiveService.hasDataKey ||
+        !await EncryptedBoxOpener.isCommitted(boxName) &&
+            await Hive.boxExists(boxName)) {
+      throw StateError('Personal meta box is not ready.');
+    }
+    return _open();
+  }
+
   static Future<Box<dynamic>> _open() =>
       EncryptedBoxOpener.open<dynamic>(boxName);
 
   /// Eşzamanlı okuma: kişisel anahtarların anlık görüntüsü. Anahtar yeni
   /// kutuda varsa HER ZAMAN o; yoksa (kutu açık değil / göç ertelendi) eski
-  /// düz kopya SALT OKUMA.
-  static Map<String, dynamic> read() {
+  /// düz kopya SALT OKUMA. Kişisel anahtarlar yalnız [scope]'un (varsayılan:
+  /// şu anki kapsam) değeridir.
+  static Map<String, dynamic> read({String? scope}) {
+    final owner = scope ?? ScopeService.currentScope();
+    final ownsBare = OwnedBox.ownsBare(owner);
     final legacy = HiveService.readAppMeta() ?? const <String, dynamic>{};
     final box = Hive.isBoxOpen(boxName) ? Hive.box<dynamic>(boxName) : null;
     return {
       for (final k in keys)
-        if (box != null && box.containsKey(k))
+        if (personalKeys.contains(k) &&
+            box != null &&
+            box.containsKey(OwnedBox.key(owner, k)))
+          k: box.get(OwnedBox.key(owner, k))
+        else if (personalKeys.contains(k) && !ownsBare)
+          ...const {}
+        else if (box != null && box.containsKey(k))
           k: box.get(k)
         else if (legacy[k] != null)
           k: legacy[k],
@@ -77,7 +133,15 @@ class PersonalMetaBox {
   /// yok sayılır; `app_meta`ya HİÇBİR ŞEY yazılmaz). Değeri kutudakiyle aynı
   /// olan anahtar yeniden yazılmaz. Anahtar yoksa ya da kutu şifreli kayıtlı
   /// değilse fırlatır (hiçbir şey yazılmaz).
-  static Future<void> write(Map<String, dynamic> data) async {
+  /// Kişisel anahtarlar [scope]'a (varsayılan: çağrı anındaki kapsam) yazılır.
+  static Future<void> write(Map<String, dynamic> data, {String? scope}) async {
+    final owner = scope ?? ScopeService.currentScope();
+    (int, bool) state() => (OwnedBox.moves.value, OwnedBox.ownsBare(owner));
+    final called = state();
+    final open = Hive.isBoxOpen(boxName);
+    final before = {
+      for (final k in data.keys) k: open ? store.get(owner, k) : null,
+    };
     final entries = {
       for (final e in data.entries)
         if (keys.contains(e.key) && e.value != null) e.key: e.value,
@@ -97,8 +161,26 @@ class PersonalMetaBox {
     }
     var wrote = false;
     for (final e in entries.entries) {
-      if (box.containsKey(e.key) && _deepEq(box.get(e.key), e.value)) continue;
-      await box.put(e.key, e.value);
+      if (personalKeys.contains(e.key)) {
+        await store.serial(box, () async {
+          final stored = store.get(owner, e.key);
+          // Records came to this owner since the caller read: keep them too.
+          final joins =
+              stored != null &&
+              called != state() &&
+              !_deepEq(stored, before[e.key]);
+          final value = joins
+              ? OwnedJoin.values(e.value, stored).joined
+              : e.value;
+          if (stored == null || !_deepEq(stored, value)) {
+            await store.put(owner, e.key, value);
+          }
+        });
+      } else if (!box.containsKey(e.key) || !_deepEq(box.get(e.key), e.value)) {
+        await box.put(e.key, e.value);
+      } else {
+        continue;
+      }
       wrote = true;
     }
     if (wrote) await box.flush();
@@ -107,7 +189,11 @@ class PersonalMetaBox {
   /// [key]'i yeni kutudan siler; göç ertelenmişse eski düz kopya geri
   /// dirilmesin diye `app_meta`daki kalıntısı da gider. Anahtar yoksa ya da
   /// kutu şifreli kayıtlı değilse fırlatır (hiçbir şey silinmez).
+  ///
+  /// Kişisel anahtarda yalnız çağrı anındaki kapsamın değeri silinir.
   static Future<void> remove(String key) async {
+    final personal = personalKeys.contains(key);
+    final scope = ScopeService.currentScope();
     if (!keys.contains(key)) return;
     if (!HiveService.hasDataKey) {
       throw StateError('Personal meta needs the data key; nothing removed.');
@@ -120,10 +206,13 @@ class PersonalMetaBox {
     if (!await EncryptedBoxOpener.isCommitted(boxName)) {
       throw StateError('Personal meta box is not encrypted; nothing removed.');
     }
-    if (box.containsKey(key)) {
-      await box.delete(key);
-      await box.flush();
-    }
+    final ownsBare = !personal || OwnedBox.ownsBare(scope);
+    await box.deleteAll([
+      if (personal) OwnedBox.key(scope, key),
+      if (ownsBare) key,
+    ]);
+    await box.flush();
+    if (!ownsBare) return;
     final legacy = HiveService.readAppMeta();
     if (legacy != null && legacy.containsKey(key)) {
       final next = Map<String, dynamic>.of(legacy)..remove(key);
@@ -157,13 +246,20 @@ class PersonalMetaBox {
     if (!registered && legacy.isEmpty) return;
     final box = await _open();
     if (!await EncryptedBoxOpener.isCommitted(boxName)) return;
+    // L2-018: a value that has moved to its owner counts as present.
+    final owner = GuestDataClaim.ownerOf(meta) ?? ScopeService.guestScope;
+    String present(String k) {
+      final owned = OwnedBox.key(owner, k);
+      return !box.containsKey(k) && box.containsKey(owned) ? owned : k;
+    }
+
     final verified = <String>[];
     for (final e in legacy.entries) {
-      if (!box.containsKey(e.key)) {
+      if (!box.containsKey(present(e.key))) {
         await box.put(e.key, e.value);
         await box.flush();
       }
-      final back = readBack != null ? readBack(e.key) : box.get(e.key);
+      final back = readBack != null ? readBack(e.key) : box.get(present(e.key));
       if (!_deepEq(back, e.value)) {
         debugPrint(
           'PersonalMetaBox: ${e.key} eşit doğrulanamadı; eski kopya kaldı.',
@@ -173,9 +269,12 @@ class PersonalMetaBox {
       verified.add(e.key);
     }
     if (verified.isEmpty) return;
+    // Read again: another writer may have changed `app_meta` meanwhile.
+    final latest = readMeta() ?? const <String, dynamic>{};
     await writeMeta({
-      for (final e in meta.entries)
-        if (!verified.contains(e.key)) e.key: e.value,
+      for (final e in latest.entries)
+        if (!verified.contains(e.key) || !_deepEq(e.value, meta[e.key]))
+          e.key: e.value,
     });
     await compactMeta();
   }

@@ -7,7 +7,13 @@ import {
   RESTORE_FUTURE_SKEW_MS,
   RESTORE_REPAIR_AFTER_MS,
 } from "./purchase_verify.ts";
+import {
+  fetchOrder,
+  type GooglePlayOrder,
+  refundVerdict,
+} from "./order_refund.ts";
 import type {
+  GooglePlayProductPurchase,
   GooglePlaySubscriptionPurchaseV2,
   SubscriptionRow,
 } from "../_shared/types.ts";
@@ -82,24 +88,77 @@ function setup(opts: {
   dbFails?: boolean;
   fetchFails?: boolean;
   now?: Date;
+  /** purchases.products.get answer; "fails" rejects. */
+  product?: GooglePlayProductPurchase | "fails";
+  /** Runs between the owner read and the write (a race). */
+  beforeWrite?: (rows: Map<string, SubscriptionRow>) => void;
+  bindFails?: boolean;
+  /** Accounts that no longer exist; every other id lives. */
+  gone?: string[] | "unclear";
+  /** orders.get answer; "fails" rejects. */
+  order?: GooglePlayOrder | "fails";
 } = {}) {
+  const asked: string[] = [];
+  const binds: string[] = [];
+  const reads: string[] = [];
   const rows = opts.rows ?? new Map<string, SubscriptionRow>();
   const acks: string[] = [];
   const handler = createGoogleVerifyHandler({
+    fetchOrder: (orderId) => {
+      reads.push(`order:${orderId}`);
+      return opts.order === "fails"
+        ? Promise.reject(new Error("google_order_read_failed: 403"))
+        : Promise.resolve(
+          opts.order ?? { purchaseToken: TOKEN, state: "PROCESSED" },
+        );
+    },
+    accountGone: (id, witness) => {
+      asked.push(`${id}:${witness}`);
+      return opts.gone === "unclear"
+        ? Promise.reject(new Error("account_lookup_failed"))
+        : Promise.resolve((opts.gone ?? []).includes(id));
+    },
     getUser: () =>
       Promise.resolve(
         opts.user === undefined ? { id: USER, isAnonymous: false } : opts.user,
       ),
-    fetchPurchase: () =>
-      opts.fetchFails
+    fetchPurchase: () => {
+      reads.push("subscription");
+      return opts.fetchFails
         ? Promise.reject(new DOMException("timed out", "TimeoutError"))
-        : Promise.resolve(opts.purchase ?? purchase()),
+        : Promise.resolve(opts.purchase ?? purchase());
+    },
+    fetchProduct: (productId) => {
+      reads.push(productId);
+      return !opts.product || opts.product === "fails"
+        ? Promise.reject(new Error("google_play_api_failed: 503"))
+        : Promise.resolve(opts.product);
+    },
+    // Mirrors store_subscription_bind_owner: one conditional update.
+    bindOwner: (token, userId) => {
+      binds.push(token);
+      if (opts.bindFails) return Promise.reject(new Error("db down"));
+      const cur = rows.get(token);
+      if (!cur || (cur.user_id && cur.user_id !== userId)) {
+        return Promise.resolve("owner_conflict" as const);
+      }
+      rows.set(token, { ...cur, user_id: userId });
+      return Promise.resolve("bound" as const);
+    },
     findOwner: (token) => {
       const r = rows.get(token);
       return Promise.resolve(r ?? null);
     },
     upsertSubscription: (row) => {
       if (opts.dbFails) return Promise.resolve({ error: { message: "db" } });
+      opts.beforeWrite?.(rows);
+      // First owner wins, as in store_subscription_write.
+      const owner = rows.get(row.original_transaction_id)?.user_id;
+      if (owner && row.user_id && owner !== row.user_id) {
+        return Promise.resolve({
+          error: { message: "owner_conflict", kind: "owner_conflict" },
+        });
+      }
       triggerWrite(rows, row, (opts.now ?? new Date()).getTime());
       return Promise.resolve({ error: null });
     },
@@ -110,7 +169,7 @@ function setup(opts: {
       return Promise.resolve();
     },
   });
-  return { handler, rows, acks };
+  return { handler, rows, acks, binds, reads, asked };
 }
 
 const call = (
@@ -317,6 +376,8 @@ Deno.test("verify: store_event_at is taken before the store call", async () => {
   const times = ["2026-12-10T10:00:00.000Z", "2026-12-10T10:00:05.000Z"];
   const rows = new Map<string, SubscriptionRow>();
   const handler = createGoogleVerifyHandler({
+    fetchOrder: () => Promise.reject(new Error("not this path")),
+    accountGone: () => Promise.reject(new Error("not this path")),
     getUser: () => Promise.resolve({ id: USER, isAnonymous: false }),
     fetchPurchase: () => {
       clock = 1; // time passes while the store answers
@@ -327,6 +388,8 @@ Deno.test("verify: store_event_at is taken before the store call", async () => {
       rows.set(row.original_transaction_id, row);
       return Promise.resolve({ error: null });
     },
+    fetchProduct: () => Promise.reject(new Error("not this path")),
+    bindOwner: () => Promise.reject(new Error("not this path")),
     acknowledge: () => Promise.resolve(),
     now: () => new Date(times[clock]),
   });
@@ -759,4 +822,451 @@ Deno.test("verify: an oversize body is 413, also without a Content-Length", asyn
     // Reading stopped at the limit: most of the 64 chunks were never asked for.
     assert(sent < 8, `${sent} chunks were read`);
   }
+});
+
+// ─── L2-181: purchases without an account id, and the lifetime product ───────
+
+const LIFETIME = "com.mustafakaankocak.lifeos.pro.lifetime";
+const BIND = { purchaseToken: TOKEN, productId: PRODUCT, bindUnlinked: true };
+const BIND_LIFETIME = { ...BIND, productId: LIFETIME };
+const unlinkedPurchase = (
+  over: Partial<GooglePlaySubscriptionPurchaseV2> = {},
+) => purchase({ externalAccountIdentifiers: undefined, ...over });
+const verify = async (
+  s: ReturnType<typeof setup>,
+  body: unknown,
+): Promise<[number, Record<string, unknown>]> => {
+  const res = await call(s.handler, undefined, body);
+  return [res.status, await res.json()];
+};
+const stored = (over: Partial<SubscriptionRow> = {}): SubscriptionRow => ({
+  user_id: null,
+  store: "google",
+  product_id: PRODUCT,
+  tier: "pro",
+  period: "monthly",
+  status: "active",
+  original_transaction_id: TOKEN,
+  store_event_at: "2026-12-01T00:00:00Z",
+  last_notification_at: "2026-12-01T00:00:00Z",
+  last_notification_type: "SUBSCRIPTION_RENEWED",
+  expires_at: "2027-01-10T10:00:00Z",
+  ...over,
+});
+
+Deno.test("L2-181 verify: an unlinked purchase binds to the first account, the second gets nothing", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  const first = setup({ rows, purchase: unlinkedPurchase() });
+  const [status] = await verify(first, BIND);
+  assert(status === 200, `status ${status}`);
+  assert(rows.get(TOKEN)?.user_id === USER, "bound");
+  assert(first.binds.length === 1, "owner proven by the bind");
+
+  const before = JSON.stringify(rows.get(TOKEN));
+  const second = setup({
+    rows,
+    purchase: unlinkedPurchase(),
+    user: { id: OTHER, isAnonymous: false },
+  });
+  const [refused, body] = await verify(second, BIND);
+  assert(refused === 403 && body.error === "owner_conflict");
+  assert(JSON.stringify(rows.get(TOKEN)) === before, "row untouched");
+  assert(second.acks.length === 0);
+
+  // The same account again (a new phone) stays fine.
+  const again = setup({ rows, purchase: unlinkedPurchase() });
+  assert((await verify(again, BIND))[0] === 200);
+  assert(rows.get(TOKEN)?.user_id === USER);
+});
+
+Deno.test("L2-181 verify: without an explicit restore an unlinked purchase stays account_id_missing", async () => {
+  for (const flag of [undefined, false, "true", 1]) {
+    const s = setup({ purchase: unlinkedPurchase() });
+    const [status, body] = await verify(s, { ...BIND, bindUnlinked: flag });
+    assert(status === 403 && body.error === "account_id_missing", `${flag}`);
+    assert(s.rows.size === 0 && s.binds.length === 0);
+  }
+});
+
+Deno.test("L2-181 verify: an id that names something is never overruled by bindUnlinked", async () => {
+  for (
+    const [ids, error] of [
+      [{ obfuscatedExternalAccountId: OTHER }, "account_id_mismatch"],
+      [{ obfuscatedExternalAccountId: "not-a-uuid" }, "account_id_missing"],
+      [{ externalAccountId: USER }, "account_id_missing"],
+    ] as const
+  ) {
+    const s = setup({
+      purchase: purchase({ externalAccountIdentifiers: ids }),
+    });
+    const [status, body] = await verify(s, BIND);
+    assert(status === 403 && body.error === error, `${body.error}`);
+    assert(s.rows.size === 0 && s.binds.length === 0);
+  }
+});
+
+Deno.test("L2-181 verify: a race with a newer unowned notification row still ends bound", async () => {
+  const newer = new Date(Date.now() + 60_000).toISOString();
+  const s = setup({
+    purchase: unlinkedPurchase(),
+    beforeWrite: (rows) => {
+      rows.set(TOKEN, stored({ store_event_at: newer }));
+    },
+  });
+  assert((await verify(s, BIND))[0] === 200);
+  const row = s.rows.get(TOKEN)!;
+  assert(row.user_id === USER, "owner bound although the write was dropped");
+  assert(row.store_event_at === newer, "the newer row stays");
+});
+
+Deno.test("L2-181 verify: another account that binds between read and write wins", async () => {
+  const s = setup({
+    purchase: unlinkedPurchase(),
+    beforeWrite: (rows) => {
+      rows.set(TOKEN, stored({ user_id: OTHER }));
+    },
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "owner_conflict");
+  assert(s.rows.get(TOKEN)?.user_id === OTHER && s.acks.length === 0);
+});
+
+Deno.test("L2-181 verify: a failed bind is 500 and is not acknowledged", async () => {
+  const s = setup({ purchase: unlinkedPurchase(), bindFails: true });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 500 && body.error === "db_write_failed");
+  assert(s.acks.length === 0);
+});
+
+Deno.test("L2-181 verify: a new token that names another account's old one is refused", async () => {
+  const rows = new Map([[
+    "old-token",
+    stored({ original_transaction_id: "old-token", user_id: OTHER }),
+  ]]);
+  const s = setup({
+    rows,
+    purchase: unlinkedPurchase({ linkedPurchaseToken: "old-token" }),
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "owner_conflict");
+  assert(!rows.has(TOKEN), "nothing written");
+});
+
+Deno.test("L2-181 verify: a lifetime purchase is read as a product and has no expiry", async () => {
+  const s = setup({
+    product: { purchaseState: 0, acknowledgementState: 0, orderId: "o-1" },
+  });
+  const [status, body] = await verify(s, BIND_LIFETIME);
+  assert(status === 200, `status ${status}`);
+  assert(s.reads.join() === `${LIFETIME},order:o-1`, `reads ${s.reads}`);
+  assert(body.status === "active" && body.expires_at === null);
+  const row = s.rows.get(TOKEN)!;
+  assert(row.user_id === USER && row.tier === "pro");
+  assert(row.period === "lifetime" && row.auto_renew === false);
+  assert(s.acks.join() === `${LIFETIME}:${TOKEN}`);
+});
+
+Deno.test("L2-181 verify: a refunded lifetime purchase never grants, whatever Play still says", async () => {
+  const canceled = setup({ product: { purchaseState: 1 } });
+  const [, body] = await verify(canceled, BIND_LIFETIME);
+  assert(body.status === "refunded", `${body.status}`);
+  assert(canceled.rows.get(TOKEN)?.status === "refunded");
+  assert(canceled.acks.length === 0);
+
+  for (const user_id of [null, USER]) {
+    const rows = new Map([[
+      TOKEN,
+      stored({ user_id, product_id: LIFETIME, status: "refunded" }),
+    ]]);
+    const s = setup({ rows, product: { purchaseState: 0 } });
+    const [status, again] = await verify(s, BIND_LIFETIME);
+    assert(status === 200 && again.status === "refunded", `${again.status}`);
+    assert(rows.get(TOKEN)?.status === "refunded", "refund stays");
+  }
+});
+
+Deno.test("L2-181 verify: pending or unreadable lifetime answers write nothing", async () => {
+  for (
+    const [product, status] of [
+      [{ purchaseState: 2 }, 409],
+      [{}, 409],
+      ["fails", 502],
+    ] as const
+  ) {
+    const s = setup({ product });
+    assert((await verify(s, BIND_LIFETIME))[0] === status);
+    assert(s.rows.size === 0 && s.binds.length === 0 && s.acks.length === 0);
+  }
+});
+
+Deno.test("L2-181 acknowledge: the lifetime product uses purchases/products", async () => {
+  const urls: string[] = [];
+  const fetchFn = ((url: string) => {
+    urls.push(url);
+    return Promise.resolve(new Response("{}"));
+  }) as unknown as typeof fetch;
+  await acknowledgeSubscription("t", "app", LIFETIME, "tok", fetchFn);
+  assert(urls[0].includes(`/purchases/products/${LIFETIME}/tokens/tok`));
+});
+
+Deno.test("L2-181 verify: a token of another one-time product is refused", async () => {
+  const s = setup({
+    product: { purchaseState: 0, productId: "other.product" },
+  });
+  const [status, body] = await verify(s, BIND_LIFETIME);
+  assert(status === 400 && body.error === "product_mismatch", `${body.error}`);
+  assert(s.rows.size === 0 && s.acks.length === 0);
+});
+
+Deno.test("L2-181 verify: a row of another account is refused before any write", async () => {
+  let writes = 0;
+  const s = setup({
+    rows: new Map([[TOKEN, stored({ user_id: OTHER })]]),
+    purchase: purchase(),
+    beforeWrite: () => {
+      writes++;
+    },
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "owner_conflict", `${body.error}`);
+  assert(writes === 0, "no write was tried");
+});
+
+Deno.test("L2-181 verify: an unowned stored row is bound when Play names this account", async () => {
+  const newer = new Date(Date.now() + 60_000).toISOString();
+  const s = setup({
+    rows: new Map([[TOKEN, stored({ user_id: null, store_event_at: newer })]]),
+    purchase: purchase(),
+  });
+  assert((await verify(s, { ...BIND, bindUnlinked: undefined }))[0] === 200);
+  assert(s.rows.get(TOKEN)?.user_id === USER && s.binds.length === 1);
+});
+
+// ─── L2-181: the account a purchase names was deleted ────────────────────────
+
+const GONE = "33333333-3333-4333-8333-333333333333";
+const NEXT = "44444444-4444-4444-8444-444444444444";
+const goneIds = {
+  externalAccountIdentifiers: { obfuscatedExternalAccountId: GONE },
+};
+const paidLifetime = {
+  purchaseState: 0,
+  orderId: "o-1",
+  obfuscatedExternalAccountId: GONE,
+};
+
+Deno.test("L2-181 deleted: a purchase of a deleted account is bound once, without its id", async () => {
+  const rows = new Map<string, SubscriptionRow>();
+  const s = setup({ rows, purchase: purchase(goneIds), gone: [GONE] });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 200 && body.status === "active", `status ${status}`);
+  assert(rows.get(TOKEN)?.user_id === USER, "bound");
+  assert(s.asked.join() === `${GONE}:${USER}`, `asked ${s.asked}`);
+  assert(s.binds.length === 1, "the bind says who owns it");
+  assert(s.acks.length === 1, "acknowledged");
+  assert(!JSON.stringify([...rows]).includes(GONE), "deleted id not kept");
+
+  // A second new account comes later; the first new one keeps it.
+  const second = setup({
+    rows,
+    purchase: purchase(goneIds),
+    gone: [GONE],
+    user: { id: NEXT, isAnonymous: false },
+  });
+  const [refused, why] = await verify(second, BIND);
+  assert(refused === 403 && why.error === "owner_conflict", `${why.error}`);
+  assert(rows.get(TOKEN)?.user_id === USER);
+  // The new owner on a new phone.
+  const again = setup({ rows, purchase: purchase(goneIds), gone: [GONE] });
+  assert((await verify(again, BIND))[0] === 200);
+});
+
+Deno.test("L2-181 deleted: a living account, or one being deleted, keeps its purchase", async () => {
+  // While a deletion runs the account still exists, its rows may be gone.
+  const s = setup({ purchase: purchase(goneIds), gone: [] });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "account_id_mismatch");
+  assert(s.rows.size === 0 && s.binds.length === 0 && s.acks.length === 0);
+});
+
+Deno.test("L2-181 deleted: without a restore the question is not even asked", async () => {
+  for (const flag of [undefined, false, "true"]) {
+    const s = setup({ purchase: purchase(goneIds), gone: [GONE] });
+    const [status, body] = await verify(s, { ...BIND, bindUnlinked: flag });
+    assert(status === 403 && body.error === "account_id_mismatch");
+    assert(s.asked.length === 0 && s.rows.size === 0);
+  }
+});
+
+Deno.test("L2-181 deleted: no clear answer binds nothing", async () => {
+  const s = setup({ purchase: purchase(goneIds), gone: "unclear" });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 500 && body.error === "account_lookup_failed");
+  assert(s.rows.size === 0 && s.binds.length === 0 && s.acks.length === 0);
+});
+
+Deno.test("L2-181 deleted: two new accounts at once, one gets it", async () => {
+  const s = setup({
+    purchase: purchase(goneIds),
+    gone: [GONE],
+    beforeWrite: (rows) => {
+      rows.set(TOKEN, stored({ user_id: NEXT }));
+    },
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "owner_conflict");
+  assert(s.rows.get(TOKEN)?.user_id === NEXT && s.acks.length === 0);
+});
+
+Deno.test("L2-181 deleted: a token that replaced a living account's token is refused", async () => {
+  const rows = new Map([[
+    "old-token",
+    stored({ original_transaction_id: "old-token", user_id: OTHER }),
+  ]]);
+  const s = setup({
+    rows,
+    purchase: purchase({ ...goneIds, linkedPurchaseToken: "old-token" }),
+    gone: [GONE],
+  });
+  const [status, body] = await verify(s, BIND);
+  assert(status === 403 && body.error === "owner_conflict");
+  assert(!rows.has(TOKEN), "nothing written");
+});
+
+Deno.test("L2-181 refund: Play's order is asked when the stored refund went with the account", async () => {
+  // products.get still says "purchased"; no row is left.
+  for (const ids of [{}, { obfuscatedExternalAccountId: undefined }]) {
+    for (const state of ["REFUNDED", "CANCELED"]) {
+      const s = setup({
+        product: { ...paidLifetime, ...ids },
+        gone: [GONE],
+        order: { purchaseToken: TOKEN, state },
+      });
+      const [status, body] = await verify(s, BIND_LIFETIME);
+      assert(status === 200 && body.status === "refunded", `${body.status}`);
+      assert(s.rows.get(TOKEN)?.status === "refunded");
+      assert(s.acks.length === 0, "never acknowledged");
+      assert(s.reads.includes("order:o-1"), `reads ${s.reads}`);
+    }
+  }
+});
+
+Deno.test("L2-181 refund: a refunded order never binds a stored row that still grants", async () => {
+  const s = setup({
+    product: paidLifetime,
+    gone: [GONE],
+    order: { purchaseToken: TOKEN, state: "REFUNDED" },
+    beforeWrite: (rows) => {
+      rows.set(
+        TOKEN,
+        stored({
+          product_id: LIFETIME,
+          store_event_at: new Date(Date.now() + 60_000).toISOString(),
+        }),
+      );
+    },
+  });
+  const [status, body] = await verify(s, BIND_LIFETIME);
+  assert(status === 200 && body.status === "refunded", `${body.status}`);
+  const row = s.rows.get(TOKEN)!;
+  assert(row.status === "active" && !row.user_id, "stays without an owner");
+});
+
+Deno.test("L2-181 refund: a paid lifetime purchase of a deleted account is bound", async () => {
+  for (const state of ["PROCESSED", "PARTIALLY_REFUNDED"]) {
+    const s = setup({
+      product: paidLifetime,
+      gone: [GONE],
+      order: { purchaseToken: TOKEN, state },
+    });
+    const [status, body] = await verify(s, BIND_LIFETIME);
+    assert(status === 200 && body.status === "active", `${body.status}`);
+    assert(s.rows.get(TOKEN)?.user_id === USER);
+  }
+});
+
+Deno.test("L2-181 refund: an order that cannot be read or does not fit binds nothing", async () => {
+  const cases = [
+    ["fails", 502, "store_api_failed"],
+    [{ purchaseToken: TOKEN, state: "PENDING_REFUND" }, 409, "refund_unclear"],
+    [{ purchaseToken: TOKEN, state: "PENDING" }, 409, "refund_unclear"],
+    [{ purchaseToken: TOKEN }, 409, "refund_unclear"],
+    [{ purchaseToken: "another", state: "PROCESSED" }, 409, "refund_unclear"],
+    [{ state: "PROCESSED" }, 409, "refund_unclear"],
+  ] as const;
+  for (const [order, want, error] of cases) {
+    const s = setup({ product: paidLifetime, gone: [GONE], order });
+    const [status, body] = await verify(s, BIND_LIFETIME);
+    assert(status === want && body.error === error, `${status} ${body.error}`);
+    assert(s.rows.size === 0 && s.binds.length === 0 && s.acks.length === 0);
+  }
+});
+
+Deno.test("L2-181 refund: only a promo code may come without an order", async () => {
+  for (const [purchaseType, want] of [[1, 200], [0, 409], [undefined, 409]]) {
+    const s = setup({
+      product: { purchaseState: 0, purchaseType },
+    });
+    const [status] = await verify(s, BIND_LIFETIME);
+    assert(status === want, `type ${purchaseType}: ${status}`);
+    assert(s.rows.size === (want === 200 ? 1 : 0));
+  }
+});
+
+Deno.test("L2-181 refund: the present owner's right does not hang on the order", async () => {
+  for (
+    const obfuscatedExternalAccountId of [undefined, GONE, USER]
+  ) {
+    const rows = new Map([[
+      TOKEN,
+      stored({ user_id: USER, product_id: LIFETIME, period: "lifetime" }),
+    ]]);
+    const s = setup({
+      rows,
+      product: { ...paidLifetime, obfuscatedExternalAccountId },
+      gone: [GONE],
+      order: "fails",
+    });
+    assert((await verify(s, BIND_LIFETIME))[0] === 200);
+    assert(!s.reads.includes("order:o-1"));
+  }
+});
+
+Deno.test("L2-181 order: URL, time limit, and a failed read throws without the body", async () => {
+  assert(
+    refundVerdict({ purchaseToken: "a", state: "REFUNDED" }, "b") === "unclear",
+  );
+  let seen = "";
+  let signal: unknown;
+  const answer = (res: Response) =>
+    ((url: string, init: RequestInit) => {
+      seen = url;
+      signal = init.signal;
+      return Promise.resolve(res);
+    }) as unknown as typeof fetch;
+  const order = await fetchOrder(
+    "t",
+    "com.example",
+    "GPA.1/2",
+    answer(Response.json({ state: "PROCESSED" })),
+  );
+  assert(order.state === "PROCESSED" && signal instanceof AbortSignal);
+  assert(
+    seen.endsWith(
+      "/androidpublisher/v3/applications/com.example/orders/GPA.1%2F2",
+    ),
+    seen,
+  );
+  let thrown = "";
+  try {
+    await fetchOrder(
+      "t",
+      "com.example",
+      "o",
+      answer(new Response("private", { status: 403 })),
+    );
+  } catch (e) {
+    thrown = (e as Error).message;
+  }
+  assert(thrown === "google_order_read_failed: 403", thrown);
 });
