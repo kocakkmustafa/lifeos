@@ -42,6 +42,10 @@ begin
     end loop;
     assert has_function_privilege('service_role', f, 'execute'), '(a) service_role may not execute ' || f;
   end loop;
+  -- The job and its count do their calendar in UTC.
+  assert (select bool_and(proconfig = array['search_path=""', 'TimeZone=UTC']) from pg_proc
+           where oid in ('public.purge_expired_server_records(integer)'::regprocedure,
+                         'public.server_records_overdue(interval)'::regprocedure)), '(a) UTC';
 end $$;
 
 set local role authenticated;
