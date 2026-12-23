@@ -350,42 +350,6 @@ void main() {
           return null;
       }
     });
-
-    // Eski telefon: paketin kaynağı.
-    final oldDocs = Directory('${root.path}/old_docs')..createSync();
-    final oldSupport = Directory('${root.path}/old_support')..createSync();
-    final share = Directory('${root.path}/share')..createSync();
-    code = TransferCode.generate(Random(3));
-    makeOldDb(
-      File('${oldDocs.path}/lifeos_encrypted.sqlite'),
-      sentinel: 'eski-telefon-verisi',
-    );
-    makeOldDb(
-      File('${oldDocs.path}/brain.sqlite'),
-      version: 1,
-      sentinel: 'eski-beyin',
-    );
-    Hive.init(oldSupport.path);
-    final box = await Hive.openBox<dynamic>(
-      'lifeos',
-      encryptionCipher: HiveAesCipher(packageHiveKey),
-    );
-    await box.put('k', 'eski-hive-degeri');
-    await box.close();
-    await Hive.close();
-    package = await TransferExportService(
-      documentsDir: oldDocs,
-      supportDir: oldSupport,
-      keyStore: _Keys({
-        TransferKeys.activeIdName: 'v1',
-        '${TransferKeys.dbKeyPrefix}v1': packageDbKey,
-        TransferKeys.hiveKeyName: base64Url.encode(packageHiveKey),
-      }),
-      live: _Live(),
-      appVersion: '1.6.2+33',
-      workDir: Directory('${root.path}/old_work')..createSync(),
-      now: () => DateTime.utc(2026, 12, 3, 8, 0, 0),
-    ).export(code: code, outputDir: share);
   });
 
   tearDown(() async {
@@ -401,6 +365,47 @@ void main() {
   });
 
   group('ilk açılışı yapılmış temiz kurulum (gerçek açılış kodu)', () {
+    // Taşıma paketini yalnız bu grubun testleri kullanır. Diğer gruplar onu
+    // üretmez: her testte iki veri tabanı ve paket kurmak yük altında testi
+    // süre sınırına itiyordu.
+    setUp(() async {
+      // Eski telefon: paketin kaynağı.
+      final oldDocs = Directory('${root.path}/old_docs')..createSync();
+      final oldSupport = Directory('${root.path}/old_support')..createSync();
+      final share = Directory('${root.path}/share')..createSync();
+      code = TransferCode.generate(Random(3));
+      makeOldDb(
+        File('${oldDocs.path}/lifeos_encrypted.sqlite'),
+        sentinel: 'eski-telefon-verisi',
+      );
+      makeOldDb(
+        File('${oldDocs.path}/brain.sqlite'),
+        version: 1,
+        sentinel: 'eski-beyin',
+      );
+      Hive.init(oldSupport.path);
+      final box = await Hive.openBox<dynamic>(
+        'lifeos',
+        encryptionCipher: HiveAesCipher(packageHiveKey),
+      );
+      await box.put('k', 'eski-hive-degeri');
+      await box.close();
+      await Hive.close();
+      package = await TransferExportService(
+        documentsDir: oldDocs,
+        supportDir: oldSupport,
+        keyStore: _Keys({
+          TransferKeys.activeIdName: 'v1',
+          '${TransferKeys.dbKeyPrefix}v1': packageDbKey,
+          TransferKeys.hiveKeyName: base64Url.encode(packageHiveKey),
+        }),
+        live: _Live(),
+        appVersion: '1.6.2+33',
+        workDir: Directory('${root.path}/old_work')..createSync(),
+        now: () => DateTime.utc(2026, 12, 3, 8, 0, 0),
+      ).export(code: code, outputDir: share);
+    });
+
     test('KÖK NEDEN: açılış yalnız onboarding_states\'e varsayılan satır '
         'yazar; başka tabloda satır yok', () async {
       await firstLaunch();
