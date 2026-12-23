@@ -82,6 +82,41 @@ void main() {
       expect(one('10.99 TL', lang: 'tr').money, isNull);
     });
 
+    test('never a wrong amount or currency: asked instead', () {
+      final rent = findMoney(
+        'kira 2000 verdim 2 ay',
+        offset: 0,
+        language: 'tr',
+        profileCurrency: 'TRY',
+      );
+      expect(rent.every((m) => m.money == null), isTrue);
+      expect(
+        findMoney(
+          "kira her ayın 5'inde",
+          offset: 0,
+          language: 'tr',
+          profileCurrency: 'TRY',
+        ),
+        isEmpty,
+      );
+      expect(
+        findMoney(
+          "A101'de ekmek",
+          offset: 0,
+          language: 'tr',
+          profileCurrency: 'TRY',
+        ),
+        isEmpty,
+      );
+      expect(one('paid 50 pesos', profile: 'USD').money, isNull);
+      expect(one('paid 50 widgets', profile: 'USD').money, isNull);
+      expect(one('50  TL', lang: 'tr').money, const Money(5000, 'TRY'));
+      expect(one('TL 50', lang: 'tr').money, const Money(5000, 'TRY'));
+      expect(one('₩15.000 lunch').money, isNull);
+      expect(one('10.9999999999 USD').money, isNull);
+      expect(one('149,999 TL', lang: 'tr').money, isNull);
+    });
+
     test('a year or a number glued to letters is no amount', () {
       expect(
         findMoney('warranty until 2028', offset: 0, language: 'en'),

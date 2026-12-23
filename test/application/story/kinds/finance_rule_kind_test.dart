@@ -13,6 +13,7 @@ import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 import 'finance_story_support.dart';
 
@@ -108,10 +109,6 @@ void main() {
         expect(checkOf(kind, p, inputOf(text)).canSave(0), isTrue);
       });
     }
-
-    test('20 Turkish and English sentences and two other languages', () {
-      expect(_sentences.length, greaterThanOrEqualTo(22));
-    });
   });
 
   group('not a rule, or unclear (asked, never guessed)', () {
@@ -141,9 +138,47 @@ void main() {
       });
     }
 
+    for (final text in [
+      'never put Uber under transport',
+      "don't always put Uber under transport",
+      "Uber'i hep ulaşım olarak işaretleme",
+      'nunca pongas Uber como transporte',
+      "Migros'u hep market kategorisine koymasın",
+      'put all my Uber rides under transport',
+    ]) {
+      test('a negation is no rule: $text', () {
+        expect(proposeAll(kind, inputOf(text)), isEmpty);
+      });
+    }
+
+    test('the rule covers its own words, never an amount beside it', () {
+      const text =
+          "Migros'ta 250 TL harcadım ve bundan sonra Migros'u hep market kategorisine koy";
+      final ps = proposeAll(kind, inputOf(text));
+      expect(ps, hasLength(1));
+      final covered = ps.single.span.of(text);
+      expect(covered, isNot(contains('250')));
+      expect(covered, contains("Migros'u hep market kategorisine koy"));
+    });
+
     test('a question or a negation never reaches the kind', () {
       expect(kind.routes, {MessageRoute.record});
     });
+  });
+
+  test('polite words are not part of the shop', () {
+    expect(
+      one("lütfen Migros'u hep market kategorisine koy").pattern,
+      'Migros',
+    );
+    expect(one('please always put Tesco under groceries').pattern, 'Tesco');
+  });
+
+  test('a fixed value of another type is no text', () {
+    final p = one(
+      "Migros'u hep market kategorisine koy",
+    ).withField('pattern', 5);
+    expect(p.pattern, isNull);
   });
 
   group('validator and preview', () {
@@ -229,6 +264,7 @@ void main() {
         'alreadyThere': 1,
         'review': 1,
         'conflict': false,
+        'exists': false,
       });
     });
 
@@ -249,6 +285,11 @@ void main() {
           _rule('r2', 'Migros', 'Market'),
         ]);
         expect(same.preview!.conflictRuleId, isNull);
+        expect(same.preview!.sameRuleId, 'r2');
+        expect(
+          kind.validate(same, ctx),
+          contains(const FieldProblem('pattern', 'exists')),
+        );
       },
     );
 
@@ -426,6 +467,49 @@ void main() {
       expect(await count(ownerA), 1);
     });
 
+    test('the writer refuses what the validator refuses', () async {
+      final gate = gateOf(db, extra: [FinanceRuleFamily(store)]);
+      for (final (key, value) in [
+        ('pattern', 'a'),
+        ('pattern', ''),
+        ('pattern', '50'),
+        ('pattern', 'everything'),
+        ('category', 'x' * 61),
+      ]) {
+        final p = previewFinanceRule(
+          previewed(text).withField(key, value),
+          const [],
+          const [],
+        );
+        expect(p.previewCurrent, isTrue);
+        final r = await kind.writer.write(
+          p,
+          writeContext(gate, financeRuleKind, key: 'k-$value'),
+        );
+        expect(r.status, StoryWriteStatus.rejected, reason: value);
+      }
+      expect(await journalOf(db), isEmpty);
+      expect(await store.all(), isEmpty);
+    });
+
+    test('the saved row is read by the existing rules engine', () async {
+      final gate = gateOf(db, extra: [FinanceRuleFamily(store)]);
+      await kind.writer.write(
+        previewed(text),
+        writeContext(gate, financeRuleKind),
+      );
+      final row = (await store.all()).single;
+      expect(financeRuleOwnerKey, FinanceOwnerEnvelope.key);
+      expect(FinanceOwnerEnvelope.owns(row, ownerA), isTrue);
+      expect(FinanceOwnerEnvelope.owns(row, ownerB), isFalse);
+      final rule = FinanceRule.fromMap(row);
+      expect(rule.field, FinanceRuleField.merchant);
+      expect(rule.op, FinanceRuleOp.contains);
+      expect(rule.value, 'Migros');
+      expect(rule.targetCategory, 'market');
+      expect(rule.enabled, isTrue);
+    });
+
     test('a gate error is a failure, never a saved rule', () async {
       final r = await kind.writer.write(
         previewed(text),
@@ -446,6 +530,16 @@ void main() {
       expect(StoryKinds.forTest([kind]).byId(financeRuleKind), same(kind));
     });
 
+    test('with the slice off the list is never read', () {
+      expect(
+        StoryKinds.liveFrom(
+          sliceOn: false,
+          listed: () => throw StateError('list read'),
+        ).all,
+        isEmpty,
+      );
+    });
+
     test('the list file stays empty until the rules store has its family', () {
       expect(kinds070(), isEmpty);
     });
@@ -453,7 +547,7 @@ void main() {
     test('the rule replaces a measure or expense read from the same words', () {
       expect(kind.replaces, containsAll(['measure', 'expense']));
       const t = 'always put Starbucks under coffee';
-      expect(one(t).span.of(t), t);
+      expect(one(t).span.of(t), 'put Starbucks under coffee');
     });
   });
 }

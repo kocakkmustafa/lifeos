@@ -12,7 +12,7 @@ library;
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show captureExplicitCurrencyCode;
+    show captureAmountSeparatorAmbiguous, captureExplicitCurrencyCode;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -74,7 +74,11 @@ class MoneyWords {
     required this.amount,
     required this.currency,
     required this.marked,
+    this.decimals = 0,
   });
+
+  /// Decimals as written; more than the currency keeps is asked.
+  final int decimals;
 
   /// The number and its currency mark, in [StoryInput.text].
   final SourceSpan span;
@@ -91,7 +95,7 @@ class MoneyWords {
   /// Minor units and currency, or null (asked).
   Money? get money {
     final a = amount, c = currency;
-    if (a == null || c == null) return null;
+    if (a == null || c == null || decimals > minorDigitsOf(c)) return null;
     final m = minorOf(a, c);
     return m == null ? null : Money(m, c);
   }
@@ -103,17 +107,34 @@ class MoneyWords {
 const _l = r'a-zA-ZçğıöşüÇĞİÖŞÜáéíóúñàèìòùâêîôûäëïöüß';
 final _number = RegExp(r'(?<![\d.,])\d+(?:[.,]\d+)*(?![\d])');
 final _markAfter = RegExp(
-  '^\\s?(?:tl|try|lira[$_l]*|usd|dollars?|dolar[$_l]*|bucks|eur|euros?|'
+  '^\\s*(?:tl|try|lira[$_l]*|usd|dollars?|dolar[$_l]*|bucks|eur|euros?|'
   'avro[$_l]*|gbp|pounds?|sterlin[$_l]*|quid|jpy|yen|chf|cad|aud|'
-  'rub|ars|clp|twd|uyu|zł|pln)(?![$_l])|^\\s?[₺€£\$¥₹₩]',
+  'rub|ars|clp|twd|uyu|zł|pln|pesos?|türk lirası)(?![$_l])|^\\s*[₺€£\$¥₹₩]',
   caseSensitive: false,
 );
 final _markBefore = RegExp(
   '(?:(?<![$_l])(?:tl|try|usd|eur|gbp|chf|us|ca|au|nz|hk|sg|mx|r|c|a|s)?'
-  '[\$€£₺¥₹₩]|(?<![$_l])(?:usd|eur|gbp|try|chf))\\s?\$',
+  '[\$€£₺¥₹₩]|(?<![$_l])(?:usd|eur|gbp|try|tl|chf))\\s*\$',
   caseSensitive: false,
 );
 final _yearLike = RegExp(r'^(?:19|20)\d{2}$');
+
+/// Words that may follow a plain amount without naming a currency.
+final _frame = RegExp(
+  '^\\s*(?:\$|[.,;!?)]|(?:bütçe|budget|hedef|goal|için|for|per|a|her|ayda|'
+  'aylık|monthly|month|ay|limit|olsun|tutar|toplam|total|presupuesto|'
+  'budgetiert|im|al|por|pro)(?![$_l]))',
+  caseSensitive: false,
+);
+
+/// Decimals written after the decimal mark of [language].
+int _decimals(String token, String language) {
+  final dec = _commaDecimal.contains(language) ? ',' : '.';
+  final i = token.lastIndexOf(dec);
+  if (i < 0) return 0;
+  final tail = token.substring(i + 1);
+  return tail.contains(RegExp('[.,]')) ? 0 : tail.length;
+}
 
 /// Amounts in [text] (a part's words) whose first character stands at
 /// [offset] in the story. A number glued to letters ("15inde", "3rd") or a
@@ -129,31 +150,33 @@ List<MoneyWords> findMoney(
   final plain = <(int, int, String)>[];
   for (final m in _number.allMatches(text)) {
     final after = text.substring(m.end);
-    if (after.isNotEmpty &&
-        RegExp('^[$_l]').hasMatch(after) &&
-        !_markAfter.hasMatch(after)) {
+    final before = text.substring(0, m.start);
+    // Glued to letters ("15inde", "5'inde", "A101"): no amount.
+    if (RegExp("^'?[$_l]").hasMatch(after) && !_markAfter.hasMatch(after) ||
+        RegExp('[$_l\\d]\$').hasMatch(before) &&
+            !_markBefore.hasMatch(before)) {
       continue;
     }
     final a = _markAfter.firstMatch(after);
     final b = _markBefore.firstMatch(text.substring(0, m.start));
     if (a == null && b == null) {
-      if (!_yearLike.hasMatch(m.group(0)!)) {
-        plain.add((m.start, m.end, m.group(0)!));
-      }
+      plain.add((m.start, m.end, m.group(0)!));
       continue;
     }
     final start = a != null ? m.start : b!.start;
     final end = a != null ? m.end + a.end : m.end;
     final words = text.substring(start, end);
+    final unclear = captureAmountSeparatorAmbiguous(words);
     marked.add(
       MoneyWords(
         span: SourceSpan(offset + start, offset + end),
-        amount: readWrittenNumber(m.group(0)!, language),
+        amount: unclear ? null : readWrittenNumber(m.group(0)!, language),
         currency: captureExplicitCurrencyCode(
           words,
           profileCurrency: profileCurrency,
         ),
         marked: true,
+        decimals: _decimals(m.group(0)!, language),
       ),
     );
   }
@@ -170,12 +193,17 @@ List<MoneyWords> findMoney(
     ];
   }
   final (s, e, token) = plain.single;
+  // A year is no amount; a plain number before an unknown word (perhaps a
+  // currency the reader does not know) is asked.
+  if (_yearLike.hasMatch(token)) return const [];
+  final usable = _frame.hasMatch(text.substring(e));
   return [
     MoneyWords(
       span: SourceSpan(offset + s, offset + e),
-      amount: readWrittenNumber(token, language),
-      currency: profileCurrency?.toUpperCase(),
+      amount: usable ? readWrittenNumber(token, language) : null,
+      currency: usable ? profileCurrency?.toUpperCase() : null,
       marked: false,
+      decimals: _decimals(token, language),
     ),
   ];
 }
@@ -272,11 +300,14 @@ Future<KindWriteResult> gatedStoryWrite(
   required Future<void> Function() apply,
   String Function() activeOwner = activeFinanceOwner,
 }) async {
-  if (activeOwner() != c.ownerRef) {
-    return KindWriteResult(StoryWriteStatus.foreignOwner, recordId: c.recordId);
-  }
   final WriteResult r;
   try {
+    if (activeOwner() != c.ownerRef) {
+      return KindWriteResult(
+        StoryWriteStatus.foreignOwner,
+        recordId: c.recordId,
+      );
+    }
     r = await c.gate.run(
       TxWrite(
         kind: kind,

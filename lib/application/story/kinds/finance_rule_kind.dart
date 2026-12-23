@@ -23,12 +23,13 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// Journal kind of a finance rule.
 const financeRuleKind = 'finance_rule';
 
 /// Owner stamp of a rule row (same key as the finance rules box).
-const financeRuleOwnerKey = '_financeOwnerV1';
+const financeRuleOwnerKey = FinanceOwnerEnvelope.key;
 
 // ── Words ────────────────────────────────────────────────────────────────
 
@@ -65,7 +66,9 @@ final _triggers = <String, RegExp>{
 final _trGroup = _re(
   r'(?<!\p{L})(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?(?!\p{L})',
 );
-final _enGroup = _re('(?<!\\p{L})(?:$_groupWords)(?!\\p{L})');
+
+/// "gitsin", "girsin": a wish for every movement, not one change.
+final _trWish = _re(r'(?<!\p{L})(?:git|gir|düş|yazıl|kaydedil)s[ıi]n(?!\p{L})');
 
 const _trVerb =
     r'\s+(?:koy|yaz|kaydet|ekle|işaretle|say|at|geçir|gir|git|düş)\p{L}*';
@@ -74,17 +77,17 @@ const _trTrig =
 final _rules = <String, List<RegExp>>{
   'tr': [
     _re(
-      '(?:^|\\s)$_trTrig(?<p>$_w(?:\\s$_w)?)'
-      "(?:'(?:y?[ıiuü]|n[ıiuü])|\\s+(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?)"
+      '(?:^|\\s)$_trTrig'
+      "(?:(?<p>$_w)'(?:y?[ıiuü]|n[ıiuü])|(?<p2>$_w(?:\\s$_w)?)\\s+(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?)"
       '\\s+$_trTrig(?<c>$_cw(?:\\s(?!kategori)$_cw)?)'
-      "(?:\\s+kategorisine|\\s+olarak|'?y?[ea])"
+      "(?:\\s+kategorisine|\\s+olarak|'y?[ea])"
       '$_trVerb',
     ),
     // "harcamalarımı market kategorisine koy" names no shop: asked.
     _re(
       '(?:^|\\s)$_trTrig(?<p>harcamalarımı|hepsini|her şeyi|tümünü)'
       '\\s+$_trTrig(?<c>$_cw)'
-      "(?:\\s+kategorisine|\\s+olarak|'?y?[ea])"
+      "(?:\\s+kategorisine|\\s+olarak|'y?[ea])"
       '$_trVerb',
     ),
   ],
@@ -128,6 +131,12 @@ final _rules = <String, List<RegExp>>{
   ],
 };
 
+/// "never", "don't", a Turkish verb in the negative: no rule.
+final _negation = _re(
+  r"(?<!\p{L})(?:don't|dont|do not|never|asla|hiçbir zaman|nunca|no|nie|niemals|kein)(?!\p{L})|"
+  r'(?<!\p{L})(?:koy|yaz|kaydet|ekle|işaretle|say|at|geçir|gir|git|düş)m[ae](?:s[ıi]n)?(?!\p{L})',
+);
+
 /// Words that name no shop: a rule on them would take everything.
 const _general = {
   'harcama',
@@ -162,18 +171,14 @@ const _general = {
 
 /// Leading words that are not part of the shop's name.
 const _leading = {
-  'my',
-  'the',
-  'all',
-  'tüm',
-  'bütün',
-  'los',
-  'las',
-  'die',
-  'der',
+  'my', 'the', 'all', 'tüm', 'bütün', 'los', 'las', 'die', 'der', 'lütfen', //
+  'please', 'ok', 'okay', 'bitte', 'pls',
 };
 
-String _fold(String s) => s.toLowerCase().replaceAll('İ', 'i').trim();
+String? _group(RegExpMatch m, String name) =>
+    m.groupNames.contains(name) ? m.namedGroup(name) : null;
+
+String _fold(String s) => s.replaceAll('İ', 'i').toLowerCase().trim();
 
 // ── Proposal ─────────────────────────────────────────────────────────────
 
@@ -186,6 +191,7 @@ class FinanceRulePreview {
     required this.alreadyThere,
     required this.reviewIds,
     this.conflictRuleId,
+    this.sameRuleId,
   });
 
   final String pattern;
@@ -204,11 +210,15 @@ class FinanceRulePreview {
   /// An enabled rule of the owner on the same words to another category.
   final String? conflictRuleId;
 
+  /// An enabled rule of the owner with the same words and category.
+  final String? sameRuleId;
+
   Map<String, Object?> toJson() => {
     'matching': matching,
     'alreadyThere': alreadyThere,
     'review': reviewIds.length,
     'conflict': conflictRuleId != null,
+    'exists': sameRuleId != null,
   };
 }
 
@@ -232,8 +242,10 @@ class FinanceRuleProposal extends Proposal {
   /// Null until [previewFinanceRule] ran for the current words.
   final FinanceRulePreview? preview;
 
-  String? get pattern => field('pattern')?.value as String?;
-  String? get category => field('category')?.value as String?;
+  String? get pattern => _text(field('pattern')?.value);
+  String? get category => _text(field('category')?.value);
+
+  static String? _text(Object? v) => v is String ? v : null;
 
   /// The preview belongs to exactly the words shown now.
   bool get previewCurrent =>
@@ -288,14 +300,19 @@ FinanceRuleProposal previewFinanceRule(
   final pattern = p.pattern, category = p.category;
   if (pattern == null || category == null) return p;
   final pat = _fold(pattern), cat = _fold(category);
-  String? conflict;
+  String? conflict, same;
   for (final r in rules) {
-    if (r.enabled &&
-        r.field == FinanceRuleField.merchant &&
-        _fold(r.value) == pat &&
-        _fold(r.targetCategory ?? '') != cat) {
-      conflict = r.id;
-      break;
+    // The engine feeds the note to merchant and description alike.
+    if (!r.enabled ||
+        r.field == FinanceRuleField.amount ||
+        r.field == FinanceRuleField.account ||
+        _fold(r.value) != pat) {
+      continue;
+    }
+    if (_fold(r.targetCategory ?? '') == cat) {
+      same ??= r.id;
+    } else {
+      conflict ??= r.id;
     }
   }
   var matching = 0, there = 0;
@@ -318,6 +335,7 @@ FinanceRuleProposal previewFinanceRule(
       alreadyThere: there,
       reviewIds: List.unmodifiable(review),
       conflictRuleId: conflict,
+      sameRuleId: same,
     ),
   );
 }
@@ -357,11 +375,7 @@ class FinanceRuleWriter implements KindWriter {
 
   @override
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
-    if (p is! FinanceRuleProposal ||
-        !p.previewCurrent ||
-        p.preview!.conflictRuleId != null ||
-        p.pattern == null ||
-        p.category == null) {
+    if (p is! FinanceRuleProposal || financeRuleProblems(p).isNotEmpty) {
       return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
     }
     final rule = FinanceRule(
@@ -406,6 +420,32 @@ class FinanceRuleCountTotal implements KindTotal {
   }
 }
 
+/// Problems of a rule proposal; the validator and the writer both use it.
+List<FieldProblem> financeRuleProblems(FinanceRuleProposal p) {
+  final out = askedProblems(p, const ['pattern', 'category']);
+  final pat = p.pattern;
+  if (pat != null) {
+    final f = _fold(pat);
+    if (f.length < 2 ||
+        RegExp(r'^[\d\s.,]+$').hasMatch(f) ||
+        f.split(RegExp(r'\s+')).every(_general.contains)) {
+      out.add(const FieldProblem('pattern', 'too_general'));
+    }
+  }
+  final cat = p.category;
+  if (cat != null && (_fold(cat).isEmpty || cat.length > 60)) {
+    out.add(const FieldProblem('category', 'invalid'));
+  }
+  if (!p.previewCurrent) {
+    out.add(const FieldProblem('preview', 'missing'));
+  } else if (p.preview!.conflictRuleId != null) {
+    out.add(const FieldProblem('pattern', 'conflict'));
+  } else if (p.preview!.sameRuleId != null) {
+    out.add(const FieldProblem('pattern', 'exists'));
+  }
+  return out;
+}
+
 // ── Kind ─────────────────────────────────────────────────────────────────
 
 class FinanceRuleKind implements StoryKind {
@@ -431,6 +471,7 @@ class FinanceRuleKind implements StoryKind {
   @override
   List<Proposal> propose(StoryPart part, StoryContext ctx) {
     final text = part.text;
+    if (_negation.hasMatch(text)) return const [];
     // The router's language of a short part can be wrong: its own language
     // first, then the others; trigger and form are of one language.
     RegExpMatch? m;
@@ -439,8 +480,7 @@ class FinanceRuleKind implements StoryKind {
       if (forms == null) continue;
       final trigger =
           _triggers[lang]!.hasMatch(text) ||
-          (lang == 'tr' && _trGroup.hasMatch(text)) ||
-          (lang == 'en' && _enGroup.hasMatch(text));
+          (lang == 'tr' && _trGroup.hasMatch(text) && _trWish.hasMatch(text));
       if (!trigger) continue;
       for (final re in forms) {
         m = re.firstMatch(text);
@@ -456,10 +496,14 @@ class FinanceRuleKind implements StoryKind {
       return at < 0 ? null : SourceSpan(base + at, base + at + words.length);
     }
 
-    var p = m.namedGroup('p')!;
+    var p = _group(m, 'p') ?? _group(m, 'p2')!;
     final lead = p.split(RegExp(r'\s+'));
-    if (lead.length > 1 && _leading.contains(_fold(lead.first))) {
-      p = lead.skip(1).join(' ');
+    while (lead.length > 1 && _leading.contains(_fold(lead.first))) {
+      lead.removeAt(0);
+      p = text.substring(
+        text.indexOf(lead.first, m.start),
+        m.start + m.group(0)!.indexOf(p) + p.length,
+      );
     }
     var c = m.namedGroup('c')!;
     final pSpan = spanOf(p, m.start);
@@ -470,7 +514,9 @@ class FinanceRuleKind implements StoryKind {
     return [
       FinanceRuleProposal(
         partIndex: part.index,
-        span: part.span ?? const SourceSpan(0, 0),
+        span: base < 0
+            ? const SourceSpan(0, 0)
+            : SourceSpan(base + m.start, base + m.end),
         fields: [
           wordsField('pattern', ctx.input, general ? null : pSpan),
           wordsField('category', ctx.input, cSpan),
@@ -486,27 +532,10 @@ class FinanceRuleKind implements StoryKind {
   );
 
   @override
-  List<FieldProblem> validate(Proposal p, StoryContext ctx) {
-    if (p is! FinanceRuleProposal) return const [FieldProblem('kind', 'other')];
-    final out = askedProblems(p, const ['pattern', 'category']);
-    final pat = p.pattern;
-    if (pat != null) {
-      final f = _fold(pat);
-      if (f.length < 2 || f.split(RegExp(r'\s+')).every(_general.contains)) {
-        out.add(const FieldProblem('pattern', 'too_general'));
-      }
-    }
-    final cat = p.category;
-    if (cat != null && (_fold(cat).isEmpty || cat.length > 60)) {
-      out.add(const FieldProblem('category', 'invalid'));
-    }
-    if (!p.previewCurrent) {
-      out.add(const FieldProblem('preview', 'missing'));
-    } else if (p.preview!.conflictRuleId != null) {
-      out.add(const FieldProblem('pattern', 'conflict'));
-    }
-    return out;
-  }
+  List<FieldProblem> validate(Proposal p, StoryContext ctx) =>
+      p is FinanceRuleProposal
+      ? financeRuleProblems(p)
+      : const [FieldProblem('kind', 'other')];
 
   @override
   Proposal? fromModel(
@@ -521,7 +550,13 @@ class FinanceRuleKind implements StoryKind {
       if (v is! String || v.trim().isEmpty) {
         return SourcedField(key: key, spec: const TextSpec());
       }
-      final at = text.toLowerCase().indexOf(v.trim().toLowerCase());
+      final at =
+          RegExp(
+            RegExp.escape(v.trim()),
+            caseSensitive: false,
+            unicode: true,
+          ).firstMatch(text)?.start ??
+          -1;
       return SourcedField(
         key: key,
         spec: const TextSpec(),

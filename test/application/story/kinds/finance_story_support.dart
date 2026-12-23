@@ -129,6 +129,7 @@ class SqlJsonStore {
   SqlJsonStore(this.db, this.table);
   final AppDatabase db;
   final String table;
+
   /// Every call: a table made inside a rolled-back write is gone again.
   Future<void> _make() => db.customStatement(
     'CREATE TABLE IF NOT EXISTS $table (id TEXT PRIMARY KEY, body TEXT)',
