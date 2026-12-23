@@ -4,9 +4,16 @@ What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
 **Goal:** at least 98 % of the records made are right. **State: not reached.
-On sentences the rules were not made with it is 96.2 %** (before: 68.6 %). On
-the sentences the rules were repaired with it is 99.8 % (614 of 615), which says
-little about new ones.
+On the newest sentences the rules were not made with (`fresh6`) it is 95.1 %
+(250 of 263)**; on `fresh5` it was 96.2 % (before: 68.6 %). On the sentences the
+rules were repaired with it is above 98 %, which says little about new ones.
+
+Six unseen parts in a row stayed between 93.8 and 97.6 %. More words in the
+lists do not carry the rules to the goal on sentences they have not met. The
+goal is measured again only when the router, the local money and date rules
+and the check of model answers work together, on a new seventh part written by
+a helper that saw neither the rules nor their causes. `fresh6` guides no
+repair.
 
 ## Words
 
@@ -18,7 +25,7 @@ little about new ones.
 
 ## Sentences
 
-`test/fixtures/capture/base_measurement.json`, 1,617 sentences, each with the
+`test/fixtures/capture/base_measurement.json`, 2,002 sentences, each with the
 records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 
 | part | sentences | what it is |
@@ -29,12 +36,16 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh2` | 195 | new, unseen until the second |
 | `fresh3` | 300 | new, unseen until the third |
 | `fresh4` | 296 | new, unseen until the fourth |
-| `fresh5` | 393 | new, unseen until the fifth; **no repair used it** |
+| `fresh5` | 393 | new, unseen until the fifth; seen once afterwards (totals and three causes) |
+| `fresh6` | 385 | new, written and labelled apart; **unread, no repair used it** |
 
 Every sentence was labelled twice, without sight of the rules or of the other
 labels. The readers were our own (AI sessions), no outside person took part.
-For `first` and `later` 12 differences were settled by a third reader; for the
-fresh parts there were none. Author and readers used the same written label
+For `first` and `later` 12 differences were settled by a third reader; for
+`fresh1` to `fresh5` there were none, for `fresh6` one, settled by the written
+rule (in doubt: ask). `fresh6` was written by a helper that saw no rule and no
+cause; 15 near repeats were dropped and the 385 sentences were frozen before
+the one measurement. Author and readers used the same written label
 rules, so the labels agree with each other more than two people would. No
 example was changed after the first run. `fresh1` to `fresh4` entered the history
 together, after the repairs, `fresh5` after the rules it was measured on. That
@@ -59,6 +70,14 @@ frozen.
 | `later` after | 27 | 27 | 100 % | 0 % | 0 % |
 | **`fresh5` before** | 226 | 155 | **68.6 %** | 14.0 % | 33.2 % |
 | **`fresh5` after, unread** | 239 | 230 | **96.2 %** | 24.5 % | 11.9 % |
+| `fresh5` now | 258 | 249 | 96.5 % | 19.4 % | 11.9 % |
+| **`fresh6`, measured once** | 263 | 250 | **95.1 %** | 13.8 % | 6.3 % |
+
+The "after" rows are the state after the first repair. The counts of today
+(`first`: 68 right, 2 unclear) stand in the test.
+
+`fresh6` by language: Turkish 93.1 %, English 97.0 %. Weakest kind: caffeine,
+72.7 % (16 of 22); expense 94.8 %. Its wrong records are not read.
 
 On unseen sentences right records grew from 155 to 230 of 371, wrong ones fell
 from 71 to 9 and missed ones from 123 to 44. "Unclear" grew from 52 to 91: the
@@ -134,19 +153,20 @@ no measurement of unseen sentences. It was not changed.
 
 ## Open causes
 
-`fresh5` stays unread, so its causes are not listed; its wrong records are three
-expenses, three cups, two step counts and one workout. Known from the other
-parts and the reviews:
+`fresh6` stays unread, so its causes are not listed. Repaired since `fresh5`:
+a weekday said in the past form ("salı günü 300 lira harcadım", "spent 40 on
+Friday", 14 languages) is the last such day and stands on the card before it is
+saved; "hem … hem de" with a number on both sides is two records; an
+appointment's open day no longer opens the other records; a day before a bare
+amount carries; a price right after a plan to buy is asked. Still open:
 
-1. A past weekday ("cumartesi … harcadım", "on Friday I paid …") is always
-   asked, by design. It is about half of the unclear ones in `fresh4`.
-2. A day said in one part of the sentence and the amount in another is asked,
+1. A day said in one part of the sentence and the amount in another is asked,
    unless the second part is a bare amount or the day stands alone.
-3. A travel or talk word outside the list next to a gym and a duration can
-   still read as a workout.
-4. Pounds sterling is not a currency of the app yet; two records without a
-   separator and sports outside the word list are missed.
-5. A question word of Turkish ("mi") in another language is still taken as a
+2. A travel or talk word outside the list next to a gym and a duration is
+   asked, not read; sports outside the word list are missed.
+3. Pounds sterling is not a currency of the app yet; two records without a
+   separator are missed.
+4. A question word of Turkish ("mi") in another language is still taken as a
    question before these rules are asked.
 
 Each round found new wordings: lists of words approach the goal but do not
@@ -155,8 +175,11 @@ hold it for sentences they have not met.
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the
-known sentences falls below 98 % (per language and per kind), when `fresh5`
-falls below its measured precision, or when any part has fewer right records,
-more questions or more missed records than measured. With the rules from before
-this work 11 of its 12 tests are red. For `fresh5` it prints totals only, so that
+known sentences falls below 98 % (per language and per kind), when `fresh6`
+falls below 250 of 263 or `fresh5` below 230 of 239, when the app asks about
+more than 20 % of the records said in any part or in all of them together, or
+when any part has fewer right records, more questions or more missed records
+than measured. With the rules from before
+the first repair 11 of its then 12 tests were red; that run was not repeated
+for the 15 tests of today. For `fresh6` it prints totals only, so that
 the part stays unread.
