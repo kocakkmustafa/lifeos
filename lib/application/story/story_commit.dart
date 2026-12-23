@@ -6,10 +6,14 @@ library;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart'
+    show ExpenseProposal;
 import 'package:lifeos/domain/sources/source_duplicates.dart'
     show DuplicateVerdict;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_origin.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -35,7 +39,13 @@ class StoryCommit {
     required this._activeOwner,
     required this._isUndone,
     JournaledWriter? Function()? gate,
-  }) : _gate = gate ?? (() => JournaledWriters.current);
+    StoryOriginStore? Function()? origins,
+  }) : _gate = gate ?? (() => JournaledWriters.current),
+       _origins = origins ?? (() => StoryOriginStores.current);
+
+  /// L2-063: where each saved record came from (null = not kept). A failure
+  /// of this store never changes the answer of a write or an undo.
+  final StoryOriginStore? Function() _origins;
 
   /// Reads the journal: an undo row exists for this journal id. A repeated
   /// key whose row was undone is answered as undone, never as saved.
@@ -148,6 +158,7 @@ class StoryCommit {
               : StripNote.none,
         );
         await _settle(kind, owner, p);
+        await _remember(owner, saved);
         return saved;
       case StoryWriteStatus.noGate:
         return item.copyWith(note: StripNote.noGate);
@@ -163,6 +174,24 @@ class StoryCommit {
           note: StripNote.failed,
           attempt: r.keySpent ? item.attempt + 1 : item.attempt,
         );
+    }
+  }
+
+  /// Keeps the way back to the words of a saved [item] under its journal id.
+  /// The same id again replaces, so a retry, a duplicate answer or a restore
+  /// keeps one entry.
+  Future<void> _remember(String owner, StripItem item) async {
+    final store = _origins(), jid = item.journalId;
+    if (store == null || jid == null) return;
+    final p = item.proposal;
+    try {
+      await store.put(
+        owner,
+        jid,
+        originRefOf(item, entity: p is ExpenseProposal ? p.entityRef : null),
+      );
+    } on Object {
+      // Kept again by the next restore of the strip.
     }
   }
 
@@ -216,6 +245,10 @@ class StoryCommit {
           continue;
         }
         it = probe.copyWith(state: StripItemState.saved, journalId: jid);
+        // A cut between the write and its origin entry: kept now.
+        if (ownerOf(it, ownerRef) case final owner?) {
+          await _remember(owner, it);
+        }
         break;
       }
       out.add(it);
@@ -307,6 +340,12 @@ class StoryCommit {
               : StripNote.none,
         );
         if (kind != null) await _settle(kind, ownerRefNow, item.proposal);
+        try {
+          await _origins()?.forget(ownerRefNow, jid);
+        } on Object {
+          // An entry of an undone write only points at words; never shown
+          // for a record that is gone (the screen reads saved records).
+        }
         return done;
       case UndoStatus.foreignOwner:
         return item.copyWith(note: StripNote.foreignOwner);
@@ -408,5 +447,10 @@ class StoryCommit {
     );
   }
 }
+
+/// The owner of a restored [item]: the source read's owner for a source
+/// item, else the story's.
+String? ownerOf(StripItem item, String? ownerRef) =>
+    item.source != null ? ownerRef : item.input.ownerRef;
 
 String? _dayOf(Proposal p) => p.field('day')?.value as String?;
