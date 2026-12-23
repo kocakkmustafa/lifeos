@@ -152,6 +152,7 @@ class SourceStatus {
     this.access = const {},
     this.newCount = 0,
     this.knownCount = 0,
+    this.undoneCount = 0,
     this.conflictCount = 0,
     this.rejectCount = 0,
     this.errorCode,
@@ -166,6 +167,9 @@ class SourceStatus {
   final Map<String, TypeAccess> access;
   final int newCount;
   final int knownCount;
+
+  /// Of [knownCount]: records the person had undone (offered again on ask).
+  final int undoneCount;
   final int conflictCount;
   final int rejectCount;
   final String? errorCode;
@@ -197,12 +201,16 @@ SourceStatus statusAfter(
   int known = 0,
   int conflicts = 0,
   int? usableCount,
+  int undone = 0,
 }) {
   final state = stateOf(read);
   final finished = state != SourceState.cancelled && state != SourceState.error;
   final usable = usableCount ?? read.usable.length;
   if (known < 0 || conflicts < 0 || known + conflicts > usable) {
     throw ArgumentError('known $known + conflicts $conflicts > usable $usable');
+  }
+  if (undone < 0 || undone > known) {
+    throw ArgumentError('undone $undone > known $known');
   }
   return SourceStatus(
     sourceId: read.sourceId,
@@ -211,6 +219,7 @@ SourceStatus statusAfter(
     access: finished ? read.access : (before?.access ?? const {}),
     newCount: finished ? usable - known - conflicts : 0,
     knownCount: finished ? known : 0,
+    undoneCount: finished ? undone : 0,
     conflictCount: finished ? conflicts : 0,
     rejectCount: finished ? read.rejects.length : 0,
     errorCode: read.error,

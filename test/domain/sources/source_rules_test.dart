@@ -22,14 +22,15 @@ class _Memory implements SourceMemory {
   final Set<String> ids;
   final asked = <String>[];
   @override
-  Future<Set<SourceRecordRef>> known(
+  Future<Map<SourceRecordRef, SourceTrace>> traces(
     String ownerRef,
     List<SourceRecordRef> refs,
   ) async {
     asked.add(ownerRef);
     return {
       for (final r in refs)
-        if (ids.contains('$ownerRef/${r.externalId}')) r,
+        if (ids.contains('$ownerRef/${r.externalId}'))
+          r: const SourceTrace(lastAttempt: 1),
     };
   }
 }
