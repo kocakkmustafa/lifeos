@@ -45,11 +45,9 @@ List<CaptureCandidate> parseCaptureCandidates(
     if (docKinds.isEmpty) {
       var entry = parseCaptureSegment(seg, languageCode: languageCode);
       if (entry.type == CaptureType.expense &&
-          segments.any(
-            (s) =>
-                !RegExp(r'\d').hasMatch(readSpelledNumbers(s).text) &&
-                captureRemarkDenies(s, seg),
-          )) {
+          i > 0 &&
+          !RegExp(r'\d').hasMatch(readSpelledNumbers(segments[i - 1]).text) &&
+          capturePlanDenies(segments[i - 1], seg)) {
         entry = CapturedEntry(type: CaptureType.unknown, raw: entry.raw);
       }
       out.add(

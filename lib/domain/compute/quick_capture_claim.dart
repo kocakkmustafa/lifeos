@@ -50,7 +50,7 @@ final _negated = _re(
   r'\p{L}+(?:mi|mu)yorum|\p{L}+(?:amadim|emedim)|degil|hic|yok|olmadan|'
   r"didn't|didnt|don't|dont|doesn't|haven't|havent|hasn't|wasn't|isn't|"
   r"couldn't|can't|cannot|not(?! even)|never|no(?!\.?\s*\d)|without|nothing|skipped|forgot|"
-  r'unuttum|atladim|iptal\p{L}*|cancell?ed',
+  r'unuttum|(?<!ip )atladim|iptal\p{L}*|cancell?ed',
 );
 // "yemek", "ekmek": -me/-ma ile biten ad olumsuz değildir; ekler yukarıda
 // yalnız geçmiş zamanla aranır. Bu geçmiş zamanlar olumlu köklerdir.
@@ -137,7 +137,7 @@ final _paidVerb = _re(
   r'took (?:(?:an?|the) )?(?:cab|taxi|uber|bus|train|ferry|flight|metro|tram)',
 );
 final _earnedVerb = _re(
-  r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|(?!(?:market|elektrik|dogalgaz|su|internet|telefon|magaza|restoran|kasap|manav|firin)(?:lar|ler)?[dt][ae]n)\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
+  r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|(?!(?:\p{L}*market|elektrik|dogalgaz|su|internet|telefon|magaza|restoran|kasap|manav|firin)(?:lar|ler)?[dt][ae]n)\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
   // "made $200" kazançtır; "made a $200 payment", "made 20 cakes" değil.
   '(?<!\\p{L})made(?!.*$_payThing)(?=\\s+(?:(?:an?|extra|another|about|over|around|some|like)\\s+)*'
   r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?)))|received|sold|sattim|sattik|'
@@ -223,22 +223,24 @@ final _signedMoney = RegExp(
 );
 final _dash = RegExp(r'(?<=\p{L})\s+[-−]\s+(?=[$€₺£]?\s?\d)', unicode: true);
 
-// Fiyata şaşırma: "bu kadar", "pahalı olmuş".
-final _priceRemark = _re(
-  r'bu kadar|pahali\p{L}*|olmus|zamlan\p{L}*|fiyat\p{L}*|expensive|pricey|'
-  r'(?:the|these|those) prices?|costs|worth it\?',
+// Alma planı: "we need to buy", "almamız lazım", "almayı düşünüyoruz".
+final _buyPlan = _re(
+  r'(?:need|needs|have|has|want|wants|going|plan|planning|hoping|hope|would like) to '
+  r'(?:\p{L}+ )?(?:buy|get|order|replace|paint|repair|fix|book|renew)|'
+  r"(?:should|must|will|might|gonna|i'll|we'll) (?:\p{L}+ )?(?:buy|order|replace|book|renew)|"
+  r'(?:al|yaptir|degistir|yenile)(?:mam|mamiz|mem|memiz) (?:lazim|gerek|gerekiyor)|'
+  r'(?:al|yaptir|degistir|yenile)(?:acag|eceg)\p{L}+|(?:al|yaptir)mali(?:yim|yiz)?|'
+  r'(?:al|yaptir|degistir|yenile)m[ae]yi (?:dusunuyor|planliyor|istiyor)\p{L}*',
 );
-final _regret = _re(r'(?:should|could|would|might) have|keske');
 
-/// Sayısız komşu parça ("we need to buy a fridge, … 800 dollars"): plan ya da
-/// fiyat sözüyse, kendi fiili olmayan para sözü kayıt değildir.
-bool captureRemarkDenies(String remark, String moneyPart) {
-  final r = captureFold(remark);
+/// Tutardan ÖNCE söylenen alma planı ("we need to buy a fridge, … 800
+/// dollars"): kendi fiili olmayan tutar harcama değildir. Başka söz ("çok
+/// pahalı", "akşam buluşacağım") kaydı silmez.
+bool capturePlanDenies(String before, String moneyPart) {
   final m = captureFold(moneyPart);
-  if (_paidVerb.hasMatch(m) || _earnedVerb.hasMatch(m)) return false;
-  if (_paidVerb.hasMatch(r) && !_plan.hasMatch(r)) return false;
-  return (_plan.hasMatch(r) && !_regret.hasMatch(r)) ||
-      _priceRemark.hasMatch(r);
+  return !_paidVerb.hasMatch(m) &&
+      !_earnedVerb.hasMatch(m) &&
+      _buyPlan.hasMatch(captureFold(before));
 }
 
 /// Bir parçadaki para sözünün anlamı.

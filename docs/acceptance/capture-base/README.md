@@ -5,8 +5,8 @@ AI request, no key, no cost.
 
 **Goal:** at least 98 % of the records made are right. **State: not reached.
 On sentences the rules were not made with it is 96.2 %** (before: 68.6 %). On
-the sentences the rules were repaired with it is 100 %, which says little about
-new ones.
+the sentences the rules were repaired with it is 99.8 % (614 of 615), which says
+little about new ones.
 
 ## Words
 
@@ -36,12 +36,14 @@ labels. The readers were our own (AI sessions), no outside person took part.
 For `first` and `later` 12 differences were settled by a third reader; for the
 fresh parts there were none. Author and readers used the same written label
 rules, so the labels agree with each other more than two people would. No
-example was changed after the first run. The fresh parts entered the history
-together, after the repairs: that they were unseen, and in which order, rests
-on this description, not on the history.
+example was changed after the first run. `fresh1` to `fresh4` entered the history
+together, after the repairs, `fresh5` after the rules it was measured on. That
+they were unseen rests on this description, not on the history.
 
-"Unseen" is not "unlike": only exact repeats were left out. A part can hold
-sentences much like those of an earlier part.
+"Unseen" is not "unlike": only exact repeats were left out. By the count of our
+own (AI) review 15 sentences of `fresh5` differ from an earlier one only in
+numbers or punctuation and 62 share most of their words with one. Without them
+precision could be nearer 95 %.
 
 A third of `first` and `later` (91 sentences) was held back during the first
 repair. Its totals, not its sentences, were seen once before the rules were
@@ -56,10 +58,10 @@ frozen.
 | `later` before | 23 | 5 | 21.7 % | 0 % | 48.1 % |
 | `later` after | 27 | 27 | 100 % | 0 % | 0 % |
 | **`fresh5` before** | 226 | 155 | **68.6 %** | 14.0 % | 33.2 % |
-| **`fresh5` after, unseen** | 238 | 229 | **96.2 %** | 24.5 % | 12.1 % |
+| **`fresh5` after, unread** | 239 | 230 | **96.2 %** | 24.5 % | 11.9 % |
 
-On unseen sentences right records grew from 155 to 229 of 371, wrong ones fell
-from 71 to 9 and missed ones from 123 to 45. "Unclear" grew from 52 to 91: the
+On unseen sentences right records grew from 155 to 230 of 371, wrong ones fell
+from 71 to 9 and missed ones from 123 to 44. "Unclear" grew from 52 to 91: the
 app asks more often than before.
 
 Each part when it was still unseen, on the rules frozen at that moment:
@@ -79,24 +81,30 @@ four in `fresh4`, seven in `fresh5`) are left out of the fixture. Five rounds
 stayed between 93.8 and 97.6 %: repairs with new sentences do not lift the next
 unseen part to the goal.
 
+After the first measurement of `fresh5` a review narrowed one rule that had
+deleted clear purchases. `fresh5` was measured a second time, totals only: 230
+of 239. No repair was drawn from it.
+
 ### `fresh5` by language and kind (before → after)
 
 | group | said | right | precision | unclear | missed |
 |---|---|---|---|---|---|
-| Turkish | 184 | 77 → 105 | 68.8 → 97.2 % | 29 → 48 | 58 → 29 |
+| Turkish | 184 | 77 → 106 | 68.8 → 97.2 % | 29 → 48 | 58 → 28 |
 | English | 187 | 78 → 124 | 68.4 → 95.4 % | 23 → 43 | 65 → 16 |
 | expense | 128 | 88 → 89 | 64.2 → 96.7 % | 21 → 29 | 14 → 9 |
 | income | 33 | 1 → 11 | 50.0 → 100 % | 8 → 19 | 2 → 1 |
 | water | 33 | 8 → 22 | 100 → 100 % | 3 → 3 | 22 → 8 |
 | sleep | 37 | 8 → 27 | 100 → 100 % | 4 → 7 | 25 → 3 |
 | caffeine | 32 | 16 → 16 | 61.5 → 84.2 % | 1 → 9 | 10 → 5 |
-| workout | 39 | 0 → 20 | none → 95.2 % | 2 → 7 | 37 → 11 |
+| workout | 39 | 0 → 21 | none → 95.5 % | 2 → 7 | 37 → 10 |
 | steps | 22 | 9 → 15 | 52.9 → 88.2 % | 5 → 6 | 3 → 1 |
 | mood | 13 | 10 → 12 | 100 → 100 % | 0 → 0 | 3 → 1 |
 | bill | 17 | 5 → 6 | 71.4 → 100 % | 8 → 10 | 0 → 1 |
 | appointment | 17 | 10 → 11 | 90.9 → 100 % | 0 → 1 | 7 → 5 |
 
-The groups are small: one sentence moves a kind by several points.
+The groups are small: one sentence moves a kind by several points. Caffeine and
+steps stay well below the goal; caffeine has no more right records than before,
+only fewer wrong ones, and is asked more often.
 
 ## Wrong records the sets do not hold
 

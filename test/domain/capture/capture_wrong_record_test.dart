@@ -52,6 +52,17 @@ void main() {
       ('en', 'coffee beans, twelve dollars fifty', 'expense 12.5 USD $_today'),
       ('en', r'lunch $12, should have cooked', 'expense 12 USD $_today'),
       ('tr', 'market 850 TL, çok yoruldum', 'expense 850 TRY $_today'),
+      ('tr', 'kahve 120 TL, çok pahalı', 'expense 120 TRY $_today'),
+      ('tr', 'yemek 400 TL, çok güzel olmuş', 'expense 400 TRY $_today'),
+      (
+        'tr',
+        'market 850 TL, akşam arkadaşlarla buluşacağım',
+        'expense 850 TRY $_today',
+      ),
+      ('tr', 'market 850 TL, eve gitmem lazım', 'expense 850 TRY $_today'),
+      ('en', r'lunch $18, so expensive', 'expense 18 USD $_today'),
+      ('en', r'lunch $12, going to the gym later', 'expense 12 USD $_today'),
+      ('tr', '10 dk ip atladım', 'workout 10 $_today'),
       ('en', 'new gloves 25 dollars, yesterday', 'expense 25 USD 2026-12-13'),
       ('tr', 'dün balık aldım, 420 lira tuttu', 'expense 420 TRY 2026-12-13'),
       (
@@ -70,6 +81,19 @@ void main() {
   test('two records joined by hem … hem are both read', () {
     final got = readAsApp('hem 20 dk yoga yaptım hem 3 bardak su içtim', 'tr');
     expect(got.records, ['workout 20 $_today', 'water 750 $_today']);
+  });
+
+  test('a weekend appointment does not open the day of a purchase', () {
+    for (final (lang, text, want) in [
+      ('tr', 'kahve 90 TL, hafta sonu diş randevusu', 'expense 90 TRY $_today'),
+      (
+        'en',
+        r'lunch $12, dentist appointment this weekend',
+        'expense 12 USD $_today',
+      ),
+    ]) {
+      expect(readAsApp(text, lang).records, [want], reason: text);
+    }
   });
 
   group('nothing is offered as ready', () {
@@ -106,10 +130,11 @@ void main() {
       ('tr', 'çocuk iki saat yüzdü'),
       ('tr', 'Marketten alışveriş 600 TL geldi'),
       ('tr', 'Elektrikten 800 TL geldi'),
+      ('tr', 'Süpermarketten 600 TL geldi'),
+      ('en', 'Took the car for a spin for 30 minutes'),
       ('en', 'Talked to the gym manager for 20 minutes'),
       ('en', 'we want to paint the house, about 900 dollars'),
       ('tr', 'yeni araba almamız lazım, 900 bin TL'),
-      ('tr', 'kombi 60 bin TL, inanılmaz pahalı olmuş'),
       ('en', 'some time ago I paid 60 dollars for shoes'),
       ('tr', 'geçenlerde 400 TL kitap aldım'),
       ('en', 'over the weekend I ran 40 minutes'),

@@ -81,7 +81,7 @@ List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
 final _splitBase = RegExp(
   '[;·\\n]|,(?!\\d)'
   '(?!(?<=(?<![a-z])(?:$_enMonthPat)\\.?\\s*\\d{1,2}(?:st|nd|rd|th)?,)'
-  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem(?:\\s+de)?\\s+(?=.*\\d)',
+  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem\\s+(?!de\\s)(?=.*\\d)',
   caseSensitive: false,
 );
 
@@ -386,8 +386,8 @@ final _dayPastVague = _dayRe(
       'last\\s+(?:$_weekdayPat|week|weekend|month|year)|'
       'the\\s+other\\s+(?:day|night)|gecenlerde|gecende|recently|'
       '(?:a\\s+(?:long\\s+)?while|some\\s+time|ages)\\s+(?:back|ago)|'
-      '(?:gecen\\s+|bu\\s+)?hafta\\s+sonu\\p{L}*|'
-      '(?:(?:on|over|at)\\s+the|this)\\s+weekend',
+      'gecen\\s+hafta\\s+sonu\\p{L}*|'
+      '(?:on|over|at)\\s+the\\s+weekend',
   '|一昨日',
 );
 // Diğer dillerin "N gün önce" kalıbı: gün sayısı yazılıysa kesin gündür.
@@ -1056,7 +1056,7 @@ final _workoutWords = RegExp(
   'jog|jogged|jogging|hiked?|hiking|fitness|rowed|rowing|lifted weights|'
   'weight training|crossfit|hiit|treadmill|stretching|esneme|spin class|'
   'stationary bike|bike ride|a[ğg][ıi]rl[ıi]k [cç]al[ıi][sş]t[ıi]m|ip atla[$_ltr]*|'
-  'jump(?:ed|ing)? rope|skipping rope|boks|boxing|kick ?boks|kickboxing|spinning|spin|zumba|tabata|elliptical|eliptik|hal[ıi] saha ma[çc][ıi] (?=.*yapt[ıi][mk])|'
+  'jump(?:ed|ing)? rope|skipping rope|boks|boxing|kick ?boks|kickboxing|spinning|zumba|tabata|elliptical|eliptik|hal[ıi] saha ma[çc][ıi] (?=.*yapt[ıi][mk])|'
   '(?:basketbol|futbol|tenis|voleybol|hal[ıi] saha) oynad[ıi]m|'
   'played (?:basketball|football|soccer|tennis|volleyball))(?![$_ltr])',
   caseSensitive: false,

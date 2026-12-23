@@ -24,9 +24,9 @@ const _measured = {
   'later': (right: 27, unclear: 0, missed: 0, needless: 0),
   'fresh1': (right: 99, unclear: 7, missed: 4, needless: 1),
   'fresh2': (right: 111, unclear: 13, missed: 5, needless: 4),
-  'fresh3': (right: 166, unclear: 22, missed: 5, needless: 12),
-  'fresh4': (right: 143, unclear: 35, missed: 14, needless: 9),
-  'fresh5': (right: 229, unclear: 91, missed: 45, needless: 4),
+  'fresh3': (right: 167, unclear: 22, missed: 4, needless: 13),
+  'fresh4': (right: 144, unclear: 35, missed: 13, needless: 9),
+  'fresh5': (right: 230, unclear: 91, missed: 44, needless: 4),
 };
 
 void main() {
@@ -66,7 +66,7 @@ void main() {
     final r = measureBase(all.where((e) => e.part == _unseen));
     expect(
       r.total.precision,
-      greaterThanOrEqualTo(229 / 238),
+      greaterThanOrEqualTo(230 / 239),
       reason: '${r.total}',
     );
   });
