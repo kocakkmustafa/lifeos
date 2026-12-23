@@ -459,9 +459,10 @@ verify_jwt = true
 [functions.ai-gateway]
 verify_jwt = true
 
-# MCP (read-only external AI access): callers are third-party AI clients holding a
-# user-issued `lmcp_...` token, which is NOT a JWT. The platform check therefore
-# MUST be off; authentication is the token digest resolved in SQL (mcp_resolve),
-# with scope, expiry and revocation enforced there.
+# MCP (read-only external AI access): callers are third-party AI clients. They
+# exchange a one-time code at /token (PKCE) for a `lmcp_...` token of 15 minutes,
+# which is NOT a JWT. The platform check therefore MUST be off; authentication is
+# the token digest resolved in SQL (mcp_resolve), with client, target, scope,
+# expiry and revocation enforced there.
 [functions.mcp]
 verify_jwt = false

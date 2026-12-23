@@ -20,6 +20,8 @@ CONTRACT = ROOT / "supabase/tests/final_rights_contract.sql"
 NARROW = "20261223000000"
 BACK = ROOT / f"supabase/rollbacks/{NARROW}_narrow_job_role_rights.sql"
 FUNCTIONS = "20261223010000"
+GRANT = "20261223130000"
+GRANT_BACK = ROOT / f"supabase/rollbacks/{GRANT}_mcp_code_grant.sql"
 FUNCTIONS_BACK = ROOT / f"supabase/rollbacks/{FUNCTIONS}_narrow_server_function_rights.sql"
 
 # (change, way back, what the contract has to say)
@@ -39,9 +41,9 @@ CASES = {
         " revoke all on function public.extra() from public, anon, authenticated, service_role",
         "drop function public.extra()", "function public.extra() caller-rights"),
     "function that lost its search path": (
-        "alter function public.mcp_resolve(text) reset search_path",
-        "alter function public.mcp_resolve(text) set search_path = ''",
-        "function public.mcp_resolve(text) owner-rights OPEN-SEARCH-PATH service_role"),
+        "alter function public.mcp_resolve(text,text) reset search_path",
+        "alter function public.mcp_resolve(text,text) set search_path = ''",
+        "function public.mcp_resolve(text,text) owner-rights OPEN-SEARCH-PATH service_role"),
     "second, open policy": (
         "create policy extra on public.trackers for select using (true)", "drop policy extra on public.trackers",
         "policy public.trackers extra SELECT public using true check -"),
@@ -242,6 +244,27 @@ class FinalRights(unittest.TestCase):
             self.assertNotIn("table public.subscriptions service_role=rawd", self.complaint(db))
             db.file(FUNCTIONS_BACK)
             self.assertEqual(self.complaint(db), before)
+
+    def test_the_way_back_of_the_code_grant_restores_exactly_the_earlier_state(self):
+        shape = ("select string_agg(x, chr(10) order by x) from (select pg_get_functiondef(p.oid) as x from pg_proc p"
+                 " where p.proname like 'mcp%' union all select pg_get_constraintdef(c.oid) from pg_constraint c"
+                 " where c.connamespace = 'mcp_private'::regnamespace union all select attrelid::regclass || attname"
+                 " from pg_attribute where attrelid::regclass::text like 'mcp_private.%' and attnum > 0"
+                 " and not attisdropped) s")
+        with replay.Replay(replay.server_tools()) as db:
+            db.migrate(until=str(int(GRANT) - 1))
+            before = self.complaint(db), db.sql(shape)
+            user = "16600000-0000-4000-8000-00000000000a"
+            db.sql(f"insert into auth.users(id) values ('{user}'); insert into mcp_private.tokens"
+                   f" (token_id,user_id,key_sha256,categories,label,expires_at) values (repeat('a',32),'{user}',"
+                   "repeat('0',64),'{life}','old',now() + interval '90 days'); insert into mcp_private.snapshots"
+                   " (token_id,nonce,ciphertext,byte_size) values (repeat('a',32),repeat('n',16),'x',1)")
+            db.migrate(after=str(int(GRANT) - 1), until=GRANT)
+            closed = "select (select revoked_at is not null from mcp_private.tokens), (select count(*) from mcp_private.snapshots)"
+            self.assertEqual(db.sql(closed), "t|0", "a token without a grant stays open")
+            self.assertNotEqual((self.complaint(db), db.sql(shape)), before)
+            db.file(GRANT_BACK)
+            self.assertEqual((self.complaint(db), db.sql(shape)), before)
 
 
 if __name__ == "__main__":
