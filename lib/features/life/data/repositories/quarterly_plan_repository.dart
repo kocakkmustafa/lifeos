@@ -1,36 +1,32 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for Quarterly Plans using Hive.
 class QuarterlyPlanRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String boxName = 'quarterly_plans';
+  static const String boxName = OwnedRecordStores.quarterlyPlansBox;
 
-  Box<Map>? _box;
+  /// The records of the account this repository was made for.
+  final _view = OwnedRecordStores.quarterlyPlans.view(
+    ScopeService.currentScope(),
+  );
 
   Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
   Future<void> _ensureBoxOpen() async {
     _lifetime.checkCurrent();
-    _box ??= Hive.isBoxOpen(boxName)
-        ? Hive.box<Map>(boxName)
-        : await EncryptedBoxOpener.open<Map>(boxName);
+    await _view.open();
   }
 
-  bool get isReady => _lifetime.isCurrent && (_box?.isOpen ?? false);
+  bool get isReady => _lifetime.isCurrent && _view.isOpen;
 
-  Box<Map> get _plans {
+  OwnedView<Map> get _plans {
     _lifetime.checkCurrent();
-    if (_box == null) {
-      throw StateError(
-        'QuarterlyPlanRepository: box is null. '
-        'Call ensureBoxOpen() before accessing plans.',
-      );
-    }
-    return _box!;
+    return _view;
   }
 
   /// Returns the currently active plan (date range covers today), or null.
@@ -43,8 +39,8 @@ class QuarterlyPlanRepository {
         if (!now.isBefore(plan.startDate) && !now.isAfter(plan.endDate)) {
           return plan;
         }
-      } catch (e) {
-        debugPrint('QuarterlyPlanRepository: failed to parse plan: $e');
+      } catch (_) {
+        debugPrint('QuarterlyPlanRepository: failed to parse plan');
       }
     }
     return null;
@@ -57,8 +53,8 @@ class QuarterlyPlanRepository {
     for (final raw in _plans.values) {
       try {
         plans.add(QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('QuarterlyPlanRepository: skipping invalid plan: $e');
+      } catch (_) {
+        debugPrint('QuarterlyPlanRepository: skipping invalid plan');
       }
     }
     plans.sort((a, b) => b.startDate.compareTo(a.startDate));
@@ -72,8 +68,8 @@ class QuarterlyPlanRepository {
     if (raw == null) return null;
     try {
       return QuarterlyPlan.fromJson(Map<String, dynamic>.from(raw));
-    } catch (e) {
-      debugPrint('QuarterlyPlanRepository: failed to parse plan $id: $e');
+    } catch (_) {
+      debugPrint('QuarterlyPlanRepository: failed to parse plan');
       return null;
     }
   }
