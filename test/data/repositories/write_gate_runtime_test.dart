@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -45,6 +47,7 @@ void main() {
   });
   tearDown(() async {
     WriteGateRuntime.resetForTest();
+    expect(JournaledWriters.current, isNull);
     await db.close();
   });
 
@@ -72,6 +75,8 @@ void main() {
     expect(WriteGateRuntime.current, same(rt));
     expect(RecordErasureHook.handler, isNotNull);
     expect(TrackerEntryGateWriter.executor, same(rt.executor));
+    // L2-039: the writers of the main database get their gate at the start.
+    expect(JournaledWriters.current, isA<DriftJournaledWriter>());
     expect(lines.single, startsWith('write_gate_startup: ok'));
     expect(
       await startWriteGateRuntime(db, runtimeOverride: rt, diag: lines.add),
