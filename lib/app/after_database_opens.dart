@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/app/di/account_rows_follow.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/error/error_handler.dart';
@@ -48,18 +47,11 @@ Future<void> runAfterDatabaseOpens(ProviderContainer container) async {
     await DatabaseBootManager.opened;
     // Read only now: a retry opens a new database.
     final notifSvc = container.read(routineNotificationServiceProvider);
-    final rows = AccountRowsFollow(
-      container.read(appDatabaseProvider),
-      notifSvc,
-    );
-    await rows.run();
+    await container.read(accountRowsFollowProvider).start();
     // A/1: the finance-due reminder follows the current finance owner.
     // Deferred one turn so the account lifetime has already moved on.
     ScopeService.changes.addListener(
-      () => Future<void>(() async {
-        await notifSvc.rearmFinanceDue();
-        await rows.run();
-      }).catchError(ErrorHandler.handle),
+      () => Future<void>(notifSvc.rearmFinanceDue),
     );
     // v2 L9.2 — widget canlı kalsın: soğuk boot'ta bir kez ana ekran
     // widget'ını günceller (fire-and-forget, hatası burayı etkilemez).

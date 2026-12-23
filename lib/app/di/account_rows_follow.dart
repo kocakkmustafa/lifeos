@@ -1,8 +1,14 @@
-import 'package:drift/drift.dart';
+import 'dart:async';
 
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// Lets the rows and the reminders of the main database follow the account:
@@ -13,15 +19,48 @@ class AccountRowsFollow {
   final GeneratedDatabase _db;
   final RoutineNotificationService _reminders;
   Future<void> _last = Future<void>.value();
+  bool _disposed = false;
+
+  /// Runs now and from then on after every change of account.
+  Future<void> start() async {
+    ScopeService.changes.addListener(_onChange);
+    await run();
+  }
+
+  void dispose() {
+    _disposed = true;
+    ScopeService.changes.removeListener(_onChange);
+  }
+
+  // Deferred one turn so the account lifetime has already moved on.
+  void _onChange() => unawaited(
+    Future<void>(run).catchError((Object e) {
+      debugPrint(
+        'AccountRowsFollow: put off to the next start: '
+        '${e.runtimeType}',
+      );
+    }),
+  );
 
   /// Runs one after the other; an error does not stop the next run.
   Future<void> run() =>
       _last = _last.catchError((Object _) {}).then((_) => _run());
 
+  /// An erasure must not meet a store that is opened again.
+  bool get _stopped => _disposed || BackupLifecycle.isWiping;
+
   Future<void> _run() async {
+    if (_stopped) return;
     // Decides who has the records without a named owner; safe to repeat.
     await HiveService.adoptLegacyProfileAndStreakForCurrentScope();
-    await OwnedRows.adopt(_db);
+    if (_stopped) return;
+    try {
+      await OwnedRows.adopt(_db);
+    } catch (e) {
+      // The rows keep their place; the next start goes on. The reminders of
+      // this account are armed all the same.
+      debugPrint('AccountRowsFollow: rows put off: ${e.runtimeType}');
+    }
     final scope = ScopeService.currentScope();
     final others = await _db
         .customSelect(
@@ -33,7 +72,16 @@ class AccountRowsFollow {
       await _reminders.cancel(row.read<String>('id'));
     }
     // The next run arms the reminders of whoever is signed in by then.
-    if (scope != ScopeService.currentScope()) return;
+    if (_stopped || scope != ScopeService.currentScope()) return;
     await _reminders.rehydrateAll();
   }
 }
+
+final accountRowsFollowProvider = Provider<AccountRowsFollow>((ref) {
+  final follow = AccountRowsFollow(
+    ref.watch(appDatabaseProvider),
+    ref.watch(routineNotificationServiceProvider),
+  );
+  ref.onDispose(follow.dispose);
+  return follow;
+});
