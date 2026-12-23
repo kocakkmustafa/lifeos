@@ -20,6 +20,9 @@ class DriftSemanticIndex implements SemanticIndex, EnumerableSemanticIndex {
 
   final BrainDatabase _db;
 
+  /// The database the vectors live in (the gate's brain rows bind to it).
+  GeneratedDatabase get database => _db;
+
   @override
   Future<void> put(String cellId, List<double> vector) =>
       BrainRows(_db).put('vectors', vectorRow(cellId, vector));
