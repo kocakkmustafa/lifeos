@@ -37,6 +37,9 @@ void main() {
       ('ko', '금요일에 45000원 썼어요', 11),
       // Turkish and English words are read in every language.
       ('de', 'on Friday I paid 45 €', 11),
+      ('de', 'Am Freitag habe ich 40 Euro bezahlt', 11),
+      ('it', 'venerdì ho pagato 45 €', 11),
+      ('en', 'spent 40 dollars on Sunday', 13),
     ]) {
       test('[$lang] $text', () {
         final d = _day(lang, text);
@@ -73,12 +76,28 @@ void main() {
       ('ja', '来週の金曜日に4500円'),
       ('zh', '上周五花了45元'),
       ('ko', '금요일에 45000원'),
+      // Review of the final head: no past, or the week before last.
+      ('tr', 'salı günü 300 lira ödeyecektim'),
+      ('tr', 'salı günü 300 lira ödeseydim'),
+      ('de', 'Vorletzten Montag habe ich 40 Euro bezahlt'),
+      ('de', 'Am Freitag habe ich Zahnarzt, 80 Euro'),
+      ('es', 'gasté 40 € el viernes antepasado'),
+      ('pl', 'w przedzeszły piątek wydałem 40 zł'),
+      ('fr', "lundi avant-dernier j'ai payé 40 €"),
+      ('it', 'Lunedì ho appuntamento 50 euro'),
+      ('ja', '金曜日に3000円使いたい'),
     ]) {
       test('[$lang] $text', () {
         final d = _day(lang, text);
         expect((d.date, d.open), (null, true));
       });
     }
+  });
+
+  test('Indonesian "cuma" is "only": no Friday is filled in', () {
+    final d = _day('id', 'Cuma beli kado buat adik 50 ribu');
+    expect(d.date, isNull);
+    expect(d.past, isFalse);
   });
 
   test('a date next to its weekday stays the date', () {

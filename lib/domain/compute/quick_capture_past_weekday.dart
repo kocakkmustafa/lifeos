@@ -68,9 +68,12 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     ],
     before: '(?:letzt|vorig|vergangen)e[nr]',
     after: '',
+    // "habe", "bin" allein sagen auch Gegenwart ("habe ich Zahnarzt"): erst
+    // ein Partizip macht die Vergangenheit.
     past:
-        'habe?|haben|hatten?|war|waren|bin|ging|lief|trank|schlief|zahlte|'
-        'kaufte|bezahlte|bekam',
+        'hatten?|war|waren|ging|lief|trank|schlief|zahlte|kaufte|bezahlte|'
+        'bekam|bekommen|(?:be|ver|er)\\p{L}{2,}t|'
+        '(?!gehalt|gelegen|gestern)(?:\\p{L}{2,5})?ge\\p{L}{2,}(?:t|en)',
     cjk: false,
   ),
   'es': (
@@ -135,7 +138,10 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     ],
     before: 'scors[oa]',
     after: '\\s+(?:scors|passat)[oa]',
-    past: '(?:ho|abbiamo)\\s+\\p{L}+|sono\\s+andat[oa]',
+    // "ho appuntamento" bir şimdiki zamandır: ortaç gerekir.
+    past:
+        '(?:ho|abbiamo)\\s+\\p{L}+(?:at[oaie]|ut[oaie]|it[oaie]|s[oaie]|tt[oaie])|'
+        'sono\\s+andat[oa]',
     cjk: false,
   ),
   // Endonezcede fiil zaman taşımaz; "minggu" hafta da demektir.
@@ -205,7 +211,8 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     days: ['月曜日?', '火曜日?', '水曜日?', '木曜日?', '金曜日?', '土曜日?', '日曜日?'],
     before: '',
     after: '',
-    past: '[っいしたんべ]た|んだ|ました',
+    // "したい", "買いたかった": istek geçmiş değildir.
+    past: '[っいしたんべ]た(?![いかくけ])|んだ|ました',
     cjk: true,
   ),
   'zh': (
@@ -234,7 +241,8 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
 
 // Gelecek, istek, koşul, tekrar ya da sınır söyleyen sözler: gün sorulur.
 final _weekdayNotPast = _dayRe(
-  '\\p{L}+(?:acag|eceg)\\p{L}+|\\p{L}+(?:acak|ecek)|lazim|gerek\\p{L}*|her|'
+  '\\p{L}+(?:acag|eceg)\\p{L}+|\\p{L}+(?:acak|ecek)t?\\p{L}*|\\p{L}+s[ae]yd\\p{L}*|'
+      'lazim|gerek\\p{L}*|her|'
       'beri|kadar|icin|bu|haftaya|gelecek|onumuzdeki|onceki|indirim\\p{L}*|'
       "will|gonna|going\\s+to|need|needs|have\\s+to|should|if|every|each|"
       "this|by|until|till|since|before|after|black|good|for\\s+\\p{L}+day|"
@@ -242,8 +250,11 @@ final _weekdayNotPast = _dayRe(
       'diesen|cada|todos|hasta|desde|pr[oó]xim[oa]|este|voy|viene|todas?|at[eé]|'
       'vou|chaque|tous|jusqu\\p{L}*|depuis|prochaine?|vais|ogni|fino|prossim[oa]|'
       'questo|quest[ao]|setiap|sampai|sejak|depan|ini|akan|każd\\p{L}+|przyszł\\p{L}+|'
-      'następn\\p{L}+|हर|अगले|इस|كل|القادم|المقبل|هذا|حتى|منذ',
-  '|毎|今週|来週|先週|から|まで|每|下|上|这|這|本|매주|이번|다음|까지|부터|저번\\s*주|지난\\s*주',
+      'następn\\p{L}+|हर|अगले|इस|كل|القادم|المقبل|هذا|حتى|منذ|'
+      // Bir önceki haftanın günü: hangi gün olduğu sorulur.
+      'vorletzt\\p{L}*|antepasad[oa]|przedzeszł\\p{L}*|przedostatni\\p{L}*|'
+      'avant-derni\\p{L}*|terzultim[oa]',
+  '|たい|たかった|毎|今週|来週|先週|から|まで|每|下|上|这|這|本|매주|이번|다음|까지|부터|저번\\s*주|지난\\s*주',
 );
 
 final _weekdayPatterns = {
@@ -280,7 +291,8 @@ bool _saysLast(String? before, String? after) =>
   String? lang,
 ) {
   if (!captureFillsPastWeekday) return null;
-  for (final tongue in {?lang, 'tr', 'en'}) {
+  // Endonezcede "cuma" "yalnız" demektir: Türkçe günler orada aranmaz.
+  for (final tongue in {?lang, if (lang != 'id') 'tr', 'en'}) {
     final p = _weekdayPatterns[tongue];
     if (p == null) continue;
     final found = p.day.allMatches(text).toList();
