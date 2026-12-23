@@ -24,6 +24,7 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
+import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
@@ -199,7 +200,7 @@ class SyncService {
       return;
     }
     if (_syncing || !isEnabled) return;
-    if (!manual && isQuotaBlocked) return;
+    if (!manual && (isQuotaBlocked || servicePauseActive())) return;
     final lifetime = _SyncLifetime(_client);
     if (!lifetime.isCurrent) return;
     _syncing = true;
@@ -220,9 +221,9 @@ class SyncService {
     } catch (error) {
       try {
         lifetime.checkCurrent();
-        // Kota reddi geçici değildir: yeniden deneme yok, kendi durumu var.
-        if (isSyncQuotaExceeded(error)) {
-          await _recordQuotaBlock(lifetime);
+        // Kota reddi ve sunucu durdurması (L2-223): yeniden deneme yok.
+        if (isSyncBlocked(error)) {
+          await lifetime.local(() => recordSyncBlock(error));
           return;
         }
         await _retryOnce(lifetime);
@@ -230,8 +231,8 @@ class SyncService {
         return;
       } catch (retryError) {
         try {
-          if (isSyncQuotaExceeded(retryError)) {
-            await _recordQuotaBlock(lifetime);
+          if (isSyncBlocked(retryError)) {
+            await lifetime.local(() => recordSyncBlock(retryError));
             return;
           }
           await _recordFailure(lifetime, retryError);
@@ -543,7 +544,7 @@ class SyncService {
     }
     final deviceId = await lifetime.local(DeviceIdService.getOrCreateDeviceId);
     lifetime.checkCurrent();
-    if (!await TrackerErasureService.synchronize(client: lifetime.client)) {
+    if (!await TrackerErasureService.synchronizeForSync(lifetime.client)) {
       throw StateError('Remote erasure verification pending');
     }
     lifetime.checkCurrent();
@@ -676,26 +677,6 @@ class SyncService {
     );
   }
 
-  /// Kota reddi: durum `quota_exceeded`, yerel veri ve bekleyen yazımlar olduğu
-  /// gibi kalır (silinmez, imleç ilerlemez); otomatik senkron [quotaPauseWindow]
-  /// boyunca durur. Hata iletisi sabit sözleşme kodudur, DETAIL saklanmaz.
-  static Future<void> _recordQuotaBlock(_SyncLifetime lifetime) async {
-    await lifetime.local(
-      () => HiveService.updateScopedMeta({
-        'syncStatus': kSyncStatusQuotaExceeded,
-        'lastSyncError': kSyncQuotaMessage,
-        'syncQuotaBlockedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
-      }),
-    );
-    await lifetime.local(
-      () => HiveService.appendSyncLog({
-        'at': DateTime.now().millisecondsSinceEpoch,
-        'status': kSyncStatusQuotaExceeded,
-        'code': kSyncQuotaMessage,
-      }),
-    );
-  }
-
   static int _getLastSyncForUser(String userId) {
     final meta = HiveService.readScopedMeta();
     return (meta['lastSyncAtEpochMs'] as int?) ?? 0;
@@ -711,7 +692,7 @@ class SyncService {
       'lastSyncError': error,
       // Başarılı senkron kotanın boşaldığını kanıtlar; duraklama damgası yalnız
       // burada kalkar (başarısız deneme onu korur, bkz. [isQuotaBlocked]).
-      if (status == 'success') 'syncQuotaBlockedAtEpochMs': null,
+      if (status == 'success') ...kSyncBlockStampsCleared,
     });
   }
 

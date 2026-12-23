@@ -25,6 +25,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -81,6 +82,9 @@ class _MemoryRest {
   // Sunucu kotası (53400 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
   // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
   bool quotaExceeded = false;
+  // L2-223: the server stop switch for sync; every request of the account
+  // is refused the way PostgREST answers the policy sync_stop.
+  bool servicePaused = false;
 
   /// The server itself refuses the next replacement (PT409).
   bool refuseNextVersion = false;
@@ -201,6 +205,14 @@ class _MemoryRest {
     final table = request.url.pathSegments.last;
     if (!tables.containsKey(table)) {
       throw StateError('Unsupported fake endpoint: ${request.url.path}');
+    }
+    if (servicePaused) {
+      return _reply(request, {
+        'code': 'PT423',
+        'message': 'service_paused',
+        'details': null,
+        'hint': 'sync',
+      }, status: 423);
     }
     if (request.method == failMethod && table == failTable) {
       return _reply(request, {
@@ -955,6 +967,84 @@ void main() {
     expect(SyncService.isQuotaBlocked, isFalse);
   });
 
+  test('P01 stopped on the server (L2-223): its own status, no retry, local '
+      'data and queued writes intact', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(310);
+    final before = rest.requests.length;
+    rest.servicePaused = true;
+    await SyncService.syncNow();
+    final meta = HiveService.readScopedMeta();
+    expect(meta['syncStatus'], 'service_paused', reason: syncContext());
+    expect(meta['lastSyncError'], 'server');
+    expect(
+      rest.requests.length - before,
+      1,
+      reason: 'A stopped server is asked once, not retried at once',
+    );
+    expect(localIds(), contains(_id(310)), reason: 'No local data loss');
+    expect(
+      HiveService.readEntry(_id(310))!['localSyncPending'],
+      isTrue,
+      reason: 'The unsynced record stays queued for a later upload',
+    );
+    expect(servicePauseActive(), isTrue);
+    expect(SyncService.isQuotaBlocked, isFalse);
+  });
+
+  test('P02 automatic sync waits while stopped; manual sync asks again and '
+      'goes on once the switch is back', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(311);
+    rest.servicePaused = true;
+    await SyncService.syncNow();
+    final pausedRequests = rest.requests.length;
+
+    await SyncService.syncNow();
+    await SyncService.scheduleSync(delay: Duration.zero);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      rest.requests.length,
+      pausedRequests,
+      reason: 'No endless repeat against a stopped server',
+    );
+
+    await SyncService.syncNow(manual: true);
+    expect(rest.requests.length, pausedRequests + 1);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'service_paused');
+
+    rest.servicePaused = false;
+    await SyncService.syncNow(manual: true);
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      'success',
+      reason: syncContext(),
+    );
+    expect(rest.tables[kEncryptedSyncTable]!.containsKey(_id(311)), isTrue);
+    expect(servicePauseActive(), isFalse);
+  });
+
+  test('P03 automatic sync asks again after the pause window', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(312);
+    rest.servicePaused = true;
+    await SyncService.syncNow();
+    expect(servicePauseActive(), isTrue);
+    await HiveService.updateScopedMeta({
+      'syncServicePausedAtEpochMs': DateTime.now()
+          .subtract(kServicePauseWindow + const Duration(minutes: 1))
+          .millisecondsSinceEpoch,
+    });
+    expect(servicePauseActive(), isFalse);
+    rest.servicePaused = false;
+    await SyncService.syncNow();
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      'success',
+      reason: syncContext(),
+    );
+  });
+
   test('Q04 a transient server error is not mistaken for quota', () async {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(303);
@@ -963,6 +1053,11 @@ void main() {
     await SyncService.syncNow();
     expect(HiveService.readScopedMeta()['syncStatus'], 'error');
     expect(SyncService.isQuotaBlocked, isFalse);
+    expect(
+      servicePauseActive(),
+      isFalse,
+      reason: 'Another 5xx is not the stop switch (L2-223)',
+    );
   });
 
   test(

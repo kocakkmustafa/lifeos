@@ -21,6 +21,7 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
+import 'package:lifeos/core/sync/service_pause.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/paywall/entitlement_repair_banner.dart';
@@ -177,6 +178,8 @@ class SettingsScreen extends ConsumerWidget {
                     ? l10n.settingsSyncHeldSub
                     : SyncService.isQuotaBlocked
                     ? l10n.settingsSyncQuotaRowSub
+                    : servicePauseActive()
+                    ? l10n.settingsSyncPausedSub
                     : l10n.settingsRowSyncNowSub,
                 () async {
                   // Pro gate: multi-device cloud sync. Local-only storage is free.
@@ -202,11 +205,17 @@ class SettingsScreen extends ConsumerWidget {
                   final meta = HiveService.readScopedMeta();
                   final quotaFull =
                       meta['syncStatus'] == kSyncStatusQuotaExceeded;
+                  final paused = meta['syncStatus'] == kSyncStatusServicePaused;
                   final failed = meta['syncStatus'] == 'error';
                   final err = (meta['lastSyncError'] as String?) ?? '';
                   if (context.mounted) {
                     messenger.showSnackBar(
-                      failed && !quotaFull
+                      paused
+                          ? SnackBar(
+                              content: Text(l10n.settingsSyncPausedSnack),
+                              duration: const Duration(seconds: 6),
+                            )
+                          : failed && !quotaFull
                           ? failureSnackBar(
                               context,
                               UnknownFailure(cause: err.isEmpty ? null : err),

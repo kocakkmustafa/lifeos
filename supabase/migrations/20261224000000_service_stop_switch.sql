@@ -106,12 +106,13 @@ $$;
 
 -- For the policies of the sync tables. Raises instead of hiding rows: an app
 -- that read an empty answer could take it for data deleted on the server.
--- PT503 makes the API answer 503.
+-- PT423 makes the API answer 423 (Locked). Not 503 on purpose: the client
+-- library of the app repeats a read that got 503 or 520 three more times.
 create function public.sync_open()
 returns boolean language plpgsql stable security definer set search_path = '' as $$
 begin
   if (select t.stopped from ops_private.service_stops t where t.scope = 'sync') is distinct from false then
-    raise exception 'service_paused' using errcode = 'PT503', hint = 'sync';
+    raise exception 'service_paused' using errcode = 'PT423', hint = 'sync';
   end if;
   return true;
 end

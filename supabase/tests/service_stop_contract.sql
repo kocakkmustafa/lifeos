@@ -8,7 +8,7 @@
 --      the functions are refused at the table and at both turning functions;
 --   3. open: the account reads and writes its rows, the functions get true;
 --   4. sync stopped alone: every way an account reaches a row of its own ends
---      in 503 (PT503) and every write is refused; nothing is hidden, written
+--      in 423 (PT423) and every write is refused; nothing is hidden, written
 --      or removed; the plan stays readable; AI and external stay open;
 --   5. ai and external stopped each alone: false, counted, sync untouched;
 --   6. a missing or unknown part counts as stopped;
@@ -123,7 +123,7 @@ BEGIN
       RAISE EXCEPTION USING ERRCODE = 'P0004', MESSAGE = 'undo';
     EXCEPTION
       WHEN SQLSTATE 'P0004' THEN NULL;
-      WHEN SQLSTATE 'PT503' THEN ans := 'stopped ' || SQLERRM;
+      WHEN SQLSTATE 'PT423' THEN ans := 'stopped ' || SQLERRM;
       WHEN OTHERS THEN ans := 'error ' || SQLSTATE;
     END;
     INSERT INTO _seen VALUES (p_step, w, ans);
@@ -190,7 +190,7 @@ BEGIN
   END IF;
 END
 $$;
-\echo 'PASS sync alone: every way of an account is 503, nothing written or hidden, the plan stays readable'
+\echo 'PASS sync alone: every way of an account is 423, nothing written or hidden, the plan stays readable'
 
 -- 5. AI alone, then external alone.
 SELECT count(*) FROM ops_private.service_resume(ARRAY['sync']);
