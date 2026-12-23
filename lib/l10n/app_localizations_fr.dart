@@ -13658,11 +13658,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Contactez l’assistance pour un examen avant d’envoyer d’autres demandes d’IA. Vous pouvez toujours ajouter des données manuellement.';
+      'Le résultat précédent de l’IA est inconnu. Votre texte est conservé. Vous pourrez envoyer une nouvelle demande d’IA dans une dizaine de minutes. Vous pouvez toujours ajouter des données manuellement.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Le résultat précédent de ce texte est inconnu : il ne peut donc pas être envoyé à nouveau. Votre texte est conservé. Contactez l’assistance pour un examen ou ajoutez l’entrée manuellement.';
+      'Le résultat précédent de ce texte est inconnu : il ne peut donc pas encore être envoyé à nouveau. Votre texte est conservé. Réessayez dans une dizaine de minutes ou ajoutez l’entrée manuellement.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14300,6 +14300,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+
   @override
   String get xferLegacyShared =>
       'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';

@@ -13106,11 +13106,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '前回のAI処理の結果が不明です。テキストは保持されています。AIリクエストを追加する前に、サポートに確認を依頼してください。手動での記録は引き続き利用できます。';
+      '前回のAI処理の結果が不明です。テキストは保持されています。約10分後に新しいAIリクエストを送信できます。手動での記録は引き続き利用できます。';
 
   @override
   String get aiGatewayNotRetryable =>
-      'このテキストの前回の処理結果が不明なため、再送信できません。テキストは保持されています。サポートに確認を依頼するか、手動で記録してください。';
+      'このテキストの前回の処理結果が不明なため、まだ再送信できません。テキストは保持されています。約10分後にもう一度お試しいただくか、手動で記録してください。';
 
   @override
   String get aiGatewayModelRefused => 'AIはこのリクエストに応答しませんでした。テキストは保持されています。';
@@ -13730,6 +13730,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
   @override
   String get xferLegacyShared =>
       'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
