@@ -1,0 +1,468 @@
+// L2-070: a finance rule from chat. An unclear row goes to review, no rule
+// without a preview (requests/L2-062.md section 6). Synthetic values only.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
+import 'package:lifeos/application/story/kinds/kinds_070.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/domain/finance/finance_rule.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_totals.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+import 'finance_story_support.dart';
+
+class _Store extends SqlJsonStore implements FinanceRuleStore {
+  _Store(AppDatabase db) : super(db, 'test_finance_rules');
+}
+
+/// Sentence -> (shop words, category words), exactly as written.
+const _sentences = <String, (String, String)>{
+  // Turkish
+  "Migros'u hep market kategorisine koy": ('Migros', 'market'),
+  'Migros harcamalarını hep market kategorisine koy': ('Migros', 'market'),
+  "bundan sonra Starbucks'ı kahve olarak kaydet": ('Starbucks', 'kahve'),
+  'Netflix ödemeleri abonelik kategorisine gitsin': ('Netflix', 'abonelik'),
+  "Shell'i her zaman yakıt olarak yaz": ('Shell', 'yakıt'),
+  "artık A101'i market olarak say": ('A101', 'market'),
+  'Getir harcamalarını bundan sonra yemek kategorisine ekle': (
+    'Getir',
+    'yemek',
+  ),
+  "Uber'i hep ulaşım olarak işaretle": ('Uber', 'ulaşım'),
+  "Spotify'ı otomatik olarak eğlence kategorisine at": ('Spotify', 'eğlence'),
+  "her zaman Trendyol'u alışveriş olarak kaydet": ('Trendyol', 'alışveriş'),
+  // English
+  'always put Starbucks under coffee': ('Starbucks', 'coffee'),
+  'from now on categorize Uber as transport': ('Uber', 'transport'),
+  'always file Netflix under subscriptions': ('Netflix', 'subscriptions'),
+  'Amazon purchases always go under shopping': ('Amazon', 'shopping'),
+  'always mark Shell as fuel': ('Shell', 'fuel'),
+  'from now on put my Spotify payments in entertainment': (
+    'Spotify',
+    'entertainment',
+  ),
+  'always count Tesco as groceries': ('Tesco', 'groceries'),
+  'automatically tag Lyft rides as transport': ('Lyft', 'transport'),
+  'going forward book Whole Foods as groceries': ('Whole Foods', 'groceries'),
+  'always categorize Deliveroo orders as eating out': (
+    'Deliveroo',
+    'eating out',
+  ),
+  // Spanish, German
+  'siempre pon Mercadona como supermercado': ('Mercadona', 'supermercado'),
+  'buche Rewe immer als Lebensmittel': ('Rewe', 'Lebensmittel'),
+  'Rewe immer als Lebensmittel buchen': ('Rewe', 'Lebensmittel'),
+};
+
+FinanceRule _rule(String id, String value, String? cat, {bool on = true}) =>
+    FinanceRule(
+      id: id,
+      name: id,
+      field: FinanceRuleField.merchant,
+      op: FinanceRuleOp.contains,
+      value: value,
+      targetCategory: cat,
+      enabled: on,
+      createdAt: '2026-01-01',
+    );
+
+void main() {
+  late AppDatabase db;
+  late _Store store;
+  late FinanceRuleKind kind;
+  var active = ownerA;
+
+  setUp(() {
+    db = memoryDb();
+    store = _Store(db);
+    active = ownerA;
+    kind = FinanceRuleKind(
+      store: store,
+      writer: FinanceRuleWriter(store, activeOwner: () => active),
+    );
+  });
+  tearDown(() => db.close());
+
+  FinanceRuleProposal one(String text) {
+    final ps = proposeAll(kind, inputOf(text));
+    expect(ps, hasLength(1), reason: text);
+    return ps.single as FinanceRuleProposal;
+  }
+
+  FinanceRuleProposal previewed(String text) =>
+      previewFinanceRule(one(text), const [], const []);
+
+  group('proposals and sources', () {
+    for (final MapEntry(key: text, value: (shop, cat)) in _sentences.entries) {
+      test(text, () {
+        final p = one(text);
+        expect(p.pattern, shop);
+        expect(p.category, cat);
+        expectSourced(p, text, {'pattern': shop, 'category': cat});
+        // The model check finds both words in the text.
+        expect(checkOf(kind, p, inputOf(text)).canSave(0), isTrue);
+      });
+    }
+
+    test('20 Turkish and English sentences and two other languages', () {
+      expect(_sentences.length, greaterThanOrEqualTo(22));
+    });
+  });
+
+  group('not a rule, or unclear (asked, never guessed)', () {
+    for (final text in [
+      'Starbucks kahve olsun mu?',
+      'Starbucks kahvesi 90 TL',
+      "Migros'ta 250 TL harcadım",
+      'spent 40 dollars at Tesco',
+      'should I always put Uber under transport?',
+    ]) {
+      test('no proposal: $text', () {
+        expect(proposeAll(kind, inputOf(text)), isEmpty);
+      });
+    }
+
+    for (final text in [
+      'bundan sonra harcamalarımı market kategorisine koy',
+      'always put everything under misc',
+    ]) {
+      test('no shop named: the words are asked ($text)', () {
+        final p = previewed(text);
+        expect(p.field('pattern')!.asked, isTrue);
+        expect(
+          kind.validate(p, contextOf(inputOf(text))),
+          contains(const FieldProblem('pattern', 'asked')),
+        );
+      });
+    }
+
+    test('a question or a negation never reaches the kind', () {
+      expect(kind.routes, {MessageRoute.record});
+    });
+  });
+
+  group('validator and preview', () {
+    const text = "Migros'u hep market kategorisine koy";
+
+    test('no rule without a preview', () {
+      final p = one(text);
+      expect(
+        kind.validate(p, contextOf(inputOf(text))),
+        contains(const FieldProblem('preview', 'missing')),
+      );
+      expect(kind.validate(previewed(text), contextOf(inputOf(text))), isEmpty);
+    });
+
+    test('a fix drops the preview; the fixed rule is previewed again', () {
+      final fixed = previewed(text).withField('pattern', 'Migros Jet');
+      expect(fixed.preview, isNull);
+      expect(fixed.field('pattern')!.conversion, SourceConversion.confirmed);
+      final ctx = contextOf(inputOf(text));
+      expect(
+        kind.validate(fixed, ctx),
+        contains(const FieldProblem('preview', 'missing')),
+      );
+      expect(
+        kind.validate(previewFinanceRule(fixed, const [], const []), ctx),
+        isEmpty,
+      );
+    });
+
+    test('a preview of other words is not the preview of this rule', () {
+      final old = previewed(text);
+      final other = previewed("Uber'i hep ulaşım olarak işaretle");
+      final mixed = old.withPreview(other.preview!);
+      expect(mixed.previewCurrent, isFalse);
+      expect(
+        kind.validate(mixed, contextOf(inputOf(text))),
+        contains(const FieldProblem('preview', 'missing')),
+      );
+    });
+
+    test('too general or invalid words are problems, never corrected', () {
+      final ctx = contextOf(inputOf(text));
+      for (final bad in ['a', 'everything', 'hepsi']) {
+        final p = previewFinanceRule(
+          previewed(text).withField('pattern', bad),
+          const [],
+          const [],
+        );
+        expect(
+          kind.validate(p, ctx),
+          contains(const FieldProblem('pattern', 'too_general')),
+          reason: bad,
+        );
+        expect(p.pattern, bad);
+      }
+      final long = previewFinanceRule(
+        previewed(text).withField('category', 'x' * 61),
+        const [],
+        const [],
+      );
+      expect(
+        kind.validate(long, ctx),
+        contains(const FieldProblem('category', 'invalid')),
+      );
+    });
+
+    test('the preview counts, lists unclear rows for review, changes none', () {
+      final rows = [
+        const RulePreviewRow('t1', 'Migros alışverişi', 'general'),
+        const RulePreviewRow('t2', 'MIGROS JET', 'market'),
+        const RulePreviewRow('t3', 'migros kira payı', 'ev'),
+        const RulePreviewRow('t4', 'Uber', 'general'),
+        const RulePreviewRow('t5', 'Migros', ''),
+      ];
+      final p = previewFinanceRule(one(text), rows, const []);
+      expect(p.preview!.matching, 4);
+      expect(p.preview!.alreadyThere, 1);
+      expect(p.preview!.reviewIds, ['t3']);
+      expect(p.preview!.conflictRuleId, isNull);
+      expect(rows[2].category, 'ev');
+      expect(p.toJson()['preview'], {
+        'matching': 4,
+        'alreadyThere': 1,
+        'review': 1,
+        'conflict': false,
+      });
+    });
+
+    test(
+      'the same words ruled elsewhere are a conflict the person settles',
+      () {
+        final ctx = contextOf(inputOf(text));
+        final p = previewFinanceRule(one(text), const [], [
+          _rule('r0', 'MIGROS', 'gıda', on: false),
+          _rule('r1', 'migros', 'gıda'),
+        ]);
+        expect(p.preview!.conflictRuleId, 'r1');
+        expect(
+          kind.validate(p, ctx),
+          contains(const FieldProblem('pattern', 'conflict')),
+        );
+        final same = previewFinanceRule(one(text), const [], [
+          _rule('r2', 'Migros', 'Market'),
+        ]);
+        expect(same.preview!.conflictRuleId, isNull);
+      },
+    );
+
+    test('an asked proposal is not previewed', () {
+      final p = one('always put everything under misc');
+      expect(previewFinanceRule(p, const [], const []).preview, isNull);
+    });
+  });
+
+  group('model check', () {
+    const text = 'always put Starbucks under coffee';
+
+    test('toModelRow names both words; a word not written leaves a gap', () {
+      final ctx = contextOf(inputOf(text));
+      final p = kind.fromModel(
+        {'kind': financeRuleKind, 'pattern': 'Costa', 'category': 'coffee'},
+        0,
+        ctx,
+      )!;
+      expect(p.field('pattern')!.span, isNull);
+      expect(
+        kind.validate(p, ctx),
+        contains(const FieldProblem('pattern', 'no_source')),
+      );
+      final v = checkOf(kind, p, inputOf(text));
+      expect(v.canSave(0), isFalse);
+      expect(v.gaps.map((g) => g.key), contains('pattern'));
+      final ok = kind.fromModel(
+        {'kind': financeRuleKind, 'pattern': 'starbucks', 'category': 'coffee'},
+        0,
+        ctx,
+      )!;
+      expect(ok.field('pattern')!.span!.of(text), 'Starbucks');
+      expect(checkOf(kind, ok, inputOf(text)).canSave(0), isTrue);
+      expect(kind.toModelRow(ok).names.keys, {'pattern', 'category'});
+    });
+
+    test('a row of another kind or without words is not taken as given', () {
+      final ctx = contextOf(inputOf(text));
+      expect(kind.fromModel({'kind': 'expense'}, 0, ctx), isNull);
+      final p = kind.fromModel({'kind': financeRuleKind}, -1, ctx)!;
+      expect(p.field('pattern')!.asked, isTrue);
+      expect(p.span, const SourceSpan(0, 0));
+    });
+
+    test('a picture never sources the words', () {
+      final p = previewed(text);
+      final v = checkOf(kind, p, inputOf(text, origin: StoryOrigin.picture));
+      expect(v.canSave(0), isFalse);
+    });
+  });
+
+  group('one write through the gate, undo, two accounts', () {
+    const text = "Migros'u hep market kategorisine koy";
+
+    Future<int> count(String owner) async => (await readTotals(
+      kind.totals,
+      TotalQuery(ownerRef: owner, day: '2026-12-23'),
+    ))['finance_rule.count']!['rules']!.toInt();
+
+    test('choose writes one journaled rule; twice is a duplicate', () async {
+      final gate = gateOf(db, extra: [FinanceRuleFamily(store)]);
+      final r = await kind.writer.write(
+        previewed(text),
+        writeContext(gate, financeRuleKind),
+      );
+      expect(r.status, StoryWriteStatus.applied);
+      final again = await kind.writer.write(
+        previewed(text),
+        writeContext(gate, financeRuleKind),
+      );
+      expect(again.status, StoryWriteStatus.duplicate);
+      final j = await journalOf(db);
+      expect(j, hasLength(1));
+      expect(j.single['kind'], financeRuleKind);
+      expect(j.single['op'], 'create');
+      expect(j.single['owner_ref'], ownerA);
+      expect(j.single['status'], 'applied');
+      for (final e in j.single.entries) {
+        if (e.key == 'inverse_enc') continue;
+        expect('${e.value}', isNot(contains('Migros')), reason: e.key);
+      }
+      final row = (await store.all()).single;
+      expect(row['value'], 'Migros');
+      expect(row['targetCategory'], 'market');
+      expect(row[financeRuleOwnerKey], ownerA);
+      expect(await count(ownerA), 1);
+      // A rule writes no money: no movement exists.
+      expect(await db.select(db.financeTransactions).get(), isEmpty);
+    });
+
+    test(
+      'without a current preview or with a conflict nothing is written',
+      () async {
+        final gate = gateOf(db, extra: [FinanceRuleFamily(store)]);
+        final noPreview = await kind.writer.write(
+          one(text),
+          writeContext(gate, financeRuleKind),
+        );
+        expect(noPreview.status, StoryWriteStatus.rejected);
+        final conflict = await kind.writer.write(
+          previewFinanceRule(one(text), const [], [_rule('r1', 'Migros', 'x')]),
+          writeContext(gate, financeRuleKind, key: 'k2'),
+        );
+        expect(conflict.status, StoryWriteStatus.rejected);
+        expect(await journalOf(db), isEmpty);
+        expect(await store.all(), isEmpty);
+      },
+    );
+
+    for (final step in [
+      TxStep.afterRead,
+      TxStep.afterApply,
+      TxStep.afterJournal,
+    ]) {
+      test('a cut at ${step.name} leaves nothing', () async {
+        final gate = gateOf(
+          db,
+          extra: [FinanceRuleFamily(store)],
+          cut: (s) {
+            if (s == step) throw StateError('cut');
+          },
+        );
+        final r = await kind.writer.write(
+          previewed(text),
+          writeContext(gate, financeRuleKind),
+        );
+        expect(r.status, StoryWriteStatus.failed);
+        expect(await journalOf(db), isEmpty);
+        expect(await store.all(), isEmpty);
+        expect(await count(ownerA), 0);
+      });
+    }
+
+    test(
+      'undo by the owner restores exactly; another owner changes nothing',
+      () async {
+        final gate = gateOf(db, extra: [FinanceRuleFamily(store)]);
+        expect(await count(ownerA), 0);
+        final r = await kind.writer.write(
+          previewed(text),
+          writeContext(gate, financeRuleKind),
+        );
+        expect(await count(ownerA), 1);
+        final foreign = await gate.undo(r.journalId!, ownerRef: ownerB);
+        expect(foreign.status, UndoStatus.foreignOwner);
+        expect(await count(ownerA), 1);
+        final u = await gate.undo(r.journalId!, ownerRef: ownerA);
+        expect(u.status, UndoStatus.undone);
+        expect(await count(ownerA), 0);
+        expect(await store.all(), isEmpty);
+        final again = await gate.undo(r.journalId!, ownerRef: ownerA);
+        expect(again.status, UndoStatus.duplicate);
+      },
+    );
+
+    test("A's story never writes into B's scope", () async {
+      final gate = gateOf(db, extra: [FinanceRuleFamily(store)]);
+      active = ownerB;
+      final r = await kind.writer.write(
+        previewed(text),
+        writeContext(gate, financeRuleKind),
+      );
+      expect(r.status, StoryWriteStatus.foreignOwner);
+      expect(await journalOf(db), isEmpty);
+      expect(await count(ownerA), 0);
+      expect(await count(ownerB), 0);
+      active = ownerA;
+      await kind.writer.write(
+        previewed(text),
+        writeContext(gate, financeRuleKind),
+      );
+      expect(await count(ownerB), 0);
+      await kind.writer.settle(ownerA, '2026-12-23');
+      expect(await count(ownerA), 1);
+    });
+
+    test('a gate error is a failure, never a saved rule', () async {
+      final r = await kind.writer.write(
+        previewed(text),
+        writeContext(_Broken(), financeRuleKind),
+      );
+      expect(r.status, StoryWriteStatus.failed);
+      expect(await store.all(), isEmpty);
+    });
+  });
+
+  group('off', () {
+    test('release off: the registry gives the kind to nobody', () {
+      expect(kind.release, KindRelease.off);
+      expect(
+        StoryKinds.liveFrom(sliceOn: true, listed: () => [kind]).all,
+        isEmpty,
+      );
+      expect(StoryKinds.forTest([kind]).byId(financeRuleKind), same(kind));
+    });
+
+    test('the list file stays empty until the rules store has its family', () {
+      expect(kinds070(), isEmpty);
+    });
+
+    test('the rule replaces a measure or expense read from the same words', () {
+      expect(kind.replaces, containsAll(['measure', 'expense']));
+      const t = 'always put Starbucks under coffee';
+      expect(one(t).span.of(t), t);
+    });
+  });
+}
+
+class _Broken implements JournaledWriter {
+  @override
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) =>
+      throw StateError('storage');
+  @override
+  Future<UndoResult> undo(String journalId, {required String ownerRef}) =>
+      throw StateError('storage');
+}

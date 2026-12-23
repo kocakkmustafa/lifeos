@@ -1,0 +1,543 @@
+/// L2-070 — a finance rule from chat ("Migros'u hep market kategorisine koy",
+/// "always put Starbucks under coffee"): from now on a NEW movement whose note
+/// holds the words gets the category. Kind of the story slice
+/// (requests/L2-062.md sections 5 and 6), release off.
+///
+/// Promises:
+/// - No rule without a preview: an item can be chosen only with a preview of
+///   exactly its current words ([FinanceRulePreview]); a fix drops the
+///   preview, the writer refuses a proposal without one.
+/// - An unclear row goes to review: a sentence whose words or category are
+///   not clear asks that field; an existing movement the rule meets but that
+///   the person or another rule put elsewhere is listed for review and never
+///   changed; the same words already ruled to another category is a conflict
+///   the person settles first.
+/// - A rule never changes a saved movement and never writes money.
+library;
+
+import 'package:lifeos/application/story/kinds/finance_story_words.dart';
+import 'package:lifeos/domain/finance/finance_rule.dart';
+import 'package:lifeos/domain/model_check/model_answer_sources.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_totals.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+
+/// Journal kind of a finance rule.
+const financeRuleKind = 'finance_rule';
+
+/// Owner stamp of a rule row (same key as the finance rules box).
+const financeRuleOwnerKey = '_financeOwnerV1';
+
+// ── Words ────────────────────────────────────────────────────────────────
+
+const _w = r"[\p{L}\d&.\-]+";
+const _cw = r'[\p{L}\d&\-]+';
+
+/// A second category word only before "category" or at the end.
+const _cat =
+    '(?<c>$_cw(?:\\s(?!category|kategorie)$_cw(?=\\s+(?:category|kategorie)|\\s*[.!]?\\s*\$))?)';
+
+/// Group words that follow a shop's name and are not part of it.
+const _groupWords =
+    'purchases|payments|transactions|expenses|charges|rides|orders|bills';
+
+/// The shop: one or two words, the second never a group word.
+const _shop = '(?<p>$_w(?:\\s(?!(?:$_groupWords)(?!\\p{L}))$_w)?)';
+
+RegExp _re(String s) => RegExp(s, caseSensitive: false, unicode: true);
+
+final _triggers = <String, RegExp>{
+  'tr': _re(
+    r'(?<!\p{L})(?:hep|her zaman|bundan sonra|artık|daima|otomatik)(?!\p{L})',
+  ),
+  'en': _re(
+    r'(?<!\p{L})(?:always|from now on|every time|automatically|going forward|in future)(?!\p{L})',
+  ),
+  'es': _re(
+    r'(?<!\p{L})(?:siempre|a partir de ahora|de ahora en adelante|automáticamente)(?!\p{L})',
+  ),
+  'de': _re(r'(?<!\p{L})(?:immer|ab jetzt|künftig|automatisch)(?!\p{L})'),
+};
+
+/// Words naming all movements of a shop: "Migros harcamalarını".
+final _trGroup = _re(
+  r'(?<!\p{L})(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?(?!\p{L})',
+);
+final _enGroup = _re('(?<!\\p{L})(?:$_groupWords)(?!\\p{L})');
+
+const _trVerb =
+    r'\s+(?:koy|yaz|kaydet|ekle|işaretle|say|at|geçir|gir|git|düş)\p{L}*';
+const _trTrig =
+    r'(?:(?:hep|her zaman|bundan sonra|artık|daima|otomatik(?: olarak)?)\s+)?';
+final _rules = <String, List<RegExp>>{
+  'tr': [
+    _re(
+      '(?:^|\\s)$_trTrig(?<p>$_w(?:\\s$_w)?)'
+      "(?:'(?:y?[ıiuü]|n[ıiuü])|\\s+(?:harcamaları|ödemeleri|alışverişleri|işlemleri)(?:nı|ni)?)"
+      '\\s+$_trTrig(?<c>$_cw(?:\\s(?!kategori)$_cw)?)'
+      "(?:\\s+kategorisine|\\s+olarak|'?y?[ea])"
+      '$_trVerb',
+    ),
+    // "harcamalarımı market kategorisine koy" names no shop: asked.
+    _re(
+      '(?:^|\\s)$_trTrig(?<p>harcamalarımı|hepsini|her şeyi|tümünü)'
+      '\\s+$_trTrig(?<c>$_cw)'
+      "(?:\\s+kategorisine|\\s+olarak|'?y?[ea])"
+      '$_trVerb',
+    ),
+  ],
+  'en': [
+    _re(
+      r'(?:put|file|categori[sz]e|mark|tag|count|book|classify|log)\s+'
+      r'(?:all\s+)?(?:of\s+)?(?:my\s+|the\s+)?'
+      '$_shop(?:\\s+(?:$_groupWords))?'
+      r'\s+(?:always\s+)?(?:as|under|in|into|to)\s+(?:the\s+|my\s+)?'
+      '$_cat',
+    ),
+    _re(
+      '$_shop(?:\\s+(?:$_groupWords))?'
+      r'\s+(?:should\s+)?(?:always\s+)?go(?:es)?\s+(?:under|in|into|to)\s+'
+      r'(?:the\s+|my\s+)?'
+      '$_cat',
+    ),
+  ],
+  'es': [
+    _re(
+      r'(?:pon|poner|clasifica|clasificar|marca|marcar|categoriza|categorizar|mete|meter)\s+'
+      r'(?:siempre\s+)?(?:los\s+gastos\s+de\s+|las\s+compras\s+de\s+|los\s+pagos\s+de\s+)?'
+      '$_shop'
+      r'\s+(?:siempre\s+)?(?:como|en)\s+(?:la\s+categoría\s+)?'
+      '$_cat',
+    ),
+  ],
+  'de': [
+    _re(
+      r'(?:buche|verbuche|ordne|kategorisiere|markiere|trage)\s+'
+      '$_shop'
+      r'\s+(?:immer|ab jetzt|künftig|automatisch)\s+(?:als|unter|in)\s+'
+      '$_cat',
+    ),
+    _re(
+      '$_shop'
+      r'\s+(?:immer|ab jetzt|künftig|automatisch)\s+(?:als|unter)\s+'
+      '(?<c>$_cw)'
+      r'\s+(?:buchen|einordnen|kategorisieren|eintragen|markieren)',
+    ),
+  ],
+};
+
+/// Words that name no shop: a rule on them would take everything.
+const _general = {
+  'harcama',
+  'harcamalar',
+  'harcamalarımı',
+  'hepsi',
+  'tümünü',
+  'her',
+  'şey',
+  'bunu',
+  'onu',
+  'şunu',
+  'everything',
+  'all',
+  'expenses',
+  'purchases',
+  'it',
+  'them',
+  'this',
+  'that',
+  'stuff',
+  'todo',
+  'gastos',
+  'esto',
+  'alles',
+  'das',
+  'es',
+  'payments',
+  'my',
+  'the',
+};
+
+/// Leading words that are not part of the shop's name.
+const _leading = {
+  'my',
+  'the',
+  'all',
+  'tüm',
+  'bütün',
+  'los',
+  'las',
+  'die',
+  'der',
+};
+
+String _fold(String s) => s.toLowerCase().replaceAll('İ', 'i').trim();
+
+// ── Proposal ─────────────────────────────────────────────────────────────
+
+/// What a preview showed for exactly [pattern] and [category].
+class FinanceRulePreview {
+  const FinanceRulePreview({
+    required this.pattern,
+    required this.category,
+    required this.matching,
+    required this.alreadyThere,
+    required this.reviewIds,
+    this.conflictRuleId,
+  });
+
+  final String pattern;
+  final String category;
+
+  /// The owner's saved movements whose note holds the words.
+  final int matching;
+
+  /// Of those, already in the category.
+  final int alreadyThere;
+
+  /// Of those, put elsewhere by the person or by another rule: listed for
+  /// review, never changed by this rule.
+  final List<String> reviewIds;
+
+  /// An enabled rule of the owner on the same words to another category.
+  final String? conflictRuleId;
+
+  Map<String, Object?> toJson() => {
+    'matching': matching,
+    'alreadyThere': alreadyThere,
+    'review': reviewIds.length,
+    'conflict': conflictRuleId != null,
+  };
+}
+
+class FinanceRuleProposal extends Proposal {
+  const FinanceRuleProposal({
+    required this.partIndex,
+    required this.span,
+    required this.fields,
+    this.preview,
+  });
+
+  @override
+  String get kindId => financeRuleKind;
+  @override
+  final int partIndex;
+  @override
+  final SourceSpan span;
+  @override
+  final List<SourcedField> fields;
+
+  /// Null until [previewFinanceRule] ran for the current words.
+  final FinanceRulePreview? preview;
+
+  String? get pattern => field('pattern')?.value as String?;
+  String? get category => field('category')?.value as String?;
+
+  /// The preview belongs to exactly the words shown now.
+  bool get previewCurrent =>
+      preview != null &&
+      preview!.pattern == pattern &&
+      preview!.category == category;
+
+  FinanceRuleProposal withPreview(FinanceRulePreview p) => FinanceRuleProposal(
+    partIndex: partIndex,
+    span: span,
+    fields: fields,
+    preview: p,
+  );
+
+  /// A fix drops the preview: a changed rule is previewed again.
+  @override
+  FinanceRuleProposal withField(String key, Object? value) =>
+      FinanceRuleProposal(
+        partIndex: partIndex,
+        span: span,
+        fields: fixedFields(
+          fields,
+          key,
+          value is String ? value.trim() : value,
+        ),
+      );
+
+  @override
+  Map<String, Object?> toJson() => {
+    'kind': kindId,
+    'pattern': pattern,
+    'category': category,
+    'preview': preview?.toJson(),
+  };
+}
+
+/// One saved movement as the preview sees it.
+class RulePreviewRow {
+  const RulePreviewRow(this.id, this.note, this.category);
+  final String id;
+  final String note;
+  final String category;
+}
+
+/// The preview of [p] over the owner's saved movements [rows] and enabled
+/// [rules]. Pure; the caller reads both for the owner of the story.
+FinanceRuleProposal previewFinanceRule(
+  FinanceRuleProposal p,
+  List<RulePreviewRow> rows,
+  List<FinanceRule> rules,
+) {
+  final pattern = p.pattern, category = p.category;
+  if (pattern == null || category == null) return p;
+  final pat = _fold(pattern), cat = _fold(category);
+  String? conflict;
+  for (final r in rules) {
+    if (r.enabled &&
+        r.field == FinanceRuleField.merchant &&
+        _fold(r.value) == pat &&
+        _fold(r.targetCategory ?? '') != cat) {
+      conflict = r.id;
+      break;
+    }
+  }
+  var matching = 0, there = 0;
+  final review = <String>[];
+  for (final row in rows) {
+    if (!_fold(row.note).contains(pat)) continue;
+    matching++;
+    final c = _fold(row.category);
+    if (c == cat) {
+      there++;
+    } else if (c.isNotEmpty && c != 'general') {
+      review.add(row.id);
+    }
+  }
+  return p.withPreview(
+    FinanceRulePreview(
+      pattern: pattern,
+      category: category,
+      matching: matching,
+      alreadyThere: there,
+      reviewIds: List.unmodifiable(review),
+      conflictRuleId: conflict,
+    ),
+  );
+}
+
+// ── Store and writer ─────────────────────────────────────────────────────
+
+/// Where rule rows live, by record id. The app's store is the finance rules
+/// box; it joins the gate through the finance family (see the receipt).
+abstract interface class FinanceRuleStore {
+  Future<Map<String, Object?>?> get(String id);
+  Future<void> put(String id, Map<String, Object?> row);
+  Future<void> remove(String id);
+  Future<List<Map<String, Object?>>> all();
+}
+
+/// The gate family of [financeRuleKind] over [store].
+class FinanceRuleFamily implements TxFamily {
+  const FinanceRuleFamily(this.store);
+  final FinanceRuleStore store;
+
+  @override
+  String get kind => financeRuleKind;
+
+  @override
+  Future<Map<String, Object?>?> read(String recordId) => store.get(recordId);
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) =>
+      state == null ? store.remove(recordId) : store.put(recordId, state);
+}
+
+class FinanceRuleWriter implements KindWriter {
+  FinanceRuleWriter(this.store, {this.activeOwner = activeFinanceOwner});
+
+  final FinanceRuleStore store;
+  final String Function() activeOwner;
+
+  @override
+  Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
+    if (p is! FinanceRuleProposal ||
+        !p.previewCurrent ||
+        p.preview!.conflictRuleId != null ||
+        p.pattern == null ||
+        p.category == null) {
+      return KindWriteResult(StoryWriteStatus.rejected, recordId: c.recordId);
+    }
+    final rule = FinanceRule(
+      id: c.recordId,
+      name: '${p.pattern} → ${p.category}',
+      field: FinanceRuleField.merchant,
+      op: FinanceRuleOp.contains,
+      value: p.pattern!,
+      targetCategory: p.category,
+      createdAt: c.occurredAt.toUtc().toIso8601String(),
+    );
+    return gatedStoryWrite(
+      c,
+      kind: financeRuleKind,
+      activeOwner: activeOwner,
+      apply: () => store.put(c.recordId, {
+        ...rule.toMap(),
+        financeRuleOwnerKey: c.ownerRef,
+      }),
+    );
+  }
+
+  @override
+  Future<void> settle(String ownerRef, String day) async {}
+}
+
+/// Enabled rules of an owner, as the rules screen counts them.
+class FinanceRuleCountTotal implements KindTotal {
+  const FinanceRuleCountTotal(this.store);
+  final FinanceRuleStore store;
+
+  @override
+  String get key => 'finance_rule.count';
+
+  @override
+  Future<Map<String, num>> read(TotalQuery q) async {
+    var n = 0;
+    for (final r in await store.all()) {
+      if (r[financeRuleOwnerKey] == q.ownerRef && r['enabled'] != false) n++;
+    }
+    return {'rules': n};
+  }
+}
+
+// ── Kind ─────────────────────────────────────────────────────────────────
+
+class FinanceRuleKind implements StoryKind {
+  FinanceRuleKind({required FinanceRuleStore store, FinanceRuleWriter? writer})
+    : writer = writer ?? FinanceRuleWriter(store),
+      totals = [FinanceRuleCountTotal(store)];
+
+  @override
+  String get id => financeRuleKind;
+  @override
+  int get version => 1;
+  @override
+  KindRelease get release => KindRelease.off;
+  @override
+  Set<MessageRoute> get routes => const {MessageRoute.record};
+  @override
+  Set<String> get replaces => const {'expense', 'measure'};
+  @override
+  final KindWriter writer;
+  @override
+  final List<KindTotal> totals;
+
+  @override
+  List<Proposal> propose(StoryPart part, StoryContext ctx) {
+    final text = part.text;
+    // The router's language of a short part can be wrong: its own language
+    // first, then the others; trigger and form are of one language.
+    RegExpMatch? m;
+    for (final lang in [part.language, ..._rules.keys]) {
+      final forms = _rules[lang];
+      if (forms == null) continue;
+      final trigger =
+          _triggers[lang]!.hasMatch(text) ||
+          (lang == 'tr' && _trGroup.hasMatch(text)) ||
+          (lang == 'en' && _enGroup.hasMatch(text));
+      if (!trigger) continue;
+      for (final re in forms) {
+        m = re.firstMatch(text);
+        if (m != null) break;
+      }
+      if (m != null) break;
+    }
+    if (m == null) return const [];
+    final base = part.start;
+    SourceSpan? spanOf(String? words, int from) {
+      if (base < 0 || words == null) return null;
+      final at = text.indexOf(words, from);
+      return at < 0 ? null : SourceSpan(base + at, base + at + words.length);
+    }
+
+    var p = m.namedGroup('p')!;
+    final lead = p.split(RegExp(r'\s+'));
+    if (lead.length > 1 && _leading.contains(_fold(lead.first))) {
+      p = lead.skip(1).join(' ');
+    }
+    var c = m.namedGroup('c')!;
+    final pSpan = spanOf(p, m.start);
+    final cSpan = spanOf(c, pSpan?.end != null ? pSpan!.end - base : m.start);
+    final words = _fold(p).split(RegExp(r'\s+'));
+    final general = words.every(_general.contains) || _fold(p).length < 2;
+    c = c.trim();
+    return [
+      FinanceRuleProposal(
+        partIndex: part.index,
+        span: part.span ?? const SourceSpan(0, 0),
+        fields: [
+          wordsField('pattern', ctx.input, general ? null : pSpan),
+          wordsField('category', ctx.input, cSpan),
+        ],
+      ),
+    ];
+  }
+
+  @override
+  ModelRow toModelRow(Proposal p) => ModelRow(
+    names: namesOf(p, const ['pattern', 'category']),
+    checkDay: false,
+  );
+
+  @override
+  List<FieldProblem> validate(Proposal p, StoryContext ctx) {
+    if (p is! FinanceRuleProposal) return const [FieldProblem('kind', 'other')];
+    final out = askedProblems(p, const ['pattern', 'category']);
+    final pat = p.pattern;
+    if (pat != null) {
+      final f = _fold(pat);
+      if (f.length < 2 || f.split(RegExp(r'\s+')).every(_general.contains)) {
+        out.add(const FieldProblem('pattern', 'too_general'));
+      }
+    }
+    final cat = p.category;
+    if (cat != null && (_fold(cat).isEmpty || cat.length > 60)) {
+      out.add(const FieldProblem('category', 'invalid'));
+    }
+    if (!p.previewCurrent) {
+      out.add(const FieldProblem('preview', 'missing'));
+    } else if (p.preview!.conflictRuleId != null) {
+      out.add(const FieldProblem('pattern', 'conflict'));
+    }
+    return out;
+  }
+
+  @override
+  Proposal? fromModel(
+    Map<String, Object?> row,
+    int partIndex,
+    StoryContext ctx,
+  ) {
+    if (row['kind'] != financeRuleKind) return null;
+    final text = ctx.input.text;
+    SourcedField f(String key) {
+      final v = row[key];
+      if (v is! String || v.trim().isEmpty) {
+        return SourcedField(key: key, spec: const TextSpec());
+      }
+      final at = text.toLowerCase().indexOf(v.trim().toLowerCase());
+      return SourcedField(
+        key: key,
+        spec: const TextSpec(),
+        value: v.trim(),
+        span: at < 0 ? null : SourceSpan(at, at + v.trim().length),
+        checkFields: const {SourceField.type},
+      );
+    }
+
+    final part = partIndex >= 0 && partIndex < ctx.parts.length
+        ? ctx.parts[partIndex]
+        : null;
+    return FinanceRuleProposal(
+      partIndex: partIndex,
+      span: part?.span ?? const SourceSpan(0, 0),
+      fields: [f('pattern'), f('category')],
+    );
+  }
+}
