@@ -321,6 +321,11 @@ void main() {
       'aylık market bütçemi 3200 TL ile aştım',
       'market bütçesini aylık 500 TL artır',
       'increase my monthly grocery budget by \$50',
+      'I have \$120 left in my monthly grocery budget',
+      'I used \$300 of my monthly grocery budget',
+      'me quedan 100 € del presupuesto mensual para comida',
+      'noch 100 € übrig im monatlichen Budget für Lebensmittel',
+      'aylık market bütçemde 500 TL kaldı',
     ]) {
       test('a spend or a change is no limit: $t', () {
         final ps = proposeAll(kind, inputOf(t));

@@ -131,10 +131,12 @@ const _notCategory = {
 /// [_notCategory] as compared ([_fold]).
 final _notCategoryFolded = {for (final w in _notCategory) _fold(w)};
 
-/// A spend or a change of the limit: its amount is no limit ("I spent $300
+/// A spend, a remainder or a change of the limit: its amount is no limit ("I spent $300
 /// of my grocery budget", "market bütçesini 500 TL artır").
 final _spendOrChange = _re(
-  r'(?<!\p{L})(?:spent|spend|spending|paid|exceeded|over|increase\p{L}*|'
+  r'(?<!\p{L})(?:spent|spend|spending|paid|exceeded|over|left|remaining|'
+  r'remain\p{L}*|used|use|kaldı|kalan|kullan\p{L}*|gitti|qued\p{L}*|'
+  r'rest\p{L}*|übrig|verbraucht|increase\p{L}*|'
   r'reduce\p{L}*|raise\p{L}*|lower\p{L}*|cut|add|by|harca\p{L}*|öde\p{L}*|'
   r'aş\p{L}*|artır\p{L}*|arttır\p{L}*|azalt\p{L}*|düşür\p{L}*|yükselt\p{L}*|'
   r'gasté|gastado|gastamos|gastaste|pagado|pagué|aument\p{L}*|reduc\p{L}*|'
