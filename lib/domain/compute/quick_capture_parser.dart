@@ -290,6 +290,9 @@ class CaptureDay {
 /// sırasını [captureDayOf] kendi tutar.
 bool? captureDayFirst({String? languageCode, String? countryCode}) {
   final country = countryCode?.toUpperCase();
+  // ja/ko/zh ay önce yazar ([_DayScan] de öyle okur); Hong Kong ve Makao gün.
+  if (const {'ja', 'ko'}.contains(languageCode)) return false;
+  if (languageCode == 'zh') return country == 'HK' || country == 'MO';
   if (languageCode != 'en') return true;
   if (country == null || country.isEmpty || country == 'CA') return null;
   return !_monthFirstPlaces.contains(country);
@@ -959,7 +962,7 @@ final _currency = RegExp(
   '(?<![$_ltr])(tl|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
   'jpy|krw|inr|brl|idr|pln|cny|$_listedCodePattern|sterlin[$_ltr]*|quid)(?![$_ltr])|'
   // L2-059: "pound" ağırlık da olabilir; yalnız sayıdan hemen sonra ve
-  // "of" gelmiyorsa para sayılır, o zaman da sorulur ([_poundOnly]).
+  // "of" gelmiyorsa para sayılır; ağırlık sözü varsa para değildir ([_poundOnly]).
   r'(?<=\d\s?)pounds?(?![a-zA-Z])(?!\s+of(?![a-zA-Z]))|'
   // Harf önekli dolarlar: yalnız bu liste tanınır, gerisi [_unsupportedCurrency].
   r'(?<![a-zA-Z])(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$|'
@@ -1008,7 +1011,8 @@ final _weightWords = RegExp(
   r'(?<![a-zA-Z])(?:lost|lose|losing|gained|gain|gaining|weigh[a-z]*|'
   r'heavier|lighter|lbs?|lift(?:ed|ing|s)?|deadlift[a-z]*|squat[a-z]*|'
   r'benched|bench\s+press(?:ed)?|carr(?:y|ied|ying)|dumbbells?|'
-  r'kettlebells?|barbells?|reps?)(?![a-zA-Z])',
+  r'kettlebells?|barbells?|reps?|press(?:ed)?|curl(?:s|ed)?|oz|ounces?|'
+  r'stone|caught|fish|baby|born)(?![a-zA-Z])',
   caseSensitive: false,
 );
 
@@ -1078,6 +1082,16 @@ String? captureExplicitCurrencyCode(String raw, {String? profileCurrency}) {
 /// ("USD" ya da "US\$" yazıldıysa ABD doları kalır).
 String? _resolveSign(String code, String? profileCurrency, String raw) {
   final profile = profileCurrency?.toUpperCase();
+  // Meksika'da "\$" pesodur, ama "dollars", "bucks", "dólares" ABD dolarıdır.
+  if (code == 'USD' &&
+      profile == 'MXN' &&
+      RegExp(
+        r'(?<![a-zA-Z])(?:dollars?|bucks|d[oó]lar\p{L}*)',
+        caseSensitive: false,
+        unicode: true,
+      ).hasMatch(raw)) {
+    return code;
+  }
   if (code == 'USD' &&
       profile != null &&
       _dollarPlaces.contains(profile) &&
@@ -1251,9 +1265,12 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
 // L2-059: para işaretli metinde "1.5k" bindir ("\$1.5k" 1500, 1,5 değil).
 // Hemen ardından harf gelirse ("5 km") çarpan değildir.
 final _kSuffix = RegExp(
-  r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s?[kK](?![\p{L}\p{N}])',
+  r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s?[kK](?![\p{L}\p{N}-])',
   unicode: true,
 );
+
+/// [_thousandSuffix] belge adayı yolu için ("fatura 3K TL" 3000).
+String captureThousandSuffix(String text) => _thousandSuffix(text);
 
 String _thousandSuffix(String text) {
   if (!_hasCurrency(text)) return text;

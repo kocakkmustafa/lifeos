@@ -216,4 +216,61 @@ void main() {
       });
     }
   });
+
+  group('L2-059 reviews: dollars on a peso profile, K, weights, bills', () {
+    test('MXN: a bare \$ is a peso, the word "dollars" stays USD', () {
+      expect(
+        captureExplicitCurrencyCode(r'tacos $120', profileCurrency: 'MXN'),
+        'MXN',
+      );
+      for (final raw in [
+        'paid 50 dollars for lunch',
+        'lunch 20 bucks',
+      ]) {
+        expect(
+          captureExplicitCurrencyCode(raw, profileCurrency: 'MXN'),
+          'USD',
+          reason: raw,
+        );
+      }
+      expect(
+        captureExplicitCurrencyCode(
+          'paid 50 dollars for lunch',
+          profileCurrency: 'CAD',
+        ),
+        'CAD',
+      );
+    });
+
+    test('"K-cups" and "K-pop" are no thousands', () {
+      expect(_one(r'$12 K-cups', languageCode: 'en').amount, 12);
+      expect(_one('£20 K-pop album', languageCode: 'en').amount, 20);
+      expect(_one(r'laptop $1.5k', languageCode: 'en').amount, 1500);
+    });
+
+    for (final raw in [
+      'leg press 100 pounds',
+      'caught a 5 pound fish',
+      'baby was 7 pounds 8 ounces',
+      'curls with 30 pounds',
+    ]) {
+      test('weight, no money: $raw', () {
+        final e = _one(raw, languageCode: 'en');
+        expect(e.type, isNot(CaptureType.expense), reason: '$e');
+        expect(e.type, isNot(CaptureType.income), reason: '$e');
+      });
+    }
+
+    test('a bill or receipt reads K thousands', () {
+      final now = DateTime(2026, 12, 14, 12);
+      expect(
+        parseCaptureCandidates('elektrik faturası 3K TL', now: now).single.amount,
+        3000,
+      );
+      expect(
+        parseCaptureCandidates('dekont 1.5k TL', now: now).single.amount,
+        1500,
+      );
+    });
+  });
 }

@@ -279,8 +279,12 @@ _DateScan _scanDates(
     final first = dayFirst ?? a > 12;
     final day = first ? a : b;
     final mon = first ? b : a;
-    // Her iki sıra da geçerli ve farklıysa gün/ay belirsizdir.
-    if (a != b && a <= 12 && b <= 12) scan.ambiguous = true;
+    // Her iki sıra da geçerli ve farklıysa gün/ay belirsizdir; yer de
+    // bilinmiyorsa (L2-059) gün uydurulmaz, sorulur.
+    if (a != b && a <= 12 && b <= 12) {
+      scan.ambiguous = true;
+      if (dayFirst == null) return null;
+    }
     return hasYear
         ? captureDate(int.parse(m[3]!), mon, day)
         : withYear(null, mon, day);
@@ -515,9 +519,9 @@ CaptureCandidate _documentCandidate(
   double? amount;
   String? unit;
   if (kind == CandidateKind.bill || kind == CandidateKind.receipt) {
-    final rest = scan.rest
-        .replaceAll(captureTimePattern, ' ')
-        .replaceAll(_notMoney, ' ');
+    final rest = captureThousandSuffix(
+      scan.rest.replaceAll(captureTimePattern, ' ').replaceAll(_notMoney, ' '),
+    );
     final toks = _moneyTok.allMatches(rest).map((m) => m.group(0)!).toList();
     if (toks.length == 1 &&
         captureAmountSeparatorAmbiguous(raw, amountToken: rest)) {

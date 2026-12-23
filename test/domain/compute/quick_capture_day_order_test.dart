@@ -47,10 +47,24 @@ void main() {
     test('İngilizce dışındaki 13 dil ülkesiz de gün önce', () {
       for (final lang in [
         'tr', 'de', 'es', 'fr', 'it', 'pt', 'pl', 'ar', 'hi', 'id', //
-        'ja', 'ko', 'zh',
       ]) {
         expect(captureDayFirst(languageCode: lang), isTrue, reason: lang);
       }
+    });
+
+    test('ja, ko, zh ay önce; Hong Kong ve Makao gün önce', () {
+      for (final (lang, country) in [
+        ('ja', 'JP'), ('ja', null), ('ko', 'KR'), ('zh', 'CN'), ('zh', 'TW'), //
+        ('zh', null),
+      ]) {
+        expect(
+          captureDayFirst(languageCode: lang, countryCode: country),
+          isFalse,
+          reason: '$lang-$country',
+        );
+      }
+      expect(captureDayFirst(languageCode: 'zh', countryCode: 'HK'), isTrue);
+      expect(captureDayFirst(languageCode: 'zh', countryCode: 'MO'), isTrue);
     });
   });
 
@@ -97,6 +111,25 @@ void main() {
         dayFirst: null,
       );
       expect(c.single.needsReview, isTrue);
+      // Yer bilinmiyorsa gün uydurulmaz: tarih boş kalır, sorulur.
+      expect(c.single.date, isNull);
+      expect(
+        parseCaptureCandidates(
+          'appointment 05/06/2027',
+          now: _now,
+          dayFirst: true,
+        ).single.date,
+        DateTime(2027, 6, 5),
+      );
+    });
+
+    test('ja arayüzünde belge yolu da ay önce okur', () {
+      final c = parseCaptureCandidates(
+        'appointment 03/04/2027',
+        now: _now,
+        dayFirst: captureDayFirst(languageCode: 'ja', countryCode: 'JP'),
+      );
+      expect(c.single.date, DateTime(2027, 3, 4));
     });
 
     test('tek okuması olan tarih doğru güne düşer', () {
