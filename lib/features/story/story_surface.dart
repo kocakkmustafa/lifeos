@@ -3,6 +3,7 @@
 /// pages for it.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -27,6 +28,15 @@ abstract final class StorySurface {
   /// Set by the strip (L2-054) at start; read only while the story slice is
   /// on (one call in each surface, right after routeMessage).
   static StoryRoutedHook? onRouted;
+
+  /// Tests only: a hook read although the slice is off, so the surface
+  /// branches after the strip are proved. Nothing in lib sets it.
+  @visibleForTesting
+  static StoryRoutedHook? debugRouted;
+
+  /// The hook a surface calls right after routeMessage.
+  static StoryRoutedHook? routedHook({required bool sliceOn}) =>
+      debugRouted ?? (sliceOn ? onRouted : null);
 
   /// Null = no bubbles. Set once at start by L2-066, read only while the
   /// story slice is on.
