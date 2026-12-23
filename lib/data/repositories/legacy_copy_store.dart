@@ -201,7 +201,8 @@ class LegacyCopier {
 
   /// Inserts the hold, or replaces the payload of the existing hold when the
   /// old value changed. An unclaimed value whose hold was claimed since (it
-  /// has another owner now) adds no second hold.
+  /// has another owner now) adds no second hold: the claimed hold takes the
+  /// changed value.
   Future<void> _put(LegacyHoldDraft h) async {
     if (h.ownerRef.isEmpty) {
       final any = await db
@@ -212,6 +213,11 @@ class LegacyCopier {
           .get();
       if (any.any((r) => r.read<String>('owner_ref').isNotEmpty) &&
           !any.any((r) => r.read<String>('owner_ref').isEmpty)) {
+        await db.customStatement(
+          'UPDATE legacy_holds SET payload = ?, reason = ?, held_at = ? '
+          "WHERE source_ref = ? AND owner_ref <> '' AND payload IS NOT ?",
+          [h.payload, h.reason, _nowMs(), h.sourceRef, h.payload],
+        );
         return;
       }
     }
@@ -285,7 +291,7 @@ class LegacyCopier {
       final matched = <(String, String)>[];
       final matchedValues = <(String, Object?)>[];
       final oldValues = <(String, Object?)>[];
-      var missing = 0, changed = 0;
+      var missing = 0, changed = 0, twice = 0;
       final used = <String>{};
       for (final MapEntry(key: ref, value: (payload, value)) in mine.entries) {
         oldValues.add((ref, value));
@@ -293,8 +299,11 @@ class LegacyCopier {
         if (held != null) {
           used.add(ref);
         } else if (owner.isEmpty) {
-          // Claimed since: the hold has its new owner now.
-          held = byRef[ref]?.first.$2;
+          // Claimed since: the hold has its new owner now. Held under two
+          // owners is a difference of its own.
+          final claimed = byRef[ref] ?? const <(String, String)>[];
+          if (claimed.length > 1) twice++;
+          held = claimed.firstOrNull?.$2;
         }
         if (held == null) {
           missing++;
@@ -305,8 +314,10 @@ class LegacyCopier {
         matchedValues.add((ref, back));
         if (held != payload || !legacyDeepEquals(back, value)) changed++;
       }
+      // A hold claimed from the unclaimed values is counted there.
+      final claimedHere = owner.isEmpty ? const {} : (old[''] ?? const {});
       final extra = (byOwner[owner]?.keys ?? const <String>[])
-          .where((r) => !used.contains(r))
+          .where((r) => !used.contains(r) && !claimedHere.containsKey(r))
           .length;
       final digestOld = LegacyCopyPlan.digest([
         for (final e in mine.entries) (e.key, e.value.$1),
@@ -315,6 +326,8 @@ class LegacyCopier {
       String? difference;
       if (missing > 0) {
         difference = '$missing old values without a hold';
+      } else if (twice > 0) {
+        difference = '$twice old values held under two owners';
       } else if (changed > 0 || digestOld != digestHeld) {
         difference = '$changed holds differ from their old value';
       } else if ((refused[owner] ?? 0) > 0) {

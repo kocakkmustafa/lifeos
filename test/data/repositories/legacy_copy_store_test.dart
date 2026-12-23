@@ -328,6 +328,16 @@ void main() {
         hasLength(1),
       );
       expect(again.sources.first.differences[''], isNull);
+      expect(again.equal, isTrue, reason: '${again.sources.first.differences}');
+      // A changed old value reaches the claimed hold; nothing is extra.
+      await daily.put('bare1', {'changed': true});
+      final third = await LegacyCopier(db).run(sources());
+      expect(third.equal, isTrue, reason: '${third.sources.first.differences}');
+      final claimed = (await holds()).where(
+        (x) => '${x['source_ref']}'.endsWith('s:bare1'),
+      );
+      expect(claimed.single['owner_ref'], 'acct:acct-b');
+      expect(legacyDecode('${claimed.single['payload']}'), {'changed': true});
     },
   );
 
