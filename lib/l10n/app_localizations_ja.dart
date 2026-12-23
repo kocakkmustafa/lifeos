@@ -15938,4 +15938,38 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get rk1Newer =>
       'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
+
+  @override
+  String get aiSourceFieldAmount => '金額';
+
+  @override
+  String get aiSourceFieldCurrency => '通貨';
+
+  @override
+  String get aiSourceFieldUnit => '単位';
+
+  @override
+  String get aiSourceFieldType => '種類';
+
+  @override
+  String get aiSourceFieldPerson => '人';
+
+  @override
+  String get aiSourceFieldDay => '日付';
+
+  @override
+  String get aiSourceFieldTime => '時刻';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field：あなたの文章にありません';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '$fieldを確認：$value';
+  }
+
+  @override
+  String get aiSourceRefused => '保存しません：この部分はアシスタントへの指示です';
 }

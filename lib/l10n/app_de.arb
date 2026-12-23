@@ -6862,5 +6862,15 @@
   "rk1Seen": "Wenn jemand anderes den Code gesehen haben könnte, erstellen Sie sofort einen neuen und ändern Sie das Passwort Ihres Kontos. Der alte Code kann noch mindestens eine Woche funktionieren, aber nur zusammen mit dem Zugang zu Ihrem Konto. Hat jemand Ihre Daten bereits kopiert, lässt sich diese Kopie nicht zurückholen.",
   "rk1Confirm": "Geben Sie den Code noch einmal ein, damit wir prüfen können, ob Sie ihn richtig notiert haben. Erst danach beginnt die Synchronisierung.",
   "rk1Invalid": "Das sieht nicht wie ein Wiederherstellungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.",
-  "rk1Newer": "Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut."
+  "rk1Newer": "Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.",
+  "aiSourceFieldAmount": "Betrag",
+  "aiSourceFieldCurrency": "Währung",
+  "aiSourceFieldUnit": "Einheit",
+  "aiSourceFieldType": "Art",
+  "aiSourceFieldPerson": "Person",
+  "aiSourceFieldDay": "Tag",
+  "aiSourceFieldTime": "Uhrzeit",
+  "aiSourceNotInText": "{field}: steht nicht in deinem Text",
+  "aiSourceConfirm": "{field} bestätigen: {value}",
+  "aiSourceRefused": "Wird nicht gespeichert: Dieser Teil gibt dem Assistenten Anweisungen"
 }

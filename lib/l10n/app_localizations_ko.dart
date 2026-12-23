@@ -15995,4 +15995,38 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get rk1Newer =>
       '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
+
+  @override
+  String get aiSourceFieldAmount => '금액';
+
+  @override
+  String get aiSourceFieldCurrency => '통화';
+
+  @override
+  String get aiSourceFieldUnit => '단위';
+
+  @override
+  String get aiSourceFieldType => '종류';
+
+  @override
+  String get aiSourceFieldPerson => '사람';
+
+  @override
+  String get aiSourceFieldDay => '날짜';
+
+  @override
+  String get aiSourceFieldTime => '시간';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: 입력한 글에 없어요';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '$field 확인: $value';
+  }
+
+  @override
+  String get aiSourceRefused => '저장하지 않아요: 이 부분은 어시스턴트에게 내리는 지시예요';
 }

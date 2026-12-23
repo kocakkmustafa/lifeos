@@ -16449,4 +16449,39 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get rk1Newer =>
       'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
+
+  @override
+  String get aiSourceFieldAmount => 'राशि';
+
+  @override
+  String get aiSourceFieldCurrency => 'मुद्रा';
+
+  @override
+  String get aiSourceFieldUnit => 'इकाई';
+
+  @override
+  String get aiSourceFieldType => 'प्रकार';
+
+  @override
+  String get aiSourceFieldPerson => 'व्यक्ति';
+
+  @override
+  String get aiSourceFieldDay => 'दिन';
+
+  @override
+  String get aiSourceFieldTime => 'समय';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: आपके लिखे में नहीं है';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return '$field की पुष्टि करें: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'सहेजा नहीं जाएगा: यह हिस्सा सहायक को निर्देश देता है';
 }

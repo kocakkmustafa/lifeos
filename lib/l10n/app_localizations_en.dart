@@ -16399,4 +16399,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rk1Newer =>
       'This code was made by a newer version of LifeOS. Update the app on this phone and try again.';
+
+  @override
+  String get aiSourceFieldAmount => 'Amount';
+
+  @override
+  String get aiSourceFieldCurrency => 'Currency';
+
+  @override
+  String get aiSourceFieldUnit => 'Unit';
+
+  @override
+  String get aiSourceFieldType => 'Type';
+
+  @override
+  String get aiSourceFieldPerson => 'Person';
+
+  @override
+  String get aiSourceFieldDay => 'Day';
+
+  @override
+  String get aiSourceFieldTime => 'Time';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: not in your words';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Confirm $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Not saved: this part gives the assistant orders';
 }

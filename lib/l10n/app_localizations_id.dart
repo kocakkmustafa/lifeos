@@ -16470,4 +16470,39 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
+
+  @override
+  String get aiSourceFieldAmount => 'Jumlah';
+
+  @override
+  String get aiSourceFieldCurrency => 'Mata uang';
+
+  @override
+  String get aiSourceFieldUnit => 'Satuan';
+
+  @override
+  String get aiSourceFieldType => 'Jenis';
+
+  @override
+  String get aiSourceFieldPerson => 'Orang';
+
+  @override
+  String get aiSourceFieldDay => 'Hari';
+
+  @override
+  String get aiSourceFieldTime => 'Waktu';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: tidak ada di tulisanmu';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Konfirmasi $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Tidak disimpan: bagian ini memberi perintah kepada asisten';
 }

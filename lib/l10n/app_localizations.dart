@@ -28796,6 +28796,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
   String get rk1Newer;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get aiSourceFieldAmount;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get aiSourceFieldCurrency;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get aiSourceFieldUnit;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get aiSourceFieldType;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get aiSourceFieldPerson;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get aiSourceFieldDay;
+
+  /// L2-061: name of a field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get aiSourceFieldTime;
+
+  /// L2-061: a field of a model row has no source in the person's text.
+  ///
+  /// In en, this message translates to:
+  /// **'{field}: not in your words'**
+  String aiSourceNotInText(String field);
+
+  /// L2-061: button that confirms one field of a model row.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {field}: {value}'**
+  String aiSourceConfirm(String field, String value);
+
+  /// L2-061: a model row came from an order to the assistant inside the text.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: this part gives the assistant orders'**
+  String get aiSourceRefused;
 }
 
 class _AppLocalizationsDelegate
