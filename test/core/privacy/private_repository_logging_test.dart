@@ -199,9 +199,10 @@ void main() {
       ]) {
         // LIFE-246: sağlık günlüğü kayıtları `<scope>::<id>` anahtarlıdır;
         // kapsamsız anahtar artık okunmaz, bozuk kayıt geçerli kapsamda tohumlanır.
-        final seedKey = name == DailyEntryRepository.boxName
-            ? 'guest::seeded-private-key'
-            : 'seeded-private-key';
+        // L2-018: finance rows carry their owner themselves, without a prefix.
+        final seedKey = name.startsWith('finance_')
+            ? 'seeded-private-key'
+            : 'guest::seeded-private-key';
         await Hive.box<Map>(name).put(seedKey, {
           'id': 'seeded-private-id',
           'date': 'seeded-invalid-date',
@@ -219,7 +220,7 @@ void main() {
       expect(center.listEntriesByDate(date), isEmpty);
       expect(await habits.getHabits(), isEmpty);
       await Hive.box<Map>(HabitRepository.logsBoxName).put(
-        'seeded-private-habit_2031-02-03',
+        'guest::seeded-private-habit_2031-02-03',
         {'habitId': 'seeded-private-habit', 'date': 'seeded-invalid-date'},
       );
       expect(habits.getLogsForHabit('seeded-private-habit'), isEmpty);

@@ -24,6 +24,7 @@ import 'package:lifeos/core/storage/conflict_audit_log.dart';
 import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
@@ -3074,7 +3075,7 @@ class HiveService {
 
   static List<Map<String, dynamic>> readRecentEducationEntries(int days) {
     try {
-      final box = Hive.box<Map>(_educationDailyProgressBoxName);
+      final box = OwnedRecordStores.educationProgress.view(_scope());
       final cutoff = DateTime.now().subtract(Duration(days: days));
       final cutoffStr = cutoff.toIso8601String().split('T')[0];
       return box.values

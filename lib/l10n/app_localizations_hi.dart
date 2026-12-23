@@ -6349,16 +6349,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorNoticeTitle => 'आपका मेंटर';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence आपके $days दिनों के रिकॉर्ड पर आधारित।';
-  }
+  String get mentorNoticeBody =>
+      'आपके रिकॉर्ड से एक अवलोकन मिला है। ऐप खोलें और “अंतर्दृष्टि” में देखें।';
 
   @override
   String get settingsMentorNoticeTitle => 'मेंटर सूचना';
 
   @override
   String get settingsMentorNoticeSub =>
-      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
+      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपने “रोज़” चुना है और आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -7441,6 +7440,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी दिनचर्याओं के लिए रोज़ के रिमाइंडर';
 
   @override
+  String get routineReminderTitle => 'दिनचर्या का समय';
+
+  @override
   String get routineReminderBodyCalm =>
       'एक हल्की याद: आपकी दिनचर्या इंतज़ार कर रही है — जब भी आप तैयार हों।';
 
@@ -8343,6 +8345,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपका सत्र समाप्त हो गया है। फिर साइन इन करें।';
 
   @override
+  String get authErrorSessionEnded =>
+      'आपको साइन आउट कर दिया गया है। आपके रिकॉर्ड अब भी इस फ़ोन पर हैं। उन्हें देखने के लिए उसी खाते में साइन इन करें।';
+
+  @override
   String get authErrorSessionChanged =>
       'आपका सत्र बदल गया है। जारी रखने के लिए नया रीसेट लिंक खोलें।';
 
@@ -8635,10 +8641,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · मार्गदर्शक';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '“शाम को शांत होने का समय आने वाला है। दिन पूरा करने के लिए तैयार हैं?”';
 
   @override
   String get onb2NotifFootnote =>
@@ -14195,6 +14197,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'इनमें से एक फ़ाइल में ऐसी प्रविष्टियाँ हो सकती हैं जो ऐप में नहीं हैं। उसे हटाने पर वे प्रविष्टियाँ हमेशा के लिए चली जाएँगी।';
 
   @override
   String get xferLegacyReview => 'देखें';

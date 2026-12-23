@@ -58,6 +58,8 @@ const consent = (user: string, granted: boolean) =>
 
 // ── the function, as the platform starts it ─────────────────────────────────
 const logged: string[] = [];
+/** The report of refused calls (L2-148) goes on after the answer. */
+let counting: Promise<unknown> | null = null;
 let serve: (req: Request) => Response | Promise<Response>;
 
 async function start() {
@@ -68,16 +70,19 @@ async function start() {
   }
   globalThis.fetch = async (url, init) => {
     const { pathname, origin } = new URL(String(url));
-    const name = /^\/rest\/v1\/rpc\/(mcp_[a-z]+)$/.exec(pathname)?.[1];
+    const name = /^\/rest\/v1\/rpc\/(mcp_[a-z]+|ops_call_refused)$/
+      .exec(pathname)?.[1];
     assert(name && origin === "https://synthetic.invalid", `call to ${url}`);
     const body = Object.entries(JSON.parse(String(init?.body)));
-    const answer = await psql(
+    const asked = psql(
       `set role service_role; select public.${name}(${
         body.map(([k, v]) => `${k} => ${quote(v)}`).join()
       })`,
     );
+    if (name === "ops_call_refused") counting = asked;
+    const answer = await asked;
     // As PostgREST: a function without a result is a 204, a null is a body.
-    return name === "mcp_log"
+    return name === "mcp_log" || name === "ops_call_refused"
       ? new Response(null, { status: 204 })
       : new Response(answer || "null");
   };
@@ -103,6 +108,11 @@ type Answer = {
 async function answer(req: Request): Promise<Answer> {
   const res = await serve(req);
   const text = await res.text();
+  if (counting) {
+    await counting;
+    counting = null;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
   let body = null;
   try {
     body = JSON.parse(text);
@@ -768,6 +778,11 @@ Deno.test({
             "get_daily_metrics|life|ok\n(unknown)||error",
         rows,
       );
+      // The callers refused above were counted, by number only.
+      const counted = await psql(
+        "select sum(calls) from ops_private.refused_calls where subject = 'mcp'",
+      );
+      assert(Number(counted) >= 10, `counted: ${counted}`);
       assert(logged.length === 0, `console: ${logged.join("\n")}`);
       assert(
         (await as(ANA, `count(*) from public.mcp_access_log('${c.id}')`))

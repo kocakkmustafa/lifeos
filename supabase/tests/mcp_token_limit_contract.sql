@@ -1,5 +1,5 @@
 -- L2-006: what one account can store through external access is bounded
--- (20261223200000_mcp_token_limit_and_purge.sql). Local, disposable database
+-- (20261223200000_mcp_token_limit.sql). Local, disposable database
 -- only; everything is rolled back.
 \set ON_ERROR_STOP on
 begin;
@@ -32,13 +32,6 @@ exception when raise_exception then
   reset role;
   return sqlerrm;
 end $$;
--- now() stands still in a transaction, so a token is aged by moving its times.
-create function pg_temp.age(p_token text, p_created interval, p_ended interval) returns void language sql as $$
-  update mcp_private.tokens set created_at = now() - p_created, expires_at = now() - p_ended,
-         revoked_at = coalesce(revoked_at, now() - p_ended)
-   where token_id = p_token;
-$$;
-
 do $$
 declare u uuid;
 begin
@@ -81,66 +74,10 @@ begin
   assert r = 'ok', '(b) a day later: ' || r;
 end $$;
 
--- (c) The purge: the copy of an ended token goes at once, token rows and their
---     log 90 days after the end, a token in use keeps everything.
-do $$
-declare n bigint;
-begin
-  delete from mcp_private.tokens where user_id = '31111111-1111-1111-1111-111111111111';
-  for i in 1..4 loop
-    assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', i) = 'ok', '(c) approval';
-    insert into mcp_private.access_log(token_id, tool, outcome) values (pg_temp.token(i), 't', 'ok');
-  end loop;
-  perform pg_temp.age(pg_temp.token(2), interval '100 days', interval '89 days');
-  perform pg_temp.age(pg_temp.token(3), interval '120 days', interval '91 days');
-  -- expired only 80 days ago, but revoked 91 days ago: the revocation counts
-  perform pg_temp.age(pg_temp.token(4), interval '120 days', interval '80 days');
-  update mcp_private.tokens set revoked_at = now() - interval '91 days' where token_id = pg_temp.token(4);
-  -- each logged call happened while its token was still in use
-  update mcp_private.access_log l set at = least(t.revoked_at, t.expires_at) - interval '1 minute'
-    from mcp_private.tokens t
-   where l.token_id = t.token_id and t.token_id in (pg_temp.token(2), pg_temp.token(3), pg_temp.token(4));
-  -- never revoked, ended 91 days ago, but its log shows a call of last week
-  assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', 5) = 'ok', '(c) approval 5';
-  update mcp_private.tokens set created_at = now() - interval '91 days 5 minutes',
-         expires_at = now() - interval '91 days' where token_id = pg_temp.token(5);
-  insert into mcp_private.access_log(token_id, tool, outcome, at)
-    values (pg_temp.token(5), 't', 'denied', now() - interval '7 days');
-  -- never revoked, ended 92 days ago, nothing logged since
-  assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', 6) = 'ok', '(c) approval 6';
-  update mcp_private.tokens set created_at = now() - interval '92 days 5 minutes',
-         expires_at = now() - interval '92 days' where token_id = pg_temp.token(6);
-
-  -- never revoked, ran out two minutes ago, no approval after it: the purge alone
-  -- removes its copy, the row stays
-  assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', 7) = 'ok', '(c) approval 7';
-  update mcp_private.tokens set created_at = now() - interval '7 minutes',
-         expires_at = now() - interval '2 minutes' where token_id = pg_temp.token(7);
-  -- never revoked: a code that ran out 30 seconds ago keeps its copy a little (after the last
-  -- approval, which removes copies of ended codes itself)
-  update mcp_private.tokens set created_at = now() - interval '330 seconds',
-         expires_at = now() - interval '30 seconds' where token_id = pg_temp.token(1);
-  n := mcp_private.purge_ended_tokens();
-  assert n = 3, '(c) removed ' || n;
-  assert (select array_agg(token_id order by token_id) from mcp_private.tokens
-           where user_id = '31111111-1111-1111-1111-111111111111')
-    = array[pg_temp.token(1), pg_temp.token(2), pg_temp.token(5), pg_temp.token(7)], '(c) wrong tokens left';
-  assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(7)), '(c) copy of 7 kept';
-  assert (select revoked_at from mcp_private.tokens where token_id = pg_temp.token(7)) is null, '(c) 7 was revoked';
-  assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(5)), '(c) copy of 5 kept';
-  assert (select count(*) from mcp_private.access_log l join mcp_private.tokens t using (token_id)
-           where t.user_id = '31111111-1111-1111-1111-111111111111') = 3, '(c) access log';
-  assert exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(1)), '(c) copy in use removed';
-  assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(2)), '(c) ended copy kept';
-  assert exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(100001)), '(c) foreign copy removed';
-end $$;
-
--- (d) No client may call either function, and the trigger stands.
+-- (c) No client may call the trigger function, and the trigger stands. What
+--     ended is removed by the retention job (server_record_retention_contract.sql).
 do $$
 begin
-  assert not has_function_privilege('anon', 'mcp_private.purge_ended_tokens()', 'execute');
-  assert not has_function_privilege('authenticated', 'mcp_private.purge_ended_tokens()', 'execute');
-  assert not has_function_privilege('service_role', 'mcp_private.purge_ended_tokens()', 'execute');
   assert not has_function_privilege('authenticated', 'mcp_private.limit_new_tokens()', 'execute');
   assert exists (select 1 from pg_trigger where tgname = 'trg_mcp_tokens_limit_new'
                   and tgrelid = 'mcp_private.tokens'::regclass and tgenabled = 'O'), '(d) trigger';

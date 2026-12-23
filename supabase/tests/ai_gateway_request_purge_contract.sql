@@ -1,13 +1,14 @@
 -- LIFE-097: public.ai_gateway_purge_expired_requests(interval, integer) contract.
 -- Synthetic data, disposable LOCAL database; everything is ROLLED BACK.
--- Needs 20261216200000. tool/ci_local_extra.sh finds supabase/tests/*.sql itself.
+-- Needs 20261216200000 and 20261223170000 (L2-140: every settled row goes). tool/ci_local_extra.sh finds supabase/tests/*.sql itself.
 --
 -- Measured:
 --   (a) catalog: invoker, search_path pinned to '', retention has NO default,
 --       only service_role may execute (public/anon/authenticated may not).
 --   (b) anon and authenticated calls fail with 42501 (app users cannot purge).
---   (c) only old 'succeeded' rows without a receipt or review row are deleted;
---       new rows, pending, uncertain (open, reconciled, quarantined) stay.
+--   (c) old rows that are no longer open go, with their receipt and review
+--       rows (succeeded, and uncertain once reconciled or quarantined);
+--       new rows, pending and open uncertain rows stay.
 --   (d) the batch limit holds and the oldest rows go first.
 --   (e) bad arguments fail with 22023 (null, under the 8-day floor, batch bounds).
 --   (f) the money totals are not touched.
@@ -55,7 +56,7 @@ begin
 end $$;
 reset role;
 
--- Synthetic data. a1/a2 are the only purge targets in (c).
+-- Synthetic data. a1, a2, a6, a7, a8 and a9 are the purge targets in (c).
 delete from ai_gateway_private.requests;
 insert into auth.users(id) values ('09700000-0000-4000-8000-000000000001');
 insert into ai_gateway_private.requests(user_id, request_id, session_id, digest, policy_version,
@@ -81,19 +82,19 @@ insert into ai_gateway_private.requests(user_id, request_id, session_id, digest,
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a5','09700000-0000-4000-8000-0000000000b1',
     repeat('5',64), gen_random_uuid(), 'ask', '{}'::jsonb, gen_random_uuid(), 1000, 'uncertain', 1000,
     now() - interval '40 days', now() - interval '40 days', null, null),
-  -- a6 uncertain, quarantined (with review row), 40 days old: kept.
+  -- a6 uncertain, quarantined (with review row), 40 days old: deleted with its review row.
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a6','09700000-0000-4000-8000-0000000000b1',
     repeat('6',64), gen_random_uuid(), 'ask', '{}'::jsonb, '09700000-0000-4000-8000-0000000000c6', 1000, 'uncertain', 1000,
     now() - interval '40 days', now() - interval '40 days', null, now() - interval '39 days'),
-  -- a7 uncertain, reconciled (with receipt row), 40 days old: kept.
+  -- a7 uncertain, reconciled (with receipt row), 40 days old: deleted with its receipt row.
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a7','09700000-0000-4000-8000-0000000000b1',
     repeat('7',64), gen_random_uuid(), 'ask', '{}'::jsonb, '09700000-0000-4000-8000-0000000000c7', 1000, 'uncertain', 1000,
     now() - interval '40 days', now() - interval '40 days', now() - interval '39 days', null),
-  -- a8 succeeded, 40 days old, but has a receipt row: kept (no audit cascade).
+  -- a8 succeeded, 40 days old, with a receipt row: deleted with it.
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a8','09700000-0000-4000-8000-0000000000b1',
     repeat('8',64), gen_random_uuid(), 'ask', '{}'::jsonb, '09700000-0000-4000-8000-0000000000c8', 1000, 'succeeded', 500,
     now() - interval '40 days', now() - interval '40 days', null, null),
-  -- a9 succeeded, 40 days old, but has a review row: kept (no audit cascade).
+  -- a9 succeeded, 40 days old, with a review row: deleted with it.
   ('09700000-0000-4000-8000-000000000001','09700000-0000-4000-8000-0000000000a9','09700000-0000-4000-8000-0000000000b1',
     repeat('9',64), gen_random_uuid(), 'ask', '{}'::jsonb, '09700000-0000-4000-8000-0000000000c9', 1000, 'succeeded', 500,
     now() - interval '40 days', now() - interval '40 days', null, null);
@@ -117,24 +118,24 @@ insert into ai_gateway_private.terminal_receipts(user_id, request_id, lease, pro
 create temp table _purge_totals_before on commit drop as
   select held_nano_usd, spent_nano_usd from ai_gateway_private.totals where singleton;
 
--- (c) Only a1 and a2 go.
+-- (c) a1, a2, a6, a7, a8 and a9 go; a3, a4, a5 and a10 stay.
 set local role service_role;
 do $$
 declare n int;
 begin
   n := public.ai_gateway_purge_expired_requests(interval '30 days', 1000);
-  assert n = 2, '(c) expected 2 deleted rows, got ' || n;
+  assert n = 6, '(c) expected 6 deleted rows, got ' || n;
   assert not exists (select 1 from ai_gateway_private.requests where request_id in
-    ('09700000-0000-4000-8000-0000000000a1','09700000-0000-4000-8000-0000000000a2')),
-    '(c) old succeeded rows were not deleted';
+    ('09700000-0000-4000-8000-0000000000a1','09700000-0000-4000-8000-0000000000a2',
+     '09700000-0000-4000-8000-0000000000a6','09700000-0000-4000-8000-0000000000a7',
+     '09700000-0000-4000-8000-0000000000a8','09700000-0000-4000-8000-0000000000a9')),
+    '(c) an old settled row was not deleted';
   assert (select count(*) from ai_gateway_private.requests where request_id in
     ('09700000-0000-4000-8000-0000000000a3','09700000-0000-4000-8000-0000000000a4',
-     '09700000-0000-4000-8000-0000000000a5','09700000-0000-4000-8000-0000000000a6',
-     '09700000-0000-4000-8000-0000000000a7','09700000-0000-4000-8000-0000000000a8',
-     '09700000-0000-4000-8000-0000000000a9','09700000-0000-4000-8000-000000000a10')) = 8,
-    '(c) a new, pending, uncertain or audited row was deleted';
-  assert (select count(*) from ai_gateway_private.manual_reviews) = 2, '(c) a review row was deleted';
-  assert (select count(*) from ai_gateway_private.terminal_receipts) = 2, '(c) a receipt row was deleted';
+     '09700000-0000-4000-8000-0000000000a5','09700000-0000-4000-8000-000000000a10')) = 4,
+    '(c) a new, pending or open uncertain row was deleted';
+  assert (select count(*) from ai_gateway_private.manual_reviews) = 0, '(c) a review row of a deleted request stayed';
+  assert (select count(*) from ai_gateway_private.terminal_receipts) = 0, '(c) a receipt row of a deleted request stayed';
   -- A second run finds nothing more.
   n := public.ai_gateway_purge_expired_requests(interval '30 days');
   assert n = 0, '(c) second run deleted ' || n;

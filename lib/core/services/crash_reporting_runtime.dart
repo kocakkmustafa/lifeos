@@ -18,6 +18,9 @@ typedef SentryInit =
 /// closed again when the user turns the switch off. With consent off nothing
 /// is installed, so no native crash report can be recorded or sent. Errors
 /// before consent is read are not reported; that trade-off is deliberate.
+///
+/// L2-148: the platform handlers whose reports carry an unfiltered error text
+/// are off even with consent ON (see `configureSentryPrivacyGates`).
 final class CrashReportingRuntime {
   CrashReportingRuntime._();
 

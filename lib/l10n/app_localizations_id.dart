@@ -6357,16 +6357,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorNoticeTitle => 'Mentormu';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Berdasarkan $days hari catatanmu.';
-  }
+  String get mentorNoticeBody =>
+      'Ada pengamatan dari catatanmu. Buka aplikasi dan lihat di “Wawasan”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Pemberitahuan mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
+      'Catatan singkat saat ada pengamatan dari catatan yang kamu konfirmasi. Pengamatan dan sumbernya kamu baca di aplikasi. Tidak dikirim jika tidak ada dasarnya. Jika kamu memilih “Harian” dan punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
 
   @override
   String get settingsMentorNoticeDaily => 'Harian';
@@ -7449,6 +7448,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Pengingat harian untuk rutinitas Anda';
 
   @override
+  String get routineReminderTitle => 'Waktunya rutinitas';
+
+  @override
   String get routineReminderBodyCalm =>
       'Pengingat ringan: rutinitas Anda menunggu — kapan pun Anda siap.';
 
@@ -8352,6 +8354,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get authErrorSessionExpired => 'Sesi Anda kedaluwarsa. Masuk lagi.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.';
+
+  @override
   String get authErrorSessionChanged =>
       'Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.';
 
@@ -8644,10 +8650,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Rutinitas menjelang tidur segera tiba. Siap menutup hari?\"';
 
   @override
   String get onb2NotifFootnote =>
@@ -14213,6 +14215,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Salah satu file ini mungkin berisi entri yang tidak ada di aplikasi. Jika kamu menghapusnya, entri itu hilang selamanya.';
 
   @override
   String get xferLegacyReview => 'Tinjau';
