@@ -16609,4 +16609,20 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiSourceRefused =>
       'Non salvato: questa parte dà ordini all’assistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Sembra un programma, quindi non è stato salvato nulla. Scrivilo di nuovo quando sarà successo.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Hai detto che non è successo, quindi non è stato salvato nulla.';
+
+  @override
+  String get routeChangeAsk =>
+      'Per cambiare una voce precedente, aprila e correggila o eliminala lì. Non è stato salvato nulla di nuovo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
 }

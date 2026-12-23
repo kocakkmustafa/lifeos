@@ -16585,4 +16585,20 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get aiSourceRefused =>
       'Nie zostanie zapisane: ta część wydaje polecenia asystentowi';
+
+  @override
+  String get routePlanNotSaved =>
+      'To brzmi jak plan, więc nic nie zapisano. Napisz to ponownie, gdy się wydarzy.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Piszesz, że to się nie wydarzyło, więc nic nie zapisano.';
+
+  @override
+  String get routeChangeAsk =>
+      'Aby zmienić wcześniejszy wpis, otwórz go i popraw lub usuń. Nic nowego nie zapisano.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
 }

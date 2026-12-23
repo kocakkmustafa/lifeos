@@ -16382,4 +16382,20 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiSourceRefused =>
       'Kaydedilmez: bu kısım asistana talimat veriyor';
+
+  @override
+  String get routePlanNotSaved =>
+      'Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Olmadığını söyledin; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get routeChangeAsk =>
+      'Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
 }

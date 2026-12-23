@@ -6872,5 +6872,9 @@
   "aiSourceFieldTime": "Godzina",
   "aiSourceNotInText": "{field}: nie ma w Twoim tekście",
   "aiSourceConfirm": "Potwierdź {field}: {value}",
-  "aiSourceRefused": "Nie zostanie zapisane: ta część wydaje polecenia asystentowi"
+  "aiSourceRefused": "Nie zostanie zapisane: ta część wydaje polecenia asystentowi",
+  "routePlanNotSaved": "To brzmi jak plan, więc nic nie zapisano. Napisz to ponownie, gdy się wydarzy.",
+  "routeNegationNotSaved": "Piszesz, że to się nie wydarzyło, więc nic nie zapisano.",
+  "routeChangeAsk": "Aby zmienić wcześniejszy wpis, otwórz go i popraw lub usuń. Nic nowego nie zapisano.",
+  "routeQuestionOffline": "Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano."
 }

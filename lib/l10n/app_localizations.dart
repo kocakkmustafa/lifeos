@@ -28856,6 +28856,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not saved: this part gives the assistant orders'**
   String get aiSourceRefused;
+
+  /// Reply when the typed text is a plan, wish or condition; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'That sounds like a plan, so nothing was saved. Write it again once it has happened.'**
+  String get routePlanNotSaved;
+
+  /// Reply when the typed text says something did not happen; nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'You said it did not happen, so nothing was saved.'**
+  String get routeNegationNotSaved;
+
+  /// Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'To change an earlier entry, open it and correct or delete it there. Nothing new was saved.'**
+  String get routeChangeAsk;
+
+  /// Chat reply, AI off, when the typed text holds a question; the question part is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
+  String get routeQuestionOffline;
 }
 
 class _AppLocalizationsDelegate

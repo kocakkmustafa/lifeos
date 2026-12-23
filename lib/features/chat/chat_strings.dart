@@ -67,6 +67,12 @@ class ChatStrings {
   String get twinSkipped => l.chatTwinSkipped;
   String get failedBeforeWrite => l.chatFailedBeforeWrite;
 
+  // L2-053: yönlendiricinin kayıt olmayan sonuçları (AI kapalı).
+  String get routeQuestionOffline => l.routeQuestionOffline;
+  String get routePlanNotSaved => l.routePlanNotSaved;
+  String get routeNegationNotSaved => l.routeNegationNotSaved;
+  String get routeChangeAsk => l.routeChangeAsk;
+
   // Yerel ayrıştırıcı (LIFE-UI-08a): AI kapalıyken cihazda tanıma.
   String _kind(CandidateKind k) => switch (k) {
     CandidateKind.water => l.chatKindWater,

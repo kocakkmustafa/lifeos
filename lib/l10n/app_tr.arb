@@ -6740,5 +6740,9 @@
   "aiSourceFieldTime": "Saat",
   "aiSourceNotInText": "{field}: yazdıklarında yok",
   "aiSourceConfirm": "Onayla, {field}: {value}",
-  "aiSourceRefused": "Kaydedilmez: bu kısım asistana talimat veriyor"
+  "aiSourceRefused": "Kaydedilmez: bu kısım asistana talimat veriyor",
+  "routePlanNotSaved": "Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.",
+  "routeNegationNotSaved": "Olmadığını söyledin; hiçbir şey kaydedilmedi.",
+  "routeChangeAsk": "Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.",
+  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi."
 }

@@ -29,6 +29,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         captureExplicitCurrencyCode,
         splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -102,6 +103,7 @@ import 'package:lifeos/shared/widgets/consent_required_card.dart';
 part 'chat_page_erase.dart';
 part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
+part 'chat_page_route.dart';
 part 'chat_page_view.dart';
 
 /// LifeOS sohbeti — TAM sayfa (LIFE-UI-01). Mevcut AI hattı aynen kullanılır:
@@ -366,26 +368,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           _pssStart(text, s, l10n);
           return;
         }
-        // LIFE-UI-08a: kriz kontrolünden SONRA, cihazda kural tabanlı tanıma.
-        // Ağ/AI yok; yazma yalnız onay kartından sonra. Tanınmayan metin
-        // eskisi gibi bekleyen nota gider.
-        if (await _handleLocalEdit(text, s)) return;
-        if (!mounted) return;
-        if (await _handleLocalLife(text, s)) return;
-        if (!mounted) return;
-        if (await _handleLocalLifestyle(text, s)) return;
-        if (!mounted) return;
-        final lab = _handleLocalHealth(text, s);
-        final rest = lab?.rest;
-        if (lab == null || rest == null) {
-          await _localCapture(text, s, dayFirst);
-        } else if (rest.isNotEmpty) {
-          // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
-          if (_onlyLabDay(lab.dayText)) {
-            return; // yalnız tahlilin günü
-          }
-          await _localCapture(rest, s, dayFirst, whole: lab.dayText);
-        }
+        await _routeLocal(text, s, dayFirst);
         return;
       }
       if (!mounted) return;

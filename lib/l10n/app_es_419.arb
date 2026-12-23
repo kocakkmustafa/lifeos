@@ -6872,5 +6872,9 @@
   "aiSourceFieldTime": "Hora",
   "aiSourceNotInText": "{field}: no está en tu texto",
   "aiSourceConfirm": "Confirmar {field}: {value}",
-  "aiSourceRefused": "No se guarda: esta parte le da órdenes al asistente"
+  "aiSourceRefused": "No se guarda: esta parte le da órdenes al asistente",
+  "routePlanNotSaved": "Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.",
+  "routeNegationNotSaved": "Dijiste que no pasó, así que no se guardó nada.",
+  "routeChangeAsk": "Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.",
+  "routeQuestionOffline": "No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta."
 }

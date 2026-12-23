@@ -16434,4 +16434,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiSourceRefused =>
       'Not saved: this part gives the assistant orders';
+
+  @override
+  String get routePlanNotSaved =>
+      'That sounds like a plan, so nothing was saved. Write it again once it has happened.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'You said it did not happen, so nothing was saved.';
+
+  @override
+  String get routeChangeAsk =>
+      'To change an earlier entry, open it and correct or delete it there. Nothing new was saved.';
+
+  @override
+  String get routeQuestionOffline =>
+      'I can\'t answer questions while AI is off. Nothing was saved from the question.';
 }

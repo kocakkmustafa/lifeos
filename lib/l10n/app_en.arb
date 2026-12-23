@@ -8497,5 +8497,13 @@
   "aiSourceConfirm": "Confirm {field}: {value}",
   "@aiSourceConfirm": {"description": "L2-061: button that confirms one field of a model row.", "placeholders": {"field": {"type": "String"}, "value": {"type": "String"}}},
   "aiSourceRefused": "Not saved: this part gives the assistant orders",
-  "@aiSourceRefused": {"description": "L2-061: a model row came from an order to the assistant inside the text."}
+  "@aiSourceRefused": {"description": "L2-061: a model row came from an order to the assistant inside the text."},
+  "routePlanNotSaved": "That sounds like a plan, so nothing was saved. Write it again once it has happened.",
+  "@routePlanNotSaved": {"description": "Reply when the typed text is a plan, wish or condition; nothing is saved."},
+  "routeNegationNotSaved": "You said it did not happen, so nothing was saved.",
+  "@routeNegationNotSaved": {"description": "Reply when the typed text says something did not happen; nothing is saved."},
+  "routeChangeAsk": "To change an earlier entry, open it and correct or delete it there. Nothing new was saved.",
+  "@routeChangeAsk": {"description": "Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved."},
+  "routeQuestionOffline": "I can't answer questions while AI is off. Nothing was saved from the question.",
+  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."}
 }

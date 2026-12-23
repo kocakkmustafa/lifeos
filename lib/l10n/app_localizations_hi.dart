@@ -16484,4 +16484,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiSourceRefused =>
       'सहेजा नहीं जाएगा: यह हिस्सा सहायक को निर्देश देता है';
+
+  @override
+  String get routePlanNotSaved =>
+      'यह एक योजना लगती है, इसलिए कुछ भी सहेजा नहीं गया। जब यह हो जाए तब दोबारा लिखें।';
+
+  @override
+  String get routeNegationNotSaved =>
+      'आपने कहा कि ऐसा नहीं हुआ, इसलिए कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get routeChangeAsk =>
+      'पिछली प्रविष्टि बदलने के लिए उसे खोलें और वहीं सुधारें या हटाएँ। कुछ नया सहेजा नहीं गया।';
+
+  @override
+  String get routeQuestionOffline =>
+      'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
 }

@@ -1,0 +1,87 @@
+part of 'chat_page.dart';
+
+// L2-053 — AI kapalıyken sohbetin yönlendirme adımı: mesaj önce TEK yerde,
+// `routeMessage` ile parçalara ayrılır; yalnız kayıt parçası yerel
+// tanıyıcılara gider.
+extension _ChatRoute on _ChatPageState {
+  /// AI kapalı, kriz ve PSS kontrolünden SONRA çağrılır.
+  Future<void> _routeLocal(String text, ChatStrings s, bool dayFirst) async {
+    // Bekleyen düzelt seçimi ya da açık düzelt kartı varken yanıt önce
+    // ona gider (seçim, vazgeç).
+    if ((_pendingEdit != null || _hasOpenEditCard()) &&
+        await _handleLocalEdit(text, s)) {
+      return;
+    }
+    if (!mounted) return;
+    // L2-053: her parça TEK yerde, yönlendiricide, kendi dilinin
+    // kurallarıyla soru, plan, kayıt, değişiklik ya da olumsuz diye
+    // ayrılır. Yalnız kayıt parçası kayda doğru gider; soru, plan ve
+    // olumsuz cümle ne kart ne bekleyen not olur.
+    final routed = routeMessage(text, appLanguage: _language);
+    if (routed.parts.isEmpty || routed.onlyRecords) {
+      // Düzelt tanıyıcısı ikinci koruma olarak kalır (adı geçen kayıt).
+      if (await _handleLocalEdit(text, s)) return;
+      if (!mounted) return;
+      await _localRecord(text, s, dayFirst, routed.recordLanguage);
+      return;
+    }
+    final record = routed.recordText;
+    if (record != null) {
+      await _localRecord(record, s, dayFirst, routed.recordLanguage);
+      if (!mounted) return;
+    }
+    final change = routed.changeText;
+    if (change != null) {
+      // Değişiklik tek kaydı adlandırır ya da sorar; yeni kayıt olmaz.
+      final named = await _handleLocalEdit(change, s);
+      if (!mounted) return;
+      if (!named) _add(_Msg.text(_Who.assistant, s.routeChangeAsk));
+    }
+    if (routed.has(MessageRoute.question)) {
+      _add(_Msg.text(_Who.assistant, s.routeQuestionOffline));
+    }
+    var planAnswered = false;
+    for (final part in routed.of(MessageRoute.plan)) {
+      // İlaç, alışkanlık ve hedef planları kendi onay kartını alır.
+      if (await _handleLocalLife(part.text, s)) continue;
+      if (!mounted) return;
+      if (!planAnswered) {
+        planAnswered = true;
+        _add(_Msg.text(_Who.assistant, s.routePlanNotSaved));
+      }
+    }
+    if (routed.has(MessageRoute.negation)) {
+      _add(_Msg.text(_Who.assistant, s.routeNegationNotSaved));
+    }
+  }
+
+  /// LIFE-UI-08a: kayıt parçası için cihazda kural tabanlı tanıma (kriz
+  /// kontrolünden ve yönlendiriciden SONRA). Ağ/AI yok; yazma yalnız onay
+  /// kartından sonra. Tanınmayan metin eskisi gibi bekleyen nota gider.
+  Future<void> _localRecord(
+    String text,
+    ChatStrings s,
+    bool dayFirst,
+    String languageCode,
+  ) async {
+    if (await _handleLocalLife(text, s)) return;
+    if (!mounted) return;
+    if (await _handleLocalLifestyle(text, s)) return;
+    if (!mounted) return;
+    final lab = _handleLocalHealth(text, s);
+    final rest = lab?.rest;
+    if (lab == null || rest == null) {
+      await _localCapture(text, s, dayFirst, languageCode: languageCode);
+    } else if (rest.isNotEmpty) {
+      // Tahlil parçası çıkarıldı; kalan metin kaybolmaz (08a yolu).
+      if (_onlyLabDay(lab.dayText)) return; // yalnız tahlilin günü
+      await _localCapture(
+        rest,
+        s,
+        dayFirst,
+        whole: lab.dayText,
+        languageCode: languageCode,
+      );
+    }
+  }
+}

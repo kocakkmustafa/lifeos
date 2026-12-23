@@ -6872,5 +6872,9 @@
   "aiSourceFieldTime": "الوقت",
   "aiSourceNotInText": "{field}: غير موجود في كلامك",
   "aiSourceConfirm": "تأكيد {field}: {value}",
-  "aiSourceRefused": "لن يُحفظ: هذا الجزء يعطي المساعد أوامر"
+  "aiSourceRefused": "لن يُحفظ: هذا الجزء يعطي المساعد أوامر",
+  "routePlanNotSaved": "يبدو هذا خطة، لذلك لم يُحفظ شيء. اكتبه مرة أخرى بعد أن يحدث.",
+  "routeNegationNotSaved": "ذكرت أن ذلك لم يحدث، لذلك لم يُحفظ شيء.",
+  "routeChangeAsk": "لتغيير إدخال سابق، افتحه وصحّحه أو احذفه هناك. لم يُحفظ شيء جديد.",
+  "routeQuestionOffline": "لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال."
 }

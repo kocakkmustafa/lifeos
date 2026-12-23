@@ -15972,4 +15972,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiSourceRefused => '保存しません：この部分はアシスタントへの指示です';
+
+  @override
+  String get routePlanNotSaved => '予定のようなので、何も保存していません。実際に起きたら、もう一度入力してください。';
+
+  @override
+  String get routeNegationNotSaved => '起きなかったとのことなので、何も保存していません。';
+
+  @override
+  String get routeChangeAsk =>
+      '前の記録を変えるには、その記録を開いて修正または削除してください。新しい記録は保存していません。';
+
+  @override
+  String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
 }

@@ -16029,4 +16029,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiSourceRefused => '저장하지 않아요: 이 부분은 어시스턴트에게 내리는 지시예요';
+
+  @override
+  String get routePlanNotSaved =>
+      '계획처럼 보여서 아무것도 저장하지 않았어요. 실제로 일어난 뒤에 다시 적어 주세요.';
+
+  @override
+  String get routeNegationNotSaved => '일어나지 않았다고 해서 아무것도 저장하지 않았어요.';
+
+  @override
+  String get routeChangeAsk =>
+      '이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없어요.';
+
+  @override
+  String get routeQuestionOffline =>
+      'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
 }

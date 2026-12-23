@@ -6872,5 +6872,9 @@
   "aiSourceFieldTime": "Uhrzeit",
   "aiSourceNotInText": "{field}: steht nicht in deinem Text",
   "aiSourceConfirm": "{field} bestätigen: {value}",
-  "aiSourceRefused": "Wird nicht gespeichert: Dieser Teil gibt dem Assistenten Anweisungen"
+  "aiSourceRefused": "Wird nicht gespeichert: Dieser Teil gibt dem Assistenten Anweisungen",
+  "routePlanNotSaved": "Das klingt nach einem Plan, daher wurde nichts gespeichert. Schreib es erneut, wenn es passiert ist.",
+  "routeNegationNotSaved": "Du hast gesagt, dass es nicht passiert ist, daher wurde nichts gespeichert.",
+  "routeChangeAsk": "Um einen früheren Eintrag zu ändern, öffne ihn und korrigiere oder lösche ihn dort. Es wurde nichts Neues gespeichert.",
+  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert."
 }

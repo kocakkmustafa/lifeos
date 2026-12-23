@@ -16587,6 +16587,22 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiSourceRefused =>
       'No se guarda: esta parte le da órdenes al asistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Dijiste que no pasó, así que no se guardó nada.';
+
+  @override
+  String get routeChangeAsk =>
+      'Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33172,4 +33188,20 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiSourceRefused =>
       'No se guarda: esta parte le da órdenes al asistente';
+
+  @override
+  String get routePlanNotSaved =>
+      'Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Dijiste que no pasó, así que no se guardó nada.';
+
+  @override
+  String get routeChangeAsk =>
+      'Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.';
+
+  @override
+  String get routeQuestionOffline =>
+      'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
 }
