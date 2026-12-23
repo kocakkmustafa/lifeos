@@ -304,11 +304,11 @@ class GuestMemoryMove {
 
   /// What the guest writes after the yes stays with the guest, also when it
   /// replaces a cell the answer was about.
-  static bool _wasAnswered(GuestMemoryJob job, Cell cell) {
-    if (cell.recordedAt.isAfter(job.at)) return false;
-    final cells = job.cells;
-    return cells == null || cells[cell.id] == brainCellVersion(cell);
-  }
+  static bool _wasAnswered(GuestMemoryJob job, Cell cell) =>
+      switch (job.cells) {
+        final cells? => cells[cell.id] == brainCellVersion(cell),
+        null => !cell.recordedAt.isAfter(job.at),
+      };
 
   Future<void> _releaseLegacyRule(String scope) async {
     final unscoped = _facts.hasUnscopedFacts();

@@ -38,6 +38,7 @@ Cell _cell(
   String id, {
   String kind = 'habit',
   Map<String, Object?> data = const {'value': 1},
+  DateTime? recordedAt,
 }) => Cell(
   id: id,
   family: CellFamily.event,
@@ -45,7 +46,7 @@ Cell _cell(
   kind: kind,
   label: id,
   occurredAt: _day,
-  recordedAt: _day,
+  recordedAt: recordedAt ?? _day,
   provenance: Provenance.userStated,
   data: data,
 );
@@ -512,6 +513,26 @@ void main() {
       expect(await cellsOf(null), isEmpty);
     });
   });
+
+  test(
+    'a goal that starts later moves as well when the move was cut',
+    () async {
+      await seedGuest();
+      final start = DateTime.now().add(const Duration(days: 30));
+      final brain = container.read(brainStoreProvider).session.repository;
+      await brain.upsertCell(_cell('goal:2', kind: 'goal', recordedAt: start));
+      await signIn('a');
+      box
+        ..steps = 0
+        ..dieAt = 1;
+      expect(await move().accept('a'), GuestMemoryMoveResult.unfinished);
+      await restart();
+      ScopeService.setCurrentUserId('b');
+      await move().resume();
+      expect(await cellsOf('a'), {...guestCells, 'goal:2'});
+      expect(await cellsOf(null), isEmpty);
+    },
+  );
 
   test('in the guest area an interrupted move waits: the guest may be '
       'writing or erasing the same cells', () async {

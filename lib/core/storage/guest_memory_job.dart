@@ -33,13 +33,14 @@ final class GuestMemoryJob {
   final String scope;
   final GuestMemoryAnswer answer;
 
-  /// When the person answered. A move resumed later leaves cells recorded
-  /// after this moment alone: they were not part of the question.
+  /// When the person answered. Without [cells], a move resumed later leaves
+  /// cells recorded after this moment alone: they were not part of the question.
   final DateTime at;
 
   /// The brain cells the answer was about, stored id -> version, until the
   /// brain part is done. [at] alone does not tell: a day report is dated to its
-  /// day, not to the moment it was written, and written again it keeps its id.
+  /// day and a goal to its start, not to the moment it was written, and a report
+  /// written again keeps its id.
   /// Null: not noted.
   final Map<String, String>? cells;
   final bool brainDone;
