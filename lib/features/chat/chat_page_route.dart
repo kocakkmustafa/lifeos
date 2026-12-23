@@ -17,7 +17,19 @@ extension _ChatRoute on _ChatPageState {
     // kurallarıyla soru, plan, kayıt, değişiklik ya da olumsuz diye
     // ayrılır. Yalnız kayıt parçası kayda doğru gider; soru, plan ve
     // olumsuz cümle ne kart ne bekleyen not olur.
-    final routed = routeMessage(text, appLanguage: _language);
+    var routed = routeMessage(text, appLanguage: _language);
+    // L2-062: hikâye dilimi açıkken (bugün kapalı) bir türün aldığı parçalar
+    // onay şeridine gider; dönen metin, hiçbir türün almadığı parçalardır ve
+    // aşağıdaki bugünkü yoldan geçer (boş: hepsi alındı).
+    final story = kStorySlice ? StorySurface.onRouted : null;
+    if (story != null) {
+      final rest = await story(routed, text);
+      if (!mounted || (rest != null && rest.isEmpty)) return;
+      if (rest != null) {
+        text = rest;
+        routed = routeMessage(rest, appLanguage: _language);
+      }
+    }
     if (routed.parts.isEmpty || routed.onlyRecords) {
       // Düzelt tanıyıcısı ikinci koruma olarak kalır (adı geçen kayıt).
       if (await _handleLocalEdit(text, s)) return;

@@ -1,0 +1,290 @@
+// L2-062 — choose, undo, restore and merge with the measure kind over a fake
+// gate (the Hive gate with journal ids, W1, is not in yet).
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_merge.dart';
+import 'package:lifeos/domain/sources/source_duplicates.dart'
+    show DuplicateVerdict;
+import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_totals.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+final now = DateTime(2026, 3, 10, 21);
+
+/// Journal in memory: one row per key, undo with the owner key.
+class FakeGate implements JournaledWriter {
+  final rows = <String, String>{}; // journalId -> owner
+  final undone = <String>{};
+
+  @override
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) async {
+    final id = 'j-${w.idempotencyKey}';
+    if (rows.containsKey(id)) {
+      return WriteResult(
+        status: WriteStatus.applied,
+        journalId: id,
+        duplicate: true,
+      );
+    }
+    await apply();
+    rows[id] = w.ownerRef;
+    return WriteResult(status: WriteStatus.applied, journalId: id);
+  }
+
+  @override
+  Future<UndoResult> undo(String journalId, {required String ownerRef}) async {
+    final owner = rows[journalId];
+    if (owner == null) return const UndoResult(UndoStatus.unknown);
+    if (owner != ownerRef) return const UndoResult(UndoStatus.foreignOwner);
+    if (!undone.add(journalId)) return const UndoResult(UndoStatus.duplicate);
+    return UndoResult(UndoStatus.undone, journalId: 'j-undo-$journalId');
+  }
+}
+
+/// Day entries over the fake gate; totals as the Today tiles would sum them.
+class FakeMeasurePort implements MeasureEntryPort {
+  FakeMeasurePort(this.gate);
+  final FakeGate gate;
+  final entries = <String, (String, MeasureType, double, String)>{};
+
+  @override
+  Future<WriteResult> writeEntry(
+    KindWriteContext c, {
+    required MeasureType type,
+    required Quantity value,
+    required String day,
+  }) => c.gate.run(
+    TxWrite(
+      kind: 'health_entry',
+      op: c.op,
+      recordId: c.recordId,
+      ownerRef: c.ownerRef,
+      source: c.source,
+      occurredAt: c.occurredAt.millisecondsSinceEpoch,
+      idempotencyKey: c.key,
+    ),
+    () async => entries['j-${c.key}'] = (c.ownerRef, type, value.value, day),
+  );
+
+  @override
+  Future<Map<String, num>> total(
+    String ownerRef,
+    String day,
+    MeasureType t,
+  ) async {
+    var sum = 0.0;
+    entries.forEach((jid, e) {
+      if (!gate.undone.contains(jid) &&
+          e.$1 == ownerRef &&
+          e.$2 == t &&
+          e.$4 == day) {
+        sum += e.$3;
+      }
+    });
+    return sum == 0 ? const {} : {t.unit: sum};
+  }
+}
+
+StoryInput story(String text, {String id = 'in1', String owner = 'acct:a'}) =>
+    StoryInput(
+      inputId: id,
+      text: text,
+      ownerRef: owner,
+      writtenAt: now,
+      appLanguage: 'tr',
+      profileCurrency: 'TRY',
+    );
+
+void main() {
+  late FakeGate gate;
+  late FakeMeasurePort port;
+  late MeasureKind measure;
+  late StoryKinds kinds;
+  late StoryCommit commit;
+
+  setUp(() {
+    gate = FakeGate();
+    port = FakeMeasurePort(gate);
+    measure = MeasureKind(port: port);
+    kinds = StoryKinds.forTest([ExpenseKind(), measure]);
+    commit = StoryCommit(kinds: kinds, gate: () => gate);
+  });
+
+  Future<Map<String, Map<String, num>>> totals() => readTotals(
+    measure.totals,
+    const TotalQuery(ownerRef: 'acct:a', day: '2026-03-09'),
+  );
+
+  test('water and sleep: choose, totals, undo, totals back', () async {
+    final items = proposeStory(
+      story('dün 2 litre su içtim, dün gece 7 saat uyudum'),
+      kinds.all,
+      now: now,
+    );
+    expect(items, hasLength(2));
+    final t0 = await totals();
+    final a = await commit.choose(items[0], ownerRefNow: 'acct:a', now: now);
+    expect(a.state, StripItemState.saved);
+    expect((await totals())['water.day'], {'ml': 2000});
+    expect(gate.rows, hasLength(1));
+    final again = await commit.choose(items[0], ownerRefNow: 'acct:a');
+    expect(again.note, StripNote.duplicate);
+    expect(gate.rows, hasLength(1));
+    final foreign = await commit.undo(a, ownerRefNow: 'acct:b');
+    expect(foreign.note, StripNote.foreignOwner);
+    expect((await totals())['water.day'], {'ml': 2000});
+    final u = await commit.undo(a, ownerRefNow: 'acct:a');
+    expect(u.state, StripItemState.undone);
+    expect(await totals(), t0);
+    expect(
+      (await commit.undo(u, ownerRefNow: 'acct:a')).note,
+      StripNote.duplicate,
+    );
+  });
+
+  test('restore finds saved and undone items by their keys', () async {
+    final items = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    );
+    final saved = await commit.choose(items.single, ownerRefNow: 'acct:a');
+    Future<bool> applied(String j) async => gate.rows.containsKey(j);
+    Future<bool> isUndone(String j) async => gate.undone.contains(j);
+    var r = await commit.restore(items, isApplied: applied, isUndone: isUndone);
+    expect(r.single.state, StripItemState.saved);
+    expect(r.single.journalId, saved.journalId);
+    await commit.undo(saved, ownerRefNow: 'acct:a');
+    r = await commit.restore(items, isApplied: applied, isUndone: isUndone);
+    expect(r.single.state, StripItemState.undone);
+    final second = await commit.choose(
+      commit.reopen(r.single),
+      ownerRefNow: 'acct:a',
+    );
+    expect(second.attempt, 2);
+    r = await commit.restore(items, isApplied: applied, isUndone: isUndone);
+    expect(r.single.state, StripItemState.saved);
+    expect(r.single.attempt, 2);
+  });
+
+  test(
+    'switch of alternative keeps the id; fix of a saved item does nothing',
+    () async {
+      final i = story('dün 2 litre su içtim');
+      final one = proposeStory(i, kinds.all, now: now).single;
+      final two = one.copyWith(
+        alternatives: [...one.alternatives, ...one.alternatives],
+      );
+      final s = commit.switchAlternative(two, 1, now);
+      expect(s.shown, 1);
+      expect(s.itemId, one.itemId);
+      expect(commit.switchAlternative(two, 5, now).shown, 0);
+      final saved = await commit.choose(one, ownerRefNow: 'acct:a');
+      expect(
+        commit.fix(saved, 'value', const Quantity(1, 'ml'), now),
+        same(saved),
+      );
+      expect(commit.drop(saved), same(saved));
+    },
+  );
+
+  test('an invalid value gives a problem, never a silent correction', () {
+    final one = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final bad = commit.fix(one, 'value', const Quantity(-1, 'ml'), now);
+    expect(bad.problems, contains(const FieldProblem('value', 'notPositive')));
+    expect(bad.canChoose, isFalse);
+    final unit = commit.fix(one, 'value', const Quantity(2, 'h'), now);
+    expect(unit.problems, contains(const FieldProblem('value', 'unit')));
+    final future = commit.fix(one, 'day', '2026-03-11', now);
+    expect(future.problems, contains(const FieldProblem('day', 'future')));
+  });
+
+  test(
+    'merge: the same expense from a second input becomes an alternative; '
+    'a saved twin becomes a conflict that writes nothing by default',
+    () async {
+      final port = _TwinPort();
+      final expense = ExpenseKind(port: port);
+      final k = StoryKinds.forTest([expense, measure]);
+      final first = proposeStory(story('dün 250 TL harcadım'), k.all, now: now);
+      final second = proposeStory(
+        story('dün markette 250 TL harcadım', id: 'in2'),
+        k.all,
+        now: now,
+      );
+      final merged = await mergeIncoming(
+        first,
+        second,
+        kinds: k,
+        ownerRef: 'acct:a',
+        now: now,
+      );
+      expect(merged, hasLength(1));
+      expect(merged.single.alternatives, hasLength(2));
+      expect(merged.single.alternatives[1].input.inputId, 'in2');
+
+      port.saved = [
+        ExistingRecord(
+          recordId: 'r1',
+          kindId: 'expense',
+          summary: movementSummary(
+            false,
+            const Money(25000, 'TRY'),
+            '2026-03-09',
+          ),
+        ),
+      ];
+      final conflict = await mergeIncoming(
+        const [],
+        second,
+        kinds: k,
+        ownerRef: 'acct:a',
+        now: now,
+      );
+      expect(conflict.single.duplicate, DuplicateVerdict.likely);
+      expect(conflict.single.canChoose, isFalse);
+      final both = conflict.single.copyWith(conflict: ConflictChoice.keepBoth);
+      expect(both.canChoose, isTrue);
+      // Another owner's items are never merged or compared.
+      final other = await mergeIncoming(
+        first,
+        second,
+        kinds: k,
+        ownerRef: 'acct:b',
+        now: now,
+      );
+      expect(other, hasLength(2));
+      expect(other[1].duplicate, DuplicateVerdict.none);
+    },
+  );
+}
+
+class _TwinPort implements ExpenseMovementPort {
+  List<ExistingRecord> saved = const [];
+  @override
+  Future<List<ExistingRecord>> movementsOn(String o, String d) async => saved;
+  @override
+  Future<void> settle(String o, String d) async {}
+  @override
+  Future<Map<String, num>> spend(String o, String d, TotalPeriod p) async =>
+      const {};
+  @override
+  Future<WriteResult> writeMovement(
+    KindWriteContext c, {
+    required Money amount,
+    required String day,
+    required bool income,
+    required String note,
+  }) async => const WriteResult(status: WriteStatus.failed);
+}
