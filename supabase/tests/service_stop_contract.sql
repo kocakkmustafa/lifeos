@@ -36,8 +36,13 @@ BEGIN
        SELECT 1 FROM pg_policies p
         WHERE p.schemaname = 'public' AND p.tablename = c.relname AND p.policyname = 'sync_stop'
           AND p.permissive = 'RESTRICTIVE' AND p.cmd = 'ALL' AND p.roles = '{authenticated}'
-          AND p.qual = '( SELECT public.sync_open() AS sync_open)'
-          AND p.with_check = '( SELECT public.sync_open() AS sync_open)');
+          -- sync_recovery_wrappers calls it directly: its delete policy reads the
+          -- table itself, where a sub-select would be refused as recursion.
+          AND (p.qual, p.with_check) = (
+                CASE WHEN c.relname = 'sync_recovery_wrappers' THEN 'public.sync_open()'
+                     ELSE '( SELECT public.sync_open() AS sync_open)' END,
+                CASE WHEN c.relname = 'sync_recovery_wrappers' THEN 'public.sync_open()'
+                     ELSE '( SELECT public.sync_open() AS sync_open)' END));
   IF missing IS NOT NULL THEN
     RAISE EXCEPTION 'tables an account can reach without the stop policy: %', missing;
   END IF;

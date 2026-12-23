@@ -145,5 +145,10 @@ begin
       'create policy sync_stop on public.%I as restrictive for all to authenticated '
       'using ((select public.sync_open())) with check ((select public.sync_open()))', t);
   end loop;
+  -- Except sync_recovery_wrappers: its delete policy reads the table itself, and a
+  -- policy with a sub-select on a table read inside its own policy is refused as
+  -- infinite recursion. There the function is called directly (few rows per account).
+  execute 'alter policy sync_stop on public.sync_recovery_wrappers '
+          'using (public.sync_open()) with check (public.sync_open())';
 end
 $$;

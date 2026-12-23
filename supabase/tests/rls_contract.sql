@@ -294,6 +294,15 @@ BEGIN
                           -- (store_subscription_write_contract.sql and
                           -- measured just below).
                           'store_subscription_write',
+                          -- L2-223: the stop switch. Both read one row of
+                          -- ops_private.service_stops, which no client role can
+                          -- touch, and give one boolean; no argument reaches a row
+                          -- of an account. service_open: service role only (it
+                          -- counts a refused call); sync_open: authenticated only,
+                          -- for the restrictive sync_stop policy, which calls it
+                          -- with the rights of the account. EXECUTE and the policy
+                          -- are asserted in service_stop_contract.sql.
+                          'service_open', 'sync_open',
                           -- L2-113: both AI budgets, what they have used and the
                           -- level noted; amounts only, no account, no argument, one
                           -- fixed SELECT. The two tables it reads are closed to
