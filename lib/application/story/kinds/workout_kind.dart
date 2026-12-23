@@ -88,7 +88,7 @@ final _activities = <(WorkoutCategory, RegExp)>[
       'a[ğg][ıi]rl[ıi]k(?: [cç]al[ıi][sş]t[ıi]m| antrenman[ıi])?|'
       'lifted weights|weights|weight training|strength training|'
       'kuvvet antrenman[ıi]|crossfit|plank|squats?|deadlifts?|'
-      'bench press|push-?ups|[şs][ıi]nav',
+      'bench press|push-?ups|ş[ıi]nav[$_l]*',
     ),
   ),
   (
@@ -109,7 +109,8 @@ final _notMine = _words(
   'adım[$_l]*|adim[$_l]*|steps?|'
   'su|suyu|water|litre[$_l]*|liter[$_l]*|lt|ml|bardak[$_l]*|'
   'uyu[$_l]*|yattım|slept|sleep|nap|'
-  'kahve[$_l]*|coffees?|çay|tea|kafein|caffeine|'
+  'kahve[$_l]*|coffees?|çay|tea|kafein|caffeine|espresso[$_l]*|latte[$_l]*|'
+  'cappuccino[$_l]*|americano[$_l]*|macchiato[$_l]*|flat white|mocha[$_l]*|'
   'mood|modum[$_l]*|moral[$_l]*|ruh hal[$_l]*',
 );
 final _money = RegExp(
@@ -146,6 +147,16 @@ final _pointInTime = RegExp(
 
 /// The longest a time may stand from its activity and still be its length.
 const _near = 20;
+
+/// Words between a time and an activity that make the time another thing's:
+/// a sign, a word that orders or joins two doings, or a verb of its own
+/// ("2 saat çalıştım sonra koştum", "worked 8 hours then ran").
+final _apart = RegExp(
+  '[,;.!?]|(?<![$_l])(?:sonra|ardından|ardindan|önce|ama|fakat|ve|then|and|'
+  'after|afterwards|before|but)(?![$_l])|'
+  '(?<![$_l])[$_l]+[dt][ıiuü][mk](?![$_l])|(?<![$_l])[a-zA-Z]+ed(?![$_l])',
+  caseSensitive: false,
+);
 
 double? _parse(String? s) =>
     s == null ? null : double.tryParse(s.replaceAll(',', '.'));
@@ -214,20 +225,37 @@ int _gap(RegExpMatch a, _Duration d) => d.start >= a.end
     ? a.start - d.end
     : 0;
 
+bool _apartIn(String s, RegExpMatch a, _Duration d) {
+  final from = math.min(a.end, d.end), to = math.max(a.start, d.start);
+  return from < to && _apart.hasMatch(s.substring(from, to));
+}
+
 /// Each activity with the time said next to it (at most [_near] characters
-/// away, each time used once, the closest pair first); null = no time of its
-/// own, its minutes are asked.
-List<(WorkoutCategory, RegExpMatch, _Duration?)> _workoutsIn(String s) {
+/// away, with no sign, joining word or other verb between, each time used
+/// once, the closest pair first; on equal distance the order of the language:
+/// in Turkish [durationFirst] the time before its activity, in English
+/// after); null = no time of its own, its minutes are asked.
+List<(WorkoutCategory, RegExpMatch, _Duration?)> _workoutsIn(
+  String s, {
+  required bool durationFirst,
+}) {
   final acts = _activitiesIn(s);
   final durs = _durationsIn(s);
-  final pairs = <(int, int, int)>[
-    for (final (i, a) in acts.indexed)
-      for (final (j, d) in durs.indexed)
-        if (_gap(a.$2, d) <= _near) (_gap(a.$2, d), i, j),
-  ]..sort((x, y) => x.$1.compareTo(y.$1));
+  int order(RegExpMatch a, _Duration d) =>
+      (d.start < a.start) == durationFirst ? 0 : 1;
+  final pairs =
+      <(int, int, int, int)>[
+        for (final (i, a) in acts.indexed)
+          for (final (j, d) in durs.indexed)
+            if (_gap(a.$2, d) <= _near && !_apartIn(s, a.$2, d))
+              (_gap(a.$2, d), order(a.$2, d), i, j),
+      ]..sort((x, y) {
+        final c = x.$1.compareTo(y.$1);
+        return c != 0 ? c : x.$2.compareTo(y.$2);
+      });
   final timeOf = <int, _Duration>{};
   final used = <int>{};
-  for (final (_, i, j) in pairs) {
+  for (final (_, _, i, j) in pairs) {
     if (timeOf.containsKey(i) || used.contains(j)) continue;
     timeOf[i] = durs[j];
     used.add(j);
@@ -482,7 +510,7 @@ class WorkoutKind implements StoryKind, KindDuplicates {
       // Money, a watched game and the words of another measure (steps,
       // water, sleep, coffee, mood) stay with their own kinds.
       if (_money.hasMatch(seg) || _notMine.hasMatch(seg)) continue;
-      final found = _workoutsIn(seg);
+      final found = _workoutsIn(seg, durationFirst: part.language == 'tr');
       if (found.isEmpty) continue;
       if (part.start < 0 || at < 0) {
         out.add(_unplaced(part, ctx));
@@ -680,9 +708,17 @@ class WorkoutKind implements StoryKind, KindDuplicates {
         : SourceSpan(part!.start + found.$2.start, part.start + found.$2.end);
     final date = row['date'];
     final day = date is String && parseStoryDay(date) != null ? date : null;
+    // Only the activity and its number: the other words of the part are
+    // another row's.
+    final own = [?actSpan, ?place?.$1];
     return WorkoutProposal(
       partIndex: partIndex,
-      span: part?.span ?? const SourceSpan(0, 0),
+      span: own.isEmpty
+          ? part?.span ?? const SourceSpan(0, 0)
+          : SourceSpan(
+              own.map((x) => x.start).reduce(math.min),
+              own.map((x) => x.end).reduce(math.max),
+            ),
       category: found == null
           ? _askedCategory()
           : SourcedField(

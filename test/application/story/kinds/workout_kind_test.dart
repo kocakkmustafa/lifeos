@@ -582,6 +582,32 @@ void main() {
     });
   });
 
+  group('model rows keep their own records', () {
+    test('a model workout never hides a model water of the same part', () {
+      const text = '30 dk koştum, 2 litre su içtim';
+      final it = proposeStory(
+        story(text),
+        kinds.all,
+        now: now,
+        modelRows: [
+          {
+            'type': 'health_log',
+            'date': today,
+            'data': {'cardio_minutes': 30},
+          },
+          {
+            'type': 'health_log',
+            'date': today,
+            'data': {'water_ml': 2000},
+          },
+        ],
+      );
+      expect(it.map((i) => i.proposal.kindId), ['workout', 'measure']);
+      final w = it.first.proposal as WorkoutProposal;
+      expect(w.span.of(text), '30 dk koştum');
+    });
+  });
+
   group('the time belongs to the activity', () {
     test('a point in time or a far time is not its length', () {
       for (final (t, l) in const [
@@ -602,6 +628,10 @@ void main() {
         ('2 saat futbol maçı izledim', 'tr'),
         ('the meeting ran 45 minutes', 'en'),
         ('watched tennis for 2 hours', 'en'),
+        ('bugün 2 saat sınav oldum', 'tr'),
+        ('sinava 3 saat çalıştım', 'tr'),
+        ('koştuktan sonra 2 espresso içtim', 'tr'),
+        ('had a latte after a 5 km run', 'en'),
       ]) {
         expect(
           items(t, lang: l).map((i) => i.proposal.kindId),
@@ -609,6 +639,39 @@ void main() {
           reason: t,
         );
       }
+    });
+
+    test('a time of another doing is not the workout\'s', () {
+      for (final (t, l) in const [
+        ('2 saat çalıştım sonra koştum', 'tr'),
+        ('Worked 8 hours then ran', 'en'),
+        ('8 saat oturdum koştum', 'tr'),
+      ]) {
+        final ps = [
+          for (final i in items(t, lang: l))
+            if (i.proposal is WorkoutProposal) i.proposal as WorkoutProposal,
+        ];
+        expect(ps, hasLength(1), reason: t);
+        expect(ps.single.categoryValue, WorkoutCategory.cardio, reason: t);
+        expect(ps.single.minutes.asked, isTrue, reason: t);
+      }
+    });
+
+    test('on equal distance the time goes the way the language says it', () {
+      const t = 'sabah koştum 30 dk esneme yaptım';
+      final ps = [for (final i in items(t)) i.proposal as WorkoutProposal];
+      expect(ps.map((p) => p.categoryValue), [
+        WorkoutCategory.cardio,
+        WorkoutCategory.stretch,
+      ]);
+      expect(ps[0].minutes.asked, isTrue);
+      expect(ps[1].quantity!.value, 30);
+      const e = 'ran 20 minutes stretched';
+      final qs = [
+        for (final i in items(e, lang: 'en')) i.proposal as WorkoutProposal,
+      ];
+      expect(qs[0].quantity!.value, 20);
+      expect(qs[1].minutes.asked, isTrue);
     });
 
     test('two activities of one segment are two workouts, each its time', () {
