@@ -48,6 +48,21 @@ class ConfirmStrip extends ChangeNotifier {
   final DateTime Function() _clock;
 
   List<StripItem> _items = const [];
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  /// A choose, undo or add that ends after the surface closed changes
+  /// nothing on screen.
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners();
+  }
+
   final Set<String> _busy = {};
   List<SourceStatus> _header = const [];
 
@@ -91,7 +106,12 @@ class ConfirmStrip extends ChangeNotifier {
     if (fresh.isEmpty) return;
     final open = [
       for (final i in _items)
-        if (i.state == StripItemState.open && _ownerOf(i) == ownerRef) i,
+        // An item being saved is not merged into: its answer would replace
+        // the merged reading.
+        if (i.state == StripItemState.open &&
+            _ownerOf(i) == ownerRef &&
+            !_busy.contains(i.itemId))
+          i,
     ];
     final merged = await _merge(
       open,
@@ -104,7 +124,9 @@ class ConfirmStrip extends ChangeNotifier {
     // An item chosen or dropped while the merge ran keeps that state.
     final next = [
       for (final i in _items)
-        i.state == StripItemState.open ? (byId.remove(i.itemId) ?? i) : i,
+        i.state == StripItemState.open && !_busy.contains(i.itemId)
+            ? (byId.remove(i.itemId) ?? i)
+            : i,
     ];
     for (final m in merged) {
       if (byId.containsKey(m.itemId) &&
@@ -307,7 +329,9 @@ int? minorOf(String text, String currency) {
     final pieces = t.split(mark);
     final tail = pieces.last;
     // One mark followed by 1..digits figures is the decimal mark; groups of
-    // three after a first group are thousands ("1.250", "12,500,000").
+    // three after a first group are thousands ("1.250", "12,500,000"). With
+    // three decimals (KWD, BHD, ...) "12.500" could be either: asked.
+    if (pieces.length == 2 && tail.length == 3 && digits == 3) return null;
     if (pieces.length == 2 && tail.isNotEmpty && tail.length != 3) {
       whole = pieces.first;
       frac = tail;
@@ -320,6 +344,8 @@ int? minorOf(String text, String currency) {
     whole = t;
   }
   if (whole.isEmpty || frac.length > digits) return null;
+  // Larger than any real amount (and than int): asked, never thrown.
+  if (whole.replaceFirst(RegExp('^0+'), '').length > 12) return null;
   final minor =
       int.parse(whole) * _pow10(digits) +
       (frac.isEmpty ? 0 : int.parse(frac.padRight(digits, '0')));

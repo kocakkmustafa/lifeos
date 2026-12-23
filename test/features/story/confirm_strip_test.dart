@@ -204,6 +204,33 @@ void main() {
     expect(strip.items, hasLength(2));
   });
 
+  test('an item being saved is not merged into; its answer stays', () async {
+    List<StripItem> coffee(String id) => proposeStory(
+      story('dün kahveye 250 lira verdim', id: id),
+      kinds.all,
+      now: now,
+    );
+    await strip.add(coffee('in1'), ownerRef: 'acct:a');
+    final id = strip.items.single.itemId;
+    gate.hold = Completer<void>();
+    final saving = strip.choose(id, ownerRefNow: 'acct:a');
+    await strip.add(coffee('in2'), ownerRef: 'acct:a');
+    gate.hold!.complete();
+    await saving;
+    expect(strip.items, hasLength(2));
+    expect(strip.item(id)!.alternatives, hasLength(1));
+  });
+
+  test('no notice after dispose', () async {
+    await strip.add(water(), ownerRef: 'acct:a');
+    final id = strip.items.single.itemId;
+    gate.hold = Completer<void>();
+    final saving = strip.choose(id, ownerRefNow: 'acct:a');
+    strip.dispose();
+    gate.hold!.complete();
+    await saving; // no error
+  });
+
   test('items of another owner are neither added, shown nor written', () async {
     await strip.add(water(owner: 'acct:b'), ownerRef: 'acct:a');
     expect(strip.items, isEmpty);
@@ -335,6 +362,9 @@ void main() {
       expect(minorOf('1.2.3', 'TRY'), isNull);
       expect(minorOf('1,25.50', 'USD'), isNull);
       expect(minorOf('1.250.50,5', 'TRY'), isNull);
+      expect(minorOf('12.500', 'KWD'), isNull); // 12.5 or 12500: asked
+      expect(minorOf('12.5', 'KWD'), 12500);
+      expect(minorOf('1234567890123', 'TRY'), isNull);
     });
   });
 
