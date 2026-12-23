@@ -1,0 +1,518 @@
+// L2-045: the copy of the old store into the protected area
+// (requests/L2-045.md section 4). Invented data only.
+import 'dart:io';
+
+import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/legacy_copy_runtime.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
+import 'package:lifeos/data/repositories/legacy_copy_store.dart';
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
+import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+
+class _Cut implements Exception {}
+
+void main() {
+  late Directory dir;
+  late AppDatabase db;
+  late Box<dynamic> daily;
+  late Box<dynamic> fin;
+
+  setUp(() async {
+    dir = Directory.systemTemp.createTempSync('l2045_');
+    Hive.init(dir.path);
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    daily = await Hive.openBox<dynamic>('daily_log_entries');
+    fin = await Hive.openBox<dynamic>('finance_daily_entries');
+    // 7 values of A, 4 of B, 3 of the guest, 2 bare (unclaimed).
+    for (var i = 0; i < 7; i++) {
+      await daily.put('acct-a::d$i', {
+        'note': 'a$i',
+        'at': DateTime.utc(2026, 1, 1, 0, 0, 0, 0, i + 1),
+      });
+    }
+    for (var i = 0; i < 4; i++) {
+      await daily.put('acct-b::d$i', {'note': 'b$i', 'n': 1 << 60});
+    }
+    for (var i = 0; i < 3; i++) {
+      await daily.put('guest::d$i', {'note': 'g$i', 'x': double.nan});
+    }
+    await daily.put('bare1', {'note': 'no owner'});
+    await daily.put(7, 'int key');
+    await daily.put('acct-a::d0::aside', {'note': 'earlier a0'});
+    await fin.put('f1', {'_financeOwnerV1': 'acct:acct-a', 'amount': 12.5});
+    await fin.put('f2', {'_financeOwnerV1': 'acct:acct-b', 'amount': 3.25});
+    await fin.put('f3', {'amount': 1.0}); // no stamp: unclaimed
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    await db.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  List<LegacyCopySource> sources() => [
+    HiveBoxCopySource(daily),
+    HiveBoxCopySource(fin),
+  ];
+
+  Future<List<Map<String, Object?>>> holds() async => [
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT owner_ref, source_ref, legacy_name, reason, payload, '
+              'held_at FROM legacy_holds ORDER BY owner_ref, source_ref',
+            )
+            .get())
+      r.data,
+  ];
+
+  Future<Map<String, String?>> digests() async => {
+    for (final r
+        in await db
+            .customSelect(
+              "SELECT store || '/' || name || '/' || owner_ref AS k, digest, "
+              'difference FROM legacy_copy_runs WHERE owner_ref <> ?',
+              variables: [Variable.withString('*')],
+            )
+            .get())
+      r.read<String>('k'):
+          '${r.read<String?>('digest')}|${r.read<String?>('difference')}',
+  };
+
+  final money = {
+    'hive/finance_daily_entries': (Object? v) => v is Map && v['amount'] is num
+        ? {'': v['amount'] as num}
+        : const <String, num>{},
+  };
+
+  test(
+    'a full copy: every value held once under its own owner, equal',
+    () async {
+      final r = await LegacyCopier(db, batch: 4, moneyOf: money).run(sources());
+      expect(r.equal, isTrue, reason: '${r.sources.map((s) => s.differences)}');
+      final h = await holds();
+      expect(h.length, 7 + 4 + 3 + 3 + 3);
+      int count(String owner) => h.where((x) => x['owner_ref'] == owner).length;
+      expect(count('acct:acct-a'), 7 + 1 + 1);
+      expect(count('acct:acct-b'), 4 + 1);
+      expect(count('guest'), 3);
+      expect(count(''), 3); // bare1, int key 7, f3
+      // Int key and string key never meet.
+      expect(
+        h.map((x) => x['source_ref']),
+        contains('hive/daily_log_entries/i:7'),
+      );
+      // Every value comes back exactly, to the microsecond and the big int.
+      final a3 = h.firstWhere(
+        (x) => x['source_ref'] == 'hive/daily_log_entries/s:acct-a::d3',
+      );
+      expect(legacyDecode(a3['payload']! as String), {
+        'note': 'a3',
+        'at': DateTime.utc(2026, 1, 1, 0, 0, 0, 0, 4),
+      });
+      final sums = await db
+          .customSelect(
+            'SELECT owner_ref, sums FROM legacy_copy_runs WHERE name = ? '
+            'AND sums IS NOT NULL ORDER BY owner_ref',
+            variables: [Variable.withString('finance_daily_entries')],
+          )
+          .get();
+      expect(
+        [for (final s in sums) s.read<String>('sums')],
+        ['{"":1.0}', '{"":12.5}', '{"":3.25}'],
+      );
+    },
+  );
+
+  test(
+    'the aside row is held under its owner, readable, with its reason',
+    () async {
+      await LegacyCopier(db).run(sources());
+      final mine = await LegacyHoldReader(db).forOwner('acct:acct-a');
+      final aside = mine.singleWhere((h) => h.sourceRef.endsWith('::aside'));
+      expect(aside.reason, kLegacyAsideReason);
+      expect(LegacyHoldReader.valueOf(aside), {'note': 'earlier a0'});
+      expect(
+        mine.where((h) => h.sourceRef.endsWith('s:acct-a::d0')),
+        hasLength(1),
+      );
+      // Another owner never sees it.
+      expect(
+        (await LegacyHoldReader(
+          db,
+        ).forOwner('acct:acct-b')).where((h) => h.sourceRef.contains('acct-a')),
+        isEmpty,
+      );
+      expect(await LegacyHoldReader(db).forOwner(''), isEmpty);
+    },
+  );
+
+  for (final cutAfter in [1, 3, 4, 5, 8, 12]) {
+    test('a cut after $cutAfter holds of a batch resumes to the same '
+        'holds, sums and digests', () async {
+      await LegacyCopier(db, batch: 4, moneyOf: money).run(sources());
+      final want = await holds();
+      final wantDigests = await digests();
+
+      // A fresh database, cut once, then resumed.
+      await db.close();
+      db = AppDatabase.forTesting(NativeDatabase.memory());
+      var total = 0;
+      var cut = false;
+      Future<void> once() => LegacyCopier(
+        db,
+        batch: 4,
+        moneyOf: money,
+        cutAt: (store, name, n) {
+          if (!cut && ++total == cutAfter) {
+            cut = true;
+            throw _Cut();
+          }
+        },
+      ).run(sources());
+      await expectLater(once(), throwsA(isA<_Cut>()));
+      // The cut batch left nothing: only whole batches are held.
+      final partial = (await holds()).length;
+      expect(partial % 4 == 0 || partial >= 17, isTrue, reason: '$partial');
+      final r = await LegacyCopier(db, batch: 4, moneyOf: money).run(sources());
+      expect(r.equal, isTrue);
+      final got = await holds();
+      String strip(Map<String, Object?> m) =>
+          '${m['owner_ref']}|${m['source_ref']}|${m['payload']}|${m['reason']}';
+      expect(got.map(strip), want.map(strip));
+      final gotDigests = await digests();
+      expect(gotDigests.length, wantDigests.length);
+      for (final k in wantDigests.keys) {
+        expect(gotDigests[k], wantDigests[k], reason: k);
+      }
+    });
+  }
+
+  test('a second run changes nothing; a changed old value replaces its '
+      'payload; a vanished one keeps its hold and is reported', () async {
+    var now = 1000;
+    LegacyCopier copier() =>
+        LegacyCopier(db, batch: 3, moneyOf: money, nowMs: () => now);
+    await copier().run(sources());
+    final first = await holds();
+    now = 2000;
+    final again = await copier().run(sources());
+    expect(again.equal, isTrue);
+    expect(await holds(), first); // same rows, same held_at
+    await daily.put('acct-b::d1', {'note': 'changed'});
+    await daily.delete('acct-b::d2');
+    final third = await copier().run(sources());
+    final h = await holds();
+    expect(
+      legacyDecode(
+        h.firstWhere(
+              (x) => x['source_ref'] == 'hive/daily_log_entries/s:acct-b::d1',
+            )['payload']!
+            as String,
+      ),
+      {'note': 'changed'},
+    );
+    expect(
+      h.where((x) => x['source_ref'] == 'hive/daily_log_entries/s:acct-b::d2'),
+      hasLength(1),
+    );
+    final daySource = third.sources.firstWhere(
+      (s) => s.name == 'daily_log_entries',
+    );
+    expect(daySource.differences['acct:acct-b'], contains('without a current'));
+  });
+
+  test('a value the codec refuses is reported and not copied', () async {
+    final e = legacyBoxEntry('daily_log_entries', 'x')!;
+    final r = await LegacyCopier(db).run([
+      _ListSource([
+        LegacyCopyValue(
+          sourceRef: 'hive/daily_log_entries/s:acct-a::bad',
+          entry: e,
+          ownerRef: 'acct:acct-a',
+          value: {'f': Object()},
+        ),
+        LegacyCopyValue(
+          sourceRef: 'hive/daily_log_entries/s:acct-a::good',
+          entry: e,
+          ownerRef: 'acct:acct-a',
+          value: 1,
+        ),
+      ]),
+    ]);
+    expect(r.sources.single.refused, 1);
+    expect(r.sources.single.copied, 1);
+    expect(r.sources.single.differences['acct:acct-a'], contains('refused'));
+    expect((await holds()).map((x) => x['source_ref']), [
+      'hive/daily_log_entries/s:acct-a::good',
+    ]);
+  });
+
+  test(
+    'a secret-like key holds its name only; exempt keys are not read',
+    () async {
+      final read = <String>[];
+      final values = {
+        'my_api_key': 'invented-value',
+        'reviewPromptCount': 3,
+        'hydrationGoalMl': 2000,
+        'some_unknown_pref': 'kept',
+      };
+      final source = SettingsCopySource(
+        LegacySettingsArea.preferences,
+        'preferences',
+        () async => values.keys.toList(),
+        (k) async {
+          read.add(k);
+          return values[k];
+        },
+      );
+      await LegacyCopier(db).run([source]);
+      final h = await holds();
+      final sealed = h.singleWhere(
+        (x) => x['source_ref'] == 'setting/preferences/my_api_key',
+      );
+      expect(sealed['payload'], kLegacySealedPayload);
+      expect(
+        h.map((x) => '${x['payload']}').join(),
+        isNot(contains('invented')),
+      );
+      expect(read, isNot(contains('my_api_key')));
+      expect(read, isNot(contains('reviewPromptCount')));
+      expect(
+        h.map((x) => x['source_ref']),
+        isNot(contains('setting/preferences/reviewPromptCount')),
+      );
+      expect(
+        h.map((x) => x['source_ref']),
+        containsAll([
+          'setting/preferences/hydrationGoalMl',
+          'setting/preferences/some_unknown_pref',
+        ]),
+      );
+      final row = (await LegacyHoldReader(
+        db,
+      ).unclaimed()).firstWhere((r) => r.sourceRef.endsWith('my_api_key'));
+      expect(LegacyHoldReader.isSealed(row), isTrue);
+      expect(() => LegacyHoldReader.valueOf(row), throwsStateError);
+    },
+  );
+
+  test(
+    'unclaimed holds: claimed only for a named owner, once, and never '
+    'against the scope the kept key names; a later run adds no copy',
+    () async {
+      await LegacyCopier(db).run(sources());
+      final reader = LegacyHoldReader(db);
+      final bare = (await reader.unclaimed()).firstWhere(
+        (h) => h.sourceRef.endsWith('s:bare1'),
+      );
+      expect(await reader.claim(bare.id, ''), isFalse);
+      expect(await reader.claim(bare.id, 'acct:'), isFalse);
+      expect(await reader.claim(bare.id, 'acct:acct-b'), isTrue);
+      expect(await reader.claim(bare.id, 'acct:acct-a'), isFalse);
+      expect(
+        legacyKeyScopeOwner('hive/daily_log_entries/s:acct-a::d1'),
+        'acct:acct-a',
+      );
+      expect(legacyKeyScopeOwner('hive/daily_log_entries/s:bare1'), '');
+      final again = await LegacyCopier(db).run(sources());
+      expect(
+        (await holds()).where((x) => '${x['source_ref']}'.endsWith('s:bare1')),
+        hasLength(1),
+      );
+      expect(again.sources.first.differences[''], isNull);
+    },
+  );
+
+  test('switch off: nothing is read and no row is written', () async {
+    var asked = false;
+    final r = await startLegacyCopyRuntime(
+      db,
+      enabled: false,
+      sources: [
+        SettingsCopySource(
+          LegacySettingsArea.preferences,
+          'preferences',
+          () async {
+            asked = true;
+            return ['x'];
+          },
+          (_) async => 1,
+        ),
+      ],
+    );
+    expect(r, isNull);
+    expect(asked, isFalse);
+    expect(await holds(), isEmpty);
+    expect(
+      await db.customSelect('SELECT 1 FROM legacy_copy_runs').get(),
+      isEmpty,
+    );
+    expect(kLegacyCopyEnabled, isFalse);
+  });
+
+  test('switch on through the runtime copies the given sources', () async {
+    final r = await startLegacyCopyRuntime(
+      db,
+      enabled: true,
+      sources: [HiveBoxCopySource(fin)],
+    );
+    expect(r!.equal, isTrue);
+    expect((await holds()).length, 3);
+  });
+
+  test('drift rows: owner from owner_ref, from the parent row', () async {
+    await db.customStatement(
+      'INSERT INTO routines (id, owner_ref, module_type, name, frequency, '
+      'updated_at, '
+      "created_at) VALUES ('r1', 'acct:acct-a', 'life', 'walk', 'daily', 1, 1), "
+      "('r2', '', 'life', 'old', 'daily', 1, 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO routine_logs (id, routine_id, date, completed, created_at, '
+      "updated_at) VALUES ('l1', 'r1', '2026-01-01', 1, 1, 1), "
+      "('l2', 'r2', '2026-01-01', 0, 1, 1)",
+    );
+    final r = await LegacyCopier(db, batch: 1).run([
+      DriftTableCopySource(db, 'routines', legacyDriftEntry('routines')!),
+      DriftTableCopySource(
+        db,
+        'routine_logs',
+        legacyDriftEntry('routine_logs')!,
+      ),
+    ]);
+    expect(r.equal, isTrue);
+    final h = {for (final x in await holds()) x['source_ref']: x['owner_ref']};
+    expect(h, {
+      'drift/routines/["r1"]': 'acct:acct-a',
+      'drift/routines/["r2"]': '',
+      'drift/routine_logs/["l1"]': 'acct:acct-a',
+      'drift/routine_logs/["l2"]': '',
+    });
+    expect(
+      legacyDriftEntry('finance_transactions')!.name,
+      'FinanceTransactions',
+    );
+    expect(legacyDriftEntry('no_such_table'), isNull);
+  });
+
+  test(
+    'app_meta: top-level keys unclaimed, slice keys with their scope',
+    () async {
+      final meta = await Hive.openBox<dynamic>('app_meta');
+      await meta.put('meta', {
+        'scopes': {
+          'acct-a': {
+            'todayFocusAreas': ['sleep'],
+            'odd': 1,
+          },
+          'guest': 'not a map',
+        },
+        'userProfile': {'name': 'Invented'},
+      });
+      final r = await LegacyCopier(db).run([HiveBoxCopySource(meta)]);
+      expect(r.equal, isTrue);
+      final h = {
+        for (final x in await holds())
+          x['source_ref']! as String: '${x['owner_ref']}|${x['legacy_name']}',
+      };
+      expect(h, {
+        'hive/app_meta/s:meta/"scopes"/"acct-a"/"todayFocusAreas"':
+            'acct:acct-a|app_meta#scopes.todayFocusAreas',
+        'hive/app_meta/s:meta/"scopes"/"acct-a"/"odd"':
+            'acct:acct-a|app_meta#scopes.other',
+        'hive/app_meta/s:meta/"scopes"/"guest"': 'guest|app_meta#scopes.other',
+        'hive/app_meta/s:meta/"userProfile"': '|app_meta#userProfile',
+      });
+    },
+  );
+
+  test('box parts: a key family finds its part, else #other', () {
+    expect(
+      legacyBoxEntry('health_v2_cache', 'acct-a::mood_list')!.name,
+      'health_v2_cache#mood_list',
+    );
+    expect(
+      legacyBoxEntry('health_v2_cache', 'acct-a::routine_2026_1_2')!.name,
+      'health_v2_cache#routine_<y>_<m>_<d>',
+    );
+    expect(
+      legacyBoxEntry('health_v2_cache', 'acct-a::zzz')!.name,
+      'health_v2_cache#other',
+    );
+    expect(legacyBoxEntry('daily_log_entries', 'x')!.name, 'daily_log_entries');
+    expect(legacyBoxEntry('no_such_box', 'x'), isNull);
+    expect(legacyIsAsideKey('a::b::aside'), isTrue);
+    expect(legacyIsAsideKey('a::aside'), isFalse);
+  });
+
+  test('typed values keep every field by index; enums their byte', () {
+    legacyAdapterFor = (v) => v is _Typed ? _TypedAdapter() : null;
+    addTearDown(() => legacyAdapterFor = (_) => null);
+    final plain = legacyHivePlain(_Typed('x', 3)) as LegacyTyped;
+    expect(plain.type, '_Typed');
+    expect(plain.fields, {
+      0: 'x',
+      1: 3,
+      7: Uint8List.fromList([1, 2]),
+    });
+    expect(legacyDecode(legacyEncode(plain)), plain);
+    // No adapter: kept as is, so the codec refuses it and it is reported.
+    expect(
+      () => legacyEncode(legacyHivePlain(Object())),
+      throwsA(isA<LegacyCodecRefused>()),
+    );
+  });
+
+  test('plan counts per store, name and owner without writing', () async {
+    final counts = await LegacyCopyPlan.plan(sources(), limit: 5);
+    final m = {for (final c in counts) '${c.name}/${c.ownerRef}': c.values};
+    expect(m['daily_log_entries/acct:acct-a'], 8);
+    expect(m['finance_daily_entries/'], 1);
+    expect(await holds(), isEmpty);
+  });
+}
+
+class _Typed {
+  _Typed(this.a, this.b);
+  final String a;
+  final int b;
+}
+
+class _TypedAdapter extends TypeAdapter<_Typed> {
+  @override
+  final int typeId = 250;
+  @override
+  _Typed read(BinaryReader reader) => throw UnimplementedError();
+  @override
+  void write(BinaryWriter writer, _Typed obj) {
+    writer
+      ..writeByte(3)
+      ..writeByte(0)
+      ..write(obj.a)
+      ..writeByte(1)
+      ..write(obj.b)
+      ..writeByte(7)
+      ..writeByteList([1, 2]);
+  }
+}
+
+class _ListSource implements LegacyCopySource {
+  _ListSource(this.values);
+  final List<LegacyCopyValue> values;
+  @override
+  String get store => 'hive';
+  @override
+  String get name => 'daily_log_entries';
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async =>
+      after == null
+      ? LegacyCopyPage(values, 'end', done: true)
+      : const LegacyCopyPage([], null, done: true);
+}

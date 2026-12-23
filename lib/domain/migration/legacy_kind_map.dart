@@ -711,6 +711,12 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     parent: 'Records',
   ),
   LegacyKindEntry.exempt(_d, 'LegacyHolds', _newStore, _column),
+  LegacyKindEntry.exempt(
+    _d,
+    'LegacyCopyRuns',
+    'progress of the copy (schema 28): counts and digests, no content',
+    _column,
+  ),
 
   // ---- Drift: BrainDatabase ----
   LegacyKindEntry.split(

@@ -1769,6 +1769,8 @@ void main() {
       'records',
       'record_outbox',
       'legacy_holds',
+      // Schema 28 (L2-045): progress of the copy, counts only, per owner.
+      'legacy_copy_runs',
     };
     // No owner column and the schema may not change, so erasure empties the
     // whole table (the local database belongs to the device's single user).

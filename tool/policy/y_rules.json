@@ -51,7 +51,7 @@
     "Y10": { "title": "Continuity: app id and old links keep working", "guards": [
       { "file": "test/architecture/product_rules_guard_test.dart", "test": "Android applicationId ve iOS paket kimliği değişmez" },
       { "file": "test/platform/auth_universal_link_config_test.dart", "test": "Android: özel şema süzgeci hâlâ var (bugünkü e-postalar onu kullanır)" },
-      { "file": "test/domain/migration/legacy_kind_map_test.dart", "test": "her @HiveType tipi tabloda tam bir kez; fazla/eksik yok" }
+      { "file": "test/domain/migration/legacy_kind_map_test.dart", "test": "every type, table, family, box and key has an entry; none extra" }
     ] },
     "Y11": { "title": "Rights: every dependency and shipped asset has a licence record", "guards": [
       { "file": "tool/license_check.py", "ci": ".github/workflows/gate-extras.yml", "via": "tool/ci_local_extra.sh license" },
