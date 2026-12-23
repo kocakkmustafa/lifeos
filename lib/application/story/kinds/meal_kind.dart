@@ -65,6 +65,11 @@ final _mealWords = <(MealTime, RegExp)>[
   (MealTime.snack, _words('ara öğün[$_l]*|atıştır[$_l]*|snack[$_l]*')),
 ];
 
+Set<MealTime> _mealsIn(String s) => {
+  for (final (m, re) in _mealWords)
+    if (re.hasMatch(s)) m,
+};
+
 /// That the person ate: a past verb of eating, or a named meal they had.
 final _ate = _words(
   'yedim|yedik|yemiştim|yedikten|atıştırdım|atıştırdık|'
@@ -456,7 +461,29 @@ class MealKind implements StoryKind, KindDuplicates {
               _amountsAfter(part, ctx, (tail.lastOrNull ?? (seg, at))),
             );
           }
-          out.add(_proposal([...head, (seg, at), ...tail], part, ctx));
+          // "kahvaltıda yumurta ve öğle yemeğinde tavuk yedim": a run that
+          // names another meal than the eating words is that meal.
+          final own = _mealsIn(seg);
+          var cut = -1;
+          if (own.isNotEmpty) {
+            for (var h = head.length - 1; h >= 0; h--) {
+              final named = _mealsIn(head[h].$1);
+              if (named.isNotEmpty && !named.containsAll(own)) {
+                cut = h;
+                break;
+              }
+            }
+          }
+          if (cut >= 0) {
+            out.add(_proposal(head.sublist(0, cut + 1), part, ctx));
+          }
+          out.add(
+            _proposal(
+              [...head.sublist(cut + 1), (seg, at), ...tail],
+              part,
+              ctx,
+            ),
+          );
         }
         run = [];
         continue;
@@ -575,12 +602,16 @@ class MealKind implements StoryKind, KindDuplicates {
     final text = input.text.substring(start, end);
     final base = start;
     (MealTime, RegExpMatch)? named;
+    var meals = 0;
     for (final (m, re) in _mealWords) {
       final hit = re.firstMatch(text);
+      if (hit != null) meals++;
       if (hit != null && (named == null || hit.start < named.$2.start)) {
         named = (m, hit);
       }
     }
+    // Two meals named in one meal's words: which one is asked.
+    if (meals > 1) named = null;
     final k = _burned.hasMatch(input.text)
         ? const <RegExpMatch>[]
         : _kcal.allMatches(text).toList();

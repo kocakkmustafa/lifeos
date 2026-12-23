@@ -133,6 +133,36 @@ void main() {
       }
     });
 
+    test('two named meals are two meals, never one with the first', () {
+      for (final t in const [
+        'kahvaltıda yumurta ve öğle yemeğinde tavuk yedim',
+        'kahvaltıda yumurta, akşam yemeğinde balık yedim',
+      ]) {
+        final ms = meals(t);
+        expect(ms, hasLength(2), reason: t);
+        expect(ms[0].mealValue, MealTime.breakfast, reason: t);
+        expect(ms[1].mealValue, isNot(MealTime.breakfast), reason: t);
+        expect(ms[1].foodsValue, isNot(contains('yumurta')), reason: t);
+      }
+      for (final (t, l) in const [
+        ('had breakfast and lunch', 'en'),
+        ('kahvaltı ve öğle yemeği yaptım', 'tr'),
+      ]) {
+        // Each meal only with its own words; two meals in one meal's words
+        // leave the meal asked.
+        for (final m in meals(t, lang: l)) {
+          final f = m.foodsValue!.toLowerCase();
+          final both =
+              (f.contains('kahvalt') || f.contains('breakfast')) &&
+              (f.contains('öğle') || f.contains('lunch'));
+          if (both) expect(m.mealValue, isNull, reason: t);
+          if (m.mealValue == MealTime.lunch) {
+            expect(f, anyOf(contains('öğle'), contains('lunch')), reason: t);
+          }
+        }
+      }
+    });
+
     test('a time of day alone names no meal', () {
       expect(only('akşam pizza yedim').mealValue, isNull);
       expect(only('öğlen tavuk yedim').mealValue, isNull);
