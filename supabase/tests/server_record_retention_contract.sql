@@ -7,8 +7,9 @@
 --   (b) each kind on both sides of its limit, ten minutes apart: one row goes, one stays;
 --       an AI request that is still open stays at any age; receipt and review rows go
 --       with their request. A store purchase without an owner goes one second after the end
---       of the tenth calendar year after it ended and stays one second before; a running one,
---       a lifetime one that was not refunded and one with an owner stay at any age.
+--       of the tenth calendar year after it ended and stays one second before; a running one
+--       of every running state, a lifetime one that was not refunded, a Google lifetime one
+--       even when refunded (until L2-181) and one with an owner stay at any age.
 --   (c) the count of overdue rows sees what the job will take, and nothing after it, and
 --       the rows that go with them (receipt and review rows, log rows and snapshots).
 --   (d) a second run changes nothing; a batch that is too small leaves the rest for the
@@ -150,13 +151,26 @@ select v.owner, 'apple', v.product, 'pro', v.period, v.status, v.otid,
     -- lifetime, not refunded: running, also when a store called it expired
     ('lifetime', null, 'fixture.pro.lifetime', 'lifetime', 'active', null, null, interval '-1 year', interval '-2 years'),
     ('lifetime-expired', null, 'fixture.pro.lifetime', 'lifetime', 'expired', null, null, interval '-1 year', interval '-2 years'),
+    ('in-grace', null, 'fixture.pro.monthly', 'monthly', 'in_grace_period', interval '-2 years', null, interval '-2 years', interval '-2 years'),
+    ('on-hold', null, 'fixture.pro.monthly', 'monthly', 'on_hold', interval '-2 years', null, interval '-2 years', interval '-2 years'),
+    ('paused', null, 'fixture.pro.monthly', 'monthly', 'paused', interval '-2 years', null, interval '-2 years', interval '-2 years'),
+    ('lifetime-cancelled', null, 'fixture.pro.lifetime', 'lifetime', 'cancelled', null, null, interval '-2 years', interval '-2 years'),
     -- lifetime, refunded: ended with the refund
     ('lifetime-refunded', null, 'fixture.pro.lifetime', 'lifetime', 'refunded', null, null,
      interval '-1 year -1 day', interval '-2 years'),
+    -- revoked: ended
+    ('revoked-old', null, 'fixture.pro.monthly', 'monthly', 'revoked', interval '-2 years', null, interval '-2 years', interval '-2 years'),
     -- with an owner: not this kind; it goes with the account
     ('owned-old', '14000000-0000-4000-8000-000000000001', 'fixture.pro.monthly', 'monthly', 'expired',
      interval '-1 second', null, interval '-1 day', interval '-2 years')
   ) as v(otid, owner, product, period, status, expires, grace, notified, updated);
+-- A Google lifetime purchase stays even when refunded: a late restore at Google relies on the
+-- stored refund until L2-181.
+insert into public.subscriptions(user_id, store, product_id, tier, period, status, original_transaction_id,
+  last_notification_at, created_at, updated_at)
+select null, 'google', 'fixture.pro.lifetime', 'pro', 'lifetime', 'refunded', 'google-lifetime-refunded',
+       b.at - interval '2 years', b.at - interval '3 years', b.at - interval '2 years'
+  from (select (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' as at) b;
 
 -- Tokens: "gone" ended 90 days and ten minutes ago, "ended" ended a day ago, "live"
 -- ends in an hour (as a revocation in the future, which every version of the token
@@ -202,7 +216,7 @@ begin
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
     from public.server_records_overdue(interval '0') o;
   assert got = 'ai_requests=5 ai_requests.receipts=1 ai_requests.reviews=1 deletion_receipts=2 mcp_access_log=2'
-               ' mcp_snapshots=2 mcp_tokens=3 mcp_tokens.access_log=2 mcp_tokens.snapshots=1 ownerless_purchases=2 store_events=1',
+               ' mcp_snapshots=2 mcp_tokens=3 mcp_tokens.access_log=2 mcp_tokens.snapshots=1 ownerless_purchases=3 store_events=1',
     '(c) overdue before: ' || got;
   -- Ten minutes late is not late with a grace of an hour.
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
@@ -211,7 +225,7 @@ begin
   -- into the year before)
   assert got = 'ai_requests=0 ai_requests.receipts=0 ai_requests.reviews=0 deletion_receipts=0 mcp_access_log=1'
                ' mcp_snapshots=2 mcp_tokens=2 mcp_tokens.access_log=1 mcp_tokens.snapshots=1 ownerless_purchases='
-               || 1 + (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
+               || 2 + (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
                        = date_trunc('year', now() at time zone 'UTC'))::int
                || ' store_events='
                || (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
@@ -255,7 +269,7 @@ do $$
 begin
   assert not exists (select 1 from mcp_private.access_log where at < now() - interval '95 days'), '(d) oldest log row first';
   -- The purchase that ended first went first.
-  assert not exists (select 1 from public.subscriptions where original_transaction_id = 'lifetime-refunded'),
+  assert not exists (select 1 from public.subscriptions where original_transaction_id = 'revoked-old'),
     '(d) oldest purchase first';
 end $$;
 set local role service_role;
@@ -266,7 +280,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 1, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 2}'::jsonb,
+  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 2, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 2}'::jsonb,
     '(b) second run: ' || got::text;
 end $$;
 -- Read as the owner: the job's role cannot read every one of these tables.
@@ -282,7 +296,8 @@ begin
     = array['receipt-done-new', 'receipt-late-end', 'receipt-open-new'], '(b) receipts left';
   assert (select array_agg(event_id) from public.webhook_events) = array['event-new'], '(b) store events left';
   assert (select array_agg(original_transaction_id order by original_transaction_id collate "C") from public.subscriptions)
-    = array['expiry-new', 'grace-new', 'lifetime', 'lifetime-expired', 'notified-new', 'owned-old', 'running', 'updated-new'],
+    = array['expiry-new', 'google-lifetime-refunded', 'grace-new', 'in-grace', 'lifetime', 'lifetime-cancelled',
+            'lifetime-expired', 'notified-new', 'on-hold', 'owned-old', 'paused', 'running', 'updated-new'],
     '(b) purchases left: ' || (select string_agg(original_transaction_id, ' ' order by original_transaction_id collate "C")
                                  from public.subscriptions);
   assert (select array_agg(label order by label) from mcp_private.tokens) = array['ended', 'kept', 'live'], '(b) tokens left';

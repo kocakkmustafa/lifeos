@@ -17,9 +17,13 @@
 --                      user_id null), once it ended: the same period as store_events,
 --                      counted from its end, the latest of expires_at,
 --                      grace_period_expires_at, last_notification_at and updated_at. Ended
---                      means expired or cancelled (not a lifetime purchase), refunded or
---                      revoked. A running one (active, in_grace_period, on_hold, paused) and
---                      a lifetime purchase that was not refunded or revoked are never removed.
+--                      means expired, or cancelled once its paid time is over (the end
+--                      counts from expires_at), refunded or revoked. A running one (active,
+--                      in_grace_period, on_hold, paused) and a lifetime purchase (period
+--                      'lifetime' or a product id ending in '.lifetime') that was not
+--                      refunded or revoked are never removed. A Google lifetime purchase is
+--                      not removed at all yet: its late restore relies on the stored refund
+--                      until L2-181 asks Play's order (docs/RECORD_RETENTION.md).
 --   mcp_access_log     90 days from the call
 --   mcp_snapshots      when the access ends (expired or revoked): nobody can read it any more
 --   mcp_tokens         90 days after the access ended; its log goes with it
@@ -167,16 +171,20 @@ begin
        and (s.status in ('refunded', 'revoked')
             or (s.status in ('expired', 'cancelled')
                 and s.period <> 'lifetime' and s.product_id not like '%.lifetime'))
+       and not (s.store = 'google' and (s.period = 'lifetime' or s.product_id like '%.lifetime'))
        and greatest(s.expires_at, s.grace_period_expires_at, s.last_notification_at, s.updated_at) < purchases_before
      order by greatest(s.expires_at, s.grace_period_expires_at, s.last_notification_at, s.updated_at), s.id
      limit p_max_rows for update skip locked)
   delete from public.subscriptions d using due
    where d.id = due.id
      -- Read again under the lock: still without an owner, still ended, still over its day.
+     -- Not reachable by a test: the row is locked from the selection on and nothing can
+     -- change it in between; kept as a guard like the recheck of the AI requests.
      and d.user_id is null
      and (d.status in ('refunded', 'revoked')
           or (d.status in ('expired', 'cancelled')
               and d.period <> 'lifetime' and d.product_id not like '%.lifetime'))
+     and not (d.store = 'google' and (d.period = 'lifetime' or d.product_id like '%.lifetime'))
      and greatest(d.expires_at, d.grace_period_expires_at, d.last_notification_at, d.updated_at) < purchases_before;
   get diagnostics purchases = row_count;
 
@@ -216,8 +224,10 @@ grant execute on function public.purge_expired_server_records(integer) to servic
 -- 4. Rows still there more than p_grace after their day, by kind. An alarm can read this (none does yet);
 --    zero everywhere while the job keeps up. The kinds with a dot count the rows that go WITH
 --    those rows (receipt and review rows of the AI requests, log rows and snapshots of the
---    tokens); a row of these may also be due on its own and then is counted under its own
---    kind as well. The answer of the job counts the rows of the kinds without a dot only.
+--    tokens). Only the mcp_tokens ones can repeat a row: every mcp_tokens.snapshots row is
+--    also in mcp_snapshots, and a log row older than 90 days is in both
+--    mcp_tokens.access_log and mcp_access_log. The answer of the job counts the rows of the
+--    kinds without a dot only.
 create function public.server_records_overdue(p_grace interval)
 returns table(kind text, overdue bigint)
 language plpgsql stable security definer set search_path = '' set timezone = 'UTC' as $$
@@ -260,6 +270,7 @@ begin
      and (p.status in ('refunded', 'revoked')
           or (p.status in ('expired', 'cancelled')
               and p.period <> 'lifetime' and p.product_id not like '%.lifetime'))
+     and not (p.store = 'google' and (p.period = 'lifetime' or p.product_id like '%.lifetime'))
      and greatest(p.expires_at, p.grace_period_expires_at, p.last_notification_at, p.updated_at)
          < (date_trunc('year', at_time at time zone 'UTC')
             - public.server_record_period('ownerless_purchases')) at time zone 'UTC'
