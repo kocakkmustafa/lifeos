@@ -69,7 +69,7 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
 
   Future<void> _resend() async {
     if (_sending || _remaining > 0) return;
-    final captchaOn = ref.read(turnstileSiteKeyProvider).isNotEmpty;
+    final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
     final token = captchaOn ? _captchaToken : null;
     if (captchaOn && token == null) return;
     setState(() {
@@ -104,7 +104,7 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = LifePalette.of(context);
-    final siteKey = ref.watch(turnstileSiteKeyProvider);
+    final siteKey = ref.watch(turnstileActiveSiteKeyProvider);
     final captchaOn = siteKey.isNotEmpty;
     final ready =
         _remaining <= 0 && !_sending && (!captchaOn || _captchaToken != null);

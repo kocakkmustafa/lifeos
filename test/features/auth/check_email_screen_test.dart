@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -213,6 +214,29 @@ void main() {
       expect(_resendEnabled(tester), isFalse);
       await tester.pump(const Duration(seconds: 60));
     });
+
+    testWidgets(
+      'L2-117: without the robot check on this platform resend still works',
+      (tester) async {
+        _bigView(tester);
+        debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        final auth = _Auth();
+        await tester.pumpWidget(
+          _app(
+            auth,
+            const CheckEmailScreen(email: _email, cooldown: Duration.zero),
+            siteKey: 'site-key',
+          ),
+        );
+        await tester.pump();
+        expect(_resendEnabled(tester), isTrue);
+        await tester.tap(find.byKey(const Key('check_email_resend')));
+        await tester.pump();
+        expect(auth.resends, [null], reason: 'no token is waited for');
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
 
     testWidgets('rate limit shows the existing message and restarts', (
       tester,
