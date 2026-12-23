@@ -251,6 +251,8 @@ void main() {
       ('dışarıda yemek için aylık 2000 TL bütçe', null),
       ('set a \$200 monthly budget for eating out', null),
       ('presupuesto mensual de 300 € para comida rápida', null),
+      ('monthly budget for food and drinks \$400', null),
+      ('presupuesto mensual de 300 € para comida y bebida', null),
     ]) {
       test(t, () => expect(one(t).category, cat));
     }

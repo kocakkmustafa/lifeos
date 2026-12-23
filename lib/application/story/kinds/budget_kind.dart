@@ -153,9 +153,10 @@ bool _cleanAfter(String after) {
   final word = _fold(w.group(1)!);
   return _notCategoryFolded.contains(word) ||
       _afterCategory.contains(word) ||
-      _periods.values.any((re) => re.hasMatch(after.trimLeft()));
+      _periods.values.any((re) => re.matchAsPrefix(after.trimLeft()) != null);
 }
 
+/// Never a joining word: "food and drinks" is two categories, asked.
 const _afterCategory = {
   'is',
   'of',
@@ -169,11 +170,6 @@ const _afterCategory = {
   'sea',
   'ist',
   'sein',
-  'und',
-  've',
-  'and',
-  'y',
-  'with',
   'tl',
   'try',
   'usd',
@@ -496,7 +492,8 @@ class BudgetKind implements StoryKind, KindDuplicates {
           final atStart = cm.group(0)!.startsWith(c);
           final at0 = atStart ? cm.start : cm.end - c.length;
           if (!_cleanBefore(text.substring(0, at0)) ||
-              !atStart && !_cleanAfter(text.substring(at0 + c.length))) {
+              !atStart &&
+                  !_cleanAfter(_restAfter(ctx, text, base, at0 + c.length))) {
             cm = null;
             unclear = true;
           }
@@ -627,3 +624,8 @@ class BudgetKind implements StoryKind, KindDuplicates {
       b.category != null &&
       _fold(a.category!) == _fold(b.category!);
 }
+
+/// The words after [end] of the part: in the whole story when the part is
+/// placed, so a router split at "and" / "y" does not hide the rest of a name.
+String _restAfter(StoryContext ctx, String part, int base, int end) =>
+    base < 0 ? part.substring(end) : ctx.input.text.substring(base + end);
