@@ -353,7 +353,18 @@ throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
 `20261223130000` first, then the function; with only one of them no
 token is accepted.
 
+### Stop switch (L2-223)
+
+`ai-gateway` and `mcp` ask `public.service_open` for every request and answer
+503 `service_paused` when their part is stopped or the switch cannot be read
+(`_shared/service_stop.ts`). How it is turned and what the app does:
+`docs/SERVICE_STOP.md`. Deploy order: migration `20261224000000` first, then
+the two functions; the other order answers every request of both with 503.
+
 ### Authority table
+
+All rights per function in one table, made from the code:
+`docs/SERVER_RIGHTS.md` (`python3 -I tool/server_rights.py`).
 
 `_shared/authority.json` lists, per function, what its service key is used for:
 tables with operations, RPCs, Auth admin. `_shared/authority_test.ts` reads the

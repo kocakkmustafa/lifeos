@@ -236,6 +236,8 @@ python3 -I "$ROOT/tool/tests/test_ops_alarms.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
 # L2-223: the stop switch in separate sessions, after a restart, and its way back.
 python3 -I "$ROOT/tool/tests/test_service_stop.py" || fail=$((fail + 1))
+# L2-223: the table of rights per function is what the code gives (docs/SERVER_RIGHTS.md).
+python3 -I "$ROOT/tool/tests/test_server_rights.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
