@@ -332,6 +332,7 @@ void main() {
       'health': true,
       'journal': true,
       'bloodwork': true,
+      'healthRecords': true,
     });
     await boot(); // sonraki açılış
     ScopeService.setCurrentUserId('hesap-a');

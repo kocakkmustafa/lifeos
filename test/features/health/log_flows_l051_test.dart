@@ -204,7 +204,7 @@ void main() {
       // R1: `_rawList` bozuk kutuda sessizce [] dönüyordu; ardından yazma
       // "boş listeye tek kayıt ekle" deyip TÜM anahtarı eziyordu.
       final box = Hive.box<Map>('health_v2_cache');
-      await box.put('workouts_list', {'list': 'bu bir liste değil'});
+      await box.put('guest::workouts_list', {'list': 'bu bir liste değil'});
 
       final container = makeContainer();
       final repo = container.read(healthRepoV2Provider);
@@ -222,7 +222,7 @@ void main() {
       );
 
       // Bozuk değer HÂLÂ yerinde — üzerine yazılmadı.
-      expect(box.get('workouts_list')?['list'], 'bu bir liste değil');
+      expect(box.get('guest::workouts_list')?['list'], 'bu bir liste değil');
     },
   );
 
@@ -237,7 +237,7 @@ void main() {
       sessionName: 'Sağlam',
       durationMinutes: 40,
     );
-    await box.put('workouts_list', {
+    await box.put('guest::workouts_list', {
       'list': [
         good.toJson(),
         {'id': 'bozuk', 'date': 'bu tarih değil'},
@@ -260,7 +260,7 @@ void main() {
         durationMinutes: 20,
       ),
     );
-    final rawIds = (box.get('workouts_list')!['list'] as List)
+    final rawIds = (box.get('guest::workouts_list')!['list'] as List)
         .map((e) => e['id'])
         .toList();
     expect(

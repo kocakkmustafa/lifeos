@@ -1,17 +1,23 @@
-// LIFE-UI-08d — PSS-10 sonucunun KALICI deposu (Hive healthV2CacheBox).
+// LIFE-UI-08d — PSS-10 sonucunun KALICI deposu (HealthRecordsStore).
 //
 // HealthRepositoryV2.saveMoodRecord kalıbı: listeyi oku → değiştir → yaz. Kayıt
-// `healthV2CacheBox` içinde olduğundan hesap silme (HiveService.wipeAllDeviceBoxes,
+// `HealthRecordsStore` içinde olduğundan hesap silme (HiveService.wipeAllDeviceBoxes,
 // DEL-02) kapsamındadır. Soyut HealthRepositoryV2'ye eklenmedi: o arayüzü
 // uygulayan test sahteleri bozulmasın diye ayrı küçük depo.
-import 'package:lifeos/core/storage/hive_service.dart' as hive;
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/health_records_store.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/features/health/domain/entities/questionnaire.dart';
 
 class Pss10Repository {
   Pss10Repository();
 
+  static final _store = HealthRecordsStore.store;
+
   static const storageKey = 'pss10_list';
+
+  /// Reads and writes the records of this scope only.
+  final String _scope = ScopeService.currentScope();
   final _lifetime = PrivateDataLifetime();
 
   /// Kayıtlı sonuçlar, tarihe göre artan. Bozuk kayıt atlanır; kutu açık
@@ -19,7 +25,7 @@ class Pss10Repository {
   Future<List<PSS10Result>> getAll() async {
     try {
       _lifetime.checkCurrent();
-      final cached = hive.HiveService.healthV2CacheBox.get(storageKey);
+      final cached = _store.get(_scope, storageKey);
       final list = cached?['list'];
       if (list is! List) return [];
       final out = <PSS10Result>[];
@@ -44,9 +50,8 @@ class Pss10Repository {
   /// Aynı `id` ikinci kez yazılırsa üzerine yazar (çift onay çift kayıt üretmez).
   /// Yazılamazsa FIRLATIR; çağıran "yazılmadı" der.
   Future<void> save(PSS10Result result) async {
-    final box = hive.HiveService.healthV2CacheBox;
     final raw = <Map<String, dynamic>>[];
-    final cached = box.get(storageKey);
+    final cached = _store.get(_scope, storageKey);
     final list = cached?['list'];
     if (cached != null && list is! List) {
       throw StateError('pss10_list bozuk; üzerine yazılmadı.');
@@ -60,6 +65,6 @@ class Pss10Repository {
       }
     }
     raw.add(result.toJson());
-    await _lifetime.run(() => box.put(storageKey, {'list': raw}));
+    await _lifetime.run(() => _store.put(_scope, storageKey, {'list': raw}));
   }
 }
