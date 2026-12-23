@@ -28,6 +28,7 @@ import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 
 import '../../../domain/write_gate/write_gate_test_support.dart';
 
@@ -107,22 +108,25 @@ void main() {
     for (final k in box().keys) '$k': Map.of(box().get(k)!),
   };
 
-  DailyEntry entry(double v, {Map<String, dynamic>? meta, String? source}) =>
-      DailyEntry(
-        date: day,
-        trackerType: 'cardio_minutes',
-        value: v,
-        unit: 'min',
-        meta: meta,
-        source: source ?? 'story',
-        createdAt: DateTime(2026, 12, 24, 9),
-      );
+  Map<String, Object?> entry(
+    double v, {
+    Map<String, dynamic>? meta,
+    String? source,
+  }) => DailyEntry(
+    date: day,
+    trackerType: 'cardio_minutes',
+    value: v,
+    unit: 'min',
+    meta: meta,
+    source: source ?? 'story',
+    createdAt: DateTime(2026, 12, 24, 9),
+  ).toJson();
 
   HealthEntryWrite w(
     String key, {
     String id = 'h1',
     WriteOp op = WriteOp.create,
-    DailyEntry? e,
+    Map<String, Object?>? e,
     String owner = 'acct:user-a',
   }) => HealthEntryWrite(
     ownerRef: owner,
@@ -133,6 +137,15 @@ void main() {
     occurredAt: DateTime.fromMillisecondsSinceEpoch(kNow),
     entry: op == WriteOp.delete ? null : (e ?? entry(30)),
   );
+
+  /// What the Today and health screens read, for [owner] only when it is
+  /// the active scope (the port's rule).
+  Future<List<DailyEntry>> dayEntries(String owner) async {
+    if (ownerRefForScope(ScopeService.currentScope()) != owner) return [];
+    final repo = DailyEntryRepository();
+    await repo.ensureBoxOpen();
+    return repo.listEntriesByDate(day);
+  }
 
   Future<List<JournalEntry>> journalRows() async => [
     for (final s in JournalStatus.values) ...await exec.journalByStatus(s),
@@ -178,9 +191,7 @@ void main() {
     expect(c.status, WriteStatus.applied);
     expect(c.journalId, 'j-k-c');
     expect(box().get('user-a::h1')!['value'], 30);
-    expect((await writes.dayEntries('acct:user-a', day)).map((e) => e.value), [
-      30,
-    ]);
+    expect((await dayEntries('acct:user-a')).map((e) => e.value), [30]);
     expect(
       (await writes.write(w('k-u', op: WriteOp.update, e: entry(45)))).status,
       WriteStatus.applied,
@@ -226,7 +237,7 @@ void main() {
           unit: 'min',
           meta: {'words': 'koşu 40'},
           source: 'other',
-        ),
+        ).toJson(),
       ),
     );
     final saved = box().get('user-a::h1')!;
@@ -285,7 +296,7 @@ void main() {
     expect(box().get('user-a::h1'), isNotNull);
     await Recovery.run(exec, (_) async => null);
     expect(box().get('user-a::h1'), isNull);
-    expect(await writes.dayEntries('acct:user-a', day), isEmpty);
+    expect(await dayEntries('acct:user-a'), isEmpty);
   });
 
   test('undo by the owner restores exactly; another owner is refused; a '
@@ -313,7 +324,7 @@ void main() {
       (await gate.undo(c.journalId, ownerRef: 'acct:user-a')).status,
       UndoStatus.undone,
     );
-    expect(await writes.dayEntries('acct:user-a', day), isEmpty);
+    expect(await dayEntries('acct:user-a'), isEmpty);
   });
 
   test('two accounts: a write for A while B is active writes nothing; a '
@@ -323,7 +334,7 @@ void main() {
     expect(refused.status, WriteStatus.rejected);
     expect(refused.error, kHealthEntryForeignOwner);
     expect(box().keys, isEmpty);
-    expect(await writes.dayEntries('acct:user-a', day), isEmpty);
+    expect(await dayEntries('acct:user-a'), isEmpty);
 
     ScopeService.setCurrentUserId('user-a');
     cut.onStep = () => ScopeService.setCurrentUserId('user-b');
@@ -333,8 +344,8 @@ void main() {
     expect(box().get('user-b::h1'), isNull);
     expect((await exec.getJournal('j-k-a2'))!.ownerRef, 'acct:user-a');
     // B reads nothing of A.
-    expect(await writes.dayEntries('acct:user-b', day), isEmpty);
-    expect(await writes.dayEntries('acct:user-a', day), isEmpty);
+    expect(await dayEntries('acct:user-b'), isEmpty);
+    expect(await dayEntries('acct:user-a'), isEmpty);
   });
 
   test('no gate: nothing is written, the answer is no_gate', () async {

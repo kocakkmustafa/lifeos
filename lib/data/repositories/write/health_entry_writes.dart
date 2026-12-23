@@ -25,8 +25,6 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-import 'package:lifeos/features/today/data/models/daily_entry.dart';
-import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 
 /// Journal kind of one health day entry (Hive; never a `TxFamily` kind).
 const kHealthEntryKind = 'health_entry';
@@ -39,7 +37,7 @@ const kHealthEntryForeignOwner = 'owner';
 const kHealthEntryNoGate = 'no_gate';
 
 /// Meta key of an entry written without a value (the store's value is a
-/// number): the stored value is 0 and [dayEntries] readers map it to none.
+/// number): the stored value is 0 and a reader maps it to none.
 const kHealthEntryValueAbsent = 'valueAbsent';
 
 typedef HealthBoxOpener = Future<Box<Map>> Function(String boxName);
@@ -167,23 +165,21 @@ class HealthEntryWrite {
   final WriteSource source;
   final DateTime occurredAt;
 
-  /// The entry; its id is replaced by [recordId]. Null only for delete.
-  final DailyEntry? entry;
+  /// The entry as the store holds it (`DailyEntry.toJson()`); its `id` is
+  /// set to [recordId]. Null only for delete.
+  final Map<String, Object?>? entry;
 }
 
 class HealthEntryWrites {
   HealthEntryWrites({
     StoreExecutor? Function()? executor,
-    DailyEntryRepository? repository,
     String Function()? scope,
     DateTime Function()? clock,
   }) : _executor = executor ?? (() => TrackerEntryGateWriter.executor),
-       _repo = repository ?? DailyEntryRepository(),
        _scope = scope ?? ScopeService.currentScope,
        _clock = clock;
 
   final StoreExecutor? Function() _executor;
-  final DailyEntryRepository _repo;
   final String Function() _scope;
   final DateTime Function()? _clock;
 
@@ -223,7 +219,7 @@ class HealthEntryWrites {
           error: 'no_entry',
         );
       }
-      final json = _withId(e, w.recordId).toJson();
+      final json = <String, Object?>{...e, 'id': w.recordId};
       if (w.op == WriteOp.update) {
         final saved = await ex.read(StoreKind.hive, target);
         if (saved == null) {
@@ -235,7 +231,11 @@ class HealthEntryWrites {
         json['source'] = saved['source'] ?? json['source'];
         json['createdAt'] = saved['createdAt'] ?? json['createdAt'];
         final oldMeta = saved['meta'];
-        json['meta'] = {if (oldMeta is Map) ...oldMeta, ...?e.meta};
+        final newMeta = e['meta'];
+        json['meta'] = {
+          if (oldMeta is Map) ...oldMeta,
+          if (newMeta is Map) ...newMeta,
+        };
       }
       payload = HealthEntryHiveExecutor._plain(json);
     }
@@ -262,25 +262,4 @@ class HealthEntryWrites {
       clock: _clock,
     );
   }
-
-  /// The entries of [ownerRef]'s [day] as the Today and health screens read
-  /// them; empty when the active scope is not [ownerRef]'s.
-  Future<List<DailyEntry>> dayEntries(String ownerRef, DateTime day) async {
-    final scope = _scope();
-    if (ownerRefForScope(scope) != ownerRef) return const [];
-    await _repo.ensureBoxOpen();
-    return _repo.listEntriesByDate(day);
-  }
-
-  static DailyEntry _withId(DailyEntry e, String id) => DailyEntry(
-    id: id,
-    date: e.date,
-    module: e.module,
-    trackerType: e.trackerType,
-    value: e.value,
-    unit: e.unit,
-    meta: e.meta,
-    source: e.source,
-    createdAt: e.createdAt,
-  );
 }
