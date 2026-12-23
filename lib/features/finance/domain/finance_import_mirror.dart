@@ -12,7 +12,7 @@ import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 /// the next reading of that day adds the missing movements here, before the
 /// list is shown. Movements of an import whose rows were taken back (undo)
 /// are removed, only when the journal shows that run undone. Only rows of
-/// the import path (`imp-` ids) of the owner captured at the start are
+/// the import path (`imp-` ids and keyed `imr-` ids) of the owner captured at the start are
 /// touched; a manual or older entry is never added or removed, and a switch
 /// of account in between stops the mirror before its next write.
 final class FinanceImportMirror {
@@ -35,7 +35,7 @@ final class FinanceImportMirror {
     final storedIds = {for (final t in stored) t.id};
     final shown = {
       for (final e in _repo.listEntriesByDate(day))
-        if (e.id.startsWith(financeImportIdPrefix)) e.id,
+        if (isFinanceImportTxId(e.id)) e.id,
     };
     final takenBack = await _writer.importIdsTakenBack(shown);
     owner.check();

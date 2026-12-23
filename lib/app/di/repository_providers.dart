@@ -9,6 +9,7 @@ import 'package:lifeos/data/repositories/write/core_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/health_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/education_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
+import 'package:lifeos/data/repositories/write/finance_import_run_store.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -194,3 +195,10 @@ final financeStoryExpenseProvider = Provider<FinanceStoryExpense>((ref) {
     FinanceBridgeJournal(),
   );
 });
+
+/// L2-043: the import run keyed by the content of its file
+/// (`requests/L2-151.md` section 10 point 6): one journaled write of the rows
+/// the owner does not hold yet, and the lookup of held row ids.
+final financeImportRunWriterProvider = Provider<FinanceImportRunWriter>(
+  (ref) => FinanceImportRunStore(ref.watch(appDatabaseProvider)),
+);

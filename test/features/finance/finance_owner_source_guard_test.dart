@@ -45,6 +45,9 @@ const _ownerAware = {
   // L2-043: the expense of a story; every write and read binds its owner.
   'lib/data/repositories/write/finance_story_expense_store.dart':
       't.ownerRef.equals(ownerRef)',
+  // L2-043: the keyed import run; writes and lookups bind the owner.
+  'lib/data/repositories/write/finance_import_run_store.dart':
+      'financeTransactions.ownerRef.equals(ownerRef)',
 };
 
 void main() {
