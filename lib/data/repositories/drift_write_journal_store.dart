@@ -132,16 +132,26 @@ class DriftWriteJournalStore {
   /// Kayıt kalıcı silinince o kaydın bütün günlük satırları (her durumda) tek
   /// güncellemede kimliksiz ize döner: ters bilgi, kayıt kimliği ve olay zamanı
   /// boşalır. Kalan: ne zaman, hangi kaynaktan, hangi tür/işlem, hangi sonuç.
-  Future<int> eraseRecordTrace(String recordId) =>
-      (_db.update(
-        _db.writeJournals,
-      )..where((t) => t.recordId.equals(recordId))).write(
-        WriteJournalsCompanion(
-          inverseEnc: Value(Uint8List(0)),
-          recordId: const Value(''),
-          occurredAt: const Value(0),
-        ),
-      );
+  ///
+  /// L2-039: with [ownerRef] only the rows of that owner and rows without an
+  /// owner (`''`, written before the owner column) are emptied; rows of
+  /// another owner with the same record id keep their undo data. Null: every
+  /// row of the id.
+  Future<int> eraseRecordTrace(String recordId, {String? ownerRef}) =>
+      (_db.update(_db.writeJournals)..where(
+            (t) =>
+                t.recordId.equals(recordId) &
+                (ownerRef == null
+                    ? const Constant(true)
+                    : t.ownerRef.isIn([ownerRef, ''])),
+          ))
+          .write(
+            WriteJournalsCompanion(
+              inverseEnc: Value(Uint8List(0)),
+              recordId: const Value(''),
+              occurredAt: const Value(0),
+            ),
+          );
 
   /// [ids] içinden, günlükte HÂLÂ satırı bulunan kayıt kimlikleri (yalnız
   /// `recordId` okunur). Kalıcı silme süpürmesini sınırlar; parçalı sorgu

@@ -25,7 +25,12 @@ extension _ChatRoute on _ChatPageState {
     final story = StorySurface.routedHook(sliceOn: kStorySlice);
     String? storyRest;
     if (story != null) {
-      storyRest = await story(routed, text);
+      try {
+        storyRest = await story(routed, text);
+      } on Object {
+        // Şerit düşerse mesaj eski yoldan gider; hiçbir kayıt kaybolmaz.
+        storyRest = null;
+      }
       if (!mounted) return;
     }
     if (storyRest == null && (routed.parts.isEmpty || routed.onlyRecords)) {
