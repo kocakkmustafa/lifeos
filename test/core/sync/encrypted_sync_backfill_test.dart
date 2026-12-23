@@ -78,16 +78,23 @@ void main() {
 
     test('sampleFullyVerified is false for a zero-attempt sample', () {
       expect(
-        report(sampleVerifiedCount: 0, sampleAttemptedCount: 0).sampleFullyVerified,
+        report(
+          sampleVerifiedCount: 0,
+          sampleAttemptedCount: 0,
+        ).sampleFullyVerified,
         isFalse,
       );
     });
 
     test('sampleFullyVerified requires exact equality, not >=', () {
       expect(
-        report(sampleVerifiedCount: 3, sampleAttemptedCount: 2).sampleFullyVerified,
+        report(
+          sampleVerifiedCount: 3,
+          sampleAttemptedCount: 2,
+        ).sampleFullyVerified,
         isFalse,
-        reason: 'more verified than attempted should never happen — treat as a bug, not a pass',
+        reason:
+            'more verified than attempted should never happen — treat as a bug, not a pass',
       );
     });
   });

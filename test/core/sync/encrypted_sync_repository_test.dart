@@ -8,6 +8,8 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 void main() {
   final algorithm = AesGcm.with256bits();
   Future<SecretKey> newKey() => algorithm.newSecretKey();
@@ -58,15 +60,16 @@ void main() {
       deviceId: 'device-a',
     );
 
-    void expectPageQuery(http.Request request, {DateTime? since}) {
+    void expectPageQuery(http.Request request) {
       expect(request.method, 'GET');
       expect(request.url.path, '/rest/v1/$kEncryptedSyncTable');
       expect(request.url.queryParameters['user_id'], 'eq.user-1');
-      expect(request.url.queryParameters['order'], 'id.asc.nullslast');
+      expect(request.url.queryParameters['order'], 'change_seq.asc.nullslast');
       expect(request.url.queryParameters['limit'], '200');
       expect(
-        request.url.queryParameters['updated_at'],
-        since == null ? isNull : 'gt.${since.toUtc().toIso8601String()}',
+        request.url.queryParameters.keys,
+        isNot(contains('updated_at')),
+        reason: 'the clock of a device decides nothing here',
       );
     }
 
@@ -77,22 +80,19 @@ void main() {
       respond = (request) async {
         final parameters = request.url.queryParameters;
         final user = parameters['user_id']?.substring(3);
-        final after = parameters['id']?.substring(3);
-        final sinceRaw = parameters['updated_at']?.substring(3);
-        final since = sinceRaw == null ? null : DateTime.parse(sinceRaw);
-        final matching =
-            remote.where((row) {
-              return row['user_id'] == user &&
-                  (after == null ||
-                      (row['id'] as String).compareTo(after) > 0) &&
-                  (since == null ||
-                      DateTime.parse(
-                        row['updated_at'] as String,
-                      ).isAfter(since));
-            }).toList()..sort(
-              (a, b) => (a['id'] as String).compareTo(b['id'] as String),
-            );
-        return matching.take(serverCap).toList();
+        final mine = remote.where((row) => row['user_id'] == user).toList();
+        if (parameters['select'] == 'id') {
+          final after = parameters['id']?.substring(3) ?? '';
+          final ids = [
+            for (final row in mine)
+              if ((row['id'] as String).compareTo(after) > 0)
+                row['id'] as String,
+          ]..sort();
+          return [
+            for (final id in ids.take(serverCap)) {'id': id},
+          ];
+        }
+        return afterChange(numbered(mine), parameters).take(serverCap).toList();
       };
       client = SupabaseClient(
         'https://encrypted-sync-fixture.invalid',
@@ -150,47 +150,136 @@ void main() {
       for (final request in requests) {
         expectPageQuery(request);
       }
-      expect(requests.map((r) => r.url.queryParameters['id']), [
-        null,
-        'gt.${idAt(2)}',
-        'gt.${idAt(4)}',
-        'gt.${idAt(5)}',
+      expect(requests.map((r) => r.url.queryParameters['change_seq']), [
+        'gt.0',
+        'gt.2',
+        'gt.4',
+        'gt.5',
       ]);
     });
 
-    test('pullSince preserves its timestamp filter on every ID page', () async {
+    test('neither the time of the author nor the id decides what is read '
+        'or in which order', () async {
       final key = await newKey();
-      final since = DateTime.utc(2026, 8, 19, 12);
-      for (var index = 1; index <= 7; index++) {
-        remote.add(
-          await encryptedRow(
-            index,
-            key,
-            updatedAt: index <= 2 ? since : since.add(Duration(days: index)),
-          ),
-        );
+      final same = DateTime.utc(2026, 8, 19, 12);
+      for (final (index, at) in [
+        (7, same),
+        (2, DateTime.utc(1999)),
+        (5, DateTime.utc(2099)),
+        (1, same),
+        (6, same),
+      ]) {
+        remote.add(await encryptedRow(index, key, updatedAt: at));
       }
 
-      final result = await EncryptedSyncRepository(client).pullSince(
-        userId: 'user-1',
-        since: since,
-        keyResolver: (_, _) async => key,
-      );
+      final result = await EncryptedSyncRepository(
+        client,
+      ).pullAll(userId: 'user-1', keyResolver: (_, _) async => key);
 
       expect(result.records.map((row) => row.meta.id), [
-        for (var index = 3; index <= 7; index++) idAt(index),
+        for (final index in [7, 2, 5, 1, 6]) idAt(index),
       ]);
-      expect(requests, hasLength(4));
-      for (final request in requests) {
-        expectPageQuery(request, since: since);
+      requests.forEach(expectPageQuery);
+    });
+
+    test('a row that changes between two pages comes again, and only its '
+        'new version', () async {
+      final key = await newKey();
+      final numbers = SyncServerNumbers();
+      for (var index = 1; index <= 5; index++) {
+        remote.add(numbers.stored(await encryptedRow(index, key)));
       }
-      expect(requests.map((r) => r.url.queryParameters['id']), [
-        null,
-        'gt.${idAt(4)}',
-        'gt.${idAt(6)}',
-        'gt.${idAt(7)}',
+      final server = respond;
+      respond = (request) async {
+        if (requests.length == 2) {
+          for (final at in [0, 4]) {
+            // 1 is read already, 5 is not.
+            remote[at] = numbers.stored({
+              ...await encryptedRow(at + 1, key),
+              'device_id': 'device-b',
+            }, before: remote[at]);
+          }
+          remote.sort(
+            (a, b) =>
+                (a['change_seq'] as int).compareTo(b['change_seq'] as int),
+          );
+        }
+        return server(request);
+      };
+
+      final result = await EncryptedSyncRepository(
+        client,
+      ).pullAll(userId: 'user-1', keyResolver: (_, _) async => key);
+
+      expect(result.records.map((r) => (r.meta.id, r.meta.deviceId)), [
+        for (var index = 1; index <= 4; index++) (idAt(index), 'device-a'),
+        (idAt(1), 'device-b'),
+        (idAt(5), 'device-b'),
       ]);
     });
+
+    test('a pull goes on after the last page it has applied', () async {
+      final key = await newKey();
+      for (var index = 1; index <= 5; index++) {
+        remote.add(await encryptedRow(index, key));
+      }
+      final repository = EncryptedSyncRepository(client);
+      Stream<EncryptedSyncPage> pages(int after) => repository.pages(
+        userId: 'user-1',
+        keyResolver: (_, _) async => key,
+        after: after,
+      );
+      final first = await pages(0).first;
+      expect(first.lastChange, 2);
+      requests.clear();
+
+      final rest = await pages(first.lastChange).toList();
+
+      expect(requests.first.url.queryParameters['change_seq'], 'gt.2');
+      expect(
+        [
+          for (final page in [first, ...rest])
+            for (final record in page.records) record.meta.id,
+        ],
+        [for (var index = 1; index <= 5; index++) idAt(index)],
+      );
+    });
+
+    test('readIds names every record of the account and no content', () async {
+      final key = await newKey();
+      for (final index in [4, 2, 5, 1, 3]) {
+        remote.add(await encryptedRow(index, key));
+      }
+      remote.add({...remote.first, 'id': idAt(6), 'user_id': 'other-user'});
+
+      final ids = await EncryptedSyncRepository(client).readIds('user-1');
+
+      expect(ids, {for (var index = 1; index <= 5; index++) idAt(index)});
+      expect(requests, hasLength(4));
+      for (final request in requests) {
+        expect(request.url.queryParameters['select'], 'id');
+        expect(request.url.queryParameters['user_id'], 'eq.user-1');
+        expect(request.url.queryParameters['order'], 'id.asc.nullslast');
+      }
+    });
+
+    for (final ids in [
+      ['b', 'b'],
+      ['b', 'a'],
+      [''],
+      [null],
+    ]) {
+      test('readIds stops at the ids $ids', () async {
+        respond = (_) async => [
+          for (final id in ids) {'id': id},
+        ];
+        await expectLater(
+          EncryptedSyncRepository(client).readIds('user-1'),
+          throwsA(isA<EncryptedSyncPageException>()),
+        );
+        expect(requests, hasLength(1));
+      });
+    }
 
     test('an undecryptable row still advances the page cursor', () async {
       final key = await newKey();
@@ -207,7 +296,7 @@ void main() {
       expect(result.records.map((row) => row.meta.id), [idAt(1), idAt(3)]);
       expect(result.failedRowIds, [idAt(2)]);
       expect(requests, hasLength(4));
-      expect(requests[2].url.queryParameters['id'], 'gt.${idAt(2)}');
+      expect(requests[2].url.queryParameters['change_seq'], 'gt.2');
     });
 
     test('an empty first page completes without resolving keys', () async {
@@ -227,7 +316,7 @@ void main() {
         'unexpected row owner $owner aborts before key resolution',
         () async {
           final key = await newKey();
-          final row = await encryptedRow(1, key);
+          final row = numbered([await encryptedRow(1, key)]).single;
           var keyLookups = 0;
           respond = (_) async => [
             <String, dynamic>{...row, 'user_id': owner},
@@ -263,19 +352,28 @@ void main() {
       'whitespace ID': [
         <String, dynamic>{'id': '   '},
       ],
-      'duplicate IDs': [
-        <String, dynamic>{'id': 'b'},
-        <String, dynamic>{'id': 'b'},
+      'missing number': [
+        <String, dynamic>{'id': 'a', 'change_seq': null},
       ],
-      'out-of-order IDs': [
-        <String, dynamic>{'id': 'b'},
-        <String, dynamic>{'id': 'a'},
+      'text as number': [
+        <String, dynamic>{'id': 'a', 'change_seq': '1'},
+      ],
+      'number at the start of the page': [
+        <String, dynamic>{'id': 'a', 'change_seq': 0},
+      ],
+      'duplicate numbers': [
+        <String, dynamic>{'id': 'a', 'change_seq': 2},
+        <String, dynamic>{'id': 'b', 'change_seq': 2},
+      ],
+      'out-of-order numbers': [
+        <String, dynamic>{'id': 'a', 'change_seq': 2},
+        <String, dynamic>{'id': 'b', 'change_seq': 1},
       ],
     };
     for (final invalid in invalidPages.entries) {
       test('${invalid.key} aborts the pull instead of skipping it', () async {
         respond = (_) async => [
-          for (final row in invalid.value)
+          for (final row in numbered(invalid.value))
             <String, dynamic>{...row, 'user_id': 'user-1'},
         ];
 
@@ -291,11 +389,11 @@ void main() {
 
     for (final nextId in [1, 2]) {
       test(
-        'page boundary ID $nextId must advance beyond the prior page',
+        'page boundary number $nextId must advance beyond the prior page',
         () async {
           final key = await newKey();
-          final first = await encryptedRow(2, key);
-          final next = await encryptedRow(nextId, key);
+          final first = {...await encryptedRow(2, key), 'change_seq': 2};
+          final next = {...await encryptedRow(3, key), 'change_seq': nextId};
           respond = (_) async => requests.length == 1 ? [first] : [next];
 
           await expectLater(
@@ -305,7 +403,7 @@ void main() {
             throwsA(isA<EncryptedSyncPageException>()),
           );
           expect(requests, hasLength(2));
-          expect(requests.last.url.queryParameters['id'], 'gt.${idAt(2)}');
+          expect(requests.last.url.queryParameters['change_seq'], 'gt.2');
         },
       );
     }
@@ -325,7 +423,7 @@ void main() {
       'lifetime is checked after awaiting a page and before decode',
       () async {
         final key = await newKey();
-        final row = await encryptedRow(1, key);
+        final row = numbered([await encryptedRow(1, key)]).single;
         var current = true;
         var keyLookups = 0;
         respond = (_) async {
@@ -382,7 +480,7 @@ void main() {
 
     test('an empty final page still checks the operation lifetime', () async {
       final key = await newKey();
-      final row = await encryptedRow(1, key);
+      final row = numbered([await encryptedRow(1, key)]).single;
       var current = true;
       respond = (_) async {
         if (requests.length == 1) return [row];
