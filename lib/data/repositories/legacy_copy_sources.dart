@@ -311,18 +311,17 @@ class DriftTableCopySource implements LegacyCopySource {
     );
   }
 
-  Future<bool> _hasOwnerColumn(String table) async => (await db
-          .customSelect('PRAGMA table_info("$table")')
-          .get())
-      .any((c) => c.read<String>('name') == OwnedRows.column);
+  Future<bool> _hasOwnerColumn(String table) async =>
+      (await db.customSelect('PRAGMA table_info("$table")').get()).any(
+        (c) => c.read<String>('name') == OwnedRows.column,
+      );
 
   // The cursor sorts as text in the same order as the rowid, negative
   // rowids included: rowid + 2^63 as 20 unsigned digits.
   static final BigInt _shift = BigInt.one << 63;
   static String _cursor(int rowid) =>
       (BigInt.from(rowid) + _shift).toString().padLeft(20, '0');
-  static int _rowidOf(String cursor) =>
-      (BigInt.parse(cursor) - _shift).toInt();
+  static int _rowidOf(String cursor) => (BigInt.parse(cursor) - _shift).toInt();
 }
 
 /// Keys and values of one settings area read as a map (preferences). The

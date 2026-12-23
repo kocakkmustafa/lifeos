@@ -41,8 +41,8 @@ final _boxCalls = RegExp(
 /// unresolved argument fails the test until it is resolved or named here.
 const Map<String, String> _dynamicBoxes = {
   'app/di/legacy_copy_runtime.dart:name':
-      'L2-045 copy: loop over the boxes the map names; isBoxOpen then box, '
-      'reads open ones only',
+      'L2-045 copy: loop over the boxes the map names; isBoxOpen, then box '
+      'with each value type a box is opened with; reads open ones only',
   'core/security/encrypted_box_opener.dart:name':
       'generic opener; its callers name the box',
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'':
@@ -211,7 +211,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'': 3,
   'core/security/encrypted_box_opener.dart:stagingName': 1,
   'core/transfer/transfer_restore_service.dart:name': 1,
-  'app/di/legacy_copy_runtime.dart:name': 2,
+  'app/di/legacy_copy_runtime.dart:name': 5,
   'app/di/legacy_copy_runtime.dart:k': 1,
   'core/storage/hive_service.dart:String': 5,
   'core/storage/hive_service.dart:name': 6,

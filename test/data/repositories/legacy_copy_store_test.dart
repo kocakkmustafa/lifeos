@@ -13,6 +13,7 @@ import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _Cut implements Exception {}
 
@@ -396,6 +397,20 @@ void main() {
     expect(gate, greaterThan(0));
     expect(copy, greaterThan(gate));
     expect('startLegacyCopyRuntime('.allMatches(src).length, 1);
+  });
+
+  test('the real source list reads boxes opened with a value type', () async {
+    SharedPreferences.setMockInitialValues({});
+    final typed = await Hive.openBox<Map>('finance_rules');
+    await typed.put('s:acct:acct-a::r1', {'k': 1});
+    final events = await Hive.openBox<String>('lifeos_events');
+    await events.put('e1', 'x');
+    final names = {
+      for (final s in await legacyCopySources(db)) '${s.store}/${s.name}',
+    };
+    expect(names, containsAll(['hive/finance_rules', 'hive/lifeos_events']));
+    await typed.deleteFromDisk();
+    await events.deleteFromDisk();
   });
 
   test('drift rows: owner from owner_ref, from the parent row', () async {

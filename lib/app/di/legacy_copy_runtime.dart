@@ -8,6 +8,7 @@ import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// `LIFEOS_LEGACY_COPY` (tool/policy/build_settings.json): off in the store
@@ -54,7 +55,7 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
       if (e.store == LegacyStore.box && !e.name.contains('#')) e.name,
   }.toList()..sort();
   for (final name in boxes) {
-    if (Hive.isBoxOpen(name)) out.add(HiveBoxCopySource(Hive.box(name)));
+    if (Hive.isBoxOpen(name)) out.add(HiveBoxCopySource(_boxOfAnyType(name)));
   }
   for (final t in db.allTables) {
     final entry = legacyDriftEntry(t.actualTableName);
@@ -71,6 +72,25 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
     ),
   );
   return out;
+}
+
+/// The open box whatever value type it was opened with (`Box<Map>`,
+/// `Box<String>`, `Box<DailySummary>`): `Hive.box` refuses a box asked for
+/// with another type. A box none fits stops the run (it continues at the next
+/// start); it is never skipped in silence.
+Box<dynamic> _boxOfAnyType(String name) {
+  final tries = <Box<dynamic> Function()>[
+    () => Hive.box<dynamic>(name),
+    () => Hive.box<Map>(name),
+    () => Hive.box<String>(name),
+    () => Hive.box<DailySummary>(name),
+  ];
+  for (final get in tries) {
+    try {
+      return get();
+    } on HiveError catch (_) {}
+  }
+  throw StateError('legacy copy: open box $name has an unknown value type');
 }
 
 TypeAdapter<dynamic>? _registeredAdapter(Object value) {
