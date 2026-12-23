@@ -32,11 +32,23 @@ void main() {
       for (final s in settings)
         RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);').firstMatch(s)!.group(1),
     };
-    final team = _only(project, RegExp(r'DEVELOPMENT_TEAM = "?(\w+)"?;'));
+    // The release build of the app takes its team from here; the project file
+    // names one for the widget only.
+    final team = _only(
+      'ios/Flutter/Release.xcconfig',
+      RegExp(r'^DEVELOPMENT_TEAM\s*=\s*(\w+)\s*$', multiLine: true),
+    );
+    expect(
+      settings.where((s) => s.contains('DEVELOPMENT_TEAM')),
+      isEmpty,
+      reason: 'a setting of the target would win over the file',
+    );
+    final widgetTeam = _only(project, RegExp(r'DEVELOPMENT_TEAM = "?(\w+)"?;'));
     final exportTeam = _only(
       'ios/ExportOptions.plist',
       RegExp(r'<key>teamID</key>\s*<string>(\w+)</string>'),
     );
+    expect(widgetTeam, team);
     expect(exportTeam, team);
     expect(bundles, hasLength(1));
 
@@ -70,12 +82,10 @@ void main() {
             'android/app/build.gradle.kts',
             RegExp(r'applicationId = "([^"]+)"'),
           ),
+          // The app signing certificate of Play, not the upload one.
           'sha256_cert_fingerprints': [
-            matches(
-              RegExp(
-                r'^(<PLAY_APP_SIGNING_SHA256>|[0-9A-F]{2}(:[0-9A-F]{2}){31})$',
-              ),
-            ),
+            '9E:76:3F:E3:E4:84:AC:11:2B:3C:38:2C:0B:B6:91:FE:'
+                '0D:82:20:42:F3:29:AD:F8:48:5B:97:26:5E:E2:1B:CE',
           ],
         },
       },
@@ -86,27 +96,38 @@ void main() {
     const query = 'token_hash=abc&type=signup';
     const own = 'https://$kAuthLinkHost$kAuthLinkConfirmPath';
     const elsewhere = 'https%3A%2F%2Fevil.example%2F';
-    for (final link in [
-      '$own?$query',
+    // Ours: the link screen opens and reads the token itself. Not ours: refused.
+    const open = kAuthLinkOpenPath;
+    const refused = kAuthLinkRefusedPath;
+    for (final (link, target) in [
+      ('$own?$query', open),
       for (final name in ['redirect_to', 'redirect', 'next', 'url', 'continue'])
-        '$own?$query&$name=$elsewhere',
-      '$own?$query&next=%2Fsettings',
-      '$own?$query#https://evil.example/',
-      '$own//evil.example/?$query',
-      '$own/%2F%2Fevil.example?$query',
-      'https://$kAuthLinkHost$kAuthLinkPathPrefix../../settings?$query',
-      'https://$kAuthLinkHost$kAuthLinkPathPrefix%2e%2e/%2e%2e/settings?$query',
-      'https://$kAuthLinkHost@evil.example$kAuthLinkConfirmPath?$query',
-      'https://$kAuthLinkHost.evil.example$kAuthLinkConfirmPath?$query',
-      'https://evil.example$kAuthLinkConfirmPath?$query',
-      'http://$kAuthLinkHost$kAuthLinkConfirmPath?$query',
-      'https://$kAuthLinkHost:8443$kAuthLinkConfirmPath?$query',
+        ('$own?$query&$name=$elsewhere', open),
+      ('$own?$query&next=%2Fsettings', open),
+      ('$own?$query#https://evil.example/', open),
+      ('$own//evil.example/?$query', open),
+      ('$own/%2F%2Fevil.example?$query', open),
+      (
+        'https://$kAuthLinkHost$kAuthLinkPathPrefix../../settings?$query',
+        refused,
+      ),
+      (
+        'https://$kAuthLinkHost$kAuthLinkPathPrefix%2e%2e/%2e%2e/settings?$query',
+        refused,
+      ),
+      (
+        'https://$kAuthLinkHost@evil.example$kAuthLinkConfirmPath?$query',
+        refused,
+      ),
+      (
+        'https://$kAuthLinkHost.evil.example$kAuthLinkConfirmPath?$query',
+        refused,
+      ),
+      ('https://evil.example$kAuthLinkConfirmPath?$query', refused),
+      ('http://$kAuthLinkHost$kAuthLinkConfirmPath?$query', refused),
+      ('https://$kAuthLinkHost:8443$kAuthLinkConfirmPath?$query', refused),
     ]) {
-      expect(
-        authLinkRedirect(Uri.parse(link)),
-        anyOf(kAuthLinkOpenPath, kAuthLinkRefusedPath),
-        reason: link,
-      );
+      expect(authLinkRedirect(Uri.parse(link)), target, reason: link);
     }
   });
 }

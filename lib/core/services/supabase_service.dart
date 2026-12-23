@@ -50,13 +50,22 @@ class SupabaseService {
   }
 
   static Future<bool> _initialize() async {
-    if (_initialized) return true;
+    if (_initialized && !_sessionReadFailed) return true;
     if (!isConfigured) return false;
+    SupabaseClient? existing;
     try {
-      Supabase.instance.client;
-      _initialized = true;
-      return true;
+      existing = Supabase.instance.client;
     } catch (_) {}
+    if (existing != null) {
+      _initialized = true;
+      if (_sessionReadFailed) {
+        // Still unreadable: the client works, `sessionReady` stays false.
+        try {
+          await trackSessionRead(() => _readSessionAgain(existing!));
+        } catch (_) {}
+      }
+      return true;
+    }
     await trackSessionRead(
       () => Supabase.initialize(
         url: SupabaseConfig.url,
@@ -71,6 +80,35 @@ class SupabaseService {
     _initialized = true;
     return true;
   }
+
+  /// Açılışta okunamayan oturumu aynı istemciye yükler: dinleyiciler bağlı
+  /// kalır. Bu arada oturum açan hesabın yerine geçmez.
+  static Future<void> _readSessionAgain(SupabaseClient client) async {
+    final stored = await authOptions.localStorage!.accessToken();
+    if (client.auth.currentSession != null) return;
+    try {
+      if (stored == null) throw const FormatException('no stored session');
+      await client.auth.setInitialSession(stored);
+    } catch (_) {
+      // Bozuk kaydı SDK bekleyerek temizler; o arada oturum açan kalır.
+      if (client.auth.currentSession != null) return;
+      // Kayıt yok ya da bozuk: SDK açılışındaki gibi "oturum yok" bildirilir.
+      // ignore: invalid_use_of_internal_member
+      client.auth.notifyAllSubscribers(AuthChangeEvent.initialSession);
+      return;
+    }
+    // SDK açılışındaki gibi: süresi dolduysa arkada yenilenir.
+    client.auth.recoverSession(stored).ignore();
+  }
+
+  /// Bir e-posta bağlantısını harcayan istemci (L2-118): oturumu [app]
+  /// istemcisine yazmaz, saklamaz, yenilemez.
+  static GoTrueClient linkClient(SupabaseClient app) => GoTrueClient(
+    url: '${SupabaseConfig.url}/auth/v1',
+    headers: {...app.auth.headers},
+    autoRefreshToken: false,
+    httpClient: StartGatedHttpClient(),
+  );
 
   @visibleForTesting
   static Future<void> trackSessionRead(Future<Object?> Function() start) async {

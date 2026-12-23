@@ -190,6 +190,10 @@ String? _readSessionId(String token) {
 }
 
 abstract interface class PasswordRecoveryAuthService {
+  /// Is the present session the one a reset link opened? The password form is
+  /// shown for no other one: who is signed in when it is built proves nothing.
+  bool get isRecoverySession;
+
   PasswordUpdateOwner capturePasswordUpdateOwner();
   bool isPasswordUpdateOwnerCurrent(PasswordUpdateOwner owner);
   Future<void> updatePasswordForOwner({
@@ -327,11 +331,15 @@ class SupabaseAuthService
   SupabaseAuthService({
     SupabaseClient? client,
     Future<bool> Function() sessionReady = SupabaseService.sessionReady,
+    GoTrueClient Function(SupabaseClient app) linkClient =
+        SupabaseService.linkClient,
   }) : _clientOverride = client,
-       _sessionReady = sessionReady;
+       _sessionReady = sessionReady,
+       _linkClient = linkClient;
 
   final SupabaseClient? _clientOverride;
   final Future<bool> Function() _sessionReady;
+  final GoTrueClient Function(SupabaseClient app) _linkClient;
   SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
   bool get _isReady {
@@ -477,7 +485,9 @@ class SupabaseAuthService
     if (!_isReady) return const Stream.empty();
     return _client.auth.onAuthStateChange
         .where((event) => event.event == AuthChangeEvent.passwordRecovery)
-        .map((_) {});
+        // Also the links the SDK opens itself (`code`): the event carries the
+        // session it was sent for.
+        .map((event) => _rememberRecovery(event.session));
   }
 
   @override
@@ -496,61 +506,109 @@ class SupabaseAuthService
     }
     // Not `revision`: signing in changes the scope and moves that one too.
     final erasure = BackupLifecycle.erasureRevision;
-    // The SDK saves the new session itself, over whatever is there by then.
-    Session? latest;
-    Session? before;
-    final watch = _client.auth.onAuthStateChange.listen((state) {
-      before = latest;
-      latest = state.session;
-    }, onError: (Object _) {});
-    final AuthResponse response;
+    bool erased() =>
+        BackupLifecycle.isWiping || erasure != BackupLifecycle.erasureRevision;
+    final agreed = _client.auth.currentSession;
+    // Spent on a client of its own: the app's session, its listeners and the
+    // password form see nothing before the answer was accepted.
+    final redeemer = _linkClient(_client);
+    var adopted = false;
     try {
-      // No timeout on purpose: the SDK would still save a late session after
-      // the user was told that nothing happened.
-      response = await _client.auth.verifyOTP(
-        tokenHash: link.tokenHash,
-        type: link.type == 'recovery' ? OtpType.recovery : OtpType.signup,
-      );
-    } catch (error) {
-      throw AuthFailure(_emailLinkFailure(error));
-    } finally {
-      unawaited(watch.cancel());
-    }
-    // From here on the link is spent: every refusal says so.
-    final user = _fromUser(response.session?.user);
-    if (user == null) throw const AuthFailure(AuthFailureKind.recoveryExpired);
-    if (BackupLifecycle.isWiping ||
-        erasure != BackupLifecycle.erasureRevision) {
-      // This phone was erased while the server answered: keep no session.
+      final Session? opened;
       try {
-        await _client.auth.signOut(scope: SignOutScope.local);
-      } catch (_) {}
-      throw const AuthFailure(AuthFailureKind.recoveryExpired);
-    }
-    // Somebody signed in while the server answered: that account stays.
-    final present = latest?.accessToken == response.session!.accessToken
-        ? before
-        : latest;
-    if (present != null &&
-        present.user.id != replacing &&
-        present.user.id != user.id) {
-      if (currentUser?.id == user.id) {
+        opened = (await redeemer.verifyOTP(
+          tokenHash: link.tokenHash,
+          type: link.type == 'recovery' ? OtpType.recovery : OtpType.signup,
+        )).session;
+      } catch (error) {
+        throw AuthFailure(_emailLinkFailure(error));
+      }
+      // From here on the link is spent: every refusal says so.
+      const spent = AuthFailure(AuthFailureKind.recoveryExpired);
+      final present = _client.auth.currentSession;
+      if (opened == null ||
+          erased() ||
+          // Somebody signed in while the server answered: that session stays,
+          // also when it is the agreed account signing in anew. A renewed token
+          // of the agreed session is still that session.
+          (present != null &&
+              present.user.id != opened.user.id &&
+              (agreed == null ||
+                  _sessionKey(present) != _sessionKey(agreed)))) {
+        throw spent;
+      }
+      // Saves before it returns; only a session that this phone's clock calls
+      // expired is renewed first.
+      final taking = _client.auth.recoverSession(jsonEncode(opened.toJson()));
+      if (_client.auth.currentSession?.accessToken == opened.accessToken) {
+        taking.ignore();
+      } else {
         try {
-          await _client.auth.recoverSession(jsonEncode(present.toJson()));
+          await taking;
         } catch (_) {
-          // Better nobody than an account that was not agreed to.
+          throw spent;
+        }
+        final renewed = _client.auth.currentSession;
+        if (renewed == null || _sessionKey(renewed) != _sessionKey(opened)) {
+          throw spent;
+        }
+        if (erased()) {
+          // This phone was erased meanwhile: keep no session.
           try {
             await _client.auth.signOut(scope: SignOutScope.local);
           } catch (_) {}
+          throw spent;
         }
       }
-      throw const AuthFailure(AuthFailureKind.recoveryExpired);
+      // No await between the check above and the event: it names this session.
+      adopted = true;
+      if (link.type == 'recovery') {
+        _rememberRecovery(_client.auth.currentSession);
+      }
+      // The SDK sends this event for its own `verifyOTP`; it also stores the
+      // session when the same account was signed in already.
+      // ignore: invalid_use_of_internal_member
+      _client.auth.notifyAllSubscribers(
+        link.type == 'recovery'
+            ? AuthChangeEvent.passwordRecovery
+            : AuthChangeEvent.signedIn,
+      );
+      return _fromUser(opened.user)!;
+    } finally {
+      unawaited(_closeLinkClient(redeemer, revoke: !adopted));
     }
-    // Another sign-in finished right after ours: do not name the wrong account.
-    if (currentUser?.id != user.id) {
-      throw const AuthFailure(AuthFailureKind.recoveryExpired);
+  }
+
+  /// A session nobody uses is ended at the server as well, when it answers.
+  Future<void> _closeLinkClient(
+    GoTrueClient redeemer, {
+    required bool revoke,
+  }) async {
+    if (revoke) {
+      try {
+        await redeemer.signOut(scope: SignOutScope.local);
+      } catch (_) {}
     }
-    return user;
+    redeemer.dispose();
+  }
+
+  /// Sessions a reset link opened since the app started.
+  final _recoverySessions = <String>{};
+
+  void _rememberRecovery(Session? session) {
+    if (session != null) _recoverySessions.add(_sessionKey(session));
+  }
+
+  /// Stays the same when the token is renewed, differs for every sign-in.
+  static String _sessionKey(Session session) =>
+      '${session.user.id} '
+      '${_readSessionId(session.accessToken) ?? session.accessToken}';
+
+  @override
+  bool get isRecoverySession {
+    if (!_isReady) return false;
+    final session = _client.auth.currentSession;
+    return session != null && _recoverySessions.contains(_sessionKey(session));
   }
 
   /// The token is all this request carries, so a client error of the server
