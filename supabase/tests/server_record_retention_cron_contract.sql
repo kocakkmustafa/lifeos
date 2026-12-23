@@ -110,7 +110,10 @@ declare
 begin
   got := public.purge_expired_server_records(1);
   assert got ? 'cron_run_details' and got -> 'cron_run_details' = 'null'::jsonb, '(f) answer: ' || got::text;
-  assert jsonb_typeof(got -> 'ai_requests') = 'number', '(f) the other kinds stopped: ' || got::text;
+  assert (select count(*) from jsonb_each(got) e
+           where e.key <> 'cron_run_details' and jsonb_typeof(e.value) <> 'number') = 0
+     and (select count(*) from jsonb_each(got)) > 1,
+    '(f) the other kinds stopped: ' || got::text;
 end $$;
 reset role;
 do $$

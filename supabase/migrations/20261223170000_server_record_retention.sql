@@ -241,9 +241,9 @@ begin
 
   -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
   -- function may not delete there, or may not even look into its schema, the other kinds
-  -- still go: the answer says null and the count of overdue rows keeps showing those rows to
-  -- the alarm. The lookup of the table is inside the block: without the right on the schema
-  -- the lookup itself is refused.
+  -- still go and the answer says null. Where it may still read the log, the count of overdue
+  -- rows keeps showing those rows to the alarm. The lookup of the table is inside the block:
+  -- without the right on the schema the lookup itself is refused.
   begin
     if pg_catalog.to_regclass('cron.job_run_details') is not null then
       with keep as (

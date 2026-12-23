@@ -11,7 +11,8 @@ postgres only, like CI.
 Own cluster in a temporary folder, UNIX socket only: no container, no network, no saved project, and
 no other local server is used. Needs initdb, pg_ctl and psql (PATH, or /usr/lib/postgresql/<n>/bin).
 
-Not the same as CI (say so where a result depends on it): no pg_cron extension (cron.job is absent,
+Not the same as CI (say so where a result depends on it): only the contracts (the CI step also
+runs migration_proof.py and the replay; run those yourself); no pg_cron extension (cron.job is absent,
 so the job list is asserted only in CI), auth and storage are reduced stand-ins, no other platform
 schema. A contract that fails here for one of these reasons fails on main in the same way: compare
 with the same run on main (a checkout of main, same command) before calling a red one new.
@@ -48,6 +49,8 @@ class Cluster:
             self._run([self.tools / "pg_ctl", "-D", self.dir / "pg", "-l", self.dir / "log", "-w", "-o",
                        f"-h '' -k '{self.dir}' -c fsync=off -c max_connections=20", "start"])
             self.file(ROOT / "supabase/local/ci_rights_stubs.sql", user="supabase_admin")
+            # CI runs PostgreSQL 15 or 17; the rules of role membership differ by version.
+            print(self._run([self.tools / "postgres", "--version"]))
         except BaseException:
             self.__exit__()
             raise
