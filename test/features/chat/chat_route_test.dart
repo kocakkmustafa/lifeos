@@ -215,8 +215,9 @@ void main() {
   group('L2-062 story strip before the route', () {
     tearDown(() => StorySurface.debugRouted = null);
 
-    testWidgets('strip takes every record: question still answered, no card',
-        (tester) async {
+    testWidgets('strip takes every record: question still answered, no card', (
+      tester,
+    ) async {
       final seen = <String>[];
       StorySurface.debugRouted = (routed, text) async {
         seen.add(text);
@@ -231,8 +232,9 @@ void main() {
       expect(e.sinks.calls, isEmpty);
     });
 
-    testWidgets('strip takes the record: negation and plan still answered',
-        (tester) async {
+    testWidgets('strip takes the record: negation and plan still answered', (
+      tester,
+    ) async {
       StorySurface.debugRouted = (routed, text) async => '';
       final e = await _pump(tester);
       await _send(tester, 'su içmedim ama 3 kahve içtim');

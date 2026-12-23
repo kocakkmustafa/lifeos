@@ -28,8 +28,7 @@ extension _ChatRoute on _ChatPageState {
       storyRest = await story(routed, text);
       if (!mounted) return;
     }
-    if (storyRest == null &&
-        (routed.parts.isEmpty || routed.onlyRecords)) {
+    if (storyRest == null && (routed.parts.isEmpty || routed.onlyRecords)) {
       // Düzelt tanıyıcısı ikinci koruma olarak kalır (adı geçen kayıt).
       if (await _handleLocalEdit(text, s)) return;
       if (!mounted) return;

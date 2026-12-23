@@ -48,6 +48,18 @@ class FakeGate implements JournaledWriter {
   }
 }
 
+/// A gate that never checks the owner key on undo.
+class OpenGate extends FakeGate {
+  @override
+  Future<UndoResult> undo(String journalId, {required String ownerRef}) async {
+    if (!rows.containsKey(journalId)) {
+      return const UndoResult(UndoStatus.unknown);
+    }
+    if (!undone.add(journalId)) return const UndoResult(UndoStatus.duplicate);
+    return UndoResult(UndoStatus.undone, journalId: 'j-undo-$journalId');
+  }
+}
+
 /// Day entries over the fake gate; totals as the Today tiles would sum them.
 class FakeMeasurePort implements MeasureEntryPort {
   FakeMeasurePort(this.gate);
@@ -108,13 +120,20 @@ void main() {
   late MeasureKind measure;
   late StoryKinds kinds;
   late StoryCommit commit;
+  late String active;
 
   setUp(() {
+    active = 'acct:a';
     gate = FakeGate();
     port = FakeMeasurePort(gate);
     measure = MeasureKind(port: port);
     kinds = StoryKinds.forTest([ExpenseKind(), measure]);
-    commit = StoryCommit(kinds: kinds, gate: () => gate);
+    commit = StoryCommit(
+      kinds: kinds,
+      activeOwner: () => active,
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    );
   });
 
   Future<Map<String, Map<String, num>>> totals() => readTotals(
@@ -147,6 +166,60 @@ void main() {
       (await commit.undo(u, ownerRefNow: 'acct:a')).note,
       StripNote.duplicate,
     );
+  });
+
+  test('another account signed in before the write: nothing written, also '
+      'when the port and gate never check the owner', () async {
+    final items = proposeStory(
+      story('dün 2 litre su içtim, dün 250 TL harcadım'),
+      kinds.all,
+      now: now,
+    );
+    expect(items, hasLength(2));
+    active = 'acct:b';
+    for (final it in items) {
+      final r = await commit.choose(it, ownerRefNow: 'acct:a', now: now);
+      expect(r.note, StripNote.foreignOwner, reason: it.proposal.kindId);
+      expect(r.state, StripItemState.open);
+    }
+    expect(gate.rows, isEmpty);
+  });
+
+  test('another account signed in before the undo: nothing undone, also '
+      'when the gate never checks the owner', () async {
+    final open = OpenGate();
+    final c = StoryCommit(
+      kinds: kinds,
+      activeOwner: () => active,
+      isUndone: (j) async => open.undone.contains(j),
+      gate: () => open,
+    );
+    final item = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final saved = await c.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(saved.state, StripItemState.saved);
+    active = 'acct:b';
+    final r = await c.undo(saved, ownerRefNow: 'acct:a');
+    expect(r.note, StripNote.foreignOwner);
+    expect(open.undone, isEmpty);
+  });
+
+  test('a repeated key whose journal row was undone is answered undone, '
+      'never saved', () async {
+    final item = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final saved = await commit.choose(item, ownerRefNow: 'acct:a', now: now);
+    await commit.undo(saved, ownerRefNow: 'acct:a');
+    final again = await commit.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(again.state, StripItemState.undone);
+    expect(again.note, StripNote.duplicate);
+    expect((await totals())["water.day"], isEmpty);
   });
 
   test('restore finds saved and undone items by their keys', () async {

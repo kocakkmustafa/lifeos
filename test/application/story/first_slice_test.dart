@@ -34,6 +34,9 @@ void main() {
 
   StoryCommit commit() => StoryCommit(
     kinds: kinds,
+    activeOwner: () => ownerA,
+    isUndone: (j) async =>
+        (await db.select(db.writeJournals).get()).any((r) => r.undoOf == j),
     gate: () => DriftJournaledWriter(
       db,
       families: {'finance_tx': FakeFinanceFamily(db)},
@@ -248,6 +251,8 @@ void main() {
     ).single;
     final r = await StoryCommit(
       kinds: kinds,
+      activeOwner: () => ownerA,
+      isUndone: (_) async => false,
       gate: () => null,
     ).choose(item, ownerRefNow: ownerA, now: now);
     expect(r.note, StripNote.noGate);
