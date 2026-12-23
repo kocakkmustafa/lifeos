@@ -184,6 +184,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         await _openCheckEmail(email);
         return;
       }
+      // L2-117: a sign-up for an address that already has an account gets
+      // the same answer as a new one, so the form never tells a stranger
+      // which addresses are registered. The check-email text says what to
+      // do when one already has an account.
+      if (_mode == AuthMode.signUp &&
+          failure.kind == AuthFailureKind.emailAlreadyRegistered) {
+        setState(() => _error = null);
+        await _openCheckEmail(email);
+        return;
+      }
       try {
         ref
             .read(appHealthLoggerProvider)
