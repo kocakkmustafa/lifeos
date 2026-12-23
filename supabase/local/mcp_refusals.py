@@ -52,7 +52,7 @@ def main():
         return 1
     if leaked:
         print("❌ the database wrote private words or a refused row into its log", file=sys.stderr)
-    if not all_ran(done.stdout):
+    if not done.returncode and not all_ran(done.stdout):
         print("❌ a case did not run", file=sys.stderr)
         return 1
     return 1 if done.returncode or leaked else 0
