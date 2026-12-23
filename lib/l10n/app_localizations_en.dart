@@ -16347,7 +16347,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rk1Avoid =>
-      'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. We will never ask you for it.';
+      'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.';
 
   @override
   String get rk1Lost =>
@@ -16355,7 +16355,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'If someone else may have seen the code, create a new one right away. The old code then no longer opens your synced data. If someone has already copied your data, that copy cannot be taken back.';
+      'If someone else may have seen the code, create a new one right away. If someone has already copied your data, that copy cannot be taken back.';
 
   @override
   String get rk1Confirm =>

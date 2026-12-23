@@ -16496,11 +16496,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rk1Keep =>
-      'Escriba el código en papel y guárdelo en un lugar aparte de su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.';
+      'Escriba el código en papel y guárdelo en un lugar que no sea su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.';
 
   @override
   String get rk1Avoid =>
-      'No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nunca se lo pediremos.';
+      'No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nadie de nuestro equipo se lo pedirá nunca.';
 
   @override
   String get rk1Lost =>
@@ -16508,7 +16508,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato. El código anterior ya no abrirá sus datos sincronizados. Si alguien ya copió sus datos, esa copia no se puede recuperar.';
+      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
 
   @override
   String get rk1Confirm =>
@@ -33015,11 +33015,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get rk1Keep =>
-      'Escriba el código en papel y guárdelo en un lugar aparte de su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.';
+      'Escriba el código en papel y guárdelo en un lugar que no sea su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.';
 
   @override
   String get rk1Avoid =>
-      'No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nunca se lo pediremos.';
+      'No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nadie de nuestro equipo se lo pedirá nunca.';
 
   @override
   String get rk1Lost =>
@@ -33027,7 +33027,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get rk1Seen =>
-      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato. El código anterior ya no abrirá sus datos sincronizados. Si alguien ya copió sus datos, esa copia no se puede recuperar.';
+      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
 
   @override
   String get rk1Confirm =>

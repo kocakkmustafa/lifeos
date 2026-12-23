@@ -16518,11 +16518,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rk1Keep =>
-      'Scriva il codice su carta e lo conservi in un luogo diverso dal telefono. Va bene anche un gestore di password che può aprire senza questo telefono.';
+      'Scriva il codice su carta e lo conservi in un luogo diverso dal telefono. Va bene anche un gestore di password che possa aprire anche senza questo telefono.';
 
   @override
   String get rk1Avoid =>
-      'Non faccia screenshot, non conservi il codice in una nota su questo telefono e non lo invii a nessuno. Non glielo chiederemo mai.';
+      'Non faccia screenshot, non conservi il codice in una nota su questo telefono e non lo invii a nessuno. Nessuno del nostro team glielo chiederà mai.';
 
   @override
   String get rk1Lost =>
@@ -16530,7 +16530,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Se qualcun altro potrebbe aver visto il codice, ne crei subito uno nuovo. Il vecchio codice non aprirà più i suoi dati sincronizzati. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.';
+      'Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.';
 
   @override
   String get rk1Confirm =>

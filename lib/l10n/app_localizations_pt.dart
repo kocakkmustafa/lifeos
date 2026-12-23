@@ -16478,7 +16478,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rk1Avoid =>
-      'Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Nunca pediremos esse código a você.';
+      'Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Ninguém da nossa equipe pedirá esse código a você.';
 
   @override
   String get rk1Lost =>
@@ -16486,7 +16486,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Se outra pessoa puder ter visto o código, crie um novo imediatamente. O código antigo não abrirá mais seus dados sincronizados. Se alguém já copiou seus dados, não é possível recolher essa cópia.';
+      'Se outra pessoa pode ter visto o código, crie um novo imediatamente. Se alguém já copiou seus dados, não é possível reaver essa cópia.';
 
   @override
   String get rk1Confirm =>
@@ -32975,7 +32975,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get rk1Avoid =>
-      'Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Nunca pediremos esse código a você.';
+      'Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Ninguém da nossa equipe pedirá esse código a você.';
 
   @override
   String get rk1Lost =>
@@ -32983,7 +32983,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get rk1Seen =>
-      'Se outra pessoa puder ter visto o código, crie um novo imediatamente. O código antigo não abrirá mais seus dados sincronizados. Se alguém já copiou seus dados, não é possível recolher essa cópia.';
+      'Se outra pessoa pode ter visto o código, crie um novo imediatamente. Se alguém já copiou seus dados, não é possível reaver essa cópia.';
 
   @override
   String get rk1Confirm =>

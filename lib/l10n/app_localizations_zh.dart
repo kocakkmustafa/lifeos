@@ -15716,15 +15716,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
 
   @override
-  String get rk1Avoid => '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们绝不会向您索要此代码。';
+  String get rk1Avoid =>
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
 
   @override
   String get rk1Lost =>
       '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
 
   @override
-  String get rk1Seen =>
-      '如果其他人可能看到了代码，请立即创建新代码。之后旧代码将无法再打开您已同步的数据。如果有人已经复制了您的数据，该副本无法收回。';
+  String get rk1Seen => '如果其他人可能看到了代码，请立即创建新代码。如果有人已经复制了您的数据，该副本无法收回。';
 
   @override
   String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
@@ -31448,15 +31448,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
 
   @override
-  String get rk1Avoid => '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们绝不会向您索要此代码。';
+  String get rk1Avoid =>
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
 
   @override
   String get rk1Lost =>
       '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
 
   @override
-  String get rk1Seen =>
-      '如果其他人可能看到了代码，请立即创建新代码。之后旧代码将无法再打开您已同步的数据。如果有人已经复制了您的数据，该副本无法收回。';
+  String get rk1Seen => '如果其他人可能看到了代码，请立即创建新代码。如果有人已经复制了您的数据，该副本无法收回。';
 
   @override
   String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';

@@ -28710,7 +28710,7 @@ abstract class AppLocalizations {
   /// No description provided for @rk1Avoid.
   ///
   /// In en, this message translates to:
-  /// **'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. We will never ask you for it.'**
+  /// **'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.'**
   String get rk1Avoid;
 
   /// No description provided for @rk1Lost.
@@ -28722,7 +28722,7 @@ abstract class AppLocalizations {
   /// No description provided for @rk1Seen.
   ///
   /// In en, this message translates to:
-  /// **'If someone else may have seen the code, create a new one right away. The old code then no longer opens your synced data. If someone has already copied your data, that copy cannot be taken back.'**
+  /// **'If someone else may have seen the code, create a new one right away. If someone has already copied your data, that copy cannot be taken back.'**
   String get rk1Seen;
 
   /// No description provided for @rk1Confirm.

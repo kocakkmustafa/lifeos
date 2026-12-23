@@ -16559,15 +16559,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rk1Avoid =>
-      'Ne faites pas de capture d’écran, ne gardez pas le code dans une note sur ce téléphone et ne l’envoyez à personne. Nous ne vous le demanderons jamais.';
+      'Ne faites pas de capture d’écran, ne gardez pas le code dans une note sur ce téléphone et ne l’envoyez à personne. Personne de notre équipe ne vous le demandera jamais.';
 
   @override
   String get rk1Lost =>
-      'Si vous perdez le code mais que vos données s’ouvrent encore sur l’un de vos téléphones, créez-y un nouveau code. Si vous n’avez plus de tel téléphone non plus, personne ne peut ouvrir vos données synchronisées, pas même nous.';
+      'Si vous perdez le code mais que vos données s’ouvrent encore sur l’un de vos téléphones, créez-y un nouveau code. Si vous n’avez pas non plus de tel téléphone, personne ne peut ouvrir vos données synchronisées, pas même nous.';
 
   @override
   String get rk1Seen =>
-      'Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite. L’ancien code n’ouvrira alors plus vos données synchronisées. Si quelqu’un a déjà copié vos données, cette copie ne peut pas être reprise.';
+      'Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite. Si quelqu’un a déjà copié vos données, il n’est plus possible de retirer cette copie.';
 
   @override
   String get rk1Confirm =>
@@ -16579,5 +16579,5 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get rk1Newer =>
-      'Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’app sur ce téléphone et réessayez.';
+      'Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez.';
 }

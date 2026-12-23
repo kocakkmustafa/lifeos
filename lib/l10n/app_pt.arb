@@ -6848,9 +6848,9 @@
   "rk1Title": "Seu código de recuperação",
   "rk1Why": "Com este código, você pode abrir seus dados sincronizados em um celular novo, mesmo que não tenha mais o antigo.",
   "rk1Keep": "Escreva o código em papel e guarde-o em um lugar separado do seu celular. Um gerenciador de senhas que você também consiga abrir sem este celular também serve.",
-  "rk1Avoid": "Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Nunca pediremos esse código a você.",
+  "rk1Avoid": "Não faça captura de tela, não guarde o código em uma nota neste celular e não o envie a ninguém. Ninguém da nossa equipe pedirá esse código a você.",
   "rk1Lost": "Se você perder o código, mas seus dados ainda abrirem em um dos seus celulares, crie um novo código nele. Se também não tiver um celular assim, ninguém poderá abrir seus dados sincronizados, nem mesmo nós.",
-  "rk1Seen": "Se outra pessoa puder ter visto o código, crie um novo imediatamente. O código antigo não abrirá mais seus dados sincronizados. Se alguém já copiou seus dados, não é possível recolher essa cópia.",
+  "rk1Seen": "Se outra pessoa pode ter visto o código, crie um novo imediatamente. Se alguém já copiou seus dados, não é possível reaver essa cópia.",
   "rk1Confirm": "Digite o código mais uma vez para verificarmos se você o anotou corretamente. A sincronização só começa depois disso.",
   "rk1Invalid": "Isso não parece um código de recuperação. Confira e tente novamente.",
   "rk1Newer": "Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente."

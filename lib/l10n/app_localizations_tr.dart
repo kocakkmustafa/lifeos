@@ -16295,7 +16295,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rk1Avoid =>
-      'Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Sizden bu kodu hiçbir zaman istemeyiz.';
+      'Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Ekibimizden hiç kimse sizden bu kodu istemez.';
 
   @override
   String get rk1Lost =>
@@ -16303,7 +16303,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Kodu başka biri görmüş olabilirse hemen yeni bir kod oluşturun. Eski kod artık eşitlenen verilerinizi açmaz. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
 
   @override
   String get rk1Confirm =>

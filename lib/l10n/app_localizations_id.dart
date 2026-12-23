@@ -16418,7 +16418,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rk1Avoid =>
-      'Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Kami tidak akan pernah memintanya.';
+      'Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Tidak seorang pun dari tim kami akan pernah memintanya.';
 
   @override
   String get rk1Lost =>
@@ -16426,17 +16426,17 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Jika orang lain mungkin telah melihat kode, segera buat yang baru. Kode lama tidak akan bisa lagi membuka data Anda yang disinkronkan. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
+      'Jika orang lain mungkin telah melihat kode, segera buat yang baru. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
 
   @override
   String get rk1Confirm =>
-      'Masukkan kode sekali lagi agar kami dapat memeriksa bahwa Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.';
+      'Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.';
 
   @override
   String get rk1Invalid =>
-      'Itu tidak tampak seperti kode pemulihan. Periksa dan coba lagi.';
+      'Itu tidak terlihat seperti kode pemulihan. Periksa lalu coba lagi.';
 
   @override
   String get rk1Newer =>
-      'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini dan coba lagi.';
+      'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
 }

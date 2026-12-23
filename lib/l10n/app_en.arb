@@ -8473,9 +8473,9 @@
   "rk1Title": "Your recovery code",
   "rk1Why": "With this code you can open your synced data on a new phone, even if your old one is gone.",
   "rk1Keep": "Write the code on paper and keep it somewhere other than your phone. A password manager that you can also open without this phone works too.",
-  "rk1Avoid": "Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. We will never ask you for it.",
+  "rk1Avoid": "Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.",
   "rk1Lost": "If you lose the code but your data still opens on one of your phones, create a new code there. If you have no such phone either, nobody can open your synced data, not even us.",
-  "rk1Seen": "If someone else may have seen the code, create a new one right away. The old code then no longer opens your synced data. If someone has already copied your data, that copy cannot be taken back.",
+  "rk1Seen": "If someone else may have seen the code, create a new one right away. If someone has already copied your data, that copy cannot be taken back.",
   "rk1Confirm": "Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.",
   "rk1Invalid": "That does not look like a recovery code. Check it and try again.",
   "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again."

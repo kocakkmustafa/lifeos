@@ -16498,15 +16498,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get rk1Avoid =>
-      'Proszę nie robić zrzutu ekranu, nie trzymać kodu w notatce na tym telefonie i nikomu go nie wysyłać. Nigdy o niego nie poprosimy.';
+      'Proszę nie robić zrzutu ekranu, nie trzymać kodu w notatce na tym telefonie i nikomu go nie wysyłać. Nikt z naszego zespołu nigdy o niego nie poprosi.';
 
   @override
   String get rk1Lost =>
-      'Jeśli kod zaginie, ale dane nadal otwierają się na jednym z Państwa telefonów, proszę utworzyć tam nowy kod. Jeśli takiego telefonu też nie ma, nikt nie otworzy zsynchronizowanych danych, nawet my.';
+      'Jeśli kod zaginie, ale dane nadal otwierają się na jednym z używanych telefonów, proszę utworzyć tam nowy kod. Jeśli takiego telefonu też nie ma, nikt nie otworzy zsynchronizowanych danych, nawet my.';
 
   @override
   String get rk1Seen =>
-      'Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy. Stary kod nie otworzy już zsynchronizowanych danych. Jeśli ktoś wcześniej skopiował dane, tej kopii nie można cofnąć.';
+      'Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy. Jeśli ktoś wcześniej skopiował dane, tej kopii nie da się już odebrać.';
 
   @override
   String get rk1Confirm =>

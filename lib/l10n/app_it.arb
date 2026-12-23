@@ -6847,10 +6847,10 @@
   "aiDailyLimitNote": "Fino a {count} richieste di IA al giorno.",
   "rk1Title": "Il suo codice di recupero",
   "rk1Why": "Con questo codice può aprire i suoi dati sincronizzati su un telefono nuovo, anche se non ha più quello vecchio.",
-  "rk1Keep": "Scriva il codice su carta e lo conservi in un luogo diverso dal telefono. Va bene anche un gestore di password che può aprire senza questo telefono.",
-  "rk1Avoid": "Non faccia screenshot, non conservi il codice in una nota su questo telefono e non lo invii a nessuno. Non glielo chiederemo mai.",
+  "rk1Keep": "Scriva il codice su carta e lo conservi in un luogo diverso dal telefono. Va bene anche un gestore di password che possa aprire anche senza questo telefono.",
+  "rk1Avoid": "Non faccia screenshot, non conservi il codice in una nota su questo telefono e non lo invii a nessuno. Nessuno del nostro team glielo chiederà mai.",
   "rk1Lost": "Se perde il codice ma i suoi dati si aprono ancora su uno dei suoi telefoni, crei lì un nuovo codice. Se non ha più nemmeno un telefono così, nessuno può aprire i suoi dati sincronizzati, nemmeno noi.",
-  "rk1Seen": "Se qualcun altro potrebbe aver visto il codice, ne crei subito uno nuovo. Il vecchio codice non aprirà più i suoi dati sincronizzati. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.",
+  "rk1Seen": "Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.",
   "rk1Confirm": "Inserisca il codice ancora una volta, così possiamo verificare che lo abbia annotato correttamente. La sincronizzazione inizia solo dopo.",
   "rk1Invalid": "Questo non sembra un codice di recupero. Lo controlli e riprovi.",
   "rk1Newer": "Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l'app su questo telefono e riprovi."
