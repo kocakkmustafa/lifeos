@@ -16554,7 +16554,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 
   @override
-  String get aiSourceFieldAmount => 'Importe';
+  String get aiSourceFieldAmount => 'Monto';
 
   @override
   String get aiSourceFieldCurrency => 'Moneda';

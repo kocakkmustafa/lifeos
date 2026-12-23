@@ -17,27 +17,32 @@ extension _ChatRoute on _ChatPageState {
     // kurallarıyla soru, plan, kayıt, değişiklik ya da olumsuz diye
     // ayrılır. Yalnız kayıt parçası kayda doğru gider; soru, plan ve
     // olumsuz cümle ne kart ne bekleyen not olur.
-    var routed = routeMessage(text, appLanguage: _language);
-    // L2-062: hikâye dilimi açıkken (bugün kapalı) bir türün aldığı parçalar
-    // onay şeridine gider; dönen metin, hiçbir türün almadığı parçalardır ve
-    // aşağıdaki bugünkü yoldan geçer (boş: hepsi alındı).
-    final story = kStorySlice ? StorySurface.onRouted : null;
+    final routed = routeMessage(text, appLanguage: _language);
+    // L2-062: hikâye dilimi açıkken (bugün kapalı) bir türün aldığı kayıt
+    // parçaları onay şeridine gider; dönen metin, hiçbir türün almadığı
+    // kayıt parçalarıdır (boş: hepsi alındı). Soru, olumsuz, değişiklik ve
+    // plan parçaları HER ZAMAN özgün mesajdan aşağıda yanıtlanır.
+    final story = StorySurface.routedHook(sliceOn: kStorySlice);
+    String? storyRest;
     if (story != null) {
-      final rest = await story(routed, text);
-      if (!mounted || (rest != null && rest.isEmpty)) return;
-      if (rest != null) {
-        text = rest;
-        routed = routeMessage(rest, appLanguage: _language);
+      try {
+        storyRest = await story(routed, text);
+      } on Object {
+        // Şerit düşerse mesaj eski yoldan gider; hiçbir kayıt kaybolmaz.
+        storyRest = null;
       }
+      if (!mounted) return;
     }
-    if (routed.parts.isEmpty || routed.onlyRecords) {
+    if (storyRest == null && (routed.parts.isEmpty || routed.onlyRecords)) {
       // Düzelt tanıyıcısı ikinci koruma olarak kalır (adı geçen kayıt).
       if (await _handleLocalEdit(text, s)) return;
       if (!mounted) return;
       await _localRecord(text, s, dayFirst, routed.recordLanguage);
       return;
     }
-    final record = routed.recordText;
+    final record = storyRest == null
+        ? routed.recordText
+        : (storyRest.isEmpty ? null : storyRest);
     if (record != null) {
       await _localRecord(record, s, dayFirst, routed.recordLanguage);
       if (!mounted) return;

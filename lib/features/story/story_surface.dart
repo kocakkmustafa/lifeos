@@ -28,6 +28,15 @@ abstract final class StorySurface {
   /// on (one call in each surface, right after routeMessage).
   static StoryRoutedHook? onRouted;
 
+  /// Tests only: a hook read although the slice is off, so the surface
+  /// branches after the strip are proved. Nothing in lib sets it.
+  @visibleForTesting
+  static StoryRoutedHook? debugRouted;
+
+  /// The hook a surface calls right after routeMessage.
+  static StoryRoutedHook? routedHook({required bool sliceOn}) =>
+      debugRouted ?? (sliceOn ? onRouted : null);
+
   /// Null = no bubbles. Set once at start by L2-066, read only while the
   /// story slice is on.
   static StorySuggestionsBuilder? suggestions;
