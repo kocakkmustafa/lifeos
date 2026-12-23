@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""L2-113: AI requests that arrive at the same moment, each on its own connection.
+"""L2-113, L2-114: AI requests that arrive at the same moment, each on its own connection.
 
-Three questions, asked of the real functions: does one account ever pass its limit of the day, do many
-accounts together ever pass the budget, and is one id ever admitted twice? Each question is asked again
-of the same function without its lock, where the answer must be wrong; otherwise the requests did not
+Questions, asked of the real functions: does one account ever pass its limit of the day, do many accounts
+together ever pass the budget, is one id ever admitted twice, and is a request without an answer ever charged
+twice when it is closed many times at once, or while its late answer arrives? The first four are asked again
+of the same functions without their locks, where the answer must be wrong; otherwise the requests did not
 really meet and the test proves nothing.
 
 Own throwaway cluster like supabase/local/replay.py: no container, no network, no saved project.
@@ -84,6 +85,43 @@ def one_id(db):
     return (answers.count("reserved"), answers.count("pending"), rows) == (1, AT_ONCE - 1, "1"), f"{sorted(set(answers))[:3]}"
 
 
+def left_open(db):
+    """A request whose function died after the count, eleven minutes ago. Returns its call arguments and its estimate."""
+    prepare(db)
+    user, _ = who(1)
+    request = "11330000-0000-4000-8000-000000000002"
+    if db.sql("set role service_role;" + ask(1, f"'{request}'")) != "reserved":
+        raise replay.Failed("no request to leave open")
+    lease = db.sql(f"select lease from ai_gateway_private.requests where request_id = '{request}'")
+    call = f"'{user}','{request}','{lease}'"
+    db.sql(f"select public.ai_gateway_estimate_reservation({call},10);"
+           "update ai_gateway_private.requests set created_at = now() - interval '11 minutes'")
+    return call, request, db.sql("select reserved_nano_usd from ai_gateway_private.requests")
+
+
+def books(db):
+    return db.sql("select t.held_nano_usd || ' ' || t.spent_nano_usd || ' ' || (select sum(used_nano_usd) from ai_gateway_private.spend_days)"
+                  " || ' ' || (select string_agg(state, ',') from ai_gateway_private.requests) from ai_gateway_private.totals t")
+
+
+def closing(db):
+    """Fifteen runs close the same request: charged once."""
+    _, _, estimate = left_open(db)
+    answers = together(db, ["select ai_gateway_private.close_open_requests()"] * AT_ONCE)
+    seen = books(db)
+    return seen == f"0 {estimate} {estimate} uncertain" and answers.count("1") == 1, f"estimate {estimate}, books {seen}"
+
+
+def late_answer(db):
+    """Closing, the late settlement and a repeat with the same id at once: one charge, the estimate or the real cost."""
+    call, request, estimate = left_open(db)
+    late = f"select public.ai_gateway_settle_usage({call},'{{\"inputTokens\":10,\"outputTokens\":1}}')"
+    answers = together(db, ["select ai_gateway_private.close_open_requests()", late, ask(1, f"'{request}'")] * (AT_ONCE // 3))
+    seen = books(db)
+    cost = db.sql("select ai_gateway_private.actual_usage_cost(billing_snapshot,10,1) from ai_gateway_private.requests")
+    return seen in (f"0 {estimate} {estimate} uncertain", f"0 {cost} {cost} succeeded") and "reserved" not in answers, f"books {seen}"
+
+
 def without_lock(db):
     """The same body, only without the row locks and with a short pause before the row is written."""
     body = db.sql(f"select pg_get_functiondef('{RESERVE}'::regprocedure)")
@@ -92,6 +130,11 @@ def without_lock(db):
         raise replay.Failed("the function looks different: the counter-check has to be adapted")
     db.sql(body.replace("where singleton for update", "where singleton").replace(
         insert, "  perform pg_sleep(0.5);\n" + insert))
+    body = db.sql("select pg_get_functiondef('ai_gateway_private.close_open_requests()'::regprocedure)")
+    lines = ("where singleton for update", "     for update skip locked\n", "    closed := closed + 1;")
+    if any(body.count(line) != 1 for line in lines):
+        raise replay.Failed("the closing function looks different: the counter-check has to be adapted")
+    db.sql(body.replace(lines[0], "where singleton").replace(lines[1], "").replace(lines[2], "    perform pg_sleep(0.5);\n" + lines[2]))
 
 
 def main():
@@ -117,7 +160,7 @@ def main():
             for locked in (True, False):
                 if not locked:
                     without_lock(db)
-                for question in (day_limit, budget, one_id):
+                for question in (day_limit, budget, one_id, closing) + ((late_answer,) if locked else ()):
                     held, seen = question(db)
                     wrong += held != locked
                     print("✅" if held == locked else "❌", question.__name__,
