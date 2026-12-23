@@ -378,7 +378,12 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
   var open = false;
   for (final part in splitCaptureSegments(text, englishAnd: true)) {
     final here = <DateTime>{};
-    for (final sleep in [false, true]) {
+    // "dün gece uyudum" is yesterday or the waking day; "dün gece 50 lira
+    // kahve" (no sleep) is only yesterday.
+    final sleepPart =
+        parseCaptureSegment(part, languageCode: languageCode).type ==
+        CaptureType.sleep;
+    for (final sleep in [false, if (sleepPart) true]) {
       final d = captureDayOf(
         part,
         now: now,

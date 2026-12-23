@@ -839,6 +839,10 @@ void main() {
       'geçen salı 300 lira harcadım',
       '3 Kasım\'da 40 TL',
       'yesterday slept 7 hours, today 2 litres water',
+      // L2-058 8fab635f: the waking day only for a sleep record.
+      'dün gece 50 lira kahve, bugün 30 lira taksi',
+      'dün gece 7 saat uyudum',
+      r'last night spent $20 on dinner',
     ]) {
       final a = textDays(t, now: _now);
       final b = saidDays(t, now: _now);
@@ -928,6 +932,21 @@ void main() {
         ),
         isTrue,
       );
+    });
+
+    test('"dün gece" of a purchase is yesterday only (L2-058 base)', () {
+      final y = DateTime(2026, 12, 22);
+      final today = DateTime(2026, 12, 23);
+      expect(
+        textDays('dün gece 50 lira kahve, bugün 30 lira taksi', now: _now).days,
+        {y: 1, today: 1},
+      );
+      expect(textDays(r'last night spent $20 on dinner', now: _now).days, {
+        y: 1,
+      });
+      // A purchase "dün gece" saved on today is asked.
+      final v = _check(_c('tr', 'dün gece 50 lira kahve harcadım', [_fin(50)]));
+      expect(_show(v), '0:day:date');
     });
 
     test('11. a health row without any value is not saved', () {
