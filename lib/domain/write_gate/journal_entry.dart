@@ -33,6 +33,9 @@ class JournalEntry {
   /// rows from before schema 27. A plain column: never a value of the record.
   final String ownerRef;
 
+  /// L2-039: on an undo row, the `journalId` it undid; null otherwise.
+  final String? undoOf;
+
   const JournalEntry({
     required this.journalId,
     required this.ts,
@@ -47,6 +50,7 @@ class JournalEntry {
     required this.schemaVersion,
     required this.inverseEnc,
     this.ownerRef = '',
+    this.undoOf,
   });
 
   static final Uint8List emptyInverse = Uint8List(0);
@@ -66,6 +70,7 @@ class JournalEntry {
         schemaVersion: schemaVersion,
         inverseEnc: inverseEnc ?? this.inverseEnc,
         ownerRef: ownerRef,
+        undoOf: undoOf,
       );
 
   /// Yalnız düz meta (şifresiz sütunlar). Değer yok.
@@ -82,6 +87,7 @@ class JournalEntry {
     'stepCount': stepCount,
     'schemaVersion': schemaVersion,
     'ownerRef': ownerRef,
+    'undoOf': undoOf,
   };
 
   Map<String, Object?> toJson() => {
@@ -108,6 +114,7 @@ class JournalEntry {
       schemaVersion: j['schemaVersion']! as int,
       inverseEnc: base64Decode(j['inverseEnc']! as String),
       ownerRef: j['ownerRef'] as String? ?? '',
+      undoOf: j['undoOf'] as String?,
     );
   }
 }

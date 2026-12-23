@@ -49,6 +49,10 @@ class DriftWriteJournalStore {
             ownerRef: e.ownerRef.isEmpty && existing != null
                 ? const Value.absent()
                 : Value(e.ownerRef),
+            // L2-039: like the owner, written once and never cleared.
+            undoOf: e.undoOf == null && existing != null
+                ? const Value.absent()
+                : Value(e.undoOf),
           ),
         );
   });
@@ -174,6 +178,7 @@ class DriftWriteJournalStore {
     schemaVersion: r.schemaVersion,
     inverseEnc: r.inverseEnc,
     ownerRef: r.ownerRef,
+    undoOf: r.undoOf,
   );
 }
 

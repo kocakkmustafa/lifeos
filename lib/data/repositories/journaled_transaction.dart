@@ -16,6 +16,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_commit.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart'
     show kJournalSchemaVersion;
@@ -48,6 +49,7 @@ class DriftJournaledWriter implements JournaledWriter {
     this._db, {
     required Map<String, TxFamily> families,
     this.cipher,
+    this.planned,
     DateTime Function()? clock,
     @visibleForTesting this.cutAt,
   }) : _families = Map.unmodifiable(families),
@@ -59,6 +61,10 @@ class DriftJournaledWriter implements JournaledWriter {
 
   /// Seals the prior and the written state. Null: kept plain (tests).
   final InverseCipher? cipher;
+
+  /// Executor of the journaled plans (Hive, brain): their rows undo through
+  /// [undoPlanned]. Null: such a row answers `unknown`.
+  final StoreExecutor? planned;
 
   /// Test hook: called at every [TxStep]; a throw cuts the transaction.
   final void Function(TxStep step)? cutAt;
@@ -201,6 +207,18 @@ class DriftJournaledWriter implements JournaledWriter {
   Future<UndoResult> undo(String journalId, {required String ownerRef}) async {
     final first = await _row(journalId);
     if (first == null) return const UndoResult(UndoStatus.unknown);
+    if (!_families.containsKey(first.kind)) {
+      // Not a family of the main database: a Hive or brain plan.
+      final ex = planned;
+      return ex == null
+          ? const UndoResult(UndoStatus.unknown)
+          : undoPlanned(
+              ex,
+              journalId,
+              ownerRef: ownerRef,
+              nowMs: _clock().toUtc().millisecondsSinceEpoch,
+            );
+    }
     return _locked(
       {
         recordEraseLockKey(first.recordId),
@@ -239,6 +257,9 @@ class DriftJournaledWriter implements JournaledWriter {
             );
           }
           final step = decodeInverse(bytes).single;
+          if (step['store'] != StoreKind.drift.name) {
+            return const UndoResult(UndoStatus.unknown);
+          }
           prior = _map(step['prior']);
           written = _map(step['written']);
         } on Object {
