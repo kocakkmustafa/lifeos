@@ -8399,6 +8399,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu sesión venció. Inicia sesión de nuevo.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
+
+  @override
   String get authErrorSessionChanged =>
       'Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.';
 
@@ -24986,6 +24990,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>

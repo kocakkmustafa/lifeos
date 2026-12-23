@@ -29,6 +29,7 @@ String authFailureMessage(AppLocalizations loc, AuthFailureKind failure) =>
       AuthFailureKind.offline => loc.authErrorOffline,
       AuthFailureKind.recoveryExpired => loc.authErrorRecoveryExpired,
       AuthFailureKind.sessionExpired => loc.authErrorSessionExpired,
+      AuthFailureKind.sessionEnded => loc.authErrorSessionEnded,
       AuthFailureKind.sessionChanged => loc.authErrorSessionChanged,
       AuthFailureKind.passwordPolicy => loc.authErrorPasswordPolicy,
       AuthFailureKind.emailAlreadyRegistered =>

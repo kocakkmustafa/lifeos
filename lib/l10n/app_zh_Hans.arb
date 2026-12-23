@@ -4444,6 +4444,7 @@
   "authErrorEmailUnconfirmed": "请先确认邮箱再登录。",
   "authErrorRecoveryExpired": "此重置链接已过期或已使用，请申请新链接。",
   "authErrorSessionExpired": "会话已过期，请重新登录。",
+  "authErrorSessionEnded": "你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。",
   "authErrorSessionChanged": "会话已更改，请打开新的重置链接以继续。",
   "authErrorUnavailable": "无法完成此请求，请重试。",
   "authErrorCaptchaFailed": "安全验证未通过，请重试。",

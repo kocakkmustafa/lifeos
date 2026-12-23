@@ -8410,6 +8410,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sessione è scaduta. Accedi di nuovo.';
 
   @override
+  String get authErrorSessionEnded =>
+      'La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi allo stesso account per vederli.';
+
+  @override
   String get authErrorSessionChanged =>
       'La sessione è cambiata. Apri un nuovo link di reimpostazione per continuare.';
 

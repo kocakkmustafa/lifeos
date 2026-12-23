@@ -3420,6 +3420,7 @@
   "authErrorEmailUnconfirmed": "Confirma tu correo antes de iniciar sesión.",
   "authErrorRecoveryExpired": "Este enlace de restablecimiento venció o ya se usó. Solicita uno nuevo.",
   "authErrorSessionExpired": "Tu sesión venció. Inicia sesión de nuevo.",
+  "authErrorSessionEnded": "Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.",
   "authErrorSessionChanged": "Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.",
   "authErrorUnavailable": "No pudimos completar esta solicitud. Inténtalo de nuevo.",
   "authErrorCaptchaFailed": "No se superó la verificación de seguridad. Inténtalo de nuevo.",

@@ -8323,6 +8323,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Sign in again.';
 
   @override
+  String get authErrorSessionEnded =>
+      'You were signed out. Your records are still on this phone. Sign in to the same account to see them.';
+
+  @override
   String get authErrorSessionChanged =>
       'Your session changed. Open a new reset link to continue.';
 

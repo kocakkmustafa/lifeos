@@ -107,8 +107,12 @@ function public.ops_alarm_sent(uuid) owner-rights service_role
 function public.ops_alarm_status() owner-rights service_role
 function public.ops_alarm_take() owner-rights service_role
 function public.ops_call_refused(text,integer) owner-rights service_role
+function public.purge_expired_server_records(integer) owner-rights service_role
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
+function public.server_record_period(text) caller-rights service_role
+function public.server_record_periods() caller-rights service_role
+function public.server_records_overdue(interval) owner-rights service_role
 function public.set_updated_at() caller-rights anon authenticated service_role
 function public.store_account_gone(uuid,uuid) owner-rights service_role
 function public.store_subscription_bind_owner(text,text,uuid) owner-rights service_role
@@ -503,6 +507,7 @@ BEGIN
     INSERT INTO _expected VALUES
       ('job ops-alarm-check as postgres at */5 * * * *: select ops_private.check_alarms();'),
       ('job ai-gateway-close-open-requests as postgres at */5 * * * *: select ai_gateway_private.close_open_requests();'),
+      ('job purge-expired-server-records as postgres at 41 * * * *: select public.purge_expired_server_records();'),
       ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
       ('job redrive-failed-subscription-writes as postgres at */5 * * * *: select public.redrive_failed_subscription_writes();');
     INSERT INTO _actual

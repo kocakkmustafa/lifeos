@@ -8393,6 +8393,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Sitzung ist abgelaufen. Melde dich erneut an.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Du wurdest abgemeldet. Deine Einträge sind weiterhin auf diesem Telefon. Melde dich mit demselben Konto an, um sie zu sehen.';
+
+  @override
   String get authErrorSessionChanged =>
       'Deine Sitzung hat sich geändert. Öffne zum Fortfahren einen neuen Link zum Zurücksetzen.';
 

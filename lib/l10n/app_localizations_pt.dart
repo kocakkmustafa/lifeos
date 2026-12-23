@@ -8384,6 +8384,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get authErrorSessionExpired => 'Sua sessão expirou. Entre novamente.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Sua sessão foi encerrada. Seus registros continuam neste telefone. Entre na mesma conta para vê-los.';
+
+  @override
   String get authErrorSessionChanged =>
       'Sua sessão mudou. Abra um novo link de redefinição para continuar.';
 
@@ -24949,6 +24953,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get authErrorSessionExpired => 'Sua sessão expirou. Entre novamente.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Sua sessão foi encerrada. Seus registros continuam neste telefone. Entre na mesma conta para vê-los.';
 
   @override
   String get authErrorSessionChanged =>

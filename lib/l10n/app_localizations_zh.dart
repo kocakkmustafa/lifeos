@@ -8063,6 +8063,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
 
   @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。';
+
+  @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
 
   @override
@@ -23854,6 +23857,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
+
+  @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。登录同一账号即可查看。';
 
   @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';

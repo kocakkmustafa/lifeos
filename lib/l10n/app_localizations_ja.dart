@@ -8131,6 +8131,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorSessionExpired => 'セッションの有効期限が切れました。もう一度ログインしてください。';
 
   @override
+  String get authErrorSessionEnded =>
+      'ログアウトされました。記録はこのスマートフォンに残っています。同じアカウントでログインすると表示されます。';
+
+  @override
   String get authErrorSessionChanged =>
       'セッションが変わりました。続けるには、新しいリセット用リンクを開いてください。';
 

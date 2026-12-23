@@ -3420,6 +3420,7 @@
   "authErrorEmailUnconfirmed": "Konfirmasikan email Anda sebelum masuk.",
   "authErrorRecoveryExpired": "Tautan reset ini kedaluwarsa atau sudah digunakan. Minta tautan baru.",
   "authErrorSessionExpired": "Sesi Anda kedaluwarsa. Masuk lagi.",
+  "authErrorSessionEnded": "Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.",
   "authErrorSessionChanged": "Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.",
   "authErrorUnavailable": "Kami tidak dapat menyelesaikan permintaan ini. Coba lagi.",
   "authErrorCaptchaFailed": "Pemeriksaan keamanan gagal. Coba lagi.",

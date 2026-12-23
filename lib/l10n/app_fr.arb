@@ -3420,6 +3420,7 @@
   "authErrorEmailUnconfirmed": "Confirmez votre adresse e-mail avant de vous connecter.",
   "authErrorRecoveryExpired": "Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demandez un nouveau lien.",
   "authErrorSessionExpired": "Votre session a expiré. Reconnectez-vous.",
+  "authErrorSessionEnded": "Vous avez été déconnecté. Vos données sont toujours sur ce téléphone. Connectez-vous au même compte pour les voir.",
   "authErrorSessionChanged": "Votre session a changé. Ouvrez un nouveau lien de réinitialisation pour continuer.",
   "authErrorUnavailable": "Nous n’avons pas pu terminer cette demande. Réessayez.",
   "authErrorCaptchaFailed": "La vérification de sécurité a échoué. Réessayez.",

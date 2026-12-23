@@ -3420,6 +3420,7 @@
   "authErrorEmailUnconfirmed": "Conferma l'email prima di accedere.",
   "authErrorRecoveryExpired": "Questo link di reimpostazione è scaduto o è già stato usato. Richiedine uno nuovo.",
   "authErrorSessionExpired": "La sessione è scaduta. Accedi di nuovo.",
+  "authErrorSessionEnded": "La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi allo stesso account per vederli.",
   "authErrorSessionChanged": "La sessione è cambiata. Apri un nuovo link di reimpostazione per continuare.",
   "authErrorUnavailable": "Impossibile completare la richiesta. Riprova.",
   "authErrorCaptchaFailed": "Il controllo di sicurezza non è andato a buon fine. Riprova.",

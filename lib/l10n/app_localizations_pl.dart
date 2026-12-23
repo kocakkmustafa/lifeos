@@ -8363,6 +8363,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twoja sesja wygasła. Zaloguj się ponownie.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się na to samo konto, aby je zobaczyć.';
+
+  @override
   String get authErrorSessionChanged =>
       'Twoja sesja się zmieniła. Aby kontynuować, otwórz nowy link resetujący.';
 

@@ -8354,6 +8354,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get authErrorSessionExpired => 'Sesi Anda kedaluwarsa. Masuk lagi.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.';
+
+  @override
   String get authErrorSessionChanged =>
       'Sesi Anda berubah. Buka tautan reset baru untuk melanjutkan.';
 

@@ -8307,6 +8307,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorSessionExpired => 'انتهت جلستك. سجّل الدخول مجددًا.';
 
   @override
+  String get authErrorSessionEnded =>
+      'تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول إلى الحساب نفسه لرؤيتها.';
+
+  @override
   String get authErrorSessionChanged =>
       'تغيّرت جلستك. افتح رابط إعادة ضبط جديدًا للمتابعة.';
 

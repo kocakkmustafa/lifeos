@@ -10,6 +10,10 @@ enum AuthFailureKind {
   offline,
   recoveryExpired,
   sessionExpired,
+
+  /// The server no longer accepts this phone's session, so the SDK removed it.
+  /// The records of the account are still on the phone.
+  sessionEnded,
   sessionChanged,
   passwordPolicy,
   emailAlreadyRegistered,

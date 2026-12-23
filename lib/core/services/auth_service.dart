@@ -57,9 +57,23 @@ bool isReauthenticationRequired(Object error) {
   return details is Map && details['error'] == 'reauthentication_required';
 }
 
-/// Seconds since the user last authenticated (the newest non-anonymous
-/// `amr[].timestamp` of the access token), or null when it cannot be read or
-/// the session is anonymous. `iat` is NOT used: it moves on every refresh.
+/// The `amr` methods that are a sign-in; the same list as `SIGN_IN_METHODS` of
+/// the delete-account function, which has the last word.
+@visibleForTesting
+const signInMethods = {
+  'password',
+  'otp',
+  'magiclink',
+  'oauth',
+  'email/signup',
+  'recovery',
+  'sso/saml',
+  'web3',
+};
+
+/// Seconds since the user last signed in (the newest `amr[].timestamp` of a
+/// [signInMethods] entry in the access token), or null when it cannot be read
+/// or the session is anonymous. `iat` is NOT used: it moves on every refresh.
 @visibleForTesting
 int? authAgeSecondsFromAccessToken(String token, int nowSeconds) {
   try {
@@ -73,7 +87,7 @@ int? authAgeSecondsFromAccessToken(String token, int nowSeconds) {
     if (amr is! List) return null;
     int? newest;
     for (final entry in amr) {
-      if (entry is! Map || entry['method'] == 'anonymous') continue;
+      if (entry is! Map || !signInMethods.contains(entry['method'])) continue;
       final ts = entry['timestamp'];
       if (ts is int && (newest == null || ts > newest)) newest = ts;
     }
@@ -301,7 +315,16 @@ final authServiceProvider = Provider<AuthService>((ref) {
 });
 
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
-  return ref.watch(authServiceProvider).onAuthStateChange;
+  // The app shell shows this one. Here it would only make the provider retry,
+  // and each retry replays the same event.
+  return ref
+      .watch(authServiceProvider)
+      .onAuthStateChange
+      .handleError(
+        (Object _) {},
+        test: (error) =>
+            error is AuthFailure && error.kind == AuthFailureKind.sessionEnded,
+      );
 });
 
 /// A transport-level 200 is not proof that all remote account data was
@@ -387,7 +410,22 @@ class SupabaseAuthService
   @override
   Stream<AuthUser?> get onAuthStateChange {
     if (!_isReady) return const Stream.empty();
-    return _client.auth.onAuthStateChange.map(classifyAndMap);
+    return _client.auth.onAuthStateChange.transform(
+      StreamTransformer.fromHandlers(
+        handleData: (event, sink) {
+          sink.add(classifyAndMap(event));
+          // L2-121: the SDK reports a session the server ended only through
+          // this reason. Without it the app would turn into an empty guest
+          // view and say nothing. A new object each time: listeners drop a
+          // repeated one.
+          if (event.event == AuthChangeEvent.signedOut &&
+              event.signOutReason == SignOutReason.sessionExpired) {
+            // ignore: prefer_const_constructors
+            sink.addError(AuthFailure(AuthFailureKind.sessionEnded));
+          }
+        },
+      ),
+    );
   }
 
   /// Records what KIND of auth event this is, then maps it to our own type.

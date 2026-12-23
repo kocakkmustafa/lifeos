@@ -8294,6 +8294,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oturumunun süresi dolmuş. Yeniden giriş yap.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.';
+
+  @override
   String get authErrorSessionChanged =>
       'Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.';
 

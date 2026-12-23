@@ -8424,6 +8424,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre session a expiré. Reconnectez-vous.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Vous avez été déconnecté. Vos données sont toujours sur ce téléphone. Connectez-vous au même compte pour les voir.';
+
+  @override
   String get authErrorSessionChanged =>
       'Votre session a changé. Ouvrez un nouveau lien de réinitialisation pour continuer.';
 

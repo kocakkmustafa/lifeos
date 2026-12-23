@@ -3420,6 +3420,7 @@
   "authErrorEmailUnconfirmed": "ログインする前にメールアドレスを確認してください。",
   "authErrorRecoveryExpired": "このリセット用リンクは期限切れか、すでに使われています。新しいリンクをリクエストしてください。",
   "authErrorSessionExpired": "セッションの有効期限が切れました。もう一度ログインしてください。",
+  "authErrorSessionEnded": "ログアウトされました。記録はこのスマートフォンに残っています。同じアカウントでログインすると表示されます。",
   "authErrorSessionChanged": "セッションが変わりました。続けるには、新しいリセット用リンクを開いてください。",
   "authErrorUnavailable": "リクエストを完了できませんでした。もう一度お試しください。",
   "authErrorCaptchaFailed": "セキュリティ確認に失敗しました。もう一度お試しください。",

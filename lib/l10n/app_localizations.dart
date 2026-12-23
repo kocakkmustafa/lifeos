@@ -15001,6 +15001,12 @@ abstract class AppLocalizations {
   /// **'Your session has expired. Sign in again.'**
   String get authErrorSessionExpired;
 
+  /// No description provided for @authErrorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
+  String get authErrorSessionEnded;
+
   /// No description provided for @authErrorSessionChanged.
   ///
   /// In en, this message translates to:

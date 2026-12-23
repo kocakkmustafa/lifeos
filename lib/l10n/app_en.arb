@@ -3846,6 +3846,7 @@
   "authErrorEmailUnconfirmed": "Confirm your email before signing in.",
   "authErrorRecoveryExpired": "This reset link has expired or was already used. Request a new link.",
   "authErrorSessionExpired": "Your session has expired. Sign in again.",
+  "authErrorSessionEnded": "You were signed out. Your records are still on this phone. Sign in to the same account to see them.",
   "authErrorSessionChanged": "Your session changed. Open a new reset link to continue.",
   "authErrorUnavailable": "We couldn't complete this request. Try again.",
   "authErrorCaptchaFailed": "The security check didn't pass. Try again.",
