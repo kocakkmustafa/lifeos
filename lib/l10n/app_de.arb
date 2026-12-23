@@ -6876,9 +6876,5 @@
   "routePlanNotSaved": "Das klingt nach einem Plan, daher wurde nichts gespeichert. Schreib es erneut, wenn es passiert ist.",
   "routeNegationNotSaved": "Du hast gesagt, dass es nicht passiert ist, daher wurde nichts gespeichert.",
   "routeChangeAsk": "Um einen früheren Eintrag zu ändern, öffne ihn und korrigiere oder lösche ihn dort. Es wurde nichts Neues gespeichert.",
-  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.",
-  "storyTrackerExists": "Du hast bereits eine Messung mit diesem Namen. Es wird nichts Neues hinzugefügt.",
-  "storyTrackerUnitDiffers": "Deine Messung mit diesem Namen verwendet eine andere Einheit. Prüfe die Einheit.",
-  "storyTrackerUnchecked": "Deine Messungen konnten gerade nicht gelesen werden, daher kann diese noch nicht hinzugefügt werden.",
-  "storyTrackerLimit": "Du hast die Anzahl aktiver Messungen erreicht. Archiviere eine, um eine weitere hinzuzufügen."
+  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert."
 }

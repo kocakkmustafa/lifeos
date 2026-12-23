@@ -16521,20 +16521,4 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
-
-  @override
-  String get storyTrackerExists =>
-      'Kamu sudah punya pengukuran dengan nama ini. Tidak ada yang baru ditambahkan.';
-
-  @override
-  String get storyTrackerUnitDiffers =>
-      'Pengukuranmu dengan nama ini memakai satuan lain. Periksa satuannya.';
-
-  @override
-  String get storyTrackerUnchecked =>
-      'Pengukuranmu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.';
-
-  @override
-  String get storyTrackerLimit =>
-      'Kamu sudah mencapai jumlah pengukuran aktif. Arsipkan satu untuk menambah yang lain.';
 }
