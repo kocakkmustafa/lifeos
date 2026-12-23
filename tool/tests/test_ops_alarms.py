@@ -493,6 +493,14 @@ class Alarms(unittest.TestCase):
             self.check()
             self.assertEqual(self.open(), found)
 
+    def test_a_total_that_has_no_room_for_one_more_request(self):
+        reserve = "(select ai_gateway_private.estimated_reserve(to_jsonb(p), p.max_input_estimate_tokens)" \
+                  " from ai_gateway_private.policy p where p.singleton)"
+        for less, found in ((0, []), (1, ["budget_used/stopped=1"])):
+            self.sql(f"update ai_gateway_private.policy set total_budget_nano_usd = {reserve} - {less} where singleton")
+            self.check()
+            self.assertEqual(self.open(), found)
+
     def test_a_gateway_that_stopped_is_one_alarm(self):
         self.sql("update ai_gateway_private.totals set admission_stopped = true")
         self.check()

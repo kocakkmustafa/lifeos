@@ -324,13 +324,14 @@ begin
     firing := amount >= r.limit_count;
 
   elsif r.kind = 'budget_used' and r.subject = 'stopped' then
-    -- The gateway itself takes nothing more: it stopped, or its own limit is used up.
+    -- The gateway itself takes nothing more: it stopped, or one more request does
+    -- not fit into its total.
     select count(*) into amount from ai_gateway_private.totals t, ai_gateway_private.policy p
      where t.singleton and p.singleton
-       and (t.admission_stopped or t.held_nano_usd + t.spent_nano_usd >= p.total_budget_nano_usd);
+       and (t.admission_stopped or t.held_nano_usd + t.spent_nano_usd
+         + ai_gateway_private.estimated_reserve(to_jsonb(p), p.max_input_estimate_tokens) > p.total_budget_nano_usd);
     -- Its budget for the day or the month comes with a later migration
-    -- (20261223110000). Closed while one more request does not fit, as the
-    -- gateway reckons it. Its noted level stays for the whole period, also when
+    -- (20261223110000), reckoned the same way. Its noted level stays for the whole period, also when
     -- there is room again, so it is not asked.
     if amount = 0 and pg_catalog.to_regprocedure('public.ai_gateway_budget_status()') is not null then
       execute 'select count(*) from (select 1 from public.ai_gateway_budget_status() s, ai_gateway_private.policy p
