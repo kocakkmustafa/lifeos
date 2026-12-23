@@ -1283,6 +1283,7 @@ class SyncService {
         lifetime.client,
         checkCurrent: lifetime.checkCurrent,
       ),
+      checkCurrent: lifetime.checkCurrent,
     ).rootKey(userId);
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);

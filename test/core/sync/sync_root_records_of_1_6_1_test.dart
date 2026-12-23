@@ -4,7 +4,6 @@
 // `trackers` and `tracker_entries`. Here: nothing of them is lost and nothing
 // is sent open, whatever the state of the root key. Real SyncService and Hive;
 // the server is an in-memory REST fake with a synthetic account.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 

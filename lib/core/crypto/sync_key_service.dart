@@ -207,6 +207,25 @@ class SyncKeyService {
     return SecretKey(bytes);
   }
 
+  /// L2-123: keeps [key], received from a paired device, as the pending key
+  /// before its request is used up, so that a start after a crash finds it
+  /// ([SyncRootGate] installs it when it matches the account's claim). A
+  /// pending key never encrypts anything, so the one there is replaced.
+  static Future<void> keepPendingKey(
+    String userId,
+    int version,
+    SecretKey key,
+  ) async {
+    final bytes = await key.extractBytes();
+    if (bytes.length != 32) throw const SyncKeyUnavailableException();
+    final encoded = base64Encode(bytes);
+    final name = _pendingStorageKey(userId, version);
+    await _storage.write(key: name, value: encoded);
+    if (await _storage.read(key: name) != encoded) {
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
   static Future<void> deletePendingKey(String userId, int version) =>
       _storage.delete(key: _pendingStorageKey(userId, version));
 

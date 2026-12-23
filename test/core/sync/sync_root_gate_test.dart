@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/crypto/sync_envelope.dart';
+import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 
 import '../../support/sync_root_fakes.dart';
@@ -18,6 +20,24 @@ Future<String> _checkOf(List<int> bytes) => syncRootKeyCheck(
   SecretKey(bytes),
   userId: _user,
   keyVersion: SyncRootGate.keyVersion,
+);
+
+/// One `encrypted_sync_records` row of the account, sealed under [bytes].
+Future<Map<String, dynamic>> _recordUnder(
+  List<int> bytes, {
+  String userId = _user,
+}) => EncryptedSyncRowCodec.toRow(
+  payload: {'title': 'synthetic'},
+  key: SecretKey(bytes),
+  context: SyncRecordContext(
+    userId: userId,
+    recordType: 'tracker',
+    id: '30000000-0000-4000-8000-000000000001',
+    schemaVersion: 1,
+    keyVersion: SyncRootGate.keyVersion,
+    updatedAt: DateTime.utc(2026, 12, 1),
+  ),
+  deviceId: 'old-device',
 );
 
 void main() {
@@ -243,7 +263,7 @@ void main() {
     test(
       'a key from before the claim: claimed as kept, also with records',
       () async {
-        server.encryptedState = true;
+        server.record = await _recordUnder(_bytes(9));
         final store = MemoryKeyStore()
           ..held = _bytes(9)
           ..marker = true;
@@ -252,6 +272,51 @@ void main() {
         expect(server.origin, 'kept');
       },
     );
+
+    test('a key from before the claim that cannot open the records: '
+        'conflict, no claim, nothing written', () async {
+      server.record = await _recordUnder(_bytes(20));
+      final store = MemoryKeyStore()
+        ..held = _bytes(21)
+        ..marker = true;
+      final before = store.snapshot();
+      await expectLater(
+        gate(store).rootKey(_user),
+        throwsA(isA<SyncRootConflict>()),
+      );
+      expect(server.claim, isNull);
+      expect(server.inserts, 0);
+      expect(store.snapshot(), before);
+    });
+
+    test(
+      'a record of another account under the same key is no proof',
+      () async {
+        // Sealed for another account: it opens under its own name only.
+        server.record = await _recordUnder(_bytes(22), userId: 'user-b');
+        final store = MemoryKeyStore()
+          ..held = _bytes(22)
+          ..marker = true;
+        await expectLater(
+          gate(store).rootKey(_user),
+          throwsA(isA<SyncRootConflict>()),
+        );
+        expect(server.claim, isNull);
+      },
+    );
+
+    test('a recovery wrapper without any record: no proof, conflict', () async {
+      server.encryptedState = true;
+      final store = MemoryKeyStore()
+        ..held = _bytes(23)
+        ..marker = true;
+      await expectLater(
+        gate(store).rootKey(_user),
+        throwsA(isA<SyncRootConflict>()),
+      );
+      expect(server.claim, isNull);
+      expect(store.confirmed, isNull);
+    });
 
     test('two old devices with different keys: the second one stops', () async {
       final a = MemoryKeyStore()
@@ -281,6 +346,51 @@ void main() {
         expect(store.held, _bytes(12));
       },
     );
+  });
+
+  group('the account changes while the server answers', () {
+    test('signed out after the claim went out: no key is stored', () async {
+      var current = true;
+      server.after = (step) async {
+        if (step == 'insertClaim') current = false;
+      };
+      final store = MemoryKeyStore();
+      await expectLater(
+        SyncRootGate(
+          server: server,
+          store: store,
+          checkCurrent: () {
+            if (!current) throw StateError('account changed');
+          },
+        ).rootKey(_user),
+        throwsA(isA<StateError>()),
+      );
+      expect(store.held, isNull);
+      expect(store.marker, isFalse);
+      expect(store.confirmed, isNull);
+    });
+
+    test('signed out while a kept key is checked: marker and check stay '
+        'unwritten', () async {
+      var current = true;
+      server.claim = await _checkOf(_bytes(24));
+      server.after = (step) async {
+        if (step == 'readClaim') current = false;
+      };
+      final store = MemoryKeyStore()..held = _bytes(24);
+      await expectLater(
+        SyncRootGate(
+          server: server,
+          store: store,
+          checkCurrent: () {
+            if (!current) throw StateError('account changed');
+          },
+        ).rootKey(_user),
+        throwsA(isA<StateError>()),
+      );
+      expect(store.marker, isFalse);
+      expect(store.confirmed, isNull);
+    });
   });
 
   test('one device asking twice at once: one key, one claim', () async {

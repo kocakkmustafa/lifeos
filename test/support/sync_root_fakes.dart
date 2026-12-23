@@ -10,6 +10,9 @@ class FakeRootServer implements SyncRootServer {
   String? claim;
   String? origin;
   bool encryptedState = false;
+
+  /// One encrypted record of the account (`encrypted_sync_records` row).
+  Map<String, dynamic>? record;
   int inserts = 0;
 
   /// Called before an answer leaves the fake: a test can wait, fail or lose it.
@@ -29,7 +32,16 @@ class FakeRootServer implements SyncRootServer {
   @override
   Future<bool> hasEncryptedState(String userId) async {
     await _step('hasEncryptedState');
-    return encryptedState;
+    return encryptedState || record != null;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> readOneRecord(
+    String userId,
+    int keyVersion,
+  ) async {
+    await _step('readOneRecord');
+    return record;
   }
 
   @override
@@ -42,7 +54,9 @@ class FakeRootServer implements SyncRootServer {
     await _step('insertClaim');
     inserts++;
     if (claim != null) throw const SyncRootClaimTaken();
-    if (newRoot && encryptedState) throw const SyncRootStateExists();
+    if (newRoot && (encryptedState || record != null)) {
+      throw const SyncRootStateExists();
+    }
     claim = keyCheck;
     origin = newRoot ? 'new' : 'kept';
     await after?.call('insertClaim');
@@ -83,6 +97,10 @@ class MemoryKeyStore implements SyncRootKeyStore {
         .extractBytes();
     return SecretKey(pendingBytes!);
   }
+
+  @override
+  Future<void> keepPending(String userId, int version, SecretKey key) async =>
+      pendingBytes = await key.extractBytes();
 
   @override
   Future<void> deletePending(String userId, int version) async =>

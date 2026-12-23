@@ -249,11 +249,15 @@ final class SyncPairing {
     required this._rootServer,
     this._store = const SecureSyncRootKeyStore(),
     DateTime Function()? clock,
+    this.checkCurrent,
   }) : _clock = clock ?? DateTime.now;
 
   final SyncPairingServer _server;
   final SyncRootServer _rootServer;
   final SyncRootKeyStore _store;
+
+  /// Runs before every write to the key store (see [SyncRootGate]).
+  final void Function()? checkCurrent;
   final DateTime Function() _clock;
   final X25519 _x25519 = X25519();
   final SyncRecoveryProtocol _protocol = SyncRecoveryProtocol();
@@ -362,14 +366,33 @@ final class SyncPairing {
     if (claim == null || claim != check) {
       throw const PairingRefused(PairingRefusal.changed);
     }
+    // The key is kept before the request is used up: a crash after the use
+    // leaves it pending, and the next start installs it (it matches the
+    // claim). A request that cannot be used leaves no key behind.
+    checkCurrent?.call();
+    await _store.keepPending(userId, SyncRootGate.keyVersion, root);
     if (!await _server.consume(request.sessionId)) {
-      throw const PairingRefused(PairingRefusal.used);
+      checkCurrent?.call();
+      await _store.deletePending(userId, SyncRootGate.keyVersion);
+      throw PairingRefused(await _whyNotOpen(request.sessionId));
     }
     request._finished = true;
+    checkCurrent?.call();
     await _store.activate(userId, SyncRootGate.keyVersion, root);
+    checkCurrent?.call();
     await _store.writeConfirmed(userId, SyncRootGate.keyVersion, check);
+    checkCurrent?.call();
     await _store.deletePending(userId, SyncRootGate.keyVersion);
     return true;
+  }
+
+  /// Why the server refused to approve or use a request: it was approved or
+  /// used already, or (the server's clock decides) it ended.
+  Future<PairingRefusal> _whyNotOpen(String sessionId) async {
+    final row = await _server.read(sessionId);
+    if (row == null) return PairingRefusal.foreign;
+    if (row.consumedAt != null) return PairingRefusal.used;
+    return PairingRefusal.expired;
   }
 
   // ---- the old device ----
@@ -418,7 +441,12 @@ final class SyncPairing {
     final root = await SyncRootGate(
       server: _rootServer,
       store: _store,
+      checkCurrent: checkCurrent,
     ).rootKey(userId);
+    // The root gate may have waited for the server: look at the end again.
+    if (!_clock().isBefore(row.expiresAt)) {
+      throw const PairingRefused(PairingRefusal.expired);
+    }
     final pair = await _x25519.newKeyPair();
     final List<int> requesterBytes;
     try {
@@ -456,7 +484,16 @@ final class SyncPairing {
       approverPublicKeyB64: _b64((await pair.extractPublicKey()).bytes),
       sealedB64: encodePairingMessage(wrapper),
     );
-    if (!approved) throw const PairingRefused(PairingRefusal.used);
+    if (!approved) throw PairingRefused(await _whyNotApproved(row.id));
+  }
+
+  Future<PairingRefusal> _whyNotApproved(String sessionId) async {
+    final row = await _server.read(sessionId);
+    if (row == null) return PairingRefusal.foreign;
+    if (row.approvedAt != null || row.consumedAt != null) {
+      return PairingRefusal.used;
+    }
+    return PairingRefusal.expired;
   }
 
   void _openRequest(PairingSessionRow row, String ownDeviceId) {
@@ -501,27 +538,31 @@ final class SupabaseSyncPairingServer implements SyncPairingServer {
     required String publicKeyB64,
     required String digestB64,
   }) async {
-    final rows = await _client
-        .from(kSyncPairingTable)
-        .insert({
-          'user_id': userId,
-          'requester_device_id': requesterDeviceId,
-          'requester_public_key_b64': publicKeyB64,
-          'requester_key_digest_b64': digestB64,
-        })
-        .select()
-        .timeout(_timeout);
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncPairingTable)
+          .insert({
+            'user_id': userId,
+            'requester_device_id': requesterDeviceId,
+            'requester_public_key_b64': publicKeyB64,
+            'requester_key_digest_b64': digestB64,
+          })
+          .select()
+          .timeout(_timeout),
+    );
     if (rows.length != 1) throw const PairingRefused(PairingRefusal.unclear);
     return PairingSessionRow.fromRow(rows.single);
   }
 
   @override
   Future<PairingSessionRow?> read(String id) async {
-    final rows = await _client
-        .from(kSyncPairingTable)
-        .select()
-        .eq('id', id)
-        .timeout(_timeout);
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncPairingTable)
+          .select()
+          .eq('id', id)
+          .timeout(_timeout),
+    );
     if (rows.length > 1) throw const PairingRefused(PairingRefusal.unclear);
     return rows.isEmpty ? null : PairingSessionRow.fromRow(rows.single);
   }
@@ -564,7 +605,7 @@ final class SupabaseSyncPairingServer implements SyncPairingServer {
     } on PostgrestException catch (error) {
       // The guard refuses a second approval or use and an ended request.
       if (error.code == '55000') return false;
-      rethrow;
+      throw SyncServerRefused(error.code);
     }
   }
 }

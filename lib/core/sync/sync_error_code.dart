@@ -67,6 +67,7 @@ String classifySyncError(Object error) {
     return error.statusCode == '403' ? kSyncErrForbidden : kSyncErrAuth;
   }
   if (error is PostgrestException) return _postgrest(error.code);
+  if (error is SyncServerRefused) return _postgrest(error.code);
   if (error is EncryptedSyncContentionException) return kSyncErrContention;
   if (error is SyncRootNeedsPairing) return kSyncErrNeedsPairing;
   if (error is SyncRootConflict) return kSyncErrRootConflict;

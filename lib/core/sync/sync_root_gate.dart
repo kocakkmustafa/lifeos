@@ -46,6 +46,29 @@ final class SyncRootStateExists implements Exception {
   const SyncRootStateExists();
 }
 
+/// The server refused a request. Only the SQLSTATE or HTTP code is kept: the
+/// text of the server (which can name ids or values) never travels further.
+final class SyncServerRefused implements Exception {
+  SyncServerRefused(String? code) : code = _plainCode(code);
+
+  final String code;
+
+  static String _plainCode(String? code) =>
+      code != null && RegExp(r'^[A-Z0-9]{1,10}$').hasMatch(code) ? code : '';
+
+  @override
+  String toString() => 'SyncServerRefused($code)';
+}
+
+/// Runs one server call and turns a [PostgrestException] into its code.
+Future<T> syncServerCall<T>(Future<T> Function() call) async {
+  try {
+    return await call();
+  } on PostgrestException catch (error) {
+    throw SyncServerRefused(error.code);
+  }
+}
+
 /// What the server says about the root key of one account.
 abstract interface class SyncRootServer {
   /// The check value of the claimed root key, or null when there is none.
@@ -53,6 +76,9 @@ abstract interface class SyncRootServer {
 
   /// Whether any encrypted record or recovery wrapper of the account exists.
   Future<bool> hasEncryptedState(String userId);
+
+  /// One encrypted record of the account under [keyVersion], or null.
+  Future<Map<String, dynamic>?> readOneRecord(String userId, int keyVersion);
 
   /// Inserts the one claim of the account. Throws [SyncRootClaimTaken] when a
   /// claim exists and [SyncRootStateExists] when a new root is refused.
@@ -70,6 +96,10 @@ abstract interface class SyncRootKeyStore {
   Future<SecretKey?> readHeld(String userId, int version);
   Future<SecretKey?> readPending(String userId, int version);
   Future<SecretKey> pending(String userId, int version);
+
+  /// Keeps [key] as the pending key (a key received from a paired device,
+  /// before its request is used up). Read back before it returns.
+  Future<void> keepPending(String userId, int version, SecretKey key);
   Future<void> deletePending(String userId, int version);
   Future<void> activate(String userId, int version, SecretKey key);
   Future<String?> readConfirmed(String userId, int version);
@@ -96,6 +126,10 @@ final class SecureSyncRootKeyStore implements SyncRootKeyStore {
   @override
   Future<SecretKey> pending(String userId, int version) =>
       SyncKeyService.pendingKey(userId, version);
+
+  @override
+  Future<void> keepPending(String userId, int version, SecretKey key) =>
+      SyncKeyService.keepPendingKey(userId, version, key);
 
   @override
   Future<void> deletePending(String userId, int version) =>
@@ -140,14 +174,23 @@ Future<String> syncRootKeyCheck(
 ///   start after a crash or a lost answer goes on with the same key.
 /// - Every unclear answer, server error or missing network stops with the
 ///   error itself and writes nothing that could replace a key.
+/// - [checkCurrent] runs before every write to the key store: an account
+///   that was signed out or switched while the server answered gets nothing.
 final class SyncRootGate {
   SyncRootGate({
     required this._server,
     this._store = const SecureSyncRootKeyStore(),
+    this.checkCurrent,
   });
 
   final SyncRootServer _server;
   final SyncRootKeyStore _store;
+  final void Function()? checkCurrent;
+
+  Future<T> _write<T>(Future<T> Function() write) {
+    checkCurrent?.call();
+    return write();
+  }
 
   /// One decision per account at a time on one device (one key store).
   static final Expando<Map<String, Future<void>>> _turnsOf = Expando();
@@ -194,7 +237,9 @@ final class SyncRootGate {
     if (await _server.hasEncryptedState(userId)) {
       throw const SyncRootNeedsPairing();
     }
-    final key = pending ?? await _store.pending(userId, keyVersion);
+    final SecretKey key =
+        pending ??
+        await _write<SecretKey>(() => _store.pending(userId, keyVersion));
     final check = await _check(key, userId);
     try {
       await _server.insertClaim(
@@ -206,7 +251,7 @@ final class SyncRootGate {
     } on SyncRootClaimTaken {
       return _afterTaken(userId, key, check);
     } on SyncRootStateExists {
-      await _store.deletePending(userId, keyVersion);
+      await _write(() => _store.deletePending(userId, keyVersion));
       throw const SyncRootNeedsPairing();
     }
     return _install(userId, key, check);
@@ -221,28 +266,37 @@ final class SyncRootGate {
     final claim = await _server.readClaim(userId, keyVersion);
     if (claim == null) throw const SyncRootAnswerUnclear();
     if (claim == check) return _install(userId, key, check);
-    await _store.deletePending(userId, keyVersion);
+    await _write(() => _store.deletePending(userId, keyVersion));
     throw const SyncRootNeedsPairing();
   }
 
   Future<SecretKey> _install(String userId, SecretKey key, String check) async {
-    await _store.activate(userId, keyVersion, key);
-    await _store.writeConfirmed(userId, keyVersion, check);
-    await _store.deletePending(userId, keyVersion);
+    await _write(() => _store.activate(userId, keyVersion, key));
+    await _write(() => _store.writeConfirmed(userId, keyVersion, check));
+    await _write(() => _store.deletePending(userId, keyVersion));
     return key;
   }
 
   /// A key this device already holds: the server's claim must name it. With
   /// no claim yet (a key from before this protection) the claim is made for
-  /// it, so that no other device can make a second one.
+  /// it, so that no other device can make a second one, but only after the
+  /// key opened one encrypted record of the account. Records that it cannot
+  /// open, or a recovery wrapper without any record, mean another key:
+  /// conflict, no claim.
   Future<SecretKey> _confirm(String userId, SecretKey key) async {
     final check = await _check(key, userId);
     if (await _store.readConfirmed(userId, keyVersion) == check) {
-      await _store.activate(userId, keyVersion, key);
+      await _write(() => _store.activate(userId, keyVersion, key));
       return key;
     }
     var claim = await _server.readClaim(userId, keyVersion);
     if (claim == null) {
+      final record = await _server.readOneRecord(userId, keyVersion);
+      if (record != null) {
+        if (!await _opens(record, userId, key)) throw const SyncRootConflict();
+      } else if (await _server.hasEncryptedState(userId)) {
+        throw const SyncRootConflict();
+      }
       try {
         await _server.insertClaim(
           userId: userId,
@@ -257,9 +311,30 @@ final class SyncRootGate {
       }
     }
     if (claim != check) throw const SyncRootConflict();
-    await _store.activate(userId, keyVersion, key);
-    await _store.writeConfirmed(userId, keyVersion, check);
+    await _write(() => _store.activate(userId, keyVersion, key));
+    await _write(() => _store.writeConfirmed(userId, keyVersion, check));
     return key;
+  }
+
+  /// Whether [key] opens [record], a row of this account under [keyVersion].
+  Future<bool> _opens(
+    Map<String, dynamic> record,
+    String userId,
+    SecretKey key,
+  ) async {
+    if (record['user_id'] != userId || record['key_version'] != keyVersion) {
+      return false;
+    }
+    try {
+      await EncryptedSyncRowCodec.fromRow(
+        row: record,
+        keyResolver: (_, _) async => key,
+      );
+      return true;
+    } catch (_) {
+      // Any failure to open counts as another key; nothing is claimed.
+      return false;
+    }
   }
 }
 
@@ -280,12 +355,14 @@ final class SupabaseSyncRootServer implements SyncRootServer {
   @override
   Future<String?> readClaim(String userId, int keyVersion) async {
     checkCurrent?.call();
-    final rows = await _client
-        .from(kSyncRootClaimsTable)
-        .select('key_check_b64')
-        .eq('user_id', userId)
-        .eq('key_version', keyVersion)
-        .timeout(_timeout);
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncRootClaimsTable)
+          .select('key_check_b64')
+          .eq('user_id', userId)
+          .eq('key_version', keyVersion)
+          .timeout(_timeout),
+    );
     checkCurrent?.call();
     if (rows.length > 1) throw const SyncRootAnswerUnclear();
     if (rows.isEmpty) return null;
@@ -298,16 +375,38 @@ final class SupabaseSyncRootServer implements SyncRootServer {
   Future<bool> hasEncryptedState(String userId) async {
     for (final table in const [kEncryptedSyncTable, 'sync_recovery_wrappers']) {
       checkCurrent?.call();
-      final rows = await _client
-          .from(table)
-          .select('id')
-          .eq('user_id', userId)
-          .limit(1)
-          .timeout(_timeout);
+      final rows = await syncServerCall(
+        () => _client
+            .from(table)
+            .select('id')
+            .eq('user_id', userId)
+            .limit(1)
+            .timeout(_timeout),
+      );
       checkCurrent?.call();
       if (rows.isNotEmpty) return true;
     }
     return false;
+  }
+
+  @override
+  Future<Map<String, dynamic>?> readOneRecord(
+    String userId,
+    int keyVersion,
+  ) async {
+    checkCurrent?.call();
+    final rows = await syncServerCall(
+      () => _client
+          .from(kEncryptedSyncTable)
+          .select()
+          .eq('user_id', userId)
+          .eq('key_version', keyVersion)
+          .order('id')
+          .limit(1)
+          .timeout(_timeout),
+    );
+    checkCurrent?.call();
+    return rows.isEmpty ? null : rows.first;
   }
 
   @override
@@ -333,7 +432,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
       if (error.code == kSyncRootStateExistsCode) {
         throw const SyncRootStateExists();
       }
-      rethrow;
+      throw SyncServerRefused(error.code);
     }
     checkCurrent?.call();
   }

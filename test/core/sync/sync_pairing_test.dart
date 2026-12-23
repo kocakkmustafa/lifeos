@@ -28,6 +28,9 @@ class FakePairingServer implements SyncPairingServer {
   /// Lets a test change what the server answers.
   Map<String, Object?> Function(Map<String, Object?> row)? onRead;
 
+  /// Runs when an approval or a use reaches the server, before its rules.
+  void Function()? onWrite;
+
   @override
   Future<PairingSessionRow> create({
     required String userId,
@@ -75,6 +78,7 @@ class FakePairingServer implements SyncPairingServer {
     required String approverPublicKeyB64,
     required String sealedB64,
   }) async {
+    onWrite?.call();
     final row = rows[id];
     if (row == null || row['user_id'] != caller) return false;
     if (!_live(row) || row['approved_at'] != null) return false;
@@ -88,6 +92,7 @@ class FakePairingServer implements SyncPairingServer {
 
   @override
   Future<bool> consume(String id) async {
+    onWrite?.call();
     final row = rows[id];
     if (row == null || row['user_id'] != caller) return false;
     if (!_live(row) || row['approved_at'] == null) return false;
@@ -95,6 +100,20 @@ class FakePairingServer implements SyncPairingServer {
       ..['consumed_at'] = clock().toUtc().toIso8601String()
       ..['approved_wrapper_b64'] = null;
     return true;
+  }
+}
+
+/// A phone that stops (a crash) the first time it stores its active key.
+class _CrashOnceStore extends MemoryKeyStore {
+  bool crash = true;
+
+  @override
+  Future<void> activate(String userId, int version, SecretKey key) async {
+    if (crash) {
+      crash = false;
+      throw StateError('crash');
+    }
+    return super.activate(userId, version, key);
   }
 }
 
@@ -270,12 +289,103 @@ void main() {
     });
   });
 
+  group('a crash or a sign-out on the way', () {
+    test('a crash right after the use: the next start has the root', () async {
+      newPhone = _CrashOnceStore();
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      await expectLater(
+        pairing(newPhone).complete(request),
+        throwsA(isA<StateError>()),
+      );
+      expect(server.rows[request.sessionId]!['consumed_at'], isNotNull);
+      final key = await SyncRootGate(
+        server: rootServer,
+        store: newPhone,
+      ).rootKey(_user);
+      expect(await key.extractBytes(), _root(1));
+      expect(newPhone.marker, isTrue);
+      expect(newPhone.pendingBytes, isNull);
+    });
+
+    test('a request that cannot be used leaves no pending key', () async {
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      rootServer.before = (step) async {
+        if (step == 'readClaim') {
+          server.rows[request.sessionId]!['consumed_at'] = now
+              .toIso8601String();
+        }
+      };
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.used),
+      );
+      expect(newPhone.snapshot(), MemoryKeyStore().snapshot());
+    });
+
+    test('signed out while the key comes: nothing is stored', () async {
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      var current = true;
+      rootServer.after = (step) async {
+        if (step == 'readClaim') current = false;
+      };
+      await expectLater(
+        SyncPairing(
+          server: server,
+          rootServer: rootServer,
+          store: newPhone,
+          clock: () => now,
+          checkCurrent: () {
+            if (!current) throw StateError('account changed');
+          },
+        ).complete(request),
+        throwsA(isA<StateError>()),
+      );
+      expect(newPhone.snapshot(), MemoryKeyStore().snapshot());
+      expect(server.rows[request.sessionId]!['consumed_at'], isNull);
+    });
+  });
+
   group('expired', () {
     test('ended before the yes: nothing is sealed', () async {
       final (_, offer) = await askAndShow();
       now = now.add(const Duration(minutes: 10));
       await expectLater(yes(offer), refused(PairingRefusal.expired));
       expect(server.rows[offer.sessionId]!['approved_wrapper_b64'], isNull);
+    });
+
+    test(
+      'ended on the server while the yes was sealed: expired, not used',
+      () async {
+        final (_, offer) = await askAndShow();
+        server.onWrite = () => now = now.add(const Duration(minutes: 11));
+        await expectLater(yes(offer), refused(PairingRefusal.expired));
+        expect(server.rows[offer.sessionId]!['approved_wrapper_b64'], isNull);
+      },
+    );
+
+    test('ended while the old phone asked the server for its root: nothing is '
+        'sealed', () async {
+      final (_, offer) = await askAndShow();
+      rootServer.before = (step) async {
+        if (step == 'readClaim') now = now.add(const Duration(minutes: 11));
+      };
+      await expectLater(yes(offer), refused(PairingRefusal.expired));
+      expect(server.rows[offer.sessionId]!['approved_wrapper_b64'], isNull);
+    });
+
+    test('ended on the server just before the use: expired, not used, '
+        'no key', () async {
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      server.onWrite = () => now = now.add(const Duration(minutes: 11));
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.expired),
+      );
+      expect(newPhone.snapshot(), MemoryKeyStore().snapshot());
     });
 
     test('ended after the yes: the new phone does not take the key', () async {

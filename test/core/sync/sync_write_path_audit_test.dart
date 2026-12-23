@@ -100,9 +100,7 @@ class _RecordingRest {
         rows = afterChange(numbered(rows.toList()), query);
       }
       final list = rows.toList()
-        ..sort(
-          (a, b) => '${a['id'] ?? ''}'.compareTo('${b['id'] ?? ''}'),
-        );
+        ..sort((a, b) => '${a['id'] ?? ''}'.compareTo('${b['id'] ?? ''}'));
       if ((request.headers['accept'] ?? '').contains('vnd.pgrst.object+json')) {
         return _reply(request, list.isEmpty ? null : list.single);
       }
