@@ -249,15 +249,16 @@ final class SyncPairing {
     required this._rootServer,
     this._store = const SecureSyncRootKeyStore(),
     DateTime Function()? clock,
-    this.checkCurrent,
+    required this.checkCurrent,
   }) : _clock = clock ?? DateTime.now;
 
   final SyncPairingServer _server;
   final SyncRootServer _rootServer;
   final SyncRootKeyStore _store;
 
-  /// Runs before every write to the key store (see [SyncRootGate]).
-  final void Function()? checkCurrent;
+  /// Runs before every write to the key store (see [SyncRootGate]); throws
+  /// when the account this pairing works for is no longer signed in.
+  final void Function() checkCurrent;
   final DateTime Function() _clock;
   final X25519 _x25519 = X25519();
   final SyncRecoveryProtocol _protocol = SyncRecoveryProtocol();
@@ -369,21 +370,25 @@ final class SyncPairing {
     // The key is kept before the request is used up: a crash after the use
     // leaves it pending, and the next start installs it (it matches the
     // claim). A request that cannot be used leaves no key behind.
-    checkCurrent?.call();
-    await _store.keepPending(userId, SyncRootGate.keyVersion, root);
-    if (!await _server.consume(request.sessionId)) {
-      checkCurrent?.call();
+    // It runs in the turn of the root gate, so that no root decision of this
+    // device reads or removes the pending key meanwhile.
+    return SyncRootGate.inTurn(_store, userId, () async {
+      checkCurrent();
+      await _store.keepPending(userId, SyncRootGate.keyVersion, root);
+      if (!await _server.consume(request.sessionId)) {
+        checkCurrent();
+        await _store.deletePending(userId, SyncRootGate.keyVersion);
+        throw PairingRefused(await _whyNotOpen(request.sessionId));
+      }
+      request._finished = true;
+      checkCurrent();
+      await _store.activate(userId, SyncRootGate.keyVersion, root);
+      checkCurrent();
+      await _store.writeConfirmed(userId, SyncRootGate.keyVersion, check);
+      checkCurrent();
       await _store.deletePending(userId, SyncRootGate.keyVersion);
-      throw PairingRefused(await _whyNotOpen(request.sessionId));
-    }
-    request._finished = true;
-    checkCurrent?.call();
-    await _store.activate(userId, SyncRootGate.keyVersion, root);
-    checkCurrent?.call();
-    await _store.writeConfirmed(userId, SyncRootGate.keyVersion, check);
-    checkCurrent?.call();
-    await _store.deletePending(userId, SyncRootGate.keyVersion);
-    return true;
+      return true;
+    });
   }
 
   /// Why the server refused to approve or use a request: it was approved or

@@ -2,6 +2,7 @@
 // sync_pairing_sessions (20261203100000): approve once, use once, end after ten
 // minutes, one account sees only its own rows. The same rules with parallel
 // sessions on a real database: tool/tests/test_sync_root_and_pairing.py.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -132,6 +133,7 @@ void main() {
     rootServer: rootServer,
     store: store,
     clock: () => now,
+    checkCurrent: () {},
   );
 
   setUp(() async {
@@ -346,6 +348,31 @@ void main() {
       expect(newPhone.snapshot(), MemoryKeyStore().snapshot());
       expect(server.rows[request.sessionId]!['consumed_at'], isNull);
     });
+  });
+
+  test('the use waits for a root decision of the same phone', () async {
+    final (request, offer) = await askAndShow();
+    await yes(offer);
+    final hold = Completer<void>();
+    var reads = 0;
+    rootServer.before = (step) async {
+      if (step == 'readClaim' && ++reads == 1) await hold.future;
+    };
+    final decision = SyncRootGate(
+      server: rootServer,
+      store: newPhone,
+    ).rootKey(_user).then<Object?>((_) => null, onError: (Object e) => e);
+    final completing = pairing(newPhone).complete(request);
+    for (var i = 0; i < 20; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(reads, 2, reason: 'both asked the server');
+    expect(newPhone.pendingBytes, isNull, reason: 'it waits for the turn');
+    expect(server.rows[request.sessionId]!['consumed_at'], isNull);
+    hold.complete();
+    expect(await decision, isA<SyncRootNeedsPairing>());
+    expect(await completing, isTrue);
+    expect(newPhone.held, _root(1));
   });
 
   group('expired', () {

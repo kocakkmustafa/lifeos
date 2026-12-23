@@ -13,8 +13,15 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 class FakeSecureStorage extends Fake implements FlutterSecureStorage {
   final Map<String, String> data = {};
 
+  /// Items whose read fails (a lost keystore key on Android).
+  final Set<String> unreadable = {};
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #read &&
+        unreadable.contains(invocation.namedArguments[#key])) {
+      return Future<String?>.error(StateError('unreadable item'));
+    }
     if (invocation.memberName == #read) {
       return Future.value(data[invocation.namedArguments[#key]]);
     }
@@ -299,6 +306,17 @@ void main() {
       expect(await SyncKeyService.readHeldKey('user-1', 1), isNull);
       await SyncKeyService.deletePendingKey('user-1', 1);
       expect(await SyncKeyService.readPendingKey('user-1', 1), isNull);
+    });
+
+    test('removing all keys also removes items that cannot be read', () async {
+      await SyncKeyService.pendingKey('user-1', 1);
+      await SyncKeyService.writeConfirmedCheck('user-1', 1, 'check');
+      storage.unreadable.addAll({
+        'lifeos_sync_key_pending_v1_user-1',
+        'lifeos_sync_key_confirmed_v1_user-1',
+      });
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
     });
 
     test('removing all keys also removes pending and confirmed', () async {

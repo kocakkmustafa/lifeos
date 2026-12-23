@@ -67,8 +67,13 @@ status); the text of the server is dropped.
    claim of the account. It keeps the key as "pending", then uses the request
    (the server lets that happen once and erases the message), then makes the
    key active. A crash after the use leaves the pending key, and the next start
-   makes it active because it matches the claim. A request the server does not
-   let it use leaves no key: the pending one is removed.
+   makes it active because it matches the claim. A request the server refuses
+   to use leaves no key: the pending one is removed. When the answer of the use
+   is lost (no network, a server error), the pending key stays and the next
+   start makes it active: it is the account's root and was sealed for the
+   private key this phone held in memory only, so nobody else could open it.
+   These steps run in the turn of the root decision of this phone, so that no
+   decision reads or removes the pending key meanwhile.
 7. When the server refuses an approval or a use, the phone reads the row again:
    approved or used means `used`, otherwise the server's clock ended it
    (`expired`).
@@ -88,6 +93,15 @@ message or id goes into a log, a notice, the clipboard or a crash report.
   does. The key stays closed to them, the new phone sees `used` and starts again.
 - The phone name is a label the new phone chose, no proof.
 - The app cannot promise that keys are wiped from memory.
+- The proof of a `kept` key is one record, the one with the lowest id. In an
+  account that two older keys already split before this protection, the key
+  of that record wins and the other phone stays at `root_conflict`, with its
+  data kept on the phone.
+- A phone at `root_conflict` has no way out yet: pairing refuses a phone that
+  holds a key. Its records stay on the phone. Two 1.6.1 phones with their own
+  keys and nothing on the server lead there (the first one claims its key).
+  The way out (replace a key that opened nothing through pairing, after the
+  person agreed) belongs to L2-124 and its screen to L2-125.
 - Eight digits are about 27 bits. A server (or someone in its place) that
   swaps the new phone's public key for its own can try keys until one gives the
   same eight digits: about 10^8 X25519 keys, within reach in the ten minutes of

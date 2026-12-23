@@ -292,9 +292,14 @@ class SyncKeyService {
         _pendingStorageKey(userId, version),
         _confirmedStorageKey(userId, version),
       ]) {
-        if (await _storage.read(key: name) != null) {
-          await _storage.delete(key: name);
+        bool present;
+        try {
+          present = await _storage.read(key: name) != null;
+        } catch (_) {
+          // An item that cannot be read is still removed.
+          present = true;
         }
+        if (present) await _storage.delete(key: name);
       }
     }
   }

@@ -176,42 +176,60 @@ Future<String> syncRootKeyCheck(
 ///   error itself and writes nothing that could replace a key.
 /// - [checkCurrent] runs before every write to the key store: an account
 ///   that was signed out or switched while the server answered gets nothing.
+///   [runWrite] (production: the sync lifetime's local step) runs each write,
+///   so that a wipe of the device waits for a write that already started.
 final class SyncRootGate {
   SyncRootGate({
     required this._server,
     this._store = const SecureSyncRootKeyStore(),
     this.checkCurrent,
+    this.runWrite,
   });
 
   final SyncRootServer _server;
   final SyncRootKeyStore _store;
   final void Function()? checkCurrent;
+  final Future<T> Function<T>(Future<T> Function() write)? runWrite;
 
   Future<T> _write<T>(Future<T> Function() write) {
-    checkCurrent?.call();
-    return write();
+    Future<T> guarded() async {
+      checkCurrent?.call();
+      return write();
+    }
+
+    final run = runWrite;
+    return run == null ? guarded() : run<T>(guarded);
   }
 
   /// One decision per account at a time on one device (one key store).
   static final Expando<Map<String, Future<void>>> _turnsOf = Expando();
 
-  static const int keyVersion = SyncKeyService.currentKeyVersion;
-
-  /// The root key for [userId]; throws [SyncRootNeedsPairing],
-  /// [SyncRootConflict], or the error of the server or the key store.
-  Future<SecretKey> rootKey(String userId) async {
-    final turns = _turnsOf[_store] ??= <String, Future<void>>{};
+  /// Runs [body] in the turn of [userId] on [store]: no root decision and no
+  /// other pairing step of that account runs on this device meanwhile.
+  static Future<T> inTurn<T>(
+    SyncRootKeyStore store,
+    String userId,
+    Future<T> Function() body,
+  ) async {
+    final turns = _turnsOf[store] ??= <String, Future<void>>{};
     final before = turns[userId];
     final turn = Completer<void>();
     turns[userId] = turn.future;
     try {
       if (before != null) await before;
-      return await _decide(userId);
+      return await body();
     } finally {
       turn.complete();
       if (identical(turns[userId], turn.future)) turns.remove(userId);
     }
   }
+
+  static const int keyVersion = SyncKeyService.currentKeyVersion;
+
+  /// The root key for [userId]; throws [SyncRootNeedsPairing],
+  /// [SyncRootConflict], or the error of the server or the key store.
+  Future<SecretKey> rootKey(String userId) =>
+      inTurn(_store, userId, () => _decide(userId));
 
   Future<String> _check(SecretKey key, String userId) =>
       syncRootKeyCheck(key, userId: userId, keyVersion: keyVersion);

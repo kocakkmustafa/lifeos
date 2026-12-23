@@ -40,6 +40,44 @@ Future<Map<String, dynamic>> _recordUnder(
   deviceId: 'old-device',
 );
 
+/// Counts key store writes that ran outside the runner of the gate.
+class _GuardedStore extends MemoryKeyStore {
+  _GuardedStore(this._inside);
+
+  final bool Function() _inside;
+  int writes = 0;
+  int outside = 0;
+
+  void _count() {
+    writes++;
+    if (!_inside()) outside++;
+  }
+
+  @override
+  Future<SecretKey> pending(String userId, int version) {
+    _count();
+    return super.pending(userId, version);
+  }
+
+  @override
+  Future<void> deletePending(String userId, int version) {
+    _count();
+    return super.deletePending(userId, version);
+  }
+
+  @override
+  Future<void> activate(String userId, int version, SecretKey key) {
+    _count();
+    return super.activate(userId, version, key);
+  }
+
+  @override
+  Future<void> writeConfirmed(String userId, int version, String check) {
+    _count();
+    return super.writeConfirmed(userId, version, check);
+  }
+}
+
 void main() {
   late FakeRootServer server;
 
@@ -305,6 +343,20 @@ void main() {
       },
     );
 
+    test('a record of another account renamed by the server to this one: '
+        'it does not open, conflict', () async {
+      final record = await _recordUnder(_bytes(25), userId: 'user-b');
+      server.record = {...record, 'user_id': _user};
+      final store = MemoryKeyStore()
+        ..held = _bytes(25)
+        ..marker = true;
+      await expectLater(
+        gate(store).rootKey(_user),
+        throwsA(isA<SyncRootConflict>()),
+      );
+      expect(server.claim, isNull);
+    });
+
     test('a recovery wrapper without any record: no proof, conflict', () async {
       server.encryptedState = true;
       final store = MemoryKeyStore()
@@ -368,6 +420,25 @@ void main() {
       expect(store.held, isNull);
       expect(store.marker, isFalse);
       expect(store.confirmed, isNull);
+    });
+
+    test('every key write runs inside the given runner', () async {
+      var inside = false;
+      final store = _GuardedStore(() => inside);
+      await SyncRootGate(
+        server: server,
+        store: store,
+        runWrite: <T>(write) async {
+          inside = true;
+          try {
+            return await write();
+          } finally {
+            inside = false;
+          }
+        },
+      ).rootKey(_user);
+      expect(store.writes, greaterThanOrEqualTo(4));
+      expect(store.outside, 0);
     });
 
     test('signed out while a kept key is checked: marker and check stay '
