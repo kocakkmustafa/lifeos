@@ -78,6 +78,8 @@ class FinancePlanningWrites {
       return true;
     } on _NotOwned {
       return false;
+    } on FinanceForeignRecord {
+      return false;
     }
   }
 
@@ -110,6 +112,8 @@ class FinancePlanningWrites {
         },
       );
     } on _NotOwned {
+      return;
+    } on FinanceForeignRecord {
       return;
     }
   }

@@ -79,4 +79,17 @@ void main() {
     final b = _ayir('Bought cookies 5 dollars, ok?', dil: 'en');
     expect(_kayitlar(b).map((c) => c.amount), [5], reason: '${b.adaylar}');
   });
+
+  group('the day of a record said in another part (router day)', () {
+    test('a day sentence alone after the record dates it in Nehir too', () {
+      final a = _ayir('300 lira harcadım. Dün. Bu ay ne kadar oldu?');
+      final k = _kayitlar(a).single;
+      expect(k.date, DateTime(2026, 12, 22));
+    });
+    test('a negation before the record gives its day in Nehir', () {
+      final a = _ayir('Dün kahve içmedim ama çay aldım 20 lira.');
+      final k = _kayitlar(a).single;
+      expect(k.date, DateTime(2026, 12, 22));
+    });
+  });
 }

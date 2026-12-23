@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lifeos/app/di/repository_providers.dart'
-    show financeWriteRepositoryProvider;
+    show financeWriteRepositoryProvider, financeStoryExpenseProvider;
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
 import 'package:lifeos/features/finance/domain/finance_import_mirror.dart';
@@ -44,14 +46,23 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
   final FinanceRepository _repo;
   final DateTime _date;
 
-  FinanceEntriesNotifier(this._repo, this._date, {this.importMirror})
-    : super(_repo.listEntriesByDate(_date)) {
+  FinanceEntriesNotifier(
+    this._repo,
+    this._date, {
+    this.importMirror,
+    this.storyExpense,
+  }) : super(_repo.listEntriesByDate(_date)) {
     _init();
   }
 
   /// L2-043: brings the movements of imported rows in line with the stored
   /// rows of this day before the list is read (cut between the two stores).
   final FinanceImportMirror? Function()? importMirror;
+
+  /// L2-043: writes the derived strip rows of story expenses (and removes
+  /// those of undone ones) before the list is read (`requests/L2-062.md`
+  /// section 14 point 1): never a total between `applied` and `settle`.
+  final FinanceStoryExpense? Function()? storyExpense;
 
   Future<void> _init() async {
     try {
@@ -61,6 +72,17 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
       } catch (e) {
         // The list is shown anyway; the next reading tries again.
         debugPrint('FinanceEntriesNotifier: import mirror skipped: $e');
+      }
+      try {
+        final owner = FinanceOwner.tryCapture();
+        final story = storyExpense?.call();
+        if (owner != null && story != null) {
+          await story.settlePending(owner.ref);
+          await story.settle(owner.ref, FinanceStoryExpense.dayKey(_date));
+        }
+      } catch (e) {
+        // The list is shown anyway; the next reading tries again.
+        debugPrint('FinanceEntriesNotifier: story settle skipped: $e');
       }
       if (!mounted) return;
       state = _repo.listEntriesByDate(_date);
@@ -94,6 +116,7 @@ final financeEntriesProvider =
         repo,
         date,
         importMirror: () => ref.read(financeImportMirrorProvider),
+        storyExpense: () => ref.read(financeStoryExpenseProvider),
       );
     });
 

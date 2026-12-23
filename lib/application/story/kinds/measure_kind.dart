@@ -109,16 +109,17 @@ class MeasureProposal extends Proposal {
 
   @override
   Proposal withField(String key, Object? value) {
-    SourcedField fix(SourcedField f) => SourcedField(
+    // A value of the wrong type is never kept: the field is asked again.
+    SourcedField fix(SourcedField f, bool ok) => SourcedField(
       key: f.key,
       spec: f.spec,
-      value: value,
+      value: ok ? value : null,
       conversion: SourceConversion.confirmed,
       checkFields: f.checkFields,
     );
     return switch (key) {
-      'value' => _copy(value: fix(this.value)),
-      'day' => _copy(day: fix(day)),
+      'value' => _copy(value: fix(this.value, value is Quantity)),
+      'day' => _copy(day: fix(day, value is String)),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }
@@ -212,8 +213,7 @@ class MeasureTotal implements KindTotal {
 }
 
 class MeasureKind implements StoryKind {
-  MeasureKind({MeasureEntryPort? port, this.release = KindRelease.off})
-    : _port = port;
+  MeasureKind({this._port, this.release = KindRelease.off});
 
   static const kindId = 'measure';
   final MeasureEntryPort? _port;
@@ -253,7 +253,10 @@ class MeasureKind implements StoryKind {
       if (type == null) continue;
       final at = part.start < 0 ? -1 : placeOf(part.text, c.raw, from);
       if (at >= 0) from = at + c.raw.length;
-      out.add(_fromCandidate(c, type, part, at, ctx));
+      // A reading the context put in doubt is never placed: every field is
+      // asked.
+      final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
+      out.add(_fromCandidate(c, type, part, low ? -1 : at, ctx));
     }
     return out;
   }
@@ -283,11 +286,18 @@ class MeasureKind implements StoryKind {
     }
     final start = part.start + at;
     final span = SourceSpan(start, start + c.raw.length);
-    final v = c.amount;
-    final ok = v != null && v.isFinite && v > 0 && _inRange(type, v);
-    final place = ok
-        ? numberSpan(c.raw, start, v, otherwise: type.conversion)
+    final v = captureAmountSure(c, languageCode: part.language)
+        ? c.amount
         : null;
+    final ok = v != null && v.isFinite && v > 0 && _inRange(type, v);
+    // A converted value points at the number as written ("2" of "2 litre"
+    // for 2000 ml); a value no number reads as gets the whole words.
+    final w = ok ? _writtenAs(type, v) : null;
+    final place = !ok
+        ? null
+        : w != null && !readsAsWritten(c.raw, v) && readsAsWritten(c.raw, w)
+        ? (numberSpan(c.raw, start, w)!.$1, type.conversion)
+        : numberSpan(c.raw, start, v, otherwise: type.conversion);
     return MeasureProposal(
       partIndex: part.index,
       span: span,
@@ -402,32 +412,75 @@ class MeasureKind implements StoryKind {
     final input = ctx.input;
     final part = partIndex >= 0 ? ctx.parts[partIndex] : null;
     final value = v.toDouble();
-    final place = part != null && part.start >= 0
-        ? numberSpan(part.text, part.start, value, otherwise: type.conversion)
+    final placed = part != null && part.start >= 0;
+    // The value counts only when the part's words hold it as written or in
+    // the unit the kind converts from; otherwise it is asked.
+    final written = _writtenAs(type, value);
+    final SourceConversion? how = !placed || !value.isFinite || value <= 0
+        ? null
+        : readsAsWritten(part.text, value)
+        ? SourceConversion.asWritten
+        : written != null && readsAsWritten(part.text, written)
+        ? type.conversion
         : null;
+    final place = how == null
+        ? null
+        : numberSpan(
+            part!.text,
+            part.start,
+            how == SourceConversion.asWritten ? value : written!,
+          );
     final date = row['date'];
     final day = date is String && parseStoryDay(date) != null ? date : null;
     return MeasureProposal(
       partIndex: partIndex,
       span: part?.span ?? const SourceSpan(0, 0),
       type: type,
-      value: SourcedField(
-        key: 'value',
-        spec: QuantitySpec([type.unit]),
-        value: Quantity(value, type.unit),
-        span: place?.$1,
-        conversion: place?.$2 ?? type.conversion,
-        checkFields: const {SourceField.amount, SourceField.type},
-      ),
-      day: SourcedField(
-        key: 'day',
-        spec: const DaySpec(),
-        value: day ?? storyDay(input.writtenAt),
-        conversion: SourceConversion.dayWords,
-        checkFields: const {SourceField.day},
-      ),
+      value: how == null || !_inRange(type, value)
+          ? _askedValue(type)
+          : SourcedField(
+              key: 'value',
+              spec: QuantitySpec([type.unit]),
+              value: Quantity(value, type.unit),
+              span: place?.$1,
+              conversion: how,
+              checkFields: const {SourceField.amount, SourceField.type},
+            ),
+      day: day != null
+          ? SourcedField(
+              key: 'day',
+              spec: const DaySpec(),
+              value: day,
+              conversion: SourceConversion.dayWords,
+              checkFields: const {SourceField.day},
+            )
+          : placed
+          ? storyDayField(
+              (date: null, ask: false, named: false),
+              writtenAt: input.writtenAt,
+              text: input.text,
+              near: part.start,
+            )
+          : const SourcedField(
+              key: 'day',
+              spec: DaySpec(),
+              checkFields: {SourceField.day},
+            ),
       writtenAt: input.writtenAt,
+      raw: day == null && placed ? part.text : '',
+      dayPhrase: day == null && placed
+          ? ctx.dayOf(part.text, sleep: type == MeasureType.sleep).phrase
+          : null,
       storyText: input.text,
     );
   }
 }
+
+/// The number as the person would write it when the kept unit differs
+/// (2000 ml written as 2 litres, 7 h as 420 minutes, 90 min as 1.5 hours).
+double? _writtenAs(MeasureType type, double value) => switch (type) {
+  MeasureType.water => value / 1000,
+  MeasureType.sleep => value * 60,
+  MeasureType.workout => value / 60,
+  _ => null,
+};
