@@ -8,6 +8,7 @@ function setup() {
   let writes = 0;
   let oidcCalls = 0;
   const deps: RtdnDependencies = {
+    claimantGone: () => Promise.resolve(false),
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: () => {
       oidcCalls++;
@@ -68,6 +69,7 @@ Deno.test("oversize chunked body without Content-Length → 413", async () => {
 Deno.test("an unauthenticated caller is refused before the body is read", async () => {
   let oidc = 0;
   const handler = createRtdnHandler({
+    claimantGone: () => Promise.resolve(false),
     packageName: "x",
     verifyPushOidc: () => {
       oidc++;

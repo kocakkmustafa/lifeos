@@ -183,6 +183,12 @@ void main() {
       final t = f.readAsStringSync();
       if (f.path.endsWith('transfer_restore_service.dart')) continue;
       expect(t.contains('FakeAuthService'), isFalse, reason: f.path);
+      // L2-037: the inventory of old keys names the key only to hold its
+      // value in the protected area; it reads and writes no session.
+      if (f.path.endsWith('domain/migration/legacy_settings_keys.dart')) {
+        expect("'e2eAuthUser'".allMatches(t).length, 1, reason: f.path);
+        continue;
+      }
       expect(t.contains("'e2eAuthUser'"), isFalse, reason: f.path);
     }
   });
