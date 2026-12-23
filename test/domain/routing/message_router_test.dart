@@ -508,14 +508,45 @@ void main() {
         rec('Not yesterday, I paid 50 dollars', 'en'),
         isNot(contains('yesterday')),
       );
+      for (final t in [
+        'Hayır dün değil, 50 lira ödedim',
+        'Dün değil ki, 50 lira ödedim',
+      ]) {
+        expect(rec(t), isNot(contains('ün')), reason: t);
+      }
+      for (final t in [
+        'No, not yesterday, I paid 50 dollars',
+        "It wasn't yesterday, I paid 50 dollars",
+      ]) {
+        expect(rec(t, 'en'), isNot(contains('yesterday')), reason: t);
+      }
+    });
+    test('a one-word negation of the day carries it', () {
+      expect(rec('Dün içmedim ama çay aldım 20 lira'), startsWith('Dün'));
+      expect(
+        rec('Ayer no tomé café pero compré té por 2 euros', 'es'),
+        startsWith('Ayer'),
+      );
+    });
+    test('a negation in another sentence does not', () {
+      expect(
+        rec('Dün kahve içmedim. Çay aldım 20 lira.'),
+        isNot(contains('Dün')),
+      );
     });
     test('a day alone between a record and a question is the record\'s', () {
       final m = routeMessage(
         '300 lira harcadım. Dün. Bu ay ne kadar oldu?',
         appLanguage: 'tr',
       );
-      expect(m.parts.map((x) => x.route), [r, r, q]);
-      expect(m.recordText, contains('Dün'));
+      expect(m.recordText, 'Dün 300 lira harcadım.');
+    });
+    test('that day never goes on to a record after the question', () {
+      final m = routeMessage(
+        'Kahve aldım 30 lira. Dün. Bu ay ne kadar? Çay aldım 20 lira.',
+        appLanguage: 'tr',
+      );
+      expect(m.recordText, 'Dün Kahve aldım 30 lira.; Çay aldım 20 lira.');
     });
   });
 }

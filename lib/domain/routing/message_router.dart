@@ -281,6 +281,40 @@ final _unitWord = RegExp(
 
 final _endsSentence = RegExp(r'[.!?…;。！？؟]\s*$');
 
+/// Words that deny the day after them ("not yesterday", "it wasn't
+/// yesterday", "no ayer", "pas hier") and after which a day is denied
+/// ("dün değil", "gestern nicht").
+final _denierBefore = RegExp(
+  r"^(?:not|wasnt|wasn't|isnt|isn't|no|non|nao|não|nie|bukan|tidak|pas|"
+  r'kein|nicht|नहीं|ليس|لا)$',
+  unicode: true,
+  caseSensitive: false,
+);
+final _denierAfter = RegExp(
+  r'^(?:degil|değil|degildi|değildi|nicht)$',
+  unicode: true,
+  caseSensitive: false,
+);
+
+/// The negation [text] denies its own day [phrase]: a denier stands right
+/// before it, or right after it for the languages that put it there; for
+/// text without spaces the denier touches it ("不是昨天", "어제가 아니라").
+bool _deniesDay(String text, String phrase) {
+  final at = text.indexOf(phrase);
+  if (at < 0) return false;
+  final before = text.substring(0, at).trimRight();
+  final after = text.substring(at + phrase.length).trimLeft();
+  if (before.endsWith('不是') || before.endsWith('并非')) return true;
+  for (final w in const ['가 아니', '이 아니', '가아니', 'じゃな', 'ではな']) {
+    if (after.startsWith(w)) return true;
+  }
+  final split = RegExp(r"[^\p{L}\p{M}']+", unicode: true);
+  final b = before.split(split).where((w) => w.isNotEmpty);
+  final a = after.split(split).where((w) => w.isNotEmpty);
+  return (b.isNotEmpty && _denierBefore.hasMatch(b.last)) ||
+      (a.isNotEmpty && _denierAfter.hasMatch(a.first));
+}
+
 bool _leansOnNeighbour(RoutedPart p) {
   if (_digit.hasMatch(p.text)) return false;
   if (captureDayOf(p.text, now: DateTime(2000)).dateOnly) return true;
@@ -368,15 +402,23 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     }
     // "300 lira harcadım. Dün. Bu ay ne kadar oldu?": a day that is a
     // sentence of its own between a record and a question, plan or negation
-    // is the record's day ("kahve içtim. dün, ne kadar?" still asks).
+    // is the day of the record BEFORE it, never of a record after the
+    // question ("kahve içtim. dün, ne kadar?" still asks).
     if (i > 0 &&
         out[i - 1].route == MessageRoute.record &&
+        out[i - 1].day == null &&
         i + 1 < out.length &&
         out[i + 1].route != MessageRoute.record &&
         !sameSentence(i + 1) &&
-        !_digit.hasMatch(p.text) &&
-        captureDayOf(p.text, now: DateTime(2000)).dateOnly) {
-      continue;
+        captureDayOf(p.text, now: DateTime(2000)).dateOnly &&
+        !captureDayOf(out[i - 1].text, now: DateTime(2000)).mentioned) {
+      final prev = out[i - 1];
+      out[i - 1] = RoutedPart(
+        prev.text,
+        prev.route,
+        prev.language,
+        day: p.text.replaceAll(RegExp(r'[.!?…;。！？؟,]+\s*$'), '').trim(),
+      );
     }
     final n = i + 1 < out.length ? out[i + 1] : (i > 0 ? out[i - 1] : null);
     if (n == null || n.route == MessageRoute.record) continue;
@@ -454,13 +496,11 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     for (var j = i - 1; j >= 0; j--) {
       if (out[j].route != MessageRoute.negation) break;
       final d = captureDayOf(out[j].text, now: ref);
-      // "Dün değil, 50 lira ödedim", "not yesterday, I paid 50": the
-      // negation denies the day itself; nothing but the day and one word.
-      final rest = out[j].text
-          .replaceFirst(d.phrase.trim(), ' ')
-          .split(RegExp(r'[\s,.;:!?]+'))
-          .where((w) => w.isNotEmpty);
-      if (d.mentioned && d.phrase.trim().isNotEmpty && rest.length > 1) {
+      // "Dün değil, 50 lira ödedim", "No, not yesterday, I paid 50": the
+      // negation denies the day itself and carries nothing.
+      if (d.mentioned &&
+          d.phrase.trim().isNotEmpty &&
+          !_deniesDay(out[j].text, d.phrase.trim())) {
         out[i] = RoutedPart(p.text, p.route, p.language, day: d.phrase.trim());
         break;
       }
