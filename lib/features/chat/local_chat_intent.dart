@@ -177,7 +177,10 @@ LocalChatParse parseLocalChat(
   }
   for (final c in all) {
     final d = dayOf(c.raw, sleep: c.kind == CandidateKind.sleep);
-    if (c.kind.isDocument ? d.past : d.elsewhere) other ??= d;
+    final counts = c.kind.isDocument
+        ? d.past && !(c.kind.looksAhead && d.open)
+        : d.elsewhere;
+    if (counts) other ??= d;
   }
   final needDay = <CaptureCandidate>[];
   // "3 Kasım'da, 450 TL harcadım": yalnız gün söyleyen parça sonrakilere uyar.

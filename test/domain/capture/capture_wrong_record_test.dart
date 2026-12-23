@@ -78,9 +78,49 @@ void main() {
     }
   });
 
-  test('two records joined by hem … hem are both read', () {
-    final got = readAsApp('hem 20 dk yoga yaptım hem 3 bardak su içtim', 'tr');
-    expect(got.records, ['workout 20 $_today', 'water 750 $_today']);
+  group('two records joined by hem … hem (de) are both read', () {
+    for (final (text, want) in [
+      (
+        'hem 20 dk yoga yaptım hem 3 bardak su içtim',
+        ['workout 20 $_today', 'water 750 $_today'],
+      ),
+      (
+        'hem 20 dk yoga yaptım hem de 3 bardak su içtim',
+        ['workout 20 $_today', 'water 750 $_today'],
+      ),
+      (
+        'hem kahveye 90 TL verdim hem de 2 bardak su içtim',
+        ['expense 90 TRY $_today', 'water 500 $_today'],
+      ),
+      (
+        'bugün hem 5000 adım attım hem de 30 dk yüzdüm',
+        ['steps 5000 $_today', 'workout 30 $_today'],
+      ),
+    ]) {
+      test(text, () => expect(readAsApp(text, 'tr').records, want));
+    }
+    test('"hem de" without a second number stays one record', () {
+      expect(readAsApp('kahve 120 TL, hem de çok pahalı', 'tr').records, [
+        'expense 120 TRY $_today',
+      ]);
+    });
+  });
+
+  group('a day said before a bare amount is the day of that amount', () {
+    for (final (lang, text, want) in [
+      (
+        'en',
+        r'went to the store yesterday, spent $45',
+        'expense 45 USD 2026-12-13',
+      ),
+      (
+        'tr',
+        'dün pazara gittim, 300 TL harcadım',
+        'expense 300 TRY 2026-12-13',
+      ),
+    ]) {
+      test(text, () => expect(readAsApp(text, lang).records, [want]));
+    }
   });
 
   test('a weekend appointment does not open the day of a purchase', () {
@@ -91,13 +131,24 @@ void main() {
         r'lunch $12, dentist appointment this weekend',
         'expense 12 USD $_today',
       ),
+      (
+        'en',
+        r'lunch $12, doctor appointment on the weekend',
+        'expense 12 USD $_today',
+      ),
+      (
+        'en',
+        r'haircut appointment on the weekend, coffee $5',
+        'expense 5 USD $_today',
+      ),
     ]) {
       expect(readAsApp(text, lang).records, [want], reason: text);
     }
   });
 
-  // The plan says nothing about a purchase that names its own thing.
-  group('a plan before a purchase does not delete it', () {
+  // A price right after a plan to buy may be that plan's price: it is neither
+  // dropped nor offered as ready, it is asked. Said as paid, it is ready.
+  group('a plan before a purchase does not delete it, it asks', () {
     for (final (lang, text, want) in [
       ('en', r'need to get some sleep, coffee $4', 'expense 4 USD $_today'),
       ('en', r'I have to get up early, taxi $18', 'expense 18 USD $_today'),
@@ -110,6 +161,20 @@ void main() {
       ),
       ('tr', 'süt almam lazım, öğle yemeği 180 TL', 'expense 180 TRY $_today'),
       ('tr', 'ekmek alacağım, kahve 90 TL', 'expense 90 TRY $_today'),
+    ]) {
+      test(text, () {
+        final got = readAsApp(text, lang);
+        expect(got.records, isEmpty, reason: 'not ready');
+        expect(got.asked, [want.split(' ').first], reason: 'not dropped');
+      });
+    }
+    for (final (lang, text, want) in [
+      ('en', r'need to buy milk, paid $12 for lunch', 'expense 12 USD $_today'),
+      (
+        'tr',
+        'süt almam lazım, öğle yemeğine 180 TL verdim',
+        'expense 180 TRY $_today',
+      ),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, [want]));
     }
@@ -152,6 +217,8 @@ void main() {
       ('tr', 'Süpermarketten 600 TL geldi'),
       ('en', 'Took the car for a spin for 30 minutes'),
       ('en', 'Talked to the gym manager for 20 minutes'),
+      ('en', 'chatted with my trainer at the gym for 15 minutes'),
+      ('en', 'relaxed in the gym sauna for 20 minutes'),
       ('en', 'we want to paint the house, about 900 dollars'),
       ('tr', 'yeni araba almamız lazım, 900 bin TL'),
       ('en', 'we need to get a new fridge, probably 800 dollars'),
