@@ -497,13 +497,11 @@ class FinanceRuleKind implements StoryKind {
     }
 
     var p = _group(m, 'p') ?? _group(m, 'p2')!;
-    final lead = p.split(RegExp(r'\s+'));
-    while (lead.length > 1 && _leading.contains(_fold(lead.first))) {
-      lead.removeAt(0);
-      p = text.substring(
-        text.indexOf(lead.first, m.start),
-        m.start + m.group(0)!.indexOf(p) + p.length,
-      );
+    // At most two words: a polite or filler first word is cut off by its
+    // own length, so the rest keeps its exact place in the words.
+    final first = RegExp(r'^(\S+)\s+').firstMatch(p);
+    if (first != null && _leading.contains(_fold(first.group(1)!))) {
+      p = p.substring(first.end);
     }
     var c = m.namedGroup('c')!;
     final pSpan = spanOf(p, m.start);

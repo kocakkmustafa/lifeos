@@ -172,6 +172,10 @@ void main() {
       'Migros',
     );
     expect(one('please always put Tesco under groceries').pattern, 'Tesco');
+    const t = 'ok always put my Tesco under groceries';
+    expect(one(t).field('pattern')!.span!.of(t), 'Tesco');
+    const u = "lütfen Migros'u hep market kategorisine koy";
+    expect(one(u).field('pattern')!.span!.of(u), 'Migros');
   });
 
   test('a fixed value of another type is no text', () {
