@@ -14073,6 +14073,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
   @override
   String get xferLegacyShared =>
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
@@ -16280,4 +16281,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Günde en fazla $count yapay zekâ isteği.';
   }
+
+  @override
+  String get rk1Title => 'Kurtarma kodunuz';
+
+  @override
+  String get rk1Why =>
+      'Eski telefonunuz elinizde olmasa bile, eşitlenen verilerinizi bu kodla yeni telefonunuzda açabilirsiniz.';
+
+  @override
+  String get rk1Keep =>
+      'Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.';
+
+  @override
+  String get rk1Avoid =>
+      'Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Sizden bu kodu hiçbir zaman istemeyiz.';
+
+  @override
+  String get rk1Lost =>
+      'Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.';
+
+  @override
+  String get rk1Seen =>
+      'Kodu başka biri görmüş olabilirse hemen yeni bir kod oluşturun. Eski kod artık eşitlenen verilerinizi açmaz. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+
+  @override
+  String get rk1Confirm =>
+      'Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.';
+
+  @override
+  String get rk1Invalid =>
+      'Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get rk1Newer =>
+      'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
 }

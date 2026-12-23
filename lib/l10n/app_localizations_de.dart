@@ -16489,4 +16489,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Bis zu $count KI-Anfragen pro Tag.';
   }
+
+  @override
+  String get rk1Title => 'Ihr Wiederherstellungscode';
+
+  @override
+  String get rk1Why =>
+      'Mit diesem Code können Sie Ihre synchronisierten Daten auf einem neuen Telefon öffnen, auch wenn Sie das alte nicht mehr haben.';
+
+  @override
+  String get rk1Keep =>
+      'Schreiben Sie den Code auf Papier und bewahren Sie ihn getrennt von Ihrem Telefon auf. Auch ein Passwortmanager, den Sie ohne dieses Telefon öffnen können, ist geeignet.';
+
+  @override
+  String get rk1Avoid =>
+      'Machen Sie keinen Screenshot, speichern Sie den Code nicht in einer Notiz auf diesem Telefon und senden Sie ihn niemandem. Wir fragen Sie nie danach.';
+
+  @override
+  String get rk1Lost =>
+      'Wenn Sie den Code verlieren, Ihre Daten sich aber noch auf einem Ihrer Telefone öffnen lassen, erstellen Sie dort einen neuen Code. Haben Sie auch kein solches Telefon mehr, kann niemand Ihre synchronisierten Daten öffnen, auch wir nicht.';
+
+  @override
+  String get rk1Seen =>
+      'Wenn jemand anderes den Code gesehen haben könnte, erstellen Sie sofort einen neuen. Der alte Code öffnet Ihre synchronisierten Daten dann nicht mehr. Hat jemand Ihre Daten bereits kopiert, lässt sich diese Kopie nicht zurückholen.';
+
+  @override
+  String get rk1Confirm =>
+      'Geben Sie den Code noch einmal ein, damit wir prüfen können, ob Sie ihn richtig notiert haben. Erst danach beginnt die Synchronisierung.';
+
+  @override
+  String get rk1Invalid =>
+      'Das sieht nicht nach einem Wiederherstellungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.';
+
+  @override
+  String get rk1Newer =>
+      'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
 }

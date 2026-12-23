@@ -13775,6 +13775,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+
   @override
   String get xferLegacyShared =>
       '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';
@@ -15932,4 +15933,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'AI 요청은 하루 최대 $count회입니다.';
   }
+
+  @override
+  String get rk1Title => '복구 코드';
+
+  @override
+  String get rk1Why => '이 코드가 있으면 이전 휴대폰이 없어도 새 휴대폰에서 동기화된 데이터를 열 수 있어요.';
+
+  @override
+  String get rk1Keep =>
+      '코드를 종이에 적어 휴대폰과 다른 곳에 보관하세요. 이 휴대폰 없이도 열 수 있는 비밀번호 관리 앱도 괜찮아요.';
+
+  @override
+  String get rk1Avoid =>
+      '스크린샷을 찍거나, 이 휴대폰의 메모에 저장하거나, 다른 사람에게 보내지 마세요. 저희는 이 코드를 절대 묻지 않아요.';
+
+  @override
+  String get rk1Lost =>
+      '코드를 잃어버렸지만 사용 중인 휴대폰 중 하나에서 데이터가 아직 열린다면, 그 휴대폰에서 새 코드를 만드세요. 그런 휴대폰도 없다면 동기화된 데이터는 아무도 열 수 없고, 저희도 열 수 없어요.';
+
+  @override
+  String get rk1Seen =>
+      '다른 사람이 코드를 봤을 수 있다면 바로 새 코드를 만드세요. 그러면 이전 코드로는 동기화된 데이터를 더 이상 열 수 없어요. 누군가 이미 데이터를 복사했다면 그 사본은 되돌릴 수 없어요.';
+
+  @override
+  String get rk1Confirm =>
+      '올바르게 적었는지 확인할 수 있도록 코드를 한 번 더 입력하세요. 동기화는 그다음에 시작돼요.';
+
+  @override
+  String get rk1Invalid => '복구 코드가 아닌 것 같아요. 확인하고 다시 시도하세요.';
+
+  @override
+  String get rk1Newer =>
+      '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대폰의 앱을 업데이트하고 다시 시도하세요.';
 }

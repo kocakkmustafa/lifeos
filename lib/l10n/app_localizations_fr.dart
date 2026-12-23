@@ -14300,6 +14300,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+
   @override
   String get xferLegacyShared =>
       'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
@@ -16544,4 +16545,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Jusqu’à $count requêtes d’IA par jour.';
   }
+
+  @override
+  String get rk1Title => 'Votre code de récupération';
+
+  @override
+  String get rk1Why =>
+      'Avec ce code, vous pouvez ouvrir vos données synchronisées sur un nouveau téléphone, même si vous n’avez plus l’ancien.';
+
+  @override
+  String get rk1Keep =>
+      'Notez le code sur papier et conservez-le ailleurs que dans votre téléphone. Un gestionnaire de mots de passe que vous pouvez aussi ouvrir sans ce téléphone convient également.';
+
+  @override
+  String get rk1Avoid =>
+      'Ne faites pas de capture d’écran, ne gardez pas le code dans une note sur ce téléphone et ne l’envoyez à personne. Nous ne vous le demanderons jamais.';
+
+  @override
+  String get rk1Lost =>
+      'Si vous perdez le code mais que vos données s’ouvrent encore sur l’un de vos téléphones, créez-y un nouveau code. Si vous n’avez plus de tel téléphone non plus, personne ne peut ouvrir vos données synchronisées, pas même nous.';
+
+  @override
+  String get rk1Seen =>
+      'Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite. L’ancien code n’ouvrira alors plus vos données synchronisées. Si quelqu’un a déjà copié vos données, cette copie ne peut pas être reprise.';
+
+  @override
+  String get rk1Confirm =>
+      'Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté. La synchronisation ne commence qu’ensuite.';
+
+  @override
+  String get rk1Invalid =>
+      'Cela ne ressemble pas à un code de récupération. Vérifiez-le et réessayez.';
+
+  @override
+  String get rk1Newer =>
+      'Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’app sur ce téléphone et réessayez.';
 }

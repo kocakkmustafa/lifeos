@@ -6712,5 +6712,14 @@
   "pw2TermsTrialEnd": "Mağaza size ücretsiz deneme sunuyorsa, zamanında iptal etmezseniz deneme sonunda ücretli aylık aboneliğe dönüşür. App Store'da bitişten en az 24 saat önce, Google Play'de bitişten önce iptal edin.",
   "pw2TermsCancel": "App Store ya da Google Play'deki Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz. Uygulamayı kaldırmak aboneliği iptal etmez.",
   "pw2TermsImmediateStart": "Satın alarak Premium'un hemen başlamasını istersiniz. Yasanın öngördüğü durumlarda bundan sonra cayma hakkınızı kullanamayabilirsiniz. Emredici haklarınız saklıdır.",
-  "aiDailyLimitNote": "Günde en fazla {count} yapay zekâ isteği."
+  "aiDailyLimitNote": "Günde en fazla {count} yapay zekâ isteği.",
+  "rk1Title": "Kurtarma kodunuz",
+  "rk1Why": "Eski telefonunuz elinizde olmasa bile, eşitlenen verilerinizi bu kodla yeni telefonunuzda açabilirsiniz.",
+  "rk1Keep": "Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.",
+  "rk1Avoid": "Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Sizden bu kodu hiçbir zaman istemeyiz.",
+  "rk1Lost": "Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.",
+  "rk1Seen": "Kodu başka biri görmüş olabilirse hemen yeni bir kod oluşturun. Eski kod artık eşitlenen verilerinizi açmaz. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.",
+  "rk1Confirm": "Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.",
+  "rk1Invalid": "Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.",
+  "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin."
 }

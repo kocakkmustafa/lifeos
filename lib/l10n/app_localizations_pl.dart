@@ -14234,6 +14234,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Stare pliki kopii zapasowych zostały usunięte.';
+
   @override
   String get xferLegacyShared =>
       'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';
@@ -16483,4 +16484,39 @@ class AppLocalizationsPl extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Do $count zapytań do AI dziennie.';
   }
+
+  @override
+  String get rk1Title => 'Kod odzyskiwania';
+
+  @override
+  String get rk1Why =>
+      'Dzięki temu kodowi można otworzyć zsynchronizowane dane na nowym telefonie, nawet gdy starego już nie ma.';
+
+  @override
+  String get rk1Keep =>
+      'Proszę zapisać kod na papierze i przechowywać go poza telefonem. Można też użyć menedżera haseł, który da się otworzyć bez tego telefonu.';
+
+  @override
+  String get rk1Avoid =>
+      'Proszę nie robić zrzutu ekranu, nie trzymać kodu w notatce na tym telefonie i nikomu go nie wysyłać. Nigdy o niego nie poprosimy.';
+
+  @override
+  String get rk1Lost =>
+      'Jeśli kod zaginie, ale dane nadal otwierają się na jednym z Państwa telefonów, proszę utworzyć tam nowy kod. Jeśli takiego telefonu też nie ma, nikt nie otworzy zsynchronizowanych danych, nawet my.';
+
+  @override
+  String get rk1Seen =>
+      'Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy. Stary kod nie otworzy już zsynchronizowanych danych. Jeśli ktoś wcześniej skopiował dane, tej kopii nie można cofnąć.';
+
+  @override
+  String get rk1Confirm =>
+      'Proszę wpisać kod jeszcze raz, abyśmy mogli sprawdzić, czy został dobrze zapisany. Synchronizacja zacznie się dopiero potem.';
+
+  @override
+  String get rk1Invalid =>
+      'To nie wygląda na kod odzyskiwania. Proszę go sprawdzić i spróbować ponownie.';
+
+  @override
+  String get rk1Newer =>
+      'Ten kod utworzono w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie.';
 }

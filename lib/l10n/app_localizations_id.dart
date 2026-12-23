@@ -16404,4 +16404,39 @@ class AppLocalizationsId extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Hingga $count permintaan AI per hari.';
   }
+
+  @override
+  String get rk1Title => 'Kode pemulihan Anda';
+
+  @override
+  String get rk1Why =>
+      'Dengan kode ini Anda dapat membuka data yang disinkronkan di ponsel baru, meskipun ponsel lama sudah tidak ada.';
+
+  @override
+  String get rk1Keep =>
+      'Tulis kode di kertas dan simpan di tempat yang terpisah dari ponsel Anda. Pengelola kata sandi yang juga bisa dibuka tanpa ponsel ini juga boleh.';
+
+  @override
+  String get rk1Avoid =>
+      'Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Kami tidak akan pernah memintanya.';
+
+  @override
+  String get rk1Lost =>
+      'Jika kode hilang tetapi data Anda masih terbuka di salah satu ponsel Anda, buat kode baru di sana. Jika ponsel seperti itu juga tidak ada, tidak seorang pun dapat membuka data Anda yang disinkronkan, termasuk kami.';
+
+  @override
+  String get rk1Seen =>
+      'Jika orang lain mungkin telah melihat kode, segera buat yang baru. Kode lama tidak akan bisa lagi membuka data Anda yang disinkronkan. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
+
+  @override
+  String get rk1Confirm =>
+      'Masukkan kode sekali lagi agar kami dapat memeriksa bahwa Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.';
+
+  @override
+  String get rk1Invalid =>
+      'Itu tidak tampak seperti kode pemulihan. Periksa dan coba lagi.';
+
+  @override
+  String get rk1Newer =>
+      'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini dan coba lagi.';
 }

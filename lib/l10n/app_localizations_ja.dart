@@ -13730,6 +13730,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
   @override
   String get xferLegacyShared =>
       'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
@@ -15876,4 +15877,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'AIへのリクエストは1日に最大$count回までです。';
   }
+
+  @override
+  String get rk1Title => '復元コード';
+
+  @override
+  String get rk1Why => 'このコードがあれば、古いスマートフォンが手元になくても、同期したデータを新しいスマートフォンで開けます。';
+
+  @override
+  String get rk1Keep =>
+      'コードを紙に書き、スマートフォンとは別の場所に保管してください。このスマートフォンがなくても開けるパスワード管理アプリでもかまいません。';
+
+  @override
+  String get rk1Avoid =>
+      'スクリーンショットを撮ったり、このスマートフォンのメモに保存したり、誰かに送ったりしないでください。このコードをお尋ねすることは決してありません。';
+
+  @override
+  String get rk1Lost =>
+      'コードをなくしても、お使いのスマートフォンのどれかでまだデータを開ける場合は、そこで新しいコードを作成してください。そのようなスマートフォンもない場合、同期したデータは誰にも開けません。私たちにも開けません。';
+
+  @override
+  String get rk1Seen =>
+      'ほかの人にコードを見られた可能性がある場合は、すぐに新しいコードを作成してください。古いコードでは同期したデータを開けなくなります。すでに誰かがデータをコピーしていた場合、そのコピーは取り戻せません。';
+
+  @override
+  String get rk1Confirm => '正しく書き留めたことを確認するため、コードをもう一度入力してください。同期はその後に始まります。';
+
+  @override
+  String get rk1Invalid => '復元コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get rk1Newer =>
+      'このコードは新しいバージョンの LifeOS で作成されました。このスマートフォンのアプリを更新して、もう一度お試しください。';
 }
