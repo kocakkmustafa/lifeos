@@ -6125,16 +6125,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mentorNoticeTitle => '你的导师';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence 基于你 $days 天的记录。';
-  }
+  String get mentorNoticeBody => '从你的记录中得出了一条观察。打开应用，在“洞察”中查看。';
 
   @override
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
   String get settingsMentorNoticeSub =>
-      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -7199,6 +7197,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => '你的例行事项每日提醒';
+
+  @override
+  String get routineReminderTitle => '例行事项时间到了';
 
   @override
   String get routineReminderBodyCalm => '温柔提醒：你的例行事项在等你，准备好时再开始。';
@@ -8338,9 +8339,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · 导师';
 
   @override
-  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
-
-  @override
   String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
 
   @override
@@ -8501,6 +8499,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => '你已是 Premium 用户';
+
+  @override
+  String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
+
+  @override
+  String get restoreRefusedSignIn => '请登录你的 LifeOS 账户，然后重新恢复购买。';
+
+  @override
+  String get restoreRefusedNotConfirmed => '商店未确认此账户有有效的购买。';
+
+  @override
+  String get restoreRefusedUnreachable => '目前无法核实此购买。没有任何更改。请稍后重试。';
+
+  @override
+  String get onb2PlusActive => '你的 Plus 方案已生效';
+
+  @override
+  String get paywallPlusTitle => '你正在使用 Plus 方案，其中包括：';
+
+  @override
+  String get paywallPlusOther =>
+      '其他功能属于 Premium。如需切换，请在商店中取消 Plus。到期后，你可以在这里开通 Premium。';
+
+  @override
+  String get paywallManageSubscription => '管理订阅';
 
   @override
   String get pw2GoPlus => '升级至 Plus';
@@ -12976,11 +12999,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
+      '上一次 AI 结果未知。文本已保留。约十分钟后可以发送新的 AI 请求。仍可手动添加记录。';
 
   @override
   String get aiGatewayNotRetryable =>
-      '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+      '此文本的上一次结果未知，因此暂时无法再次发送。文本已保留。请约十分钟后重试，或手动添加记录。';
 
   @override
   String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
@@ -13587,8 +13610,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyOnlyCopy => '其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。';
 
   @override
   String get xferLegacyReview => '查看';
@@ -15704,6 +15731,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return '每天最多 $count 次 AI 请求。';
   }
+
+  @override
+  String get rk1Title => '您的恢复代码';
+
+  @override
+  String get rk1Why => '有了此代码，即使旧手机已不在手边，您也可以在新手机上打开已同步的数据。';
+
+  @override
+  String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
+
+  @override
+  String get rk1Avoid =>
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
+
+  @override
+  String get rk1Lost =>
+      '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
+
+  @override
+  String get rk1Seen =>
+      '如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。';
+
+  @override
+  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
+
+  @override
+  String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
+
+  @override
+  String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -21827,16 +21884,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get mentorNoticeTitle => '你的导师';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence 基于你 $days 天的记录。';
-  }
+  String get mentorNoticeBody => '从你的记录中得出了一条观察。打开应用，在“洞察”中查看。';
 
   @override
   String get settingsMentorNoticeTitle => '导师提醒';
 
   @override
   String get settingsMentorNoticeSub =>
-      '仅根据你确认过的记录生成的简短提示，并注明来源。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -22901,6 +22956,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routineReminderChannelDesc => '你的例行事项每日提醒';
+
+  @override
+  String get routineReminderTitle => '例行事项时间到了';
 
   @override
   String get routineReminderBodyCalm => '温柔提醒：你的例行事项在等你，准备好时再开始。';
@@ -24040,9 +24098,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onb2NotifPreviewApp => 'LifeOS · 导师';
 
   @override
-  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
-
-  @override
   String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
 
   @override
@@ -24203,6 +24258,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get pw2AlreadyPremium => '你已是 Premium 用户';
+
+  @override
+  String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
+
+  @override
+  String get restoreRefusedSignIn => '请登录你的 LifeOS 账户，然后重新恢复购买。';
+
+  @override
+  String get restoreRefusedNotConfirmed => '商店未确认此账户有有效的购买。';
+
+  @override
+  String get restoreRefusedUnreachable => '目前无法核实此购买。没有任何更改。请稍后重试。';
+
+  @override
+  String get onb2PlusActive => '你的 Plus 方案已生效';
+
+  @override
+  String get paywallPlusTitle => '你正在使用 Plus 方案，其中包括：';
+
+  @override
+  String get paywallPlusOther =>
+      '其他功能属于 Premium。如需切换，请在商店中取消 Plus。到期后，你可以在这里开通 Premium。';
+
+  @override
+  String get paywallManageSubscription => '管理订阅';
 
   @override
   String get pw2GoPlus => '升级至 Plus';
@@ -28678,11 +28758,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiGatewayReviewRequired =>
-      '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
+      '上一次 AI 结果未知。文本已保留。约十分钟后可以发送新的 AI 请求。仍可手动添加记录。';
 
   @override
   String get aiGatewayNotRetryable =>
-      '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+      '此文本的上一次结果未知，因此暂时无法再次发送。文本已保留。请约十分钟后重试，或手动添加记录。';
 
   @override
   String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
@@ -29289,15 +29369,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyOnlyCopy => '其中一个文件可能包含应用中没有的记录。如果删除该文件，这些记录将永久丢失。';
 
   @override
   String get xferLegacyReview => '查看';
 
   @override
   String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
-
 
   @override
   String get xferDeviceBackupNotice =>
@@ -31407,4 +31490,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String aiDailyLimitNote(int count) {
     return '每天最多 $count 次 AI 请求。';
   }
+
+  @override
+  String get rk1Title => '您的恢复代码';
+
+  @override
+  String get rk1Why => '有了此代码，即使旧手机已不在手边，您也可以在新手机上打开已同步的数据。';
+
+  @override
+  String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
+
+  @override
+  String get rk1Avoid =>
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
+
+  @override
+  String get rk1Lost =>
+      '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
+
+  @override
+  String get rk1Seen =>
+      '如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。';
+
+  @override
+  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
+
+  @override
+  String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
+
+  @override
+  String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
 }

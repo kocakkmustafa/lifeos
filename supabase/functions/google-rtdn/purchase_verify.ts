@@ -7,6 +7,12 @@
 // upsert as the RTDN webhook (the database trigger discards older store
 // information), and only then acknowledges a pending purchase. Ports are
 // injected so tests run offline; no token, receipt or key is logged.
+//
+// L2-181: a purchase for which Play holds no account id, and the old one-time
+// lifetime product, can be bound once. The purchase token is the proof (Play
+// gives it only to the buyer's store account and confirms it here), the app
+// sends `bindUnlinked: true` only when the user asked for a restore, and the
+// first account stays the owner.
 import { storeTimeout } from "../_shared/store_http.ts";
 import {
   authenticateUser,
@@ -19,6 +25,7 @@ import {
   tooLargeResponse,
 } from "../_shared/body_limit.ts";
 import {
+  type GooglePlayProductPurchase,
   type GooglePlaySubscriptionPurchaseV2,
   periodFromProductId,
   PRODUCT_IDS,
@@ -26,7 +33,10 @@ import {
   type SubscriptionStatus,
   tierFromProductId,
 } from "../_shared/types.ts";
-import { googlePurchaseOwner } from "./account_owner.ts";
+import {
+  googlePurchaseOwner,
+  googlePurchaseUnlinked,
+} from "./account_owner.ts";
 
 /** Safety margin subtracted from the verification's store-event stamp. */
 export const GOOGLE_CLOCK_MARGIN_MS = 60_000;
@@ -70,6 +80,11 @@ export type ExistingGoogleRow = {
 export type GoogleVerifyDependencies = {
   getUser: GetUser;
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
+  /** purchases.products.get, for a one-time product; throws on failure. */
+  fetchProduct(
+    productId: string,
+    token: string,
+  ): Promise<GooglePlayProductPurchase>;
   /** Owner of the stored row for this purchase token (null: no row). Throws on failure. */
   findOwner(purchaseToken: string): Promise<ExistingGoogleRow | null>;
   upsertSubscription(
@@ -77,7 +92,15 @@ export type GoogleVerifyDependencies = {
   ): Promise<
     { error: { message: string; kind?: string } | null }
   >;
-  /** purchases.subscriptions.acknowledge; throws on failure. */
+  /**
+   * Binds an UNOWNED row to `userId` and changes nothing else. One conditional
+   * update: "owner_conflict" when another account owns the row. Throws on failure.
+   */
+  bindOwner(
+    purchaseToken: string,
+    userId: string,
+  ): Promise<"bound" | "owner_conflict">;
+  /** purchases.subscriptions / purchases.products acknowledge; throws on failure. */
   acknowledge(productId: string, purchaseToken: string): Promise<void>;
   now?: () => Date;
 };
@@ -124,7 +147,51 @@ export function isFresh(row: ExistingGoogleRow, nowMs: number): boolean {
   return false;
 }
 
-/** POST .../purchases/subscriptions/{productId}/tokens/{token}:acknowledge */
+/** A one-time product is read through purchases.products, never as a subscription. */
+export const isOneTimeProduct = (productId: string) =>
+  productId === PRODUCT_IDS.proLifetime;
+
+/**
+ * purchases.products.get in the shape of a subscription answer, so that owner,
+ * status, write and acknowledge follow the same rules. A lifetime purchase has
+ * no expiry; a canceled one (Play reports a refund this way) is `refunded` in
+ * [oneTimeStatus], never the "entitled until expiry" of a cancelled plan.
+ */
+export function oneTimeAsPurchase(
+  productId: string,
+  product: GooglePlayProductPurchase,
+): GooglePlaySubscriptionPurchaseV2 {
+  return {
+    lineItems: [{
+      // What Play names wins over what was asked: another product is refused.
+      productId: product.productId ?? productId,
+      latestSuccessfulOrderId: product.orderId,
+      autoRenewingPlan: { autoRenewEnabled: false },
+    }],
+    externalAccountIdentifiers: {
+      obfuscatedExternalAccountId: product.obfuscatedExternalAccountId,
+    },
+    testPurchase: product.purchaseType === 0 ? {} : undefined,
+    acknowledgementState: product.acknowledgementState === 0
+      ? "ACKNOWLEDGEMENT_STATE_PENDING"
+      : "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED",
+  };
+}
+
+export function oneTimeStatus(
+  state: number | undefined,
+): SubscriptionStatus | null {
+  switch (state) {
+    case 0:
+      return "active";
+    case 1:
+      return "refunded";
+    default:
+      return null; // pending or not said: never grants
+  }
+}
+
+/** POST .../purchases/{subscriptions|products}/{productId}/tokens/{token}:acknowledge */
 export async function acknowledgeSubscription(
   accessToken: string,
   packageName: string,
@@ -135,9 +202,9 @@ export async function acknowledgeSubscription(
   const url =
     `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${
       encodeURIComponent(packageName)
-    }/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${
-      encodeURIComponent(purchaseToken)
-    }:acknowledge`;
+    }/purchases/${isOneTimeProduct(productId) ? "products" : "subscriptions"}/${
+      encodeURIComponent(productId)
+    }/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`;
   const res = await fetchFn(url, {
     method: "POST",
     headers: {
@@ -163,11 +230,13 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     let purchaseToken: string;
     let productId: string;
+    let bindUnlinked = false;
     try {
       const body = JSON.parse(await readLimitedText(req, MAX_BODY_BYTES)) as {
         purchaseToken?: unknown;
         productId?: unknown;
         subscriptionId?: unknown;
+        bindUnlinked?: unknown;
       };
       const pid = body.productId ?? body.subscriptionId;
       if (
@@ -181,6 +250,7 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       }
       purchaseToken = body.purchaseToken;
       productId = pid;
+      bindUnlinked = body.bindUnlinked === true;
     } catch (err) {
       if (err instanceof BodyTooLargeError) return tooLargeResponse();
       return jsonResponse({ error: "invalid_json" }, 400);
@@ -197,8 +267,16 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       .toISOString();
 
     let purchase: GooglePlaySubscriptionPurchaseV2;
+    let status: SubscriptionStatus | null;
     try {
-      purchase = await deps.fetchPurchase(purchaseToken);
+      if (isOneTimeProduct(productId)) {
+        const product = await deps.fetchProduct(productId, purchaseToken);
+        purchase = oneTimeAsPurchase(productId, product);
+        status = oneTimeStatus(product.purchaseState);
+      } else {
+        purchase = await deps.fetchPurchase(purchaseToken);
+        status = statusFromGoogle(purchase.subscriptionState);
+      }
     } catch (_err) {
       console.error("google-rtdn/verify: store API failed");
       return jsonResponse({ error: "store_api_failed" }, 502);
@@ -209,14 +287,14 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
 
     // Same owner read as the RTDN webhook (YENI-68).
     const account = googlePurchaseOwner(purchase);
-    if (account === null) {
+    const unlinked = bindUnlinked && googlePurchaseUnlinked(purchase);
+    if (account === null && !unlinked) {
       return jsonResponse({ error: "account_id_missing" }, 403);
     }
-    if (account !== userId) {
+    if (account !== null && account !== userId) {
       return jsonResponse({ error: "account_id_mismatch" }, 403);
     }
 
-    const status = statusFromGoogle(purchase.subscriptionState);
     if (!status) return jsonResponse({ error: "purchase_pending" }, 409);
 
     // First owner wins (same rule as the Apple route): a row already bound to
@@ -227,8 +305,23 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       if (existing?.user_id && existing.user_id.toLowerCase() !== userId) {
         return jsonResponse({ error: "owner_conflict" }, 403);
       }
+      // A plan change or a new sign-up gives the same subscription a new token
+      // that names the old one. If the old one belongs to another account, the
+      // new token is not a purchase without an owner.
+      if (unlinked && purchase.linkedPurchaseToken) {
+        const before = await deps.findOwner(purchase.linkedPurchaseToken);
+        if (before?.user_id && before.user_id.toLowerCase() !== userId) {
+          return jsonResponse({ error: "owner_conflict" }, 403);
+        }
+      }
     } catch (_err) {
       return jsonResponse({ error: "ownership_lookup_failed" }, 500);
+    }
+    // A one-time purchase that was refunded never comes back under the same
+    // token. products.get may still say "purchased" (a refund without a
+    // revocation), so the stored refund wins.
+    if (isOneTimeProduct(productId) && existing?.status === "refunded") {
+      status = "refunded";
     }
 
     const row: SubscriptionRow = {
@@ -277,6 +370,20 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       if (error) {
         console.error("google-rtdn/verify: subscription write failed");
         return jsonResponse({ error: "db_write_failed" }, 500);
+      }
+      // A notification stores the row of such a purchase WITHOUT an owner, and
+      // the database drops our write, owner included, when that row is newer.
+      // The bind is one conditional update: its answer says who owns it.
+      if (unlinked || (existing && !existing.user_id)) {
+        try {
+          const bound = await deps.bindOwner(purchaseToken, userId);
+          if (bound === "owner_conflict") {
+            return jsonResponse({ error: "owner_conflict" }, 403);
+          }
+        } catch (_err) {
+          console.error("google-rtdn/verify: owner bind failed");
+          return jsonResponse({ error: "db_write_failed" }, 500);
+        }
       }
     }
 

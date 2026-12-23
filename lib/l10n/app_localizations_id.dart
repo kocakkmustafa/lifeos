@@ -6357,16 +6357,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorNoticeTitle => 'Mentormu';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Berdasarkan $days hari catatanmu.';
-  }
+  String get mentorNoticeBody =>
+      'Ada pengamatan dari catatanmu. Buka aplikasi dan lihat di “Wawasan”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Pemberitahuan mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
+      'Catatan singkat saat ada pengamatan dari catatan yang kamu konfirmasi. Pengamatan dan sumbernya kamu baca di aplikasi. Tidak dikirim jika tidak ada dasarnya. Jika kamu memilih “Harian” dan punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
 
   @override
   String get settingsMentorNoticeDaily => 'Harian';
@@ -7447,6 +7446,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Pengingat harian untuk rutinitas Anda';
+
+  @override
+  String get routineReminderTitle => 'Waktunya rutinitas';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8646,10 +8648,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
 
   @override
-  String get onb2NotifPreviewBody =>
-      '\"Rutinitas menjelang tidur segera tiba. Siap menutup hari?\"';
-
-  @override
   String get onb2NotifFootnote =>
       'Tanpa spam. Satu pengingat ringan, hanya pada waktu rutinitas Anda.';
 
@@ -8821,6 +8819,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Kamu sudah Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Pembelian ini milik akun LifeOS lain. Masuk ke akun itu untuk memakainya.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Masuk ke akun LifeOS kamu, lalu pulihkan lagi.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Toko tidak mengonfirmasi pembelian aktif untuk akun ini.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Kami belum bisa memeriksa pembelian saat ini. Tidak ada yang berubah. Coba lagi nanti.';
+
+  @override
+  String get onb2PlusActive => 'Paket Plus kamu aktif';
+
+  @override
+  String get paywallPlusTitle => 'Kamu punya paket Plus. Isinya:';
+
+  @override
+  String get paywallPlusOther =>
+      'Fungsi lainnya termasuk dalam Premium. Untuk beralih, batalkan Plus di toko kamu. Setelah masa Plus habis, kamu bisa memulai Premium di sini.';
+
+  @override
+  String get paywallManageSubscription => 'Kelola langganan';
 
   @override
   String get pw2GoPlus => 'Beralih ke Plus';
@@ -13542,11 +13569,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.';
+      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Anda dapat mengirim permintaan AI baru dalam sekitar sepuluh menit. Anda tetap dapat menambahkan catatan secara manual.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.';
+      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga belum dapat dikirim lagi. Teks Anda dipertahankan. Coba lagi dalam sekitar sepuluh menit atau tambahkan catatan secara manual.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14184,6 +14211,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Salah satu file ini mungkin berisi entri yang tidak ada di aplikasi. Jika kamu menghapusnya, entri itu hilang selamanya.';
 
   @override
   String get xferLegacyReview => 'Tinjau';
@@ -16404,4 +16435,39 @@ class AppLocalizationsId extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Hingga $count permintaan AI per hari.';
   }
+
+  @override
+  String get rk1Title => 'Kode pemulihan Anda';
+
+  @override
+  String get rk1Why =>
+      'Dengan kode ini Anda dapat membuka data yang disinkronkan di ponsel baru, meskipun ponsel lama sudah tidak ada.';
+
+  @override
+  String get rk1Keep =>
+      'Tulis kode di kertas dan simpan di tempat yang terpisah dari ponsel Anda. Pengelola kata sandi yang juga bisa dibuka tanpa ponsel ini juga boleh.';
+
+  @override
+  String get rk1Avoid =>
+      'Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Tidak seorang pun dari tim kami akan pernah memintanya.';
+
+  @override
+  String get rk1Lost =>
+      'Jika kode hilang tetapi data Anda masih terbuka di salah satu ponsel Anda, buat kode baru di sana. Jika ponsel seperti itu juga tidak ada, tidak seorang pun dapat membuka data Anda yang disinkronkan, termasuk kami.';
+
+  @override
+  String get rk1Seen =>
+      'Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
+
+  @override
+  String get rk1Confirm =>
+      'Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.';
+
+  @override
+  String get rk1Invalid =>
+      'Itu tidak terlihat seperti kode pemulihan. Periksa lalu coba lagi.';
+
+  @override
+  String get rk1Newer =>
+      'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
 }

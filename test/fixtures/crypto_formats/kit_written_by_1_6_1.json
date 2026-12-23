@@ -1,0 +1,34 @@
+{
+  "_comment": "TEST KEYS ONLY. Written on 2026-12-23 by running the unchanged source of tag v1.6.1-30. The kit was made for this file and never protected anything.",
+  "kit": "lifeos-rk.v1.mXkcVnbJD92q7RWCF281mLERPtIvE4ad6OmRrDXpn1A.NEvHicZ3KPXcD9n56uR1P32Ccq7xrxwJ053-gQ-JSGY",
+  "otherKit": "lifeos-rk.v1.PUdfYPWyjLnK18Jj1FFAXP4k59XHtOtaXj7R0pYT1QU.0nKpViG1zCdjkQibXUGshBm5XaUnAAkB5wGtkweB_Po",
+  "accountBinding": "test-only-account",
+  "derived": [
+    {
+      "generation": 1,
+      "wrappingSha256": "ce8ccb43539c2ec7b056d2858837aa07a17fc79925b530f2d6d02a418eee153e",
+      "locatorHex": "31b1e0f593aa3c22a8b5200b6b8da1196c0153fa9e06f416741e11e1ce556273",
+      "confirmationHex": "150ede8fbc9ecd142d1608e929739721310ad96c9196ff9b5920383d8de596d4"
+    },
+    {
+      "generation": 2,
+      "wrappingSha256": "92b10c7f1951370e26d69f86958b0adb9b93a0ff5a2d8df47408ee42bb1c95af",
+      "locatorHex": "0ddfefa57fe781b0126c6ba9ca91c01f4db422e403bbacbfd51a7665e573aa0d",
+      "confirmationHex": "82ccee9eb59d5d6814fb5eb1a151bb1a94a5bece7c93debc9122cea0794b113d"
+    }
+  ],
+  "wrapper": {
+    "sourceDeviceId": "test-only-device-a",
+    "recipientDeviceId": "test-only-device-b",
+    "generation": 1,
+    "keyVersion": 1,
+    "sessionId": "test-only-session",
+    "recipientPublicKeyDigest": "test-only-digest",
+    "expiresAt": "2100-01-01T00:00:00.000Z",
+    "aadUtf8": "{\"protocol\":\"lifeos.option-c.local.v1\",\"accountBinding\":\"test-only-account\",\"sourceDeviceId\":\"test-only-device-a\",\"recipientDeviceId\":\"test-only-device-b\",\"generation\":1,\"keyVersion\":1,\"sessionId\":\"test-only-session\",\"recipientPublicKeyDigest\":\"test-only-digest\",\"expiresAt\":\"2100-01-01T00:00:00.000Z\",\"proofKind\":\"offlineKit\"}",
+    "nonceHex": "6ad659e40b34cb40d280bbc8",
+    "cipherTextHex": "c6dc31dcc4ef7c53e8bbb4ddcce079183fb945bf57f784ec932bc9361ce52c47",
+    "macHex": "12b63085aa9fc1e9035f7c175f49fcc4",
+    "rootKeyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+  }
+}

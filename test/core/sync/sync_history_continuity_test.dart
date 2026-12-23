@@ -23,9 +23,12 @@ import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../support/encrypted_sync_server.dart';
 
 const _host = 'lifeos-history-continuity.invalid';
 const _a = 'synthetic-account-a';
@@ -78,6 +81,9 @@ class _MemoryRest {
   // Sunucu kotası (53400 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
   // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
   bool quotaExceeded = false;
+
+  /// The server itself refuses the next replacement (PT409).
+  bool refuseNextVersion = false;
   String? commitThenDeleteAndLoseResponseFor;
   Future<void> Function(http.Request request)? beforeRequest;
 
@@ -86,8 +92,13 @@ class _MemoryRest {
   /// LIFE-096: yazım yalnız şifreli tabloya gider; kimlik varlığı buradan okunur.
   Set<String> get encryptedIds => tables[kEncryptedSyncTable]!.keys.toSet();
 
+  final _numbers = SyncServerNumbers();
+
   void put(String table, Map<String, dynamic> row) {
-    tables[table]![row['id'] as String] = _copy(row);
+    final before = tables[table]![row['id'] as String];
+    tables[table]![row['id'] as String] = table == kEncryptedSyncTable
+        ? _numbers.stored(_copy(row), before: before)
+        : _copy(row);
   }
 
   bool isCollection(http.Request request, String table) =>
@@ -196,6 +207,13 @@ class _MemoryRest {
         'message': 'synthetic transport failure',
       }, status: 500);
     }
+    if (refuseNextVersion && request.method == 'PATCH') {
+      refuseNextVersion = false;
+      return _reply(request, {
+        'code': 'PT409',
+        'message': 'encrypted sync version conflict',
+      }, status: 409);
+    }
     if (quotaExceeded &&
         table == kEncryptedSyncTable &&
         (request.method == 'POST' || request.method == 'PATCH')) {
@@ -217,9 +235,11 @@ class _MemoryRest {
           for (final term in ordering.split(',')) {
             final parts = term.split('.');
             final column = parts.first;
-            var comparison = (a[column]?.toString() ?? '').compareTo(
-              b[column]?.toString() ?? '',
-            );
+            final left = a[column];
+            final right = b[column];
+            var comparison = left is num && right is num
+                ? left.compareTo(right)
+                : (left?.toString() ?? '').compareTo(right?.toString() ?? '');
             if (parts.contains('desc')) comparison = -comparison;
             if (comparison != 0) return comparison;
           }
@@ -287,6 +307,13 @@ class _MemoryRest {
         final replacement = Map<String, dynamic>.from(
           jsonDecode(request.body) as Map,
         );
+        if (table == kEncryptedSyncTable &&
+            matched.any((row) => !_numbers.accepts(row, replacement))) {
+          return _reply(request, {
+            'code': 'PT409',
+            'message': 'encrypted sync version conflict',
+          }, status: 409);
+        }
         for (final row in matched) {
           put(table, {...row, ...replacement});
         }
@@ -1020,8 +1047,8 @@ void main() {
           payloads[id]!,
           author: author,
         );
-        originals[id] = _copy(row);
         rest.put(kEncryptedSyncTable, row);
+        originals[id] = _copy(rest.tables[kEncryptedSyncTable]![id]!);
       }
       await setCursor(now.millisecondsSinceEpoch);
       expect(HiveService.readTracker(tracker.id), isNull);
@@ -1095,6 +1122,7 @@ void main() {
       final repaired = await encryptedRow('entry', repairPayload);
       final unreadable = _copy(repaired)..['ciphertext_b64'] = 'not-base64***';
       rest.put(kEncryptedSyncTable, unreadable);
+      final stored = _copy(rest.tables[kEncryptedSyncTable]![_id(311)]!);
       final previous = now.millisecondsSinceEpoch;
       await setCursor(previous);
 
@@ -1106,7 +1134,7 @@ void main() {
             'A bad envelope must not discard the successfully decrypted row',
       );
       expect(HiveService.readEntry(_id(311)), isNull);
-      expect(rest.tables[kEncryptedSyncTable]![_id(311)], equals(unreadable));
+      expect(rest.tables[kEncryptedSyncTable]![_id(311)], equals(stored));
       expect(
         HiveService.readScopedMeta()['syncStatus'],
         'error',
@@ -1132,6 +1160,261 @@ void main() {
       await expectExport({_id(310), _id(311)});
     },
   );
+
+  group('L2-129 pull in pages', () {
+    /// Entries [ids], stored on the server in this order by another device.
+    Future<void> serve(List<int> ids, {String? note, int agoDays = 90}) async {
+      for (final id in ids) {
+        final payload = TrackerEntryDto.fromRow(
+          remoteEntry(id, updated: now.subtract(Duration(days: agoDays)))
+            ..['device_id'] = 'author-device'
+            ..['note'] = note,
+        ).toLocal().toMap();
+        rest.put(
+          kEncryptedSyncTable,
+          await encryptedRow('entry', payload, author: 'author-device'),
+        );
+      }
+    }
+
+    String? place(http.Request request) =>
+        request.method == 'GET' &&
+            request.url.pathSegments.last == kEncryptedSyncTable
+        ? request.url.queryParameters['change_seq']
+        : null;
+
+    List<String> places() => [
+      for (final request in rest.requests) ?place(request),
+    ];
+
+    Object? saved() => HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey];
+
+    List<Object?> toReview() => [
+      for (final audit in HiveService.readConflictAudits())
+        if (audit['needsReview'] == true) audit['entityId'],
+    ];
+
+    setUp(() async {
+      await HiveService.updateScopedMeta({
+        'encryptedSyncEnabled': true,
+        'lastSyncAtEpochMs': 0,
+      });
+      rest.rowCap = 1;
+    });
+
+    /// The line drops when the reader asks for what follows [number].
+    void dropAfter(int number) => rest.beforeRequest = (request) async {
+      if (place(request) == 'gt.$number') {
+        throw http.ClientException('synthetic drop');
+      }
+    };
+
+    for (final restart in [false, true]) {
+      test('interrupted between two pages, restart=$restart: goes on there, '
+          'nothing is lost or applied twice', () async {
+        // The order of the ids is the reverse of the order of the changes.
+        await serve([404, 403, 402, 401]);
+        dropAfter(2);
+        await SyncService.syncNow();
+        expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+        expect(saved(), 2);
+        expect(HiveService.readEntry(_id(403)), isNotNull);
+        expect(HiveService.readEntry(_id(402)), isNull);
+
+        // Behind the reader: one row changes, one is new.
+        await serve([404], note: 'changed', agoDays: 80);
+        await serve([400]);
+        if (restart) await reopen();
+        rest.beforeRequest = null;
+        rest.requests.clear();
+        final written = <String>[];
+        final watch = Hive.box<Map>(
+          'lifeos_category_entries',
+        ).watch().listen((event) => written.add(event.key.toString()));
+        await SyncService.syncNow();
+        await watch.cancel();
+
+        expect(
+          HiveService.readScopedMeta()['syncStatus'],
+          'success',
+          reason: syncContext(),
+        );
+        expect(places(), ['gt.2', 'gt.3', 'gt.4', 'gt.5', 'gt.6']);
+        for (final id in [400, 401, 402, 403, 404]) {
+          expect(HiveService.readEntry(_id(id)), isNotNull, reason: '$id');
+        }
+        expect(HiveService.readEntry(_id(404))!['note'], 'changed');
+        expect(toReview(), isEmpty, reason: 'nobody edited here');
+        for (final (id, times) in [(400, 1), (401, 1), (402, 1), (404, 1)]) {
+          expect(
+            written.where((key) => key.contains(_id(id))),
+            hasLength(times),
+            reason: '$id',
+          );
+        }
+        expect(written.where((key) => key.contains(_id(403))), isEmpty);
+        expect(saved(), isNull, reason: 'the next pull starts at the front');
+
+        rest.requests.clear();
+        await SyncService.syncNow();
+        expect(places().first, 'gt.0');
+      });
+    }
+
+    test('a row changed or deleted while the pages are read arrives in its '
+        'last version', () async {
+      await serve([411, 412, 413]);
+      var moved = false;
+      rest.beforeRequest = (request) async {
+        if (moved || place(request) != 'gt.2') return;
+        moved = true;
+        // Read already, and still ahead of the reader.
+        await serve([411], note: 'changed', agoDays: 80);
+        final deletedAt = now.millisecondsSinceEpoch;
+        rest.put(kEncryptedSyncTable, {
+          ...await encryptedRow('tombstone', {
+            'id': _id(413),
+            'entityType': 'entry',
+            'deletedAtEpochMs': deletedAt,
+            'updatedAtEpochMs': deletedAt,
+            'deviceId': 'author-device',
+          }),
+          'deleted_at': DateTime.fromMillisecondsSinceEpoch(
+            deletedAt,
+            isUtc: true,
+          ).toIso8601String(),
+        });
+      };
+      await SyncService.syncNow();
+      expect(moved, isTrue);
+      expect(
+        HiveService.readScopedMeta()['syncStatus'],
+        'success',
+        reason: syncContext(),
+      );
+      expect(places(), ['gt.0', 'gt.1', 'gt.2', 'gt.4', 'gt.5']);
+      expect(HiveService.readEntry(_id(411))!['note'], 'changed');
+      expect(toReview(), isEmpty, reason: 'nobody edited here');
+      expect(HiveService.readEntry(_id(412)), isNotNull);
+      expect(HiveService.readEntry(_id(413)), isNull);
+    });
+
+    test('an edit of this device between two pages is still shown as a '
+        'conflict', () async {
+      await serve([451, 452]);
+      var moved = false;
+      rest.beforeRequest = (request) async {
+        if (moved || place(request) != 'gt.2') return;
+        moved = true;
+        await HiveService.writeTrackerEntry(_id(451), {
+          ...HiveService.readEntry(_id(451))!,
+          'note': 'mine',
+          'updatedAtEpochMs': now
+              .subtract(const Duration(days: 85))
+              .millisecondsSinceEpoch,
+        }, pendingSync: true);
+        await serve([451], note: 'theirs', agoDays: 80);
+      };
+      await SyncService.syncNow();
+      expect(moved, isTrue);
+      expect(HiveService.readEntry(_id(451))!['note'], 'theirs');
+      expect(toReview(), [_id(451)]);
+    });
+
+    test('an unreadable row is not left behind by an interruption', () async {
+      await serve([421, 422, 423]);
+      final whole = _copy(rest.tables[kEncryptedSyncTable]![_id(422)]!);
+      rest.tables[kEncryptedSyncTable]![_id(422)] = _copy(whole)
+        ..['ciphertext_b64'] = 'not-base64***';
+      dropAfter(3);
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(_id(423)), isNotNull);
+      expect(saved(), 1, reason: 'the place stays before the unreadable row');
+
+      rest.beforeRequest = null;
+      rest.tables[kEncryptedSyncTable]![_id(422)] = whole;
+      await SyncService.syncNow();
+      expect(HiveService.readEntry(_id(422)), isNotNull);
+      expect(saved(), isNull);
+    });
+
+    test('a pull that goes on in the middle takes no row it read before for '
+        'one the server does not have', () async {
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': now
+            .subtract(const Duration(days: 60))
+            .millisecondsSinceEpoch,
+      });
+      await serve([441, 442, 443]);
+      dropAfter(2);
+      await SyncService.syncNow();
+      expect(saved(), 2);
+      rest.beforeRequest = null;
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(SyncService.heldResurrectionCount, isZero, reason: syncContext());
+    });
+
+    test('two devices write from one version: the loser stores nothing and '
+        'keeps its own text', () async {
+      await seedLocal(431);
+      await SyncService.syncNow();
+      final row = rest.tables[kEncryptedSyncTable]![_id(431)]!;
+      expect(row['revision'], 1);
+
+      final mine = {
+        ...HiveService.readEntry(_id(431))!,
+        'note': 'mine',
+        'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      };
+      await HiveService.writeTrackerEntry(_id(431), mine);
+      Map<String, dynamic>? other;
+      rest.beforeRequest = (request) async {
+        if (other != null || request.method != 'PATCH') return;
+        // The other device stores first, with the same authored columns: only
+        // the version of the server can tell the two apart.
+        rest.put(kEncryptedSyncTable, _copy(row));
+        other = _copy(rest.tables[kEncryptedSyncTable]![_id(431)]!);
+      };
+      final before = rest.writes.length;
+      await SyncService.syncNow();
+      expect(other, isNotNull);
+      final patches = rest.writes
+          .skip(before)
+          .where((w) => w.method == 'PATCH')
+          .toList();
+      expect(patches.first.matched, 0, reason: 'the first write must lose');
+      expect(HiveService.readEntry(_id(431))!['note'], 'mine');
+
+      await SyncService.syncNow();
+      final last = rest.tables[kEncryptedSyncTable]![_id(431)]!;
+      expect(last['revision'], 3, reason: 'written once more, after reading');
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    });
+
+    test('the server refuses a version: the record is read again in the same '
+        'run, the run does not fail', () async {
+      await seedLocal(432);
+      await SyncService.syncNow();
+      await HiveService.writeTrackerEntry(_id(432), {
+        ...HiveService.readEntry(_id(432))!,
+        'note': 'mine',
+        'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      });
+      rest
+        ..refuseNextVersion = true
+        ..requests.clear();
+      await SyncService.syncNow();
+      expect(rest.refuseNextVersion, isFalse);
+      expect(
+        places().where((at) => at == 'gt.0'),
+        hasLength(1),
+        reason: 'a conflict is an answer, not a fault that starts a new run',
+      );
+      expect(rest.tables[kEncryptedSyncTable]![_id(432)]!['revision'], 2);
+      expect((await remotePayload(_id(432)))['note'], 'mine');
+    });
+  });
 
   // LIFE-096: eski C14, düz `tracker_entries` POST'una bağlıydı; hesap
   // izolasyonu sözleşmesi şifreli yazım yoluna taşındı (aynı iddialar).
@@ -1398,6 +1681,7 @@ void main() {
             'updated_at',
             'device_id',
             'content_hash',
+            'revision',
           ]) {
             expect(
               patch.url.queryParameters.keys,
@@ -1810,6 +2094,21 @@ void main() {
         expect(meta['syncStatus'], 'success', reason: syncContext());
       },
     );
+
+    test('L2-129 resync reads from the front, also after an interrupted '
+        'pull', () async {
+      await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+      await seedLocal(423); // gönderilmemiş düzenleme
+      await remoteTombstone(
+        423,
+        DateTime.now().subtract(const Duration(days: 10)),
+      );
+      await HiveService.updateScopedMeta({kEncryptedPullAfterMetaKey: 1});
+      final result = await SyncService.resync();
+      expect(result!.discardedTombstoned, 1);
+      expect(localIds(), isNot(contains(_id(423))));
+      expect(HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey], isNull);
+    });
 
     test(
       'C02 a held record that is present on the server survives resync',

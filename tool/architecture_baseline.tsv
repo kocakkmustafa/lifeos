@@ -12,7 +12,6 @@ CORE-FEAT	core/services/finance_rules_service.dart	features/finance/domain/provi
 CORE-FEAT	core/services/mentor_notice_preferences.dart	features/brain/domain/mentor_notice.dart
 CORE-FEAT	core/services/programs_repository.dart	features/templates/data/template_registry.dart
 CORE-FEAT	core/services/routine_notification_service.dart	features/brain/domain/mentor_notice.dart
-CORE-FEAT	core/services/routine_notification_service.dart	features/brain/presentation/insight_text.dart
 CORE-FEAT	core/services/routine_notification_service.dart	features/finance/domain/finance_owner_scope.dart
 CORE-FEAT	core/services/routine_repository.dart	features/routines/domain/routine_frequency_label.dart
 CORE-FEAT	core/services/routine_repository.dart	features/templates/models/preset_template.dart

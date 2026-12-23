@@ -636,8 +636,8 @@ class _MemoryControls extends ConsumerWidget {
   }
 }
 
-/// Bildirim içeriği hafızadan kurulduğu için hafıza ya da sıklık değişince
-/// bekleyen mentör bildirimi yeniden kurulur. Platform/DB yoksa (testler,
+/// Bildirim ancak hafızada uygun bir olgu varken kurulur: hafıza ya da sıklık
+/// değişince bekleyen mentör bildirimi yeniden kurulur. Platform/DB yoksa (testler,
 /// erken açılış) sessizce atlanır; bir sonraki açılış yeniden kurar.
 void _rearmMentorNotice(WidgetRef ref) {
   try {

@@ -121,3 +121,28 @@ fn checksum_gate_catches_every_single_symbol_change() {
         assert_eq!(parse(Kind::Recovery, &mutated), None, "konum {i}");
     }
 }
+
+/// L2-122: reddedilen kodlar; Dart eşi `test/core/crypto/crypto_formats_test.dart`.
+#[test]
+fn refused_codes_open_nothing_and_only_a_later_version_says_so() {
+    let file: Value = serde_json::from_str(include_str!(
+        "../../../../test/fixtures/crypto_formats/refused_codes_v1.json"
+    ))
+    .unwrap();
+    let refused = file["refused"].as_array().unwrap();
+    assert_eq!(refused.len(), 58);
+    for item in refused {
+        let kind = kind_of(item["kind"].as_str().unwrap());
+        let input = item["input"].as_str().unwrap();
+        assert_eq!(parse(kind, input), None, "{item}");
+        assert_eq!(
+            looks_newer(kind, input),
+            item["newer"].as_bool().unwrap(),
+            "{item}"
+        );
+    }
+    for item in vectors()["valid"].as_array().unwrap() {
+        let kind = kind_of(item["kind"].as_str().unwrap());
+        assert!(!looks_newer(kind, item["code"].as_str().unwrap()));
+    }
+}

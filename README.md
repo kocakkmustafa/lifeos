@@ -157,8 +157,8 @@ dart run build_runner build --delete-conflicting-outputs
 
 ### Run
 
-LifeOS reads its secrets through `--dart-define` flags. Copy `.env.example`
-for the canonical list.
+LifeOS reads its public addresses and keys through `--dart-define`. The list of
+all names is `tool/policy/build_settings.json`; a name outside it stops the build.
 
 ```bash
 flutter run \
@@ -173,11 +173,10 @@ Any unset key is gracefully degraded:
 - No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
 - No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
 - No `ENABLE_AI_GATEWAY=true` → online AI is compiled out and every AI entry
-  point stays hidden. The gateway is an opt-in build-time choice: pass
-  `--dart-define=ENABLE_AI_GATEWAY=true` (or `"ENABLE_AI_GATEWAY": "true"` in
-  the `--dart-define-from-file` JSON) to enable it. The iOS CI script
-  `ci_scripts/lifeos_ios_ci_build.sh` does not pass it, so builds it produces
-  have online AI off. See `docs/AI_GATEWAY.md`.
+  point stays hidden. In a debug build pass
+  `--dart-define=ENABLE_AI_GATEWAY=true` to try it. A release build takes the
+  value from `tool/policy/build_settings.json` and stops on another one. See
+  `docs/AI_GATEWAY.md`.
 
 ### E2E mode
 
@@ -191,12 +190,32 @@ deterministic UI tests.
 
 ### Build
 
+Every switch, build setting and hidden route stands in one list,
+`tool/policy/build_settings.json`, with its expected value for debug, smoke,
+closed test and store. Gradle and the Xcode phase "Run Script" compare a build
+with it and stop before the app is compiled when a setting is missing, unknown or
+wrong. A debug build needs no setting. A release build needs the settings file of
+its channel; addresses and public keys come from the environment
+(`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SENTRY_DSN`):
+
 ```bash
-flutter build apk --release
-flutter build appbundle --release
-flutter build ios --release
-flutter build macos --release
+python3 -I tool/build_settings.py write --channel store --out build/settings.json
+flutter build appbundle --release --dart-define-from-file=build/settings.json
+flutter build ipa --release --dart-define-from-file=build/settings.json
 ```
+
+Use `store` for every package that may reach the public store, also when testers
+get it first; `closed_test` is for packages that stay with testers. A release
+compilation that is only a test, without signing:
+
+```bash
+LIFEOS_UNSIGNED_PREPARATION=1 flutter build appbundle --release --dart-define=BUILD_ENV=smoke
+flutter build ios --release --no-codesign --dart-define=BUILD_ENV=smoke
+```
+
+A new switch goes into the list in the same change:
+`python3 -I tool/build_settings.py source` fails when the list and the code
+differ. The macOS project has no such stop; only its CI command is checked.
 
 ### Test
 

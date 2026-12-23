@@ -245,6 +245,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncStatus',
     'syncLogs',
     'lastSyncAtEpochMs',
+    'encryptedPullAfter',
     'lastSyncError',
     'lastBackupPath',
     'lastBackupAtEpochMs',
