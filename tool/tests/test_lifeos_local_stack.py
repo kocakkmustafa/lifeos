@@ -4,6 +4,7 @@
 tool/tests/test_local_gate_patterns.sh içinden koşar. Kullanım: python3 -I tool/tests/test_lifeos_local_stack.py
 """
 import importlib.util
+import json
 import os
 import pathlib
 import shutil
@@ -409,6 +410,123 @@ class EndSessions(unittest.TestCase):
         self.assertTrue(ops.sql_for("count", everyone=True).endswith("(null, true, false, false) as result;\n"))
         self.assertTrue(ops.sql_for("end", account=self.ACCOUNT)
                         .endswith(f"('{self.ACCOUNT}'::uuid, false, false, true) as result;\n"))
+
+
+@unittest.skipUnless(replay.server_tools(), "initdb/pg_ctl yok")
+class EndSessionsSql(unittest.TestCase):
+    """The SQL of end_sessions.py on an own small PostgreSQL. Real tokens: `lifeos-local-stack.sh sessions`."""
+
+    A, B, GUEST = (f"00000000-0000-4000-8000-00000000000{n}" for n in (1, 2, 3))
+    OLD = "00000000-0000-4000-8000-0000000000a1"  # a session of A
+    # The parts of the Auth and assistant tables the script touches, with their column types.
+    TABLES = """
+      create role authenticator nologin noinherit;
+      create table auth.refresh_tokens (id bigserial primary key, user_id varchar(255),
+        session_id uuid references auth.sessions(id) on delete cascade);
+      create table auth.one_time_tokens (id uuid primary key default gen_random_uuid(),
+        user_id uuid not null references auth.users(id) on delete cascade);
+      create table auth.flow_state (id uuid primary key default gen_random_uuid(), user_id uuid);
+      create schema mcp_private;
+      create table mcp_private.tokens (token_id text primary key, user_id uuid not null,
+        expires_at timestamptz not null, revoked_at timestamptz);
+      create table mcp_private.snapshots (token_id text primary key references mcp_private.tokens);"""
+
+    def setUp(self):
+        self.db = replay.Replay(replay.server_tools())
+        self.db.__enter__()
+        self.addCleanup(self.db.__exit__)
+        self.db.sql(self.TABLES)
+        for n, (who, guest) in enumerate(((self.A, "false"), (self.B, "false"), (self.GUEST, "true"))):
+            session = f"00000000-0000-4000-8000-0000000000a{n + 1}"
+            self.db.sql(f"""insert into auth.users(id, is_anonymous) values ('{who}', {guest});
+              insert into auth.sessions(id, user_id) values ('{session}', '{who}'), (gen_random_uuid(), '{who}');
+              insert into auth.refresh_tokens(user_id, session_id) values ('{who}', '{session}'), ('{who}', null);
+              insert into auth.one_time_tokens(user_id) values ('{who}');
+              insert into auth.flow_state(user_id) values ('{who}');
+              insert into mcp_private.tokens values ('t{n}', '{who}', now() + interval '1 day', null);
+              insert into mcp_private.snapshots values ('t{n}')""")
+        self.db.sql("insert into auth.flow_state(user_id) values (null)")
+
+    def step(self, name, **scope):
+        return self.db.sql(ops.sql_for(name, **scope)).splitlines()[-1]
+
+    def left(self, who):
+        return self.db.sql(f"""select
+          (select count(*) from auth.sessions where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.refresh_tokens where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.one_time_tokens where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.flow_state where user_id = '{who}') || ' ' ||
+          (select count(*) from mcp_private.tokens where user_id = '{who}' and revoked_at is null) || ' ' ||
+          (select count(*) from mcp_private.snapshots s join mcp_private.tokens t using (token_id)
+            where t.user_id = '{who}')""")
+
+    FULL, EMPTY = "2 2 1 1 1 1", "0 0 0 0 0 0"
+
+    def test_one_account(self):
+        counted = json.loads(self.step("count", account=self.A))
+        self.assertEqual(self.left(self.A), self.FULL)
+        ended = json.loads(self.step("end", account=self.A))
+        for name in ("accounts", "sessions", "email_links", "open_sign_ins", "assistant_tokens"):
+            self.assertEqual(counted[name], ended[name], name)
+        self.assertEqual((ended["accounts"], ended["sessions"]), (1, 2))
+        self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.EMPTY, self.FULL, self.FULL])
+        self.assertEqual(self.db.sql("select count(*) from auth.users"), "3")
+
+    def test_all_accounts_and_the_guest_only_when_asked(self):
+        self.assertEqual(json.loads(self.step("end", everyone=True))["anonymous_accounts_left_out"], 1)
+        self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.EMPTY, self.EMPTY, self.FULL])
+        self.assertEqual(self.db.sql("select count(*) from auth.flow_state where user_id is null"), "0")
+        self.step("end", everyone=True, anonymous=True)
+        self.assertEqual(self.left(self.GUEST), self.EMPTY)
+
+    def test_an_unknown_or_anonymous_account_changes_nothing(self):
+        for who, reason in ((self.GUEST, "anonymous"), (self.GUEST[:-1] + "9", "no such account")):
+            with self.assertRaisesRegex(replay.Failed, reason):
+                self.step("end", account=who)
+        self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.FULL] * 3)
+
+    def ask(self, role, claims):
+        """A request as the API makes it: read-only, in the role of the token, the check first."""
+        return self.db.sql(f"begin read only; set local role {role}; "
+                           f"select set_config('request.jwt.claims', '{claims}', true); "
+                           f"select {ops.HOOK}(); commit; select 'passed'").splitlines()[-1]
+
+    def test_the_guard_refuses_only_tokens_without_a_session(self):
+        self.step("guard-on")
+        token = json.dumps({"role": "authenticated", "sub": self.A, "session_id": self.OLD})
+        self.assertEqual(self.ask("authenticated", token), "passed")
+        for role, claims in (("anon", ""), ("anon", '{"role":"anon"}'), ("service_role", '{"role":"service_role"}')):
+            self.assertEqual(self.ask(role, claims), "passed")
+        for claims in ({"role": "authenticated", "sub": self.A}, {"role": "authenticated"},
+                       {"role": "authenticated", "sub": self.B, "session_id": self.OLD},
+                       {"role": "other", "sub": self.A}):
+            with self.subTest(claims=claims), self.assertRaisesRegex(replay.Failed, "session ended"):
+                self.ask("authenticated", json.dumps(claims))
+        self.step("end", account=self.A)
+        with self.assertRaisesRegex(replay.Failed, "session ended"):
+            self.ask("authenticated", token)
+
+    def hook(self):
+        return self.db.sql("select coalesce((select setconfig::text from pg_db_role_setting s "
+                           "join pg_roles r on r.oid = s.setrole where rolname = 'authenticator'), '-')")
+
+    def test_the_way_back_and_its_order(self):
+        self.step("guard-on")
+        self.assertEqual(self.hook(), "{pgrst.db_pre_request=%s}" % ops.HOOK)
+        self.step("guard-on")  # twice does no harm
+        with self.assertRaisesRegex(replay.Failed, "still on"):
+            self.step("guard-clean")
+        self.step("guard-off")
+        self.assertEqual(self.hook(), "-")
+        self.step("guard-clean")
+        self.assertEqual(self.db.sql(f"select count(*) from pg_namespace where nspname = '{ops.SCHEMA}'"), "0")
+
+    def test_somebody_elses_check_is_never_replaced_or_removed(self):
+        self.db.sql("alter role authenticator set pgrst.db_pre_request = 'public.other'")
+        for step in ("guard-on", "guard-off"):
+            with self.assertRaisesRegex(replay.Failed, "nothing was changed"):
+                self.step(step)
+        self.assertEqual(self.hook(), "{pgrst.db_pre_request=public.other}")
 
 
 class FunctionsProbe(unittest.TestCase):
