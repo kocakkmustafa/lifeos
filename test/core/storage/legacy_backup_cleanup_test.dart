@@ -174,8 +174,7 @@ void main() {
     Future<void> run(String sql) => open.customStatement(sql);
 
     Future<void> copyAll() async {
-      // "a" was edited since: the record is there, that is what counts.
-      await run("INSERT INTO records VALUES ('a', 'changed'), ('b', 'two')");
+      await run("INSERT INTO records VALUES ('a', 'one'), ('b', 'two')");
       await run("INSERT INTO counted VALUES (1, 'first'), (2, 'new')");
     }
 
@@ -189,13 +188,15 @@ void main() {
         );
 
     test('bütün kayıtları veri tabanındaysa bir sayılır, yalnız onayla '
-        'silinir; sonradan silinen kayıt yanıtı değiştirmez', () async {
+        'silinir; sonradan değişen ya da silinen kayıt yanıtı '
+        'değiştirmez', () async {
       await copyAll();
       final summary = await scan();
       expect(summary.fileCount, 1);
       expect(summary.bytes, source.lengthSync());
       expect(summary.keptSource, isFalse);
       await run("DELETE FROM records WHERE id = 'b'");
+      await run("UPDATE records SET note = 'edited' WHERE id = 'a'");
       expect((await scan()).fileCount, 1);
       expect(source.existsSync(), isTrue);
       await delete();
@@ -228,7 +229,9 @@ void main() {
       await run("INSERT INTO records VALUES ('a', 'one')");
       await run("INSERT INTO counted VALUES (1, 'first')");
       await stays('one record is missing');
-      await run("INSERT INTO records VALUES ('b', 'two')");
+      await run("INSERT INTO records VALUES ('b', 'entered again')");
+      await stays('same key, other content');
+      await run("UPDATE records SET note = 'two' WHERE id = 'b'");
       await run("UPDATE counted SET note = 'another first'");
       await stays('same number, other row');
       await run('DROP TABLE counted');

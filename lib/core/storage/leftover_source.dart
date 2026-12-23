@@ -16,10 +16,10 @@ abstract final class LeftoverSource {
   /// One row of settings each, no records of a person.
   static const _settingsTables = {'app_settings', 'onboarding_states'};
 
-  /// Every record of the source is in [database]. Reads only. The answer yes
-  /// is kept for this very file: records deleted later in the app do not turn
-  /// it back. Without [database] only a kept answer counts. Anything that
-  /// cannot be read is a no.
+  /// Every record of the source is in [database] with the same content. Reads
+  /// only. The answer yes is kept for this very file: records changed or
+  /// deleted later in the app do not turn it back. Without [database] only a
+  /// kept answer counts. Anything that cannot be read is a no.
   static Future<bool> isCopied(
     Directory documents, {
     GeneratedDatabase Function()? database,
@@ -29,7 +29,7 @@ abstract final class LeftoverSource {
       final prefs = await SharedPreferences.getInstance();
       if (prefs.getString(_provenKey) == mark) return true;
       if (database == null) return false;
-      if (!await _contained(_main(documents), database())) return false;
+      if (!await _contained(_main(documents).path, database())) return false;
       await prefs.setString(_provenKey, mark);
       return true;
     } catch (_) {
@@ -50,8 +50,14 @@ abstract final class LeftoverSource {
     return '${main.size}:${main.modified.millisecondsSinceEpoch}:$logSize';
   }
 
-  static Future<bool> _contained(File file, GeneratedDatabase target) async {
-    final source = raw.sqlite3.open(file.path, mode: raw.OpenMode.readOnly);
+  /// Opened without a key on purpose: [plaintextFile] is the source from before
+  /// the encryption, which never had one. Read only; the file itself goes with
+  /// the person's consent.
+  static Future<bool> _contained(
+    String plaintextFile,
+    GeneratedDatabase target,
+  ) async {
+    final source = raw.sqlite3.open(plaintextFile, mode: raw.OpenMode.readOnly);
     try {
       final tables = source.select(
         "SELECT name FROM sqlite_master WHERE type = 'table' "
@@ -61,15 +67,11 @@ abstract final class LeftoverSource {
       for (final table in tables) {
         final name = table['name'] as String;
         if (_settingsTables.contains(name)) continue;
-        final info = source.select('PRAGMA table_info(${_quoted(name)})');
-        final keys = info.where((c) => (c['pk'] as int) > 0).toList();
-        // A counted key (1, 2, 3) is given out again in another file: there
-        // the whole row has to be the same.
-        final counted =
-            keys.isEmpty ||
-            keys.every((c) => '${c['type']}'.toUpperCase().contains('INT'));
+        // The whole row, not only its key: the same key may stand for other
+        // content by now (a profile entered again, a counted number).
         final columns = [
-          for (final c in counted ? info : keys) _quoted(c['name'] as String),
+          for (final c in source.select('PRAGMA table_info(${_quoted(name)})'))
+            _quoted(c['name'] as String),
         ].join(', ');
         final query = 'SELECT $columns FROM ${_quoted(name)}';
         final wanted = {for (final row in source.select(query)) _row(row)};

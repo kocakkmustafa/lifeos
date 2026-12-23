@@ -11,10 +11,14 @@ import 'package:awesome_notifications/awesome_notifications_platform_interface.d
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/app/after_database_opens.dart';
+import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
@@ -130,6 +134,11 @@ class _Plugin extends MethodChannelAwesomeNotifications {
     };
     return await methodChannel.invokeMethod<bool>('setEventHandles') ?? false;
   }
+}
+
+class _NoWidget extends Fake implements HomeWidgetService {
+  @override
+  Future<void> updateToday() async {}
 }
 
 class _Documents extends PathProviderPlatform {
@@ -409,13 +418,14 @@ void main() {
       final paths = PathProviderPlatform.instance;
       PathProviderPlatform.instance = _Documents(root.path);
       addTearDown(() => PathProviderPlatform.instance = paths);
-      final service = AwesomeRoutineNotificationService(db);
-      await service.init(requestPermission: false);
-      var planned = false;
-      final start = DatabaseBootManager.opened.then((_) async {
-        await service.rehydrateAll();
-        planned = true;
-      });
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          homeWidgetServiceProvider.overrideWithValue(_NoWidget()),
+        ],
+      );
+      addTearDown(container.dispose);
+      final start = runAfterDatabaseOpens(container);
       final broken = File(
         '${root.path}/broken.sqlite',
       )..writeAsStringSync('not a database, long enough to be read as one' * 9);
@@ -426,17 +436,10 @@ void main() {
       );
       await closed.close();
       await pumpEventQueue();
-      expect(planned, isFalse);
+      expect(steps(), ['cancelAllNotifications', 'setEventHandles']);
       expect(await DatabaseBootManager.bootstrap(db), DbBootStatus.success);
       await start;
       expect(steps(), contains('createNewNotification'));
-      final main = File('lib/main.dart').readAsStringSync();
-      final wait = main.indexOf('await DatabaseBootManager.opened;');
-      expect(
-        wait,
-        greaterThan(main.indexOf('.init(requestPermission: false)')),
-      );
-      expect(main.indexOf('.rehydrateAll();'), greaterThan(wait));
     });
 
     test('the plugin gets a handler for taps and none for the lists of '
