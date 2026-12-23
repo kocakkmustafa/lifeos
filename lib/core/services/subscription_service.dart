@@ -97,6 +97,9 @@ final class _StoreOwner {
   /// Purchases the server already answered in this restore. The store may
   /// deliver one twice; one restore asks once.
   final checked = <String>{};
+
+  /// The server gave no clear answer in this restore; the rest is not asked.
+  bool unreachable = false;
 }
 
 final class _PurchaseOperation {
@@ -870,15 +873,20 @@ class SubscriptionService {
       _refusals?.add(RestoreRefusal.otherAccount);
       return false;
     }
+    // Without a connection every purchase would wait for its own time limit.
+    if (owner.unreachable) return false;
     final check = await verifier.check(purchase);
     if (!_ownerIsCurrent(owner)) return false;
     var refusal = check.refusal;
-    if (refusal == null) {
+    owner.unreachable = refusal == RestoreRefusal.unreachable;
+    // An answer that was lost on the way can still have bound the purchase, so
+    // the row is read again before "could not check".
+    if (refusal == null || refusal == RestoreRefusal.unreachable) {
       if (await _applyVerifiedPurchase(purchase, owner, key, check: check)) {
         return true;
       }
       if (!_ownerIsCurrent(owner)) return false;
-      refusal = check.active
+      refusal ??= check.active
           ? RestoreRefusal.unreachable
           : RestoreRefusal.notConfirmed;
     }
@@ -914,7 +922,12 @@ class SubscriptionService {
       // Native completion can itself span an account transition, so recheck
       // the captured lifetime before publishing a tier, including on failure.
       if (_ownerIsCurrent(owner)) {
-        final tier = tierFromProductId(check?.productId ?? purchase.productID);
+        // The stored right, not this purchase: a better one may have stayed.
+        final tier = switch (_premium.currentTier) {
+          PremiumTier.pro => SubscriptionTier.pro,
+          PremiumTier.plus => SubscriptionTier.plus,
+          _ => null,
+        };
         if (tier != null) _statusController.add(tier);
       }
     }

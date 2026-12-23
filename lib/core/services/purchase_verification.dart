@@ -72,7 +72,7 @@ class PurchaseVerifier {
 
   final SupabaseClient? _clientOverride;
 
-  /// Longer than the server's own limit for its store calls.
+  /// The server may still finish after this; the row is read once more then.
   final Duration timeout;
 
   static const _entitledStatuses = {'active', 'in_grace_period', 'cancelled'};
@@ -116,6 +116,11 @@ class PurchaseVerifier {
       );
     } on FunctionException catch (error) {
       final details = error.details;
+      // The right is stored; only the confirmation to the store is missing, and
+      // the next check repeats it.
+      if (details is Map && details['entitlement_written'] == true) {
+        return const PurchaseCheck.answered(active: true);
+      }
       return PurchaseCheck.refused(
         refusalFor(error.status, details is Map ? details['error'] : null),
       );

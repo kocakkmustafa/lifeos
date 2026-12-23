@@ -19,6 +19,9 @@ class PremiumService {
   /// An account holds a handful of purchases at most.
   static const _maxRows = 50;
 
+  /// A stalled read must not hold a restore; it changes nothing when it ends.
+  static const _readTimeout = Duration(seconds: 15);
+
   const PremiumService({SupabaseClient? client}) : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
@@ -160,7 +163,8 @@ class PremiumService {
             // DESC otherwise sorts NULLs FIRST, allowing a replayed old row
             // with no delivery date to outrank the current entitlement.
             .order('last_notification_at', ascending: false, nullsFirst: false)
-            .limit(_maxRows);
+            .limit(_maxRows)
+            .timeout(_readTimeout);
       } else {
         // Filter exact IDs before limiting, including historical lineages.
         // inFilter treats SDK IDs as escaped values. Never put an app receipt
@@ -181,7 +185,7 @@ class PremiumService {
         final matches = await Future.wait([
           matching('latest_transaction_id'),
           matching('original_transaction_id'),
-        ]);
+        ]).timeout(_readTimeout);
         rows = [for (final match in matches) ...match];
         rows.sort((a, b) {
           final left = DateTime.tryParse(
@@ -292,6 +296,11 @@ class PremiumService {
         }
         // Server says the entitlement ended → honor it locally.
         await deactivatePremium();
+        // Another purchase of this account may still give a right; one restored
+        // just before stepped back behind the right that ended now.
+        if (expectedTransactionIds != null) {
+          await _reconcileFromServer(callerIsCurrent: callerIsCurrent);
+        }
       }
       // ServerEntitlementDecision.leave → local cache untouched.
     } catch (_) {
@@ -338,6 +347,16 @@ class PremiumService {
       final expires = _effectiveExpiry(row);
       if (decideFromServerRow(status: status, tier: tier, expiresAt: expires) !=
           ServerEntitlementDecision.activate) {
+        continue;
+      }
+      // Only a lifetime purchase has no end. A plan without one is unclear and
+      // must not outrank a newer row.
+      if (expires == null &&
+          !identical(row, rows.first) &&
+          SubscriptionService.periodFromProductId(
+                row['product_id'] as String? ?? '',
+              ) !=
+              SubscriptionPeriod.lifetime) {
         continue;
       }
       final until =

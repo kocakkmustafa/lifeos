@@ -196,8 +196,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     const SizedBox(height: 12),
                     _ErrorBanner(message: _errorMessage!),
                   ],
-                  // A right that is there needs no explanation of a refusal.
-                  if (_refusal != null && !_isSubscribed()) ...[
+                  if (_refusal != null && !_hasConfirmedPremium()) ...[
                     const SizedBox(height: 12),
                     Semantics(
                       liveRegion: true,
@@ -464,6 +463,14 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return tier == PremiumTier.plus || tier == PremiumTier.pro;
   }
 
+  /// Nothing is missing then, so a refused purchase needs no explanation. A
+  /// Plus holder, or one whose right is not confirmed yet, reads the reason.
+  bool _hasConfirmedPremium() {
+    final premium = ref.read(premiumServiceProvider);
+    return premium.currentTier == PremiumTier.pro &&
+        premium.isEntitlementVerified;
+  }
+
   /// The store's own page: the only place where a subscription ends.
   Future<void> _openStoreSubscriptions() async {
     final url = defaultTargetPlatform == TargetPlatform.android
@@ -511,7 +518,11 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
-              child: Text('✓ $row', style: LifeType.body(context)),
+              child: Text(
+                '✓ $row',
+                semanticsLabel: row,
+                style: LifeType.body(context),
+              ),
             ),
           const SizedBox(height: 8),
           Text(l10n.paywallPlusOther, style: LifeType.body(context)),
@@ -649,7 +660,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       if (!mounted) return;
       // A refusal is the answer; "appears after verification" would contradict
       // it.
-      if (_refusal != null) return;
+      if (_refusal != null && !_hasConfirmedPremium()) return;
       final l10n = AppLocalizations.of(context)!;
       ScaffoldMessenger.of(
         context,

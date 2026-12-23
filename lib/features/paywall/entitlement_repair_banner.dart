@@ -42,7 +42,12 @@ class EntitlementRepairBanner extends ConsumerStatefulWidget {
 class _EntitlementRepairBannerState
     extends ConsumerState<EntitlementRepairBanner> {
   bool _busy = false;
+
+  // Refusals of the restore this banner started. While it runs they are
+  // collected and the most useful one is told at the end, if it still matters.
   bool _asked = false;
+  bool _collecting = false;
+  RestoreRefusal? _refusal;
   StreamSubscription<RestoreRefusal>? _refusals;
 
   @override
@@ -50,15 +55,28 @@ class _EntitlementRepairBannerState
     super.initState();
     _refusals = ref.read(restoreRefusalsProvider).stream.listen((refusal) {
       if (!mounted || !_asked) return;
-      _asked = false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            restoreRefusalText(AppLocalizations.of(context)!, refusal),
-          ),
-        ),
-      );
+      if (_refusal == null || refusal.index > _refusal!.index) {
+        _refusal = refusal;
+      }
+      if (!_collecting) _tell();
     });
+  }
+
+  void _tell() {
+    final refusal = _refusal;
+    // A screen above this one (the purchase screen) tells its own restore.
+    if (refusal == null || ModalRoute.of(context)?.isCurrent == false) return;
+    _asked = false;
+    _refusal = null;
+    // Repaired by another purchase of the same restore: nothing to explain.
+    if (!ref.read(premiumServiceProvider).needsEntitlementRepair) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          restoreRefusalText(AppLocalizations.of(context)!, refusal),
+        ),
+      ),
+    );
   }
 
   @override
@@ -75,7 +93,10 @@ class _EntitlementRepairBannerState
       await ref.read(premiumServiceProvider).reconcileFromServer();
       if (ref.read(premiumServiceProvider).needsEntitlementRepair) {
         _asked = true;
+        _collecting = true;
+        _refusal = null;
         await ref.read(subscriptionServiceProvider).restorePurchases();
+        if (mounted) _tell();
       }
     } catch (_) {
       if (mounted) {
@@ -84,6 +105,7 @@ class _EntitlementRepairBannerState
         );
       }
     } finally {
+      _collecting = false;
       if (mounted) setState(() => _busy = false);
     }
   }

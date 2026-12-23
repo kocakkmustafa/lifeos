@@ -26,9 +26,13 @@ const _monthly = SubscriptionProduct(
 );
 
 class _Tier extends PremiumService {
-  const _Tier(this.tier, {this.repair = false});
+  const _Tier(this.tier, {this.repair = false, this.confirmed = false});
   final PremiumTier tier;
   final bool repair;
+  final bool confirmed;
+
+  @override
+  bool get isEntitlementVerified => confirmed;
 
   @override
   PremiumTier get currentTier => tier;
@@ -38,6 +42,14 @@ class _Tier extends PremiumService {
 
   @override
   Future<void> reconcileFromServer() async {}
+}
+
+class _Repairable extends _Tier {
+  _Repairable() : super(PremiumTier.pro);
+  bool open = true;
+
+  @override
+  bool get needsEntitlementRepair => open;
 }
 
 /// Tells [refused] while the restore runs, as the real event queue does.
@@ -140,6 +152,30 @@ void main() {
     expect(find.text(l.restoreRefusedNotConfirmed), findsOneWidget);
   });
 
+  testWidgets('Plus and an unconfirmed right read the reason too', (
+    tester,
+  ) async {
+    view(tester, const Size(900, 4000));
+    for (final premium in const [
+      _Tier(PremiumTier.plus, confirmed: true),
+      _Tier(PremiumTier.pro),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      final l = await open(
+        tester,
+        app(
+          const PaywallScreen(),
+          premium: premium,
+          refused: [RestoreRefusal.unreachable],
+        ),
+      );
+      await tester.tap(find.text(l.restorePurchases));
+      await tester.pumpAndSettle();
+      expect(find.text(l.restoreRefusedUnreachable), findsOneWidget);
+      expect(find.text(l.restoreCompleted), findsNothing);
+    }
+  });
+
   testWidgets('the paywall is silent without a restore or with a right', (
     tester,
   ) async {
@@ -154,13 +190,15 @@ void main() {
       tester,
       app(
         const PaywallScreen(),
-        premium: const _Tier(PremiumTier.pro),
+        premium: const _Tier(PremiumTier.pro, confirmed: true),
         refused: [RestoreRefusal.otherAccount],
       ),
     );
     await tester.tap(find.text(l.restorePurchases));
     await tester.pumpAndSettle();
     expect(find.byKey(shown), findsNothing);
+    // The tap is still answered.
+    expect(find.text(l.restoreCompleted), findsOneWidget);
   });
 
   testWidgets('the repair banner tells the reason and stays', (tester) async {
@@ -169,7 +207,8 @@ void main() {
       app(
         const Scaffold(body: EntitlementRepairBanner()),
         premium: const _Tier(PremiumTier.pro, repair: true),
-        refused: [RestoreRefusal.otherAccount],
+        // The most useful reason is told, not the first one.
+        refused: [RestoreRefusal.unreachable, RestoreRefusal.otherAccount],
       ),
     );
     refusals.add(RestoreRefusal.signIn);
@@ -178,7 +217,45 @@ void main() {
     await tester.tap(find.text(l.entitlementRepairAction));
     await tester.pumpAndSettle();
     expect(find.text(l.restoreRefusedOtherAccount), findsOneWidget);
+    expect(find.text(l.restoreRefusedUnreachable), findsNothing);
     expect(find.text(l.entitlementRepairTitle), findsOneWidget);
+  });
+
+  testWidgets('a repair that worked tells no refusal', (tester) async {
+    final premium = _Repairable();
+    final l = await open(
+      tester,
+      app(
+        const Scaffold(body: EntitlementRepairBanner()),
+        premium: premium,
+        refused: [RestoreRefusal.otherAccount],
+      ),
+    );
+    refusals.stream.listen((_) => premium.open = false);
+    await tester.tap(find.text(l.entitlementRepairAction));
+    await tester.pumpAndSettle();
+    expect(find.text(l.restoreRefusedOtherAccount), findsNothing);
+  });
+
+  testWidgets('a refusal told on a screen above is not told twice', (
+    tester,
+  ) async {
+    final l = await open(
+      tester,
+      app(
+        const Scaffold(body: EntitlementRepairBanner()),
+        premium: const _Tier(PremiumTier.pro, repair: true),
+      ),
+    );
+    await tester.tap(find.text(l.entitlementRepairAction));
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+    refusals.add(RestoreRefusal.otherAccount);
+    await tester.pumpAndSettle();
+    expect(find.text(l.restoreRefusedOtherAccount), findsNothing);
   });
 
   testWidgets('Plus: what it includes, a way on, no second plan', (

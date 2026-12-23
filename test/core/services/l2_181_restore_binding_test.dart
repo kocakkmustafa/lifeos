@@ -27,12 +27,14 @@ const _lifetime = 'com.mustafakaankocak.lifeos.pro.lifetime';
 PurchaseDetails _google(
   String product, {
   PurchaseStatus status = PurchaseStatus.restored,
+  String order = 'order-1',
+  String token = 'token-1',
 }) => PurchaseDetails(
-  purchaseID: 'order-1',
+  purchaseID: order,
   productID: product,
   verificationData: PurchaseVerificationData(
     localVerificationData: '',
-    serverVerificationData: 'token-1',
+    serverVerificationData: token,
     source: 'google_play',
   ),
   transactionDate: '1',
@@ -62,6 +64,7 @@ void main() {
   late StreamController<List<PurchaseDetails>> updates;
   late RestoreRefusals refusals;
   late List<RestoreRefusal> told;
+  late List<String?> completed;
 
   http.Response json(Object body, [int status = 200]) => http.Response(
     jsonEncode(body),
@@ -182,6 +185,7 @@ void main() {
     updates = StreamController<List<PurchaseDetails>>.broadcast();
     refusals = RestoreRefusals();
     told = [];
+    completed = [];
     refusals.stream.listen(told.add);
     await signIn();
   });
@@ -203,7 +207,7 @@ void main() {
       queryProductDetails: (_) async => throw StateError('no query'),
       buyNonConsumable: (_) async => throw StateError('no purchase'),
       restorePurchases: () async => updates.add(purchases),
-      completePurchase: (_) async {},
+      completePurchase: (purchase) async => completed.add(purchase.purchaseID),
       premiumService: PremiumService(client: client),
       verifier: PurchaseVerifier(
         client: client,
@@ -337,6 +341,65 @@ void main() {
     });
   }
 
+  test('a stored right counts although the store was not told yet', () async {
+    answer = () async {
+      rows.add(row(_monthly));
+      return json({
+        'error': 'acknowledge_failed',
+        'entitlement_written': true,
+      }, 502);
+    };
+    await restore(
+      storeWith([_google(_monthly)..pendingCompletePurchase = true]),
+    );
+    expect(premium.currentTier, PremiumTier.pro);
+    expect(told, isEmpty);
+    expect(completed, ['order-1']);
+  });
+
+  test('a lost answer after the binding still gives the right', () async {
+    answer = () {
+      rows.add(row(_monthly));
+      return Completer<http.Response>().future;
+    };
+    await restore(storeWith([_google(_monthly)]));
+    expect(premium.currentTier, PremiumTier.pro);
+    expect(told, isEmpty);
+  });
+
+  test('a refused purchase is not completed at the store', () async {
+    answer = () async => json({'error': 'owner_conflict'}, 403);
+    await restore(
+      storeWith([_google(_monthly)..pendingCompletePurchase = true]),
+    );
+    expect(completed, isEmpty);
+  });
+
+  test('two purchases: no connection is asked once, a refusal not', () async {
+    final both = [
+      _google(_monthly),
+      _google(_lifetime, order: 'order-2', token: 'token-2'),
+    ];
+    answer = () async => throw const SocketException('offline');
+    await restore(storeWith(both));
+    expect(checks, hasLength(1));
+    expect(told, [RestoreRefusal.unreachable]);
+
+    told.clear();
+    checks.clear();
+    answer = () async {
+      if (checks.last.body['purchaseToken'] == 'token-1') {
+        return json({'error': 'owner_conflict'}, 403);
+      }
+      rows.add(row(_lifetime, latest: 'order-2', original: 'token-2'));
+      return json({'ok': true, 'status': 'active', 'product_id': _lifetime});
+    };
+    await restore(storeWith(both));
+    expect(checks, hasLength(2));
+    expect(premium.currentTier, PremiumTier.pro);
+    expect(told, [RestoreRefusal.otherAccount]);
+  });
+
   test('a refusal never takes the present right away', () async {
     await premium.activatePremium(
       transactionId: 'order-1',
@@ -461,6 +524,44 @@ void main() {
       await restore(storeWith([_google(_plus)]));
       expect(HiveService.readEntitlement(), before);
       expect(told, isEmpty);
+    });
+
+    test('a plan kept back returns when the better right ends', () async {
+      await premium.activatePremium(
+        transactionId: 'order-2',
+        expiresAt: DateTime.utc(9999),
+        verified: true,
+        subscriptionTier: 'pro',
+        subscriptionProductId: _lifetime,
+      );
+      rows = [
+        row(_plus),
+        row(
+          _lifetime,
+          status: 'refunded',
+          latest: 'order-2',
+          original: 'token-2',
+        ),
+      ];
+      final service = storeWith([
+        _google(_plus),
+        _google(_lifetime, order: 'order-2', token: 'token-2'),
+      ]);
+      final tiers = <SubscriptionTier>[];
+      service.tierStream.listen(tiers.add);
+      serverBinds(rows.last);
+      await restore(service);
+      expect(premium.currentTier, PremiumTier.plus);
+      expect(tiers, [SubscriptionTier.pro], reason: 'the right held then');
+    });
+
+    test('an older plan without an end does not outrank a newer row', () {
+      final open = row(_monthly)..['expires_at'] = null;
+      final ended = row(_plus, status: 'expired');
+      expect(PremiumService.bestServerRow([ended, open]), same(ended));
+      expect(PremiumService.bestServerRow([open, ended]), same(open));
+      final life = row(_lifetime);
+      expect(PremiumService.bestServerRow([ended, life]), same(life));
     });
 
     test('an unverified right does not block a verified one', () async {

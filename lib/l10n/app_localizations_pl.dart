@@ -8833,7 +8833,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get restoreRefusedOtherAccount =>
-      'Ten zakup należy do innego konta LifeOS. Zaloguj się na to konto, aby z niego korzystać.';
+      'Ten zakup należy do innego konta LifeOS. Zaloguj się na to konto, aby korzystać z zakupu.';
 
   @override
   String get restoreRefusedSignIn =>
