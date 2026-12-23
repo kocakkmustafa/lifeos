@@ -131,6 +131,9 @@ Object? _dec(Object? j) {
 }
 
 bool _deepEq(Object? a, Object? b) {
+  // 1 and 1.0, or bytes and a plain list of ints, are not the same value.
+  if ((a is int) != (b is int) || (a is double) != (b is double)) return false;
+  if ((a is Uint8List) != (b is Uint8List)) return false;
   if (a is double && b is double) {
     return (a.isNaN && b.isNaN) || (a == b && a.isNegative == b.isNegative);
   }

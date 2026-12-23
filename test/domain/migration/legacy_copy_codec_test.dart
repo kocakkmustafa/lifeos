@@ -103,6 +103,9 @@ void main() {
   });
 
   test('deep equality sees what a copy could lose', () {
+    expect(legacyDeepEquals(1, 1.0), isFalse);
+    expect(legacyDeepEquals(Uint8List.fromList([1]), [1]), isFalse);
+    expect(legacyDeepEquals({'a': 1}, {'a': 1.0}), isFalse);
     expect(legacyDeepEquals(-0.0, 0.0), isFalse);
     expect(legacyDeepEquals(double.nan, double.nan), isTrue);
     expect(
