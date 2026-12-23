@@ -42,6 +42,12 @@ class FakeOriginStore implements StoryOriginStore {
     refs[ownerRef]?.remove(journalId);
   }
 
+  @override
+  Future<void> forgetRecord(String ownerRef, String recordId) async {
+    if (broken) throw StateError('store');
+    refs[ownerRef]?.removeWhere((_, r) => r.recordId == recordId);
+  }
+
   int get count => refs.values.fold(0, (n, m) => n + m.length);
 }
 

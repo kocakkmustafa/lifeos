@@ -17,6 +17,10 @@ abstract interface class StoryOriginStore {
 
   /// Forgets [journalId] of [ownerRef] (after its undo).
   Future<void> forget(String ownerRef, String journalId);
+
+  /// Forgets every entry of [ownerRef] whose record is [recordId] (after a
+  /// permanent delete of the record).
+  Future<void> forgetRecord(String ownerRef, String recordId);
 }
 
 /// The store the app binds at start (null = none yet: nothing is kept, the

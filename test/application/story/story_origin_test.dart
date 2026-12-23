@@ -484,6 +484,176 @@ void main() {
       expect(m.start, 10);
     });
   });
+
+  group('review answers', () {
+    test('a model amount whose currency came from the profile: inferred, '
+        'also with its number in the words', () async {
+      final items = proposeStory(
+        story('dün kahveye 85 verdim'),
+        kinds.all,
+        now: now,
+        modelRows: [
+          {
+            'type': 'finance_tx',
+            'part': 0,
+            'date': '2026-03-09',
+            'data': {'tx_type': 'expense', 'amount': 85},
+          },
+        ],
+      );
+      final amount = items.single.proposal.field('amount')!;
+      expect(amount.conversion, SourceConversion.profileCurrency);
+      expect(amount.span, isNotNull);
+      expect(originOf(items.single), RecordOrigin.inferred);
+    });
+
+    test('choose prepares first: a clash is asked even when the surface did '
+        'not prepare', () async {
+      final raw = proposeStory(
+        story('dün Ali ile 120 TL harcadım'),
+        kinds.all,
+        now: now,
+      ).single;
+      expect(raw.canChoose, isTrue);
+      final r = await commit.choose(raw, ownerRefNow: 'acct:a', now: now);
+      expect(r.note, StripNote.rejected);
+      expect(r.problems, contains(const FieldProblem('entity', 'choose')));
+      expect(port.written, isEmpty);
+      // An unprepared single link is linked by the choose itself.
+      final one = proposeStory(
+        story("dün Ayşe'ye 200 TL verdim"),
+        kinds.all,
+        now: now,
+      ).single;
+      final saved = await commit.choose(one, ownerRefNow: 'acct:a', now: now);
+      expect(saved.state, StripItemState.saved);
+      expect((await origins.of('acct:a', saved.journalId!))!.entity, ayse);
+    });
+
+    test('a duplicate answer and a restore never replace the entry of the '
+        'first write', () async {
+      final item = await one('dün Ali ile 120 TL harcadım');
+      final picked = commit.fix(item, 'entity', 'entity:account:a1', now);
+      final saved = await commit.choose(picked, ownerRefNow: 'acct:a');
+      final jid = saved.journalId!;
+      expect((await origins.of('acct:a', jid))!.entity, aliAccount);
+      final puts = origins.puts;
+      // Rebuilt after a restart without the choice: the entry stays.
+      final rebuilt = proposeStory(
+        story('dün Ali ile 120 TL harcadım'),
+        kinds.all,
+        now: now,
+      ).single;
+      final back = await commit.restore(
+        [rebuilt],
+        isApplied: (j) async => gate.rows.containsKey(j),
+        isUndone: (j) async => gate.undone.contains(j),
+      );
+      expect(back.single.state, StripItemState.saved);
+      expect(origins.puts, puts);
+      expect((await origins.of('acct:a', jid))!.entity, aliAccount);
+      // The same key answered duplicate: the entry stays too.
+      final again = commit.fix(item, 'entity', noEntityOption, now);
+      final dup = await commit.choose(again, ownerRefNow: 'acct:a');
+      expect(dup.note, StripNote.duplicate);
+      expect((await origins.of('acct:a', jid))!.entity, aliAccount);
+      expect(port.written, hasLength(1));
+    });
+
+    test(
+      'the entry names its record; a cut entry gets it by the restore',
+      () async {
+        final item = await one('dün 85 TL harcadım');
+        final saved = await commit.choose(item, ownerRefNow: 'acct:a');
+        final ref = (await origins.of('acct:a', saved.journalId!))!;
+        expect(ref.recordId, port.written.single);
+        await origins.forgetRecord('acct:a', ref.recordId!);
+        expect(origins.count, 0);
+        await commit.restore(
+          [item],
+          isApplied: (j) async => gate.rows.containsKey(j),
+          isUndone: (j) async => gate.undone.contains(j),
+        );
+        expect(
+          (await origins.of('acct:a', saved.journalId!))!.recordId,
+          port.written.single,
+        );
+      },
+    );
+
+    test('a forget that failed at the undo is done by the next restore; '
+        'reopen and choose again keep one entry', () async {
+      final item = await one('dün 85 TL harcadım');
+      final saved = await commit.choose(item, ownerRefNow: 'acct:a');
+      origins.broken = true;
+      final u = await commit.undo(saved, ownerRefNow: 'acct:a');
+      expect(u.state, StripItemState.undone);
+      origins.broken = false;
+      expect(origins.count, 1);
+      await commit.restore(
+        [item],
+        isApplied: (j) async => gate.rows.containsKey(j),
+        isUndone: (j) async => gate.undone.contains(j),
+      );
+      expect(origins.count, 0);
+      final again = await commit.choose(
+        commit.reopen(u),
+        ownerRefNow: 'acct:a',
+      );
+      expect(again.state, StripItemState.saved);
+      expect(origins.count, 1);
+      expect(port.written, hasLength(2));
+    });
+
+    test(
+      'a restore for an owner not signed in keeps nothing in that scope',
+      () async {
+        // Prepared while another account was signed in (a stale note), then
+        // chosen by its owner: written.
+        final item = await one('dün 85 TL harcadım', owner: 'guest');
+        expect(item.note, StripNote.foreignOwner);
+        active = 'guest';
+        origins.failNextPut = true;
+        final saved = await commit.choose(item, ownerRefNow: 'guest');
+        expect(saved.state, StripItemState.saved);
+        expect(origins.count, 0);
+        active = 'acct:a';
+        await commit.restore(
+          [item],
+          isApplied: (j) async => gate.rows.containsKey(j),
+          isUndone: (j) async => gate.undone.contains(j),
+        );
+        expect(origins.count, 0);
+      },
+    );
+
+    test('the kept link is the offered one, with its own label', () async {
+      final item = await one('dün Ali ile 120 TL harcadım');
+      const stale = EntityRef(
+        kind: EntityKind.account,
+        id: 'a1',
+        label: 'old name',
+      );
+      final f = commit.fix(item, 'entity', stale, now);
+      expect((f.proposal as ExpenseProposal).entityRef!.label, 'Ali');
+      final linked = await one("dün Ayşe'ye 200 TL verdim");
+      const ayseOld = EntityRef(
+        kind: EntityKind.person,
+        id: 'p1',
+        label: 'Ayse old',
+      );
+      final k = commit.fix(linked, 'entity', ayseOld, now);
+      expect((k.proposal as ExpenseProposal).entityRef!.label, 'Ayşe');
+    });
+
+    test('words the person changed drop a chosen link', () async {
+      final item = await one('dün Ali ile 120 TL harcadım');
+      final picked = commit.fix(item, 'entity', 'entity:person:p2', now);
+      final note = commit.fix(picked, 'note', '120 TL market', now);
+      final ready = await commit.prepare(note, now);
+      expect((ready.proposal as ExpenseProposal).entity, isNull);
+    });
+  });
 }
 
 /// A proposal with the given fields only.

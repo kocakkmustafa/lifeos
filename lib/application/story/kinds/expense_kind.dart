@@ -171,9 +171,10 @@ class ExpenseProposal extends Proposal {
 
   ExpenseProposal _entityFix(Object? value) {
     final f = entity!;
+    // The single linked entity is kept as it was offered (its own label).
     final v =
         (f.spec as EntitySpec).valueOf(value) ??
-        (value is EntityRef && value == f.value ? value : null);
+        (value is EntityRef && value == f.value ? f.value : null);
     return _copy(
       entity: SourcedField(
         key: f.key,
@@ -311,11 +312,14 @@ class ExpenseKind implements StoryKind, KindDuplicates, KindPrepare {
   @override
   Future<Proposal> prepare(Proposal p, String ownerRef) async {
     if (p is! ExpenseProposal) return p;
+    // Words the person changed no longer offer the old name: no link, also
+    // not one chosen on the old words.
+    final words = p.note.span == null ? '' : (p.note.value as String? ?? '');
+    if (words.isEmpty) return p.withEntity(null);
     final f = p.entity;
     if (f != null && f.conversion == SourceConversion.confirmed) return p;
     final dir = _entities ?? EntityDirectories.current;
-    final words = p.note.span == null ? '' : (p.note.value as String? ?? '');
-    if (dir == null || words.isEmpty) return p.withEntity(null);
+    if (dir == null) return p.withEntity(null);
     final List<EntityRef> all;
     try {
       all = await dir.entitiesOf(ownerRef);

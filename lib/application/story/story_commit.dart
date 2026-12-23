@@ -112,8 +112,20 @@ class StoryCommit {
       return item.copyWith(note: StripNote.foreignOwner);
     }
     if (!item.canChoose) return item.copyWith(note: StripNote.rejected);
-    final kind = kinds.byId(item.proposal.kindId);
+    var kind = kinds.byId(item.proposal.kindId);
     if (kind == null) return item.copyWith(note: StripNote.rejected);
+    if (kind is KindPrepare && item.source == null) {
+      // The write takes exactly what the prepare step gives for the shown
+      // words now: an entity clash is asked, also when the surface did not
+      // prepare after a switch or a split.
+      if (_activeOwner() != owner) {
+        return item.copyWith(note: StripNote.foreignOwner);
+      }
+      final ready = await prepare(item, now ?? DateTime.now());
+      if (!ready.canChoose) return ready.copyWith(note: StripNote.rejected);
+      item = ready;
+      kind = kinds.byId(item.proposal.kindId)!;
+    }
     final gate = _gate();
     if (gate == null) return item.copyWith(note: StripNote.noGate);
     final replace =
@@ -126,12 +138,15 @@ class StoryCommit {
     if (_activeOwner() != owner) {
       return item.copyWith(note: StripNote.foreignOwner);
     }
+    final recordId = replace
+        ? item.existing!.recordId
+        : '${p.kindId}:$writeKey';
     final r = await kind.writer.write(
       p,
       KindWriteContext(
         ownerRef: owner,
         key: writeKey,
-        recordId: replace ? item.existing!.recordId : '${p.kindId}:$writeKey',
+        recordId: recordId,
         source: source,
         occurredAt: DateTime(day.year, day.month, day.day, 12),
         gate: gate,
@@ -158,7 +173,14 @@ class StoryCommit {
               : StripNote.none,
         );
         await _settle(kind, owner, p);
-        await _remember(owner, saved);
+        // A duplicate answer keeps the entry the first write left (the
+        // person's choices of that write); only a missing one is added.
+        await _remember(
+          owner,
+          saved,
+          recordId: r.recordId ?? recordId,
+          onlyIfMissing: r.status == StoryWriteStatus.duplicate,
+        );
         return saved;
       case StoryWriteStatus.noGate:
         return item.copyWith(note: StripNote.noGate);
@@ -178,20 +200,45 @@ class StoryCommit {
   }
 
   /// Keeps the way back to the words of a saved [item] under its journal id.
-  /// The same id again replaces, so a retry, a duplicate answer or a restore
-  /// keeps one entry.
-  Future<void> _remember(String owner, StripItem item) async {
+  /// One entry per journal id; [onlyIfMissing] (a duplicate answer, a
+  /// restore) never replaces the entry of the first write.
+  Future<void> _remember(
+    String owner,
+    StripItem item, {
+    String? recordId,
+    bool onlyIfMissing = false,
+  }) async {
     final store = _origins(), jid = item.journalId;
     if (store == null || jid == null) return;
+    // Only into the scope signed in now: never a guest entry after a claim,
+    // never an account that signed out meanwhile.
+    if (_activeOwner() != owner) return;
     final p = item.proposal;
     try {
+      if (onlyIfMissing && await store.of(owner, jid) != null) return;
+      if (_activeOwner() != owner) return;
       await store.put(
         owner,
         jid,
-        originRefOf(item, entity: p is ExpenseProposal ? p.entityRef : null),
+        originRefOf(
+          item,
+          entity: p is ExpenseProposal ? p.entityRef : null,
+          recordId: recordId,
+        ),
       );
     } on Object {
       // Kept again by the next restore of the strip.
+    }
+  }
+
+  /// Forgets the entry of an undone write; a failure is repaired by the next
+  /// restore (it forgets every undone key it meets).
+  Future<void> _forget(String owner, String jid) async {
+    if (_activeOwner() != owner) return;
+    try {
+      await _origins()?.forget(owner, jid);
+    } on Object {
+      // Repaired by the next restore.
     }
   }
 
@@ -242,12 +289,22 @@ class StoryCommit {
         final probe = it.copyWith(attempt: attempt, shown: shown);
         if (await isUndone(jid)) {
           it = probe.copyWith(state: StripItemState.undone, journalId: jid);
+          // An undo whose entry stayed (a cut, a failed forget): gone now.
+          if (ownerOf(it, ownerRef) case final owner?) {
+            await _forget(owner, jid);
+          }
           continue;
         }
         it = probe.copyWith(state: StripItemState.saved, journalId: jid);
-        // A cut between the write and its origin entry: kept now.
+        // A cut between the write and its origin entry: kept now, never over
+        // the entry the write left.
         if (ownerOf(it, ownerRef) case final owner?) {
-          await _remember(owner, it);
+          await _remember(
+            owner,
+            it,
+            recordId: _recordIdOf(it, jid),
+            onlyIfMissing: true,
+          );
         }
         break;
       }
@@ -340,12 +397,7 @@ class StoryCommit {
               : StripNote.none,
         );
         if (kind != null) await _settle(kind, ownerRefNow, item.proposal);
-        try {
-          await _origins()?.forget(ownerRefNow, jid);
-        } on Object {
-          // An entry of an undone write only points at words; never shown
-          // for a record that is gone (the screen reads saved records).
-        }
+        await _forget(ownerRefNow, jid);
         return done;
       case UndoStatus.foreignOwner:
         return item.copyWith(note: StripNote.foreignOwner);
@@ -446,6 +498,15 @@ class StoryCommit {
       state: verdict.refused.contains(0) ? StripItemState.refused : null,
     );
   }
+}
+
+/// The record a journal id [jid] ('j-' + key) of [item] wrote: the replaced
+/// record for a ':replace' key, else '<kindId>:<key>'.
+String _recordIdOf(StripItem item, String jid) {
+  final key = jid.startsWith('j-') ? jid.substring(2) : jid;
+  return key.endsWith(':replace') && item.existing != null
+      ? item.existing!.recordId
+      : '${item.proposal.kindId}:$key';
 }
 
 /// The owner of a restored [item]: the source read's owner for a source
