@@ -243,7 +243,7 @@ LOCK TABLE public.encrypted_sync_records IN SHARE ROW EXCLUSIVE MODE;
 -- Var olan silinmiş satırlara sunucu damgası: bekleme süresi BU andan başlar
 -- (temkinli; eski istemci damgasına güvenilmez).
 UPDATE public.encrypted_sync_records
-   SET server_deleted_at = now()
+   SET server_deleted_at = now(), revision = revision + 1
  WHERE deleted_at IS NOT NULL AND server_deleted_at IS NULL;
 
 INSERT INTO public.encrypted_sync_usage (user_id, record_count, stored_bytes)

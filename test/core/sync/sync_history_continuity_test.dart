@@ -23,6 +23,7 @@ import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
+import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -1178,8 +1179,16 @@ void main() {
 
     Object? saved() => HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey];
 
+    List<Object?> toReview() => [
+      for (final audit in HiveService.readConflictAudits())
+        if (audit['needsReview'] == true) audit['entityId'],
+    ];
+
     setUp(() async {
-      await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+      await HiveService.updateScopedMeta({
+        'encryptedSyncEnabled': true,
+        'lastSyncAtEpochMs': 0,
+      });
       rest.rowCap = 1;
     });
 
@@ -1225,6 +1234,7 @@ void main() {
           expect(HiveService.readEntry(_id(id)), isNotNull, reason: '$id');
         }
         expect(HiveService.readEntry(_id(404))!['note'], 'changed');
+        expect(toReview(), isEmpty, reason: 'nobody edited here');
         for (final (id, times) in [(400, 1), (401, 1), (402, 1), (404, 1)]) {
           expect(
             written.where((key) => key.contains(_id(id))),
@@ -1274,8 +1284,31 @@ void main() {
       );
       expect(places(), ['gt.0', 'gt.1', 'gt.2', 'gt.4', 'gt.5']);
       expect(HiveService.readEntry(_id(411))!['note'], 'changed');
+      expect(toReview(), isEmpty, reason: 'nobody edited here');
       expect(HiveService.readEntry(_id(412)), isNotNull);
       expect(HiveService.readEntry(_id(413)), isNull);
+    });
+
+    test('an edit of this device between two pages is still shown as a '
+        'conflict', () async {
+      await serve([451, 452]);
+      var moved = false;
+      rest.beforeRequest = (request) async {
+        if (moved || place(request) != 'gt.2') return;
+        moved = true;
+        await HiveService.writeTrackerEntry(_id(451), {
+          ...HiveService.readEntry(_id(451))!,
+          'note': 'mine',
+          'updatedAtEpochMs': now
+              .subtract(const Duration(days: 85))
+              .millisecondsSinceEpoch,
+        }, pendingSync: true);
+        await serve([451], note: 'theirs', agoDays: 80);
+      };
+      await SyncService.syncNow();
+      expect(moved, isTrue);
+      expect(HiveService.readEntry(_id(451))!['note'], 'theirs');
+      expect(toReview(), [_id(451)]);
     });
 
     test('an unreadable row is not left behind by an interruption', () async {

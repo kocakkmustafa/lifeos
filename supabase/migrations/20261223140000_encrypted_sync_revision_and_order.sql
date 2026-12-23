@@ -16,6 +16,14 @@
 --
 -- The numbers follow the order of the commits: every write of an account waits
 -- for the same lock as an erasure (20260913113043) and keeps it to its commit.
+-- The trigger of the erasure runs first (triggers run by name) and refuses a
+-- write for another account, so nobody waits here for the lock of someone else.
+--
+-- Two limits. A record that is deleted and inserted again starts at revision 1
+-- again: a client also compares the content it has read. And if the record with
+-- the highest number is deleted while the clock of the server steps back, a new
+-- number can be one that was used before: a kept place is good for one pull,
+-- and the next pull starts at the front.
 --
 -- Rows already there keep everything and get their numbers in the order of
 -- updated_at. The table is locked while this runs. One statement for the table,

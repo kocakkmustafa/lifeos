@@ -18,6 +18,7 @@ import 'package:lifeos/core/services/tracker_erasure_service.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/sync/encrypted_pull_place.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/plain_sync_pages.dart';
@@ -800,8 +801,8 @@ class SyncService {
       lifetime.client,
       checkCurrent: lifetime.checkCurrent,
     );
-    final saved = HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey];
-    final after = resume && saved is int ? saved : 0;
+    final after = resume ? EncryptedPullPlace.read() : 0;
+    observed.pullGoesOn = after > 0;
     final failedRowIds = <String>[];
     var maxSeen = lastSync;
     await for (final page in repo.pages(
@@ -824,29 +825,15 @@ class SyncService {
       );
       // Okunamayan satırın önünde kalınır: devam eden çekim onu yeniden görür.
       if (resume && !observed.hadUnreadableEncryptedRows) {
-        await lifetime.local(
-          () => HiveService.updateScopedMeta({
-            kEncryptedPullAfterMetaKey: page.lastChange,
-          }),
-        );
+        await lifetime.local(() => EncryptedPullPlace.keep(page.lastChange));
       }
     }
     if (after > 0) {
       observed.remoteEncryptedIds.addAll(await repo.readIds(userId));
     }
-    await lifetime.local(
-      () => HiveService.updateScopedMeta({kEncryptedPullAfterMetaKey: null}),
-    );
+    await lifetime.local(() => EncryptedPullPlace.keep(null));
     if (failedRowIds.isNotEmpty) {
-      await lifetime.local(
-        () => HiveService.appendLog({
-          'level': 'warn',
-          'tag': 'encrypted_sync',
-          'message': 'undecryptable_rows_skipped',
-          'timestamp': DateTime.now().toIso8601String(),
-          'data': {'count': failedRowIds.length, 'ids': failedRowIds},
-        }),
-      );
+      await lifetime.local(() => EncryptedPullPlace.logSkipped(failedRowIds));
     }
     return maxSeen;
   }
@@ -881,6 +868,7 @@ class SyncService {
           );
         case 'entry':
           final entry = models.TrackerEntry.fromMap(_withAuthor(record));
+          final again = !observed.pulledEntries.add(entry.id);
           await lifetime.local(
             () => _pullEntry(
               entry,
@@ -890,6 +878,7 @@ class SyncService {
               lastSync,
               stats,
               lifetime.checkCurrent,
+              pulledBefore: again || observed.pullGoesOn,
             ),
           );
         case 'plan':
@@ -966,6 +955,8 @@ class SyncService {
   }
 
   /// Ortak girdi çekişi; çakışma birleştirmesi de yazım anındaki satırla.
+  /// [pulledBefore]: this pull may have brought the local version itself, so
+  /// without an unsent edit it is no change of this device.
   static Future<void> _pullEntry(
     models.TrackerEntry remote,
     int remoteUpdated,
@@ -973,8 +964,9 @@ class SyncService {
     String localDeviceId,
     int lastSync,
     SyncConflictStats stats,
-    void Function() checkCurrent,
-  ) async {
+    void Function() checkCurrent, {
+    bool pulledBefore = false,
+  }) async {
     if (remote.id.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
     ResolutionResult? resolution;
@@ -994,13 +986,19 @@ class SyncService {
           localContent: local.toMap(),
           remoteContent: remote.toMap(),
         );
-        if (!_shouldResolve(local, remote, lastSync)) {
+        final synced =
+            pulledBefore &&
+                raw['localSyncPending'] != true &&
+                local.updatedAtEpochMs > lastSync
+            ? local.updatedAtEpochMs
+            : lastSync;
+        if (!_shouldResolve(local, remote, synced)) {
           return remoteNewer ? remote.toMap() : null;
         }
         final result = resolution = ConflictResolver().resolveEntry(
           local: local,
           remote: remote,
-          lastSyncedAtEpochMs: lastSync,
+          lastSyncedAtEpochMs: synced,
           localDeviceId: localDeviceId,
           remoteDeleted: false,
         );
@@ -1721,6 +1719,10 @@ final class _PlainPathClosed implements Exception {
 
 final class _PlainSyncSnapshot {
   bool hadUnreadableEncryptedRows = false;
+  bool pullGoesOn = false; // after an interruption
+
+  /// Bu çekimde uygulanan girdiler.
+  final pulledEntries = <String>{};
 
   /// Şifreli tablodaki tüm kimlikler (diriltme koruması için).
   final remoteEncryptedIds = <String>{};

@@ -192,10 +192,6 @@ class EncryptedSyncRowCodec {
   }
 }
 
-/// Hesap kapsamlı meta anahtarı: yarıda kalan çekimin uyguladığı son
-/// `change_seq`. Çekim bitince boşalır; sonraki çekim yine baştan başlar.
-const String kEncryptedPullAfterMetaKey = 'encryptedPullAfter';
-
 /// One page of a pull and the server's number of its last row. Once the page is
 /// applied, a pull that starts after [lastChange] goes on where it ended.
 class EncryptedSyncPage {
