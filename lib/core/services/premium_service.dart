@@ -16,6 +16,9 @@ import 'package:lifeos/core/services/subscription_service.dart';
 class PremiumService {
   static const _unchangedTier = Object();
 
+  /// An account holds a handful of purchases at most.
+  static const _maxRows = 50;
+
   const PremiumService({SupabaseClient? client}) : _clientOverride = client;
 
   final SupabaseClient? _clientOverride;
@@ -157,7 +160,7 @@ class PremiumService {
             // DESC otherwise sorts NULLs FIRST, allowing a replayed old row
             // with no delivery date to outrank the current entitlement.
             .order('last_notification_at', ascending: false, nullsFirst: false)
-            .limit(1);
+            .limit(_maxRows);
       } else {
         // Filter exact IDs before limiting, including historical lineages.
         // inFilter treats SDK IDs as escaped values. Never put an app receipt
@@ -204,7 +207,7 @@ class PremiumService {
       if (rows.isEmpty) return false; // no server record → trust local cache
 
       final row = expectedTransactionIds == null
-          ? rows.first
+          ? bestServerRow(rows)
           : rows.where((candidate) {
               return candidate['product_id'] == expectedProductId &&
                   candidate['tier'] ==
@@ -221,24 +224,11 @@ class PremiumService {
       if (row == null) return false;
       final status = row['status'] as String?;
       final tier = row['tier'] as String?;
-      final expiresAt = row['expires_at'] as String?;
-      final graceExpiresAt = row['grace_period_expires_at'] as String?;
       final rowProductId = row['product_id'] as String?;
       final latestTransactionId = row['latest_transaction_id'] as String?;
       final originalTransactionId = row['original_transaction_id'] as String?;
       if (status == null) return false;
-      final expiresParsed = expiresAt != null
-          ? DateTime.tryParse(expiresAt)
-          : null;
-      final graceParsed = graceExpiresAt != null
-          ? DateTime.tryParse(graceExpiresAt)
-          : null;
-      final effectiveExpiry =
-          status == 'in_grace_period' &&
-              graceParsed != null &&
-              (expiresParsed == null || graceParsed.isAfter(expiresParsed))
-          ? graceParsed
-          : expiresParsed;
+      final effectiveExpiry = _effectiveExpiry(row);
       final decision = decideFromServerRow(
         status: status,
         tier: tier,
@@ -255,12 +245,18 @@ class PremiumService {
             rowProductId ??
             (HiveService.readEntitlement()?['subscriptionProductId']
                 as String?);
-        final fallback =
-            productId != null &&
-                SubscriptionService.periodFromProductId(productId) ==
-                    SubscriptionPeriod.yearly
-            ? const Duration(days: 366)
-            : const Duration(days: 31);
+        final until = expires ?? SubscriptionService.fallbackExpiry(productId);
+        // Restoring one purchase must not shorten or narrow a better right that
+        // the server confirmed for another one (an old monthly plan beside a
+        // lifetime purchase). The full read above settles the rest.
+        if (expectedTransactionIds != null &&
+            _holdsBetterRight(
+              tier: tier,
+              until: until,
+              transactionIds: {latestTransactionId, originalTransactionId},
+            )) {
+          return true;
+        }
         await activatePremium(
           transactionId:
               latestTransactionId ??
@@ -268,7 +264,7 @@ class PremiumService {
               (HiveService.readEntitlement()?['premiumTransactionId']
                   as String?) ??
               '',
-          expiresAt: expires ?? DateTime.now().add(fallback),
+          expiresAt: until,
           // The authoritative path: this row was written by the apple-asn-v2 /
           // google-rtdn webhook after the store verified the receipt.
           verified: true,
@@ -303,6 +299,77 @@ class PremiumService {
       // We deliberately do NOT downgrade the user on an inconclusive read.
     }
     return false;
+  }
+
+  static DateTime? _effectiveExpiry(Map<String, dynamic> row) {
+    DateTime? date(String key) => DateTime.tryParse(row[key] as String? ?? '');
+    final expires = date('expires_at');
+    final grace = date('grace_period_expires_at');
+    return row['status'] == 'in_grace_period' &&
+            grace != null &&
+            (expires == null || grace.isAfter(expires))
+        ? grace
+        : expires;
+  }
+
+  static int _tierRank(String? tier) => switch (tier) {
+    'pro' => 2,
+    'plus' => 1,
+    _ => 0,
+  };
+
+  /// The row that decides for the account. [rows] are newest first.
+  ///
+  /// Someone can hold more than one purchase: a lifetime purchase and an old
+  /// subscription that ran out later. The newest row alone would then take the
+  /// lifetime right away. So a row that grants a right today wins, the higher
+  /// tier first, then the one that lasts longer; when none does, the newest row
+  /// decides as before.
+  @visibleForTesting
+  static Map<String, dynamic> bestServerRow(List<Map<String, dynamic>> rows) {
+    final now = DateTime.now();
+    Map<String, dynamic>? best;
+    var bestRank = 0;
+    DateTime? bestUntil;
+    for (final row in rows) {
+      final status = row['status'] as String?;
+      if (status == null) continue;
+      final tier = row['tier'] as String?;
+      final expires = _effectiveExpiry(row);
+      if (decideFromServerRow(status: status, tier: tier, expiresAt: expires) !=
+          ServerEntitlementDecision.activate) {
+        continue;
+      }
+      final until =
+          expires ??
+          SubscriptionService.fallbackExpiry(row['product_id'] as String?);
+      if (!until.isAfter(now)) continue;
+      final rank = _tierRank(tier);
+      if (best == null ||
+          rank > bestRank ||
+          (rank == bestRank && until.isAfter(bestUntil!))) {
+        best = row;
+        bestRank = rank;
+        bestUntil = until;
+      }
+    }
+    return best ?? rows.first;
+  }
+
+  bool _holdsBetterRight({
+    required String? tier,
+    required DateTime until,
+    required Set<String?> transactionIds,
+  }) {
+    if (!isEntitlementVerified) return false;
+    final cached = HiveService.readEntitlement()!;
+    if (transactionIds.contains(cached['premiumTransactionId'])) return false;
+    final rank = _tierRank(cached['subscriptionTier'] as String?);
+    if (rank != _tierRank(tier)) return rank > _tierRank(tier);
+    final expires = DateTime.tryParse(
+      cached['premiumExpiresAt'] as String? ?? '',
+    );
+    return expires != null && expires.isAfter(until);
   }
 
   /// Whether the active entitlement has been confirmed by a server-verified

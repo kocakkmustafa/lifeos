@@ -356,6 +356,9 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       period: row.period,
       product_id: row.product_id,
       expires_at: row.expires_at ?? null,
+      // The device may hold an older transaction than the stored one; this is
+      // the id under which it finds the row.
+      original_transaction_id: row.original_transaction_id,
     };
 
     // Older information never replaces newer (same rule as the webhook). The
@@ -390,6 +393,7 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
         period: existing.period ?? row.period,
         product_id: existing.product_id ?? row.product_id,
         expires_at: existing.expires_at ?? null,
+        original_transaction_id: row.original_transaction_id,
         stale: true,
       }, 200);
     }

@@ -11,6 +11,7 @@ import 'package:in_app_purchase_storekit/in_app_purchase_storekit.dart'
 import 'package:logging/logging.dart';
 
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/purchase_verification.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -24,9 +25,10 @@ enum SubscriptionTier { free, plus, pro }
 
 /// Billing period for a subscription product.
 ///
-/// Premium has monthly/yearly periods; prices and trial eligibility come only
-/// from App Store Connect / Play Console and are never hard-coded here.
-enum SubscriptionPeriod { monthly, yearly }
+/// Only the monthly plan is sold. Yearly plans and the one-time lifetime
+/// purchase exist for the people who hold one. Prices and trial eligibility come
+/// only from App Store Connect / Play Console and are never hard-coded here.
+enum SubscriptionPeriod { monthly, yearly, lifetime }
 
 /// A purchasable product surfaced on the paywall — combines a tier with a
 /// billing period and the resolved store metadata (price, currency, locale).
@@ -91,6 +93,10 @@ final class _StoreOwner {
   final String scope;
   final String? userId;
   final int revision;
+
+  /// Purchases the server already answered in this restore. The store may
+  /// deliver one twice; one restore asks once.
+  final checked = <String>{};
 }
 
 final class _PurchaseOperation {
@@ -133,20 +139,25 @@ final class _StoreEvent {
 ///   4. `restorePurchases()` — re-applies historical entitlements
 ///   5. `dispose()` — closes the stream subscription
 ///
-/// Receipt validation is performed locally for v1.0; server-side validation
-/// (App Store Server API + Google Play Developer API) lives in the
-/// `subscriptions` Supabase Edge Function and is the source of truth in v1.1+.
+/// Receipts are validated on the server (App Store Server API + Google Play
+/// Developer API): the store webhooks write the `subscriptions` rows, and a
+/// restore that no row of this account answers asks the server to check and
+/// bind the purchase ([PurchaseVerifier]).
 class SubscriptionService {
-  SubscriptionService({InAppPurchase? iap, PremiumService? premiumService})
-    : _iap = iap ?? InAppPurchase.instance,
-      _premium = premiumService ?? const PremiumService(),
-      _testPurchaseStream = null,
-      _testIsAvailable = null,
-      _testQueryProductDetails = null,
-      _testBuyNonConsumable = null,
-      _testRestorePurchases = null,
-      _testCompletePurchase = null,
-      _purchaseTimeout = const Duration(minutes: 5);
+  SubscriptionService({
+    InAppPurchase? iap,
+    PremiumService? premiumService,
+    this._verifier = const PurchaseVerifier(),
+    this._refusals,
+  }) : _iap = iap ?? InAppPurchase.instance,
+       _premium = premiumService ?? const PremiumService(),
+       _testPurchaseStream = null,
+       _testIsAvailable = null,
+       _testQueryProductDetails = null,
+       _testBuyNonConsumable = null,
+       _testRestorePurchases = null,
+       _testCompletePurchase = null,
+       _purchaseTimeout = const Duration(minutes: 5);
 
   @visibleForTesting
   SubscriptionService.testStore({
@@ -158,6 +169,8 @@ class SubscriptionService {
     required Future<void> Function() restorePurchases,
     PremiumService? premiumService,
     Future<void> Function(PurchaseDetails)? completePurchase,
+    this._verifier,
+    this._refusals,
     Duration purchaseTimeout = const Duration(minutes: 5),
   }) : _iap = null,
        _premium = premiumService ?? const PremiumService(),
@@ -174,6 +187,8 @@ class SubscriptionService {
 
   final InAppPurchase? _iap;
   final PremiumService _premium;
+  final PurchaseVerifier? _verifier;
+  final RestoreRefusals? _refusals;
   final Stream<List<PurchaseDetails>>? _testPurchaseStream;
   final Future<bool> Function()? _testIsAvailable;
   final Future<ProductDetailsResponse> Function(Set<String>)?
@@ -210,26 +225,29 @@ class SubscriptionService {
   // Güncel fiyatlar App Store Connect / Play Console'da yönetilir (kodda
   // sabit fiyat yok; UI store'dan gelen fiyatı gösterir).
   //
-  // Premium IDs are the sole new-sale catalog. Historical Plus/Pro IDs stay
+  // The monthly Premium ID is the sole new-sale catalog. Every other ID stays
   // in a separate restore/migration registry and must never cross into query,
   // render, selection or purchase-initiation paths.
   static const kPremiumMonthlyId = 'lifeos.premium.monthly';
   static const kPremiumYearlyId = 'lifeos.premium.yearly';
   static const _kPlusMonthlyId = 'com.mustafakaankocak.lifeos.plus.monthly';
+  static const _kPlusYearlyId = 'com.mustafakaankocak.lifeos.plus.yearly';
   static const _kProMonthlyId = 'com.mustafakaankocak.lifeos.pro.monthly';
   static const _kProYearlyId = 'com.mustafakaankocak.lifeos.pro.yearly';
+  static const _kProLifetimeId = 'com.mustafakaankocak.lifeos.pro.lifetime';
 
   /// The only products that may be queried, rendered, selected or purchased.
-  static const Set<String> kNewSaleProductIds = {
-    kPremiumMonthlyId,
-    kPremiumYearlyId,
-  };
+  static const Set<String> kNewSaleProductIds = {kPremiumMonthlyId};
 
-  /// Historical products recognized solely for restore and migration.
+  /// Products recognized solely for restore and migration: their holders keep
+  /// them, nobody can start one.
   static const Set<String> kLegacyRestoreProductIds = {
+    kPremiumYearlyId,
     _kPlusMonthlyId,
+    _kPlusYearlyId,
     _kProMonthlyId,
     _kProYearlyId,
+    _kProLifetimeId,
   };
 
   @Deprecated('Use kNewSaleProductIds; legacy SKUs are not purchasable.')
@@ -684,7 +702,10 @@ class SubscriptionService {
       if (operation != null && !await operation.launched.future) return;
       // A restore must still reach the verified path after an earlier
       // optimistic purchase. Retired native bindings cannot claim ownership.
-      final verified = await _applyVerifiedPurchase(purchase, owner, key);
+      final verified =
+          await _applyVerifiedPurchase(purchase, owner, key) ||
+          (identical(owner, event.restoreOwner) &&
+              await _checkRestoredPurchase(purchase, owner, key));
       if (operation != null && !operation.retired) {
         _finishOperation(
           operation,
@@ -821,15 +842,62 @@ class SubscriptionService {
     }
   }
 
-  Future<bool> _applyVerifiedPurchase(
+  /// No row of this account answers a purchase the user asked to restore: it
+  /// was bought signed out, before purchases carried an account, or its store
+  /// notification never arrived. The server checks it with the store and binds
+  /// it at most once; then the row is read like any other. A refusal is told to
+  /// the user and leaves the present entitlement as it is.
+  Future<bool> _checkRestoredPurchase(
     PurchaseDetails purchase,
     _StoreOwner owner,
     String? key,
   ) async {
+    final verifier = _verifier;
+    if (verifier == null || !_ownerIsCurrent(owner)) return false;
+    final identities = _transactionIdentities(purchase);
+    if (identities.isEmpty || identities.any(owner.checked.contains)) {
+      return false;
+    }
+    owner.checked.addAll(identities);
+
+    final userId = owner.userId;
+    if (userId == null) {
+      _refusals?.add(RestoreRefusal.signIn);
+      return false;
+    }
+    final account = _nativeAccountId(purchase);
+    if (account != null && account != userId.toLowerCase()) {
+      _refusals?.add(RestoreRefusal.otherAccount);
+      return false;
+    }
+    final check = await verifier.check(purchase);
+    if (!_ownerIsCurrent(owner)) return false;
+    var refusal = check.refusal;
+    if (refusal == null) {
+      if (await _applyVerifiedPurchase(purchase, owner, key, check: check)) {
+        return true;
+      }
+      if (!_ownerIsCurrent(owner)) return false;
+      refusal = check.active
+          ? RestoreRefusal.unreachable
+          : RestoreRefusal.notConfirmed;
+    }
+    _refusals?.add(refusal);
+    return false;
+  }
+
+  Future<bool> _applyVerifiedPurchase(
+    PurchaseDetails purchase,
+    _StoreOwner owner,
+    String? key, {
+    PurchaseCheck? check,
+  }) async {
     final verified = await _premium.reconcilePurchaseFromServer(
-      productId: purchase.productID,
+      // The server may know a later product or transaction of this purchase.
+      productId: check?.productId ?? purchase.productID,
       transactionId: purchase.purchaseID ?? '',
-      receiptTransactionId: _googlePurchaseToken(purchase),
+      receiptTransactionId:
+          _googlePurchaseToken(purchase) ?? check?.originalTransactionId,
       isCurrent: () => _ownerIsCurrent(owner),
     );
     if (!verified || !_ownerIsCurrent(owner)) return false;
@@ -846,7 +914,7 @@ class SubscriptionService {
       // Native completion can itself span an account transition, so recheck
       // the captured lifetime before publishing a tier, including on failure.
       if (_ownerIsCurrent(owner)) {
-        final tier = tierFromProductId(purchase.productID);
+        final tier = tierFromProductId(check?.productId ?? purchase.productID);
         if (tier != null) _statusController.add(tier);
       }
     }
@@ -866,7 +934,7 @@ class SubscriptionService {
     // Default subscription duration; the source of truth for the actual
     // expiration date is the receipt verified server-side. The Hive cache
     // here is best-effort offline state.
-    final expiresAt = DateTime.now().add(_durationFor(purchase.productID));
+    final expiresAt = fallbackExpiry(purchase.productID);
     await _premium.activatePremium(
       transactionId: purchase.purchaseID ?? '',
       expiresAt: expiresAt,
@@ -886,21 +954,26 @@ class SubscriptionService {
     return true;
   }
 
-  Duration _durationFor(String productId) {
-    // Offline yetki önbelleği için kaba süre; gerçek bitiş tarihi sunucu
-    // tarafında doğrulanan makbuzdur. Yıllıkta artık yıl payı için 366.
-    return periodFromProductId(productId) == SubscriptionPeriod.yearly
-        ? const Duration(days: 366)
-        : const Duration(days: 31);
-  }
+  /// Offline yetki önbelleği için bitiş, sunucu tarih vermediğinde; gerçek bitiş
+  /// tarihi sunucu tarafında doğrulanan makbuzdur. Yıllıkta artık yıl payı için
+  /// 366. Ömür boyu alım bitmez: onu yalnız iade kapatır.
+  static DateTime fallbackExpiry(String? productId) => switch (productId == null
+      ? null
+      : periodFromProductId(productId)) {
+    SubscriptionPeriod.lifetime => DateTime.utc(9999),
+    SubscriptionPeriod.yearly => DateTime.now().add(const Duration(days: 366)),
+    _ => DateTime.now().add(const Duration(days: 31)),
+  };
 
   /// Ürün kimliği → tier. Bilinmeyen kimlikte `null` — uydurma tier üretilmez.
   static SubscriptionTier? tierFromProductId(String id) {
     if (id == kPremiumMonthlyId || id == kPremiumYearlyId) {
       return SubscriptionTier.pro;
     }
-    if (id == _kPlusMonthlyId) return SubscriptionTier.plus;
-    if (id == _kProMonthlyId || id == _kProYearlyId) {
+    if (id == _kPlusMonthlyId || id == _kPlusYearlyId) {
+      return SubscriptionTier.plus;
+    }
+    if (id == _kProMonthlyId || id == _kProYearlyId || id == _kProLifetimeId) {
       return SubscriptionTier.pro;
     }
     return null;
@@ -910,6 +983,7 @@ class SubscriptionService {
   /// bakmayan sabit `monthly`, yıllık SKU açıldığı gün yanlış fiyat
   /// etiketi üretiyordu).
   static SubscriptionPeriod periodFromProductId(String id) {
+    if (id.endsWith('.lifetime')) return SubscriptionPeriod.lifetime;
     return id.endsWith('.yearly')
         ? SubscriptionPeriod.yearly
         : SubscriptionPeriod.monthly;
@@ -927,19 +1001,12 @@ class SubscriptionService {
       period: period,
       title: details.title.isNotEmpty
           ? details.title
-          : _defaultTitle(tier, period),
+          : 'LifeOS Premium — Aylık',
       description: details.description,
       price: details.price,
       currencyCode: details.currencyCode,
       rawPrice: details.rawPrice,
     );
-  }
-
-  String _defaultTitle(SubscriptionTier tier, SubscriptionPeriod period) {
-    final periodLabel = period == SubscriptionPeriod.yearly
-        ? 'Yıllık'
-        : 'Aylık';
-    return 'LifeOS Premium — $periodLabel';
   }
 
   Future<void> dispose() async {
@@ -957,7 +1024,9 @@ class SubscriptionService {
 }
 
 final subscriptionServiceProvider = Provider<SubscriptionService>((ref) {
-  final service = SubscriptionService();
+  final service = SubscriptionService(
+    refusals: ref.watch(restoreRefusalsProvider),
+  );
   ref.onDispose(() => service.dispose());
   return service;
 });

@@ -513,7 +513,8 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   `voidedPurchaseNotification` with `productType` 2 on the webhook. A stored
   Google refund is never undone by `/verify`.
 - Success: `200 {"ok": true, "status", "tier", "period", "product_id",
-  "expires_at"}` (Apple adds `"stale": true` when newer information is already
+  "expires_at"}` (Apple adds `"original_transaction_id"`, the key of the row,
+  and `"stale": true` when newer information is already
   stored, and then the fields are the STORED row's, the one that stays in
   force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
   `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
