@@ -6862,5 +6862,15 @@
   "rk1Seen": "Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite et changez le mot de passe de votre compte. L’ancien code peut encore fonctionner pendant au moins une semaine, mais seulement avec un accès à votre compte. Si quelqu’un a déjà copié vos données, il n’est plus possible de retirer cette copie.",
   "rk1Confirm": "Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté. La synchronisation ne commence qu’ensuite.",
   "rk1Invalid": "Cela ne ressemble pas à un code de récupération. Vérifiez-le et réessayez.",
-  "rk1Newer": "Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez."
+  "rk1Newer": "Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez.",
+  "syncNeedsPairing": "Votre compte contient déjà des données chiffrées. Pour les ouvrir sur ce téléphone, approuvez-le depuis un téléphone qui se synchronise déjà, ou saisissez votre code de récupération. Rien n’a été modifié ni envoyé.",
+  "syncRootConflict": "Ce téléphone détient une autre clé que votre compte. La synchronisation est arrêtée pour que rien ne soit écrasé. Vos données sur ce téléphone restent intactes.",
+  "pairingCompareTitle": "Ajouter un nouveau téléphone ?",
+  "pairingCompareBody": "« {device} » demande à ouvrir vos données synchronisées. Ne dites oui que si ce téléphone affiche le même code : {code}",
+  "pairingRefusedUsed": "Cette demande a déjà été utilisée. Recommencez sur le nouveau téléphone.",
+  "pairingRefusedExpired": "Cette demande a expiré. Recommencez sur le nouveau téléphone.",
+  "pairingRefusedChanged": "Quelque chose a changé dans cette demande, donc rien n’a été partagé. Recommencez sur le nouveau téléphone.",
+  "pairingRefusedForeign": "Cette demande appartient à un autre compte.",
+  "pairingRefusedRepeated": "Ce téléphone a déjà accès à vos données synchronisées.",
+  "pairingRefusedNotConfirmed": "Rien n’a été partagé, car les codes n’ont pas été confirmés."
 }

@@ -16555,4 +16555,44 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Dein Konto hat bereits verschlüsselte Daten. Um sie auf diesem Telefon zu öffnen, bestätige dieses Telefon auf einem Telefon, das schon synchronisiert, oder gib deinen Wiederherstellungscode ein. Es wurde nichts geändert oder gesendet.';
+
+  @override
+  String get syncRootConflict =>
+      'Dieses Telefon hat einen anderen Schlüssel als dein Konto. Die Synchronisierung wurde angehalten, damit nichts überschrieben wird. Deine Daten auf diesem Telefon bleiben erhalten.';
+
+  @override
+  String get pairingCompareTitle => 'Neues Telefon hinzufügen?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '„$device“ möchte deine synchronisierten Daten öffnen. Sag nur Ja, wenn dieses Telefon denselben Code zeigt: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Diese Anfrage wurde bereits verwendet. Beginne auf dem neuen Telefon von vorn.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Diese Anfrage ist abgelaufen. Beginne auf dem neuen Telefon von vorn.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'An dieser Anfrage hat sich etwas geändert, deshalb wurde nichts geteilt. Beginne auf dem neuen Telefon von vorn.';
+
+  @override
+  String get pairingRefusedForeign =>
+      'Diese Anfrage gehört zu einem anderen Konto.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Dieses Telefon hat bereits Zugriff auf deine synchronisierten Daten.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Es wurde nichts geteilt, weil die Codes nicht bestätigt wurden.';
 }

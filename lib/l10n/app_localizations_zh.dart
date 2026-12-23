@@ -15761,6 +15761,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get syncNeedsPairing =>
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+
+  @override
+  String get syncRootConflict =>
+      '这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。';
+
+  @override
+  String get pairingCompareTitle => '要添加新手机吗？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '此请求已被使用。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedExpired => '此请求已过期。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedChanged => '此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedForeign => '此请求属于另一个账户。';
+
+  @override
+  String get pairingRefusedRepeated => '这台手机已经可以访问你的同步数据。';
+
+  @override
+  String get pairingRefusedNotConfirmed => '代码未经确认，因此没有共享任何内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31520,4 +31554,38 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get syncNeedsPairing =>
+      '你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。';
+
+  @override
+  String get syncRootConflict =>
+      '这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。';
+
+  @override
+  String get pairingCompareTitle => '要添加新手机吗？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '此请求已被使用。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedExpired => '此请求已过期。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedChanged => '此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。';
+
+  @override
+  String get pairingRefusedForeign => '此请求属于另一个账户。';
+
+  @override
+  String get pairingRefusedRepeated => '这台手机已经可以访问你的同步数据。';
+
+  @override
+  String get pairingRefusedNotConfirmed => '代码未经确认，因此没有共享任何内容。';
 }

@@ -16347,4 +16347,43 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Hesabınızda zaten şifreli veri var. Bu telefonda açmak için bu telefonu zaten eşitleme yapan bir telefondan onaylayın ya da kurtarma kodunuzu girin. Hiçbir şey değiştirilmedi ve gönderilmedi.';
+
+  @override
+  String get syncRootConflict =>
+      'Bu telefonda hesabınızdakinden farklı bir anahtar var. Hiçbir şeyin üzerine yazılmasın diye eşitleme durdu. Bu telefondaki verileriniz yerinde kalır.';
+
+  @override
+  String get pairingCompareTitle => 'Yeni bir telefon eklensin mi?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” eşitlenen verilerinizi açmak istiyor. Yalnızca o telefon da aynı kodu gösteriyorsa evet deyin: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Bu istek zaten kullanıldı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Bu isteğin süresi doldu. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Bu istekte bir şey değişti, bu yüzden hiçbir şey paylaşılmadı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedForeign => 'Bu istek başka bir hesaba ait.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Bu telefon eşitlenen verilerinize zaten erişebiliyor.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Kodlar onaylanmadığı için hiçbir şey paylaşılmadı.';
 }

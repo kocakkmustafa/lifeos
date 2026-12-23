@@ -16438,4 +16438,43 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'أُنشئ هذا الرمز بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى.';
+
+  @override
+  String get syncNeedsPairing =>
+      'يحتوي حسابك بالفعل على بيانات مشفّرة. لفتحها على هذا الهاتف، وافق على هذا الهاتف من هاتف يُجري المزامنة بالفعل، أو أدخل رمز الاسترداد. لم يُغيَّر أو يُرسل أي شيء.';
+
+  @override
+  String get syncRootConflict =>
+      'يحمل هذا الهاتف مفتاحًا مختلفًا عن مفتاح حسابك. توقفت المزامنة حتى لا يُستبدل أي شيء. تبقى بياناتك على هذا الهاتف كما هي.';
+
+  @override
+  String get pairingCompareTitle => 'هل تريد إضافة هاتف جديد؟';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return 'يطلب “$device” فتح بياناتك المتزامنة. وافق فقط إذا كان ذلك الهاتف يعرض الرمز نفسه: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'تم استخدام هذا الطلب من قبل. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'انتهت صلاحية هذا الطلب. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'تغيّر شيء ما في هذا الطلب، لذلك لم تتم مشاركة أي شيء. ابدأ من جديد على الهاتف الجديد.';
+
+  @override
+  String get pairingRefusedForeign => 'هذا الطلب يخص حسابًا آخر.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'هذا الهاتف لديه بالفعل وصول إلى بياناتك المتزامنة.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'لم تتم مشاركة أي شيء لأنه لم يتم تأكيد الرمزين.';
 }

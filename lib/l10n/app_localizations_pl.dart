@@ -16550,4 +16550,43 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Ten kod utworzono w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Twoje konto ma już zaszyfrowane dane. Aby otworzyć je na tym telefonie, zatwierdź ten telefon na telefonie, który już synchronizuje, albo wpisz kod odzyskiwania. Nic nie zostało zmienione ani wysłane.';
+
+  @override
+  String get syncRootConflict =>
+      'Ten telefon ma inny klucz niż Twoje konto. Synchronizacja została zatrzymana, żeby nic nie zostało nadpisane. Twoje dane na tym telefonie zostają.';
+
+  @override
+  String get pairingCompareTitle => 'Dodać nowy telefon?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '„$device” prosi o dostęp do Twoich zsynchronizowanych danych. Zgódź się tylko wtedy, gdy ten telefon pokazuje ten sam kod: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Ta prośba została już użyta. Zacznij od nowa na nowym telefonie.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Ta prośba wygasła. Zacznij od nowa na nowym telefonie.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Coś w tej prośbie się zmieniło, więc nic nie zostało udostępnione. Zacznij od nowa na nowym telefonie.';
+
+  @override
+  String get pairingRefusedForeign => 'Ta prośba należy do innego konta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Ten telefon ma już dostęp do Twoich zsynchronizowanych danych.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Nic nie zostało udostępnione, bo kody nie zostały potwierdzone.';
 }

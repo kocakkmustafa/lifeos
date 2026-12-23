@@ -8477,5 +8477,15 @@
   "rk1Seen": "If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.",
   "rk1Confirm": "Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.",
   "rk1Invalid": "That does not look like a recovery code. Check it and try again.",
-  "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again."
+  "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again.",
+  "syncNeedsPairing": "Your account already has encrypted data. To open it on this phone, approve this phone on a phone that already syncs, or enter your recovery code. Nothing was changed or sent.",
+  "syncRootConflict": "This phone holds a different key than your account. Sync has stopped so that nothing is overwritten. Your data on this phone stays.",
+  "pairingCompareTitle": "Add a new phone?",
+  "pairingCompareBody": "“{device}” asks to open your synced data. Say yes only if that phone shows the same code: {code}",
+  "pairingRefusedUsed": "This request was already used. Start again on the new phone.",
+  "pairingRefusedExpired": "This request has expired. Start again on the new phone.",
+  "pairingRefusedChanged": "Something in this request has changed, so nothing was shared. Start again on the new phone.",
+  "pairingRefusedForeign": "This request belongs to another account.",
+  "pairingRefusedRepeated": "This phone already has access to your synced data.",
+  "pairingRefusedNotConfirmed": "Nothing was shared because the codes were not confirmed."
 }

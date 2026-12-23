@@ -15995,4 +15995,39 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get rk1Newer =>
       '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
+
+  @override
+  String get syncNeedsPairing =>
+      '계정에 이미 암호화된 데이터가 있습니다. 이 휴대폰에서 열려면 이미 동기화 중인 휴대폰에서 이 휴대폰을 승인하거나 복구 코드를 입력하세요. 아무것도 변경되거나 전송되지 않았습니다.';
+
+  @override
+  String get syncRootConflict =>
+      '이 휴대폰에는 계정과 다른 키가 있습니다. 아무것도 덮어쓰지 않도록 동기화를 멈췄습니다. 이 휴대폰의 데이터는 그대로 남아 있습니다.';
+
+  @override
+  String get pairingCompareTitle => '새 휴대폰을 추가할까요?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '‘$device’에서 동기화된 데이터를 열려고 합니다. 그 휴대폰에도 같은 코드가 표시될 때만 허용하세요: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '이 요청은 이미 사용되었습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedExpired => '이 요청은 만료되었습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedChanged =>
+      '이 요청의 내용이 바뀌어 아무것도 공유되지 않았습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedForeign => '이 요청은 다른 계정의 요청입니다.';
+
+  @override
+  String get pairingRefusedRepeated => '이 휴대폰은 이미 동기화된 데이터에 접근할 수 있습니다.';
+
+  @override
+  String get pairingRefusedNotConfirmed => '코드가 확인되지 않아 아무것도 공유되지 않았습니다.';
 }

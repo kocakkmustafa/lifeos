@@ -16552,6 +16552,45 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o introduce tu código de recuperación. No se ha cambiado ni enviado nada.';
+
+  @override
+  String get syncRootConflict =>
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se ha detenido para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+
+  @override
+  String get pairingCompareTitle => '¿Añadir un teléfono nuevo?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” quiere abrir tus datos sincronizados. Di que sí solo si ese teléfono muestra el mismo código: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Esta solicitud ya se ha usado. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Esta solicitud ha caducado. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Algo ha cambiado en esta solicitud, así que no se ha compartido nada. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Este teléfono ya tiene acceso a tus datos sincronizados.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'No se ha compartido nada porque no se confirmaron los códigos.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33102,4 +33141,43 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get rk1Newer =>
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.';
+
+  @override
+  String get syncRootConflict =>
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se detuvo para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+
+  @override
+  String get pairingCompareTitle => '¿Agregar un teléfono nuevo?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” quiere abrir tus datos sincronizados. Di que sí solo si ese teléfono muestra el mismo código: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Esta solicitud ya se usó. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Esta solicitud venció. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Algo cambió en esta solicitud, así que no se compartió nada. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Este teléfono ya tiene acceso a tus datos sincronizados.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'No se compartió nada porque no se confirmaron los códigos.';
 }

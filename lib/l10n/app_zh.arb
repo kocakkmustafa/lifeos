@@ -6862,5 +6862,15 @@
   "rk1Seen": "如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。",
   "rk1Confirm": "请再次输入代码，以便我们确认您记录无误。之后才会开始同步。",
   "rk1Invalid": "这看起来不像恢复代码。请检查后重试。",
-  "rk1Newer": "此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。"
+  "rk1Newer": "此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。",
+  "syncNeedsPairing": "你的账户中已有加密数据。要在这台手机上打开，请在一台已经同步的手机上批准这台手机，或输入你的恢复码。没有任何内容被更改或发送。",
+  "syncRootConflict": "这台手机上的密钥与你的账户不同。同步已停止，以免任何内容被覆盖。这台手机上的数据仍会保留。",
+  "pairingCompareTitle": "要添加新手机吗？",
+  "pairingCompareBody": "“{device}”请求打开你的同步数据。只有当那台手机显示相同的代码时才同意：{code}",
+  "pairingRefusedUsed": "此请求已被使用。请在新手机上重新开始。",
+  "pairingRefusedExpired": "此请求已过期。请在新手机上重新开始。",
+  "pairingRefusedChanged": "此请求中有内容发生了变化，因此没有共享任何内容。请在新手机上重新开始。",
+  "pairingRefusedForeign": "此请求属于另一个账户。",
+  "pairingRefusedRepeated": "这台手机已经可以访问你的同步数据。",
+  "pairingRefusedNotConfirmed": "代码未经确认，因此没有共享任何内容。"
 }

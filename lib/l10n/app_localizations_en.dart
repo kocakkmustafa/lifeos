@@ -16399,4 +16399,44 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rk1Newer =>
       'This code was made by a newer version of LifeOS. Update the app on this phone and try again.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Your account already has encrypted data. To open it on this phone, approve this phone on a phone that already syncs, or enter your recovery code. Nothing was changed or sent.';
+
+  @override
+  String get syncRootConflict =>
+      'This phone holds a different key than your account. Sync has stopped so that nothing is overwritten. Your data on this phone stays.';
+
+  @override
+  String get pairingCompareTitle => 'Add a new phone?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” asks to open your synced data. Say yes only if that phone shows the same code: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'This request was already used. Start again on the new phone.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'This request has expired. Start again on the new phone.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Something in this request has changed, so nothing was shared. Start again on the new phone.';
+
+  @override
+  String get pairingRefusedForeign =>
+      'This request belongs to another account.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'This phone already has access to your synced data.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Nothing was shared because the codes were not confirmed.';
 }

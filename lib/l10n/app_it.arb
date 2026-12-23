@@ -6862,5 +6862,15 @@
   "rk1Seen": "Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo e cambi la password del suo account. Il vecchio codice può funzionare ancora per almeno una settimana, ma solo insieme all'accesso al suo account. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.",
   "rk1Confirm": "Inserisca il codice ancora una volta, così possiamo verificare che lo abbia annotato correttamente. La sincronizzazione inizia solo dopo.",
   "rk1Invalid": "Questo non sembra un codice di recupero. Lo controlli e riprovi.",
-  "rk1Newer": "Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l'app su questo telefono e riprovi."
+  "rk1Newer": "Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l'app su questo telefono e riprovi.",
+  "syncNeedsPairing": "Il tuo account ha già dati cifrati. Per aprirli su questo telefono, approvalo da un telefono che si sincronizza già oppure inserisci il codice di recupero. Non è stato modificato né inviato nulla.",
+  "syncRootConflict": "Questo telefono ha una chiave diversa da quella del tuo account. La sincronizzazione si è fermata perché nulla venga sovrascritto. I tuoi dati su questo telefono restano.",
+  "pairingCompareTitle": "Aggiungere un nuovo telefono?",
+  "pairingCompareBody": "“{device}” chiede di aprire i tuoi dati sincronizzati. Rispondi sì solo se quel telefono mostra lo stesso codice: {code}",
+  "pairingRefusedUsed": "Questa richiesta è già stata usata. Ricomincia sul nuovo telefono.",
+  "pairingRefusedExpired": "Questa richiesta è scaduta. Ricomincia sul nuovo telefono.",
+  "pairingRefusedChanged": "Qualcosa in questa richiesta è cambiato, quindi non è stato condiviso nulla. Ricomincia sul nuovo telefono.",
+  "pairingRefusedForeign": "Questa richiesta appartiene a un altro account.",
+  "pairingRefusedRepeated": "Questo telefono ha già accesso ai tuoi dati sincronizzati.",
+  "pairingRefusedNotConfirmed": "Non è stato condiviso nulla perché i codici non sono stati confermati."
 }

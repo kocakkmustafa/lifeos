@@ -16449,4 +16449,43 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get rk1Newer =>
       'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
+
+  @override
+  String get syncNeedsPairing =>
+      'आपके खाते में पहले से एन्क्रिप्ट किया हुआ डेटा है। इसे इस फ़ोन पर खोलने के लिए, इस फ़ोन को किसी ऐसे फ़ोन से मंज़ूरी दें जो पहले से सिंक करता है, या अपना रिकवरी कोड डालें। कुछ भी बदला या भेजा नहीं गया।';
+
+  @override
+  String get syncRootConflict =>
+      'इस फ़ोन में आपके खाते से अलग कुंजी है। सिंक रोक दिया गया है ताकि कुछ भी ओवरराइट न हो। इस फ़ोन पर आपका डेटा बना रहता है।';
+
+  @override
+  String get pairingCompareTitle => 'नया फ़ोन जोड़ें?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” आपका सिंक किया हुआ डेटा खोलना चाहता है। हाँ तभी कहें जब वह फ़ोन भी यही कोड दिखाए: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'यह अनुरोध पहले ही इस्तेमाल हो चुका है। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedExpired =>
+      'इस अनुरोध की समय-सीमा खत्म हो गई है। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedChanged =>
+      'इस अनुरोध में कुछ बदल गया है, इसलिए कुछ भी साझा नहीं किया गया। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedForeign => 'यह अनुरोध किसी दूसरे खाते का है।';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'इस फ़ोन के पास पहले से आपके सिंक किए हुए डेटा की पहुँच है।';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'कोड की पुष्टि नहीं हुई, इसलिए कुछ भी साझा नहीं किया गया।';
 }

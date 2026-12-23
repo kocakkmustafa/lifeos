@@ -6862,5 +6862,15 @@
   "rk1Seen": "Wenn jemand anderes den Code gesehen haben könnte, erstellen Sie sofort einen neuen und ändern Sie das Passwort Ihres Kontos. Der alte Code kann noch mindestens eine Woche funktionieren, aber nur zusammen mit dem Zugang zu Ihrem Konto. Hat jemand Ihre Daten bereits kopiert, lässt sich diese Kopie nicht zurückholen.",
   "rk1Confirm": "Geben Sie den Code noch einmal ein, damit wir prüfen können, ob Sie ihn richtig notiert haben. Erst danach beginnt die Synchronisierung.",
   "rk1Invalid": "Das sieht nicht wie ein Wiederherstellungscode aus. Prüfen Sie ihn und versuchen Sie es erneut.",
-  "rk1Newer": "Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut."
+  "rk1Newer": "Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.",
+  "syncNeedsPairing": "Dein Konto hat bereits verschlüsselte Daten. Um sie auf diesem Telefon zu öffnen, bestätige dieses Telefon auf einem Telefon, das schon synchronisiert, oder gib deinen Wiederherstellungscode ein. Es wurde nichts geändert oder gesendet.",
+  "syncRootConflict": "Dieses Telefon hat einen anderen Schlüssel als dein Konto. Die Synchronisierung wurde angehalten, damit nichts überschrieben wird. Deine Daten auf diesem Telefon bleiben erhalten.",
+  "pairingCompareTitle": "Neues Telefon hinzufügen?",
+  "pairingCompareBody": "„{device}“ möchte deine synchronisierten Daten öffnen. Sag nur Ja, wenn dieses Telefon denselben Code zeigt: {code}",
+  "pairingRefusedUsed": "Diese Anfrage wurde bereits verwendet. Beginne auf dem neuen Telefon von vorn.",
+  "pairingRefusedExpired": "Diese Anfrage ist abgelaufen. Beginne auf dem neuen Telefon von vorn.",
+  "pairingRefusedChanged": "An dieser Anfrage hat sich etwas geändert, deshalb wurde nichts geteilt. Beginne auf dem neuen Telefon von vorn.",
+  "pairingRefusedForeign": "Diese Anfrage gehört zu einem anderen Konto.",
+  "pairingRefusedRepeated": "Dieses Telefon hat bereits Zugriff auf deine synchronisierten Daten.",
+  "pairingRefusedNotConfirmed": "Es wurde nichts geteilt, weil die Codes nicht bestätigt wurden."
 }

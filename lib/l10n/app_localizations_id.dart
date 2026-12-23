@@ -16470,4 +16470,43 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Akun Anda sudah memiliki data terenkripsi. Untuk membukanya di ponsel ini, setujui ponsel ini dari ponsel yang sudah menyinkronkan, atau masukkan kode pemulihan Anda. Tidak ada yang diubah atau dikirim.';
+
+  @override
+  String get syncRootConflict =>
+      'Ponsel ini menyimpan kunci yang berbeda dari akun Anda. Sinkronisasi dihentikan agar tidak ada yang tertimpa. Data Anda di ponsel ini tetap ada.';
+
+  @override
+  String get pairingCompareTitle => 'Tambahkan ponsel baru?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” meminta untuk membuka data Anda yang tersinkron. Jawab ya hanya jika ponsel itu menampilkan kode yang sama: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Permintaan ini sudah digunakan. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Permintaan ini sudah kedaluwarsa. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Ada yang berubah pada permintaan ini, jadi tidak ada yang dibagikan. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedForeign => 'Permintaan ini milik akun lain.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Ponsel ini sudah memiliki akses ke data Anda yang tersinkron.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Tidak ada yang dibagikan karena kodenya tidak dikonfirmasi.';
 }

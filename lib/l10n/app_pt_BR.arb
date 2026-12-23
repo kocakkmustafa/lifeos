@@ -6862,5 +6862,15 @@
   "rk1Seen": "Se outra pessoa pode ter visto o código, crie um novo imediatamente e altere a senha da sua conta. O código antigo ainda pode funcionar por pelo menos uma semana, mas somente junto com o acesso à sua conta. Se alguém já copiou seus dados, não é possível reaver essa cópia.",
   "rk1Confirm": "Digite o código mais uma vez para verificarmos se você o anotou corretamente. A sincronização só começa depois disso.",
   "rk1Invalid": "Isso não parece um código de recuperação. Confira e tente novamente.",
-  "rk1Newer": "Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente."
+  "rk1Newer": "Este código foi criado em uma versão mais recente do LifeOS. Atualize o app neste celular e tente novamente.",
+  "syncNeedsPairing": "Sua conta já tem dados criptografados. Para abri-los neste celular, aprove este celular em um celular que já sincroniza ou digite seu código de recuperação. Nada foi alterado nem enviado.",
+  "syncRootConflict": "Este celular tem uma chave diferente da sua conta. A sincronização parou para que nada seja sobrescrito. Seus dados neste celular continuam aqui.",
+  "pairingCompareTitle": "Adicionar um novo celular?",
+  "pairingCompareBody": "“{device}” pede para abrir seus dados sincronizados. Diga sim só se esse celular mostrar o mesmo código: {code}",
+  "pairingRefusedUsed": "Este pedido já foi usado. Comece de novo no novo celular.",
+  "pairingRefusedExpired": "Este pedido expirou. Comece de novo no novo celular.",
+  "pairingRefusedChanged": "Algo mudou neste pedido, então nada foi compartilhado. Comece de novo no novo celular.",
+  "pairingRefusedForeign": "Este pedido pertence a outra conta.",
+  "pairingRefusedRepeated": "Este celular já tem acesso aos seus dados sincronizados.",
+  "pairingRefusedNotConfirmed": "Nada foi compartilhado porque os códigos não foram confirmados."
 }

@@ -28796,6 +28796,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
   String get rk1Newer;
+
+  /// No description provided for @syncNeedsPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has encrypted data. To open it on this phone, approve this phone on a phone that already syncs, or enter your recovery code. Nothing was changed or sent.'**
+  String get syncNeedsPairing;
+
+  /// No description provided for @syncRootConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds a different key than your account. Sync has stopped so that nothing is overwritten. Your data on this phone stays.'**
+  String get syncRootConflict;
+
+  /// No description provided for @pairingCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new phone?'**
+  String get pairingCompareTitle;
+
+  /// No description provided for @pairingCompareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{device}” asks to open your synced data. Say yes only if that phone shows the same code: {code}'**
+  String pairingCompareBody(Object code, Object device);
+
+  /// No description provided for @pairingRefusedUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already used. Start again on the new phone.'**
+  String get pairingRefusedUsed;
+
+  /// No description provided for @pairingRefusedExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has expired. Start again on the new phone.'**
+  String get pairingRefusedExpired;
+
+  /// No description provided for @pairingRefusedChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in this request has changed, so nothing was shared. Start again on the new phone.'**
+  String get pairingRefusedChanged;
+
+  /// No description provided for @pairingRefusedForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'This request belongs to another account.'**
+  String get pairingRefusedForeign;
+
+  /// No description provided for @pairingRefusedRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has access to your synced data.'**
+  String get pairingRefusedRepeated;
+
+  /// No description provided for @pairingRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was shared because the codes were not confirmed.'**
+  String get pairingRefusedNotConfirmed;
 }
 
 class _AppLocalizationsDelegate

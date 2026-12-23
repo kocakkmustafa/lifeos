@@ -6730,5 +6730,15 @@
   "rk1Seen": "Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.",
   "rk1Confirm": "Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.",
   "rk1Invalid": "Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.",
-  "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin."
+  "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.",
+  "syncNeedsPairing": "Hesabınızda zaten şifreli veri var. Bu telefonda açmak için bu telefonu zaten eşitleme yapan bir telefondan onaylayın ya da kurtarma kodunuzu girin. Hiçbir şey değiştirilmedi ve gönderilmedi.",
+  "syncRootConflict": "Bu telefonda hesabınızdakinden farklı bir anahtar var. Hiçbir şeyin üzerine yazılmasın diye eşitleme durdu. Bu telefondaki verileriniz yerinde kalır.",
+  "pairingCompareTitle": "Yeni bir telefon eklensin mi?",
+  "pairingCompareBody": "“{device}” eşitlenen verilerinizi açmak istiyor. Yalnızca o telefon da aynı kodu gösteriyorsa evet deyin: {code}",
+  "pairingRefusedUsed": "Bu istek zaten kullanıldı. Yeni telefonda baştan başlayın.",
+  "pairingRefusedExpired": "Bu isteğin süresi doldu. Yeni telefonda baştan başlayın.",
+  "pairingRefusedChanged": "Bu istekte bir şey değişti, bu yüzden hiçbir şey paylaşılmadı. Yeni telefonda baştan başlayın.",
+  "pairingRefusedForeign": "Bu istek başka bir hesaba ait.",
+  "pairingRefusedRepeated": "Bu telefon eşitlenen verilerinize zaten erişebiliyor.",
+  "pairingRefusedNotConfirmed": "Kodlar onaylanmadığı için hiçbir şey paylaşılmadı."
 }

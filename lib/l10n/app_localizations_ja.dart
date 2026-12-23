@@ -15938,4 +15938,39 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get rk1Newer =>
       'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
+
+  @override
+  String get syncNeedsPairing =>
+      'このアカウントには暗号化されたデータがすでにあります。このスマートフォンで開くには、すでに同期しているスマートフォンでこのスマートフォンを承認するか、復元コードを入力してください。何も変更・送信されていません。';
+
+  @override
+  String get syncRootConflict =>
+      'このスマートフォンはアカウントとは別のキーを持っています。何も上書きされないよう同期を停止しました。このスマートフォンのデータはそのまま残ります。';
+
+  @override
+  String get pairingCompareTitle => '新しいスマートフォンを追加しますか？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '「$device」が同期データを開こうとしています。そのスマートフォンにも同じコードが表示されている場合だけ許可してください：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => 'このリクエストはすでに使用されています。新しいスマートフォンでやり直してください。';
+
+  @override
+  String get pairingRefusedExpired => 'このリクエストは期限切れです。新しいスマートフォンでやり直してください。';
+
+  @override
+  String get pairingRefusedChanged =>
+      'このリクエストの内容が変わったため、何も共有されていません。新しいスマートフォンでやり直してください。';
+
+  @override
+  String get pairingRefusedForeign => 'このリクエストは別のアカウントのものです。';
+
+  @override
+  String get pairingRefusedRepeated => 'このスマートフォンはすでに同期データにアクセスできます。';
+
+  @override
+  String get pairingRefusedNotConfirmed => 'コードが確認されなかったため、何も共有されていません。';
 }
