@@ -23,15 +23,8 @@ DATA-FEAT	data/repositories/write/finance_write_repository_impl.dart	features/fi
 DATA-FEAT	data/repositories/write/finance_write_repository_impl.dart	features/finance/domain/finance_owner_scope.dart
 DOM-CORE	domain/repositories/write/finance_write_repository.dart	core/storage/finance_entry_write_lock.dart
 GATE-DRIFT	application/compute/day_closure_service.dart	3
-GATE-DRIFT	core/services/programs_repository.dart	8
-GATE-DRIFT	core/services/routine_repository.dart	6
-GATE-DRIFT	features/assets/providers/assets_providers.dart	10
-GATE-DRIFT	features/education/domain/services/study_log_service.dart	2
-GATE-DRIFT	features/education/domain/services/study_plan_service.dart	2
-GATE-DRIFT	features/education/providers/courses_providers.dart	2
 GATE-DRIFT	features/finance/data/finance_owner_purge.dart	3
 GATE-DRIFT	features/finance/providers/finance_planning_providers.dart	4
-GATE-DRIFT	features/onboarding/domain/onboarding_v2_seeder.dart	1
 GATE-DRIFT	features/today/domain/ai_entry_apply_service.dart	4
 GATE-HIVE	core/health/data_self_check.dart	9
 GATE-HIVE	core/migrations/migration_runner.dart	4

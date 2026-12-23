@@ -9,6 +9,8 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/repositories/write/program_writes.dart';
 import 'package:lifeos/features/templates/data/template_registry.dart';
 
 /// Domain entity — a multi-day staged routine bundle (Fabulous Journey
@@ -87,9 +89,13 @@ class ProgramEnrollment {
 class ProgramsRepository {
   ProgramsRepository(this._db, {Uuid? uuid, DateTime Function()? now})
     : _uuid = uuid ?? const Uuid(),
-      _now = now ?? DateTime.now;
+      _now = now ?? DateTime.now,
+      _writes = ProgramWrites(_db);
 
   final AppDatabase _db;
+
+  /// L2-042: runs go through the write gate (owner taken once).
+  final ProgramWrites _writes;
   final Uuid _uuid;
   final DateTime Function() _now;
 
@@ -142,40 +148,33 @@ class ProgramsRepository {
       )..where((p) => p.id.equals(seed.id))).getSingleOrNull();
       if (existing != null) continue;
 
-      await _db.transaction(() async {
-        await _db
-            .into(_db.programs)
-            .insert(
-              RoutinesAreClean.programInsert(
-                id: seed.id,
-                name: seed.name,
-                description: seed.description,
-                durationDays: seed.durationDays,
-                source: seed.source,
-                now: now,
+      final days = _daysFor(seed.id);
+      final suggestions = _suggestedTemplatesFor(seed.id);
+      await _writes.insertCatalogueProgram(
+        RoutinesAreClean.programInsert(
+          id: seed.id,
+          name: seed.name,
+          description: seed.description,
+          durationDays: seed.durationDays,
+          source: seed.source,
+          now: now,
+        ),
+        [
+          for (final d in days)
+            ProgramDaysCompanion.insert(
+              id: '${seed.id}.day${d.$1}',
+              programId: seed.id,
+              dayNumber: d.$1,
+              title: d.$2,
+              instruction: d.$3,
+              suggestedTemplateIds: Value(
+                jsonEncode(suggestions[d.$1] ?? const <String>[]),
               ),
-            );
-
-        final days = _daysFor(seed.id);
-        final suggestions = _suggestedTemplatesFor(seed.id);
-        for (final d in days) {
-          final templateIds = suggestions[d.$1] ?? const <String>[];
-          await _db
-              .into(_db.programDays)
-              .insert(
-                ProgramDaysCompanion.insert(
-                  id: '${seed.id}.day${d.$1}',
-                  programId: seed.id,
-                  dayNumber: d.$1,
-                  title: d.$2,
-                  instruction: d.$3,
-                  suggestedTemplateIds: Value(jsonEncode(templateIds)),
-                  createdAt: now,
-                  updatedAt: now,
-                ),
-              );
-        }
-      });
+              createdAt: now,
+              updatedAt: now,
+            ),
+        ],
+      );
     }
   }
 
@@ -271,83 +270,51 @@ class ProgramsRepository {
     return rows.map(_enrollmentFromRow).toList();
   }
 
-  Future<String> enroll(String programId) => _db.transaction(() async {
-    final active =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where(
-                (e) =>
-                    e.programId.equals(programId) &
-                    e.deletedAt.isNull() &
-                    e.status.equals('active'),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-    if (active != null) return active.id;
+  ProgramEnrollmentsCompanion _newRun(String programId) {
     final now = DateTime.now().toUtc();
-    final id = _uuid.v4();
     // Program day = the user's LOCAL calendar day (LIFE-PRG-01).
     final local = _now().toLocal();
     final startDateStr =
         '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
-    await _db
-        .into(_db.programEnrollments)
-        .insert(
-          ProgramEnrollmentsCompanion.insert(
-            id: id,
-            programId: programId,
-            startDate: startDateStr,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-    return id;
-  });
+    return ProgramEnrollmentsCompanion.insert(
+      id: _uuid.v4(),
+      programId: programId,
+      startDate: startDateStr,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  /// Starts a run unless one is active; returns the active run's id.
+  Future<String> enroll(String programId) =>
+      _writes.enroll(OwnerAtWrite.now(), programId, _newRun(programId));
 
   /// Explicit user restart preserves history and starts a fresh active run.
   /// Automatic enrollment retries continue to use [enroll].
-  Future<String> restart(String programId) => _db.transaction(() async {
-    final now = DateTime.now().toUtc();
-    await (_db.updateOwn(_db.programEnrollments)..where(
-          (e) =>
-              e.programId.equals(programId) &
-              e.deletedAt.isNull() &
-              e.status.equals('active'),
-        ))
-        .write(
-          ProgramEnrollmentsCompanion(
-            status: const Value('completed'),
-            updatedAt: Value(now),
-          ),
-        );
-    return enroll(programId);
-  });
+  Future<String> restart(String programId) => _writes.restart(
+    OwnerAtWrite.now(),
+    programId,
+    _newRun(programId),
+    DateTime.now().toUtc(),
+  );
 
   Future<void> markDayCompleted(String enrollmentId, int dayNumber) async {
-    final row =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.id.equals(enrollmentId))
-              ..limit(1))
-            .getSingleOrNull();
-    if (row == null) return;
-    final existing = _decodeIntList(row.completedDaysJson).toSet();
-    existing.add(dayNumber);
-    final now = DateTime.now().toUtc();
-    await (_db.updateOwn(
-      _db.programEnrollments,
-    )..where((e) => e.id.equals(enrollmentId))).write(
-      ProgramEnrollmentsCompanion(
+    await _writes.changeRun(OwnerAtWrite.now(), enrollmentId, (row) {
+      final existing = _decodeIntList(row.completedDaysJson).toSet();
+      existing.add(dayNumber);
+      return ProgramEnrollmentsCompanion(
         completedDaysJson: Value(jsonEncode(existing.toList()..sort())),
-        updatedAt: Value(now),
-      ),
-    );
+        updatedAt: Value(DateTime.now().toUtc()),
+      );
+    });
   }
 
   Future<void> abandonEnrollment(String enrollmentId) async {
     final now = DateTime.now().toUtc();
-    await (_db.updateOwn(
-      _db.programEnrollments,
-    )..where((e) => e.id.equals(enrollmentId))).write(
-      ProgramEnrollmentsCompanion(
+    await _writes.changeRun(
+      OwnerAtWrite.now(),
+      enrollmentId,
+      (_) => ProgramEnrollmentsCompanion(
         status: const Value('abandoned'),
         updatedAt: Value(now),
       ),
@@ -360,73 +327,57 @@ class ProgramsRepository {
   /// paused on (no lost days).
   Future<void> pauseEnrollment(String enrollmentId) async {
     final now = _now().toUtc();
-    final nowStr = now.toIso8601String();
-    final row =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.id.equals(enrollmentId))
-              ..limit(1))
-            .getSingleOrNull();
-    if (row == null) return;
-    // Stash the pause timestamp in metadata so resume can compute delta.
-    // For now the enrollment table doesn't have a metadata column, so
-    // we encode pausedAt into a side channel by writing to status and
-    // reading back via a parallel timestamp comparison on resume.
-    // Simpler: just write status; resume uses today as the pause-end
+    // Simpler than a metadata column: resume uses today as the pause-end
     // marker and shifts startDate by the days between updatedAt and now.
-    await (_db.updateOwn(
-      _db.programEnrollments,
-    )..where((e) => e.id.equals(enrollmentId))).write(
-      ProgramEnrollmentsCompanion(
+    await _writes.changeRun(
+      OwnerAtWrite.now(),
+      enrollmentId,
+      (_) => ProgramEnrollmentsCompanion(
         status: const Value('paused'),
         updatedAt: Value(now),
       ),
     );
-    // Suppress unused — kept for future metadata storage.
-    // ignore: unused_local_variable
-    final _ = nowStr;
   }
 
   /// Resume a paused enrollment. Shifts startDate forward by the number
   /// of days the program was paused so `currentDayFor` returns the same
   /// day the user paused on. Status flips back to 'active'.
   Future<void> resumeEnrollment(String enrollmentId) async {
-    final row =
-        await (_db.selectOwn(_db.programEnrollments)
-              ..where((e) => e.id.equals(enrollmentId))
-              ..limit(1))
-            .getSingleOrNull();
-    if (row == null || row.status != 'paused') return;
+    await _writes.changeRun(OwnerAtWrite.now(), enrollmentId, (row) {
+      if (row.status != 'paused') return null;
 
-    final nowLocal = _now().toLocal();
-    final now = nowLocal.toUtc();
-    // `updatedAt` holds the pause instant (set by pauseEnrollment). Both
-    // ends are reduced to their LOCAL y/m/d and subtracted as UTC dates,
-    // so 23h / 25h DST days never shift the count (LIFE-PRG-02).
-    final pausedLocal = row.updatedAt.toLocal();
-    final pauseDays = DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day)
-        .difference(
-          DateTime.utc(pausedLocal.year, pausedLocal.month, pausedLocal.day),
-        )
-        .inDays;
-    // Pure calendar arithmetic in UTC; never local `add(Duration)`.
-    final start = DateTime.parse(row.startDate);
-    final shifted = DateTime.utc(
-      start.year,
-      start.month,
-      start.day,
-    ).add(Duration(days: pauseDays < 0 ? 0 : pauseDays));
-    final newStartStr =
-        '${shifted.year}-${shifted.month.toString().padLeft(2, '0')}-${shifted.day.toString().padLeft(2, '0')}';
+      final nowLocal = _now().toLocal();
+      final now = nowLocal.toUtc();
+      // `updatedAt` holds the pause instant (set by pauseEnrollment). Both
+      // ends are reduced to their LOCAL y/m/d and subtracted as UTC dates,
+      // so 23h / 25h DST days never shift the count (LIFE-PRG-02).
+      final pausedLocal = row.updatedAt.toLocal();
+      final pauseDays =
+          DateTime.utc(nowLocal.year, nowLocal.month, nowLocal.day)
+              .difference(
+                DateTime.utc(
+                  pausedLocal.year,
+                  pausedLocal.month,
+                  pausedLocal.day,
+                ),
+              )
+              .inDays;
+      // Pure calendar arithmetic in UTC; never local `add(Duration)`.
+      final start = DateTime.parse(row.startDate);
+      final shifted = DateTime.utc(
+        start.year,
+        start.month,
+        start.day,
+      ).add(Duration(days: pauseDays < 0 ? 0 : pauseDays));
+      final newStartStr =
+          '${shifted.year}-${shifted.month.toString().padLeft(2, '0')}-${shifted.day.toString().padLeft(2, '0')}';
 
-    await (_db.updateOwn(
-      _db.programEnrollments,
-    )..where((e) => e.id.equals(enrollmentId))).write(
-      ProgramEnrollmentsCompanion(
+      return ProgramEnrollmentsCompanion(
         status: const Value('active'),
         startDate: Value(newStartStr),
         updatedAt: Value(now),
-      ),
-    );
+      );
+    });
   }
 
   /// Reuse active template-backed routines on retries and later program days.
