@@ -76,6 +76,7 @@ function public.consent_record(uuid,jsonb) owner-rights authenticated
 function public.consume_household_invitation(text) owner-rights authenticated service_role
 function public.delete_account_cleanup_step(uuid,text) owner-rights service_role
 function public.encrypted_sync_records_forbid_user_id_change() caller-rights anon authenticated service_role
+function public.encrypted_sync_records_number_change() caller-rights
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
@@ -215,6 +216,7 @@ trigger policy_version_changed BEFORE UPDATE ON ai_gateway_private.policy FOR EA
 trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd, created_at, plan ON ai_gateway_private.requests FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.count_spend()
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
+trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 view ai_gateway_private.v_request_counters_by_plan
