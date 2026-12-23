@@ -46,7 +46,9 @@ class DriftWriteJournalStore {
             inverseEnc: inverse,
             // L2-038: the owner is written once; a later state update never
             // clears it.
-            ownerRef: e.ownerRef.isEmpty && existing != null
+            ownerRef:
+                existing != null &&
+                    (existing.ownerRef.isNotEmpty || e.ownerRef.isEmpty)
                 ? const Value.absent()
                 : Value(e.ownerRef),
             // L2-039: like the owner, written once and never cleared.

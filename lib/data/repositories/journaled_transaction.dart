@@ -99,6 +99,9 @@ class DriftJournaledWriter implements JournaledWriter {
       () async {
         final existing = await _row(id);
         if (existing != null) {
+          if (existing.ownerRef != w.ownerRef) {
+            return rejected('anahtar başka sahipte');
+          }
           return existing.recordId == w.recordId || existing.recordId.isEmpty
               ? WriteResult(
                   status: WriteStatus.applied,

@@ -609,6 +609,10 @@ Future<UndoResult> undoPlanned(
   final undoId = WriteGate.journalIdFor(undoKey);
   final first = await ex.getJournal(journalId);
   if (first == null) return const UndoResult(UndoStatus.unknown);
+  // Nothing of another owner's row is opened.
+  if (first.ownerRef.isEmpty || first.ownerRef != ownerRef) {
+    return const UndoResult(UndoStatus.foreignOwner);
+  }
   // The targets name the locks; read once outside, again inside.
   final targets = <String>{};
   try {
