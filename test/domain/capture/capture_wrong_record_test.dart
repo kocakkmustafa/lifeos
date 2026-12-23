@@ -96,6 +96,25 @@ void main() {
     }
   });
 
+  // The plan says nothing about a purchase that names its own thing.
+  group('a plan before a purchase does not delete it', () {
+    for (final (lang, text, want) in [
+      ('en', r'need to get some sleep, coffee $4', 'expense 4 USD $_today'),
+      ('en', r'I have to get up early, taxi $18', 'expense 18 USD $_today'),
+      ('en', 'need to buy milk\nlunch \$12', 'expense 12 USD $_today'),
+      ('en', r'going to book a flight, dinner $30', 'expense 30 USD $_today'),
+      (
+        'tr',
+        'çocuğu okuldan almam lazım, taksi 200 TL',
+        'expense 200 TRY $_today',
+      ),
+      ('tr', 'süt almam lazım, öğle yemeği 180 TL', 'expense 180 TRY $_today'),
+      ('tr', 'ekmek alacağım, kahve 90 TL', 'expense 90 TRY $_today'),
+    ]) {
+      test(text, () => expect(readAsApp(text, lang).records, [want]));
+    }
+  });
+
   group('nothing is offered as ready', () {
     for (final (lang, text) in [
       ('en', 'Mood a bit low'),
@@ -135,6 +154,11 @@ void main() {
       ('en', 'Talked to the gym manager for 20 minutes'),
       ('en', 'we want to paint the house, about 900 dollars'),
       ('tr', 'yeni araba almamız lazım, 900 bin TL'),
+      ('en', 'we need to get a new fridge, probably 800 dollars'),
+      ('tr', 'yeni buzdolabı almamız lazım, herhalde 40 bin TL'),
+      ('en', 'we need to replace the tires, new tires 600 dollars'),
+      ('en', 'I want to buy a bike, a decent one is 700 dollars'),
+      ('tr', 'koltuk almamız lazım, iyisi 30 bin TL'),
       ('en', 'some time ago I paid 60 dollars for shoes'),
       ('tr', 'geçenlerde 400 TL kitap aldım'),
       ('en', 'over the weekend I ran 40 minutes'),
