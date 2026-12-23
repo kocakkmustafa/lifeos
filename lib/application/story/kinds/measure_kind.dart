@@ -284,9 +284,14 @@ class MeasureKind implements StoryKind {
     final span = SourceSpan(start, start + c.raw.length);
     final v = c.amount;
     final ok = v != null && v.isFinite && v > 0 && _inRange(type, v);
-    final place = ok
-        ? numberSpan(c.raw, start, v, otherwise: type.conversion)
-        : null;
+    // A converted value points at the number as written ("2" of "2 litre"
+    // for 2000 ml); a value no number reads as gets the whole words.
+    final w = ok ? _writtenAs(type, v) : null;
+    final place = !ok
+        ? null
+        : w != null && !readsAsWritten(c.raw, v) && readsAsWritten(c.raw, w)
+        ? (numberSpan(c.raw, start, w)!.$1, type.conversion)
+        : numberSpan(c.raw, start, v, otherwise: type.conversion);
     return MeasureProposal(
       partIndex: part.index,
       span: span,

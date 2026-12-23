@@ -199,16 +199,16 @@ void main() {
     port.cutNextSettle = true;
     final saved = await commit().choose(item, ownerRefNow: ownerA, now: now);
     expect(saved.state, StripItemState.saved);
-    expect(spendDay(await totals(ownerA)), 25000);
     expect(port.derivedDay(ownerA, yesterday), 0, reason: 'stale until settle');
-    await port.settle(ownerA, yesterday);
+    // The screen's read settles first (contract 14.1): it never shows the
+    // stale row.
+    expect(spendDay(await totals(ownerA)), 25000);
     expect(port.derivedDay(ownerA, yesterday), 25000);
     port.cutNextSettle = true;
     final u = await commit().undo(saved, ownerRefNow: ownerA);
     expect(u.state, StripItemState.undone);
-    expect(spendDay(await totals(ownerA)), 0);
     expect(port.derivedDay(ownerA, yesterday), 25000, reason: 'stale');
-    await port.settle(ownerA, yesterday);
+    expect(spendDay(await totals(ownerA)), 0);
     expect(port.derivedDay(ownerA, yesterday), 0);
   });
 
