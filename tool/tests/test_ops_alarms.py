@@ -196,6 +196,24 @@ class Alarms(unittest.TestCase):
         self.check()
         self.assertEqual(self.open(), [])
 
+    def test_the_role_of_the_backup_reports_and_nothing_else(self):
+        self.sql("create role backup_job login")
+        self.sql("select ops_private.accept_rights()")
+        report = "set role backup_job; select ops_private.backup_done()"
+        self.sql("grant execute on function ops_private.backup_done(timestamptz) to backup_job")
+        with self.assertRaisesRegex(replay.Failed, "permission denied for schema"):
+            self.sql(report)
+        self.sql("grant usage on schema ops_private to backup_job")
+        self.sql(report)
+        self.assertEqual(self.sql("select finished_at is not null from ops_private.backup_state"), "t")
+        for other in ("select * from ops_private.rules", "select ops_private.accept_rights()"):
+            with self.assertRaisesRegex(replay.Failed, "permission denied"):
+                self.sql(f"set role backup_job; {other}")
+        # The two new rights are a change until they are accepted.
+        self.assertEqual(self.sql("select ops_private.accept_rights()"), "2")
+        self.assertEqual(self.sql("select count(*) from ops_private.rights_changed()"), "0")
+        self.sql("drop owned by backup_job; drop role backup_job")
+
     def test_a_backup_that_is_late_or_missing(self):
         def without_backup(minutes):
             self.later(minutes, healthy=False)

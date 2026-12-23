@@ -24,7 +24,8 @@ Changes to the database (migrations) are applied outside 00:30 to 01:30 and
 The backup runs outside this repository; the times are its plan. It calls
 `select ops_private.backup_done();` as its **last** step, after the copy
 was read back, and its database role gets EXECUTE on this one function (and
-USAGE on the schema `ops_private`) and nothing else there. With only one backup
+USAGE on the schema `ops_private`) and nothing else there. The two grants are a
+changed right: look and accept ("After a migration" below). With only one backup
 a day the limit has to be raised to 26 hours, otherwise it fires every day:
 `update ops_private.rules set limit_time = '26 hours' where kind = 'backup_late';`
 
@@ -85,9 +86,10 @@ and "marked as sent". It is never lost that way.
 
 Each step needs the ones before it.
 
-1. Migration `20261223100000_ops_alarms.sql`, after those up to
-   `20261223000000`. It needs none of the three between; `20261223010000` waits
-   for the functions ("Authority table" in `supabase/functions/README.md`).
+1. Migration `20261223100000_ops_alarms.sql`. Of the others it needs those up to
+   `20261203100000`; the later ones can follow it, each then shows as a changed
+   right. `20261223010000` waits for the functions ("Authority table" in
+   `supabase/functions/README.md`).
 2. The values of `ops-alarm` (same file), then deploy it. The three functions
    that count refused callers are deployed when their own values and migrations
    are in place; until then their doors are not counted, the rest works.
