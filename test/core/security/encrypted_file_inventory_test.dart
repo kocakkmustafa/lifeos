@@ -109,8 +109,8 @@ const Map<String, String> _plainDatabases = {
   'lifeos_drift.sqlite':
       'şifreleme öncesi sürümün dosyası: yalnız şifreliye göçün kaynağı',
   'lifeos_drift.sqlite.backup':
-      'aynı göçün eski kopyası; yalnız silme listesinde (açık yedekler: '
-      'L2-026)',
+      'eski sürümün kenara aldığı kopya; artık üretilmez, bildirilir ve '
+      'yedek dışıdır (L2-026)',
 };
 
 /// `×n`: o dosyada aynı ifadeyle n açılış.

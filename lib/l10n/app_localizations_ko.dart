@@ -13775,6 +13775,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+  @override
+  String get xferLegacyShared =>
+      '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';
+
+  @override
+  String get xferLegacyReview => '살펴보기';
+
+  @override
+  String get xferLegacyDeleteFailed => '이전 백업 파일을 삭제하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      '휴대전화 자체 백업(iCloud 또는 Google)에는 LifeOS 데이터가 포함되지 않습니다. 휴대전화를 바꾸기 전에 여기에서 전송 파일을 만드세요. 감사 일기 내용은 아직 이 파일에 포함되지 않습니다.';
 
   @override
   String xferBackupNotice(String feature) {

@@ -24840,7 +24840,7 @@ abstract class AppLocalizations {
   /// No description provided for @xferLegacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.'**
   String xferLegacyBody(int count);
 
   /// No description provided for @todayPriorityTitle.
@@ -24998,6 +24998,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Old backup files deleted.'**
   String get xferLegacyDeleted;
+
+  /// No description provided for @xferLegacyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'These files may also hold entries of other people who used the app on this phone.'**
+  String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get xferLegacyReview;
+
+  /// No description provided for @xferLegacyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The old backup files could not be deleted. Please try again.'**
+  String get xferLegacyDeleteFailed;
+
+  /// No description provided for @xferDeviceBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.'**
+  String get xferDeviceBackupNotice;
 
   /// No description provided for @xferBackupNotice.
   ///

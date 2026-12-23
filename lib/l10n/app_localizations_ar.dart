@@ -14018,7 +14018,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلاتك كنص عادي.';
+    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلات كنص عادي.';
   }
 
   @override
@@ -14142,6 +14142,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+  @override
+  String get xferLegacyShared =>
+      'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
+
+  @override
+  String get xferLegacyReview => 'عرض';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'تعذّر حذف ملفات النسخ الاحتياطي القديمة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا. لا يتضمن هذا الملف سطور يوميات الامتنان بعد.';
 
   @override
   String xferBackupNotice(String feature) {

@@ -22,6 +22,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/conflict_audit_log.dart';
+import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
@@ -2443,8 +2444,7 @@ class HiveService {
         if (keys.isNotEmpty) await _compactSafely(box, progress);
       });
     }
-    // LIFE-245: profil ve seri kutuları hesaba bağlı; yalnız bu hesabın
-    // anahtarları (kapsamsız/başka hesap kalır).
+    // LIFE-245: profil ve seri kutularında yalnız bu hesabın anahtarları.
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
@@ -2470,11 +2470,12 @@ class HiveService {
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
-      final rest = AppMetaProfileMigration.withoutAccount(meta, scope);
-      if (rest == null) return;
+      final own = AppMetaProfileMigration.withoutAccount(meta, scope);
+      final rest = LegacyBackupKeep.forgetIn(own ?? meta);
+      if (identical(rest, meta)) return;
       await writeAppMeta(rest);
       await _compactSafely(_metaBox, progress);
-      deleted++;
+      if (own != null) deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this
     // scope's pending chat notes (plus the unscoped legacy key) and unfinished

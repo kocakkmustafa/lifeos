@@ -14188,7 +14188,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent vos entrées en texte brut.';
+    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent des entrées en texte brut.';
   }
 
   @override
@@ -14300,6 +14300,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+  @override
+  String get xferLegacyShared =>
+      'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
+
+  @override
+  String get xferLegacyReview => 'Voir';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Les anciens fichiers de sauvegarde n’ont pas pu être supprimés. Veuillez réessayer.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert. Les lignes du journal de gratitude ne figurent pas encore dans ce fichier.';
 
   @override
   String xferBackupNotice(String feature) {

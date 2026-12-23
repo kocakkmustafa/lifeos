@@ -14139,7 +14139,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Alte Sicherungsdateien aus früheren Versionen: $count. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Ihre Einträge als Klartext.';
+    return 'Alte Sicherungsdateien aus früheren Versionen: $count. Sie liegen unverschlüsselt auf diesem Telefon und enthalten Einträge als Klartext.';
   }
 
   @override
@@ -14250,6 +14250,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Alte Sicherungsdateien gelöscht.';
+
+  @override
+  String get xferLegacyShared =>
+      'Diese Dateien können auch Einträge anderer Personen enthalten, die die App auf diesem Telefon verwendet haben.';
+
+  @override
+  String get xferLegacyReview => 'Ansehen';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Die alten Sicherungsdateien konnten nicht gelöscht werden. Bitte versuchen Sie es erneut.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Die Sicherung Ihres Telefons (iCloud oder Google) enthält Ihre LifeOS-Daten nicht. Erstellen Sie vor einem Telefonwechsel hier eine Übertragungsdatei. Einträge des Dankbarkeitstagebuchs sind in dieser Datei noch nicht enthalten.';
 
   @override
   String xferBackupNotice(String feature) {

@@ -82,6 +82,76 @@ void main() {
     expect(await MigrationJournal.exists(), isFalse);
   }
 
+  test('L2-026: the first opener and the start share one run; no readable '
+      'copy is left', () async {
+    await source();
+    final runner = MigrationOrchestrator();
+    addTearDown(runner.dispose);
+    final start = runner.run();
+    await Future.wait([
+      start,
+      MigrationOrchestrator.ensureMigrated(),
+      MigrationOrchestrator.ensureMigrated(),
+    ]);
+    expect(await start, isTrue);
+    await expectedFinal();
+    // Nothing left to do: no second run, no journal.
+    await MigrationOrchestrator.ensureMigrated();
+    await expectedFinal();
+    for (final file in root.listSync().whereType<File>()) {
+      expect(
+        String.fromCharCodes(file.readAsBytesSync()),
+        isNot(contains(sentinel)),
+        reason: file.path,
+      );
+    }
+  });
+
+  test('L2-026: whoever opens the app database first migrates it', () async {
+    await source();
+    final db = AppDatabase();
+    final row = await db
+        .customSelect('SELECT theme_mode FROM app_settings WHERE id=77')
+        .getSingle();
+    expect(row.data['theme_mode'], sentinel);
+    await db.close();
+    await expectedFinal();
+    expect(
+      File('${root.path}/lifeos_drift.sqlite.backup').existsSync(),
+      isFalse,
+    );
+  });
+
+  test('L2-026: the first opener finishes an interrupted run', () async {
+    await source();
+    await File(
+      '${root.path}/lifeos_drift.sqlite',
+    ).copy('${root.path}/kept.sqlite');
+    expect(await MigrationOrchestrator().run(), isTrue);
+    // As if the app had died after the swap, before the source was removed.
+    await File(
+      '${root.path}/kept.sqlite',
+    ).rename('${root.path}/lifeos_drift.sqlite');
+    final journal = await MigrationJournal.load();
+    await journal.writeState(MigrationState.swapping);
+    await MigrationOrchestrator.ensureMigrated();
+    await expectedFinal();
+  });
+
+  test('L2-026: a failed run is not remembered, the next one works', () async {
+    await source();
+    final journal = await MigrationJournal.load();
+    await journal.writeState(MigrationState.cleanup);
+    await expectLater(
+      MigrationOrchestrator.ensureMigrated(),
+      throwsA(isA<MigrationFailedException>()),
+    );
+    expect(File('${root.path}/lifeos_drift.sqlite').existsSync(), isTrue);
+    await (await MigrationJournal.load()).delete();
+    await MigrationOrchestrator.ensureMigrated();
+    await expectedFinal();
+  });
+
   test(
     'swapping resume checkpoints committed WAL before renaming and deleting source',
     () async {
