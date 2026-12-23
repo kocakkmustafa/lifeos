@@ -36,6 +36,9 @@ const _ownerAware = {
   // L2-021: yalnız okur; sorgunun kendisi geçerli finans sahibine bağlıdır.
   'lib/features/today/domain/quick_capture_providers.dart':
       't.ownerRef.equals(owner)',
+  // L2-037: pure inventory, opens no store; names the finance boxes only to
+  // hold their values with the owner read from the key and stamp.
+  'lib/domain/migration/legacy_kind_map.dart': 'readQualifiedKeyOwner(',
 };
 
 void main() {
