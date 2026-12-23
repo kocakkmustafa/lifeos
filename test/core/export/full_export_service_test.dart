@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
@@ -131,11 +132,18 @@ void main() {
             (financeRollbackTables.contains(t.table) ||
                 t.table == 'capture_candidates' ||
                 t.table == 'pending_capture_drafts');
-        expect(arr.length, financeTable ? 0 : counts[t.table], reason: t.table);
+        // Rows of a person: this test has no ownership record, so the rows
+        // without an owner are nobody's (`owned_rows_test` covers them).
+        final owned = t.source == 'app_database' && OwnedRows.covers(t.table);
+        expect(
+          arr.length,
+          financeTable || owned ? 0 : counts[t.table],
+          reason: t.table,
+        );
       }
       expect(zip.containsKey('db/vectors.json'), isFalse);
       // Satır içeriği gerçekten yazılmış (yalnız sayı değil).
-      final firstTable = planned.first.table;
+      const firstTable = 'programs';
       expect(zip['db/$firstTable.json'], contains(firstTable));
     },
   );

@@ -6,6 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';
@@ -327,6 +328,10 @@ class FullExportService {
             e.key == 'app_database' &&
             (financeRollbackTables.contains(name) ||
                 await _hasOwnerRef(e.value, name));
+        // Rows of a person: their own condition, not the finance owner.
+        final rowOwner = e.key == 'app_database' && OwnedRows.covers(name)
+            ? OwnedRows.condition(name, accountScope)
+            : null;
         try {
           final brainFiltered =
               e.key == 'brain_database' && _brainTables.contains(name);
@@ -336,6 +341,7 @@ class FullExportService {
             name,
             ownerScoped: scoped,
             ownerRef: ownerRef,
+            rowOwner: rowOwner,
             keep: !brainFiltered || (brainCellIds != null && ids == null)
                 ? null
                 : _brainKeep(name, ids ?? const <String>{}),
@@ -348,7 +354,10 @@ class FullExportService {
             'rows': dump.rows,
             'unserializable_values': dump.unserializable,
             'redacted_keys': dump.redacted,
-            if (scoped) ...ownerNote(dump.excluded),
+            if (rowOwner != null)
+              'owner_excluded_rows': dump.excluded
+            else if (scoped)
+              ...ownerNote(dump.excluded),
             if (brainFiltered && dump.excluded > 0)
               'owner_excluded_rows': dump.excluded,
           });
@@ -437,6 +446,7 @@ class FullExportService {
     String table, {
     bool ownerScoped = false,
     String? ownerRef,
+    String? rowOwner,
     bool Function(Map<String, Object?> row)? keep,
   }) async {
     final codec = ExportValueCodec();
@@ -444,22 +454,24 @@ class FullExportService {
     var rows = 0;
     var excluded = 0;
     var scanned = 0;
-    if (ownerScoped) {
+    if (ownerScoped || rowOwner != null) {
       final total = await db
           .customSelect('SELECT COUNT(*) AS n FROM "$table"')
           .getSingle();
       excluded = total.read<int>('n');
     }
-    final noOwner = ownerScoped && (ownerRef == null || ownerRef.isEmpty);
+    final byRef = ownerScoped && rowOwner == null;
+    final noOwner = byRef && (ownerRef == null || ownerRef.isEmpty);
     while (!noOwner) {
       final page = await db
           .customSelect(
-            ownerScoped
+            byRef
                 ? 'SELECT * FROM "$table" WHERE owner_ref = ? '
                       'ORDER BY rowid LIMIT ? OFFSET ?'
-                : 'SELECT * FROM "$table" ORDER BY rowid LIMIT ? OFFSET ?',
+                : 'SELECT * FROM "$table" WHERE ${rowOwner ?? '1'} '
+                      'ORDER BY rowid LIMIT ? OFFSET ?',
             variables: [
-              if (ownerScoped) Variable.withString(ownerRef!),
+              if (byRef) Variable.withString(ownerRef!),
               Variable.withInt(pageSize),
               Variable.withInt(scanned),
             ],

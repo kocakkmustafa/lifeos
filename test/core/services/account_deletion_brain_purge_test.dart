@@ -8,6 +8,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/account_deletion_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
@@ -81,7 +82,7 @@ void main() {
   late Directory tmp;
   setUpAll(() async {
     tmp = await Directory.systemTemp.createTemp('yeni78_deletion');
-    Hive.init(tmp.path);
+    await HiveService.initForTesting(tmp.path);
   });
   tearDownAll(() async {
     await Hive.close();

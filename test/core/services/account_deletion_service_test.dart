@@ -1856,10 +1856,11 @@ void main() {
       expect(box.containsKey('chat_pending_notes_v1::user-a'), isTrue);
       expect(box.containsKey('chat_pending_notes_v1::user-b'), isTrue);
       expect(box.containsKey('mentor_persona_test'), isTrue);
-      expect(
-        await run.database.select(run.database.healthDailyLogs).get(),
-        isEmpty,
-      );
+      // The rows of the account stay as well.
+      final logs = await run.database
+          .select(run.database.healthDailyLogs)
+          .get();
+      expect(logs.map((l) => l.ownerRef), ['acct:user-a', 'acct:user-a']);
     });
 
     test(
