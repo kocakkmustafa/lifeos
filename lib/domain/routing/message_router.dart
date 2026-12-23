@@ -261,14 +261,13 @@ bool _bareAmount(String text) {
     for (final m in RegExp(r'[\p{L}\p{M}]+', unicode: true).allMatches(text))
       routeFold(m.group(0)!),
   ];
-  return words.isEmpty ||
-      (words.length == 1 && _unitWord.hasMatch(words.single));
+  return words.length <= 2 && words.every(_unitWord.hasMatch);
 }
 
 final _unitWord = RegExp(
   r'^(?:lira|tl|try|kurus|bin|dollars?|usd|bucks|euros?|eur|pounds?|gbp|'
-  r'yen|won|rupees?|rs|reais|real|zl|zlotych|zloty|ribu|rb|rp|juta|riyal|'
-  r'ريال|درهم|جنيه|دولار|रुपये|रुपए|元|块|円|원|만원|ml|lt|litre|liter|saat|'
+  r'yen|won|rupees?|rs|reais|real|zl|zlotych|zloty|ribu|rb|rp|rupiah|juta|riyal|'
+  r'ريال|درهم|جنيه|دولار|रुपये|रुपए|元|块|块钱|钱|円|원|천원|만원|ml|lt|litre|liter|saat|'
   r'hours?|dk|min|minutes?)$',
   unicode: true,
 );
@@ -409,6 +408,20 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
       continue;
     }
     out[i] = RoutedPart(p.text, before, p.language);
+  }
+  // "Usta 700 lira istedi, ödedim": the asked price is the amount of the
+  // payment that follows it.
+  for (var i = 0; i + 1 < out.length; i++) {
+    final ask = kRoutePriceAsked[out[i].language];
+    if (out[i].route != MessageRoute.plan ||
+        out[i + 1].route != MessageRoute.record ||
+        ask == null ||
+        _digit.hasMatch(out[i + 1].text) ||
+        !sameSentence(i + 1) ||
+        !RegExp(ask, unicode: true).hasMatch(routeFold(out[i].text))) {
+      continue;
+    }
+    out[i] = RoutedPart(out[i].text, MessageRoute.record, out[i].language);
   }
   return RoutedMessage(t, out, msgLang);
 }

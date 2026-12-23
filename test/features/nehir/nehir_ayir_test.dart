@@ -70,4 +70,13 @@ void main() {
     expect(k.map((c) => c.amount), [50]);
     expect(k.single.date, isNot(DateTime(2026, 12, 22)));
   });
+
+  test('a day word or a short word of a question never drops the record', () {
+    final a = _ayir(
+      'Bugün markete 300 lira verdim. Bugün, toplam ne kadar harcadım?',
+    );
+    expect(_kayitlar(a).map((c) => c.amount), [300], reason: '${a.adaylar}');
+    final b = _ayir('Bought cookies 5 dollars, ok?', dil: 'en');
+    expect(_kayitlar(b).map((c) => c.amount), [5], reason: '${b.adaylar}');
+  });
 }

@@ -95,6 +95,12 @@ bool _kayitParcasinda(String raw, RoutedMessage yol) {
   for (final p in yol.parts) {
     final t = _sade(p.text);
     if (t.isEmpty || !(r.contains(t) || t.contains(r))) continue;
+    // A day word of a question ("Bugün, ne kadar?") or a two-letter "ok?"
+    // inside the record's text is no sign of that part.
+    if (p.route != MessageRoute.record &&
+        (t.length < 4 || captureDayOf(p.text, now: DateTime(2000)).dateOnly)) {
+      continue;
+    }
     if (p.route != MessageRoute.record) return false;
     kayit = true;
   }

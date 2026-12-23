@@ -432,4 +432,29 @@ void main() {
       expectRoutes('Markete gittim, 300 lira tuttu.', [r]);
     });
   });
+
+  group('third review: records the rule words still cost', () {
+    test('an asked price that was paid is the record', () {
+      expectRoutes('Usta 700 lira istedi, ödedim', [r]);
+      expectRoutes('mechanic wanted \$700, I paid it', [r], app: 'en');
+      expectRoutes('tamirci 700 lira istedi', [p]);
+    });
+    test('sandwich, nearly, clubs and sugar-free are records', () {
+      expectRoutes('اكلت سندويتش ب 20 ريال', [r], app: 'ar');
+      expectRoutes('花了将近500块', [r], app: 'zh');
+      expectRoutes('去会所花了800元', [r], app: 'zh');
+      expectRoutes('糖質ゼロのビール買った 300円', [r], app: 'ja');
+      expectRoutes('kaçak çay aldım 200 TL', [r]);
+    });
+    test('a service someone else did is a record', () {
+      expectRoutes('me cambiaron el aceite 50€', [r], app: 'es');
+      expectRoutes('cambio de aceite 50€', [r], app: 'es');
+      expectRoutes("j'ai fait changer les pneus 400€", [r], app: 'fr');
+      expectRoutes('ho fatto cambiare le gomme 400 euro', [r], app: 'it');
+    });
+    test('two unit words are still a bare amount', () {
+      expectRoutes('Yarın markete gideceğim, 5 bin lira', [p]);
+      expectRoutes('besok mau belanja, 50 ribu rupiah', [p], app: 'id');
+    });
+  });
 }

@@ -60,7 +60,7 @@ const kRouteMood = <String, String>{
 const kRouteRules = <String, RouteRules>{
   'tr': RouteRules(
     questionAny:
-        r'ne kadar|kac\p{L}*|nasil|nerede|ne zaman|hangi\p{L}*|kim|neden|'
+        r'ne kadar|kac(?!ak)\p{L}*|nasil|nerede|ne zaman|hangi\p{L}*|kim|neden|'
         r'nicin|niye|acaba',
     change:
         // "değiştirdim/değiştirttim" (had the tyres changed) is a record.
@@ -76,7 +76,7 @@ const kRouteRules = <String, RouteRules>{
         // drink) plans.
         r'(?!bacag|(?:icece|yiyece|giyece|yakaca|gelece)g(?:e|i|in|ini|ine|inde|'
         r'inden|ler\p{L}*)(?!\p{L}))\p{L}+(?:acag|eceg)\p{L}*|'
-        r'(?!(?:icecek|yiyecek|giyecek|yakacak|bacak|gelecek|ecek)(?:ler|lar)?(?!\p{L}))'
+        r'(?!(?:icecek|yiyecek|giyecek|yakacak|bacak|gelecek|ecek|kacak|sacak)(?:ler|lar)?(?!\p{L}))'
         r'\p{L}+(?:acak|ecek)(?:sin|ler|lar|tim|tik|im|iz)?|'
         // "-malı/-meli" asks a duty only with a person ending or at the end
         // of the part: "kıymalı pide", "elmalı turta" are dishes.
@@ -89,7 +89,8 @@ const kRouteRules = <String, RouteRules>{
         r'istiyorum|isterim|isterdim|planliyorum|dusunuyorum|lazim|'
         r'gerek\p{L}*|hedef\p{L}*|butce\p{L}*|niyet\p{L}*|hatirlat\p{L}*|'
         r'yarin|haftaya|gelecek (?:hafta|ay|yil)|onumuzdeki|eger|belki|'
-        // A price someone asks is no purchase: "900 bin TL isteniyor".
+        // A price someone asks is no purchase: "900 bin TL isteniyor" (see
+        // kRoutePriceAsked: a paid part after it makes it the record).
         r'isteniyor|istiyor|istiyorlar|istedi|istediler',
     negation:
         r'\p{L}+(?:ma|me)(?:d[iu]m|d[iu]k|d[iu]|m[iu]s\p{L}*)|'
@@ -162,7 +163,8 @@ const kRouteRules = <String, RouteRules>{
     questionAny: r'cuant[oa]s?',
     change:
         // "cambié el aceite 50€" is a record; "cambié el almuerzo a 30" not.
-        r'cambie(?=.*\sa\s+\S*\d)|cambi(?!e(?!\p{L}))\p{L}*|corrig\p{L}*|'
+        r'cambie(?=.*\sa\s+\S*\d)|(?<!(?:me|nos|le|les) )'
+        r'cambi(?!e(?!\p{L})|o de (?:aceite|llantas|neumaticos|filtro|bateria))\p{L}*|corrig\p{L}*|'
         r'correg\p{L}*|borr\p{L}*|elimin\p{L}*|'
         r'quit[ae]\p{L}*|actualiz\p{L}*|edit\p{L}*|deshac\p{L}*|'
         r'en realidad|en vez de|en lugar de|me equivoque|equivocad\p{L}*|'
@@ -185,7 +187,7 @@ const kRouteRules = <String, RouteRules>{
         r'combien|est-ce que|est ce que|\p{L}+-(?:je|tu|il|elle|on|nous|vous)',
     change:
         // "j'ai changé les pneus 400€" is a record.
-        r'(?<!(?:ai|a|avons) )chang\p{L}*|'
+        r'(?<!(?:ai|a|avons|fait) )chang\p{L}*|'
         r'(?:ai|a|avons) change\p{L}*(?=.*\s(?:en|a|par)\s+\S*\d)|'
         r'modifi\p{L}*|corrig\p{L}*|supprim\p{L}*|effac\p{L}*|'
         r'retir\p{L}*|annul\p{L}*|en fait|au lieu de|plutot|'
@@ -203,7 +205,7 @@ const kRouteRules = <String, RouteRules>{
     questionAny: r'quant[oaie]',
     change:
         // "ho cambiato le gomme 400 euro" is a record.
-        r'(?<!(?:ho|abbiamo) )cambi\p{L}*|'
+        r'(?<!(?:ho|abbiamo|fatto) )cambi\p{L}*|'
         r'(?:ho|abbiamo) cambiat\p{L}*(?=.*\s(?:a|in|con)\s+\S*\d)|'
         r'modific\p{L}*|corregg\p{L}*|corrig\p{L}*|cancell\p{L}*|'
         r'elimin\p{L}*|togli\p{L}*|aggiorn\p{L}*|annull\p{L}*|in realta|'
@@ -279,7 +281,7 @@ const kRouteRules = <String, RouteRules>{
     planRaw:
         r'(?<![\p{L}\p{M}])(?![وف]?سن(?:ه|ة|وي\p{L}*|وات|ين|تين)(?![\p{L}\p{M}]))'
         // Loanwords: sandwich, snack, centre, cent.
-        r'(?![وف]?سن(?:دويش|دوتش|دوش|اك|تر|ت(?![\p{L}\p{M}])|تيم))'
+        r'(?![وف]?سن(?:دويش|دويتش|دوتش|دوش|اك|تر|ت(?![\p{L}\p{M}])|تيم))'
         r'[وف]?س[أن]\p{L}+',
     negation: r'لم|لا|ما(?= \p{L})|ليس|لست|ابدا|مافي',
   ),
@@ -319,7 +321,7 @@ const kRouteRulesCjk = <String, RouteRules>{
         r'つもり|予定|[いきしちにびみりぎじ]たい|明日|あした|明後日|来週|来月|来年|'
         r'もし|なら|予算|目標|しよう|ましょう|リマインド',
     negation:
-        r'なかった|ません|ていない|てない|しない|ない[。！]?$|なし|(?<!(?:コーラ|コーク|ペプシ)[・ ]?)ゼロ(?!カロリー)|抜いた|'
+        r'なかった|ません|ていない|てない|しない|ない[。！]?$|なし|(?<!(?:コーラ|コーク|ペプシ)[・ ]?|糖質|糖類|カロリー|アルコール|脂肪)ゼロ(?!カロリー)|抜いた|'
         r'忘れた',
   ),
   'ko': RouteRules(
@@ -343,11 +345,20 @@ const kRouteRulesCjk = <String, RouteRules>{
         r'其實|错了|錯了|弄错|弄錯|记错|記錯|不是\d[\d.,]*.*是',
     plan:
         // 会员, 聚会, 约会 are nouns: "交了会员费200元" is paid.
-        r'要|(?<!麻)将|(?<!麻)將|'
-        r'(?<![开開聚约約宴舞唱乐樂年晚酒茶])会(?![议議员員费費])|'
-        r'(?<![开開聚约約宴舞唱乐樂年晚酒茶])會(?![议議员員费費])|打算|计划|'
+        r'要|(?<!麻)将(?!近)|(?<!麻)將(?!近)|'
+        r'(?<![开開聚约約宴舞唱乐樂年晚酒茶社机機展协協])会(?![议議员員费費所])|'
+        r'(?<![开開聚约約宴舞唱乐樂年晚酒茶社机機展协協])會(?![议議员員费費所])|打算|计划|'
         r'計劃|想|准备|準備|明天|后天|後天|下周|下週|下星期|下个月|下個月|如果|'
         r'要是|预算|預算|目标|目標|提醒',
     negation: r'没|沒|未|别|別|无|無|不(?![错錯少过過到同久])',
   ),
+};
+
+/// A price someone else asks or quotes ("usta 700 lira istedi", "mechanic
+/// wanted \$700"): a plan alone, but the amount of the record when the next
+/// part of the sentence says it was paid ("..., ödedim").
+const kRoutePriceAsked = <String, String>{
+  'tr': r'(?<!\p{L})(?:isteniyor|istiyor|istiyorlar|istedi|istediler)(?!\p{L})',
+  'en':
+      r'(?<!\p{L})(?:wanted|quoted(?: me)?|asked(?: me)? for|asking(?: me)? for)\s*[$€£]?\d',
 };
