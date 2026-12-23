@@ -1,5 +1,5 @@
 -- L2-129: the server numbers versions and changes of encrypted_sync_records
--- (migration 20261223120000). Requests that really run side by side are in
+-- (migration 20261223140000). Requests that really run side by side are in
 -- tool/tests/test_encrypted_sync_order.py. Synthetic rows only, ends in ROLLBACK.
 \set ON_ERROR_STOP on
 BEGIN;

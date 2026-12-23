@@ -1,4 +1,4 @@
--- Way back of 20261223120000_encrypted_sync_revision_and_order.sql: the table is
+-- Way back of 20261223140000_encrypted_sync_revision_and_order.sql: the table is
 -- as before. No record is touched, only the two numbers of the server go. An app
 -- that reads by them stops with an error and changes nothing, so switch the
 -- encrypted sync off first.

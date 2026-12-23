@@ -1,5 +1,5 @@
 /// The two numbers the server gives an `encrypted_sync_records` row (migration
-/// 20261223120000), for tests that play the server.
+/// 20261223140000), for tests that play the server.
 class SyncServerNumbers {
   int _change = 0;
 

@@ -1173,8 +1173,7 @@ void main() {
         : null;
 
     List<String> places() => [
-      for (final request in rest.requests)
-        if (place(request) case final at?) at,
+      for (final request in rest.requests) ?place(request),
     ];
 
     Object? saved() => HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey];
@@ -1251,14 +1250,20 @@ void main() {
         moved = true;
         // Read already, and still ahead of the reader.
         await serve([411], note: 'changed', agoDays: 80);
-        rest.put(
-          kEncryptedSyncTable,
-          await encryptedRow('tombstone', {
+        final deletedAt = now.millisecondsSinceEpoch;
+        rest.put(kEncryptedSyncTable, {
+          ...await encryptedRow('tombstone', {
             'id': _id(413),
-            'recordType': 'entry',
-            'deletedAt': now.toIso8601String(),
-          }, author: 'author-device'),
-        );
+            'entityType': 'entry',
+            'deletedAtEpochMs': deletedAt,
+            'updatedAtEpochMs': deletedAt,
+            'deviceId': 'author-device',
+          }),
+          'deleted_at': DateTime.fromMillisecondsSinceEpoch(
+            deletedAt,
+            isUtc: true,
+          ).toIso8601String(),
+        });
       };
       await SyncService.syncNow();
       expect(moved, isTrue);
@@ -1311,7 +1316,6 @@ void main() {
         rest.put(kEncryptedSyncTable, _copy(row));
         other = _copy(rest.tables[kEncryptedSyncTable]![_id(431)]!);
       };
-      rest.failMethod = null;
       final before = rest.writes.length;
       await SyncService.syncNow();
       expect(other, isNotNull);
