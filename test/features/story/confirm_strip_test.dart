@@ -150,33 +150,36 @@ void main() {
     expect(strip.item(id)!.note, StripNote.duplicate);
   });
 
-  test('the same input sent again is not added again, also after a save',
-      () async {
-    await strip.add(water(), ownerRef: 'acct:a');
-    final id = strip.items.single.itemId;
-    await strip.choose(id, ownerRefNow: 'acct:a');
-    await strip.add(water(), ownerRef: 'acct:a');
-    expect(strip.items, hasLength(1));
-    expect(strip.item(id)!.state, StripItemState.saved);
-    expect(gate.applies, 1);
-  });
+  test(
+    'the same input sent again is not added again, also after a save',
+    () async {
+      await strip.add(water(), ownerRef: 'acct:a');
+      final id = strip.items.single.itemId;
+      await strip.choose(id, ownerRefNow: 'acct:a');
+      await strip.add(water(), ownerRef: 'acct:a');
+      expect(strip.items, hasLength(1));
+      expect(strip.item(id)!.state, StripItemState.saved);
+      expect(gate.applies, 1);
+    },
+  );
 
-  test('the same thing from a second input is merged into one open item',
-      () async {
-    List<StripItem> coffee(String id) => proposeStory(
-      story('dün kahveye 250 lira verdim', id: id),
-      kinds.all,
-      now: now,
-    );
-    await strip.add(coffee('in1'), ownerRef: 'acct:a');
-    await strip.add(coffee('in2'), ownerRef: 'acct:a');
-    final open = strip.itemsOf('acct:a');
-    expect(open, hasLength(1));
-    expect(open.single.alternatives, hasLength(2));
-  });
+  test(
+    'the same thing from a second input is merged into one open item',
+    () async {
+      List<StripItem> coffee(String id) => proposeStory(
+        story('dün kahveye 250 lira verdim', id: id),
+        kinds.all,
+        now: now,
+      );
+      await strip.add(coffee('in1'), ownerRef: 'acct:a');
+      await strip.add(coffee('in2'), ownerRef: 'acct:a');
+      final open = strip.itemsOf('acct:a');
+      expect(open, hasLength(1));
+      expect(open.single.alternatives, hasLength(2));
+    },
+  );
 
-  test('items of another owner are neither added, shown nor written',
-      () async {
+  test('items of another owner are neither added, shown nor written', () async {
     await strip.add(water(owner: 'acct:b'), ownerRef: 'acct:a');
     expect(strip.items, isEmpty);
     await strip.add(water(), ownerRef: 'acct:a');
@@ -188,74 +191,76 @@ void main() {
     expect(gate.applies, 0);
   });
 
-  test('undo only for a saved item with a journal row; reopen gives a new key',
-      () async {
-    await strip.add(water(), ownerRef: 'acct:a');
-    final id = strip.items.single.itemId;
-    expect(canUndo(strip.item(id)!), isFalse);
-    await strip.undo(id, ownerRefNow: 'acct:a');
-    expect(gate.undone, isEmpty);
-    await strip.choose(id, ownerRefNow: 'acct:a');
-    final saved = strip.item(id)!;
-    expect(canUndo(saved), isTrue);
-    await strip.undo(id, ownerRefNow: 'acct:b');
-    expect(strip.item(id)!.note, StripNote.foreignOwner);
-    expect(strip.item(id)!.state, StripItemState.saved);
-    await strip.undo(id, ownerRefNow: 'acct:a');
-    expect(strip.item(id)!.state, StripItemState.undone);
-    expect(gate.undone, {saved.journalId});
-    expect(canUndo(strip.item(id)!), isFalse);
-    strip.reopen(id);
-    final again = strip.item(id)!;
-    expect(again.state, StripItemState.open);
-    expect(again.attempt, 2);
-    await strip.choose(id, ownerRefNow: 'acct:a');
-    expect(gate.applies, 2);
-    expect(gate.rows.keys.toSet(), hasLength(2));
-  });
+  test(
+    'undo only for a saved item with a journal row; reopen gives a new key',
+    () async {
+      await strip.add(water(), ownerRef: 'acct:a');
+      final id = strip.items.single.itemId;
+      expect(canUndo(strip.item(id)!), isFalse);
+      await strip.undo(id, ownerRefNow: 'acct:a');
+      expect(gate.undone, isEmpty);
+      await strip.choose(id, ownerRefNow: 'acct:a');
+      final saved = strip.item(id)!;
+      expect(canUndo(saved), isTrue);
+      await strip.undo(id, ownerRefNow: 'acct:b');
+      expect(strip.item(id)!.note, StripNote.foreignOwner);
+      expect(strip.item(id)!.state, StripItemState.saved);
+      await strip.undo(id, ownerRefNow: 'acct:a');
+      expect(strip.item(id)!.state, StripItemState.undone);
+      expect(gate.undone, {saved.journalId});
+      expect(canUndo(strip.item(id)!), isFalse);
+      strip.reopen(id);
+      final again = strip.item(id)!;
+      expect(again.state, StripItemState.open);
+      expect(again.attempt, 2);
+      await strip.choose(id, ownerRefNow: 'acct:a');
+      expect(gate.applies, 2);
+      expect(gate.rows.keys.toSet(), hasLength(2));
+    },
+  );
 
-  test('drop writes nothing; a dropped item is neither fixed nor chosen',
-      () async {
-    await strip.add(water(), ownerRef: 'acct:a');
-    final id = strip.items.single.itemId;
-    strip.drop(id);
-    expect(strip.item(id)!.state, StripItemState.dropped);
-    strip.fix(id, 'value', const Quantity(3, 'l'));
-    await strip.choose(id, ownerRefNow: 'acct:a');
-    expect(gate.applies, 0);
-    expect(strip.item(id)!.state, StripItemState.dropped);
-  });
+  test(
+    'drop writes nothing; a dropped item is neither fixed nor chosen',
+    () async {
+      await strip.add(water(), ownerRef: 'acct:a');
+      final id = strip.items.single.itemId;
+      strip.drop(id);
+      expect(strip.item(id)!.state, StripItemState.dropped);
+      strip.fix(id, 'value', const Quantity(3, 'l'));
+      await strip.choose(id, ownerRefNow: 'acct:a');
+      expect(gate.applies, 0);
+      expect(strip.item(id)!.state, StripItemState.dropped);
+    },
+  );
 
-  test('restore after a restart finds saved and undone items by their keys',
-      () async {
-    await strip.add(water(), ownerRef: 'acct:a');
-    final id = strip.items.single.itemId;
-    await strip.choose(id, ownerRefNow: 'acct:a');
-    // A new strip after the app was closed: the same input comes again.
-    final fresh = ConfirmStrip(
-      commit: StoryCommit(kinds: kinds, gate: () => gate),
-      kinds: kinds,
-      clock: () => now,
-    );
-    await fresh.add(water(), ownerRef: 'acct:a');
-    await fresh.restore(
-      isApplied: (j) async => gate.rows.containsKey(j),
-      isUndone: (j) async => gate.undone.contains(j),
-    );
-    expect(fresh.item(id)!.state, StripItemState.saved);
-    expect(canUndo(fresh.item(id)!), isTrue);
-    await fresh.choose(id, ownerRefNow: 'acct:a');
-    expect(gate.applies, 1);
-  });
+  test(
+    'restore after a restart finds saved and undone items by their keys',
+    () async {
+      await strip.add(water(), ownerRef: 'acct:a');
+      final id = strip.items.single.itemId;
+      await strip.choose(id, ownerRefNow: 'acct:a');
+      // A new strip after the app was closed: the same input comes again.
+      final fresh = ConfirmStrip(
+        commit: StoryCommit(kinds: kinds, gate: () => gate),
+        kinds: kinds,
+        clock: () => now,
+      );
+      await fresh.add(water(), ownerRef: 'acct:a');
+      await fresh.restore(
+        isApplied: (j) async => gate.rows.containsKey(j),
+        isUndone: (j) async => gate.undone.contains(j),
+      );
+      expect(fresh.item(id)!.state, StripItemState.saved);
+      expect(canUndo(fresh.item(id)!), isTrue);
+      await fresh.choose(id, ownerRefNow: 'acct:a');
+      expect(gate.applies, 1);
+    },
+  );
 
   test('clearSettled keeps open items only', () async {
     await strip.add(water(), ownerRef: 'acct:a');
     await strip.add(
-      proposeStory(
-        story('3 litre su içtim', id: 'in3'),
-        kinds.all,
-        now: now,
-      ),
+      proposeStory(story('3 litre su içtim', id: 'in3'), kinds.all, now: now),
       ownerRef: 'acct:a',
     );
     expect(strip.items, hasLength(2));

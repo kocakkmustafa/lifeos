@@ -94,6 +94,10 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
     show todayDateProvider;
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -128,6 +132,19 @@ class ChatPage extends ConsumerStatefulWidget {
 
 class _ChatPageState extends ConsumerState<ChatPage> {
   final _ctrl = TextEditingController();
+
+  /// L2-054: the one confirm strip of this surface; made only while the
+  /// story slice is on.
+  late final ConfirmStrip? _strip = kStorySlice ? _newStrip() : null;
+
+  static ConfirmStrip _newStrip() {
+    final kinds = StoryKinds.live();
+    return ConfirmStrip(
+      commit: StoryCommit(kinds: kinds),
+      kinds: kinds,
+    );
+  }
+
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
   VoiceRecordingService? _voice;
@@ -261,6 +278,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (v != null) unawaited(v.dispose());
     _deletePhotos();
     _ctrl.dispose();
+    _strip?.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -1532,6 +1550,29 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                               : _msgView(ctx, _msgs[i], s),
                         ),
                 ),
+                if (_strip case final strip?)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(context).height * .45,
+                    ),
+                    child: SingleChildScrollView(
+                      child: ConfirmStripHost(
+                        strip: strip,
+                        ownerRefNow: currentCaptureOwnerRef,
+                        inputOf: (t, o) => typedStoryInput(
+                          t,
+                          o,
+                          appLanguage: Localizations.localeOf(
+                            context,
+                          ).languageCode,
+                          profileCurrency: ref
+                              .read(currencyCodeProvider)
+                              .asData
+                              ?.value,
+                        ),
+                      ),
+                    ),
+                  ),
                 _composer(context, s, aiOff),
               ],
             ),
