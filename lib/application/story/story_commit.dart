@@ -5,6 +5,7 @@ library;
 
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_merge.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart'
     show DuplicateVerdict;
 import 'package:lifeos/domain/story/story_duplicates.dart';
@@ -154,9 +155,13 @@ class StoryCommit {
       case StoryWriteStatus.rejected:
         return item.copyWith(note: StripNote.rejected);
       case StoryWriteStatus.failed:
-        // The key may be spent (rolled back after a cut): the next choose
-        // takes a new one, so a retry writes exactly once.
-        return item.copyWith(note: StripNote.failed, attempt: item.attempt + 1);
+        // A gate that keeps a row under a failed key: the next choose takes
+        // a new one, so a retry writes exactly once. A gate that left nothing
+        // keeps the key, so a restart never has to look past gaps for it.
+        return item.copyWith(
+          note: StripNote.failed,
+          attempt: r.keySpent ? item.attempt + 1 : item.attempt,
+        );
     }
   }
 
@@ -327,6 +332,15 @@ class StoryCommit {
       return item;
     }
     return _recheck(item.copyWith(shown: shown), now);
+  }
+
+  /// Takes alternative [index] of a merged item out as an item of its own,
+  /// both checked again (see [splitAlternative]); null when it cannot be
+  /// split.
+  (StripItem, StripItem)? split(StripItem item, int index, DateTime now) {
+    final parts = splitAlternative(item, index);
+    if (parts == null) return null;
+    return (_recheck(parts.$1, now), _recheck(parts.$2, now));
   }
 
   StripItem _recheck(StripItem item, DateTime now) {

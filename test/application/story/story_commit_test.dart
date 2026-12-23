@@ -444,6 +444,174 @@ void main() {
       expect(other[1].duplicate, DuplicateVerdict.none);
     },
   );
+
+  test('merge: two equal amounts in ONE story stay two items, both '
+      'written', () async {
+    final p = _GatePort();
+    final k = StoryKinds.forTest([ExpenseKind(port: p), measure]);
+    final c = StoryCommit(
+      kinds: k,
+      activeOwner: () => active,
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    );
+    final items = proposeStory(
+      story('dün kahveye 50 TL harcadım, dün simite 50 TL harcadım'),
+      k.all,
+      now: now,
+    );
+    expect(items, hasLength(2));
+    final merged = await mergeIncoming(
+      const [],
+      items,
+      kinds: k,
+      ownerRef: 'acct:a',
+      now: now,
+    );
+    expect(merged, hasLength(2));
+    for (final it in merged) {
+      expect(it.canChoose, isTrue);
+      expect(
+        (await c.choose(it, ownerRefNow: 'acct:a', now: now)).state,
+        StripItemState.saved,
+      );
+    }
+    expect(p.written, 2);
+  });
+
+  test('split: a merged item of two inputs is taken apart; both are '
+      'written, each once, under their own keys', () async {
+    final p = _GatePort();
+    final k = StoryKinds.forTest([ExpenseKind(port: p), measure]);
+    final c = StoryCommit(
+      kinds: k,
+      activeOwner: () => active,
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    );
+    final first = proposeStory(
+      story('dün kahveye 50 TL harcadım'),
+      k.all,
+      now: now,
+    );
+    final second = proposeStory(
+      story('dün öğle yemeğine 50 TL harcadım', id: 'in2'),
+      k.all,
+      now: now,
+    );
+    final merged = await mergeIncoming(
+      first,
+      second,
+      kinds: k,
+      ownerRef: 'acct:a',
+      now: now,
+    );
+    expect(merged, hasLength(1));
+    final shownSecond = c.switchAlternative(merged.single, 1, now);
+    expect(c.split(merged.single, 2, now), isNull);
+    expect(
+      c.split(
+        merged.single.copyWith(
+          alternatives: [merged.single.alternatives.first],
+        ),
+        0,
+        now,
+      ),
+      isNull,
+    );
+    final (rest, taken) = c.split(shownSecond, 1, now)!;
+    expect(rest.alternatives.single.input.inputId, 'in1');
+    expect(rest.shown, 0);
+    expect(taken.alternatives.single.input.inputId, 'in2');
+    expect(taken.itemId, isNot(rest.itemId));
+    final a = await c.choose(rest, ownerRefNow: 'acct:a', now: now);
+    final b = await c.choose(taken, ownerRefNow: 'acct:a', now: now);
+    expect(a.state, StripItemState.saved);
+    expect(b.state, StripItemState.saved);
+    expect(a.journalId, isNot(b.journalId));
+    expect(p.written, 2);
+    // Chosen again: no third record.
+    await c.choose(b, ownerRefNow: 'acct:a', now: now);
+    expect(p.written, 2);
+  });
+
+  test('a failed expense write (rolled back whole, no row) keeps its key: '
+      'after four failures and a restart the saved record is found, a new '
+      'choose writes nothing more', () async {
+    final p = _GatePort(failFirst: 4);
+    final k = StoryKinds.forTest([ExpenseKind(port: p), measure]);
+    final c = StoryCommit(
+      kinds: k,
+      activeOwner: () => active,
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    );
+    final item = proposeStory(
+      story('dün kahveye 50 TL harcadım'),
+      k.all,
+      now: now,
+    ).single;
+    var it = item;
+    for (var i = 0; i < 4; i++) {
+      it = await c.choose(it, ownerRefNow: 'acct:a', now: now);
+      expect(it.note, StripNote.failed);
+      expect(it.attempt, 1);
+    }
+    it = await c.choose(it, ownerRefNow: 'acct:a', now: now);
+    expect(it.state, StripItemState.saved);
+    expect(p.written, 1);
+    // The draft kept the item from before the failures.
+    final back = await c.restore(
+      [item],
+      isApplied: (j) async => gate.rows.containsKey(j),
+      isUndone: (j) async => gate.undone.contains(j),
+    );
+    expect(back.single.state, StripItemState.saved);
+    await c.choose(back.single, ownerRefNow: 'acct:a', now: now);
+    await c.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(p.written, 1);
+  });
+}
+
+/// Movements over the shared fake gate; the first [failFirst] writes fail as
+/// the main database gate fails: rolled back whole, no row kept.
+class _GatePort implements ExpenseMovementPort {
+  _GatePort({this.failFirst = 0});
+  int failFirst;
+  var written = 0;
+  @override
+  Future<List<ExistingRecord>> movementsOn(String o, String d) async =>
+      const [];
+  @override
+  Future<void> settle(String o, String d) async {}
+  @override
+  Future<Map<String, num>> spend(String o, String d, TotalPeriod p) async =>
+      const {};
+  @override
+  Future<WriteResult> writeMovement(
+    KindWriteContext c, {
+    required Money amount,
+    required String day,
+    required bool income,
+    required String note,
+  }) async {
+    if (failFirst > 0) {
+      failFirst--;
+      return WriteResult(status: WriteStatus.failed, journalId: 'j-${c.key}');
+    }
+    return c.gate.run(
+      TxWrite(
+        kind: 'finance_movement',
+        op: c.op,
+        recordId: c.recordId,
+        ownerRef: c.ownerRef,
+        source: c.source,
+        occurredAt: c.occurredAt.millisecondsSinceEpoch,
+        idempotencyKey: c.key,
+      ),
+      () async => written++,
+    );
+  }
 }
 
 class _TwinPort implements ExpenseMovementPort {
