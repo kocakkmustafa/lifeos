@@ -44,8 +44,10 @@ const _cat =
 const _groupWords =
     'purchases|payments|transactions|expenses|charges|rides|orders|bills';
 
-/// The shop: one or two words, the second never a group word.
-const _shop = '(?<p>$_w(?:\\s(?!(?:$_groupWords)(?!\\p{L}))$_w)?)';
+/// The shop: one or two whole words (never begun inside a word or after an
+/// apostrophe), the second never a group word.
+const _shop =
+    "(?<![\\p{L}\\d'’&.\\-])(?<p>$_w(?:\\s(?!(?:$_groupWords)(?!\\p{L}))$_w)?)";
 
 RegExp _re(String s) => RegExp(s, caseSensitive: false, unicode: true);
 
@@ -143,7 +145,7 @@ final _rules = <String, List<RegExp>>{
 
 /// "never", "don't", a Turkish verb in the negative: no rule.
 final _negation = _re(
-  r"(?<!\p{L})(?:don['’]t|dont|do not|never|asla|hiçbir zaman|nunca|no|nie|niemals|kein)(?!\p{L})|"
+  r"(?<!\p{L})(?:\p{L}+n['’]t|dont|do not|not|never|asla|hiçbir zaman|nunca|no|nie|niemals|kein)(?!\p{L})|"
   // Every negative form of a rule verb: "koyma", "koymayın", "koymuyorum",
   // "koymamalısın", "koyamazsın".
   '(?<!\\p{L})$_trStem(?:m[ae]|m[ıiuü]yor|y?[ae]m[ae]z?)\\p{L}*',
@@ -185,6 +187,8 @@ const _general = {
 const _leading = {
   'my', 'the', 'all', 'tüm', 'bütün', 'los', 'las', 'die', 'der', 'lütfen', //
   'please', 'ok', 'okay', 'bitte', 'pls',
+  // The tail of a trigger before the shop: "from now on Uber rides ...".
+  'on', 'forward', 'now', 'future', 'time',
 };
 
 String? _group(RegExpMatch m, String name) =>
@@ -476,7 +480,10 @@ class FinanceRuleKind implements StoryKind {
   @override
   Set<MessageRoute> get routes => const {MessageRoute.record};
   @override
-  Set<String> get replaces => const {'expense', 'measure'};
+  /// Replaces nothing: an expense read from the same part ("spent 40 at
+  /// Tesco and always put Tesco under groceries") is never dropped; when the
+  /// words overlap, both stand as alternatives of one item.
+  Set<String> get replaces => const {};
   @override
   final KindWriter writer;
   @override

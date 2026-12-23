@@ -2,6 +2,7 @@
 // without a preview (requests/L2-062.md section 6). Synthetic values only.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/kinds_070.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -9,6 +10,7 @@ import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/domain/finance/finance_rule.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -40,8 +42,12 @@ const _sentences = <String, (String, String)>{
   'Migros’u hep market kategorisine koy': ('Migros', 'market'),
   "Uber'i hep ulaşım olarak kaydedin": ('Uber', 'ulaşım'),
   "Shell'i bundan sonra yakıt olarak yazsın": ('Shell', 'yakıt'),
+  "Migros'u bundan sonra market kategorisine koyalım": ('Migros', 'market'),
+  "Uber'i hep ulaşım olarak işaretlesene": ('Uber', 'ulaşım'),
   // English
   'always put Starbucks under coffee': ('Starbucks', 'coffee'),
+  'from now on Uber rides go under transport': ('Uber', 'transport'),
+  'going forward Spotify goes under music': ('Spotify', 'music'),
   'from now on categorize Uber as transport': ('Uber', 'transport'),
   'always file Netflix under subscriptions': ('Netflix', 'subscriptions'),
   'Amazon purchases always go under shopping': ('Amazon', 'shopping'),
@@ -155,6 +161,9 @@ void main() {
       "Migros'u hep market kategorisine koyamazsın",
       'Migros’u hep market kategorisine koyma',
       'don’t always put Uber under transport',
+      "Uber shouldn't always go under transport",
+      'Uber won’t always go under transport',
+      'Uber should not always go under transport',
       'put all my Uber rides under transport',
     ]) {
       test('a negation is no rule: $text', () {
@@ -583,10 +592,24 @@ void main() {
       expect(kinds070(), isEmpty);
     });
 
-    test('the rule replaces a measure or expense read from the same words', () {
-      expect(kind.replaces, containsAll(['measure', 'expense']));
+    test('the rule covers only its own words and replaces nothing', () {
+      expect(kind.replaces, isEmpty);
       const t = 'always put Starbucks under coffee';
       expect(one(t).span.of(t), 'put Starbucks under coffee');
+    });
+
+    test('an expense told in the same part is never dropped by the rule', () {
+      const t =
+          'spent 40 dollars at Tesco and always put Tesco under groceries';
+      final items = proposeStory(inputOf(t), [
+        ExpenseKind(),
+        kind,
+      ], now: writtenAt);
+      final kinds = [
+        for (final i in items)
+          for (final a in i.alternatives) a.proposal.kindId,
+      ];
+      expect(kinds, containsAll(['expense', financeRuleKind]));
     });
   });
 }
