@@ -8445,6 +8445,50 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authCheckEmailChange => 'Usa un altro indirizzo';
 
   @override
+  String get authLinkWorking => 'Apertura del link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Cambiare account?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Hai effettuato l’accesso come $email. Questo link apre l’account a cui è stato inviato e ti disconnette su questo telefono. Aprilo solo se hai richiesto tu questa e-mail.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Apri il link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail confermata';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Hai effettuato l’accesso come $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Questo link non ha funzionato';
+
+  @override
+  String get authLinkExpired =>
+      'È scaduto o è già stato usato. Se la tua e-mail è già confermata, ti basta accedere. Altrimenti inviati una nuova e-mail.';
+
+  @override
+  String get authLinkDamaged =>
+      'È incompleto, danneggiato o non proviene da LifeOS. Aprilo direttamente dalla nostra e-mail oppure inviatene una nuova.';
+
+  @override
+  String get authLinkSendConfirmation => 'Invia una nuova e-mail di conferma';
+
+  @override
+  String get authLinkSendReset => 'Invia una nuova e-mail di reimpostazione';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Se c’è un account in attesa per $email, una nuova e-mail è in arrivo.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.';
 
@@ -14119,7 +14163,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono le sue voci come testo normale.';
+    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono voci come testo normale.';
   }
 
   @override
@@ -14230,6 +14274,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+  @override
+  String get xferLegacyShared =>
+      'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';
+
+  @override
+  String get xferLegacyReview => 'Vedi';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Non è stato possibile eliminare i vecchi file di backup. Riprovi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Il backup del suo telefono (iCloud o Google) non include i suoi dati di LifeOS. Prima di cambiare telefono, crei qui un file di trasferimento. Le righe del diario della gratitudine non sono ancora in quel file.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16423,4 +16481,30 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memoria nell\'area ospite';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price al mese';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Si rinnova automaticamente ogni mese finché non annulli.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Se lo store ti offre una prova gratuita, al termine diventa un abbonamento mensile a pagamento, a meno che tu non annulli in tempo: almeno 24 ore prima della fine su App Store, prima della fine su Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Puoi annullare in qualsiasi momento in Abbonamenti, su App Store o Google Play. Rimuovere l\'app non annulla l\'abbonamento.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Con l\'acquisto chiedi che Premium inizi subito. Nei casi previsti dalla legge, potresti non poter più esercitare in seguito il diritto di recesso. Restano salvi i tuoi diritti inderogabili.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Fino a $count richieste di IA al giorno.';
+  }
 }

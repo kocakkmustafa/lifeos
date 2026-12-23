@@ -87,6 +87,12 @@ class _TransferExportScreenState extends ConsumerState<TransferExportScreen> {
         children: [
           const LegacyBackupCard(),
           Text(l10n.xferExportIntro, style: const TextStyle(height: 1.45)),
+          const SizedBox(height: 8),
+          Text(
+            l10n.xferDeviceBackupNotice,
+            key: const ValueKey('device-backup-notice'),
+            style: const TextStyle(height: 1.45),
+          ),
           const SizedBox(height: 16),
           if (_phase == _Phase.working) ...[
             const LinearProgressIndicator(),

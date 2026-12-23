@@ -21,7 +21,35 @@ class SupabaseService {
 
   static bool get isConfigured => SupabaseConfig.isConfigured;
 
-  static Future<bool> initialize() async {
+  static Future<bool>? _initializing;
+  static bool _sessionReadFailed = false;
+
+  /// Süren kurulum paylaşılır: açılıştaki ertelenmiş çağrı ile ona yetişen bir
+  /// e-posta bağlantısı (L2-118) SDK'yı iki kez kurmaz.
+  static Future<bool> initialize() =>
+      _initializing ??= _initialize().whenComplete(() => _initializing = null);
+
+  /// Saklanan oturum okundu mu? SDK istemcisi, oturum anahtarlıktan okunmadan
+  /// ÖNCE var olur; okuma hata verirse "kimse oturum açmamış" görünür ama
+  /// bilinmiyordur. Hesap değiştirecek iş yalnız `true` iken başlar.
+  static Future<bool> sessionReady() async {
+    if (isConfigured) {
+      try {
+        await initialize();
+      } catch (_) {
+        return false;
+      }
+    }
+    if (_sessionReadFailed) return false;
+    try {
+      Supabase.instance.client;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> _initialize() async {
     if (_initialized) return true;
     if (!isConfigured) return false;
     try {
@@ -29,17 +57,30 @@ class SupabaseService {
       _initialized = true;
       return true;
     } catch (_) {}
-    await Supabase.initialize(
-      url: SupabaseConfig.url,
-      // anonKey was renamed to publishableKey in supabase_flutter 2.15 (same value).
-      publishableKey: SupabaseConfig.anonKey,
-      authOptions: authOptions,
-      // The stored session is restored locally at once (the consent record
-      // belongs to its account); every request waits for the consent read.
-      httpClient: StartGatedHttpClient(),
+    await trackSessionRead(
+      () => Supabase.initialize(
+        url: SupabaseConfig.url,
+        // anonKey was renamed to publishableKey in supabase_flutter 2.15 (same value).
+        publishableKey: SupabaseConfig.anonKey,
+        authOptions: authOptions,
+        // The stored session is restored locally at once (the consent record
+        // belongs to its account); every request waits for the consent read.
+        httpClient: StartGatedHttpClient(),
+      ),
     );
     _initialized = true;
     return true;
+  }
+
+  @visibleForTesting
+  static Future<void> trackSessionRead(Future<Object?> Function() start) async {
+    try {
+      await start();
+      _sessionReadFailed = false;
+    } catch (_) {
+      _sessionReadFailed = true;
+      rethrow;
+    }
   }
 
   /// Forgets the client so that a test can start the app again.
@@ -47,6 +88,7 @@ class SupabaseService {
   static Future<void> debugReset() async {
     if (_initialized) await Supabase.instance.dispose();
     _initialized = false;
+    _sessionReadFailed = false;
   }
 
   static bool get isReady => _initialized;

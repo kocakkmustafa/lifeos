@@ -709,8 +709,12 @@ enum PremiumFeature {
   // Pro tier
   aiCompanion,
   advancedAnalytics,
-  exportPdf,
   cloudSync,
+
+  // Plus and Premium (L2-180): the doctor report. Exporting one's own
+  // records (CSV/JSON, Settings > Export) is NOT a feature here: it is free
+  // and has no gate at all.
+  doctorReport,
 }
 
 /// Free tier is ungated (no feature is gated as "free"); the empty set is kept
@@ -724,6 +728,7 @@ const _plusFeatures = <PremiumFeature>{
   PremiumFeature.monthlyDigest,
   PremiumFeature.healthConnect,
   PremiumFeature.unlimitedTrackers,
+  PremiumFeature.doctorReport,
 };
 
 enum PremiumTier { free, plus, pro, expired }

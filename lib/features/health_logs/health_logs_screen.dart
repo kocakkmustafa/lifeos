@@ -369,6 +369,8 @@ class HealthLogsScreen extends ConsumerWidget {
   }
 
   Future<String?> _writeExportFile(String contents) async {
+    // iOS'ta HOME uygulamanın kabıdır; açık dosya cihaz yedeğine girerdi.
+    if (!Platform.isMacOS) return null;
     final home = Platform.environment['HOME'];
     if (home == null || home.isEmpty) return null;
     final docs = Directory('$home/Documents');

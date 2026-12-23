@@ -15055,6 +15055,78 @@ abstract class AppLocalizations {
   /// **'Use a different address'**
   String get authCheckEmailChange;
 
+  /// No description provided for @authLinkWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your link…'**
+  String get authLinkWorking;
+
+  /// No description provided for @authLinkSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch accounts?'**
+  String get authLinkSwitchTitle;
+
+  /// No description provided for @authLinkSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.'**
+  String authLinkSwitchBody(Object email);
+
+  /// No description provided for @authLinkSwitchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link'**
+  String get authLinkSwitchConfirm;
+
+  /// No description provided for @authLinkConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get authLinkConfirmedTitle;
+
+  /// No description provided for @authLinkConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}.'**
+  String authLinkConfirmedBody(Object email);
+
+  /// No description provided for @authLinkFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link didn\'t work'**
+  String get authLinkFailedTitle;
+
+  /// No description provided for @authLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.'**
+  String get authLinkExpired;
+
+  /// No description provided for @authLinkDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.'**
+  String get authLinkDamaged;
+
+  /// No description provided for @authLinkSendConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new confirmation email'**
+  String get authLinkSendConfirmation;
+
+  /// No description provided for @authLinkSendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new reset email'**
+  String get authLinkSendReset;
+
+  /// No description provided for @authLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account that needs it, a new email is on its way.'**
+  String authLinkSent(Object email);
+
   /// No description provided for @authErrorNotInThisVersion.
   ///
   /// In en, this message translates to:
@@ -24768,7 +24840,7 @@ abstract class AppLocalizations {
   /// No description provided for @xferLegacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.'**
   String xferLegacyBody(int count);
 
   /// No description provided for @todayPriorityTitle.
@@ -24926,6 +24998,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Old backup files deleted.'**
   String get xferLegacyDeleted;
+
+  /// No description provided for @xferLegacyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'These files may also hold entries of other people who used the app on this phone.'**
+  String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get xferLegacyReview;
+
+  /// No description provided for @xferLegacyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The old backup files could not be deleted. Please try again.'**
+  String get xferLegacyDeleteFailed;
+
+  /// No description provided for @xferDeviceBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.'**
+  String get xferDeviceBackupNotice;
 
   /// No description provided for @xferBackupNotice.
   ///
@@ -28556,6 +28652,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Memory in the guest area'**
   String get guestMemoryCardTitle;
+
+  /// No description provided for @pw2TermsPricePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month'**
+  String pw2TermsPricePeriod(String price);
+
+  /// No description provided for @pw2TermsRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically every month until you cancel.'**
+  String get pw2TermsRenewal;
+
+  /// No description provided for @pw2TermsTrialEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.'**
+  String get pw2TermsTrialEnd;
+
+  /// No description provided for @pw2TermsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.'**
+  String get pw2TermsCancel;
+
+  /// No description provided for @pw2TermsImmediateStart.
+  ///
+  /// In en, this message translates to:
+  /// **'By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.'**
+  String get pw2TermsImmediateStart;
+
+  /// No description provided for @aiDailyLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} AI requests a day.'**
+  String aiDailyLimitNote(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -29,6 +29,12 @@ class AuthSdkFixture {
   String responseUserId = 'user-a';
   Object? updateFailure;
   Object? logoutFailure;
+
+  /// Answer of `POST /verify` (e-mail link): the account, or a refusal.
+  String verifyUserId = 'user-b';
+  int verifyStatus = 200;
+  Map<String, dynamic> verifyRefusal = const {};
+  Future<void> Function()? onVerify;
   GotrueAsyncStorage? pkceStorage;
   int updateStatus = 200;
   int _sessionSequence = 0;
@@ -142,6 +148,12 @@ class AuthSdkFixture {
       }
       final id = (body['email'] as String).split('@').first;
       return _reply(request, _session(id));
+    }
+    if (request.method == 'POST' && path == '/auth/v1/verify') {
+      await onVerify?.call();
+      return verifyStatus == 200
+          ? _reply(request, _session(verifyUserId))
+          : _reply(request, verifyRefusal, status: verifyStatus);
     }
     if (request.method == 'PUT' && path == '/auth/v1/user') {
       updateCalls++;

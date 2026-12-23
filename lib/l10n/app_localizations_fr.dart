@@ -8459,6 +8459,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get authCheckEmailChange => 'Utiliser une autre adresse';
 
   @override
+  String get authLinkWorking => 'Ouverture de votre lien…';
+
+  @override
+  String get authLinkSwitchTitle => 'Changer de compte ?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Vous êtes connecté avec $email. Ce lien ouvre le compte auquel il a été envoyé et vous déconnecte sur ce téléphone. Ouvrez-le seulement si vous avez demandé cet e-mail.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Ouvrir le lien';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail confirmé';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Vous êtes connecté avec $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Ce lien n’a pas fonctionné';
+
+  @override
+  String get authLinkExpired =>
+      'Il a expiré ou a déjà été utilisé. Si votre e-mail est déjà confirmé, connectez-vous simplement. Sinon, envoyez-vous un nouvel e-mail.';
+
+  @override
+  String get authLinkDamaged =>
+      'Il est incomplet, endommagé ou ne vient pas de LifeOS. Ouvrez-le directement depuis notre e-mail ou envoyez-vous-en un nouveau.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Envoyer un nouvel e-mail de confirmation';
+
+  @override
+  String get authLinkSendReset =>
+      'Envoyer un nouvel e-mail de réinitialisation';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si un compte en attente correspond à $email, un nouvel e-mail est en route.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'La connexion à un compte n’est pas disponible dans cette version. Vos données restent sur ce téléphone.';
 
@@ -14142,7 +14188,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent vos entrées en texte brut.';
+    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent des entrées en texte brut.';
   }
 
   @override
@@ -14254,6 +14300,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+  @override
+  String get xferLegacyShared =>
+      'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
+
+  @override
+  String get xferLegacyReview => 'Voir';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Les anciens fichiers de sauvegarde n’ont pas pu être supprimés. Veuillez réessayer.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert. Les lignes du journal de gratitude ne figurent pas encore dans ce fichier.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16458,4 +16518,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Mémoire de l’espace invité';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price par mois';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renouvellement automatique chaque mois jusqu’à la résiliation.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la boutique vous propose un essai gratuit, il devient à la fin un abonnement mensuel payant, sauf si vous résiliez à temps : au moins 24 heures avant la fin sur l’App Store, avant la fin sur Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Vous pouvez résilier à tout moment dans Abonnements, sur l’App Store ou Google Play. Désinstaller l’application ne résilie pas l’abonnement.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'En achetant, vous demandez que Premium commence immédiatement. Dans les cas prévus par la loi, il se peut que vous ne puissiez plus exercer ensuite votre droit de rétractation. Vos droits impératifs sont réservés.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Jusqu’à $count requêtes d’IA par jour.';
+  }
 }
