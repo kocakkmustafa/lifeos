@@ -1,3 +1,5 @@
+> Machine-written draft. No native speaker has checked this text.
+
 # LifeOS için küçük bir ricamız var
 
 Merhaba,
@@ -27,19 +29,19 @@ Her örneğin yanına onu hazırladığınız tarih ve saati yazın. Bir kere de
 - Tanınabilecek başka bir kişiye ait hiçbir şey: ad, yüz, numara, hesap, sağlık ya da para bilgisi (kişi adı gerekirse uydurun)
 - Çocuklara ait bilgiler
 - Parola, anahtar, kimlik, kart ya da hesap numarası, adres
-- Başkasının görmesini istemeyeceğiniz sağlık ayrıntıları
+- Gerçek sağlık bilgisi, kendinizin ya da bir başkasının; uydurma ayrıntılar sorun değil <!-- health-rule -->
 - Konum bilgisi taşıyan fotoğraflar (kameranın konum kaydını kapatın)
 - İnternetten alınmış ya da bir yapay zekâya yazdırılmış veya düzelttirilmiş metinler
 
 ## Nasıl göndereceksiniz?
 
-1. Bu davetle birlikte gelen izin formunu okuyun. Örneklerinizi kimlerin göreceği, nerede saklanacağı ve hangi yapay zekâ ya da konuşma tanıma hizmetlerine gönderilebileceği orada yazıyor.
+1. Bu davetle birlikte gelen izin formunu okuyun. Örneklerinizi kimlerin görebileceği, nerede ve ne kadar süre (en çok 12 ay) saklanacağı ve sizden yeniden izin alınmadan yapay zekâ şirketlerine gönderilmeyeceği orada yazıyor.
 2. Kabul ediyorsanız formu imzalayın.
 3. İmzalı formu ve 6 örneğinizi **[GÖNDERİM ADRESİ]** adresine yollayın. İmzalı form olmadan örnek kullanmıyoruz.
 
 ## Vazgeçerseniz
 
-İzninizi istediğiniz zaman geri çekebilirsiniz; aynı adrese yazmanız yeterli. Gerekçe göstermeniz gerekmez, gönderdikleriniz silinir.
+İzninizi istediğiniz zaman geri çekebilirsiniz; support@yulalab.com adresine yazmanız yeterli. Gerekçe göstermeniz gerekmez, gönderdikleriniz silinir.
 
 Teşekkür ederiz.
 

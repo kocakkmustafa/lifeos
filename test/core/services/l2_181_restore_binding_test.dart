@@ -295,15 +295,47 @@ void main() {
     });
   }
 
-  test(
-    'a purchase that names another account is refused on the phone',
-    () async {
+  group('a purchase that names another account', () {
+    test('is asked about, and bound when that account is gone', () async {
+      serverBinds(row(_monthly, latest: '20', original: '10'));
       await restore(storeWith([_apple(_monthly, account: _other)]));
-      expect(checks, isEmpty);
+      expect(checks.single.path, 'apple-asn-v2/verify');
+      expect(checks.single.body['bindUnlinked'], isTrue);
+      expect(premium.currentTier, PremiumTier.pro);
+      expect(premium.isEntitlementVerified, isTrue);
+      expect(told, isEmpty);
+    });
+
+    test('stays with a living account, and the user is told so', () async {
+      answer = () async => json({'error': 'account_token_mismatch'}, 403);
+      await restore(storeWith([_apple(_monthly, account: _other)]));
+      expect(checks, hasLength(1));
       expect(HiveService.readEntitlement(), isNull);
+      expect(completed, isEmpty);
       expect(told, [RestoreRefusal.otherAccount]);
-    },
-  );
+    });
+
+    test('is not called a living one without a clear answer', () async {
+      for (final unclear in [
+        () async => json({'error': 'account_lookup_failed'}, 500),
+        () async => json({'error': 'refund_unclear'}, 409),
+        () async => throw const SocketException('offline'),
+      ]) {
+        told.clear();
+        answer = unclear;
+        await restore(storeWith([_apple(_monthly, account: _other)]));
+        expect(HiveService.readEntitlement(), isNull);
+        expect(told, [RestoreRefusal.unreachable]);
+      }
+    });
+
+    test('a family copy is not confirmed, whoever bought it', () async {
+      answer = () async => json({'error': 'not_the_purchaser'}, 403);
+      await restore(storeWith([_apple(_monthly, account: _other)]));
+      expect(HiveService.readEntitlement(), isNull);
+      expect(told, [RestoreRefusal.notConfirmed]);
+    });
+  });
 
   test('a signed-out restore asks for an account and checks nothing', () async {
     ScopeService.setCurrentUserId(null);
