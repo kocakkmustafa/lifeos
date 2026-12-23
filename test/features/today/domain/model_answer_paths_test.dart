@@ -60,7 +60,29 @@ List<File> _dart() => Directory('lib')
 
 String _rel(File f) => f.path.replaceAll(r'\', '/');
 
+/// `.execute` not called on the spot ("final f = remote.execute;"): a
+/// gateway call through a variable would slip past the call scan.
+final _tearOff = RegExp(r'\.execute\b(?!\s*\()');
+
 void main() {
+  test('a torn-off execute is seen, a call is not', () {
+    expect(_tearOff.hasMatch('final f = remote.execute;'), isTrue);
+    expect(_tearOff.hasMatch('run(remote.execute, task)'), isTrue);
+    expect(_tearOff.hasMatch("db.execute('x')"), isFalse);
+    expect(_tearOff.hasMatch('remote.execute (\n task)'), isFalse);
+  });
+
+  test('no gateway execute is torn off outside the gateway', () {
+    for (final f in _dart()) {
+      if (_rel(f) == _gateway) continue;
+      expect(
+        _tearOff.hasMatch(f.readAsStringSync()),
+        isFalse,
+        reason: 'execute held in a variable in ${_rel(f)}',
+      );
+    }
+  });
+
   test('every gateway task is listed or unused', () {
     for (final t in AiTextTask.values) {
       expect(
