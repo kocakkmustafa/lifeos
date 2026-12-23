@@ -935,6 +935,8 @@ class _DayScan {
       return true;
     });
     _take(_dayWeekday, (m) {
+      // Endonezcede "cuma" "yalnız" demektir, gün değildir.
+      if (_lang == 'id' && m[1] == 'cuma') return false;
       weekdays.add(captureWeekdays[m[1] ?? m[2]]!);
       return true;
     });
