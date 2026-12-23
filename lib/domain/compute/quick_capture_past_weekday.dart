@@ -73,12 +73,14 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     past:
         'hatten?|war|waren|ging|lief|trank|schlief|zahlte|kaufte|bezahlte|'
         'bekam|'
-        // Ein Partizip zählt nur mit Hilfsverb; "Am Freitag Mittagessen",
-        // "habe ich Gesangsunterricht / Bericht" sind Nomen.
-        '(?:habe|hab|hat|haben|habt|hast|bin|ist|sind|seid)(?:\\s+\\S+){0,6}?\\s+'
-        '(?!\\p{L}*(?:richt|sicht|wicht|rat)(?!\\p{L})|(?!gegessen)\\p{L}+essen(?!\\p{L}))'
-        '(?:bekommen|(?:be|ver|er)\\p{L}{2,}t|'
-        '(?!gehalt|gelegen|gestern)(?:\\p{L}{2,5})?ge\\p{L}{2,}(?:t|en))',
+        // Nur ein Hilfsverb im selben Satzteil und ein Partizip aus der
+        // geschlossenen Liste: "bin ich eingeladen", "habe ich Kiné" sind
+        // keine Vergangenheit.
+        '(?:habe|hab|hat|haben|habt|hast|bin|ist|sind|seid)(?:\\s+[^\\s,.;]+){0,6}?\\s+'
+        '(?:bezahlt|gezahlt|gekauft|eingekauft|ausgegeben|gelaufen|gejoggt|'
+        'gegangen|geschwommen|gefahren|geradelt|gewandert|getrunken|gegessen|'
+        'geschlafen|trainiert|bekommen|erhalten|verdient|gespendet|uberwiesen|'
+        'getankt|gebucht|bestellt|gespielt|gearbeitet|gemacht)',
     cjk: false,
   ),
   'es': (
@@ -131,9 +133,11 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     // "j'ai foot", "je suis au bureau": il faut un participe.
     past:
         "(?:j'ai|on\\s+a|nous\\s+avons)\\s+(?:d[eé]j[aà]\\s+|aussi\\s+|encore\\s+)?"
-        '(?:\\p{L}+é(?:e|s|es)?|pris|mis|fait|dit|[eé]crit|offert|ouvert|re[cç]u|bu|vu|'
-        'lu|eu|pu|couru|vendu|perdu|attendu|fini|choisi|dormi|r[eé]ussi|suivi)'
-        '(?!\\p{L})|'
+        // "j'ai kiné / karaté / congé" sont des noms: liste fermée.
+        '(?:pay[eé]|achet[eé]|d[eé]pens[eé]|r[eé]gl[eé]|vers[eé]|re[cç]u|gagn[eé]|'
+        'mang[eé]|bu|couru|march[eé]|nag[eé]|dormi|pris|fait|command[eé]|'
+        'donn[eé]|vir[eé]|retir[eé]|jou[eé]|travaill[eé]|fini|eu|'
+        'encaiss[eé]|r[eé]serv[eé]|lou[eé]|p[eé]dal[eé])(?!\\p{L})|'
         '(?:je\\s+suis|nous\\s+sommes|on\\s+est)\\s+'
         '(?:all[eé]|venu|parti|rest[eé]|sorti|rentr[eé]|pass[eé]|arriv[eé])'
         '(?:e|s|es)?',
@@ -153,12 +157,13 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     after: '\\s+(?:scors|passat)[oa]',
     // "ho appuntamento" bir şimdiki zamandır: ortaç gerekir.
     past:
-        // "ho partita", "ho calcetto", "ho corso" ad olur: düzenli eril ortaç
-        // ya da bilinen düzensiz ortaç geçmiştir.
-        '(?:ho|abbiamo)\\s+(?:gi[aà]\\s+)?(?:\\p{L}+(?:ato|uto|ito)|speso|preso|'
-        'messo|chiuso|perso|deciso|fatto|detto|scritto|letto|rotto|cotto|'
-        'visto|vinto|aperto|offerto|corso\\s+(?:\\d+\\s?\\p{L}*|per|un|una|tutt\\p{L}*))|'
-        'sono\\s+andat[oa]',
+        // "ho partita", "ho calcetto", "ho corso per principianti" ad olur:
+        // kapalı ortaç listesi.
+        '(?:ho|abbiamo)\\s+(?:gi[aà]\\s+)?(?:speso|pagato|comprato|preso|fatto|'
+        'bevuto|mangiato|camminato|nuotato|dormito|ricevuto|guadagnato|vinto|'
+        'versato|giocato|lavorato|pedalato|ordinato|prenotato|donato|incassato|'
+        'visto|corso\\s+(?:\\d+\\s?\\p{L}*|un|una|tutt\\p{L}*))|'
+        'sono\\s+andat[oa]|mi\\s+sono\\s+allenat[oa]',
     cjk: false,
   ),
   // Endonezcede fiil zaman taşımaz; "minggu" hafta da demektir.

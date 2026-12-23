@@ -50,6 +50,11 @@ void main() {
       ('fr', 'samedi je suis allée au cinéma, 12 €', 12),
       ('fr', 'samedi nous sommes allés au cinéma, 24 €', 12),
       ('it', 'sabato ho corso tutta la mattina', 12),
+      ('de', 'Freitag bin ich 5 km gelaufen', 11),
+      ('de', 'Am Freitag haben wir 40 € bezahlt', 11),
+      ('fr', "vendredi j'ai acheté du pain, 3 €", 11),
+      ('fr', 'samedi on a mangé au resto, 40 €', 12),
+      ('it', 'sabato abbiamo mangiato fuori, 60 €', 12),
       ('tr', 'cumartesi giyecek 500 TL aldım', 12),
       ('en', 'Friday I got to the gym and ran 30 minutes', 11),
       ('tr', 'salı günü markette içecek 45 TL aldım', 8),
@@ -134,6 +139,13 @@ void main() {
       ('en', r'Got to attend a $40 class on Friday'),
       ('de', 'Am Freitag Mittagessen, 15 €'),
       ('de', 'Am Freitag Augenarzt, 80 €'),
+      ('fr', "Samedi j'ai kiné, 50 €"),
+      ('fr', "Samedi j'ai karaté, 15 €"),
+      ('de', 'Am Freitag bin ich eingeladen, 20 € Geschenk'),
+      ('de', 'Am Freitag ist das Studio geschlossen, 10 €'),
+      ('de', 'Am Freitag ist Betriebsfest, 15 €'),
+      ('de', 'Am Freitag Kino, ich bin erkältet, 12 €'),
+      ('it', 'venerdì ho corso per principianti, 30 €'),
     ]) {
       test('[$lang] $text', () {
         final d = _day(lang, text);
