@@ -1,0 +1,442 @@
+// L2-076 — the meal kind: what was eaten in the person's own words, a meal
+// only when named, calories and grams only when said (never estimated), a
+// plan, a negation or another kind's words make no meal, a model number not
+// in the words is not saved, and a picture and the words of one meal become
+// one item.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/health_story_port.dart';
+import 'package:lifeos/application/story/kinds/kinds_076.dart';
+import 'package:lifeos/application/story/kinds/meal_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/kinds/workout_kind.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_merge.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_switch.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+
+final now = DateTime(2026, 3, 10, 21);
+const today = '2026-03-10';
+const yesterday = '2026-03-09';
+
+StoryInput story(
+  String text, {
+  String id = 'in1',
+  String lang = 'tr',
+  StoryOrigin origin = StoryOrigin.typed,
+}) => StoryInput(
+  inputId: id,
+  text: text,
+  ownerRef: 'acct:a',
+  writtenAt: now,
+  appLanguage: lang,
+  origin: origin,
+);
+
+class _ListPort implements HealthStoryPort {
+  _ListPort(this.entries);
+  final List<HealthDayEntry> entries;
+  @override
+  Future<List<HealthDayEntry>> dayEntries(String ownerRef, String day) async =>
+      [
+        for (final e in entries)
+          if (e.day == day) e,
+      ];
+  @override
+  Future<Never> writeDayEntry(KindWriteContext c, HealthDayEntry e) =>
+      throw UnimplementedError();
+}
+
+void main() {
+  final kind = MealKind();
+  final kinds = StoryKinds.forTest([MeasureKind(), WorkoutKind(), kind]);
+
+  List<StripItem> items(
+    String text, {
+    String lang = 'tr',
+    String id = 'in1',
+    StoryOrigin origin = StoryOrigin.typed,
+  }) => proposeStory(
+    story(text, lang: lang, id: id, origin: origin),
+    kinds.all,
+    now: now,
+  );
+
+  List<MealProposal> meals(String text, {String lang = 'tr'}) => [
+    for (final i in items(text, lang: lang))
+      if (i.proposal is MealProposal) i.proposal as MealProposal,
+  ];
+
+  MealProposal only(String text, {String lang = 'tr'}) {
+    final m = meals(text, lang: lang);
+    expect(m, hasLength(1), reason: text);
+    return m.single;
+  }
+
+  String? words(String text, Proposal p, String key) =>
+      p.field(key)!.span?.of(text);
+
+  group('proposals and their words', () {
+    test('foods in the person\'s words, no meal named, nothing estimated', () {
+      const t = 'tavuk ve pilav yedim';
+      final m = only(t);
+      expect(m.foodsValue, 'tavuk ve pilav yedim');
+      expect(words(t, m, 'foods'), t);
+      expect(m.mealValue, isNull);
+      expect(m.kcalValue, isNull);
+      expect(m.gramsValue, isNull);
+      expect(m.dayValue, today);
+      final it = items(t).single;
+      expect(it.problems, isEmpty);
+      expect(it.canChoose, isTrue);
+    });
+
+    test('a named meal, said calories and grams have their words', () {
+      for (final (t, l, meal, kcal, grams) in const [
+        (
+          'akşam yemeğinde 600 kcal makarna yedim',
+          'tr',
+          MealTime.dinner,
+          600.0,
+          null,
+        ),
+        (
+          'kahvaltıda 2 yumurta yedim, 350 kalori',
+          'tr',
+          MealTime.breakfast,
+          350.0,
+          null,
+        ),
+        ('öğle yemeği yaptım 200 gr tavuk', 'tr', MealTime.lunch, null, 200.0),
+        (
+          'ate a burger for dinner, 800 calories',
+          'en',
+          MealTime.dinner,
+          800.0,
+          null,
+        ),
+        ('had a snack', 'en', MealTime.snack, null, null),
+        ('ara öğünde elma yedim', 'tr', MealTime.snack, null, null),
+      ]) {
+        final m = only(t, lang: l);
+        expect(m.mealValue, meal, reason: t);
+        expect(m.kcalValue?.value, kcal, reason: t);
+        expect(m.gramsValue?.value, grams, reason: t);
+        if (kcal != null) {
+          expect(words(t, m, 'kcal'), contains('${kcal.toInt()}'), reason: t);
+        }
+        if (grams != null) {
+          expect(words(t, m, 'grams'), contains('${grams.toInt()}'), reason: t);
+        }
+        expect(words(t, m, 'meal'), isNotNull, reason: t);
+      }
+    });
+
+    test('a time of day alone names no meal', () {
+      expect(only('akşam pizza yedim').mealValue, isNull);
+      expect(only('öğlen tavuk yedim').mealValue, isNull);
+    });
+
+    test('a said day is the meal\'s day', () {
+      expect(only('dün akşam yemeğinde balık yedim').dayValue, yesterday);
+    });
+
+    test('two calories in one meal: none kept, never one picked', () {
+      final m = only('pilav yedim 300 kalori, 400 kalori');
+      expect(m.kcalValue, isNull);
+    });
+
+    test('a run before the verb is food only without a verb of its own', () {
+      final m = only('30 dk koştum ve tavuk yedim');
+      expect(m.foodsValue, 'tavuk yedim');
+      final w = items(
+        '30 dk koştum ve tavuk yedim',
+      ).where((i) => i.proposal is WorkoutProposal);
+      expect(w, hasLength(1), reason: 'the workout stays its own');
+      expect(only('2 litre su ve tost yedim').foodsValue, 'tost yedim');
+    });
+  });
+
+  group('not a record', () {
+    test('plan, wish, negation, question, other kinds give no meal', () {
+      for (final (t, l) in const [
+        ('yarın pizza yiyeceğim', 'tr'),
+        ('bugün bir şey yemedim', 'tr'),
+        ('akşam ne yesem', 'tr'),
+        ('sen yedin mi', 'tr'),
+        ('2 litre su içtim', 'tr'),
+        ('öğle yemeği 150 TL', 'tr'),
+        ('I will eat later', 'en'),
+        ("I didn't eat lunch", 'en'),
+        ('skipped breakfast', 'en'),
+        ('lunch meeting at 12', 'en'),
+      ]) {
+        expect(meals(t, lang: l), isEmpty, reason: t);
+      }
+    });
+
+    test('no number with a calorie unit is no calorie', () {
+      for (final t in const [
+        'bir tabak makarna yedim',
+        '2 dilim pizza yedim',
+        'büyük porsiyon döner yedim',
+      ]) {
+        final m = only(t);
+        expect(m.kcalValue, isNull, reason: t);
+        expect(m.gramsValue, isNull, reason: t);
+      }
+    });
+
+    test('languages without rules give nothing', () {
+      expect(meals('j\'ai mangé une pomme', lang: 'fr'), isEmpty);
+    });
+  });
+
+  group('validator', () {
+    final ctx = storyContextOf(story('tost yedim'), now);
+    MealProposal base() => only('tost yedim');
+
+    test('foods asked, wrong meal, bad numbers, bad day', () {
+      List<String> keys(MealProposal p) => [
+        for (final x in kind.validate(p, ctx)) '${x.key}:${x.code}',
+      ];
+      expect(keys(base()), isEmpty);
+      expect(keys(base().withField('foods', ' ') as MealProposal), [
+        'foods:asked',
+      ]);
+      expect(keys(base().withField('foods', 'x' * 201) as MealProposal), [
+        'foods:tooLong',
+      ]);
+      expect(keys(base().withField('meal', 'brunchy') as MealProposal), [
+        'meal:choice',
+      ]);
+      expect(
+        keys(
+          base().withField('kcal', const Quantity(0, 'kcal')) as MealProposal,
+        ),
+        ['kcal:notPositive'],
+      );
+      expect(
+        keys(
+          base().withField('kcal', const Quantity(20000, 'kcal'))
+              as MealProposal,
+        ),
+        ['kcal:range'],
+      );
+      expect(
+        keys(base().withField('kcal', const Quantity(5, 'g')) as MealProposal),
+        ['kcal:unit'],
+      );
+      expect(
+        keys(
+          base().withField('grams', const Quantity(-1, 'g')) as MealProposal,
+        ),
+        ['grams:notPositive'],
+      );
+      expect(
+        keys(
+          base().withField('grams', const Quantity(20000, 'g')) as MealProposal,
+        ),
+        ['grams:range'],
+      );
+      expect(
+        keys(
+          base().withField('grams', const Quantity(5, 'kcal')) as MealProposal,
+        ),
+        ['grams:unit'],
+      );
+      expect(keys(base().withField('day', '2026-03-11') as MealProposal), [
+        'day:future',
+      ]);
+      expect(keys(base().withField('day', 'nope') as MealProposal), [
+        'day:notADay',
+      ]);
+      expect(keys(base().withField('day', null) as MealProposal), [
+        'day:asked',
+      ]);
+      expect(() => base().withField('x', 1), throwsArgumentError);
+    });
+  });
+
+  group('model check', () {
+    List<StripItem> model(String text, Map<String, Object?> data) =>
+        proposeStory(
+          story(text),
+          [kind],
+          now: now,
+          modelRows: [
+            {'type': 'meal_log', 'date': today, 'data': data},
+          ],
+        );
+
+    test('a calorie in the words is kept; one not in the words is not', () {
+      final ok = model('600 kcal makarna yedim', {
+        'foods': 'makarna',
+        'calories': 600,
+        'meal': 'dinner',
+      }).single;
+      expect((ok.proposal as MealProposal).kcalValue?.value, 600);
+      expect((ok.proposal as MealProposal).mealValue, MealTime.dinner);
+      expect(ok.canChoose, isTrue);
+      final guessed = model('bir tabak makarna yedim', {
+        'foods': 'makarna',
+        'calories': 800,
+      }).single;
+      expect(guessed.canChoose, isFalse);
+      expect(guessed.verdict.canSave(0), isFalse);
+    });
+
+    test('foods the words do not hold are not saved', () {
+      final it = model('makarna yedim', {'foods': 'pizza'}).single;
+      expect(it.canChoose, isFalse);
+    });
+
+    test('a model row without foods is asked; other rows are no meal', () {
+      final it = model('yedim', {'calories': 0}).single;
+      expect((it.proposal as MealProposal).foods.asked, isTrue);
+      expect(it.canChoose, isFalse);
+      final ctx = storyContextOf(story('x'), now);
+      expect(
+        kind.fromModel({'type': 'health_log', 'data': {}}, 0, ctx),
+        isNull,
+      );
+      expect(kind.fromModel({'type': 'meal_log', 'data': 3}, 0, ctx), isNull);
+    });
+  });
+
+  group('a picture and the words of one meal', () {
+    test('a picture alone never says the person ate: asked', () {
+      final pic = items('Tavuk pilav', id: 'pic', origin: StoryOrigin.picture);
+      expect(pic, hasLength(1));
+      final m = pic.single.proposal as MealProposal;
+      expect(m.foodsValue, 'Tavuk pilav');
+      expect(pic.single.canChoose, isFalse);
+    });
+
+    test('picture and words of one meal: one item, two alternatives', () async {
+      final pic = items('Tavuk pilav', id: 'pic', origin: StoryOrigin.picture);
+      final typed = items('öğle yemeğinde tavuk pilav yedim', id: 'typed');
+      final merged = await mergeIncoming(
+        pic,
+        typed,
+        kinds: kinds,
+        ownerRef: 'acct:a',
+        now: now,
+      );
+      expect(merged, hasLength(1));
+      expect(merged.single.alternatives, hasLength(2));
+    });
+
+    test('two meals of one input, or of other foods, meals, days, '
+        'calories stay apart', () {
+      var n = 0;
+      MealProposal m(String t) =>
+          items(t, id: 'in-${n++}').single.proposal as MealProposal;
+      expect(
+        kind.sameProposal(m('tavuk yedim'), m('tavuklu pilav yedim')),
+        isTrue,
+      );
+      expect(kind.sameProposal(m('tavuk yedim'), m('makarna yedim')), isFalse);
+      expect(
+        kind.sameProposal(
+          m('kahvaltıda yumurta yedim'),
+          m('akşam yemeğinde yumurta yedim'),
+        ),
+        isFalse,
+      );
+      expect(
+        kind.sameProposal(m('tavuk yedim'), m('dün tavuk yedim')),
+        isFalse,
+      );
+      expect(
+        kind.sameProposal(m('500 kcal tavuk yedim'), m('700 kcal tavuk yedim')),
+        isFalse,
+      );
+      final one = m('tavuk yedim');
+      expect(kind.sameProposal(one, one), isFalse);
+      expect(kind.sameProposal(one, _Other()), isFalse);
+    });
+
+    test('a saved meal of the same meal and food is a conflict', () async {
+      final k = MealKind(
+        port: _ListPort([
+          const HealthDayEntry(
+            recordId: 'r1',
+            type: 'diet_kcal',
+            value: 600,
+            unit: 'kcal',
+            day: today,
+            meta: {'meal': 'lunch', 'foods': 'tavuk pilav'},
+          ),
+          const HealthDayEntry(
+            recordId: 'r2',
+            type: 'cardio_minutes',
+            value: 30,
+            unit: 'min',
+            day: today,
+            meta: {},
+          ),
+        ]),
+      );
+      final saved = await k.existingOn('acct:a', today);
+      expect(saved.map((e) => e.recordId), ['r1']);
+      expect(saved.single.summary, '600 kcal');
+      MealProposal m(String t) => items(t).single.proposal as MealProposal;
+      expect(k.same(m('öğle yemeğinde tavuk yedim'), saved.single), isTrue);
+      expect(
+        k.same(m('tavuk yedim'), saved.single),
+        isFalse,
+        reason: 'no meal named: never taken for a saved one',
+      );
+      expect(k.same(m('öğle yemeğinde makarna yedim'), saved.single), isFalse);
+      expect(
+        k.same(m('öğle yemeğinde 300 kcal tavuk yedim'), saved.single),
+        isFalse,
+      );
+      expect(await MealKind().existingOn('acct:a', today), isEmpty);
+    });
+  });
+
+  group('off', () {
+    test('the list file gives the meal, off; the slice is off', () {
+      final listed = kinds076();
+      expect(listed.single, isA<MealKind>());
+      expect(listed.single.release, KindRelease.off);
+      expect(StoryKinds.liveFrom(sliceOn: true, listed: kinds076).all, isEmpty);
+      expect(kStorySlice, isFalse);
+    });
+
+    test('kind data', () {
+      expect(kind.id, 'meal');
+      expect(kind.version, 1);
+      expect(kind.replaces, isEmpty);
+      expect(kind.totals.map((t) => t.key), ['kcal.day']);
+      expect(only('tost yedim').toJson(), {
+        'kind': 'meal',
+        'part': 0,
+        'span': [0, 10],
+        'meal': null,
+        'kcal': null,
+        'day': today,
+      });
+      expect(MealTime.ofOption('storyMealLunch'), MealTime.lunch);
+      expect(MealTime.ofOption('x'), isNull);
+    });
+  });
+}
+
+class _Other extends Proposal {
+  @override
+  String get kindId => 'other';
+  @override
+  int get partIndex => 0;
+  @override
+  SourceSpan get span => const SourceSpan(0, 0);
+  @override
+  List<SourcedField> get fields => const [];
+  @override
+  Proposal withField(String key, Object? value) => this;
+  @override
+  Map<String, Object?> toJson() => const {};
+}
