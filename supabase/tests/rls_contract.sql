@@ -234,12 +234,12 @@ BEGIN
   --   user would be wrong rather than merely inconvenient. Unlike the
   --   invitation function it is NOT reachable by anyone: EXECUTE is revoked
   --   from public/anon/authenticated, asserted below.
-  --   mcp_register / mcp_refresh / mcp_revoke / mcp_access_log (K6-A,
+  --   mcp_authorize / mcp_refresh / mcp_revoke / mcp_access_log (K6-A,
   --   20261102000000_mcp_readonly.sql) — the token table lives in the
   --   mcp_private schema, which authenticated cannot touch (USAGE revoked);
   --   these four are the ONLY door, each bound to auth.uid() inside the body.
   --   EXECUTE: authenticated yes, anon/public no (asserted below).
-  --   mcp_resolve / mcp_log — called only by the `mcp` edge function with the
+  --   mcp_resolve / mcp_redeem / mcp_log — called only by the `mcp` edge function with the
   --   service role; EXECUTE is revoked from public/anon/authenticated
   --   (asserted below). Behaviour is covered by mcp_readonly_contract.sql.
   SELECT string_agg(p.proname, ', ' ORDER BY p.proname) INTO missing
@@ -255,8 +255,8 @@ BEGIN
                           'ops_alarm_take', 'ops_alarm_sent', 'ops_alarm_failed',
                           'ops_alarm_status', 'ops_call_refused',
                           'redrive_failed_subscription_writes',
-                          'mcp_register', 'mcp_refresh', 'mcp_revoke',
-                          'mcp_access_log', 'mcp_resolve', 'mcp_log',
+                          'mcp_authorize', 'mcp_refresh', 'mcp_revoke',
+                          'mcp_access_log', 'mcp_resolve', 'mcp_redeem', 'mcp_log',
                           -- called only by the delete-account edge function with
                           -- the service role; closed-case body, EXECUTE revoked
                           -- from clients (delete_account_cleanup_rpc_contract.sql).
@@ -409,17 +409,17 @@ BEGIN
   -- Existence first: a renamed function must not make the checks below vacuous.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
        WHERE ns.nspname = 'public'
-         AND p.proname IN ('mcp_register', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                           'mcp_resolve', 'mcp_log')) <> 6 THEN
-    RAISE EXCEPTION 'expected exactly 6 mcp_* functions in public; update this allowlist with the migration';
+         AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
+                           'mcp_resolve', 'mcp_redeem', 'mcp_log')) <> 7 THEN
+    RAISE EXCEPTION 'expected exactly 7 mcp_* functions in public; update this allowlist with the migration';
   END IF;
   IF EXISTS (
     SELECT 1
       FROM pg_proc p
       JOIN pg_namespace ns ON ns.oid = p.pronamespace
      WHERE ns.nspname = 'public'
-       AND p.proname IN ('mcp_register', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
-                         'mcp_resolve', 'mcp_log')
+       AND p.proname IN ('mcp_authorize', 'mcp_refresh', 'mcp_revoke', 'mcp_access_log',
+                         'mcp_resolve', 'mcp_redeem', 'mcp_log')
        AND has_function_privilege('anon', p.oid, 'EXECUTE')
   ) THEN
     RAISE EXCEPTION 'an mcp_* SECURITY DEFINER function is EXECUTE-able by anon';
@@ -429,10 +429,10 @@ BEGIN
       FROM pg_proc p
       JOIN pg_namespace ns ON ns.oid = p.pronamespace
      WHERE ns.nspname = 'public'
-       AND p.proname IN ('mcp_resolve', 'mcp_log')
+       AND p.proname IN ('mcp_resolve', 'mcp_redeem', 'mcp_log')
        AND has_function_privilege('authenticated', p.oid, 'EXECUTE')
   ) THEN
-    RAISE EXCEPTION 'mcp_resolve/mcp_log (service-role only) are EXECUTE-able by authenticated';
+    RAISE EXCEPTION 'mcp_resolve/mcp_redeem/mcp_log (service-role only) are EXECUTE-able by authenticated';
   END IF;
 
   -- The allowlist entry above claims the re-drive is unreachable. Claims about

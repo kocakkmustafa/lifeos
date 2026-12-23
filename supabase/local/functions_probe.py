@@ -17,6 +17,7 @@ Sağlayıcı anahtarı verilmez; beklenen yanıt belgelenmiş reddir.
 Çıkış: 0 hepsi beklendiği gibi · 1 sapma · 2 ortam hazır değil · 3 adres yerel değil
 """
 import datetime
+import hashlib
 import http.client
 import http.server
 import json
@@ -32,6 +33,7 @@ import tempfile
 import threading
 import time
 import tomllib
+import urllib.parse
 import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -51,13 +53,15 @@ def declared_functions(root=ROOT):
     return on_disk
 
 
-def request(port, method, path, headers=None, body=None, timeout=30):
+def request(port, method, path, headers=None, body=None, timeout=30, form=None):
     """Yalnız 127.0.0.1'e; vekil sunucu ve yönlendirme izlenmez (http.client ikisini de yapmaz)."""
     conn = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         data = None if body is None else json.dumps(body).encode()
-        conn.request(method, path, data,
-                     {**({"Content-Type": "application/json"} if data else {}), **(headers or {})})
+        kind = "application/json"
+        if form is not None:
+            data, kind = urllib.parse.urlencode(form).encode(), "application/x-www-form-urlencoded"
+        conn.request(method, path, data, {**({"Content-Type": kind} if data else {}), **(headers or {})})
         res = conn.getresponse()
         raw = res.read()
     finally:
@@ -325,6 +329,7 @@ def probe_deno(results, keys):
 
     name = "mcp"
     token = bearer(sample["token"])
+    grant = json.loads((ROOT / "supabase/functions/mcp/testdata/code_grant.json").read_text(encoding="utf-8"))
     tools = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
     read = {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
             "params": {"name": "list_categories", "arguments": {}}}
@@ -336,21 +341,55 @@ def probe_deno(results, keys):
                 raise SystemExit(f"❌ {function} yerel kullanıcıyla çağrılamadı ({status})")
         c(name, "kimliksiz", call(body=tools), 401, "unauthorized")
         c(name, "kayıtsız belirteç", call(token, tools), 401, "unauthorized")
-        expires = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)
-        # Dış erişim izni kayıtlı değilse kayıt reddedilir.
-        rpc("consent_record", {"p_account": user.id, "p_decisions": [
-            {"purpose": "external_access", "granted": True, "textVersion": "external-v1", "scopeVersion": 1,
-             "scope": [], "decidedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}]})
-        rpc("mcp_register", {
-            "p_token_id": token_id, "p_key_sha256": sample["keySha256"], "p_categories": ["health"],
-            "p_label": "local probe", "p_expires_at": expires.isoformat(),
-            "p_nonce": sample["nonce"], "p_ciphertext": sample["ciphertext"]})
+        resource = f"https://127.0.0.1:{TLS_PORT}/functions/v1/mcp"
+        back = "https://client.example/callback"
+        local_sql("insert into mcp_private.clients(client_id, name, redirect_uris) values "
+                  f"('local-probe', 'local probe', array['{back}']) on conflict do nothing")
+        request_body = {
+            "p_client_id": "local-probe", "p_redirect_uri": back, "p_resource": resource,
+            "p_categories": ["health"], "p_code_challenge": grant["codeChallenge"], "p_challenge_method": "S256",
+            "p_code_sha256": hashlib.sha256(grant["code"].encode()).hexdigest(),
+            "p_token_id": token_id, "p_key_sha256": sample["keySha256"], "p_wrapped_key": "".join(grant["wrappedKey"]),
+            "p_nonce": sample["nonce"], "p_ciphertext": sample["ciphertext"]}
+        form = {"grant_type": "authorization_code", "code": grant["code"], "code_verifier": "x" * 43,
+                "client_id": "local-probe", "redirect_uri": back, "resource": resource}
+
+        def refused_without_consent(label):
+            c(name, label, request(API_PORT, "POST", "/rest/v1/rpc/mcp_authorize",
+                                   {"apikey": keys["ANON_KEY"], **user.auth}, request_body),
+              400, accept=lambda b: b["message"] == "consent_required")
+
+        def decide(granted):
+            rpc("consent_record", {"p_account": user.id, "p_decisions": [
+                {"purpose": "external_access", "granted": granted, "textVersion": "external-v1", "scopeVersion": 1,
+                 "scope": [], "decidedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}]})
+
+        def redeem(label):
+            c(name, label, request(DENO_PORT, "POST", "/token", form=form), 200,
+              accept=lambda b: b["access_token"] == sample["token"] and b["scope"] == "read:health")
+
+        refused_without_consent("onay, izin kayıtlı değil")
+        decide(True)
+        rpc("mcp_authorize", request_body)
+        c(name, "onaylı, kod değişilmeden", call(token, tools), 401, "unauthorized")
+        c(name, "kod, yanlış PKCE", request(DENO_PORT, "POST", "/token", form=form), 400, "invalid_grant")
+        form["code_verifier"] = grant["codeVerifier"]
+        redeem("kod, doğru")
         c(name, "kayıtlı belirteç, araç listesi", call(token, tools), 200,
           accept=lambda b: len(b["result"]["tools"]) == 3)
         c(name, "kayıtlı belirteç, veri okuma", call(token, read), 200,
           accept=lambda b: [x["category"] for x in b["result"]["structuredContent"]["categories"]] == ["health"])
         rpc("mcp_revoke", {"p_token_id": token_id})
         c(name, "geri alınmış belirteç", call(token, tools), 401, "unauthorized")
+        # İznin geri alınması açık bir belirteci de kapatır; sabit örnek için eski satır silinir.
+        local_sql(f"delete from mcp_private.tokens where token_id = '{token_id}'")
+        rpc("mcp_authorize", request_body)
+        redeem("kod, ikinci onay")
+        c(name, "izin geri alınmadan önce", call(token, tools), 200)
+        decide(False)
+        c(name, "izin geri alındı, belirteç", call(token, tools), 401, "unauthorized")
+        refused_without_consent("izin geri alındı, yeni onay")
+    local_sql("delete from mcp_private.clients where client_id = 'local-probe'")
 
 
 def main(argv):

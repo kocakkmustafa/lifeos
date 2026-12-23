@@ -217,7 +217,7 @@ verified here; do not find out on the live project).
 | `apple-asn-v2/verify`, `google-rtdn/verify` | `false` (same functions) | LIFE-182 purchase check: platform check stays off because of the webhook, so the `/verify` path requires the user's session JWT in code (`_shared/user_auth.ts`: `auth.getUser`, anonymous = 401) |
 | `delete-account` | `true` | a signed-in user's own JWT; the function also calls `auth.getUser` with it |
 | `ai-gateway` | `true` | a signed-in, non-anonymous user's JWT; re-validated through Auth and SQL |
-| `mcp` | `false` | callers hold a user-issued `lmcp_…` token, not a JWT; the token digest is resolved in SQL with scope, expiry and revocation |
+| `mcp` | `false` | callers hold a `lmcp_…` token of 15 minutes, not a JWT; the token digest is resolved in SQL with client, target, scope, expiry and revocation (see "External access") |
 | `ops-alarm` | `false` | called by a job of the database with a key of its own (`x-ops-call-key`), compared in code |
 
 These values come from reading the code. The values on the live project are
@@ -310,12 +310,48 @@ delivery remain separate release acceptance.
 ### Refused callers
 
 `mcp`, `apple-asn-v2` and `google-rtdn` count the callers they turn away (401,
-403, and a store notice with a wrong signature) through `ops_call_refused`: the
-name of the function and a number, nothing about the caller. Many in an hour are
+403, a store notice with a wrong signature, and an external access code that is
+refused with `invalid_grant`) through `ops_call_refused`: the name of the function and a number, nothing about the caller. Many in an hour are
 an alarm. `delete-account` and `ai-gateway` are not counted: the platform turns
 callers without a valid session away before the function starts. Without
 migration `20261223100000` the count is not taken and one line is logged; the
 answers stay the same.
+
+### External access (`mcp`, L2-166)
+
+Off: the app shows no entry without `ENABLE_MCP`, and `mcp_private.clients` is
+empty, so nobody can ask. The only way in is an OAuth 2.1 code grant for a public
+client with PKCE (S256). There is no client secret, refresh token, fixed key or
+test switch.
+
+1. A client is a row in `mcp_private.clients`: id, name, exact return addresses.
+2. The client sends the owner to the app with its id, return address, S256
+   challenge, target (`resource`) and scope. After the approval the app makes a
+   code and a key (32 random bytes each, base64url without padding for the code),
+   seals the snapshot with the key and calls `mcp_authorize`. The server gets the
+   SHA-256 of the code and the key sealed with the code: AES-256-GCM under
+   `SHA-256("lifeos-mcp-code|v1|" + code)`, additional data
+   `"lifeos-mcp-code|v1|" + tokenId`, stored as base64 of nonce, ciphertext, tag.
+   Example with fixed values: `mcp/testdata/code_grant.json`. The screen that
+   receives such a request does not exist yet.
+3. `POST <function url>/token`, form encoded: `grant_type=authorization_code`,
+   `code`, `code_verifier`, `client_id`, `redirect_uri`, `resource`. The code lives
+   five minutes and works once; the token lives 15. A second use of a code ends
+   the token too. An approval deletes the account's copies that ran out. The target is `<SUPABASE_URL>/functions/v1/mcp`.
+4. A scope is `read:<category>`. There is no writing tool.
+
+| Refused | Answer |
+|---|---|
+| any token that is not good now, whatever the reason | 401 `unauthorized` |
+| a tool or category outside the scope | 403, `insufficient_scope` in `WWW-Authenticate` |
+| code, client, return address or PKCE value wrong, used or expired | 400 `invalid_grant` |
+| a field missing or sent twice; another target; another grant type | 400 `invalid_request`; `invalid_target`; `unsupported_grant_type` |
+
+The log holds the tool (only a name of ours), category, count and outcome.
+`supabase/local/mcp_refusals.py` tries every case on the real function and a
+throwaway database; `tool/edge_functions_check.sh` runs it. Order: migration
+`20261223130000` first, then the function; with only one of them no
+token is accepted.
 
 ### Authority table
 

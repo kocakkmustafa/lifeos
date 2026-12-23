@@ -23,15 +23,17 @@ async function quietly(run: () => Promise<void>): Promise<string[]> {
   return logged;
 }
 
-Deno.test("a refusal is 401, 403 or a forged store notice, and nothing else", async () => {
+Deno.test("a refusal is 401, 403, a forged store notice or a refused code, and nothing else", async () => {
   const json = (error: string, status: number) =>
     Response.json({ error }, { status });
   assert(await isRefusal(json("unauthorized", 401)));
   assert(await isRefusal(json("owner_conflict", 403)));
   assert(await isRefusal(json("invalid_signature", 400)));
+  assert(await isRefusal(json("invalid_grant", 400)));
   for (
     const [error, status] of [
       ["invalid_json", 400],
+      ["invalid_request", 400],
       ["unavailable", 503],
       [
         "invalid_signature",

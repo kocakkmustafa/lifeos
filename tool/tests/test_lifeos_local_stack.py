@@ -29,6 +29,7 @@ def load(name):
 
 
 proof, probe, replay = load("migration_proof"), load("functions_probe"), load("replay")
+refusals = load("mcp_refusals")
 
 FAKES = {
     # FAKE_DB: yes = LifeOS veritabanı ayakta · no = değil · once = yalnız ilk soruda ayakta
@@ -64,6 +65,20 @@ case "$2" in
     if [ -n "${FAKE_DRIFT:-}" ]; then wc -l < "$FAKE/rounds" > "$3"; else echo same > "$3"; fi ;;
   *) echo "migration kanıtı" ;;
 esac"""
+
+
+class ExternalAccessCases(unittest.TestCase):
+    def test_only_cases_that_ran_count(self):
+        for output, ran in (
+                ("ok | 1 passed (45 steps) | 0 failed (3s)\n", True),
+                ("ok | 2 passed | 0 failed (3s)\n", True),
+                ("ok | 0 passed | 0 failed | 1 ignored (2ms)\n", False),
+                ("ok | 1 passed (44 steps) | 0 failed | 0 ignored (1 step) (3s)\n", False),
+                ("ok | 0 passed | 0 failed (0ms)\n", False),
+                ("FAILED | 1 passed | 1 failed (3s)\n", False),
+                ("", False)):
+            with self.subTest(output):
+                self.assertEqual(refusals.all_ran(output), ran)
 
 
 class Stack(unittest.TestCase):

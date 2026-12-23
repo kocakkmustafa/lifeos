@@ -61,10 +61,10 @@
     "authAdmin": false
   },
   "mcp": {
-    "wideKeyReason": "The caller holds an access token of its own, not a session, so nobody is signed in. Three owner-rights RPCs: resolve one token, write one log line, add to the count of refused calls. No table right of its own.",
+    "wideKeyReason": "The caller holds an access token of its own, not a session, so nobody is signed in. Four owner-rights RPCs: exchange one code, resolve one token, write one log line, add to the count of refused calls. No table right of its own.",
     "secretKeyName": "mcp",
     "tables": {},
-    "rpc": ["mcp_log", "mcp_resolve", "ops_call_refused"],
+    "rpc": ["mcp_log", "mcp_redeem", "mcp_resolve", "ops_call_refused"],
     "authAdmin": false
   },
   "ops-alarm": {

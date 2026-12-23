@@ -313,7 +313,8 @@ class Alarms(unittest.TestCase):
         self.check()
         self.assertEqual(self.notices(), ["retention_overdue:start", "retention_overdue:end"])
 
-    def test_a_token_that_asked_for_too_much_counts_too(self):
+    def test_a_token_that_asked_for_too_much_counts_once(self):
+        # The function answers 403 and counts it (ops_call_refused); its line in the log is the same call.
         self.sql("set session_replication_role = replica; do $$ declare c record; begin for c in select conname from"
                  " pg_constraint where conrelid = 'mcp_private.access_log'::regclass and contype = 'c' loop execute format("
                  "'alter table mcp_private.access_log drop constraint %I', c.conname); end loop; end $$")
@@ -327,8 +328,12 @@ class Alarms(unittest.TestCase):
         for outcome, at in (("denied", "now()"), ("ok", "now()"), ("denied", "now() - interval '61 minutes'")):
             self.sql(f"set session_replication_role = replica; insert into mcp_private.access_log (outcome, at{names})"
                      f" select '{outcome}', {at}{values} from generate_series(1, 30)")
+        self.sql("select public.ops_call_refused('mcp', 29)")
         self.check()
-        self.assertIn("access_refused/mcp=30", self.open())
+        self.assertEqual(self.open(), [])
+        self.sql("select public.ops_call_refused('mcp', 1)")
+        self.check()
+        self.assertEqual(self.open(), ["access_refused/mcp=30"])
 
     def test_refused_calls_at_a_door(self):
         self.sql("select public.ops_call_refused('mcp', 29)")
@@ -521,7 +526,7 @@ class Alarms(unittest.TestCase):
     # ── the watcher itself ──
 
     def test_a_rule_that_breaks_does_not_blind_the_others(self):
-        self.sql("drop table mcp_private.access_log cascade; select ops_private.accept_rights()")
+        self.sql("drop table ops_private.backup_state cascade; select ops_private.accept_rights()")
         self.pair("8 days")
         self.check()
         self.assertEqual(self.open(), ["check_failed/database=1", "retention_overdue/sync-pairing-sessions=1"])

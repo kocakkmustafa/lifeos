@@ -311,11 +311,6 @@ begin
   elsif r.kind = 'access_refused' then
     select coalesce(sum(c.calls), 0) into amount from ops_private.refused_calls c
      where c.subject = r.subject and c.slot > now() - r.limit_time;
-    if r.subject = 'mcp' then
-      -- A valid token that asked for more than it was given.
-      amount := amount + (select count(*) from mcp_private.access_log l
-                           where l.outcome = 'denied' and l.at > now() - r.limit_time);
-    end if;
     firing := amount >= r.limit_count;
 
   elsif r.kind = 'access_rights_changed' then

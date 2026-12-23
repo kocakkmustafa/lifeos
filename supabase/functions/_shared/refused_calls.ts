@@ -11,11 +11,12 @@ const EVERY = 10;
 const PAUSE_MS = 10_000;
 const REPORT_MS = 5_000;
 
-/** 401 and 403, and a store notice whose signature is not the store's. */
+/** 401 and 403, a store notice whose signature is not the store's, and a code
+ * for external access that is wrong, used or expired. */
 export async function isRefusal(res: Response): Promise<boolean> {
   if (res.status === 401 || res.status === 403) return true;
   if (res.status !== 400) return false;
-  return (await res.clone().text()).includes('"invalid_signature"');
+  return /"invalid_(signature|grant)"/.test(await res.clone().text());
 }
 
 export function countingRefusals(

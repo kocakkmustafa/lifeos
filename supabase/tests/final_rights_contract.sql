@@ -54,6 +54,7 @@ function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
+function mcp_private.copy_is_valid(text[],text,text) caller-rights
 function ops_private.accept_rights() owner-rights
 function ops_private.accept_send_job() owner-rights
 function ops_private.alarm_mail_off() owner-rights
@@ -94,10 +95,11 @@ function public.encrypted_sync_records_number_change() caller-rights
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
+function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
+function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
-function public.mcp_register(text,text,text[],text,timestamp with time zone,text,text) owner-rights authenticated
-function public.mcp_resolve(text) owner-rights service_role
+function public.mcp_resolve(text,text) owner-rights service_role
 function public.mcp_revoke(text) owner-rights authenticated
 function public.ops_alarm_failed(uuid,integer) owner-rights service_role
 function public.ops_alarm_sent(uuid) owner-rights service_role
@@ -209,6 +211,7 @@ table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
 table mcp_private.access_log service_role=r
+table mcp_private.clients
 table mcp_private.snapshots service_role=rd
 table mcp_private.tokens service_role=rd
 table ops_private.accepted_rights
