@@ -153,7 +153,7 @@ begin
   ), role as (
     -- The command line tool of the platform makes a role of this name at each
     -- sign-in, valid for minutes. One that lasts, or can do more, counts.
-    select r.*, r.rolname like 'cli\_login\_%' and not (r.rolsuper or r.rolbypassrls or r.rolcreaterole)
+    select r.*, r.rolname like 'cli\_login\_%' and not (r.rolsuper or r.rolbypassrls or r.rolcreaterole or r.rolreplication)
              and coalesce(r.rolvaliduntil < now() + interval '1 day', false) as passing
       from pg_catalog.pg_roles r
   )
@@ -387,6 +387,7 @@ declare
   r ops_private.rules%rowtype;
   m record;
   failed bigint := 0;
+  broken text := '';
 begin
   -- Two that meet: the second leaves the work to the first.
   if not pg_catalog.pg_try_advisory_xact_lock(1480, 1) then return; end if;
@@ -397,10 +398,11 @@ begin
     exception when others then
       -- One rule that breaks must not blind the others. Its alarm stays as it is.
       failed := failed + 1;
+      broken := broken || r.kind || '/' || r.subject || ' ';
       raise warning 'alarm rule % % failed: %', r.kind, r.subject, sqlstate;
     end;
   end loop;
-  perform ops_private.set_alarm('check_failed', 'database', failed > 0, failed);
+  perform ops_private.set_alarm('check_failed', 'database', failed > 0, failed, pg_catalog.md5(broken));
   delete from ops_private.refused_calls where slot < now() - interval '2 days';
   delete from ops_private.budget_days where day < current_date - 62;
   delete from ops_private.alarms a where a.closed_at < now() - interval '90 days'

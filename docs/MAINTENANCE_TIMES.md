@@ -45,17 +45,22 @@ a day the limit has to be raised to 26 hours, otherwise it fires every day:
 
 Each alarm writes one notice when it starts and one when it is over. Over means
 15 quiet minutes, so a fault that comes and goes is one alarm. Only
-`access_rights_changed` writes again while it is open, when the changes are not
-the same as before: a second change must not hide behind the first. The amounts
+`access_rights_changed` and `check_failed` write again while they are open, when
+the changes or the broken rules are not the same as before: a second one must
+not hide behind the first. The amounts
 for `budget_used` are set with `watch_budget()` and warn only, they stop nothing;
-without them the rule breaks and becomes `check_failed`. A message holds
+without them the rule breaks and becomes `check_failed`. The cost is read from the
+gateway's running total: a reservation of an earlier day that is given back today
+makes today look smaller by that much. A message holds
 kind, place, start, end and the number, in words of
 `supabase/functions/ops-alarm/message.ts`; it never holds a text, name, address
 or id from a row.
 
 **Silence is not "all is well".** One mail comes every morning even when nothing
 is wrong. If it does not come, the watcher or its mail is down. When the check
-itself hangs for 15 minutes, the sending job says so. A mail that could
+itself hangs for 15 minutes, the sending job says so; when the hanging check
+also holds the watcher's own row, no mail goes at all, and the missing morning
+mail and the 503 below are the sign. A mail that could
 not go is kept and tried again every five minutes. `GET` on the function (with
 its key) answers 200 only while the watcher works and 503 otherwise, for a look
 from outside. A fault that takes the whole database down is noticed by the

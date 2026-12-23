@@ -10,6 +10,7 @@ import json
 import pathlib
 import re
 import subprocess
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -349,7 +350,8 @@ class Alarms(unittest.TestCase):
                  "'alter role cli_login_x valid until %L', now() + interval '10 minutes'); end $$")
         self.check()
         self.assertEqual(self.open(), [])
-        for power, lines in (("bypassrls valid until '2000-01-01'", 2), ("nobypassrls valid until 'infinity'", 2)):
+        for power, lines in (("bypassrls valid until '2000-01-01'", 2), ("nobypassrls valid until 'infinity'", 2),
+                             ("replication valid until '2000-01-01'", 2)):
             self.sql(f"alter role cli_login_x {power}")
             self.assertEqual(self.sql("select count(*) from ops_private.rights_changed()"), str(lines))
         self.check()
@@ -384,6 +386,9 @@ class Alarms(unittest.TestCase):
         self.sql(f"update ai_gateway_private.totals set held_nano_usd = 1000000000, spent_nano_usd = {dollars - 1} * 1000000000::bigint")
 
     def test_budget_of_the_day_and_the_month(self):
+        left = 86400 - time.time() % 86400
+        if left < 60:  # a new day (UTC) in the middle would begin the count anew
+            time.sleep(left + 1)
         # As shipped: the gateway has no limit of its own.
         self.assertEqual(self.sql("select total_budget_nano_usd is null from ai_gateway_private.policy"), "t")
         self.spent(500)  # what was spent before the watch began is not today's
@@ -445,6 +450,13 @@ class Alarms(unittest.TestCase):
         self.pair("8 days")
         self.check()
         self.assertEqual(self.open(), ["check_failed/database=1", "retention_overdue/sync-pairing-sessions=1"])
+        self.check()
+        self.assertEqual(self.notices().count("check_failed:again"), 0)
+        # A second broken rule does not hide behind the first.
+        self.sql("update ops_private.watcher set ai_day_nano_usd = null")
+        self.check()
+        self.check()
+        self.assertEqual(self.notices().count("check_failed:again"), 1)
 
     def switch_on(self):
         self.sql(f"insert into vault.decrypted_secrets values ('ops_alarm_url', 'https://alarm.invalid/'),"
