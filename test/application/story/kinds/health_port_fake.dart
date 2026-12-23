@@ -24,11 +24,15 @@ import '../../../domain/write_gate/write_gate_test_support.dart';
 String scopeOfOwner(String ownerRef) =>
     ownerRef == 'guest' ? 'guest' : ownerRef.substring('acct:'.length);
 
-/// Cuts the n-th mutation of the data store once (a process death).
+/// Cuts once (a process death): before the entry is written ([armed]), or
+/// after it is written but before its journal row says applied
+/// ([armedApplied]), or before an undo removes it ([armedDelete]).
 class CutStore implements StoreExecutor {
   CutStore(this.inner);
   final StoreExecutor inner;
   bool armed = false;
+  bool armedApplied = false;
+  bool armedDelete = false;
 
   @override
   Future<void> write(StoreKind s, String t, Map<String, Object?> p) {
@@ -42,9 +46,23 @@ class CutStore implements StoreExecutor {
   @override
   Future<Map<String, Object?>?> read(StoreKind s, String t) => inner.read(s, t);
   @override
-  Future<void> delete(StoreKind s, String t) => inner.delete(s, t);
+  Future<void> delete(StoreKind s, String t) {
+    if (armedDelete && t.startsWith('health_story/')) {
+      armedDelete = false;
+      throw SimulatedCrash();
+    }
+    return inner.delete(s, t);
+  }
+
   @override
-  Future<void> putJournal(JournalEntry e) => inner.putJournal(e);
+  Future<void> putJournal(JournalEntry e) {
+    if (armedApplied && e.status == JournalStatus.applied) {
+      armedApplied = false;
+      throw SimulatedCrash();
+    }
+    return inner.putJournal(e);
+  }
+
   @override
   Future<JournalEntry?> getJournal(String id) => inner.getJournal(id);
   @override
@@ -73,13 +91,23 @@ class GateHealthPortFake implements HealthStoryPort {
   final DateTime Function() clock;
 
   @override
-  Future<WriteResult> writeDayEntry(KindWriteContext c, HealthDayEntry e) {
+  Future<WriteResult> writeDayEntry(
+    KindWriteContext c,
+    HealthDayEntry e,
+  ) async {
     if (activeOwner() != c.ownerRef) {
-      return Future.value(
-        const WriteResult(status: WriteStatus.rejected, error: 'owner'),
+      return const WriteResult(
+        status: WriteStatus.rejected,
+        error: kHealthForeignOwner,
       );
     }
     final id = c.op == WriteOp.update ? c.replaces! : c.recordId;
+    final target = 'health_story/${scopeOfOwner(c.ownerRef)}/$id';
+    // An update keeps what the story does not own (a program session id).
+    final saved = data.data['hive/$target'];
+    final Object? old = c.op != WriteOp.update || saved == null
+        ? null
+        : saved['meta'];
     return GateWrites.steps(
       StepsWriteRequest(
         kind: 'health_story',
@@ -94,13 +122,13 @@ class GateHealthPortFake implements HealthStoryPort {
             stepNo: 0,
             store: StoreKind.hive,
             op: c.op,
-            target: 'health_story/${scopeOfOwner(c.ownerRef)}/$id',
+            target: target,
             payload: {
               'type': e.type,
               'value': e.value,
               'unit': e.unit,
               'day': e.day,
-              'meta': e.meta,
+              'meta': {...?(old as Map?), ...e.meta},
             },
           ),
         ],

@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/health_story_port.dart';
 import 'package:lifeos/application/story/kinds/workout_kind.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
@@ -62,7 +63,13 @@ void main() {
         expect(r.kind, 'health_story');
         expect(r.op, 'create');
         // No value of the record in a plain column of the journal.
-        for (final col in [r.kind, r.recordId, r.journalId, r.source, r.origin]) {
+        for (final col in [
+          r.kind,
+          r.recordId,
+          r.journalId,
+          r.source,
+          r.origin,
+        ]) {
           expect(col, isNot(contains('koş')));
           expect(col, isNot(contains('esneme')));
           expect(col, isNot(contains('30')));
@@ -185,6 +192,148 @@ void main() {
         ).read(const TotalQuery(ownerRef: a, day: day)),
         isEmpty,
       );
+      expect(
+        (await w.write(_Other(), ctx)).error,
+        'kind',
+        reason: 'another kind of proposal is never written',
+      );
+      final nan = p.withField('minutes', const Quantity(double.nan, 'min'));
+      expect((await w.write(nan, ctx)).error, 'value');
+      expect(h.data.data, isEmpty);
     },
   );
+
+  test('the same key after a cut is never answered as saved', () async {
+    final it = items('30 dk koştum', a).single;
+    h.exec.armed = true;
+    await expectLater(
+      h.commit().choose(it, ownerRefNow: a, now: now),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    await Recovery.run(h.exec, (_) async => null);
+    final same = await h.commit().choose(it, ownerRefNow: a, now: now);
+    expect(same.state, isNot(StripItemState.saved));
+    expect(same.journalId, isNull);
+    expect((await totals(a))['cardio.day'], isEmpty);
+  });
+
+  test('a cut after the entry before applied: all or nothing after '
+      'Recovery, never twice', () async {
+    final it = items('30 dk koştum', a).single;
+    h.exec.armedApplied = true;
+    await expectLater(
+      h.commit().choose(it, ownerRefNow: a, now: now),
+      throwsA(isA<SimulatedCrash>()),
+    );
+    await Recovery.run(h.exec, (_) async => null);
+    final rows = await h.journal();
+    expect(rows.where((r) => r.status == 'intent'), isEmpty);
+    final applied = rows.any((r) => r.status == 'applied');
+    expect((await totals(a))['cardio.day'], applied ? {'min': 30} : isEmpty);
+    final next = await h.commit().choose(
+      it.copyWith(attempt: applied ? it.attempt : it.attempt + 1),
+      ownerRefNow: a,
+      now: now,
+    );
+    expect(next.state, StripItemState.saved);
+    expect((await totals(a))['cardio.day'], {'min': 30});
+    expect(h.data.data, hasLength(1));
+  });
+
+  test(
+    'a cut undo leaves the saved workout; it is never half removed',
+    () async {
+      final saved = await h.commit().choose(
+        items('30 dk koştum', a).single,
+        ownerRefNow: a,
+        now: now,
+      );
+      h.exec.armedDelete = true;
+      await expectLater(
+        h.commit().undo(saved, ownerRefNow: a),
+        throwsA(isA<SimulatedCrash>()),
+      );
+      await Recovery.run(h.exec, (_) async => null);
+      expect((await totals(a))['cardio.day'], {'min': 30});
+      expect(h.data.data, hasLength(1));
+    },
+  );
+
+  test(
+    'replace a saved workout: one update, undo brings the old one back',
+    () async {
+      final c = h.commit();
+      final first = await c.choose(
+        items('30 dk koştum', a).single,
+        ownerRefNow: a,
+        now: now,
+      );
+      final key = h.data.data.keys.single;
+      // A program session the story does not own stays with the record.
+      (h.data.data[key]!['meta']! as Map)['sessionId'] = 'program-1';
+      final second = proposeStory(
+        story('32 dk koştum', a, 'in-2'),
+        h.kinds.all,
+        now: now,
+      ).single;
+      final existing = await kind.existingOn(a, day);
+      expect(kind.same(second.proposal, existing.single), isTrue);
+      final replaced = await c.choose(
+        second.copyWith(
+          existing: existing.single,
+          conflict: ConflictChoice.replace,
+        ),
+        ownerRefNow: a,
+        now: now,
+      );
+      expect(replaced.state, StripItemState.saved);
+      expect(h.data.data, hasLength(1));
+      expect((await totals(a))['cardio.day'], {'min': 32});
+      expect((h.data.data[key]!['meta']! as Map)['sessionId'], 'program-1');
+      final rows = await h.journal();
+      expect(rows.map((r) => r.op), containsAll(['create', 'update']));
+      await c.undo(replaced, ownerRefNow: a);
+      expect((await totals(a))['cardio.day'], {'min': 30});
+      await c.undo(first, ownerRefNow: a);
+      expect((await totals(a))['cardio.day'], isEmpty);
+    },
+  );
+
+  test(
+    'the port itself refuses another owner, also without the commit',
+    () async {
+      h.active = b;
+      final p = items('30 dk koştum', a).single.proposal;
+      final r = await WorkoutWriter(h.port).write(
+        p,
+        KindWriteContext(
+          ownerRef: a,
+          key: 'k-a',
+          recordId: 'workout:k-a',
+          source: WriteSource.ui,
+          occurredAt: now,
+          gate: h.gate,
+        ),
+      );
+      expect(r.status, StoryWriteStatus.foreignOwner);
+      expect(h.data.data, isEmpty);
+      expect(await h.journal(), isEmpty);
+      expect(await h.port.dayEntries(a, day), isEmpty);
+    },
+  );
+}
+
+class _Other extends Proposal {
+  @override
+  String get kindId => 'other';
+  @override
+  int get partIndex => 0;
+  @override
+  SourceSpan get span => const SourceSpan(0, 0);
+  @override
+  List<SourcedField> get fields => const [];
+  @override
+  Proposal withField(String key, Object? value) => this;
+  @override
+  Map<String, Object?> toJson() => const {};
 }

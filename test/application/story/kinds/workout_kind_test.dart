@@ -526,15 +526,20 @@ void main() {
       expect(row.names, {'activity': 'yürüdüm'});
       expect(row.dayKey, 'day');
       expect(row.day, DateTime(2026, 3, 9));
+      // Every checked field is in the row; the kind is no checked field (it
+      // follows the activity's words, which are).
       final keys = {
         for (final v in row.values) v.key,
         ...row.names.keys,
-        'category',
-        'day',
+        row.dayKey,
       };
-      for (final f in p.fields) {
-        if (f.checkFields.isNotEmpty) expect(keys, contains(f.key));
-      }
+      final checked = {
+        for (final f in p.fields)
+          if (f.checkFields.isNotEmpty) f.key,
+      };
+      expect(checked, {'activity', 'minutes', 'day'});
+      expect(keys, containsAll(checked));
+      expect(p.category.checkFields, isEmpty);
       final asked = kind.toModelRow(p.withField('minutes', null));
       expect(asked.values, isEmpty);
       expect(asked.missing, containsPair('minutes', anything));
@@ -556,6 +561,111 @@ void main() {
       final it = items('30 dk koştum, 2 litre su içtim');
       expect(it.map((i) => i.proposal.kindId), ['workout', 'measure']);
     });
+
+    test('a measure in the same words is never hidden by a workout', () {
+      for (final t in const [
+        'koştuktan sonra 1 litre su içtim',
+        '8000 adımlık yürüyüş yaptım',
+        '30 dakika yürüdüm 5000 adım',
+        '7 saat uyudum sonra koştum',
+      ]) {
+        final kindsOf = items(t).map((i) => i.proposal.kindId);
+        expect(kindsOf, isNot(contains('workout')), reason: t);
+        expect(
+          kindsOf,
+          proposeStory(story(t), [
+            MeasureKind(),
+          ], now: now).map((i) => i.proposal.kindId),
+          reason: t,
+        );
+      }
+    });
+  });
+
+  group('the time belongs to the activity', () {
+    test('a point in time or a far time is not its length', () {
+      for (final (t, l) in const [
+        ('2 saat önce koştum', 'tr'),
+        ('bir saat önce yürüdüm', 'tr'),
+        ('ran an hour ago', 'en'),
+      ]) {
+        final p = only(t, lang: l);
+        expect(p.minutes.asked, isTrue, reason: t);
+      }
+    });
+
+    test('other words with a workout stem are no workout', () {
+      for (final (t, l) in const [
+        ('8 saat esnek mesai yaptım', 'tr'),
+        ('bu koşulda 30 dakika bekledim', 'tr'),
+        ('projeyi 2 saat yürüttüm', 'tr'),
+        ('2 saat futbol maçı izledim', 'tr'),
+        ('the meeting ran 45 minutes', 'en'),
+        ('watched tennis for 2 hours', 'en'),
+      ]) {
+        expect(
+          items(t, lang: l).map((i) => i.proposal.kindId),
+          isNot(contains('workout')),
+          reason: t,
+        );
+      }
+    });
+
+    test('two activities of one segment are two workouts, each its time', () {
+      const t = '10 dk esneme sonra 30 dk koştum';
+      final ps = [for (final i in items(t)) i.proposal as WorkoutProposal];
+      expect(ps, hasLength(2));
+      expect(ps[0].categoryValue, WorkoutCategory.stretch);
+      expect(ps[0].quantity!.value, 10);
+      expect(words(t, ps[0], 'minutes'), '10 dk');
+      expect(ps[1].categoryValue, WorkoutCategory.cardio);
+      expect(ps[1].quantity!.value, 30);
+      expect(words(t, ps[1], 'minutes'), '30 dk');
+      const u = 'koşu öncesi 10 dk esneme';
+      final qs = [for (final i in items(u)) i.proposal as WorkoutProposal];
+      expect(qs.map((q) => q.categoryValue), [
+        WorkoutCategory.cardio,
+        WorkoutCategory.stretch,
+      ]);
+      expect(qs[0].minutes.asked, isTrue, reason: 'the 10 dk is the stretch');
+      expect(qs[1].quantity!.value, 10);
+      expect(
+        items(
+          '45 dk esneme antrenmanı',
+        ).map((i) => (i.proposal as WorkoutProposal).categoryValue),
+        [WorkoutCategory.stretch],
+        reason: 'a general word beside a named activity is no second one',
+      );
+    });
+
+    test('the model names the kind; another kind\'s words are no source', () {
+      const t = '10 dk esneme sonra 30 dk koştum';
+      final ctx = _ctx(t, 'tr');
+      final cardio =
+          kind.fromModel(
+                {
+                  'type': 'health_log',
+                  'data': {'cardio_minutes': 30},
+                },
+                0,
+                ctx,
+              )!
+              as WorkoutProposal;
+      expect(cardio.categoryValue, WorkoutCategory.cardio);
+      expect(words(t, cardio, 'activity'), 'koştum');
+      final ctx2 = _ctx('30 dk koştum', 'tr');
+      final stretch =
+          kind.fromModel(
+                {
+                  'type': 'health_log',
+                  'data': {'stretch_minutes': 30},
+                },
+                0,
+                ctx2,
+              )!
+              as WorkoutProposal;
+      expect(stretch.category.asked, isTrue);
+    });
   });
 
   group('two sources of one workout', () {
@@ -573,8 +683,24 @@ void main() {
       expect(merged.single.alternatives, hasLength(2));
     });
 
+    test('two workouts of one input are never one item', () async {
+      final one = items('30 dk koştum, 30 dk yürüdüm');
+      expect(one, hasLength(2));
+      final merged = await mergeIncoming(
+        const [],
+        one,
+        kinds: kinds,
+        ownerRef: 'acct:a',
+        now: now,
+      );
+      expect(merged, hasLength(2));
+    });
+
     test('another kind, day or length stays apart', () {
-      WorkoutProposal w(String t, [String lang = 'tr']) => only(t, lang: lang);
+      var n = 0;
+      WorkoutProposal w(String t, [String lang = 'tr']) =>
+          items(t, lang: lang, id: 'in-${n++}').single.proposal
+              as WorkoutProposal;
       expect(kind.sameProposal(w('30 dk koştum'), w('30 dk yürüdüm')), isTrue);
       expect(kind.sameProposal(w('30 dk koştum'), w('30 dk esneme')), isFalse);
       expect(

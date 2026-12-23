@@ -22,6 +22,7 @@ import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// The kinds of a workout the health screens keep apart.
 enum WorkoutCategory {
@@ -55,19 +56,26 @@ const _l = 'a-zA-ZçğıöşüÇĞİÖŞÜâîûÂÎÛ';
 RegExp _words(String alternatives) =>
     RegExp('(?<![$_l])(?:$alternatives)(?![$_l])', caseSensitive: false);
 
-/// Activity words per kind, Turkish and English, checked in this order (a
-/// stretch word wins over a generic one in the same words).
+/// Activity words per kind, Turkish and English. Verbs are listed by their
+/// forms, not by a bare stem, so "koşul", "yürüttüm", "esnek" are no workout.
 final _activities = <(WorkoutCategory, RegExp)>[
   (
     WorkoutCategory.stretch,
-    _words('esne[$_l]*|stretch(?:ed|es|ing)?|yoga|pilates|mobilite|mobility'),
+    _words(
+      'esneme[$_l]*|esnet(?:me|tim|tik|im)[$_l]*|stretch(?:ed|es|ing)?|'
+      'yoga|pilates|mobilite|mobility',
+    ),
   ),
   (
     WorkoutCategory.cardio,
     _words(
-      'koş[$_l]*|kos(?:tum|tu|mak|u|ma)|run|ran|running|runs|jog|jogged|'
-      'jogging|yürü[$_l]*|yuru(?:dum|du|yus|me)|walk|walked|walking|'
-      'yüz(?:dü|düm|me|meye|üş|erek)[$_l]*|yuz(?:dum|du|me)|swim|swam|'
+      'koş(?:tum|tuk|tu|arak|tuktan|maya|mak|ma)|koşu(?:ya|da|dan|m|yu|su)?|'
+      'koş(?=\\s)|kos(?:tum|tu|mak|u|ma)|'
+      '(?<=^\\s*|\\bI\\s|\\bi\\s|\\bthen\\s|\\band\\s|\\bwe\\s)ran|'
+      'run|running|went for a run|jog|jogged|jogging|'
+      'yürü(?:düm|dük|dü|yüş[$_l]*|me[$_l]*|yerek|dükten)|'
+      'yuru(?:dum|du|yus|me)|walk|walked|walking|'
+      'yüz(?:düm|dük|dü|me[$_l]*|üş[$_l]*|erek)|yuz(?:dum|du|me)|swim|swam|'
       'swimming|bisiklet[$_l]*|bike|biked|biking|bike ride|cycled|cycling|'
       'kardiyo|cardio|hike|hiked|hiking|rowed|rowing|treadmill|elliptical|'
       'eliptik|spinning|spin class|zumba|ip atla[$_l]*|jump(?:ed|ing)? rope|'
@@ -93,8 +101,17 @@ final _activities = <(WorkoutCategory, RegExp)>[
   ),
 ];
 
-/// Steps and money stay with their own kinds.
-final _steps = _words(r'adım[$_l]*|adim[$_l]*|steps?');
+/// Words that make the segment no workout of the person: watching a game,
+/// money, and the measures of other kinds (steps, water, sleep, coffee) whose
+/// proposal would otherwise be replaced on the same words.
+final _notMine = _words(
+  'izledim|izledik|seyrettim|watched|watching|'
+  'adım[$_l]*|adim[$_l]*|steps?|'
+  'su|suyu|water|litre[$_l]*|liter[$_l]*|lt|ml|bardak[$_l]*|'
+  'uyu[$_l]*|yattım|slept|sleep|nap|'
+  'kahve[$_l]*|coffees?|çay|tea|kafein|caffeine|'
+  'mood|modum[$_l]*|moral[$_l]*|ruh hal[$_l]*',
+);
 final _money = RegExp(
   '(?:₺|\\\$|€|£)|(?<![$_l])(?:tl|lira|usd|eur|euro|dollars?|pounds?)(?![$_l])',
   caseSensitive: false,
@@ -120,55 +137,102 @@ final _durationWords = <(RegExp, double)>[
   (_words('bir saat|an hour|one hour'), 60),
 ];
 
+/// A time followed by these words is a point in time ("2 saat önce", "an
+/// hour ago"), not the length of the workout.
+final _pointInTime = RegExp(
+  '^\\s*(?:önce|evvel|sonra|ago|before|later|earlier)(?![$_l])',
+  caseSensitive: false,
+);
+
+/// The longest a time may stand from its activity and still be its length.
+const _near = 20;
+
 double? _parse(String? s) =>
     s == null ? null : double.tryParse(s.replaceAll(',', '.'));
 
-/// The time said in [s]: minutes, the words' place in [s] and how the number
-/// became minutes. Null when no time with a unit is said.
-({double minutes, int start, int end, SourceConversion conversion})?
-_durationIn(String s) {
-  final m = _duration.firstMatch(s);
-  if (m != null) {
+typedef _Duration = ({
+  double minutes,
+  int start,
+  int end,
+  SourceConversion conversion,
+});
+
+/// Every length of time said in [s], in the order of the words; a point in
+/// time is left out.
+List<_Duration> _durationsIn(String s) {
+  final out = <_Duration>[];
+  bool free(int a, int b) => !out.any((d) => a < d.end && d.start < b);
+  for (final m in _duration.allMatches(s)) {
     final h = _parse(m.group(1)), mm = _parse(m.group(2));
     final onlyMin = _parse(m.group(3));
-    if (onlyMin != null) {
-      return (
-        minutes: onlyMin,
-        start: m.start,
-        end: m.end,
-        conversion: SourceConversion.asWritten,
-      );
-    }
-    if (h != null) {
-      return (
-        minutes: h * 60 + (mm ?? 0),
-        start: m.start,
-        end: m.end,
-        conversion: SourceConversion.hoursToMinutes,
-      );
-    }
+    final minutes = onlyMin ?? (h == null ? null : h * 60 + (mm ?? 0));
+    if (minutes == null) continue;
+    out.add((
+      minutes: minutes,
+      start: m.start,
+      end: m.end,
+      conversion: onlyMin != null
+          ? SourceConversion.asWritten
+          : SourceConversion.hoursToMinutes,
+    ));
   }
   for (final (re, minutes) in _durationWords) {
-    final w = re.firstMatch(s);
-    if (w != null) {
-      return (
+    for (final w in re.allMatches(s)) {
+      if (!free(w.start, w.end)) continue;
+      out.add((
         minutes: minutes,
         start: w.start,
         end: w.end,
         conversion: SourceConversion.wordsToNumber,
-      );
+      ));
     }
   }
-  return null;
+  out.removeWhere((d) => _pointInTime.hasMatch(s.substring(d.end)));
+  out.sort((a, b) => a.start.compareTo(b.start));
+  return out;
 }
 
-/// The first activity of [s] and its kind.
-(WorkoutCategory, RegExpMatch)? _activityIn(String s) {
+/// Every activity of [s], in the order of the words; a general word ("spor",
+/// "workout") only when no named activity is there, and never two over the
+/// same words.
+List<(WorkoutCategory, RegExpMatch)> _activitiesIn(String s) {
+  final out = <(WorkoutCategory, RegExpMatch)>[];
   for (final (c, re) in _activities) {
-    final m = re.firstMatch(s);
-    if (m != null) return (c, m);
+    if (c == WorkoutCategory.other && out.isNotEmpty) break;
+    for (final m in re.allMatches(s)) {
+      if (out.any((o) => m.start < o.$2.end && o.$2.start < m.end)) continue;
+      out.add((c, m));
+    }
   }
-  return null;
+  out.sort((a, b) => a.$2.start.compareTo(b.$2.start));
+  return out;
+}
+
+int _gap(RegExpMatch a, _Duration d) => d.start >= a.end
+    ? d.start - a.end
+    : a.start >= d.end
+    ? a.start - d.end
+    : 0;
+
+/// Each activity with the time said next to it (at most [_near] characters
+/// away, each time used once, the closest pair first); null = no time of its
+/// own, its minutes are asked.
+List<(WorkoutCategory, RegExpMatch, _Duration?)> _workoutsIn(String s) {
+  final acts = _activitiesIn(s);
+  final durs = _durationsIn(s);
+  final pairs = <(int, int, int)>[
+    for (final (i, a) in acts.indexed)
+      for (final (j, d) in durs.indexed)
+        if (_gap(a.$2, d) <= _near) (_gap(a.$2, d), i, j),
+  ]..sort((x, y) => x.$1.compareTo(y.$1));
+  final timeOf = <int, _Duration>{};
+  final used = <int>{};
+  for (final (_, i, j) in pairs) {
+    if (timeOf.containsKey(i) || used.contains(j)) continue;
+    timeOf[i] = durs[j];
+    used.add(j);
+  }
+  return [for (final (i, a) in acts.indexed) (a.$1, a.$2, timeOf[i])];
 }
 
 class WorkoutProposal extends Proposal {
@@ -183,7 +247,12 @@ class WorkoutProposal extends Proposal {
     this.raw = '',
     this.dayPhrase,
     this.storyText = '',
+    this.inputId = '',
   });
+
+  /// The input it was read from: two items of one input are two workouts,
+  /// never two sources of one.
+  final String inputId;
 
   @override
   String get kindId => WorkoutKind.kindId;
@@ -265,6 +334,7 @@ class WorkoutProposal extends Proposal {
     raw: raw,
     dayPhrase: dayPhrase,
     storyText: storyText,
+    inputId: inputId,
   );
 
   @override
@@ -323,6 +393,20 @@ class WorkoutWriter implements KindWriter {
         meta: {'category': cat.name, 'activity': ?p.activityValue},
       ),
     );
+    // A key whose earlier write was cut and rolled back (or failed) saved
+    // nothing: never answered as a duplicate of a save.
+    if (r.duplicate && r.status != WriteStatus.applied) {
+      return KindWriteResult(
+        StoryWriteStatus.failed,
+        error: r.error ?? 'spent',
+      );
+    }
+    if (r.status == WriteStatus.rejected && r.error == kHealthForeignOwner) {
+      return const KindWriteResult(
+        StoryWriteStatus.foreignOwner,
+        error: kHealthForeignOwner,
+      );
+    }
     return storyResultOf(r, c.recordId);
   }
 
@@ -395,28 +479,24 @@ class WorkoutKind implements StoryKind, KindDuplicates {
     for (final seg in splitCaptureSegments(part.text, englishAnd: true)) {
       final at = part.text.indexOf(seg, from);
       if (at >= 0) from = at + seg.length;
-      final p = _fromSegment(seg, at, part, ctx);
-      if (p != null) out.add(p);
+      // Money, a watched game and the words of another measure (steps,
+      // water, sleep, coffee, mood) stay with their own kinds.
+      if (_money.hasMatch(seg) || _notMine.hasMatch(seg)) continue;
+      final found = _workoutsIn(seg);
+      if (found.isEmpty) continue;
+      if (part.start < 0 || at < 0) {
+        out.add(_unplaced(part, ctx));
+        continue;
+      }
+      for (final (cat, act, dur) in found) {
+        out.add(_proposal(seg, part.start + at, cat, act, dur, part, ctx));
+      }
     }
     return out;
   }
 
-  WorkoutProposal? _fromSegment(
-    String seg,
-    int at,
-    StoryPart part,
-    StoryContext ctx,
-  ) {
-    final found = _activityIn(seg);
-    if (found == null || _money.hasMatch(seg)) return null;
-    final dur = _durationIn(seg);
-    // "10000 adım yürüdüm" is a steps measure, not a workout.
-    if (dur == null && _steps.hasMatch(seg)) return null;
-    final (cat, act) = found;
-    final input = ctx.input;
-    final placed = part.start >= 0 && at >= 0;
-    if (!placed) {
-      return WorkoutProposal(
+  WorkoutProposal _unplaced(StoryPart part, StoryContext ctx) =>
+      WorkoutProposal(
         partIndex: part.index,
         span: const SourceSpan(0, 0),
         category: _askedCategory(),
@@ -427,20 +507,33 @@ class WorkoutKind implements StoryKind, KindDuplicates {
           spec: DaySpec(),
           checkFields: {SourceField.day},
         ),
-        writtenAt: input.writtenAt,
+        writtenAt: ctx.input.writtenAt,
+        inputId: ctx.input.inputId,
       );
-    }
-    final base = part.start + at;
+
+  WorkoutProposal _proposal(
+    String seg,
+    int base,
+    WorkoutCategory cat,
+    RegExpMatch act,
+    _Duration? dur,
+    StoryPart part,
+    StoryContext ctx,
+  ) {
+    final input = ctx.input;
     final actSpan = SourceSpan(base + act.start, base + act.end);
+    final start = dur == null ? act.start : math.min(act.start, dur.start);
+    final end = dur == null ? act.end : math.max(act.end, dur.end);
     return WorkoutProposal(
       partIndex: part.index,
-      span: SourceSpan(base, base + seg.length),
+      // Only the activity and its time: other words of the segment are not
+      // this proposal's (an overlap there would hide another kind).
+      span: SourceSpan(base + start, base + end),
       category: SourcedField(
         key: 'category',
         spec: ChoiceSpec(WorkoutCategory.options),
         value: cat.option,
         span: actSpan,
-        checkFields: const {SourceField.type},
       ),
       activity: SourcedField(
         key: 'activity',
@@ -463,20 +556,20 @@ class WorkoutKind implements StoryKind, KindDuplicates {
         (date: null, ask: false, named: false),
         writtenAt: input.writtenAt,
         text: input.text,
-        near: base,
+        near: base + start,
       ),
       writtenAt: input.writtenAt,
       raw: seg,
       dayPhrase: ctx.dayOf(seg).phrase,
       storyText: input.text,
+      inputId: input.inputId,
     );
   }
 
-  static SourcedField _askedCategory() => SourcedField(
-    key: 'category',
-    spec: ChoiceSpec(WorkoutCategory.options),
-    checkFields: const {SourceField.type},
-  );
+  /// The kind follows the activity's words, which the model check reads
+  /// ('activity'); the kind itself is no field of the check.
+  static SourcedField _askedCategory() =>
+      SourcedField(key: 'category', spec: ChoiceSpec(WorkoutCategory.options));
 
   static SourcedField _askedActivity() => const SourcedField(
     key: 'activity',
@@ -552,10 +645,15 @@ class WorkoutKind implements StoryKind, KindDuplicates {
     final data = row['data'];
     if (data is! Map) return null;
     num? v;
-    for (final key in const ['cardio_minutes', 'stretch_minutes']) {
+    WorkoutCategory? said;
+    for (final (key, c) in const [
+      ('cardio_minutes', WorkoutCategory.cardio),
+      ('stretch_minutes', WorkoutCategory.stretch),
+    ]) {
       final x = data[key];
       if (x is num) {
         v = x;
+        said = c;
         break;
       }
     }
@@ -564,7 +662,11 @@ class WorkoutKind implements StoryKind, KindDuplicates {
     final part = partIndex >= 0 ? ctx.parts[partIndex] : null;
     final value = v.toDouble();
     final placed = part != null && part.start >= 0;
-    final found = placed ? _activityIn(part.text) : null;
+    // The first activity of the kind the model named; another kind's words
+    // are no source of it.
+    final found = placed
+        ? _activitiesIn(part.text).where((a) => a.$1 == said).firstOrNull
+        : null;
     final place = placed
         ? numberSpan(
             part.text,
@@ -588,7 +690,6 @@ class WorkoutKind implements StoryKind, KindDuplicates {
               spec: ChoiceSpec(WorkoutCategory.options),
               value: found.$1.option,
               span: actSpan,
-              checkFields: const {SourceField.type},
             ),
       activity: found == null
           ? _askedActivity()
@@ -616,6 +717,7 @@ class WorkoutKind implements StoryKind, KindDuplicates {
       ),
       writtenAt: input.writtenAt,
       storyText: input.text,
+      inputId: input.inputId,
     );
   }
 
@@ -628,7 +730,7 @@ class WorkoutKind implements StoryKind, KindDuplicates {
     final types = {for (final c in WorkoutCategory.values) c.entryType};
     return [
       for (final e in await port.dayEntries(ownerRef, day))
-        if (types.contains(e.type) && e.unit == unit) WorkoutRecord(e),
+        if (types.contains(e.type)) WorkoutRecord(e),
     ];
   }
 
@@ -649,6 +751,8 @@ class WorkoutKind implements StoryKind, KindDuplicates {
     if (a is! WorkoutProposal || b is! WorkoutProposal) return false;
     final ca = a.categoryValue, cb = b.categoryValue;
     final qa = a.quantity, qb = b.quantity;
+    // "30 dk koştum, akşam 30 dk bisiklet": two workouts of one input.
+    if (a.inputId == b.inputId) return false;
     return ca != null &&
         ca.entryType == cb?.entryType &&
         a.dayValue != null &&

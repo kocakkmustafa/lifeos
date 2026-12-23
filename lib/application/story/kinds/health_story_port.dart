@@ -33,16 +33,27 @@ class HealthDayEntry {
   final Map<String, Object?> meta;
 }
 
+/// The error of a write refused because the active scope is not the
+/// owner's; the story shows it as another owner's item.
+const kHealthForeignOwner = 'owner';
+
 abstract interface class HealthStoryPort {
-  /// ONE journaled write of [e] into the scope of [c.ownerRef] with [c.key]
-  /// as idempotency key and [c.recordId] as record id; the result carries the
-  /// journal id, so the gate's undo removes exactly this entry. [c.op] update
-  /// replaces the saved record [c.replaces]. Refuses (rejected) when the
-  /// active scope is not [c.ownerRef]'s.
+  /// ONE journaled write of [e] with [c.key] as idempotency key, under the
+  /// journal [c.gate] writes and undoes with (so `undo(journalId)` finds the
+  /// row). The scope is taken once, at the start of the write, from
+  /// [c.ownerRef] (requests/L2-038.md section 1; a Hive target is
+  /// '<box>/<scope>/<id>'); when the active scope is not [c.ownerRef]'s it
+  /// writes nothing and answers rejected with error [kHealthForeignOwner].
+  /// [c.op] create writes record [c.recordId]; update replaces the saved
+  /// record [c.replaces] in one write, keeping the fields a story does not
+  /// own (a program session id, the source), and its undo restores the old
+  /// record. The result carries the journal id.
   Future<WriteResult> writeDayEntry(KindWriteContext c, HealthDayEntry e);
 
-  /// The entries of [ownerRef]'s [day] as the Today and health screens read
-  /// them (undone ones are gone). Empty when the scope is not [ownerRef]'s.
+  /// The entries of [ownerRef]'s [day] from the store the Today and health
+  /// screens read (Today's day entries for 'cardio_minutes' and
+  /// 'stretch_minutes'); undone ones are gone. Empty when the active scope is
+  /// not [ownerRef]'s.
   Future<List<HealthDayEntry>> dayEntries(String ownerRef, String day);
 }
 
@@ -52,7 +63,8 @@ abstract final class HealthStoryPorts {
 }
 
 /// Sum of [type] over [ownerRef]'s [day], keyed by [unit]; empty when there
-/// is none or no port is bound.
+/// is none or no port is bound. Like Today's day sums, the unit an entry
+/// carries is not read: the type fixes it.
 Future<Map<String, num>> healthDaySum(
   HealthStoryPort? port,
   String ownerRef,
@@ -65,7 +77,7 @@ Future<Map<String, num>> healthDaySum(
   var any = false;
   for (final e in await port.dayEntries(ownerRef, day)) {
     final v = e.value;
-    if (e.type == type && e.unit == unit && v != null) {
+    if (e.type == type && v != null) {
       sum += v;
       any = true;
     }
