@@ -16044,4 +16044,129 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String get stripSave => '저장';
+
+  @override
+  String get stripDrop => '버리기';
+
+  @override
+  String get stripFix => '수정';
+
+  @override
+  String get stripUndo => '실행 취소';
+
+  @override
+  String get stripSaveAgain => '다시 저장';
+
+  @override
+  String get stripSaved => '저장됨';
+
+  @override
+  String get stripDropped => '버림, 아무것도 저장하지 않음';
+
+  @override
+  String get stripUndone => '취소됨';
+
+  @override
+  String get stripRefused => '저장하지 않음: 이 값은 말씀하신 내용이 아니라 지시에서 나왔습니다.';
+
+  @override
+  String get stripFailed => '아직 저장되지 않았습니다. 다시 시도하세요. 두 번 저장되지 않습니다.';
+
+  @override
+  String get stripAsked => '말하지 않음';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field 확인';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '다른 해석 ($n/$m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '이미 저장됨: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => '저장된 것 유지';
+
+  @override
+  String get stripKeepBoth => '둘 다 유지';
+
+  @override
+  String get stripReplace => '바꾸기';
+
+  @override
+  String get stripCurrencyUnclear => '통화가 분명하지 않아 저장하지 않았습니다.';
+
+  @override
+  String stripFromSource(String source) {
+    return '$source에서';
+  }
+
+  @override
+  String get stripNoteDuplicate => '이미 한 번 저장되었습니다. 새로 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteForeignOwner => '지금 다른 계정이 열려 있습니다. 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get stripNoteNoGate =>
+      '이 휴대폰에서는 여기서 저장하는 기능이 아직 준비되지 않았습니다. 아무것도 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteInterfered => '저장 후 이 기록이 바뀌었습니다. 취소하지 않았습니다.';
+
+  @override
+  String get stripNoteExpired => '여기서 취소하기에는 너무 늦었습니다.';
+
+  @override
+  String get stripNoteRejected => '올바르지 않은 값이 있어 저장하지 않았습니다.';
+
+  @override
+  String get stripNoteNotUnderstood => '이해하지 못했습니다. 아무것도 저장하지 않았습니다.';
+
+  @override
+  String get stripKindExpense => '지출';
+
+  @override
+  String get stripKindMeasure => '측정';
+
+  @override
+  String get stripFieldAmount => '금액';
+
+  @override
+  String get stripFieldDay => '날짜';
+
+  @override
+  String get stripFieldTime => '시간';
+
+  @override
+  String get stripFieldValue => '값';
+
+  @override
+  String get stripFieldNote => '메모';
+
+  @override
+  String get stripCurrency => '통화';
+
+  @override
+  String get stripInvalid => '올바른 값이 아닙니다.';
+
+  @override
+  String get stripFixCancel => '취소';
+
+  @override
+  String get stripFixDone => '완료';
+
+  @override
+  String chatUndone(int n) {
+    return '취소됨: 기록 $n개를 되돌렸습니다.';
+  }
 }

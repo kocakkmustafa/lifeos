@@ -28880,6 +28880,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
+
+  /// Confirm strip: button that saves exactly this one item.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get stripSave;
+
+  /// Confirm strip: button that saves nothing for this item.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get stripDrop;
+
+  /// Confirm strip: button that opens the editor of a field.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get stripFix;
+
+  /// Button that takes back a record that was just saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get stripUndo;
+
+  /// Confirm strip: an item that was undone can be saved again.
+  ///
+  /// In en, this message translates to:
+  /// **'Save again'**
+  String get stripSaveAgain;
+
+  /// Confirm strip: state line of a saved item.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get stripSaved;
+
+  /// Confirm strip: state line of a dropped item.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped, nothing saved'**
+  String get stripDropped;
+
+  /// Confirm strip: state line after an undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone'**
+  String get stripUndone;
+
+  /// Confirm strip: the values came only from words that give orders to the assistant; never saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: these values came from instructions, not from what you said.'**
+  String get stripRefused;
+
+  /// Confirm strip: the save did not finish; trying again cannot save it twice.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet. Try again; it cannot be saved twice.'**
+  String get stripFailed;
+
+  /// Confirm strip: a field the text did not say; it must be filled before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'not said'**
+  String get stripAsked;
+
+  /// Confirm strip: a field value is not valid; {field} is the field name.
+  ///
+  /// In en, this message translates to:
+  /// **'Check {field}'**
+  String stripCheckField(String field);
+
+  /// Confirm strip: switch to another reading of the same words; {n} of {m}.
+  ///
+  /// In en, this message translates to:
+  /// **'Other reading ({n} of {m})'**
+  String stripOtherReading(int n, int m);
+
+  /// Confirm strip: the item looks like a record that is already saved; {summary} is that record in short words.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved: {summary}'**
+  String stripAlreadySaved(String summary);
+
+  /// Choice for a double: keep only the saved record.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the saved one'**
+  String get stripKeepExisting;
+
+  /// Choice for a double: save this one as well.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get stripKeepBoth;
+
+  /// Choice for a double: change the saved record to this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get stripReplace;
+
+  /// Confirm strip: the currency cannot be known from the words; the item is not saved.
+  ///
+  /// In en, this message translates to:
+  /// **'The currency is not clear, so this is not saved.'**
+  String get stripCurrencyUnclear;
+
+  /// Confirm strip: the item comes from another app or a file; {source} is its name.
+  ///
+  /// In en, this message translates to:
+  /// **'From {source}'**
+  String stripFromSource(String source);
+
+  /// Confirm strip: the same item was already saved once; nothing new was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Already saved once; nothing new was saved.'**
+  String get stripNoteDuplicate;
+
+  /// Confirm strip: another account is open now; nothing was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account is open now; nothing was changed.'**
+  String get stripNoteForeignOwner;
+
+  /// Confirm strip: saving from the strip is not available on this phone yet; nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving here is not ready on this phone yet; nothing was saved.'**
+  String get stripNoteNoGate;
+
+  /// Confirm strip: the record was changed after saving; undo would overwrite that, so nothing was changed.
+  ///
+  /// In en, this message translates to:
+  /// **'This record was changed after saving; nothing was undone.'**
+  String get stripNoteInterfered;
+
+  /// Confirm strip: too late to undo here.
+  ///
+  /// In en, this message translates to:
+  /// **'It is too late to undo this here.'**
+  String get stripNoteExpired;
+
+  /// Confirm strip: a value is not valid, so nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'A value is not valid; nothing was saved.'**
+  String get stripNoteRejected;
+
+  /// Confirm strip: a part of the answer was not understood; nothing was saved from it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not understood; nothing was saved from it.'**
+  String get stripNoteNotUnderstood;
+
+  /// Confirm strip: name of an expense item.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get stripKindExpense;
+
+  /// Confirm strip: name of a measurement item (water, sleep, weight).
+  ///
+  /// In en, this message translates to:
+  /// **'Measurement'**
+  String get stripKindMeasure;
+
+  /// Field name: amount of money.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get stripFieldAmount;
+
+  /// Field name: the day of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get stripFieldDay;
+
+  /// Field name: the time of a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get stripFieldTime;
+
+  /// Field name: the measured value.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get stripFieldValue;
+
+  /// Field name: a short note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get stripFieldNote;
+
+  /// Field name: currency code such as EUR.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get stripCurrency;
+
+  /// Editor: the typed value is not valid.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not a valid value.'**
+  String get stripInvalid;
+
+  /// Editor: close without a change.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get stripFixCancel;
+
+  /// Editor: take the typed value.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stripFixDone;
+
+  /// Chat: after the undo button, {n} records of this card were taken back.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{Undone: 1 record was taken back.} other{Undone: {n} records were taken back.}}'**
+  String chatUndone(int n);
 }
 
 class _AppLocalizationsDelegate

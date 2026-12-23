@@ -16606,4 +16606,142 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
+
+  @override
+  String get stripSave => 'Speichern';
+
+  @override
+  String get stripDrop => 'Verwerfen';
+
+  @override
+  String get stripFix => 'Korrigieren';
+
+  @override
+  String get stripUndo => 'Rückgängig';
+
+  @override
+  String get stripSaveAgain => 'Erneut speichern';
+
+  @override
+  String get stripSaved => 'Gespeichert';
+
+  @override
+  String get stripDropped => 'Verworfen, nichts gespeichert';
+
+  @override
+  String get stripUndone => 'Rückgängig gemacht';
+
+  @override
+  String get stripRefused =>
+      'Nicht gespeichert: Diese Werte stammen aus Anweisungen, nicht aus deinen Worten.';
+
+  @override
+  String get stripFailed =>
+      'Noch nicht gespeichert. Versuche es erneut; es kann nicht doppelt gespeichert werden.';
+
+  @override
+  String get stripAsked => 'nicht gesagt';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field prüfen';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Andere Lesart ($n von $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Bereits gespeichert: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Gespeichertes behalten';
+
+  @override
+  String get stripKeepBoth => 'Beide behalten';
+
+  @override
+  String get stripReplace => 'Ersetzen';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Die Währung ist nicht klar, daher wird dies nicht gespeichert.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Aus $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Bereits einmal gespeichert; nichts Neues gespeichert.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Gerade ist ein anderes Konto geöffnet; nichts wurde geändert.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Speichern ist hier auf diesem Telefon noch nicht bereit; nichts gespeichert.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Dieser Eintrag wurde nach dem Speichern geändert; nichts wurde rückgängig gemacht.';
+
+  @override
+  String get stripNoteExpired => 'Zum Rückgängigmachen ist es hier zu spät.';
+
+  @override
+  String get stripNoteRejected => 'Ein Wert ist ungültig; nichts gespeichert.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Nicht verstanden; daraus wurde nichts gespeichert.';
+
+  @override
+  String get stripKindExpense => 'Ausgabe';
+
+  @override
+  String get stripKindMeasure => 'Messwert';
+
+  @override
+  String get stripFieldAmount => 'Betrag';
+
+  @override
+  String get stripFieldDay => 'Tag';
+
+  @override
+  String get stripFieldTime => 'Uhrzeit';
+
+  @override
+  String get stripFieldValue => 'Wert';
+
+  @override
+  String get stripFieldNote => 'Notiz';
+
+  @override
+  String get stripCurrency => 'Währung';
+
+  @override
+  String get stripInvalid => 'Das ist kein gültiger Wert.';
+
+  @override
+  String get stripFixCancel => 'Abbrechen';
+
+  @override
+  String get stripFixDone => 'Fertig';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Rückgängig: $n Einträge wurden entfernt.',
+      one: 'Rückgängig: 1 Eintrag wurde entfernt.',
+    );
+    return '$_temp0';
+  }
 }

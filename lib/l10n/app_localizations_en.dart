@@ -16450,4 +16450,141 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'I can\'t answer questions while AI is off. Nothing was saved from the question.';
+
+  @override
+  String get stripSave => 'Save';
+
+  @override
+  String get stripDrop => 'Drop';
+
+  @override
+  String get stripFix => 'Fix';
+
+  @override
+  String get stripUndo => 'Undo';
+
+  @override
+  String get stripSaveAgain => 'Save again';
+
+  @override
+  String get stripSaved => 'Saved';
+
+  @override
+  String get stripDropped => 'Dropped, nothing saved';
+
+  @override
+  String get stripUndone => 'Undone';
+
+  @override
+  String get stripRefused =>
+      'Not saved: these values came from instructions, not from what you said.';
+
+  @override
+  String get stripFailed =>
+      'Not saved yet. Try again; it cannot be saved twice.';
+
+  @override
+  String get stripAsked => 'not said';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Check $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Other reading ($n of $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Already saved: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Keep the saved one';
+
+  @override
+  String get stripKeepBoth => 'Keep both';
+
+  @override
+  String get stripReplace => 'Replace';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'The currency is not clear, so this is not saved.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'From $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'Already saved once; nothing new was saved.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Another account is open now; nothing was changed.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Saving here is not ready on this phone yet; nothing was saved.';
+
+  @override
+  String get stripNoteInterfered =>
+      'This record was changed after saving; nothing was undone.';
+
+  @override
+  String get stripNoteExpired => 'It is too late to undo this here.';
+
+  @override
+  String get stripNoteRejected => 'A value is not valid; nothing was saved.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Not understood; nothing was saved from it.';
+
+  @override
+  String get stripKindExpense => 'Expense';
+
+  @override
+  String get stripKindMeasure => 'Measurement';
+
+  @override
+  String get stripFieldAmount => 'Amount';
+
+  @override
+  String get stripFieldDay => 'Day';
+
+  @override
+  String get stripFieldTime => 'Time';
+
+  @override
+  String get stripFieldValue => 'Value';
+
+  @override
+  String get stripFieldNote => 'Note';
+
+  @override
+  String get stripCurrency => 'Currency';
+
+  @override
+  String get stripInvalid => 'That is not a valid value.';
+
+  @override
+  String get stripFixCancel => 'Cancel';
+
+  @override
+  String get stripFixDone => 'Done';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Undone: $n records were taken back.',
+      one: 'Undone: 1 record was taken back.',
+    );
+    return '$_temp0';
+  }
 }

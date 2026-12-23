@@ -16625,4 +16625,141 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
+
+  @override
+  String get stripSave => 'Salva';
+
+  @override
+  String get stripDrop => 'Scarta';
+
+  @override
+  String get stripFix => 'Correggi';
+
+  @override
+  String get stripUndo => 'Annulla';
+
+  @override
+  String get stripSaveAgain => 'Salva di nuovo';
+
+  @override
+  String get stripSaved => 'Salvato';
+
+  @override
+  String get stripDropped => 'Scartato, nulla salvato';
+
+  @override
+  String get stripUndone => 'Annullato';
+
+  @override
+  String get stripRefused =>
+      'Non salvato: questi valori vengono da istruzioni, non da ciò che hai detto.';
+
+  @override
+  String get stripFailed =>
+      'Non ancora salvato. Riprova; non può essere salvato due volte.';
+
+  @override
+  String get stripAsked => 'non detto';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Controlla $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Altra lettura ($n di $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Già salvato: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Tieni quello salvato';
+
+  @override
+  String get stripKeepBoth => 'Tienili entrambi';
+
+  @override
+  String get stripReplace => 'Sostituisci';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La valuta non è chiara, quindi non è stato salvato.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Da $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Già salvato una volta; nulla di nuovo salvato.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ora è aperto un altro account; nulla è cambiato.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Il salvataggio qui non è ancora pronto su questo telefono; nulla salvato.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Questa voce è cambiata dopo il salvataggio; nulla è stato annullato.';
+
+  @override
+  String get stripNoteExpired => 'È troppo tardi per annullare qui.';
+
+  @override
+  String get stripNoteRejected => 'Un valore non è valido; nulla salvato.';
+
+  @override
+  String get stripNoteNotUnderstood => 'Non capito; non è stato salvato nulla.';
+
+  @override
+  String get stripKindExpense => 'Spesa';
+
+  @override
+  String get stripKindMeasure => 'Misurazione';
+
+  @override
+  String get stripFieldAmount => 'Importo';
+
+  @override
+  String get stripFieldDay => 'Giorno';
+
+  @override
+  String get stripFieldTime => 'Ora';
+
+  @override
+  String get stripFieldValue => 'Valore';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Valuta';
+
+  @override
+  String get stripInvalid => 'Non è un valore valido.';
+
+  @override
+  String get stripFixCancel => 'Annulla';
+
+  @override
+  String get stripFixDone => 'Fatto';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Annullato: $n voci rimosse.',
+      one: 'Annullato: 1 voce rimossa.',
+    );
+    return '$_temp0';
+  }
 }

@@ -16581,6 +16581,142 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get stripSave => 'Salvar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corrigir';
+
+  @override
+  String get stripUndo => 'Desfazer';
+
+  @override
+  String get stripSaveAgain => 'Salvar de novo';
+
+  @override
+  String get stripSaved => 'Salvo';
+
+  @override
+  String get stripDropped => 'Descartado, nada foi salvo';
+
+  @override
+  String get stripUndone => 'Desfeito';
+
+  @override
+  String get stripRefused =>
+      'Não salvo: estes valores vieram de instruções, não do que você disse.';
+
+  @override
+  String get stripFailed =>
+      'Ainda não salvo. Tente de novo; não pode ser salvo duas vezes.';
+
+  @override
+  String get stripAsked => 'não dito';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Verifique $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Outra leitura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Já salvo: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Manter o salvo';
+
+  @override
+  String get stripKeepBoth => 'Manter os dois';
+
+  @override
+  String get stripReplace => 'Substituir';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'A moeda não está clara, então nada foi salvo.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'Já foi salvo uma vez; nada novo foi salvo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Outra conta está aberta agora; nada foi alterado.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Salvar aqui ainda não está pronto neste telefone; nada foi salvo.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro mudou depois de salvo; nada foi desfeito.';
+
+  @override
+  String get stripNoteExpired => 'É tarde demais para desfazer aqui.';
+
+  @override
+  String get stripNoteRejected => 'Um valor não é válido; nada foi salvo.';
+
+  @override
+  String get stripNoteNotUnderstood => 'Não entendido; nada foi salvo disso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medição';
+
+  @override
+  String get stripFieldAmount => 'Valor';
+
+  @override
+  String get stripFieldDay => 'Dia';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Medida';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moeda';
+
+  @override
+  String get stripInvalid => 'Esse não é um valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Pronto';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Desfeito: $n registros foram removidos.',
+      one: 'Desfeito: 1 registro foi removido.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33160,4 +33296,140 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get stripSave => 'Salvar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corrigir';
+
+  @override
+  String get stripUndo => 'Desfazer';
+
+  @override
+  String get stripSaveAgain => 'Salvar de novo';
+
+  @override
+  String get stripSaved => 'Salvo';
+
+  @override
+  String get stripDropped => 'Descartado, nada foi salvo';
+
+  @override
+  String get stripUndone => 'Desfeito';
+
+  @override
+  String get stripRefused =>
+      'Não salvo: estes valores vieram de instruções, não do que você disse.';
+
+  @override
+  String get stripFailed =>
+      'Ainda não salvo. Tente de novo; não pode ser salvo duas vezes.';
+
+  @override
+  String get stripAsked => 'não dito';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Verifique $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Outra leitura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Já salvo: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Manter o salvo';
+
+  @override
+  String get stripKeepBoth => 'Manter os dois';
+
+  @override
+  String get stripReplace => 'Substituir';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'A moeda não está clara, então nada foi salvo.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'Já foi salvo uma vez; nada novo foi salvo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Outra conta está aberta agora; nada foi alterado.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Salvar aqui ainda não está pronto neste telefone; nada foi salvo.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro mudou depois de salvo; nada foi desfeito.';
+
+  @override
+  String get stripNoteExpired => 'É tarde demais para desfazer aqui.';
+
+  @override
+  String get stripNoteRejected => 'Um valor não é válido; nada foi salvo.';
+
+  @override
+  String get stripNoteNotUnderstood => 'Não entendido; nada foi salvo disso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medição';
+
+  @override
+  String get stripFieldAmount => 'Valor';
+
+  @override
+  String get stripFieldDay => 'Dia';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Medida';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moeda';
+
+  @override
+  String get stripInvalid => 'Esse não é um valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Pronto';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Desfeito: $n registros foram removidos.',
+      one: 'Desfeito: 1 registro foi removido.',
+    );
+    return '$_temp0';
+  }
 }

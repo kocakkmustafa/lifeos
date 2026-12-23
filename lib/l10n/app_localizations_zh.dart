@@ -15807,6 +15807,130 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '放弃';
+
+  @override
+  String get stripFix => '更正';
+
+  @override
+  String get stripUndo => '撤销';
+
+  @override
+  String get stripSaveAgain => '再次保存';
+
+  @override
+  String get stripSaved => '已保存';
+
+  @override
+  String get stripDropped => '已放弃，未保存任何内容';
+
+  @override
+  String get stripUndone => '已撤销';
+
+  @override
+  String get stripRefused => '未保存：这些数值来自指令，而不是你说的话。';
+
+  @override
+  String get stripFailed => '尚未保存。请重试；不会重复保存。';
+
+  @override
+  String get stripAsked => '未说明';
+
+  @override
+  String stripCheckField(String field) {
+    return '请检查$field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '另一种理解（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '已保存：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保留已保存的';
+
+  @override
+  String get stripKeepBoth => '两者都保留';
+
+  @override
+  String get stripReplace => '替换';
+
+  @override
+  String get stripCurrencyUnclear => '货币不明确，因此未保存。';
+
+  @override
+  String stripFromSource(String source) {
+    return '来自$source';
+  }
+
+  @override
+  String get stripNoteDuplicate => '已经保存过一次；没有保存新内容。';
+
+  @override
+  String get stripNoteForeignOwner => '当前打开的是另一个账户；没有任何更改。';
+
+  @override
+  String get stripNoteNoGate => '此手机上暂不能从这里保存；未保存任何内容。';
+
+  @override
+  String get stripNoteInterfered => '该记录在保存后被更改；未撤销任何内容。';
+
+  @override
+  String get stripNoteExpired => '现在在这里撤销已经太晚了。';
+
+  @override
+  String get stripNoteRejected => '有数值无效；未保存任何内容。';
+
+  @override
+  String get stripNoteNotUnderstood => '未能理解；没有保存其中任何内容。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '测量';
+
+  @override
+  String get stripFieldAmount => '金额';
+
+  @override
+  String get stripFieldDay => '日期';
+
+  @override
+  String get stripFieldTime => '时间';
+
+  @override
+  String get stripFieldValue => '数值';
+
+  @override
+  String get stripFieldNote => '备注';
+
+  @override
+  String get stripCurrency => '货币';
+
+  @override
+  String get stripInvalid => '这不是有效的数值。';
+
+  @override
+  String get stripFixCancel => '取消';
+
+  @override
+  String get stripFixDone => '完成';
+
+  @override
+  String chatUndone(int n) {
+    return '已撤销：撤回了 $n 条记录。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31612,4 +31736,128 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '放弃';
+
+  @override
+  String get stripFix => '更正';
+
+  @override
+  String get stripUndo => '撤销';
+
+  @override
+  String get stripSaveAgain => '再次保存';
+
+  @override
+  String get stripSaved => '已保存';
+
+  @override
+  String get stripDropped => '已放弃，未保存任何内容';
+
+  @override
+  String get stripUndone => '已撤销';
+
+  @override
+  String get stripRefused => '未保存：这些数值来自指令，而不是你说的话。';
+
+  @override
+  String get stripFailed => '尚未保存。请重试；不会重复保存。';
+
+  @override
+  String get stripAsked => '未说明';
+
+  @override
+  String stripCheckField(String field) {
+    return '请检查$field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '另一种理解（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '已保存：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保留已保存的';
+
+  @override
+  String get stripKeepBoth => '两者都保留';
+
+  @override
+  String get stripReplace => '替换';
+
+  @override
+  String get stripCurrencyUnclear => '货币不明确，因此未保存。';
+
+  @override
+  String stripFromSource(String source) {
+    return '来自$source';
+  }
+
+  @override
+  String get stripNoteDuplicate => '已经保存过一次；没有保存新内容。';
+
+  @override
+  String get stripNoteForeignOwner => '当前打开的是另一个账户；没有任何更改。';
+
+  @override
+  String get stripNoteNoGate => '此手机上暂不能从这里保存；未保存任何内容。';
+
+  @override
+  String get stripNoteInterfered => '该记录在保存后被更改；未撤销任何内容。';
+
+  @override
+  String get stripNoteExpired => '现在在这里撤销已经太晚了。';
+
+  @override
+  String get stripNoteRejected => '有数值无效；未保存任何内容。';
+
+  @override
+  String get stripNoteNotUnderstood => '未能理解；没有保存其中任何内容。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '测量';
+
+  @override
+  String get stripFieldAmount => '金额';
+
+  @override
+  String get stripFieldDay => '日期';
+
+  @override
+  String get stripFieldTime => '时间';
+
+  @override
+  String get stripFieldValue => '数值';
+
+  @override
+  String get stripFieldNote => '备注';
+
+  @override
+  String get stripCurrency => '货币';
+
+  @override
+  String get stripInvalid => '这不是有效的数值。';
+
+  @override
+  String get stripFixCancel => '取消';
+
+  @override
+  String get stripFixDone => '完成';
+
+  @override
+  String chatUndone(int n) {
+    return '已撤销：撤回了 $n 条记录。';
+  }
 }

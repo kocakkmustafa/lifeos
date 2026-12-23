@@ -16487,4 +16487,131 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String get stripSave => 'حفظ';
+
+  @override
+  String get stripDrop => 'تجاهل';
+
+  @override
+  String get stripFix => 'تصحيح';
+
+  @override
+  String get stripUndo => 'تراجع';
+
+  @override
+  String get stripSaveAgain => 'حفظ مرة أخرى';
+
+  @override
+  String get stripSaved => 'تم الحفظ';
+
+  @override
+  String get stripDropped => 'تم التجاهل، لم يُحفظ شيء';
+
+  @override
+  String get stripUndone => 'تم التراجع';
+
+  @override
+  String get stripRefused =>
+      'لم يُحفظ: هذه القيم جاءت من تعليمات، لا مما قلته.';
+
+  @override
+  String get stripFailed => 'لم يُحفظ بعد. حاول مرة أخرى؛ لا يمكن حفظه مرتين.';
+
+  @override
+  String get stripAsked => 'غير مذكور';
+
+  @override
+  String stripCheckField(String field) {
+    return 'تحقق من $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'قراءة أخرى ($n من $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'محفوظ مسبقًا: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'الإبقاء على المحفوظ';
+
+  @override
+  String get stripKeepBoth => 'الإبقاء على الاثنين';
+
+  @override
+  String get stripReplace => 'استبدال';
+
+  @override
+  String get stripCurrencyUnclear => 'العملة غير واضحة، لذلك لم يُحفظ.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'من $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'حُفظ مرة من قبل؛ لم يُحفظ شيء جديد.';
+
+  @override
+  String get stripNoteForeignOwner => 'حساب آخر مفتوح الآن؛ لم يتغير شيء.';
+
+  @override
+  String get stripNoteNoGate =>
+      'الحفظ من هنا غير جاهز بعد على هذا الهاتف؛ لم يُحفظ شيء.';
+
+  @override
+  String get stripNoteInterfered =>
+      'تغيّر هذا السجل بعد حفظه؛ لم يتم التراجع عن شيء.';
+
+  @override
+  String get stripNoteExpired => 'فات أوان التراجع هنا.';
+
+  @override
+  String get stripNoteRejected => 'قيمة غير صالحة؛ لم يُحفظ شيء.';
+
+  @override
+  String get stripNoteNotUnderstood => 'لم يُفهم؛ لم يُحفظ منه شيء.';
+
+  @override
+  String get stripKindExpense => 'مصروف';
+
+  @override
+  String get stripKindMeasure => 'قياس';
+
+  @override
+  String get stripFieldAmount => 'المبلغ';
+
+  @override
+  String get stripFieldDay => 'اليوم';
+
+  @override
+  String get stripFieldTime => 'الوقت';
+
+  @override
+  String get stripFieldValue => 'القيمة';
+
+  @override
+  String get stripFieldNote => 'ملاحظة';
+
+  @override
+  String get stripCurrency => 'العملة';
+
+  @override
+  String get stripInvalid => 'هذه ليست قيمة صالحة.';
+
+  @override
+  String get stripFixCancel => 'إلغاء';
+
+  @override
+  String get stripFixDone => 'تم';
+
+  @override
+  String chatUndone(int n) {
+    return 'تم التراجع: أزيلت $n سجلات.';
+  }
 }

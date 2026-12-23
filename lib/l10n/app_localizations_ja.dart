@@ -15985,4 +15985,128 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '破棄';
+
+  @override
+  String get stripFix => '修正';
+
+  @override
+  String get stripUndo => '元に戻す';
+
+  @override
+  String get stripSaveAgain => 'もう一度保存';
+
+  @override
+  String get stripSaved => '保存しました';
+
+  @override
+  String get stripDropped => '破棄しました。何も保存していません';
+
+  @override
+  String get stripUndone => '元に戻しました';
+
+  @override
+  String get stripRefused => '保存していません：これらの値はあなたの言葉ではなく指示から来ています。';
+
+  @override
+  String get stripFailed => 'まだ保存されていません。もう一度お試しください。二重に保存されることはありません。';
+
+  @override
+  String get stripAsked => '未入力';
+
+  @override
+  String stripCheckField(String field) {
+    return '$fieldを確認してください';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '別の読み方（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '保存済み：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保存済みを残す';
+
+  @override
+  String get stripKeepBoth => '両方残す';
+
+  @override
+  String get stripReplace => '置き換える';
+
+  @override
+  String get stripCurrencyUnclear => '通貨がはっきりしないため、保存していません。';
+
+  @override
+  String stripFromSource(String source) {
+    return '$sourceから';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'すでに一度保存済みです。新たには保存していません。';
+
+  @override
+  String get stripNoteForeignOwner => '別のアカウントが開いています。何も変更していません。';
+
+  @override
+  String get stripNoteNoGate => 'この端末ではここからの保存はまだ準備できていません。何も保存していません。';
+
+  @override
+  String get stripNoteInterfered => '保存後にこの記録が変更されました。元に戻していません。';
+
+  @override
+  String get stripNoteExpired => 'ここで元に戻すには遅すぎます。';
+
+  @override
+  String get stripNoteRejected => '無効な値があります。何も保存していません。';
+
+  @override
+  String get stripNoteNotUnderstood => '理解できませんでした。何も保存していません。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '測定';
+
+  @override
+  String get stripFieldAmount => '金額';
+
+  @override
+  String get stripFieldDay => '日付';
+
+  @override
+  String get stripFieldTime => '時刻';
+
+  @override
+  String get stripFieldValue => '値';
+
+  @override
+  String get stripFieldNote => 'メモ';
+
+  @override
+  String get stripCurrency => '通貨';
+
+  @override
+  String get stripInvalid => '有効な値ではありません。';
+
+  @override
+  String get stripFixCancel => 'キャンセル';
+
+  @override
+  String get stripFixDone => '完了';
+
+  @override
+  String chatUndone(int n) {
+    return '元に戻しました：$n件の記録を取り消しました。';
+  }
 }

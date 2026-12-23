@@ -16500,4 +16500,134 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get stripSave => 'सहेजें';
+
+  @override
+  String get stripDrop => 'छोड़ें';
+
+  @override
+  String get stripFix => 'सुधारें';
+
+  @override
+  String get stripUndo => 'पूर्ववत करें';
+
+  @override
+  String get stripSaveAgain => 'फिर से सहेजें';
+
+  @override
+  String get stripSaved => 'सहेजा गया';
+
+  @override
+  String get stripDropped => 'छोड़ा गया, कुछ नहीं सहेजा गया';
+
+  @override
+  String get stripUndone => 'पूर्ववत किया गया';
+
+  @override
+  String get stripRefused =>
+      'नहीं सहेजा गया: ये मान निर्देशों से आए, आपकी कही बात से नहीं।';
+
+  @override
+  String get stripFailed =>
+      'अभी तक नहीं सहेजा गया। फिर कोशिश करें; यह दो बार नहीं सहेजा जा सकता।';
+
+  @override
+  String get stripAsked => 'नहीं बताया';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field जाँचें';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'दूसरा अर्थ ($n / $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'पहले से सहेजा गया: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'सहेजा हुआ रखें';
+
+  @override
+  String get stripKeepBoth => 'दोनों रखें';
+
+  @override
+  String get stripReplace => 'बदलें';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'मुद्रा स्पष्ट नहीं है, इसलिए नहीं सहेजा गया।';
+
+  @override
+  String stripFromSource(String source) {
+    return '$source से';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'यह एक बार सहेजा जा चुका है; कुछ नया नहीं सहेजा गया।';
+
+  @override
+  String get stripNoteForeignOwner => 'अभी दूसरा खाता खुला है; कुछ नहीं बदला।';
+
+  @override
+  String get stripNoteNoGate =>
+      'इस फ़ोन पर यहाँ से सहेजना अभी तैयार नहीं है; कुछ नहीं सहेजा गया।';
+
+  @override
+  String get stripNoteInterfered =>
+      'सहेजने के बाद यह प्रविष्टि बदली गई; कुछ पूर्ववत नहीं हुआ।';
+
+  @override
+  String get stripNoteExpired => 'यहाँ पूर्ववत करने में बहुत देर हो गई है।';
+
+  @override
+  String get stripNoteRejected => 'एक मान मान्य नहीं है; कुछ नहीं सहेजा गया।';
+
+  @override
+  String get stripNoteNotUnderstood => 'समझ नहीं आया; इससे कुछ नहीं सहेजा गया।';
+
+  @override
+  String get stripKindExpense => 'खर्च';
+
+  @override
+  String get stripKindMeasure => 'माप';
+
+  @override
+  String get stripFieldAmount => 'राशि';
+
+  @override
+  String get stripFieldDay => 'दिन';
+
+  @override
+  String get stripFieldTime => 'समय';
+
+  @override
+  String get stripFieldValue => 'मान';
+
+  @override
+  String get stripFieldNote => 'नोट';
+
+  @override
+  String get stripCurrency => 'मुद्रा';
+
+  @override
+  String get stripInvalid => 'यह मान्य मान नहीं है।';
+
+  @override
+  String get stripFixCancel => 'रद्द करें';
+
+  @override
+  String get stripFixDone => 'हो गया';
+
+  @override
+  String chatUndone(int n) {
+    return 'पूर्ववत: $n प्रविष्टियाँ हटाई गईं।';
+  }
 }

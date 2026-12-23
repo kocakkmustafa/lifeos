@@ -16603,6 +16603,144 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get stripSave => 'Guardar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corregir';
+
+  @override
+  String get stripUndo => 'Deshacer';
+
+  @override
+  String get stripSaveAgain => 'Guardar de nuevo';
+
+  @override
+  String get stripSaved => 'Guardado';
+
+  @override
+  String get stripDropped => 'Descartado, no se guardó nada';
+
+  @override
+  String get stripUndone => 'Deshecho';
+
+  @override
+  String get stripRefused =>
+      'No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.';
+
+  @override
+  String get stripFailed =>
+      'Aún no se guardó. Inténtalo de nuevo; no se puede guardar dos veces.';
+
+  @override
+  String get stripAsked => 'no dicho';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Revisa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Otra lectura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Ya guardado: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Conservar el guardado';
+
+  @override
+  String get stripKeepBoth => 'Conservar ambos';
+
+  @override
+  String get stripReplace => 'Reemplazar';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La moneda no está clara, así que no se guardó.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Ya se guardó una vez; no se guardó nada nuevo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ahora hay otra cuenta abierta; no se cambió nada.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Guardar aquí aún no está listo en este teléfono; no se guardó nada.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro cambió después de guardarse; no se deshizo nada.';
+
+  @override
+  String get stripNoteExpired => 'Es demasiado tarde para deshacerlo aquí.';
+
+  @override
+  String get stripNoteRejected => 'Un valor no es válido; no se guardó nada.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'No se entendió; no se guardó nada de eso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripFieldAmount => 'Importe';
+
+  @override
+  String get stripFieldDay => 'Día';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Valor';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moneda';
+
+  @override
+  String get stripInvalid => 'Ese no es un valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Listo';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Deshecho: se quitaron $n registros.',
+      one: 'Deshecho: se quitó 1 registro.',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33204,4 +33342,142 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get stripSave => 'Guardar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corregir';
+
+  @override
+  String get stripUndo => 'Deshacer';
+
+  @override
+  String get stripSaveAgain => 'Guardar de nuevo';
+
+  @override
+  String get stripSaved => 'Guardado';
+
+  @override
+  String get stripDropped => 'Descartado, no se guardó nada';
+
+  @override
+  String get stripUndone => 'Deshecho';
+
+  @override
+  String get stripRefused =>
+      'No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.';
+
+  @override
+  String get stripFailed =>
+      'Aún no se guardó. Inténtalo de nuevo; no se puede guardar dos veces.';
+
+  @override
+  String get stripAsked => 'no dicho';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Revisa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Otra lectura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Ya guardado: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Conservar el guardado';
+
+  @override
+  String get stripKeepBoth => 'Conservar ambos';
+
+  @override
+  String get stripReplace => 'Reemplazar';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La moneda no está clara, así que no se guardó.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Ya se guardó una vez; no se guardó nada nuevo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ahora hay otra cuenta abierta; no se cambió nada.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Guardar aquí aún no está listo en este teléfono; no se guardó nada.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro cambió después de guardarse; no se deshizo nada.';
+
+  @override
+  String get stripNoteExpired => 'Es demasiado tarde para deshacerlo aquí.';
+
+  @override
+  String get stripNoteRejected => 'Un valor no es válido; no se guardó nada.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'No se entendió; no se guardó nada de eso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripFieldAmount => 'Importe';
+
+  @override
+  String get stripFieldDay => 'Día';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Valor';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moneda';
+
+  @override
+  String get stripInvalid => 'Ese no es un valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Listo';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Deshecho: se quitaron $n registros.',
+      one: 'Deshecho: se quitó 1 registro.',
+    );
+    return '$_temp0';
+  }
 }

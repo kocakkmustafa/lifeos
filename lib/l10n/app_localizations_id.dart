@@ -16521,4 +16521,137 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
+
+  @override
+  String get stripSave => 'Simpan';
+
+  @override
+  String get stripDrop => 'Buang';
+
+  @override
+  String get stripFix => 'Perbaiki';
+
+  @override
+  String get stripUndo => 'Urungkan';
+
+  @override
+  String get stripSaveAgain => 'Simpan lagi';
+
+  @override
+  String get stripSaved => 'Tersimpan';
+
+  @override
+  String get stripDropped => 'Dibuang, tidak ada yang disimpan';
+
+  @override
+  String get stripUndone => 'Diurungkan';
+
+  @override
+  String get stripRefused =>
+      'Tidak disimpan: nilai ini berasal dari instruksi, bukan dari ucapan Anda.';
+
+  @override
+  String get stripFailed =>
+      'Belum tersimpan. Coba lagi; tidak bisa tersimpan dua kali.';
+
+  @override
+  String get stripAsked => 'tidak disebut';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Periksa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Pembacaan lain ($n dari $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Sudah tersimpan: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Simpan yang lama';
+
+  @override
+  String get stripKeepBoth => 'Simpan keduanya';
+
+  @override
+  String get stripReplace => 'Ganti';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Mata uangnya tidak jelas, jadi tidak disimpan.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Dari $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Sudah pernah disimpan; tidak ada yang baru disimpan.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Akun lain sedang terbuka; tidak ada yang diubah.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Menyimpan di sini belum siap di ponsel ini; tidak ada yang disimpan.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Catatan ini berubah setelah disimpan; tidak ada yang diurungkan.';
+
+  @override
+  String get stripNoteExpired => 'Sudah terlambat untuk mengurungkan di sini.';
+
+  @override
+  String get stripNoteRejected =>
+      'Ada nilai yang tidak valid; tidak ada yang disimpan.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Tidak dipahami; tidak ada yang disimpan darinya.';
+
+  @override
+  String get stripKindExpense => 'Pengeluaran';
+
+  @override
+  String get stripKindMeasure => 'Pengukuran';
+
+  @override
+  String get stripFieldAmount => 'Jumlah';
+
+  @override
+  String get stripFieldDay => 'Hari';
+
+  @override
+  String get stripFieldTime => 'Waktu';
+
+  @override
+  String get stripFieldValue => 'Nilai';
+
+  @override
+  String get stripFieldNote => 'Catatan';
+
+  @override
+  String get stripCurrency => 'Mata uang';
+
+  @override
+  String get stripInvalid => 'Itu bukan nilai yang valid.';
+
+  @override
+  String get stripFixCancel => 'Batal';
+
+  @override
+  String get stripFixDone => 'Selesai';
+
+  @override
+  String chatUndone(int n) {
+    return 'Diurungkan: $n catatan dihapus.';
+  }
 }

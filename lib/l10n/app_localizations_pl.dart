@@ -16601,4 +16601,143 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
+
+  @override
+  String get stripSave => 'Zapisz';
+
+  @override
+  String get stripDrop => 'Odrzuć';
+
+  @override
+  String get stripFix => 'Popraw';
+
+  @override
+  String get stripUndo => 'Cofnij';
+
+  @override
+  String get stripSaveAgain => 'Zapisz ponownie';
+
+  @override
+  String get stripSaved => 'Zapisano';
+
+  @override
+  String get stripDropped => 'Odrzucono, nic nie zapisano';
+
+  @override
+  String get stripUndone => 'Cofnięto';
+
+  @override
+  String get stripRefused =>
+      'Nie zapisano: te wartości pochodzą z poleceń, nie z tego, co powiedziałeś.';
+
+  @override
+  String get stripFailed =>
+      'Jeszcze nie zapisano. Spróbuj ponownie; nie da się zapisać dwa razy.';
+
+  @override
+  String get stripAsked => 'nie podano';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Sprawdź: $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Inne odczytanie ($n z $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Już zapisane: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Zostaw zapisane';
+
+  @override
+  String get stripKeepBoth => 'Zostaw oba';
+
+  @override
+  String get stripReplace => 'Zastąp';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Waluta jest niejasna, więc nic nie zapisano.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Z: $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'Już raz zapisano; nic nowego nie zapisano.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Teraz otwarte jest inne konto; nic nie zmieniono.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Zapisywanie tutaj nie jest jeszcze gotowe na tym telefonie; nic nie zapisano.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Ten wpis zmienił się po zapisaniu; nic nie cofnięto.';
+
+  @override
+  String get stripNoteExpired => 'Za późno, by cofnąć to tutaj.';
+
+  @override
+  String get stripNoteRejected =>
+      'Jedna wartość jest nieprawidłowa; nic nie zapisano.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Nie zrozumiano; nic z tego nie zapisano.';
+
+  @override
+  String get stripKindExpense => 'Wydatek';
+
+  @override
+  String get stripKindMeasure => 'Pomiar';
+
+  @override
+  String get stripFieldAmount => 'Kwota';
+
+  @override
+  String get stripFieldDay => 'Dzień';
+
+  @override
+  String get stripFieldTime => 'Godzina';
+
+  @override
+  String get stripFieldValue => 'Wartość';
+
+  @override
+  String get stripFieldNote => 'Notatka';
+
+  @override
+  String get stripCurrency => 'Waluta';
+
+  @override
+  String get stripInvalid => 'To nie jest prawidłowa wartość.';
+
+  @override
+  String get stripFixCancel => 'Anuluj';
+
+  @override
+  String get stripFixDone => 'Gotowe';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cofnięto: usunięto $n wpisów.',
+      few: 'Cofnięto: usunięto $n wpisy.',
+      one: 'Cofnięto: usunięto 1 wpis.',
+    );
+    return '$_temp0';
+  }
 }
