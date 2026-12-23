@@ -90,6 +90,8 @@ class SupabaseService {
       if (stored == null) throw const FormatException('no stored session');
       await client.auth.setInitialSession(stored);
     } catch (_) {
+      // Bozuk kaydı SDK bekleyerek temizler; o arada oturum açan kalır.
+      if (client.auth.currentSession != null) return;
       // Kayıt yok ya da bozuk: SDK açılışındaki gibi "oturum yok" bildirilir.
       // ignore: invalid_use_of_internal_member
       client.auth.notifyAllSubscribers(AuthChangeEvent.initialSession);

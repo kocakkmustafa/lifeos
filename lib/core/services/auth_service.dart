@@ -508,9 +508,9 @@ class SupabaseAuthService
     final erasure = BackupLifecycle.erasureRevision;
     bool erased() =>
         BackupLifecycle.isWiping || erasure != BackupLifecycle.erasureRevision;
+    final agreed = _client.auth.currentSession;
     // Spent on a client of its own: the app's session, its listeners and the
     // password form see nothing before the answer was accepted.
-    final agreed = _client.auth.currentSession;
     final redeemer = _linkClient(_client);
     var adopted = false;
     try {

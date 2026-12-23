@@ -153,6 +153,27 @@ void main() {
     expect(service.currentUser, isNull);
   });
 
+  test('an account that signs in while a damaged record is cleared', () async {
+    expect(await service.prepareEmailLinks(), isFalse);
+    secure[_key] = '{}'; // Readable, but no session in it.
+    locked = false;
+    final auth = SupabaseService.client.auth;
+    final restored = <String?>[];
+    // ignore: invalid_use_of_internal_member
+    final sub = auth.onAuthStateChangeSync.listen((state) {
+      if (state.event == AuthChangeEvent.signedOut) {
+        auth.recoverSession(_session('newer-user')).ignore();
+      } else if (state.event == AuthChangeEvent.initialSession) {
+        restored.add(state.session?.user.id);
+      }
+    }, onError: (Object _) {});
+    expect(await service.prepareEmailLinks(), isTrue);
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(service.currentUser!.id, 'newer-user');
+    expect(restored, isEmpty, reason: 'a new sign-in is not a restored one');
+  });
+
   test('an account that signed in meanwhile is not replaced', () async {
     expect(await service.prepareEmailLinks(), isFalse);
     await SupabaseService.client.auth.recoverSession(_session('newer-user'));
@@ -220,7 +241,7 @@ void main() {
 
       expect(StartNetworkGate.openAfterRead(), isTrue);
       await answer;
-      expect(network.requests, ['POST https://retry.invalid/auth/v1/verify']);
+      expect(network.requests, ['POST https://retry.invalid/auth/v1/verify?']);
     },
   );
 }
