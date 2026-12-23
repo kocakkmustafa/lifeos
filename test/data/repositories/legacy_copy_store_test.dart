@@ -433,6 +433,31 @@ void main() {
     expect(legacyDriftEntry('no_such_table'), isNull);
   });
 
+  test('drift rows: a table with its own owner column that is not an '
+      'OwnedRows root keeps each owner; negative rowids are read', () async {
+    await db.customStatement(
+      'INSERT INTO finance_transactions (rowid, owner_ref, id, date, type, '
+      'amount, category, created_at, updated_at) VALUES '
+      "(-5, 'acct:acct-a', 'f1', '2026-01-01', 'expense', 10.5, 'food', 1, 1), "
+      "(2, 'acct:acct-b', 'f2', '2026-01-01', 'expense', 3, 'food', 1, 1), "
+      "(3, '', 'f3', '2026-01-01', 'expense', 1, 'food', 1, 1)",
+    );
+    final r = await LegacyCopier(db, batch: 1, moneyOf: legacyCopyMoney).run([
+      DriftTableCopySource(
+        db,
+        'finance_transactions',
+        legacyDriftEntry('finance_transactions')!,
+      ),
+    ]);
+    expect(r.equal, isTrue);
+    final h = {for (final x in await holds()) x['source_ref']: x['owner_ref']};
+    expect(h, {
+      'drift/finance_transactions/["f1"]': 'acct:acct-a',
+      'drift/finance_transactions/["f2"]': 'acct:acct-b',
+      'drift/finance_transactions/["f3"]': '',
+    });
+  });
+
   test(
     'app_meta: top-level keys unclaimed, slice keys with their scope',
     () async {

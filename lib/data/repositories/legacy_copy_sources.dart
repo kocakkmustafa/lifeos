@@ -263,7 +263,10 @@ class DriftTableCopySource implements LegacyCopySource {
         if (c.read<int>('pk') > 0) (c.read<int>('pk'), c.read<String>('name')),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     final child = OwnedRows.children[table];
-    final ownerSql = OwnedRows.roots.containsKey(table)
+    // The row's own owner column wins wherever the table has one (also
+    // tables that are not OwnedRows roots, e.g. finance_transactions).
+    final hasOwner = await _hasOwnerColumn(table);
+    final ownerSql = hasOwner
         ? 't."${OwnedRows.column}"'
         : child != null
         ? '(SELECT p."${OwnedRows.column}" FROM "${child.parent}" p '
@@ -272,9 +275,10 @@ class DriftTableCopySource implements LegacyCopySource {
     final rows = await db
         .customSelect(
           'SELECT t.rowid AS "__rowid", $ownerSql AS "__owner", t.* '
-          'FROM "$table" t WHERE t.rowid > ? ORDER BY t.rowid LIMIT ?',
+          'FROM "$table" t ${after == null ? '' : 'WHERE t.rowid > ? '}'
+          'ORDER BY t.rowid LIMIT ?',
           variables: [
-            Variable.withInt(after == null ? -1 << 62 : _rowidOf(after)),
+            if (after != null) Variable.withInt(_rowidOf(after)),
             Variable.withInt(limit),
           ],
         )
@@ -307,9 +311,18 @@ class DriftTableCopySource implements LegacyCopySource {
     );
   }
 
-  // The cursor sorts as text in the same order as the rowid.
-  static String _cursor(int rowid) => rowid.toString().padLeft(20, '0');
-  static int _rowidOf(String cursor) => int.parse(cursor);
+  Future<bool> _hasOwnerColumn(String table) async => (await db
+          .customSelect('PRAGMA table_info("$table")')
+          .get())
+      .any((c) => c.read<String>('name') == OwnedRows.column);
+
+  // The cursor sorts as text in the same order as the rowid, negative
+  // rowids included: rowid + 2^63 as 20 unsigned digits.
+  static final BigInt _shift = BigInt.one << 63;
+  static String _cursor(int rowid) =>
+      (BigInt.from(rowid) + _shift).toString().padLeft(20, '0');
+  static int _rowidOf(String cursor) =>
+      (BigInt.parse(cursor) - _shift).toInt();
 }
 
 /// Keys and values of one settings area read as a map (preferences). The
