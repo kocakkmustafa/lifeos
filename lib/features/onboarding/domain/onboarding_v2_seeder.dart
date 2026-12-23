@@ -1,15 +1,14 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
-import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/health_day_writes.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/capture_brain_bridge.dart';
@@ -133,44 +132,13 @@ class OnboardingV2Seeder {
       sleepHours: 0,
       cardioMinutes: 0,
     );
+    // L2-042: one write behind the gate, owner taken once (also when the
+    // account changes while it runs).
+    final owner = OwnerAtWrite.now();
     await _lifetime.run(
-      () => _db.transaction(() async {
-        _lifetime.checkCurrent();
-        final saved = await _db
-            .into(_db.healthDailyLogs)
-            .insertReturning(
-              HealthDailyLogsCompanion.insert(
-                date: dateStr,
-                caloriesConsumed: 0,
-                protein: 0,
-                carbs: 0,
-                fats: 0,
-                waterMl: ml,
-                sleepHours: 0,
-                workoutCompleted: false,
-                cardioMinutes: 0,
-                stretchCompleted: false,
-                id: const Uuid().v4(),
-                createdAt: now,
-                updatedAt: now,
-              ),
-              onConflict: DoUpdate(
-                (old) => HealthDailyLogsCompanion.custom(
-                  waterMl: old.waterMl + Variable(ml),
-                  updatedAt: Variable(now),
-                ),
-                target: [_db.healthDailyLogs.ownerRef, _db.healthDailyLogs.date],
-                // An archived day is not permission to restore private data.
-                where: (old) => old.deletedAt.isNull(),
-              ),
-            );
-        _lifetime.checkCurrent();
-        final actual = await (_db.selectOwn(
-          _db.healthDailyLogs,
-        )..where((row) => row.date.equals(dateStr))).getSingleOrNull();
-        if (actual != saved) throw StateError('Water record was not saved');
-        _lifetime.checkCurrent();
-      }),
+      () => HealthDayWrites(
+        _db,
+      ).addWater(owner, dateStr, ml, now, check: _lifetime.checkCurrent),
     );
     _lifetime.checkCurrent();
     // No network/model lease: erasure must not wait for this optional bridge.
