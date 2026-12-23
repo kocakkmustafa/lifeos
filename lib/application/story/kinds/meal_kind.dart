@@ -135,7 +135,9 @@ Set<String> foodWords(String s) {
     '^(?:yedim|yedik|yemek|yemeği|yemeğinde|yemekte|kahvalt[ıi][$_l]*|'
     'öğle|öğlen|akşam|sabah|ara|öğün|atıştırdım|bir|biraz|ile|için|'
     'ate|had|have|for|the|and|with|some|breakfast|lunch|dinner|supper|'
-    'snack|kcal|kalori|calories|gram|gr|bugün|dün|today|yesterday)\$',
+    'snack|kcal|kalori|calories|gram|gr|bugün|dün|today|yesterday|'
+    'dilim|tabak|porsiyon|kase|kâse|bardak|adet|tane|plate|slice|slices|'
+    'bowl|cup|piece|pieces|serving)\$',
     caseSensitive: false,
   );
   return {
@@ -168,11 +170,15 @@ class MealProposal extends Proposal {
     this.dayPhrase,
     this.storyText = '',
     this.inputId = '',
+    this.picture = false,
   });
 
   /// The input it was read from: two meals of one input are two meals,
   /// never two sources of one.
   final String inputId;
+
+  /// Read from a picture: one source of a meal the words may name.
+  final bool picture;
 
   @override
   String get kindId => MealKind.kindId;
@@ -261,6 +267,7 @@ class MealProposal extends Proposal {
     dayPhrase: dayPhrase,
     storyText: storyText,
     inputId: inputId,
+    picture: picture,
   );
 
   @override
@@ -610,6 +617,7 @@ class MealKind implements StoryKind, KindDuplicates {
       dayPhrase: ctx.dayOf(text).phrase,
       storyText: input.text,
       inputId: input.inputId,
+      picture: input.origin == StoryOrigin.picture,
     );
   }
 
@@ -773,8 +781,11 @@ class MealKind implements StoryKind, KindDuplicates {
   bool same(Proposal p, ExistingRecord e) {
     if (p is! MealProposal || e is! MealRecord) return false;
     final m = p.mealValue, k = p.kcalValue?.value, v = e.entry.value;
-    return m != null &&
-        m == e.meal &&
+    // A picture names no meal: its day and food meet the saved words.
+    final meals = p.picture
+        ? (m == null || e.meal == null || m == e.meal)
+        : (m != null && m == e.meal);
+    return meals &&
         p.dayValue == e.entry.day &&
         sharesFood(foodWords(p.foodsValue ?? ''), e.foods) &&
         (k == null || v == null || k == v);
@@ -786,6 +797,9 @@ class MealKind implements StoryKind, KindDuplicates {
   bool sameProposal(Proposal a, Proposal b) {
     if (a is! MealProposal || b is! MealProposal) return false;
     if (a.inputId == b.inputId) return false;
+    // Two sources of one meal are a picture and words; two typed meals of a
+    // day are two meals.
+    if (a.picture == b.picture) return false;
     final ma = a.mealValue, mb = b.mealValue;
     final ka = a.kcalValue?.value, kb = b.kcalValue?.value;
     return a.dayValue != null &&

@@ -372,24 +372,33 @@ void main() {
       var n = 0;
       MealProposal m(String t) =>
           items(t, id: 'in-${n++}').single.proposal as MealProposal;
+      MealProposal pic(String t) =>
+          items(t, id: 'in-${n++}', origin: StoryOrigin.picture).single.proposal
+              as MealProposal;
+      expect(kind.sameProposal(pic('Tavuk'), m('tavuklu pilav yedim')), isTrue);
+      expect(kind.sameProposal(m('tavuklu pilav yedim'), pic('Tavuk')), isTrue);
       expect(
         kind.sameProposal(m('tavuk yedim'), m('tavuklu pilav yedim')),
-        isTrue,
+        isFalse,
+        reason: 'two typed meals are two meals',
       );
-      expect(kind.sameProposal(m('tavuk yedim'), m('makarna yedim')), isFalse);
+      expect(kind.sameProposal(pic('Tavuk'), pic('Tavuk pilav')), isFalse);
+      expect(
+        kind.sameProposal(pic('2 dilim pizza'), m('2 dilim kek yedim')),
+        isFalse,
+        reason: 'a portion word is no food',
+      );
+      expect(kind.sameProposal(pic('tavuk'), m('makarna yedim')), isFalse);
       expect(
         kind.sameProposal(
-          m('kahvaltıda yumurta yedim'),
+          pic('kahvaltı yumurta'),
           m('akşam yemeğinde yumurta yedim'),
         ),
         isFalse,
       );
+      expect(kind.sameProposal(pic('tavuk'), m('dün tavuk yedim')), isFalse);
       expect(
-        kind.sameProposal(m('tavuk yedim'), m('dün tavuk yedim')),
-        isFalse,
-      );
-      expect(
-        kind.sameProposal(m('500 kcal tavuk yedim'), m('700 kcal tavuk yedim')),
+        kind.sameProposal(pic('500 kcal tavuk'), m('700 kcal tavuk yedim')),
         isFalse,
       );
       final one = m('tavuk yedim');
@@ -451,6 +460,16 @@ void main() {
         unnamed.same(m('tavuk yedim'), u),
         isFalse,
         reason: 'no meal named on either side: never the same',
+      );
+      final p = items(
+        'Tavuk pilav',
+        id: 'pic',
+        origin: StoryOrigin.picture,
+      ).single.proposal;
+      expect(
+        k.same(p, saved.single),
+        isTrue,
+        reason: 'a picture after the saved words is that meal',
       );
       expect(await MealKind().existingOn('acct:a', today), isEmpty);
     });
