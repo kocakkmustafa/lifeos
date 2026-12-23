@@ -209,23 +209,27 @@ It is the only way to the synced data when no phone of the person is left.
   sign-in. Nothing is lost.
 - **Lost, and no phone is left:** nobody can open the synced data, we neither.
   The app says so before the code is made, not only afterwards.
-- **Seen by somebody:** make a new code at once. A copy that somebody already took
-  cannot be taken back, and the app must not claim it.
+- **Seen by somebody:** make a new code at once and change the password of the
+  account. The old code can still work for at least a week, but only together
+  with access to the account. A copy that somebody already took cannot be taken
+  back.
 
-A new code by itself does not end the old one. Whoever builds the change of a code
-that was seen has to remove the old wrapper from the server at once, without a
-time of grace, and close later data with a new root key: if the same root key is
-only wrapped again, someone who opened the old wrapper can read later data too.
-What must stay protected has to be encrypted again. Until all of that is done, no
-text may say that the old code opens nothing any more; `rk1Seen` does not say it.
+A new code by itself does not end the old one. The server keeps the earlier
+wrapper for at least seven days on purpose: a stolen sign-in must not be able to
+take the recovery away from its owner. Nothing removes it by itself afterwards.
+**Duties of L2-124:** remove the old wrapper after that time; when a code was
+seen, close later data with a new root key, because somebody who opened the old
+wrapper could otherwise read later data too; encrypt again what must stay
+protected; set the end date of section 2. No text may promise more than this.
 
-Duties of the screen: it hides the code when the app goes to the background,
+**Duties of the screen, L2-125:** it hides the code when the app goes to the background,
 never copies it by itself, never writes it into a log or a crash report, lets
 the person enter it once more before the sync starts, and shows
 `HumanCode.looksNewer` as "update the app". The words stand ready in
 `lib/l10n` under `rk1Title`, `rk1Why`, `rk1Keep`, `rk1Avoid`, `rk1Lost`,
 `rk1Seen`, `rk1Confirm`, `rk1Invalid` and `rk1Newer`. No screen shows them yet.
-The screen also says that opening the data on a new phone needs the sign-in.
+For an account without a password (sign-in with Apple or Google) it names that
+sign-in instead. The screen also says that opening the data on a new phone needs the sign-in.
 
 ### TC1, the transfer code
 
