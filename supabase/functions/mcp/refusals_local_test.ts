@@ -1,0 +1,644 @@
+// L2-166: who is refused at the external access, tried on the real index.ts
+// against the real functions of a local database. Started by
+// supabase/local/mcp_refusals.py, which builds a throwaway cluster; ignored
+// without it. No network: the function's requests to /rest/v1/rpc/ are answered
+// by psql as service_role, any other request fails the test.
+import { completeEnv } from "../_shared/entry_point_check.ts";
+
+const given = (name: string) =>
+  Deno.permissions.querySync({ name: "env", variable: name }).state ===
+      "granted"
+    ? Deno.env.get(name)
+    : undefined;
+const socket = given("LIFEOS_REPLAY_SOCKET");
+const psqlPath = given("LIFEOS_REPLAY_PSQL");
+
+function assert(ok: unknown, message = "assertion failed"): asserts ok {
+  if (!ok) throw new Error(message);
+}
+
+const enc = new TextEncoder();
+const RESOURCE = "https://synthetic.invalid/functions/v1/mcp";
+const BACK = "https://client.example/callback";
+const ANA = "16600000-0000-4000-8000-000000000001";
+const BORA = "16600000-0000-4000-8000-000000000002";
+const PRIVATE = "OZEL-NOT"; // Also looked for in the database's own log.
+
+// ── database ────────────────────────────────────────────────────────────────
+async function psql(statements: string): Promise<string> {
+  const out = await new Deno.Command(psqlPath!, {
+    args: [
+      ...["-X", "-q", "-At", "-h", socket!, "-U", "postgres"],
+      ...["-d", "postgres", "-v", "ON_ERROR_STOP=1", "-c", statements],
+    ],
+  }).output();
+  const text = (b: Uint8Array) => new TextDecoder().decode(b).trim();
+  if (!out.success) throw new Error(text(out.stderr));
+  return text(out.stdout);
+}
+const quote = (v: unknown) =>
+  v === null || v === undefined
+    ? "null"
+    : `'${String(v).replaceAll("'", "''")}'`;
+const list = (v: string[]) => `array[${v.map(quote).join()}]::text[]`;
+/** The app of a signed-in account. */
+const as = (user: string, call: string) =>
+  psql(
+    `begin; select set_config('request.jwt.claims', ${
+      quote(JSON.stringify({ sub: user, role: "authenticated" }))
+    }, true); set local role authenticated; select ${call}; commit`,
+  );
+const consent = (user: string, granted: boolean) =>
+  as(
+    user,
+    `public.consent_record('${user}', jsonb_build_array(jsonb_build_object(
+      'purpose', 'external_access', 'granted', ${granted}, 'textVersion',
+      'external-v1', 'scopeVersion', 1, 'decidedAt', clock_timestamp())))`,
+  );
+
+// ── the function, as the platform starts it ─────────────────────────────────
+const logged: string[] = [];
+let serve: (req: Request) => Response | Promise<Response>;
+
+async function start() {
+  const env = completeEnv("mcp");
+  const real = { serve: Deno.serve, get: Deno.env.get };
+  for (const level of ["log", "info", "warn", "error", "debug"] as const) {
+    console[level] = (...parts: unknown[]) => logged.push(parts.join(" "));
+  }
+  globalThis.fetch = async (url, init) => {
+    const { pathname, origin } = new URL(String(url));
+    const name = /^\/rest\/v1\/rpc\/(mcp_[a-z]+)$/.exec(pathname)?.[1];
+    assert(name && origin === "https://synthetic.invalid", `call to ${url}`);
+    const body = Object.entries(JSON.parse(String(init?.body)));
+    const answer = await psql(
+      `set role service_role; select public.${name}(${
+        body.map(([k, v]) => `${k} => ${quote(v)}`).join()
+      })`,
+    );
+    return new Response(answer || "null");
+  };
+  try {
+    Deno.serve = ((h: typeof serve) => {
+      serve = h;
+    }) as unknown as typeof Deno.serve;
+    Deno.env.get = (name: string) => env[name];
+    await import("./index.ts?refusals");
+  } finally {
+    Deno.serve = real.serve;
+    Deno.env.get = real.get;
+  }
+}
+
+type Answer = {
+  status: number;
+  text: string;
+  challenge: string | null;
+  // deno-lint-ignore no-explicit-any
+  body: any;
+};
+async function answer(req: Request): Promise<Answer> {
+  const res = await serve(req);
+  const text = await res.text();
+  let body = null;
+  try {
+    body = JSON.parse(text);
+  } catch { /* no body */ }
+  const challenge = res.headers.get("www-authenticate");
+  return { status: res.status, text, challenge, body };
+}
+const use = (
+  token: string | null,
+  name = "list_categories",
+  args: unknown = {},
+  more: Record<string, string> = {},
+  query = "",
+) =>
+  answer(
+    new Request(`https://local.invalid/mcp${query}`, {
+      method: "POST",
+      headers: {
+        ...(token === null ? {} : { authorization: `Bearer ${token}` }),
+        ...more,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name, arguments: args },
+      }),
+    }),
+  );
+const exchange = (form: Record<string, string> | [string, string][]) =>
+  answer(
+    new Request("https://local.invalid/mcp/token", {
+      method: "POST",
+      body: new URLSearchParams(form),
+    }),
+  );
+
+// ── the owner's app ─────────────────────────────────────────────────────────
+const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
+const hex = (b: Uint8Array) =>
+  Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
+const b64url = (b: Uint8Array) =>
+  b64(b).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+const sha = async (v: string | Uint8Array<ArrayBuffer>) =>
+  new Uint8Array(
+    await crypto.subtle.digest(
+      "SHA-256",
+      typeof v === "string" ? enc.encode(v) : v,
+    ),
+  );
+async function seal(
+  key: Uint8Array<ArrayBuffer>,
+  clear: Uint8Array<ArrayBuffer>,
+  bound: string,
+) {
+  const iv = random(12);
+  const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, [
+    "encrypt",
+  ]);
+  const sealed = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: enc.encode(bound), tagLength: 128 },
+    k,
+    clear,
+  );
+  return { iv, sealed: new Uint8Array(sealed) };
+}
+
+type Grant = {
+  id: string;
+  key: Uint8Array<ArrayBuffer>;
+  form: Record<string, string>;
+};
+/** The account approves; what comes back is what the client sends to /token. */
+async function approve(
+  user: string,
+  categories: string[],
+  over: Record<string, string | null> = {},
+): Promise<Grant> {
+  const [id, key, code, verifier] = [
+    hex(random(16)),
+    random(32),
+    b64url(random(32)),
+    b64url(random(32)),
+  ];
+  const days = { "2026-12-20": 7 };
+  const snapshot = {
+    version: 1,
+    from: "2026-12-01",
+    to: "2026-12-22",
+    metrics: {
+      sleep: { category: "health", label: `${PRIVATE} uyku ${user}`, days },
+      spent: { category: "finance", label: `${PRIVATE} para ${user}`, days },
+      mood: { category: "life", label: `${PRIVATE} hal ${user}`, days },
+    },
+    insights: [{ a: "sleep", b: "spent", r: 0.5, n: 9, lagDays: 0 }],
+  };
+  const copy = await seal(
+    key,
+    enc.encode(JSON.stringify(snapshot)),
+    `lifeos-mcp|v1|${id}`,
+  );
+  const wrapped = await seal(
+    await sha(`lifeos-mcp-code|v1|${code}`),
+    key,
+    `lifeos-mcp-code|v1|${id}`,
+  );
+  const values: Record<string, string | null> = {
+    p_client_id: "good-client",
+    p_redirect_uri: BACK,
+    p_resource: RESOURCE,
+    p_code_challenge: b64url(await sha(verifier)),
+    p_challenge_method: "S256",
+    p_code_sha256: hex(await sha(code)),
+    p_token_id: id,
+    p_key_sha256: hex(await sha(key)),
+    p_wrapped_key: b64(new Uint8Array([...wrapped.iv, ...wrapped.sealed])),
+    p_nonce: b64(copy.iv),
+    p_ciphertext: b64(copy.sealed),
+    ...over,
+  };
+  await as(
+    user,
+    `public.mcp_authorize(p_categories => ${list(categories)}, ${
+      Object.entries(values).map(([k, v]) => `${k} => ${quote(v)}`).join()
+    })`,
+  );
+  return {
+    id,
+    key,
+    form: {
+      grant_type: "authorization_code",
+      code,
+      code_verifier: verifier,
+      client_id: "good-client",
+      redirect_uri: BACK,
+      resource: RESOURCE,
+    },
+  };
+}
+async function connect(user: string, categories: string[]) {
+  const grant = await approve(user, categories);
+  const got = await exchange(grant.form);
+  assert(got.status === 200, got.text);
+  return { ...grant, token: String(got.body.access_token), got };
+}
+const refusesApproval = async (
+  user: string,
+  categories: string[],
+  over: Record<string, string | null>,
+  why: string,
+) => {
+  let said = "";
+  try {
+    await approve(user, categories, over);
+  } catch (e) {
+    said = String(e);
+  }
+  assert(said.includes(why), `${JSON.stringify(over)}: ${said || "accepted"}`);
+};
+const clean = () =>
+  psql(
+    "delete from mcp_private.tokens; update mcp_private.clients set disabled_at = null",
+  );
+
+/** Refused, and with the same words as a token that never existed. */
+let unknownToken: Answer;
+const refusesToken = (got: Answer, what: string) => {
+  assert(got.status === 401, `${what}: ${got.status} ${got.text}`);
+  assert(
+    got.text === unknownToken.text && got.challenge === unknownToken.challenge,
+    `${what}: tells more than an unknown token: ${got.text}`,
+  );
+};
+const refusesCode = (got: Answer, what: string) =>
+  assert(
+    got.status === 400 && got.text === '{"error":"invalid_grant"}',
+    `${what}: ${got.status} ${got.text}`,
+  );
+
+Deno.test({
+  name: "external access: every wrong caller is refused, the right one reads",
+  ignore: !socket || !psqlPath,
+  async fn(t) {
+    await psql(`
+      insert into auth.users(id, email) values
+        ('${ANA}', 'ana@example.test'), ('${BORA}', 'bora@example.test');
+      insert into mcp_private.clients(client_id, name, redirect_uris) values
+        ('good-client', 'Good', ${list([BACK, "http://127.0.0.1:8123/cb"])}),
+        ('other-client', 'Other', ${list([BACK])})`);
+    await consent(ANA, true);
+    await consent(BORA, true);
+    await start();
+    unknownToken = await use(`lmcp_${"0".repeat(32)}.${"A".repeat(43)}`);
+    assert(
+      unknownToken.status === 401 &&
+        unknownToken.text === '{"error":"unauthorized"}' &&
+        unknownToken.challenge === "Bearer",
+      unknownToken.text,
+    );
+
+    await t.step(
+      "the smallest scope reads what it names, no more",
+      async () => {
+        await clean();
+        const c = await connect(ANA, ["life"]);
+        assert(c.got.body.scope === "read:life", c.got.text);
+        assert(
+          c.got.body.expires_in === 900 && c.got.body.token_type === "Bearer",
+        );
+        assert(!("refresh_token" in c.got.body), "no long-lived token");
+        const read = await use(c.token, "get_daily_metrics", {
+          category: "life",
+        });
+        assert(read.status === 200 && read.text.includes("hal"), read.text);
+        for (
+          const [name, args] of [
+            ["list_categories", {}],
+            ["get_insights", {}],
+            ["get_daily_metrics", { category: "life" }],
+          ] as const
+        ) {
+          const got = await use(c.token, name, args);
+          assert(
+            got.status === 200 && !/uyku|para|sleep|spent|health|finance/
+              .test(got.text),
+            `${name}: ${got.text}`,
+          );
+        }
+      },
+    );
+
+    await t.step("a smaller scope, and writing, are 403", async () => {
+      await clean();
+      const c = await connect(ANA, ["life"]);
+      const tries: [string, unknown][] = [
+        ["get_daily_metrics", { category: "health" }],
+        ["get_daily_metrics", { category: ["life", "health"] }],
+        ["get_daily_metrics", {}],
+        ["get_insights", { category: "finance" }],
+        ["add_entry", { category: "life", text: PRIVATE }],
+        ["delete_entry", { category: "life" }],
+      ];
+      const said = new Set<string>();
+      for (const [name, args] of tries) {
+        const got = await use(c.token, name, args);
+        assert(got.status === 403, `${name}: ${got.status} ${got.text}`);
+        assert(got.challenge === 'Bearer error="insufficient_scope"');
+        said.add(got.text);
+      }
+      assert(said.size === 1, "a missing tool and a closed area look the same");
+    });
+
+    await t.step("no scope: no approval", async () => {
+      await clean();
+      await refusesApproval(ANA, [], {}, "invalid_request");
+      await refusesApproval(ANA, ["secrets"], {}, "tokens_categories_check");
+      await refusesApproval(ANA, ["write:life"], {}, "tokens_categories_check");
+    });
+
+    await t.step("a scope taken back closes at the next request", async () => {
+      await clean();
+      const c = await connect(ANA, ["life", "health"]);
+      const health = { category: "health" };
+      assert((await use(c.token, "get_daily_metrics", health)).status === 200);
+      await psql(
+        `update mcp_private.tokens set categories = '{life}' where token_id = '${c.id}'`,
+      );
+      assert((await use(c.token, "get_daily_metrics", health)).status === 403);
+      await as(ANA, `public.mcp_revoke('${c.id}')`);
+      refusesToken(await use(c.token), "revoked");
+
+      const d = await connect(ANA, ["life"]);
+      await consent(ANA, false);
+      refusesToken(await use(d.token), "consent withdrawn");
+      await refusesApproval(ANA, ["life"], {}, "consent_required");
+      await consent(ANA, true);
+      refusesToken(await use(d.token), "consent given again");
+      const e = await approve(ANA, ["life"]);
+      await consent(ANA, false);
+      refusesCode(await exchange(e.form), "code of a withdrawn consent");
+      await consent(ANA, true);
+    });
+
+    await t.step("wrong client", async () => {
+      await clean();
+      await refusesApproval(
+        ANA,
+        ["life"],
+        { p_client_id: "nobody" },
+        "invalid_request",
+      );
+      const g = await approve(ANA, ["life"]);
+      for (const id of ["other-client", "nobody"]) {
+        refusesCode(await exchange({ ...g.form, client_id: id }), id);
+      }
+      const c = await connect(ANA, ["life"]);
+      await psql("update mcp_private.clients set disabled_at = now()");
+      refusesToken(await use(c.token), "client closed");
+      refusesCode(await exchange(g.form), "client closed before the exchange");
+      await refusesApproval(ANA, ["life"], {}, "invalid_request");
+    });
+
+    await t.step("wrong target", async () => {
+      await clean();
+      const g = await approve(ANA, ["life"]);
+      const other = "https://other.invalid/functions/v1/mcp";
+      for (const resource of [other, `${RESOURCE}/`, RESOURCE.toUpperCase()]) {
+        const got = await exchange({ ...g.form, resource });
+        assert(got.status === 400 && got.body.error === "invalid_target");
+      }
+      // Approved for another target, presented here.
+      const h = await approve(ANA, ["life"], { p_resource: other });
+      refusesCode(await exchange(h.form), "code for another target");
+      const c = await connect(ANA, ["life"]);
+      await psql(
+        `update mcp_private.tokens set resource = '${other}' where token_id = '${c.id}'`,
+      );
+      refusesToken(await use(c.token), "token for another target");
+    });
+
+    await t.step("expired and not yet valid", async () => {
+      await clean();
+      const c = await connect(ANA, ["life"]);
+      await psql(
+        `update mcp_private.tokens set redeemed_at = now() + interval '1 minute' where token_id = '${c.id}'`,
+      );
+      refusesToken(await use(c.token), "not yet valid");
+      await psql(
+        `update mcp_private.tokens set redeemed_at = now() - interval '15 minutes', created_at = now() - interval '16 minutes', expires_at = now() where token_id = '${c.id}'`,
+      );
+      refusesToken(await use(c.token), "expired");
+      const g = await approve(ANA, ["life"]);
+      await psql(
+        `update mcp_private.tokens set created_at = now() - interval '5 minutes', expires_at = now() where token_id = '${g.id}'`,
+      );
+      refusesCode(await exchange(g.form), "expired code");
+    });
+
+    await t.step("wrong issuer, wrong signature, static keys", async () => {
+      await clean();
+      const c = await connect(ANA, ["life"]);
+      const part = (v: unknown) => b64url(enc.encode(JSON.stringify(v)));
+      const claims = {
+        iss: "https://synthetic.invalid/auth/v1",
+        aud: RESOURCE,
+        sub: ANA,
+        scope: "read:life",
+        exp: 4102444800,
+      };
+      const jwt = (alg: string, body: unknown, sig: string) =>
+        `${part({ alg, typ: "JWT" })}.${part(body)}.${sig}`;
+      const wrong: Record<string, string> = {
+        "foreign issuer": jwt(
+          "ES256",
+          { ...claims, iss: "https://evil.invalid" },
+          b64url(random(64)),
+        ),
+        "session of the account": jwt("HS256", claims, b64url(random(32))),
+        "unsigned": jwt("none", claims, ""),
+        "changed secret": `lmcp_${c.id}.${b64url(random(32))}`,
+        "id alone": `lmcp_${c.id}`,
+        "service key": "synthetic",
+        "secret key": "sb_secret_synthetic",
+        "the code itself": c.form.code,
+      };
+      for (const [what, token] of Object.entries(wrong)) {
+        refusesToken(await use(token), what);
+      }
+      refusesToken(await use(null), "no token");
+      refusesToken(
+        await use(null, "list_categories", {}, { apikey: "synthetic" }),
+        "service key in apikey",
+      );
+      refusesToken(
+        await use(null, "list_categories", {}, {}, `?access_token=${c.token}`),
+        "token in the address",
+      );
+      assert((await use(c.token)).status === 200, "the right one still works");
+    });
+
+    await t.step("no fixed or long-lived row can be open", async () => {
+      await clean();
+      const gone = await psql(
+        "select to_regproc('public.mcp_register') is null and to_regprocedure('public.mcp_resolve(text)') is null",
+      );
+      assert(gone === "t", "the old entry is gone");
+      const c = await connect(ANA, ["life"]);
+      for (
+        const change of [
+          "expires_at = created_at + interval '90 days'",
+          "client_id = null",
+          "code_challenge = null",
+          "resource = null",
+          "redeemed_at = null",
+        ]
+      ) {
+        let said = "";
+        try {
+          await psql(
+            `update mcp_private.tokens set ${change} where token_id = '${c.id}'`,
+          );
+        } catch (e) {
+          said = String(e);
+        }
+        assert(said.includes("tokens_open_"), `${change}: accepted`);
+      }
+    });
+
+    await t.step("a token of another account", async () => {
+      await clean();
+      const ana = await connect(ANA, ["life"]);
+      const bora = await connect(BORA, ["life"]);
+      const mixed = `lmcp_${ana.id}.${b64url(bora.key)}`;
+      refusesToken(await use(mixed), "key of B with the id of A");
+      const got = await use(bora.token, "get_daily_metrics", {
+        category: "life",
+      });
+      assert(got.text.includes(BORA) && !got.text.includes(ANA), got.text);
+      await as(BORA, `public.mcp_revoke('${ana.id}')`);
+      assert((await use(ana.token)).status === 200, "B cannot end A's access");
+    });
+
+    await t.step("a used code ends the access it gave", async () => {
+      await clean();
+      const c = await connect(ANA, ["life"]);
+      assert((await use(c.token)).status === 200);
+      refusesCode(await exchange(c.form), "used code");
+      refusesToken(await use(c.token), "token of a code used twice");
+      assert(await psql("select count(*) from mcp_private.snapshots") === "0");
+      // Not yet exchanged: the key of the snapshot alone opens nothing.
+      const g = await approve(ANA, ["life"]);
+      refusesToken(await use(`lmcp_${g.id}.${b64url(g.key)}`), "not exchanged");
+      const both = await Promise.all([exchange(g.form), exchange(g.form)]);
+      assert(
+        both.filter((r) => r.status === 200).length === 1,
+        "two at once: one token at most",
+      );
+    });
+
+    await t.step("changed return address", async () => {
+      await clean();
+      for (
+        const uri of [
+          "https://evil.example/callback",
+          `${BACK}/`,
+          `${BACK}?x=1`,
+          "https://client.example.evil.example/callback",
+          "http://127.0.0.1:9999/cb",
+        ]
+      ) {
+        await refusesApproval(
+          ANA,
+          ["life"],
+          { p_redirect_uri: uri },
+          "invalid_request",
+        );
+      }
+      const g = await approve(ANA, ["life"]);
+      refusesCode(
+        // Allowed for this client, but not the one that was approved.
+        await exchange({
+          ...g.form,
+          redirect_uri: "http://127.0.0.1:8123/cb",
+        }),
+        "another allowed address",
+      );
+      assert((await exchange(g.form)).status === 200, "the code is not lost");
+    });
+
+    await t.step("missing or wrong PKCE value", async () => {
+      await clean();
+      for (
+        const over of [
+          { p_challenge_method: "plain" },
+          { p_challenge_method: null },
+          { p_code_challenge: null },
+          { p_code_challenge: "short" },
+        ] as Record<string, string | null>[]
+      ) await refusesApproval(ANA, ["life"], over, "invalid_request");
+      const g = await approve(ANA, ["life"]);
+      refusesCode(
+        await exchange({ ...g.form, code_verifier: b64url(random(32)) }),
+        "wrong verifier",
+      );
+      refusesCode(
+        await exchange({
+          ...g.form,
+          code_verifier: b64url(await sha(g.form.code_verifier)),
+        }),
+        "the challenge in place of the verifier",
+      );
+      const { code_verifier, ...without } = g.form;
+      const twice: [string, string][] = [
+        ...Object.entries(g.form),
+        ["code_verifier", code_verifier],
+      ];
+      for (const form of [without, { ...without, code_verifier: "" }, twice]) {
+        const got = await exchange(form);
+        assert(got.status === 400 && got.body.error === "invalid_request");
+      }
+      for (
+        const grant_type of [
+          "refresh_token",
+          "client_credentials",
+          "password",
+          "implicit",
+        ]
+      ) {
+        const got = await exchange({ ...g.form, grant_type });
+        assert(got.body.error === "unsupported_grant_type", got.text);
+      }
+      assert((await exchange(g.form)).status === 200, "the right one works");
+    });
+
+    await t.step("nothing personal in a log", async () => {
+      await clean();
+      const c = await connect(ANA, ["life"]);
+      await use(c.token, `${PRIVATE} tool`, { category: PRIVATE });
+      await use(c.token, "get_daily_metrics", { category: PRIVATE });
+      await use(c.token, "get_daily_metrics", {
+        category: "life",
+        metric: PRIVATE,
+      });
+      await psql("update mcp_private.snapshots set ciphertext = 'AAAA'");
+      assert((await use(c.token, `${PRIVATE} tool`)).status === 200);
+      const rows = await psql(
+        "select tool, category, outcome from mcp_private.access_log order by id",
+      );
+      assert(
+        rows === "(unknown)||denied\nget_daily_metrics||denied\n" +
+            "get_daily_metrics|life|ok\n(unknown)||error",
+        rows,
+      );
+      assert(logged.length === 0, `console: ${logged.join("\n")}`);
+      assert(
+        (await as(ANA, `count(*) from public.mcp_access_log('${c.id}')`))
+          .endsWith("4"),
+      );
+    });
+  },
+});

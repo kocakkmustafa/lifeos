@@ -1,16 +1,20 @@
 import { serviceKeyHeaders } from "../_shared/service_headers.ts";
 import { Dependencies, Resolved } from "./handler.ts";
+import { Redeemed, TokenDependencies } from "./token.ts";
 
 // Yalnız sunucu ortamından gelen hedefler; istek verisi URL kurmaz. Loglama yok.
 export function supabasePorts(
   url: string,
   serviceKey: string,
   fetcher: typeof fetch = fetch,
-): Dependencies {
+): Dependencies & TokenDependencies {
   const base = new URL(url);
   if (base.protocol !== "https:" || base.pathname !== "/" || !serviceKey) {
     throw new Error("config");
   }
+  // L2-166: the one target this function answers for. A token for another
+  // project or function names another address and is unknown here.
+  const resource = new URL("/functions/v1/mcp", base).href;
   const rpc = async (name: string, body: unknown): Promise<unknown> => {
     const res = await fetcher(new URL(`/rest/v1/rpc/${name}`, base), {
       method: "POST",
@@ -26,9 +30,23 @@ export function supabasePorts(
     return await res.json();
   };
   return {
+    resource,
     async resolve(tokenId) {
-      const r = await rpc("mcp_resolve", { p_token_id: tokenId });
+      const r = await rpc("mcp_resolve", {
+        p_token_id: tokenId,
+        p_resource: resource,
+      });
       return (r ?? null) as Resolved | null;
+    },
+    async redeem(codeSha256, clientId, redirectUri, codeChallenge) {
+      const r = await rpc("mcp_redeem", {
+        p_code_sha256: codeSha256,
+        p_client_id: clientId,
+        p_redirect_uri: redirectUri,
+        p_resource: resource,
+        p_code_challenge: codeChallenge,
+      });
+      return (r ?? null) as Redeemed | null;
     },
     async log(tokenId, tool, category, itemCount, outcome) {
       await rpc("mcp_log", {

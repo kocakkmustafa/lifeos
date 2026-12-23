@@ -75,6 +75,10 @@ const TOOLS = [
   },
 ] as const;
 
+// The caller chooses the tool name, so only a name of ours goes into the log.
+const loggedTool = (name: string) =>
+  TOOLS.some((t) => t.name === name) ? name : "(unknown)";
+
 const enc = new TextEncoder();
 
 export function parseToken(
@@ -129,14 +133,23 @@ export async function openSnapshot(
   return JSON.parse(new TextDecoder().decode(clear));
 }
 
-const json = (body: unknown, status = 200) =>
+export const json = (
+  body: unknown,
+  status = 200,
+  more: Record<string, string> = {},
+) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
+      ...more,
     },
   });
+
+// L2-166: every refused token gets this one answer, whatever was wrong with it.
+const unauthorized = () =>
+  json({ error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
 
 const rpcError = (id: unknown, code: number, message: string, status = 200) =>
   json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status);
@@ -205,7 +218,7 @@ function runTool(
 // LIFE-192: the body cap is enforced while reading, never after buffering it all.
 // Returns null as soon as more than `max` bytes have arrived (the rest is not
 // read), so a chunked body or a dishonest Content-Length cannot grow memory.
-async function readLimitedBody(
+export async function readLimitedBody(
   req: Request,
   max: number,
 ): Promise<string | null> {
@@ -271,7 +284,7 @@ export function createMcpHandler(
   return async (req: Request): Promise<Response> => {
     if (req.method !== "POST") return new Response(null, { status: 405 });
     const token = parseToken(req.headers.get("authorization"));
-    if (!token) return json({ error: "unauthorized" }, 401);
+    if (!token) return unauthorized();
 
     // A declared length over the cap is refused before any lookup and without
     // reading the body. The streaming read below covers the other cases.
@@ -292,7 +305,7 @@ export function createMcpHandler(
     if (
       !resolved || !sameHex(await sha256Hex(token.key), resolved.keySha256)
     ) {
-      return json({ error: "unauthorized" }, 401);
+      return unauthorized();
     }
 
     // Rate limit applies to every method, before the body is read.
@@ -360,13 +373,24 @@ export function createMcpHandler(
         try {
           snap = await openSnapshot(resolved, token.key, token.tokenId);
         } catch {
-          await safeLog(token.tokenId, name.slice(0, 40), null, 0, "error");
+          await safeLog(token.tokenId, loggedTool(name), null, 0, "error");
           return rpcError(id, -32603, "snapshot unavailable");
         }
         const out = runTool(name, args, snap, resolved.categories);
         if (!out) {
-          await safeLog(token.tokenId, name.slice(0, 40), null, 0, "denied");
-          return rpcError(id, -32602, "unknown tool or category out of scope");
+          await safeLog(token.tokenId, loggedTool(name), null, 0, "denied");
+          return json(
+            {
+              jsonrpc: "2.0",
+              id: id ?? null,
+              error: {
+                code: -32602,
+                message: "unknown tool or category out of scope",
+              },
+            },
+            403,
+            { "WWW-Authenticate": 'Bearer error="insufficient_scope"' },
+          );
         }
         await safeLog(token.tokenId, name, out.category, out.count, "ok");
         return json({
