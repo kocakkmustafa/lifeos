@@ -5,6 +5,7 @@
 // duplicate; yazım sırasında hesap değişse de kayıt ve sahip özgün hesabındır;
 // kapı yokken eski yol; günlük girişinin kalıcı silinmesi metni geri alma
 // verisinde bırakmaz.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -12,7 +13,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
+import 'package:lifeos/core/services/lifestyle_repository.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/streak_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -33,6 +36,9 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/journal/domain/models/journal_entry.dart'
     as model;
 import 'package:lifeos/features/journal/domain/providers/journal_provider.dart';
+import 'package:lifeos/features/today/data/repositories/lifestyle_repository.dart'
+    as factors;
+import 'package:lifeos/features/today/domain/models/lifestyle_factor_model.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
 
@@ -50,6 +56,8 @@ void main() {
   Future<List<WriteJournalRow>> rawRows() => db.select(db.writeJournals).get();
 
   String owner() => ownerRefForScope(HiveService.currentScope());
+
+  String sc() => HiveService.currentScope();
 
   List<Map<String, dynamic>> journalOf(String scope) =>
       readJournalListInScope(scope) ?? const [];
@@ -104,11 +112,11 @@ void main() {
     test('create, update, delete: her biri bir applied satırı; sahip etkin '
         'hesap; düz sütunda değer yok', () async {
       TrackerEntryGateWriter.executor = exec;
-      await StreakGateWriter.setDay('2026-12-20', 'sick');
+      await StreakGateWriter.setDay(sc(), '2026-12-20', 'sick');
       expect(HiveService.readStreakDayStatuses(), {'2026-12-20': 'sick'});
-      await StreakGateWriter.setDay('2026-12-20', 'injured');
-      await StreakGateWriter.clearDay('2026-12-20');
-      await StreakGateWriter.clearDay('2026-12-21'); // yok: no-op
+      await StreakGateWriter.setDay(sc(), '2026-12-20', 'injured');
+      await StreakGateWriter.clearDay(sc(), '2026-12-20');
+      await StreakGateWriter.clearDay(sc(), '2026-12-21'); // yok: no-op
       expect(HiveService.readStreakDayStatuses(), isEmpty);
       final rows = await applied(StreakGateWriter.kind);
       expect(rows.map((r) => (r.recordId, r.op)), [
@@ -142,10 +150,10 @@ void main() {
     test('kesim: adım yazıldı, applied yok → Recovery önceki durumu geri '
         'getirir', () async {
       TrackerEntryGateWriter.executor = exec;
-      await StreakGateWriter.setDay('2026-12-20', 'sick');
+      await StreakGateWriter.setDay(sc(), '2026-12-20', 'sick');
       TrackerEntryGateWriter.executor = _CrashAfterStep(exec);
       await expectLater(
-        StreakGateWriter.setDay('2026-12-20', 'injured'),
+        StreakGateWriter.setDay(sc(), '2026-12-20', 'injured'),
         throwsStateError, // commitRecord: journal written, crash visible
       );
       expect(await exec.journalByStatus(JournalStatus.intent), hasLength(1));
@@ -158,8 +166,8 @@ void main() {
     test('geri alma: sahibiyle önceki hâl; başka sahip foreignOwner; ikinci '
         'geri alma duplicate', () async {
       TrackerEntryGateWriter.executor = exec;
-      await StreakGateWriter.setDay('2026-12-20', 'sick');
-      await StreakGateWriter.clearDay('2026-12-20');
+      await StreakGateWriter.setDay(sc(), '2026-12-20', 'sick');
+      await StreakGateWriter.clearDay(sc(), '2026-12-20');
       final del = (await applied(StreakGateWriter.kind)).last;
       final gate = DriftJournaledWriter(db, families: const {}, planned: exec);
       expect(
@@ -188,7 +196,7 @@ void main() {
           exec,
           () => ScopeService.setCurrentUserId('user-b'),
         );
-        await StreakGateWriter.setDay('2026-12-20', 'sick');
+        await StreakGateWriter.setDay(sc(), '2026-12-20', 'sick');
         expect(HiveService.readStreakDayStatuses(), isEmpty); // B boş
         final row = (await applied(StreakGateWriter.kind)).single;
         expect(row.ownerRef, ownerA);
@@ -200,9 +208,9 @@ void main() {
     );
 
     test('kapı yok: eski yol, günlük satırı yok', () async {
-      await StreakGateWriter.setDay('2026-12-20', 'sick');
-      await StreakGateWriter.setDay('2026-12-21', 'resting');
-      await StreakGateWriter.clearDay('2026-12-21');
+      await StreakGateWriter.setDay(sc(), '2026-12-20', 'sick');
+      await StreakGateWriter.setDay(sc(), '2026-12-21', 'resting');
+      await StreakGateWriter.clearDay(sc(), '2026-12-21');
       expect(HiveService.readStreakDayStatuses(), {'2026-12-20': 'sick'});
       expect(await rawRows(), isEmpty);
     });
@@ -218,8 +226,8 @@ void main() {
       expect(journalOf(scope).single['content'], 'Gizli metin 2');
       final rows = await applied(JournalGateWriter.kind);
       expect(rows.map((r) => (r.recordId, r.op)), [
-        (JournalGateWriter.recordId, WriteOp.create),
-        (JournalGateWriter.recordId, WriteOp.update),
+        (JournalGateWriter.recordIdFor(scope), WriteOp.create),
+        (JournalGateWriter.recordIdFor(scope), WriteOp.update),
       ]);
       expect(rows.every((r) => r.ownerRef == owner()), isTrue);
       for (final r in await rawRows()) {
@@ -388,6 +396,94 @@ void main() {
       },
     );
   });
+
+  group('hesap geçişi ve kalıcı silme', () {
+    test('markTodayStatus: kapsam bir kez alınır; yazım sırasında oturum B '
+        'olsa da gün durumu ve şimdiki durum A\'da', () async {
+      final today = dateKeyFromDate(DateTime.now());
+      TrackerEntryGateWriter.executor = _SwitchOnRead(
+        exec,
+        () => ScopeService.setCurrentUserId('user-b'),
+      );
+      await StreakService.markTodayStatus(UserStatus.sick);
+      expect(HiveService.readStreakDayStatuses(), isEmpty);
+      expect(HiveService.readCurrentUserStatus(), isNull);
+      ScopeService.setCurrentUserId('user-a');
+      expect(HiveService.readStreakDayStatuses(), {today: 'sick'});
+      expect(HiveService.readCurrentUserStatus(), 'sick');
+    });
+
+    test('yaşam tarzı kalıcı silme bekleyen hesap geçişinden sonra koşsa da '
+        'yalnız çağrıldığı hesabın kaydını siler', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final repo = factors.LifestyleRepository();
+      final d = DateTime(2026, 12, 15);
+      await repo.save(LifestyleFactor(date: d, caffeineCups: 1));
+      ScopeService.setCurrentUserId('user-b');
+      await repo.save(LifestyleFactor(date: d, caffeineCups: 9));
+      ScopeService.setCurrentUserId('user-a');
+
+      final busy = Completer<void>();
+      final holding = AccountSwitchBarrier.hold(() => busy.future);
+      final switched = AccountSwitchBarrier.switchTo('user-b');
+      final erase = LifestyleWriter.deleteActivity('lf_2026-12-15');
+      busy.complete();
+      await holding;
+      await switched;
+      await erase;
+      expect(HiveService.currentScope(), isNot('user-a'));
+      expect(repo.getByDate(d)?.caffeineCups, 9); // B duruyor
+      ScopeService.setCurrentUserId('user-a');
+      expect(repo.getByDate(d), isNull); // A silindi
+    });
+
+    test('A\'da günlük girişinin kalıcı silinmesi B\'nin günlük satırlarına '
+        'dokunmaz', () async {
+      TrackerEntryGateWriter.executor = exec;
+      final scopeA = HiveService.currentScope();
+      await JournalGateWriter.save(scopeA, put(entry('a1', 'A')));
+      ScopeService.setCurrentUserId('user-b');
+      final scopeB = HiveService.currentScope();
+      await JournalGateWriter.save(scopeB, put(entry('b1', 'B')));
+      final bRows = await applied(JournalGateWriter.kind);
+      final bRow = bRows.singleWhere((r) => r.ownerRef == owner());
+      expect(await JournalGateWriter.erase(scopeA, (m) => m['id'] == 'a1'), 1);
+      final after = {for (final r in await rawRows()) r.journalId: r};
+      expect(after[bRow.journalId]!.inverseEnc, isNotEmpty);
+      expect(
+        after[bRow.journalId]!.recordId,
+        JournalGateWriter.recordIdFor(scopeB),
+      );
+      expect(
+        after.values
+            .where((r) => r.journalId != bRow.journalId)
+            .every((r) => r.inverseEnc.isEmpty),
+        isTrue,
+      );
+      expect(journalOf(scopeB).single['id'], 'b1');
+    });
+
+    test(
+      'silmeden önce planlanıp sonra işlenen kayıt: silinen metin o '
+      'kaydın günlük satırında da kalmaz, silinen giriş geri gelmez',
+      () async {
+        TrackerEntryGateWriter.executor = exec;
+        final scope = HiveService.currentScope();
+        await JournalGateWriter.save(scope, put(entry('z', 'silinecek')));
+        final paused = _PauseOnGetJournal(exec);
+        TrackerEntryGateWriter.executor = paused;
+        final saving = JournalGateWriter.save(scope, put(entry('n', 'yeni')));
+        await paused.reached.future;
+        expect(await JournalGateWriter.erase(scope, (m) => m['id'] == 'z'), 1);
+        paused.release.complete();
+        await saving;
+        expect(journalOf(scope).map((m) => m['id']), ['n']);
+        final rows = await rawRows();
+        expect(rows, hasLength(2));
+        expect(rows.every((r) => r.inverseEnc.isEmpty), isTrue);
+      },
+    );
+  });
 }
 
 /// İleri adımdan sonra süreç çöker; satır intent'te kalır.
@@ -412,5 +508,23 @@ class _SwitchOnRead extends DriftJournalExecutor {
     onFirstRead = null;
     f?.call();
     return super.read(store, target);
+  }
+}
+
+/// İlk `getJournal`da durur (plan kuruldu, yazım başlamadı); test
+/// [release]'i tamamlayınca devam eder.
+class _PauseOnGetJournal extends DriftJournalExecutor {
+  _PauseOnGetJournal(DriftJournalExecutor e)
+    : super(journal: e.journal, data: e.data, inverseCipher: e.inverseCipher!);
+  final Completer<void> reached = Completer<void>();
+  final Completer<void> release = Completer<void>();
+
+  @override
+  Future<JournalEntry?> getJournal(String journalId) async {
+    if (!reached.isCompleted) {
+      reached.complete();
+      await release.future;
+    }
+    return super.getJournal(journalId);
   }
 }

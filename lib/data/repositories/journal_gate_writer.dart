@@ -1,19 +1,23 @@
 /// L2-041 — günlük listesinin (ana kutu, `<kapsam>::journal_entries`) tek
 /// yazma kapısı girişi. Liste TEK kayıttır (eski depo böyle tutar ve sayan
-/// odur): kimlik [recordId], hedef `journal/<kapsam>/journal_entries`. Akış
-/// [TrackerEntryGateWriter.commitRecord] ile ORTAKTIR.
+/// odur): kimlik [recordIdFor] (sahibe bağlı: bir hesabın kalıcı silmesi
+/// başka hesabın günlük satırlarına dokunmaz), hedef
+/// `journal/<kapsam>/<kimlik>`. Akış [TrackerEntryGateWriter.commitRecord] ile
+/// ORTAKTIR.
 ///
 /// - [save]: bir girişi ekler ya da aynı kimlikli girişi değiştirir. Kapsam
-///   başta BİR KEZ alınır (günlük satırının sahibi o kapsamdır). Yeni liste
-///   ASIL yazım anında, kilit içinde güncel listeden yeniden kurulur: arada
-///   başka bir giriş yazıldıysa o kaybolmaz. Kapı yokken eski yol
-///   (`HiveService.writeJournalEntries`, aynı kapsama).
+///   çağıranda başta BİR KEZ alınır (günlük satırının sahibi o kapsamdır).
+///   Yeni liste ASIL yazım anında, kilit içinde güncel listeden yeniden
+///   kurulur: arada başka bir giriş yazıldıysa o kaybolmaz. Kapı yokken eski
+///   yol (`HiveService.writeJournalEntries`, aynı kapsama).
 /// - [erase]: bir girişi KALICI siler (sert silme, yaşam tarzı silmesiyle
 ///   aynı kural): kapıdan geçmez, çünkü günlük satırının geri alma verisi
 ///   silinen metni tutardı. Kayıt kilidi ve hesap bariyeri altında listeden
 ///   çıkarılır, sonra listenin bütün günlük satırlarının ters bilgisi
 ///   boşaltılır (önceki yazımların geri alma verisi de silinen metni
-///   taşıyabilir).
+///   taşıyabilir). Silmeden ÖNCE planlanıp SONRA işlenen bir [save]'in
+///   günlük satırı silinen metni planındaki yükte taşıyabilir: [save] bunu
+///   görür ve işledikten sonra boşaltmayı yineler.
 library;
 
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -29,8 +33,15 @@ typedef JournalListEdit =
 
 abstract final class JournalGateWriter {
   static const String kind = 'journal';
-  static const String recordId = TrackerHiveExecutor.journalListId;
   static const String _box = TrackerHiveExecutor.journalBox;
+
+  /// [scope]'un listesinin kayıt kimliği: `journal_entries@<sahip>`.
+  static String recordIdFor(String scope) =>
+      '${TrackerHiveExecutor.journalListId}@${ownerRefForScope(scope)}';
+
+  /// Kalıcı silme sayacı (sahip kimliği → sayı); [save] işlem sırasında
+  /// değiştiyse boşaltmayı yineler.
+  static final Map<String, int> _erasures = {};
 
   static List<Map<String, dynamic>> _current(String scope) =>
       readJournalListInScope(scope) ?? const [];
@@ -44,21 +55,31 @@ abstract final class JournalGateWriter {
         scope: scope,
       );
     }
+    final id = recordIdFor(scope);
+    final erasuresBefore = _erasures[id] ?? 0;
     Map<String, dynamic> stored() => {'entries': edit(_current(scope))};
     final exists = readJournalListInScope(scope) != null;
-    return TrackerEntryGateWriter.commitRecord(
-      ex,
-      box: _box,
-      kind: kind,
-      label: 'journal',
-      scope: scope,
-      id: recordId,
-      stored: stored(),
-      op: exists ? WriteOp.update : WriteOp.create,
-      occurredAt: null,
-      direct: () => putJournalListInScope(scope, edit(_current(scope))),
-      freshStored: stored,
-    );
+    try {
+      await TrackerEntryGateWriter.commitRecord(
+        ex,
+        box: _box,
+        kind: kind,
+        label: 'journal',
+        scope: scope,
+        id: id,
+        stored: stored(),
+        op: exists ? WriteOp.update : WriteOp.create,
+        occurredAt: null,
+        direct: () => putJournalListInScope(scope, edit(_current(scope))),
+        freshStored: stored,
+      );
+    } finally {
+      if ((_erasures[id] ?? 0) != erasuresBefore) {
+        await RecordErasureHook.guard<void>([
+          id,
+        ], () => RecordErasureHook.erased(id));
+      }
+    }
   }
 
   /// [scope]'un listesinden [where]'e uyan girişleri kalıcı siler. Liste
@@ -66,17 +87,21 @@ abstract final class JournalGateWriter {
   static Future<int> erase(
     String scope,
     bool Function(Map<String, dynamic> entry) where,
-  ) => RecordErasureHook.guard<int>([recordId], () async {
-    final current = readJournalListInScope(scope);
-    if (current == null || current.isEmpty) return 0;
-    final kept = [
-      for (final e in current)
-        if (!where(e)) e,
-    ];
-    final removed = current.length - kept.length;
-    if (removed == 0) return 0;
-    await putJournalListInScope(scope, kept);
-    await RecordErasureHook.erased(recordId);
-    return removed;
-  });
+  ) {
+    final id = recordIdFor(scope);
+    return RecordErasureHook.guard<int>([id], () async {
+      final current = readJournalListInScope(scope);
+      if (current == null || current.isEmpty) return 0;
+      final kept = [
+        for (final e in current)
+          if (!where(e)) e,
+      ];
+      final removed = current.length - kept.length;
+      if (removed == 0) return 0;
+      _erasures[id] = (_erasures[id] ?? 0) + 1;
+      await putJournalListInScope(scope, kept);
+      await RecordErasureHook.erased(id);
+      return removed;
+    });
+  }
 }

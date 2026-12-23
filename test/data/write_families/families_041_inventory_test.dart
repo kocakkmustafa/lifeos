@@ -39,7 +39,7 @@ final _strip = RegExp(
 );
 
 /// Record-writing HiveService APIs (same list as GATE_HIVE_APIS in
-/// tool/architecture_rules.py) and the scoped journal list writers.
+/// tool/architecture_rules.py) and the scoped journal and streak writers.
 final _hive = RegExp(
   r'\bHiveService\s*\.\s*(?:addSupplement|addDailyLog|deleteDailyLog|'
   r'clearDailyLogsForDate|writeTracker|writeTrackers|deleteTracker|'
@@ -53,7 +53,7 @@ final _hive = RegExp(
   r'deleteLifestyleActivity|writeHealthEntry|writeStreakDayStatus|'
   r'removeStreakDayStatus|putTrackerRecordInScope|'
   r'deleteTrackerRecordInScope|writeBox)\b'
-  r'|\b(?:put|delete)JournalListInScope\s*\(',
+  r'|\b(?:(?:put|delete)JournalListInScope|putStreakCurrentInScope)\s*\(',
 );
 
 /// Raw box, secure storage and key moves.
@@ -92,7 +92,14 @@ const _allowed = <String, (int, int, String)>{
     0,
     'sync pull: direct only without a gate, decided under the record lock',
   ),
-  'lib/data/repositories/streak_gate_writer.dart': (4, 0, _noGate),
+  // 2 = the direct way of the plan (put, delete), used without a gate or
+  // where the gate refuses; 1 = the derived "current status" setting (not a
+  // record: out of the rule's scope, like writeCurrentUserStatus).
+  'lib/data/repositories/streak_gate_writer.dart': (
+    3,
+    0,
+    'old way and planned direct way; derived current status setting',
+  ),
   // 1 old way + 1 gate fallback + 1 permanent erasure of one entry (hard
   // delete: the prior value must not stay in the journal; record lock and
   // the record's journal trace emptied).

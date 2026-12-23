@@ -131,3 +131,12 @@ Future<void> deleteJournalListInScope(String scope) async {
   ).delete(JournalStore.key(scope));
   HiveService._notifyDataChanged();
 }
+
+/// L2-041 — seri "şimdiki durum" türevini [scope]'a yazar
+/// (`writeCurrentUserStatus` ile aynı değer; kapsam çağırandan, bir kez).
+Future<void> putStreakCurrentInScope(String scope, String status) async {
+  await Hive.box<Map>(
+    HiveService._streakUserStatusBoxName,
+  ).put(HiveService._scopedKey(scope, 'current'), {'status': status});
+  HiveService._notifyDataChanged();
+}

@@ -9,8 +9,8 @@
 /// Silme BU kapıdan GEÇMEZ (sert silme): kapıdaki delete satırı silinen
 /// değeri günlüğün geri alma verisinde bırakırdı. [erase] (L2-041: çağıranlar
 /// `LifestyleWriter.deleteActivity` ve günlük faktör `delete` buraya devreder)
-/// `HiveService.deleteLifestyleActivity`'yi `RecordErasureHook.guard([id], ...)`
-/// içinde `RecordErasureHook.erased(id)` ile sarar: kayıt kilidi altında
+/// kaydı çağrı anındaki kapsamda `RecordErasureHook.guard([id], ...)` içinde
+/// siler ve `RecordErasureHook.erased(id)` çağırır: kayıt kilidi altında
 /// silinir, kaydın bütün günlük satırlarının ters bilgisi boşaltılır. Bu kutu
 /// senkron edilmez, mezar taşı yoktur.
 library;
@@ -43,12 +43,15 @@ abstract final class LifestyleGateWriter {
 
   /// Sert silme (kalıcı): kayıt kilidi ve hesap bariyeri altında silinir,
   /// sonra kaydın günlük ters bilgisi ve kimliği boşaltılır. Olmayan kimlik
-  /// sessiz no-op.
-  static Future<void> erase(String id) =>
-      RecordErasureHook.guard<void>([id], () async {
-        await HiveService.deleteLifestyleActivity(id);
-        await RecordErasureHook.erased(id);
-      });
+  /// sessiz no-op. Kapsam çağrı anında BİR KEZ alınır (L2-041): bariyerde
+  /// beklerken hesap değişse de yalnız o hesabın kaydı silinir.
+  static Future<void> erase(String id) {
+    final scope = HiveService.currentScope();
+    return RecordErasureHook.guard<void>([id], () async {
+      await HiveService.deleteTrackerRecordInScope(_box, scope, id);
+      await RecordErasureHook.erased(id);
+    });
+  }
 
   static Future<void> _commit(
     String scope,

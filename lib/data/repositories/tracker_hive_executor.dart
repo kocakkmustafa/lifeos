@@ -3,7 +3,8 @@
 /// Hedef adresleme: `target = '<kutu>/<kapsam>/<kimlik>'`. Kutu mantıksal
 /// izci kutularından biridir: `trackers`, `tracker_entries`, `tracker_plans`
 /// ve (LIFE-099c2d) yaşam tarzı kutusu `lifestyle`; (L2-041) seri gün durumu
-/// `streak_days` ve günlük listesi `journal` (kimlik [journalListId]; değer
+/// `streak_days` ve günlük listesi `journal` (kimlik [journalListId] ile
+/// başlar, kapsam başına tek liste; değer
 /// `{'entries': [...]}` olarak taşınır, kutuda liste olarak durur) (iç kutu eşlemesi
 /// `HiveService`tedir; `lifestyle` mezar taşı denetimine tabi değildir). Kutu/anahtar ayrımı
 /// [HiveDataExecutor.parseTarget] ile yapılır; anahtar ilk `/` ile kapsam ve
@@ -108,6 +109,13 @@ class TrackerHiveExecutor implements StoreExecutor {
     // (Error) atar ve günlük intent'te kalır. Burada FormatException ver.
     if ('$scope::$id'.length > 255) {
       throw const FormatException('izci hedefi anahtarı 255 karakteri aşıyor');
+    }
+    // Günlük listesi: kapsam başına tek liste; kimlik `journal_entries…`
+    // (yazıcı sahibi ekler), kutudaki anahtarı kapsam belirler.
+    if (box == journalBox && !id.startsWith(journalListId)) {
+      throw const FormatException(
+        'günlük hedefi kimliği $journalListId ile başlar',
+      );
     }
     return (box, scope, id);
   }
