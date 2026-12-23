@@ -1,4 +1,4 @@
-// FK3 — kişi kartı sözleşmesi (kurucu kararı 2026-11-02: "Olsun, cihazda").
+// FK3 — kişi kartı sözleşmesi (karar 2026-11-02: "Olsun, cihazda").
 //
 // Kilitler: kart yalnız kullanıcı çipi seçip onaylarsa açılır; aynı ad
 // (büyük/küçük harf duyarsız) tek kart; aynı gün + metin tekrar eklenmez;

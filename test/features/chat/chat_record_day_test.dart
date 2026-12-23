@@ -188,6 +188,42 @@ void main() {
     });
   }
 
+  // Geçmiş zamanla söylenen hafta günü son geçen o gündür; kart günü
+  // kaydetmeden ÖNCE gösterir, onaysız yazım yoktur.
+  for (final (lang, text, shown, day) in [
+    ('tr', 'geçen salı 50 lira harcadım', '15 Ara 2026', '2026-12-15'),
+    ('tr', 'cuma günü 7 saat uyudum', '18 Ara 2026', '2026-12-18'),
+    ('tr', 'pazartesi 500 ml su içtim', '21 Ara 2026', yesterday),
+    ('en', 'spent 50 TL last Tuesday', 'Dec 15, 2026', '2026-12-15'),
+    ('en', 'drank 500 ml water on Sunday', 'Dec 20, 2026', '2026-12-20'),
+  ]) {
+    testWidgets('[$lang] "$text" → kart $shown gösterir, sonra yazılır', (
+      tester,
+    ) async {
+      final w = await _pump(tester, lang: lang);
+      await _send(tester, text);
+      expect(find.textContaining(shown), findsOneWidget);
+      expect(await w.empty, isTrue, reason: 'onaysız yazım yok');
+      await _tap(tester, lang == 'tr' ? 'Onayla' : 'Approve');
+      expect(await _days(w), {day});
+      final saved = (await w.candidates.confirmedFor(captureOwner)).single;
+      expect(saved.dateKey, day);
+    });
+  }
+
+  testWidgets('geçen salı ödenen fatura o günün, öbür tutar gün ister', (
+    tester,
+  ) async {
+    final w = await _pump(tester);
+    await _send(tester, 'geçen salı 300 TL fatura ödedim, 50 lira harcadım');
+    expect(find.textContaining('15 Ara 2026'), findsOneWidget);
+    expect(find.textContaining('tarih gerekli'), findsOneWidget);
+    expect(await w.empty, isTrue);
+    await _tap(tester, 'Onayla');
+    expect(await _days(w), {'2026-12-15'});
+    expect(w.finance.single.amount, 300, reason: '50 lira gün bekler');
+  });
+
   testWidgets('beyin hücresi kimliği söylenen günü taşır', (tester) async {
     final w = await _pump(tester);
     await _send(tester, 'dün ruh halim 4');
@@ -238,12 +274,14 @@ void main() {
 
   group('çözülemeyen gün sorulur, bugüne yazılmaz', () {
     for (final (lang, text) in [
-      ('tr', 'geçen salı 50 lira harcadım'),
+      ('tr', 'birkaç gün önce 50 lira harcadım'),
       ('tr', 'geçen hafta 500 ml su içtim'),
-      ('tr', 'cuma günü 7 saat uyudum'),
+      ('tr', 'birkaç gün önce 7 saat uyudum'),
+      ('tr', 'salı günü 50 lira'),
       ('tr', '31 Şubat 50 lira harcadım'),
       ('tr', 'yarın 50 lira harcayacağım'),
-      ('en', 'spent 50 TL last Tuesday'),
+      ('en', 'spent 50 TL a few days ago'),
+      ('en', 'spent 50 TL on Tuesday'),
       ('en', 'mood 4 last week'),
       ('hi', 'कल 500 ml पानी पिया'),
     ]) {
@@ -259,7 +297,7 @@ void main() {
 
     testWidgets('gün seçilince o güne yazılır ve geri alınır', (tester) async {
       final w = await _pump(tester);
-      await _send(tester, 'geçen salı 50 lira harcadım');
+      await _send(tester, 'geçen hafta 50 lira harcadım');
       await _tap(tester, 'Tarih seçin');
       expect(find.byType(DatePickerDialog), findsOneWidget);
       await tester.tap(find.text('15'));
@@ -394,7 +432,7 @@ void main() {
     tester,
   ) async {
     final w = await _pump(tester);
-    await _send(tester, 'geçen salı 300 TL fatura ödedim, 50 lira harcadım');
+    await _send(tester, 'geçen hafta 300 TL fatura ödedim, 50 lira harcadım');
     expect(find.textContaining('tarih gerekli'), findsNWidgets(2));
     await _tap(tester, 'Onayla');
     expect(await w.empty, isTrue);
@@ -458,7 +496,7 @@ void main() {
   group('açık gün yalnız kendi türü yanıtlanınca kapanır', () {
     testWidgets('öbür türün günü seçildi', (tester) async {
       final w = await _pump(tester);
-      await _send(tester, 'geçen salı 50 lira harcadım ve biraz su içtim');
+      await _send(tester, 'geçen hafta 50 lira harcadım ve biraz su içtim');
       await _tap(tester, 'Tarih seçin');
       await tester.tap(find.text('15'));
       await _tap(tester, 'Tamam');
@@ -582,15 +620,33 @@ void main() {
       expect(apply.dates, [yesterday, '2026-12-14', '2026-12-18']);
     });
 
-    testWidgets('gün açıkken model iki satırı da bugüne koydu: sorulur', (
+    for (final text in [
+      'bugün 500 ml su, geçen hafta 500 ml su içtim',
+      'bugün 500 ml su, geçen salı 500 ml su içtim',
+      'bugün 500 ml su, dün 500 ml su içtim',
+    ]) {
+      testWidgets('model iki satırı da bugüne koydu: sorulur ($text)', (
+        tester,
+      ) async {
+        final apply = _AiApply();
+        await _pump(tester, ai: _AiParse(today, [today]), aiApply: apply);
+        await _send(tester, text);
+        expect(find.textContaining('Tarih seçin'), findsNWidgets(2));
+        await _tap(tester, 'Onayla');
+        expect(apply.dates, isEmpty);
+      });
+    }
+
+    testWidgets('model geçmiş hafta gününü doldurdu: kart günü gösterir', (
       tester,
     ) async {
       final apply = _AiApply();
-      await _pump(tester, ai: _AiParse(today, [today]), aiApply: apply);
-      await _send(tester, 'bugün 500 ml su, geçen salı 500 ml su içtim');
-      expect(find.textContaining('Tarih seçin'), findsNWidgets(2));
+      await _pump(tester, ai: _AiParse('2026-12-15'), aiApply: apply);
+      await _send(tester, 'geçen salı 500 ml su içtim');
+      expect(find.textContaining('15 Ara 2026'), findsOneWidget);
+      expect(apply.dates, isEmpty, reason: 'onaysız yazım yok');
       await _tap(tester, 'Onayla');
-      expect(apply.dates, isEmpty);
+      expect(apply.dates, ['2026-12-15']);
     });
 
     testWidgets('metinle aynı gün: onaylanır', (tester) async {

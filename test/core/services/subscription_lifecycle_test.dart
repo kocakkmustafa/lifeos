@@ -22,7 +22,7 @@
 // DISTINGUISHABLE: a local optimistic grant must not be indistinguishable from
 // one the server confirmed.
 //
-// FOUNDER DECISION 2026-08-20, after the independent review found the flag had
+// DECISION 2026-08-20, after the independent review found the flag had
 // zero production consumers: the flag drives a REPAIR PROMPT, never a
 // revocation. Downgrading was considered and rejected on measurement — every
 // premium gate in this app is client-side (kPremiumGatingEnabled is a const
@@ -391,7 +391,7 @@ void main() {
     });
 
     test('the repair prompt NEVER costs the user access', () async {
-      // The whole point of the founder decision. If this ever inverts, someone
+      // The whole point of the decision. If this ever inverts, someone
       // has turned a support signal into a revocation.
       await premium.activatePremium(
         transactionId: 'tx-never-confirmed',
@@ -407,7 +407,7 @@ void main() {
         premium.isPremium,
         isTrue,
         reason:
-            'an unconfirmed grant was revoked — the founder decision was '
+            'an unconfirmed grant was revoked — the decision was '
             'explicitly a prompt, not a downgrade',
       );
       expect(premium.currentTier, isNot(PremiumTier.free));

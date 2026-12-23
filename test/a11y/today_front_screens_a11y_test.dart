@@ -275,7 +275,7 @@ void main() {
     }
   });
 
-  // LIFE-019b (kurucu kararı 2026-12-16): seçili duygu/tetikleyici çipinin
+  // LIFE-019b (karar 2026-12-16): seçili duygu/tetikleyici çipinin
   // yazısı açık temada en az 4.5 karşıtlıkta. Hesap: çip zemini (rengin %15'i)
   // bgInset üstünde (temsilî kart zemini; aurora ışımasının tepesinde kart
   // biraz daha koyu olabilir, en kötü hesap ~4.87). Gerçek zemin sondaki
@@ -341,7 +341,7 @@ void main() {
     }
   });
 
-  // LIFE-019b (Üst kararı 2026-12-16, çip kararının aynı ilkesi): 5'li ruh hâli
+  // LIFE-019b (karar 2026-12-16, çip kararının aynı ilkesi): 5'li ruh hâli
   // seçicisinde seçili yazı açık temada en az 4.5 karşıtlıkta; koyu temada
   // yazı kendi renginde (çerçeve rengiyle aynı) kalır. Zemin hesabı çip
   // testindeki gibi bgInset üstünde rengin %15'i.
