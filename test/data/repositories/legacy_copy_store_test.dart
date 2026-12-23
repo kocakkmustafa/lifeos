@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
@@ -505,10 +506,12 @@ void main() {
       for (final s in await legacyCopySources(db)) '${s.store}/${s.name}',
     };
     expect(names, containsAll(['hive/finance_rules', 'hive/lifeos_events']));
-    // A named box on disk that is not open is reported, never skipped.
+    // A named box on disk that cannot be read is reported, never skipped.
     final closed = await Hive.openBox<dynamic>('finance_prefs');
     await closed.put('k', 1);
     await closed.close();
+    closedBoxReader = (_) async => throw StateError('mid-migration');
+    addTearDown(() => closedBoxReader = null);
     final list = await legacyCopySources(db);
     final unread = list.whereType<LegacyUnreadableSource>().single;
     expect(unread.name, 'finance_prefs');
@@ -526,6 +529,54 @@ void main() {
     await Hive.deleteBoxFromDisk('finance_prefs');
     await typed.deleteFromDisk();
     await events.deleteFromDisk();
+  });
+
+  test('boxes the app opens late are read at the start, copied and closed '
+      'again; a plain box is not moved', () async {
+    SharedPreferences.setMockInitialValues({});
+    final key = List<int>.generate(32, (i) => i);
+    EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+    addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
+    // An encrypted box of an owned store, opened and closed by the app.
+    final enc = await EncryptedBoxOpener.open<dynamic>('ai_feedback');
+    await enc.put('acct-a::f1', {'note': 'late a'});
+    await enc.close();
+    // An old plain box the app has not opened (and so not moved) yet.
+    final plain = await Hive.openBox<dynamic>('finance_prefs');
+    await plain.put('k', 1);
+    await plain.close();
+    final names = [
+      for (final s in await legacyCopySources(db))
+        if (s is HiveBoxCopySource) s.name,
+    ];
+    expect(names, containsAll(['ai_feedback', 'finance_prefs']));
+    // The plain box is closed again and stays plain (no migration).
+    expect(Hive.isBoxOpen('finance_prefs'), isFalse);
+    final reg = Hive.box<dynamic>('box_cipher_registry');
+    expect(reg.get('finance_prefs'), isNull);
+    expect(reg.get('ai_feedback'), isTrue);
+    // The real start path copies both, the run is equal.
+    final r = await startLegacyCopyRuntime(db, enabled: true);
+    expect(r!.equal, isTrue, reason: '${r.sources.map((s) => s.differences)}');
+    final refs = [for (final h in await holds()) h['source_ref']! as String];
+    expect(refs, contains(startsWith('hive/ai_feedback/')));
+    expect(refs, contains(startsWith('hive/finance_prefs/')));
+    final plainAgain = await Hive.openBox<dynamic>('finance_prefs');
+    expect(plainAgain.get('k'), 1);
+    await plainAgain.deleteFromDisk();
+    await Hive.box<dynamic>('ai_feedback').deleteFromDisk();
+  });
+
+  test('a box whose data is only in its encryption twin is reported', () async {
+    SharedPreferences.setMockInitialValues({});
+    final twin = await Hive.openBox<dynamic>('finance_prefs__enc');
+    await twin.put('k', 1);
+    await twin.close();
+    final unread = (await legacyCopySources(
+      db,
+    )).whereType<LegacyUnreadableSource>().single;
+    expect(unread.name, 'finance_prefs');
+    await Hive.deleteBoxFromDisk('finance_prefs__enc');
   });
 
   test('drift rows: owner from owner_ref, from the parent row', () async {

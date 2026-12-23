@@ -15,24 +15,36 @@ import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 /// [LegacyTyped] with every field by its adapter's index.
 typedef LegacyHiveValue = Object? Function(Object? value);
 
-/// One open Hive box. Keys are read in the order of their source ref
+/// One Hive box, open or read once. Keys are read in the order of their source ref
 /// (`s:<text>` / `i:<int>`), so the cursor is stable across starts.
 class HiveBoxCopySource implements LegacyCopySource {
-  HiveBoxCopySource(this.box, {LegacyHiveValue? plain})
+  HiveBoxCopySource(Box<dynamic> box, {LegacyHiveValue? plain})
+    : this._(box.name, () => box.keys, box.get, plain);
+
+  /// A box read once and closed again (one the app opens late): its keys
+  /// and stored values as they were at the read.
+  HiveBoxCopySource.snapshot(
+    String name,
+    Map<dynamic, dynamic> entries, {
+    LegacyHiveValue? plain,
+  }) : this._(name, () => entries.keys, (k) => entries[k], plain);
+
+  HiveBoxCopySource._(this.name, this._keys, this._get, LegacyHiveValue? plain)
     : _plain = plain ?? legacyHivePlain;
 
-  final Box<dynamic> box;
+  final Iterable<dynamic> Function() _keys;
+  final Object? Function(Object key) _get;
   final LegacyHiveValue _plain;
 
   @override
   String get store => 'hive';
 
   @override
-  String get name => box.name;
+  final String name;
 
   @override
   Future<LegacyCopyPage> read({String? after, required int limit}) async {
-    final keys = [for (final k in box.keys) (legacyHiveKeyRef(k as Object), k)]
+    final keys = [for (final k in _keys()) (legacyHiveKeyRef(k as Object), k)]
       ..sort((a, b) => a.$1.compareTo(b.$1));
     final from = after == null
         ? 0
@@ -52,18 +64,18 @@ class HiveBoxCopySource implements LegacyCopySource {
 
   List<LegacyCopyValue> _valuesOf(String ref, Object key) {
     final textKey = '$key';
-    final source = 'hive/${box.name}/$ref';
-    if (box.name == 'app_meta') {
-      return _appMeta(source, textKey, _plain(box.get(key)));
+    final source = 'hive/$name/$ref';
+    if (name == 'app_meta') {
+      return _appMeta(source, textKey, _plain(_get(key)));
     }
-    final area = switch (box.name) {
+    final area = switch (name) {
       'secure_settings' => LegacySettingsArea.secureSettings,
       'app_meta_personal' => LegacySettingsArea.personalMeta,
       _ => null,
     };
     final entry = area != null
         ? legacySettingEntry(area, textKey)
-        : legacyBoxEntry(box.name, textKey);
+        : legacyBoxEntry(name, textKey);
     // A box the map does not know is held whole, unclaimed: doubt goes to
     // the protected area, never dropped.
     final e = entry ?? _unknownBox;
@@ -71,7 +83,7 @@ class HiveBoxCopySource implements LegacyCopySource {
     // read: only the key decides.
     final read =
         e.outcome != LegacyOutcome.exempt && e.name != kLegacySecretLikeKey;
-    final value = read ? _plain(box.get(key)) : null;
+    final value = read ? _plain(_get(key)) : null;
     return [
       LegacyCopyValue(
         sourceRef: source,

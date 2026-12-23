@@ -586,22 +586,44 @@ class FullExportService {
           try {
             return await _dumpBoxLocked(name, scope, accountScope);
           } finally {
-            // LIFE-257: yalnız kendi düz açtığımız kutu, aynı kilitte
-            // kapanır; önceden açık kutuya ve şifreli açıcıyla açılana
-            // dokunulmaz.
-            final own = _plainOpenedByExport.remove(name);
-            if (own != null && own.isOpen) {
-              // Kapatma hatası dökümü ya da asıl hatayı ezmez; değer
-              // günlüğe yazılmaz.
-              try {
-                await (debugCloseOwned ?? (b) => b.close())(own);
-              } on Object {
-                // yut: döküm okunmuştu
-              }
-            }
+            await _closeOwnPlain(name);
           }
         }),
       );
+
+  /// LIFE-257: yalnız kendi düz açtığımız kutu, aynı kilitte kapanır;
+  /// önceden açık kutuya ve şifreli açıcıyla açılana dokunulmaz.
+  Future<void> _closeOwnPlain(String name) async {
+    final own = _plainOpenedByExport.remove(name);
+    if (own != null && own.isOpen) {
+      // Kapatma hatası dökümü ya da asıl hatayı ezmez; değer günlüğe
+      // yazılmaz.
+      try {
+        await (debugCloseOwned ?? (b) => b.close())(own);
+      } on Object {
+        // yut: döküm okunmuştu
+      }
+    }
+  }
+
+  /// L2-045: one box read with the export's own read-only open, under the
+  /// same locks: never a migration, a plain box it opened is closed again
+  /// in the lock, a box the app opens encrypted is opened with the app's
+  /// type and stays open. [read] gets null when the box is not on disk.
+  /// A box in the middle of a migration throws (the caller reports it).
+  Future<T> readBoxReadOnly<T>(
+    String name,
+    Future<T> Function(Box<dynamic>? box) read,
+  ) => _withBoxLock(
+    name,
+    () => EncryptedBoxOpener.runExclusive(name, () async {
+      try {
+        return await read(await (_injectedOpener ?? _defaultBoxOpener)(name));
+      } finally {
+        await _closeOwnPlain(name);
+      }
+    }),
+  );
 
   Future<
     ({

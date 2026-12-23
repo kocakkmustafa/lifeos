@@ -3,6 +3,7 @@
 // off nothing is read and no row is written, the app behaves as before.
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
@@ -45,8 +46,9 @@ final Map<String, LegacyMoneyOf> legacyCopyMoney = {
   },
 };
 
-/// Every old store this build can read: the open Hive boxes the map names
-/// (a named box on disk that is not open is reported, never skipped),
+/// Every old store this build can read: the Hive boxes the map names (open
+/// ones as they are, closed ones read once with the export's read-only
+/// open; one that cannot be read is reported, never skipped),
 /// every table of the main database, and the preferences. Not here (named
 /// in the receipt): secure storage (no way to list keys without reading
 /// values), brain cells (L2-046), capture sources (L2-040).
@@ -56,20 +58,37 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
     for (final e in kLegacyKindMap)
       if (e.store == LegacyStore.box && !e.name.contains('#')) e.name,
   }.toList()..sort();
+  final reader = closedBoxReader ?? _readClosedBox;
   for (final name in boxes) {
     if (Hive.isBoxOpen(name)) {
       out.add(HiveBoxCopySource(_boxOfAnyType(name)));
-    } else if (await Hive.boxExists(name) ||
-        // A half-done encryption move may leave the data in the twin only.
-        await Hive.boxExists('${name}__enc')) {
-      out.add(
-        LegacyUnreadableSource(
-          'hive',
-          name,
-          'box on disk, not open at the copy',
-        ),
-      );
+      continue;
     }
+    if (!await Hive.boxExists(name) &&
+        // A half-done encryption move may leave the data in the twin only.
+        !await Hive.boxExists('${name}__enc')) {
+      continue;
+    }
+    // A box the app opens late (its own store opens it on first use) is
+    // read here with the export's read-only open and closed again.
+    Map<dynamic, dynamic>? entries;
+    String? why;
+    try {
+      entries = await reader(name);
+    } catch (e) {
+      // The type of the error only: a message may carry a value.
+      why = e.runtimeType.toString();
+    }
+    out.add(
+      entries != null
+          ? HiveBoxCopySource.snapshot(name, entries)
+          : LegacyUnreadableSource(
+              'hive',
+              name,
+              'box on disk, not open at the copy and not readable'
+                  '${why == null ? '' : ' ($why)'}',
+            ),
+    );
   }
   for (final t in db.allTables) {
     final entry = legacyDriftEntry(t.actualTableName);
@@ -87,6 +106,18 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
   );
   return out;
 }
+
+/// Reads a closed box: keys and stored values, or null when there is no
+/// box file to read (only a half-done encryption move). Test seam.
+@visibleForTesting
+Future<Map<dynamic, dynamic>?> Function(String name)? closedBoxReader;
+
+Future<Map<dynamic, dynamic>?> _readClosedBox(String name) =>
+    FullExportService(databases: const {}, appVersion: '').readBoxReadOnly(
+      name,
+      (box) async =>
+          box == null ? null : {for (final k in box.keys) k: box.get(k)},
+    );
 
 /// The open box whatever value type it was opened with (`Box<Map>`,
 /// `Box<String>`, `Box<DailySummary>`): `Hive.box` refuses a box asked for
