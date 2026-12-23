@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/budget_kind.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/kinds/kinds_071.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
@@ -34,10 +35,7 @@ class _Port implements FinanceBudgetPort {
       BudgetRecord(
         id: r.id,
         category: r.category,
-        limit: Money(
-          (r.monthlyLimit * (r.currency == 'JPY' ? 1 : 100)).round(),
-          r.currency,
-        ),
+        limit: Money((r.monthlyLimit * _scale(r.currency)).round(), r.currency),
       ),
   ];
 
@@ -48,7 +46,7 @@ class _Port implements FinanceBudgetPort {
     BudgetRecord row, {
     required bool create,
   }) async {
-    final digits = row.limit.currency == 'JPY' ? 1 : 100;
+    final digits = _scale(row.limit.currency);
     final now = DateTime.utc(2026, 12, 23);
     if (create) {
       await db
@@ -164,6 +162,18 @@ void main() {
     });
   });
 
+  group('the category is the right word, or asked', () {
+    for (final (t, cat) in [
+      ('tasarruf için market bütçemi aylık 4000 TL yapıyorum', 'market'),
+      ('bu ay için market bütçem aylık 4000 TL', 'market'),
+      ('my grocery budget for next month is \$400', 'grocery'),
+      ('set an eating out budget of \$200 a month', null),
+      ('dışarıda yemek için aylık 2000 TL bütçe', null),
+    ]) {
+      test(t, () => expect(one(t).category, cat));
+    }
+  });
+
   group('asked, never guessed', () {
     test('no period written: the period is asked', () {
       const t = 'market bütçem 5000 TL olsun';
@@ -222,6 +232,27 @@ void main() {
   });
 
   group('real spending stays apart', () {
+    for (final t in [
+      'I spent \$300 of my monthly grocery budget',
+      'aylık market bütçemi 3200 TL ile aştım',
+      'market bütçesini aylık 500 TL artır',
+      'increase my monthly grocery budget by \$50',
+    ]) {
+      test('a spend or a change is no limit: $t', () {
+        final ps = proposeAll(kind, inputOf(t));
+        for (final p in ps.cast<BudgetProposal>()) {
+          expect(p.limit, isNull, reason: t);
+        }
+      });
+    }
+
+    test('a sentence end is no ordinal: the spend after it is no limit', () {
+      const t = 'monthly grocery budget 400. I spent 120';
+      final p = one(t);
+      expect(p.limit, const Money(40000, 'TRY'));
+      expect(p.span.of(t), isNot(contains('120')));
+    });
+
     test('a spend told beside it is never the limit', () {
       const t = 'market bütçem aylık 5000 TL, bu ay 3200 TL harcadım';
       final ps = proposeAll(kind, inputOf(t));
@@ -300,7 +331,7 @@ void main() {
       );
       final id = first.recordId!;
       final r = await kind.writer.write(
-        one('market bütçem aylık 4000 TL olsun'),
+        one('MARKET bütçem aylık 4000 TL olsun'),
         KindWriteContext(
           ownerRef: ownerA,
           key: 'story:in2:in2:0:0:1:replace',
@@ -316,6 +347,8 @@ void main() {
       final rows = await port.budgets(ownerA);
       expect(rows, hasLength(1));
       expect(rows.single.limit, const Money(400000, 'TRY'));
+      // The saved spelling stays: the screen matches spending by it.
+      expect(rows.single.category, 'market');
       final u = await gate.undo(r.journalId!, ownerRef: ownerA);
       expect(u.status, UndoStatus.undone);
       expect((await port.budgets(ownerA)).single.limit.minor, 500000);
@@ -351,6 +384,30 @@ void main() {
       expect(a.status, StoryWriteStatus.applied);
       expect(b.status, StoryWriteStatus.duplicate);
       expect(await port.budgets(ownerA), hasLength(1));
+    });
+
+    test('a budget saved between check and write stops the write', () async {
+      final gate = gateOf(db);
+      await kind.writer.write(one(t), writeContext(gate, budgetKind));
+      final late = BudgetKind(port: _LatePort(port), activeOwner: () => active);
+      final r = await late.writer.write(
+        one('market bütçem aylık 4000 TL olsun'),
+        writeContext(gate, budgetKind, key: 'story:in4:in4:0:0:1'),
+      );
+      expect(r.status, StoryWriteStatus.failed);
+      final rows = await port.budgets(ownerA);
+      expect(rows, hasLength(1));
+      expect(rows.single.limit.minor, 500000);
+    });
+
+    test('dotted and dotless i are one category', () async {
+      final gate = gateOf(db);
+      await kind.writer.write(
+        one('içki için aylık 900 TL bütçe'),
+        writeContext(gate, budgetKind),
+      );
+      final saved = await kind.existingOn(ownerA, '2026-12-23');
+      expect(kind.same(one('İÇKİ bütçem aylık 800 TL'), saved.single), isTrue);
     });
 
     test('two proposals of one category are the same thing', () {
@@ -478,6 +535,33 @@ void main() {
       expect(kind.fromModel(const {'kind': budgetKind}, 0, ctx), isNull);
     });
   });
+}
+
+int _scale(String currency) {
+  var s = 1;
+  for (var i = 0; i < minorDigitsOf(currency); i++) {
+    s *= 10;
+  }
+  return s;
+}
+
+/// The first read finds nothing (a budget saved between check and write).
+class _LatePort implements FinanceBudgetPort {
+  _LatePort(this.inner);
+  final FinanceBudgetPort inner;
+  var reads = 0;
+
+  @override
+  Future<List<BudgetRecord>> budgets(String ownerRef) async =>
+      reads++ == 0 ? const [] : inner.budgets(ownerRef);
+
+  @override
+  Future<void> put(
+    String ownerRef,
+    String recordId,
+    BudgetRecord row, {
+    required bool create,
+  }) => inner.put(ownerRef, recordId, row, create: create);
 }
 
 TotalQuery _q(String owner) =>

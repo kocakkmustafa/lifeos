@@ -146,6 +146,15 @@ void main() {
           reason: t,
         );
       }
+      // A sentence end is no ordinal: both numbers stay, both asked.
+      final two = findMoney(
+        'budget 400. I spent 120',
+        offset: 0,
+        language: 'en',
+        profileCurrency: 'TRY',
+      );
+      expect(two, hasLength(2));
+      expect(two.every((m) => m.money == null), isTrue);
       // A marked amount beside a day stays money.
       expect(
         findMoney(

@@ -134,8 +134,9 @@ final _dayBefore = RegExp(
   caseSensitive: false,
 );
 
-/// An ordinal dot: "5. günü", "3. Mai".
-final _ordinalAfter = RegExp('^\\.\\s*[$_l]');
+/// An ordinal dot: "5. günü" ("am 3. Mai" is a day by its "am").
+/// Lower case only: "400. I spent" ends a sentence.
+final _ordinalAfter = RegExp(r'^\.\s*\p{Ll}', unicode: true);
 
 /// Decimals written after the decimal mark of [language].
 int _decimals(String token, String language) {

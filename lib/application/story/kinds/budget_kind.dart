@@ -79,8 +79,14 @@ const _c = r'(?<c>\p{L}[\p{L}&\-]*)';
 /// Category forms, by language; the first that matches wins.
 final _categoryForms = <String, List<RegExp>>{
   'tr': [
-    _re('(?<!\\p{L})$_c\\s+(?:harcamaları\\s+)?için(?!\\p{L})'),
     _re('(?<!\\p{L})$_c\\s+bütçe(?:si|sini|m|mi|miz|mizi)(?!\\p{L})'),
+    // "market için aylık 5000 TL bütçe": için right before the budget words.
+    _re(
+      '(?<!\\p{L})$_c\\s+(?:harcamaları\\s+)?için'
+      '(?:\\s+(?:aylık|haftalık|yıllık|günlük|her ay))?'
+      '(?:\\s+[\\d.,]+(?:\\s*(?:tl|try|₺|usd|eur|\\\$|€))?)?'
+      '\\s+bütçe',
+    ),
   ],
   'en': [
     _re(
@@ -118,9 +124,34 @@ const _notCategory = {
   'la', 'de', 'monatlich', 'mein', 'meine', 'das', 'ein', 'eine', 'general',
   'monatliches', 'monatliche', 'monatlichen', 'monatlicher', 'mensuales',
   'everything', 'all', 'hepsi', 'her şey', 'tüm', 'is', 'of', 'for', 'per',
+  'next', 'last', 'ay', 'hafta', 'yıl', 'gelecek', 'geçen', 'için', 'para',
+  'für', 'make', 'create', 'put', 'add', 'koy', 'yap', 'ekle', 'oluştur',
 };
 
-String _fold(String s) => s.trim().toLowerCase();
+/// [_notCategory] as compared ([_fold]).
+final _notCategoryFolded = {for (final w in _notCategory) _fold(w)};
+
+/// A spend or a change of the limit: its amount is no limit ("I spent $300
+/// of my grocery budget", "market bütçesini 500 TL artır").
+final _spendOrChange = _re(
+  r'(?<!\p{L})(?:spent|spend|spending|paid|exceeded|over|increase\p{L}*|'
+  r'reduce\p{L}*|raise\p{L}*|lower\p{L}*|cut|add|by|harca\p{L}*|öde\p{L}*|'
+  r'aş\p{L}*|art\p{L}*|azalt\p{L}*|düşür\p{L}*|yükselt\p{L}*|'
+  r'gasté|gastado|gastamos|gastaste|pagado|pagué|aument\p{L}*|reduc\p{L}*|'
+  r'ausgegeben|bezahlt|erhöh\p{L}*|senk\p{L}*|überschritten|um)(?!\p{L})',
+);
+
+/// A word that may stand right before a one-word category: an article, a
+/// period, a verb of setting. Any other word may be the first part of a
+/// longer name ("eating out"): the category is then asked.
+bool _cleanBefore(String before) {
+  final w = RegExp(r'(\p{L}+)\s*$', unicode: true).firstMatch(before);
+  return w == null || _notCategoryFolded.contains(_fold(w.group(1)!));
+}
+
+/// Case and dotted/dotless i aside ("İÇKİ" = "içki", "ISPARTA" = "ısparta").
+String _fold(String s) =>
+    s.trim().toLowerCase().replaceAll('ı', 'i').replaceAll('i̇', 'i');
 
 // ── Proposal ─────────────────────────────────────────────────────────────
 
@@ -204,6 +235,11 @@ abstract interface class FinanceBudgetPort {
   });
 }
 
+/// A budget of the category was saved between the check and the write.
+class BudgetExists implements Exception {
+  const BudgetExists();
+}
+
 abstract final class FinanceBudgetPorts {
   static FinanceBudgetPort? current;
 }
@@ -215,7 +251,7 @@ List<FieldProblem> budgetProblems(BudgetProposal p) {
   if (cat != null &&
       (cat.trim().length < 2 ||
           cat.length > 60 ||
-          _notCategory.contains(_fold(cat)))) {
+          _notCategoryFolded.contains(_fold(cat)))) {
     out.add(const FieldProblem('category', 'invalid'));
   }
   final limit = p.limit;
@@ -289,12 +325,29 @@ class BudgetWriter implements KindWriter {
       c,
       kind: budgetKind,
       activeOwner: _activeOwner,
-      apply: () => port.put(
-        c.ownerRef,
-        c.recordId,
-        BudgetRecord(id: c.recordId, category: p.category!, limit: p.limit!),
-        create: !update,
-      ),
+      apply: () async {
+        // Again inside the transaction: a budget of the category saved since
+        // the first read (two quick choices) stops this write whole.
+        final now = await port.budgets(c.ownerRef);
+        if (!update &&
+            now.any((b) => _fold(b.category) == cat && b.id != c.recordId)) {
+          throw const BudgetExists();
+        }
+        await port.put(
+          c.ownerRef,
+          c.recordId,
+          BudgetRecord(
+            id: c.recordId,
+            // An update keeps the saved spelling: the screen matches the
+            // spending of a budget by its exact category.
+            category: update
+                ? same.firstWhere((b) => b.id == c.replaces).category
+                : p.category!,
+            limit: p.limit!,
+          ),
+          create: !update,
+        );
+      },
     );
   }
 
@@ -378,19 +431,31 @@ class BudgetKind implements StoryKind, KindDuplicates {
 
     // Category: the router's language first, then the others.
     RegExpMatch? cm;
+    var unclear = false;
     for (final lang in [part.language, ..._categoryForms.keys]) {
       for (final re in _categoryForms[lang] ?? const <RegExp>[]) {
         for (final m in re.allMatches(text)) {
           final c = m.namedGroup('c')!;
-          if (_notCategory.contains(_fold(c)) || _budgetWord.hasMatch(c)) {
+          if (_notCategoryFolded.contains(_fold(c)) ||
+              _budgetWord.hasMatch(c)) {
             continue;
           }
           cm = m;
           break;
         }
-        if (cm != null) break;
+        // A word before a one-word category that may be part of its name
+        // ("eating out budget"): the category is asked, never cut.
+        if (cm != null) {
+          final c = cm.namedGroup('c')!;
+          final at0 = cm.group(0)!.startsWith(c) ? cm.start : cm.end - c.length;
+          if (!_cleanBefore(text.substring(0, at0))) {
+            cm = null;
+            unclear = true;
+          }
+        }
+        if (cm != null || unclear) break;
       }
-      if (cm != null) break;
+      if (cm != null || unclear) break;
     }
     SourceSpan? catSpan;
     if (cm != null) {
@@ -416,7 +481,10 @@ class BudgetKind implements StoryKind, KindDuplicates {
       profileCurrency: ctx.input.profileCurrency,
       frame: _periodFrame,
     );
-    final one = money.length == 1 && base >= 0 ? money.single : null;
+    // A spend or a change told with the budget is no limit: asked.
+    final one = money.length == 1 && base >= 0 && !_spendOrChange.hasMatch(text)
+        ? money.single
+        : null;
 
     final spans = [
       at(word.start, word.end),
