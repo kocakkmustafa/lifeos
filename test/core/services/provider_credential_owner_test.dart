@@ -121,6 +121,16 @@ void main() {
     expect(await use(coin), made(coin, 'guest'));
   });
 
+  test('a closed box does not make a new key wipe the owners of the other '
+      'keys', () async {
+    await service.replaceAndVerify(face, made(face, 'a'));
+    await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
+    ScopeService.setCurrentUserId('user-b');
+    await service.replaceAndVerify(coin, made(coin, 'b'));
+    ScopeService.setCurrentUserId('user-a');
+    expect(await use(face), made(face, 'a'));
+  });
+
   test('two accounts right after each other: the first one gets the unowned '
       'key', () async {
     ScopeService.setCurrentUserId(null);

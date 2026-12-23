@@ -124,9 +124,6 @@ final class HiveProviderBindingLedger implements ProviderBindingLedger {
   /// stored as plain text, as before.
   static const _unowned = '';
 
-  /// Changes run one after another: each one reads what the last one wrote.
-  static Future<void> _lastChange = Future<void>.value();
-
   static Map<String, List<String>> _owned() {
     final value = PersonalMetaBox.read()[_bindingKey];
     return {
@@ -141,10 +138,13 @@ final class HiveProviderBindingLedger implements ProviderBindingLedger {
     };
   }
 
+  /// Opens the box before it reads, so that a box that was closed never looks
+  /// like one without bindings. Changes run one after another.
   static Future<void> _change(
     void Function(Map<String, List<String>> owned) change,
-  ) {
-    final result = _lastChange.then((_) {
+  ) async {
+    final box = await PersonalMetaBox.store.open();
+    await PersonalMetaBox.store.serial(box, () {
       final owned = _owned();
       change(owned);
       owned.removeWhere((_, bindings) => bindings.isEmpty);
@@ -155,8 +155,6 @@ final class HiveProviderBindingLedger implements ProviderBindingLedger {
         _bindingKey: plain ? unowned!.single : owned,
       });
     });
-    _lastChange = result.catchError((Object _) {});
-    return result;
   }
 
   @override
