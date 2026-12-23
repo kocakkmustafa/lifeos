@@ -151,6 +151,21 @@ List<TxFamily> families042(AppDatabase db) => [
 
 Map<String, Object?> _json(DataClass d) => d.toJson();
 
+/// The gate's own read of ONE record, whatever its owner: [TxFamily.read]
+/// and [TxFamily.restore] run inside the gate's transaction and must see the
+/// record as it is, so that the gate compares its owner key with the
+/// write's or the undo's (`kTxOwnerField`, [_ownerMark]). Only the families
+/// below use these two; a writer reads through `selectOf`.
+SimpleSelectStatement<T, D> _recordSelect<T extends Table, D>(
+  AppDatabase db,
+  TableInfo<T, D> table,
+) => db.select(table);
+
+DeleteStatement<T, D> _recordDelete<T extends Table, D>(
+  AppDatabase db,
+  TableInfo<T, D> table,
+) => db.delete(table);
+
 /// Key of the owner the record belongs to NOW, kept in the read state next
 /// to the row's own fields. A row without a named owner (`''`, or a table
 /// without an owner column) belongs to whoever owns the device's bare
@@ -293,16 +308,17 @@ class _AssetFamily implements TxFamily {
 
   @override
   Future<Map<String, Object?>?> read(String recordId) async {
-    final asset = await (_db.select(
+    final asset = await (_recordSelect(
+      _db,
       _db.physicalAssets,
     )..where((t) => t.id.equals(recordId))).getSingleOrNull();
     final records =
-        await (_db.select(_db.assetMaintenanceRecords)
+        await (_recordSelect(_db, _db.assetMaintenanceRecords)
               ..where((t) => t.assetId.equals(recordId))
               ..orderBy([(t) => OrderingTerm(expression: t.id)]))
             .get();
     final reminders =
-        await (_db.select(_db.assetReminders)
+        await (_recordSelect(_db, _db.assetReminders)
               ..where((t) => t.assetId.equals(recordId))
               ..orderBy([(t) => OrderingTerm(expression: t.id)]))
             .get();
@@ -317,13 +333,16 @@ class _AssetFamily implements TxFamily {
 
   @override
   Future<void> restore(String recordId, Map<String, Object?>? state) async {
-    await (_db.delete(
+    await (_recordDelete(
+      _db,
       _db.assetMaintenanceRecords,
     )..where((t) => t.assetId.equals(recordId))).go();
-    await (_db.delete(
+    await (_recordDelete(
+      _db,
       _db.assetReminders,
     )..where((t) => t.assetId.equals(recordId))).go();
-    await (_db.delete(
+    await (_recordDelete(
+      _db,
       _db.physicalAssets,
     )..where((t) => t.id.equals(recordId))).go();
     if (state == null) return;

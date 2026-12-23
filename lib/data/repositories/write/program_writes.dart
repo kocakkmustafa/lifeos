@@ -48,7 +48,7 @@ class ProgramWrites {
     OwnerAtWrite owner,
     String programId,
   ) =>
-      (_db.select(_db.programEnrollments)
+      (selectOf(_db, owner, _db.programEnrollments)
             ..where(
               (e) =>
                   e.programId.equals(programId) &
@@ -88,7 +88,7 @@ class ProgramWrites {
     DateTime now,
   ) async {
     await _runs<void>(owner, programId, WriteOp.update, () async {
-      await (_db.update(_db.programEnrollments)..where(
+      await (updateOf(_db, owner, _db.programEnrollments)..where(
             (e) =>
                 e.programId.equals(programId) &
                 e.deletedAt.isNull() &
@@ -121,7 +121,7 @@ class ProgramWrites {
     ProgramEnrollmentsCompanion? Function(ProgramEnrollmentData run) change,
   ) async {
     Future<ProgramEnrollmentData?> own() =>
-        (_db.select(_db.programEnrollments)
+        (selectOf(_db, owner, _db.programEnrollments)
               ..where(
                 (e) =>
                     e.id.equals(enrollmentId) &
@@ -139,7 +139,9 @@ class ProgramWrites {
         }
         final c = change(run);
         if (c == null) throw const NotOwnedRecord();
-        await (_db.update(
+        await (updateOf(
+          _db,
+          owner,
           _db.programEnrollments,
         )..where((e) => e.id.equals(enrollmentId))).write(c);
       }),

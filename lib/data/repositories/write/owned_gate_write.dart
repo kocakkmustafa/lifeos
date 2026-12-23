@@ -127,3 +127,19 @@ Future<bool> ownedOnly(Future<void> write) async {
     return false;
   }
 }
+
+/// The rows of [table] that belong to [owner] (taken once). Every read and
+/// change of an owned table inside a writer of the family starts here, so
+/// none of them can miss the owner condition (`owned_rows_test`).
+SimpleSelectStatement<T, D> selectOf<T extends Table, D>(
+  AppDatabase db,
+  OwnerAtWrite owner,
+  TableInfo<T, D> table,
+) => db.select(table)..where((_) => owner.owns(table));
+
+/// Like [selectOf], for changes.
+UpdateStatement<T, D> updateOf<T extends Table, D>(
+  AppDatabase db,
+  OwnerAtWrite owner,
+  TableInfo<T, D> table,
+) => db.update(table)..where((_) => owner.owns(table));

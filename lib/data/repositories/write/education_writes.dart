@@ -22,7 +22,9 @@ class EducationWrites {
   final AppDatabase _db;
   final Uuid _uuid;
 
-  Future<CourseData?> _ownCourse(OwnerAtWrite owner, String id) => (_db.select(
+  Future<CourseData?> _ownCourse(OwnerAtWrite owner, String id) => (selectOf(
+    _db,
+    owner,
     _db.courses,
   )..where((t) => t.id.equals(id) & owner.owns(_db.courses))).getSingleOrNull();
 
@@ -88,7 +90,7 @@ class EducationWrites {
       owner: owner,
       body: () async {
         final n =
-            await (_db.update(_db.courses)
+            await (updateOf(_db, owner, _db.courses)
                   ..where((t) => t.id.equals(id) & owner.owns(_db.courses)))
                 .write(change);
         if (n != 1) throw const NotOwnedRecord();
@@ -125,7 +127,7 @@ class EducationWrites {
   );
 
   Future<StudyDailyLogData?> _ownLog(OwnerAtWrite owner, String id) =>
-      (_db.select(_db.studyDailyLogs)
+      (selectOf(_db, owner, _db.studyDailyLogs)
             ..where((t) => t.id.equals(id) & owner.owns(_db.studyDailyLogs)))
           .getSingleOrNull();
 
@@ -146,7 +148,7 @@ class EducationWrites {
         }
         final id = row.id.value;
         final own =
-            await (_db.select(_db.studyPrograms)..where(
+            await (selectOf(_db, owner, _db.studyPrograms)..where(
                   (t) => t.id.equals(id) & owner.owns(_db.studyPrograms),
                 ))
                 .getSingleOrNull();
@@ -174,12 +176,14 @@ class EducationWrites {
       recordId: Kinds042.studyWeekPlanId(owner.scope),
       owner: owner,
       body: () async {
-        final courses = await (_db.select(
+        final courses = await (selectOf(
+          _db,
+          owner,
           _db.courses,
         )..where((t) => t.deletedAt.isNull() & owner.owns(_db.courses))).get();
         final validIds = {for (final c in courses) c.id};
         final existing =
-            await (_db.select(_db.studyPrograms)..where(
+            await (selectOf(_db, owner, _db.studyPrograms)..where(
                   (t) =>
                       t.scheduledDay.equals(Kinds042.weeklyBucket) &
                       owner.owns(_db.studyPrograms),
@@ -192,7 +196,9 @@ class EducationWrites {
           final rowId = idByCourse[entry.key];
           if (entry.value <= 0) {
             if (rowId != null) {
-              await (_db.update(
+              await (updateOf(
+                _db,
+                owner,
                 _db.studyPrograms,
               )..where((t) => t.id.equals(rowId))).write(
                 StudyProgramsCompanion(

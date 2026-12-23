@@ -49,7 +49,7 @@ class RoutineWrites {
         owner: owner,
         body: () async {
           final active =
-              await (_db.select(_db.routines)
+              await (selectOf(_db, owner, _db.routines)
                     ..where((r) => owner.owns(_db.routines))
                     ..where((r) => r.deletedAt.isNull()))
                   .get();
@@ -97,7 +97,9 @@ class RoutineWrites {
       recordId: id,
       owner: owner,
       body: () async {
-        final n = await (_db.update(
+        final n = await (updateOf(
+          _db,
+          owner,
           _db.routines,
         )..where((r) => r.id.equals(id) & owner.owns(_db.routines))).write(row);
         if (n != 1) throw const NotOwnedRecord();
@@ -117,7 +119,7 @@ class RoutineWrites {
           owner: owner,
           body: () async {
             final parent =
-                await (_db.select(_db.routines)
+                await (selectOf(_db, owner, _db.routines)
                       ..where(
                         (r) =>
                             r.id.equals(row.routineId.value) &

@@ -54,9 +54,11 @@ class StudyLogService {
     if (name.isEmpty) return null;
     final who = owner ?? OwnerAtWrite.now();
 
-    final courses = await (_db.select(
+    final courses = await (selectOf(
+      _db,
+      who,
       _db.courses,
-    )..where((t) => t.deletedAt.isNull() & who.owns(_db.courses))).get();
+    )..where((t) => t.deletedAt.isNull())).get();
     final lower = name.toLowerCase();
     for (final c in courses) {
       if (c.id == name) return c.id; // zaten ID verilmişse aynen kabul
@@ -101,13 +103,8 @@ class StudyLogService {
     var resolved = courseId;
     if (resolved != null) {
       final exists =
-          await (_db.select(_db.courses)
-                ..where(
-                  (t) =>
-                      t.id.equals(resolved!) &
-                      t.deletedAt.isNull() &
-                      owner.owns(_db.courses),
-                )
+          await (selectOf(_db, owner, _db.courses)
+                ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
                 ..limit(1))
               .getSingleOrNull();
       if (exists == null) resolved = null;

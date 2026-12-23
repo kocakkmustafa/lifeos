@@ -21,7 +21,7 @@ class AssetWrites {
   final AppDatabase _db;
 
   Future<PhysicalAssetData?> _ownAsset(OwnerAtWrite owner, String id) =>
-      (_db.select(_db.physicalAssets)
+      (selectOf(_db, owner, _db.physicalAssets)
             ..where((t) => t.id.equals(id) & owner.owns(_db.physicalAssets)))
           .getSingleOrNull();
 
@@ -82,13 +82,13 @@ class AssetWrites {
             if (await _ownAsset(owner, id) == null) {
               throw const NotOwnedRecord();
             }
-            await (_db.update(_db.physicalAssets)
+            await (updateOf(_db, owner, _db.physicalAssets)
                   ..where((t) => t.id.equals(id)))
                 .write(PhysicalAssetsCompanion(deletedAt: Value(now)));
-            await (_db.update(_db.assetMaintenanceRecords)
+            await (updateOf(_db, owner, _db.assetMaintenanceRecords)
                   ..where((t) => t.assetId.equals(id)))
                 .write(AssetMaintenanceRecordsCompanion(deletedAt: Value(now)));
-            await (_db.update(_db.assetReminders)
+            await (updateOf(_db, owner, _db.assetReminders)
                   ..where((t) => t.assetId.equals(id)))
                 .write(AssetRemindersCompanion(deletedAt: Value(now)));
           },
@@ -109,7 +109,7 @@ class AssetWrites {
       owner: owner,
       body: () async {
         final n =
-            await (_db.update(_db.physicalAssets)..where(
+            await (updateOf(_db, owner, _db.physicalAssets)..where(
                   (t) => t.id.equals(id) & owner.owns(_db.physicalAssets),
                 ))
                 .write(change);
@@ -156,11 +156,15 @@ class AssetWrites {
         owner: owner,
         body: () async {
           final own = owner.owns(_db.assetMaintenanceRecords);
-          final before = await (_db.select(
+          final before = await (selectOf(
+            _db,
+            owner,
             _db.assetMaintenanceRecords,
           )..where((t) => t.id.equals(id) & own)).getSingleOrNull();
           if (before == null) throw const NotOwnedRecord();
-          await (_db.update(
+          await (updateOf(
+            _db,
+            owner,
             _db.assetMaintenanceRecords,
           )..where((t) => t.id.equals(id))).write(change);
           return before;
@@ -190,7 +194,7 @@ class AssetWrites {
           throw const NotOwnedRecord();
         }
         final existing =
-            await (_db.select(_db.assetReminders)..where(
+            await (selectOf(_db, owner, _db.assetReminders)..where(
                   (t) => t.id.equals(id) & owner.owns(_db.assetReminders),
                 ))
                 .getSingleOrNull();
@@ -222,7 +226,7 @@ class AssetWrites {
       owner: owner,
       body: () async {
         final n =
-            await (_db.update(_db.assetReminders)..where(
+            await (updateOf(_db, owner, _db.assetReminders)..where(
                   (t) => t.id.equals(id) & owner.owns(_db.assetReminders),
                 ))
                 .write(change);

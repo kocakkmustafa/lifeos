@@ -64,7 +64,7 @@ class HealthDayWrites {
           );
       check?.call();
       final actual =
-          await (_db.select(_db.healthDailyLogs)..where(
+          await (selectOf(_db, owner, _db.healthDailyLogs)..where(
                 (row) =>
                     row.date.equals(date) & row.ownerRef.equals(owner.rowOwner),
               ))
