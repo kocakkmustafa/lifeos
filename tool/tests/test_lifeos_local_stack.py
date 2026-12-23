@@ -18,17 +18,18 @@ import unittest
 sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "supabase/local/lifeos-local-stack.sh"
-COMMANDS = ("up", "migrations", "test", "functions", "prove", "status", "down")
+COMMANDS = ("up", "migrations", "test", "functions", "sessions", "prove", "status", "down")
 
 
-def load(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / f"supabase/local/{name}.py")
+def load(name, folder="local"):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"supabase/{folder}/{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 proof, probe, replay = load("migration_proof"), load("functions_probe"), load("replay")
+ops = load("end_sessions", "ops")
 
 FAKES = {
     # FAKE_DB: yes = LifeOS veritabanı ayakta · no = değil · once = yalnız ilk soruda ayakta
@@ -141,7 +142,7 @@ class Stack(unittest.TestCase):
         self.assertEqual(self.calls("supabase"), [])
 
     def test_the_api_port_is_checked_while_our_database_is_up(self):
-        for command in ("up", "functions"):
+        for command in ("up", "functions", "sessions"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_stack(command, FAKE_API_PORT="55321").returncode, 6)
                 self.assertEqual(self.calls("supabase"), [])
@@ -191,13 +192,13 @@ class Stack(unittest.TestCase):
         self.assertEqual(self.run_stack("status", script=root / "supabase/local/lifeos-local-stack.sh").returncode, 0)
 
     def test_commands_that_need_our_database_do_not_run_without_it(self):
-        for command in ("migrations", "test", "functions"):
+        for command in ("migrations", "test", "functions", "sessions"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_stack(command, FAKE_DB="no").returncode, 2)
                 self.assertEqual(self.calls("supabase") + self.calls("psql"), [])
 
     def test_a_database_of_ours_on_another_port_is_refused(self):
-        for command in ("up", "migrations", "test", "functions"):
+        for command in ("up", "migrations", "test", "functions", "sessions"):
             with self.subTest(command=command):
                 self.assertEqual(self.run_stack(command, FAKE_PORT="5432").returncode, 6)
                 self.assertEqual(self.calls("psql"), [])
@@ -218,6 +219,11 @@ class Stack(unittest.TestCase):
         self.assertIn("rm -f supabase_edge_runtime_lifeos-local", self.calls("docker"))
         self.assertEqual([c for c in self.calls("docker") if c.split()[0] in ("stop", "volume", "system", "rm")],
                          ["rm -f supabase_edge_runtime_lifeos-local"])
+
+    def test_sessions_refuses_a_foreign_api(self):
+        done = self.run_stack("sessions", FAKE_API="https://abc.example.com")
+        self.assertEqual(done.returncode, 2, done.stderr)  # no signing secret in that answer either
+        self.assertEqual(self.calls("psql"), [])
 
     def test_prove_runs_two_rounds_and_fails_when_they_differ(self):
         self.fake("python3", FAKE_PYTHON)
@@ -348,6 +354,61 @@ class ReplayStopped(unittest.TestCase):
             os.kill(pid, signal.SIGQUIT)
         except ProcessLookupError:
             pass
+
+
+class EndSessions(unittest.TestCase):
+    """supabase/ops/end_sessions.py: what it runs, and where it never runs."""
+
+    ACCOUNT = "00000000-0000-4000-8000-000000000001"
+    REF = "abcdefghijklmnopqrst"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = pathlib.Path(self.tmp.name)
+        for tool in ("psql", "supabase", "curl"):
+            path = self.dir / tool
+            path.write_text(f'#!/bin/bash\nenv | grep ^PG >> "{self.dir}/log"\necho "{tool} $*" >> "{self.dir}/log"\n'
+                            "cat > /dev/null\n", encoding="utf-8")
+            path.chmod(0o755)
+
+    def run_ops(self, *argv):
+        (self.dir / "log").write_text("")
+        done = subprocess.run([sys.executable, "-I", str(ROOT / "supabase/ops/end_sessions.py"), *argv],
+                              env={"PATH": f"{self.dir}:/usr/bin:/bin", "PGHOST": "db.example.com", "PGSERVICE": "live",
+                                   "SUPABASE_DB_URL": "postgresql://db.example.com/postgres"},
+                              capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=60)
+        self.log = (self.dir / "log").read_text(encoding="utf-8")
+        return done
+
+    def test_without_a_valid_target_or_scope_nothing_runs(self):
+        for argv in (("end", "--all"), ("guard-on",), ("end", "--target", "local"), ("count", "--target", "local"),
+                     ("end", "--all", "--target", ""), ("end", "--all", "--target", "production"),
+                     ("end", "--all", "--target", "postgresql://db.example.com/postgres"),
+                     ("end", "--all", "--account", self.ACCOUNT, "--target", "local"),
+                     ("end", "--account", "' or true --", "--target", "local"),
+                     ("guard-on", "--account", self.ACCOUNT, "--target", "local")):
+            with self.subTest(argv=argv):
+                done = self.run_ops(*argv)
+                self.assertEqual((done.returncode, done.stdout, self.log), (2, "", ""))
+
+    def test_a_hosted_project_only_gets_its_sql_printed(self):
+        for step in ops.STEPS:
+            scope = ("--all",) if step in ("count", "end") else ()
+            with self.subTest(step=step):
+                done = self.run_ops(step, *scope, "--target", self.REF)
+                self.assertEqual((done.returncode, self.log), (0, ""), done.stderr)
+                self.assertIn(self.REF, done.stdout.splitlines()[0])
+                self.assertTrue(done.stdout.endswith(ops.sql_for(step, everyone=bool(scope))))
+
+    def test_local_goes_to_the_fixed_address_whatever_the_shell_says(self):
+        self.assertEqual(self.run_ops("end", "--account", self.ACCOUNT, "--target", "local").returncode, 0)
+        self.assertEqual(self.log.splitlines(), [f"psql -X {probe.DB_URL} -v ON_ERROR_STOP=1 -q -A -t -1"])
+
+    def test_counting_never_deletes(self):
+        self.assertTrue(ops.sql_for("count", everyone=True).endswith("(null, true, false, false) as result;\n"))
+        self.assertTrue(ops.sql_for("end", account=self.ACCOUNT)
+                        .endswith(f"('{self.ACCOUNT}'::uuid, false, false, true) as result;\n"))
 
 
 class FunctionsProbe(unittest.TestCase):
