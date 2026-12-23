@@ -146,7 +146,7 @@ void main() {
             expect(
               {
                 for (final r in after.select('SELECT owner_ref FROM "$t"'))
-                  r[0],
+                  r['owner_ref'],
               },
               {''},
               reason: t,
