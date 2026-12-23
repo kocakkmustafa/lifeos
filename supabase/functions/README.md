@@ -356,8 +356,9 @@ and record each version.
    refused callers with it), at any place after `20261203100000`; and
    `20261223030000` before `ai-gateway`. Neither needs `20261223010000`.
 2. The secrets of the table above, for the functions that will be deployed.
-3. Deploy the functions, one call each to see that they answer. `ai-gateway` and
-   `mcp` carry a lock file for the first time: deploy one of them first.
+3. Deploy the functions, one call each to see that they answer. `ai-gateway`,
+   `mcp` and `ops-alarm` carry a lock file for the first time: deploy one of
+   them first.
 4. `20261223010000`. A version from before the RPCs still uses the tables and is
    refused from here on.
 

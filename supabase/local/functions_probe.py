@@ -207,7 +207,9 @@ def probe_rest(results, keys):
       accept=lambda b: b["code"] == "21000")
     # Her tur aynı yerden başlar: bekleyen bildirim var, kimse almamış.
     local_sql("delete from ops_private.alarms where id is not null; delete from ops_private.accepted_rights where line is not null;"
-            " update ops_private.watcher set lease = null, lease_until = null where singleton")
+            " update ops_private.watcher set lease = null, lease_until = null where singleton;"
+              # Yerel görev tam bu anda bakıyorsa önce o biter.
+              " select pg_advisory_xact_lock(1480, 1); select ops_private.check_alarms()")
     for name, more in (("ops_alarm_failed", {"p_code": 0}), ("ops_alarm_sent", {})):
         taken = call("POST", "rpc/ops_alarm_take", {})
         c(f"ops_alarm_take, sonra {name}", taken, 200, accept=lambda b: b["lease"] and b["notices"])
@@ -335,6 +337,10 @@ def probe_deno(results, keys):
         c(name, "kimliksiz", call(body=tools), 401, "unauthorized")
         c(name, "kayıtsız belirteç", call(token, tools), 401, "unauthorized")
         expires = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1)
+        # Dış erişim izni kayıtlı değilse kayıt reddedilir.
+        rpc("consent_record", {"p_account": user.id, "p_decisions": [
+            {"purpose": "external_access", "granted": True, "textVersion": "external-v1", "scopeVersion": 1,
+             "scope": [], "decidedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}]})
         rpc("mcp_register", {
             "p_token_id": token_id, "p_key_sha256": sample["keySha256"], "p_categories": ["health"],
             "p_label": "local probe", "p_expires_at": expires.isoformat(),

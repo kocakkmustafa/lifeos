@@ -444,6 +444,29 @@ class Alarms(unittest.TestCase):
         # A reservation that is given back lowers the start of the day, never below zero spent.
         self.assertEqual([on("2026-04-04", 120), on("2026-04-04", 118), on("2026-04-04", 119)], ["0 11", "0 9", "1 10"])
 
+    def test_a_gateway_that_refuses_because_its_budget_is_used_up(self):
+        # The alarms were there first; this budget came later.
+        later = replay.MIGRATIONS / "20261223110000_ai_gateway_budget.sql"
+        self.sql(later.read_text(encoding="utf-8"))
+        self.sql("select ops_private.accept_rights()")
+        for period in ("daily", "monthly"):
+            with self.subTest(period):
+                self.sql(f"update ai_gateway_private.policy set {period}_budget_nano_usd = 1 where singleton")
+                self.assertEqual(self.sql("select ai_gateway_private.budget_room('paid', now())"), "f")
+                self.check()
+                self.assertEqual(self.open(), ["budget_used/stopped=1"])
+                # The note of 100 percent belongs to its period; the next one begins without it.
+                self.sql("delete from ai_gateway_private.budget_alerts where true;"
+                         f" update ai_gateway_private.policy set {period}_budget_nano_usd = 1000000000000 where singleton")
+                self.check()
+                self.later(16)
+                self.check()
+                self.assertEqual(self.open(), [])
+        self.sql("insert into ai_gateway_private.budget_alerts values ('day', current_date - 40, 100, 1, 1),"
+                 " ('day', (now() at time zone 'UTC')::date, 90, 1, 1)")
+        self.check()
+        self.assertEqual(self.open(), [])
+
     def test_a_gateway_that_stopped_is_one_alarm(self):
         self.sql("update ai_gateway_private.totals set admission_stopped = true")
         self.check()

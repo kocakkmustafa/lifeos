@@ -328,6 +328,11 @@ begin
     select count(*) into amount from ai_gateway_private.totals t, ai_gateway_private.policy p
      where t.singleton and p.singleton
        and (t.admission_stopped or t.held_nano_usd + t.spent_nano_usd >= p.total_budget_nano_usd);
+    -- Its budget for the day or the month comes with a later migration
+    -- (20261223110000). Level 100: a request no longer fitted.
+    if amount = 0 and pg_catalog.to_regprocedure('public.ai_gateway_budget_status()') is not null then
+      execute 'select count(*) from (select 1 from public.ai_gateway_budget_status() where level = 100 limit 1) x' into amount;
+    end if;
     firing := amount >= r.limit_count;
 
   elsif r.kind = 'budget_used' then

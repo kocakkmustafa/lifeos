@@ -40,7 +40,7 @@ a day the limit has to be raised to 26 hours, otherwise it fires every day:
 | `access_refused` | 30 or more callers turned away at one door within an hour | callers |
 | `access_rights_changed` | roles, rights, row rules, functions, triggers, buckets or jobs differ from the accepted state | differences |
 | `budget_used` | 70, 90 or 100 percent of the amount for the day or the month (UTC) is spent or reserved for AI | percent |
-| `budget_used`, place `stopped` | the gateway itself takes no more requests: it stopped, or its own limit is used up | 1 |
+| `budget_used`, place `stopped` | the gateway itself takes no more requests: it stopped, or one of its own limits (day, month, total) is used up | 1 |
 | `mail_failing` | a notice waits for more than 30 min, or the daily mail did not go | waiting notices |
 | `check_failed` | one of the rules itself broke; the others still ran | rules |
 
