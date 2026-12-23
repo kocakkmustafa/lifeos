@@ -161,15 +161,15 @@ void main() {
     },
   );
 
-  test('only applied writes count: failed, rolled back and intent rows do '
-      'not make a record known', () async {
+  test('only applied writes make a record known; failed, rolled back and '
+      'intent rows still move the next attempt on', () async {
     await row(
       _ref('f').key('acct:a'),
       owner: 'acct:a',
       status: JournalStatus.failed,
     );
     await row(
-      _ref('r').key('acct:a'),
+      _ref('r').key('acct:a', attempt: 2),
       owner: 'acct:a',
       status: JournalStatus.rolledBack,
     );
@@ -178,10 +178,26 @@ void main() {
       owner: 'acct:a',
       status: JournalStatus.intent,
     );
-    expect(
-      await memory.traces('acct:a', [_ref('f'), _ref('r'), _ref('i')]),
-      isEmpty,
+    final t = await memory.traces('acct:a', [_ref('f'), _ref('r'), _ref('i')]);
+    expect(t, {
+      _ref('f'): const SourceTrace(lastAttempt: 1, written: false),
+      _ref('r'): const SourceTrace(lastAttempt: 2, written: false),
+      _ref('i'): const SourceTrace(lastAttempt: 1, written: false),
+    });
+    expect(t[_ref('r')]!.nextAttempt, 3);
+  });
+
+  test('written attempt 1, failed attempt 2: known, next attempt 3', () async {
+    final ref = _ref('w');
+    await row(ref.key('acct:a'), owner: 'acct:a');
+    await row(
+      ref.key('acct:a', attempt: 2),
+      owner: 'acct:a',
+      status: JournalStatus.failed,
     );
+    expect(await memory.traces('acct:a', [ref]), {
+      ref: const SourceTrace(lastAttempt: 2),
+    });
   });
 
   test('a "replace" write counts as its attempt', () async {
@@ -296,6 +312,11 @@ void main() {
   test('sortRead with the journal: known records are not offered and the '
       'undone ones are counted', () async {
     await row(_ref('a').key('acct:a'), owner: 'acct:a');
+    await row(
+      _ref('d').key('acct:a'),
+      owner: 'acct:a',
+      status: JournalStatus.failed,
+    );
     await row(_ref('b').key('acct:a'), owner: 'acct:a');
     await row(
       'undo-${txJournalId(_ref('b').key('acct:a'))}',
@@ -308,15 +329,15 @@ void main() {
       SourceRead(
         sourceId: 'healthkit',
         readAt: DateTime(2026, 12, 20),
-        records: [rec('a'), rec('b'), rec('c')],
+        records: [rec('a'), rec('b'), rec('c'), rec('d')],
       ),
       ownerRef: 'acct:a',
       memory: memory,
     );
-    expect(s.fresh.map((r) => r.ref.externalId), ['c']);
+    expect(s.fresh.map((r) => r.ref.externalId), ['c', 'd']);
     expect(s.known.map((r) => r.ref.externalId), ['a', 'b']);
     expect(s.undoneCount, 1);
     final st = statusOfSorted(s);
-    expect([st.newCount, st.knownCount, st.undoneCount], [1, 2, 1]);
+    expect([st.newCount, st.knownCount, st.undoneCount], [2, 2, 1]);
   });
 }

@@ -41,39 +41,58 @@ class JournalSourceMemory implements SourceMemory {
     }
     for (final MapEntry(key: sourceId, value: asked) in bySource.entries) {
       final prefix = sourceJournalPrefix(ownerRef, sourceId);
+      // The range lets SQLite use the primary key; substr keeps it literal.
+      final upper =
+          '${prefix.substring(0, prefix.length - 1)}'
+          '${String.fromCharCode(prefix.codeUnitAt(prefix.length - 1) + 1)}';
       final rows = await _db
           .customSelect(
-            'SELECT w.journal_id AS id, '
+            'SELECT w.journal_id AS id, w.status AS status, '
             'EXISTS (SELECT 1 FROM write_journals u '
             'WHERE u.undo_of = w.journal_id AND u.owner_ref = w.owner_ref '
             'AND u.status = ?) AS undone '
             'FROM write_journals w '
-            'WHERE w.owner_ref = ? AND w.status = ? AND w.undo_of IS NULL '
+            'WHERE w.owner_ref = ? AND w.undo_of IS NULL '
+            'AND w.journal_id >= ? AND w.journal_id < ? '
             'AND substr(w.journal_id, 1, ?) = ?',
             variables: [
               Variable.withString(JournalStatus.applied.name),
               Variable.withString(ownerRef),
-              Variable.withString(JournalStatus.applied.name),
+              Variable.withString(prefix),
+              Variable.withString(upper),
               Variable.withInt(prefix.length),
               Variable.withString(prefix),
             ],
             readsFrom: {_db.writeJournals},
           )
           .get();
+      final tries = <SourceRecordRef, int>{};
+      final applied = <SourceRecordRef, (int, bool)>{};
       for (final row in rows) {
         final parsed = _parse(row.read<String>('id').substring(prefix.length));
         if (parsed == null) continue;
         final ref = asked[parsed.$1];
         if (ref == null) continue;
+        final attempt = parsed.$2;
+        if (attempt > (tries[ref] ?? 0)) tries[ref] = attempt;
+        if (row.read<String>('status') != JournalStatus.applied.name) continue;
         final undone = row.read<bool>('undone');
-        final before = out[ref];
-        // The highest attempt decides; a "replace" write of an attempt counts
-        // as that attempt.
+        final before = applied[ref];
+        // The newest written attempt decides; a "replace" write of an
+        // attempt counts as that attempt.
         if (before == null ||
-            parsed.$2 > before.lastAttempt ||
-            (parsed.$2 == before.lastAttempt && before.undone && !undone)) {
-          out[ref] = SourceTrace(lastAttempt: parsed.$2, undone: undone);
+            attempt > before.$1 ||
+            (attempt == before.$1 && before.$2 && !undone)) {
+          applied[ref] = (attempt, undone);
         }
+      }
+      for (final MapEntry(key: ref, value: last) in tries.entries) {
+        final w = applied[ref];
+        out[ref] = SourceTrace(
+          lastAttempt: last,
+          written: w != null,
+          undone: w?.$2 ?? false,
+        );
       }
     }
     return out;

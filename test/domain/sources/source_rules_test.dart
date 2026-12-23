@@ -1,4 +1,7 @@
 // L2-151 — source status, stable file ids and the doubles rules.
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/sources/sources.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
@@ -6,6 +9,7 @@ import 'package:lifeos/domain/sources/source_switch.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 
 final _at = DateTime(2026, 12, 20, 9);
+final _key = List<int>.generate(32, (i) => i);
 
 SourceRecord _rec(
   String id, {
@@ -140,7 +144,7 @@ void main() {
 
   group('file row ids', () {
     test('equal rows stay two records; a newer export gives the same ids', () {
-      final old = fileRowIds([
+      final old = fileRowIds(key: _key, [
         ['2026-12-01', 45.0, 'Kahve'],
         ['2026-12-01', 45.0, 'kahve '],
         ['2026-12-02', 120.5, 'Market'],
@@ -148,7 +152,7 @@ void main() {
       expect(old[0], isNot(old[1]));
       expect(old[0].split('#').first, old[1].split('#').first);
       expect(old[1].endsWith('#2'), isTrue);
-      final newer = fileRowIds([
+      final newer = fileRowIds(key: _key, [
         ['2026-12-01', 45, 'Kahve'],
         ['2026-12-01', 45.0, 'Kahve'],
         ['2026-12-02', 120.5, 'Market'],
@@ -159,12 +163,29 @@ void main() {
     });
 
     test('a different amount is a different id', () {
-      final ids = fileRowIds([
+      final ids = fileRowIds(key: _key, [
         ['2026-12-01', 45.0],
         ['2026-12-01', 46.0],
       ]);
       expect(ids[0], isNot(ids[1]));
       expect(ids.every((i) => i.endsWith('#1')), isTrue);
+    });
+
+    test('the id depends on the owner key: another key, other ids; no plain '
+        'hash of the row', () {
+      final row = [
+        ['2026-12-01', 45.0],
+      ];
+      final a = fileRowIds(row, key: _key);
+      final b = fileRowIds(row, key: List.filled(32, 9));
+      expect(a, isNot(b));
+      final plain = sha256
+          .convert(utf8.encode('2026-12-01\u001f45'))
+          .toString()
+          .substring(0, 32);
+      expect(a.single.split('#').first, isNot(plain));
+      expect(a.single.split('#').first, hasLength(32));
+      expect(() => fileRowIds(row, key: const [1, 2]), throwsArgumentError);
     });
   });
 

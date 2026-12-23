@@ -9,6 +9,10 @@
 /// - a row that cannot be read is counted with its reason, never dropped.
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 /// 'healthkit', 'health_connect', 'file:fuelio', 'file:daylio', ...
 typedef SourceId = String;
 
@@ -227,17 +231,27 @@ SourceStatus statusAfter(
   );
 }
 
-/// Stable ids of file rows: a hash of the row's normalised content plus its
+/// Stable ids of file rows: a keyed hash (HMAC-SHA-256 with the owner's own
+/// random key, `SourceRowKeys`) of the row's normalised content plus its
 /// occurrence number among equal rows, so two equal coffees of one day stay
 /// two records and a newer export with the same old rows gives the same ids.
+/// The id stays in the journal after a record is erased for good; without the
+/// owner's key it cannot be guessed back from a short row (day and amount).
 /// [rows]: each row's fields that make it what it is (day, amount, text...),
 /// in a fixed order. Line numbers are never part of it.
-List<String> fileRowIds(List<List<Object?>> rows) {
+List<String> fileRowIds(List<List<Object?>> rows, {required List<int> key}) {
+  if (key.length < 16) {
+    throw ArgumentError('a file row key has at least 16 bytes');
+  }
+  final mac = Hmac(sha256, key);
   final seen = <String, int>{};
   return [
     for (final r in rows)
       () {
-        final h = _fnv(r.map(_norm).join('\u001f'));
+        final h = mac
+            .convert(utf8.encode(r.map(_norm).join('\u001f')))
+            .toString()
+            .substring(0, 32);
         final n = (seen[h] ?? 0) + 1;
         seen[h] = n;
         return '$h#$n';
@@ -252,13 +266,10 @@ String _norm(Object? v) => switch (v) {
   _ => '$v',
 };
 
-/// 64-bit FNV-1a over the UTF-16 code units, as 16 hex digits.
-String _fnv(String s) {
-  var h = 0xcbf29ce484222325;
-  const p = 0x100000001b3;
-  for (final c in s.codeUnits) {
-    h ^= c;
-    h = (h * p) & 0xFFFFFFFFFFFFFFFF;
-  }
-  return h.toUnsigned(64).toRadixString(16).padLeft(16, '0');
+/// The owner's random key of [fileRowIds], kept in the secure store of the
+/// device, erased with the account, never in a log, a backup or an export.
+/// When it is lost, old file rows are no longer known and the doubles rule
+/// "likely" decides; nothing is written without the person's choice.
+abstract interface class SourceRowKeys {
+  Future<List<int>> keyFor(String ownerRef);
 }

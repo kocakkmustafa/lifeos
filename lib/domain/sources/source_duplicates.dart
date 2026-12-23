@@ -21,13 +21,22 @@ typedef DuplicateVerdict = SourceDuplicate;
 
 /// What the journal knows of one source record of one owner.
 class SourceTrace {
-  const SourceTrace({required this.lastAttempt, this.undone = false});
+  const SourceTrace({
+    required this.lastAttempt,
+    this.written = true,
+    this.undone = false,
+  });
 
-  /// Highest attempt that was written (1 = first write).
+  /// Highest attempt that has a journal row in any state (1 = first). A
+  /// failed or rolled back key is never used again: the gate answers it as a
+  /// duplicate.
   final int lastAttempt;
 
-  /// The write of [lastAttempt] was undone by the person. It stays known (the
-  /// person decided); offering it again writes attempt [nextAttempt].
+  /// An attempt was written (applied). Only then is the record known.
+  final bool written;
+
+  /// The newest written attempt was undone by the person. It stays known
+  /// (the person decided); offering it again writes [nextAttempt].
   final bool undone;
 
   int get nextAttempt => lastAttempt + 1;
@@ -36,20 +45,22 @@ class SourceTrace {
   bool operator ==(Object other) =>
       other is SourceTrace &&
       other.lastAttempt == lastAttempt &&
+      other.written == written &&
       other.undone == undone;
 
   @override
-  int get hashCode => Object.hash(lastAttempt, undone);
+  int get hashCode => Object.hash(lastAttempt, written, undone);
 
   @override
-  String toString() => 'SourceTrace($lastAttempt, undone: $undone)';
+  String toString() =>
+      'SourceTrace($lastAttempt, written: $written, undone: $undone)';
 }
 
 /// What the doubles rules need from outside, given by the data layer
 /// (`journal_source_memory.dart`).
 abstract interface class SourceMemory {
-  /// Traces of those [refs] that were written for [ownerRef] (any attempt).
-  /// A ref without a trace was never written for this owner.
+  /// Traces of those [refs] that have a journal row of [ownerRef] (any
+  /// attempt, any state). A ref without a trace was never tried.
   Future<Map<SourceRecordRef, SourceTrace>> traces(
     String ownerRef,
     List<SourceRecordRef> refs,
@@ -102,7 +113,7 @@ Future<SortedRead> sortRead(
   final known = <SourceRecord>[];
   final same = <SourceRecord>[];
   for (final r in records) {
-    if (traces.containsKey(r.ref)) {
+    if (traces[r.ref]?.written ?? false) {
       known.add(r);
     } else if (likely != null && await likely(r)) {
       same.add(r);
