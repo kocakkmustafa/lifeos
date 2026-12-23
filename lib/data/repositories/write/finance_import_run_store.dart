@@ -20,11 +20,15 @@ import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+
+/// The active finance owner, taken once: its key and a check that throws
+/// when the account changed since (the finance owner scope of the app).
+typedef FinanceOwnerCapture = ({String ref, void Function() check}) Function();
 
 final class FinanceImportRunStore implements FinanceImportRunWriter {
-  FinanceImportRunStore(this._db);
+  FinanceImportRunStore(this._db, this._capture);
   final AppDatabase _db;
+  final FinanceOwnerCapture _capture;
 
   @override
   Future<ImportRunResult> recordImportRun(
@@ -149,8 +153,8 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
     return out;
   }
 
-  static FinanceOwner _ownerOf(String ownerRef) {
-    final owner = FinanceOwner.capture();
+  ({String ref, void Function() check}) _ownerOf(String ownerRef) {
+    final owner = _capture();
     if (owner.ref != ownerRef) {
       throw StateError('Active finance owner is not the import owner');
     }
