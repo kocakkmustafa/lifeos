@@ -129,7 +129,7 @@ function withoutDeletedOwner<
  * `marker` ("[deleted-user]" for a deleted owner, "[other-account]" for a
  * claimed id that is not the bound owner).
  */
-function redactUserId<T>(
+export function redactUserId<T>(
   value: T,
   userId: string,
   marker = "[deleted-user]",
@@ -168,6 +168,11 @@ export type AppleDependencies = {
   findExisting(
     originalTransactionId: string,
   ): Promise<ExistingSubscription>;
+  /**
+   * L2-181: true only when no account with this id exists any more; `witness`
+   * is an account known to exist. Throws when that cannot be said.
+   */
+  accountGone(accountId: string, witness: string): Promise<boolean>;
   /**
    * Writes the row so that the FIRST bound owner can never be replaced, in one
    * atomic step per statement (index.ts): insert-if-absent, otherwise a
@@ -340,7 +345,19 @@ export function createAppleHandler(deps: AppleDependencies) {
     }
 
     // LIFE-170: an unknown/unsupported type must not move subscription state.
-    const status = mapAppleStatus(payload.notificationType, payload.subtype);
+    let status = mapAppleStatus(payload.notificationType, payload.subtype);
+    // A later event about a transaction that Apple took back (auto-renew off, a
+    // declined second request) still carries its revocation date. Only Apple's
+    // own reversal gives the right back. An upgrade refunds the rest of the old
+    // plan while the new one runs, so it is no loss.
+    if (
+      status !== null && !RESTRICTIVE.includes(status) &&
+      transactionInfo.revocationDate &&
+      payload.notificationType !== "REFUND_REVERSED" &&
+      payload.subtype !== "UPGRADE"
+    ) {
+      status = "revoked";
+    }
     // A signed renewal info from another environment or another transaction
     // (or, if it names one, another bundle) can never supply the owner token.
     // YENI-76: such a renewal info is treated as absent: it supplies no
@@ -438,8 +455,21 @@ export function createAppleHandler(deps: AppleDependencies) {
     //  - a DIFFERENT token    → ownership never moves. Only a notification
     //    that takes entitlement away (expired/refunded/revoked) is applied,
     //    to the existing owner; anything else is recorded as owner_conflict.
+    //    L2-181: the named account can be gone, and the buyer has restored the
+    //    purchase into a new one. Apple keeps naming the deleted id, so a
+    //    renewal arrives like this; it belongs to the present owner.
     if (existing?.user_id && row.user_id && row.user_id !== existing.user_id) {
+      let gone = false;
       if (!RESTRICTIVE.includes(row.status)) {
+        try {
+          gone = await deps.accountGone(row.user_id, existing.user_id);
+        } catch (_err) {
+          console.error("apple-asn-v2: account lookup failed");
+          await deps.releaseEvent(payload.notificationUUID);
+          return jsonResponse({ error: "account_lookup_failed" }, 500);
+        }
+      }
+      if (!RESTRICTIVE.includes(row.status) && !gone) {
         console.warn(
           `apple-asn-v2: owner conflict on otid=${row.original_transaction_id}; write refused`,
         );
@@ -508,7 +538,21 @@ export function createAppleHandler(deps: AppleDependencies) {
 
     // The row is owned (by someone else) even though our claim was removed.
     let boundToOtherOwner = false;
-    if (result.kind === "owner_conflict" && RESTRICTIVE.includes(row.status)) {
+    let applyToOwner = RESTRICTIVE.includes(row.status);
+    if (result.kind === "owner_conflict" && !applyToOwner && row.user_id) {
+      // The same for a renewal, when the named account is gone (L2-181).
+      try {
+        const owner = (await deps.findExisting(row.original_transaction_id))
+          ?.user_id;
+        if (!owner) throw new Error("no owner");
+        applyToOwner = await deps.accountGone(row.user_id, owner);
+      } catch (_err) {
+        console.error("apple-asn-v2: account lookup failed");
+        await deps.releaseEvent(payload.notificationUUID);
+        return jsonResponse({ error: "account_lookup_failed" }, 500);
+      }
+    }
+    if (result.kind === "owner_conflict" && applyToOwner) {
       // A concurrent bind (A) beat our unowned read. A refund/revoke/expiry
       // must still land on the (now known) owner: retry WITHOUT an owner
       // claim, so the conditional write matches whoever owns the row.
