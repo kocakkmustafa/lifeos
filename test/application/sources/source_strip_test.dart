@@ -285,6 +285,9 @@ void main() {
   late SourceStrip strip;
   late _Keys keys;
 
+  /// The account signed in now (the app's scope).
+  var active = 'acct:a';
+
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
     fam = _Family(db);
@@ -297,13 +300,26 @@ void main() {
     ]);
     store = MemorySourceStatusStore();
     keys = _Keys();
+    active = 'acct:a';
     final gate = DriftJournaledWriter(db, families: {fam.kind: fam});
     final kinds = StoryKinds.forTest([kind]);
     strip = SourceStrip(
       sources: Sources.forTest([adapter]),
       kinds: kinds,
       status: store,
-      commit: StoryCommit(kinds: kinds, gate: () => gate),
+      commit: StoryCommit(
+        kinds: kinds,
+        gate: () => gate,
+        activeOwner: () => active,
+        isUndone: (j) async =>
+            (await db
+                    .customSelect(
+                      'SELECT 1 FROM write_journals WHERE journal_id = ?',
+                      variables: [Variable.withString('j-undo-$j')],
+                    )
+                    .get())
+                .isNotEmpty,
+      ),
       memory: JournalSourceMemory(db),
       keys: keys,
     );
@@ -628,6 +644,7 @@ void main() {
     expect(b.items, hasLength(1), reason: 'B never wrote it');
     expect(await store.get('acct:b', 'healthkit'), isNotNull);
     expect((await store.get('acct:a', 'healthkit'))!.newCount, 1);
+    active = 'acct:b';
     final bSaved = await strip.chooseAll(b, ownerRefNow: 'acct:b');
     expect(bSaved.items.single.state, StripItemState.saved);
     expect([await fam.count('acct:a'), await fam.count('acct:b')], [1, 1]);
