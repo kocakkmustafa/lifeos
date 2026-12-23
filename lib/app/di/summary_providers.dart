@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/data/repositories/summary_repository.dart';
 import 'package:lifeos/domain/summary/entities/weekly_summary.dart' as domain;
 import 'package:lifeos/domain/summary/summary_recompute_runner.dart';
@@ -12,6 +13,8 @@ import 'package:lifeos/domain/core/clock.dart';
 
 /// Composition root: summary repository and orchestrator (no domain imports of data/core/database).
 final summaryRepositoryProvider = Provider<SummaryRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   final db = ref.watch(appDatabaseProvider);
   return SummaryRepository(db);
 });

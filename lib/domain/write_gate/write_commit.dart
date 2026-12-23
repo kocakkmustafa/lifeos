@@ -16,6 +16,8 @@ import 'dart:typed_data';
 
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart'
+    show UndoResult, UndoStatus;
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
@@ -498,7 +500,11 @@ Future<WriteResult?> _preconditionConflict(
   );
 }
 
-Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
+Future<WriteResult> _commitLocked(
+  WritePlan plan,
+  StoreExecutor ex, {
+  bool checkPrecondition = true,
+}) async {
   final id = plan.journal.journalId;
   final existing = await ex.getJournal(id);
   if (existing != null) {
@@ -535,8 +541,10 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
   // Intent yazılmadan önceki okuma hatası: hiçbir şey yazılmamıştır.
   final prior = <Map<String, Object?>>[];
   try {
-    final conflict = await _preconditionConflict(plan, ex);
-    if (conflict != null) return conflict;
+    if (checkPrecondition) {
+      final conflict = await _preconditionConflict(plan, ex);
+      if (conflict != null) return conflict;
+    }
     for (final s in plan.steps) {
       prior.add({
         'stepNo': s.stepNo,
@@ -577,4 +585,151 @@ Future<WriteResult> _commitLocked(WritePlan plan, StoreExecutor ex) async {
   );
   await ex.putJournal(intent);
   return runSteps(ex, plan, intent);
+}
+
+/// L2-039 — undo of a Hive or brain journal row through a journaled plan
+/// (contract `requests/L2-038.md` section 2): `intent` with the sealed state
+/// before the undo, the steps that put the prior values back, `applied`. A
+/// cut is rolled back by Recovery to the state the write left (all or
+/// nothing). The undo row has id `j-undo-<journalId>` and `undoOf` set.
+///
+/// Refused without a change: `foreignOwner` (row of `''` or another owner),
+/// `duplicate` (undone before), `unknown` (no row, not `applied`, or a step
+/// of the main database: those undo through the transaction of their
+/// family), `expired` (prior values erased), `interfered` (a target is
+/// neither in the written nor in the prior state), `failed` (key or storage
+/// error; an undo row cut before and not finished stays for Recovery).
+Future<UndoResult> undoPlanned(
+  StoreExecutor ex,
+  String journalId, {
+  required String ownerRef,
+  required int nowMs,
+}) async {
+  final undoKey = 'undo-$journalId';
+  final undoId = WriteGate.journalIdFor(undoKey);
+  final first = await ex.getJournal(journalId);
+  if (first == null) return const UndoResult(UndoStatus.unknown);
+  // Nothing of another owner's row is opened.
+  if (first.ownerRef.isEmpty || first.ownerRef != ownerRef) {
+    return const UndoResult(UndoStatus.foreignOwner);
+  }
+  // The targets name the locks; read once outside, again inside.
+  final targets = <String>{};
+  try {
+    for (final e in await _openInverse(ex, first)) {
+      targets.add('rec:${e['store']}/${e['target']}');
+    }
+  } on Object {
+    // Checked again under the lock, with the honest answer.
+  }
+  Future<UndoResult> body() async {
+    final row = await ex.getJournal(journalId);
+    if (row == null) return const UndoResult(UndoStatus.unknown);
+    if (row.ownerRef.isEmpty || row.ownerRef != ownerRef) {
+      return const UndoResult(UndoStatus.foreignOwner);
+    }
+    final done = await ex.getJournal(undoId);
+    if (done != null) {
+      return done.status == JournalStatus.applied
+          ? UndoResult(UndoStatus.duplicate, journalId: undoId)
+          : const UndoResult(UndoStatus.failed);
+    }
+    if (row.status != JournalStatus.applied) {
+      return const UndoResult(UndoStatus.unknown);
+    }
+    if (row.inverseEnc.isEmpty || row.recordId.isEmpty) {
+      return const UndoResult(UndoStatus.expired);
+    }
+    final List<Map<String, Object?>> entries;
+    try {
+      entries = await _openInverse(ex, row);
+    } on Object {
+      return const UndoResult(UndoStatus.failed);
+    }
+    if (entries.isEmpty ||
+        entries.any((e) => e['store'] == StoreKind.drift.name) ||
+        entries.any((e) => !e.containsKey('written')) ||
+        entries.any(
+          (e) => !targets.contains('rec:${e['store']}/${e['target']}'),
+        )) {
+      return const UndoResult(UndoStatus.unknown);
+    }
+    final List<_TargetState> states;
+    try {
+      states = [for (final e in entries) await _classify(ex, e)];
+    } on Object {
+      return const UndoResult(UndoStatus.failed);
+    }
+    if (states.contains(_TargetState.interfered)) {
+      return const UndoResult(UndoStatus.interfered);
+    }
+    final steps = <WriteStep>[];
+    for (var i = entries.length - 1; i >= 0; i--) {
+      if (states[i] != _TargetState.written) continue;
+      final e = entries[i];
+      final prior = e['prior'] as Map<String, Object?>?;
+      final written = e['written'] as Map<String, Object?>?;
+      steps.add(
+        WriteStep(
+          stepNo: steps.length,
+          store: StoreKind.values.byName(e['store']! as String),
+          op: prior == null
+              ? WriteOp.delete
+              : written == null
+              ? WriteOp.create
+              : WriteOp.update,
+          target: e['target']! as String,
+          payload: prior ?? const {},
+        ),
+      );
+    }
+    final journal = JournalEntry(
+      journalId: undoId,
+      ts: nowMs,
+      source: row.source,
+      origin: row.origin,
+      kind: row.kind,
+      op: switch (row.op) {
+        WriteOp.create => WriteOp.delete,
+        WriteOp.delete => WriteOp.create,
+        WriteOp.update => WriteOp.update,
+      },
+      recordId: row.recordId,
+      occurredAt: nowMs,
+      status: JournalStatus.intent,
+      stepCount: steps.length,
+      schemaVersion: row.schemaVersion,
+      inverseEnc: JournalEntry.emptyInverse,
+      ownerRef: row.ownerRef,
+      undoOf: journalId,
+    );
+    final plan = WritePlan(
+      steps: steps,
+      undo: UndoPlan([
+        for (final s in steps.reversed)
+          UndoTarget(stepNo: s.stepNo, store: s.store, target: s.target),
+      ]),
+      journal: journal,
+      idempotencyKey: undoKey,
+    );
+    final WriteResult r;
+    try {
+      // The state was checked above under the same locks.
+      r = await _commitLocked(plan, ex, checkPrecondition: false);
+    } on Object {
+      return const UndoResult(UndoStatus.failed);
+    }
+    return r.status == WriteStatus.applied && !r.duplicate
+        ? UndoResult(UndoStatus.undone, journalId: undoId)
+        : const UndoResult(UndoStatus.failed);
+  }
+
+  Future<UndoResult> locked() => writeGateLock.synchronized({
+    recordEraseLockKey(first.recordId),
+    'journal:$journalId',
+    'journal:$undoId',
+    ...targets,
+  }, body);
+  final hold = WriteGateBarrier.hold;
+  return hold == null ? locked() : hold<UndoResult>(locked);
 }

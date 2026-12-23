@@ -153,10 +153,10 @@ GATE_HIVE_RE = re.compile(
 )
 # Drift: çağrı satır sınırından bağımsız aranır (dart format çıktısı: çok satırlı, sonda virgül).
 _DB = r"_?\w*(?:[dD]b|[dD]atabase)\w*"  # AppDatabase alıcı adları: _db, db, database, appDb ...
-_VERBS = r"(?:into|update|delete|insert|insertAll|insertOnConflictUpdate|replace|replaceAll|deleteWhere)"
+_VERBS = r"(?:into|update|updateOwn|delete|insert|insertAll|insertOnConflictUpdate|replace|replaceAll|deleteWhere)"
 GATE_DRIFT_RE = re.compile(
     # alıcı.fiil(değişken)  ·  alıcı.customUpdate/customStatement/customInsert/batch(
-    r"\b%(db)s\s*\.\s*(?:update|delete)\s*\(\s*(?P<v>\w+)\s*,?\s*\)"
+    r"\b%(db)s\s*\.\s*(?:update|updateOwn|delete)\s*\(\s*(?P<v>\w+)\s*,?\s*\)"
     r"|\b%(db)s\s*\.\s*(?:customUpdate|customStatement|customInsert|batch)\s*\("
     # .fiil(db.tablo) ya da batch içinde .fiil(db.tablo, ...)
     r"|\.\s*%(verbs)s\s*\(\s*%(db)s\s*\.\s*(?P<t>\w+)\s*,?\s*[,)]"

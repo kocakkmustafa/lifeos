@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/tables/core_tables.dart';
 
@@ -19,6 +20,11 @@ class EducationProfiles extends Table {
 
 @DataClassName('CourseData')
 class Courses extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get type => text()(); // school / online / book
