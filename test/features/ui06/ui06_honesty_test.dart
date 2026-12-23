@@ -20,6 +20,10 @@ import 'package:lifeos/features/education/education_invalidate.dart';
 import 'package:lifeos/features/education/providers/courses_providers.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
+import 'package:lifeos/domain/model_check/model_answer_sources.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:flutter/widgets.dart' show Locale;
 
 String _read(String p) => File(p).readAsStringSync();
 
@@ -97,17 +101,45 @@ void main() {
   });
 
   group('bozuk süre uygulanmaz, çökmez', () {
+    // L2-061: a value that is not a number at all is no amount, so the
+    // source check blocks the row before the store. The promise stays: the
+    // person SEES the refusal (a line under the row on the card, which no
+    // confirmation lifts), the approve result says nothing was saved (count
+    // 0, the chat and journal show that), and nothing is written.
+    final en = lookupAppLocalizations(const Locale('en'));
     for (final bad in <Object?>[
       double.nan,
       double.infinity,
       -double.infinity,
-      -5,
-      0,
-      1441,
-      99999,
       '25',
       null,
     ]) {
+      test(
+        'minutes_studied=$bad is refused visibly, nothing written',
+        () async {
+          final result = _study(bad);
+          final verdict = confirmedByPerson(result).check(result);
+          expect(verdict.canSave(0), isFalse);
+          expect(verdict.gapsOf(0).where((g) => g.blocked).map((g) => g.key), [
+            'minutes_studied',
+          ]);
+          expect(
+            aiSourceAsks(verdict, 0),
+            isEmpty,
+            reason: 'nothing to confirm',
+          );
+          expect(aiSourceNotes(en, verdict, 0), [
+            en.aiSourceNotInText(aiSourceFieldLabel(en, SourceField.amount)),
+          ]);
+          expect(await AiEntryApplyService(db).applyConfirmed(result), 0);
+          expect(await db.select(db.studyDailyLogs).get(), isEmpty);
+        },
+      );
+    }
+
+    // A number outside the allowed range has a source once confirmed; the
+    // store's validation refuses it loudly.
+    for (final bad in <Object?>[-5, 0, 1441, 99999]) {
       test('minutes_studied=$bad', () async {
         // Doğrulama hatası yutulmaz (çağıran onay kartını başarısız gösterir);
         // hiçbir şey yazılmaz.
