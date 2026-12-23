@@ -889,7 +889,10 @@ Deno.test("L2-181 verify: a failed or lost bind of an unlinked receipt is never 
   assert(status === 403 && body.error === "owner_conflict");
 });
 
-function lifetimeSetup(info: Record<string, unknown> | Error) {
+function lifetimeSetup(
+  info: Record<string, unknown> | Error,
+  verifyJws: typeof fakeVerify = fakeVerify,
+) {
   const store = makeStore();
   let statusCalls = 0;
   const handler = createAppleVerifyHandler({
@@ -904,7 +907,7 @@ function lifetimeSetup(info: Record<string, unknown> | Error) {
       info instanceof Error
         ? Promise.reject(info)
         : Promise.resolve(jws(tx(info))),
-    verifyJws: fakeVerify,
+    verifyJws,
     verifyDeviceJws: fakeVerify,
     findExisting: store.findExisting,
     writeSubscription: store.writeSubscription,
@@ -965,4 +968,23 @@ Deno.test("L2-181 verify: a renewal that names an account is never overruled, tr
   const [status, body] = await verify(s.handler, bindBody());
   assert(status === 403 && body.error === "account_token_missing");
   assert(s.store.writes === 0 && s.store.binds === 0);
+});
+
+Deno.test("L2-181 verify: the device copy has its own check, the store's answer keeps the strict one", async () => {
+  // The certificate of the kept copy has run out: only the strict check minds.
+  const kept = jws(tx(lifetimeTx({ signedDate: 1 })));
+  const strict =
+    ((value: string) =>
+      value === kept
+        ? Promise.reject(new Error("jws_cert_expired"))
+        : fakeVerify(value)) as typeof fakeVerify;
+  const body = { ...bindBody(), signedTransaction: kept };
+  const ok = lifetimeSetup(lifetimeTx(), strict);
+  assert((await verify(ok.handler, body))[0] === 200);
+  assert(ok.store.rows.get(OTID)?.user_id === USER);
+
+  // The same old signature as the STORE's answer is refused.
+  const old = lifetimeSetup(lifetimeTx({ signedDate: 1 }), strict);
+  assert((await verify(old.handler, body))[0] === 502);
+  assert(old.store.writes === 0 && old.store.binds === 0);
 });
