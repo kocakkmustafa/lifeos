@@ -18,6 +18,9 @@ import 'package:lifeos/domain/story/story_types.dart';
 /// Reject reasons the strip itself gives.
 const kRejectTypeNotChosen = 'type_not_chosen';
 const kRejectNoAdapter = 'no_adapter';
+const kRejectRepeat = 'repeat_ref';
+const kRejectTypeNotGranted = 'type_not_granted';
+const kErrorReadFailed = 'read_failed';
 
 /// The model check of L2-061 does not run on a source item (there is no
 /// text); the source is the origin of every value (section 10 point 7).
@@ -78,13 +81,38 @@ class SourceStrip {
   final SourceMemory memory;
 
   /// Reads, sorts by rules 1 to 3, updates the status row; writes no record.
+  /// [offerUndone]: records the person had undone come back as items (the
+  /// next attempt), else they stay known and counted as undone.
   Future<SourceBatch> read(
     SourceId id,
     SourceReadRequest r,
-    SourceCancel cancel,
-  ) async {
+    SourceCancel cancel, {
+    bool offerUndone = false,
+  }) async {
     final owner = r.ownerRef;
     final before = await status.get(owner, id);
+    try {
+      return await _read(id, r, cancel, before, offerUndone);
+    } on Object {
+      // A failing platform or store shows what went wrong; old items stay.
+      final failed = SourceRead(
+        sourceId: id,
+        readAt: DateTime.now(),
+        records: const [],
+        error: kErrorReadFailed,
+      );
+      return _finish(owner, statusAfter(failed, before: before));
+    }
+  }
+
+  Future<SourceBatch> _read(
+    SourceId id,
+    SourceReadRequest r,
+    SourceCancel cancel,
+    SourceStatus? before,
+    bool offerUndone,
+  ) async {
+    final owner = r.ownerRef;
     final adapter = sources.byId(id);
     if (adapter == null) {
       final failed = SourceRead(
@@ -116,13 +144,18 @@ class SourceStrip {
     final mapped = <SourceRecord>[];
     final proposals = <SourceRecordRef, Proposal>{};
     final all = kinds.all;
-    for (final rec in read.usable) {
+    final seen = <SourceRecordRef>{};
+    for (final rec in read.records) {
+      if ((read.access[rec.type] ?? TypeAccess.granted) != TypeAccess.granted) {
+        rejects.add(SourceReject(rec.ref.line, kRejectTypeNotGranted));
+        continue;
+      }
       if (!r.types.contains(rec.type)) {
         rejects.add(SourceReject(rec.ref.line, kRejectTypeNotChosen));
         continue;
       }
-      if (proposals.containsKey(rec.ref)) {
-        mapped.add(rec); // a repeat of one ref counts once in sortRead
+      if (!seen.add(rec.ref)) {
+        rejects.add(SourceReject(rec.ref.line, kRejectRepeat));
         continue;
       }
       final p = adapter.toProposal(rec, all);
@@ -157,7 +190,11 @@ class SourceStrip {
       final d = kind as KindDuplicates;
       for (final e in await savedOn(d, p.kindId, rec.day)) {
         if (e.sourceRef == rec.ref) {
-          bySourceRef.add(rec.ref);
+          if (d.same(p, e)) {
+            bySourceRef.add(rec.ref);
+          } else {
+            likelyOf[rec.ref] = e; // changed at the source: replace offered
+          }
           break;
         }
         if (!likelyOf.containsKey(rec.ref) && d.same(p, e)) {
@@ -171,8 +208,44 @@ class SourceStrip {
       memory: _WithSaved(memory, bySourceRef),
       likely: (rec) async => likelyOf.containsKey(rec.ref),
     );
+    var known = [...sorted.known];
+    var fresh = [...sorted.fresh];
+    if (offerUndone) {
+      final again = [
+        for (final rec in known)
+          if (sorted.traces[rec.ref]?.undone ?? false) rec,
+      ];
+      known = [
+        for (final rec in known)
+          if (!again.contains(rec)) rec,
+      ];
+      fresh = [...again, ...fresh];
+    }
+    // A record that is the same thing as a written record of this read (the
+    // phone's steps beside the Watch's chosen ones) is known with it: one
+    // group, one write, never offered again.
+    bool sameAsKnown(SourceRecord rec) {
+      final p = proposals[rec.ref]!;
+      final kind = kinds.byId(p.kindId);
+      if (kind is! KindDuplicates) return false;
+      final d = kind as KindDuplicates;
+      return known.any((k) {
+        final q = proposals[k.ref]!;
+        return q.kindId == p.kindId && d.sameProposal(q, p);
+      });
+    }
+
+    final grouped = [
+      for (final rec in fresh)
+        if (sameAsKnown(rec)) rec,
+    ];
+    fresh = [
+      for (final rec in fresh)
+        if (!grouped.contains(rec)) rec,
+    ];
+    known = [...known, ...grouped];
     final traces = await memory.traces(owner, [
-      for (final rec in sorted.fresh) rec.ref,
+      for (final rec in fresh) rec.ref,
       for (final rec in sorted.likely) rec.ref,
     ]);
 
@@ -192,7 +265,7 @@ class SourceStrip {
       existing: e,
     );
     final items = <StripItem>[];
-    for (final rec in sorted.fresh) {
+    for (final rec in fresh) {
       // Two records of one read for the same thing (Watch and phone): one
       // item, the second an alternative.
       final p = proposals[rec.ref]!;
@@ -216,13 +289,22 @@ class SourceStrip {
     for (final rec in sorted.likely) {
       items.add(item(rec, e: likelyOf[rec.ref]));
     }
-    final st = statusOfSorted(sorted, before: before);
+    final st = statusAfter(
+      kept,
+      before: before,
+      known: known.length,
+      conflicts: sorted.likely.length,
+      usableCount: fresh.length + known.length + sorted.likely.length,
+      undone: known
+          .where((rec) => sorted.traces[rec.ref]?.undone ?? false)
+          .length,
+    );
     await status.put(owner, st);
     return SourceBatch(
       ownerRef: owner,
       status: st,
       items: items,
-      known: sorted.known.length,
+      known: known.length,
       rejects: rejects,
     );
   }

@@ -57,6 +57,9 @@ class PersonalMetaBox {
     'reviewPromptCount',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    // L2-151: status rows of the sources per owner (counts, times, access,
+    // the person's choice; never a value of a record).
+    'source_status',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -74,6 +77,7 @@ class PersonalMetaBox {
     'hydrationGoalMl',
     'hydrationReminderMin',
     'lastHealthSyncTime',
+    'source_status',
   };
 
   static final store = OwnedBox<dynamic>(

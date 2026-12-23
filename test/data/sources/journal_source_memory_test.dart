@@ -149,6 +149,25 @@ void main() {
     });
   });
 
+  test('an undo row of another owner, or one not applied, does not make a '
+      'write undone', () async {
+    final ref = _ref('u');
+    final jid = txJournalId(ref.key('acct:a'));
+    await row(ref.key('acct:a'), owner: 'acct:a');
+    await row('undo-$jid', owner: 'acct:b', undoOf: jid);
+    expect((await memory.traces('acct:a', [ref]))[ref]!.undone, isFalse);
+    final ref2 = _ref('v');
+    final jid2 = txJournalId(ref2.key('acct:a'));
+    await row(ref2.key('acct:a'), owner: 'acct:a');
+    await row(
+      'undo-$jid2',
+      owner: 'acct:a',
+      undoOf: jid2,
+      status: JournalStatus.failed,
+    );
+    expect((await memory.traces('acct:a', [ref2]))[ref2]!.undone, isFalse);
+  });
+
   test(
     'a record erased for good stays known (its row keeps the key)',
     () async {

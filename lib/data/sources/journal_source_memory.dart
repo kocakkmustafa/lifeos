@@ -49,7 +49,8 @@ class JournalSourceMemory implements SourceMemory {
           .customSelect(
             'SELECT w.journal_id AS id, w.status AS status, '
             'EXISTS (SELECT 1 FROM write_journals u '
-            'WHERE u.undo_of = w.journal_id AND u.owner_ref = w.owner_ref '
+            'WHERE u.journal_id = (\'j-undo-\' || w.journal_id) '
+            'AND u.undo_of = w.journal_id AND u.owner_ref = w.owner_ref '
             'AND u.status = ?) AS undone '
             'FROM write_journals w '
             'WHERE w.owner_ref = ? AND w.undo_of IS NULL '

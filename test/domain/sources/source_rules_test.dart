@@ -186,6 +186,11 @@ void main() {
       expect(a.single.split('#').first, isNot(plain));
       expect(a.single.split('#').first, hasLength(32));
       expect(() => fileRowIds(row, key: const [1, 2]), throwsArgumentError);
+      final odd = fileRowIds(key: _key, [
+        ['2026-12-01', double.infinity],
+        ['2026-12-01', double.nan],
+      ]);
+      expect(odd, hasLength(2));
     });
   });
 

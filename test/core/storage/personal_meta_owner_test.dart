@@ -100,6 +100,9 @@ void main() {
     'hydrationGoalMl': 2000 + id.length,
     'hydrationReminderMin': 60,
     'lastHealthSyncTime': 'time-$id',
+    'source_status': {
+      'healthkit': {'sourceId': 'healthkit', 'state': 'ok', 'new': id.length},
+    },
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];

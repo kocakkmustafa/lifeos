@@ -11,9 +11,13 @@ class _Store implements SourceKeyStore {
   final values = <String, String>{};
   int writes = 0;
   bool dropWrites = false;
+  bool readFails = false;
 
   @override
-  Future<String?> read(String name) async => values[name];
+  Future<String?> read(String name) async {
+    if (readFails) throw StateError('store locked');
+    return values[name];
+  }
 
   @override
   Future<void> write(String name, String value) async {
@@ -73,6 +77,15 @@ void main() {
     final k = await SecureSourceRowKeys(store: store).keyFor('acct:a');
     expect(k, hasLength(32));
     expect(base64.decode(store.values[sourceRowKeyName('acct:a')]!), k);
+  });
+
+  test('a read error of the store fails, and never writes a new key', () async {
+    final store = _Store()..readFails = true;
+    await expectLater(
+      SecureSourceRowKeys(store: store).keyFor('acct:a'),
+      throwsStateError,
+    );
+    expect(store.writes, 0);
   });
 
   test('no owner, no key', () async {

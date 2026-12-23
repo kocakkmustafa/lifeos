@@ -261,7 +261,8 @@ List<String> fileRowIds(List<List<Object?>> rows, {required List<int> key}) {
 
 String _norm(Object? v) => switch (v) {
   null => '',
-  final double d => d == d.roundToDouble() ? d.toInt().toString() : '$d',
+  final double d =>
+    d.isFinite && d == d.roundToDouble() ? d.toInt().toString() : '$d',
   final String s => s.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase(),
   _ => '$v',
 };

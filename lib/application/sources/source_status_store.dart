@@ -1,11 +1,87 @@
 /// L2-151 — one status row per (owner, source): counts, times, access and the
 /// person's choice, never a value of a record (requests/L2-151.md 3.4).
-/// [MemorySourceStatusStore] serves the tests and the strip while the switch
-/// is off; the store in the personal meta of the scope (key
-/// `source_status/<sourceId>`) is the last step of this row.
+/// [PersonalMetaSourceStatusStore] keeps them in the personal meta of the
+/// owner's scope (key [sourceStatusKey], encrypted box `app_meta_personal`):
+/// another account on the phone sees its own rows, a deleted account takes
+/// them with it. [MemorySourceStatusStore] serves tests.
 library;
 
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
+
+/// Personal meta key: sourceId -> status JSON ([sourceStatusToJson]).
+const String sourceStatusKey = 'source_status';
+
+/// The scope of an owner key ('guest' or 'acct:<scope>').
+String scopeOfSourceOwner(String ownerRef) {
+  if (ownerRef == 'guest') return 'guest';
+  if (ownerRef.startsWith('acct:') && ownerRef.length > 5) {
+    return ownerRef.substring(5);
+  }
+  throw ArgumentError.value(ownerRef, 'ownerRef', 'not an owner key');
+}
+
+/// The rows in the personal meta of each owner's scope. Writes run one after
+/// another (read, change, write), so two quick writes never lose one.
+class PersonalMetaSourceStatusStore implements SourceStatusStore {
+  const PersonalMetaSourceStatusStore({
+    this.read = PersonalMetaBox.read,
+    this.write = PersonalMetaBox.write,
+  });
+
+  /// [PersonalMetaBox.read]; tests give their own.
+  final Map<String, dynamic> Function({String? scope}) read;
+
+  /// [PersonalMetaBox.write]; tests give their own.
+  final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
+
+  static Future<void> _queue = Future<void>.value();
+
+  Map<String, Object?> _rows(String scope) {
+    final raw = read(scope: scope)[sourceStatusKey];
+    return raw is Map
+        ? {
+            for (final e in raw.entries)
+              if (e.key is String) e.key as String: e.value,
+          }
+        : {};
+  }
+
+  @override
+  Future<SourceStatus?> get(String ownerRef, SourceId sourceId) async {
+    final j = _rows(scopeOfSourceOwner(ownerRef))[sourceId];
+    return j is Map
+        ? sourceStatusFromJson({
+            for (final e in j.entries)
+              if (e.key is String) e.key as String: e.value,
+          })
+        : null;
+  }
+
+  Future<void> _change(
+    String ownerRef,
+    void Function(Map<String, Object?> rows) change,
+  ) {
+    final scope = scopeOfSourceOwner(ownerRef);
+    final done = _queue.then((_) async {
+      final rows = _rows(scope);
+      change(rows);
+      await write({sourceStatusKey: rows}, scope: scope);
+    });
+    _queue = done.catchError((Object _) {});
+    return done;
+  }
+
+  @override
+  Future<void> put(String ownerRef, SourceStatus status) => _change(
+    ownerRef,
+    (rows) => rows[status.sourceId] = sourceStatusToJson(status),
+  );
+
+  @override
+  Future<void> forget(String ownerRef, SourceId sourceId) =>
+      _change(ownerRef, (rows) => rows.remove(sourceId));
+}
 
 abstract interface class SourceStatusStore {
   Future<SourceStatus?> get(String ownerRef, SourceId sourceId);

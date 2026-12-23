@@ -228,6 +228,7 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'providerCredentialAccountBinding',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    'source_status',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması

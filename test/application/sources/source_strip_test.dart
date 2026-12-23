@@ -174,6 +174,7 @@ class _Adapter implements SourceAdapter {
   Map<String, TypeAccess> grants = const {};
   List<SourceReject> rejects = const [];
   bool cancelDuringRead = false;
+  bool fail = false;
   final asked = <SourceReadRequest>[];
 
   @override
@@ -189,6 +190,7 @@ class _Adapter implements SourceAdapter {
   @override
   Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
     asked.add(r);
+    if (fail) throw StateError('platform');
     if (cancelDuringRead) (cancel as SourceCancelFlag).cancelled = true;
     return SourceRead(
       sourceId: sourceId,
@@ -362,6 +364,19 @@ void main() {
     final b = await read('acct:a');
     expect(b.items, isEmpty);
     expect([b.status.knownCount, b.status.undoneCount], [1, 1]);
+    final again = await strip.read(
+      'healthkit',
+      _req('acct:a'),
+      SourceCancelFlag(),
+      offerUndone: true,
+    );
+    expect(again.items.single.attempt, 2);
+    final saved2 = await strip.chooseAll(again, ownerRefNow: 'acct:a');
+    expect(saved2.items.single.state, StripItemState.saved);
+    expect(saved2.items.single.note, StripNote.none);
+    expect(await fam.count('acct:a'), 1);
+    final after = await read('acct:a');
+    expect([after.items.length, after.status.undoneCount], [0, 0]);
   });
 
   test('doubles: typed first, then read: one conflict, the default writes '
@@ -391,7 +406,7 @@ void main() {
         ExistingRecord(
           recordId: 'r1',
           kindId: 'steps_t',
-          summary: 'other',
+          summary: '2026-12-18',
           sourceRef: _rec('a').ref,
         ),
       ];
@@ -449,6 +464,7 @@ void main() {
     final b = await read('acct:a', types: {'steps', 'sleep'});
     expect(b.status.state, SourceState.partial);
     expect(b.items, hasLength(2));
+    expect(b.rejects.single.reason, kRejectTypeNotGranted);
   });
 
   test('unknown source: error status, nothing read', () async {
@@ -493,6 +509,111 @@ void main() {
     expect(sourceStatusToJson(back), j);
     expect(sourceStatusFromJson(const {'sourceId': 1}), isNull);
   });
+
+  test('a failing platform gives an error status, no item', () async {
+    await read('acct:a');
+    adapter.fail = true;
+    final b = await read('acct:a');
+    expect(b.items, isEmpty);
+    expect(b.status.state, SourceState.error);
+    expect(b.status.errorCode, kErrorReadFailed);
+    expect((await store.get('acct:a', 'healthkit'))!.state, SourceState.error);
+  });
+
+  test('changed at the source: a saved record names the ref but is no longer '
+      'the same: a conflict with replace, never a second record', () async {
+    adapter.records = [_rec('a')];
+    kind.typed[('acct:a', '2026-12-18')] = [
+      ExistingRecord(
+        recordId: 'r1',
+        kindId: 'steps_t',
+        summary: 'older value',
+        sourceRef: _rec('a').ref,
+      ),
+    ];
+    final b = await read('acct:a');
+    expect(b.items.single.duplicate, SourceDuplicate.likely);
+    expect(b.items.single.existing!.recordId, 'r1');
+    expect(b.known, 0);
+  });
+
+  test(
+    'a repeat of one ref is a reject "repeat", so the counts add up',
+    () async {
+      adapter.records = [_rec('a'), _rec('a')];
+      final b = await read('acct:a');
+      expect(b.items, hasLength(1));
+      expect(b.rejects.single.reason, kRejectRepeat);
+      expect(b.status.newCount + b.status.rejectCount, 2);
+    },
+  );
+
+  test('Watch and phone in one item: after choose, a new read has 0 new, '
+      '0 conflicts, both known', () async {
+    adapter.records = [
+      _rec('w', origin: 'Watch'),
+      _rec('p', origin: 'Phone', value: 4100),
+    ];
+    await strip.chooseAll(await read('acct:a'), ownerRefNow: 'acct:a');
+    expect(await fam.count('acct:a'), 1);
+    final b = await read('acct:a');
+    expect(b.items, isEmpty);
+    expect([b.status.newCount, b.status.conflictCount, b.known], [0, 0, 2]);
+  });
+
+  test(
+    'replace changes the existing record in one journaled write; undo '
+    'restores it; the journal row says import and names the source',
+    () async {
+      await db
+          .into(db.records)
+          .insert(
+            RecordsCompanion.insert(
+              id: 'r1',
+              ownerRef: const Value('acct:a'),
+              sourceRef: 'typed/r1',
+              kind: 'steps_t',
+              kindVersion: 1,
+              occurredAt: 1,
+              recordedAt: 1,
+              localDay: '2026-12-18',
+              utcOffsetMinutes: 180,
+              source: 'chat',
+              payload: jsonEncode({'steps': 1000}),
+            ),
+          );
+      adapter.records = [_rec('a')];
+      kind.typed[('acct:a', '2026-12-18')] = const [
+        ExistingRecord(
+          recordId: 'r1',
+          kindId: 'steps_t',
+          summary: '2026-12-18',
+        ),
+      ];
+      final b = await read('acct:a');
+      final rep = b.withItems([
+        b.items.single.copyWith(conflict: ConflictChoice.replace),
+      ]);
+      final saved = await strip.chooseAll(rep, ownerRefNow: 'acct:a');
+      expect(saved.items.single.state, StripItemState.saved);
+      Future<String> payload() async => (await (db.select(
+        db.records,
+      )..where((t) => t.id.equals('r1'))).getSingle()).payload;
+      expect(jsonDecode(await payload())['steps'], 4200);
+      expect(await fam.count('acct:a'), 1);
+      final j = await db
+          .customSelect('SELECT journal_id, source, op FROM write_journals')
+          .get();
+      expect(j.single.read<String>('source'), 'import');
+      expect(j.single.read<String>('op'), 'update');
+      expect(
+        j.single.read<String>('journal_id'),
+        'j-src:acct:a:healthkit:a:1:replace',
+      );
+      await strip.undoAll(saved, ownerRefNow: 'acct:a');
+      expect(jsonDecode(await payload())['steps'], 1000);
+    },
+  );
 
   test('off: the strip switch is off and the app gets no source', () {
     expect(kSourceStrip, isFalse);
