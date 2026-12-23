@@ -8306,7 +8306,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول مجددًا لرؤيتها.';
+      'تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول إلى الحساب نفسه لرؤيتها.';
 
   @override
   String get authErrorSessionChanged =>

@@ -8131,7 +8131,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'ログアウトされました。記録はこのスマートフォンに残っています。もう一度ログインすると表示されます。';
+      'ログアウトされました。記録はこのスマートフォンに残っています。同じアカウントでログインすると表示されます。';
 
   @override
   String get authErrorSessionChanged =>

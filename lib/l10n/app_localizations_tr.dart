@@ -8293,7 +8293,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için yeniden giriş yap.';
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.';
 
   @override
   String get authErrorSessionChanged =>

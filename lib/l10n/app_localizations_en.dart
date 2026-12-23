@@ -8322,7 +8322,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'You were signed out. Your records are still on this phone. Sign in again to see them.';
+      'You were signed out. Your records are still on this phone. Sign in to the same account to see them.';
 
   @override
   String get authErrorSessionChanged =>

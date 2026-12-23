@@ -8344,7 +8344,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'आपको साइन आउट कर दिया गया है। आपके रिकॉर्ड अब भी इस फ़ोन पर हैं। उन्हें देखने के लिए फिर साइन इन करें।';
+      'आपको साइन आउट कर दिया गया है। आपके रिकॉर्ड अब भी इस फ़ोन पर हैं। उन्हें देखने के लिए उसी खाते में साइन इन करें।';
 
   @override
   String get authErrorSessionChanged =>

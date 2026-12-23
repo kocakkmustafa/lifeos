@@ -14998,7 +14998,7 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorSessionEnded.
   ///
   /// In en, this message translates to:
-  /// **'You were signed out. Your records are still on this phone. Sign in again to see them.'**
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
   String get authErrorSessionEnded;
 
   /// No description provided for @authErrorSessionChanged.

@@ -8141,7 +8141,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      '로그아웃되었습니다. 기록은 이 휴대폰에 그대로 있습니다. 다시 로그인하면 볼 수 있습니다.';
+      '로그아웃되었습니다. 기록은 이 휴대폰에 그대로 있습니다. 같은 계정으로 로그인하면 볼 수 있습니다.';
 
   @override
   String get authErrorSessionChanged => '세션이 변경되었습니다. 계속하려면 새 재설정 링크를 여세요.';

@@ -8392,7 +8392,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'Du wurdest abgemeldet. Deine Einträge sind weiterhin auf diesem Telefon. Melde dich erneut an, um sie zu sehen.';
+      'Du wurdest abgemeldet. Deine Einträge sind weiterhin auf diesem Telefon. Melde dich mit demselben Konto an, um sie zu sehen.';
 
   @override
   String get authErrorSessionChanged =>

@@ -8423,7 +8423,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'Vous avez été déconnecté. Vos données sont toujours sur ce téléphone. Reconnectez-vous pour les voir.';
+      'Vous avez été déconnecté. Vos données sont toujours sur ce téléphone. Connectez-vous au même compte pour les voir.';
 
   @override
   String get authErrorSessionChanged =>

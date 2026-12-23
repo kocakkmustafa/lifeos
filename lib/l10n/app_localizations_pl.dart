@@ -8362,7 +8362,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się ponownie, aby je zobaczyć.';
+      'Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się na to samo konto, aby je zobaczyć.';
 
   @override
   String get authErrorSessionChanged =>

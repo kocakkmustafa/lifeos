@@ -3419,7 +3419,7 @@
   "authErrorEmailUnconfirmed": "Confirme seu e-mail antes de entrar.",
   "authErrorRecoveryExpired": "Este link de redefinição expirou ou já foi usado. Solicite um novo link.",
   "authErrorSessionExpired": "Sua sessão expirou. Entre novamente.",
-  "authErrorSessionEnded": "Sua sessão foi encerrada. Seus registros continuam neste telefone. Entre novamente para vê-los.",
+  "authErrorSessionEnded": "Sua sessão foi encerrada. Seus registros continuam neste telefone. Entre na mesma conta para vê-los.",
   "authErrorSessionChanged": "Sua sessão mudou. Abra um novo link de redefinição para continuar.",
   "authErrorUnavailable": "Não foi possível concluir esta solicitação. Tente novamente.",
   "authErrorCaptchaFailed": "A verificação de segurança falhou. Tente novamente.",

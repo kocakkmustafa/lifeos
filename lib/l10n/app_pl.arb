@@ -4444,7 +4444,7 @@
   "authErrorEmailUnconfirmed": "Potwierdź e-mail przed zalogowaniem.",
   "authErrorRecoveryExpired": "Ten link resetujący wygasł lub został już użyty. Poproś o nowy link.",
   "authErrorSessionExpired": "Twoja sesja wygasła. Zaloguj się ponownie.",
-  "authErrorSessionEnded": "Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się ponownie, aby je zobaczyć.",
+  "authErrorSessionEnded": "Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się na to samo konto, aby je zobaczyć.",
   "authErrorSessionChanged": "Twoja sesja się zmieniła. Aby kontynuować, otwórz nowy link resetujący.",
   "authErrorUnavailable": "Nie udało się zrealizować żądania. Spróbuj ponownie.",
   "authErrorCaptchaFailed": "Weryfikacja bezpieczeństwa nie powiodła się. Spróbuj ponownie.",

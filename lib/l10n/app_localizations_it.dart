@@ -8409,7 +8409,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi di nuovo per vederli.';
+      'La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi allo stesso account per vederli.';
 
   @override
   String get authErrorSessionChanged =>

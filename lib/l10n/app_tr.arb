@@ -3418,7 +3418,7 @@
   "authErrorEmailUnconfirmed": "Oturum açmadan önce e-postanı onayla.",
   "authErrorRecoveryExpired": "Bu sıfırlama bağlantısının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.",
   "authErrorSessionExpired": "Oturumunun süresi dolmuş. Yeniden giriş yap.",
-  "authErrorSessionEnded": "Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için yeniden giriş yap.",
+  "authErrorSessionEnded": "Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.",
   "authErrorSessionChanged": "Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.",
   "authErrorUnavailable": "İşlem tamamlanamadı. Yeniden dene.",
   "authErrorCaptchaFailed": "Güvenlik doğrulaması geçilemedi. Yeniden dene.",

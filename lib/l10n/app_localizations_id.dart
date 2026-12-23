@@ -8353,7 +8353,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorSessionEnded =>
-      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk lagi untuk melihatnya.';
+      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.';
 
   @override
   String get authErrorSessionChanged =>
