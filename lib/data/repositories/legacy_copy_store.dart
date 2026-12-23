@@ -106,9 +106,9 @@ class LegacyCopier {
         )
         .getSingleOrNull();
     if (last == null) return false;
-    if (_nowMs() - last.read<int>('finished_at') >= within.inMilliseconds) {
-      return false;
-    }
+    // A clock set back after a run (negative age) never skips the copy.
+    final age = _nowMs() - last.read<int>('finished_at');
+    if (age < 0 || age >= within.inMilliseconds) return false;
     final differ = await db
         .customSelect(
           'SELECT 1 FROM legacy_copy_runs WHERE run_id = ? AND '
@@ -162,13 +162,32 @@ class LegacyCopier {
   ) async {
     final out = LegacyCopySourceResult(s.store, s.name);
     if (s is LegacyUnreadableSource) {
-      await _ensureRow(runId, s.store, s.name, '');
-      await db.customStatement(
-        'UPDATE legacy_copy_runs SET difference = ?, finished_at = ? '
-        'WHERE id = ?',
-        [s.reason, _nowMs(), _rowId(runId, s.store, s.name, '')],
-      );
-      out.differences[''] = s.reason;
+      // Every owner with holds of this source (and the unclaimed ones) gets
+      // the difference: no owner's handover may pass while it is unread.
+      final owners = {
+        '',
+        for (final r
+            in await db
+                .customSelect(
+                  'SELECT DISTINCT owner_ref FROM legacy_holds '
+                  'WHERE substr(source_ref, 1, ?) = ?',
+                  variables: [
+                    Variable.withInt('${s.store}/${s.name}/'.length),
+                    Variable.withString('${s.store}/${s.name}/'),
+                  ],
+                )
+                .get())
+          r.read<String>('owner_ref'),
+      };
+      for (final owner in owners) {
+        await _ensureRow(runId, s.store, s.name, owner);
+        await db.customStatement(
+          'UPDATE legacy_copy_runs SET difference = ?, finished_at = ? '
+          'WHERE id = ?',
+          [s.reason, _nowMs(), _rowId(runId, s.store, s.name, owner)],
+        );
+        out.differences[owner] = s.reason;
+      }
       return out;
     }
     final cursorId = _rowId(runId, s.store, s.name, _star);

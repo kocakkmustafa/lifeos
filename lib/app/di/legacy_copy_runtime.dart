@@ -59,7 +59,9 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
   for (final name in boxes) {
     if (Hive.isBoxOpen(name)) {
       out.add(HiveBoxCopySource(_boxOfAnyType(name)));
-    } else if (await Hive.boxExists(name)) {
+    } else if (await Hive.boxExists(name) ||
+        // A half-done encryption move may leave the data in the twin only.
+        await Hive.boxExists('${name}__enc')) {
       out.add(
         LegacyUnreadableSource(
           'hive',

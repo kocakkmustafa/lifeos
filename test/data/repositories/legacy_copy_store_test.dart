@@ -409,6 +409,9 @@ void main() {
     expect(await copier.recentEqualRun(const Duration(hours: 24)), isTrue);
     now += const Duration(hours: 24).inMilliseconds;
     expect(await copier.recentEqualRun(const Duration(hours: 24)), isFalse);
+    // A clock set back after the run never skips the copy.
+    now = 0;
+    expect(await copier.recentEqualRun(const Duration(hours: 24)), isFalse);
     // A run with a difference is repeated at once.
     now = 5000000000;
     await copier.run([
@@ -509,9 +512,17 @@ void main() {
     final list = await legacyCopySources(db);
     final unread = list.whereType<LegacyUnreadableSource>().single;
     expect(unread.name, 'finance_prefs');
+    // A's earlier hold of that box: A's handover waits too.
+    await db.customStatement(
+      'INSERT INTO legacy_holds (id, owner_ref, legacy_store, source_ref, '
+      "legacy_name, reason, payload, held_at) VALUES ('hx', 'acct:acct-a', "
+      "'box', 'hive/finance_prefs/s:o:acct:acct-a|k', 'finance_prefs', 'r', "
+      "'1', 1)",
+    );
     final r = await LegacyCopier(db).run([unread]);
     expect(r.equal, isFalse);
     expect(r.sources.single.differences[''], contains('not open'));
+    expect(r.sources.single.differences['acct:acct-a'], contains('not open'));
     await Hive.deleteBoxFromDisk('finance_prefs');
     await typed.deleteFromDisk();
     await events.deleteFromDisk();
