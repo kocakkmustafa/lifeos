@@ -8388,6 +8388,50 @@ class AppLocalizationsId extends AppLocalizations {
   String get authCheckEmailChange => 'Gunakan alamat lain';
 
   @override
+  String get authLinkWorking => 'Membuka tautan Anda…';
+
+  @override
+  String get authLinkSwitchTitle => 'Ganti akun?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Anda masuk sebagai $email. Tautan ini membuka akun tujuan pengirimannya dan mengeluarkan Anda di ponsel ini. Buka hanya jika Anda yang meminta email ini.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Buka tautan';
+
+  @override
+  String get authLinkConfirmedTitle => 'Email dikonfirmasi';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Anda masuk sebagai $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Tautan ini tidak berfungsi';
+
+  @override
+  String get authLinkExpired =>
+      'Tautan sudah kedaluwarsa atau sudah digunakan. Jika email Anda sudah dikonfirmasi, cukup masuk. Jika belum, kirim email baru untuk Anda.';
+
+  @override
+  String get authLinkDamaged =>
+      'Tautan tidak lengkap, rusak, atau bukan dari LifeOS. Buka langsung dari email kami, atau kirim email baru untuk Anda.';
+
+  @override
+  String get authLinkSendConfirmation => 'Kirim email konfirmasi baru';
+
+  @override
+  String get authLinkSendReset => 'Kirim email reset baru';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Jika ada akun yang menunggu untuk $email, email baru sedang dikirim.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'Masuk dengan akun tidak tersedia di versi ini. Data Anda tetap berada di ponsel ini.';
 

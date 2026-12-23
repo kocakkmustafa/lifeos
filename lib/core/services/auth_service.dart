@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
@@ -12,6 +13,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/password_update_transport.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 
 class AuthUser {
   final String id;
@@ -196,6 +198,20 @@ abstract interface class PasswordRecoveryAuthService {
   });
 }
 
+/// Optional capability (L2-118): turns the one-time token of an e-mail link
+/// (sign-up confirmation, password reset) into a session.
+abstract interface class EmailLinkAuthService {
+  /// Waits until the stored session was read. False when there is no backend or
+  /// the read failed: "nobody is signed in" is not known then.
+  Future<bool> prepareEmailLinks();
+
+  /// Spends [link]. [replacing] is the account the user agreed to leave (null:
+  /// nobody is signed in); if another account is current by then, nothing is
+  /// sent. Every failure is an [AuthFailure]: SDK errors never leave this call.
+  /// A link the server refuses is [AuthFailureKind.recoveryExpired].
+  Future<AuthUser> openEmailLink(AuthLink link, {required String? replacing});
+}
+
 final class AuthSignOutReceipt {
   const AuthSignOutReceipt({required this.remoteRevocationConfirmed});
   final bool remoteRevocationConfirmed;
@@ -306,10 +322,16 @@ class SupabaseAuthService
         AuthService,
         PasswordRecoveryAuthService,
         SignOutReceiptAuthService,
-        RecentSignInAuthService {
-  SupabaseAuthService({SupabaseClient? client}) : _clientOverride = client;
+        RecentSignInAuthService,
+        EmailLinkAuthService {
+  SupabaseAuthService({
+    SupabaseClient? client,
+    Future<bool> Function() sessionReady = SupabaseService.sessionReady,
+  }) : _clientOverride = client,
+       _sessionReady = sessionReady;
 
   final SupabaseClient? _clientOverride;
+  final Future<bool> Function() _sessionReady;
   SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
   bool get _isReady {
@@ -456,6 +478,97 @@ class SupabaseAuthService
     return _client.auth.onAuthStateChange
         .where((event) => event.event == AuthChangeEvent.passwordRecovery)
         .map((_) {});
+  }
+
+  @override
+  Future<bool> prepareEmailLinks() => _sessionReady();
+
+  @override
+  Future<AuthUser> openEmailLink(
+    AuthLink link, {
+    required String? replacing,
+  }) async {
+    if (BackupLifecycle.isWiping) {
+      throw const AuthFailure(AuthFailureKind.unavailable);
+    }
+    if (currentUser?.id != replacing) {
+      throw const AuthFailure(AuthFailureKind.sessionChanged);
+    }
+    // Not `revision`: signing in changes the scope and moves that one too.
+    final erasure = BackupLifecycle.erasureRevision;
+    // The SDK saves the new session itself, over whatever is there by then.
+    Session? latest;
+    Session? before;
+    final watch = _client.auth.onAuthStateChange.listen((state) {
+      before = latest;
+      latest = state.session;
+    }, onError: (Object _) {});
+    final AuthResponse response;
+    try {
+      // No timeout on purpose: the SDK would still save a late session after
+      // the user was told that nothing happened.
+      response = await _client.auth.verifyOTP(
+        tokenHash: link.tokenHash,
+        type: link.type == 'recovery' ? OtpType.recovery : OtpType.signup,
+      );
+    } catch (error) {
+      throw AuthFailure(_emailLinkFailure(error));
+    } finally {
+      unawaited(watch.cancel());
+    }
+    // From here on the link is spent: every refusal says so.
+    final user = _fromUser(response.session?.user);
+    if (user == null) throw const AuthFailure(AuthFailureKind.recoveryExpired);
+    if (BackupLifecycle.isWiping ||
+        erasure != BackupLifecycle.erasureRevision) {
+      // This phone was erased while the server answered: keep no session.
+      try {
+        await _client.auth.signOut(scope: SignOutScope.local);
+      } catch (_) {}
+      throw const AuthFailure(AuthFailureKind.recoveryExpired);
+    }
+    // Somebody signed in while the server answered: that account stays.
+    final present = latest?.accessToken == response.session!.accessToken
+        ? before
+        : latest;
+    if (present != null &&
+        present.user.id != replacing &&
+        present.user.id != user.id) {
+      if (currentUser?.id == user.id) {
+        try {
+          await _client.auth.recoverSession(jsonEncode(present.toJson()));
+        } catch (_) {
+          // Better nobody than an account that was not agreed to.
+          try {
+            await _client.auth.signOut(scope: SignOutScope.local);
+          } catch (_) {}
+        }
+      }
+      throw const AuthFailure(AuthFailureKind.recoveryExpired);
+    }
+    // Another sign-in finished right after ours: do not name the wrong account.
+    if (currentUser?.id != user.id) {
+      throw const AuthFailure(AuthFailureKind.recoveryExpired);
+    }
+    return user;
+  }
+
+  /// The token is all this request carries, so a client error of the server
+  /// (other than its rate limit) means: this link does not work any more.
+  AuthFailureKind _emailLinkFailure(Object error) {
+    final kind = classifyAuthFailure(error, recovery: true);
+    if (kind == AuthFailureKind.rateLimited ||
+        kind == AuthFailureKind.offline ||
+        kind == AuthFailureKind.recoveryExpired) {
+      return kind;
+    }
+    final status = error is AuthException
+        ? int.tryParse(error.statusCode ?? '')
+        : null;
+    // 401 is a refused app key, not a refused link.
+    return status != null && status >= 400 && status < 500 && status != 401
+        ? AuthFailureKind.recoveryExpired
+        : AuthFailureKind.unavailable;
   }
 
   @override

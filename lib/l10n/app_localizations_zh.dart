@@ -8096,6 +8096,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authCheckEmailChange => '使用其他地址';
 
   @override
+  String get authLinkWorking => '正在打开链接…';
+
+  @override
+  String get authLinkSwitchTitle => '要切换账号吗？';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '你已登录 $email。此链接会打开它所发送到的账号，并在这部手机上退出当前账号。仅当这封邮件是你本人申请的，才打开它。';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => '打开链接';
+
+  @override
+  String get authLinkConfirmedTitle => '邮箱已确认';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '你已登录 $email。';
+  }
+
+  @override
+  String get authLinkFailedTitle => '此链接无法使用';
+
+  @override
+  String get authLinkExpired => '链接已过期或已使用。如果邮箱已确认，直接登录即可；否则请给自己发送一封新邮件。';
+
+  @override
+  String get authLinkDamaged =>
+      '链接不完整、已损坏或并非来自 LifeOS。请直接从我们的邮件中打开，或给自己发送一封新邮件。';
+
+  @override
+  String get authLinkSendConfirmation => '发送新的确认邮件';
+
+  @override
+  String get authLinkSendReset => '发送新的重置邮件';
+
+  @override
+  String authLinkSent(Object email) {
+    return '如果 $email 有待处理的账号，新邮件很快就会送达。';
+  }
+
+  @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';
 
   @override
@@ -23716,6 +23759,49 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get authCheckEmailChange => '使用其他地址';
+
+  @override
+  String get authLinkWorking => '正在打开链接…';
+
+  @override
+  String get authLinkSwitchTitle => '要切换账号吗？';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '你已登录 $email。此链接会打开它所发送到的账号，并在这部手机上退出当前账号。仅当这封邮件是你本人申请的，才打开它。';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => '打开链接';
+
+  @override
+  String get authLinkConfirmedTitle => '邮箱已确认';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '你已登录 $email。';
+  }
+
+  @override
+  String get authLinkFailedTitle => '此链接无法使用';
+
+  @override
+  String get authLinkExpired => '链接已过期或已使用。如果邮箱已确认，直接登录即可；否则请给自己发送一封新邮件。';
+
+  @override
+  String get authLinkDamaged =>
+      '链接不完整、已损坏或并非来自 LifeOS。请直接从我们的邮件中打开，或给自己发送一封新邮件。';
+
+  @override
+  String get authLinkSendConfirmation => '发送新的确认邮件';
+
+  @override
+  String get authLinkSendReset => '发送新的重置邮件';
+
+  @override
+  String authLinkSent(Object email) {
+    return '如果 $email 有待处理的账号，新邮件很快就会送达。';
+  }
 
   @override
   String get authErrorNotInThisVersion => '此版本暂不支持账号登录。你的数据仍保存在这部手机上。';

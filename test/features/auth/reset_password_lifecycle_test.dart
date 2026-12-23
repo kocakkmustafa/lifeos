@@ -65,6 +65,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('shows whose password is being set', (tester) async {
+    await mount(tester);
+    expect(find.text('user-a@example.test'), findsOneWidget);
+  });
+
   Future<void> submit(WidgetTester tester) async {
     await tester.enterText(
       find.byKey(const Key('reset_password_field')),

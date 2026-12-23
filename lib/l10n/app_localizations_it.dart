@@ -8445,6 +8445,50 @@ class AppLocalizationsIt extends AppLocalizations {
   String get authCheckEmailChange => 'Usa un altro indirizzo';
 
   @override
+  String get authLinkWorking => 'Apertura del link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Cambiare account?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Hai effettuato l’accesso come $email. Questo link apre l’account a cui è stato inviato e ti disconnette su questo telefono. Aprilo solo se hai richiesto tu questa e-mail.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Apri il link';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-mail confermata';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Hai effettuato l’accesso come $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Questo link non ha funzionato';
+
+  @override
+  String get authLinkExpired =>
+      'È scaduto o è già stato usato. Se la tua e-mail è già confermata, ti basta accedere. Altrimenti inviati una nuova e-mail.';
+
+  @override
+  String get authLinkDamaged =>
+      'È incompleto, danneggiato o non proviene da LifeOS. Aprilo direttamente dalla nostra e-mail oppure inviatene una nuova.';
+
+  @override
+  String get authLinkSendConfirmation => 'Invia una nuova e-mail di conferma';
+
+  @override
+  String get authLinkSendReset => 'Invia una nuova e-mail di reimpostazione';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Se c’è un account in attesa per $email, una nuova e-mail è in arrivo.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'L’accesso con account non è disponibile in questa versione. I tuoi dati restano su questo telefono.';
 
