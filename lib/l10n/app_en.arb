@@ -6437,8 +6437,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. Contact support for a review before sending more AI requests. You can still add records manually.",
-  "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again. Your text is kept. Contact support for a review or add the record manually.",
+  "aiGatewayReviewRequired": "The previous AI result is unknown. Your text is kept. You can send a new AI request in about ten minutes. You can still add records manually.",
+  "aiGatewayNotRetryable": "The previous result for this text is unknown, so it cannot be sent again yet. Your text is kept. Try again in about ten minutes or add the record manually.",
   "aiGatewayModelRefused": "AI did not answer this request. Your text is kept.",
   "aiGatewayModelOutputInvalid": "The AI's reply could not be used. Your text is kept; you can try again later.",
   "supportSummaryTitle": "Support summary",

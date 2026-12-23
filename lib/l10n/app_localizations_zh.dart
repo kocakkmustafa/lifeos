@@ -12976,11 +12976,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
+      '上一次 AI 结果未知。文本已保留。约十分钟后可以发送新的 AI 请求。仍可手动添加记录。';
 
   @override
   String get aiGatewayNotRetryable =>
-      '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+      '此文本的上一次结果未知，因此暂时无法再次发送。文本已保留。请约十分钟后重试，或手动添加记录。';
 
   @override
   String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';
@@ -28708,11 +28708,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiGatewayReviewRequired =>
-      '上一次 AI 结果未知。文本已保留。在发送更多 AI 请求前，请联系支持进行核查。仍可手动添加记录。';
+      '上一次 AI 结果未知。文本已保留。约十分钟后可以发送新的 AI 请求。仍可手动添加记录。';
 
   @override
   String get aiGatewayNotRetryable =>
-      '此文本的上一次结果未知，因此无法再次发送。文本已保留。请联系支持核查，或手动添加记录。';
+      '此文本的上一次结果未知，因此暂时无法再次发送。文本已保留。请约十分钟后重试，或手动添加记录。';
 
   @override
   String get aiGatewayModelRefused => 'AI 未回应此请求。文本已保留。';

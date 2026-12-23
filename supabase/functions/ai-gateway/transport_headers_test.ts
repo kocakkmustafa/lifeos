@@ -6,7 +6,11 @@ function assert(ok: unknown, message = "assertion failed"): asserts ok {
   if (!ok) throw new Error(message);
 }
 
-const policy = { version: "p1" };
+const policy = {
+  version: "p1",
+  daily_budget_nano_usd: 1,
+  monthly_budget_nano_usd: 1,
+};
 
 function recording() {
   const calls: { url: string; headers: Headers }[] = [];

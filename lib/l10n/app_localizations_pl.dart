@@ -13588,11 +13588,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Wynik poprzedniego żądania AI jest nieznany. Tekst został zachowany. Przed wysłaniem kolejnych żądań AI skontaktuj się z pomocą w celu sprawdzenia. Nadal możesz dodawać zapisy ręcznie.';
+      'Wynik poprzedniego żądania AI jest nieznany. Tekst został zachowany. Nowe żądanie AI możesz wysłać za około dziesięć minut. Nadal możesz dodawać zapisy ręcznie.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Wynik poprzedniego przetwarzania tego tekstu jest nieznany, więc nie można wysłać go ponownie. Tekst został zachowany. Skontaktuj się z pomocą w celu sprawdzenia lub dodaj zapis ręcznie.';
+      'Wynik poprzedniego przetwarzania tego tekstu jest nieznany, więc nie można go jeszcze wysłać ponownie. Tekst został zachowany. Spróbuj ponownie za około dziesięć minut lub dodaj zapis ręcznie.';
 
   @override
   String get aiGatewayModelRefused =>

@@ -13593,11 +13593,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'O resultado anterior da IA é desconhecido. Seu texto foi mantido. Contate o suporte para uma revisão antes de enviar mais solicitações de IA. Você ainda pode adicionar registros manualmente.';
+      'O resultado anterior da IA é desconhecido. Seu texto foi mantido. Você poderá enviar uma nova solicitação de IA em cerca de dez minutos. Você ainda pode adicionar registros manualmente.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'O resultado anterior para este texto é desconhecido, então ele não pode ser enviado novamente. Seu texto foi mantido. Contate o suporte para uma revisão ou adicione o registro manualmente.';
+      'O resultado anterior para este texto é desconhecido, então ele ainda não pode ser enviado novamente. Seu texto foi mantido. Tente de novo em cerca de dez minutos ou adicione o registro manualmente.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -30090,11 +30090,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get aiGatewayReviewRequired =>
-      'O resultado anterior da IA é desconhecido. Seu texto foi mantido. Contate o suporte para uma revisão antes de enviar mais solicitações de IA. Você ainda pode adicionar registros manualmente.';
+      'O resultado anterior da IA é desconhecido. Seu texto foi mantido. Você poderá enviar uma nova solicitação de IA em cerca de dez minutos. Você ainda pode adicionar registros manualmente.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'O resultado anterior para este texto é desconhecido, então ele não pode ser enviado novamente. Seu texto foi mantido. Contate o suporte para uma revisão ou adicione o registro manualmente.';
+      'O resultado anterior para este texto é desconhecido, então ele ainda não pode ser enviado novamente. Seu texto foi mantido. Tente de novo em cerca de dez minutos ou adicione o registro manualmente.';
 
   @override
   String get aiGatewayModelRefused =>
