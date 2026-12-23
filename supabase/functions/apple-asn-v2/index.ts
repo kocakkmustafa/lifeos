@@ -22,6 +22,7 @@ import {
 import { writeSubscription as writeSubscriptionRow } from "./subscription_write.ts";
 import type { StoreSubscriptionWriteDb } from "../_shared/store_subscription_write.ts";
 import { closedWhenIncomplete } from "../_shared/required_env.ts";
+import { countingRefusals } from "../_shared/refused_calls.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import { readAccountGone } from "../_shared/store_account_gone.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
@@ -129,7 +130,16 @@ const openVerify = closedWhenIncomplete(
   "verify",
   verifyPurchase,
 );
-Deno.serve((req) => isVerifyPath(req) ? openVerify(req) : openWebhook(req));
+// L2-148: many callers turned away at this door become an alarm.
+Deno.serve(countingRefusals(
+  "apple-asn-v2",
+  (req) => isVerifyPath(req) ? openVerify(req) : openWebhook(req),
+  (count) =>
+    client().rpc("ops_call_refused", {
+      p_source: "apple-asn-v2",
+      p_count: count,
+    }),
+));
 
 /** L2-181: is this account gone for good? See _shared/store_account_gone.ts. */
 async function accountGone(

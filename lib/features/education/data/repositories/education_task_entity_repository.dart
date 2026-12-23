@@ -1,40 +1,36 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_task_entity.dart';
 import 'package:lifeos/features/education/data/models/education_task_entity_model.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// CRUD for dashboard assignments/tasks (EducationTaskEntity).
 /// Uses Hive box education_task_entities.
 class EducationTaskEntityRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String boxName = 'education_task_entities';
-  Box<Map>? _boxCache;
+  static const String boxName = OwnedRecordStores.educationAssignmentsBox;
 
-  Future<Box<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+  /// The records of the account this repository was made for.
+  final _view = OwnedRecordStores.educationAssignments.view(
+    ScopeService.currentScope(),
+  );
 
-  Future<Box<Map>> _ensureBoxOpen() async {
+  Future<OwnedView<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<OwnedView<Map>> _ensureBoxOpen() async {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) {
-      _boxCache = Hive.box<Map>(boxName);
-    } else {
-      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
-      _lifetime.checkCurrent();
-    }
-    return _boxCache!;
+    await _view.open();
+    _lifetime.checkCurrent();
+    return _view;
   }
 
-  bool get isReady =>
-      _lifetime.isCurrent &&
-      ((_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName));
+  bool get isReady => _lifetime.isCurrent && _view.isOpen;
 
-  Box<Map> get _box {
+  OwnedView<Map> get _box {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) return Hive.box<Map>(boxName);
-    throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
+    return _view;
   }
 
   Future<EducationTaskEntity> add(EducationTaskEntity task) =>
@@ -64,8 +60,8 @@ class EducationTaskEntityRepository {
       if (raw == null) continue;
       try {
         list.add(taskEntityFromJson(Map<String, dynamic>.from(raw)));
-      } catch (e) {
-        debugPrint('EducationTaskEntityRepo: corrupt $key: $e');
+      } catch (_) {
+        debugPrint('EducationTaskEntityRepo: corrupt entry');
       }
     }
     return list;

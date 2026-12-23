@@ -1,56 +1,47 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for LifeCenter entries and alignment snapshots.
 class LifeCenterRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String entriesBoxName = 'lifecenter_entries';
-  static const String snapshotsBoxName = 'lifecenter_alignment_snapshots';
+  static const String entriesBoxName = OwnedRecordStores.lifeCenterEntriesBox;
+  static const String snapshotsBoxName =
+      OwnedRecordStores.alignmentSnapshotsBox;
 
-  Box<Map>? _entriesBox;
-  Box<Map>? _snapshotsBox;
+  /// The records of the account this repository was made for.
+  final OwnedView<Map> _entriesView;
+  final OwnedView<Map> _snapshotsView;
+
+  LifeCenterRepository._(String scope)
+    : _entriesView = OwnedRecordStores.lifeCenterEntries.view(scope),
+      _snapshotsView = OwnedRecordStores.alignmentSnapshots.view(scope);
+
+  LifeCenterRepository() : this._(ScopeService.currentScope());
 
   Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
   Future<void> _ensureBoxOpen() async {
-    _lifetime.checkCurrent();
-    _entriesBox ??= Hive.isBoxOpen(entriesBoxName)
-        ? Hive.box<Map>(entriesBoxName)
-        : await EncryptedBoxOpener.open<Map>(entriesBoxName);
-    _lifetime.checkCurrent();
-    _snapshotsBox ??= Hive.isBoxOpen(snapshotsBoxName)
-        ? Hive.box<Map>(snapshotsBoxName)
-        : await EncryptedBoxOpener.open<Map>(snapshotsBoxName);
+    for (final box in [_entriesView, _snapshotsView]) {
+      _lifetime.checkCurrent();
+      await box.open();
+    }
   }
 
   bool get isReady =>
-      _lifetime.isCurrent &&
-      (_entriesBox?.isOpen ?? false) &&
-      (_snapshotsBox?.isOpen ?? false);
+      _lifetime.isCurrent && _entriesView.isOpen && _snapshotsView.isOpen;
 
-  Box<Map> get _entries {
+  OwnedView<Map> get _entries {
     _lifetime.checkCurrent();
-    if (_entriesBox == null) {
-      throw StateError(
-        'LifeCenterRepository: _entriesBox is null. '
-        'Call ensureBoxOpen() before accessing entries.',
-      );
-    }
-    return _entriesBox!;
+    return _entriesView;
   }
 
-  Box<Map> get _snapshots {
+  OwnedView<Map> get _snapshots {
     _lifetime.checkCurrent();
-    if (_snapshotsBox == null) {
-      throw StateError(
-        'LifeCenterRepository: _snapshotsBox is null. '
-        'Call ensureBoxOpen() before accessing snapshots.',
-      );
-    }
-    return _snapshotsBox!;
+    return _snapshotsView;
   }
 
   // ── ENTRIES ────────────────────────────────────────────────────
@@ -67,9 +58,7 @@ class LifeCenterRepository {
     if (!isReady) return [];
     final bucket = DateTime(date.year, date.month, date.day);
     final results = <LifeCenterEntry>[];
-    for (final key in _entries.keys) {
-      final raw = _entries.get(key);
-      if (raw == null) continue;
+    for (final raw in _entries.values) {
       try {
         final map = Map<String, dynamic>.from(raw);
         final d = DateTime.parse(map['date'] as String);

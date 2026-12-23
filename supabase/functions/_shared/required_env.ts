@@ -50,6 +50,17 @@ export const REQUIRED_ENV = {
   // policy, but an account can still give and withdraw its consent (handler.ts).
   "ai-gateway": { main: ["SUPABASE_URL"] },
   "mcp": { main: ["SUPABASE_URL"] },
+  "ops-alarm": {
+    main: [
+      "SUPABASE_URL",
+      "OPS_CALL_KEY",
+      "OPS_MAIL_HOST",
+      "OPS_MAIL_USER",
+      "OPS_MAIL_PASSWORD",
+      "OPS_MAIL_FROM",
+      "OPS_MAIL_TO",
+    ],
+  },
 } as const satisfies Record<
   FunctionName,
   Record<string, readonly string[]>

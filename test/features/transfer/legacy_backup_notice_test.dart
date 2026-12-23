@@ -38,21 +38,35 @@ class _Folder implements LegacyBackupGateway {
 
 /// Bekletmeyen sahte (ekran testleri).
 class _Fake implements LegacyBackupGateway {
-  _Fake({this.failDelete = false, this.failScan = false});
+  _Fake({
+    this.failDelete = false,
+    this.failScan = false,
+    this.unreadable,
+    this.kept = false,
+  });
   int count = 3;
   int scans = 0;
   final bool failDelete;
   final bool failScan;
+  final String? unreadable;
+  final bool kept;
+  final consents = <bool>[];
 
   @override
   Future<LegacyBackupSummary> scan() async {
     scans++;
     if (failScan) throw const FileSystemException('synthetic', '/x/secret');
-    return LegacyBackupSummary(fileCount: count, bytes: 10);
+    return LegacyBackupSummary(
+      fileCount: count,
+      bytes: 10,
+      unreadable: unreadable,
+      keptSource: kept,
+    );
   }
 
   @override
   Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) async {
+    consents.add(consent.withOnlyCopy);
     if (failDelete) {
       count = 1; // bir kısmı silindi
       throw const FileSystemException('synthetic');
@@ -290,6 +304,71 @@ void main() {
       expect(gateway.scans, 1);
       expect(log.entries.single.error, contains('FileSystemException'));
       expect('${log.entries.single.toMap()}', isNot(contains('secret')));
+    });
+
+    testWidgets('klasör yarıda okunamadıysa: afiş en az sayıyla çıkar, hatanın '
+        'türü günlüğe yazılır', (t) async {
+      final log = AppHealthLogger();
+      final container = ProviderContainer(
+        overrides: [
+          legacyBackupGatewayProvider.overrideWithValue(
+            _Fake(unreadable: 'PathAccessException')..count = 1,
+          ),
+          appHealthLoggerProvider.overrideWithValue(log),
+        ],
+      )..listen(legacyBackupNoticeProvider, (_, _) {});
+      addTearDown(container.dispose);
+      await t.pump(const Duration(minutes: 1));
+      expect(container.read(legacyBackupNoticeProvider).value?.fileCount, 1);
+      expect(log.entries.single.error, contains('PathAccessException'));
+    });
+
+    testWidgets('tek kopya olabilecek kaynak afişte sayılır ve hata '
+        'günlüğüne yazılır', (t) async {
+      final log = AppHealthLogger();
+      final container = ProviderContainer(
+        overrides: [
+          legacyBackupGatewayProvider.overrideWithValue(
+            _Fake(kept: true)..count = 1,
+          ),
+          appHealthLoggerProvider.overrideWithValue(log),
+        ],
+      )..listen(legacyBackupNoticeProvider, (_, _) {});
+      addTearDown(container.dispose);
+      await t.pump(const Duration(minutes: 1));
+      expect(container.read(legacyBackupNoticeProvider).value?.fileCount, 1);
+      expect(log.entries.single.error, contains('NotProvenCopied'));
+    });
+
+    testWidgets('uygulamada olmayan kayıtlar olabilir: kart ve onay penceresi '
+        'söyler, onay bunu kapsar', (t) async {
+      for (final kept in [true, false]) {
+        final gateway = _Fake(kept: kept);
+        await t.pumpWidget(app(gateway: gateway));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
+        await t.pumpAndSettle();
+        final card = find.byKey(const ValueKey('legacy-backup-card'));
+        final l10n = AppLocalizations.of(t.element(card))!;
+        final note = l10n.xferLegacyOnlyCopy;
+        final hint = find.text(l10n.xferLegacyHint(l10n.xferFeatureName));
+        expect(hint, kept ? findsNothing : findsOneWidget);
+        expect(find.text(note), kept ? findsOneWidget : findsNothing);
+        await t.tap(find.byKey(const ValueKey('legacy-delete')));
+        await t.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.textContaining(note),
+          ),
+          kept ? findsOneWidget : findsNothing,
+        );
+        await t.tap(find.byKey(const ValueKey('legacy-confirm-delete')));
+        await t.pumpAndSettle();
+        expect(gateway.consents, [kept]);
+        await t.pumpWidget(const SizedBox.shrink());
+        await t.pumpAndSettle();
+      }
     });
 
     testWidgets('silinince afiş de gider', (t) async {

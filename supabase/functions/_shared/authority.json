@@ -5,6 +5,7 @@
     "secretKeyName": "apple_asn_v2",
     "tables": {},
     "rpc": [
+      "ops_call_refused",
       "store_account_gone",
       "store_subscription_bind_owner",
       "store_subscription_lookup",
@@ -21,6 +22,7 @@
     "secretKeyName": "google_rtdn",
     "tables": {},
     "rpc": [
+      "ops_call_refused",
       "store_account_gone",
       "store_subscription_bind_owner",
       "store_subscription_lookup",
@@ -61,10 +63,22 @@
     "authAdmin": false
   },
   "mcp": {
-    "wideKeyReason": "The caller holds an access token of its own, not a session, so nobody is signed in. Three owner-rights RPCs: exchange one code, resolve one token, write one log line. No table right of its own.",
+    "wideKeyReason": "The caller holds an access token of its own, not a session, so nobody is signed in. Four owner-rights RPCs: exchange one code, resolve one token, write one log line, add to the count of refused calls. No table right of its own.",
     "secretKeyName": "mcp",
     "tables": {},
-    "rpc": ["mcp_log", "mcp_redeem", "mcp_resolve"],
+    "rpc": ["mcp_log", "mcp_redeem", "mcp_resolve", "ops_call_refused"],
+    "authAdmin": false
+  },
+  "ops-alarm": {
+    "wideKeyReason": "Called by a job of the database with a key of its own; nobody is signed in. Four owner-rights RPCs hand out alarm codes, times and counts and take back whether the mail left. No table right.",
+    "secretKeyName": "ops_alarm",
+    "tables": {},
+    "rpc": [
+      "ops_alarm_failed",
+      "ops_alarm_sent",
+      "ops_alarm_status",
+      "ops_alarm_take"
+    ],
     "authAdmin": false
   }
 }

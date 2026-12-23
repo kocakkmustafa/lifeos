@@ -1,5 +1,5 @@
-import 'package:hive_ce/hive.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/domain/insights/smart_question.dart';
 
 /// Hive box holding correlation-insight keys ("metricA__metricB") the user
@@ -7,57 +7,59 @@ import 'package:lifeos/domain/insights/smart_question.dart';
 /// across sessions — the previous behavior was session-only widget state, so
 /// a pattern the user rejected came back on every screen visit. On-device
 /// only; nothing leaves the device.
-const String hiddenInsightsBoxName = 'brain_hidden_insights';
+const String hiddenInsightsBoxName = OwnedRecordStores.hiddenInsightsBox;
 
-Future<Box<dynamic>> _box() async => Hive.isBoxOpen(hiddenInsightsBoxName)
-    ? Hive.box(hiddenInsightsBoxName)
-    : await EncryptedBoxOpener.open(hiddenInsightsBoxName);
+const String _smartAskedPrefix = OwnedRecordStores.questionPrefix;
 
-/// Loads all hidden insight keys. Best-effort: returns empty on failure.
+/// Loads the insight keys the current account has hidden. Best-effort:
+/// returns empty on failure.
 Future<Set<String>> loadHiddenInsightKeys() async {
   try {
-    final box = await _box();
-    return box.keys
-        .whereType<String>()
-        .where((k) => !k.startsWith(_smartAskedPrefix))
-        .toSet();
+    final view = OwnedRecordStores.hiddenInsights.view(
+      ScopeService.currentScope(),
+    );
+    await view.open();
+    return view.keys.where((k) => !k.startsWith(_smartAskedPrefix)).toSet();
   } catch (_) {
     return <String>{};
   }
 }
 
-/// Persists one hidden insight key (idempotent). Best-effort — never throws.
+/// Persists one hidden insight key (idempotent) for the current account.
+/// Best-effort: never throws.
 Future<void> persistHiddenInsightKey(String key) async {
   try {
-    final box = await _box();
-    await box.put(key, true);
+    final view = OwnedRecordStores.hiddenInsights.view(
+      ScopeService.currentScope(),
+    );
+    await view.open();
+    await view.put(key, true);
   } catch (_) {
     // Hiding is non-critical; the in-memory hide still applies this session.
   }
 }
 
 /// LIFE-118c: asked/dismissed smart questions live in the same encrypted box,
-/// under their own key prefix (`smartq|<kind>|<metric>` -> UTC ISO moment), so
+/// under their own id prefix (`smartq|<kind>|<metric>` -> UTC ISO moment), so
 /// no new box or export/backup registration is needed. A pattern key is
 /// `a__b`, so the two never collide; [loadHiddenInsightKeys] skips the prefix.
-const String _smartAskedPrefix = 'smartq|';
 
-/// Loads the asked-question ledger of one account [scope] (key layout
-/// `smartq|<scope>|<kind>|<metric>`). Best-effort: empty on failure.
+/// Loads the asked-question ledger of one account [scope]; a record in the
+/// layout of an earlier install counts too. Best-effort: empty on failure.
 Future<List<AskedQuestion>> loadSmartQuestionAsked(String scope) async {
   try {
-    final box = await _box();
-    final head = '$_smartAskedPrefix$scope|';
+    final view = OwnedRecordStores.hiddenInsights.view(scope);
+    await view.open();
     final out = <AskedQuestion>[];
-    for (final k in box.keys.whereType<String>()) {
-      if (!k.startsWith(head)) continue;
-      final rest = k.substring(head.length);
+    for (final MapEntry(key: id, value: moment) in view.records.entries) {
+      if (!id.startsWith(_smartAskedPrefix)) continue;
+      final rest = id.substring(_smartAskedPrefix.length);
       final cut = rest.indexOf('|');
       if (cut < 0) continue;
       final kind = SmartQuestionKind.values
           .where((e) => e.name == rest.substring(0, cut))
           .firstOrNull;
-      final at = DateTime.tryParse('${box.get(k)}');
+      final at = DateTime.tryParse('$moment');
       if (kind == null || at == null) continue;
       out.add(AskedQuestion(rest.substring(cut + 1), kind, at));
     }
@@ -70,9 +72,10 @@ Future<List<AskedQuestion>> loadSmartQuestionAsked(String scope) async {
 /// Records that [q] was asked/dismissed (latest moment wins). Best-effort.
 Future<void> persistSmartQuestionAsked(String scope, AskedQuestion q) async {
   try {
-    final box = await _box();
-    await box.put(
-      '$_smartAskedPrefix$scope|${q.kind.name}|${q.metricKey}',
+    final view = OwnedRecordStores.hiddenInsights.view(scope);
+    await view.open();
+    await view.put(
+      '$_smartAskedPrefix${q.kind.name}|${q.metricKey}',
       q.askedAt.toUtc().toIso8601String(),
     );
   } catch (_) {
