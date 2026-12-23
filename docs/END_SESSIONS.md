@@ -70,5 +70,5 @@ signed-out view without a word; the records stay on the phone there too.
 - If the account itself no longer exists (deleted on another phone, or an anonymous account ended with
   `--include-anonymous`), its records stay on the phone but no sign-in can show them again. The app gets the same
   answer from the server as for an ended session and shows the same message.
-- Keys for outside services that the person entered stay on the phone, as they do not belong to the session. The app's
-  own "Sign out" deletes them.
+- Keys for outside services that the person entered stay on the phone and work again after signing in to the same
+  account. Another account cannot use them. The app's own "Sign out" deletes them.

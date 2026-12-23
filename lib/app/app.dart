@@ -14,6 +14,7 @@ import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/provider_credential_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -134,6 +135,7 @@ class _LifeOSAppState extends ConsumerState<LifeOSApp>
         unawaited(widgetSync.onUserChanged(user?.id));
         unawaited(PremiumService.adoptLegacyEntitlementForCurrentScope());
         unawaited(HiveService.adoptLegacyProfileAndStreakForCurrentScope());
+        unawaited(const HiveProviderBindingLedger().readCurrentBinding());
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || BackupLifecycle.isWiping) return;
           ref.read(appRefreshProvider.notifier).bump();

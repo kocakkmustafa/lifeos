@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/services/provider_credential_store.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 
 enum ProviderCredentialStateKind {
@@ -111,20 +112,60 @@ final class HiveProviderBindingLedger implements ProviderBindingLedger {
   static const _bindingKey = 'providerCredentialAccountBinding';
   static const _deniedKey = 'providerCredentialDenied';
 
+  /// L2-121: a key belongs to the account that entered it. The server can end
+  /// a session without the app's own sign-out, which would delete the keys; the
+  /// next account on this phone must not use them, and the first one finds its
+  /// keys again. One binding per account; [_unowned] holds a binding from
+  /// before this rule or from a signed-out person (then stored as plain text).
+  static const _unowned = '';
+
+  static Map<String, String> _bindings() {
+    final value = PersonalMetaBox.read()[_bindingKey];
+    return {
+      if (value is String && value.isNotEmpty) _unowned: value,
+      if (value is Map)
+        for (final MapEntry(:key, :value) in value.entries)
+          if (key is String && value is String && value.isNotEmpty) key: value,
+    };
+  }
+
+  static Future<void> _write(Map<String, String> bindings) => bindings.isEmpty
+      ? PersonalMetaBox.remove(_bindingKey)
+      : PersonalMetaBox.write({
+          _bindingKey: bindings.length == 1 && bindings.containsKey(_unowned)
+              ? bindings[_unowned]
+              : bindings,
+        });
+
+  /// The binding of the signed-in account. The first account to look takes an
+  /// unowned one over.
   @override
   Future<String?> readCurrentBinding() async {
     try {
-      final value = PersonalMetaBox.read()[_bindingKey];
-      return value is String && value.isNotEmpty ? value : null;
+      final account = ScopeService.currentUserId();
+      final bindings = _bindings();
+      final own = bindings[account ?? _unowned];
+      if (own != null || account == null) return own;
+      final unowned = bindings.remove(_unowned);
+      if (unowned == null) return null;
+      await _write({...bindings, account: unowned});
+      return unowned;
     } catch (_) {
       return null;
     }
   }
 
   @override
-  Future<void> writeCurrentBinding(String? value) => value == null
-      ? PersonalMetaBox.remove(_bindingKey)
-      : PersonalMetaBox.write({_bindingKey: value});
+  Future<void> writeCurrentBinding(String? value) async {
+    final bindings = _bindings();
+    final account = ScopeService.currentUserId() ?? _unowned;
+    if (value == null) {
+      bindings.remove(account);
+    } else {
+      bindings[account] = value;
+    }
+    await _write(bindings);
+  }
 
   @override
   Future<bool> readDenied(ProviderId provider) async {
