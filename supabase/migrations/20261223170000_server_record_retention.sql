@@ -47,8 +47,8 @@
 -- The job runs hourly, at most p_max_rows rows of each kind per run, oldest first.
 -- A run that stops rolls back as a whole and the next one takes the same rows; what one
 -- run cannot take, the next one does. A failing or missing run is seen by its name in
--- the job alarms where they exist (section 7); server_records_overdue() gives the rows
--- past their day for an alarm to read.
+-- the job alarms (section 7); server_records_overdue() gives the rows
+-- past their day to the alarm of section 7.
 
 -- 1. The periods.
 create function public.server_record_periods()
@@ -269,7 +269,7 @@ $$;
 revoke all on function public.purge_expired_server_records(integer) from public, anon, authenticated;
 grant execute on function public.purge_expired_server_records(integer) to service_role;
 
--- 4. Rows still there more than p_grace after their day, by kind. An alarm can read this (none does yet);
+-- 4. Rows still there more than p_grace after their day, by kind. The alarm of section 7 reads it;
 --    zero everywhere while the job keeps up. The kinds with a dot count the rows that go WITH
 --    those rows (receipt and review rows of the AI requests, log rows and snapshots of the
 --    tokens). Only the mcp_tokens ones can repeat a row: every mcp_tokens.snapshots row is
