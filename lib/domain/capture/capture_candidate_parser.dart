@@ -33,7 +33,7 @@ List<CaptureCandidate> parseCaptureCandidates(
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final segments = _mergeDateOnlySegments(
-    splitCaptureSegments(input, englishAnd: true),
+    _mergeBareQuantities(splitCaptureSegments(input, englishAnd: true)),
   );
   final out = <CaptureCandidate>[];
   for (var i = 0; i < segments.length; i++) {
@@ -286,10 +286,61 @@ _DateScan _scanDates(
     final delta = past
         ? (today.weekday - target) % 7
         : (target - today.weekday) % 7;
+    // Bugünün adı: bugün mü, gelecek hafta mı? Kontrol edilir.
+    if (delta == 0) scan.ambiguous = true;
     final days = delta == 0 ? 7 : delta;
     return DateTime(today.year, today.month, today.day + (past ? -days : days));
   });
   return scan;
+}
+
+// "…, 1.750 TL", "…, 9 hours!", "…, 28 dk sürdü": kendi başına kayıt değil,
+// önceki parçanın eksik miktarıdır.
+const _amountPat = r'\d+(?:[.,]\d+)*';
+const _moneyUnit =
+    r'(?:tl|lira|try|usd|eur|dolar|dollars?|bucks|euros?|avro|[$€₺])';
+final _bareMoney = RegExp(
+  '^(?:(?:toplam|total|it was)\\s+)?(?:$_moneyUnit\\s*$_amountPat|'
+  '$_amountPat\\s*$_moneyUnit)(?:\\s+(?:tuttu|total))?[\\s.!]*\$',
+);
+const _timeUnit = r'(?:saat|sa|dakika|dakka|dk|hours?|hrs?|h|minutes?|mins?)';
+final _bareTime = RegExp(
+  '^(?:(?:toplam|total|it (?:was|took|lasted))\\s+)?'
+  '(?:$_amountPat\\s*$_timeUnit\\s*)+(?:surdu|total|in total)?[\\s.!]*\$',
+);
+final _timedWords = RegExp(
+  r'(?<![a-z])(?:uyu|yat|kos|yuru|yuz|slept|ran|walked|swam|run|walk|swim|'
+  'yoga|pilates|gym|spor|antrenman|workout|bisiklet|biked|cycled|jogged|hiked)',
+);
+final _hasMoney = RegExp('$_moneyUnit\\s*\\d|\\d\\s*$_moneyUnit(?![a-z])');
+final _hasTime = RegExp('\\d\\s*$_timeUnit(?![a-z])');
+
+List<String> _mergeBareQuantities(List<String> segments) {
+  String plain(String s) => captureFold(readSpelledNumbers(s).text).trim();
+  final out = <String>[];
+  for (final s in segments) {
+    if (out.isNotEmpty) {
+      final now = plain(s);
+      final before = plain(out.last);
+      final document = _documentKinds(out.last).isNotEmpty;
+      // Başka bir sayısı olan parça ("2 kahve") kendi kaydıdır.
+      final money =
+          _bareMoney.hasMatch(now) &&
+          !_hasMoney.hasMatch(before) &&
+          (document || !RegExp(r'\d').hasMatch(before)) &&
+          RegExp('[a-z]').hasMatch(before);
+      final time =
+          _bareTime.hasMatch(now) &&
+          !_hasTime.hasMatch(before) &&
+          _timedWords.hasMatch(before);
+      if (money || time) {
+        out[out.length - 1] = '${out.last}, $s';
+        continue;
+      }
+    }
+    out.add(s);
+  }
+  return out;
 }
 
 /// Yalnızca tarih/saat içeren parça ("12 Kasım", "14:30"): komşu belge

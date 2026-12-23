@@ -34,13 +34,13 @@ final _plan = _re(
   r'hedef\p{L}*|niyet\p{L}*|'
   r"will|won't|going to|gonna|want to|wanna|plan(?:ning)? to|need to|needs to|"
   r"have to|should|would|could|might|maybe|if|i'll|we'll|let's|goal|target|"
-  r'aim(?:ing)?|hope to|hoping|supposed to|wish|remind(?:er)?',
+  r'aim(?:ing)?|hope to|hoping|supposed to|wish|trying to|olsa|remind(?:er)?',
 );
 final _negated = _re(
   r'\p{L}*(?:ma|me)(?:dim|dik|di|dilar|diler|mis|misim)|\p{L}*[iu]yorum degil|'
   r'\p{L}+(?:mi|mu)yorum|\p{L}+(?:amadim|emedim)|degil|hic|yok|olmadan|'
   r"didn't|didnt|don't|dont|doesn't|haven't|havent|hasn't|wasn't|isn't|"
-  r"couldn't|can't|cannot|not|never|no(?!\.?\s*\d)|without|nothing|skipped|forgot|"
+  r"couldn't|can't|cannot|not(?! even)|never|no(?!\.?\s*\d)|without|nothing|skipped|forgot|"
   r'unuttum|atladim|iptal\p{L}*|cancell?ed',
 );
 // "yemek", "ekmek": -me/-ma ile biten ad olumsuz değildir; ekler yukarıda
@@ -106,7 +106,7 @@ final _paidVerb = _re(
   r'had|ate|went on|picked up|was|were|came to',
 );
 final _earnedVerb = _re(
-  r'kazan(?:dim|dik)|earned|made|received|sold|sattim|sattik|'
+  r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|\p{L}{2,}[dt][ae]n(?=.*geldi)|earned|made|received|sold|sattim|sattik|'
   r'(?:got|been|was) paid|paid me|gave me|sent me',
 );
 final _cameIn = _re(
@@ -119,12 +119,25 @@ final _moneyDoubt = _re(
   r'adjust\p{L}*|duzeltme|cektim|cektik|withdrew|withdrawal|atm|birik\p{L}*|'
   r'saved|save|saving\p{L}*|kenara|put aside|set aside|invest\p{L}*|yatirim\p{L}*|'
   r'borc\p{L}*|debt|owe[sd]?|lent|loan\p{L}*|borrow\p{L}*|kredi|'
-  r'depozito|deposit|butce\p{L}*|budget\p{L}*|limit\p{L}*|toplam\p{L}*|total|'
-  r'indirim\p{L}*|discount|kampanya\p{L}*|fiyat\p{L}*|price[sd]?|costs|worth|'
-  r'deger\p{L}*|zam|ceza\p{L}*|fine|fined|per|rate|monthly|yearly|weekly|aylik|yillik|'
+  r'depozito|deposit|limit\p{L}*|bu (?:ay|hafta|yil)|this (?:month|week|year)|'
+  r'indirim\p{L}*|discount|kampanya\p{L}*|worth|'
+  r'deger\p{L}*|zam|ceza\p{L}*|fine|fined|per|monthly|yearly|weekly|aylik|yillik|'
   r'haftalik|raised|bakiye\p{L}*|balance|hesap\p{L}*|account|dustu|'
   r'each|tanesi|kilosu|litresi|around|about|roughly|yaklasik|civari|falan|'
   r'or|ya da|veya',
+);
+// Bütçe ve fiyat bilgisi: kimse bir şey ödemedi.
+final _priceFact = _re(
+  r'butce\p{L}*|budget\p{L}*|fiyat\p{L}*|price[sd]?|costs|rate|olmus',
+);
+// Toplam: ödendiği söyleniyorsa tutardır ("toplam 615 lira tuttu").
+final _sum = _re(r'toplam\p{L}*|total');
+// "2025'te", "in 2025": gün belli değil.
+final _wholeYear = RegExp(
+  r"(?<!\p{L})(?:in|during|since)\s+(?:19|20)\d{2}(?![\d.,]*\d)"
+  r"(?!\s*(?:tl|lira|usd|eur|dollars?))|"
+  r"(?<!\d)(?:19|20)\d{2}(?:'?[dt][ae](?!\p{L})|\s+(?:yilinda|senesinde))",
+  unicode: true,
 );
 final _unitPrice = RegExp(
   r'(?<!\p{L})(?:bir|1|a|one|per)\s+(?:kilo|kg|litre|lt|liter|paket|tane|adet|dozen|gallon|pound)(?!\p{L})',
@@ -136,15 +149,22 @@ final _signedMoney = RegExp(
 final _dash = RegExp(r'(?<=\p{L})\s+[-−]\s+(?=[$€₺£]?\s?\d)', unicode: true);
 
 /// Bir parçadaki para sözünün anlamı.
-enum MoneyMeaning { out, income, ask }
+enum MoneyMeaning { out, income, ask, none }
 
 /// [raw] para içeriyor; gider mi, gelir mi, sorulmalı mı? [incomeWord]:
 /// gelir sözcüğü ("maaş", "income") geçiyor.
 MoneyMeaning captureMoneyMeaning(String raw, {required bool incomeWord}) {
   final f = captureFold(raw);
   if (_signedMoney.hasMatch(f)) return MoneyMeaning.ask;
-  if (_moneyDoubt.hasMatch(f)) return MoneyMeaning.ask;
   final earned = _earnedVerb.hasMatch(f);
+  final paid = _paidVerb.hasMatch(f);
+  if (_priceFact.hasMatch(f)) {
+    return earned || paid ? MoneyMeaning.ask : MoneyMeaning.none;
+  }
+  if (_moneyDoubt.hasMatch(f) || _wholeYear.hasMatch(f)) {
+    return MoneyMeaning.ask;
+  }
+  if (_sum.hasMatch(f) && !paid) return MoneyMeaning.ask;
   if (incomeWord || earned) {
     if (earned) return MoneyMeaning.income;
     // "maaşım 32.500 TL" bir bilgidir; "maaş 85000" ve "maaşım yattı" kayıttır.
@@ -155,7 +175,7 @@ MoneyMeaning captureMoneyMeaning(String raw, {required bool incomeWord}) {
     return MoneyMeaning.income;
   }
   if (_re(r'got|geldi|yatti').hasMatch(f)) return MoneyMeaning.ask;
-  if (_paidVerb.hasMatch(f)) return MoneyMeaning.out;
+  if (paid) return MoneyMeaning.out;
   if (_unitPrice.hasMatch(f)) return MoneyMeaning.ask;
   // Fiilsiz kısa söz ("market 850 tl"): en çok dört sözcük.
   final words = RegExp(r'\p{L}+', unicode: true)
@@ -204,7 +224,7 @@ bool captureMeetingOver(String raw) => _met.hasMatch(captureFold(raw));
 
 /// Ödeme günü söylenen, henüz ödenmemiş para: fatura gibi izlenir.
 final _due = _re(
-  r'odeme(?:m|miz|si)? var|(?:kira|aidat|taksit|kredi|abonelik)\p{L}*'
+  r'odeme(?:m|miz|si)? var|(?:kira|aidat|taksit|kredi|abonelik|fatura)\p{L}*'
   r'(?:(?!\s*[;.])[^;]){0,24}\s(?:odeyecegim|odenecek|odemem gerek|var)|'
   r'(?:rent|payment|instal?lment|subscription)\s+(?:is\s+)?due',
 );

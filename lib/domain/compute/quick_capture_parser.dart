@@ -898,7 +898,7 @@ RegExp _kw(String alts) =>
 // başına "$"tan önce denenir ki USD sayılmasın. "Rp" ayrı ve büyük/küçük
 // harfe duyarlıdır (aşağıda [_rupiah]).
 final _currency = RegExp(
-  '(?<![$_ltr])(tl|lira|try|usd|eur|dolar[$_ltr]*|dollars?|euro[$_ltr]*|'
+  '(?<![$_ltr])(tl|lira|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
   'jpy|krw|inr|brl|idr|pln|cny)(?![$_ltr])|'
   r'(?<![a-zA-Z])R\$|'
   '(?<![$_ltr])zł(?![$_ltr])|'
@@ -945,7 +945,7 @@ Set<String> _explicitCurrencyCodes(String raw) => {
   for (final match in _currency.allMatches(raw))
     switch (match.group(0)!.trim().toLowerCase()) {
       'tl' || 'lira' || 'try' || '₺' => 'TRY',
-      'usd' || 'dollar' || 'dollars' || r'$' => 'USD',
+      'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
       'eur' || '€' => 'EUR',
       'jpy' => 'JPY',
       'krw' || '₩' => 'KRW',
@@ -956,7 +956,7 @@ Set<String> _explicitCurrencyCodes(String raw) => {
       'cny' || '元' => 'CNY',
       '¥' || '￥' => _yenOrYuan,
       final w when w.startsWith('dolar') => 'USD',
-      final w when w.startsWith('euro') => 'EUR',
+      final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
       _ => throw StateError('Unrecognized currency regex match'),
     },
   if (_rupiah.hasMatch(raw)) 'IDR',
@@ -1019,7 +1019,7 @@ final _sleepWords = RegExp(
 );
 final _waterWords = _kw(r'su|water');
 final _caffeineWords = _kw(
-  r'kahve|coffees?|kafein|caffeine|espressos?|çay|cay|teas?|latte|'
+  r'kahve(?:si|m)?|coffees?|kafein|caffeine|espressos?|çay|cay|teas?|latte|'
   r'cappuccino|americano',
 );
 final _workoutWords = RegExp(
@@ -1030,7 +1030,24 @@ final _workoutWords = RegExp(
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
-final _moodWords = _kw(r'mood|ruh hali|ruh halim|moral|moralim');
+final _moodWords = _kw(r'mood|modum[ua]?|ruh hali|ruh halim|moral|moralim');
+// "4/5", "4 out of 5", "5 üzerinden 4": uygulamanın 1-5 ölçeği.
+final _moodOfFive = RegExp(
+  r'(?<![\d.,/])([1-5])\s*(?:/|out of)\s*5(?![\d.,/]*\d)|'
+  r'(?<![\d.,/])5\s+(?:üzerinden|uzerinden)\s+([1-5])(?![\d.,/]*\d)',
+  caseSensitive: false,
+);
+final _feeling = _kw(r'feeling|feel|felt|hissediyorum|hissettim|keyfim');
+
+/// Ruh hâli puanını ölçeksiz yazar ("mood 4/5" → "mood 4").
+String _plainMood(String s) {
+  if (!_moodOfFive.hasMatch(s)) return s;
+  final named = _moodWords.hasMatch(s);
+  if (!named && !_feeling.hasMatch(s)) return s;
+  final plain = s.replaceAllMapped(_moodOfFive, (m) => m[1] ?? m[2]!);
+  return named ? plain : plain.replaceAll(_feeling, 'mood');
+}
+
 // F1.4 — sözcükle ruh hâli. Yalnız ruh hâli anahtar sözcüğüyle birlikte ve
 // her zaman DÜŞÜK güvenle (önizleme vurgular, kullanıcı onaylar). Çok
 // sözcüklü kalıplar önce denenir ("çok kötü" "kötü"den önce).
@@ -1074,7 +1091,7 @@ double? _sleepRangeHours(String raw) {
 // Match the number with its own unit, including attached units and mixed
 // durations. Looking for a unit anywhere in the segment misreads 1h30min.
 final _durationParts = RegExp(
-  r'([+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?|m|saniye|sn|seconds?|secs?)(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])',
+  r'([+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(saat|sa|hours?|hrs?|h|dakika|dakka|dk|minutes?|mins?|m|saniye|sn|seconds?|secs?)(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])',
   caseSensitive: false,
 );
 final _durationHours = _kw(r'saat|sa|hours?|hrs?|h');
@@ -1143,7 +1160,7 @@ double? _durationMinutes(String raw) {
 }
 
 final _sleptVerb = _kw(
-  r'uyudum|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
+  r'uyudum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
 );
 
 double _sumMinutes(List<RegExpMatch> parts) {
@@ -1171,7 +1188,7 @@ final _mlUnits = RegExp(
   caseSensitive: false,
 );
 final _literUnits = RegExp(
-  '(?<![$_ltr])(litre|liters?|lt)(?![$_ltr])|(?<=\\d)\\s*(l|lt)(?![$_ltr])',
+  '(?<![$_ltr])(litres?|liters?|lt)(?![$_ltr])|(?<=\\d)\\s*(l|lt)(?![$_ltr])',
   caseSensitive: false,
 );
 final _glassUnits = _kw(r'bardak|glass(es)?');
@@ -1187,7 +1204,9 @@ double? _firstNumber(String s) {
 
 final _waterContext = _kw(
   r'i|drank|drink|of|for|today|yesterday|about|approximately|'
-  r'ben|içtim|ictim|bugün|bugun|dün|dun|yaklaşık|yaklasik',
+  r'ben|içtim|ictim|bugün|bugun|dün|dun|yaklaşık|yaklasik|'
+  r'so far|already|this morning|sabah|az önce|az once|'
+  r'şimdiye kadar|simdiye kadar',
 );
 
 double? _waterMilliliters(String raw, double? number) {
@@ -1235,7 +1254,7 @@ double? _waterMilliliters(String raw, double? number) {
 /// Gün ifadesi ("dün", "3 Kasım'da") sayı/sözcük kurallarından ÖNCE çıkarılır:
 /// gün sayısı hiçbir zaman tutar/miktar olmaz. Ham metin aynen saklanır.
 CapturedEntry _parseSegment(String source, [String? languageCode]) {
-  final spelled = readSpelledNumbers(captureDashAsSpace(source));
+  final spelled = readSpelledNumbers(_plainMood(captureDashAsSpace(source)));
   final plain = spelled.text;
   final scan = _DayScan(
     plain,
@@ -1292,6 +1311,9 @@ CapturedEntry _judged(
       plain,
       incomeWord: _incomeWords.hasMatch(plain),
     );
+    if (meaning == MoneyMeaning.none) {
+      return CapturedEntry(type: CaptureType.unknown, raw: e.raw);
+    }
     if (meaning == MoneyMeaning.ask) sure = false;
     if (meaning == MoneyMeaning.income) type = CaptureType.income;
   }

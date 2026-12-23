@@ -86,7 +86,7 @@ const _moneyWord =
     r'eur|gbp|pounds?|sterlin';
 const _centWord = r'kurus\p{L}*|kr|sent|cents?';
 const _measureWord =
-    r'saat\p{L}*|sa|dk|dakika\p{L}*|saniye\p{L}*|sn|hours?|hrs?|h|minutes?|'
+    r'saat\p{L}*|sa|dk|dakika\p{L}*|dakka|saniye\p{L}*|sn|hours?|hrs?|h|minutes?|'
     r'mins?|seconds?|secs?|bardak|fincan|kupa|sise|litre|lt|ml|cl|kilo|kg|km|'
     r'adim|kahve|cay|espresso|glass(?:es)?|cups?|mugs?|shots?|bottles?|'
     r'lit(?:er|re)s?|steps?|coffees?|teas?|espressos?|kilos?|miles?';
