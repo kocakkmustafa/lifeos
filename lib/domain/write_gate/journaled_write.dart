@@ -48,12 +48,30 @@ class TxWrite {
   final bool enqueueSync;
 }
 
+/// Key of the owner in a state read by [TxFamily.read] (the name Drift's
+/// `toJson` gives an `owner_ref` column).
+const kTxOwnerField = 'ownerRef';
+
+/// Owner named in [state], or null when the state carries none (absent
+/// record, or a kind without an owner column of its own).
+String? txOwnerOf(Map<String, Object?>? state) {
+  final v = state?[kTxOwnerField];
+  return v is String ? v : null;
+}
+
 /// What a writer family gives the gate for one kind. Registered once at start.
 abstract interface class TxFamily {
   String get kind;
 
   /// State of the record now as plain JSON (null = absent). Called inside the
   /// transaction, before and after the writer's change.
+  ///
+  /// A kind with an owner column puts the owner key under [kTxOwnerField]
+  /// (`'guest'`, `'acct:<scope>'`, or `''` for a row without a named owner).
+  /// The gate refuses a write whose record names another owner before or
+  /// after the change, and an undo whose record names another owner now.
+  /// A row of `''` is not checked by the gate: whether such a row belongs to
+  /// the writer is the family's rule (`OwnedRows`), checked in its `apply`.
   Future<Map<String, Object?>?> read(String recordId);
 
   /// Puts [state] back (null = remove the record). Used by undo only, inside
@@ -68,7 +86,8 @@ enum UndoStatus {
   /// This journal row was undone before; nothing changed.
   duplicate,
 
-  /// The row belongs to another owner, or to nobody (`''`); nothing changed.
+  /// The journal row belongs to another owner, or to nobody (`''`), or the
+  /// record names another owner now; nothing changed.
   foreignOwner,
 
   /// The prior value is gone (30 days or permanent erasure); nothing changed.
@@ -101,7 +120,8 @@ abstract interface class JournaledWriter {
   /// Runs [apply] inside one transaction with the journal row. [apply] does
   /// the Drift writes of the family through the same database. Statuses:
   /// `applied`; `applied` + `duplicate` for a repeated idempotency key;
-  /// `rejected` (empty owner, unknown kind, key reused for another record);
+  /// `rejected` (empty owner, unknown kind, key reused for another record or
+  /// owner, a record that names another owner before or after the change);
   /// `failed` when the transaction was rolled back (nothing written).
   Future<WriteResult> run(TxWrite w, Future<void> Function() apply);
 
