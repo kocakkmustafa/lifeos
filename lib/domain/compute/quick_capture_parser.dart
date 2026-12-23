@@ -1006,7 +1006,9 @@ const _dollarPlaces = {'USD', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'MXN'};
 /// Ağırlık sözcüğü: "lost 2 pounds", "I weigh 150 pounds" para değildir.
 final _weightWords = RegExp(
   r'(?<![a-zA-Z])(?:lost|lose|losing|gained|gain|gaining|weigh[a-z]*|'
-  r'heavier|lighter|lbs?)(?![a-zA-Z])',
+  r'heavier|lighter|lbs?|lift(?:ed|ing|s)?|deadlift[a-z]*|squat[a-z]*|'
+  r'benched|bench\s+press(?:ed)?|carr(?:y|ied|ying)|dumbbells?|'
+  r'kettlebells?|barbells?|reps?)(?![a-zA-Z])',
   caseSensitive: false,
 );
 
@@ -1240,8 +1242,9 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
     raw: source,
     amount: lost ? null : e.amount,
     unit: e.unit,
-    // "12 pounds" sterlin de ağırlık da olabilir: gösterilir, sorulur.
-    confident: e.confident && !(money && _poundOnly(text)),
+    // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
+    // sözü olan metin para sayılmadı).
+    confident: e.confident,
   );
 }
 

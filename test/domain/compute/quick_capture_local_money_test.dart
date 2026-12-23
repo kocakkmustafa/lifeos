@@ -76,18 +76,26 @@ void main() {
       });
     }
 
-    test('"pounds" ağırlık da olabilir: tutar gösterilir ama sorulur', () {
-      final e = _one('spent 12 pounds on lunch', languageCode: 'en');
-      expect(e.type, CaptureType.expense);
-      expect(e.amount, 12);
-      expect(e.confident, isFalse);
-      expect(captureExplicitCurrencyCode(e.raw), 'GBP');
+    test('ağırlık sözü yoksa "pounds" sterlindir ve sorulmaz', () {
+      for (final raw in [
+        'spent 12 pounds on lunch',
+        'Bus pass 45 pounds',
+        'sent 35 pounds to Emma for the gift',
+      ]) {
+        final e = _one(raw, languageCode: 'en');
+        expect(e.type, CaptureType.expense, reason: raw);
+        expect(e.confident, isTrue, reason: raw);
+        expect(captureExplicitCurrencyCode(e.raw), 'GBP', reason: raw);
+      }
     });
 
     for (final raw in [
       'lost 2 pounds this week',
       'bought 2 pounds of apples',
       'I weigh 150 pounds',
+      'deadlift 200 pounds',
+      'benched 135 pounds for 5 reps',
+      'carried 50 pounds of groceries',
     ]) {
       test('ağırlık para sayılmaz: $raw', () {
         final e = _one(raw, languageCode: 'en');
