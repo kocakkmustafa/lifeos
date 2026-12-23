@@ -210,7 +210,7 @@ def cmd_xcode(_args, env):
                                   unsigned=env.get('CODE_SIGNING_ALLOWED') == 'NO',
                                   archive=env.get('ACTION') == 'install')
     if channel == 'debug' and any(e.startswith('BUILD_ENV:') for e in errors):
-        errors.append(f'the settings of a release build are left over; run `flutter build ios --config-only --{mode}`')
+        errors.append(f'the settings of a release build are left over; run `flutter build ios --config-only --no-codesign --{mode}`')
     return report(f'ios, {mode or "no mode"}, {channel or "no channel"}', errors)
 
 

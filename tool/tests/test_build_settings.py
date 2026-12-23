@@ -207,7 +207,7 @@ class Commands(unittest.TestCase):
         self.assertEqual(run({}, 'Debug'), 0)
         for channel in bs.RELEASE_CHANNELS:  # Debug Run in Xcode after a release build
             self.assertNotEqual(run(good(channel), 'Debug'), 0)
-            self.assertIn('flutter build ios --config-only --debug', self.message)
+            self.assertIn('flutter build ios --config-only --no-codesign --debug', self.message)
         self.assertNotEqual(run(good('smoke'), CODE_SIGNING_ALLOWED='YES'), 0)
         self.assertNotEqual(run({}), 0)
         self.assertNotEqual(run(dict(good('store'), ENABLE_MCP='true')), 0)

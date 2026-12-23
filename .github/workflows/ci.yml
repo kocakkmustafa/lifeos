@@ -427,6 +427,6 @@ jobs:
         run: |
           flutter build ios --config-only --release --no-codesign --dart-define=BUILD_ENV=smoke
           cd ios && pod install
-          test -d Runner.xcworkspace
+          test -f Pods/Manifest.lock
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign --dart-define=BUILD_ENV=smoke
