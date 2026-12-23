@@ -15954,7 +15954,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      '다른 사람이 코드를 봤을 수 있다면 바로 새 코드를 만드세요. 누군가 이미 데이터를 복사했다면 그 사본은 되돌릴 수 없어요.';
+      '다른 사람이 코드를 봤을 수 있다면 바로 새 코드를 만들고 계정 비밀번호를 변경하세요. 이전 코드는 적어도 일주일 동안 계속 작동할 수 있지만, 계정에도 접근할 수 있을 때만 그래요. 누군가 이미 데이터를 복사했다면 그 사본은 되돌릴 수 없어요.';
 
   @override
   String get rk1Confirm =>

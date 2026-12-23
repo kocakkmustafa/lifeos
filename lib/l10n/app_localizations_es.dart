@@ -16508,7 +16508,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
+      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato y cambie la contraseña de su cuenta. El código anterior puede seguir funcionando durante al menos una semana, pero solo junto con el acceso a su cuenta. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
 
   @override
   String get rk1Confirm =>
@@ -33027,7 +33027,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get rk1Seen =>
-      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
+      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato y cambie la contraseña de su cuenta. El código anterior puede seguir funcionando durante al menos una semana, pero solo junto con el acceso a su cuenta. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
 
   @override
   String get rk1Confirm =>

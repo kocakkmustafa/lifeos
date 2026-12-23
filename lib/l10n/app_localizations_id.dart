@@ -16426,7 +16426,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Jika orang lain mungkin telah melihat kode, segera buat yang baru. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
+      'Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
 
   @override
   String get rk1Confirm =>

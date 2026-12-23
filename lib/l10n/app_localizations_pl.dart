@@ -16506,7 +16506,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy. Jeśli ktoś wcześniej skopiował dane, tej kopii nie da się już odebrać.';
+      'Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy i zmienić hasło do konta. Stary kod może działać jeszcze co najmniej tydzień, ale tylko razem z dostępem do konta. Jeśli ktoś wcześniej skopiował dane, tej kopii nie da się już odebrać.';
 
   @override
   String get rk1Confirm =>

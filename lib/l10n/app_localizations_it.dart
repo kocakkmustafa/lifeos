@@ -16530,7 +16530,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.';
+      'Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo e cambi la password del suo account. Il vecchio codice può funzionare ancora per almeno una settimana, ma solo insieme all\'accesso al suo account. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.';
 
   @override
   String get rk1Confirm =>

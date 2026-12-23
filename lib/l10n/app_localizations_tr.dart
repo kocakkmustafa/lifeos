@@ -16303,7 +16303,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın parolasını değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
 
   @override
   String get rk1Confirm =>

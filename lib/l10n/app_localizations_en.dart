@@ -16355,7 +16355,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'If someone else may have seen the code, create a new one right away. If someone has already copied your data, that copy cannot be taken back.';
+      'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.';
 
   @override
   String get rk1Confirm =>

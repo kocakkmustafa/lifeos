@@ -16511,7 +16511,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get rk1Seen =>
-      'Wenn jemand anderes den Code gesehen haben könnte, erstellen Sie sofort einen neuen. Hat jemand Ihre Daten bereits kopiert, lässt sich diese Kopie nicht zurückholen.';
+      'Wenn jemand anderes den Code gesehen haben könnte, erstellen Sie sofort einen neuen und ändern Sie das Passwort Ihres Kontos. Der alte Code kann noch mindestens eine Woche funktionieren, aber nur zusammen mit dem Zugang zu Ihrem Konto. Hat jemand Ihre Daten bereits kopiert, lässt sich diese Kopie nicht zurückholen.';
 
   @override
   String get rk1Confirm =>

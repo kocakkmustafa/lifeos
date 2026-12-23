@@ -6718,7 +6718,7 @@
   "rk1Keep": "Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.",
   "rk1Avoid": "Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Ekibimizden hiç kimse sizden bu kodu istemez.",
   "rk1Lost": "Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.",
-  "rk1Seen": "Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.",
+  "rk1Seen": "Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın parolasını değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.",
   "rk1Confirm": "Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.",
   "rk1Invalid": "Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.",
   "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin."

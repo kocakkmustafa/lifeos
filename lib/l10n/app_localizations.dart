@@ -28722,7 +28722,7 @@ abstract class AppLocalizations {
   /// No description provided for @rk1Seen.
   ///
   /// In en, this message translates to:
-  /// **'If someone else may have seen the code, create a new one right away. If someone has already copied your data, that copy cannot be taken back.'**
+  /// **'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.'**
   String get rk1Seen;
 
   /// No description provided for @rk1Confirm.
