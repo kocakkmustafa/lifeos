@@ -193,10 +193,21 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// Row count and content digest of the tables that get an owner.
-  /// Owned tables the step to 26 found: those of schema 27 come later.
-  static Iterable<String> get _rootsOf26 => OwnedRows.roots.keys.where(
-    (t) => !const {'records', 'record_outbox', 'legacy_holds'}.contains(t),
-  );
+  /// Owned tables the step to 26 found, frozen: a root of a later schema
+  /// does not exist yet when this step runs.
+  static const _rootsOf26 = <String>[
+    'routines',
+    'program_enrollments',
+    'courses',
+    'long_term_goals',
+    'physical_assets',
+    'health_daily_logs',
+    'daily_entries',
+    'daily_alignment_logs',
+    'alignment_days',
+    'weekly_summaries',
+    'monthly_summaries',
+  ];
 
   Future<Map<String, String>> _ownedRowDigests() async => {
     for (final table in _rootsOf26)
@@ -270,7 +281,7 @@ class AppDatabase extends _$AppDatabase {
           );
         }
         final after = await _ownedRowDigests();
-        for (final table in OwnedRows.roots.keys) {
+        for (final table in _rootsOf26) {
           if (before[table] != after[table]) {
             throw FinanceMigrationVerificationFailed(table);
           }
