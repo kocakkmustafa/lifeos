@@ -96,6 +96,9 @@ const Map<String, Decision> _mainTables = {
   'Records': _viaTransfer,
   'RecordOutbox': _viaTransfer,
   'LegacyHolds': _viaTransfer,
+  // L2-045: progress of the copy (counts and digests, no value of a person);
+  // local only, like the journal.
+  'LegacyCopyRuns': _viaTransfer,
 };
 
 /// Yalnız yerel günlük tabloları: dışa aktarım/eşitleme dışı olmak ZORUNDA.
@@ -103,6 +106,7 @@ const Set<String> _localOnlyTables = {
   'write_journals',
   'write_journal_steps',
   'record_outbox',
+  'legacy_copy_runs',
 };
 
 /// BrainDatabase (brain.sqlite) tabloları.
@@ -382,6 +386,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'L2-018 OwnedBox: name of a store in OwnedBoxes.names (all in _boxes); '
         'reads a box that is already open, the store itself opens it by '
         'constant',
+  ),
+  'lib/app/di/legacy_copy_runtime.dart::name': (
+    count: 4,
+    reason:
+        'L2-045 copy: loop over the box names of the kind map (all in _boxes); '
+        'reads a box that is already open with each value type it may have '
+        '(dynamic, Map, String, DailySummary); opens none',
   ),
   'lib/core/export/full_export_service.dart::name': (
     count: 2,

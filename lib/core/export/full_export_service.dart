@@ -163,6 +163,9 @@ class FullExportService {
     'record_outbox':
         'local only: sync queue of the new record store; the records it '
         'names are exported from records',
+    'legacy_copy_runs':
+        'local only: progress of the copy of the old store (counts and '
+        'digests); the holds it counts are exported from legacy_holds',
   };
 
   /// Zaten açıksa açık olanı döner (ikinci kez AÇMAZ). `boxExists` beklerken
