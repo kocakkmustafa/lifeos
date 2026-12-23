@@ -36,7 +36,7 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh2` | 195 | new, unseen until the second |
 | `fresh3` | 300 | new, unseen until the third |
 | `fresh4` | 296 | new, unseen until the fourth |
-| `fresh5` | 393 | new, unseen until the fifth; seen once afterwards (totals and three causes) |
+| `fresh5` | 393 | new, unseen until the fifth; measured again afterwards (229 of 238, 230 of 239, now 249 of 258; its floor test measures it on every run) and three of its causes read once, so no longer unread |
 | `fresh6` | 385 | new, written and labelled apart; **unread, no repair used it** |
 
 Every sentence was labelled twice, without sight of the rules or of the other
@@ -95,14 +95,15 @@ Each part when it was still unseen, on the rules frozen at that moment:
 | `fresh5` | 229 of 238 | 96.2 % | 24.5 % | 12.1 % |
 
 After each of them its wrong records were used for the next repair, except for
-`fresh5`. Sentences that repeat an earlier text word for word (five in `fresh2`,
+`fresh5`: its wrong records were not used, only three of its causes were read
+once. Sentences that repeat an earlier text word for word (five in `fresh2`,
 four in `fresh4`, seven in `fresh5`) are left out of the fixture. Five rounds
 stayed between 93.8 and 97.6 %: repairs with new sentences do not lift the next
 unseen part to the goal.
 
 After the first measurement of `fresh5` a review narrowed one rule that had
 deleted clear purchases. `fresh5` was measured a second time, totals only: 230
-of 239. No repair was drawn from it.
+of 239. No repair was drawn from that second measurement.
 
 ### `fresh5` by language and kind (before → after)
 
@@ -153,7 +154,10 @@ no measurement of unseen sentences. It was not changed.
 
 ## Open causes
 
-`fresh6` stays unread, so its causes are not listed. Repaired since `fresh5`:
+The sentences of every part are Turkish and English. The rules of the other
+twelve languages are held by unit tests, not by this measurement.
+
+`fresh6` stays unread, so its causes are not listed. Repaired after `fresh5` was measured:
 a weekday said in the past form ("salı günü 300 lira harcadım", "spent 40 on
 Friday", 14 languages) is the last such day and stands on the card before it is
 saved; "hem … hem de" with a number on both sides is two records; an

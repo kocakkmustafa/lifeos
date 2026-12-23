@@ -72,8 +72,17 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     // ein Partizip macht die Vergangenheit.
     past:
         'hatten?|war|waren|ging|lief|trank|schlief|zahlte|kaufte|bezahlte|'
-        'bekam|bekommen|(?:be|ver|er)\\p{L}{2,}t|'
-        '(?!gehalt|gelegen|gestern)(?:\\p{L}{2,5})?ge\\p{L}{2,}(?:t|en)',
+        'bekam|'
+        // Nur ein Hilfsverb im selben Satzteil und ein Partizip aus der
+        // geschlossenen Liste: "bin ich eingeladen", "habe ich Kiné" sind
+        // keine Vergangenheit.
+        '(?:habe|hab|hat|haben|habt|hast)(?:\\s+[^\\s,.;]+){0,6}?\\s+'
+        '(?:bezahlt|gezahlt|gekauft|eingekauft|ausgegeben|gejoggt|getrunken|'
+        'gegessen|geschlafen|trainiert|bekommen|erhalten|verdient|gespendet|'
+        'uberwiesen|getankt|gebucht|bestellt|gespielt|gearbeitet|gemacht)|'
+        // Mit "sein" nur Bewegung: "ist das Hotel gebucht" ist ein Zustand.
+        '(?:bin|ist|sind|seid)(?:\\s+[^\\s,.;]+){0,6}?\\s+'
+        '(?:gelaufen|gegangen|geschwommen|gefahren|geradelt|gewandert|gejoggt)',
     cjk: false,
   ),
   'es': (
@@ -123,7 +132,17 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     ],
     before: '',
     after: '\\s+(?:dernier|pass[eé])',
-    past: "j'ai|je\\s+suis|on\\s+a|nous\\s+avons",
+    // "j'ai foot", "je suis au bureau": il faut un participe.
+    past:
+        "(?:j'ai|on\\s+a|nous\\s+avons)\\s+(?:d[eé]j[aà]\\s+|aussi\\s+|encore\\s+)?"
+        // "j'ai kiné / karaté / congé" sont des noms: liste fermée.
+        '(?:pay[eé]|achet[eé]|d[eé]pens[eé]|r[eé]gl[eé]|vers[eé]|re[cç]u|gagn[eé]|'
+        'mang[eé]|bu|couru|march[eé]|nag[eé]|dormi|pris|fait|command[eé]|'
+        'donn[eé]|vir[eé]|retir[eé]|jou[eé]|travaill[eé]|fini|eu|'
+        'encaiss[eé]|r[eé]serv[eé]|lou[eé]|p[eé]dal[eé])(?!\\p{L})|'
+        '(?:je\\s+suis|nous\\s+sommes|on\\s+est)\\s+'
+        '(?:all[eé]|venu|parti|rest[eé]|sorti|rentr[eé]|pass[eé]|arriv[eé])'
+        '(?:e|s|es)?',
     cjk: false,
   ),
   'it': (
@@ -140,8 +159,13 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     after: '\\s+(?:scors|passat)[oa]',
     // "ho appuntamento" bir şimdiki zamandır: ortaç gerekir.
     past:
-        '(?:ho|abbiamo)\\s+\\p{L}+(?:at[oaie]|ut[oaie]|it[oaie]|s[oaie]|tt[oaie])|'
-        'sono\\s+andat[oa]',
+        // "ho partita", "ho calcetto", "ho corso per principianti" ad olur:
+        // kapalı ortaç listesi.
+        '(?:ho|abbiamo)\\s+(?:gi[aà]\\s+)?(?:speso|pagato|comprato|preso|fatto|'
+        'bevuto|mangiato|camminato|nuotato|dormito|ricevuto|guadagnato|vinto|'
+        'versato|giocato|lavorato|pedalato|ordinato|prenotato|donato|incassato|'
+        'visto|corso\\s+tutt\\p{L}*)|'
+        'sono\\s+andat[oa]|mi\\s+sono\\s+allenat[oa]',
     cjk: false,
   ),
   // Endonezcede fiil zaman taşımaz; "minggu" hafta da demektir.
@@ -212,7 +236,8 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     before: '',
     after: '',
     // "したい", "買いたかった": istek geçmiş değildir.
-    past: '[っいしたんべ]た(?![いかくけ])|んだ|ました',
+    // "使ったら" koşuldur; "使ったけど" geçmiştir.
+    past: '[っいしたんべ]た(?![いくら]|かった)|んだ|ました',
     cjk: true,
   ),
   'zh': (
@@ -241,10 +266,14 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
 
 // Gelecek, istek, koşul, tekrar ya da sınır söyleyen sözler: gün sorulur.
 final _weekdayNotPast = _dayRe(
-  '\\p{L}+(?:acag|eceg)\\p{L}+|\\p{L}+(?:acak|ecek)t?\\p{L}*|\\p{L}+s[ae]yd\\p{L}*|'
+  // "bacak", "yiyecekler" fiil değildir; "-ecekti", "-meliydi", "-ebilirdi"
+  // olmamış işi söyler.
+  '\\p{L}+(?:acag|eceg)\\p{L}+|(?!icecek|yiyecek|giyecek)\\p{L}{2,}(?:acak|ecek)(?:t[iu]\\p{L}*)?|'
+      '\\p{L}+s[ae]yd\\p{L}*|\\p{L}+m[ae]liyd\\p{L}*|\\p{L}+[ae]bilird\\p{L}*|'
       'lazim|gerek\\p{L}*|her|'
       'beri|kadar|icin|bu|haftaya|gelecek|onumuzdeki|onceki|indirim\\p{L}*|'
-      "will|gonna|going\\s+to|need|needs|have\\s+to|should|if|every|each|"
+      "will|gonna|going\\s+to|need|needs|have\\s+to|got\\s+to(?!\\s+(?:the|my|a|an|work|school|home|bed)(?!\\p{L}))|gotta|"
+      "\\p{L}+'ve\\s+got|should|if|every|each|"
       "this|by|until|till|since|before|after|black|good|for\\s+\\p{L}+day|"
       "i'll|we'll|jeden|jede|bis|seit|ab|fur|werde|kommend\\p{L}*|n[aä]chst\\p{L}*|"
       'diesen|cada|todos|hasta|desde|pr[oó]xim[oa]|este|voy|viene|todas?|at[eé]|'
@@ -253,9 +282,14 @@ final _weekdayNotPast = _dayRe(
       'następn\\p{L}+|हर|अगले|इस|كل|القادم|المقبل|هذا|حتى|منذ|'
       // Bir önceki haftanın günü: hangi gün olduğu sorulur.
       'vorletzt\\p{L}*|antepasad[oa]|przedzeszł\\p{L}*|przedostatni\\p{L}*|'
-      'avant-derni\\p{L}*|terzultim[oa]',
+      'avant-derni\\p{L}*|terzultim[oa]|penultim[oa]|pen[uú]ltim[oa]|'
+      'vorvergangen\\p{L}*|قبل|पिछले\\s+से|'
+      // Konjunktiv: katlama "ä"yı silmez; "hatte" (geçmiş) burada değildir.
+      'hätte\\p{L}*|wäre\\p{L}*',
   '|たい|たかった|毎|今週|来週|先週|から|まで|每|下|上|这|這|本|매주|이번|다음|까지|부터|저번\\s*주|지난\\s*주',
 );
+
+final _weekBeforeLast = RegExp('지지난|先[々先]週|上上(?:周|週|星期|礼拜|禮拜)');
 
 final _weekdayPatterns = {
   for (final MapEntry(key: lang, value: t) in _weekdayTongues.entries)
@@ -307,6 +341,8 @@ bool _saysLast(String? before, String? after) =>
         (_dayVagueByLanguage[lang]?.hasMatch(rest) ?? false)) {
       return null;
     }
+    // "지지난", "先々週": "geçen"in içinde bir önceki hafta saklıdır.
+    if (_weekBeforeLast.hasMatch(text)) return null;
     final last = _saysLast(m[1], m[9]);
     if (!last && !p.past.hasMatch(rest)) return null;
     final weekday = [
