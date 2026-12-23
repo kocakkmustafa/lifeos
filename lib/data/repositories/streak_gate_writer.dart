@@ -67,7 +67,7 @@ abstract final class StreakGateWriter {
     if (HiveService.readTrackerRecordInScope(_box, scope, dateKey) == null) {
       return;
     }
-    return GateWrites.hive(
+    await GateWrites.hive(
       ex,
       box: _box,
       kind: kind,
