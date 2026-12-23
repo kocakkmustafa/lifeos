@@ -283,7 +283,7 @@ final _endsSentence = RegExp(r'[.!?…;。！？؟]\s*$');
 
 /// Words that deny the day after them ("not yesterday", "it wasn't
 /// yesterday", "no ayer", "pas hier") and after which a day is denied
-/// ("dün değil", "gestern nicht").
+/// ("dün değil"; German "gestern nicht" negates the verb).
 final _denierBefore = RegExp(
   r"^(?:not|wasnt|wasn't|isnt|isn't|no|non|nao|não|nie|bukan|tidak|pas|"
   r'kein|nicht|नहीं|ليس|لا)$',
@@ -291,7 +291,7 @@ final _denierBefore = RegExp(
   caseSensitive: false,
 );
 final _denierAfter = RegExp(
-  r'^(?:degil|değil|degildi|değildi|nicht)$',
+  r'^(?:degil|değil|degildi|değildi)$',
   unicode: true,
   caseSensitive: false,
 );
@@ -401,14 +401,14 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
       continue;
     }
     // "300 lira harcadım. Dün. Bu ay ne kadar oldu?": a day that is a
-    // sentence of its own between a record and a question, plan or negation
-    // is the day of the record BEFORE it, never of a record after the
+    // sentence of its own between a record and a question is the day of the
+    // record BEFORE it (before a plan it may be the plan's: left as it was), never of a record after the
     // question ("kahve içtim. dün, ne kadar?" still asks).
     if (i > 0 &&
         out[i - 1].route == MessageRoute.record &&
         out[i - 1].day == null &&
         i + 1 < out.length &&
-        out[i + 1].route != MessageRoute.record &&
+        out[i + 1].route == MessageRoute.question &&
         !sameSentence(i + 1) &&
         captureDayOf(p.text, now: DateTime(2000)).dateOnly &&
         !captureDayOf(out[i - 1].text, now: DateTime(2000)).mentioned) {

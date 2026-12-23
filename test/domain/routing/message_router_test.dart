@@ -528,6 +528,21 @@ void main() {
         startsWith('Ayer'),
       );
     });
+    test('a German nicht after the day negates the verb, not the day', () {
+      expect(
+        rec(
+          'Gestern nicht ins Kino gegangen, aber Popcorn gekauft 5 Euro',
+          'de',
+        ),
+        startsWith('Gestern'),
+      );
+    });
+    test('a day alone before a plan is not given to the record', () {
+      expect(
+        rec('Kahve aldım 30 lira. Pazartesi. Doktora gideceğim.'),
+        isNot(contains('Pazartesi')),
+      );
+    });
     test('a negation in another sentence does not', () {
       expect(
         rec('Dün kahve içmedim. Çay aldım 20 lira.'),
