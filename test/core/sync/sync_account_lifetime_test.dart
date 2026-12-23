@@ -343,9 +343,9 @@ void main() {
       await HiveService.writeTrackerEntry(local.id, {
         ...local.toMap(),
         'note': 'seeded-local-A-note',
-        // Birleşim sunucudaki değeri alır: gerçek bir içerik yazımı olur.
+        // Sunucudaki sürüm daha yeni: gerçek bir içerik yazımı olur.
         'valueNum': null,
-        'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+        'updatedAtEpochMs': local.updatedAtEpochMs - 1000,
       });
       var transitioned = false;
       final watcher = Hive.box<Map>('lifeos_category_entries').watch().listen((

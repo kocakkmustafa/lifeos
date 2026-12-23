@@ -53,6 +53,64 @@ void main() {
     expect(old.readAsStringSync(), '{"plain":true}');
   });
 
+  test('iOS: readable database files of older versions get the flag too, the '
+      'encrypted one does not, a link is refused', () async {
+    for (final name in [
+      'lifeos_drift.sqlite',
+      'lifeos_drift.sqlite-wal',
+      'lifeos_drift.sqlite.backup',
+      'lifeos_encrypted.sqlite',
+    ]) {
+      File('${documents.path}/$name').writeAsStringSync(name);
+    }
+    expect(
+      await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),
+      isTrue,
+    );
+    expect(
+      {for (final c in calls) (c.arguments as Map)['path']},
+      {
+        '${documents.path}/lifeos_drift.sqlite',
+        '${documents.path}/lifeos_drift.sqlite-wal',
+        '${documents.path}/lifeos_drift.sqlite.backup',
+      },
+    );
+    calls.clear();
+    final copy = File('${documents.path}/lifeos_drift.sqlite.backup')
+      ..deleteSync();
+    Link(copy.path).createSync('${documents.path}/lifeos_encrypted.sqlite');
+    expect(
+      await BackupExclusion.applyTo(documents, operatingSystem: 'ios'),
+      isFalse,
+    );
+    expect(calls, hasLength(2));
+  });
+
+  test('iOS: all app data is marked on every call; a refusal is reported and '
+      'never thrown; Android is not asked', () async {
+    for (var start = 0; start < 2; start++) {
+      expect(
+        await BackupExclusion.applyToAppData(operatingSystem: 'ios'),
+        isTrue,
+      );
+    }
+    expect(
+      [for (final c in calls) c.method],
+      ['excludeAppData', 'excludeAppData'],
+    );
+    handler = (_) => throw PlatformException(code: 'exclude_failed');
+    expect(
+      await BackupExclusion.applyToAppData(operatingSystem: 'ios'),
+      isFalse,
+    );
+    calls.clear();
+    expect(
+      await BackupExclusion.applyToAppData(operatingSystem: 'android'),
+      isTrue,
+    );
+    expect(calls, isEmpty);
+  });
+
   test('Android: nothing to do, channel never called', () async {
     backups();
     expect(

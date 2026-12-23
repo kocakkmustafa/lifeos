@@ -14188,7 +14188,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent vos entrées en texte brut.';
+    return 'Anciens fichiers de sauvegarde issus de versions précédentes : $count. Ils sont stockés sur ce téléphone sans chiffrement et contiennent des entrées en texte brut.';
   }
 
   @override
@@ -14300,6 +14300,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+  @override
+  String get xferLegacyShared =>
+      'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
+
+  @override
+  String get xferLegacyReview => 'Voir';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Les anciens fichiers de sauvegarde n’ont pas pu être supprimés. Veuillez réessayer.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La sauvegarde de votre téléphone (iCloud ou Google) ne contient pas vos données LifeOS. Avant de changer de téléphone, créez ici un fichier de transfert. Les lignes du journal de gratitude ne figurent pas encore dans ce fichier.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16504,4 +16518,30 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Mémoire de l’espace invité';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price par mois';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renouvellement automatique chaque mois jusqu’à la résiliation.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Si la boutique vous propose un essai gratuit, il devient à la fin un abonnement mensuel payant, sauf si vous résiliez à temps : au moins 24 heures avant la fin sur l’App Store, avant la fin sur Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Vous pouvez résilier à tout moment dans Abonnements, sur l’App Store ou Google Play. Désinstaller l’application ne résilie pas l’abonnement.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'En achetant, vous demandez que Premium commence immédiatement. Dans les cas prévus par la loi, il se peut que vous ne puissiez plus exercer ensuite votre droit de rétractation. Vos droits impératifs sont réservés.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Jusqu’à $count requêtes d’IA par jour.';
+  }
 }

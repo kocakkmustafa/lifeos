@@ -13962,7 +13962,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.';
+    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtları düz metin olarak içeriyor.';
   }
 
   @override
@@ -14073,6 +14073,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+  @override
+  String get xferLegacyShared =>
+      'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
+
+  @override
+  String get xferLegacyReview => 'Göz at';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Eski yedek dosyaları silinemedi. Lütfen yeniden deneyin.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Telefonunuzun kendi yedeği (iCloud ya da Google) LifeOS verilerinizi içermez. Telefon değiştirmeden önce buradan taşıma dosyası oluşturun. Şükran günlüğü satırları bu dosyada henüz yok.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16240,4 +16254,30 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Misafir alanındaki hafıza';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return 'Ayda $price';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Siz iptal edene kadar her ay otomatik yenilenir.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Mağaza size ücretsiz deneme sunuyorsa, zamanında iptal etmezseniz deneme sonunda ücretli aylık aboneliğe dönüşür. App Store\'da bitişten en az 24 saat önce, Google Play\'de bitişten önce iptal edin.';
+
+  @override
+  String get pw2TermsCancel =>
+      'App Store ya da Google Play\'deki Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz. Uygulamayı kaldırmak aboneliği iptal etmez.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Satın alarak Premium\'un hemen başlamasını istersiniz. Yasanın öngördüğü durumlarda bundan sonra cayma hakkınızı kullanamayabilirsiniz. Emredici haklarınız saklıdır.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Günde en fazla $count yapay zekâ isteği.';
+  }
 }

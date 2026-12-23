@@ -30,6 +30,9 @@ class AuthLinkInbox extends ChangeNotifier {
   /// Sunucuya giden, yanıtı beklenen istekler.
   final Map<String, Future<Object?>> _running = {};
 
+  /// Gönderilen jetonlar → isteği başlatan ya da ona katılan ekran hâlâ orada mı?
+  final Map<String, bool Function()> _wanted = {};
+
   bool get hasWaiting => _waiting != null;
 
   void offer(Uri uri) {
@@ -52,6 +55,7 @@ class AuthLinkInbox extends ChangeNotifier {
   /// Sunucu yanıt verdi; jeton bir daha gönderilmez.
   void finish(AuthLink link, {String? openedUserId}) {
     _open.remove(link.tokenHash);
+    _wanted.remove(link.tokenHash);
     _spent[link.tokenHash] = openedUserId;
   }
 
@@ -73,6 +77,13 @@ class AuthLinkInbox extends ChangeNotifier {
     sent.then((_) => ended(), onError: (Object _) => ended());
     return sent;
   }
+
+  /// [link] için verilen onay, [stands] doğru dediği sürece geçerlidir. Yeni
+  /// onay eskisinin yerine geçer.
+  void want(AuthLink link, bool Function() stands) =>
+      _wanted[link.tokenHash] = stands;
+
+  bool isWanted(AuthLink link) => _wanted[link.tokenHash]?.call() ?? false;
 
   bool isRunning(AuthLink link) => _running.containsKey(link.tokenHash);
 

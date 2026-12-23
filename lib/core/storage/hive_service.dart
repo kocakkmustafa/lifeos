@@ -19,9 +19,11 @@ import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/conflict_audit_log.dart';
+import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
+import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
@@ -826,7 +828,6 @@ class HiveService {
   }
 
   static Box<Map> get _onboardingBox => Hive.box<Map>(_onboardingBoxName);
-  static Box<Map> get healthV2CacheBox => Hive.box<Map>(_healthV2CacheBoxName);
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
 
@@ -1726,9 +1727,10 @@ class HiveService {
     await clearLogs();
   }
 
-  static Future<void> appendConflictAudit(Map<String, dynamic> audit) async {
+  /// False when the same two versions were already recorded.
+  static Future<bool> appendConflictAudit(Map<String, dynamic> audit) async {
     final box = _conflictAuditsBox;
-    if (box == null) return;
+    if (box == null) return true;
     try {
       final existing = box.get(_conflictAuditsKey);
       final logs = <Map<String, dynamic>>[];
@@ -1737,15 +1739,14 @@ class HiveService {
           if (item is Map) logs.add(Map<String, dynamic>.from(item));
         }
       }
-      logs.insert(0, Map<String, dynamic>.from(audit));
-      if (logs.length > _conflictAuditsMax) {
-        logs.removeRange(_conflictAuditsMax, logs.length);
-      }
-      await box.put(_conflictAuditsKey, logs);
+      final all = addConflictAudit(logs, audit, max: _conflictAuditsMax);
+      if (identical(all, logs)) return false;
+      await box.put(_conflictAuditsKey, all);
     } catch (error, stackTrace) {
       debugPrint('Failed to append conflict audit: $error');
       debugPrint(stackTrace.toString());
     }
+    return true;
   }
 
   static List<Map<String, dynamic>> readConflictAudits({int limit = 200}) {
@@ -2374,7 +2375,7 @@ class HiveService {
     _streakDayStatusesBoxName,
     _streakUserStatusBoxName,
     _aiMemoryFactsBoxName,
-    BloodworkEntryStore.boxName,
+    ...OwnedBoxes.names,
   };
 
   /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
@@ -2413,7 +2414,7 @@ class HiveService {
       box: () => Hive.box<dynamic>(_mainBoxName),
       notify: _notifyDataChanged,
     );
-    await BloodworkEntryStore.adopt(_initialized, _notifyDataChanged);
+    await OwnedBoxes.adopt(_initialized, _notifyDataChanged);
   }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
@@ -2442,17 +2443,16 @@ class HiveService {
         if (keys.isNotEmpty) await _compactSafely(box, progress);
       });
     }
-    // LIFE-245: profil ve seri kutuları hesaba bağlı; yalnız bu hesabın
-    // anahtarları (kapsamsız/başka hesap kalır).
+    // LIFE-245: profil ve seri kutularında yalnız bu hesabın anahtarları.
     await progress.attempt(
       () async => deleted += await UserProfileStore.deleteScope(scope),
     );
     // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
     for (final box in accountScopedPersonalBoxNames.skip(1)) {
       await progress.attempt(
-        () async => deleted += box == BloodworkEntryStore.boxName
-            ? await BloodworkEntryStore.deleteScope(scope)
-            : await PersonalBoxes.deleteScopeKeys(box, scope),
+        () async => deleted +=
+            await (OwnedBoxes.byName(box)?.deleteScope(scope) ??
+                PersonalBoxes.deleteScopeKeys(box, scope)),
       );
     }
     await progress.attempt(
@@ -2469,11 +2469,12 @@ class HiveService {
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
-      final rest = AppMetaProfileMigration.withoutAccount(meta, scope);
-      if (rest == null) return;
+      final own = AppMetaProfileMigration.withoutAccount(meta, scope);
+      final rest = LegacyBackupKeep.forgetIn(own ?? meta);
+      if (identical(rest, meta)) return;
       await writeAppMeta(rest);
       await _compactSafely(_metaBox, progress);
-      deleted++;
+      if (own != null) deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this
     // scope's pending chat notes (plus the unscoped legacy key) and unfinished

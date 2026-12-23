@@ -41,6 +41,8 @@ const policy: Policy = {
   input_nano_usd_per_token: 10,
   output_nano_usd_per_token: 20,
   total_budget_nano_usd: 10000,
+  daily_budget_nano_usd: 10000,
+  monthly_budget_nano_usd: 10000,
 };
 function fixture() {
   const state = {

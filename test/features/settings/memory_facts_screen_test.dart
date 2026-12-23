@@ -403,4 +403,20 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  // L2-180: the daily AI limit is one quiet line, only while AI is on.
+  testWidgets('the daily AI limit is one quiet line when AI is on', (
+    tester,
+  ) async {
+    await _pump(tester, _Service(), aiAvailable: true);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ai-daily-limit-note')), findsOneWidget);
+    expect(find.text('Up to 20 AI requests a day.'), findsOneWidget);
+  });
+
+  testWidgets('no daily AI limit line when AI is off', (tester) async {
+    await _pump(tester, _Service(), aiAvailable: false);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('ai-daily-limit-note')), findsNothing);
+  });
 }

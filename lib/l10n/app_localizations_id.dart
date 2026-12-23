@@ -14069,7 +14069,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri sebagai teks biasa.';
   }
 
   @override
@@ -14180,6 +14180,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'File cadangan lama dihapus.';
+
+  @override
+  String get xferLegacyShared =>
+      'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyReview => 'Tinjau';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'File cadangan lama tidak dapat dihapus. Silakan coba lagi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini. Baris jurnal syukur belum ada di file itu.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16363,4 +16378,30 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memori di area tamu';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price per bulan';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Diperpanjang otomatis setiap bulan sampai Anda membatalkannya.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hingga $count permintaan AI per hari.';
+  }
 }

@@ -45,10 +45,12 @@ columns public.sync_pairing_sessions authenticated=w (approved_wrapper_b64,appro
 columns public.sync_pairing_sessions service_role=r (approved_at,consumed_at,expires_at,id)
 columns public.sync_recovery_wrappers authenticated=a (generation,key_version,locator_b64,rotation_proof_b64,rotation_verifier_b64,user_id,wrapper_b64,wrapper_version)
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
+function ai_gateway_private.budget_room(text,timestamp with time zone) owner-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
 function ai_gateway_private.consent_active(uuid,text) caller-rights
 function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
+function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
 function ops_private.accept_rights() owner-rights
 function ops_private.accept_send_job() owner-rights
@@ -65,6 +67,7 @@ function ops_private.rights_now() owner-rights
 function ops_private.set_alarm(text,text,boolean,bigint,text) owner-rights
 function ops_private.watch_budget(numeric,numeric) owner-rights
 function public.ai_gateway_admission_stopped() caller-rights service_role
+function public.ai_gateway_budget_status() owner-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role
 function public.ai_gateway_consent_status(uuid,text) caller-rights service_role
 function public.ai_gateway_consent_withdraw(uuid) caller-rights service_role
@@ -74,8 +77,9 @@ function public.ai_gateway_policy() caller-rights service_role
 function public.ai_gateway_purge_expired_requests(interval,integer) caller-rights service_role
 function public.ai_gateway_quarantine(uuid,uuid,uuid,uuid) caller-rights service_role
 function public.ai_gateway_reconcile(uuid,uuid,uuid,jsonb) caller-rights service_role
-function public.ai_gateway_reserve(uuid,uuid,uuid,text,uuid,text) caller-rights service_role
-function public.ai_gateway_reserve_consented(uuid,uuid,uuid,text,uuid,text,text,text[]) caller-rights service_role
+function public.ai_gateway_release(uuid,uuid,uuid) caller-rights service_role
+function public.ai_gateway_reserve(uuid,uuid,uuid,text,uuid,text,boolean) caller-rights service_role
+function public.ai_gateway_reserve_consented(uuid,uuid,uuid,text,uuid,text,text,text[],boolean) caller-rights service_role
 function public.ai_gateway_review_status(uuid) caller-rights service_role
 function public.ai_gateway_settle(uuid,uuid,uuid,bigint,text) caller-rights service_role
 function public.ai_gateway_settle_usage(uuid,uuid,uuid,jsonb) caller-rights service_role
@@ -192,11 +196,13 @@ sequence ai_gateway_private.consent_decisions_id_seq
 sequence mcp_private.access_log_id_seq
 sequence ops_private.alarms_id_seq
 sequence ops_private.notices_id_seq
+table ai_gateway_private.budget_alerts
 table ai_gateway_private.consent_decisions
 table ai_gateway_private.consents service_role=raw
 table ai_gateway_private.manual_reviews service_role=ra
 table ai_gateway_private.policy service_role=r
 table ai_gateway_private.requests service_role=rawd
+table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
 table mcp_private.access_log service_role=r
@@ -234,6 +240,7 @@ trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_entries F
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.tracker_erasure_markers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.trackers FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()
 trigger policy_version_changed BEFORE UPDATE ON ai_gateway_private.policy FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.bump_policy_version()
+trigger spend_counted AFTER INSERT OR UPDATE OF reserved_nano_usd, cost_nano_usd, created_at, plan ON ai_gateway_private.requests FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.count_spend()
 trigger subscriptions_reject_stale_notification BEFORE UPDATE ON public.subscriptions FOR EACH ROW EXECUTE FUNCTION public.subscriptions_reject_stale_notification()
 trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_forbid_user_id_change()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()

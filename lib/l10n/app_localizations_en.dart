@@ -14008,7 +14008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Old backup files from earlier versions: $count. They are stored on this phone without encryption and hold your entries as plain text.';
+    return 'Old backup files from earlier versions: $count. They are stored on this phone without encryption and contain entries as plain text.';
   }
 
   @override
@@ -14119,6 +14119,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Old backup files deleted.';
+  @override
+  String get xferLegacyShared =>
+      'These files may also hold entries of other people who used the app on this phone.';
+
+  @override
+  String get xferLegacyReview => 'Review';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'The old backup files could not be deleted. Please try again.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16292,4 +16306,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memory in the guest area';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price per month';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renews automatically every month until you cancel.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Up to $count AI requests a day.';
+  }
 }

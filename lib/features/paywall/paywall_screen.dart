@@ -10,8 +10,6 @@ import 'package:lifeos/core/services/app_refresh.dart';
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
-import 'package:lifeos/shared/design/life_strings.dart';
-import 'package:lifeos/shared/design/life_strings_ben_c.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 
@@ -53,10 +51,6 @@ class PaywallScreen extends ConsumerStatefulWidget {
 }
 
 class _PaywallScreenState extends ConsumerState<PaywallScreen> {
-  /// L-077: aylık/yıllık seçimi. Yıllık ürün mağazadan YÜKLENMEDİKÇE seçici
-  /// çizilmez ve bu alan `monthly` kalır — konsolda SKU yokken paywall'da
-  /// hiçbir yıllık öge görünmez.
-  SubscriptionPeriod _selectedPeriod = SubscriptionPeriod.monthly;
   bool _isPurchasing = false;
   String? _errorMessage;
 
@@ -290,34 +284,23 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   ) {
     // premiumServiceProvider sabittir; yetki Hive'da yaşar ve değişince yalnız
     // appRefreshProvider bildirir — taze okuma için ikisi birlikte izlenir.
-    // Satılan ürün Pro'dur: yalnız Pro iken satın alma engellenir (Plus
-    // tutucusu önceki gibi Pro alabilir).
     ref.watch(appRefreshProvider);
-    final alreadyEntitled =
-        ref.watch(premiumServiceProvider).currentTier == PremiumTier.pro;
+    // L2-180: an active subscriber (Plus, Pro or Premium) never sees an offer,
+    // whatever the store answers or whether it answers at all: the decision
+    // reads the local entitlement only, never the product list.
+    if (_isSubscribed()) return _subscribedContent(l10n);
+
     final products = productsAsync.value;
     final loading = productsAsync.isLoading;
     final failed =
         productsAsync.hasError ||
         (products != null && products.isEmpty && !loading);
-    final premiumMonthly = products == null
+    // From 2.0 the app offers the monthly plan only. A yearly plan is never
+    // drawn or selected; holders of one keep it and can restore it.
+    final selected = products == null
         ? null
         : _find(products, SubscriptionTier.pro, SubscriptionPeriod.monthly);
-    final premiumYearly = products == null
-        ? null
-        : _find(products, SubscriptionTier.pro, SubscriptionPeriod.yearly);
-    final storeReady = premiumMonthly != null || premiumYearly != null;
-
-    // L-077: yıllık yalnız Pro'da var (K17). Seçili tier'da yıllık ürün
-    // yoksa periyot fiilen aylıktır — `_selectedPeriod` ne olursa olsun
-    // yanlış ürüne düşülmez.
-    final effectivePeriod = premiumYearly == null
-        ? SubscriptionPeriod.monthly
-        : _selectedPeriod;
-
-    final selected = effectivePeriod == SubscriptionPeriod.yearly
-        ? premiumYearly
-        : premiumMonthly;
+    final storeReady = selected != null;
 
     return [
       Text(l10n.pw2TableTitle, style: LifeType.sectionLabel(context)),
@@ -326,27 +309,9 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         l10n: l10n,
         // Owner rule 2026-10-23: no AI promise until the provider is live.
         aiAvailable: watchAiAvailable(ref),
-        premiumPrice:
-            (effectivePeriod == SubscriptionPeriod.yearly
-                ? premiumYearly?.price
-                : premiumMonthly?.price) ??
-            premiumMonthly?.price ??
-            premiumYearly?.price,
+        premiumPrice: selected?.price,
       ),
       const SizedBox(height: 20),
-
-      // L-077: aylık/yıllık seçici — YALNIZ yıllık ürün mağazadan gerçekten
-      // yüklendiyse çizilir. "%X tasarruf" rozeti iki fiyat da aynı para
-      // biriminde bilindiğinde hesaplanır; bilinemiyorsa çizilmez, UYDURULMAZ.
-      if (premiumYearly != null) ...[
-        _PeriodSelector(
-          l10n: l10n,
-          selected: effectivePeriod,
-          savingsPercent: _yearlySavingsPercent(premiumMonthly, premiumYearly),
-          onSelect: (p) => setState(() => _selectedPeriod = p),
-        ),
-        const SizedBox(height: 16),
-      ],
 
       // Durum varyantı
       if (failed && !storeReady)
@@ -367,6 +332,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             ),
           ),
         ),
+      const SizedBox(height: 16),
+
+      // L2-180: everything the buyer must read stays ABOVE the purchase
+      // button: price from the store, period, automatic renewal, end of a
+      // trial, the way to cancel, and the immediate start.
+      _PurchaseTerms(l10n: l10n, price: selected?.price),
       const SizedBox(height: 22),
 
       // ── CTA yığını — "Ücretsiz devam et" EŞİT görünür ──
@@ -376,9 +347,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         child: FilledButton(
           key: const ValueKey('premium-purchase-button'),
           // Zaten-abone koruması: etkin yetki varken satın alma başlatılmaz.
-          onPressed: (_isPurchasing || selected == null || alreadyEntitled)
-              ? null
-              : _onContinue,
+          onPressed: (_isPurchasing || selected == null) ? null : _onContinue,
           style: FilledButton.styleFrom(
             backgroundColor: LifePalette.of(context).accent,
             foregroundColor: LifePalette.of(context).bgPrimary,
@@ -394,24 +363,21 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               context,
             ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          child: Text(alreadyEntitled ? l10n.pw2AlreadyPremium : l10n.pw2GoPro),
+          child: Text(l10n.pw2GoPro),
         ),
       ),
-      const SizedBox(height: 6),
-      Center(
-        child: Text(
-          selected == null
-              ? l10n.pw2CtaWaitsPrice
-              // L-077/L-081: yıllık ürünün altında "/ay" yazmaz — periyoda
-              // göre doğru etiket.
-              : (selected.period == SubscriptionPeriod.yearly
-                    ? l10n.pw2PriceCaptionYearly(selected.price)
-                    : l10n.pw2PriceCaption(selected.price)),
-          style: LifeType.caption(
-            context,
-          ).copyWith(fontSize: 12, color: LifePalette.of(context).inkTertiary),
+      if (selected == null) ...[
+        const SizedBox(height: 6),
+        Center(
+          child: Text(
+            l10n.pw2CtaWaitsPrice,
+            style: LifeType.caption(context).copyWith(
+              fontSize: 12,
+              color: LifePalette.of(context).inkTertiary,
+            ),
+          ),
         ),
-      ),
+      ],
       const SizedBox(height: 12),
       SizedBox(
         width: double.infinity,
@@ -463,21 +429,41 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     );
   }
 
-  /// Yıllığın 12×aylığa göre yüzde tasarrufu. İki fiyat da bilinmiyorsa,
-  /// para birimleri farklıysa ya da sonuç mantıklı aralıkta değilse `null` —
-  /// rozet çizilmez, tahmin yazılmaz.
-  int? _yearlySavingsPercent(
-    SubscriptionProduct? monthly,
-    SubscriptionProduct? yearly,
-  ) {
-    if (monthly == null || yearly == null) return null;
-    if (monthly.currencyCode != yearly.currencyCode) return null;
-    if (monthly.rawPrice <= 0 || yearly.rawPrice <= 0) return null;
-    final percent = (100 - (yearly.rawPrice / (monthly.rawPrice * 12) * 100))
-        .round();
-    if (percent < 1 || percent > 99) return null;
-    return percent;
+  /// Plus, Pro or Premium that has not run out. Reads the local entitlement.
+  bool _isSubscribed() {
+    final tier = ref.read(premiumServiceProvider).currentTier;
+    return tier == PremiumTier.plus || tier == PremiumTier.pro;
   }
+
+  List<Widget> _subscribedContent(AppLocalizations l10n) => [
+    Container(
+      key: const ValueKey('paywall-subscribed'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: LifePalette.of(context).line),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        l10n.pw2AlreadyPremium,
+        style: LifeType.body(context).copyWith(fontWeight: FontWeight.w600),
+      ),
+    ),
+    const SizedBox(height: 12),
+    SizedBox(
+      width: double.infinity,
+      height: 48,
+      child: OutlinedButton(
+        onPressed: () => Navigator.of(context).maybePop(),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: LifePalette.of(context).inkPrimary,
+          side: BorderSide(color: LifePalette.of(context).line),
+          shape: const StadiumBorder(),
+        ),
+        child: Text(l10n.close),
+      ),
+    ),
+  ];
 
   void _retryProducts() {
     setState(() => _errorMessage = null);
@@ -488,23 +474,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() => _errorMessage = null);
 
     // Savunma denetimi: etkin yetki varsa purchase() asla çağrılmaz.
-    if (ref.read(premiumServiceProvider).currentTier == PremiumTier.pro) {
-      return;
-    }
+    if (_isSubscribed()) return;
 
     final productsAsync = ref.read(subscriptionProductsProvider);
     final products = productsAsync.value ?? const [];
-    // `_content` ile AYNI etkin-periyot kuralı: seçili tier'da yıllık ürün
-    // yoksa aylık alınır — ekranda gösterilenle satın alınan hep aynı ürün.
-    final yearly = _find(
+    final product = _find(
       products,
       SubscriptionTier.pro,
-      SubscriptionPeriod.yearly,
+      SubscriptionPeriod.monthly,
     );
-    final period = yearly == null
-        ? SubscriptionPeriod.monthly
-        : _selectedPeriod;
-    final product = _find(products, SubscriptionTier.pro, period);
 
     if (product == null) {
       setState(() {
@@ -614,6 +592,8 @@ class _ComparisonTable extends StatelessWidget {
       (l10n.pw2RowMonthly, _dash, _check),
       if (aiAvailable) (l10n.pw2RowVoiceZ, _dash, _check),
       (l10n.pw2RowAnalytics, _dash, _check),
+      // L2-180: the doctor report is the one export that asks for Premium.
+      (l10n.settingsRowDoctorReportTitle, _dash, _check),
       // K7: kullanıcının kendi verisi ücret duvarına girmez (your_data_screen
       // dışa aktarma satırları kapısız).
       (l10n.pw2RowExport, _check, _check),
@@ -764,131 +744,48 @@ class _ComparisonTable extends StatelessWidget {
   }
 }
 
-/// L-077: aylık/yıllık periyot seçici — yalnız yıllık ürün mağazadan
-/// yüklendiyse çizilir. Tasarruf rozeti `savingsPercent` null ise görünmez
-/// (uydurma yüzde yok).
-class _PeriodSelector extends StatelessWidget {
-  const _PeriodSelector({
-    required this.l10n,
-    required this.selected,
-    required this.savingsPercent,
-    required this.onSelect,
-  });
+/// L2-180: the facts a buyer must be able to read before the purchase
+/// button. The price is the store's own text; nothing is fixed in the app.
+/// No line is clipped (`maxLines` unset), so very large text only makes the
+/// block longer inside the scrolling page.
+class _PurchaseTerms extends StatelessWidget {
+  const _PurchaseTerms({required this.l10n, required this.price});
 
   final AppLocalizations l10n;
-  final SubscriptionPeriod selected;
-  final int? savingsPercent;
-  final ValueChanged<SubscriptionPeriod> onSelect;
+  final String? price;
 
   @override
   Widget build(BuildContext context) {
-    Widget option(SubscriptionPeriod period, String label, {String? badge}) {
-      final active = selected == period;
-      final p = LifePalette.of(context);
-      final ls = LifeStrings.of(context);
-      return Expanded(
-        child: Semantics(
-          button: true,
-          selected: active,
-          // Renk tek başına anlam taşımaz: durum metni de okunur.
-          value: active ? ls.cPlanSelected : ls.cPlanNotSelected,
-          excludeSemantics: false,
-          child: GestureDetector(
-            onTap: () => onSelect(period),
-            behavior: HitTestBehavior.opaque,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 48),
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              decoration: BoxDecoration(
-                color: active ? p.bgElevated : Colors.transparent,
-                borderRadius: BorderRadius.circular(LifeTokens.radiusSm),
-                border: Border.all(
-                  color: active ? p.accent : Colors.transparent,
-                  width: active ? 1.5 : 1,
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Seçim halkası 22px
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: active ? p.accent : p.inkSecondary,
-                        width: 2,
-                      ),
+    final p = LifePalette.of(context);
+    final lines = <(String, String)>[
+      if (price != null) ('price-period', l10n.pw2TermsPricePeriod(price!)),
+      ('renewal', l10n.pw2TermsRenewal),
+      ('trial-end', l10n.pw2TermsTrialEnd),
+      ('cancel', l10n.pw2TermsCancel),
+      ('immediate-start', l10n.pw2TermsImmediateStart),
+    ];
+    return Column(
+      key: const ValueKey('paywall-purchase-terms'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (key, text) in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              text,
+              key: ValueKey('paywall-term-$key'),
+              style: key == 'price-period'
+                  ? LifeType.body(
+                      context,
+                    ).copyWith(fontWeight: FontWeight.w600, color: p.inkPrimary)
+                  : LifeType.caption(context).copyWith(
+                      fontSize: 13,
+                      height: 1.4,
+                      color: p.inkSecondary,
                     ),
-                    alignment: Alignment.center,
-                    child: active
-                        ? Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: p.accent,
-                            ),
-                          )
-                        : null,
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          label,
-                          style: LifeType.body(context).copyWith(
-                            fontSize: 14,
-                            fontWeight: active
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            color: active ? p.inkPrimary : p.inkSecondary,
-                          ),
-                        ),
-                        if (badge != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            badge,
-                            style: LifeType.caption(context).copyWith(
-                              fontSize: 12,
-                              color: p.success,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        border: Border.all(color: LifePalette.of(context).line),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          option(SubscriptionPeriod.monthly, l10n.pw2PeriodMonthly),
-          const SizedBox(width: 4),
-          option(
-            SubscriptionPeriod.yearly,
-            l10n.pw2PeriodYearly,
-            badge: savingsPercent == null
-                ? null
-                : l10n.pw2YearlySavings(savingsPercent!),
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

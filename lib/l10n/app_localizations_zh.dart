@@ -13477,7 +13477,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。';
   }
 
   @override
@@ -13587,6 +13587,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+  @override
+  String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyReview => '查看';
+
+  @override
+  String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15667,6 +15679,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => '访客区域的记忆';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '每月 $price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '在你取消之前，每月自动续订。';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      '如果商店向你提供免费试用，试用结束后将转为付费的按月订阅，除非你及时取消：App Store 须至少在结束前 24 小时取消，Google Play 须在结束前取消。';
+
+  @override
+  String get pw2TermsCancel =>
+      '你可以随时在 App Store 或 Google Play 的“订阅”中取消。移除应用不会取消订阅。';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '购买即表示你要求 Premium 立即开始。在法律规定的情形下，此后你可能无法再行使撤销权。你的强制性权利予以保留。';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return '每天最多 $count 次 AI 请求。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -29142,7 +29179,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String xferLegacyBody(int count) {
-    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。';
   }
 
   @override
@@ -29252,6 +29289,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+  @override
+  String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyReview => '查看';
+
+  @override
+  String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
+
+
+  @override
+  String get xferDeviceBackupNotice =>
+      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -31332,4 +31382,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get guestMemoryCardTitle => '访客区域的记忆';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '每月 $price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '在你取消之前，每月自动续订。';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      '如果商店向你提供免费试用，试用结束后将转为付费的按月订阅，除非你及时取消：App Store 须至少在结束前 24 小时取消，Google Play 须在结束前取消。';
+
+  @override
+  String get pw2TermsCancel =>
+      '你可以随时在 App Store 或 Google Play 的“订阅”中取消。移除应用不会取消订阅。';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '购买即表示你要求 Premium 立即开始。在法律规定的情形下，此后你可能无法再行使撤销权。你的强制性权利予以保留。';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return '每天最多 $count 次 AI 请求。';
+  }
 }

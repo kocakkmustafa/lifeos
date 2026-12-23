@@ -6589,6 +6589,10 @@
   "xferLegacyConfirmTitle": "이전 백업 파일을 삭제할까요?",
   "xferLegacyConfirmBody": "이 휴대전화에서 삭제되며 되돌릴 수 없어요.",
   "xferLegacyDeleted": "이전 백업 파일을 삭제했어요.",
+  "xferLegacyShared": "이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.",
+  "xferLegacyReview": "살펴보기",
+  "xferLegacyDeleteFailed": "이전 백업 파일을 삭제하지 못했어요. 다시 시도해 주세요.",
+  "xferDeviceBackupNotice": "휴대전화 자체 백업(iCloud 또는 Google)에는 LifeOS 데이터가 포함되지 않습니다. 휴대전화를 바꾸기 전에 여기에서 전송 파일을 만드세요. 감사 일기 내용은 아직 이 파일에 포함되지 않습니다.",
   "xferBackupNotice": "이제 새 일반 텍스트 백업은 만들어지지 않아요. 데이터를 백업하거나 옮기려면 설정의 “{feature}”를 사용하세요.",
   "backupFileUnusable": "이 백업 파일을 사용할 수 없습니다. 파일을 확인하신 후 다시 시도해 주세요.",
   "fullExportRowTitle": "내 모든 데이터 내려받기(읽을 수 있는 형식)",
@@ -6834,5 +6838,11 @@
   "guestMemoryMoved": "게스트 영역의 기억을 내 계정으로 옮겼습니다.",
   "guestMemoryUnfinished": "아직 다 옮기지 못했습니다. LifeOS가 알아서 마무리합니다.",
   "guestMemoryNotMoved": "아무것도 옮기지 않았습니다. 설정에서 다시 시도할 수 있습니다.",
-  "guestMemoryCardTitle": "게스트 영역의 기억"
+  "guestMemoryCardTitle": "게스트 영역의 기억",
+  "pw2TermsPricePeriod": "월 {price}",
+  "pw2TermsRenewal": "취소할 때까지 매월 자동으로 갱신됩니다.",
+  "pw2TermsTrialEnd": "스토어에서 무료 체험을 제공하는 경우, 제때 취소하지 않으면 종료 시 유료 월간 구독으로 전환됩니다. App Store에서는 종료 최소 24시간 전에, Google Play에서는 종료 전에 취소하세요.",
+  "pw2TermsCancel": "App Store 또는 Google Play의 구독 메뉴에서 언제든지 취소할 수 있습니다. 앱을 제거해도 구독은 취소되지 않습니다.",
+  "pw2TermsImmediateStart": "구매하면 Premium을 즉시 시작하도록 요청하는 것입니다. 법률에서 정한 경우 이후에는 청약 철회권을 행사하지 못할 수 있습니다. 강행 법규상 권리는 영향을 받지 않습니다.",
+  "aiDailyLimitNote": "AI 요청은 하루 최대 {count}회입니다."
 }

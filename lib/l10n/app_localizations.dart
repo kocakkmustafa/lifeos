@@ -24840,7 +24840,7 @@ abstract class AppLocalizations {
   /// No description provided for @xferLegacyBody.
   ///
   /// In en, this message translates to:
-  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.'**
+  /// **'Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.'**
   String xferLegacyBody(int count);
 
   /// No description provided for @todayPriorityTitle.
@@ -24998,6 +24998,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Old backup files deleted.'**
   String get xferLegacyDeleted;
+
+  /// No description provided for @xferLegacyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'These files may also hold entries of other people who used the app on this phone.'**
+  String get xferLegacyShared;
+
+  /// No description provided for @xferLegacyReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get xferLegacyReview;
+
+  /// No description provided for @xferLegacyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The old backup files could not be deleted. Please try again.'**
+  String get xferLegacyDeleteFailed;
+
+  /// No description provided for @xferDeviceBackupNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.'**
+  String get xferDeviceBackupNotice;
 
   /// No description provided for @xferBackupNotice.
   ///
@@ -28628,6 +28652,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Memory in the guest area'**
   String get guestMemoryCardTitle;
+
+  /// No description provided for @pw2TermsPricePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month'**
+  String pw2TermsPricePeriod(String price);
+
+  /// No description provided for @pw2TermsRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically every month until you cancel.'**
+  String get pw2TermsRenewal;
+
+  /// No description provided for @pw2TermsTrialEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.'**
+  String get pw2TermsTrialEnd;
+
+  /// No description provided for @pw2TermsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.'**
+  String get pw2TermsCancel;
+
+  /// No description provided for @pw2TermsImmediateStart.
+  ///
+  /// In en, this message translates to:
+  /// **'By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.'**
+  String get pw2TermsImmediateStart;
+
+  /// No description provided for @aiDailyLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} AI requests a day.'**
+  String aiDailyLimitNote(int count);
 }
 
 class _AppLocalizationsDelegate

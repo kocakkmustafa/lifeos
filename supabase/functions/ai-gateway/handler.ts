@@ -82,6 +82,10 @@ export type Policy = {
   input_nano_usd_per_token: number | null;
   output_nano_usd_per_token: number | null;
   total_budget_nano_usd: number | null;
+  // Money for a UTC day and a UTC month. The database checks them with each
+  // reservation; transport.ts refuses a policy that carries none.
+  daily_budget_nano_usd?: number | null;
+  monthly_budget_nano_usd?: number | null;
 };
 export type TerminalReceipt = {
   providerRequestId: string;
@@ -143,7 +147,13 @@ export type Dependencies = {
     // same transaction that writes the reservation (outcome
     // `consent_required`): a withdrawal after the check above still counts.
     consent: { version: string; classes: Sensitivity[] },
+    // Nobody is waiting for the answer: refused from 90 % of a budget on.
+    background?: boolean,
   ): Promise<Reservation>;
+  // The request ended before the paid call could start: the hold goes back and
+  // the request is not counted. The database refuses (false) once the token
+  // count is confirmed, because from then on the call may have been made.
+  release?(caller: Caller, id: string, lease: string): Promise<boolean>;
   reviewRequired?(caller: Caller): Promise<boolean>;
   estimateReservation?(
     caller: Caller,
@@ -639,6 +649,7 @@ export function createAiGateway(deps: Dependencies) {
     let id: string;
     let digest: string;
     let sensitivity: Sensitivity;
+    let background: boolean;
     try {
       body = JSON.parse(await limitedBody(req));
       if (
@@ -652,10 +663,15 @@ export function createAiGateway(deps: Dependencies) {
             "consentVersion",
             "policyVersion",
             "sensitivity",
+            "background",
           ].includes(k)
         )
       ) throw new Error("shape");
       id = String(body.id);
+      if ("background" in body && typeof body.background !== "boolean") {
+        throw new Error("shape");
+      }
+      background = body.background === true;
       task = body.task as Task;
       // Privacy class the client declares for the text. It can only add to
       // the classes the server derives itself (task floor and text reading);
@@ -686,6 +702,13 @@ export function createAiGateway(deps: Dependencies) {
       if (!text.trim() || inputBytes > p.max_input_bytes!) {
         throw new Error("input");
       }
+      // The provider would refuse these before the paid call: no request at all.
+      if (
+        !/[^\p{Cc}\p{Cf}\p{Cs}\s]/u.test(text) ||
+        ![text, ...(history ?? []).map((t) => t.text)].every((t) =>
+          t.isWellFormed()
+        )
+      ) throw new Error("input");
       // A history-less request keeps the original digest; with history the
       // digest binds the whole conversation sent under this request id.
       const hash = await crypto.subtle.digest(
@@ -734,7 +757,7 @@ export function createAiGateway(deps: Dependencies) {
       reservation = await deps.reserve(caller, id, digest, p.version, task, {
         version: CONSENT_VERSION,
         classes: needed,
-      });
+      }, background);
     } catch {
       return json(503, "quota_unavailable");
     }
@@ -760,6 +783,7 @@ export function createAiGateway(deps: Dependencies) {
           "concurrent_limit",
           "budget_limit",
           "budget_overrun",
+          "background_paused",
         ]
           .includes(denied)
       ) return json(429, denied);
@@ -768,6 +792,8 @@ export function createAiGateway(deps: Dependencies) {
           denied,
         )
       ) return json(409, denied);
+      // This id ended before the paid call; a new request needs a new id.
+      if (denied === "released") return json(503, "provider_unavailable");
       if (denied === "consent_required") return json(403, "consent_required");
       if (denied === "entitlement_required") {
         return json(403, "entitlement_required");
@@ -781,6 +807,7 @@ export function createAiGateway(deps: Dependencies) {
     let estimateStarted = false;
     let estimateConfirmed = false;
     let acceptingReceipt = true;
+    let answered = false;
     const reconcile = async () => {
       if (!terminal || !deps.reconcile) return false;
       try {
@@ -854,6 +881,7 @@ export function createAiGateway(deps: Dependencies) {
             },
           }),
       );
+      answered = true;
       if (
         (p.provider === "anthropic" && p.model === "claude-haiku-5-5" &&
           !estimateConfirmed) ||
@@ -901,6 +929,16 @@ export function createAiGateway(deps: Dependencies) {
       if (error instanceof ModelOutputError) {
         const rejected = await settleRejected(error.kind, error.usage);
         if (rejected) return rejected;
+      } else if (
+        // haiku.ts makes the paid call only after a confirmed count.
+        p.provider === "anthropic" && !estimateConfirmed && !answered &&
+        !terminal && deps.release
+      ) {
+        try {
+          if (await deps.release(caller, id, lease)) {
+            return json(503, "provider_unavailable");
+          }
+        } catch { /* not released: the rule below applies */ }
       }
       // An HTTP error/abort is not proof of zero bill. Keep/charge the entire
       // estimated reservation (SQL reads the row, never stale local amount); never free it for a client retry or on a timer.

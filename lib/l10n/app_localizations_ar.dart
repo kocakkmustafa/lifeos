@@ -14018,7 +14018,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلاتك كنص عادي.';
+    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلات كنص عادي.';
   }
 
   @override
@@ -14142,6 +14142,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+  @override
+  String get xferLegacyShared =>
+      'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
+
+  @override
+  String get xferLegacyReview => 'عرض';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'تعذّر حذف ملفات النسخ الاحتياطي القديمة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا. لا يتضمن هذا الملف سطور يوميات الامتنان بعد.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16333,4 +16347,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'الذاكرة في منطقة الضيف';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price شهريًا';
+  }
+
+  @override
+  String get pw2TermsRenewal => 'يتجدّد تلقائيًا كل شهر إلى أن تلغيه.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'إذا عرض عليك المتجر تجربة مجانية، فإنها تتحول عند انتهائها إلى اشتراك شهري مدفوع ما لم تلغِ في الوقت المناسب: قبل النهاية بـ 24 ساعة على الأقل في App Store، وقبل النهاية في Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'يمكنك الإلغاء في أي وقت من قسم الاشتراكات في App Store أو Google Play. إزالة التطبيق لا تلغي الاشتراك.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'بالشراء تطلب أن يبدأ Premium فورًا. في الحالات التي ينص عليها القانون، قد لا تتمكن بعد ذلك من ممارسة حق العدول. حقوقك الإلزامية محفوظة.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'حتى $count طلبًا للذكاء الاصطناعي يوميًا.';
+  }
 }

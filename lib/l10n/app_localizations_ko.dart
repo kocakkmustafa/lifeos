@@ -13775,6 +13775,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+  @override
+  String get xferLegacyShared =>
+      '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';
+
+  @override
+  String get xferLegacyReview => '살펴보기';
+
+  @override
+  String get xferLegacyDeleteFailed => '이전 백업 파일을 삭제하지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      '휴대전화 자체 백업(iCloud 또는 Google)에는 LifeOS 데이터가 포함되지 않습니다. 휴대전화를 바꾸기 전에 여기에서 전송 파일을 만드세요. 감사 일기 내용은 아직 이 파일에 포함되지 않습니다.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15894,4 +15907,29 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => '게스트 영역의 기억';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '월 $price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '취소할 때까지 매월 자동으로 갱신됩니다.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      '스토어에서 무료 체험을 제공하는 경우, 제때 취소하지 않으면 종료 시 유료 월간 구독으로 전환됩니다. App Store에서는 종료 최소 24시간 전에, Google Play에서는 종료 전에 취소하세요.';
+
+  @override
+  String get pw2TermsCancel =>
+      'App Store 또는 Google Play의 구독 메뉴에서 언제든지 취소할 수 있습니다. 앱을 제거해도 구독은 취소되지 않습니다.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '구매하면 Premium을 즉시 시작하도록 요청하는 것입니다. 법률에서 정한 경우 이후에는 청약 철회권을 행사하지 못할 수 있습니다. 강행 법규상 권리는 영향을 받지 않습니다.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'AI 요청은 하루 최대 $count회입니다.';
+  }
 }

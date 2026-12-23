@@ -14122,7 +14122,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.';
+    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.';
   }
 
   @override
@@ -14233,6 +14233,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Arquivos de backup antigos excluídos.';
+
+  @override
+  String get xferLegacyShared =>
+      'Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.';
+
+  @override
+  String get xferLegacyReview => 'Ver';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -16423,6 +16438,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memória na área de convidado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price por mês';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renovação automática todo mês até você cancelar.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele a tempo: pelo menos 24 horas antes do fim na App Store ou antes do fim no Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Você pode cancelar a qualquer momento em Assinaturas, na App Store ou no Google Play. Remover o app não cancela a assinatura.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Ao comprar, você pede que o Premium comece imediatamente. Nos casos previstos em lei, talvez você não possa mais exercer o direito de arrependimento depois disso. Ficam ressalvados seus direitos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Até $count solicitações de IA por dia.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -30543,7 +30584,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.';
+    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.';
   }
 
   @override
@@ -30654,6 +30695,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get xferLegacyDeleted => 'Arquivos de backup antigos excluídos.';
+
+  @override
+  String get xferLegacyShared =>
+      'Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.';
+
+  @override
+  String get xferLegacyReview => 'Ver';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -32844,4 +32900,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get guestMemoryCardTitle => 'Memória na área de convidado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price por mês';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renovação automática todo mês até você cancelar.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele a tempo: pelo menos 24 horas antes do fim na App Store ou antes do fim no Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Você pode cancelar a qualquer momento em Assinaturas, na App Store ou no Google Play. Remover o app não cancela a assinatura.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Ao comprar, você pede que o Premium comece imediatamente. Nos casos previstos em lei, talvez você não possa mais exercer o direito de arrependimento depois disso. Ficam ressalvados seus direitos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Até $count solicitações de IA por dia.';
+  }
 }

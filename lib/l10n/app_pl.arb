@@ -6589,6 +6589,10 @@
   "xferLegacyConfirmTitle": "Usunąć stare pliki kopii zapasowych?",
   "xferLegacyConfirmBody": "Zostaną usunięte z tego telefonu i nie będzie można ich przywrócić.",
   "xferLegacyDeleted": "Stare pliki kopii zapasowych zostały usunięte.",
+  "xferLegacyShared": "Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.",
+  "xferLegacyReview": "Zobacz",
+  "xferLegacyDeleteFailed": "Nie udało się usunąć starych plików kopii zapasowych. Spróbuj ponownie.",
+  "xferDeviceBackupNotice": "Kopia zapasowa telefonu (iCloud lub Google) nie obejmuje danych LifeOS. Przed zmianą telefonu należy utworzyć tutaj plik przenoszenia. Wpisów z dziennika wdzięczności jeszcze w nim nie ma.",
   "xferBackupNotice": "Nowe kopie zapasowe w postaci zwykłego tekstu nie są już tworzone. Aby wykonać kopię zapasową lub przenieść dane, proszę użyć „{feature}” w Ustawieniach.",
   "backupFileUnusable": "Nie udało się użyć tego pliku kopii zapasowej. Proszę sprawdzić plik i spróbować ponownie.",
   "fullExportRowTitle": "Pobierz wszystkie moje dane (czytelne)",
@@ -6834,5 +6838,11 @@
   "guestMemoryMoved": "Pamięć z obszaru gościa jest teraz na Twoim koncie.",
   "guestMemoryUnfinished": "Przenoszenie jeszcze się nie zakończyło. LifeOS dokończy je samodzielnie.",
   "guestMemoryNotMoved": "Nic nie zostało przeniesione. Możesz spróbować ponownie w Ustawieniach.",
-  "guestMemoryCardTitle": "Pamięć w obszarze gościa"
+  "guestMemoryCardTitle": "Pamięć w obszarze gościa",
+  "pw2TermsPricePeriod": "{price} miesięcznie",
+  "pw2TermsRenewal": "Odnawia się automatycznie co miesiąc, dopóki nie anulujesz.",
+  "pw2TermsTrialEnd": "Jeśli sklep oferuje Ci bezpłatny okres próbny, po zakończeniu zmienia się on w płatną subskrypcję miesięczną, chyba że anulujesz ją na czas: w App Store co najmniej 24 godziny przed końcem, w Google Play przed końcem.",
+  "pw2TermsCancel": "Możesz anulować w dowolnej chwili w sekcji Subskrypcje w App Store lub Google Play. Usunięcie aplikacji nie anuluje subskrypcji.",
+  "pw2TermsImmediateStart": "Kupując, żądasz natychmiastowego rozpoczęcia Premium. W przypadkach przewidzianych prawem skorzystanie z prawa odstąpienia od umowy może nie być potem możliwe. Twoje bezwzględnie obowiązujące prawa pozostają nienaruszone.",
+  "aiDailyLimitNote": "Do {count} zapytań do AI dziennie."
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/health/domain/entities/health_goal_profile.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
 import 'package:lifeos/features/health/providers/health_management_providers.dart';
@@ -125,10 +126,10 @@ class HealthScreen extends ConsumerWidget {
   String? _value(WidgetRef ref, LifeStrings s, String route) {
     switch (route) {
       case '/health/workout':
-        final n = ref.watch(trainingEntriesProvider).value?.length ?? 0;
+        final n = ref.watch(trainingEntriesProvider).valueIfRead?.length ?? 0;
         return n > 0 ? s.sessionsValue(n) : null;
       case '/health/nutrition':
-        final kcal = ref.watch(dailyNutritionAggregateProvider).value;
+        final kcal = ref.watch(dailyNutritionAggregateProvider).valueIfRead;
         return kcal != null && kcal.mealCount > 0
             ? '${kcal.totalCalories} kcal'
             : null;
@@ -158,7 +159,7 @@ class _Hero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final uhi = ref.watch(uhiV2Provider).value;
+    final uhi = ref.watch(uhiV2Provider).valueIfRead;
     final active =
         uhi != null && uhi.explanation.dataQuality.activeDimensions > 0;
 

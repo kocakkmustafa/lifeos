@@ -4,10 +4,14 @@
         <exclude domain="database" />
         <exclude domain="sharedpref" />
         <exclude domain="file" />
+        <exclude domain="root" />
+        <exclude domain="external" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="database" />
         <exclude domain="sharedpref" />
         <exclude domain="file" />
+        <exclude domain="root" />
+        <exclude domain="external" />
     </device-transfer>
 </data-extraction-rules>
