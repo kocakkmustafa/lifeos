@@ -137,7 +137,7 @@ final _cjkJoint = RegExp(r'、|，|,|けど|けれど|でも|그리고|근데|�
 /// "마시고 싶어" is one wish, "12000원 말고 9500원" one change, and a trailing
 /// "ㅠ" no part of its own.
 final _koJoint = RegExp(
-  r'(?<=(?:[었았했였웠셨갔왔샀봤잤졌썼냈켰쳤찍][어다]요?|습니다|\p{L}(?<!말)고))'
+  r'(?<=(?:[었았했였웠셨갔왔샀봤잤졌썼냈켰쳤찍탔됐줬났][어다]요?|습니다|\p{L}(?<!말)고))'
   r'\s+(?!싶)(?=.*[가-힯0-9])',
   unicode: true,
 );
@@ -251,6 +251,10 @@ final _too = RegExp(
   unicode: true,
 );
 
+/// Nothing, or a sentence end, after a part.
+final _closesSentence = RegExp(r'^\s*(?:$|[.!?…;。！？؟\n])');
+final _endsSentence = RegExp(r'[.!?…;。！？؟]\s*$');
+
 bool _leansOnNeighbour(RoutedPart p) {
   if (_digit.hasMatch(p.text)) return false;
   if (captureDayOf(p.text, now: DateTime(2000)).dateOnly) return true;
@@ -309,11 +313,23 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
   }
   // A part that is only a day ("dün,", "ayer,") or a short "X too" ("kahve
   // de", "tea too") belongs with its neighbour: the next one, the last part
-  // with the one before.
+  // with the one before. A day that closes the sentence of a record ("300
+  // lira harcadım, dün. Bu ay ne kadar?") is that record's day: it stays
+  // with the record, it never moves the record to today.
   final out = [...parts];
+  var from = 0;
   for (var i = 0; i < out.length; i++) {
     final p = out[i];
+    final at = t.indexOf(p.text, from);
+    if (at >= 0) from = at + p.text.length;
     if (p.route != MessageRoute.record || !_leansOnNeighbour(p)) continue;
+    if (i > 0 &&
+        out[i - 1].route == MessageRoute.record &&
+        at >= 0 &&
+        (_endsSentence.hasMatch(p.text) ||
+            _closesSentence.hasMatch(t.substring(at + p.text.length)))) {
+      continue;
+    }
     final n = i + 1 < out.length ? out[i + 1] : (i > 0 ? out[i - 1] : null);
     if (n == null || n.route == MessageRoute.record) continue;
     out[i] = RoutedPart(p.text, n.route, p.language);

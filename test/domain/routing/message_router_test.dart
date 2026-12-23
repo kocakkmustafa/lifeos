@@ -267,7 +267,7 @@ void main() {
     });
     test('Korean: a wish, an "instead of" and a trailing sign stay whole', () {
       expectRoutes('커피 마시고 싶어', [p], app: 'ko');
-      expectRoutes('커피 5000원 말고 4500원으로 수정해줘', [c], app: 'ko');
+      expectRoutes('커피 5000원 말고 4500원으로 해줘', [c], app: 'ko');
       expectRoutes('오늘 산책 못 했어 ㅠㅠ', [n], app: 'ko');
     });
     test('Hindi: one amount set to another is a change', () {
@@ -285,6 +285,83 @@ void main() {
       expectRoutes('my brother paid 300 for the tickets', [p], app: 'en');
       expectRoutes('my wife and I spent 200 on dinner', [r], app: 'en');
       expectRoutes('I bought my sister a gift for 50', [r], app: 'en');
+    });
+  });
+
+  group('a day that closes a record sentence stays with the record', () {
+    test('before a question', () {
+      final m = routeMessage(
+        '300 lira harcadım, dün. Bu ay ne kadar oldu?',
+        appLanguage: 'tr',
+      );
+      expect(m.routes, [r, q]);
+      expect(m.recordText, contains('dün'));
+    });
+    test('before a plan', () {
+      final m = routeMessage(
+        'kahveye 50 lira harcadım, dün; yarın 100 lira harcayacağım',
+        appLanguage: 'tr',
+      );
+      expect(m.routes, [r, p]);
+      expect(m.recordText, contains('dün'));
+    });
+    test('a day that opens the next sentence still goes with it', () {
+      final m = routeMessage(
+        'kahve içtim. dün, ne kadar harcadım?',
+        appLanguage: 'tr',
+      );
+      expect(m.recordText, isNot(contains('dün')));
+    });
+  });
+
+  group('review of the repair round: words that only look like a rule', () {
+    test('someone paying the user is the user\'s income', () {
+      expectRoutes('my boss paid me 3000 today', [r], app: 'en');
+      expectRoutes('they paid me back 50', [r], app: 'en');
+      expectRoutes('my friend José bought a laptop for 900', [p], app: 'en');
+    });
+    test('a price someone asks is no purchase', () {
+      expectRoutes('mechanic wanted \$700 for the brakes', [p], app: 'en');
+      expectRoutes('ev için 900 bin TL isteniyor', [p]);
+    });
+    test('Hindi "X nahi Y" with a unit word or a rupee sign is a change', () {
+      expectRoutes('लंच 280 रुपये नहीं 250 रुपये था', [c], app: 'hi');
+      expectRoutes('₹280 नहीं ₹250 था', [c], app: 'hi');
+    });
+    test('Hinglish negation on an English phone', () {
+      expectRoutes('coffee nahi piya', [n], app: 'en');
+    });
+    test('Korean massage, Chinese membership and Arabic year are records', () {
+      expectRoutes('안마 받았어 60000원', [r], app: 'ko');
+      expectRoutes('交了会员费200元', [r], app: 'zh');
+      expectRoutes('聚会花了300', [r], app: 'zh');
+      expectRoutes('دفعت اشتراك سنة ٣٠٠', [r], app: 'ar');
+      expectRoutes('اشتراك سنوي ١٢٠', [r], app: 'ar');
+    });
+    test('the Arabic and Chinese future still plans', () {
+      expectRoutes('سأشتري حذاء غدا', [p], app: 'ar');
+      expectRoutes('我会买新手机', [p], app: 'zh');
+    });
+    test('a Turkish leg and drink are no plan', () {
+      expectRoutes('bacağım ağrıyor', [r]);
+      expectRoutes('içeceğe 30 TL verdim', [r]);
+      expectRoutes('yarın market alışverişi yapacağım', [p]);
+    });
+    test('a past "changed" is a record unless it says to what', () {
+      expectRoutes('changed my tyres, 400', [r], app: 'en');
+      expectRoutes('changed the lunch to 250', [c], app: 'en');
+      expectRoutes('cambié el aceite 50€', [r], app: 'es');
+      expectRoutes('cambié el almuerzo a 30', [c], app: 'es');
+      expectRoutes('is my lunch total correct?', [q], app: 'en');
+    });
+    test('a zero product is no negation', () {
+      expectRoutes('drank a coke zero', [r], app: 'en');
+      expectRoutes('tomei uma coca zero', [r], app: 'pt');
+      expectRoutes('sıfır şeker kola içtim', [r]);
+      expectRoutes('zero coffee today', [n], app: 'en');
+    });
+    test('Korean past forms 줬어, 탔어 end a part', () {
+      expectRoutes('엄마한테 용돈 50000원 줬어 다음 달에도 줄 거야', [r, p], app: 'ko');
     });
   });
 }

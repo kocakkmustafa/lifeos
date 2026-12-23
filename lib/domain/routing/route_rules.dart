@@ -72,7 +72,8 @@ const kRouteRules = <String, RouteRules>{
         // "hedefi 15 yap", "kahveyi 2 yap": a named record set to a number.
         '\\p{L}+(?:u|i|yi|yu|ni|nu)\\s+$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*',
     plan:
-        r'\p{L}+(?:acag|eceg)\p{L}*|'
+        // "bacağım", "içeceğe" are a leg and a drink.
+        r'(?!(?:icece|yiyece|giyece|yakaca|baca|gelece)g)\p{L}+(?:acag|eceg)\p{L}*|'
         r'(?!(?:icecek|yiyecek|giyecek|yakacak|bacak|gelecek|ecek)(?:ler|lar)?(?!\p{L}))'
         r'\p{L}+(?:acak|ecek)(?:sin|ler|lar|tim|tik|im|iz)?|'
         // "-malı/-meli" asks a duty only with a person ending or at the end
@@ -85,12 +86,14 @@ const kRouteRules = <String, RouteRules>{
         r'\p{L}+(?:maz|mez)(?:sa|se)[mkn]?(?!\p{L})|'
         r'istiyorum|isterim|isterdim|planliyorum|dusunuyorum|lazim|'
         r'gerek\p{L}*|hedef\p{L}*|butce\p{L}*|niyet\p{L}*|hatirlat\p{L}*|'
-        r'yarin|haftaya|gelecek (?:hafta|ay|yil)|onumuzdeki|eger|belki',
+        r'yarin|haftaya|gelecek (?:hafta|ay|yil)|onumuzdeki|eger|belki|'
+        // A price someone asks is no purchase: "900 bin TL isteniyor".
+        r'isteniyor|istiyorlar|istediler',
     negation:
         r'\p{L}+(?:ma|me)(?:d[iu]m|d[iu]k|d[iu]|m[iu]s\p{L}*)|'
         r'\p{L}+m[iu]yor\p{L}*|\p{L}+(?:amad|emed)\p{L}*|'
         // "ip atladım" is jumping rope, not a skipped thing.
-        r'degil\p{L}*|hic|yok|olmadi|(?<!ip )atladim|unuttum|sifir',
+        r'degil\p{L}*|hic|yok|olmadi|(?<!ip )atladim|unuttum|sifir(?! seker| kalori)(?<!kola sifir)',
   ),
   'en': RouteRules(
     questionStart:
@@ -100,8 +103,10 @@ const kRouteRules = <String, RouteRules>{
     questionAny: r'how (?:much|many|long|often)|did i|do i|have i',
     change:
         // "oil change", "tire change" are services; an "editor" is a person.
-        r'(?<!oil |tire |tyre |battery |filter )change\p{L}*|'
-        r'correct(?!ly)\p{L}*|fix|update\p{L}*|edit(?!or)\p{L}*|'
+        r'(?<!oil |tire |tyre |battery |filter )'
+        r'(?:change(?!d)\p{L}*|changed(?=.*\s(?:to|from|instead)\s))|'
+        // "is my total correct?" asks; "correct it" changes.
+        r'correct(?!ly|\s*[?.!]?$)\p{L}*|fix|update\p{L}*|edit(?!or)\p{L}*|'
         r'delete\p{L}*|remove\p{L}*|undo|erase|instead of|was wrong|'
         r'wrong (?:entry|amount|number|day)|make (?:it|that)|'
         r'set (?:it|that) to|should (?:be|have been)|'
@@ -115,18 +120,24 @@ const kRouteRules = <String, RouteRules>{
         // "Target \$45" is a shop; a target is a plan with "my" or a verb.
         r'if|budget\p{L}*|goal\p{L}*|(?:my|the|a) target|target (?:is|of|for)|'
         r'remind\p{L}*|intend\p{L}*|'
-        r'aim\p{L}* to',
+        r'aim\p{L}* to|'
+        // A price someone asks or quotes is no purchase: "mechanic wanted
+        // \$700", "they quoted me 300".
+        r'(?:wanted|quoted(?: me)?|asked(?: me)? for|asking(?: me)? for)\s*[\$€£]?\d',
     // Someone else's spending or income is not the user's record: "my sister
-    // bought a laptop". "My wife and I spent 200" stays the user's.
+    // bought a laptop". "My wife and I spent 200" stays the user's: one
+    // word at most between the person and the verb.
     planRaw:
         r'^\W*(?:my |his |her |our |their )?(?:sister|brother|mom|mum|mother|'
         r'dad|father|wife|husband|friend|son|daughter|boss|colleague|roommate|'
-        r'neighbou?r|partner|cousin|uncle|aunt|he|she|they)\b(?! and (?:i|me)\b)'
-        r"(?:'s)?\s+(?:\w+\s+)?(?:bought|paid|spent|got paid|earned|ordered)\b",
+        r'neighbou?r|partner|cousin|uncle|aunt|he|she|they)(?!\p{L})'
+        r"(?:'s)?\s+(?:\p{L}+\s+)?(?:bought|paid|spent|earned|ordered)(?!\p{L})"
+        // "my boss paid me 3000", "they paid me back": the user's income.
+        r'(?!\s+(?:me|us)(?!\p{L}))',
     negation:
         r"didn't|didnt|did not|don't|dont|do not|doesn't|doesnt|haven't|"
         r"havent|have not|hasn't|hasnt|wasn't|wasnt|was not|weren't|not|no|"
-        r'never|nothing|none|skipped|forgot to|zero',
+        r'never|nothing|none|skipped|forgot to|nahi|nahin|nhi|zero(?! (?:sugar|azucar|acucar|zucchero|sucre|cukru|zucker|calori\p{L}*|kalori\p{L}*|alcohol\p{L}*|alkohol\p{L}*))(?<!(?:coke|cola|coca|pepsi|sprite|fanta) zero)',
   ),
   'de': RouteRules(
     questionStart:
@@ -148,7 +159,9 @@ const kRouteRules = <String, RouteRules>{
     questionStart: r'cuando|donde|como|cual\p{L}*|quien\p{L}*|por que|que',
     questionAny: r'cuant[oa]s?',
     change:
-        r'cambi\p{L}*|corrig\p{L}*|correg\p{L}*|borr\p{L}*|elimin\p{L}*|'
+        // "cambié el aceite 50€" is a record; "cambié el almuerzo a 30" not.
+        r'cambie(?=.*\s(?:a|por)\s)|cambi(?!e(?!\p{L}))\p{L}*|corrig\p{L}*|'
+        r'correg\p{L}*|borr\p{L}*|elimin\p{L}*|'
         r'quit[ae]\p{L}*|actualiz\p{L}*|edit\p{L}*|deshac\p{L}*|'
         r'en realidad|en vez de|en lugar de|me equivoque|equivocad\p{L}*|'
         'no (?:eran|era|fueron|fue) $_n|pon(?:lo|la|le)? (?:a|en) $_n',
@@ -177,7 +190,8 @@ const kRouteRules = <String, RouteRules>{
         r'faudrait|compte|prevois|projette|demain|apres-demain|'
         r'prochain\p{L}*|si|budget|objectif|rappel\p{L}*|'
         r'\p{L}{3,}(?:erai|eras|erons|irai|iras|irons|rai)',
-    negation: r"ne|n'\p{L}*|pas|jamais|rien|aucun\p{L}*|zero|saute|oublie",
+    negation:
+        r"ne|n'\p{L}*|pas|jamais|rien|aucun\p{L}*|zero(?! (?:sugar|azucar|acucar|zucchero|sucre|cukru|zucker|calori\p{L}*|kalori\p{L}*|alcohol\p{L}*|alkohol\p{L}*))(?<!(?:coke|cola|coca|pepsi|sprite|fanta) zero)|saute|oublie",
   ),
   'it': RouteRules(
     questionStart: r'quando|dove|come|qual\p{L}*|chi|perche|cosa|che cosa',
@@ -191,7 +205,8 @@ const kRouteRules = <String, RouteRules>{
         r'voglio|vorrei|devo|dovrei|bisogna|penso di|ho intenzione|intendo|'
         r'domani|dopodomani|prossim\p{L}*|se|budget|obiettivo|ricorda\p{L}*',
     planRaw: r'\p{L}{2,}(?:erò|irò|arò|erà|irà|arà|eremo|iremo|aremo)',
-    negation: r'non|mai|niente|nulla|nessun\p{L}*|zero|saltato|dimenticato',
+    negation:
+        r'non|mai|niente|nulla|nessun\p{L}*|zero(?! (?:sugar|azucar|acucar|zucchero|sucre|cukru|zucker|calori\p{L}*|kalori\p{L}*|alcohol\p{L}*|alkohol\p{L}*))(?<!(?:coke|cola|coca|pepsi|sprite|fanta) zero)|saltato|dimenticato',
   ),
   'pt': RouteRules(
     questionStart: r'quando|onde|como|qual|quais|quem|por que|porque|o que|que',
@@ -206,7 +221,8 @@ const kRouteRules = <String, RouteRules>{
         r'devo|deveria|pretendo|planejo|amanha|proxim\p{L}*|se|orcamento|'
         r'meta|objetivo|lembr[ae]\p{L}*|'
         r'\p{L}{2,}(?:arei|erei|irei|aremos|eremos|iremos)',
-    negation: r'nao|nunca|nada|nenhum\p{L}*|zero|pulei|esqueci',
+    negation:
+        r'nao|nunca|nada|nenhum\p{L}*|zero(?! (?:sugar|azucar|acucar|zucchero|sucre|cukru|zucker|calori\p{L}*|kalori\p{L}*|alcohol\p{L}*|alkohol\p{L}*))(?<!(?:coke|cola|coca|pepsi|sprite|fanta) zero)|pulei|esqueci',
   ),
   'pl': RouteRules(
     questionStart:
@@ -220,7 +236,8 @@ const kRouteRules = <String, RouteRules>{
         r'bede|bedziemy|chce|chcialbym|chcialabym|musze|powinienem|powinnam|'
         r'planuje|zamierzam|jutro|pojutrze|nastepn\p{L}*|jesli|jezeli|gdyby|'
         r'budzet\p{L}*|cel|przypomnij\p{L}*',
-    negation: r'nie|nigdy|nic|zadn\p{L}*|zaden|zero|pominalem|zapomnialem',
+    negation:
+        r'nie|nigdy|nic|zadn\p{L}*|zaden|zero(?! (?:sugar|azucar|acucar|zucchero|sucre|cukru|zucker|calori\p{L}*|kalori\p{L}*|alcohol\p{L}*|alkohol\p{L}*))(?<!(?:coke|cola|coca|pepsi|sprite|fanta) zero)|pominalem|zapomnialem',
   ),
   'id': RouteRules(
     questionStart: r'apa',
@@ -246,7 +263,10 @@ const kRouteRules = <String, RouteRules>{
     plan:
         r'سوف|اريد|اود|ارغب|يجب|لازم|ينبغي|غدا|بكره|بكرة|القادم|القادمه|'
         r'القادمة|اذا|لو|ميزاني[هةت]\p{L}*|هدف\p{L}*|ذكرني|لن|خط[هةت]\p{L}{0,2}|انوي|ناوي|بدي',
-    planRaw: r'(?<![\p{L}\p{M}])[وف]?س[أن]\p{L}+',
+    // Future "سأ/سن" + verb; "سنة", "سنوي", "سنوات" are a year.
+    planRaw:
+        r'(?<![\p{L}\p{M}])(?![وف]?سن(?:ه|ة|وي\p{L}*|وات|ين|تين)(?![\p{L}\p{M}]))'
+        r'[وف]?س[أن]\p{L}+',
     negation: r'لم|لا|ما(?= \p{L})|ليس|لست|ابدا|مافي',
   ),
   'hi': RouteRules(
@@ -259,8 +279,8 @@ const kRouteRules = <String, RouteRules>{
         r'delete|hata\p{L}*|badal\p{L}*|galat|sahi kar\p{L}*|theek kar\p{L}*|'
         r'ki jagah|'
         // "लंच २८० नहीं २५० कर दो": one amount set to another.
-        r'[\d०-९][\d०-९.,]*\s*(?:\p{L}+\s+)?(?:नहीं|nahi|nahin),?\s*[\d०-९]|'
-        r'[\d०-९][\d०-९.,]*\s*(?:\p{L}+\s+)?(?:कर|kar) (?:दो|दें|दीजिए|do|dijiye)',
+        r'[\d०-९][\d०-९.,]*\s*(?:[\p{L}\p{M}]+\s+)?(?:नहीं|nahi|nahin),?\s*₹?\s*[\d०-९]|'
+        r'[\d०-९][\d०-९.,]*\s*(?:[\p{L}\p{M}]+\s+)?(?:कर|kar) (?:दो|दें|दीजिए|do|dijiye)',
     plan:
         r'चाहता|चाहती|चाहते|चाहिए|अगर|यदि|बजट|लक्ष्य|याद दिला\p{L}*|योजना|'
         r'प्लान|परसों|chahta|chahti|chahte|chahiye|agar|budget|plan',
@@ -297,7 +317,7 @@ const kRouteRulesCjk = <String, RouteRules>{
         r'거예요|거에요|거야|겠|할 거|려고|싶어|싶다|싶네|내일|모레|다음 ?주|'
         r'다음 ?달|만약|만일|예산|목표|계획|알려 ?줘|예정',
     negation:
-        r'(?<![\p{L}])(?:안|못)(?![\p{L}])|안(?=[마먹했갔잤샀])|않|없었|없어|'
+        r'(?<![\p{L}])(?:안|못)(?![\p{L}])|안(?=[먹했갔잤샀]|마[셨시신])|않|없었|없어|'
         r'없다|없음|건너뛰|잊어',
   ),
   'zh': RouteRules(
@@ -308,7 +328,9 @@ const kRouteRulesCjk = <String, RouteRules>{
         r'修改|改成|改为|改為|改一下|更正|改正|删除|刪除|删掉|刪掉|撤销|撤銷|其实|'
         r'其實|错了|錯了|弄错|弄錯|记错|記錯|不是\d[\d.,]*.*是',
     plan:
-        r'要|将|將|(?<![开開])会(?![议議])|(?<![开開])會(?![议議])|打算|计划|'
+        // 会员, 聚会, 约会 are nouns: "交了会员费200元" is paid.
+        r'要|将|將|(?<![开開聚约約宴舞])会(?![议議员員])|'
+        r'(?<![开開聚约約宴舞])會(?![议議员員])|打算|计划|'
         r'計劃|想|准备|準備|明天|后天|後天|下周|下週|下星期|下个月|下個月|如果|'
         r'要是|预算|預算|目标|目標|提醒',
     negation: r'没|沒|未|别|別|无|無|不(?![错錯少过過到同久])',

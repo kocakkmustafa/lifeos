@@ -78,13 +78,15 @@ class NehirAyrim {
   }
 }
 
+/// [raw] bir kayıt parçasının İÇİNDE mi? Ayrıştırıcı parçaları ayrı gördüğü
+/// için aday bir parçadan uzun olamaz; plan ya da olumsuz parçanın tutarı
+/// ("kahve aldım ama yarın 200 lira harcayacağım") kayıt sayılmaz.
 bool _kayitParcasinda(String raw, RoutedMessage yol) {
   final r = raw.trim().toLowerCase();
   if (r.isEmpty) return false;
-  return yol.of(MessageRoute.record).any((p) {
-    final t = p.text.toLowerCase();
-    return t.contains(r) || r.contains(t);
-  });
+  return yol
+      .of(MessageRoute.record)
+      .any((p) => p.text.toLowerCase().contains(r));
 }
 
 /// [adayla]: kayıt metninden (ve onun dilinden) aday çıkarır; Nehir'de
@@ -100,12 +102,18 @@ NehirAyrim nehirAyir(
   final adaylar = kayitMetni == null
       ? const <CaptureCandidate>[]
       : !yol.onlyRecords
-      // Karışık mesaj: ayrıştırıcı tüm metni görür (plandan sonraki tutar
-      // sorulur, "said no thanks" fiyatı kayıt yapmaz, vade günü faturaya
-      // gider: L2-058'in ikinci korumaları), yalnız kayıt parçalarına düşen
-      // adaylar kalır.
+      // Karışık mesaj: ayrıştırıcı bütün parçaları görür (plandan sonraki
+      // tutar sorulur, "said no thanks" fiyatı kayıt yapmaz, vade günü
+      // faturaya gider, başka parçadaki gün kaydı sorar: L2-058'in ikinci
+      // korumaları), ama yönlendiricinin sınırlarında ayrılmış olarak: soru
+      // kayıtla aynı parçada kalıp kaydı düşürmez ("Dün 300 lira harcadım.
+      // Bu ay ne kadar oldu?"). Yalnız kayıt parçalarının içindeki adaylar
+      // kalır.
       ? [
-          for (final c in adayla(text, yol.recordLanguage))
+          for (final c in adayla(
+            yol.parts.map((p) => p.text).join('; '),
+            yol.recordLanguage,
+          ))
             if (_kayitParcasinda(c.raw, yol)) c,
         ]
       : adayla(kayitMetni, yol.recordLanguage);
