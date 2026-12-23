@@ -75,6 +75,11 @@ case "$step" in
     python3 -I supabase/local/replay.py || replay=$?
     [ "$replay" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
     [ "$replay" -eq 0 ] || rc=1
+    # L2-113: aynı anda gelen AI istekleri (kendi geçici kümesi): hesap sınırı ve bütçe aşılmıyor, aynı istek bir kez.
+    races=0
+    python3 -I supabase/local/ai_gateway_races.py || races=$?
+    [ "$races" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
+    [ "$races" -eq 0 ] || rc=1
     exit $rc
     ;;
 

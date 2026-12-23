@@ -13435,11 +13435,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
+      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yaklaşık on dakika sonra yeni bir AI isteği gönderebilirsiniz. Manuel kayıt ekleyebilirsiniz.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
+      'Bu metnin önceki işlem sonucu bilinmediği için şimdilik yeniden gönderilemez. Metniniz korundu. Yaklaşık on dakika sonra yeniden deneyin veya manuel kayıt ekleyin.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14073,6 +14073,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
   @override
   String get xferLegacyShared =>
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';

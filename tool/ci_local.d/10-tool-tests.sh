@@ -10,6 +10,7 @@ unset CI_LOCAL_ROOT CI_LOCAL_OUT CI_LOCAL_BASE CI_LOCAL_COVERAGE_DIR AGIR_IS_KIL
 
 rc=0
 python3 -I tool/tests/test_ci_parity.py || rc=1
+python3 -I tool/tests/test_build_settings.py || rc=1
 python3 -I tool/tests/test_architecture_rules.py || rc=1
 python3 -I tool/tests/test_android_16kb_elf_check.py || rc=1
 bash tool/tests/test_ci_local.sh || rc=1

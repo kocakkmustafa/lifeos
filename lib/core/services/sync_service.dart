@@ -150,7 +150,7 @@ class SyncService {
   static Future<void> startBackground() async {
     if (_started || !SupabaseService.isConfigured || kE2E) return;
     _started = true;
-    await SupabaseService.initialize();
+    await SupabaseService.initializeClient();
     _authSub ??= SupabaseService.client.auth.onAuthStateChange.listen((data) {
       if (data.session != null && isEnabled) {
         _timer ??= Timer.periodic(_interval, (_) => syncNow());

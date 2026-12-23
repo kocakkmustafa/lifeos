@@ -16,7 +16,7 @@ mk() {
      "$ROOT/tool/ci_local_rust_pubget.sh" "$ROOT/tool/ci_local_diffcov.py" "$R/tool/"
   cp "$ROOT/rust/gates.sh" "$R/rust/"
   for s in architecture_check.sh honesty_check.sh edge_functions_check.sh android_components.sh; do printf '#!/bin/sh\nexit 0\n' > "$R/tool/$s"; done
-  for s in tool/license_check.py tool/component_check.py tool/policy_check.py tool/tests/test_policy_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs supabase/local/migration_proof.py supabase/local/replay.py; do
+  for s in tool/license_check.py tool/component_check.py tool/policy_check.py tool/build_settings.py tool/tests/test_policy_check.py tool/generate_catalog_locales.py tool/tests/test_generate_catalog_locales.py tool/legal_site_parity.test.mjs tool/startup_measurement_contract.test.mjs supabase/local/migration_proof.py supabase/local/replay.py supabase/local/ai_gateway_races.py; do
     printf 'import sys\nsys.exit(0)\n' > "$R/$s"
   done
   : > "$R/test/architecture_test.dart"; : > "$R/supabase/tests/a.sql"; : > "$R/rust/crate/Cargo.toml"; : > "$R/lib/a.dart"
@@ -82,8 +82,8 @@ R="$(mk g)"; git -C "$R" rm -q -r rust >/dev/null 2>&1; git -C "$R" -c user.emai
 run "$R" og; rc=$?; L="$(last og)"
 { [ "$rc" -eq 0 ] && echo "$L" | grep -q '^CI-LOCAL PASS · .* · unrun=0 · skip=1(rust) · '; } && ok "rust/ yok: skip=1(rust), PASS" || bad "G skip: rc=$rc son='$L'"
 
-# I) sql adımının iki yardımcı betiği sonucu belirler: biri düşerse FAIL (çıkış 1); replay 77 verirse EKSİK (çıkış 2).
-for spec in "migration_proof 1" "replay 1" "replay 77"; do
+# I) sql adımının üç yardımcı betiği sonucu belirler: biri düşerse FAIL (çıkış 1); replay ya da yarış denemesi 77 verirse EKSİK (çıkış 2).
+for spec in "migration_proof 1" "replay 1" "replay 77" "ai_gateway_races 1" "ai_gateway_races 77"; do
   set -- $spec
   R="$(mk "i-$1-$2")"; printf 'import sys\nsys.exit(%s)\n' "$2" > "$R/supabase/local/$1.py"
   git -C "$R" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -am dusen 2>/dev/null

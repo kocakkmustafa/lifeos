@@ -284,7 +284,36 @@ BEGIN
                           -- revoked from clients
                           -- (store_subscription_write_contract.sql and
                           -- measured just below).
-                          'store_subscription_write');
+                          'store_subscription_write',
+                          -- L2-113: both AI budgets, what they have used and the
+                          -- level noted; amounts only, no account, no argument, one
+                          -- fixed SELECT. The two tables it reads are closed to
+                          -- every role, the service role too
+                          -- (ai_gateway_budget_contract.sql), so with the caller's
+                          -- rights it would need a grant on both; measured just below.
+                          'ai_gateway_budget_status');
+
+  -- The ai_gateway_budget_status claim is measured: exactly one, and nobody but
+  -- its owner and the service role may execute it.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname = 'ai_gateway_budget_status') <> 1 THEN
+    RAISE EXCEPTION 'expected exactly 1 ai_gateway_budget_status function in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1
+      FROM pg_proc p
+      JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public'
+       AND p.proname = 'ai_gateway_budget_status'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE')
+            OR NOT has_function_privilege('service_role', p.oid, 'EXECUTE')
+            OR EXISTS (SELECT 1
+                         FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
+                        WHERE a.grantee NOT IN (p.proowner, 'service_role'::regrole)))
+  ) THEN
+    RAISE EXCEPTION 'ai_gateway_budget_status (SECURITY DEFINER, service-role only) is EXECUTE-able by another role, or not by the service role';
+  END IF;
 
   -- The store_subscription_write claim is measured, like the bind below.
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
