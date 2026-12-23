@@ -13,10 +13,16 @@
 -- precision become numeric; double precision goes through its text form, which
 -- reads back as exactly the same double). Where one form is stricter the
 -- stricter rule wins; rows that would break it stop the migration BEFORE any
--- change, with the counts, and nothing is repaired by guessing.
+-- change, with the counts, and nothing is repaired by guessing. One exception:
+-- titles need not be unique per account (step 5).
 --
--- Changing a type rewrites the table under an exclusive lock (older form only).
--- Way back: supabase/rollbacks/20261222100000_join_tracker_table_forms.sql.
+-- Changing a type rewrites the table under an exclusive lock (older form only):
+-- trackers for scale_min and scale_max, tracker_entries for value_num.
+-- Way back: supabase/rollbacks/20261223190000_join_tracker_table_forms.sql.
+
+-- Waiting for the lock ends after 10 seconds instead of holding up every
+-- reader behind it; then run the file again.
+SELECT pg_catalog.set_config('lock_timeout', '10s', true);
 
 -- ── 1. Refuse first ────────────────────────────────────────────────────────
 DO $$
@@ -27,9 +33,6 @@ DECLARE
 BEGIN
   SELECT count(*) INTO n FROM public.trackers WHERE title IS NULL;
   IF n > 0 THEN problems := problems || format('trackers without title: %s', n); END IF;
-  SELECT count(*) INTO n FROM (
-    SELECT 1 FROM public.trackers WHERE title IS NOT NULL GROUP BY user_id, title HAVING count(*) > 1) d;
-  IF n > 0 THEN problems := problems || format('repeated tracker titles of one user: %s', n); END IF;
   SELECT count(*) INTO n FROM public.trackers
    WHERE value_type NOT IN ('number', 'boolean', 'text', 'scale');
   IF n > 0 THEN problems := problems || format('trackers with an unknown value_type: %s', n); END IF;
@@ -74,7 +77,13 @@ ALTER TABLE public.user_entries
 -- ── 3. Types: the wider one ────────────────────────────────────────────────
 -- The view reads value_num, so it goes first and comes back in step 6. No
 -- CASCADE: an unknown dependent object stops the migration.
-DROP VIEW IF EXISTS public.v_tracker_daily_agg;
+-- Its rights come back exactly as they were (step 6), whatever they are.
+CREATE TEMP TABLE view_rights_before_join AS
+  SELECT a.grantee, a.privilege_type, a.is_grantable
+    FROM pg_class c, aclexplode(c.relacl) a
+   WHERE c.oid = 'public.v_tracker_daily_agg'::regclass
+     AND a.grantee <> c.relowner;
+DROP VIEW public.v_tracker_daily_agg;
 
 DO $$
 DECLARE
@@ -133,7 +142,6 @@ DECLARE
   c record;
 BEGIN
   FOR c IN SELECT * FROM (VALUES
-    ('trackers', 'trackers_user_title_unique', 'UNIQUE (user_id, title)'),
     ('trackers', 'trackers_value_type_check',
      $c$CHECK (value_type IN ('number', 'boolean', 'text', 'scale'))$c$),
     ('user_categories', 'user_categories_type_check', $c$CHECK (type IN ('number', 'boolean'))$c$),
@@ -149,6 +157,11 @@ BEGIN
     END IF;
   END LOOP;
 END $$;
+
+-- A tracker is known by its id. The app lets one account name two trackers
+-- alike, and a rule against it would refuse the second at sync: it goes where a
+-- form had it.
+ALTER TABLE public.trackers DROP CONSTRAINT IF EXISTS trackers_user_title_unique;
 
 CREATE INDEX IF NOT EXISTS tracker_entries_tracker_date_idx
   ON public.tracker_entries (tracker_id, entry_date DESC);
@@ -175,6 +188,18 @@ CREATE VIEW public.v_tracker_daily_agg WITH (security_invoker = true) AS
          avg(value_num) AS value_avg
     FROM public.tracker_entries
    GROUP BY tracker_id, user_id, entry_date;
--- A new view starts with the default rights of its project: close it by name, as
--- 20260520 and 20261027004714 left it. No client or function reads it.
+-- A new view starts with the default rights of its project. No client or
+-- function reads it.
+-- The rights the view had before: nothing more, nothing less.
 REVOKE ALL ON public.v_tracker_daily_agg FROM PUBLIC, anon, authenticated, service_role;
+DO $$
+DECLARE
+  r record;
+BEGIN
+  FOR r IN SELECT * FROM view_rights_before_join LOOP
+    EXECUTE format('GRANT %s ON public.v_tracker_daily_agg TO %s%s', r.privilege_type,
+                   CASE WHEN r.grantee = 0 THEN 'PUBLIC' ELSE quote_ident(r.grantee::regrole::text) END,
+                   CASE WHEN r.is_grantable THEN ' WITH GRANT OPTION' ELSE '' END);
+  END LOOP;
+END $$;
+DROP TABLE view_rights_before_join;

@@ -17,8 +17,8 @@ spec = importlib.util.spec_from_file_location("replay", ROOT / "supabase/local/r
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)
 
-JOIN = "20261222100000"
-BEFORE_JOIN = "20261222099999"
+JOIN = "20261223190000"
+BEFORE_JOIN = "20261223189999"
 OLDER = ROOT / "supabase/local/older_tracker_form.sql"
 BACK = ROOT / f"supabase/rollbacks/{JOIN}_join_tracker_table_forms.sql"
 CONTRACT = ROOT / "supabase/tests/function_execute_contract.sql"
@@ -129,7 +129,9 @@ class TrackerForms(unittest.TestCase):
                 ("tracker_entries set value_num = 0.12345678901234567890123", "tracker_entries set value_num = 1",
                  "finer than double precision: 4"),
                 ("tracker_entries set value_num = 1e400", "tracker_entries set value_num = 1",
-                 "finer than double precision: 4")):
+                 "finer than double precision: 4"),
+                ("trackers set title = 'Same' where user_id = '%s'" % USER, "trackers set title = id::text",
+                 "repeated tracker titles of one user: 1")):
             with self.subTest(reason):
                 db.sql(f"update public.{change}")
                 with self.assertRaisesRegex(replay.Failed, re.escape(reason)):
@@ -143,7 +145,6 @@ class TrackerForms(unittest.TestCase):
         form = schema(db)
         for insert, reason in (
                 ("trackers(user_id) values ('%s')", "trackers without title: 1"),
-                ("trackers(user_id, title) values ('%s', 'x'), ('%s', 'x')", "repeated tracker titles of one user: 1"),
                 ("trackers(user_id, title, value_type) values ('%s', 'x', 'odd')", "unknown value_type: 1"),
                 ("tracker_entries(user_id, occurred_at) values ('%s', now())", "tracker_entries without tracker_id: 1"),
                 ("user_categories(user_id) values ('%s')", "user_categories rows without content: 1"),
@@ -155,6 +156,19 @@ class TrackerForms(unittest.TestCase):
                     db.migrate(after=BEFORE_JOIN, until=JOIN)
                 self.assertEqual((schema(db), rows(db)), (form, data))
                 db.sql(f"delete from public.{insert.split('(')[0]}")
+
+    def test_two_trackers_with_one_title_keep_both_rows_in_either_form(self):
+        for older in (True, False):
+            with self.subTest(older=older):
+                db = self.database(older=older, until=BEFORE_JOIN)
+                if not older:
+                    db.sql(f"insert into auth.users(id) values ('{USER}')")
+                    db.sql(f"insert into public.trackers(user_id, title) values ('{USER}', 'Water')")
+                db.migrate(after=BEFORE_JOIN)
+                # The app does not ask for another title, and sync writes by id.
+                db.sql(app_row("b0000000-0000-4000-8000-0000000000bb", "Water", 1))
+                self.assertEqual(db.sql(f"select count(*) from public.trackers where user_id = '{USER}'"
+                                        " and title = 'Water'"), "2")
 
     def test_missing_values_of_the_fresh_form_get_the_column_default(self):
         db = self.database(until=BEFORE_JOIN)
