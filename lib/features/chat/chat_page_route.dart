@@ -5,7 +5,7 @@ part of 'chat_page.dart';
 // tanıyıcılara gider.
 extension _ChatRoute on _ChatPageState {
   /// AI kapalı, kriz ve PSS kontrolünden SONRA çağrılır.
-  Future<void> _routeLocal(String text, ChatStrings s, bool dayFirst) async {
+  Future<void> _routeLocal(String text, ChatStrings s, bool? dayFirst) async {
     // Bekleyen düzelt seçimi ya da açık düzelt kartı varken yanıt önce
     // ona gider (seçim, vazgeç).
     if ((_pendingEdit != null || _hasOpenEditCard()) &&
@@ -61,7 +61,7 @@ extension _ChatRoute on _ChatPageState {
   Future<void> _localRecord(
     String text,
     ChatStrings s,
-    bool dayFirst,
+    bool? dayFirst,
     String languageCode,
   ) async {
     if (await _handleLocalLife(text, s)) return;
