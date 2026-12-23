@@ -16630,4 +16630,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String chatUndone(int n) {
     return 'पूर्ववत: $n प्रविष्टियाँ हटाई गईं।';
   }
+
+  @override
+  String get chatSendNoteAgain => 'फिर से भेजें';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'यह नोट शायद पहले ही सहेजा जा चुका है (सहेजते समय ऐप बंद हो गया): \"$text\"। जाँच लें, फिर दोबारा भेजें या हटाएँ।';
+  }
 }

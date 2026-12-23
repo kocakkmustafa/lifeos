@@ -16654,4 +16654,12 @@ class AppLocalizationsId extends AppLocalizations {
   String chatUndone(int n) {
     return 'Diurungkan: $n catatan dihapus.';
   }
+
+  @override
+  String get chatSendNoteAgain => 'Kirim lagi';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Catatan ini mungkin sudah tersimpan (aplikasi tertutup saat menyimpannya): \"$text\". Periksa dulu, lalu kirim lagi atau hapus.';
+  }
 }

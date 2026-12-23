@@ -6914,5 +6914,7 @@
   "stripInvalid": "Itu bukan nilai yang valid.",
   "stripFixCancel": "Batal",
   "stripFixDone": "Selesai",
-  "chatUndone": "Diurungkan: {n} catatan dihapus."
+  "chatUndone": "Diurungkan: {n} catatan dihapus.",
+  "chatSendNoteAgain": "Kirim lagi",
+  "chatPendingMaybeSaved": "Catatan ini mungkin sudah tersimpan (aplikasi tertutup saat menyimpannya): \"{text}\". Periksa dulu, lalu kirim lagi atau hapus."
 }

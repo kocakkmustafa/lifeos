@@ -16169,4 +16169,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String chatUndone(int n) {
     return '취소됨: 기록 $n개를 되돌렸습니다.';
   }
+
+  @override
+  String get chatSendNoteAgain => '다시 보내기';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '이 메모는 이미 저장되었을 수 있어요(저장 중에 앱이 닫혔어요): \"$text\". 확인한 뒤 다시 보내거나 삭제하세요.';
+  }
 }

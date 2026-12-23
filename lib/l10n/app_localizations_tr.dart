@@ -16531,4 +16531,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String chatUndone(int n) {
     return 'Geri alındı: $n kayıt kaldırıldı.';
   }
+
+  @override
+  String get chatSendNoteAgain => 'Yeniden gönder';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"$text\". Kontrol et, sonra yeniden gönder ya da sil.';
+  }
 }

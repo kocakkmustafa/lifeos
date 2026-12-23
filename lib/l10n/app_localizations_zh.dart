@@ -15931,6 +15931,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String chatUndone(int n) {
     return '已撤销：撤回了 $n 条记录。';
   }
+
+  @override
+  String get chatSendNoteAgain => '再次发送';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31859,5 +31867,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String chatUndone(int n) {
     return '已撤销：撤回了 $n 条记录。';
+  }
+
+  @override
+  String get chatSendNoteAgain => '再次发送';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
   }
 }

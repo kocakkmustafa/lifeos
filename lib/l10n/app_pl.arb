@@ -6914,5 +6914,7 @@
   "stripInvalid": "To nie jest prawidłowa wartość.",
   "stripFixCancel": "Anuluj",
   "stripFixDone": "Gotowe",
-  "chatUndone": "{n, plural, =1{Cofnięto: usunięto 1 wpis.} few{Cofnięto: usunięto {n} wpisy.} other{Cofnięto: usunięto {n} wpisów.}}"
+  "chatUndone": "{n, plural, =1{Cofnięto: usunięto 1 wpis.} few{Cofnięto: usunięto {n} wpisy.} other{Cofnięto: usunięto {n} wpisów.}}",
+  "chatSendNoteAgain": "Wyślij ponownie",
+  "chatPendingMaybeSaved": "Ta notatka może być już zapisana (aplikacja zamknęła się podczas zapisu): „{text}”. Sprawdź ją, a potem wyślij ponownie lub usuń."
 }

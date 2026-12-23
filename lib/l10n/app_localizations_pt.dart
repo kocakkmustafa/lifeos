@@ -16717,6 +16717,14 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chatSendNoteAgain => 'Enviar de novo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Esta nota pode já estar salva (o app fechou enquanto salvava): \"$text\". Confira e depois envie de novo ou apague.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33431,5 +33439,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       one: 'Desfeito: 1 registro foi removido.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Enviar de novo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Esta nota pode já estar salva (o app fechou enquanto salvava): \"$text\". Confira e depois envie de novo ou apague.';
   }
 }

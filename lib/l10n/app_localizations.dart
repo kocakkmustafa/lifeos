@@ -29108,6 +29108,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{Undone: 1 record was taken back.} other{Undone: {n} records were taken back.}}'**
   String chatUndone(int n);
+
+  /// Chat: button that processes a pending note again as a new card; nothing is saved before the person approves the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get chatSendNoteAgain;
+
+  /// Chat: a pending note whose saving had started when the app closed; it may already be saved and is not saved again by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'This note may already be saved (the app closed while saving it): \"{text}\". Check it, then send it again or delete it.'**
+  String chatPendingMaybeSaved(String text);
 }
 
 class _AppLocalizationsDelegate

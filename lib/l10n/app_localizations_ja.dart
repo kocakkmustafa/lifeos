@@ -16109,4 +16109,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String chatUndone(int n) {
     return '元に戻しました：$n件の記録を取り消しました。';
   }
+
+  @override
+  String get chatSendNoteAgain => 'もう一度送る';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'このメモは保存済みかもしれません（保存中にアプリが閉じました）：「$text」。確認してから、もう一度送るか削除してください。';
+  }
 }

@@ -16587,4 +16587,12 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chatSendNoteAgain => 'Send again';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'This note may already be saved (the app closed while saving it): \"$text\". Check it, then send it again or delete it.';
+  }
 }

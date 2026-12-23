@@ -16801,4 +16801,12 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get chatSendNoteAgain => 'Renvoyer';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Cette note est peut-être déjà enregistrée (l\'app s\'est fermée pendant l\'enregistrement) : « $text ». Vérifie-la, puis renvoie-la ou supprime-la.';
+  }
 }

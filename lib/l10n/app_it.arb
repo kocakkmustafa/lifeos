@@ -6914,5 +6914,7 @@
   "stripInvalid": "Non è un valore valido.",
   "stripFixCancel": "Annulla",
   "stripFixDone": "Fatto",
-  "chatUndone": "{n, plural, =1{Annullato: 1 voce rimossa.} other{Annullato: {n} voci rimosse.}}"
+  "chatUndone": "{n, plural, =1{Annullato: 1 voce rimossa.} other{Annullato: {n} voci rimosse.}}",
+  "chatSendNoteAgain": "Invia di nuovo",
+  "chatPendingMaybeSaved": "Questa nota potrebbe essere già salvata (l'app si è chiusa durante il salvataggio): «{text}». Controllala, poi inviala di nuovo o eliminala."
 }

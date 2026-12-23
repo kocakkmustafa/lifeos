@@ -6914,5 +6914,7 @@
   "stripInvalid": "Ese no es un valor válido.",
   "stripFixCancel": "Cancelar",
   "stripFixDone": "Listo",
-  "chatUndone": "{n, plural, =1{Deshecho: se quitó 1 registro.} other{Deshecho: se quitaron {n} registros.}}"
+  "chatUndone": "{n, plural, =1{Deshecho: se quitó 1 registro.} other{Deshecho: se quitaron {n} registros.}}",
+  "chatSendNoteAgain": "Enviar de nuevo",
+  "chatPendingMaybeSaved": "Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «{text}». Revísala y luego envíala de nuevo o bórrala."
 }

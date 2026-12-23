@@ -8581,5 +8581,9 @@
   "stripFixDone": "Done",
   "@stripFixDone": {"description": "Editor: take the typed value."},
   "chatUndone": "{n, plural, =1{Undone: 1 record was taken back.} other{Undone: {n} records were taken back.}}",
-  "@chatUndone": {"description": "Chat: after the undo button, {n} records of this card were taken back.", "placeholders": {"n": {"type": "int"}}}
+  "@chatUndone": {"description": "Chat: after the undo button, {n} records of this card were taken back.", "placeholders": {"n": {"type": "int"}}},
+  "chatSendNoteAgain": "Send again",
+  "@chatSendNoteAgain": {"description": "Chat: button that processes a pending note again as a new card; nothing is saved before the person approves the card."},
+  "chatPendingMaybeSaved": "This note may already be saved (the app closed while saving it): \"{text}\". Check it, then send it again or delete it.",
+  "@chatPendingMaybeSaved": {"description": "Chat: a pending note whose saving had started when the app closed; it may already be saved and is not saved again by itself.", "placeholders": {"text": {"type": "String"}}}
 }

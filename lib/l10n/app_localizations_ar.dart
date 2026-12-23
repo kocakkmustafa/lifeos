@@ -16614,4 +16614,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String chatUndone(int n) {
     return 'تم التراجع: أزيلت $n سجلات.';
   }
+
+  @override
+  String get chatSendNoteAgain => 'إرسال مرة أخرى';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'ربما حُفظت هذه الملاحظة بالفعل (أُغلق التطبيق أثناء حفظها): \"$text\". تحقّق منها، ثم أرسلها مرة أخرى أو احذفها.';
+  }
 }
