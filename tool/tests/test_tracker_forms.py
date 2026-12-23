@@ -170,6 +170,18 @@ class TrackerForms(unittest.TestCase):
                 self.assertEqual(db.sql(f"select count(*) from public.trackers where user_id = '{USER}'"
                                         " and title = 'Water'"), "2")
 
+    def test_every_later_migration_runs_on_the_older_form_and_a_repeat_changes_nothing(self):
+        db = self.database(older=True)
+        state = schema(db), rows(db)
+        JOIN_FILE = next((ROOT / "supabase/migrations").glob(f"{JOIN}_*.sql"))
+        db.file(JOIN_FILE)
+        self.assertEqual((schema(db), rows(db)), state)
+        # The functions of the later migrations, on that database.
+        for name in ("function_execute_contract.sql", "final_rights_contract.sql",
+                     "function_default_rights_contract.sql", "tracker_erasure_contract.sql"):
+            with self.subTest(name):
+                db.file(ROOT / "supabase/tests" / name)
+
     def test_missing_values_of_the_fresh_form_get_the_column_default(self):
         db = self.database(until=BEFORE_JOIN)
         db.sql(f"insert into auth.users(id) values ('{USER}'); insert into public.trackers"

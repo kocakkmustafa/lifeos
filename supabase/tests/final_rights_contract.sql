@@ -468,6 +468,7 @@ BEGIN
   IF to_regclass('cron.job') IS NOT NULL THEN
     INSERT INTO _expected VALUES
       ('job ai-gateway-close-open-requests as postgres at */5 * * * *: select ai_gateway_private.close_open_requests();'),
+      ('job purge-mcp-ended-tokens as postgres at 37 * * * *: select mcp_private.purge_ended_tokens();'),
       ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
       ('job redrive-failed-subscription-writes as postgres at */5 * * * *: select public.redrive_failed_subscription_writes();');
     INSERT INTO _actual
