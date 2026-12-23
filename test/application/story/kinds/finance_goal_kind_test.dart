@@ -86,6 +86,40 @@ class _Port implements FinanceGoalPort {
 /// (sentence, name words, amount words, minor, currency = profile).
 const _worded = [
   (
+    'telefon için 30000 TL biriktireceğim',
+    'telefon',
+    '30000 TL',
+    3000000,
+    'TRY',
+  ),
+  ('okul için 80000 TL biriktirmeliyiz', 'okul', '80000 TL', 8000000, 'TRY'),
+  (
+    'bisiklet için 15000 TL biriktirelim',
+    'bisiklet',
+    '15000 TL',
+    1500000,
+    'TRY',
+  ),
+  ('kurs için 12000 TL tasarruf hedefi', 'kurs', '12000 TL', 1200000, 'TRY'),
+  ('save up \$2000 for a vacation', 'vacation', '\$2000', 200000, 'USD'),
+  ('I plan to save \$600 for a bike', 'bike', '\$600', 60000, 'USD'),
+  ('help me save \$10000 for a house', 'house', '\$10000', 1000000, 'USD'),
+  (
+    'we want to save 900 dollars for a sofa',
+    'sofa',
+    '900 dollars',
+    90000,
+    'USD',
+  ),
+  ('saving \$300 for a phone', 'phone', '\$300', 30000, 'USD'),
+  (
+    'my savings goal is \$4000 for a wedding',
+    'wedding',
+    '\$4000',
+    400000,
+    'USD',
+  ),
+  (
     'araba için 200000 TL biriktirmek istiyorum',
     'araba',
     '200000 TL',
@@ -284,6 +318,16 @@ void main() {
         );
       });
     }
+
+    test('a fixed value the words do not hold waits for the check', () {
+      const t = 'araba için 200000 TL biriktirmek istiyorum';
+      final input = inputOf(t);
+      expect(checkOf(kind, one(t), input).canSave(0), isTrue);
+      final other = one(t).withField('amount', const Money(30000000, 'TRY'));
+      expect(checkOf(kind, other, input).canSave(0), isFalse);
+      final name = one(t).withField('name', 'yat');
+      expect(checkOf(kind, name, input).canSave(0), isFalse);
+    });
 
     test('a fix is validated again', () {
       const t = '200.000 TL biriktirmek istiyorum';
@@ -621,6 +665,11 @@ void main() {
       for (final e in j.single.entries) {
         if (e.key == 'inverse_enc') continue;
         expect('${e.value}', isNot(contains('araba')), reason: e.key);
+        expect(
+          '${e.value}',
+          isNot(matches(RegExp(r'(?<!\d)(?:200000|20000000)(?:\.0+)?(?!\d)'))),
+          reason: e.key,
+        );
       }
     });
   });

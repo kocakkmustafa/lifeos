@@ -305,8 +305,10 @@ abstract interface class FinanceGoalPort {
   Future<List<FinanceGoalRecord>> goals(String ownerRef);
 
   /// Writes [row] for [ownerRef] under [recordId]; called inside the gate's
-  /// transaction only. [create]: a new row; else the target of that row,
-  /// its saved amount and currency untouched.
+  /// transaction only. [create]: a new row with nothing saved yet (current
+  /// amount 0, monthly contribution 0, no target date: none is guessed);
+  /// else only the target of that row, its saved amount, contribution, date
+  /// and currency untouched.
   Future<void> put(
     String ownerRef,
     String recordId,
