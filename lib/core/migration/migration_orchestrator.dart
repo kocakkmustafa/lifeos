@@ -82,8 +82,9 @@ class MigrationOrchestrator {
     final dbFolder = await getApplicationDocumentsDirectory();
     final plaintext = File(p.join(dbFolder.path, _plaintextName));
     final encrypted = File(p.join(dbFolder.path, _encryptedName));
-    // Not the blocking calls: this now stands before every opening of the
-    // database, also in the middle of a running app.
+    // Really waits for the file system: this stands before every opening of
+    // the database. Widget tests depend on it: with stopped time the opening
+    // must rest here and not go on to the retry of `db_factory.dart`.
     return await plaintext.exists() && !await encrypted.exists();
   }
 

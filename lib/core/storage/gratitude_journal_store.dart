@@ -128,8 +128,7 @@ extension GratitudeJournalMigration on GratitudeJournalStore {
     final prefs = await SharedPreferences.getInstance();
     final line = RegExp('^${GratitudeJournalStore._prefix}(.+)_l[1-3]\$');
     final days = {
-      for (final key in prefs.getKeys())
-        if (line.firstMatch(key)?.group(1) case final day?) day,
+      for (final key in prefs.getKeys()) ?line.firstMatch(key)?.group(1),
     };
     for (final day in days) {
       try {

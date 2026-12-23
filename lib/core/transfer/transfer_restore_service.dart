@@ -260,9 +260,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'syncResurrectionHeld',
     'syncResyncBackup',
     // L2-026: "eski açık yedekler şimdilik kalsın" kararı ve zamanı. Kişinin
-    // seçimidir, kurulumu anlatmaz: hesabın diliminde durur, hesapla silinir
-    // ve başka hesabın yerine geçmez. Taşıma paketinde kutuyla birlikte gider;
-    // 30 günde kendiliğinden biter, yeni telefonda yeniden sorulur.
+    // seçimidir, kurulumu anlatmaz: hesabın diliminde durur, başka hesabın
+    // yerine geçmez. Kararın süresi taşınınca yeniden başlamaz; 30 gün dolunca
+    // ya da bu telefondan herhangi bir hesap silinince biter.
     'legacyBackupKeep',
   };
 
