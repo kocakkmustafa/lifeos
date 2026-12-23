@@ -1,7 +1,7 @@
 // ignore_for_file: library_private_types_in_public_api
 import 'package:drift/drift.dart' hide Column;
 
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/today/entities/today_card_type.dart';
 import 'package:lifeos/domain/today/entities/card_completion_status.dart';

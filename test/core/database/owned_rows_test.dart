@@ -12,7 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/account_rows_follow.dart';
 import 'package:lifeos/app/di/home_widget_providers.dart';
 import 'package:lifeos/core/database/database_provider.dart';
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';

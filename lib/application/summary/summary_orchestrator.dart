@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:lifeos/core/services/scope_service.dart';
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/summary_repository.dart';
 import 'package:lifeos/domain/summary/summary_recompute_runner.dart';

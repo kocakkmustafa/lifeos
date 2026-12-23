@@ -7,7 +7,7 @@
 /// `AssetReminders` olarak adlandırıldı.
 library;
 
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 
 /// Tek bir fiziksel varlık (araç, beyaz eşya, elektronik...).

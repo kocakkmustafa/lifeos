@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';

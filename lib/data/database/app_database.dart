@@ -2,7 +2,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/db_factory.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';

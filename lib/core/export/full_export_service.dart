@@ -6,7 +6,7 @@ import 'package:drift/drift.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:meta/meta.dart';
 
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/export/export_value_codec.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
 import 'package:lifeos/core/export/export_finance_scope.dart';

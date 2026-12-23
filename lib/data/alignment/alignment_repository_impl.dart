@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/alignment/entities/alignment_reason.dart';
 import 'package:lifeos/domain/alignment/repositories/alignment_repository.dart';
 import 'package:lifeos/domain/alignment/services/alignment_calculator.dart';

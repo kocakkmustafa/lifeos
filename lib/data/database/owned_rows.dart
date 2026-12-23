@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
-import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 /// L2-018: rows of the main database that belong to a person.
 ///

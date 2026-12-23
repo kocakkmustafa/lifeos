@@ -1,4 +1,4 @@
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/life_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/today/entities/domain_event_bus.dart';

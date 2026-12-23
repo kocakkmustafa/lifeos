@@ -1,4 +1,4 @@
-import 'package:lifeos/core/database/owned_rows.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/cross_module_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';

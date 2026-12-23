@@ -406,10 +406,10 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   void initState() {
     super.initState();
     ref.listenManual(ownedRecordsProvider, (before, now) {
-      if (before != null && before.scope != now.scope) {
+      if (before != null && before.generation != now.generation) {
         setState(_hidden.clear);
       }
-      _loadHidden(now.scope);
+      _loadHidden(AccountScope.current());
     }, fireImmediately: true);
   }
 
