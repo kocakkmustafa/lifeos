@@ -354,7 +354,8 @@ every pending file at once, so it does not fit here; apply the files one by one
 and record each version.
 1. Migrations up to `20261223000000`; `20261223100000` too (three functions count
    refused callers with it), at any place after `20261203100000`; and
-   `20261223030000` before `ai-gateway`. Neither needs `20261223010000`.
+   `20261223030000` and `20261223110000` with its amounts before `ai-gateway`.
+   None of them needs `20261223010000`.
 2. The secrets of the table above, for the functions that will be deployed.
 3. Deploy the functions, one call each to see that they answer. `ai-gateway`,
    `mcp` and `ops-alarm` carry a lock file for the first time: deploy one of

@@ -206,10 +206,10 @@ def probe_rest(results, keys):
     c("koşulsuz silme reddedilir (safeupdate yüklü)", call("DELETE", "trackers"), 400,
       accept=lambda b: b["code"] == "21000")
     # Her tur aynı yerden başlar: bekleyen bildirim var, kimse almamış.
-    local_sql("delete from ops_private.alarms where id is not null; delete from ops_private.accepted_rights where line is not null;"
-            " update ops_private.watcher set lease = null, lease_until = null where singleton;"
-              # Yerel görev tam bu anda bakıyorsa önce o biter.
-              " select pg_advisory_xact_lock(1480, 1); select ops_private.check_alarms()")
+    local_sql("select pg_advisory_xact_lock(1480, 1);"  # Yerel görev tam bu anda bakıyorsa önce o biter.
+              " delete from ops_private.alarms where id is not null; delete from ops_private.accepted_rights where line is not null;"
+              " update ops_private.watcher set lease = null, lease_until = null where singleton;"
+              " select ops_private.check_alarms()")
     for name, more in (("ops_alarm_failed", {"p_code": 0}), ("ops_alarm_sent", {})):
         taken = call("POST", "rpc/ops_alarm_take", {})
         c(f"ops_alarm_take, sonra {name}", taken, 200, accept=lambda b: b["lease"] and b["notices"])

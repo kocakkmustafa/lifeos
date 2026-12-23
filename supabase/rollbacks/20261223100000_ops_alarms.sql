@@ -4,6 +4,8 @@
 -- both can stay deployed. The two entries in the store for secrets stay: delete
 -- them by hand if the alarms do not come back. A backup job that reports with
 -- ops_private.backup_done() must stop doing so first: the call fails afterwards.
+-- The rules of 20261223140000 go with it: after the migration was run again, run
+-- that file again too (it can be repeated).
 do $$
 declare job text;
 begin

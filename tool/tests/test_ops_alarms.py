@@ -476,17 +476,22 @@ class Alarms(unittest.TestCase):
                 self.assertEqual(self.sql("select ai_gateway_private.budget_room('paid', now())"), "f")
                 self.check()
                 self.assertEqual(self.open(), ["budget_used/stopped=1"])
-                # The note of 100 percent belongs to its period; the next one begins without it.
-                self.sql("delete from ai_gateway_private.budget_alerts where true;"
-                         f" update ai_gateway_private.policy set {period}_budget_nano_usd = 1000000000000 where singleton")
+                # With a higher amount there is room again; the gateway's note of 100 percent stays.
+                self.sql(f"update ai_gateway_private.policy set {period}_budget_nano_usd = 1000000000000 where singleton")
+                self.assertEqual(self.sql("select ai_gateway_private.budget_room('paid', now())"), "t")
+                self.assertIn("100", self.sql("select level from public.ai_gateway_budget_status()").split())
                 self.check()
                 self.later(16)
                 self.check()
                 self.assertEqual(self.open(), [])
-        self.sql("insert into ai_gateway_private.budget_alerts values ('day', current_date - 40, 100, 1, 1),"
-                 " ('day', (now() at time zone 'UTC')::date, 90, 1, 1)")
-        self.check()
-        self.assertEqual(self.open(), [])
+        # One more request fits exactly, then no more.
+        reserve = "(select ai_gateway_private.estimated_reserve(to_jsonb(p), p.max_input_estimate_tokens)" \
+                  " from ai_gateway_private.policy p where p.singleton)"
+        for less, room, found in ((0, "t", []), (1, "f", ["budget_used/stopped=1"])):
+            self.sql(f"update ai_gateway_private.policy set daily_budget_nano_usd = {reserve} - {less} where singleton")
+            self.assertEqual(self.sql("select ai_gateway_private.budget_room('paid', now())"), room)
+            self.check()
+            self.assertEqual(self.open(), found)
 
     def test_a_gateway_that_stopped_is_one_alarm(self):
         self.sql("update ai_gateway_private.totals set admission_stopped = true")
