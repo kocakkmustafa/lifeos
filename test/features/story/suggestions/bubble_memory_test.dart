@@ -10,6 +10,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/story/suggestions/bubble_memory.dart';
 
 void main() {
@@ -21,6 +22,38 @@ void main() {
     expect(() => scopeOfOwnerRef(''), throwsArgumentError);
     expect(() => scopeOfOwnerRef('acct:'), throwsArgumentError);
     expect(() => scopeOfOwnerRef('u-1'), throwsArgumentError);
+    // Yazma kapısının eşlemesinin tam tersi (önek değişirse kırmızı).
+    for (final s in ['guest', 'u-1', 'acct-2']) {
+      expect(scopeOfOwnerRef(ownerRefForScope(s)), s);
+    }
+  });
+
+  group('yazma başarısız olunca', () {
+    setUp(PersonalMetaBubbleMemory.debugReset);
+    tearDown(PersonalMetaBubbleMemory.debugReset);
+
+    test('kapalı kalır ve sonraki kapatmayla yeniden yazılır', () async {
+      final stored = <String, dynamic>{};
+      var fail = true;
+      final m = PersonalMetaBubbleMemory(
+        read: ({String? scope}) => {...stored},
+        write: (data, {String? scope}) async {
+          if (fail) throw StateError('box not ready');
+          expect(scope, 'u-a');
+          stored.addAll(data);
+        },
+      );
+      await expectLater(m.close('acct:u-a', 'first_story'), throwsStateError);
+      expect(stored, isEmpty);
+      // Bu süreç boyunca yine kapalı (yeni görünüm de görmez).
+      expect(m.closed('acct:u-a'), {'first_story'});
+      expect(m.closed('acct:u-b'), isEmpty);
+
+      fail = false;
+      await m.close('acct:u-a', 'fill_water');
+      expect(stored[storyBubblesClosedKey], ['fill_water', 'first_story']);
+      expect(m.closed('acct:u-a'), {'fill_water', 'first_story'});
+    });
   });
 
   test('bellekte: sahip başına, iki kez kapatma bir kez', () async {
@@ -45,6 +78,7 @@ void main() {
         HiveService.initForTesting(dir.path, cipher: HiveAesCipher(key));
 
     setUp(() async {
+      PersonalMetaBubbleMemory.debugReset();
       dir = await Directory.systemTemp.createTemp('lifeos_l2_066_');
       EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
       ScopeService.setCurrentUserId(null);
@@ -87,6 +121,23 @@ void main() {
         expect(memory.closed('guest'), {'fill_water'});
       },
     );
+
+    test('iki hızlı kapatmanın ikisi de kalır (yeniden açılışta da)', () async {
+      ScopeService.setCurrentUserId('u-a');
+      await Future.wait([
+        memory.close('acct:u-a', 'first_story'),
+        memory.close('acct:u-a', 'fill_water'),
+        memory.close('acct:u-a', 'fill_sleep'),
+      ]);
+      await Hive.close();
+      PersonalMetaBubbleMemory.debugReset();
+      await boot();
+      expect(memory.closed('acct:u-a'), {
+        'first_story',
+        'fill_water',
+        'fill_sleep',
+      });
+    });
 
     test('kişisel anahtar listelerinde', () {
       expect(PersonalMetaBox.keys, contains(storyBubblesClosedKey));

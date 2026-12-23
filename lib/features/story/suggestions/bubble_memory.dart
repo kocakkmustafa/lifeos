@@ -29,24 +29,62 @@ String scopeOfOwnerRef(String ownerRef) {
 }
 
 /// The memory in the personal meta box of each owner's scope.
+///
+/// Closes run one after another (read, add, write), so two quick closes never
+/// lose one. An id whose write failed stays closed for the rest of the process
+/// and is written again with the next close of the same owner.
 class PersonalMetaBubbleMemory implements BubbleMemory {
-  const PersonalMetaBubbleMemory();
+  const PersonalMetaBubbleMemory({
+    this.read = PersonalMetaBox.read,
+    this.write = PersonalMetaBox.write,
+  });
 
-  @override
-  Set<String> closed(String ownerRef) {
-    final raw = PersonalMetaBox.read(
-      scope: scopeOfOwnerRef(ownerRef),
-    )[storyBubblesClosedKey];
+  /// [PersonalMetaBox.read]; tests give a failing one.
+  final Map<String, dynamic> Function({String? scope}) read;
+
+  /// [PersonalMetaBox.write]; tests give a failing one.
+  final Future<void> Function(Map<String, dynamic> data, {String? scope}) write;
+
+  static Future<void> _queue = Future<void>.value();
+
+  /// Owner -> ids closed in this process whose write has not succeeded yet.
+  static final Map<String, Set<String>> _unsaved = {};
+
+  /// Tests: forget the ids of this process.
+  static void debugReset() {
+    _unsaved.clear();
+    _queue = Future<void>.value();
+  }
+
+  Set<String> _stored(String ownerRef) {
+    final raw = read(scope: scopeOfOwnerRef(ownerRef))[storyBubblesClosedKey];
     return raw is List ? {for (final e in raw) e.toString()} : <String>{};
   }
 
   @override
-  Future<void> close(String ownerRef, String id) async {
-    final now = closed(ownerRef);
-    if (now.contains(id)) return;
-    await PersonalMetaBox.write({
-      storyBubblesClosedKey: [...now, id]..sort(),
-    }, scope: scopeOfOwnerRef(ownerRef));
+  Set<String> closed(String ownerRef) => {
+    ..._stored(ownerRef),
+    ...?_unsaved[ownerRef],
+  };
+
+  @override
+  Future<void> close(String ownerRef, String id) {
+    final scope = scopeOfOwnerRef(ownerRef);
+    (_unsaved[ownerRef] ??= <String>{}).add(id);
+    final done = _queue.then((_) async {
+      final stored = _stored(ownerRef);
+      final pending = {...?_unsaved[ownerRef]};
+      final next = {...stored, ...pending};
+      if (next.length != stored.length) {
+        await write({
+          storyBubblesClosedKey: next.toList()..sort(),
+        }, scope: scope);
+      }
+      _unsaved[ownerRef]?.removeAll(pending);
+    });
+    // The queue goes on after a failure; the caller sees the failure.
+    _queue = done.then<void>((_) {}, onError: (Object _) {});
+    return done;
   }
 }
 

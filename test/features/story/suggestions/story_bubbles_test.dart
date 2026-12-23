@@ -40,6 +40,7 @@ void main() {
         );
         // Yönlendirici onu kayıt sayar: soru ya da olumsuzluk değil.
         final routed = routeMessage(text, appLanguage: locale.languageCode);
+        expect(routed.parts, isNotEmpty, reason: text);
         expect(
           routed.parts.every(
             (p) =>

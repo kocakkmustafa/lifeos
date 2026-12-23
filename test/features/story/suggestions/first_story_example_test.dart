@@ -2,8 +2,6 @@
 // kalemlerini gösterir (para ve uyku), ama hiçbiri seçilemez ve seçim
 // denemesi günlüğe tek satır bile yazmaz (requests/L2-062.md 3.6). Karşı
 // örnek: aynı cümle yazılmış anlatı olarak gelince seçilir ve yazılır.
-import 'dart:ui' show Locale;
-
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
@@ -50,52 +48,83 @@ void main() {
     await db.close();
   });
 
-  for (final (lang, currency) in [('en', 'USD'), ('tr', 'TRY')]) {
-    test('$lang: örnek iki alan gösterir, hiçbir şey yazılmaz', () async {
-      final l = lookupAppLocalizations(Locale(lang));
-      final bubble = storyBubbles(l).first;
-      final example = StoryInput(
-        inputId: exampleInput(bubble, ownerRef: owner, now: now).inputId,
-        text: bubble.text,
-        ownerRef: owner,
-        writtenAt: now,
-        origin: StoryOrigin.example,
-        appLanguage: lang,
-        profileCurrency: currency,
-      );
-      final items = proposeStory(example, kinds.all, now: now);
-      expect(
-        items.map((i) => i.proposal.kindId).toSet(),
-        containsAll(['expense', 'measure']),
-        reason: bubble.text,
-      );
-      for (final item in items) {
-        expect(item.canChoose, isFalse);
-        final tried = await commit().choose(item, ownerRefNow: owner, now: now);
-        expect(tried.note, StripNote.rejected);
-        expect(tried.state, isNot(StripItemState.saved));
-        expect(tried.journalId, isNull);
-      }
-      expect(await db.select(db.writeJournals).get(), isEmpty);
+  // Örnek tutarın para birimi dile göre (test/l10n/chat_examples_parser_test).
+  const currencyOf = <String, String>{
+    'en': 'USD',
+    'es-419': 'USD',
+    'ar': 'USD',
+    'de': 'EUR',
+    'fr': 'EUR',
+    'it': 'EUR',
+    'ja': 'JPY',
+    'ko': 'KRW',
+    'hi': 'INR',
+    'zh-Hans': 'CNY',
+    'pt-BR': 'BRL',
+    'id': 'IDR',
+    'pl': 'PLN',
+    'tr': 'TRY',
+  };
+  for (final locale in AppLocalizations.supportedLocales) {
+    final lang = locale.languageCode;
+    final currency = currencyOf[locale.toLanguageTag()];
+    if (currency == null) continue; // es, pt, zh: takma adlar
+    test(
+      '${locale.toLanguageTag()}: örnek iki alan gösterir, hiçbir şey yazılmaz',
+      () async {
+        final l = lookupAppLocalizations(locale);
+        final bubble = storyBubbles(l).first;
+        final example = StoryInput(
+          inputId: exampleInput(bubble, ownerRef: owner, now: now).inputId,
+          text: bubble.text,
+          ownerRef: owner,
+          writtenAt: now,
+          origin: StoryOrigin.example,
+          appLanguage: lang,
+          profileCurrency: currency,
+        );
+        final items = proposeStory(example, kinds.all, now: now);
+        expect(
+          items.map((i) => i.proposal.kindId).toSet(),
+          containsAll(['expense', 'measure']),
+          reason: bubble.text,
+        );
+        for (final item in items) {
+          expect(item.canChoose, isFalse);
+          final tried = await commit().choose(
+            item,
+            ownerRefNow: owner,
+            now: now,
+          );
+          expect(tried.note, StripNote.rejected);
+          expect(tried.state, isNot(StripItemState.saved));
+          expect(tried.journalId, isNull);
+        }
+        expect(await db.select(db.writeJournals).get(), isEmpty);
 
-      // Karşı örnek: aynı cümle yazılmış anlatıysa para kalemi yazılır.
-      final typed = StoryInput(
-        inputId: 'typed-1',
-        text: bubble.text,
-        ownerRef: owner,
-        writtenAt: now,
-        appLanguage: lang,
-        profileCurrency: currency,
-      );
-      final money = proposeStory(
-        typed,
-        kinds.all,
-        now: now,
-      ).firstWhere((i) => i.proposal.kindId == 'expense');
-      expect(money.canChoose, isTrue);
-      final saved = await commit().choose(money, ownerRefNow: owner, now: now);
-      expect(saved.state, StripItemState.saved);
-      expect(await db.select(db.writeJournals).get(), hasLength(1));
-    });
+        // Karşı örnek: aynı cümle yazılmış anlatıysa para kalemi yazılır.
+        final typed = StoryInput(
+          inputId: 'typed-1',
+          text: bubble.text,
+          ownerRef: owner,
+          writtenAt: now,
+          appLanguage: lang,
+          profileCurrency: currency,
+        );
+        final money = proposeStory(
+          typed,
+          kinds.all,
+          now: now,
+        ).firstWhere((i) => i.proposal.kindId == 'expense');
+        expect(money.canChoose, isTrue);
+        final saved = await commit().choose(
+          money,
+          ownerRefNow: owner,
+          now: now,
+        );
+        expect(saved.state, StripItemState.saved);
+        expect(await db.select(db.writeJournals).get(), hasLength(1));
+      },
+    );
   }
 }
