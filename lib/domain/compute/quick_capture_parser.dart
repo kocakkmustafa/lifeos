@@ -400,6 +400,23 @@ final _dayAgoOther = _dayRe(
 final _dayTwoBefore = _dayRe(
   'evvel[sk]i\\s+gun\\p{L}*|(?:the\\s+)?day\\s+before\\s+yesterday',
 );
+// Yazıyla gün sayısı: "iki gün önce", "two days ago".
+const _dayCounts = {
+  'iki': 2,
+  'uc': 3,
+  'dort': 4,
+  'bes': 5,
+  'alti': 6,
+  'two': 2,
+  'three': 3,
+  'four': 4,
+  'five': 5,
+  'six': 6,
+};
+final _daySpelledAgo = _dayRe(
+  '(iki|uc|dort|bes|alti)\\s+gun\\s+(?:once|evvel)|'
+  '(two|three|four|five|six)\\s+days\\s+ago',
+);
 final _dayAgo = _dayRe(
   '(\\d{1,3})\\s*(?:(?:gun|(hafta))\\s+(?:once|evvel)\\p{L}*|'
   '(?:days?|(weeks?))\\s+ago)',
@@ -843,6 +860,10 @@ class _DayScan {
     _take(_cjkDayUnclear, (_) => open = true);
 
     // 3) Göreli günler; geniş kalıp içerdiği sözcükten önce denenir.
+    _take(_daySpelledAgo, (m) {
+      dates.add(captureDaysBefore(_today, _dayCounts[m[1] ?? m[2]]!));
+      return true;
+    });
     _take(_dayAgo, (m) {
       final n = int.parse(m[1]!) * (m[2] != null || m[3] != null ? 7 : 1);
       dates.add(captureDaysBefore(_today, n));
@@ -898,7 +919,7 @@ RegExp _kw(String alts) =>
 // başına "$"tan önce denenir ki USD sayılmasın. "Rp" ayrı ve büyük/küçük
 // harfe duyarlıdır (aşağıda [_rupiah]).
 final _currency = RegExp(
-  '(?<![$_ltr])(tl|lira|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
+  '(?<![$_ltr])(tl|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
   'jpy|krw|inr|brl|idr|pln|cny)(?![$_ltr])|'
   r'(?<![a-zA-Z])R\$|'
   '(?<![$_ltr])zł(?![$_ltr])|'
@@ -944,7 +965,7 @@ final _groupedNumber = RegExp(r'\d[.,]\d{3}(?!\d)');
 Set<String> _explicitCurrencyCodes(String raw) => {
   for (final match in _currency.allMatches(raw))
     switch (match.group(0)!.trim().toLowerCase()) {
-      'tl' || 'lira' || 'try' || '₺' => 'TRY',
+      'tl' || 'try' || '₺' => 'TRY',
       'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
       'eur' || '€' => 'EUR',
       'jpy' => 'JPY',
@@ -955,6 +976,7 @@ Set<String> _explicitCurrencyCodes(String raw) => {
       'pln' || 'zł' => 'PLN',
       'cny' || '元' => 'CNY',
       '¥' || '￥' => _yenOrYuan,
+      final w when w.startsWith('lira') => 'TRY',
       final w when w.startsWith('dolar') => 'USD',
       final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
       _ => throw StateError('Unrecognized currency regex match'),
@@ -1026,7 +1048,8 @@ final _workoutWords = RegExp(
   '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym|'
   'yüz(?:dü|me|üş)[$_ltr]*|yuz(?:du|me)[$_ltr]*|swim|swam|swimming|plank|yoga|'
   'pilates|kardiyo|cardio|bisiklet[$_ltr]*|biked?|biking|cycled|cycling|'
-  'jog|jogged|jogging|hiked?|hiking|fitness|rowed|rowing)(?![$_ltr])',
+  'jog|jogged|jogging|hiked?|hiking|fitness|rowed|rowing|lifted weights|'
+  'weight training|crossfit|hiit|treadmill|stretching|esneme)(?![$_ltr])',
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
@@ -1034,7 +1057,7 @@ final _moodWords = _kw(r'mood|modum[ua]?|ruh hali|ruh halim|moral|moralim');
 // "4/5", "4 out of 5", "5 üzerinden 4": uygulamanın 1-5 ölçeği.
 final _moodOfFive = RegExp(
   r'(?<![\d.,/])([1-5])\s*(?:/|out of)\s*5(?![\d.,/]*\d)|'
-  r'(?<![\d.,/])5\s+(?:üzerinden|uzerinden)\s+([1-5])(?![\d.,/]*\d)',
+  r'(?<![\d.,/])5\s+(?:üzerinden|uzerinden|üstünden|ustunden)\s+([1-5])(?![\d.,/]*\d)',
   caseSensitive: false,
 );
 final _feeling = _kw(r'feeling|feel|felt|hissediyorum|hissettim|keyfim');
@@ -1160,7 +1183,7 @@ double? _durationMinutes(String raw) {
 }
 
 final _sleptVerb = _kw(
-  r'uyudum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
+  r'uyudum|uyumuştum|uyumustum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
 );
 
 double _sumMinutes(List<RegExpMatch> parts) {
@@ -1268,6 +1291,7 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
     _parseGrouped(text, languageCode),
     source,
     plain,
+    text,
     openDay: scan.open,
   );
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
@@ -1291,7 +1315,8 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
 CapturedEntry _judged(
   CapturedEntry e,
   String source,
-  String plain, {
+  String plain,
+  String text, {
   required bool openDay,
 }) {
   if (e.type == CaptureType.unknown) return e;
@@ -1318,6 +1343,13 @@ CapturedEntry _judged(
     if (meaning == MoneyMeaning.income) type = CaptureType.income;
   }
   if (type == CaptureType.caffeine && sure) sure = _caffeineSure(plain);
+  if (type == CaptureType.sleep && sure) sure = _sleepSure(plain);
+  if (type == CaptureType.steps && sure) sure = _stepsSure(plain);
+  // İki sayı ("mood 5 ... 3", "2 kahve 3 çay"): hangisi, belli değil.
+  if ((type == CaptureType.mood || type == CaptureType.caffeine) &&
+      _numbers.allMatches(text).length > 1) {
+    sure = false;
+  }
   if (type == CaptureType.workout && captureOnlyWatched(source)) sure = false;
   if (type == CaptureType.mood && _otherMoodScale.hasMatch(plain)) sure = false;
   return CapturedEntry(
@@ -1341,6 +1373,36 @@ final _caffeineShort = _kw(
   r'türk|turk|filtre|black|sade|green|yeşil|yesil|latte|iced|'
   r'öğlen|oglen|akşam|aksam|öğleden|sonra|more|another|daha',
 );
+
+final _sleepShort = _kw(
+  r'my|was|total|toplam|sürem|surem|süresi|suresi|uykum|of|only|just|sadece|'
+  r'nap|kestirdim|dün|dun|öğlen|oglen|akşam|aksam|kadar|a|the',
+);
+
+/// "8 saat uyudum", "uyku 8": kayıt. Kendi fiili olmayan uzun cümle sorulur.
+/// Öbür dillerin sözlüğü kendi bağlamını zaten eler.
+bool _sleepSure(String raw) {
+  if (captureSlept(raw) || quickCaptureSleepMinutes(raw).matched) return true;
+  return !RegExp(r'\p{L}', unicode: true).hasMatch(
+    raw
+        .replaceAll(_sleepWords, ' ')
+        .replaceAll(_clockRange, ' ')
+        .replaceAll(_durationParts, ' ')
+        .replaceAll(_durationContext, ' ')
+        .replaceAll(_sleepShort, ' '),
+  );
+}
+
+/// "8000 adım" kayıt; "the recipe has 5 steps" sorulur.
+bool _stepsSure(String raw) {
+  if (captureStepped(raw)) return true;
+  final rest = raw
+      .replaceAll(_stepsWords, ' ')
+      .replaceAll(_waterContext, ' ')
+      .replaceAll(_durationContext, ' ')
+      .replaceAll(_sideMeasure, ' ');
+  return RegExp(r'\p{L}+', unicode: true).allMatches(rest).length <= 1;
+}
 
 /// "2 kahve", "kahve içtim": kayıt. "coffee with Ana at 3", "kahve makinesi":
 /// içildiği söylenmedi, sorulur.
