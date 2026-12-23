@@ -6876,5 +6876,9 @@
   "routePlanNotSaved": "Ini terdengar seperti rencana, jadi tidak ada yang disimpan. Tulis lagi setelah terjadi.",
   "routeNegationNotSaved": "Kamu bilang itu tidak terjadi, jadi tidak ada yang disimpan.",
   "routeChangeAsk": "Untuk mengubah catatan sebelumnya, buka catatan itu lalu perbaiki atau hapus di sana. Tidak ada yang baru disimpan.",
-  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu."
+  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.",
+  "storyTrackerExists": "Kamu sudah punya pengukuran dengan nama ini. Tidak ada yang baru ditambahkan.",
+  "storyTrackerUnitDiffers": "Pengukuranmu dengan nama ini memakai satuan lain. Periksa satuannya.",
+  "storyTrackerUnchecked": "Pengukuranmu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.",
+  "storyTrackerLimit": "Kamu sudah mencapai jumlah pengukuran aktif. Arsipkan satu untuk menambah yang lain."
 }

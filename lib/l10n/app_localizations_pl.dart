@@ -16601,4 +16601,20 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
+
+  @override
+  String get storyTrackerExists =>
+      'Masz już pomiar o tej nazwie. Nic nowego nie zostanie dodane.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Twój pomiar o tej nazwie używa innej jednostki. Sprawdź jednostkę.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Nie udało się teraz odczytać Twoich pomiarów, więc tego nie można jeszcze dodać.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Osiągnięto liczbę aktywnych pomiarów. Zarchiwizuj jeden, aby dodać kolejny.';
 }

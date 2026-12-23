@@ -6876,5 +6876,9 @@
   "routePlanNotSaved": "这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。",
   "routeNegationNotSaved": "你说这件事没有发生，所以没有保存任何内容。",
   "routeChangeAsk": "要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。",
-  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。"
+  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。",
+  "storyTrackerExists": "你已有一个同名的测量项。不会添加新内容。",
+  "storyTrackerUnitDiffers": "你这个名称的测量项使用的是另一个单位。请检查单位。",
+  "storyTrackerUnchecked": "暂时无法读取你的测量项，因此还不能添加这一项。",
+  "storyTrackerLimit": "你的有效测量项已达到上限。归档一个即可添加新的。"
 }

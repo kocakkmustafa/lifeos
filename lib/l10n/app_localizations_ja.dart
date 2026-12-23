@@ -15985,4 +15985,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
+
+  @override
+  String get storyTrackerExists => 'この名前の測定はすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String get storyTrackerUnitDiffers => 'この名前の測定は別の単位を使っています。単位を確認してください。';
+
+  @override
+  String get storyTrackerUnchecked => '今は測定を読み込めなかったため、これはまだ追加できません。';
+
+  @override
+  String get storyTrackerLimit => '有効な測定の数に達しました。別の測定を追加するには、1つをアーカイブしてください。';
 }

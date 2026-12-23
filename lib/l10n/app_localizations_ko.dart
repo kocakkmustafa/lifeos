@@ -16044,4 +16044,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String get storyTrackerExists => '이 이름의 측정이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyTrackerUnitDiffers => '이 이름의 측정은 다른 단위를 사용합니다. 단위를 확인하세요.';
+
+  @override
+  String get storyTrackerUnchecked => '지금은 측정을 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyTrackerLimit => '활성 측정 수에 도달했습니다. 다른 측정을 추가하려면 하나를 보관하세요.';
 }
