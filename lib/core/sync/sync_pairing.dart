@@ -517,6 +517,12 @@ final class SyncPairing {
           await _store.readHeld(userId, SyncRootGate.keyVersion) != null) {
         throw const PairingRefused(PairingRefusal.repeated);
       }
+      // A poll before this one sent the use: its pending key is the one to
+      // install, never to replace or remove.
+      if (request._useSent) {
+        if (await _installPendingNow(request)) return PairingProgress.paired;
+        throw PairingRefused(await _whyNotOpen(request.sessionId));
+      }
       checkCurrent();
       await _store.keepPending(userId, SyncRootGate.keyVersion, root);
       request._useSent = true;
@@ -539,9 +545,16 @@ final class SyncPairing {
   /// After a use whose answer was lost: the pending key is installed when it
   /// is the account's root (it was sealed to the key this device held in
   /// memory only). False when there is none or it does not fit the claim.
-  Future<bool> _installPending(PairingRequest request) {
+  Future<bool> _installPending(PairingRequest request) => SyncRootGate.inTurn(
+    _store,
+    request._userId,
+    () => _installPendingNow(request),
+  );
+
+  /// [_installPending] inside the turn that is already held.
+  Future<bool> _installPendingNow(PairingRequest request) async {
     final userId = request._userId;
-    return SyncRootGate.inTurn(_store, userId, () async {
+    {
       final pending = await _store.readPending(userId, SyncRootGate.keyVersion);
       if (pending == null) return false;
       final check = await syncRootKeyCheck(
@@ -561,7 +574,7 @@ final class SyncPairing {
       checkCurrent();
       await _store.deletePending(userId, SyncRootGate.keyVersion);
       return true;
-    });
+    }
   }
 
   /// The row of [request], refused when it is no longer the request this

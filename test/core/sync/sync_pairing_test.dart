@@ -432,6 +432,25 @@ void main() {
       expect(newPhone.pendingBytes, isNull);
     });
 
+    test('two polls at once, the answer of the first use lost: the second '
+        'installs the key', () async {
+      server = _LoseUseOnce(() => now);
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      final results = await Future.wait([
+        pairing(
+          newPhone,
+        ).complete(request).then<Object?>((p) => p, onError: (Object e) => e),
+        pairing(
+          newPhone,
+        ).complete(request).then<Object?>((p) => p, onError: (Object e) => e),
+      ]);
+      expect(results.first, isA<SocketException>());
+      expect(results.last, PairingProgress.paired);
+      expect(newPhone.held, _root(1));
+      expect(newPhone.pendingBytes, isNull);
+    });
+
     test('two polls at once after a crash of the first: the pending key '
         'stays', () async {
       newPhone = _CrashOnceStore();
