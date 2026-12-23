@@ -113,6 +113,7 @@ function public.server_record_period(text) caller-rights service_role
 function public.server_record_periods() caller-rights service_role
 function public.server_records_overdue(interval) owner-rights service_role
 function public.set_updated_at() caller-rights anon authenticated service_role
+function public.store_account_gone(uuid,uuid) owner-rights service_role
 function public.store_subscription_bind_owner(text,text,uuid) owner-rights service_role
 function public.store_subscription_lookup(text,text) owner-rights service_role
 function public.store_subscription_write(jsonb) owner-rights service_role
