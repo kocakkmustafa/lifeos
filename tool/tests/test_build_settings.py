@@ -146,6 +146,9 @@ class Build(unittest.TestCase):
             for mode in ('debug', 'release'):
                 lines += run_build(base64.b64encode((secret + end).encode()).decode(), mode)
         lines += run_build([(secret, 'a'), (secret, 'b')])
+        capitals = secret.upper()
+        lines += run_build(base64.b64encode((capitals + '==').encode()).decode(), 'debug')
+        self.assertNotIn(capitals, '\n'.join(lines))
         self.assertGreater(len(lines), 10)
         self.assertNotIn(secret, '\n'.join(lines))
 
@@ -346,6 +349,7 @@ class Source(unittest.TestCase):
             "  GoRoute(path: '/life/breathing'", "  GoRoute(path: '/life/secret', builder: (_, _) => const X()),\n"
             "  GoRoute(path: '/life/breathing'", 1), 'route /life/secret: no screen links to it')
         for path, expected in ((":'/life/secret'", 'route /life/secret'), (': kSecretPath', 'route /life/secret'),
+                               (': "/life/secret"', 'route /life/secret'), (': Paths.secret', 'no plain text'),
                                (": '/life/$secret'", 'no plain text'), (': secretPath()', 'no plain text')):
             self.broken('lib/app/routes/life_routes.dart', lambda t, p=path: t.replace(
                 "  GoRoute(path: '/life/breathing'",
@@ -368,6 +372,7 @@ class Source(unittest.TestCase):
             self.broken(gradle, lambda t, a=part, b=other: t.replace(a, b), 'does not call this check')
         self.broken(gradle, lambda t: re.sub(r'^flutter \{', 'flutter {\n    target = "lib/x.dart"', t, flags=re.M),
                     'entry point of its own')
+        self.broken(gradle, lambda t: t + '\nflutter.target = "lib/x.dart"\n', 'entry point of its own')
         self.broken('ios/Runner.xcodeproj/project.pbxproj', lambda t: t.replace(' xcode || exit 1', ' xcode'),
                     'does not call this check')
 

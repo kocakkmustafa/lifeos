@@ -155,7 +155,7 @@ def check_build(policy, mode, encoded, front_end='', target='', unsigned=None, r
     known = set(policy['defines']) | set(policy['added_by_flutter'])
     if channel == 'debug':
         known |= set(policy['added_by_flutter_debug_only'])
-    errors += [f'{shown(n)}: not in {LIST}' for n in sorted(set(values) - known)]
+    errors += [f'{shown(n if values[n].strip("=") else "")}: not in {LIST}' for n in sorted(set(values) - known)]
     if channel:
         errors += check_values(policy, channel, values)
     if re.search(r'(^|[\s,=\'"])(-D|--define)', front_end):
@@ -385,7 +385,8 @@ def check_source(policy, root):
     built, named = set(), {}
     for p in route_files:
         for chunk in re.split(r'\bGoRoute\s*\(', dart[p])[1:]:
-            m = re.search(r"\bpath:\s*(?:'([^'$]+)'|\"([^\"$]+)\"|(\w+))\s*,", chunk)
+            first = re.search(r'\bpath:', chunk)
+            m = first and re.match(r"path:\s*(?:'([^'$]+)'|\"([^\"$]+)\"|(\w+))\s*,", chunk[first.start():])
             route = m and (m.group(1) or m.group(2))
             if m and m.group(3):
                 held = [v for t in dart.values() if m.group(3) in t for v in re.findall(
@@ -399,11 +400,12 @@ def check_source(policy, root):
     errors += [f'route {r} is in the list, but not in the code' for r in sorted(hidden - built)]
     # Every address in the code, without the routes themselves and the table of the dock, which opens nothing.
     links = '\n'.join(x for p, t in dart.items() if p != 'lib/app/shell/dock_sections.dart'
-                      for x in re.findall(r"['\"]/[^'\"\n]*['\"]", re.sub(r"\bpath:\s*'[^'\n]*'", '', t)))
+                      for x in re.findall(r"['\"]/[^'\"\n]*['\"]", re.sub(r"\bpath:\s*(?:'[^'\n]*'|\"[^\"\n]*\")", '', t)))
     for r in sorted(built - hidden):
         stem = re.escape(r.split('/:')[0])
-        if r in named:  # a constant is used more often than in its declaration and its route
-            linked = count(named[r], dart.values()) > 2
+        if r in named:  # used outside the routes, apart from its declaration
+            declaration = r'\bconst\s+(?:String\s+)?%s\s*=' % re.escape(named[r])
+            linked = count(named[r], [re.sub(declaration, '', t) for p, t in dart.items() if p not in route_files]) > 0
         else:
             linked = re.search(r"['\"]%s['\"?/$]" % stem, links)
         if not linked:
@@ -451,7 +453,7 @@ def check_source(policy, root):
     if not hook or not all(re.search(n, hook.group(0)) for n in needed) \
             or 'Regex("(?:compileFlutterBuild|pre)(Debug|Profile|Release)(?:Build)?")' not in gradle_text:
         errors.append('android/app/build.gradle.kts does not call this check')
-    if re.search(r'\bflutter\s*\{[^}]*\btarget\b', gradle_text):
+    if re.search(r'\bflutter\s*\{[^}]*\btarget\b|\bflutter\s*\.\s*target\b', gradle_text):
         errors.append('android/app/build.gradle.kts names an entry point of its own')
     project = (root / 'ios/Runner.xcodeproj/project.pbxproj').read_text(encoding='utf-8')
     phases = [l for l in project.splitlines() if 'shellScript' in l and 'xcode_backend.sh\\" build' in l]

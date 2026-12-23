@@ -82,10 +82,11 @@ jobs:
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'
         run: |
-          if flutter build appbundle --release --dart-define=BUILD_ENV=smoke --dart-define=ENABLE_MCP=true > stop.log 2>&1; then
+          # -v: only then Gradle names its tasks.
+          if flutter build appbundle -v --release --dart-define=BUILD_ENV=smoke --dart-define=ENABLE_MCP=true > stop.log 2>&1; then
             echo "The build went on with a wrong setting" >&2; exit 1
           fi
-          cat stop.log
+          tail -n 60 stop.log
           grep -q 'ENABLE_MCP: must be off' stop.log
           if grep -q 'Task :app:compileFlutterBuild' stop.log; then echo "It stopped too late" >&2; exit 1; fi
           rm stop.log
