@@ -48,6 +48,28 @@ class FakeGate implements JournaledWriter {
   }
 }
 
+/// A gate whose first write of a key is rolled back; the key stays spent.
+class RollbackOnceGate extends FakeGate {
+  final spent = <String>{};
+
+  @override
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) async {
+    final id = 'j-${w.idempotencyKey}';
+    if (spent.contains(id)) {
+      return WriteResult(
+        status: WriteStatus.rolledBack,
+        journalId: id,
+        duplicate: true,
+      );
+    }
+    if (rows.isEmpty && spent.isEmpty) {
+      spent.add(id);
+      return WriteResult(status: WriteStatus.rolledBack, journalId: id);
+    }
+    return super.run(w, apply);
+  }
+}
+
 /// A gate that never checks the owner key on undo.
 class OpenGate extends FakeGate {
   @override
@@ -220,6 +242,52 @@ void main() {
     expect(again.state, StripItemState.undone);
     expect(again.note, StripNote.duplicate);
     expect((await totals())["water.day"], isEmpty);
+  });
+
+  test('a rolled-back key is spent: the retry takes a new key and writes '
+      'once, never "saved" with nothing written', () async {
+    final rb = RollbackOnceGate();
+    final c = StoryCommit(
+      kinds: kinds,
+      activeOwner: () => active,
+      isUndone: (j) async => rb.undone.contains(j),
+      gate: () => rb,
+    );
+    final item = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final first = await c.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(first.note, StripNote.failed);
+    expect(first.state, StripItemState.open);
+    expect(first.attempt, 2);
+    // The same key again would be answered rolledBack + duplicate.
+    final same = await c.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(same.state, isNot(StripItemState.saved));
+    final retry = await c.choose(first, ownerRefNow: 'acct:a', now: now);
+    expect(retry.state, StripItemState.saved);
+    expect(rb.rows, hasLength(1));
+    // Restore finds attempt 2 past the failed attempt 1.
+    final back = await c.restore(
+      [item],
+      isApplied: (j) async => rb.rows.containsKey(j),
+      isUndone: (j) async => rb.undone.contains(j),
+    );
+    expect(back.single.state, StripItemState.saved);
+    expect(back.single.attempt, 2);
+  });
+
+  test('choose on a saved item says duplicate and writes nothing', () async {
+    final item = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final saved = await commit.choose(item, ownerRefNow: 'acct:a', now: now);
+    final again = await commit.choose(saved, ownerRefNow: 'acct:a', now: now);
+    expect(again.note, StripNote.duplicate);
+    expect(gate.rows, hasLength(1));
   });
 
   test('restore finds saved and undone items by their keys', () async {

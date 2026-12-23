@@ -5,6 +5,8 @@ library;
 
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/domain/sources/source_duplicates.dart'
+    show DuplicateVerdict;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -87,6 +89,9 @@ class StoryCommit {
     required WriteSource source,
     DateTime? now,
   }) async {
+    if (item.state == StripItemState.saved) {
+      return item.copyWith(note: StripNote.duplicate);
+    }
     if (item.state != StripItemState.open) return item;
     if (item.origin == StoryOrigin.example) {
       return item.copyWith(note: StripNote.rejected);
@@ -100,7 +105,7 @@ class StoryCommit {
     final gate = _gate();
     if (gate == null) return item.copyWith(note: StripNote.noGate);
     final replace =
-        item.duplicate.name == 'likely' &&
+        item.duplicate == DuplicateVerdict.likely &&
         item.conflict == ConflictChoice.replace &&
         item.existing != null;
     final writeKey = replace ? '$key:replace' : key;
@@ -149,7 +154,9 @@ class StoryCommit {
       case StoryWriteStatus.rejected:
         return item.copyWith(note: StripNote.rejected);
       case StoryWriteStatus.failed:
-        return item.copyWith(note: StripNote.failed);
+        // The key may be spent (rolled back after a cut): the next choose
+        // takes a new one, so a retry writes exactly once.
+        return item.copyWith(note: StripNote.failed, attempt: item.attempt + 1);
     }
   }
 
@@ -167,25 +174,35 @@ class StoryCommit {
 
   /// After a restart: an item whose key (attempt 1, 2, ...) has a journal row
   /// is saved (applied) or undone (an undo row exists); [isUndone] and
-  /// [isApplied] read the journal of the gate.
+  /// [isApplied] read the journal of the gate. Every key an item may have
+  /// written is probed: each alternative's input, the ':replace' key, and for
+  /// a source item the 'src:' key of [ownerRef]. A failed attempt leaves a
+  /// gap, so up to [_gaps] missing attempts in a row are passed over.
   Future<List<StripItem>> restore(
     List<StripItem> items, {
     required Future<bool> Function(String journalId) isApplied,
     required Future<bool> Function(String journalId) isUndone,
+    String? ownerRef,
   }) async {
     final out = <StripItem>[];
     for (final item in items) {
       var it = item;
-      for (var attempt = item.attempt; ; attempt++) {
-        final probe = it.copyWith(attempt: attempt);
-        final jid = storyJournalId(storyWriteKey(probe));
-        if (!await isApplied(jid)) break;
+      var missing = 0;
+      for (var attempt = item.attempt; missing < _gaps; attempt++) {
+        final hit = await _appliedKey(
+          it.copyWith(attempt: attempt),
+          ownerRef,
+          isApplied,
+        );
+        if (hit == null) {
+          missing++;
+          continue;
+        }
+        missing = 0;
+        final (shown, jid) = hit;
+        final probe = it.copyWith(attempt: attempt, shown: shown);
         if (await isUndone(jid)) {
-          it = probe.copyWith(
-            state: StripItemState.undone,
-            journalId: jid,
-            attempt: attempt,
-          );
+          it = probe.copyWith(state: StripItemState.undone, journalId: jid);
           continue;
         }
         it = probe.copyWith(state: StripItemState.saved, journalId: jid);
@@ -194,6 +211,31 @@ class StoryCommit {
       out.add(it);
     }
     return out;
+  }
+
+  static const _gaps = 3;
+
+  /// (alternative shown, journal id) of the first key of [item] with a
+  /// journal row; null when none has one.
+  Future<(int, String)?> _appliedKey(
+    StripItem item,
+    String? ownerRef,
+    Future<bool> Function(String journalId) isApplied,
+  ) async {
+    final keys = <(int, String)>[
+      if (item.source != null && ownerRef != null)
+        (item.shown, sourceWriteKey(item, ownerRef))
+      else
+        for (var a = 0; a < item.alternatives.length; a++)
+          (a, storyWriteKey(item.copyWith(shown: a))),
+    ];
+    for (final (a, key) in keys) {
+      for (final k in [key, '$key:replace']) {
+        final jid = storyJournalId(k);
+        if (await isApplied(jid)) return (a, jid);
+      }
+    }
+    return null;
   }
 
   /// gate.undo(journalId, ownerRef: ownerRefNow). An undone item may be

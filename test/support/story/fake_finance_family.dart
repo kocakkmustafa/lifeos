@@ -88,6 +88,9 @@ class FakeExpensePort implements ExpenseMovementPort {
       () => db
           .into(db.financeTransactions)
           .insert(
+            mode: c.op == WriteOp.update
+                ? InsertMode.insertOrReplace
+                : InsertMode.insert,
             FinanceTransactionsCompanion.insert(
               id: c.recordId,
               ownerRef: Value(c.ownerRef),

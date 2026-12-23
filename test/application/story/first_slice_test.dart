@@ -12,6 +12,9 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/domain/sources/source_duplicates.dart'
+    show DuplicateVerdict;
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -188,6 +191,81 @@ void main() {
       },
     );
   }
+
+  group('a likely duplicate of a saved record', () {
+    Future<(StripItem, StripItem)> savedAndNext(ConflictChoice c) async {
+      final first = proposeStory(
+        story('dün 250 TL harcadım'),
+        kinds.all,
+        now: now,
+      ).single;
+      final saved = await commit().choose(first, ownerRefNow: ownerA, now: now);
+      expect(saved.state, StripItemState.saved);
+      final next = StoryInput(
+        inputId: 'story-2',
+        text: 'dün 300 TL harcadım',
+        ownerRef: ownerA,
+        writtenAt: now,
+        appLanguage: 'tr',
+        profileCurrency: 'TRY',
+      );
+      final item = proposeStory(next, kinds.all, now: now).single.copyWith(
+        duplicate: DuplicateVerdict.likely,
+        existing: ExistingRecord(
+          recordId: 'expense:${storyWriteKey(saved)}',
+          kindId: 'expense',
+          summary: '250 TRY',
+        ),
+        conflict: c,
+      );
+      return (saved, item);
+    }
+
+    test(
+      'replace: one journaled update, undo brings the prior record back',
+      () async {
+        final (_, item) = await savedAndNext(ConflictChoice.replace);
+        final r = await commit().choose(item, ownerRefNow: ownerA, now: now);
+        expect(r.state, StripItemState.saved);
+        final rows = await journal();
+        expect(rows.last.op, 'update');
+        expect(r.journalId, endsWith(':replace'));
+        expect(
+          spendDay(await totals(ownerA)),
+          30000,
+          reason: 'replaced, not added',
+        );
+        final u = await commit().undo(r, ownerRefNow: ownerA);
+        expect(u.state, StripItemState.undone);
+        expect(spendDay(await totals(ownerA)), 25000, reason: 'prior back');
+        // Restore finds the ':replace' key.
+        final back = await commit().restore(
+          [item],
+          isApplied: (j) async =>
+              (await journal()).any((x) => x.journalId == j),
+          isUndone: (j) async => (await journal()).any((x) => x.undoOf == j),
+        );
+        expect(back.single.state, StripItemState.undone);
+        expect(back.single.journalId, r.journalId);
+      },
+    );
+
+    test('keep both: a second record beside the first', () async {
+      final (_, item) = await savedAndNext(ConflictChoice.keepBoth);
+      final r = await commit().choose(item, ownerRefNow: ownerA, now: now);
+      expect(r.state, StripItemState.saved);
+      expect((await journal()).last.op, 'create');
+      expect(spendDay(await totals(ownerA)), 55000);
+    });
+
+    test('keep existing: cannot be chosen, nothing written', () async {
+      final (_, item) = await savedAndNext(ConflictChoice.keepExisting);
+      final before = await journal();
+      final r = await commit().choose(item, ownerRefNow: ownerA, now: now);
+      expect(r.state, StripItemState.open);
+      expect(await journal(), hasLength(before.length));
+    });
+  });
 
   test('a cut between applied and settle: the write and the undo stand, '
       'the stale derived row is repaired by the next settle', () async {
