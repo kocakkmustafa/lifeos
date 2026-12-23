@@ -6183,16 +6183,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mentorNoticeTitle => 'あなたのメンター';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence $days日分の記録にもとづいています。';
-  }
+  String get mentorNoticeBody => '記録から気づいたことがあります。アプリを開いて「インサイト」をご覧ください。';
 
   @override
   String get settingsMentorNoticeTitle => 'メンター通知';
 
   @override
   String get settingsMentorNoticeSub =>
-      '確認済みの記録だけから作る短いメモ（出典つき）。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
+      '確認済みの記録から気づいたことがあるときに届く短いメモです。内容と出典はアプリで読めます。根拠がない日は送りません。「毎日」を選んでいてルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';
@@ -7260,6 +7258,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => '毎日のルーティンをお知らせします';
+
+  @override
+  String get routineReminderTitle => 'ルーティンの時間です';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8409,9 +8410,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · メンター';
-
-  @override
-  String get onb2NotifPreviewBody => '「夜のリラックスの時間が近づいています。一日を終える準備はできましたか？」';
 
   @override
   String get onb2NotifFootnote => 'しつこい通知はありません。ルーティンの時間にだけ、そっと一度お知らせします。';
@@ -13761,6 +13759,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'これらのファイルのうち1つに、アプリにない記録が含まれている可能性があります。削除すると、その記録は元に戻せません。';
 
   @override
   String get xferLegacyReview => '確認する';

@@ -6328,16 +6328,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mentorNoticeTitle => 'Your mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Based on $days days of your records.';
-  }
+  String get mentorNoticeBody =>
+      'There is an observation from your records. Open the app and look under “Insights”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Mentor notice';
 
   @override
   String get settingsMentorNoticeSub =>
-      'A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.';
+      'A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.';
 
   @override
   String get settingsMentorNoticeDaily => 'Daily';
@@ -7420,6 +7419,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => 'Daily reminders for your routines';
+
+  @override
+  String get routineReminderTitle => 'Time for a routine';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8611,10 +8613,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Evening wind-down is coming up. Ready to close the day?\"';
 
   @override
   String get onb2NotifFootnote =>
@@ -14152,6 +14150,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'These files may also hold entries of other people who used the app on this phone.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.';
 
   @override
   String get xferLegacyReview => 'Review';
