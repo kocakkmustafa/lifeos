@@ -1,7 +1,11 @@
 /// L2-062 — from a story to strip items. No I/O, no write.
 library;
 
+import 'package:lifeos/domain/capture/capture_candidate_days.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureDayOf, splitCaptureSegments;
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -126,6 +130,53 @@ class StripItem {
   );
 }
 
+/// The day reader of [input]: its language, date order and month names.
+CaptureDayReader storyDayReader(
+  StoryInput input,
+  DateTime now, {
+  String? languageCode,
+}) =>
+    (raw, {sleep = false}) => captureDayOf(
+      raw,
+      now: now,
+      dayFirst: input.dayFirst,
+      sleep: sleep,
+      languageCode: languageCode ?? input.appLanguage,
+      monthNames: input.monthNames,
+    );
+
+/// The context every kind reads for [input] (routes once).
+StoryContext storyContextOf(StoryInput input, DateTime now) {
+  final routed = routeMessage(input.text, appLanguage: input.appLanguage);
+  final parts = storyPartsOf(input.text, routed);
+  final dayOf = storyDayReader(input, now, languageCode: routed.language);
+  final days = resolveCaptureDays([
+    for (final p in parts)
+      (
+        raw: p.text,
+        record: p.route == MessageRoute.record,
+        document: false,
+        ahead: false,
+        sleep: false,
+      ),
+  ], dayOf: dayOf);
+  return StoryContext(
+    input: input,
+    routed: routed,
+    parts: parts,
+    days: days,
+    now: now,
+    dayOf: dayOf,
+  );
+}
+
+/// Routes a kind may read: never question or negation, plan only when the
+/// kind names it.
+bool kindReads(StoryKind kind, MessageRoute route) =>
+    route != MessageRoute.question &&
+    route != MessageRoute.negation &&
+    kind.routes.contains(route);
+
 /// From a story to strip items, in the order of the words. [modelRows]: the
 /// model answer when AI is on.
 List<StripItem> proposeStory(
@@ -133,13 +184,268 @@ List<StripItem> proposeStory(
   List<StoryKind> kinds, {
   required DateTime now,
   List<Map<String, Object?>>? modelRows,
-}) => throw UnimplementedError('L2-062: body in the next commit');
+}) {
+  final ctx = storyContextOf(input, now);
+  final found = <_Found>[];
+  if (modelRows == null) {
+    for (final part in ctx.parts) {
+      for (final (ki, kind) in kinds.indexed) {
+        if (!kindReads(kind, part.route)) continue;
+        for (final p in kind.propose(part, ctx)) {
+          found.add(_Found(p, kind, ki));
+        }
+      }
+    }
+  } else {
+    for (final (ri, row) in modelRows.indexed) {
+      for (final (ki, kind) in kinds.indexed) {
+        final pi = _partOfRow(row, kind, ctx);
+        final p = kind.fromModel(row, pi, ctx);
+        if (p == null) continue;
+        found.add(_Found(p, kind, ki, row: ri));
+        break;
+      }
+    }
+  }
+  final dated = _withDays(found, ctx);
+  final kept = _withoutReplaced(dated);
+  final groups = _groups(kept);
+  final unplaced = <int, int>{};
+  final items = <StripItem>[];
+  for (final g in groups) {
+    final first = g.first;
+    final p = first.proposal;
+    final String itemId;
+    if (first.row != null && p.partIndex < 0) {
+      itemId = '${input.inputId}:-1:${first.row}';
+    } else if (p.partIndex >= 0 && ctx.parts[p.partIndex].start < 0) {
+      final k = unplaced.update(p.partIndex, (v) => v + 1, ifAbsent: () => 0);
+      itemId = '${input.inputId}:${p.partIndex}:u$k';
+    } else {
+      itemId = '${input.inputId}:${p.partIndex}:${p.span.start}';
+    }
+    items.add(
+      _itemOf(
+        itemId,
+        [for (final f in g) StripAlternative(f.proposal, input)],
+        first.kind,
+        ctx,
+      ),
+    );
+  }
+  return items;
+}
 
-/// The model check of one proposal, rule path and model path alike; fields
-/// the person fixed count as confirmed.
+/// Builds an item with the shown alternative checked and validated.
+StripItem _itemOf(
+  String itemId,
+  List<StripAlternative> alternatives,
+  StoryKind kind,
+  StoryContext ctx,
+) {
+  final shown = alternatives.first.proposal;
+  final verdict = checkProposal(shown, kind, ctx.input, now: ctx.now);
+  return StripItem(
+    itemId: itemId,
+    alternatives: alternatives,
+    verdict: verdict,
+    problems: kind.validate(shown, ctx),
+    state: verdict.refused.contains(0)
+        ? StripItemState.refused
+        : StripItemState.open,
+    origin: ctx.input.origin,
+  );
+}
+
+/// The model check of one proposal, rule path and model path alike. Fields
+/// the person fixed (conversion confirmed) close the gaps named by their own
+/// keys or by their check fields; a blocked gap stays.
 SourceVerdict checkProposal(
   Proposal p,
   StoryKind kind,
   StoryInput input, {
   required DateTime now,
-}) => throw UnimplementedError('L2-062: body in the next commit');
+  String? languageCode,
+}) {
+  final row = kind.toModelRow(p);
+  final lang =
+      languageCode ??
+      routeMessage(input.text, appLanguage: input.appLanguage).language;
+  SourceVerdict run(Set<(int, SourceField, String)> confirmed) =>
+      checkModelRows(
+        input.text,
+        [row],
+        reference: input.writtenAt,
+        now: now,
+        kind: sourceKindOf(input.origin),
+        profileCurrency: input.profileCurrency,
+        languageCode: lang,
+        dayFirst: input.dayFirst ?? true,
+        monthNames: input.monthNames,
+        confirmed: confirmed,
+      );
+  final first = run(const {});
+  final fixed = [
+    for (final f in p.fields)
+      if (f.conversion == SourceConversion.confirmed && f.value != null) f,
+  ];
+  if (fixed.isEmpty || first.gaps.isEmpty) return first;
+  final confirmed = <(int, SourceField, String)>{
+    for (final g in first.gaps)
+      if (!g.blocked &&
+          fixed.any((f) => f.key == g.key || f.checkFields.contains(g.field)))
+        (g.row, g.field, g.key),
+  };
+  return confirmed.isEmpty ? first : run(confirmed);
+}
+
+/// The record parts no kind took, as one text for today's path (like
+/// [RoutedMessage.recordText]); a day-only part next to one stays with it.
+/// Null when nothing is left.
+String? untakenText(
+  RoutedMessage routed,
+  Set<int> taken, {
+  CaptureDayReader? dayOf,
+}) {
+  if (taken.isEmpty) return routed.recordText;
+  final keep = <int>{};
+  for (final (i, p) in routed.parts.indexed) {
+    if (p.route != MessageRoute.record || taken.contains(i)) continue;
+    keep.add(i);
+  }
+  if (keep.isEmpty) return null;
+  if (dayOf != null) {
+    for (final i in [...keep]) {
+      for (final j in [i - 1, i + 1]) {
+        if (j < 0 || j >= routed.parts.length || keep.contains(j)) continue;
+        if (dayOf(routed.parts[j].text).dateOnly) keep.add(j);
+      }
+    }
+  }
+  final idx = keep.toList()..sort();
+  return idx.map((i) => routed.parts[i].text).join('; ');
+}
+
+class _Found {
+  _Found(this.proposal, this.kind, this.order, {this.row});
+  final Proposal proposal;
+  final StoryKind kind;
+  final int order;
+  final int? row;
+
+  _Found withProposal(Proposal p) => _Found(p, kind, order, row: row);
+}
+
+/// A model row belongs to the first part the kind may read whose words hold
+/// one of its numbers; else -1 (its fields then have no span).
+int _partOfRow(Map<String, Object?> row, StoryKind kind, StoryContext ctx) {
+  final numbers = <String>{
+    for (final v in row.values)
+      if (v is num && v.isFinite)
+        v == v.roundToDouble() ? '${v.round()}' : '$v',
+  };
+  for (final part in ctx.parts) {
+    if (!kindReads(kind, part.route)) continue;
+    final digits = part.text;
+    for (final n in numbers) {
+      if (RegExp('(?<![0-9])${RegExp.escape(n)}(?![0-9])').hasMatch(digits)) {
+        return part.index;
+      }
+    }
+  }
+  return -1;
+}
+
+/// Days per proposal: one `resolveCaptureDays` over the segments of the
+/// whole story in text order (proposals and the day-only words between them).
+List<_Found> _withDays(List<_Found> found, StoryContext ctx) {
+  final dated = [
+    for (final (i, f) in found.indexed)
+      if (f.proposal.dayPart != null) i,
+  ];
+  if (dated.isEmpty) return found;
+  final entries = <(int, int?, CaptureDayPart)>[];
+  for (final i in dated) {
+    final p = found[i].proposal;
+    entries.add((p.span.start, i, p.dayPart!));
+  }
+  for (final part in ctx.parts) {
+    if (part.start < 0) continue;
+    var from = 0;
+    for (final seg in splitCaptureSegments(part.text, englishAnd: true)) {
+      final at = part.text.indexOf(seg, from);
+      if (at < 0) continue;
+      from = at + seg.length;
+      final pos = part.start + at;
+      final covered = dated.any((i) {
+        final s = found[i].proposal.span;
+        return s.start <= pos && pos < s.end ||
+            (s.start >= pos && s.start < pos + seg.length);
+      });
+      if (covered || !ctx.dayOf(seg).dateOnly) continue;
+      entries.add((
+        pos,
+        null,
+        (raw: seg, record: false, document: false, ahead: false, sleep: false),
+      ));
+    }
+  }
+  entries.sort((a, b) => a.$1.compareTo(b.$1));
+  final days = resolveCaptureDays([
+    for (final e in entries) e.$3,
+  ], dayOf: ctx.dayOf);
+  final out = [...found];
+  for (final (k, e) in entries.indexed) {
+    final i = e.$2;
+    if (i == null) continue;
+    out[i] = out[i].withProposal(out[i].proposal.withDay(days[k]));
+  }
+  return out;
+}
+
+/// A proposal whose words overlap one of a kind that replaces its kind is
+/// removed.
+List<_Found> _withoutReplaced(List<_Found> found) => [
+  for (final f in found)
+    if (!found.any(
+      (o) =>
+          !identical(o, f) &&
+          o.kind.replaces.contains(f.proposal.kindId) &&
+          _overlap(o.proposal, f.proposal),
+    ))
+      f,
+];
+
+bool _overlap(Proposal a, Proposal b) {
+  if (a.partIndex < 0 || b.partIndex < 0) return false;
+  final sa = a.span, sb = b.span;
+  // A proposal without words (an unplaced part) meets nothing.
+  if (sa.start == sa.end || sb.start == sb.end) return false;
+  return sa.overlaps(sb);
+}
+
+/// Overlapping proposals form one item; the order is the order of the words
+/// (proposals without a place stand after the placed ones).
+List<List<_Found>> _groups(List<_Found> found) {
+  int pos(_Found f) =>
+      f.proposal.partIndex < 0 || f.proposal.span.start == f.proposal.span.end
+      ? 1 << 30
+      : f.proposal.span.start;
+  final sorted = [...found]
+    ..sort((a, b) {
+      final c = pos(a).compareTo(pos(b));
+      if (c != 0) return c;
+      final r = (a.row ?? 0).compareTo(b.row ?? 0);
+      return r != 0 ? r : a.order.compareTo(b.order);
+    });
+  final groups = <List<_Found>>[];
+  for (final f in sorted) {
+    final g = groups.isEmpty ? null : groups.last;
+    if (g != null && g.any((o) => _overlap(o.proposal, f.proposal))) {
+      g.add(f);
+    } else {
+      groups.add([f]);
+    }
+  }
+  return groups;
+}
