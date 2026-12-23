@@ -25,7 +25,7 @@ void main() {
   final orders = (doc['orders']! as List).cast<Json>();
 
   test('number of examples is fixed and every answer occurs', () {
-    expect(decisions, hasLength(60));
+    expect(decisions, hasLength(61));
     expect(orders, hasLength(9));
     Set<Object?> seen(String key) => {
       for (final v in decisions) (v['expected']! as Json)[key],

@@ -21,6 +21,7 @@ import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
+import 'package:lifeos/core/storage/conflict_audit_log.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
@@ -1737,11 +1738,10 @@ class HiveService {
           if (item is Map) logs.add(Map<String, dynamic>.from(item));
         }
       }
-      logs.insert(0, Map<String, dynamic>.from(audit));
-      if (logs.length > _conflictAuditsMax) {
-        logs.removeRange(_conflictAuditsMax, logs.length);
-      }
-      await box.put(_conflictAuditsKey, logs);
+      await box.put(
+        _conflictAuditsKey,
+        addConflictAudit(logs, audit, max: _conflictAuditsMax),
+      );
     } catch (error, stackTrace) {
       debugPrint('Failed to append conflict audit: $error');
       debugPrint(stackTrace.toString());

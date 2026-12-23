@@ -92,7 +92,7 @@ fn same(a: &VersionFact, b: &VersionFact) -> bool {
 fn shared_examples() {
     let doc: Value = serde_json::from_str(VECTORS_JSON).unwrap();
     let decisions = doc["decisions"].as_array().unwrap();
-    assert_eq!(decisions.len(), 60);
+    assert_eq!(decisions.len(), 61);
     for v in decisions {
         let got = decide_conflict(
             v["owner"].as_str().unwrap(),

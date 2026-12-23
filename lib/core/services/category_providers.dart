@@ -260,8 +260,9 @@ class TrackerEntryWriter {
     await SyncService.scheduleSync();
   }
 
-  /// Restores content under a new ID so a synchronized delete-wins tombstone
-  /// cannot delete the recovered record again. The source row is never changed.
+  /// Restores content under a new ID so that a later copy of the synchronized
+  /// deletion cannot delete the recovered record again. The source row is never
+  /// changed; an edit made later on another device can bring it back beside it.
   static Future<String> restoreEntry({
     required String id,
     required String trackerId,

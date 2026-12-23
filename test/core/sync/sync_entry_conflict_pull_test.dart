@@ -182,7 +182,7 @@ void main() {
     'lastSyncAtEpochMs': now + at,
   });
 
-  Future<Row> sealed(Row row) => EncryptedSyncRowCodec.toRow(
+  Future<Row> sealed(Row row, {String? by}) => EncryptedSyncRowCodec.toRow(
     payload: row,
     key: SecretKey(keyBytes),
     context: SyncRecordContext(
@@ -196,11 +196,12 @@ void main() {
         isUtc: true,
       ),
     ),
-    deviceId: row['deviceId'] as String,
+    deviceId: by ?? row['deviceId'] as String,
   );
 
-  Future<void> pull(Row row) async {
-    served = [await sealed(row)];
+  /// [by]: satırı gönderen cihaz; kaydın kendisinde yazılı olmayabilir.
+  Future<void> pull(Row row, {String? by}) async {
+    served = [await sealed(row, by: by)];
     await SyncService.syncNow();
     expect(HiveService.readScopedMeta()['syncStatus'], 'success');
   }
@@ -334,6 +335,41 @@ void main() {
       expect(HiveService.readEntry(gone), isNull);
       expect(uploads.where((row) => row['id'] == gone), isEmpty);
     }
+  });
+
+  test('yazarı yazılmamış eski kayıtlar, eşit zaman: sunucudaki satırın '
+      'cihazı sayılır, iki cihaz ayrı kalmaz', () async {
+    await cursor(-50000);
+    await have({...version(-3000, note: 'Yours'), 'deviceId': null});
+    await pull({
+      ...version(-3000, note: 'Mine'),
+      'deviceId': null,
+    }, by: 'device-z');
+    expect(stored(), content(version(-3000, note: 'Mine')));
+    final audit = HiveService.readConflictAudits().single;
+    expect((audit['localSnapshot'] as Map)['note'], 'Yours');
+  });
+
+  test('eşit zaman, imleç ileride: kaybeden metin yine çakışma '
+      'kaydında durur', () async {
+    await cursor(-1000);
+    await have(version(-3000, device: _here, note: 'Took the blue pill'));
+    await pull(version(-3000, note: 'Migraine'));
+    expect(stored()['note'], 'Migraine');
+    final audit = HiveService.readConflictAudits().single;
+    expect((audit['localSnapshot'] as Map)['note'], 'Took the blue pill');
+  });
+
+  test('aynı eski kopya yine gelir: ikinci çakışma kaydı açılmaz', () async {
+    await have(version(-1000, device: _here));
+    for (var i = 0; i < 3; i++) {
+      await cursor(-50000);
+      await pull(version(-3000, note: 'Older'));
+      expect(HiveService.readConflictAudits(), hasLength(1));
+    }
+    await cursor(-50000);
+    await pull(version(-2000, note: 'Another'));
+    expect(HiveService.readConflictAudits(), hasLength(2));
   });
 
   for (final (name, times) in [

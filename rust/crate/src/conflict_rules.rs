@@ -114,10 +114,12 @@ pub fn decide_conflict(
 
     let here = stored.found.as_ref().filter(|_| stored.readable);
     let there = incoming.found.as_ref().filter(|_| incoming.readable);
+    // Kalıcı silme, sildiği içeriğe bakmaz.
+    let erases = there.is_some_and(|t| t.state == VersionState::Erased);
     for v in [there, here].into_iter().flatten() {
         if is_blank(&v.owner)
             || is_blank(&v.record_id)
-            || (v.state != VersionState::Erased && is_blank(&v.content_key))
+            || (!erases && v.state != VersionState::Erased && is_blank(&v.content_key))
         {
             return just(A::Refuse, R::InvalidVersion);
         }

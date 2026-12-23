@@ -870,7 +870,11 @@ class SyncService {
             ),
           );
         case 'entry':
-          final entry = models.TrackerEntry.fromMap(record.payload);
+          // Eski kayıtta yazar yazılı olmayabilir; sunucu satırınkini sayar.
+          final entry = models.TrackerEntry.fromMap({
+            ...record.payload,
+            'deviceId': record.meta.deviceId,
+          });
           await lifetime.local(
             () => _pullEntry(
               entry,
@@ -989,15 +993,7 @@ class SyncService {
           localDeviceId: localDeviceId,
           remoteDeleted: false,
         );
-        final merged = result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
-        // Birleşim yeni sürümle aynıysa yazarı da odur; yoksa aynı kopya her
-        // çekişte yeniden yazılır (imleç ilerlemese de).
-        final newer = remoteNewer ? remote : local;
-        if (newer.deviceId != null &&
-            syncContentKey(result.merged) == syncContentKey(newer)) {
-          merged['deviceId'] = newer.deviceId;
-        }
-        return merged;
+        return result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
       },
       then: () async {
         final result = resolution;
@@ -1544,8 +1540,7 @@ class SyncService {
   /// [localRowDeviceId] must be the device that last wrote the LOCAL ROW, not
   /// the device running this code. Passing the running device made the rule
   /// asymmetric as soon as a third device had touched the record — each side
-  /// kept its own value and no later sync repaired it. Same defect, and same
-  /// fix, as ConflictResolver._chooseSide (independent review, 2026-08-19).
+  /// kept its own value and no later sync repaired it.
   /// Callers fall back to the running device only when the local row has never
   /// carried one.
   @foundation.visibleForTesting
@@ -1579,7 +1574,7 @@ class SyncService {
     // Everything below compares the two ROWS, never this machine. Falling back
     // to the running device's id makes each side substitute a different value,
     // so the two devices stop asking the same question and each keeps its own
-    // row forever. See syncTiebreak's doc for the measured cases.
+    // row forever.
     final byDevice = (remoteDeviceId ?? '').compareTo(localDeviceId);
     if (byDevice != 0) return byDevice > 0;
 
@@ -1603,7 +1598,7 @@ class SyncService {
   ) {
     if (local.updatedAtEpochMs != remote.updatedAtEpochMs) return true;
     if (local.updatedAtEpochMs > lastSync) return true;
-    return false;
+    return syncContentKey(local) != syncContentKey(remote);
   }
 
   static Future<void> _recordResolution(

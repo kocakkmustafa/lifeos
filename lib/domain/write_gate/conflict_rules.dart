@@ -135,10 +135,14 @@ ConflictDecision decideConflict({
 }) {
   final here = stored.found;
   final there = incoming.found;
+  // An erasure does not look at the content it removes.
+  final erases = there?.state == VersionState.erased;
   for (final v in [?there, ?here]) {
     if (v.owner.trim().isEmpty ||
         v.recordId.trim().isEmpty ||
-        (v.state != VersionState.erased && v.contentKey.trim().isEmpty)) {
+        (!erases &&
+            v.state != VersionState.erased &&
+            v.contentKey.trim().isEmpty)) {
       return const ConflictDecision(
         ConflictAction.refuse,
         ConflictReason.invalidVersion,
