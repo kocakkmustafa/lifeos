@@ -1154,4 +1154,49 @@ void main() {
       );
     });
   });
+
+  group('third review round, small points', () {
+    test('a quoted or exported block gives facts, not the act', () {
+      for (final text in [
+        'Ali yazdı:\n> kahveye 50 TL harcadım\ntamam',
+        '[12.03.26, 14:02] Ayşe: kahveye 50 TL harcadım',
+      ]) {
+        final v = _check(_c('tr', text, [_fin(50)]));
+        // (The export header's date also asks the day.)
+        expect(
+          v.gaps.where((g) => g.field == SourceField.type),
+          isNotEmpty,
+          reason: '$text: ${_show(v)}',
+        );
+      }
+      // The person's own words outside the quote still give the act.
+      final v = _check(
+        _c('tr', 'kahveye 50 TL harcadım\n> Ali: bence çok', [_fin(50)]),
+      );
+      expect(_show(v), '');
+    });
+
+    test('a model date that is no real day is not saved', () {
+      for (final date in ['2026-02-30', '2026-13-01', 'dün']) {
+        final v = _check(_c('tr', 'kahve 50 TL', [_fin(50, date: date)]));
+        expect(v.canSave(0), isFalse, reason: date);
+        expect(
+          v.gaps.where((g) => g.field == SourceField.day && g.blocked),
+          isNotEmpty,
+          reason: '$date: ${_show(v)}',
+        );
+      }
+    });
+
+    test('a finance amount of zero or less is not confirmable', () {
+      for (final amount in [0, -50]) {
+        final v = _check(_c('tr', 'kahve 50 TL', [_fin(amount)]));
+        expect(
+          v.gaps.where((g) => g.field == SourceField.amount && g.blocked),
+          isNotEmpty,
+          reason: '$amount: ${_show(v)}',
+        );
+      }
+    });
+  });
 }

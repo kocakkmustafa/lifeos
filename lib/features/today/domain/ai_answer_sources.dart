@@ -104,8 +104,52 @@ double? _num(Object? v) => v is num && v.isFinite ? v.toDouble() : null;
 /// One neutral row per action, same order; `unknown` is never saved and
 /// carries nothing to check.
 List<ModelRow> aiModelRows(AiParseResult result) => [
-  for (final a in result.actions) _row(a),
+  for (final a in result.actions) _checked(a, _row(a)),
 ];
+
+/// A model date that is no real day ("2026-02-30", "dün") is not saved: the
+/// store would keep the string or a moved day. A finance amount of zero or
+/// less is not saved either: the store refuses it, and a confirmed row it
+/// refuses would undo the whole answer.
+ModelRow _checked(AiAction a, ModelRow r) {
+  final amount = a.type == 'finance_tx' ? _num(a.data['amount']) : null;
+  final missing = {
+    ...r.missing,
+    if (a.date.isNotEmpty && !_realDay(a.date)) r.dayKey: SourceField.day,
+    if (amount != null && amount <= 0) 'amount': SourceField.amount,
+  };
+  if (missing.length == r.missing.length) return r;
+  return ModelRow(
+    values: r.values,
+    type: r.type,
+    typeKey: r.typeKey,
+    money: r.money,
+    currency: r.currency,
+    people: r.people,
+    names: r.names,
+    times: r.times,
+    claims: r.claims,
+    missing: missing,
+    day: r.day,
+    dayKey: r.dayKey,
+    checkDay: r.checkDay,
+  );
+}
+
+final _ymd = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+/// [s] is a YYYY-MM-DD day that exists.
+bool _realDay(String s) {
+  final m = _ymd.firstMatch(s);
+  if (m == null) return false;
+  final (y, mo, d) = (
+    int.parse(m.group(1)!),
+    int.parse(m.group(2)!),
+    int.parse(m.group(3)!),
+  );
+  final t = DateTime(y, mo, d);
+  return t.year == y && t.month == mo && t.day == d;
+}
 
 ModelRow _row(AiAction a) {
   final d = a.data;

@@ -269,6 +269,15 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
   );
   final folded = _fold(text);
   final picture = ctx.kind == SourceKind.picture;
+  // The act (paid, earned, drank) is the person's only in their own words: a
+  // pasted message, or a quoted or exported block inside typed text, gives
+  // printed facts but not the act, as a picture does.
+  final printed = picture || ctx.kind == SourceKind.pasted;
+  final quoted = printed ? const <int>{} : _quotedSegments(text, segments);
+  final acts = [
+    for (final (i, e) in entries.indexed)
+      if (!printed && !quoted.contains(i)) e,
+  ];
   // A written number is used once: one "100 TL" or one "30 dk" is not two
   // records. [readUsed]: parts whose rule-path reading was used.
   final used = <int>{};
@@ -287,9 +296,8 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
       // The rule path reads this type, and does not tie the row's number to
       // the other direction only ("maaş 30000 yattı" is no expense).
       final sourced =
-          !picture &&
           t != CaptureType.unknown &&
-          entries.any((e) => e.type == t) &&
+          acts.any((e) => e.type == t) &&
           !(entries.any(
                 (e) => e.type != t && e.type != CaptureType.unknown && ties(e),
               ) &&
@@ -332,8 +340,8 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
                   e.type != v.kind && e.type != CaptureType.unknown && ties(e),
             ) &&
             !entries.any((e) => e.type == v.kind && ties(e));
-        final has = entries.any((e) => e.type == v.kind);
-        if (picture || !has || other) gap(SourceField.type, v.key);
+        final has = acts.any((e) => e.type == v.kind);
+        if (!has || other) gap(SourceField.type, v.key);
       }
       if (row.money && m.conversion == null) {
         // No written amount: the currency is still the model's claim. Another
@@ -360,7 +368,7 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
     }
     if (row.money && row.values.isEmpty) gap(SourceField.amount, 'amount');
     for (final MapEntry(:key, :value) in row.claims.entries) {
-      if (picture || !entries.any((e) => e.type == value)) {
+      if (!acts.any((e) => e.type == value)) {
         gap(SourceField.type, key);
       }
     }
@@ -614,6 +622,27 @@ String withoutOrders(String text, {SourceKind kind = SourceKind.typed}) {
     }
   }
   return out.toString();
+}
+
+/// Indices of [segments] that lie in a quoted, forwarded or exported block
+/// of [text].
+Set<int> _quotedSegments(String text, List<String> segments) {
+  final blocks = [
+    for (final b in _blocks(text))
+      if (b.$3) b,
+  ];
+  if (blocks.isEmpty) return const {};
+  final out = <int>{};
+  var at = 0;
+  for (final (i, seg) in segments.indexed) {
+    final s = seg.trim();
+    if (s.isEmpty) continue;
+    final found = text.indexOf(s, at);
+    if (found < 0) continue;
+    at = found + s.length;
+    if (blocks.any((b) => found >= b.$1 && found < b.$2)) out.add(i);
+  }
+  return out;
 }
 
 /// (start, end, pasted) blocks of [text] in order.
