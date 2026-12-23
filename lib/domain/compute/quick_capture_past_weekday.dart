@@ -76,11 +76,13 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
         // Nur ein Hilfsverb im selben Satzteil und ein Partizip aus der
         // geschlossenen Liste: "bin ich eingeladen", "habe ich Kiné" sind
         // keine Vergangenheit.
-        '(?:habe|hab|hat|haben|habt|hast|bin|ist|sind|seid)(?:\\s+[^\\s,.;]+){0,6}?\\s+'
-        '(?:bezahlt|gezahlt|gekauft|eingekauft|ausgegeben|gelaufen|gejoggt|'
-        'gegangen|geschwommen|gefahren|geradelt|gewandert|getrunken|gegessen|'
-        'geschlafen|trainiert|bekommen|erhalten|verdient|gespendet|uberwiesen|'
-        'getankt|gebucht|bestellt|gespielt|gearbeitet|gemacht)',
+        '(?:habe|hab|hat|haben|habt|hast)(?:\\s+[^\\s,.;]+){0,6}?\\s+'
+        '(?:bezahlt|gezahlt|gekauft|eingekauft|ausgegeben|gejoggt|getrunken|'
+        'gegessen|geschlafen|trainiert|bekommen|erhalten|verdient|gespendet|'
+        'uberwiesen|getankt|gebucht|bestellt|gespielt|gearbeitet|gemacht)|'
+        // Mit "sein" nur Bewegung: "ist das Hotel gebucht" ist ein Zustand.
+        '(?:bin|ist|sind|seid)(?:\\s+[^\\s,.;]+){0,6}?\\s+'
+        '(?:gelaufen|gegangen|geschwommen|gefahren|geradelt|gewandert|gejoggt)',
     cjk: false,
   ),
   'es': (
@@ -162,7 +164,7 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
         '(?:ho|abbiamo)\\s+(?:gi[aà]\\s+)?(?:speso|pagato|comprato|preso|fatto|'
         'bevuto|mangiato|camminato|nuotato|dormito|ricevuto|guadagnato|vinto|'
         'versato|giocato|lavorato|pedalato|ordinato|prenotato|donato|incassato|'
-        'visto|corso\\s+(?:\\d+\\s?\\p{L}*|un|una|tutt\\p{L}*))|'
+        'visto|corso\\s+tutt\\p{L}*)|'
         'sono\\s+andat[oa]|mi\\s+sono\\s+allenat[oa]',
     cjk: false,
   ),

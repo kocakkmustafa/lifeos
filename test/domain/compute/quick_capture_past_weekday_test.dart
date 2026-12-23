@@ -146,6 +146,11 @@ void main() {
       ('de', 'Am Freitag ist Betriebsfest, 15 €'),
       ('de', 'Am Freitag Kino, ich bin erkältet, 12 €'),
       ('it', 'venerdì ho corso per principianti, 30 €'),
+      ('de', 'Am Samstag bin ich gebucht, 300 € Gage'),
+      ('de', 'Am Samstag ist das Hotel gebucht, 120 €'),
+      ('de', 'Am Freitag ist der Tisch bestellt, 40 €'),
+      ('de', 'Am Freitag habe ich Zahnarzt, ist aber schon bezahlt, 80 €'),
+      ('it', 'Lunedì ho corso 2 ore, 20 €'),
     ]) {
       test('[$lang] $text', () {
         final d = _day(lang, text);
