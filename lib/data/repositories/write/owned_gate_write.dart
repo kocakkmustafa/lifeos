@@ -42,6 +42,10 @@ final class NotOwnedRecord implements Exception {
   String toString() => 'Not a record of the person using the app';
 }
 
+/// Reason the gate gives when the record names another owner
+/// (`JournaledTransaction.run`); kept equal by a test of the family.
+const kGateForeignOwnerReason = 'kayıt başka sahipte';
+
 /// The owner of one write, taken once.
 final class OwnerAtWrite {
   OwnerAtWrite(this.scope)
@@ -112,7 +116,15 @@ Future<T?> ownedGateWrite<T>(
   );
   final thrown = error;
   if (thrown != null) Error.throwWithStackTrace(thrown, stack!);
-  if (!result.ok) throw GateWriteFailed(result.status, result.error);
+  if (!result.ok) {
+    // The gate itself refused a record that names another owner before or
+    // after the change: the same answer as the writer's own owner check.
+    if (result.status == WriteStatus.rejected &&
+        result.error == kGateForeignOwnerReason) {
+      throw const NotOwnedRecord();
+    }
+    throw GateWriteFailed(result.status, result.error);
+  }
   // A duplicate key ran nothing now; the first run stored the same change.
   return result.duplicate ? null : out;
 }

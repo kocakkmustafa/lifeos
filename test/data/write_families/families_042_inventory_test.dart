@@ -19,6 +19,15 @@ final _write = RegExp(
       r')\b',
 );
 
+/// An update through the owner-conditioned helper of the writers
+/// (`updateOf(db, owner, db.<table>)`).
+final _ownedUpdate = RegExp(
+  r'\bupdateOf\s*\(\s*\w+\s*,\s*\w+\s*,\s*'
+          r'_?\w*(?:db|Db|database|Database)\w*\s*\.\s*(' +
+      _tables +
+      r')\b',
+);
+
 /// Raw SQL that writes one of the tables.
 final _sql = RegExp(
   r'(?:INSERT\s+(?:OR\s+\w+\s+)?INTO|UPDATE|DELETE\s+FROM)\s+\W?'
@@ -44,7 +53,9 @@ const _allowed = <String, (int, String)>{
   'lib/data/repositories/write/education_writes.dart': (7, _gate),
   // Undo of the gate: restore of a record's prior rows (inside the gate's
   // transaction, only after its owner and state checks).
-  'lib/data/write_families/families_042.dart': (6, 'restore of an undo'),
+  // The asset restore names its three tables; the other kinds restore
+  // through the family's table handle, which this counter does not see.
+  'lib/data/write_families/families_042.dart': (3, 'restore of an undo'),
   // L2-044 files (cross-module write repository): routine logs of the AI
   // entry path move behind the gate with that row.
   'lib/data/repositories/write/cross_module_write_repository_impl.dart': (
@@ -62,7 +73,10 @@ void main() {
       if (f.path.endsWith('.g.dart')) continue;
       final raw = f.readAsStringSync();
       final code = raw.replaceAll(_strip, '');
-      final n = _write.allMatches(code).length + _sql.allMatches(code).length;
+      final n =
+          _write.allMatches(code).length +
+          _ownedUpdate.allMatches(code).length +
+          _sql.allMatches(code).length;
       if (n > 0) found[f.path] = n;
     }
     expect(found, {for (final e in _allowed.entries) e.key: e.value.$1});
@@ -73,8 +87,14 @@ void main() {
         'await _db.into(_db.routines).insert(r);\n'
         'await (db.updateOwn(\n  db.courses,\n)..where(w)).write(c);\n'
         "await db.customStatement('DELETE FROM study_programs');\n"
+        'await (updateOf(\n  _db,\n  owner,\n  _db.routines,\n)..where(w)).write(c);\n'
         '// await _db.into(_db.routines).insert(r);';
     final code = probe.replaceAll(_strip, '');
-    expect(_write.allMatches(code).length + _sql.allMatches(code).length, 3);
+    expect(
+      _write.allMatches(code).length +
+          _ownedUpdate.allMatches(code).length +
+          _sql.allMatches(code).length,
+      4,
+    );
   });
 }

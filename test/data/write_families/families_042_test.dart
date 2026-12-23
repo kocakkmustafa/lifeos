@@ -901,7 +901,15 @@ void main() {
           j['journal_id']! as String,
           ownerRef: 'guest',
         );
-        expect(undo.status, UndoStatus.interfered, reason: '${j['kind']}');
+        // The routine names its new owner itself, so the gate refuses it as
+        // another owner's; log and profile are refused by their writers.
+        expect(
+          undo.status,
+          j['kind'] == Kinds042.routine
+              ? UndoStatus.foreignOwner
+              : UndoStatus.interfered,
+          reason: '${j['kind']}',
+        );
       }
       expect(await _snapshot(), adopted);
     });
