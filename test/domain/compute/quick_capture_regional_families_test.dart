@@ -125,7 +125,14 @@ void main() {
     }
 
     test('cümle ortasındaki "lei" hiçbir profilde kaydedilmez', () {
-      for (final raw in ['am dat 15 lei pe cafea', '2 cafele 15 lei azi']) {
+      for (final raw in [
+        'am dat 15 lei pe cafea',
+        '2 cafele 15 lei azi',
+        '2 cafele 15 lei și un covrig',
+        '2 cafele 15 lei (cash)',
+        '2 cafele 15 lei 2 persoane',
+        'cafea 2 buc 15 LEI azi',
+      ]) {
         final e = _one(raw, languageCode: 'en');
         for (final p in ['RON', 'EUR', 'USD']) {
           expect(captureCurrencyMatches(e, p) && _money(e), isFalse);

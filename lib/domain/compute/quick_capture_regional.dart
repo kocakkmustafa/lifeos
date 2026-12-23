@@ -182,32 +182,35 @@ final _localSign = RegExp(
   // ("cafea 15 lei"). İtalyancada "lei" zamirdir ("Alle 5 lei è uscita",
   // "Il 12 lei compie gli anni"): ardından sözcük gelen "lei" para sayılmaz,
   // parça sorulur ([_unsupportedCurrency]); birim tahmin edilmez.
-  r'(?<=\d\s)de [Ll]ei(?![\p{L}\p{N}])|'
-  r'(?<=\d\s?)[Ll]ei(?=\s*[.,;!?)]?\s*$)|'
+  r'(?<=\d\s)de\s[Ll]ei(?![\p{L}\p{N}])|'
+  r'(?<=\d\s?)(?:[Ll]ei|LEI)(?=\s*[.!?]?\s*$)|'
   // "dólares" ABD doları ya da profildeki dolardır, sayı gerekmez ("dollars").
   r'(?<![\p{L}\p{N}])[Dd][óÓ]lar(?:es)?(?![\p{L}\p{N}])',
   unicode: true,
 );
 
 /// Yerel işaretin ISO kodu; birden çok birim "|" ile ayrılır, profil seçer.
-String _localCode(String sign) =>
-    switch (sign.trim().toLowerCase().replaceAll('.', '')) {
-      'kr' => 'SEK|NOK|DKK|ISK',
-      'kronor' => 'SEK',
-      'kroner' => 'NOK|DKK',
-      'kronur' || 'krónur' => 'ISK',
-      'kč' || 'koruna' || 'korun' || 'koruny' => 'CZK',
-      'ft' || 'forint' || 'forints' || 'forintot' || 'forintok' => 'HUF',
-      'lei' || 'de lei' => 'RON|MDL',
-      'rand' || 'rands' => 'ZAR',
-      'dirham' || 'dirhams' || 'dh' || 'dhs' => 'AED|MAD',
-      final w when w.startsWith('درهم') || w.startsWith('دراهم') => 'AED|MAD',
-      final w when w.startsWith('ريال') => 'SAR|QAR|OMR|YER',
-      'franken' => 'CHF',
-      'fr' || 'sfr' || 'franc' || 'francs' => 'CHF|XOF|XAF',
-      'pesos' => 'MXN|ARS|CLP|COP|PHP|UYU|DOP',
-      _ => 'USD', // dólar, dólares: [_resolveSign] yerin dolarını seçer
-    };
+String _localCode(String sign) => switch (sign
+    .trim()
+    .toLowerCase()
+    .replaceAll('.', '')
+    .replaceAll(RegExp(r'\s+'), ' ')) {
+  'kr' => 'SEK|NOK|DKK|ISK',
+  'kronor' => 'SEK',
+  'kroner' => 'NOK|DKK',
+  'kronur' || 'krónur' => 'ISK',
+  'kč' || 'koruna' || 'korun' || 'koruny' => 'CZK',
+  'ft' || 'forint' || 'forints' || 'forintot' || 'forintok' => 'HUF',
+  'lei' || 'de lei' => 'RON|MDL',
+  'rand' || 'rands' => 'ZAR',
+  'dirham' || 'dirhams' || 'dh' || 'dhs' => 'AED|MAD',
+  final w when w.startsWith('درهم') || w.startsWith('دراهم') => 'AED|MAD',
+  final w when w.startsWith('ريال') => 'SAR|QAR|OMR|YER',
+  'franken' => 'CHF',
+  'fr' || 'sfr' || 'franc' || 'francs' => 'CHF|XOF|XAF',
+  'pesos' => 'MXN|ARS|CLP|COP|PHP|UYU|DOP',
+  _ => 'USD', // dólar, dólares: [_resolveSign] yerin dolarını seçer
+};
 
 /// Listede olmayan yerel kodlar (SEK, CZK, HUF, ZAR, CHF listede): binlik
 /// görünümlü sayı onlarda da sorulur.

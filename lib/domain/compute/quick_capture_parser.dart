@@ -981,7 +981,7 @@ bool _hasCurrency(String raw) =>
 final _unsupportedCurrency = RegExp(
   '(?<![$_ltr])(rub|ars|clp|twd|uyu)(?![$_ltr])|'
   // L2-060: sayıdan sonra cümle ortasındaki "lei" leu da zamir de olabilir.
-  r'(?<=\d\s?)lei(?=\s+[a-zA-Zà-ž])|'
+  r'(?<=\d\s?)lei(?!\s*[.!?]?\s*$)|'
   // Listede olmayan harf önekli her dolar ("AR\$", "CL\$", "NT\$", "BR\$")
   // tanınmaz: USD sayılmaz, kaydedilmez.
   r'(?<![a-zA-Z])(?!(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$)[a-zA-Z]{1,3}\$',
