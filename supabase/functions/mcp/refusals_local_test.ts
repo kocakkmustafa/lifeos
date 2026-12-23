@@ -820,10 +820,21 @@ Deno.test({
             "token exchange",
           );
         };
+        const refused = () =>
+          psql(
+            "select coalesce(sum(calls), 0) from ops_private.refused_calls where subject = 'mcp'",
+          );
+        const refusedBefore = await refused();
         await psql(
           "select ops_private.service_stop(array['external'], 'test')",
         );
         await stopped();
+        // Counted as stopped, once each, and not as refused callers.
+        const stoppedCount = await psql(
+          "select stopped_requests from ops_private.service_stops where scope = 'external'",
+        );
+        assert(stoppedCount === "4", `stopped requests: ${stoppedCount}`);
+        assert((await refused()) === refusedBefore, "not counted as refused");
         // A missing row counts as stopped, too.
         await psql(
           "delete from ops_private.service_stops where scope = 'external'",
