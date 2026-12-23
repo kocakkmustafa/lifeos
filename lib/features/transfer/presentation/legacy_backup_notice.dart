@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -38,6 +39,10 @@ final legacyBackupGatewayProvider = Provider<LegacyBackupGateway>(
 
 /// Uygulama kabuğunun göstereceği eski açık yedekler; karar verilmişse boş.
 /// Hesap değişince ve bir silme bitince yeniden bakılır.
+///
+/// Bakılamadıysa afiş çıkmaz, dosyalar durur ve hata uygulamanın kendi hata
+/// günlüğüne yazılır (yalnız türü: ileti dosya yolu taşıyabilir). Kendiliğinden
+/// yinelenmez; sonraki açılışta ve yukarıdaki değişimlerde yine bakılır.
 final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
   ref,
 ) async {
@@ -53,7 +58,17 @@ final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
     // Önce tarama: karar "kalsın" olsa da klasör cihaz yedeği dışında kalır.
     final summary = await ref.read(legacyBackupGatewayProvider).scan();
     return !summary.isEmpty && _kept() ? LegacyBackupSummary.none : summary;
-  } catch (_) {
+  } catch (error) {
+    if (ref.mounted) {
+      ref
+          .read(appHealthLoggerProvider)
+          .logError(
+            'legacy_backup',
+            'scan failed',
+            '${error.runtimeType}',
+            null,
+          );
+    }
     return LegacyBackupSummary.none;
   }
 });

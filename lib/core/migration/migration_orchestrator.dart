@@ -82,7 +82,9 @@ class MigrationOrchestrator {
     final dbFolder = await getApplicationDocumentsDirectory();
     final plaintext = File(p.join(dbFolder.path, _plaintextName));
     final encrypted = File(p.join(dbFolder.path, _encryptedName));
-    return plaintext.existsSync() && !encrypted.existsSync();
+    // Not the blocking calls: this now stands before every opening of the
+    // database, also in the middle of a running app.
+    return await plaintext.exists() && !await encrypted.exists();
   }
 
   /// Run the migration state machine.

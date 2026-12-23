@@ -11,6 +11,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/pending_withdrawal.dart';
+import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -37,13 +38,18 @@ class _Folder implements LegacyBackupGateway {
 
 /// Bekletmeyen sahte (ekran testleri).
 class _Fake implements LegacyBackupGateway {
-  _Fake({this.failDelete = false});
+  _Fake({this.failDelete = false, this.failScan = false});
   int count = 3;
+  int scans = 0;
   final bool failDelete;
+  final bool failScan;
 
   @override
-  Future<LegacyBackupSummary> scan() async =>
-      LegacyBackupSummary(fileCount: count, bytes: 10);
+  Future<LegacyBackupSummary> scan() async {
+    scans++;
+    if (failScan) throw const FileSystemException('synthetic', '/x/secret');
+    return LegacyBackupSummary(fileCount: count, bytes: 10);
+  }
 
   @override
   Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) async {
@@ -266,6 +272,24 @@ void main() {
       await t.pumpAndSettle();
       // Onay penceresi de söyler.
       expect(find.textContaining('başka kişilerin'), findsNWidgets(2));
+    });
+
+    testWidgets('bakılamazsa: afiş yok, hata günlüğe yazılır (yolsuz), '
+        'kendiliğinden yinelenmez', (t) async {
+      final gateway = _Fake(failScan: true);
+      final log = AppHealthLogger();
+      final container = ProviderContainer(
+        overrides: [
+          legacyBackupGatewayProvider.overrideWithValue(gateway),
+          appHealthLoggerProvider.overrideWithValue(log),
+        ],
+      )..listen(legacyBackupNoticeProvider, (_, _) {});
+      addTearDown(container.dispose);
+      await t.pump(const Duration(minutes: 1));
+      expect(container.read(legacyBackupNoticeProvider).value?.fileCount, 0);
+      expect(gateway.scans, 1);
+      expect(log.entries.single.error, contains('FileSystemException'));
+      expect('${log.entries.single.toMap()}', isNot(contains('secret')));
     });
 
     testWidgets('silinince afiş de gider', (t) async {
