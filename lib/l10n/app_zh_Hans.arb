@@ -6876,5 +6876,12 @@
   "routePlanNotSaved": "这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。",
   "routeNegationNotSaved": "你说这件事没有发生，所以没有保存任何内容。",
   "routeChangeAsk": "要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。",
-  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。"
+  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。",
+  "storyFinanceRuleTitle": "规则：{pattern} → {category}",
+  "storyFinanceRulePreview": "含这些词的已保存流水：{matching} 笔。已在此分类：{already} 笔。",
+  "storyFinanceRuleReview": "在其他分类、保持原样供你查看的：{count} 笔",
+  "storyFinanceRuleNewOnly": "只有新的流水会得到这个分类；已保存的不会改变。",
+  "storyFinanceRuleNoPreview": "尚未保存：请先查看这条规则的预览。",
+  "storyFinanceRuleConflict": "这些词已经归到另一个分类。请先只保留一条规则。",
+  "storyFinanceRuleTooGeneral": "请写出商家或备注里的词；不会创建适用于所有流水的规则。"
 }

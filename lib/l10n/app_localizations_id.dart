@@ -16521,4 +16521,35 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Aturan: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Transaksi tersimpan dengan kata ini: $matching. Sudah di kategori ini: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Di kategori lain, dibiarkan apa adanya untuk kamu tinjau: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Belum disimpan: lihat dulu pratinjau aturan ini.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.';
 }

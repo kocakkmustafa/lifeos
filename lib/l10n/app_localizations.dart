@@ -28880,6 +28880,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
+
+  /// L2-070: confirm strip item of a finance rule from chat: shop words and the category new movements get.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule: {pattern} → {category}'**
+  String storyFinanceRuleTitle(String pattern, String category);
+
+  /// L2-070: preview of a finance rule before it can be saved: saved movements whose note holds the words, and how many are already in the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved movements with these words: {matching}. Already in this category: {already}.'**
+  String storyFinanceRulePreview(int matching, int already);
+
+  /// L2-070: saved movements the rule meets that stand in another category; they are listed for review and not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'In another category, left as they are for you to review: {count}'**
+  String storyFinanceRuleReview(int count);
+
+  /// L2-070: a finance rule only categorizes new movements; saved ones are not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only new movements get this category; saved ones do not change.'**
+  String get storyFinanceRuleNewOnly;
+
+  /// L2-070: a finance rule cannot be saved before its preview was shown for exactly these words.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet: first look at the preview of this rule.'**
+  String get storyFinanceRuleNoPreview;
+
+  /// L2-070: the same words already have an enabled rule to another category; the person settles it first.
+  ///
+  /// In en, this message translates to:
+  /// **'These words already go to another category. Keep one rule first.'**
+  String get storyFinanceRuleConflict;
+
+  /// L2-070: the rule's words name no shop; a rule on every movement is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'Name a shop or a word of the note; a rule for every movement is not made.'**
+  String get storyFinanceRuleTooGeneral;
 }
 
 class _AppLocalizationsDelegate

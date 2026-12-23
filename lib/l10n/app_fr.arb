@@ -6876,5 +6876,12 @@
   "routePlanNotSaved": "Cela ressemble à un projet, rien n'a donc été enregistré. Écris-le à nouveau une fois que c'est fait.",
   "routeNegationNotSaved": "Tu as dit que cela n'a pas eu lieu, rien n'a donc été enregistré.",
   "routeChangeAsk": "Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n'a été enregistré.",
-  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré."
+  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré.",
+  "storyFinanceRuleTitle": "Règle : {pattern} → {category}",
+  "storyFinanceRulePreview": "Mouvements enregistrés avec ces mots : {matching}. Déjà dans cette catégorie : {already}.",
+  "storyFinanceRuleReview": "Dans une autre catégorie, laissés tels quels pour vérification : {count}",
+  "storyFinanceRuleNewOnly": "Seuls les nouveaux mouvements reçoivent cette catégorie ; ceux enregistrés ne changent pas.",
+  "storyFinanceRuleNoPreview": "Pas encore enregistrée : regarde d'abord l'aperçu de cette règle.",
+  "storyFinanceRuleConflict": "Ces mots vont déjà dans une autre catégorie. Garde d'abord une seule règle.",
+  "storyFinanceRuleTooGeneral": "Indique un magasin ou un mot de la note ; aucune règle n'est créée pour tous les mouvements."
 }

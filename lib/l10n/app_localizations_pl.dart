@@ -16601,4 +16601,35 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Reguła: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Zapisane ruchy z tymi słowami: $matching. Już w tej kategorii: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'W innej kategorii, bez zmian do przejrzenia: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Tylko nowe ruchy dostaną tę kategorię; zapisane się nie zmienią.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Jeszcze nie zapisano: najpierw zobacz podgląd tej reguły.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Te słowa trafiają już do innej kategorii. Najpierw zostaw jedną regułę.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie.';
 }

@@ -16662,4 +16662,35 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Règle : $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Mouvements enregistrés avec ces mots : $matching. Déjà dans cette catégorie : $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Dans une autre catégorie, laissés tels quels pour vérification : $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Seuls les nouveaux mouvements reçoivent cette catégorie ; ceux enregistrés ne changent pas.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Pas encore enregistrée : regarde d\'abord l\'aperçu de cette règle.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Ces mots vont déjà dans une autre catégorie. Garde d\'abord une seule règle.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indique un magasin ou un mot de la note ; aucune règle n\'est créée pour tous les mouvements.';
 }

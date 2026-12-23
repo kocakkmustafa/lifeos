@@ -16044,4 +16044,34 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '규칙: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '이 단어가 들어간 저장된 거래: $matching건. 이미 이 분류에 있음: $already건.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '다른 분류에 있어 검토용으로 그대로 둔 항목: $count건';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '새 거래에만 이 분류가 붙습니다. 저장된 거래는 바뀌지 않습니다.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      '아직 저장되지 않았습니다. 먼저 이 규칙의 미리보기를 확인하세요.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      '이 단어는 이미 다른 분류로 갑니다. 먼저 규칙을 하나만 남기세요.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다.';
 }

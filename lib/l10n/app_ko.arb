@@ -6876,5 +6876,12 @@
   "routePlanNotSaved": "계획처럼 보여서 아무것도 저장하지 않았어요. 실제로 일어난 뒤에 다시 적어 주세요.",
   "routeNegationNotSaved": "일어나지 않았다고 해서 아무것도 저장하지 않았어요.",
   "routeChangeAsk": "이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없어요.",
-  "routeQuestionOffline": "AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요."
+  "routeQuestionOffline": "AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.",
+  "storyFinanceRuleTitle": "규칙: {pattern} → {category}",
+  "storyFinanceRulePreview": "이 단어가 들어간 저장된 거래: {matching}건. 이미 이 분류에 있음: {already}건.",
+  "storyFinanceRuleReview": "다른 분류에 있어 검토용으로 그대로 둔 항목: {count}건",
+  "storyFinanceRuleNewOnly": "새 거래에만 이 분류가 붙습니다. 저장된 거래는 바뀌지 않습니다.",
+  "storyFinanceRuleNoPreview": "아직 저장되지 않았습니다. 먼저 이 규칙의 미리보기를 확인하세요.",
+  "storyFinanceRuleConflict": "이 단어는 이미 다른 분류로 갑니다. 먼저 규칙을 하나만 남기세요.",
+  "storyFinanceRuleTooGeneral": "가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다."
 }

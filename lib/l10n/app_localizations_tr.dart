@@ -16398,4 +16398,35 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Kural: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Bu sözcükleri içeren kayıtlı hareket: $matching. Zaten bu kategoride olan: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Başka kategoride, incelemen için olduğu gibi bırakılan: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.';
 }

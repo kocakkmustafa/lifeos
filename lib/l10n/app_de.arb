@@ -6876,5 +6876,12 @@
   "routePlanNotSaved": "Das klingt nach einem Plan, daher wurde nichts gespeichert. Schreib es erneut, wenn es passiert ist.",
   "routeNegationNotSaved": "Du hast gesagt, dass es nicht passiert ist, daher wurde nichts gespeichert.",
   "routeChangeAsk": "Um einen früheren Eintrag zu ändern, öffne ihn und korrigiere oder lösche ihn dort. Es wurde nichts Neues gespeichert.",
-  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert."
+  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.",
+  "storyFinanceRuleTitle": "Regel: {pattern} → {category}",
+  "storyFinanceRulePreview": "Gespeicherte Buchungen mit diesen Wörtern: {matching}. Schon in dieser Kategorie: {already}.",
+  "storyFinanceRuleReview": "In einer anderen Kategorie, unverändert zum Prüfen: {count}",
+  "storyFinanceRuleNewOnly": "Nur neue Buchungen bekommen diese Kategorie; gespeicherte bleiben gleich.",
+  "storyFinanceRuleNoPreview": "Noch nicht gespeichert: Sieh dir zuerst die Vorschau dieser Regel an.",
+  "storyFinanceRuleConflict": "Diese Wörter gehen schon in eine andere Kategorie. Behalte zuerst nur eine Regel.",
+  "storyFinanceRuleTooGeneral": "Nenne ein Geschäft oder ein Wort der Notiz; eine Regel für jede Buchung wird nicht angelegt."
 }

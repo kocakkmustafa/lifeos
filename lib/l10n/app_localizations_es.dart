@@ -16603,6 +16603,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regla: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimientos guardados con estas palabras: $matching. Ya en esta categoría: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'En otra categoría, sin cambios para que los revises: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Aún no se guarda: primero mira la vista previa de esta regla.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palabras ya van a otra categoría. Deja primero una sola regla.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33204,4 +33235,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regla: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimientos guardados con estas palabras: $matching. Ya en esta categoría: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'En otra categoría, sin cambios para que los revises: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Aún no se guarda: primero mira la vista previa de esta regla.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palabras ya van a otra categoría. Deja primero una sola regla.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
 }

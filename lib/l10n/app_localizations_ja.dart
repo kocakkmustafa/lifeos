@@ -15985,4 +15985,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'ルール：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'この語を含む保存済みの取引：$matching件。すでにこのカテゴリ：$already件。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '別のカテゴリにあり、確認のためそのままのもの：$count件';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => 'このカテゴリは新しい取引だけに付きます。保存済みのものは変わりません。';
+
+  @override
+  String get storyFinanceRuleNoPreview => 'まだ保存されていません。先にこのルールのプレビューを見てください。';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'この語はすでに別のカテゴリに振り分けられています。先にルールを一つにしてください。';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '店名かメモの語を指定してください。すべての取引に当てはまるルールは作りません。';
 }

@@ -8505,5 +8505,19 @@
   "routeChangeAsk": "To change an earlier entry, open it and correct or delete it there. Nothing new was saved.",
   "@routeChangeAsk": {"description": "Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved."},
   "routeQuestionOffline": "I can't answer questions while AI is off. Nothing was saved from the question.",
-  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."}
+  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."},
+  "storyFinanceRuleTitle": "Rule: {pattern} → {category}",
+  "@storyFinanceRuleTitle": {"description": "L2-070: confirm strip item of a finance rule from chat: shop words and the category new movements get.", "placeholders": {"pattern": {"type": "String"}, "category": {"type": "String"}}},
+  "storyFinanceRulePreview": "Saved movements with these words: {matching}. Already in this category: {already}.",
+  "@storyFinanceRulePreview": {"description": "L2-070: preview of a finance rule before it can be saved: saved movements whose note holds the words, and how many are already in the category.", "placeholders": {"matching": {"type": "int"}, "already": {"type": "int"}}},
+  "storyFinanceRuleReview": "In another category, left as they are for you to review: {count}",
+  "@storyFinanceRuleReview": {"description": "L2-070: saved movements the rule meets that stand in another category; they are listed for review and not changed.", "placeholders": {"count": {"type": "int"}}},
+  "storyFinanceRuleNewOnly": "Only new movements get this category; saved ones do not change.",
+  "@storyFinanceRuleNewOnly": {"description": "L2-070: a finance rule only categorizes new movements; saved ones are not changed."},
+  "storyFinanceRuleNoPreview": "Not saved yet: first look at the preview of this rule.",
+  "@storyFinanceRuleNoPreview": {"description": "L2-070: a finance rule cannot be saved before its preview was shown for exactly these words."},
+  "storyFinanceRuleConflict": "These words already go to another category. Keep one rule first.",
+  "@storyFinanceRuleConflict": {"description": "L2-070: the same words already have an enabled rule to another category; the person settles it first."},
+  "storyFinanceRuleTooGeneral": "Name a shop or a word of the note; a rule for every movement is not made.",
+  "@storyFinanceRuleTooGeneral": {"description": "L2-070: the rule's words name no shop; a rule on every movement is not made."}
 }

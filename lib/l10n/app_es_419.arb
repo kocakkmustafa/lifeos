@@ -6876,5 +6876,12 @@
   "routePlanNotSaved": "Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.",
   "routeNegationNotSaved": "Dijiste que no pasó, así que no se guardó nada.",
   "routeChangeAsk": "Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.",
-  "routeQuestionOffline": "No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta."
+  "routeQuestionOffline": "No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.",
+  "storyFinanceRuleTitle": "Regla: {pattern} → {category}",
+  "storyFinanceRulePreview": "Movimientos guardados con estas palabras: {matching}. Ya en esta categoría: {already}.",
+  "storyFinanceRuleReview": "En otra categoría, sin cambios para que los revises: {count}",
+  "storyFinanceRuleNewOnly": "Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.",
+  "storyFinanceRuleNoPreview": "Aún no se guarda: primero mira la vista previa de esta regla.",
+  "storyFinanceRuleConflict": "Estas palabras ya van a otra categoría. Deja primero una sola regla.",
+  "storyFinanceRuleTooGeneral": "Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos."
 }

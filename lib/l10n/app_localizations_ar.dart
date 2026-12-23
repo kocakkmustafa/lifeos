@@ -16487,4 +16487,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'قاعدة: $pattern ← $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'الحركات المحفوظة التي تحتوي هذه الكلمات: $matching. الموجودة في هذه الفئة أصلًا: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'في فئة أخرى، تُركت كما هي لتراجعها: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'تحصل الحركات الجديدة فقط على هذه الفئة؛ المحفوظة لا تتغير.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'لم تُحفظ بعد: انظر أولًا إلى معاينة هذه القاعدة.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'هذه الكلمات تذهب أصلًا إلى فئة أخرى. أبقِ قاعدة واحدة أولًا.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات.';
 }

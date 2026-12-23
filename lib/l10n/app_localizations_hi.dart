@@ -16500,4 +16500,35 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'नियम: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'इन शब्दों वाले सहेजे गए लेन-देन: $matching. पहले से इस श्रेणी में: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'दूसरी श्रेणी में, आपकी समीक्षा के लिए जैसे के तैसे: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'यह श्रेणी केवल नए लेन-देन को मिलेगी; सहेजे गए नहीं बदलेंगे।';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'अभी सहेजा नहीं गया: पहले इस नियम का पूर्वावलोकन देखें।';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'ये शब्द पहले से दूसरी श्रेणी में जाते हैं। पहले एक ही नियम रखें।';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'कोई दुकान या नोट का कोई शब्द बताएं; हर लेन-देन के लिए नियम नहीं बनाया जाता।';
 }

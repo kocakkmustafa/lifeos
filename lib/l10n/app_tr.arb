@@ -6744,5 +6744,12 @@
   "routePlanNotSaved": "Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.",
   "routeNegationNotSaved": "Olmadığını söyledin; hiçbir şey kaydedilmedi.",
   "routeChangeAsk": "Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.",
-  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi."
+  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.",
+  "storyFinanceRuleTitle": "Kural: {pattern} → {category}",
+  "storyFinanceRulePreview": "Bu sözcükleri içeren kayıtlı hareket: {matching}. Zaten bu kategoride olan: {already}.",
+  "storyFinanceRuleReview": "Başka kategoride, incelemen için olduğu gibi bırakılan: {count}",
+  "storyFinanceRuleNewOnly": "Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.",
+  "storyFinanceRuleNoPreview": "Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.",
+  "storyFinanceRuleConflict": "Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.",
+  "storyFinanceRuleTooGeneral": "Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz."
 }

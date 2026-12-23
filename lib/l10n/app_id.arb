@@ -6876,5 +6876,12 @@
   "routePlanNotSaved": "Ini terdengar seperti rencana, jadi tidak ada yang disimpan. Tulis lagi setelah terjadi.",
   "routeNegationNotSaved": "Kamu bilang itu tidak terjadi, jadi tidak ada yang disimpan.",
   "routeChangeAsk": "Untuk mengubah catatan sebelumnya, buka catatan itu lalu perbaiki atau hapus di sana. Tidak ada yang baru disimpan.",
-  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu."
+  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.",
+  "storyFinanceRuleTitle": "Aturan: {pattern} → {category}",
+  "storyFinanceRulePreview": "Transaksi tersimpan dengan kata ini: {matching}. Sudah di kategori ini: {already}.",
+  "storyFinanceRuleReview": "Di kategori lain, dibiarkan apa adanya untuk kamu tinjau: {count}",
+  "storyFinanceRuleNewOnly": "Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.",
+  "storyFinanceRuleNoPreview": "Belum disimpan: lihat dulu pratinjau aturan ini.",
+  "storyFinanceRuleConflict": "Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.",
+  "storyFinanceRuleTooGeneral": "Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat."
 }

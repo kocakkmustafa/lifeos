@@ -16606,4 +16606,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regel: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Gespeicherte Buchungen mit diesen Wörtern: $matching. Schon in dieser Kategorie: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'In einer anderen Kategorie, unverändert zum Prüfen: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Nur neue Buchungen bekommen diese Kategorie; gespeicherte bleiben gleich.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Noch nicht gespeichert: Sieh dir zuerst die Vorschau dieser Regel an.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Diese Wörter gehen schon in eine andere Kategorie. Behalte zuerst nur eine Regel.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Nenne ein Geschäft oder ein Wort der Notiz; eine Regel für jede Buchung wird nicht angelegt.';
 }

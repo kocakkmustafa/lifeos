@@ -15807,6 +15807,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '规则：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '含这些词的已保存流水：$matching 笔。已在此分类：$already 笔。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '在其他分类、保持原样供你查看的：$count 笔';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '只有新的流水会得到这个分类；已保存的不会改变。';
+
+  @override
+  String get storyFinanceRuleNoPreview => '尚未保存：请先查看这条规则的预览。';
+
+  @override
+  String get storyFinanceRuleConflict => '这些词已经归到另一个分类。请先只保留一条规则。';
+
+  @override
+  String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31612,4 +31639,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '规则：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '含这些词的已保存流水：$matching 笔。已在此分类：$already 笔。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '在其他分类、保持原样供你查看的：$count 笔';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '只有新的流水会得到这个分类；已保存的不会改变。';
+
+  @override
+  String get storyFinanceRuleNoPreview => '尚未保存：请先查看这条规则的预览。';
+
+  @override
+  String get storyFinanceRuleConflict => '这些词已经归到另一个分类。请先只保留一条规则。';
+
+  @override
+  String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
 }

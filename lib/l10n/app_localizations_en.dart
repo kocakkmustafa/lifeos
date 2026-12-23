@@ -16450,4 +16450,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'I can\'t answer questions while AI is off. Nothing was saved from the question.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Rule: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Saved movements with these words: $matching. Already in this category: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'In another category, left as they are for you to review: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Only new movements get this category; saved ones do not change.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Not saved yet: first look at the preview of this rule.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'These words already go to another category. Keep one rule first.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Name a shop or a word of the note; a rule for every movement is not made.';
 }

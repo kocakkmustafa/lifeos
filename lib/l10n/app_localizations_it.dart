@@ -16625,4 +16625,35 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regola: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimenti salvati con queste parole: $matching. Già in questa categoria: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'In un\'altra categoria, lasciati così da controllare: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo i nuovi movimenti ricevono questa categoria; quelli salvati non cambiano.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Non ancora salvata: guarda prima l\'anteprima di questa regola.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Queste parole vanno già in un\'altra categoria. Tieni prima una sola regola.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica un negozio o una parola della nota; non si crea una regola per tutti i movimenti.';
 }

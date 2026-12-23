@@ -16581,6 +16581,37 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regra: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimentos salvos com estas palavras: $matching. Já nesta categoria: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Em outra categoria, deixados como estão para você revisar: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Só os movimentos novos recebem esta categoria; os salvos não mudam.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Ainda não salva: primeiro veja a prévia desta regra.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palavras já vão para outra categoria. Mantenha primeiro uma só regra.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33160,4 +33191,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regra: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimentos salvos com estas palavras: $matching. Já nesta categoria: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Em outra categoria, deixados como estão para você revisar: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Só os movimentos novos recebem esta categoria; os salvos não mudam.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Ainda não salva: primeiro veja a prévia desta regra.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palavras já vão para outra categoria. Mantenha primeiro uma só regra.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
 }
