@@ -529,6 +529,10 @@ void main() {
               callbacks.add('scope-purge:$scope');
               final removed = await HiveService.clearScopeData(scope);
               // The main store closes before the leftover files are judged.
+              if (otherTrace == 'personal_meta-staging') {
+                final name = '${PersonalMetaBox.boxName}__enc';
+                await (await Hive.openBox<dynamic>(name)).close();
+              }
               if (otherTrace == 'personal_meta-closed') {
                 await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
               }
@@ -1113,6 +1117,7 @@ void main() {
       'personal_meta',
       'personal_meta-bare',
       'personal_meta-closed',
+      'personal_meta-staging',
       'app_meta',
       'app_meta-unreadable',
       'sql',

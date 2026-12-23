@@ -572,7 +572,11 @@ class AccountDeletionService {
       final own = '${plan.scope}::';
       for (final name in HiveService.allAccountScopedBoxNames) {
         if (!Hive.isBoxOpen(name)) {
-          if (await Hive.boxExists(name)) return true;
+          // The staging file of the encrypted opener holds records too.
+          if (await Hive.boxExists(name) ||
+              await Hive.boxExists('${name}__enc')) {
+            return true;
+          }
           continue;
         }
         if (OwnedBoxes.holdsOthers(name, plan.scope)) return true;

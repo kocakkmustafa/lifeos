@@ -95,10 +95,12 @@ class PersonalMetaBox {
       ? _withoutPersonal(value)
       : value;
 
-  /// Opens the box only with the data key and as a registered box.
+  /// Opens the box only with the data key and as a registered box: the same
+  /// rule as in [write].
   static Future<Box<dynamic>> _openRegistered() async {
     if (!HiveService.hasDataKey ||
-        !await EncryptedBoxOpener.isCommitted(boxName)) {
+        !await EncryptedBoxOpener.isCommitted(boxName) &&
+            await Hive.boxExists(boxName)) {
       throw StateError('Personal meta box is not ready.');
     }
     return _open();
@@ -271,9 +273,12 @@ class PersonalMetaBox {
       verified.add(e.key);
     }
     if (verified.isEmpty) return;
+    // Read again: another writer may have changed `app_meta` meanwhile.
+    final latest = readMeta() ?? const <String, dynamic>{};
     await writeMeta({
-      for (final e in meta.entries)
-        if (!verified.contains(e.key)) e.key: e.value,
+      for (final e in latest.entries)
+        if (!verified.contains(e.key) || !_deepEq(e.value, meta[e.key]))
+          e.key: e.value,
     });
     await compactMeta();
   }

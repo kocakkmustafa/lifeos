@@ -801,6 +801,7 @@ class HealthPlatformServiceImpl implements HealthPlatformService {
         scope: accountScope,
       );
 
+      if (ScopeService.currentScope() != accountScope) return;
       await PersonalMetaBox.write({
         'lastHealthSyncTime': DateTime.now().toIso8601String(),
       }, scope: accountScope);

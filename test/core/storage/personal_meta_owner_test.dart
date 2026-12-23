@@ -168,6 +168,11 @@ void main() {
   test('every key is of a person or of the device', () async {
     await use('acct-a');
     expect(PersonalMetaBox.personalKeys, values('a').keys.toSet());
+    expect(PersonalMetaBox.keys.difference(PersonalMetaBox.personalKeys), {
+      ..._deviceValues.keys,
+      'reviewLastPromptAt',
+      'debugPremiumOverride',
+    });
     await PersonalMetaBox.write({...values('a'), ..._deviceValues});
     await use('acct-b');
     expect(PersonalMetaBox.read(), _deviceValues);
@@ -221,17 +226,20 @@ void main() {
       expect(ids(), ['a', 'a2']);
     });
 
-    test('a write that fails after the change shows no other list', () async {
-      await use('acct-a');
-      await addReminder('a');
-      NotificationService.debugWriter = (_) async {
-        ScopeService.setCurrentUserId('acct-b');
-        throw StateError('write failed');
-      };
-      addTearDown(() => NotificationService.debugWriter = null);
-      await addReminder('a2');
-      expect(ids(), isEmpty);
-    });
+    test(
+      'after a failed write the list is that of the current account',
+      () async {
+        await use('acct-a');
+        await addReminder('a');
+        NotificationService.debugWriter = (_) async {
+          ScopeService.setCurrentUserId('acct-b');
+          throw StateError('write failed');
+        };
+        addTearDown(() => NotificationService.debugWriter = null);
+        await addReminder('a2');
+        expect(ids(), isEmpty);
+      },
+    );
 
     test('the hydration timer runs only for the one who set it', () async {
       await use('acct-a');
@@ -370,6 +378,23 @@ void main() {
     });
   });
 
+  test('taking over old copies keeps what app_meta got meanwhile', () async {
+    await PersonalMetaBox.write(_deviceValues);
+    var meta = <String, dynamic>{...values('old')};
+    await PersonalMetaBox.migrateLegacy(
+      readMeta: () => {...meta},
+      writeMeta: (next) async => meta = next,
+      compactMeta: () async {},
+      readBack: (k) {
+        meta['guestDataClaim'] = {'owner': 'acct-a'};
+        return box().get(k);
+      },
+    );
+    expect(meta, {
+      'guestDataClaim': {'owner': 'acct-a'},
+    });
+  });
+
   group('account deletion', () {
     test('takes only the values of that account', () async {
       await PersonalMetaBox.write(_deviceValues);
@@ -420,11 +445,21 @@ void main() {
         await use(user);
         await PersonalMetaBox.write(values(id));
       }
+      const kinds = [
+        ...['reminder', 'perma', 'swls', 'cycle', 'objective', 'result'],
+        ...['check', 'metric', 'log', 'stack', 'time'],
+      ];
+      await box().put('acct-a::okrCycles::aside', {'title': 'aside-aa'});
+      await box().put('acct-a::hydrationGoalMl', 7123);
+      await box().put('acct-a::hydrationReminderMin', 7456);
       for (final (user, id) in users) {
         await use(user);
         final json = await exported();
+        for (final own in ['aside-aa', '7123', '7456']) {
+          expect(json.contains(own), id == 'aa', reason: '$own for $id');
+        }
         for (final (_, other) in users) {
-          for (final kind in ['reminder', 'perma', 'swls', 'cycle', 'log']) {
+          for (final kind in kinds) {
             expect(json.contains('"$kind-$other"'), id == other);
           }
         }
