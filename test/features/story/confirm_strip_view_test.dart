@@ -93,6 +93,29 @@ void main() {
     },
   );
 
+  testWidgets('keep separately is offered on a merged item only', (t) async {
+    final id = await addWater();
+    await t.pumpWidget(app(view()));
+    expect(find.byKey(ValueKey('strip-split-$id')), findsNothing);
+    for (final inp in ['c1', 'c2']) {
+      await strip.add(
+        proposeStory(
+          story('dün kahveye 250 lira verdim', id: inp),
+          kinds.all,
+          now: now,
+        ),
+        ownerRef: 'acct:a',
+      );
+    }
+    await t.pump();
+    final merged = strip.items.last.itemId;
+    expect(strip.items, hasLength(2));
+    await t.tap(find.byKey(ValueKey('strip-split-$merged')));
+    await t.pumpAndSettle();
+    expect(strip.items, hasLength(3));
+    expect(find.byKey(ValueKey('strip-split-$merged')), findsNothing);
+  });
+
   testWidgets('drop removes the acts and writes nothing', (t) async {
     final id = await addWater();
     await t.pumpWidget(app(view()));

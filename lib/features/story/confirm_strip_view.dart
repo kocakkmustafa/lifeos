@@ -147,6 +147,15 @@ class StripItemCard extends StatelessWidget {
                   ),
                 ),
               ),
+            if (_otherInput(item, open) case final k?)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: ValueKey('strip-split-${item.itemId}'),
+                  onPressed: busy ? null : () => strip.split(item.itemId, k),
+                  child: Text(l.stripKeepSeparately),
+                ),
+              ),
             if (state != null) _Line(state),
             if (note != null) _Line(note, error: item.note != StripNote.none),
             const SizedBox(height: 4),
@@ -607,3 +616,17 @@ String _plainMinor(Money m) {
 
 String _plainNumber(double v) =>
     v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+
+/// The index of the shown alternative when it came from another input than
+/// the item's first one (a merge across inputs), else null.
+int? _otherInput(StripItem i, bool open) {
+  if (!open || i.alternatives.length < 2) return null;
+  final first = i.alternatives.first.input.inputId;
+  if (i.shown == 0 || i.alternatives[i.shown].input.inputId == first) {
+    for (final (k, a) in i.alternatives.indexed) {
+      if (a.input.inputId != first) return k;
+    }
+    return null;
+  }
+  return i.shown;
+}

@@ -184,6 +184,26 @@ void main() {
     },
   );
 
+  test('split: a merged reading of another input becomes its own item; '
+      'both can be saved, each once', () async {
+    List<StripItem> coffee(String id) => proposeStory(
+      story('dün kahveye 250 lira verdim', id: id),
+      kinds.all,
+      now: now,
+    );
+    await strip.add(coffee('in1'), ownerRef: 'acct:a');
+    await strip.add(coffee('in2'), ownerRef: 'acct:a');
+    final id = strip.items.single.itemId;
+    strip.split(id, 1);
+    expect(strip.items, hasLength(2));
+    expect(strip.items.first.itemId, id);
+    expect(strip.items.first.alternatives, hasLength(1));
+    expect(strip.items.last.input.inputId, 'in2');
+    expect(gate.applies, 0);
+    strip.split(id, 1); // nothing left to split
+    expect(strip.items, hasLength(2));
+  });
+
   test('items of another owner are neither added, shown nor written', () async {
     await strip.add(water(owner: 'acct:b'), ownerRef: 'acct:a');
     expect(strip.items, isEmpty);

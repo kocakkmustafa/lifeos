@@ -209,6 +209,21 @@ class ConfirmStrip extends ChangeNotifier {
     _replace(commit.switchAlternative(it, shown, _clock()));
   }
 
+  /// A merged alternative of another input taken out as its own item, so
+  /// the person can keep both; the rest stays in place, the new item right
+  /// after it. Nothing is written.
+  void split(String itemId, int index) {
+    final it = item(itemId);
+    if (it == null || _busy.contains(itemId)) return;
+    final parts = commit.split(it, index, _clock());
+    if (parts == null) return;
+    _items = List.unmodifiable([
+      for (final i in _items)
+        if (i.itemId == itemId) ...[parts.$1, parts.$2] else i,
+    ]);
+    notifyListeners();
+  }
+
   /// An undone item may be saved again (a new attempt, a new key).
   void reopen(String itemId) {
     final it = item(itemId);
