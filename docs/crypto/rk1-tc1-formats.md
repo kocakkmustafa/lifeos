@@ -83,7 +83,8 @@ when closing and when opening, because that byte separates the parts.
 opening, even with the right code. For a pairing of two phones that is a few
 minutes. For a code that a person keeps, the writer must set
 `9999-12-31T23:59:59.000Z`; any nearer date makes the kept code useless one day.
-Such a code is ended by a new generation, never by the date. The writer also has
+Such a code is ended by removing its wrapper, never by the date: the date
+is a rule our app keeps, a foreign reader with code and wrapper can ignore it. The writer also has
 to store the other values of the additional data readable beside the wrapper: a
 new phone cannot know them. Account and generation it must take from the sign-in
 and the server, not from the stored wrapper.
@@ -151,7 +152,8 @@ takes only these files and refuses the package as damaged otherwise:
 
 `keys.json` is one JSON object of texts: `lifeos_db_active_key_id` (1 to 32
 letters or digits), `lifeos_db_key_` + that id (16 to 128 characters out of
-`A-Z a-z 0-9 _ - =`), `lifeos_hive_encryption_key` (32 bytes, base64url), and
+`A-Z a-z 0-9 _ - =`), `lifeos_hive_encryption_key` (32 bytes, base64url with its
+`=`), and
 possibly further `lifeos_db_key_…`. Any other key is refused.
 
 **Refusals.** Nothing is left behind in any of them.
@@ -203,13 +205,19 @@ It is the only way to the synced data when no phone of the person is left.
   that also opens without this phone. Two places are better than one.
 - **Not:** a screenshot, a photo, a chat or mail, a note on the same phone, or
   together with the sign-in password. Nobody of ours ever asks for the code.
-- **Lost, and a phone still opens the data:** make a new code there. Nothing is
-  lost.
+- **Lost, and a phone still opens the data:** make a new code there, after a fresh
+  sign-in. Nothing is lost.
 - **Lost, and no phone is left:** nobody can open the synced data, we neither.
   The app says so before the code is made, not only afterwards.
-- **Seen by somebody:** make a new code at once. The old one then opens nothing
-  on the server any more. A copy that somebody already took together with the old
-  code cannot be taken back, and the app must not claim it.
+- **Seen by somebody:** make a new code at once. A copy that somebody already took
+  cannot be taken back, and the app must not claim it.
+
+A new code by itself does not end the old one. Whoever builds the change of a code
+that was seen has to remove the old wrapper from the server at once, without a
+time of grace, and close later data with a new root key: if the same root key is
+only wrapped again, someone who opened the old wrapper can read later data too.
+What must stay protected has to be encrypted again. Until all of that is done, no
+text may say that the old code opens nothing any more; `rk1Seen` does not say it.
 
 Duties of the screen: it hides the code when the app goes to the background,
 never copies it by itself, never writes it into a log or a crash report, lets
@@ -217,7 +225,7 @@ the person enter it once more before the sync starts, and shows
 `HumanCode.looksNewer` as "update the app". The words stand ready in
 `lib/l10n` under `rk1Title`, `rk1Why`, `rk1Keep`, `rk1Avoid`, `rk1Lost`,
 `rk1Seen`, `rk1Confirm`, `rk1Invalid` and `rk1Newer`. No screen shows them yet.
-A screen may show `rk1Seen` only when a new code really ends the old one.
+The screen also says that opening the data on a new phone needs the sign-in.
 
 ### TC1, the transfer code
 
