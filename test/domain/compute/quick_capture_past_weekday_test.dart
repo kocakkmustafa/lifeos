@@ -79,13 +79,27 @@ void main() {
       // Review of the final head: no past, or the week before last.
       ('tr', 'salı günü 300 lira ödeyecektim'),
       ('tr', 'salı günü 300 lira ödeseydim'),
-      ('de', 'Vorletzten Montag habe ich 40 Euro bezahlt'),
+      ('de', 'Vorletzten Freitag habe ich 40 Euro bezahlt'),
       ('de', 'Am Freitag habe ich Zahnarzt, 80 Euro'),
       ('es', 'gasté 40 € el viernes antepasado'),
       ('pl', 'w przedzeszły piątek wydałem 40 zł'),
-      ('fr', "lundi avant-dernier j'ai payé 40 €"),
-      ('it', 'Lunedì ho appuntamento 50 euro'),
+      ('fr', "vendredi avant-dernier j'ai payé 40 €"),
+      ('it', 'Venerdì ho appuntamento 50 euro'),
       ('ja', '金曜日に3000円使いたい'),
+      // Second review of the fixes.
+      ('it', 'il penultimo venerdì ho speso 40 €'),
+      ('es', 'el penúltimo viernes gasté 40 €'),
+      ('de', 'Vorvergangenen Freitag habe ich 40 € bezahlt'),
+      ('ko', '지지난 금요일에 45000원 썼어요'),
+      ('ja', '先々週の金曜日に3000円使った'),
+      ('ar', 'الجمعة قبل الماضي دفعت 40 دولار'),
+      ('it', 'Sabato ho partita di calcetto, 10 euro'),
+      ('it', 'venerdì ho visita, 50 euro'),
+      ('tr', 'salı günü 300 lira ödemeliydim'),
+      ('tr', 'cuma 200 lira harcayabilirdim'),
+      ('ja', '金曜日に3000円使ったら'),
+      ('en', "I've got to pay \$40 on Friday"),
+      ('de', 'Am Freitag hätte ich 40 Euro bezahlt'),
     ]) {
       test('[$lang] $text', () {
         final d = _day(lang, text);
@@ -98,6 +112,16 @@ void main() {
     final d = _day('id', 'Cuma beli kado buat adik 50 ribu');
     expect(d.date, isNull);
     expect(d.past, isFalse);
+    // Not a weekday at all: nothing is asked.
+    expect((d.open, d.mentioned), (false, false));
+  });
+
+  test('a past form with "けど" and a leg day are read', () {
+    expect(_day('ja', '金曜日に3000円使ったけど').date, DateTime(2026, 12, 11));
+    expect(
+      _day('tr', 'Cuma bacak antrenmanı yaptım 1 saat').date,
+      DateTime(2026, 12, 11),
+    );
   });
 
   test('a date next to its weekday stays the date', () {
