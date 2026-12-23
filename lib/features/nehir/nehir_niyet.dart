@@ -6,6 +6,8 @@
 // yönlendiricinin sonucunu Nehir'in yanıtına çevirir: sorulan kısım hafıza
 // sorusu mu kapsam dışı mı, kayıt parçalarından aday çıktı mı.
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureDayOf;
 import 'package:lifeos/domain/memory/memory_query.dart';
 import 'package:lifeos/domain/memory/memory_question_parser.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -78,16 +80,36 @@ class NehirAyrim {
   }
 }
 
-/// [raw] bir kayıt parçasının İÇİNDE mi? Ayrıştırıcı parçaları ayrı gördüğü
-/// için aday bir parçadan uzun olamaz; plan ya da olumsuz parçanın tutarı
-/// ("kahve aldım ama yarın 200 lira harcayacağım") kayıt sayılmaz.
+String _sade(String s) => s.toLowerCase().replaceAll(_isaretsiz, '');
+final _isaretsiz = RegExp(r'[^\p{L}\p{M}\p{N}]+', unicode: true);
+
+/// Aday yalnız kayıt parçalarından mı geliyor? Ayrıştırıcı komşu parçaları
+/// birleştirebilir ("Markete gittim, 300 lira tuttu.", belge + tarih), bu
+/// yüzden adayın dokunduğu parçalara bakılır: en az bir kayıt parçası, hiç
+/// soru, plan, değişiklik ya da olumsuz parça yok ("kahve aldım ama yarın 200
+/// lira harcayacağım" planın tutarını kayıt yapmaz).
 bool _kayitParcasinda(String raw, RoutedMessage yol) {
-  final r = raw.trim().toLowerCase();
+  final r = _sade(raw);
   if (r.isEmpty) return false;
-  return yol
-      .of(MessageRoute.record)
-      .any((p) => p.text.toLowerCase().contains(r));
+  var kayit = false;
+  for (final p in yol.parts) {
+    final t = _sade(p.text);
+    if (t.isEmpty || !(r.contains(t) || t.contains(r))) continue;
+    if (p.route != MessageRoute.record) return false;
+    kayit = true;
+  }
+  return kayit;
 }
+
+/// Ayrıştırıcının gördüğü metin: yönlendiricinin parçaları '; ' ile; kayıt
+/// olmayan, yalnız gün olan parça ("Dün, ne kadar harcadım?") çıkar ki günü
+/// başka bir kayda taşınmasın.
+String _ayriMetin(RoutedMessage yol) => [
+  for (final p in yol.parts)
+    if (p.route == MessageRoute.record ||
+        !captureDayOf(p.text, now: DateTime(2000)).dateOnly)
+      p.text,
+].join('; ');
 
 /// [adayla]: kayıt metninden (ve onun dilinden) aday çıkarır; Nehir'de
 /// `parseCaptureCandidates` + `nehirGunleri`.
@@ -110,10 +132,7 @@ NehirAyrim nehirAyir(
       // Bu ay ne kadar oldu?"). Yalnız kayıt parçalarının içindeki adaylar
       // kalır.
       ? [
-          for (final c in adayla(
-            yol.parts.map((p) => p.text).join('; '),
-            yol.recordLanguage,
-          ))
+          for (final c in adayla(_ayriMetin(yol), yol.recordLanguage))
             if (_kayitParcasinda(c.raw, yol)) c,
         ]
       : adayla(kayitMetni, yol.recordLanguage);

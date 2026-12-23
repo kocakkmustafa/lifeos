@@ -251,8 +251,15 @@ final _too = RegExp(
   unicode: true,
 );
 
-/// Nothing, or a sentence end, after a part.
-final _closesSentence = RegExp(r'^\s*(?:$|[.!?…;。！？؟\n])');
+final _sentenceMark = RegExp(r'[.!?…;。！？؟\n]');
+
+/// A number with at most one word beside it ("300 lira", "\$600", "50").
+bool _bareAmount(String text) {
+  if (!_digit.hasMatch(text)) return false;
+  final words = RegExp(r'[\p{L}\p{M}]+', unicode: true).allMatches(text).length;
+  return words <= 1;
+}
+
 final _endsSentence = RegExp(r'[.!?…;。！？؟]\s*$');
 
 bool _leansOnNeighbour(RoutedPart p) {
@@ -311,28 +318,52 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     );
     parts.addAll(_refine(p, lang));
   }
+  // Where each part stands in the message, to see sentence ends between two
+  // parts.
+  final starts = <int>[];
+  var from = 0;
+  for (final p in parts) {
+    final at = t.indexOf(p.text, from);
+    starts.add(at);
+    if (at >= 0) from = at + p.text.length;
+  }
+  bool sameSentence(int i) {
+    if (i <= 0 || starts[i] < 0 || starts[i - 1] < 0) return false;
+    final prev = parts[i - 1].text;
+    if (_endsSentence.hasMatch(prev)) return false;
+    final between = t.substring(starts[i - 1] + prev.length, starts[i]);
+    return !_sentenceMark.hasMatch(between);
+  }
+
   // A part that is only a day ("dün,", "ayer,") or a short "X too" ("kahve
   // de", "tea too") belongs with its neighbour: the next one, the last part
-  // with the one before. A day that closes the sentence of a record ("300
-  // lira harcadım, dün. Bu ay ne kadar?") is that record's day: it stays
-  // with the record, it never moves the record to today.
+  // with the one before. A day in the sentence of a record ("300 lira
+  // harcadım, dün, bu ay ne kadar?") is that record's day: it stays with
+  // the record, it never moves the record to today.
   final out = [...parts];
-  var from = 0;
   for (var i = 0; i < out.length; i++) {
     final p = out[i];
-    final at = t.indexOf(p.text, from);
-    if (at >= 0) from = at + p.text.length;
     if (p.route != MessageRoute.record || !_leansOnNeighbour(p)) continue;
-    if (i > 0 &&
-        out[i - 1].route == MessageRoute.record &&
-        at >= 0 &&
-        (_endsSentence.hasMatch(p.text) ||
-            _closesSentence.hasMatch(t.substring(at + p.text.length)))) {
+    if (i > 0 && out[i - 1].route == MessageRoute.record && sameSentence(i)) {
       continue;
     }
     final n = i + 1 < out.length ? out[i + 1] : (i > 0 ? out[i - 1] : null);
     if (n == null || n.route == MessageRoute.record) continue;
     out[i] = RoutedPart(p.text, n.route, p.language);
+  }
+  // A bare amount ("Yarın markete gideceğim, 300 lira", "need to buy tires,
+  // 600 dollars", "kahve almadım, 50 lira") is the amount of the plan or
+  // negation before it in the same sentence, never a record of its own.
+  for (var i = 1; i < out.length; i++) {
+    final p = out[i];
+    final before = out[i - 1].route;
+    if (p.route != MessageRoute.record ||
+        (before != MessageRoute.plan && before != MessageRoute.negation) ||
+        !sameSentence(i) ||
+        !_bareAmount(p.text)) {
+      continue;
+    }
+    out[i] = RoutedPart(p.text, before, p.language);
   }
   // "corrige o almoço pra 35, não 53", "make it 250, not 280": a short "not
   // <number>" after a change is part of that change, not a negation.

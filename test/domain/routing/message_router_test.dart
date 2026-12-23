@@ -364,4 +364,72 @@ void main() {
       expectRoutes('엄마한테 용돈 50000원 줬어 다음 달에도 줄 거야', [r, p], app: 'ko');
     });
   });
+
+  group('second review: holes the first fixes opened or left', () {
+    test('Turkish first person future still plans', () {
+      expectRoutes('bu akşam pizza yiyeceğim, 300 TL', [p]);
+      expectRoutes('2 kahve içeceğim', [p]);
+      expectRoutes('500 kalori yakacağım', [p]);
+    });
+    test('a past "changed" with a price or a payee is a record', () {
+      expectRoutes('cambié las pastillas de freno por 80 euros', [
+        r,
+      ], app: 'es');
+      expectRoutes('changed the brake pads, paid 300 to the mechanic', [
+        r,
+      ], app: 'en');
+      expectRoutes("j'ai changé les pneus 400€", [r], app: 'fr');
+      expectRoutes('ho cambiato le gomme 400 euro', [r], app: 'it');
+      expectRoutes('zmieniłem opony 400 zł', [r], app: 'pl');
+      expectRoutes('ganti oli 50 ribu', [r], app: 'id');
+    });
+    test('a change with a target number still changes', () {
+      expectRoutes("j'ai changé le déjeuner en 30", [c], app: 'fr');
+      expectRoutes('ho cambiato il pranzo a 30', [c], app: 'it');
+      expectRoutes('zmieniłem obiad na 30', [c], app: 'pl');
+      expectRoutes('ganti makan siang jadi 30 ribu', [c], app: 'id');
+    });
+    test("someone else's gift to the user is theirs, not the user's", () {
+      expectRoutes('my wife bought me a gift for 50', [p], app: 'en');
+      expectRoutes('my mom ordered us pizza 40', [p], app: 'en');
+    });
+    test('a single Turkish price asked is no purchase', () {
+      expectRoutes('ev sahibi 20 bin TL istiyor', [p]);
+      expectRoutes('tamirci 700 lira istedi', [p]);
+      expectRoutes('kahve istedim, 40 TL ödedim', [r]);
+    });
+    test('Chinese concert, fee and mahjong; Arabic sandwich and snack', () {
+      expectRoutes('演唱会门票800元', [r], app: 'zh');
+      expectRoutes('交了会费200', [r], app: 'zh');
+      expectRoutes('打麻将输了200', [r], app: 'zh');
+      expectRoutes('سندويش ٢٠ ريال', [r], app: 'ar');
+      expectRoutes('سناك ١٥', [r], app: 'ar');
+    });
+    test('zero products in Japanese, Turkish and English', () {
+      expectRoutes('コカ・コーラ ゼロ 150円', [r], app: 'ja');
+      expectRoutes('sıfır km araba aldım 900 bin', [r]);
+      expectRoutes('zero-alcohol beer 5', [r], app: 'en');
+      expectRoutes('monster zero 3\$', [r], app: 'en');
+    });
+    test('Korean massage clinic', () {
+      expectRoutes('안마시술 6만원', [r], app: 'ko');
+      expectRoutes('커피 안 마셨어', [n], app: 'ko');
+    });
+    test('a day between a record and a question belongs to the record', () {
+      for (final t in [
+        '300 lira harcadım, dün, bu ay ne kadar oldu?',
+        '300 lira harcadım, dün ama bu ay ne kadar oldu?',
+      ]) {
+        final m = routeMessage(t, appLanguage: 'tr');
+        expect(m.routes, [r, q], reason: '$t ${m.parts}');
+        expect(m.recordText, contains('dün'), reason: t);
+      }
+    });
+    test('a bare amount after a plan or a negation is theirs', () {
+      expectRoutes('Yarın markete gideceğim, 300 lira.', [p]);
+      expectRoutes('need to buy new tires, 600 dollars', [p], app: 'en');
+      expectRoutes('Kahve almadım, 50 lira', [n]);
+      expectRoutes('Markete gittim, 300 lira tuttu.', [r]);
+    });
+  });
 }
