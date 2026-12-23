@@ -249,6 +249,24 @@ void main() {
     }
   });
 
+  test(
+    'a file of 27 set back to 26 by an older app is 27 again, rows kept',
+    () async {
+      final file = _oldFile(dir, 26);
+      await _open(file);
+      final back = raw.sqlite3.open(file.path);
+      final columns = _columns(back);
+      final before = _rows(back, columns);
+      back.execute('PRAGMA user_version = 26');
+      back.close();
+      await _open(file);
+      final after = raw.sqlite3.open(file.path);
+      addTearDown(after.close);
+      expect(after.select('PRAGMA user_version').single.values.single, 27);
+      expect(_rows(after, columns), before);
+    },
+  );
+
   test('a reader of 26 finds every column it reads, unchanged, and can '
       'still insert its rows', () async {
     final file = _oldFile(dir, 26);
