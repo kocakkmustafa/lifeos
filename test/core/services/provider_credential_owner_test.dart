@@ -16,6 +16,8 @@ import '../../helpers/provider_credential_test_fakes.dart';
 void main() {
   late Directory dir;
   late ProviderCredentialService service;
+  late SecureProviderCredentialStore store;
+  late MemoryProviderSecureStorageDriver driver;
   final key = List<int>.generate(32, (i) => (i * 11 + 5) % 256);
   const coin = ProviderId.coinGecko;
   const face = ProviderId.huggingFace;
@@ -28,12 +30,12 @@ void main() {
     EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
     ScopeService.setCurrentUserId('user-a');
     await boot();
+    driver = MemoryProviderSecureStorageDriver();
+    store = SecureProviderCredentialStore(
+      storage: NamespacedProviderSecureStorage(driver),
+    );
     service = ProviderCredentialService(
-      store: SecureProviderCredentialStore(
-        storage: NamespacedProviderSecureStorage(
-          MemoryProviderSecureStorageDriver(),
-        ),
-      ),
+      store: store,
       ledger: const HiveProviderBindingLedger(),
       verifier: FakeProviderCredentialVerifier(),
     );
@@ -84,6 +86,80 @@ void main() {
     ScopeService.setCurrentUserId('user-a');
     await expectLater(use(coin), refused);
     expect(await use(face), made(face, 'a'));
+  });
+
+  test('a key entered while signed out joins the keys the account already '
+      'has', () async {
+    await service.replaceAndVerify(coin, made(coin, 'a'));
+    await service.replaceAndVerify(face, made(face, 'a'));
+    ScopeService.setCurrentUserId(null);
+    await service.replaceAndVerify(coin, made(coin, 'guest'));
+
+    ScopeService.setCurrentUserId('user-a');
+    expect(await use(coin), made(coin, 'guest'));
+    expect(await use(face), made(face, 'a'));
+    await boot();
+    ScopeService.setCurrentUserId('user-b');
+    await expectLater(use(coin), refused);
+    await expectLater(use(face), refused);
+  });
+
+  test('an unverified key entered while signed out can be verified after '
+      'signing in, by that account only', () async {
+    await service.replaceAndVerify(face, made(face, 'a'));
+    ScopeService.setCurrentUserId(null);
+    await service.importUnverified(coin, made(coin, 'guest'));
+    ScopeService.setCurrentUserId('user-a');
+    expect(
+      (await service.readState(coin)).kind,
+      ProviderCredentialStateKind.storedUnverified,
+    );
+    ScopeService.setCurrentUserId('user-b');
+    await expectLater(service.verifyStaged(coin), refused);
+    ScopeService.setCurrentUserId('user-a');
+    await service.verifyStaged(coin);
+    expect(await use(coin), made(coin, 'guest'));
+  });
+
+  test('two accounts right after each other: the first one gets the unowned '
+      'key', () async {
+    ScopeService.setCurrentUserId(null);
+    await service.replaceAndVerify(coin, made(coin, 'old'));
+    const ledger = HiveProviderBindingLedger();
+    ScopeService.setCurrentUserId('user-a');
+    final first = ledger.readBindings();
+    ScopeService.setCurrentUserId('user-b');
+    final second = ledger.readBindings();
+    expect(await first, hasLength(1));
+    expect(await second, isEmpty);
+    await expectLater(use(coin), refused);
+  });
+
+  test('a change of owner that stops in the middle never shows the key of the '
+      'other one', () async {
+    await service.replaceAndVerify(coin, made(coin, 'a'));
+    ScopeService.setCurrentUserId('user-b');
+    const ledger = HiveProviderBindingLedger();
+    await ledger.writeCurrentBinding('binding-b');
+    await store.stage(
+      coin,
+      2,
+      ProviderSecret.parse(coin, made(coin, 'b')),
+      'binding-b',
+    );
+    driver
+      ..failOperation = 'write'
+      ..failKey = driver.values.keys.singleWhere(
+        (key) => key.endsWith('coinGecko.active_generation'),
+      );
+    await expectLater(
+      store.activate(coin, 2, DateTime.utc(2026), 'binding-b'),
+      throwsA(anything),
+    );
+    expect(driver.faultTriggered, isTrue);
+    driver.failOperation = null;
+    expect(await store.readAccountBinding(coin), 'binding-b');
+    await expectLater(use(coin), refused);
   });
 
   test('a key from before this rule goes to the first account and to no '

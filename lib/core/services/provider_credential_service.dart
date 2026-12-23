@@ -100,6 +100,9 @@ class ProviderDeletionReceipt {
 
 abstract interface class ProviderBindingLedger {
   Future<String?> readCurrentBinding();
+
+  /// Every binding whose keys the present person may use, the current first.
+  Future<List<String>> readBindings();
   Future<void> writeCurrentBinding(String? value);
   Future<bool> readDenied(ProviderId provider);
   Future<void> writeDenied(ProviderId provider, bool denied);
@@ -115,56 +118,83 @@ final class HiveProviderBindingLedger implements ProviderBindingLedger {
   /// L2-121: a key belongs to the account that entered it. The server can end
   /// a session without the app's own sign-out, which would delete the keys; the
   /// next account on this phone must not use them, and the first one finds its
-  /// keys again. One binding per account; [_unowned] holds a binding from
-  /// before this rule or from a signed-out person (then stored as plain text).
+  /// keys again. An account can own several bindings (newest first): its own
+  /// and the one of a key it entered while signed out. [_unowned] holds a
+  /// binding from before this rule or from a signed-out person; alone it is
+  /// stored as plain text, as before.
   static const _unowned = '';
 
-  static Map<String, String> _bindings() {
+  /// Changes run one after another: each one reads what the last one wrote.
+  static Future<void> _lastChange = Future<void>.value();
+
+  static Map<String, List<String>> _owned() {
     final value = PersonalMetaBox.read()[_bindingKey];
     return {
-      if (value is String && value.isNotEmpty) _unowned: value,
+      if (value is String && value.isNotEmpty) _unowned: [value],
       if (value is Map)
         for (final MapEntry(:key, :value) in value.entries)
-          if (key is String && value is String && value.isNotEmpty) key: value,
+          if (key is String && value is List)
+            key: [
+              for (final binding in value)
+                if (binding is String && binding.isNotEmpty) binding,
+            ],
     };
   }
 
-  static Future<void> _write(Map<String, String> bindings) => bindings.isEmpty
-      ? PersonalMetaBox.remove(_bindingKey)
-      : PersonalMetaBox.write({
-          _bindingKey: bindings.length == 1 && bindings.containsKey(_unowned)
-              ? bindings[_unowned]
-              : bindings,
-        });
+  static Future<void> _change(
+    void Function(Map<String, List<String>> owned) change,
+  ) {
+    final result = _lastChange.then((_) {
+      final owned = _owned();
+      change(owned);
+      owned.removeWhere((_, bindings) => bindings.isEmpty);
+      if (owned.isEmpty) return PersonalMetaBox.remove(_bindingKey);
+      final unowned = owned[_unowned];
+      final plain = owned.length == 1 && unowned?.length == 1;
+      return PersonalMetaBox.write({
+        _bindingKey: plain ? unowned!.single : owned,
+      });
+    });
+    _lastChange = result.catchError((Object _) {});
+    return result;
+  }
 
-  /// The binding of the signed-in account. The first account to look takes an
-  /// unowned one over.
   @override
-  Future<String?> readCurrentBinding() async {
+  Future<String?> readCurrentBinding() async =>
+      (await readBindings()).firstOrNull;
+
+  /// All bindings of the signed-in account. The first account to look takes
+  /// an unowned one over.
+  @override
+  Future<List<String>> readBindings() async {
     try {
-      final account = ScopeService.currentUserId();
-      final bindings = _bindings();
-      final own = bindings[account ?? _unowned];
-      if (own != null || account == null) return own;
-      final unowned = bindings.remove(_unowned);
-      if (unowned == null) return null;
-      await _write({...bindings, account: unowned});
-      return unowned;
+      final account = ScopeService.currentUserId() ?? _unowned;
+      if (account != _unowned && _owned().containsKey(_unowned)) {
+        try {
+          await _change((owned) {
+            final unowned = owned.remove(_unowned) ?? const [];
+            owned[account] = {...unowned, ...?owned[account]}.toList();
+          });
+        } catch (_) {
+          // Not taken over; the account's own keys go on working.
+        }
+      }
+      return _owned()[account] ?? const [];
     } catch (_) {
-      return null;
+      return const [];
     }
   }
 
   @override
-  Future<void> writeCurrentBinding(String? value) async {
-    final bindings = _bindings();
+  Future<void> writeCurrentBinding(String? value) {
     final account = ScopeService.currentUserId() ?? _unowned;
-    if (value == null) {
-      bindings.remove(account);
-    } else {
-      bindings[account] = value;
-    }
-    await _write(bindings);
+    return _change((owned) {
+      if (value == null) {
+        owned.remove(account);
+      } else {
+        owned[account] = {value, ...?owned[account]}.toList();
+      }
+    });
   }
 
   @override
@@ -234,12 +264,24 @@ final class ProviderCredentialService {
     return created;
   }
 
+  /// The staged key of the present person and the binding it is stored under.
+  Future<(int, ProviderSecret, String)?> _staged(
+    ProviderId provider,
+    List<String> bindings,
+  ) async {
+    for (final binding in bindings) {
+      final staged = await _store.readStagedForBinding(provider, binding);
+      if (staged != null) return (staged.$1, staged.$2, binding);
+    }
+    return null;
+  }
+
   Future<ProviderCredentialState> importUnverified(
     ProviderId provider,
     String raw,
   ) => _serialized(() async {
     final binding = await _currentOrNewBinding();
-    final previous = await _store.readStagedForBinding(provider, binding);
+    final previous = await _staged(provider, await _ledger.readBindings());
     if (previous != null) {
       // Retire the previous staged value before writing its replacement. A
       // deletion failure therefore leaves the prior durable value intact and
@@ -286,11 +328,11 @@ final class ProviderCredentialService {
       });
 
   Future<void> verifyStaged(ProviderId provider) => _serialized(() async {
-    final binding = await _ledger.readCurrentBinding();
-    if (binding == null || binding.isEmpty) {
+    final bindings = await _ledger.readBindings();
+    if (bindings.isEmpty) {
       throw const ProviderCredentialUnavailable('bindingMissing');
     }
-    final staged = await _store.readStagedForBinding(provider, binding);
+    final staged = await _staged(provider, bindings);
     if (staged == null) {
       throw const ProviderCredentialUnavailable('stagedMissing');
     }
@@ -305,7 +347,7 @@ final class ProviderCredentialService {
       }
       rethrow;
     }
-    await _store.activate(provider, staged.$1, _clock().toUtc(), binding);
+    await _store.activate(provider, staged.$1, _clock().toUtc(), staged.$3);
     await _store.clearRuntimeRevoked(provider);
     await _ledger.writeDenied(provider, false);
     if (await _ledger.readDenied(provider)) {
@@ -315,11 +357,13 @@ final class ProviderCredentialService {
   });
 
   Future<void> discardUnverified(ProviderId provider) => _serialized(() async {
-    final binding = await _ledger.readCurrentBinding();
-    if (binding == null || binding.isEmpty) {
+    final bindings = await _ledger.readBindings();
+    if (bindings.isEmpty) {
       throw const ProviderCredentialUnavailable('bindingMissing');
     }
-    await _store.discardStagedForBinding(provider, binding);
+    for (final binding in bindings) {
+      await _store.discardStagedForBinding(provider, binding);
+    }
   });
 
   Future<ProviderSecret> resolve(ProviderId provider) => _serialized(() async {
@@ -335,29 +379,64 @@ final class ProviderCredentialService {
     if (await _store.isRuntimeRevoked(provider)) {
       throw const ProviderCredentialUnavailable('runtimeRevoked');
     }
-    final localBinding = await _ledger.readCurrentBinding();
+    final bindings = await _ledger.readBindings();
     final secureBinding = await _store.readAccountBinding(provider);
-    if (localBinding == null ||
-        secureBinding == null ||
-        localBinding != secureBinding) {
+    if (!bindings.contains(secureBinding)) {
       throw const ProviderCredentialUnavailable('quarantined');
     }
     return _store.resolveActive(provider);
   });
 
-  Future<ProviderCredentialState> readState(ProviderId provider) => _serialized(
-    () async {
-      try {
-        if (await _ledger.readDenied(provider) ||
-            await _store.isRuntimeRevoked(provider)) {
+  Future<ProviderCredentialState> readState(ProviderId provider) =>
+      _serialized(() async {
+        try {
+          if (await _ledger.readDenied(provider) ||
+              await _store.isRuntimeRevoked(provider)) {
+            return ProviderCredentialState(
+              provider,
+              ProviderCredentialStateKind.revokedLocally,
+            );
+          }
+          final bindings = await _ledger.readBindings();
+          final secureBinding = await _store.readAccountBinding(provider);
+          if (bindings.isEmpty) {
+            return ProviderCredentialState(
+              provider,
+              await _store.hasAnyGeneration(provider)
+                  ? ProviderCredentialStateKind.revokedLocally
+                  : ProviderCredentialStateKind.notConfigured,
+            );
+          }
+          if (bindings.contains(secureBinding)) {
+            try {
+              await _store.resolveActive(provider);
+              return ProviderCredentialState(
+                provider,
+                ProviderCredentialStateKind.activeVerified,
+                lastVerifiedAt: await _store.readLastVerifiedAt(provider),
+              );
+            } on ProviderCredentialUnavailable {
+              // A same-binding staged generation may still be verified.
+            }
+          }
+          if (await _staged(provider, bindings) != null) {
+            return ProviderCredentialState(
+              provider,
+              ProviderCredentialStateKind.storedUnverified,
+            );
+          }
           return ProviderCredentialState(
             provider,
-            ProviderCredentialStateKind.revokedLocally,
+            await _store.hasAnyGeneration(provider)
+                ? ProviderCredentialStateKind.revokedLocally
+                : ProviderCredentialStateKind.notConfigured,
           );
-        }
-        final localBinding = await _ledger.readCurrentBinding();
-        final secureBinding = await _store.readAccountBinding(provider);
-        if (localBinding == null || localBinding.isEmpty) {
+        } on ProviderSecureStorageUnavailable {
+          return ProviderCredentialState(
+            provider,
+            ProviderCredentialStateKind.storageUnavailable,
+          );
+        } on ProviderCredentialUnavailable {
           return ProviderCredentialState(
             provider,
             await _store.hasAnyGeneration(provider)
@@ -365,45 +444,7 @@ final class ProviderCredentialService {
                 : ProviderCredentialStateKind.notConfigured,
           );
         }
-        if (secureBinding == localBinding) {
-          try {
-            await _store.resolveActive(provider);
-            return ProviderCredentialState(
-              provider,
-              ProviderCredentialStateKind.activeVerified,
-              lastVerifiedAt: await _store.readLastVerifiedAt(provider),
-            );
-          } on ProviderCredentialUnavailable {
-            // A same-binding staged generation may still be verified.
-          }
-        }
-        if (await _store.readStagedForBinding(provider, localBinding) != null) {
-          return ProviderCredentialState(
-            provider,
-            ProviderCredentialStateKind.storedUnverified,
-          );
-        }
-        return ProviderCredentialState(
-          provider,
-          await _store.hasAnyGeneration(provider)
-              ? ProviderCredentialStateKind.revokedLocally
-              : ProviderCredentialStateKind.notConfigured,
-        );
-      } on ProviderSecureStorageUnavailable {
-        return ProviderCredentialState(
-          provider,
-          ProviderCredentialStateKind.storageUnavailable,
-        );
-      } on ProviderCredentialUnavailable {
-        return ProviderCredentialState(
-          provider,
-          await _store.hasAnyGeneration(provider)
-              ? ProviderCredentialStateKind.revokedLocally
-              : ProviderCredentialStateKind.notConfigured,
-        );
-      }
-    },
-  );
+      });
 
   ProviderDeletionReceipt _receipt(
     ProviderId provider, {
