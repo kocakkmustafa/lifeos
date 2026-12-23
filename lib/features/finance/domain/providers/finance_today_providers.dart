@@ -1,7 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/app/di/repository_providers.dart'
+    show financeWriteRepositoryProvider;
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/domain/finance_import_mirror.dart';
 import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
 import 'package:lifeos/features/finance/domain/services/finance_compute_service.dart';
 import 'package:lifeos/features/finance/domain/providers/finance_owner_providers.dart';
@@ -13,6 +17,18 @@ final financeRepoProvider = Provider<FinanceRepository>((ref) {
   // a previous owner's list is never kept as the new owner's state.
   ref.watch(financeOwnerEpochProvider);
   return FinanceRepository();
+});
+
+/// L2-043 — mirror of imported finance rows into the movements list; null
+/// when the finance writer cannot list imported rows.
+final financeImportMirrorProvider = Provider<FinanceImportMirror?>((ref) {
+  final writer = ref.watch(financeWriteRepositoryProvider);
+  return writer is FinanceImportBatchWriter
+      ? FinanceImportMirror(
+          ref.watch(financeRepoProvider),
+          writer as FinanceImportBatchWriter,
+        )
+      : null;
 });
 
 // ─── Selected date ───────────────────────────────────────────────
@@ -28,14 +44,25 @@ class FinanceEntriesNotifier extends StateNotifier<List<DailyFinanceEntry>> {
   final FinanceRepository _repo;
   final DateTime _date;
 
-  FinanceEntriesNotifier(this._repo, this._date)
+  FinanceEntriesNotifier(this._repo, this._date, {this.importMirror})
     : super(_repo.listEntriesByDate(_date)) {
     _init();
   }
 
+  /// L2-043: brings the movements of imported rows in line with the stored
+  /// rows of this day before the list is read (cut between the two stores).
+  final FinanceImportMirror? Function()? importMirror;
+
   Future<void> _init() async {
     try {
       await _repo.ensureBoxOpen();
+      try {
+        await importMirror?.call()?.mirrorDay(_date);
+      } catch (e) {
+        // The list is shown anyway; the next reading tries again.
+        debugPrint('FinanceEntriesNotifier: import mirror skipped: $e');
+      }
+      if (!mounted) return;
       state = _repo.listEntriesByDate(_date);
     } catch (e) {
       debugPrint('FinanceEntriesNotifier: init error: $e');
@@ -63,7 +90,11 @@ final financeEntriesProvider =
       DateTime
     >((ref, date) {
       final repo = ref.watch(financeRepoProvider);
-      return FinanceEntriesNotifier(repo, date);
+      return FinanceEntriesNotifier(
+        repo,
+        date,
+        importMirror: () => ref.read(financeImportMirrorProvider),
+      );
     });
 
 // ─── Portfolio Notifier ──────────────────────────────────────────

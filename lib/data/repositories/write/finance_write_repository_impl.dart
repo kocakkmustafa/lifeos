@@ -12,7 +12,8 @@ import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
-import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
+import 'package:lifeos/domain/write_gate/write_types.dart'
+    show WriteOp, WriteSource;
 
 /// Finance writes are bound to the finance owner captured at call time (A/1).
 /// Creates stamp that owner; an existing ID may only be edited or deleted by
@@ -23,7 +24,10 @@ import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 /// row and its journal row (owner, kind, operation, sealed prior and written
 /// value) in ONE transaction. Events are sent only after it committed.
 class FinanceWriteRepositoryImpl
-    implements FinanceWriteRepository, FinanceConditionalTransactionWriter {
+    implements
+        FinanceWriteRepository,
+        FinanceConditionalTransactionWriter,
+        FinanceImportBatchWriter {
   final AppDatabase db;
 
   /// v2 E4 (denetim 2026-07-29): L-056'nın kalan yarısı — bu repo olay veri
@@ -336,6 +340,95 @@ class FinanceWriteRepositoryImpl
       }
       token.check(id);
     });
+  }
+
+  /// One gate write for the whole run (kind `finance_import`): every row is
+  /// inserted for the captured owner in one transaction with one journal
+  /// row, or nothing is. A row of the run that already exists must be this
+  /// owner's identical row (a repeated run); anything else is a conflict and
+  /// nothing of the run is stored.
+  @override
+  Future<void> insertImportBatch(
+    String batchId,
+    List<FinanceTransaction> transactions,
+  ) async {
+    if (transactions.isEmpty) return;
+    final owner = FinanceOwner.capture();
+    for (final t in transactions) {
+      if (!t.amount.isFinite || t.deletedAt != null) {
+        throw const FinanceTransactionConflict();
+      }
+    }
+    final rows = List<FinanceTransaction>.unmodifiable(transactions);
+    await financeGateWrite<void>(
+      kind: FinanceKinds.importBatch,
+      op: WriteOp.create,
+      recordId: FinanceKinds.importId(batchId),
+      ownerRef: owner.ref,
+      source: WriteSource.import,
+      idempotencyKey: 'import-$batchId',
+      body: () => db.transaction(() async {
+        owner.check();
+        for (final t in rows) {
+          final existing = await (db.select(
+            db.financeTransactions,
+          )..where((r) => r.id.equals(t.id))).getSingleOrNull();
+          if (existing != null) {
+            if (existing.ownerRef != owner.ref ||
+                existing.deletedAt != null ||
+                existing.amount != t.amount ||
+                existing.type != t.type ||
+                existing.date != t.date) {
+              throw const FinanceTransactionConflict();
+            }
+            continue;
+          }
+          await db
+              .into(db.financeTransactions)
+              .insert(t.toCompanion().copyWith(ownerRef: Value(owner.ref)));
+        }
+        owner.check();
+      }),
+    );
+    owner.check();
+    final bus = domainEventBus;
+    if (bus == null) return;
+    for (final date in {for (final t in rows) t.date}) {
+      bus.broadcast(
+        LogChangedEvent(
+          date: date,
+          module: 'finance',
+          entityType: 'transaction',
+          change: ChangeType.created,
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<List<FinanceTransaction>> importedOn(String day) async {
+    final owner = FinanceOwner.tryCapture();
+    if (owner == null) return const [];
+    final rows =
+        await (db.select(db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(owner.ref))
+              ..where((t) => t.deletedAt.isNull())
+              ..where((t) => t.date.equals(day))
+              ..where((t) => t.id.like('$financeImportIdPrefix%')))
+            .get();
+    owner.check();
+    return [for (final r in rows) FinanceTransactionMapper.fromData(r)];
+  }
+
+  @override
+  Future<Set<String>> importIdsKnown(Set<String> ids) async {
+    if (ids.isEmpty) return const {};
+    final rows =
+        await (db.selectOnly(db.financeTransactions)
+              ..addColumns([db.financeTransactions.id])
+              ..where(db.financeTransactions.id.isIn(ids)))
+            .get();
+    return {for (final r in rows) r.read(db.financeTransactions.id)!};
   }
 }
 

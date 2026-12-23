@@ -10,6 +10,8 @@ library;
 import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
+    show financeImportTxId, financeImportIdPrefix;
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
 /// Kinds of the finance family (journal column `kind`).
@@ -31,9 +33,9 @@ abstract final class FinanceKinds {
   /// Record id of one import run.
   static String importId(String batchId) => 'finance_import:$batchId';
 
-  /// Id of the [index]-th transaction of an import run. Fixed, so that a
-  /// second run of the same batch finds the rows of the first.
-  static String importTxId(String batchId, int index) => 'imp-$batchId-$index';
+  /// Id of the [index]-th transaction of an import run (fixed by the run).
+  static String importTxId(String batchId, int index) =>
+      financeImportTxId(batchId, index);
 }
 
 List<TxFamily> families043(AppDatabase db) => [
@@ -166,7 +168,10 @@ class _ImportBatchFamily implements TxFamily {
   Future<List<FinanceTransactionData>> _rows(String batch) =>
       (_db.select(_db.financeTransactions)
             ..where(
-              (t) => t.id.like('imp-${_escape(batch)}-%', escapeChar: r'\'),
+              (t) => t.id.like(
+                '$financeImportIdPrefix${_escape(batch)}-%',
+                escapeChar: r'\',
+              ),
             )
             ..orderBy([(t) => OrderingTerm(expression: t.id)]))
           .get();

@@ -20,7 +20,7 @@ import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 /// v2 L6 WP2 — apply-service'in PROD kablolaması: sink'ler kullanıcının
 /// zaten gördüğü GERÇEK yüzeylerin tek-yazar servislerine bağlanır
 /// (quick_capture_providers.dart'taki _RiverpodSinks emsali).
-class _RiverpodImportSinks implements ImportSinks {
+class _RiverpodImportSinks implements ImportSinks, ImportFinanceBatchSink {
   _RiverpodImportSinks(this._ref, this._brain, this._mood);
   final Ref _ref;
   final BrainService _brain;
@@ -43,6 +43,25 @@ class _RiverpodImportSinks implements ImportSinks {
           note: note,
           date: date,
         );
+  }
+
+  /// L2-043: all finance rows of the run as one unit (budget totals and the
+  /// movements list never differ after a cut).
+  @override
+  Future<void> addFinanceBatch(
+    String batchId,
+    List<ImportFinanceLine> lines,
+  ) async {
+    await _ref.read(financeEntryServiceProvider).recordImportBatch(batchId, [
+      for (final l in lines)
+        (
+          type: l.type,
+          amount: l.amount,
+          category: l.category,
+          note: l.note,
+          date: l.date,
+        ),
+    ]);
   }
 
   @override
