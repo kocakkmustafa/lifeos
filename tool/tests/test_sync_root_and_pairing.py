@@ -25,9 +25,6 @@ A, B = (f"a1230000-0000-4000-8000-00000000000{n}" for n in (1, 2))
 CLAIMS = "public.sync_root_claims"
 SESSIONS = "public.sync_pairing_sessions"
 DEVICES = 6
-PUBLIC_KEY = "A" * 43
-DIGEST = "D" * 43
-SEALED = "S" * 80
 
 
 def check(n):
@@ -37,15 +34,6 @@ def check(n):
 def claim(owner, n, origin="new"):
     return (f"insert into {CLAIMS} (user_id, key_version, key_check_b64, origin)"
             f" values ('{owner}', 1, '{check(n)}', '{origin}') returning 'claimed'")
-
-
-def approve(session, device):
-    return (f"update {SESSIONS} set approver_device_id = '{device}', approver_public_key_b64 = '{PUBLIC_KEY}',"
-            f" approved_wrapper_b64 = '{SEALED}' where id = '{session}' returning 'approved'")
-
-
-def consume(session):
-    return f"update {SESSIONS} set consumed_at = now() where id = '{session}' returning 'consumed'"
 
 
 class RootAndPairing(unittest.TestCase):
@@ -123,16 +111,6 @@ class RootAndPairing(unittest.TestCase):
         self.fixture(db, "insert into public.sync_recovery_wrappers (user_id, generation, key_version,"
                          f" wrapper_version, locator_b64, wrapper_b64) values ('{owner}', 1, 1, 1,"
                          f" '{'L' * 43}', 'W')")
-
-    def pairing(self, db, owner=A, expired=False):
-        if expired:
-            return db.sql(f"insert into {SESSIONS} (user_id, requester_device_id, requester_public_key_b64,"
-                          f" requester_key_digest_b64, created_at, expires_at) values ('{owner}', 'new-phone',"
-                          f" '{PUBLIC_KEY}', '{DIGEST}', now() - interval '20 minutes', now() - interval '10 minutes')"
-                          " returning id").splitlines()[0]
-        return self.act(db, f"insert into {SESSIONS} (user_id, requester_device_id, requester_public_key_b64,"
-                            f" requester_key_digest_b64) values ('{owner}', 'new-phone', '{PUBLIC_KEY}', '{DIGEST}')"
-                            " returning id", owner).splitlines()[0]
 
     # 1. One root.
 
@@ -224,60 +202,10 @@ class RootAndPairing(unittest.TestCase):
         db.file(BACK)
         self.assertEqual(db.sql("select to_regclass('public.sync_root_claims') is null"), "t")
         self.assertEqual(db.sql("select count(*) from pg_proc where proname = 'sync_root_claims_guard'"), "0")
-        db.migrate(after=BEFORE)
+        db.migrate(after=BEFORE, until=KEY)
         self.assertEqual(self.act(db, claim(A, 2)), "claimed")
 
-    # 2. A pairing is good once (the table of 20261203100000).
-
-    def test_many_old_devices_approve_one_request_one_wins(self):
-        db = self.database()
-        session = self.pairing(db)
-        answers = self.side_by_side(db, SESSIONS, [approve(session, f"old-{n}") for n in range(DEVICES)])
-        self.assertEqual(answers.count("approved"), 1, answers)
-        self.assertEqual(sum("55000" in a for a in answers), DEVICES - 1, answers)
-
-    def test_many_consumers_side_by_side_one_wins_and_the_payload_goes(self):
-        db = self.database()
-        session = self.pairing(db)
-        self.act(db, approve(session, "old-phone"))
-        answers = self.side_by_side(db, SESSIONS, [consume(session) for _ in range(DEVICES)])
-        self.assertEqual(answers.count("consumed"), 1, answers)
-        self.assertEqual(sum("already consumed" in a for a in answers), DEVICES - 1, answers)
-        self.assertEqual(self.act(db, f"select approved_wrapper_b64 is null from {SESSIONS}"), "t")
-
-    def test_a_used_request_is_refused_again(self):
-        db = self.database()
-        session = self.pairing(db)
-        self.act(db, approve(session, "old-phone"))
-        self.act(db, consume(session))
-        for text in (consume(session), approve(session, "old-phone")):
-            with self.assertRaisesRegex(replay.Failed, "already consumed"):
-                self.act(db, text)
-
-    def test_an_expired_request_is_refused(self):
-        db = self.database()
-        session = self.pairing(db, expired=True)
-        with self.assertRaisesRegex(replay.Failed, "expired"):
-            self.act(db, approve(session, "old-phone"))
-
-    def test_a_request_of_another_account_cannot_be_seen_approved_or_used(self):
-        db = self.database()
-        session = self.pairing(db)
-        self.assertEqual(self.act(db, f"select count(*) from {SESSIONS}", owner=B), "0")
-        self.assertEqual(self.act(db, approve(session, "foreign"), owner=B), "")
-        self.act(db, approve(session, "old-phone"))
-        self.assertEqual(self.act(db, consume(session), owner=B), "")
-        self.assertEqual(self.act(db, f"select consumed_at is null from {SESSIONS}"), "t")
-
-    def test_a_changed_request_is_refused(self):
-        db = self.database()
-        session = self.pairing(db)
-        for column in ("requester_public_key_b64", "requester_key_digest_b64", "requester_device_id"):
-            with self.assertRaises(replay.Failed):
-                self.act(db, f"update {SESSIONS} set {column} = 'B{'x' * 42}' where id = '{session}'")
-        self.act(db, approve(session, "old-phone"))
-        with self.assertRaisesRegex(replay.Failed, "55000"):
-            self.act(db, f"update {SESSIONS} set approved_wrapper_b64 = 'T' where id = '{session}'")
+    # 2. The pairing steps (version 2 since 20261224100000): tool/tests/test_sync_pairing_v2.py.
 
 
 # Each protection of the migration, taken out once, and the test that must notice it.

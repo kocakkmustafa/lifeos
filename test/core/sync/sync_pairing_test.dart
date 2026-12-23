@@ -1,7 +1,8 @@
-// L2-123: a pairing is good once. The server fake keeps the rules of
-// sync_pairing_sessions (20261203100000): approve once, use once, end after ten
-// minutes, one account sees only its own rows. The same rules with parallel
-// sessions on a real database: tool/tests/test_sync_root_and_pairing.py.
+// L2-123, version 2 from L2-124: a pairing is good once and its steps come in
+// one order. The server fake keeps the rules of sync_pairing_sessions
+// (test/support/sync_pairing_fakes.dart). The same rules with parallel
+// sessions on a real database: tool/tests/test_sync_root_and_pairing.py. A
+// server that swaps keys: sync_pairing_swap_test.dart.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -11,98 +12,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/sync/sync_pairing.dart';
 import 'package:lifeos/core/sync/sync_root_gate.dart';
 
+import '../../support/sync_pairing_fakes.dart';
 import '../../support/sync_root_fakes.dart';
 
 const _user = 'user-a';
 const _other = 'user-b';
-
-class FakePairingServer implements SyncPairingServer {
-  FakePairingServer(this.clock);
-
-  final DateTime Function() clock;
-  final Map<String, Map<String, Object?>> rows = {};
-
-  /// The account the requests come from (row level security).
-  String caller = _user;
-  int _next = 0;
-
-  /// Lets a test change what the server answers.
-  Map<String, Object?> Function(Map<String, Object?> row)? onRead;
-
-  /// Runs when an approval or a use reaches the server, before its rules.
-  void Function()? onWrite;
-
-  @override
-  Future<PairingSessionRow> create({
-    required String userId,
-    required String requesterDeviceId,
-    required String publicKeyB64,
-    required String digestB64,
-  }) async {
-    if (userId != caller) throw StateError('row level security');
-    final now = clock().toUtc();
-    final id = 'session-${++_next}';
-    rows[id] = {
-      'id': id,
-      'user_id': userId,
-      'requester_device_id': requesterDeviceId,
-      'requester_public_key_b64': publicKeyB64,
-      'requester_key_digest_b64': digestB64,
-      'created_at': now.toIso8601String(),
-      'expires_at': now.add(const Duration(minutes: 10)).toIso8601String(),
-      'approver_device_id': null,
-      'approver_public_key_b64': null,
-      'approved_wrapper_b64': null,
-      'approved_at': null,
-      'consumed_at': null,
-    };
-    return PairingSessionRow.fromRow(rows[id]);
-  }
-
-  @override
-  Future<PairingSessionRow?> read(String id) async {
-    final row = rows[id];
-    if (row == null || row['user_id'] != caller) return null;
-    return PairingSessionRow.fromRow(
-      onRead == null ? row : onRead!(Map.of(row)),
-    );
-  }
-
-  bool _live(Map<String, Object?> row) =>
-      row['consumed_at'] == null &&
-      clock().isBefore(DateTime.parse(row['expires_at']! as String));
-
-  @override
-  Future<bool> approve({
-    required String id,
-    required String approverDeviceId,
-    required String approverPublicKeyB64,
-    required String sealedB64,
-  }) async {
-    onWrite?.call();
-    final row = rows[id];
-    if (row == null || row['user_id'] != caller) return false;
-    if (!_live(row) || row['approved_at'] != null) return false;
-    row
-      ..['approver_device_id'] = approverDeviceId
-      ..['approver_public_key_b64'] = approverPublicKeyB64
-      ..['approved_wrapper_b64'] = sealedB64
-      ..['approved_at'] = clock().toUtc().toIso8601String();
-    return true;
-  }
-
-  @override
-  Future<bool> consume(String id) async {
-    onWrite?.call();
-    final row = rows[id];
-    if (row == null || row['user_id'] != caller) return false;
-    if (!_live(row) || row['approved_at'] == null) return false;
-    row
-      ..['consumed_at'] = clock().toUtc().toIso8601String()
-      ..['approved_wrapper_b64'] = null;
-    return true;
-  }
-}
 
 /// A phone that stops (a crash) the first time it stores its active key.
 class _CrashOnceStore extends MemoryKeyStore {
@@ -120,6 +34,8 @@ class _CrashOnceStore extends MemoryKeyStore {
 
 List<int> _root(int seed) =>
     List<int>.generate(32, (i) => (i * 13 + seed) % 256);
+
+String _b64(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
 
 void main() {
   late DateTime now;
@@ -151,15 +67,24 @@ void main() {
     newPhone = MemoryKeyStore();
   });
 
+  Future<PairingOffer> answerOf(
+    PairingRequest request, {
+    MemoryKeyStore? store,
+  }) => pairing(store ?? oldPhone).answer(
+    userId: _user,
+    sessionId: request.sessionId,
+    ownDeviceId: 'old-phone',
+  );
+
+  /// The new phone asks, the old one answers, the new one opens its key and
+  /// the old one sees it: both can show their code.
   Future<(PairingRequest, PairingOffer)> askAndShow() async {
     final request = await pairing(
       newPhone,
     ).request(userId: _user, deviceId: 'new-phone');
-    final offer = await pairing(oldPhone).inspect(
-      userId: _user,
-      sessionId: request.sessionId,
-      ownDeviceId: 'old-phone',
-    );
+    final offer = await answerOf(request);
+    expect(await pairing(newPhone).complete(request), PairingProgress.compare);
+    expect(await pairing(oldPhone).look(offer, userId: _user), isTrue);
     return (request, offer);
   }
 
@@ -167,8 +92,7 @@ void main() {
       pairing(store ?? oldPhone).approve(
         offer,
         userId: _user,
-        ownDeviceId: 'old-phone',
-        confirmedCode: code ?? offer.comparisonCode,
+        confirmedCode: code ?? offer.comparisonCode ?? '',
       );
 
   Matcher refused(PairingRefusal reason) =>
@@ -176,13 +100,30 @@ void main() {
 
   test('the whole round: both phones show the same code, the new one gets '
       'the one root', () async {
-    final (request, offer) = await askAndShow();
+    final request = await pairing(
+      newPhone,
+    ).request(userId: _user, deviceId: 'new-phone');
+    expect(request.comparisonCode, isNull, reason: 'no code before an answer');
+    final created = server.rows[request.sessionId]!;
+    expect(created['requester_public_key_b64'], isNull);
+    expect(created['requester_commitment_b64'], hasLength(43));
+    expect(await pairing(newPhone).complete(request), PairingProgress.waiting);
+    expect(
+      created['requester_public_key_b64'],
+      isNull,
+      reason: 'the key stays closed while nobody answered',
+    );
+    final offer = await answerOf(request);
+    expect(offer.comparisonCode, isNull);
+    expect(await pairing(oldPhone).look(offer, userId: _user), isFalse);
+    expect(await pairing(newPhone).complete(request), PairingProgress.compare);
+    expect(await pairing(oldPhone).look(offer, userId: _user), isTrue);
     expect(offer.comparisonCode, request.comparisonCode);
     expect(offer.comparisonCode, matches(RegExp(r'^\d{4} \d{4}$')));
     expect(offer.requesterDeviceId, 'new-phone');
-    expect(await pairing(newPhone).complete(request), isFalse, reason: 'waits');
+    expect(await pairing(newPhone).complete(request), PairingProgress.compare);
     await yes(offer);
-    expect(await pairing(newPhone).complete(request), isTrue);
+    expect(await pairing(newPhone).complete(request), PairingProgress.paired);
     expect(newPhone.held, _root(1));
     expect(newPhone.marker, isTrue);
     expect(newPhone.confirmed, rootServer.claim);
@@ -200,6 +141,180 @@ void main() {
     ).rootKey(_user);
     expect(await key.extractBytes(), _root(1));
     expect(rootServer.inserts, 0);
+  });
+
+  test('the code is made of both keys: another answer, another code', () {
+    String code(String approver) => pairingComparisonCode(
+      userId: _user,
+      sessionId: 's',
+      requesterPublicKeyB64: 'k',
+      approverPublicKeyB64: approver,
+    );
+    expect(code('a'), isNot(code('b')));
+    expect(
+      pairingCommitment(userId: _user, requesterPublicKeyB64: 'k'),
+      isNot(pairingCommitment(userId: _other, requesterPublicKeyB64: 'k')),
+    );
+  });
+
+  group('version 1', () {
+    Map<String, Object?> versionOne() => server.put({
+      'pairing_version': 1,
+      'requester_public_key_b64': 'A' * 43,
+      'requester_key_digest_b64': 'D' * 43,
+    });
+
+    test('an old phone does not answer a request of version 1', () async {
+      final row = versionOne();
+      await expectLater(
+        pairing(oldPhone).answer(
+          userId: _user,
+          sessionId: row['id']! as String,
+          ownDeviceId: 'old-phone',
+        ),
+        refused(PairingRefusal.unclear),
+      );
+      expect(row['approver_public_key_b64'], isNull);
+    });
+
+    test('a new phone does not take a request that became version 1', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      server.onRead = (row) => row..['pairing_version'] = 1;
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.unclear),
+      );
+    });
+
+    test('a server that answers a new request as version 1: refused', () async {
+      final created = SyncPairing(
+        server: _VersionOneServer(server),
+        rootServer: rootServer,
+        store: newPhone,
+        clock: () => now,
+        checkCurrent: () {},
+      ).request(userId: _user, deviceId: 'new-phone');
+      await expectLater(created, refused(PairingRefusal.unclear));
+    });
+
+    test('a sealed message of version 1 does not open', () async {
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      server.onRead = (row) {
+        final text = row['approved_wrapper_b64'] as String?;
+        if (text == null) return row;
+        final bytes = base64Url.decode(base64Url.normalize(text));
+        return row..['approved_wrapper_b64'] = _b64([1, ...bytes.sublist(1)]);
+      };
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.changed),
+      );
+      expect(newPhone.held, isNull);
+    });
+  });
+
+  group('the order of the steps', () {
+    test('a key on the row that this phone did not open: refused', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      final attacker = await X25519().newKeyPair();
+      final key = _b64((await attacker.extractPublicKey()).bytes);
+      server.rows[request.sessionId]!['requester_public_key_b64'] = key;
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.changed),
+      );
+    });
+
+    test('an old phone does not answer a request whose key is open', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      server.rows[request.sessionId]!['requester_public_key_b64'] = 'A' * 43;
+      await expectLater(answerOf(request), refused(PairingRefusal.changed));
+      expect(server.rows[request.sessionId]!['answered_at'], isNull);
+    });
+
+    test('the answer changes after the key was opened: refused', () async {
+      final (request, _) = await askAndShow();
+      final other = await X25519().newKeyPair();
+      server.rows[request.sessionId]!['approver_public_key_b64'] = _b64(
+        (await other.extractPublicKey()).bytes,
+      );
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.changed),
+      );
+    });
+
+    test('a lost answer to the reveal: the next look goes on', () async {
+      server = _LoseRevealOnce(() => now);
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      final offer = await answerOf(request);
+      await expectLater(
+        pairing(newPhone).complete(request),
+        throwsA(isA<SocketException>()),
+      );
+      expect(
+        server.rows[request.sessionId]!['requester_public_key_b64'],
+        isNotNull,
+      );
+      expect(
+        await pairing(newPhone).complete(request),
+        PairingProgress.compare,
+      );
+      expect(await pairing(oldPhone).look(offer, userId: _user), isTrue);
+      expect(offer.comparisonCode, request.comparisonCode);
+    });
+
+    test('a key that does not fit the commitment: the old phone refuses '
+        'it', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      final offer = await answerOf(request);
+      final other = await X25519().newKeyPair();
+      final bytes = (await other.extractPublicKey()).bytes;
+      // A server that does not keep its own rule.
+      server.rows[request.sessionId]!
+        ..['requester_public_key_b64'] = _b64(bytes)
+        ..['requester_key_digest_b64'] = pairingKeyDigest(bytes);
+      await expectLater(
+        pairing(oldPhone).look(offer, userId: _user),
+        refused(PairingRefusal.changed),
+      );
+      expect(offer.comparisonCode, isNull);
+      await expectLater(yes(offer), refused(PairingRefusal.notConfirmed));
+      expect(server.rows[request.sessionId]!['approved_at'], isNull);
+    });
+
+    test(
+      'a digest that does not fit the key: refused on the old phone',
+      () async {
+        final (request, offer) = await askAndShow();
+        server.rows[request.sessionId]!['requester_key_digest_b64'] = 'x' * 43;
+        await expectLater(yes(offer), refused(PairingRefusal.changed));
+        expect(server.rows[request.sessionId]!['approved_at'], isNull);
+      },
+    );
+
+    test('no yes before the code was shown', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      final offer = await answerOf(request);
+      await expectLater(
+        yes(offer, code: '0000 0000'),
+        refused(PairingRefusal.notConfirmed),
+      );
+      expect(server.rows[request.sessionId]!['approved_at'], isNull);
+    });
   });
 
   group('used', () {
@@ -220,27 +335,26 @@ void main() {
       );
     });
 
-    test(
-      'approved twice by two old phones at the same time: one wins',
-      () async {
-        final (_, offer) = await askAndShow();
-        final second = MemoryKeyStore()
-          ..held = _root(1)
-          ..marker = true;
-        final results = await Future.wait([
-          yes(offer).then<Object?>((_) => null, onError: (Object e) => e),
-          yes(
-            offer,
-            store: second,
-          ).then<Object?>((_) => null, onError: (Object e) => e),
-        ]);
-        expect(results.where((r) => r == null), hasLength(1));
-        expect(
-          results.whereType<PairingRefused>().single.reason,
-          PairingRefusal.used,
-        );
-      },
-    );
+    test('answered by two old phones at the same time: one wins', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      final second = MemoryKeyStore()
+        ..held = _root(1)
+        ..marker = true;
+      final results = await Future.wait([
+        answerOf(request).then<Object?>((o) => o, onError: (Object e) => e),
+        answerOf(
+          request,
+          store: second,
+        ).then<Object?>((o) => o, onError: (Object e) => e),
+      ]);
+      expect(results.whereType<PairingOffer>(), hasLength(1));
+      expect(
+        results.whereType<PairingRefused>().single.reason,
+        PairingRefusal.used,
+      );
+    });
 
     test(
       'used by another session of the account first: refused, no key',
@@ -276,17 +390,10 @@ void main() {
       expect(newPhone.held, isNull);
     });
 
-    test('an approved request cannot be shown and approved again', () async {
-      final (_, offer) = await askAndShow();
+    test('an approved request cannot be answered or approved again', () async {
+      final (request, offer) = await askAndShow();
       await yes(offer);
-      await expectLater(
-        pairing(oldPhone).inspect(
-          userId: _user,
-          sessionId: offer.sessionId,
-          ownDeviceId: 'old-phone',
-        ),
-        refused(PairingRefusal.used),
-      );
+      await expectLater(answerOf(request), refused(PairingRefusal.used));
       await expectLater(yes(offer), refused(PairingRefusal.used));
     });
   });
@@ -371,11 +478,45 @@ void main() {
     expect(server.rows[request.sessionId]!['consumed_at'], isNull);
     hold.complete();
     expect(await decision, isA<SyncRootNeedsPairing>());
-    expect(await completing, isTrue);
+    expect(await completing, PairingProgress.paired);
     expect(newPhone.held, _root(1));
   });
 
   group('expired', () {
+    test('ended before the answer: nothing is answered', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      now = now.add(const Duration(minutes: 10));
+      await expectLater(answerOf(request), refused(PairingRefusal.expired));
+      expect(server.rows[request.sessionId]!['answered_at'], isNull);
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.expired),
+      );
+    });
+
+    test('ended on the server while the answer was sent: expired', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      server.onWrite = (_) => now = now.add(const Duration(minutes: 11));
+      await expectLater(answerOf(request), refused(PairingRefusal.expired));
+    });
+
+    test('ended on the server while the key was opened: expired', () async {
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      await answerOf(request);
+      server.onWrite = (_) => now = now.add(const Duration(minutes: 11));
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.expired),
+      );
+      expect(request.comparisonCode, isNull);
+    });
+
     test('ended before the yes: nothing is sealed', () async {
       final (_, offer) = await askAndShow();
       now = now.add(const Duration(minutes: 10));
@@ -387,7 +528,7 @@ void main() {
       'ended on the server while the yes was sealed: expired, not used',
       () async {
         final (_, offer) = await askAndShow();
-        server.onWrite = () => now = now.add(const Duration(minutes: 11));
+        server.onWrite = (_) => now = now.add(const Duration(minutes: 11));
         await expectLater(yes(offer), refused(PairingRefusal.expired));
         expect(server.rows[offer.sessionId]!['approved_wrapper_b64'], isNull);
       },
@@ -399,6 +540,7 @@ void main() {
       rootServer.before = (step) async {
         if (step == 'readClaim') now = now.add(const Duration(minutes: 11));
       };
+      oldPhone.confirmed = null;
       await expectLater(yes(offer), refused(PairingRefusal.expired));
       expect(server.rows[offer.sessionId]!['approved_wrapper_b64'], isNull);
     });
@@ -407,7 +549,7 @@ void main() {
         'no key', () async {
       final (request, offer) = await askAndShow();
       await yes(offer);
-      server.onWrite = () => now = now.add(const Duration(minutes: 11));
+      server.onWrite = (_) => now = now.add(const Duration(minutes: 11));
       await expectLater(
         pairing(newPhone).complete(request),
         refused(PairingRefusal.expired),
@@ -429,20 +571,28 @@ void main() {
 
   group('changed', () {
     test(
-      'the request changed between showing and yes: nothing is sealed',
+      'the opened key changed between showing and yes: nothing is sealed',
       () async {
         final (_, offer) = await askAndShow();
         final attacker = await X25519().newKeyPair();
         final bytes = (await attacker.extractPublicKey()).bytes;
         server.rows[offer.sessionId]!
-          ..['requester_public_key_b64'] = base64Url
-              .encode(bytes)
-              .replaceAll('=', '')
+          ..['requester_public_key_b64'] = _b64(bytes)
           ..['requester_key_digest_b64'] = pairingKeyDigest(bytes);
         await expectLater(yes(offer), refused(PairingRefusal.changed));
         expect(server.rows[offer.sessionId]!['approved_at'], isNull);
       },
     );
+
+    test('the commitment changed after the answer: refused', () async {
+      final (request, offer) = await askAndShow();
+      server.rows[request.sessionId]!['requester_commitment_b64'] = 'K' * 43;
+      await expectLater(yes(offer), refused(PairingRefusal.changed));
+      await expectLater(
+        pairing(newPhone).complete(request),
+        refused(PairingRefusal.changed),
+      );
+    });
 
     test('the person did not confirm the code: nothing is sealed', () async {
       final (_, offer) = await askAndShow();
@@ -452,24 +602,6 @@ void main() {
       );
       expect(server.rows[offer.sessionId]!['approved_at'], isNull);
     });
-
-    test(
-      'a digest that does not fit the key: refused on the old phone',
-      () async {
-        final request = await pairing(
-          newPhone,
-        ).request(userId: _user, deviceId: 'new-phone');
-        // The request was written so from the start (no change after showing).
-        server.rows[request.sessionId]!['requester_key_digest_b64'] = 'x' * 43;
-        final offer = await pairing(oldPhone).inspect(
-          userId: _user,
-          sessionId: request.sessionId,
-          ownDeviceId: 'old-phone',
-        );
-        await expectLater(yes(offer), refused(PairingRefusal.changed));
-        expect(server.rows[request.sessionId]!['approved_at'], isNull);
-      },
-    );
 
     for (final (what, change)
         in <(String, Map<String, Object?> Function(Map<String, Object?>))>[
@@ -499,7 +631,7 @@ void main() {
           ),
           (
             'the form of the message',
-            (row) => row..['approved_wrapper_b64'] = 'AQ',
+            (row) => row..['approved_wrapper_b64'] = 'Ag',
           ),
         ]) {
       test('$what changed on the way: refused, no key', () async {
@@ -528,7 +660,6 @@ void main() {
     test('a key that is not the root of the account: refused', () async {
       // An old phone that holds another key (it never was the account's root,
       // or a session token was used to answer): its key never gets in.
-      final (request, offer) = await askAndShow();
       final liar = MemoryKeyStore()
         ..held = _root(2)
         ..marker = true
@@ -537,6 +668,12 @@ void main() {
           userId: _user,
           keyVersion: 1,
         );
+      final request = await pairing(
+        newPhone,
+      ).request(userId: _user, deviceId: 'new-phone');
+      final offer = await answerOf(request, store: liar);
+      await pairing(newPhone).complete(request);
+      await pairing(liar).look(offer, userId: _user);
       await yes(offer, store: liar);
       await expectLater(
         pairing(newPhone).complete(request),
@@ -547,11 +684,11 @@ void main() {
   });
 
   group('foreign', () {
-    test('a request of another account cannot be seen or approved', () async {
+    test('a request of another account cannot be seen or answered', () async {
       final (_, offer) = await askAndShow();
       server.caller = _other;
       await expectLater(
-        pairing(oldPhone).inspect(
+        pairing(oldPhone).answer(
           userId: _other,
           sessionId: offer.sessionId,
           ownDeviceId: 'old-phone',
@@ -559,12 +696,9 @@ void main() {
         refused(PairingRefusal.foreign),
       );
       await expectLater(
-        pairing(oldPhone).approve(
-          offer,
-          userId: _other,
-          ownDeviceId: 'old-phone',
-          confirmedCode: offer.comparisonCode,
-        ),
+        pairing(
+          oldPhone,
+        ).approve(offer, userId: _other, confirmedCode: offer.comparisonCode!),
         refused(PairingRefusal.foreign),
       );
     });
@@ -574,47 +708,24 @@ void main() {
       server.onRead = (row) => row..['user_id'] = _other;
       await expectLater(yes(offer), refused(PairingRefusal.foreign));
     });
-
-    test('the code of the same request differs for another account', () {
-      expect(
-        pairingComparisonCode(
-          userId: _user,
-          sessionId: 's',
-          requesterPublicKeyB64: 'k',
-        ),
-        isNot(
-          pairingComparisonCode(
-            userId: _other,
-            sessionId: 's',
-            requesterPublicKeyB64: 'k',
-          ),
-        ),
-      );
-    });
   });
 
-  test('a phone does not approve its own request', () async {
+  test('a phone does not answer its own request', () async {
     final request = await pairing(
       newPhone,
     ).request(userId: _user, deviceId: 'old-phone');
-    await expectLater(
-      pairing(oldPhone).inspect(
-        userId: _user,
-        sessionId: request.sessionId,
-        ownDeviceId: 'old-phone',
-      ),
-      refused(PairingRefusal.changed),
-    );
+    await expectLater(answerOf(request), refused(PairingRefusal.changed));
   });
 
-  test('an old phone without the confirmed root sends nothing', () async {
-    final (_, offer) = await askAndShow();
-    final empty = MemoryKeyStore();
+  test('an old phone without the confirmed root does not answer', () async {
+    final request = await pairing(
+      newPhone,
+    ).request(userId: _user, deviceId: 'new-phone');
     await expectLater(
-      yes(offer, store: empty),
+      answerOf(request, store: MemoryKeyStore()),
       throwsA(isA<SyncRootNeedsPairing>()),
     );
-    expect(server.rows[offer.sessionId]!['approved_at'], isNull);
+    expect(server.rows[request.sessionId]!['answered_at'], isNull);
   });
 
   test('nothing secret in what can be printed', () async {
@@ -632,9 +743,10 @@ void main() {
     ];
     for (final t in texts) {
       expect(t, isNot(contains(sealed)));
-      expect(t, isNot(contains(request.comparisonCode)));
+      expect(t, isNot(contains(request.comparisonCode!)));
       expect(t, isNot(contains(base64Encode(_root(1)))));
       expect(t, isNot(contains(request.sessionId)));
+      expect(t, isNot(contains(row.requesterPublicKeyB64!)));
     }
   });
 
@@ -644,7 +756,7 @@ void main() {
       'lib/core/sync/sync_pairing.dart',
       'lib/core/sync/sync_root_gate.dart',
     ]) {
-      final source = _read(path);
+      final source = File(path).readAsStringSync();
       for (final word in [
         'print(',
         'debugPrint',
@@ -665,6 +777,90 @@ void main() {
 
 String _replayed = '';
 
+/// A server that stores the opened key and then loses its answer, once.
+final class _LoseRevealOnce extends FakePairingServer {
+  _LoseRevealOnce(super.clock);
+
+  bool _lose = true;
+
+  @override
+  Future<bool> reveal({
+    required String id,
+    required String approverPublicKeyB64,
+    required String publicKeyB64,
+    required String digestB64,
+  }) async {
+    final done = await super.reveal(
+      id: id,
+      approverPublicKeyB64: approverPublicKeyB64,
+      publicKeyB64: publicKeyB64,
+      digestB64: digestB64,
+    );
+    if (_lose) {
+      _lose = false;
+      throw const SocketException('lost');
+    }
+    return done;
+  }
+}
+
+/// A server that answers a new request as if it were of version 1.
+final class _VersionOneServer implements SyncPairingServer {
+  _VersionOneServer(this._inner);
+
+  final FakePairingServer _inner;
+
+  @override
+  Future<PairingSessionRow> create({
+    required String userId,
+    required String requesterDeviceId,
+    required String commitmentB64,
+  }) async {
+    final row = await _inner.create(
+      userId: userId,
+      requesterDeviceId: requesterDeviceId,
+      commitmentB64: commitmentB64,
+    );
+    return PairingSessionRow.fromRow(
+      Map.of(_inner.rows[row.id]!)..['pairing_version'] = 1,
+    );
+  }
+
+  @override
+  Future<PairingSessionRow?> read(String id) => _inner.read(id);
+
+  @override
+  Future<bool> answer({
+    required String id,
+    required String approverDeviceId,
+    required String approverPublicKeyB64,
+  }) => _inner.answer(
+    id: id,
+    approverDeviceId: approverDeviceId,
+    approverPublicKeyB64: approverPublicKeyB64,
+  );
+
+  @override
+  Future<bool> reveal({
+    required String id,
+    required String approverPublicKeyB64,
+    required String publicKeyB64,
+    required String digestB64,
+  }) => _inner.reveal(
+    id: id,
+    approverPublicKeyB64: approverPublicKeyB64,
+    publicKeyB64: publicKeyB64,
+    digestB64: digestB64,
+  );
+
+  @override
+  Future<bool> approve({required String id, required String sealedB64}) =>
+      _inner.approve(id: id, sealedB64: sealedB64);
+
+  @override
+  Future<bool> consume(String id) => _inner.consume(id);
+}
+
 /// A sealed message that the same old phone made for another request of the
 /// same new phone: replaying it into this request must not open.
 Future<String> _sealedOfAnotherRequest(
@@ -676,18 +872,13 @@ Future<String> _sealedOfAnotherRequest(
   final other = await pairing(
     newPhone,
   ).request(userId: _user, deviceId: 'new-phone');
-  final offer = await pairing(oldPhone).inspect(
-    userId: _user,
-    sessionId: other.sessionId,
-    ownDeviceId: 'old-phone',
-  );
-  await pairing(oldPhone).approve(
-    offer,
-    userId: _user,
-    ownDeviceId: 'old-phone',
-    confirmedCode: offer.comparisonCode,
-  );
+  final offer = await pairing(
+    oldPhone,
+  ).answer(userId: _user, sessionId: other.sessionId, ownDeviceId: 'old-phone');
+  await pairing(newPhone).complete(other);
+  await pairing(oldPhone).look(offer, userId: _user);
+  await pairing(
+    oldPhone,
+  ).approve(offer, userId: _user, confirmedCode: offer.comparisonCode!);
   return server.rows[other.sessionId]!['approved_wrapper_b64']! as String;
 }
-
-String _read(String path) => File(path).readAsStringSync();

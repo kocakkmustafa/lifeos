@@ -46,6 +46,10 @@ status); the text of the server is dropped.
 
 ## 2. Pairing
 
+**Replaced by version 2 (`pairing-v2.md`, L2-124).** The app and the server
+refuse this version; the section stays as the record of what it was.
+
+
 1. The new phone makes an X25519 key pair for this one request and keeps it in
    memory only. It writes the public key and its SHA-256 (`digest`) into a
    request row; the server sets the end, ten minutes later.
@@ -109,6 +113,7 @@ message or id goes into a log, a notice, the clipboard or a crash report.
   person with the sign-in who cannot change the server's answers. A comparison
   that commits to the key before the code is shown, or a longer code, needs a
   pairing version 2.
+  Version 2 (`pairing-v2.md`) commits to the key before the code is shown.
 - An account whose only phone is lost, with no recovery code made, stays at
   `needs_pairing` on every new phone: the data on the server cannot be opened,
   and no new root is made while it is there. The way out (recovery code, a new

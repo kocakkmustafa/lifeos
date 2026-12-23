@@ -236,6 +236,8 @@ python3 -I "$ROOT/tool/tests/test_ops_alarms.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
 # L2-123: one root key per account and a pairing that is good once, side by side.
 python3 -I "$ROOT/tool/tests/test_sync_root_and_pairing.py" || fail=$((fail + 1))
+# L2-124: pairing version 2, commitment before the key, side by side.
+python3 -I "$ROOT/tool/tests/test_sync_pairing_v2.py" || fail=$((fail + 1))
 # L2-140: the retention job passes over rows a second session holds and takes them next time.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.

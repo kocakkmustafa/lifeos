@@ -87,25 +87,36 @@ void main() {
         );
       });
 
-      test('pairing create, read, approve and use', () async {
+      test('pairing create, read, answer, reveal, approve and use', () async {
         final server = SupabaseSyncPairingServer(client());
         await expectLater(
           server.create(
             userId: _user,
             requesterDeviceId: 'new-phone',
-            publicKeyB64: 'A' * 43,
-            digestB64: 'A' * 43,
+            commitmentB64: 'A' * 43,
           ),
           refusedAs(sqlState, syncCode),
         );
         await expectLater(server.read('s'), refusedAs(sqlState, syncCode));
         await expectLater(
-          server.approve(
+          server.answer(
             id: 's',
             approverDeviceId: 'old-phone',
             approverPublicKeyB64: 'A' * 43,
-            sealedB64: 'A' * 82,
           ),
+          refusedAs(sqlState, syncCode),
+        );
+        await expectLater(
+          server.reveal(
+            id: 's',
+            approverPublicKeyB64: 'A' * 43,
+            publicKeyB64: 'B' * 43,
+            digestB64: 'C' * 43,
+          ),
+          refusedAs(sqlState, syncCode),
+        );
+        await expectLater(
+          server.approve(id: 's', sealedB64: 'A' * 82),
           refusedAs(sqlState, syncCode),
         );
         await expectLater(server.consume('s'), refusedAs(sqlState, syncCode));
