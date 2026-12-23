@@ -24,8 +24,12 @@ class ScopeKeyMove {
     await box.put(to, value);
     await box.flush();
     if (!box.containsKey(to) || !deepEq(box.get(to), value)) return false;
-    // Changed while the copy was written: the newer version stays.
-    if (!deepEq(box.get(from), value)) return false;
+    // Changed while the copy was written: the newer version stays and the
+    // next start moves it.
+    if (!deepEq(box.get(from), value)) {
+      await box.delete(to);
+      return false;
+    }
     await box.delete(from);
     return true;
   }

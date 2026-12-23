@@ -49,10 +49,9 @@ class EducationTasksNotifier extends StateNotifier<List<EducationTaskItem>> {
       // to store reviewers and violate the no-mock-data product rule.)
       final tasks = _taskRepo.listTasksDueOn(_date);
       state = tasks;
-      debugPrint(
-          'EducationTasksNotifier: Loaded ${tasks.length} tasks for $_date');
-    } catch (e) {
-      debugPrint('EducationTasksNotifier: Failed to init: $e');
+      debugPrint('EducationTasksNotifier: Loaded');
+    } catch (_) {
+      debugPrint('EducationTasksNotifier: Failed to init');
     }
   }
 
@@ -103,10 +102,9 @@ class DailyProgressNotifier extends StateNotifier<List<DailyTaskProgress>> {
       await _progressRepo.ensureBoxOpen();
       final entries = _progressRepo.listByDate(_date);
       state = entries;
-      debugPrint(
-          'DailyProgressNotifier: Loaded ${entries.length} progress entries');
-    } catch (e) {
-      debugPrint('DailyProgressNotifier: Failed to init: $e');
+      debugPrint('DailyProgressNotifier: Loaded');
+    } catch (_) {
+      debugPrint('DailyProgressNotifier: Failed to init');
     }
   }
 

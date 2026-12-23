@@ -42,11 +42,9 @@ class HealthEntriesNotifier extends StateNotifier<List<DailyEntry>> {
     try {
       await _repo.ensureBoxOpen();
       state = _repo.listEntriesByDate(_date);
-      debugPrint(
-        'HealthEntriesNotifier: Box opened, ${state.length} entries loaded',
-      );
-    } catch (e) {
-      debugPrint('HealthEntriesNotifier: Failed to open box: $e');
+      debugPrint('HealthEntriesNotifier: Box opened');
+    } catch (_) {
+      debugPrint('HealthEntriesNotifier: Failed to open box');
     }
   }
 

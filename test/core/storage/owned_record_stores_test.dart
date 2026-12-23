@@ -582,7 +582,9 @@ void main() {
       final move = ScopeKeyMove.moveKey(box, 'h', 'acct-a::h');
       await box.put('h', {'name': 'new'});
       expect(await move, isFalse);
-      expect(box.get('h'), {'name': 'new'});
+      expect(box.toMap(), {
+        'h': {'name': 'new'},
+      });
     });
   });
 

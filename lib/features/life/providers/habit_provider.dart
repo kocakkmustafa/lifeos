@@ -168,7 +168,7 @@ class HabitNotifier extends Notifier<HabitState> {
         stats: stats,
       );
     } catch (e) {
-      debugPrint('HabitProvider: Error loading habits: $e');
+      debugPrint('HabitProvider: Error loading habits');
       if (!ref.mounted || seq != _loadSeq) return;
       state = state.copyWith(isLoading: false);
     }

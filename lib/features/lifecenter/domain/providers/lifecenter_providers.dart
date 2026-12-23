@@ -39,7 +39,7 @@ class LifeCenterEntriesNotifier extends StateNotifier<List<LifeCenterEntry>> {
       await _repo.ensureBoxOpen();
       state = _repo.listEntriesByDate(_date);
     } catch (e) {
-      debugPrint('LifeCenterEntriesNotifier: init error: $e');
+      debugPrint('LifeCenterEntriesNotifier: init error');
     }
   }
 
