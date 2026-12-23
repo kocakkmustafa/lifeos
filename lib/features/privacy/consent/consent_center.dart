@@ -56,29 +56,35 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
   final _chosen = <AiDataClass>{};
   bool _chosenInit = false;
 
+  /// [_last] ve [_chosen]ın ait olduğu hesap: biri çıkıp başkası girerse
+  /// öncekinin seçimleri yeni hesabın iznine karışmaz.
+  String? _account;
+
   ConsentService get _service => ref.read(consentServiceProvider);
 
   Future<void> _grant(
     ConsentPurpose p, {
     Set<AiDataClass> aiScope = const {},
-  }) async {
-    final r = await _service.grant(p, source: widget.source, aiScope: aiScope);
-    if (mounted) setState(() => _last[p] = r.outcome);
-  }
+    bool addToScope = false,
+  }) => _show(
+    p,
+    _service.grant(
+      p,
+      source: widget.source,
+      aiScope: aiScope,
+      addToScope: addToScope,
+    ),
+  );
 
-  Future<void> _withdraw(ConsentPurpose p) async {
-    final r = await _service.withdraw(p, source: widget.source);
-    if (mounted) setState(() => _last[p] = r.outcome);
-  }
+  Future<void> _withdraw(ConsentPurpose p) =>
+      _show(p, _service.withdraw(p, source: widget.source));
 
-  /// R1 seçimleri: kayıtlıysa kayıttaki, değilse ekranda seçilen.
-  Set<AiDataClass> _aiScopeNow(ConsentSnapshot s, String? account) {
-    if (s.isGranted(ConsentPurpose.aiTransfer, accountId: account)) {
-      return {
-        ...s.entry(ConsentPurpose.aiTransfer, accountId: account)!.aiScope,
-      };
-    }
-    return {..._chosen};
+  /// Sonucu, karar hangi hesapta verildiyse yalnız onun ekranında gösterir.
+  Future<void> _show(ConsentPurpose p, Future<ConsentResult?> decision) async {
+    final account = _account;
+    final r = await decision;
+    if (r == null || !mounted || account != _account) return;
+    setState(() => _last[p] = r.outcome);
   }
 
   Future<void> _grantRequirement(
@@ -87,12 +93,14 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     String? account,
   ) {
     if (req == ConsentRequirement.health) return _grant(ConsentPurpose.health);
-    final scope = _aiScopeNow(s, account);
+    // Açık izinde seçim kayıttakine eklenir; kapalıyken ekrandaki seçimler.
+    final open = s.isGranted(ConsentPurpose.aiTransfer, accountId: account);
+    final scope = {if (!open) ..._chosen};
     if (req == ConsentRequirement.finance) scope.add(AiDataClass.finance);
     if (req == ConsentRequirement.relationships) {
       scope.add(AiDataClass.relationships);
     }
-    return _grant(ConsentPurpose.aiTransfer, aiScope: scope);
+    return _grant(ConsentPurpose.aiTransfer, aiScope: scope, addToScope: true);
   }
 
   @override
@@ -100,8 +108,11 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
     final copy = widget.copy;
     final snapshot = ref.watch(consentSnapshotProvider);
     final account = ref.watch(consentAccountIdProvider);
-    if (!_chosenInit) {
+    if (!_chosenInit || account != _account) {
       _chosenInit = true;
+      _account = account;
+      _chosen.clear();
+      _last.clear();
       _chosen.addAll(
         snapshot
                 .entry(ConsentPurpose.aiTransfer, accountId: account)
@@ -191,13 +202,8 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(copy.scopeFinance),
                 value: _scopeChecked(snapshot, account, AiDataClass.finance),
-                onChanged: (v) => _toggleScope(
-                  AiDataClass.finance,
-                  v ?? false,
-                  on,
-                  snapshot,
-                  account,
-                ),
+                onChanged: (v) =>
+                    _toggleScope(AiDataClass.finance, v ?? false, on),
               ),
               CheckboxListTile(
                 key: const ValueKey('consent-R1-relationships'),
@@ -208,13 +214,8 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
                   account,
                   AiDataClass.relationships,
                 ),
-                onChanged: (v) => _toggleScope(
-                  AiDataClass.relationships,
-                  v ?? false,
-                  on,
-                  snapshot,
-                  account,
-                ),
+                onChanged: (v) =>
+                    _toggleScope(AiDataClass.relationships, v ?? false, on),
               ),
             ],
             if (note != null)
@@ -264,23 +265,15 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
 
   /// R1 açıkken seçim değişince kayıt (ve sunucu kapsamı) güncellenir; kapalıyken
   /// yalnız ekran seçimi değişir (izin verilene kadar hiçbir şey kaydedilmez).
-  void _toggleScope(
-    AiDataClass c,
-    bool value,
-    bool r1On,
-    ConsentSnapshot s,
-    String? account,
-  ) {
+  void _toggleScope(AiDataClass c, bool value, bool r1On) {
     setState(() => value ? _chosen.add(c) : _chosen.remove(c));
     if (r1On) {
-      // Bayat görüntüyle değil, o anki kayıtla: hızlı art arda seçim bir
-      // öncekini ezmesin.
-      final fresh = ref.read(consentSnapshotProvider);
-      final scope = {
-        ...?fresh.entry(ConsentPurpose.aiTransfer, accountId: account)?.aiScope,
-      };
-      value ? scope.add(c) : scope.remove(c);
-      _grant(ConsentPurpose.aiTransfer, aiScope: scope);
+      // Kapsam ekrandaki görüntüden değil, sırası gelince kayıttan türetilir:
+      // hızlı art arda seçim öncekini ezmez, geri çekilmiş izni açmaz.
+      _show(
+        ConsentPurpose.aiTransfer,
+        _service.setAiScope(c, value, source: widget.source),
+      );
     }
   }
 

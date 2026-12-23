@@ -19,11 +19,18 @@ abstract final class LegacyBackupKeep {
     return age >= 0 && age < period.inMilliseconds;
   }
 
-  /// [scopes] kopyası, hiçbir alanda karar olmadan.
-  static Map<String, dynamic> forgetIn(Map<dynamic, dynamic> scopes) => {
-    for (final MapEntry(:key, :value) in scopes.entries)
-      key as String: value is Map
-          ? (Map<String, dynamic>.from(value)..remove(metaKey))
-          : value,
-  };
+  /// [meta] (`app_meta`), hiçbir alanda karar olmadan. Karar yoksa [meta]nın
+  /// kendisi döner: yazacak bir şey yoktur.
+  static Map<String, dynamic> forgetIn(Map<String, dynamic> meta) {
+    final scopes = meta['scopes'];
+    bool holds(Object? slice) => slice is Map && slice.containsKey(metaKey);
+    if (scopes is! Map || !scopes.values.any(holds)) return meta;
+    return {
+      ...meta,
+      'scopes': {
+        for (final MapEntry(:key, :value) in scopes.entries)
+          key: holds(value) ? ({...value as Map}..remove(metaKey)) : value,
+      },
+    };
+  }
 }

@@ -3,6 +3,214 @@ part of 'chat_page.dart';
 /// YENİ-18: yerel yaşam akışları ([ChatPage] durumundan taşındı; davranış
 /// aynı). İlaç/alışkanlık/hedef/plan/şükran ile izlenen/okunan/oynanan.
 extension _ChatLocalLife on _ChatPageState {
+  String get _language => Localizations.localeOf(context).languageCode;
+
+  /// Arayüz dilinin ay adları ("3 de noviembre"); intl verisi, 12'nin katı.
+  List<String> get _monthNames {
+    final d = DateFormat.MMMM(
+      Localizations.localeOf(context).toLanguageTag(),
+    ).dateSymbols;
+    return [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS];
+  }
+
+  CaptureDay _dayOf(String raw, {bool sleep = false, DateTime? now}) =>
+      captureDayOf(
+        raw,
+        now: now ?? ref.read(clockProvider).now(),
+        dayFirst: _language != 'en',
+        sleep: sleep,
+        languageCode: _language,
+        monthNames: _monthNames,
+      );
+
+  /// "Düzelt" kutuya ne yazar? Mesajdan başka kart da çıktıysa yalnız bu
+  /// kaydın parçası: onaylanmış (ya da hâlâ açık) öbür kayıt yeniden
+  /// gönderilip ikinci kez yazılmasın. Parça gününü yanında taşır.
+  String _fixText(_Card c) {
+    final siblings = _msgs.where((m) => m.card?.turn == c.turn).length;
+    final cand = c.candidates?.length == 1 ? c.candidates!.single : null;
+    final part = c.part ?? cand?.raw;
+    if (siblings < 2 || part == null || c.original.isEmpty) return c.original;
+    final day = c.recordDay ?? cand?.date;
+    final sleep = cand?.kind == CandidateKind.sleep;
+    if (_dayOf(part, sleep: sleep).mentioned) return part;
+    // Günü sorulan kayıt mesajın gün sözcüğünü taşır ("dün"), yoksa yeniden
+    // gönderilince sessizce bugüne yazılırdı.
+    final said = day != null
+        ? _ChatPageState._ymd(day)
+        : c.askDay
+        ? _dayOf(c.original).phrase
+        : '';
+    return '$said $part'.trim();
+  }
+
+  /// AI satırının günü sorulsun mu? Metinde yazan günlerden biri değilse evet.
+  /// Metinde çözülemeyen bir gün de varsa model onu bugüne ya da başka bir
+  /// satırın gününe koymuş olabilir: bugünün satırı ve o günü söyleyen
+  /// parçadan çok satır da sorulur.
+  bool _asksDay(AiAction a, List<AiAction> all, SaidDays said, DateTime today) {
+    if (!said.open && said.days.isEmpty) return false;
+    final day = DateTime.tryParse(a.date);
+    final parts = said.days[day];
+    if (day == null || parts == null) return true;
+    final rows = all.where((x) => x.type != 'unknown' && x.date == a.date);
+    return said.open &&
+        (DateUtils.isSameDay(day, today) || rows.length > parts);
+  }
+
+  /// Tahliller dışında mesajda yalnız gün mü kaldı ("dün … ve …")?
+  bool _onlyLabDay(String dayText) =>
+      splitCaptureSegments(dayText, englishAnd: true).every((p) {
+        final left = p.replaceAll('¤', ' ').trim();
+        return left.isEmpty || _dayOf(left).dateOnly;
+      });
+
+  /// Tahlil değerlerinin günü, `LabCandidate.slot` sırasında.
+  List<ResolvedDay> _labDays(String dayText, DateTime now) {
+    final parts = splitCaptureSegments(dayText, englishAnd: true);
+    final days = resolveCaptureDays([
+      for (final p in parts)
+        (raw: p, record: p.contains('¤'), document: false, sleep: false),
+    ], dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep, now: now));
+    return [
+      for (final (i, p) in parts.indexed)
+        for (var n = '¤'.allMatches(p).length; n > 0; n--) days[i],
+    ];
+  }
+
+  /// LIFE-UI-08b: tahlil değeri. null = tahlil tanınmadı (yerel yola devam);
+  /// aksi hâlde kartlar/sorular eklendi; [LocalHealthParse.rest] işlenmemiş
+  /// KALAN metindir ('' = kalan yok).
+  LocalHealthParse? _handleLocalHealth(String text, ChatStrings s) {
+    final parsed = parseLocalHealth(
+      text,
+      markers: {
+        for (final m in kBloodMarkers)
+          m.id: LabMarkerInfo(m.id, m.name, m.unit),
+      },
+    );
+    if (!parsed.recognized) return null;
+    final now = ref.read(clockProvider).now();
+    final days = _labDays(parsed.dayText, now);
+    final elsewhere = splitCaptureSegments(
+      parsed.dayText,
+      englishAnd: true,
+    ).any((p) => _dayOf(p, now: now).elsewhere);
+    for (final lab in parsed.labs) {
+      final said = days.elementAtOrNull(lab.slot);
+      // Bu değerin sorulduğu mesajın günü açıksa ("dün hemoglobin baktırdım")
+      // günsüz değer sessizce bugüne yazılmaz.
+      final open = _openDay.labs.contains(lab.markerName);
+      final named = said?.named ?? false;
+      if (named && !said!.ask) _openDays.labs(answered: {lab.markerName});
+      late final _Card card;
+      DateTime day() => card.recordDay ?? now;
+      final labId = const Uuid().v4();
+      _add(
+        _Msg.card(
+          card = _Card(
+            original: text,
+            part: lab.part,
+            day: now,
+            recordDay: said?.date,
+            askDay: (said?.ask ?? false) || (open && !named),
+            health: _HealthItem(
+              showDay: true,
+              lab: lab.markerName,
+              trackOn: (d) => ChatWrite(
+                kind: EditKind.lab,
+                id: labId,
+                label: '${lab.markerId} ${_ChatPageState._num(lab.value)}',
+                amount: lab.value,
+                day: _ChatPageState._ymd(d),
+              ),
+              rows: [
+                s.labRow(lab, _ChatPageState._num(lab.value)),
+                s.rawLine(lab.raw),
+                if (lab.hedged) s.hedgeNote,
+              ],
+              write: () async {
+                await ref
+                    .read(healthWriteRepositoryProvider)
+                    .saveBloodworkEntry({
+                      'id': labId,
+                      'markerId': lab.markerId,
+                      'value': lab.value,
+                      'date': day().toIso8601String(),
+                    });
+                return true;
+              },
+            ),
+          ),
+        ),
+      );
+    }
+    if (elsewhere) {
+      _openDays.labs(asked: {for (final a in parsed.labAsks) a.markerName});
+    }
+    if (parsed.labAsks.isNotEmpty) {
+      _add(_Msg.text(_Who.assistant, s.askLab(parsed.labAsks)));
+    }
+    return parsed;
+  }
+
+  /// LIFE-UI-08a: cihazda kural tabanlı tanıma; tanınmayan metin bekleyen nota.
+  /// [whole]: [text] bir parçaysa mesajın tamamı (günü orada geçebilir).
+  Future<void> _localCapture(
+    String text,
+    ChatStrings s,
+    bool dayFirst, {
+    String? whole,
+  }) async {
+    final now = ref.read(clockProvider).now();
+    final local = parseLocalChat(
+      text,
+      now: now,
+      dayFirst: dayFirst,
+      languageCode: _language,
+      monthNames: _monthNames,
+      context: whole,
+      openKinds: _openDay.kinds,
+    );
+    // Günü söylenmiş kayıt o türün sorusunu kapatır; başka türün kaydı kapatmaz.
+    _openDays.kinds(
+      answered: {for (final c in local.ready) c.kind},
+      asked: local.elsewhere ? local.askedKinds : const {},
+    );
+    if (local.recognized) {
+      // Her aday kendi kartında: kısmi yazma hatasında diğer adayın yeniden
+      // onayı çift yazım üretmez.
+      for (final cand in local.ready) {
+        _add(_Msg.card(_Card(original: text, candidates: [cand], day: now)));
+      }
+      for (final cand in local.needDay) {
+        _add(
+          _Msg.card(
+            _Card(original: text, candidates: [cand], askDay: true, day: now),
+          ),
+        );
+      }
+      if (local.needAmount.isNotEmpty) {
+        _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
+      }
+      if (local.leftover.isNotEmpty) {
+        final ok = await ref
+            .read(chatPendingNotesProvider.notifier)
+            .add(local.leftover.join('; '));
+        if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
+      }
+      return;
+    }
+    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    if (!mounted) return;
+    if (ok) {
+      _add(_Msg.aiOff());
+    } else {
+      _ctrl.text = text;
+      _add(_Msg.text(_Who.assistant, s.saveFailed));
+    }
+  }
+
   /// LIFE-UI-08c: ilaç/takviye planı + alışkanlık. true = tanındı (kart ve/veya
   /// soru eklendi); yazma YALNIZ onayda.
   Future<bool> _handleLocalLife(String text, ChatStrings s) async {
@@ -16,6 +224,7 @@ extension _ChatLocalLife on _ChatPageState {
     final parsed = parseLocalLife(
       text,
       habits: [for (final h in habits) HabitInfo(h.id, h.name)],
+      dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep),
     );
     if (!parsed.recognized) return false;
     if (parsed.mixed.isNotEmpty) {
@@ -129,7 +338,9 @@ extension _ChatLocalLife on _ChatPageState {
 
     for (final d in parsed.habitDones) {
       // toggleHabit işaretliyi KALDIRIR: bugün zaten işaretliyse kart yok.
-      if (habitRepo.isHabitDone(d.habitId, DateTime.now())) {
+      // Gece yarısından sonra onaylanan kart kendi gününe yazar.
+      final day = ref.read(clockProvider).now();
+      if (habitRepo.isHabitDone(d.habitId, day)) {
         _add(_Msg.text(_Who.assistant, s.habitAlreadyDone(d.habitName)));
         continue;
       }
@@ -137,18 +348,19 @@ extension _ChatLocalLife on _ChatPageState {
         _Msg.card(
           _Card(
             original: text,
-            day: DateTime.now(),
+            day: day,
             health: _HealthItem(
+              showDay: true,
               rows: [
                 s.habitDoneRow(d),
                 s.rawLine(d.raw),
                 if (d.hedged) s.hedgeNote,
               ],
               write: () async {
-                if (habitRepo.isHabitDone(d.habitId, DateTime.now())) {
+                if (habitRepo.isHabitDone(d.habitId, day)) {
                   return false;
                 }
-                await habitRepo.toggleHabit(d.habitId, DateTime.now());
+                await habitRepo.toggleHabit(d.habitId, day);
                 container.invalidate(habitProvider);
                 return true;
               },
@@ -348,7 +560,11 @@ extension _ChatLocalLife on _ChatPageState {
       }
 
       final done = c.status == ActivityStatus.completed;
-      final when = DateTime.now().subtract(Duration(days: c.yesterday ? 1 : 0));
+      final now = DateTime.now();
+      // Takvim günü: yaz saati geçişinde 24 saat çıkarmak günü kaydırır.
+      final when = c.yesterday
+          ? DateTime(now.year, now.month, now.day - 1, now.hour, now.minute)
+          : now;
       final cur = same();
       if (cur != null) {
         // Aynı ad var. Durum ilerliyorsa (bitmemiş → bitti, listede → sürüyor)

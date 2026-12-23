@@ -1,5 +1,6 @@
 import { createMcpHandler } from "./handler.ts";
 import { supabasePorts } from "./transport.ts";
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 // K6-A salt-okunur MCP. Ortam eksikse kapalı döner (503).
@@ -10,4 +11,4 @@ let handler: (req: Request) => Promise<Response> = () =>
 try {
   handler = createMcpHandler(supabasePorts(url, key));
 } catch { /* closed */ }
-Deno.serve(handler);
+Deno.serve(closedWhenIncomplete("mcp", "main", handler));

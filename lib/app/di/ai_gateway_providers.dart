@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/ai_config.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
+import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/domain/consent/ai_task_consent.dart';
 import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
@@ -22,7 +22,7 @@ bool aiConsentAllows(
 ) => aiTaskAvailability(snapshot, task.wire, accountId: accountId).available;
 
 final aiGatewayClientProvider = Provider<AiGatewayClient>((ref) {
-  final client = http.Client();
+  final client = StartGatedHttpClient.failing();
   ref.onDispose(client.close);
   final url = Uri.tryParse(SupabaseConfig.supabaseUrl);
   return AiGatewayClient(

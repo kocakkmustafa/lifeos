@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/features/system/recovery/typed_reset_confirmation.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
@@ -137,9 +138,13 @@ class _SafeRecoveryScreenState extends State<SafeRecoveryScreen> {
                       ),
                     ),
                     if (_isWiping)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 16),
-                        child: Center(child: CircularProgressIndicator()),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            semanticsLabel: l10n.loading,
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -159,6 +164,7 @@ class _SafeRecoveryScreenState extends State<SafeRecoveryScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
+          scrollable: true,
           backgroundColor: LifePalette.of(context).bgPrimary,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -193,6 +199,7 @@ class _SafeRecoveryScreenState extends State<SafeRecoveryScreen> {
         ),
       );
       if (confirmed != true || !mounted || !context.mounted) return;
+      if (!await confirmResetByWord(context) || !mounted) return;
       setState(() => _isWiping = true);
       await SecureWipeService.wipeAllData();
       if (mounted) _exitApp();

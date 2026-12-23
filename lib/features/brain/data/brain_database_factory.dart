@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
 
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 
@@ -40,6 +41,13 @@ import 'package:lifeos/features/brain/data/brain_database.dart';
 /// iken kurar, aksi halde kullanıcıyı açıkça uyarır.
 Future<BrainOpenResult> openEncryptedBrainDatabase() async {
   try {
+    // L2-013: bu açıcı main()'de, yarım kalmış sıfırlama sürdürülmeden ÖNCE
+    // çalışır. O sırada veri tabanı dosyaları gitmiş, eski Hive dosyaları
+    // kalmış olabilir: yeni anahtar yazılmaz. Sıfırlama bitince depo yeniden
+    // açılır (`reopenAll`).
+    if (await SecureWipeService.isResetPending() == true) {
+      throw StateError('reset pending');
+    }
     final executor = await _openEncryptedExecutor();
     final db = BrainDatabase(executor);
     // Lazy open: bağlantıyı şimdi gerçekten aç ki şifreleme/PRAGMA hataları
@@ -48,8 +56,10 @@ Future<BrainOpenResult> openEncryptedBrainDatabase() async {
     return BrainOpenResult(db, BrainStorageMode.encrypted);
   } catch (e, s) {
     if (kDebugMode) {
-      debugPrint('[Brain DB] Encrypted open failed → in-memory fallback. '
-          'Error: $e');
+      debugPrint(
+        '[Brain DB] Encrypted open failed → in-memory fallback. '
+        'Error: $e',
+      );
       debugPrint(s.toString());
     }
     // Zarif düşüş: bellek-içi beyin (kalıcı değil, ama uygulama açılır).

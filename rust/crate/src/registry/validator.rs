@@ -102,7 +102,7 @@ fn valid_timestamp(t: i64) -> bool {
 }
 
 /// Dart `String.trim().isEmpty`: Unicode White_Space + U+FEFF.
-fn is_blank(s: &str) -> bool {
+pub(crate) fn is_blank(s: &str) -> bool {
     s.chars().all(|c| c.is_whitespace() || c == '\u{feff}')
 }
 

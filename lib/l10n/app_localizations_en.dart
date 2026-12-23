@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -858,8 +857,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appLockTitle => 'LifeOS is locked';
 
   @override
-  String get appLockSubtitle =>
-      'Your data stays encrypted on this device. Unlock to continue.';
+  String get appLockSubtitle => 'Unlock to continue.';
 
   @override
   String get appLockUnlock => 'Unlock';
@@ -1238,23 +1236,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVACY';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI MODEL STATUS';
-
-  @override
   String get brainSettingsPreparing => 'Preparing…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Download Brain AI';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Download the AI model?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Download';
 
   @override
   String get brainSettingsCycleSection => '🩸 PERIOD / CYCLE TRACKING';
@@ -1275,7 +1257,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.';
+      'See something the AI got wrong or inappropriate? Flag it — your report stays private on this device.';
 
   @override
   String get aiReportTitle => 'Report an AI response';
@@ -1335,10 +1317,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'The AI brain isn\'t downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1349,12 +1327,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Loaded';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Downloaded';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Not downloaded';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Capabilities';
@@ -1394,14 +1366,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Your brain has $count knowledge cells.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI brain ready ✅ — suggestions will now be generated on-device.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1548,7 +1512,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.';
+      'Your photos were not analysed: photo analysis isn\'t available right now. They were not added to today\'s report.';
 
   @override
   String get brainZReportAbsentValue => 'didn\'t happen';
@@ -1599,7 +1563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.';
+      'Nothing measurable could be extracted from this report yet.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5952,8 +5916,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Brain Settings';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Model status + download + privacy + reset the brain';
+  String get settingsRowBrainSettingsSub => 'Privacy + reset the brain';
 
   @override
   String get settingsRowProgramsTitle => 'Programs';
@@ -6303,12 +6266,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn’t confirm the deletion.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'I will categorise this on your device and save the note with the resulting confidence score.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'The on-device AI is not ready. I will save this as you wrote it, without a category.';
+      'I will save this as you wrote it, without a category.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8399,6 +8358,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authCheckEmailChange => 'Use a different address';
 
   @override
+  String get authLinkWorking => 'Opening your link…';
+
+  @override
+  String get authLinkSwitchTitle => 'Switch accounts?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'You\'re signed in as $email. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Open the link';
+
+  @override
+  String get authLinkConfirmedTitle => 'Email confirmed';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'You\'re signed in as $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'This link didn\'t work';
+
+  @override
+  String get authLinkExpired =>
+      'It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.';
+
+  @override
+  String get authLinkDamaged =>
+      'It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.';
+
+  @override
+  String get authLinkSendConfirmation => 'Send a new confirmation email';
+
+  @override
+  String get authLinkSendReset => 'Send a new reset email';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'If $email has an account that needs it, a new email is on its way.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'Account sign-in isn\'t available in this version. Your data stays on this phone.';
 
@@ -9596,10 +9599,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Manual entries override automatic data when both exist.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.';
 
   @override
   String get healthConnectMetricSteps => 'Steps';
@@ -11418,6 +11417,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Your data is still on this phone. Free up storage or wait a moment, then try again. If this keeps happening, contact support.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'The app could not open your data on several starts. The data is still on this phone. First restart the phone, update the app and try again. If that does not help, contact support, or reset and start fresh.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -15133,7 +15144,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Lab value: $marker = $value $unit$unitNote · date: today';
+    return 'Lab value: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15213,7 +15224,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Habit done: $name · date: today';
+    return 'Habit done: $name';
   }
 
   @override
@@ -15510,6 +15521,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'I started deleting but did not finish. The rest continues the next time the app opens.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'I could not start deleting, so nothing was deleted. You can try again.';
+
+  @override
+  String get chatEraseGone =>
+      'This entry is no longer there or has changed since.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16217,4 +16240,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Not now';
+
+  @override
+  String get guestMemoryTitle => 'Move the guest memory to your account?';
+
+  @override
+  String get guestMemoryWhat =>
+      'While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Entries that can move: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Staying in the guest area, because your account has its own entry for the same thing or its memory is full: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'To: this account';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'To: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'If you move them, they belong only to this account and leave the guest area. This can’t be undone.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'If you keep them separate, nothing changes. You can still move them later in Settings, under “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Money records stay in the guest area either way. Facts about money in the memory move with it.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'If the guest area had a profile, journal or health entries, they already belong to this account.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'The guest area’s profile, journal and health entries stay in the guest area.';
+
+  @override
+  String get guestMemoryKeep => 'Keep separate';
+
+  @override
+  String get guestMemoryMove => 'Move to my account';
+
+  @override
+  String get guestMemoryMoved => 'The guest memory is now in your account.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'The move isn’t finished yet. LifeOS will complete it by itself.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Nothing was moved. You can try again in Settings.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memory in the guest area';
 }

@@ -2,14 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifeos/app/di/guest_memory_move.dart';
 import 'package:lifeos/app/shell/app_shell.dart';
 import 'package:lifeos/app/shell/dock_sections.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/widgets/life_main_tabs.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/app_theme.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 
-Widget _app(GoRouter router) => ProviderScope(
+Widget _app(GoRouter router, {GuestMemoryOffer? offer}) => ProviderScope(
+  overrides: [
+    if (offer != null)
+      guestMemoryOfferProvider.overrideWith((_) async => offer),
+  ],
   child: MaterialApp.router(
     routerConfig: router,
     theme: buildAppTheme(),
@@ -114,6 +120,26 @@ void main() {
     await tester.tap(find.text('Bugün'));
     await tester.pumpAndSettle();
     expect(_selected(tester), 'today');
+  });
+
+  testWidgets('kabuk misafir hafızası sorusunu gösterir', (tester) async {
+    ScopeService.setCurrentUserId('a');
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    final router = _router('/today');
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      _app(
+        router,
+        offer: const GuestMemoryOffer(
+          scope: 'a',
+          cells: 1,
+          facts: 0,
+          answered: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('guestMemoryMove')), findsOneWidget);
   });
 
   testWidgets('dok eşlemesi dışındaki ekranda dok yok', (tester) async {

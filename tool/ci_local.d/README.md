@@ -21,7 +21,7 @@
 | `ci.yml:test` | `test` | Uzak: 6 parça, dosya başına. Yerel: tek koşu, iki aşama (`nested-flutter` ayrı). Parça kapsam özeti yalnız rapordur. |
 | `ci.yml:coverage` | `test` `diff_cov` | Aynı betik ve eşik (%80). "Parça birleşimi tam mı" adımı yalnız parçalı koşuya özgüdür. Yerel kapsama macOS golden'larını da içerir. |
 | `ci.yml:goldens` | `test` | Yerel `test` macOS'ta golden'ları da koşar; macOS dışında atlanır. Uzak atlamayı yasaklar, yerel saymaz. |
-| `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut; yerelde disk temizliği ve SDK kurulumu yok. Uzakta Gradle bağımlılık önbelleği var (yalnız main yazar; `android_release_smoke` ve `android-smoke.yml` de okur). |
+| `ci.yml:apk_smoke` | `apk_smoke` | Aynı komut ve aynı kitaplık denetimi (`tool/android_components.sh`); yerelde disk temizliği ve SDK kurulumu yok. Uzakta Gradle bağımlılık önbelleği var (yalnız main yazar; `android_release_smoke` ve `android-smoke.yml` de okur). |
 | `ci.yml:analyze_test` | `analyze` `test` `apk_smoke` `diff_cov` | Kapı işi (`Analyze + Test`); yereldeki karşılığı makbuz sonucudur. |
 | `ci.yml:android_release_smoke` | `aab_release` `elf_16kib` | Yalnız `--main` profili. Uzakta PR'da atlanır; main push, `v*` etiketi ve elle koşuda çalışır. |
 | `ci.yml:macos_build` | YOK | Yerel kapıda karşılığı yok. Yalnız `v*` etiketi ya da elle koşu (`build_apple`) ile çalışır. |
@@ -33,7 +33,7 @@
 | `gate-extras.yml:rust` | `rust` `hooks` | Aynı betik (`rust/gates.sh`); sözleşme testi yerelde `hooks` içinde. |
 | `gate-extras.yml:secrets` | `secrets` | Aynı betik. |
 | `gate-extras.yml:osv` | `osv` | Aynı betik; yerelde araç ya da ağ yoksa UNRUN. |
-| `gate-extras.yml:license` | `license` | Aynı betik. |
+| `gate-extras.yml:license` | `license` `pubget` | Aynı betik; `rust/` pub get yerelde `pubget` adımındadır. |
 | `harici:Supabase Preview` | YOK | Supabase GitHub uygulamasının denetimi; iş akışı bu depoda değil, ne zaman koştuğu buradan doğrulanamaz. En yakın yerel kanıt `sql` adımıdır (çalışan yerel stack ister). |
 
 Yalnız yerelde olan: `arch_test` (`test/architecture_test.dart` erken koşusu).

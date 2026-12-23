@@ -102,14 +102,16 @@ export function supabasePorts(
     async withdrawConsent(c) {
       await rpc("ai_gateway_consent_withdraw", { p_user: c.userId });
     },
-    async reserve(c, id, digest, version, task) {
-      return await rpc("ai_gateway_reserve", {
+    async reserve(c, id, digest, version, task, consent) {
+      return await rpc("ai_gateway_reserve_consented", {
         p_user: c.userId,
         p_session: c.sessionId,
         p_request: id,
         p_digest: digest,
         p_version: version,
         p_task: task,
+        p_consent_version: consent.version,
+        p_classes: consent.classes,
       }) as Reservation;
     },
     async estimateReservation(c, id, lease, tokens) {

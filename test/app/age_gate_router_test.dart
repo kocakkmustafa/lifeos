@@ -89,6 +89,10 @@ void main() {
         await t.runAsync(() => HiveService.writeAgeDeclaration(decl));
       }
       expect(await go(t, '/auth'), '/auth', reason: '$decl');
+      // L2-118: e-posta bağlantısının sonucu da kapıların önündedir.
+      for (final link in ['/auth-link', '/lifeos/link-refused']) {
+        expect(await go(t, link), link, reason: '$decl');
+      }
       expect(
         await go(t, '/reset-password'),
         '/reset-password',

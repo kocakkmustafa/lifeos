@@ -17,7 +17,9 @@ import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
+import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/legacy_backup_keep.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
@@ -1458,16 +1460,12 @@ class HiveService {
   static Future<void> writeUserProfile(Map<String, dynamic> profile) =>
       UserProfileStore.write(profile);
 
-  /// YENİ-10a: eski `app_meta.userProfile` → şifreli `user_profile` kutusu.
-  static Future<void> _migrateUserProfile() => UserProfileStore.migrateFrom(
-    readLegacy: _legacyUserProfileRaw,
-    adoptedBy: _profileOwner,
-    deleteLegacy: () async {
-      final cur = readAppMeta() ?? {};
-      final rest = Map<String, dynamic>.of(cur)..remove('userProfile');
-      await writeAppMeta(rest);
-      await _metaBox.compact(); // düz baytlar dosyadan da gitsin
-    },
+  /// YENİ-10a, L2-018: `app_meta` içindeki profiller → `user_profile` kutusu.
+  static Future<void> _migrateUserProfile() => AppMetaProfileMigration.run(
+    readMeta: readAppMeta,
+    writeMeta: writeAppMeta,
+    compactMeta: () => _metaBox.compact(),
+    topLevelOwner: _profileOwner,
   );
 
   /// Veri anahtarı hazır mı (anahtarsızken şifreli kutuya yazılmaz).
@@ -2346,14 +2344,9 @@ class HiveService {
   /// Boxes whose keys are prefixed by [ScopeService.currentScope()] — a
   /// single box can hold MULTIPLE scopes' data (e.g. guest-mode entries
   /// alongside a later-logged-in user's), so wiping "my data" means
-  /// deleting only my scope's keys, never the whole box. Found 2026-08-19
-  /// (LIFEOS-P0-03) by checking every box HiveService owns for
-  /// ScopeService usage — [clearAllUserData] previously only knew about
-  /// the first five; the other four (_aiContextBox/_weeklyInsightsBox/
-  /// _dailyLogEntriesBox/_healthInventoryBox) are ALSO scoped but were
-  /// never cleared, meaning a user's AI-summary cache, weekly insights,
-  /// daily log entries, and health inventory all survived "delete my
-  /// data" untouched.
+  /// deleting only my scope's keys, never the whole box (LIFEOS-P0-03). Boxes
+  /// made up of scoped keys are listed here or below in
+  /// [accountScopedPersonalBoxNames].
   static const Set<String> _scopedBoxNames = {
     _categoriesBoxName,
     _entriesBoxName,
@@ -2382,6 +2375,7 @@ class HiveService {
     _streakDayStatusesBoxName,
     _streakUserStatusBoxName,
     _aiMemoryFactsBoxName,
+    BloodworkEntryStore.boxName,
   };
 
   /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
@@ -2420,6 +2414,7 @@ class HiveService {
       box: () => Hive.box<dynamic>(_mainBoxName),
       notify: _notifyDataChanged,
     );
+    await BloodworkEntryStore.adopt(_initialized, _notifyDataChanged);
   }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
@@ -2455,7 +2450,9 @@ class HiveService {
     // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
     for (final box in accountScopedPersonalBoxNames.skip(1)) {
       await progress.attempt(
-        () async => deleted += await PersonalBoxes.deleteScopeKeys(box, scope),
+        () async => deleted += box == BloodworkEntryStore.boxName
+            ? await BloodworkEntryStore.deleteScope(scope)
+            : await PersonalBoxes.deleteScopeKeys(box, scope),
       );
     }
     await progress.attempt(
@@ -2472,11 +2469,12 @@ class HiveService {
     );
     await progress.attempt(() async {
       final meta = readAppMeta() ?? {};
-      final rawScopes = meta['scopes'];
-      if (rawScopes is! Map) return;
-      final scopes = LegacyBackupKeep.forgetIn(rawScopes)..remove(scope);
-      await writeAppMeta({...meta, 'scopes': scopes});
-      if (rawScopes.containsKey(scope)) deleted++;
+      final own = AppMetaProfileMigration.withoutAccount(meta, scope);
+      final rest = LegacyBackupKeep.forgetIn(own ?? meta);
+      if (identical(rest, meta)) return;
+      await writeAppMeta(rest);
+      await _compactSafely(_metaBox, progress);
+      if (own != null) deleted++;
     });
     // LIFE-DEL-01, YENI-66c: `secure_settings` is device-global: only this
     // scope's pending chat notes (plus the unscoped legacy key) and unfinished

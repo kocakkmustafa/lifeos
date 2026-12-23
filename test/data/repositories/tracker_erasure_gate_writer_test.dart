@@ -350,11 +350,18 @@ void main() {
   });
 
   group('undo copy does not outlive the purge (real journal + real erase)', () {
+    // Silmeden sonra satırda kimlik kalmaz: satır, görüldüğü günlük
+    // kimliğiyle izlenir.
+    final seen = <String, Set<String>>{};
+    setUp(seen.clear);
     Future<int> undoBytes(String id) async {
-      final rows = await (db.select(
-        db.writeJournals,
-      )..where((t) => t.recordId.equals(id))).get();
-      return rows.fold<int>(0, (n, r) => n + r.inverseEnc.length);
+      final mine = seen.putIfAbsent(id, () => {});
+      var bytes = 0;
+      for (final r in await db.select(db.writeJournals).get()) {
+        if (r.recordId == id) mine.add(r.journalId);
+        if (mine.contains(r.journalId)) bytes += r.inverseEnc.length;
+      }
+      return bytes;
     }
 
     final erasedCalls = <String>[];
@@ -366,11 +373,11 @@ void main() {
         erasedCalls.add(id);
         undoBefore.putIfAbsent(id, () => -1);
         if (undoBefore[id] == -1) undoBefore[id] = await undoBytes(id);
-        await DriftWriteJournalStore(db).eraseInverseForRecord(id);
+        await DriftWriteJournalStore(db).eraseRecordTrace(id);
       };
       RecordErasureHook.pendingFilter = DriftWriteJournalStore(
         db,
-      ).recordIdsWithInverse;
+      ).recordIdsInJournal;
     }
 
     test('(a) after a normal permanent delete the delete row undo bytes are '

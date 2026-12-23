@@ -35,6 +35,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   late final AuthService _auth;
   PasswordUpdateOwner? _owner;
   String? _ownerUserId;
+  String _ownerEmail = '';
   late int _ownerRevision;
   int _formRevision = 0;
   bool _retired = false;
@@ -83,6 +84,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   void _bindOwner() {
     _owner = null;
     _ownerUserId = _auth.currentUser?.id;
+    _ownerEmail = _auth.currentUser?.email ?? '';
     _ownerRevision = BackupLifecycle.revision;
     _retired = _ownerUserId == null || BackupLifecycle.isWiping;
     _failure = _retired ? AuthFailureKind.sessionExpired : null;
@@ -238,6 +240,18 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                                 context,
                               ).copyWith(color: p.inkSecondary),
                             ),
+                            // L2-118: bağlantı başkasının hesabını açtıysa
+                            // kullanıcı şifre yazmadan önce görsün.
+                            if (_ownerEmail.isNotEmpty) ...[
+                              const SizedBox(height: 8),
+                              Text(
+                                _ownerEmail,
+                                key: const Key('reset_password_account'),
+                                style: LifeType.body(
+                                  context,
+                                ).copyWith(fontWeight: FontWeight.w600),
+                              ),
+                            ],
                           ],
                         ),
                       ),

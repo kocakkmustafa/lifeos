@@ -822,13 +822,34 @@ void main() {
   });
 
   test('permission copy avoids unproved absolute privacy claims', () {
-    final localNetworkCopy = _plistString(
-      'NSLocalNetworkUsageDescription',
-    ).toLowerCase();
-
-    expect(localNetworkCopy, isNot(contains('never leaves')));
-    expect(localNetworkCopy, isNot(contains('entirely on your device')));
-    expect(localNetworkCopy, isNot(contains('sqlcipher')));
-    expect(localNetworkCopy, isNot(contains('aes-256')));
+    // L2-197: no code talks to the local network, so the app must not ask for
+    // it; health records can be synced, so no text may promise device-only or
+    // encrypted storage.
+    final files = [
+      File('ios/Runner/Info.plist'),
+      ...Directory('ios/Runner')
+          .listSync()
+          .whereType<Directory>()
+          .map((d) => File('${d.path}/InfoPlist.strings'))
+          .where((f) => f.existsSync()),
+    ];
+    expect(files.length, greaterThanOrEqualTo(15));
+    final claim = RegExp(
+      'never leaves your|entirely on your device|sqlcipher|aes-256|'
+      'encrypt|verschlüssel|مشف|enkripsi|cifrad|chiffr|szyfrow|crittograf|'
+      'एन्क्रिप्ट|暗号|암호|加密|criptograf|şifre',
+      caseSensitive: false,
+    );
+    for (final file in files) {
+      final source = file.readAsStringSync();
+      expect(source, isNot(contains('NSLocalNetworkUsageDescription')));
+      final texts = source
+          .split('\n')
+          .where((l) => l.contains('"NS') || l.contains('<string>LifeOS'));
+      expect(texts, isNotEmpty, reason: file.path);
+      for (final text in texts) {
+        expect(text, isNot(matches(claim)), reason: file.path);
+      }
+    }
   });
 }

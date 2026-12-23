@@ -1480,7 +1480,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your data stays encrypted on this device. Unlock to continue.'**
+  /// **'Unlock to continue.'**
   String get appLockSubtitle;
 
   /// No description provided for @appLockUnlock.
@@ -2143,41 +2143,11 @@ abstract class AppLocalizations {
   /// **'🔒 PRIVACY'**
   String get brainSettingsPrivacySection;
 
-  /// No description provided for @brainSettingsAiModelSection.
-  ///
-  /// In en, this message translates to:
-  /// **'🧩 AI MODEL STATUS'**
-  String get brainSettingsAiModelSection;
-
   /// No description provided for @brainSettingsPreparing.
   ///
   /// In en, this message translates to:
   /// **'Preparing…'**
   String get brainSettingsPreparing;
-
-  /// No description provided for @brainSettingsDownloadAi.
-  ///
-  /// In en, this message translates to:
-  /// **'Download Brain AI'**
-  String get brainSettingsDownloadAi;
-
-  /// No description provided for @brainModelDownloadConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Download the AI model?'**
-  String get brainModelDownloadConfirmTitle;
-
-  /// No description provided for @brainModelDownloadConfirmBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The on-device AI model is a large download (~2.4 GB). Wi-Fi is recommended — cellular data may incur charges. It\'s optional: everything else in LifeOS works without it, and your data never leaves the device.'**
-  String get brainModelDownloadConfirmBody;
-
-  /// No description provided for @brainModelDownloadConfirmCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Download'**
-  String get brainModelDownloadConfirmCta;
 
   /// No description provided for @brainSettingsCycleSection.
   ///
@@ -2212,7 +2182,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainSettingsReportDesc.
   ///
   /// In en, this message translates to:
-  /// **'See something the on-device AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
+  /// **'See something the AI got wrong or inappropriate? Flag it — your report stays private on this device.'**
   String get brainSettingsReportDesc;
 
   /// No description provided for @aiReportTitle.
@@ -2317,12 +2287,6 @@ abstract class AppLocalizations {
   /// **'The encrypted brain database could not be opened on this device, so the brain is running in temporary memory: anything written this session is NOT saved and will be lost when you close the app. Restarting the app usually fixes it.'**
   String get brainStorageFallbackWarning;
 
-  /// No description provided for @brainSettingsModelNotDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'The AI brain isn\'t downloaded yet. Once you download it, it structures your days automatically and you can ask the brain personal questions. Until then, the brain only finds patterns from the information you enter manually.'**
-  String get brainSettingsModelNotDownloaded;
-
   /// No description provided for @brainSettingsModelLabel.
   ///
   /// In en, this message translates to:
@@ -2346,18 +2310,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loaded'**
   String get brainSettingsStatusLoaded;
-
-  /// No description provided for @brainSettingsStatusDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloaded'**
-  String get brainSettingsStatusDownloaded;
-
-  /// No description provided for @brainSettingsStatusNotDownloaded.
-  ///
-  /// In en, this message translates to:
-  /// **'Not downloaded'**
-  String get brainSettingsStatusNotDownloaded;
 
   /// No description provided for @brainSettingsCapabilitiesLabel.
   ///
@@ -2430,18 +2382,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your brain has {count} knowledge cells.'**
   String brainSettingsCellCount(Object count);
-
-  /// No description provided for @brainSettingsDownloadSnack.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading/loading the AI model… The first model is large (~2.4GB) — Wi-Fi recommended. The status updates when it\'s done.'**
-  String get brainSettingsDownloadSnack;
-
-  /// No description provided for @brainSettingsDownloadSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'AI brain ready ✅ — suggestions will now be generated on-device.'**
-  String get brainSettingsDownloadSuccess;
 
   /// No description provided for @brainSettingsDownloadFailed.
   ///
@@ -2698,7 +2638,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportPhotosNotAnalyzed.
   ///
   /// In en, this message translates to:
-  /// **'Your photos could not be analysed: the on-device AI isn\'t ready (or this model can\'t read images). They were not added to today\'s report.'**
+  /// **'Your photos were not analysed: photo analysis isn\'t available right now. They were not added to today\'s report.'**
   String get brainZReportPhotosNotAnalyzed;
 
   /// No description provided for @brainZReportAbsentValue.
@@ -2788,7 +2728,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainZReportNoMetrics.
   ///
   /// In en, this message translates to:
-  /// **'Nothing measurable could be extracted from this report yet. Once your AI brain is downloaded, it structures your day automatically.'**
+  /// **'Nothing measurable could be extracted from this report yet.'**
   String get brainZReportNoMetrics;
 
   /// No description provided for @brainZReportResultProcessed.
@@ -10856,7 +10796,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRowBrainSettingsSub.
   ///
   /// In en, this message translates to:
-  /// **'Model status + download + privacy + reset the brain'**
+  /// **'Privacy + reset the brain'**
   String get settingsRowBrainSettingsSub;
 
   /// No description provided for @settingsRowProgramsTitle.
@@ -11471,16 +11411,10 @@ abstract class AppLocalizations {
   /// **'We couldn’t confirm the deletion.'**
   String get settingsMemoryDeleteUnconfirmed;
 
-  /// No description provided for @settingsMemoryAddPreviewAi.
-  ///
-  /// In en, this message translates to:
-  /// **'I will categorise this on your device and save the note with the resulting confidence score.'**
-  String get settingsMemoryAddPreviewAi;
-
   /// No description provided for @settingsMemoryAddPreviewNoAi.
   ///
   /// In en, this message translates to:
-  /// **'The on-device AI is not ready. I will save this as you wrote it, without a category.'**
+  /// **'I will save this as you wrote it, without a category.'**
   String get settingsMemoryAddPreviewNoAi;
 
   /// No description provided for @settingsMemoryFilterAll.
@@ -15121,6 +15055,78 @@ abstract class AppLocalizations {
   /// **'Use a different address'**
   String get authCheckEmailChange;
 
+  /// No description provided for @authLinkWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening your link…'**
+  String get authLinkWorking;
+
+  /// No description provided for @authLinkSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch accounts?'**
+  String get authLinkSwitchTitle;
+
+  /// No description provided for @authLinkSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}. This link signs in the account it was sent to and signs you out on this phone. Only open it if you asked for this email.'**
+  String authLinkSwitchBody(Object email);
+
+  /// No description provided for @authLinkSwitchConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link'**
+  String get authLinkSwitchConfirm;
+
+  /// No description provided for @authLinkConfirmedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed'**
+  String get authLinkConfirmedTitle;
+
+  /// No description provided for @authLinkConfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re signed in as {email}.'**
+  String authLinkConfirmedBody(Object email);
+
+  /// No description provided for @authLinkFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This link didn\'t work'**
+  String get authLinkFailedTitle;
+
+  /// No description provided for @authLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'It has expired or was already used. If your email is already confirmed, just sign in. Otherwise, send yourself a new email.'**
+  String get authLinkExpired;
+
+  /// No description provided for @authLinkDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'It is incomplete, damaged or not from LifeOS. Open it straight from our email, or send yourself a new one.'**
+  String get authLinkDamaged;
+
+  /// No description provided for @authLinkSendConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new confirmation email'**
+  String get authLinkSendConfirmation;
+
+  /// No description provided for @authLinkSendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new reset email'**
+  String get authLinkSendReset;
+
+  /// No description provided for @authLinkSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If {email} has an account that needs it, a new email is on its way.'**
+  String authLinkSent(Object email);
+
   /// No description provided for @authErrorNotInThisVersion.
   ///
   /// In en, this message translates to:
@@ -17190,12 +17196,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manual entries override automatic data when both exist.'**
   String get healthConnectPreferManualDescription;
-
-  /// No description provided for @healthConnectPrivacyNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Your health data is stored locally on your device and encrypted before any cloud sync. We don\'t share your health data with third parties. The only exception is online AI, if you choose to use it: only the text you approve for each request is sent to the AI provider.'**
-  String get healthConnectPrivacyNote;
 
   /// No description provided for @healthConnectMetricSteps.
   ///
@@ -20508,6 +20508,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The app cannot access the security key for your data right now. Retry when secure storage is available, or contact support. Resetting local data will not restore key access.'**
   String get sysRecoveryKeyAccessUnavailable;
+
+  /// No description provided for @sysRecoveryTemporaryFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is still on this phone. Free up storage or wait a moment, then try again. If this keeps happening, contact support.'**
+  String get sysRecoveryTemporaryFault;
+
+  /// No description provided for @sysRecoveryResetUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset is not finished. Some data may already be deleted. Continuing deletes the rest.'**
+  String get sysRecoveryResetUnfinished;
+
+  /// No description provided for @sysRecoveryFaultPersists.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not open your data on several starts. The data is still on this phone. First restart the phone, update the app and try again. If that does not help, contact support, or reset and start fresh.'**
+  String get sysRecoveryFaultPersists;
 
   /// No description provided for @sysRecoveryKeyMissingBody.
   ///
@@ -26706,7 +26724,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatLabRow.
   ///
   /// In en, this message translates to:
-  /// **'Lab value: {marker} = {value} {unit}{unitNote} · date: today'**
+  /// **'Lab value: {marker} = {value} {unit}{unitNote}'**
   String chatLabRow(String marker, String value, String unit, String unitNote);
 
   /// No description provided for @chatLabAskNoValue.
@@ -26820,7 +26838,7 @@ abstract class AppLocalizations {
   /// No description provided for @chatHabitDoneRow.
   ///
   /// In en, this message translates to:
-  /// **'Habit done: {name} · date: today'**
+  /// **'Habit done: {name}'**
   String chatHabitDoneRow(String name);
 
   /// No description provided for @chatHabitAlreadyDone.
@@ -27260,6 +27278,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I deleted nothing: your own note or factors sit on the same entry. Please delete it on its screen.'**
   String get chatEditBlocked;
+
+  /// No description provided for @chatEraseUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'I started deleting but did not finish. The rest continues the next time the app opens.'**
+  String get chatEraseUnfinished;
+
+  /// No description provided for @chatEraseNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'I could not start deleting, so nothing was deleted. You can try again.'**
+  String get chatEraseNotStarted;
+
+  /// No description provided for @chatEraseGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This entry is no longer there or has changed since.'**
+  String get chatEraseGone;
 
   /// No description provided for @chatFixRow.
   ///
@@ -28514,6 +28550,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get smartQuestionDismiss;
+
+  /// Title of the question after sign-in when the guest area has a memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the guest memory to your account?'**
+  String get guestMemoryTitle;
+
+  /// Guest memory question: what would move.
+  ///
+  /// In en, this message translates to:
+  /// **'While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.'**
+  String get guestMemoryWhat;
+
+  /// Guest memory question: how many entries can move.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries that can move: {count}'**
+  String guestMemoryCount(int count);
+
+  /// Guest memory question and result: how many entries stay in the guest area even after a yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Staying in the guest area, because your account has its own entry for the same thing or its memory is full: {count}.'**
+  String guestMemoryStaying(int count);
+
+  /// Guest memory question: target when the account has no e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'To: this account'**
+  String get guestMemoryToThisAccount;
+
+  /// Guest memory question: target account; {account} is its e-mail address.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {account}'**
+  String guestMemoryToAccount(String account);
+
+  /// Guest memory question: what moving means.
+  ///
+  /// In en, this message translates to:
+  /// **'If you move them, they belong only to this account and leave the guest area. This can’t be undone.'**
+  String get guestMemoryYesMeans;
+
+  /// Guest memory question: what saying no means; {screen} is the name of the memory row in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'If you keep them separate, nothing changes. You can still move them later in Settings, under “{screen}”.'**
+  String guestMemoryNoMeans(String screen);
+
+  /// Guest memory question: money records never move.
+  ///
+  /// In en, this message translates to:
+  /// **'Money records stay in the guest area either way. Facts about money in the memory move with it.'**
+  String get guestMemoryMoneyStays;
+
+  /// Guest memory question: the guest area's other records were already taken over by this account.
+  ///
+  /// In en, this message translates to:
+  /// **'If the guest area had a profile, journal or health entries, they already belong to this account.'**
+  String get guestMemoryRecordsHere;
+
+  /// Guest memory question: the guest area's other records are not part of this account.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest area’s profile, journal and health entries stay in the guest area.'**
+  String get guestMemoryRecordsStay;
+
+  /// Guest memory question: button that leaves everything where it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep separate'**
+  String get guestMemoryKeep;
+
+  /// Guest memory question and memory screen: button that moves the memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to my account'**
+  String get guestMemoryMove;
+
+  /// Shown after the guest memory has moved.
+  ///
+  /// In en, this message translates to:
+  /// **'The guest memory is now in your account.'**
+  String get guestMemoryMoved;
+
+  /// Shown when the move was interrupted; the app finishes it by itself.
+  ///
+  /// In en, this message translates to:
+  /// **'The move isn’t finished yet. LifeOS will complete it by itself.'**
+  String get guestMemoryUnfinished;
+
+  /// Shown when the move could not start.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was moved. You can try again in Settings.'**
+  String get guestMemoryNotMoved;
+
+  /// Title of the card on the memory screen while the guest memory can still move.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory in the guest area'**
+  String get guestMemoryCardTitle;
 }
 
 class _AppLocalizationsDelegate

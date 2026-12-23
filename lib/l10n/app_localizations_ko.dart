@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -834,7 +833,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appLockTitle => 'LifeOS가 잠겨 있습니다';
 
   @override
-  String get appLockSubtitle => '데이터는 이 기기에 암호화된 상태로 유지됩니다. 계속하려면 잠금을 해제하세요.';
+  String get appLockSubtitle => '계속하려면 잠금을 해제하세요.';
 
   @override
   String get appLockUnlock => '잠금 해제';
@@ -1204,23 +1203,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 개인정보 보호';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI 모델 상태';
-
-  @override
   String get brainSettingsPreparing => '준비 중…';
-
-  @override
-  String get brainSettingsDownloadAi => '브레인 AI 다운로드';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI 모델을 다운로드할까요?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      '기기 내 AI 모델은 용량이 큰 파일입니다(약 2.4 GB). Wi-Fi 사용을 권장하며, 모바일 데이터 요금이 발생할 수 있습니다. 다운로드는 선택 사항입니다. 모델 없이도 LifeOS의 다른 모든 기능을 사용할 수 있으며, 데이터는 기기 밖으로 나가지 않습니다.';
-
-  @override
-  String get brainModelDownloadConfirmCta => '다운로드';
 
   @override
   String get brainSettingsCycleSection => '🩸 생리 / 주기 기록';
@@ -1240,7 +1223,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '기기 내 AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
+      'AI의 답변이 잘못되었거나 부적절한가요? 표시해 주세요. 신고 내용은 이 기기에만 비공개로 보관됩니다.';
 
   @override
   String get aiReportTitle => 'AI 응답 신고';
@@ -1300,10 +1283,6 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기에서 암호화된 브레인 데이터베이스를 열지 못해 임시 메모리에서 실행 중입니다. 이번 실행 중에 작성한 내용은 저장되지 않으며 앱을 닫으면 사라집니다. 일반적으로 앱을 다시 시작하면 해결됩니다.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      '브레인 AI를 아직 다운로드하지 않았습니다. 다운로드하면 하루를 자동으로 정리하고 브레인에 개인적인 질문을 할 수 있습니다. 그전에는 수동으로 입력한 정보에서만 패턴을 찾습니다.';
-
-  @override
   String get brainSettingsModelLabel => '모델';
 
   @override
@@ -1314,12 +1293,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => '불러옴';
-
-  @override
-  String get brainSettingsStatusDownloaded => '다운로드됨';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '다운로드되지 않음';
 
   @override
   String get brainSettingsCapabilitiesLabel => '기능';
@@ -1359,14 +1332,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return '브레인에 지식 셀이 $count개 있습니다.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI 모델을 다운로드하거나 불러오는 중입니다… 첫 모델은 용량이 큽니다(약 2.4GB). Wi-Fi 사용을 권장합니다. 완료되면 상태가 업데이트됩니다.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      '브레인 AI가 준비되었습니다 ✅ 이제 기기 내에서 제안이 생성됩니다.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1512,7 +1477,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      '사진을 분석하지 못했습니다. 기기 내 AI가 준비되지 않았거나 이 모델이 이미지를 읽을 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
+      '사진을 분석하지 않았습니다. 지금은 사진 분석을 사용할 수 없습니다. 오늘 보고서에 추가되지 않았습니다.';
 
   @override
   String get brainZReportAbsentValue => '없었음';
@@ -1560,8 +1525,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get brainZReportEmptyNote => '처리하려면 먼저 몇 문장으로 하루를 설명하거나 음식 사진을 추가하세요.';
 
   @override
-  String get brainZReportNoMetrics =>
-      '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다. 브레인 AI를 다운로드하면 하루를 자동으로 정리합니다.';
+  String get brainZReportNoMetrics => '이 보고서에서 아직 측정 가능한 항목을 추출하지 못했습니다.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5835,7 +5799,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => '브레인 설정';
 
   @override
-  String get settingsRowBrainSettingsSub => '모델 상태 + 다운로드 + 개인정보 + 브레인 초기화';
+  String get settingsRowBrainSettingsSub => '개인정보 + 브레인 초기화';
 
   @override
   String get settingsRowProgramsTitle => '프로그램';
@@ -6168,12 +6132,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '삭제를 확인하지 못했습니다.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      '이 기기에서 분류한 뒤, 해당 신뢰도 점수와 함께 메모를 저장합니다.';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi =>
-      '기기 내 AI가 준비되지 않았습니다. 분류 없이 작성한 그대로 저장합니다.';
+  String get settingsMemoryAddPreviewNoAi => '분류 없이 작성한 그대로 저장합니다.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8215,6 +8174,50 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authCheckEmailChange => '다른 주소 사용';
 
   @override
+  String get authLinkWorking => '링크를 여는 중…';
+
+  @override
+  String get authLinkSwitchTitle => '계정을 바꿀까요?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email 계정으로 로그인되어 있습니다. 이 링크는 메일을 받은 계정을 열고 이 휴대전화의 현재 로그인을 종료합니다. 직접 요청한 이메일일 때만 여세요.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => '링크 열기';
+
+  @override
+  String get authLinkConfirmedTitle => '이메일 확인 완료';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email 계정으로 로그인했습니다.';
+  }
+
+  @override
+  String get authLinkFailedTitle => '이 링크가 작동하지 않았습니다';
+
+  @override
+  String get authLinkExpired =>
+      '만료되었거나 이미 사용된 링크입니다. 이메일이 이미 확인되었다면 로그인하면 됩니다. 아니라면 새 이메일을 보내세요.';
+
+  @override
+  String get authLinkDamaged =>
+      '링크가 불완전하거나 손상되었거나 LifeOS의 링크가 아닙니다. LifeOS 이메일에서 직접 열거나 새 이메일을 보내세요.';
+
+  @override
+  String get authLinkSendConfirmation => '새 확인 이메일 보내기';
+
+  @override
+  String get authLinkSendReset => '새 재설정 이메일 보내기';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email 주소로 대기 중인 계정이 있으면 새 이메일이 곧 도착합니다.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       '이 버전에서는 계정 로그인을 사용할 수 없습니다. 데이터는 이 휴대전화에 그대로 남아 있습니다.';
 
@@ -9372,10 +9375,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       '둘 다 있는 경우 수동 입력을 자동 데이터보다 우선합니다.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      '건강 데이터는 기기에 저장되며 클라우드 동기화 전에 암호화됩니다. 건강 데이터를 제3자와 공유하지 않습니다. 유일한 예외는 온라인 AI를 사용하기로 선택한 경우로, 요청마다 승인한 텍스트만 AI 제공업체에 전송됩니다.';
 
   @override
   String get healthConnectMetricSteps => '걸음 수';
@@ -11168,6 +11167,18 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '현재 데이터 보안 키에 접근할 수 없습니다. 보안 저장소를 사용할 수 있을 때 다시 시도하거나 지원팀에 문의하세요. 로컬 데이터를 초기화해도 키 접근은 복구되지 않습니다.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      '데이터는 아직 이 휴대전화에 있습니다. 저장 공간을 확보하거나 잠시 기다린 후 다시 시도하세요. 문제가 계속되면 지원팀에 문의하세요.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      '초기화가 끝나지 않았습니다. 일부 데이터가 이미 삭제되었을 수 있습니다. 계속하면 나머지도 삭제됩니다.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      '앱을 여러 번 시작했지만 데이터를 열 수 없었습니다. 데이터는 아직 이 휴대전화에 있습니다. 먼저 휴대전화를 다시 시작하고 앱을 업데이트한 후 다시 시도하세요. 그래도 해결되지 않으면 지원팀에 문의하거나 초기화하고 새로 시작하세요.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -14770,7 +14781,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '검사 수치: $marker = $value $unit$unitNote · 날짜: 오늘';
+    return '검사 수치: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -14850,7 +14861,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '습관 완료: $name · 날짜: 오늘';
+    return '습관 완료: $name';
   }
 
   @override
@@ -15140,6 +15151,17 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       '아무것도 삭제하지 않았습니다. 같은 기록에 직접 쓴 메모나 요인이 있습니다. 해당 화면에서 삭제하세요.';
+
+  @override
+  String get chatEraseUnfinished =>
+      '삭제를 시작했지만 끝나지 않았습니다. 나머지는 다음에 앱을 열 때 이어서 진행됩니다.';
+
+  @override
+  String get chatEraseNotStarted =>
+      '삭제를 시작하지 못해 아무것도 삭제되지 않았습니다. 다시 시도할 수 있습니다.';
+
+  @override
+  String get chatEraseGone => '이 기록은 더 이상 없거나 이후에 변경되었습니다.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -15822,4 +15844,67 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => '나중에';
+
+  @override
+  String get guestMemoryTitle => '게스트 영역의 기억을 내 계정으로 옮길까요?';
+
+  @override
+  String get guestMemoryWhat =>
+      '로그인하지 않고 이 휴대폰을 사용하는 동안 LifeOS가 게스트 영역에 기억을 만들었습니다. 기록에서 나온 메모, 메모 사이의 연결, 나에 관한 정보와 분석입니다.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '옮길 수 있는 항목: $count개';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return '계정에 같은 것에 대한 별도의 기록이 있거나 계정의 기억이 가득 차서 게스트 영역에 남는 항목: $count개.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '옮길 곳: 이 계정';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '옮길 곳: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      '옮기면 이 계정에만 속하고 게스트 영역에서는 사라집니다. 되돌릴 수 없습니다.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '따로 두면 아무것도 바뀌지 않습니다. 나중에 설정의 ‘$screen’에서 옮길 수 있습니다.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      '돈 기록은 어느 쪽을 선택해도 게스트 영역에 남습니다. 기억에 있는 돈에 관한 정보는 기억과 함께 옮겨집니다.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      '게스트 영역에 프로필, 일기, 건강 기록이 있었다면 이미 이 계정에 속해 있습니다.';
+
+  @override
+  String get guestMemoryRecordsStay => '게스트 영역의 프로필, 일기, 건강 기록은 게스트 영역에 남습니다.';
+
+  @override
+  String get guestMemoryKeep => '따로 두기';
+
+  @override
+  String get guestMemoryMove => '내 계정으로 옮기기';
+
+  @override
+  String get guestMemoryMoved => '게스트 영역의 기억을 내 계정으로 옮겼습니다.';
+
+  @override
+  String get guestMemoryUnfinished => '아직 다 옮기지 못했습니다. LifeOS가 알아서 마무리합니다.';
+
+  @override
+  String get guestMemoryNotMoved => '아무것도 옮기지 않았습니다. 설정에서 다시 시도할 수 있습니다.';
+
+  @override
+  String get guestMemoryCardTitle => '게스트 영역의 기억';
 }

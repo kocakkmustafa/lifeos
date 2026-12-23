@@ -217,7 +217,7 @@ class TlsShim(http.server.BaseHTTPRequestHandler):
 def deno_command(name):
     return ["deno", "run", "--no-prompt", "--no-remote", "--no-npm",
             f"--allow-net=127.0.0.1:{TLS_PORT},127.0.0.1:{DENO_PORT}",
-            "--allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_SECRET_KEYS,ANTHROPIC_API_KEY,AI_TEXT_CLASS_DETECT",
+            "--allow-env=SUPABASE_URL,SUPABASE_SERVICE_ROLE_KEY,SUPABASE_SECRET_KEYS,ANTHROPIC_API_KEY",
             "--unsafely-ignore-certificate-errors=127.0.0.1",
             "--config", f"supabase/functions/{name}/deno.json", f"supabase/functions/{name}/index.ts"]
 

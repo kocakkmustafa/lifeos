@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -859,8 +858,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get appLockTitle => 'LifeOS लॉक है';
 
   @override
-  String get appLockSubtitle =>
-      'आपका डेटा इस डिवाइस पर एन्क्रिप्टेड रहता है। जारी रखने के लिए अनलॉक करें।';
+  String get appLockSubtitle => 'जारी रखने के लिए अनलॉक करें।';
 
   @override
   String get appLockUnlock => 'अनलॉक करें';
@@ -1239,23 +1237,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 गोपनीयता';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI मॉडल की स्थिति';
-
-  @override
   String get brainSettingsPreparing => 'तैयार हो रहा है…';
-
-  @override
-  String get brainSettingsDownloadAi => 'ब्रेन AI डाउनलोड करें';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI मॉडल डाउनलोड करें?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'डिवाइस पर चलने वाले AI मॉडल का डाउनलोड बड़ा है (~2.4 GB)। वाई-फ़ाई इस्तेमाल करने की सलाह है — मोबाइल डेटा पर शुल्क लग सकता है। यह वैकल्पिक है: इसके बिना भी LifeOS की बाकी सुविधाएँ काम करती हैं और आपका डेटा कभी डिवाइस से बाहर नहीं जाता।';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'डाउनलोड करें';
 
   @override
   String get brainSettingsCycleSection => '🩸 मासिक धर्म / चक्र ट्रैकिंग';
@@ -1276,7 +1258,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'डिवाइस पर चलने वाले AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
+      'AI का कोई जवाब गलत या अनुचित लगा? उसे चिह्नित करें — आपकी रिपोर्ट इसी डिवाइस पर निजी रहती है।';
 
   @override
   String get aiReportTitle => 'AI के जवाब की रिपोर्ट करें';
@@ -1337,10 +1319,6 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस डिवाइस पर एन्क्रिप्टेड ब्रेन डेटाबेस खुल नहीं सका, इसलिए ब्रेन अस्थायी मेमोरी में चल रहा है: इस सत्र में लिखी गई कोई भी जानकारी सहेजी नहीं जाती और ऐप बंद करने पर मिट जाएगी। आम तौर पर ऐप फिर शुरू करने से यह ठीक हो जाता है।';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI ब्रेन अभी डाउनलोड नहीं हुआ है। डाउनलोड करने के बाद यह आपके दिनों की जानकारी अपने आप व्यवस्थित करता है और आप ब्रेन से निजी सवाल पूछ सकते हैं। तब तक ब्रेन केवल आपके हाथ से दर्ज की गई जानकारी में पैटर्न ढूँढ़ता है।';
-
-  @override
   String get brainSettingsModelLabel => 'मॉडल';
 
   @override
@@ -1351,12 +1329,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'लोड हो गया';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'डाउनलोड हो गया';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'डाउनलोड नहीं हुआ';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'क्षमताएँ';
@@ -1396,14 +1368,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'आपके ब्रेन में $count जानकारी वाले सेल हैं।';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI मॉडल डाउनलोड/लोड हो रहा है… पहला मॉडल बड़ा है (~2.4GB) — वाई-फ़ाई इस्तेमाल करने की सलाह है। पूरा होने पर स्थिति अपडेट होगी।';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI ब्रेन तैयार है ✅ — अब सुझाव डिवाइस पर तैयार होंगे।';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1550,7 +1514,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'आपकी तस्वीरों का विश्लेषण नहीं हो सका: डिवाइस पर चलने वाला AI तैयार नहीं है (या यह मॉडल तस्वीरें नहीं पढ़ सकता)। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
+      'आपकी तस्वीरों का विश्लेषण नहीं हुआ: तस्वीरों का विश्लेषण अभी उपलब्ध नहीं है। उन्हें आज की रिपोर्ट में नहीं जोड़ा गया।';
 
   @override
   String get brainZReportAbsentValue => 'नहीं हुआ';
@@ -1601,7 +1565,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी। AI ब्रेन डाउनलोड होने पर यह आपके दिन की जानकारी अपने आप व्यवस्थित करता है।';
+      'इस रिपोर्ट से अभी कोई मापने योग्य जानकारी नहीं निकाली जा सकी।';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5972,8 +5936,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'ब्रेन सेटिंग';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'मॉडल की स्थिति + डाउनलोड + गोपनीयता + ब्रेन रीसेट';
+  String get settingsRowBrainSettingsSub => 'गोपनीयता + ब्रेन रीसेट';
 
   @override
   String get settingsRowProgramsTitle => 'कार्यक्रम';
@@ -6324,12 +6287,8 @@ class AppLocalizationsHi extends AppLocalizations {
       'मिटाए जाने की पुष्टि नहीं हो सकी।';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'मैं इसे आपके डिवाइस पर श्रेणी में रखूँगा और प्राप्त भरोसे के स्कोर के साथ नोट सहेजूँगा।';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'डिवाइस पर चलने वाला AI तैयार नहीं है। मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
+      'मैं इसे आपके लिखे अनुसार, बिना श्रेणी के सहेजूँगा।';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8421,6 +8380,50 @@ class AppLocalizationsHi extends AppLocalizations {
   String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
 
   @override
+  String get authLinkWorking => 'आपका लिंक खुल रहा है…';
+
+  @override
+  String get authLinkSwitchTitle => 'खाता बदलें?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'आप $email से साइन इन हैं। यह लिंक उस खाते को खोलता है जिसे यह भेजा गया था और इस फ़ोन पर आपको साइन आउट कर देता है। इसे तभी खोलें जब यह ईमेल आपने माँगा हो।';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'लिंक खोलें';
+
+  @override
+  String get authLinkConfirmedTitle => 'ईमेल की पुष्टि हो गई';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'आप $email से साइन इन हैं।';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'यह लिंक काम नहीं आया';
+
+  @override
+  String get authLinkExpired =>
+      'इसका समय समाप्त हो गया है या यह पहले इस्तेमाल हो चुका है। अगर आपके ईमेल की पुष्टि हो चुकी है, तो बस साइन इन करें। नहीं तो खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkDamaged =>
+      'यह अधूरा है, खराब है या LifeOS का नहीं है। इसे सीधे हमारे ईमेल से खोलें या खुद को नया ईमेल भेजें।';
+
+  @override
+  String get authLinkSendConfirmation => 'नया पुष्टि ईमेल भेजें';
+
+  @override
+  String get authLinkSendReset => 'नया रीसेट ईमेल भेजें';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'अगर $email के लिए कोई खाता इंतज़ार में है, तो नया ईमेल भेजा जा रहा है।';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'इस संस्करण में खाते से साइन इन करना उपलब्ध नहीं है। आपका डेटा इसी फ़ोन में रहता है।';
 
@@ -9627,10 +9630,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'दोनों होने पर हाथ से दर्ज प्रविष्टियाँ स्वचालित डेटा की जगह लेती हैं।';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'आपका स्वास्थ्य डेटा डिवाइस पर स्थानीय रूप से रखा जाता है और किसी भी क्लाउड सिंक से पहले एन्क्रिप्ट किया जाता है। हम आपका स्वास्थ्य डेटा तीसरे पक्ष के साथ साझा नहीं करते। एकमात्र अपवाद ऑनलाइन AI है, अगर आप इसका इस्तेमाल चुनते हैं: हर अनुरोध के लिए केवल वही टेक्स्ट AI प्रदाता को भेजा जाता है जिसकी आप अनुमति देते हैं।';
 
   @override
   String get healthConnectMetricSteps => 'कदम';
@@ -11455,6 +11454,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'ऐप अभी आपके डेटा की सुरक्षा कुंजी तक नहीं पहुँच पा रहा है। सुरक्षित स्टोरेज उपलब्ध होने पर फिर कोशिश करें या सहायता से संपर्क करें। स्थानीय डेटा रीसेट करने से कुंजी का एक्सेस वापस नहीं आएगा।';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'आपका डेटा अब भी इस फ़ोन पर है। स्टोरेज खाली करें या थोड़ा इंतज़ार करें, फिर दोबारा कोशिश करें। समस्या बनी रहे, तो सहायता से संपर्क करें।';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'रीसेट पूरा नहीं हुआ है। कुछ डेटा पहले ही मिट चुका हो सकता है। जारी रखने पर बाकी डेटा भी मिट जाएगा।';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'ऐप कई बार शुरू होने पर भी आपका डेटा नहीं खोल पाया। डेटा अब भी इस फ़ोन पर है। पहले फ़ोन को रीस्टार्ट करें, ऐप अपडेट करें और दोबारा कोशिश करें। इससे मदद न मिले, तो सहायता से संपर्क करें या रीसेट करके नई शुरुआत करें।';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -15178,7 +15189,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'लैब मान: $marker = $value $unit$unitNote · तारीख: आज';
+    return 'लैब मान: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15258,7 +15269,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'आदत पूरी हुई: $name · तारीख: आज';
+    return 'आदत पूरी हुई: $name';
   }
 
   @override
@@ -15555,6 +15566,18 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'मैंने कुछ नहीं हटाया: उसी प्रविष्टि पर आपका अपना नोट या कारक हैं। कृपया उसकी स्क्रीन से हटाएँ।';
+
+  @override
+  String get chatEraseUnfinished =>
+      'हटाना शुरू हुआ, पर पूरा नहीं हुआ। बाकी अगली बार ऐप खुलने पर जारी रहेगा।';
+
+  @override
+  String get chatEraseNotStarted =>
+      'हटाना शुरू नहीं हो सका, कुछ भी नहीं हटाया गया। आप फिर से कोशिश कर सकते हैं।';
+
+  @override
+  String get chatEraseGone =>
+      'यह प्रविष्टि अब मौजूद नहीं है या बाद में बदल गई है।';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16265,4 +16288,72 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'अभी नहीं';
+
+  @override
+  String get guestMemoryTitle =>
+      'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
+
+  @override
+  String get guestMemoryWhat =>
+      'जब आप साइन इन किए बिना यह फ़ोन इस्तेमाल कर रहे थे, तब LifeOS ने अतिथि क्षेत्र में एक याददाश्त बनाई: आपकी प्रविष्टियों से बने नोट, उनके आपसी संबंध, और आपके बारे में बातें और विश्लेषण।';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'ले जाई जा सकने वाली प्रविष्टियाँ: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'अतिथि क्षेत्र में रहने वाली प्रविष्टियाँ, क्योंकि आपके खाते में उसी चीज़ की अपनी प्रविष्टि है या उसकी याददाश्त भर चुकी है: $count।';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'कहाँ: यह खाता';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'कहाँ: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'ले जाने पर ये सिर्फ़ इसी खाते की हो जाएँगी और अतिथि क्षेत्र से हट जाएँगी। इसे वापस नहीं किया जा सकता।';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'अलग रखने पर कुछ नहीं बदलता। आप इन्हें बाद में सेटिंग में “$screen” से ले जा सकते हैं।';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'पैसों के रिकॉर्ड दोनों ही स्थितियों में अतिथि क्षेत्र में रहते हैं। याददाश्त में मौजूद पैसों की बातें उसके साथ जाती हैं।';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'अगर अतिथि क्षेत्र में प्रोफ़ाइल, डायरी या सेहत की प्रविष्टियाँ थीं, तो वे पहले से इसी खाते की हैं।';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'अतिथि क्षेत्र की प्रोफ़ाइल, डायरी और सेहत की प्रविष्टियाँ अतिथि क्षेत्र में ही रहती हैं।';
+
+  @override
+  String get guestMemoryKeep => 'अलग रखें';
+
+  @override
+  String get guestMemoryMove => 'मेरे खाते में ले जाएँ';
+
+  @override
+  String get guestMemoryMoved =>
+      'अतिथि क्षेत्र की याददाश्त अब आपके खाते में है।';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'ले जाना अभी पूरा नहीं हुआ है। LifeOS इसे अपने आप पूरा करेगा।';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'कुछ भी नहीं ले जाया गया। आप सेटिंग में फिर से कोशिश कर सकते हैं।';
+
+  @override
+  String get guestMemoryCardTitle => 'अतिथि क्षेत्र की याददाश्त';
 }

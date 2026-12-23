@@ -36,7 +36,8 @@ fonksiyon veritabanında varsa. Aynı kanıt CI'da "Gate extras · sql" işinde 
 
 ### İşlev denemesi
 
-Hiçbir sağlayıcı anahtarı verilmez (`--env-file` boş bir dosyadır; `supabase/functions/.env` okunmaz); beklenen yanıt
+Hiçbir sağlayıcı anahtarı verilmez (`--env-file` yalnız uydurma değerler taşır, çünkü ayarı eksik işlev 503 ile kapalı
+kalır; `supabase/functions/.env` okunmaz); beklenen yanıt
 belgelenmiş reddir (`store_api_failed`, `provider_unconfigured`). Başarılı mağaza doğrulaması, geçerli Apple/Google
 imzası ve model yanıtı bu yüzden yerelde denenmez.
 
@@ -49,7 +50,7 @@ yalnız bu iki porttur. Bu ikisi için platformun `verify_jwt` denetimiyle işle
 
 - Yetki matrisinin doğru olduğunu: şema dökümü yalnız iki tur arasında karşılaştırılır, onaylı bir listeyle değil.
 - İstemci rollerinin HTTP düzeyindeki yetkilerini (`tool/api_contract_check.sh` ayrı koşar) ve başarılı bir mağaza yazmasını.
-- Google push imzasını: `RTDN_PUSH_*` ayarı olmadığı için her çağrı daha imza okunmadan reddedilir.
+- Google push imzasını: `RTDN_PUSH_*` uydurma olduğu için her çağrı daha imza okunmadan reddedilir.
 - Canlıyla eşitliği. Aynı project_id ve portlar her çalışma ağacında ortaktır; aynı anda tek oturum kullanır.
 
 ### Fonksiyon hakları
@@ -59,6 +60,16 @@ adıyla listeler (yalnız SECURITY DEFINER olanları değil). İki yerde koşar:
 bütün migration'ları, postgres'in açtığı her fonksiyonun anon ve authenticated'a kendiliğinden açık geldiği boş bir
 PostgreSQL'de uygular (Supabase'in sunucu varsayılanı; `config.toml` bunu yerelde kapatır). Orada yalnız
 `REVOKE ... FROM PUBLIC` yetmez. `replay.py` kapsayıcı istemez: kendi geçici kümesini açar, Unix soketinden konuşur, siler.
+
+### Bütün haklar
+
+`supabase/tests/final_rights_contract.sql` (L2-107) şemadaki her nesneyi ve hakkı satır satır listeler: şema, tablo, görünüm,
+sıra, sütun hakkı, fonksiyon, satır kuralı, tetikleyici, dosya kovası, zamanlanmış iş. Listede olmayan yeni nesne de, listede olup
+hakkı değişen nesne de testi düşürür. Ardından misafir, oturum açmış hesap ve görev rolü (`service_role`) hakkı olmayan her
+işlemi gerçekten dener; hepsi reddedilmelidir. Aynı iki yerde koşar (yerel stack ve `replay.py`). Dosya denemesi yalnız
+`storage` tabloları olan veritabanında koşar; `replay.py` onları kendisi kurar. Zamanlanmış işler yalnız `pg_cron` olan yerde
+karşılaştırılır. Yeni nesne eklerken satırı aynı değişiklikte ekle ve o nesnenin kendi olumsuz testini yaz.
+`supabase/rollbacks/` bir migration'ın geri dönüşünü tutar; CLI bu klasörü okumaz, elle koşulur.
 
 ## Ayarlar
 

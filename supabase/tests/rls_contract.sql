@@ -247,6 +247,9 @@ BEGIN
   JOIN pg_namespace ns ON ns.oid = p.pronamespace
   WHERE ns.nspname = 'public' AND p.prosecdef
     AND p.proname NOT IN ('consume_household_invitation',
+                          -- L2-112: the account's own consent decisions, bound to
+                          -- auth.uid() in the body (consent_decisions_contract.sql).
+                          'consent_record',
                           'redrive_failed_subscription_writes',
                           'mcp_register', 'mcp_refresh', 'mcp_revoke',
                           'mcp_access_log', 'mcp_resolve', 'mcp_log',

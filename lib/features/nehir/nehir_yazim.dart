@@ -46,6 +46,7 @@ Future<NehirYazimSonucu> nehirYaz({
   required Future<String> Function() paraBirimi,
   required NehirTaslak taslak,
   bool ikizeIzin = false,
+  bool ruhHaliDegissin = false,
   DateTime? simdi,
 }) async {
   final c = taslak.onayAdayi(simdi ?? DateTime.now());
@@ -69,11 +70,14 @@ Future<NehirYazimSonucu> nehirYaz({
       ownerRef: ownerRef,
       currencyCode: kod,
       allowTwinAt: ikizeIzin ? const {0} : const {},
+      replaceMood: ruhHaliDegissin,
     );
     if (r.heldTwins.isNotEmpty) return NehirYazimSonucu.ikiz;
     if (r.written > 0) return NehirYazimSonucu.yazildi;
     if (r.duplicates > 0) return NehirYazimSonucu.tekrar;
     return NehirYazimSonucu.reddedildi;
+  } on MoodReplaceNeeded {
+    rethrow; // kart sorar; hiçbir şey yazılmadı
   } on CaptureCurrencyChanged {
     return NehirYazimSonucu.paraBirimi;
   } on Object {

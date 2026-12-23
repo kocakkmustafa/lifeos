@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -862,8 +861,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appLockTitle => 'LifeOS está bloqueada';
 
   @override
-  String get appLockSubtitle =>
-      'Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.';
+  String get appLockSubtitle => 'Desbloquea para continuar.';
 
   @override
   String get appLockUnlock => 'Desbloquear';
@@ -1245,23 +1243,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVACIDAD';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 ESTADO DEL MODELO DE IA';
-
-  @override
   String get brainSettingsPreparing => 'Preparando…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Descargar IA del Cerebro';
-
-  @override
-  String get brainModelDownloadConfirmTitle => '¿Descargar el modelo de IA?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'El modelo de IA del dispositivo requiere una descarga grande (~2.4 GB). Se recomienda usar Wi-Fi; los datos móviles pueden generar cargos. Es opcional: todo lo demás en LifeOS funciona sin él y tus datos nunca salen del dispositivo.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Descargar';
 
   @override
   String get brainSettingsCycleSection => '🩸 SEGUIMIENTO DEL PERÍODO / CICLO';
@@ -1282,7 +1264,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '¿La IA del dispositivo mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
+      '¿La IA mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
 
   @override
   String get aiReportTitle => 'Reportar una respuesta de IA';
@@ -1343,10 +1325,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo abrir la base de datos cifrada del Cerebro en este dispositivo, por lo que funciona en memoria temporal: lo que escribas en esta sesión NO se guardará y se perderá al cerrar la app. Reiniciar la app suele resolverlo.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'Aún no descargaste la IA del Cerebro. Cuando la descargues, organizará tus días automáticamente y podrás hacerle preguntas personales. Mientras tanto, el Cerebro solo busca patrones en la información que ingresas manualmente.';
-
-  @override
   String get brainSettingsModelLabel => 'Modelo';
 
   @override
@@ -1357,12 +1335,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Cargado';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Descargado';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Sin descargar';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Funciones';
@@ -1402,14 +1374,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Tu Cerebro tiene $count celdas de conocimiento.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Descargando/cargando el modelo de IA… El primer modelo es grande (~2.4GB); se recomienda Wi-Fi. El estado se actualizará al terminar.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'Cerebro de IA listo ✅: las sugerencias se generarán en el dispositivo.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1558,7 +1522,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'No se pudieron analizar tus fotos: la IA del dispositivo no está lista o este modelo no puede leer imágenes. No se agregaron al reporte de hoy.';
+      'No se analizaron tus fotos: el análisis de fotos no está disponible en este momento. No se agregaron al reporte de hoy.';
 
   @override
   String get brainZReportAbsentValue => 'no ocurrió';
@@ -1609,7 +1573,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Aún no se pudo extraer nada medible de este reporte. Cuando descargues la IA del Cerebro, organizará tu día automáticamente.';
+      'Aún no se pudo extraer nada medible de este reporte.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -6003,8 +5967,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Configuración del Cerebro';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Estado del modelo, descarga, privacidad y reinicio del Cerebro';
+  String get settingsRowBrainSettingsSub => 'Privacidad y reinicio del Cerebro';
 
   @override
   String get settingsRowProgramsTitle => 'Programas';
@@ -6362,12 +6325,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'No pudimos confirmar la eliminación.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Clasificaré esto en tu dispositivo y guardaré la nota con la puntuación de confianza resultante.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'La IA del dispositivo no está lista. Guardaré esto como lo escribiste, sin categoría.';
+      'Guardaré esto como lo escribiste, sin categoría.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8475,6 +8434,51 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authCheckEmailChange => 'Usar otra dirección';
 
   @override
+  String get authLinkWorking => 'Abriendo tu enlace…';
+
+  @override
+  String get authLinkSwitchTitle => '¿Cambiar de cuenta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Tu sesión está abierta con $email. Este enlace abre la cuenta a la que se envió y cierra tu sesión en este teléfono. Ábrelo solo si pediste este correo.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir el enlace';
+
+  @override
+  String get authLinkConfirmedTitle => 'Correo confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Iniciaste sesión con $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este enlace no funcionó';
+
+  @override
+  String get authLinkExpired =>
+      'Venció o ya se usó. Si tu correo ya está confirmado, solo inicia sesión. Si no, envíate un correo nuevo.';
+
+  @override
+  String get authLinkDamaged =>
+      'Está incompleto, dañado o no es de LifeOS. Ábrelo directamente desde nuestro correo o envíate uno nuevo.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Enviar un nuevo correo de confirmación';
+
+  @override
+  String get authLinkSendReset => 'Enviar un nuevo correo de restablecimiento';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si hay una cuenta pendiente para $email, un correo nuevo va en camino.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
 
@@ -9687,10 +9691,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Los registros manuales tienen prioridad sobre los automáticos cuando existen ambos.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. No compartimos tus datos de salud con terceros. La única excepción es la IA en línea, si decides usarla: solo se envía al proveedor de IA el texto que autorizas en cada solicitud.';
 
   @override
   String get healthConnectMetricSteps => 'Pasos';
@@ -11525,6 +11525,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'La app no puede acceder ahora a la clave de seguridad de tus datos. Reinténtalo cuando esté disponible el almacenamiento seguro o contacta a soporte. Restablecer los datos locales no recuperará el acceso a la clave.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo. Si el problema continúa, contacte a soporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'El restablecimiento no ha terminado. Es posible que algunos datos ya se hayan eliminado. Si continúa, se eliminará el resto.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'La app no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la app y vuelva a intentarlo. Si no funciona, contacte a soporte o restablezca y empiece de nuevo.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -15271,7 +15283,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valor de laboratorio: $marker = $value $unit$unitNote · fecha: hoy';
+    return 'Valor de laboratorio: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15351,7 +15363,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito cumplido: $name · fecha: hoy';
+    return 'Hábito cumplido: $name';
   }
 
   @override
@@ -15648,6 +15660,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'La eliminación empezó, pero no terminó. El resto continuará la próxima vez que se abra la app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'No pude empezar a eliminar; no se eliminó nada. Puedes intentarlo de nuevo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro ya no existe o ha cambiado desde entonces.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16367,6 +16391,74 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Ahora no';
+
+  @override
+  String get guestMemoryTitle =>
+      '¿Mover la memoria del espacio de invitado a tu cuenta?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Mientras usabas este teléfono sin iniciar sesión, LifeOS creó una memoria en el espacio de invitado: notas de tus registros, los vínculos entre ellas, y datos y análisis sobre ti.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Elementos que se pueden mover: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Elementos que se quedan en el espacio de invitado porque tu cuenta ya tiene su propio registro de lo mismo o su memoria está llena: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Destino: esta cuenta';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Destino: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Si los mueves, pertenecerán solo a esta cuenta y saldrán del espacio de invitado. Esto no se puede deshacer.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Si los mantienes separados, nada cambia. Puedes moverlos más tarde en Configuración, en “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Los registros de dinero se quedan en el espacio de invitado en ambos casos. Los datos sobre dinero que están en la memoria se mueven con ella.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Si en el espacio de invitado había un perfil, un diario o registros de salud, ya pertenecen a esta cuenta.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'El perfil, el diario y los registros de salud del espacio de invitado se quedan ahí.';
+
+  @override
+  String get guestMemoryKeep => 'Mantener separados';
+
+  @override
+  String get guestMemoryMove => 'Mover a mi cuenta';
+
+  @override
+  String get guestMemoryMoved =>
+      'La memoria del espacio de invitado ya está en tu cuenta.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'El traslado aún no termina. LifeOS lo completará por sí solo.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'No se movió nada. Puedes intentarlo de nuevo en Configuración.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memoria en el espacio de invitado';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -17226,8 +17318,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get appLockTitle => 'LifeOS está bloqueada';
 
   @override
-  String get appLockSubtitle =>
-      'Tus datos siguen cifrados en este dispositivo. Desbloquea para continuar.';
+  String get appLockSubtitle => 'Desbloquea para continuar.';
 
   @override
   String get appLockUnlock => 'Desbloquear';
@@ -17609,23 +17700,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get brainSettingsPrivacySection => '🔒 PRIVACIDAD';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 ESTADO DEL MODELO DE IA';
-
-  @override
   String get brainSettingsPreparing => 'Preparando…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Descargar IA del Cerebro';
-
-  @override
-  String get brainModelDownloadConfirmTitle => '¿Descargar el modelo de IA?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'El modelo de IA del dispositivo requiere una descarga grande (~2.4 GB). Se recomienda usar Wi-Fi; los datos móviles pueden generar cargos. Es opcional: todo lo demás en LifeOS funciona sin él y tus datos nunca salen del dispositivo.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Descargar';
 
   @override
   String get brainSettingsCycleSection => '🩸 SEGUIMIENTO DEL PERÍODO / CICLO';
@@ -17646,7 +17721,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainSettingsReportDesc =>
-      '¿La IA del dispositivo mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
+      '¿La IA mostró algo incorrecto o inapropiado? Repórtalo: el reporte permanece privado en este dispositivo.';
 
   @override
   String get aiReportTitle => 'Reportar una respuesta de IA';
@@ -17707,10 +17782,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'No se pudo abrir la base de datos cifrada del Cerebro en este dispositivo, por lo que funciona en memoria temporal: lo que escribas en esta sesión NO se guardará y se perderá al cerrar la app. Reiniciar la app suele resolverlo.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'Aún no descargaste la IA del Cerebro. Cuando la descargues, organizará tus días automáticamente y podrás hacerle preguntas personales. Mientras tanto, el Cerebro solo busca patrones en la información que ingresas manualmente.';
-
-  @override
   String get brainSettingsModelLabel => 'Modelo';
 
   @override
@@ -17721,12 +17792,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainSettingsStatusLoaded => 'Cargado';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Descargado';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Sin descargar';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Funciones';
@@ -17766,14 +17831,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String brainSettingsCellCount(Object count) {
     return 'Tu Cerebro tiene $count celdas de conocimiento.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Descargando/cargando el modelo de IA… El primer modelo es grande (~2.4GB); se recomienda Wi-Fi. El estado se actualizará al terminar.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'Cerebro de IA listo ✅: las sugerencias se generarán en el dispositivo.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -17922,7 +17979,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'No se pudieron analizar tus fotos: la IA del dispositivo no está lista o este modelo no puede leer imágenes. No se agregaron al reporte de hoy.';
+      'No se analizaron tus fotos: el análisis de fotos no está disponible en este momento. No se agregaron al reporte de hoy.';
 
   @override
   String get brainZReportAbsentValue => 'no ocurrió';
@@ -17973,7 +18030,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainZReportNoMetrics =>
-      'Aún no se pudo extraer nada medible de este reporte. Cuando descargues la IA del Cerebro, organizará tu día automáticamente.';
+      'Aún no se pudo extraer nada medible de este reporte.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -22367,8 +22424,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsRowBrainSettingsTitle => 'Configuración del Cerebro';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Estado del modelo, descarga, privacidad y reinicio del Cerebro';
+  String get settingsRowBrainSettingsSub => 'Privacidad y reinicio del Cerebro';
 
   @override
   String get settingsRowProgramsTitle => 'Programas';
@@ -22726,12 +22782,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'No pudimos confirmar la eliminación.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Clasificaré esto en tu dispositivo y guardaré la nota con la puntuación de confianza resultante.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'La IA del dispositivo no está lista. Guardaré esto como lo escribiste, sin categoría.';
+      'Guardaré esto como lo escribiste, sin categoría.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -24839,6 +24891,51 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get authCheckEmailChange => 'Usar otra dirección';
 
   @override
+  String get authLinkWorking => 'Abriendo tu enlace…';
+
+  @override
+  String get authLinkSwitchTitle => '¿Cambiar de cuenta?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Tu sesión está abierta con $email. Este enlace abre la cuenta a la que se envió y cierra tu sesión en este teléfono. Ábrelo solo si pediste este correo.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Abrir el enlace';
+
+  @override
+  String get authLinkConfirmedTitle => 'Correo confirmado';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Iniciaste sesión con $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Este enlace no funcionó';
+
+  @override
+  String get authLinkExpired =>
+      'Venció o ya se usó. Si tu correo ya está confirmado, solo inicia sesión. Si no, envíate un correo nuevo.';
+
+  @override
+  String get authLinkDamaged =>
+      'Está incompleto, dañado o no es de LifeOS. Ábrelo directamente desde nuestro correo o envíate uno nuevo.';
+
+  @override
+  String get authLinkSendConfirmation =>
+      'Enviar un nuevo correo de confirmación';
+
+  @override
+  String get authLinkSendReset => 'Enviar un nuevo correo de restablecimiento';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Si hay una cuenta pendiente para $email, un correo nuevo va en camino.';
+  }
+
+  @override
   String get authErrorNotInThisVersion =>
       'El inicio de sesión con cuenta no está disponible en esta versión. Tus datos permanecen en este teléfono.';
 
@@ -26051,10 +26148,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get healthConnectPreferManualDescription =>
       'Los registros manuales tienen prioridad sobre los automáticos cuando existen ambos.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Tus datos de salud se guardan localmente en tu dispositivo y se cifran antes de cualquier sincronización en la nube. No compartimos tus datos de salud con terceros. La única excepción es la IA en línea, si decides usarla: solo se envía al proveedor de IA el texto que autorizas en cada solicitud.';
 
   @override
   String get healthConnectMetricSteps => 'Pasos';
@@ -27889,6 +27982,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'La app no puede acceder ahora a la clave de seguridad de tus datos. Reinténtalo cuando esté disponible el almacenamiento seguro o contacta a soporte. Restablecer los datos locales no recuperará el acceso a la clave.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Sus datos siguen en este teléfono. Libere espacio o espere un momento y vuelva a intentarlo. Si el problema continúa, contacte a soporte.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'El restablecimiento no ha terminado. Es posible que algunos datos ya se hayan eliminado. Si continúa, se eliminará el resto.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'La app no pudo abrir sus datos en varios inicios. Los datos siguen en este teléfono. Primero reinicie el teléfono, actualice la app y vuelva a intentarlo. Si no funciona, contacte a soporte o restablezca y empiece de nuevo.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -31636,7 +31741,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Valor de laboratorio: $marker = $value $unit$unitNote · fecha: hoy';
+    return 'Valor de laboratorio: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -31716,7 +31821,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Hábito cumplido: $name · fecha: hoy';
+    return 'Hábito cumplido: $name';
   }
 
   @override
@@ -32013,6 +32118,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get chatEditBlocked =>
       'No eliminé nada: en el mismo registro hay una nota o factores tuyos. Elimínalo desde su pantalla.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'La eliminación empezó, pero no terminó. El resto continuará la próxima vez que se abra la app.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'No pude empezar a eliminar; no se eliminó nada. Puedes intentarlo de nuevo.';
+
+  @override
+  String get chatEraseGone =>
+      'Este registro ya no existe o ha cambiado desde entonces.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -32732,4 +32849,72 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get smartQuestionDismiss => 'Ahora no';
+
+  @override
+  String get guestMemoryTitle =>
+      '¿Mover la memoria del espacio de invitado a tu cuenta?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Mientras usabas este teléfono sin iniciar sesión, LifeOS creó una memoria en el espacio de invitado: notas de tus registros, los vínculos entre ellas, y datos y análisis sobre ti.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Elementos que se pueden mover: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Elementos que se quedan en el espacio de invitado porque tu cuenta ya tiene su propio registro de lo mismo o su memoria está llena: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Destino: esta cuenta';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Destino: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Si los mueves, pertenecerán solo a esta cuenta y saldrán del espacio de invitado. Esto no se puede deshacer.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Si los mantienes separados, nada cambia. Puedes moverlos más tarde en Configuración, en “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Los registros de dinero se quedan en el espacio de invitado en ambos casos. Los datos sobre dinero que están en la memoria se mueven con ella.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Si en el espacio de invitado había un perfil, un diario o registros de salud, ya pertenecen a esta cuenta.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'El perfil, el diario y los registros de salud del espacio de invitado se quedan ahí.';
+
+  @override
+  String get guestMemoryKeep => 'Mantener separados';
+
+  @override
+  String get guestMemoryMove => 'Mover a mi cuenta';
+
+  @override
+  String get guestMemoryMoved =>
+      'La memoria del espacio de invitado ya está en tu cuenta.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'El traslado aún no termina. LifeOS lo completará por sí solo.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'No se movió nada. Puedes intentarlo de nuevo en Configuración.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memoria en el espacio de invitado';
 }

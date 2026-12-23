@@ -12,6 +12,16 @@ class InMemorySemanticIndex implements SemanticIndex, EnumerableSemanticIndex {
 
   void clear() => _vectors.clear();
 
+  /// Synchronous part of an owner move: [renamed] maps old to new cell ids.
+  void applyOwnerMove(Map<String, String> renamed, Iterable<String> removed) {
+    removed.forEach(_vectors.remove);
+    for (final entry in renamed.entries) {
+      _vectors.remove(entry.value); // left over from an earlier cell
+      final vector = _vectors.remove(entry.key);
+      if (vector != null) _vectors[entry.value] = vector;
+    }
+  }
+
   @override
   Future<void> put(String cellId, List<double> vector) async {
     _vectors[cellId] = vector;

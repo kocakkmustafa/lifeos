@@ -37,6 +37,19 @@ class CaptureCurrencyChanged extends StateError {
   CaptureCurrencyChanged() : super('Capture currency changed before apply');
 }
 
+/// Geçmiş [day] gününde [from] kayıtlı; [to] onun yerine geçerdi. Kullanıcıya
+/// sorulmadan hiçbir şey yazılmaz.
+class MoodReplaceNeeded implements Exception {
+  const MoodReplaceNeeded({
+    required this.day,
+    required this.from,
+    required this.to,
+  });
+  final DateTime day;
+  final int from;
+  final int to;
+}
+
 /// LIFE-P0-03 — onaylı adayları yazar: önce kalıcı aday deposu (yazım anında
 /// `checkDuplicate`, ADR-0001 4b), sonra — yalnız ölçüm/finans türlerinde —
 /// kullanıcının zaten gördüğü yüzeylere ([QuickCaptureApplyService]).
@@ -47,17 +60,29 @@ class CaptureCurrencyChanged extends StateError {
 /// adayları yalnız depoya yazılır: onay bir finans kaydı DEĞİLDİR (kesin finans
 /// yazımı ayrı, açık bir adımdır; ADR-0002).
 class CaptureCommitService {
-  const CaptureCommitService({required this._store, required this._legacy});
+  const CaptureCommitService({
+    required this._store,
+    required this._legacy,
+    this._pastMood,
+  });
 
   final CaptureCandidateStore _store;
   final QuickCaptureApplyService _legacy;
 
+  /// GEÇMİŞ bir günün kayıtlı ruh hâli; yoksa ya da gün bugünse null.
+  final Future<int?> Function(DateTime day)? _pastMood;
+
+  /// [day] yalnız günü olmayan adaylar içindir; adayın kendi günü önceliklidir
+  /// (aynı partide iki ayrı gün olabilir). Geçmiş bir günün ruh hâlini
+  /// değiştirecek aday [replaceMood] olmadan [MoodReplaceNeeded] fırlatır;
+  /// o durumda partiden hiçbir şey yazılmaz.
   Future<CaptureCommitResult> commit(
     List<CaptureCandidate> candidates, {
     required DateTime day,
     required String ownerRef,
     String? currencyCode,
     Set<int> allowTwinAt = const {},
+    bool replaceMood = false,
   }) async {
     final revision = BackupLifecycle.revision;
     void checkOwner() {
@@ -73,6 +98,17 @@ class CaptureCommitService {
       if (c.canPersist && !captureCandidateCurrencyMatches(c, currencyCode)) {
         throw CaptureCurrencyChanged();
       }
+    }
+    if (!replaceMood) {
+      for (final c in candidates) {
+        if (c.kind != CandidateKind.mood || !c.canPersist) continue;
+        final from = await _pastMood?.call(c.date ?? day);
+        final to = c.amount!.toInt();
+        if (from != null && from != to) {
+          throw MoodReplaceNeeded(day: c.date ?? day, from: from, to: to);
+        }
+      }
+      checkOwner();
     }
 
     final outcomes = List<CandidateWriteOutcome?>.filled(
@@ -107,7 +143,7 @@ class CaptureCommitService {
       try {
         final n = await _legacy.apply(
           [legacy],
-          day,
+          c.date ?? day,
           currencyCode: currencyCode,
         );
         if (n == 0) {

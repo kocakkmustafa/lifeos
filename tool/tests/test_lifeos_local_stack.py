@@ -210,7 +210,11 @@ class Stack(unittest.TestCase):
     def test_functions_gives_no_provider_key_and_refuses_a_foreign_api(self):
         done = self.run_stack("functions", FAKE_API="https://abc.example.com", ANTHROPIC_API_KEY="x")
         self.assertEqual(done.returncode, 3, done.stderr)
-        self.assertIn("ENVFILE []", self.log)
+        # Only made-up values (L2-110), and never the key of the calling shell.
+        given = self.log.split("ENVFILE [")[1].split("]")[0].split("\n")
+        self.assertEqual(len(given), 8)
+        self.assertEqual({line.split("=", 1)[1] for line in given}, {"synthetic"})
+        self.assertNotIn("ANTHROPIC_API_KEY", self.log)
         self.assertIn("rm -f supabase_edge_runtime_lifeos-local", self.calls("docker"))
         self.assertEqual([c for c in self.calls("docker") if c.split()[0] in ("stop", "volume", "system", "rm")],
                          ["rm -f supabase_edge_runtime_lifeos-local"])
