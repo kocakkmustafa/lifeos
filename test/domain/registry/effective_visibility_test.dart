@@ -74,6 +74,7 @@ void main() {
       a == const EffectiveVisibility(visible: true, group: 'money'),
       isFalse,
     );
+    // Compares unlike types on purpose: a value never equals its group name.
     // ignore: unrelated_type_equality_checks
     expect(a == 'daily', isFalse);
     expect(

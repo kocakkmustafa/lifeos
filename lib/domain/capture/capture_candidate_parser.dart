@@ -50,14 +50,29 @@ List<CaptureCandidate> parseCaptureCandidates(
           capturePlanDenies(segments[i - 1], seg)) {
         entry = CapturedEntry(type: CaptureType.unknown, raw: entry.raw);
       }
-      out.add(
-        CaptureCandidate.fromCapturedEntry(
-          entry,
-          createdAt: now,
-          source: source,
-          sourceRef: ref,
-        ),
+      var cand = CaptureCandidate.fromCapturedEntry(
+        entry,
+        createdAt: now,
+        source: source,
+        sourceRef: ref,
       );
+      if (entry.type == CaptureType.expense &&
+          i > 0 &&
+          capturePlanClouds(segments[i - 1], seg)) {
+        cand = CaptureCandidate(
+          kind: cand.kind,
+          raw: cand.raw,
+          amount: cand.amount,
+          unit: cand.unit,
+          provenance: SourceProvenance(
+            source: source,
+            sourceRef: ref,
+            createdAt: now,
+            confidence: CaptureCandidate.contextDoubt,
+          ),
+        );
+      }
+      out.add(cand);
     } else {
       out.add(
         _documentCandidate(
@@ -307,8 +322,10 @@ const _amountPat = r'\d+(?:[.,]\d+)*';
 const _moneyUnit =
     r'(?:tl|lira|try|usd|eur|dolar|dollars?|bucks|euros?|avro|[$€₺])';
 final _bareMoney = RegExp(
-  '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid)\\s+)?(?:$_moneyUnit\\s*$_amountPat|'
-  '$_amountPat\\s*$_moneyUnit)(?:\\s+(?:tuttu|total|odedim|verdim|gitti))?[\\s.!]*\$',
+  '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid|'
+  '(?:i )?spent|(?:the )?total was|hesap|odedim|harcadim)\\s+)?'
+  '(?:$_moneyUnit\\s*$_amountPat|$_amountPat\\s*$_moneyUnit)'
+  '(?:\\s+(?:tuttu|total|odedim|verdim|gitti|harcadim))?[\\s.!]*\$',
 );
 const _timeUnit = r'(?:saat|sa|dakika|dakka|dk|hours?|hrs?|h|minutes?|mins?)';
 final _bareTime = RegExp(

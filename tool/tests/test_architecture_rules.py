@@ -141,14 +141,26 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(rc, 1, out)
             self.assertIn("YENİ mimari ihlal: CORE-FEAT  core/b.dart", out)
 
-    def test_baselined_violation_passes_and_fixed_is_reported(self):
+    def test_baselined_violation_passes(self):
+        with make_repo({"core/a.dart": imp("features/f/domain/d.dart")}) as root:
+            run(root, "--update-baseline")
+            rc, out = run(root)
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("BASELINE-STALE", out)
+
+    def test_fixed_layer_exception_left_in_baseline_fails(self):
         with make_repo({"core/a.dart": imp("features/f/domain/d.dart")}) as root:
             run(root, "--update-baseline")
             with open(os.path.join(root, "lib", "core", "a.dart"), "w", encoding="utf-8") as fh:
-                fh.write("")  # ihlal giderildi
+                fh.write("")  # ihlal giderildi, satır tabanda kaldı
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("BASELINE-STALE", out)
+            self.assertIn("CORE-FEAT  core/a.dart  features/f/domain/d.dart", out)
+            # satır silinince kapı yeniden yeşil
+            run(root, "--update-baseline")
             rc, out = run(root)
             self.assertEqual(rc, 0, out)
-            self.assertIn("giderildi (tabandan silinebilir)", out)
 
     def test_size_growth_fails_but_equal_passes(self):
         n = AR.SIZE_CEILING + 10
@@ -186,6 +198,23 @@ class BaselineTests(unittest.TestCase):
             rc, out = run(root)  # c artık döngüye girdi: üye taban döngüsünün alt kümesi değil
             self.assertEqual(rc, 1, out)
             self.assertIn("YENİ mimari ihlal: CYCLE", out)
+
+    def test_shrunk_size_and_gone_cycle_are_not_stale(self):
+        base = {
+            "features/a/x.dart": imp("features/b/y.dart"),
+            "features/b/y.dart": imp("features/a/x.dart"),
+            "core/big.dart": "x\n" * (AR.SIZE_CEILING + 10),
+        }
+        with make_repo(base) as root:
+            run(root, "--update-baseline")
+            with open(os.path.join(root, "lib", "features", "b", "y.dart"), "w", encoding="utf-8") as fh:
+                fh.write("")  # döngü kalktı
+            with open(os.path.join(root, "lib", "core", "big.dart"), "w", encoding="utf-8") as fh:
+                fh.write("x\n" * (AR.SIZE_CEILING + 5))  # dosya küçüldü
+            rc, out = run(root)
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("BASELINE-STALE", out)
+            self.assertIn("küçüldü", out)
 
     def test_missing_baseline_fails_report_does_not(self):
         with make_repo({"core/a.dart": ""}) as root:

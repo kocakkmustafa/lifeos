@@ -209,8 +209,18 @@ bool _workoutSure(String raw, String? languageCode) {
       .replaceAll(_durationParts, ' ')
       .replaceAll(_sideMeasure, ' ')
       .replaceAll(_durationContext, ' ');
+  // Spor fiili yok ama başka bir iş yapılmış ("chatted with my trainer at the
+  // gym for 15 minutes", "salonda 20 dk bekledim"): süre o işindir, sorulur.
+  if (_otherDeed.hasMatch(rest)) return false;
   return RegExp(r'\p{L}+', unicode: true).allMatches(rest).length <= 6;
 }
+
+/// Geçmiş zamanda bir fiil (İngilizce "-ed", Türkçe "-dım/-tık").
+final _otherDeed = RegExp(
+  r'(?<![\p{L}])(?:\p{L}{2,}(?<!e)ed|\p{L}+[dt][ıiuü][mk])(?![\p{L}])',
+  unicode: true,
+  caseSensitive: false,
+);
 
 /// "2 saat önce koştum": zamanı söyler, süre ya da adet değil.
 final _timeAgo = RegExp(
