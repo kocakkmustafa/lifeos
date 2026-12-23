@@ -8505,5 +8505,13 @@
   "routeChangeAsk": "To change an earlier entry, open it and correct or delete it there. Nothing new was saved.",
   "@routeChangeAsk": {"description": "Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved."},
   "routeQuestionOffline": "I can't answer questions while AI is off. Nothing was saved from the question.",
-  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."}
+  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."},
+  "storyWorkoutCardio": "Cardio",
+  "@storyWorkoutCardio": {"description": "Story confirm strip: choice of workout kind, running, cycling, swimming and similar."},
+  "storyWorkoutStretch": "Stretching",
+  "@storyWorkoutStretch": {"description": "Story confirm strip: choice of workout kind, stretching, yoga, pilates."},
+  "storyWorkoutStrength": "Strength",
+  "@storyWorkoutStrength": {"description": "Story confirm strip: choice of workout kind, weights and strength training."},
+  "storyWorkoutOther": "Other workout",
+  "@storyWorkoutOther": {"description": "Story confirm strip: choice of workout kind, any other sport or workout."}
 }

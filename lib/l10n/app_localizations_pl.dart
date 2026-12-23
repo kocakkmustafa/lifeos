@@ -16601,4 +16601,16 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Rozciąganie';
+
+  @override
+  String get storyWorkoutStrength => 'Siła';
+
+  @override
+  String get storyWorkoutOther => 'Inny trening';
 }

@@ -16521,4 +16521,16 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
+
+  @override
+  String get storyWorkoutCardio => 'Kardio';
+
+  @override
+  String get storyWorkoutStretch => 'Peregangan';
+
+  @override
+  String get storyWorkoutStrength => 'Kekuatan';
+
+  @override
+  String get storyWorkoutOther => 'Latihan lain';
 }

@@ -16606,4 +16606,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
+
+  @override
+  String get storyWorkoutCardio => 'Ausdauer';
+
+  @override
+  String get storyWorkoutStretch => 'Dehnen';
+
+  @override
+  String get storyWorkoutStrength => 'Kraft';
+
+  @override
+  String get storyWorkoutOther => 'Anderes Training';
 }

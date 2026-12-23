@@ -16603,6 +16603,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Estiramientos';
+
+  @override
+  String get storyWorkoutStrength => 'Fuerza';
+
+  @override
+  String get storyWorkoutOther => 'Otro entrenamiento';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33204,4 +33216,16 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Estiramientos';
+
+  @override
+  String get storyWorkoutStrength => 'Fuerza';
+
+  @override
+  String get storyWorkoutOther => 'Otro entrenamiento';
 }

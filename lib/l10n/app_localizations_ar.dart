@@ -16487,4 +16487,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String get storyWorkoutCardio => 'تمارين القلب';
+
+  @override
+  String get storyWorkoutStretch => 'تمارين الإطالة';
+
+  @override
+  String get storyWorkoutStrength => 'تمارين القوة';
+
+  @override
+  String get storyWorkoutOther => 'تمرين آخر';
 }

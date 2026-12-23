@@ -6744,5 +6744,9 @@
   "routePlanNotSaved": "Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.",
   "routeNegationNotSaved": "Olmadığını söyledin; hiçbir şey kaydedilmedi.",
   "routeChangeAsk": "Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.",
-  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi."
+  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.",
+  "storyWorkoutCardio": "Kardiyo",
+  "storyWorkoutStretch": "Esneme",
+  "storyWorkoutStrength": "Kuvvet",
+  "storyWorkoutOther": "Diğer antrenman"
 }

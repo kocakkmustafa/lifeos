@@ -28880,6 +28880,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
+
+  /// Story confirm strip: choice of workout kind, running, cycling, swimming and similar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get storyWorkoutCardio;
+
+  /// Story confirm strip: choice of workout kind, stretching, yoga, pilates.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretching'**
+  String get storyWorkoutStretch;
+
+  /// Story confirm strip: choice of workout kind, weights and strength training.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get storyWorkoutStrength;
+
+  /// Story confirm strip: choice of workout kind, any other sport or workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Other workout'**
+  String get storyWorkoutOther;
 }
 
 class _AppLocalizationsDelegate

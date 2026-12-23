@@ -16044,4 +16044,16 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String get storyWorkoutCardio => '유산소';
+
+  @override
+  String get storyWorkoutStretch => '스트레칭';
+
+  @override
+  String get storyWorkoutStrength => '근력';
+
+  @override
+  String get storyWorkoutOther => '기타 운동';
 }

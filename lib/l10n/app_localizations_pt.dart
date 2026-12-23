@@ -16581,6 +16581,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Alongamento';
+
+  @override
+  String get storyWorkoutStrength => 'Força';
+
+  @override
+  String get storyWorkoutOther => 'Outro treino';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33160,4 +33172,16 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Alongamento';
+
+  @override
+  String get storyWorkoutStrength => 'Força';
+
+  @override
+  String get storyWorkoutOther => 'Outro treino';
 }

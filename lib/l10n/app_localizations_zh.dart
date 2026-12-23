@@ -15807,6 +15807,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get storyWorkoutCardio => '有氧运动';
+
+  @override
+  String get storyWorkoutStretch => '拉伸';
+
+  @override
+  String get storyWorkoutStrength => '力量训练';
+
+  @override
+  String get storyWorkoutOther => '其他锻炼';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31612,4 +31624,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get storyWorkoutCardio => '有氧运动';
+
+  @override
+  String get storyWorkoutStretch => '拉伸';
+
+  @override
+  String get storyWorkoutStrength => '力量训练';
+
+  @override
+  String get storyWorkoutOther => '其他锻炼';
 }

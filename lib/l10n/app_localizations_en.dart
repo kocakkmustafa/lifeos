@@ -16450,4 +16450,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'I can\'t answer questions while AI is off. Nothing was saved from the question.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Stretching';
+
+  @override
+  String get storyWorkoutStrength => 'Strength';
+
+  @override
+  String get storyWorkoutOther => 'Other workout';
 }

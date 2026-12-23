@@ -16500,4 +16500,16 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get storyWorkoutCardio => 'कार्डियो';
+
+  @override
+  String get storyWorkoutStretch => 'स्ट्रेचिंग';
+
+  @override
+  String get storyWorkoutStrength => 'स्ट्रेंथ';
+
+  @override
+  String get storyWorkoutOther => 'अन्य वर्कआउट';
 }

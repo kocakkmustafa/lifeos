@@ -16398,4 +16398,16 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyWorkoutCardio => 'Kardiyo';
+
+  @override
+  String get storyWorkoutStretch => 'Esneme';
+
+  @override
+  String get storyWorkoutStrength => 'Kuvvet';
+
+  @override
+  String get storyWorkoutOther => 'Diğer antrenman';
 }

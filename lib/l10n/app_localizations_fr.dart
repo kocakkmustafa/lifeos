@@ -16662,4 +16662,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Étirements';
+
+  @override
+  String get storyWorkoutStrength => 'Renforcement';
+
+  @override
+  String get storyWorkoutOther => 'Autre séance';
 }
