@@ -1295,6 +1295,23 @@ void main() {
       expect(saved(), isNull);
     });
 
+    test('a pull that goes on in the middle takes no row it read before for '
+        'one the server does not have', () async {
+      await HiveService.updateScopedMeta({
+        'lastSyncAtEpochMs': now
+            .subtract(const Duration(days: 60))
+            .millisecondsSinceEpoch,
+      });
+      await serve([441, 442, 443]);
+      dropAfter(2);
+      await SyncService.syncNow();
+      expect(saved(), 2);
+      rest.beforeRequest = null;
+      await SyncService.syncNow();
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      expect(SyncService.heldResurrectionCount, isZero, reason: syncContext());
+    });
+
     test('two devices write from one version: the loser stores nothing and '
         'keeps its own text', () async {
       await seedLocal(431);
@@ -2011,6 +2028,21 @@ void main() {
         expect(meta['syncStatus'], 'success', reason: syncContext());
       },
     );
+
+    test('L2-129 resync reads from the front, also after an interrupted '
+        'pull', () async {
+      await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+      await seedLocal(423); // gönderilmemiş düzenleme
+      await remoteTombstone(
+        423,
+        DateTime.now().subtract(const Duration(days: 10)),
+      );
+      await HiveService.updateScopedMeta({kEncryptedPullAfterMetaKey: 1});
+      final result = await SyncService.resync();
+      expect(result!.discardedTombstoned, 1);
+      expect(localIds(), isNot(contains(_id(423))));
+      expect(HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey], isNull);
+    });
 
     test(
       'C02 a held record that is present on the server survives resync',
