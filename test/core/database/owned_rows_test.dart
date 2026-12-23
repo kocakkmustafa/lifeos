@@ -66,7 +66,12 @@ void main() {
     'alignment_days',
     'weekly_summaries',
     'monthly_summaries',
+    'records',
+    'record_outbox',
+    'legacy_holds',
   ];
+  /// Added by schema 27 (L2-038): empty after the upgrade.
+  const newIn27 = ['records', 'record_outbox', 'legacy_holds'];
   const childTables = [
     'routine_logs',
     'study_daily_logs',
@@ -427,7 +432,10 @@ void main() {
     ]) {
       await use(user);
       final zip = await exported();
+      // The outbox is a local queue; its records are exported from records.
+      expect(zip.containsKey('db/record_outbox.json'), isFalse);
       for (final table in [...tables, ...childTables]) {
+        if (table == 'record_outbox') continue;
         expect(zip['db/$table.json'], contains('$own-$table'), reason: table);
         expect(
           zip['db/$table.json'],
@@ -486,6 +494,7 @@ void main() {
     // Fill through a second connection that does not migrate.
     final plain = raw.sqlite3.open(file.path);
     for (final table in [...tables, ...childTables]) {
+      if (newIn27.contains(table)) continue;
       final parent = OwnedRows.children[table];
       final names = <String>[], values = <Object>[];
       for (final c in plain.select('PRAGMA table_info("$table")')) {
@@ -517,6 +526,10 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase(file));
     for (final table in tables) {
       final rows = await db.customSelect('SELECT * FROM "$table"').get();
+      if (newIn27.contains(table)) {
+        expect(rows, isEmpty, reason: table);
+        continue;
+      }
       expect(rows.single.data['id'], 'old-$table');
       expect(rows.single.data['owner_ref'], '');
     }
