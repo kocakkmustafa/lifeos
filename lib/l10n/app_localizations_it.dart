@@ -8880,6 +8880,35 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pw2AlreadyPremium => 'Sei già Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Questo acquisto appartiene a un altro account LifeOS. Accedi a quell\'account per usarlo.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Accedi al tuo account LifeOS, poi ripristina di nuovo.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Lo store non ha confermato alcun acquisto attivo per questo account.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Al momento non è stato possibile verificare l\'acquisto. Non è cambiato nulla. Riprova più tardi.';
+
+  @override
+  String get onb2PlusActive => 'Il tuo piano Plus è attivo';
+
+  @override
+  String get paywallPlusTitle => 'Hai il piano Plus. Include:';
+
+  @override
+  String get paywallPlusOther =>
+      'Le altre funzioni fanno parte di Premium. Per cambiare, annulla Plus nel tuo store. Quando sarà scaduto, potrai avviare Premium qui.';
+
+  @override
+  String get paywallManageSubscription => 'Gestisci abbonamento';
+
+  @override
   String get pw2GoPlus => 'Passa a Plus';
 
   @override
@@ -14274,6 +14303,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+
   @override
   String get xferLegacyShared =>
       'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';

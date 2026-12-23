@@ -15841,6 +15841,54 @@ abstract class AppLocalizations {
   /// **'You\'re already Premium'**
   String get pw2AlreadyPremium;
 
+  /// No description provided for @restoreRefusedOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase belongs to another LifeOS account. Sign in to that account to use it.'**
+  String get restoreRefusedOtherAccount;
+
+  /// No description provided for @restoreRefusedSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your LifeOS account, then restore again.'**
+  String get restoreRefusedSignIn;
+
+  /// No description provided for @restoreRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'The store did not confirm an active purchase for this account.'**
+  String get restoreRefusedNotConfirmed;
+
+  /// No description provided for @restoreRefusedUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t check the purchase right now. Nothing has changed. Try again later.'**
+  String get restoreRefusedUnreachable;
+
+  /// No description provided for @onb2PlusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Plus plan is active'**
+  String get onb2PlusActive;
+
+  /// No description provided for @paywallPlusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the Plus plan. It includes:'**
+  String get paywallPlusTitle;
+
+  /// No description provided for @paywallPlusOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.'**
+  String get paywallPlusOther;
+
+  /// No description provided for @paywallManageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get paywallManageSubscription;
+
   /// No description provided for @pw2GoPlus.
   ///
   /// In en, this message translates to:

@@ -8788,6 +8788,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2AlreadyPremium => 'You\'re already Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'This purchase belongs to another LifeOS account. Sign in to that account to use it.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Sign in to your LifeOS account, then restore again.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'The store did not confirm an active purchase for this account.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'We couldn\'t check the purchase right now. Nothing has changed. Try again later.';
+
+  @override
+  String get onb2PlusActive => 'Your Plus plan is active';
+
+  @override
+  String get paywallPlusTitle => 'You have the Plus plan. It includes:';
+
+  @override
+  String get paywallPlusOther =>
+      'The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.';
+
+  @override
+  String get paywallManageSubscription => 'Manage subscription';
+
+  @override
   String get pw2GoPlus => 'Go Plus';
 
   @override
@@ -14119,6 +14148,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Old backup files deleted.';
+
   @override
   String get xferLegacyShared =>
       'These files may also hold entries of other people who used the app on this phone.';

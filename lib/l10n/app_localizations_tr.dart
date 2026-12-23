@@ -8759,6 +8759,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2AlreadyPremium => 'Zaten Premium\'sun';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Bu satın alma başka bir LifeOS hesabına ait. Kullanmak için o hesapla giriş yap.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'LifeOS hesabına giriş yap, sonra yeniden geri yükle.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Mağaza bu hesap için etkin bir satın alma doğrulamadı.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Satın almayı şu anda kontrol edemedik. Hiçbir şey değişmedi. Daha sonra yeniden dene.';
+
+  @override
+  String get onb2PlusActive => 'Plus planın etkin';
+
+  @override
+  String get paywallPlusTitle => 'Plus planın var. İçindekiler:';
+
+  @override
+  String get paywallPlusOther =>
+      'Diğer işlevler Premium\'a dahil. Geçmek için mağazanda Plus\'ı iptal et. Süresi dolunca Premium\'u buradan başlatabilirsin.';
+
+  @override
+  String get paywallManageSubscription => 'Aboneliği yönet';
+
+  @override
   String get pw2GoPlus => 'Plus\'a geç';
 
   @override
@@ -14073,6 +14102,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
   @override
   String get xferLegacyShared =>
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';

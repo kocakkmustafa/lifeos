@@ -8591,6 +8591,33 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pw2AlreadyPremium => '이미 Premium입니다';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      '이 구매는 다른 LifeOS 계정에 속해 있습니다. 사용하려면 해당 계정으로 로그인하세요.';
+
+  @override
+  String get restoreRefusedSignIn => 'LifeOS 계정에 로그인한 다음 다시 복원하세요.';
+
+  @override
+  String get restoreRefusedNotConfirmed => '스토어에서 이 계정의 활성 구매를 확인하지 못했습니다.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      '지금은 구매를 확인할 수 없습니다. 변경된 내용은 없습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get onb2PlusActive => 'Plus 요금제가 활성화되어 있습니다';
+
+  @override
+  String get paywallPlusTitle => 'Plus 요금제를 이용 중입니다. 포함된 기능:';
+
+  @override
+  String get paywallPlusOther =>
+      '나머지 기능은 Premium에 포함됩니다. 전환하려면 스토어에서 Plus를 해지하세요. 기간이 끝나면 여기에서 Premium을 시작할 수 있습니다.';
+
+  @override
+  String get paywallManageSubscription => '구독 관리';
+
+  @override
   String get pw2GoPlus => 'Plus 이용';
 
   @override
@@ -13775,6 +13802,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+
   @override
   String get xferLegacyShared =>
       '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';
