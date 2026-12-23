@@ -32,9 +32,13 @@ abstract final class OwnedRows {
     'weekly_summaries': 'week_start_date',
     'monthly_summaries': 'month',
     'records': 'source_ref',
-    'record_outbox': null,
     'legacy_holds': 'source_ref',
   };
+
+  /// Roots of schema 27 where `''` means unclaimed, not "bare": such a row
+  /// is never adopted by the first account, never shown to an account, never
+  /// part of an account's export or deletion. Writers name the owner.
+  static const unclaimedStays = <String>{'records', 'legacy_holds'};
 
   /// Child table → its parent's id column and the parent table.
   static const children = <String, ({String key, String parent})>{
@@ -44,6 +48,7 @@ abstract final class OwnedRows {
     'goal_progress_logs': (key: 'goal_id', parent: 'long_term_goals'),
     'asset_maintenance_records': (key: 'asset_id', parent: 'physical_assets'),
     'asset_reminders': (key: 'asset_id', parent: 'physical_assets'),
+    'record_outbox': (key: 'record_id', parent: 'records'),
   };
 
   /// Tables without an owner column: no screen writes them. What is there
@@ -85,7 +90,9 @@ abstract final class OwnedRows {
     }
     final ref = FinanceOwnerRefs.forScope(scope).replaceAll("'", "''");
     final own = '"$column" = \'$ref\'';
-    if (!OwnedBox.ownsBare(scope)) return '($own)';
+    if (!OwnedBox.ownsBare(scope) || unclaimedStays.contains(table)) {
+      return '($own)';
+    }
     final unique = shown ? roots[table] : null;
     final bare = unique == null
         ? '"$column" = \'\''
@@ -108,6 +115,7 @@ abstract final class OwnedRows {
     final named = await db.transaction(() async {
       var rows = 0;
       for (final table in roots.keys) {
+        if (unclaimedStays.contains(table)) continue;
         rows += await db.customUpdate(
           'UPDATE OR IGNORE "$table" SET "$column" = ? WHERE "$column" = \'\'',
           variables: [Variable.withString(FinanceOwnerRefs.forScope(owner))],
