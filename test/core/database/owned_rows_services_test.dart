@@ -168,6 +168,7 @@ void main() {
     expect(await closure.getMissedRoutineIds(date), [mine]);
     expect(await db.selectOwn(db.dailyEntries).get(), isEmpty);
     // The day of the other account does not count as this account's.
+    await Future<void>.delayed(const Duration(milliseconds: 5));
     await closure.closeDay(next);
     // Its rows take the clock in milliseconds as their id.
     await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -257,7 +258,6 @@ void main() {
     expect(await programs.allEnrollments(), isEmpty);
     await programs.markDayCompleted(run, 2);
     await programs.pauseEnrollment(run);
-    await programs.resumeEnrollment(run);
     final own = await programs.restart('p1');
     expect([for (final e in await programs.allEnrollments()) e.id], [own]);
 
@@ -267,6 +267,10 @@ void main() {
     expect(mine.status, 'active');
     expect(mine.completedDays, {1});
     await programs.pauseEnrollment(run);
+    expect((await programs.allEnrollments()).single.status, 'paused');
+    await use('acct-b');
+    await programs.resumeEnrollment(run);
+    await use('acct-a');
     expect((await programs.allEnrollments()).single.status, 'paused');
     await programs.resumeEnrollment(run);
     expect((await programs.allEnrollments()).single.status, 'active');
