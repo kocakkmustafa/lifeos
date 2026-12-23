@@ -221,7 +221,9 @@ class ExpenseWriter implements KindWriter {
       income: p.income,
       note: (p.note.value as String?) ?? '',
     );
-    return storyResultOf(r, c.recordId);
+    // Movements go through the main database gate: a failed write is rolled
+    // back whole and leaves no journal row, so the key stays usable.
+    return storyResultOf(r, c.recordId, failedLeavesNoRow: true);
   }
 
   @override

@@ -358,6 +358,26 @@ FinanceRuleProposal previewFinanceRule(
   );
 }
 
+/// The owner's saved movements as the preview reads them. Bound at start
+/// like the expense movement port; unbound, no preview is made, so the item
+/// stays unchosable (asked is better than a preview that misses rows).
+abstract interface class FinanceRulePreviewRows {
+  Future<List<RulePreviewRow>> of(String ownerRef);
+}
+
+abstract final class FinanceRulePreviewSources {
+  static FinanceRulePreviewRows? current;
+}
+
+/// The owner's own rules in [store], as the preview compares them.
+Future<List<FinanceRule>> ownerRulesOf(
+  FinanceRuleStore store,
+  String ownerRef,
+) async => [
+  for (final r in await store.all())
+    if (FinanceOwnerEnvelope.owns(r, ownerRef)) FinanceRule.fromMap(r),
+];
+
 // ── Store and writer ─────────────────────────────────────────────────────
 
 /// Where rule rows live, by record id. The app's store is the finance rules
@@ -466,10 +486,39 @@ List<FieldProblem> financeRuleProblems(FinanceRuleProposal p) {
 
 // ── Kind ─────────────────────────────────────────────────────────────────
 
-class FinanceRuleKind implements StoryKind {
-  FinanceRuleKind({required FinanceRuleStore store, FinanceRuleWriter? writer})
-    : writer = writer ?? FinanceRuleWriter(store),
-      totals = [FinanceRuleCountTotal(store)];
+class FinanceRuleKind implements StoryKind, KindPrepare {
+  FinanceRuleKind({
+    required this.store,
+    FinanceRuleWriter? writer,
+    this.boundRows,
+  }) : writer = writer ?? FinanceRuleWriter(store),
+       totals = [FinanceRuleCountTotal(store)];
+
+  final FinanceRuleStore store;
+
+  /// Given in tests; the app binds [FinanceRulePreviewSources] at start.
+  final FinanceRulePreviewRows? boundRows;
+  FinanceRulePreviewRows? get rows =>
+      boundRows ?? FinanceRulePreviewSources.current;
+
+  /// Previews exactly the shown words over [ownerRef]'s own movements and
+  /// rules ([StoryCommit.prepare] calls it after propose and every fix).
+  @override
+  Future<Proposal> prepare(Proposal p, String ownerRef) async {
+    final rows = this.rows;
+    if (p is! FinanceRuleProposal || rows == null) return p;
+    try {
+      return previewFinanceRule(
+        p,
+        await rows.of(ownerRef),
+        await ownerRulesOf(store, ownerRef),
+      );
+    } on Object {
+      // A row that cannot be read leaves the item without a preview: asked,
+      // never chosen on a partial look.
+      return p;
+    }
+  }
 
   @override
   String get id => financeRuleKind;

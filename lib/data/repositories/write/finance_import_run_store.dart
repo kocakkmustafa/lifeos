@@ -20,11 +20,15 @@ import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
-import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+
+/// The active finance owner, taken once: its key and a check that throws
+/// when the account changed since (the finance owner scope of the app).
+typedef FinanceOwnerCapture = ({String ref, void Function() check}) Function();
 
 final class FinanceImportRunStore implements FinanceImportRunWriter {
-  FinanceImportRunStore(this._db);
+  FinanceImportRunStore(this._db, this._capture);
   final AppDatabase _db;
+  final FinanceOwnerCapture _capture;
 
   @override
   Future<ImportRunResult> recordImportRun(
@@ -46,7 +50,27 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
         throw const FinanceTransactionConflict();
       }
     }
-    final key = FinanceImportRuns.runKey(owner.ref, batchId);
+    // Rows of this file the owner holds now, and this run's earlier writes.
+    final heldBefore = await _held(owner.ref, seen);
+    owner.check();
+    final prior = await _priorWrites(owner.ref, batchId);
+    owner.check();
+    if (heldBefore.length == seen.length) {
+      // Nothing of the file is missing: the same file again, or a file whose
+      // rows earlier runs hold. Nothing is written, no journal row.
+      return ImportRunResult(
+        journalId: prior.lastApplied,
+        duplicate: prior.count > 0,
+        writtenRowIds: const [],
+        heldRowIds: [for (final r in rows) r.rowId],
+      );
+    }
+    // Rows are missing although this file was recorded before (its run, or
+    // the earlier run that held some of its rows, was taken back): a new
+    // generation of the run writes them. A retry after a cut finds no new
+    // journal row, so it takes the same key and stays idempotent.
+    final base = FinanceImportRuns.runKey(owner.ref, batchId);
+    final key = prior.count == 0 ? base : '$base#${prior.count}';
     final gate = JournaledWriters.current;
     List<String> held = const [];
     List<String>? written;
@@ -117,6 +141,36 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
     );
   }
 
+  /// How many journal rows (not undo rows) the run [batchId] of [ownerRef]
+  /// has, and the journal id of its newest applied one.
+  Future<({int count, String? lastApplied})> _priorWrites(
+    String ownerRef,
+    String batchId,
+  ) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT j.journal_id, j.status, EXISTS (SELECT 1 FROM '
+          'write_journals u WHERE u.undo_of = j.journal_id) AS undone '
+          'FROM write_journals j '
+          'WHERE j.record_id = ?1 AND j.owner_ref = ?2 AND j.kind = ?3 '
+          'AND j.undo_of IS NULL ORDER BY j.rowid',
+          variables: [
+            Variable.withString(FinanceImportRuns.runId(ownerRef, batchId)),
+            Variable.withString(ownerRef),
+            Variable.withString(FinanceImportRuns.kind),
+          ],
+          readsFrom: {_db.writeJournals},
+        )
+        .get();
+    String? last;
+    for (final r in rows) {
+      if (r.read<String>('status') == 'applied' && r.read<int>('undone') == 0) {
+        last = r.read<String>('journal_id');
+      }
+    }
+    return (count: rows.length, lastApplied: last);
+  }
+
   @override
   Future<Set<String>> heldRowIds(String ownerRef, Set<String> rowIds) async {
     final owner = _ownerOf(ownerRef);
@@ -149,8 +203,8 @@ final class FinanceImportRunStore implements FinanceImportRunWriter {
     return out;
   }
 
-  static FinanceOwner _ownerOf(String ownerRef) {
-    final owner = FinanceOwner.capture();
+  ({String ref, void Function() check}) _ownerOf(String ownerRef) {
+    final owner = _capture();
     if (owner.ref != ownerRef) {
       throw StateError('Active finance owner is not the import owner');
     }

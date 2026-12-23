@@ -80,6 +80,15 @@ final class FinanceStoryExpense {
         updatedAt: now,
       ),
     );
+    // The same key after its movement was taken back runs nothing; never
+    // answer that as stored. The story gives a new key for a new choice.
+    if (result.duplicate &&
+        !(await _store.storedOn(
+          owner.ref,
+          dayKey(d),
+        )).any((t) => t.id == txId(d, key))) {
+      throw FinanceStoryKeyTakenBack(key);
+    }
     return result;
   }
 
@@ -131,6 +140,10 @@ final class FinanceStoryExpense {
   /// its last finished mark, then moves the mark.
   Future<void> settlePending(String ownerRef) async {
     final owner = _ownerOf(ownerRef);
+    // No story movement of this owner at all: nothing to settle, and the
+    // mark's store is not opened (a list read right before a close).
+    if ((await _store.journalSince(owner.ref, 0)).newest == null) return;
+    owner.check();
     final mark = await _journal.settleMark(owner);
     final since = await _store.journalSince(owner.ref, mark);
     final newest = since.newest;
@@ -148,6 +161,16 @@ final class FinanceStoryExpense {
     }
     return owner;
   }
+}
+
+/// The movement of this idempotency key was taken back by an undo: the gate
+/// answers the same key with `duplicate` and writes nothing. A new choice of
+/// the story needs a new key.
+final class FinanceStoryKeyTakenBack implements Exception {
+  const FinanceStoryKeyTakenBack(this.key);
+  final String key;
+  @override
+  String toString() => 'Story expense key was taken back: $key';
 }
 
 /// [SpendingBrainCell] over the capture brain bridge's spending series.

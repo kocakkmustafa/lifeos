@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/finance_rule_kind.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/kinds_070.dart';
+import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
@@ -612,6 +613,147 @@ void main() {
       expect(kinds, containsAll(['expense', financeRuleKind]));
     });
   });
+  group('the pipeline prepares the preview (KindPrepare)', () {
+    late _Rows rows;
+    StoryCommit commitOf(FinanceRuleKind k) => StoryCommit(
+      kinds: StoryKinds.forTest([k]),
+      activeOwner: () => active,
+      isUndone: (_) async => false,
+      gate: () => _Broken(),
+    );
+    StripItem itemOf(FinanceRuleKind k, String text) =>
+        proposeStory(inputOf(text), [k], now: writtenAt).single;
+    bool waitsForPreview(StripItem i) =>
+        i.problems.any((p) => p.key == 'preview');
+
+    setUp(() {
+      rows = _Rows({
+        ownerA: const [
+          RulePreviewRow('t1', 'Migros alışverişi', 'general'),
+          RulePreviewRow('t2', 'MIGROS JET', 'ev'),
+        ],
+        ownerB: const [RulePreviewRow('b1', 'Migros', 'general')],
+      });
+      kind = FinanceRuleKind(
+        store: store,
+        writer: FinanceRuleWriter(store, activeOwner: () => active),
+        boundRows: rows,
+      );
+    });
+    tearDown(() => FinanceRulePreviewSources.current = null);
+
+    test('after propose the item waits; prepare previews the owner\'s own '
+        'movements and rules, then it may be chosen', () async {
+      await store.put('r-b', {
+        ..._rule('r-b', 'Migros', 'other').toMap(),
+        financeRuleOwnerKey: ownerB,
+      });
+      final c = commitOf(kind);
+      final item = itemOf(kind, "Migros'u hep market kategorisine koy");
+      expect(waitsForPreview(item), isTrue);
+      final ready = await c.prepare(item, writtenAt);
+      expect(rows.asked, [ownerA]);
+      final p = ready.proposal as FinanceRuleProposal;
+      expect(p.previewCurrent, isTrue);
+      expect(p.preview!.matching, 2);
+      expect(p.preview!.reviewIds, ['t2']);
+      // Another owner's rule on the same words is no conflict here.
+      expect(p.preview!.conflictRuleId, isNull);
+      expect(ready.problems, isEmpty);
+    });
+
+    test('the owner\'s own rule to another category is a conflict', () async {
+      await store.put('r-a', {
+        ..._rule('r-a', 'migros', 'ev').toMap(),
+        financeRuleOwnerKey: ownerA,
+      });
+      final c = commitOf(kind);
+      final ready = await c.prepare(
+        itemOf(kind, "Migros'u hep market kategorisine koy"),
+        writtenAt,
+      );
+      expect(
+        (ready.proposal as FinanceRuleProposal).preview!.conflictRuleId,
+        'r-a',
+      );
+      expect(ready.problems.map((p) => p.code), contains('conflict'));
+    });
+
+    test(
+      'a fix drops the preview until prepare runs on the new words',
+      () async {
+        final c = commitOf(kind);
+        final ready = await c.prepare(
+          itemOf(kind, "Migros'u hep market kategorisine koy"),
+          writtenAt,
+        );
+        final fixed = c.fix(ready, 'category', 'yemek', writtenAt);
+        expect(waitsForPreview(fixed), isTrue);
+        final again = await c.prepare(fixed, writtenAt);
+        final p = again.proposal as FinanceRuleProposal;
+        expect(p.preview!.category, 'yemek');
+        expect(again.problems, isEmpty);
+      },
+    );
+
+    test(
+      'without bound movements no preview is made (asked, not guessed)',
+      () async {
+        final bare = FinanceRuleKind(store: store);
+        final item = itemOf(bare, "Migros'u hep market kategorisine koy");
+        final same = await commitOf(bare).prepare(item, writtenAt);
+        expect(waitsForPreview(same), isTrue);
+        // Bound at start, the same kind previews.
+        FinanceRulePreviewSources.current = rows;
+        final ready = await commitOf(bare).prepare(item, writtenAt);
+        expect(waitsForPreview(ready), isFalse);
+      },
+    );
+
+    test('an unreadable rule row leaves the item asked, never a partial '
+        'preview', () async {
+      await store.put('r-bad', {
+        'value': 'Migros',
+        financeRuleOwnerKey: ownerA,
+      });
+      final c = commitOf(kind);
+      final ready = await c.prepare(
+        itemOf(kind, "Migros'u hep market kategorisine koy"),
+        writtenAt,
+      );
+      expect(waitsForPreview(ready), isTrue);
+    });
+
+    test('a rule row without an owner stamp is not the owner\'s', () async {
+      await store.put('r-old', _rule('r-old', 'Migros', 'ev').toMap());
+      final ready = await commitOf(kind).prepare(
+        itemOf(kind, "Migros'u hep market kategorisine koy"),
+        writtenAt,
+      );
+      expect(ready.problems, isEmpty);
+    });
+
+    test('another account signed in: nothing is read', () async {
+      final c = commitOf(kind);
+      final item = itemOf(kind, "Migros'u hep market kategorisine koy");
+      active = ownerB;
+      final foreign = await c.prepare(item, writtenAt);
+      expect(rows.asked, isEmpty);
+      expect(foreign.note, StripNote.foreignOwner);
+      expect(waitsForPreview(foreign), isTrue);
+    });
+  });
+}
+
+class _Rows implements FinanceRulePreviewRows {
+  _Rows(this.byOwner);
+  final Map<String, List<RulePreviewRow>> byOwner;
+  final asked = <String>[];
+  @override
+  Future<List<RulePreviewRow>> of(String ownerRef) async {
+    asked.add(ownerRef);
+    return byOwner[ownerRef] ?? const [];
+  }
 }
 
 class _Broken implements JournaledWriter {

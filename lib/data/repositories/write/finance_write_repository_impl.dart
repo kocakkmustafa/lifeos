@@ -180,28 +180,33 @@ class FinanceWriteRepositoryImpl
     if (before != null && before != ownerRef) {
       throw const FinanceOwnerMutationDenied();
     }
-    await financeGateWrite<void>(
-      kind: kind,
-      op: before == null ? WriteOp.create : WriteOp.update,
-      recordId: id,
-      ownerRef: ownerRef,
-      body: () => db.transaction(() async {
-        check();
-        final existing = await ownerOfRow();
-        check();
-        if (existing == null) {
-          await db.into(table).insert(row);
-        } else if (existing == ownerRef) {
-          await (db.update(table)..where(
-                (_) => idColumn.equals(id) & ownerColumn.equals(ownerRef),
-              ))
-              .write(row);
-        } else {
-          throw const FinanceOwnerMutationDenied();
-        }
-        check();
-      }),
-    );
+    try {
+      await financeGateWrite<void>(
+        kind: kind,
+        op: before == null ? WriteOp.create : WriteOp.update,
+        recordId: id,
+        ownerRef: ownerRef,
+        body: () => db.transaction(() async {
+          check();
+          final existing = await ownerOfRow();
+          check();
+          if (existing == null) {
+            await db.into(table).insert(row);
+          } else if (existing == ownerRef) {
+            await (db.update(table)..where(
+                  (_) => idColumn.equals(id) & ownerColumn.equals(ownerRef),
+                ))
+                .write(row);
+          } else {
+            throw const FinanceOwnerMutationDenied();
+          }
+          check();
+        }),
+      );
+    } on FinanceForeignRecord {
+      // The gate saw another owner's record: the same public denial.
+      throw const FinanceOwnerMutationDenied();
+    }
   }
 
   @override
@@ -337,6 +342,8 @@ class FinanceWriteRepositoryImpl
         );
       } on _AlreadyStored {
         // Silent no-op, as before.
+      } on FinanceForeignRecord {
+        // The gate saw another owner's row: the same silent no-op.
       }
       token.check(id);
     });
@@ -442,7 +449,8 @@ class FinanceWriteRepositoryImpl
     final present =
         await (db.selectOnly(db.financeTransactions)
               ..addColumns([db.financeTransactions.id])
-              ..where(db.financeTransactions.id.isIn(ids)))
+              ..where(db.financeTransactions.id.isIn(ids))
+              ..where(db.financeTransactions.ownerRef.equals(owner.ref)))
             .get();
     owner.check();
     final stored = {

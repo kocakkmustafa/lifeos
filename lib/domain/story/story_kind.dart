@@ -178,11 +178,17 @@ class KindWriteResult {
     this.journalId,
     this.recordId,
     this.error,
+    this.keySpent = true,
   });
   final StoryWriteStatus status;
   final String? journalId;
   final String? recordId;
   final String? error;
+
+  /// For a failed write: whether the gate keeps a row under the key (then
+  /// the next choose takes a new attempt). False only where the gate rolled
+  /// the whole write back and left nothing (the main database gate).
+  final bool keySpent;
 
   @override
   String toString() => 'KindWriteResult(${status.name}, $journalId)';

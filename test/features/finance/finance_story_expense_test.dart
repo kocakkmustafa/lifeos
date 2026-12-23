@@ -162,6 +162,22 @@ void main() {
     },
   );
 
+  test(
+    'the same key after an undo is refused, never answered as stored',
+    () async {
+      final a = await save('story:i1:0:0:1', 250);
+      await gate.undo(a.journalId!, ownerRef: owner());
+      await expectLater(
+        save('story:i1:0:0:1', 250),
+        throwsA(isA<FinanceStoryKeyTakenBack>()),
+      );
+      expect(await drift(), 0);
+      final b = await save('story:i1:0:0:2', 250);
+      expect(b.status, WriteStatus.applied);
+      expect(await drift(), 250);
+    },
+  );
+
   test('a cut between applied and the derived rows (save) is repaired by '
       'the next settle, without a double', () async {
     await save('story:i1:0:0:1', 250);

@@ -108,7 +108,8 @@ final class FinanceStoryExpenseStore {
           'JOIN write_journals u ON u.undo_of = j.journal_id '
           'WHERE j.owner_ref = ?1 AND j.kind = ?2 AND j.record_id LIKE ?3 '
           'AND NOT EXISTS (SELECT 1 FROM finance_transactions t '
-          'WHERE t.id = j.record_id AND t.deleted_at IS NULL)',
+          'WHERE t.id = j.record_id AND t.owner_ref = ?1 '
+          'AND t.deleted_at IS NULL)',
           variables: [
             Variable.withString(ownerRef),
             Variable.withString(FinanceKinds.transaction),

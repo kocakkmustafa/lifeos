@@ -96,10 +96,12 @@ class StripItem {
       verdict.canSave(0) &&
       problems.isEmpty &&
       origin != StoryOrigin.example &&
+      input.origin != StoryOrigin.example &&
       !(duplicate == DuplicateVerdict.likely &&
           conflict == ConflictChoice.keepExisting);
 
   StripItem copyWith({
+    String? itemId,
     List<StripAlternative>? alternatives,
     int? shown,
     SourceVerdict? verdict,
@@ -113,7 +115,7 @@ class StripItem {
     ConflictChoice? conflict,
     StripNote? note,
   }) => StripItem(
-    itemId: itemId,
+    itemId: itemId ?? this.itemId,
     alternatives: alternatives ?? this.alternatives,
     shown: shown ?? this.shown,
     verdict: verdict ?? this.verdict,
