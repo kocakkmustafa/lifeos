@@ -39,6 +39,16 @@ void main() {
       ('de', 'on Friday I paid 45 €', 11),
       ('de', 'Am Freitag habe ich 40 Euro bezahlt', 11),
       ('it', 'venerdì ho pagato 45 €', 11),
+      ('it', 'sabato abbiamo speso 30 €', 12),
+      ('it', 'venerdì ho fatto la spesa, 45 €', 11),
+      ('it', 'venerdì ho preso un taxi, 20 €', 11),
+      ('fr', "samedi j'ai mangé au resto, 30 €", 12),
+      ('fr', "vendredi j'ai pris un taxi, 20 €", 11),
+      ('fr', "vendredi j'ai déjà payé 45 €", 11),
+      ('fr', 'samedi je suis allé au cinéma, 12 €', 12),
+      ('de', 'Am Freitag habe ich 45 € gegessen und getrunken', 11),
+      ('en', 'Friday I got to the gym and ran 30 minutes', 11),
+      ('tr', 'salı günü markette içecek 45 TL aldım', 8),
       ('en', 'spent 40 dollars on Sunday', 13),
     ]) {
       test('[$lang] $text', () {
@@ -100,6 +110,20 @@ void main() {
       ('ja', '金曜日に3000円使ったら'),
       ('en', "I've got to pay \$40 on Friday"),
       ('de', 'Am Freitag hätte ich 40 Euro bezahlt'),
+      // "have" + a noun is a plan, not a past form.
+      ('it', 'Sabato ho calcetto, 10 euro'),
+      ('it', 'Lunedì ho corso di inglese, 20 euro'),
+      ('it', 'Venerdì ho concerto, 30 euro'),
+      ('de', 'Am Samstag habe ich Gesangsunterricht, 30 Euro'),
+      ('de', 'Am Freitag habe ich Geschäftsessen, 40 Euro'),
+      ('de', 'Am Freitag habe ich Bericht, 20 Euro'),
+      ('fr', "Samedi j'ai foot, 10 €"),
+      ('fr', "Samedi j'ai tennis, 15 €"),
+      ('fr', "vendredi j'ai rendez-vous chez le dentiste, 50 €"),
+      ('fr', 'samedi je suis au bureau, 12 € de parking'),
+      ('es', 'El sábado tengo partido, 10 €'),
+      ('pt', 'Sábado tenho jogo, 10 €'),
+      ('hi', 'पिछले से पिछले शुक्रवार को 450 ₹ खर्च किया'),
     ]) {
       test('[$lang] $text', () {
         final d = _day(lang, text);

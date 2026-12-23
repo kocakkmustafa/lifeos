@@ -72,8 +72,11 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     // ein Partizip macht die Vergangenheit.
     past:
         'hatten?|war|waren|ging|lief|trank|schlief|zahlte|kaufte|bezahlte|'
-        'bekam|bekommen|(?:be|ver|er)\\p{L}{2,}t|'
-        '(?!gehalt|gelegen|gestern)(?:\\p{L}{2,5})?ge\\p{L}{2,}(?:t|en)',
+        'bekam|bekommen|'
+        // "habe ich Gesangsunterricht / Geschäftsessen / Bericht": ein Nomen.
+        '(?!\\p{L}*(?:richt|sicht|wicht|rat)(?!\\p{L})|ge\\p{L}{3,}essen(?!\\p{L}))'
+        '(?:(?:be|ver|er)\\p{L}{2,}t|'
+        '(?!gehalt|gelegen|gestern)(?:\\p{L}{2,5})?ge\\p{L}{2,}(?:t|en))',
     cjk: false,
   ),
   'es': (
@@ -123,7 +126,14 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     ],
     before: '',
     after: '\\s+(?:dernier|pass[eé])',
-    past: "j'ai|je\\s+suis|on\\s+a|nous\\s+avons",
+    // "j'ai foot", "je suis au bureau": il faut un participe.
+    past:
+        "(?:j'ai|on\\s+a|nous\\s+avons)\\s+(?:d[eé]j[aà]\\s+|aussi\\s+|encore\\s+)?"
+        '(?:\\p{L}+[eé]e?s?|pris|mis|fait|dit|[eé]crit|offert|ouvert|re[cç]u|bu|vu|'
+        'lu|eu|pu|couru|vendu|perdu|attendu|fini|choisi|dormi|r[eé]ussi|suivi)'
+        '(?!\\p{L})|'
+        '(?:je\\s+suis|nous\\s+sommes|on\\s+est)\\s+'
+        '(?:all[eé]|venu|parti|rest[eé]|sorti|rentr[eé]|pass[eé]|arriv[eé])',
     cjk: false,
   ),
   'it': (
@@ -140,8 +150,11 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     after: '\\s+(?:scors|passat)[oa]',
     // "ho appuntamento" bir şimdiki zamandır: ortaç gerekir.
     past:
-        // "ho partita", "ho visita" ad olur: yalnız eril ortaç geçmiştir.
-        '(?:ho|abbiamo)\\s+\\p{L}+(?:ato|uto|ito|so|tto)|'
+        // "ho partita", "ho calcetto", "ho corso" ad olur: düzenli eril ortaç
+        // ya da bilinen düzensiz ortaç geçmiştir.
+        '(?:ho|abbiamo)\\s+(?:gi[aà]\\s+)?(?:\\p{L}+(?:ato|uto|ito)|speso|preso|'
+        'messo|chiuso|perso|deciso|fatto|detto|scritto|letto|rotto|cotto|'
+        'visto|vinto|aperto|offerto|corso\\s+(?:\\d|per|un|una|tutt))|'
         'sono\\s+andat[oa]',
     cjk: false,
   ),
@@ -245,11 +258,11 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
 final _weekdayNotPast = _dayRe(
   // "bacak", "yiyecekler" fiil değildir; "-ecekti", "-meliydi", "-ebilirdi"
   // olmamış işi söyler.
-  '\\p{L}+(?:acag|eceg)\\p{L}+|\\p{L}{2,}(?:acak|ecek)(?:t[iu]\\p{L}*)?|'
+  '\\p{L}+(?:acag|eceg)\\p{L}+|(?!icecek|yiyecek)\\p{L}{2,}(?:acak|ecek)(?:t[iu]\\p{L}*)?|'
       '\\p{L}+s[ae]yd\\p{L}*|\\p{L}+m[ae]liyd\\p{L}*|\\p{L}+[ae]bilird\\p{L}*|'
       'lazim|gerek\\p{L}*|her|'
       'beri|kadar|icin|bu|haftaya|gelecek|onumuzdeki|onceki|indirim\\p{L}*|'
-      "will|gonna|going\\s+to|need|needs|have\\s+to|got\\s+to|gotta|"
+      "will|gonna|going\\s+to|need|needs|have\\s+to|got\\s+to(?!\\s+(?:the|my|a|an|work|school|home|bed))|gotta|"
       "\\p{L}+'ve\\s+got|should|if|every|each|"
       "this|by|until|till|since|before|after|black|good|for\\s+\\p{L}+day|"
       "i'll|we'll|jeden|jede|bis|seit|ab|fur|werde|kommend\\p{L}*|n[aä]chst\\p{L}*|"
@@ -260,7 +273,7 @@ final _weekdayNotPast = _dayRe(
       // Bir önceki haftanın günü: hangi gün olduğu sorulur.
       'vorletzt\\p{L}*|antepasad[oa]|przedzeszł\\p{L}*|przedostatni\\p{L}*|'
       'avant-derni\\p{L}*|terzultim[oa]|penultim[oa]|pen[uú]ltim[oa]|'
-      'vorvergangen\\p{L}*|قبل|'
+      'vorvergangen\\p{L}*|قبل|पिछले\\s+से|'
       // Konjunktiv: katlama "ä"yı silmez; "hatte" (geçmiş) burada değildir.
       'hätte\\p{L}*|wäre\\p{L}*',
   '|たい|たかった|毎|今週|来週|先週|から|まで|每|下|上|这|這|本|매주|이번|다음|까지|부터|저번\\s*주|지난\\s*주',
