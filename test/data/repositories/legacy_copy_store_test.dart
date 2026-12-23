@@ -393,6 +393,37 @@ void main() {
     expect(r.sources.single.differences.values.single, contains('share a ref'));
   });
 
+  test('an equal run of the last day is not repeated at the start; only the '
+      'last runs are kept', () async {
+    var now = 1000;
+    final copier = LegacyCopier(db, nowMs: () => now);
+    expect(await copier.recentEqualRun(const Duration(hours: 24)), isFalse);
+    for (var i = 0; i < LegacyCopier.keptRuns + 2; i++) {
+      now += 10;
+      expect((await copier.run(sources())).equal, isTrue);
+    }
+    final runs = await db
+        .customSelect('SELECT DISTINCT run_id FROM legacy_copy_runs')
+        .get();
+    expect(runs, hasLength(LegacyCopier.keptRuns));
+    expect(await copier.recentEqualRun(const Duration(hours: 24)), isTrue);
+    now += const Duration(hours: 24).inMilliseconds;
+    expect(await copier.recentEqualRun(const Duration(hours: 24)), isFalse);
+    // A run with a difference is repeated at once.
+    now = 5000000000;
+    await copier.run([
+      SettingsCopySource(
+        LegacySettingsArea.preferences,
+        'preferences',
+        () async => ['theme_mode', 'theme_mode'],
+        (_) async => 'dark',
+      ),
+    ]);
+    expect(await copier.recentEqualRun(const Duration(hours: 24)), isFalse);
+    // Holds are never removed with old runs.
+    expect(await holds(), isNotEmpty);
+  });
+
   test('switch off: nothing is read and no row is written', () async {
     var asked = false;
     final r = await startLegacyCopyRuntime(

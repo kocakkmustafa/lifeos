@@ -15,8 +15,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// build until L2-047 has proved the double read.
 const bool kLegacyCopyEnabled = bool.fromEnvironment('LIFEOS_LEGACY_COPY');
 
-/// Runs the copy once when [enabled]; null when switched off. Never throws:
-/// a failed run leaves its cursor and is continued at the next start.
+/// Runs the copy once when [enabled]; null when switched off or when an
+/// equal run ended less than a day ago. Never throws: a failed run leaves its
+/// cursor and is continued at the next start.
 Future<LegacyCopyResult?> startLegacyCopyRuntime(
   AppDatabase db, {
   bool enabled = kLegacyCopyEnabled,
@@ -25,10 +26,10 @@ Future<LegacyCopyResult?> startLegacyCopyRuntime(
   if (!enabled) return null;
   try {
     legacyAdapterFor = _registeredAdapter;
-    return await LegacyCopier(
-      db,
-      moneyOf: legacyCopyMoney,
-    ).run(sources ?? await legacyCopySources(db));
+    final copier = LegacyCopier(db, moneyOf: legacyCopyMoney);
+    // An equal run of the last day is not repeated at every start.
+    if (await copier.recentEqualRun(const Duration(hours: 24))) return null;
+    return await copier.run(sources ?? await legacyCopySources(db));
   } catch (e) {
     if (kDebugMode) debugPrint('[LegacyCopy] stopped, continues later: $e');
     return null;

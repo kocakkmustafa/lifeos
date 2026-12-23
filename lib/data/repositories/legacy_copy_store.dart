@@ -74,7 +74,49 @@ class LegacyCopier {
       'UPDATE legacy_copy_runs SET finished_at = ? WHERE id = ?',
       [_nowMs(), _rowId(runId, _star, _star, _star)],
     );
+    await _keepLastRuns();
     return result;
+  }
+
+  /// Runs kept in `legacy_copy_runs` (counts and digests only, no value of
+  /// a person): older finished runs are removed so the table stays small.
+  static const keptRuns = 3;
+
+  Future<void> _keepLastRuns() => db.customStatement(
+    'DELETE FROM legacy_copy_runs WHERE run_id IN ('
+    'SELECT run_id FROM legacy_copy_runs WHERE store = ? AND name = ? '
+    'AND owner_ref = ? AND finished_at IS NOT NULL '
+    'ORDER BY finished_at DESC, run_id DESC LIMIT -1 OFFSET ?)',
+    [_star, _star, _star, keptRuns],
+  );
+
+  /// True when the last finished run ended less than [within] ago and found
+  /// no difference: the start then does not read every store again.
+  Future<bool> recentEqualRun(Duration within) async {
+    final last = await db
+        .customSelect(
+          'SELECT run_id, finished_at FROM legacy_copy_runs WHERE store = ? '
+          'AND name = ? AND owner_ref = ? AND finished_at IS NOT NULL '
+          'ORDER BY finished_at DESC, run_id DESC LIMIT 1',
+          variables: [
+            Variable.withString(_star),
+            Variable.withString(_star),
+            Variable.withString(_star),
+          ],
+        )
+        .getSingleOrNull();
+    if (last == null) return false;
+    if (_nowMs() - last.read<int>('finished_at') >= within.inMilliseconds) {
+      return false;
+    }
+    final differ = await db
+        .customSelect(
+          'SELECT 1 FROM legacy_copy_runs WHERE run_id = ? AND '
+          '(difference IS NOT NULL OR refused_count > 0) LIMIT 1',
+          variables: [Variable.withString(last.read<String>('run_id'))],
+        )
+        .get();
+    return differ.isEmpty;
   }
 
   Future<String> _openRun() async {
@@ -166,6 +208,8 @@ class LegacyCopier {
         });
         if (page.done || page.lastKey == null) break;
         after = page.lastKey;
+        // Leave the screen its frame between batches.
+        await Future<void>.delayed(Duration.zero);
       }
       await _reconcile(runId, s);
       await db.customStatement(
