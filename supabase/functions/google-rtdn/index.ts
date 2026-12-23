@@ -34,6 +34,7 @@ import type {
 import {
   createRtdnHandler,
   insertLedgerRow,
+  parseGoogleAllowedEnvironments,
   upsertErrorFromWrite,
 } from "./handler.ts";
 import { createPushOidcVerifier } from "./oidc.ts";
@@ -55,6 +56,10 @@ const GOOGLE_PLAY_PACKAGE_NAME = Deno.env.get("GOOGLE_PLAY_PACKAGE_NAME") ?? "";
 const GOOGLE_PLAY_SERVICE_ACCOUNT_KEY = Deno.env.get(
   "GOOGLE_PLAY_SERVICE_ACCOUNT_KEY",
 ) ?? "";
+// L2-184: Production only unless Sandbox is listed (closed test, store review).
+const GOOGLE_ALLOWED_ENVIRONMENTS = parseGoogleAllowedEnvironments(
+  Deno.env.get("GOOGLE_ALLOWED_ENVIRONMENTS"),
+);
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = serviceKeyFor("google-rtdn");
 
@@ -120,6 +125,7 @@ const upsertSubscription = async (
 
 const webhook = createRtdnHandler({
   packageName: GOOGLE_PLAY_PACKAGE_NAME,
+  allowedEnvironments: GOOGLE_ALLOWED_ENVIRONMENTS,
   verifyPushOidc,
   fetchPurchase,
   upsertSubscription,
@@ -137,6 +143,7 @@ const webhook = createRtdnHandler({
 // platform keeps verify_jwt=false (the Pub/Sub push has no Supabase JWT), so
 // this route demands the user's session JWT in code (_shared/user_auth.ts).
 const verifyPurchase = createGoogleVerifyHandler({
+  allowedEnvironments: GOOGLE_ALLOWED_ENVIRONMENTS,
   getUser: async (jwt) => {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },

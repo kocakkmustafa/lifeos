@@ -30,6 +30,30 @@ const MAX_BODY_BYTES = 64 * 1024;
  */
 const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
 
+export type GoogleEnvironment = "Production" | "Sandbox";
+
+/**
+ * L2-184: which purchases may give a right here. An unset, empty or unreadable
+ * value means Production only: a Play test purchase (license tester, closed
+ * test) is Sandbox and gives a right only with an explicit opt-in
+ * (`GOOGLE_ALLOWED_ENVIRONMENTS=Production,Sandbox`), as Apple's Sandbox.
+ */
+export function parseGoogleAllowedEnvironments(
+  raw: string | undefined | null,
+): GoogleEnvironment[] {
+  const parsed = (raw ?? "").split(",").map((s) => s.trim()).filter((
+    s,
+  ): s is GoogleEnvironment => s === "Production" || s === "Sandbox");
+  return parsed.length > 0 ? [...new Set(parsed)] : ["Production"];
+}
+
+/** True only when Sandbox was let in on purpose. */
+export function takesTestPurchases(
+  allowed: GoogleEnvironment[] | undefined,
+): boolean {
+  return (allowed ?? []).includes("Sandbox");
+}
+
 /** voidedPurchaseNotification.productType: 1 subscription, 2 one-time. */
 const VOIDED_ONE_TIME = 2;
 /** voidedPurchaseNotification.refundType: 1 full, 2 quantity-based partial. */
@@ -135,6 +159,8 @@ export function redactUserId<T>(
 export type LedgerEnvironment = "Sandbox" | "Production" | "Unknown";
 export type RtdnDependencies = {
   packageName: string;
+  /** L2-184: absent means Production only (see parseGoogleAllowedEnvironments). */
+  allowedEnvironments?: GoogleEnvironment[];
   verifyPushOidc(req: Request): Promise<string | null>;
   fetchPurchase(token: string): Promise<GooglePlaySubscriptionPurchaseV2>;
   upsertSubscription(
@@ -349,6 +375,27 @@ async function handleSubscription(
     // Keep other existing lineages intact; the next store state has its own
     // messageId and will be authoritatively verified again.
     return jsonResponse({ ok: true, reason: "non_entitlement_state" }, 200);
+  }
+
+  // L2-184: a test purchase gives no right unless test purchases were let in
+  // on purpose (the same opt-in as Apple's Sandbox). Nothing is written (an end
+  // of a right still is: it can only take away); the ledger counts it as test
+  // traffic. 200: a redelivery would change nothing.
+  if (
+    purchase.testPurchase && !RESTRICTIVE.includes(row.status) &&
+    !takesTestPurchases(deps.allowedEnvironments)
+  ) {
+    await deps.recordEvent(
+      "google",
+      `${n.purchaseToken}:test_purchase:${storeEventAt ?? "na"}`,
+      {
+        userId: null,
+        notificationType: String(n.notificationType),
+        outcome: "test_purchase_refused",
+        environment: "Sandbox",
+      },
+    );
+    return jsonResponse({ ok: true, reason: "test_purchase" }, 200);
   }
 
   // An unattributable purchase is logged loudly rather than accepted quietly.
