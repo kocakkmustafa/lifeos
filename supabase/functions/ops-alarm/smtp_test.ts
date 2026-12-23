@@ -143,6 +143,14 @@ Deno.test("each refusal is a number, never the server's words", async () => {
   }
 });
 
+Deno.test("a receiver whose mail is passed on is a receiver", async () => {
+  const s = server({ RCPT: "251 will forward\r\n" });
+  await sendMail(box, mail, s.connect);
+  // Only there: anywhere else 251 is not the answer that was asked for.
+  const other = server({ MAIL: "251 will forward\r\n" });
+  assert(await code(sendMail(box, mail, other.connect)) === 251);
+});
+
 Deno.test("no connection, no answer, nonsense and silence count as not sent", async () => {
   const none = () => Promise.reject(new Error(`no route to ${box.to}`));
   assert(await code(sendMail(box, mail, none)) === 0);

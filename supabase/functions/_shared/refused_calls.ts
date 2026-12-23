@@ -9,6 +9,7 @@ type Handler = (req: Request) => Response | Promise<Response>;
 
 const EVERY = 10;
 const PAUSE_MS = 10_000;
+const REPORT_MS = 5_000;
 
 /** 401 and 403, and a store notice whose signature is not the store's. */
 export async function isRefusal(res: Response): Promise<boolean> {
@@ -22,6 +23,7 @@ export function countingRefusals(
   handler: Handler,
   report: (count: number) => PromiseLike<{ error: unknown }>,
   now: () => number = Date.now,
+  reportMs = REPORT_MS,
 ): (req: Request) => Promise<Response> {
   let pending = 0;
   let last = -Infinity;
@@ -34,7 +36,7 @@ export function countingRefusals(
         const count = pending;
         pending = 0;
         last = now();
-        const { error } = await report(count);
+        const { error } = await inTime(report(count), reportMs);
         if (error) throw new Error("not taken");
       }
     } catch {
@@ -57,6 +59,21 @@ export function countingRefusals(
     }
     return res;
   };
+}
+
+/** A report that hangs must not end the counting of this instance. */
+async function inTime<T>(work: PromiseLike<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      work,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("too late")), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Lets the platform finish the report after the answer has gone out. */

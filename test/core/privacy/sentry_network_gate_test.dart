@@ -571,6 +571,16 @@ void main() {
         preContext: const ['seeded-before'],
         postContext: const ['seeded-after'],
         vars: const {'title': 'seeded-variable'},
+        instructionAddr: '0x10',
+        imageAddr: '0x20',
+        symbolAddr: '0x30',
+      );
+      SentryStackTrace stack() => SentryStackTrace(
+        frames: [frame],
+        // ignore: invalid_use_of_internal_member
+        baseAddr: '0x40',
+        // ignore: invalid_use_of_internal_member
+        buildId: 'build-id',
       );
       SentryException failure(String type) => SentryException(
         type: type,
@@ -579,7 +589,7 @@ void main() {
         threadId: 1,
         throwable: const FormatException('seeded-throwable'),
         unknown: const {'raw': 'seeded-unknown'},
-        stackTrace: SentryStackTrace(frames: [frame]),
+        stackTrace: stack(),
         mechanism: Mechanism(
           type: 'runZonedGuarded',
           handled: false,
@@ -613,6 +623,9 @@ void main() {
         logger: 'seeded-logger',
         serverName: 'seeded-host',
         release: 'app@2.0.0',
+        debugMeta: DebugMeta(
+          images: [DebugImage(type: 'elf', debugId: 'id')],
+        ),
       );
       final result = await options.beforeSend!(event, Hint());
       final json = result!.toJson();
@@ -636,6 +649,14 @@ void main() {
       final kept = ((first['stacktrace'] as Map)['frames'] as List).single;
       expect(kept, containsPair('function', 'save'));
       expect(kept, containsPair('lineno', 7));
+      // A release build has shortened names: these lead back to the code.
+      expect(kept, containsPair('instruction_addr', '0x10'));
+      expect(kept, containsPair('image_addr', '0x20'));
+      expect(kept, containsPair('symbol_addr', '0x30'));
+      expect(((json['debug_meta'] as Map)['images'] as List), hasLength(1));
+      final built = result.exceptions!.first.stackTrace!;
+      // ignore: invalid_use_of_internal_member
+      expect((built.baseAddr, built.buildId), ('0x40', 'build-id'));
       final thread = ((json['threads'] as Map)['values'] as List).single;
       expect(thread, containsPair('crashed', true));
     });

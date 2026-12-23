@@ -55,12 +55,15 @@ function ops_private.accept_send_job() owner-rights
 function ops_private.alarm_mail_off() owner-rights
 function ops_private.alarm_mail_on() owner-rights
 function ops_private.backup_done(timestamp with time zone) owner-rights
+function ops_private.budget_spent(date) owner-rights
 function ops_private.call_sender() owner-rights
 function ops_private.check_alarms() owner-rights
+function ops_private.daily_due(timestamp with time zone,timestamp with time zone) caller-rights
 function ops_private.measure(ops_private.rules) owner-rights
 function ops_private.rights_changed() owner-rights
 function ops_private.rights_now() owner-rights
-function ops_private.set_alarm(text,text,boolean,bigint) owner-rights
+function ops_private.set_alarm(text,text,boolean,bigint,text) owner-rights
+function ops_private.watch_budget(numeric,numeric) owner-rights
 function public.ai_gateway_admission_stopped() caller-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role
 function public.ai_gateway_consent_status(uuid,text) caller-rights service_role
@@ -202,6 +205,7 @@ table mcp_private.tokens service_role=rd
 table ops_private.accepted_rights
 table ops_private.alarms
 table ops_private.backup_state
+table ops_private.budget_days
 table ops_private.notices
 table ops_private.refused_calls
 table ops_private.rules

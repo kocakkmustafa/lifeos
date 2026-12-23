@@ -175,7 +175,13 @@ Deno.test("every alarm of the database has words, a place, both clocks and a num
   const taken = await sample();
   const { subject, text } = buildMail(taken);
   assert(!text.includes(UNKNOWN) && !text.includes("undefined"), text);
-  assert(subject === "LifeOS: 10 yeni alarm, 9 alarm bitti", subject);
+  assert(
+    subject ===
+      "LifeOS: 12 yeni alarm, 1 alarmda yeni değişiklik, 11 alarm bitti",
+    subject,
+  );
+  assert(text.includes("YENİDEN: Erişim hakları değişti · veritabanı"), text);
+  assert(text.includes("BİTTİ: Yapay zekâ kapısı durdu"), text);
   // 21:00 UTC is midnight of the next day in Istanbul.
   assert(
     text.includes("Başladı: 2026-01-06 00:00 (UTC 2026-01-05 21:00)"),

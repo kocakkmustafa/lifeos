@@ -8,7 +8,7 @@ export type Entry = {
   subject: string;
   openedAt: string;
   closedAt?: string | null;
-  phase?: "start" | "end";
+  phase?: "start" | "again" | "end";
   count: number;
 };
 export type Taken = {
@@ -27,7 +27,7 @@ const KINDS: Record<string, [string, string]> = {
   retention_overdue: ["Süresi dolan kayıtlar silinmedi", "kayıt"],
   access_refused: ["Çok sayıda izinsiz erişim denemesi", "deneme, son 1 saat"],
   access_rights_changed: ["Erişim hakları değişti", "değişiklik"],
-  budget_used: ["Yapay zekâ bütçesi sınıra geldi", "yüzde kullanıldı"],
+  budget_used: ["Yapay zekâ harcaması sınıra geldi", "yüzde kullanıldı"],
   mail_failing: ["Alarm postası gönderilemedi", "bildirim bekledi"],
   check_failed: ["Denetimin kendisi hata verdi", "kural çalışmadı"],
 };
@@ -42,9 +42,13 @@ const SUBJECTS: Record<string, string> = {
   "mcp": "dış erişim kapısı",
   "apple-asn-v2": "Apple abonelik kapısı",
   "google-rtdn": "Google abonelik kapısı",
-  "percent-70": "yüzde 70 sınırı",
-  "percent-90": "yüzde 90 sınırı",
-  "percent-100": "yüzde 100, yeni istek alınmıyor",
+  "day-70": "günlük tutarın yüzde 70'i",
+  "day-90": "günlük tutarın yüzde 90'ı",
+  "day-100": "günlük tutarın tamamı",
+  "month-70": "aylık tutarın yüzde 70'i",
+  "month-90": "aylık tutarın yüzde 90'ı",
+  "month-100": "aylık tutarın tamamı",
+  "stopped": "yeni istek alınmıyor",
   "mail": "posta",
 };
 
@@ -66,10 +70,14 @@ function clock(iso: string | null | undefined): string {
 }
 
 function entry(e: Entry): string {
-  const [what, unit] = known(KINDS, e.kind) ?? [UNKNOWN, ""];
+  const stopped = e.kind === "budget_used" && e.subject === "stopped";
+  const [what, unit] = stopped
+    ? ["Yapay zekâ kapısı durdu", "kapı"]
+    : known(KINDS, e.kind) ?? [UNKNOWN, ""];
   const where = known(SUBJECTS, e.subject) ?? UNKNOWN;
   const over = e.phase === "end";
-  const lines = [`${over ? "BİTTİ" : "ALARM"}: ${what} · ${where}`];
+  const word = over ? "BİTTİ" : e.phase === "again" ? "YENİDEN" : "ALARM";
+  const lines = [`${word}: ${what} · ${where}`];
   lines.push(`  Başladı: ${clock(e.openedAt)}`);
   if (over) lines.push(`  Bitti: ${clock(e.closedAt)}`);
   const count = Number.isSafeInteger(e.count) ? String(e.count) : UNKNOWN;
@@ -78,10 +86,12 @@ function entry(e: Entry): string {
 }
 
 export function buildMail(taken: Taken): Mail {
-  const started = taken.notices.filter((n) => n.phase !== "end").length;
-  const ended = taken.notices.length - started;
+  const ended = taken.notices.filter((n) => n.phase === "end").length;
+  const again = taken.notices.filter((n) => n.phase === "again").length;
+  const started = taken.notices.length - ended - again;
   const parts = [
     started > 0 ? `${started} yeni alarm` : "",
+    again > 0 ? `${again} alarmda yeni değişiklik` : "",
     ended > 0 ? `${ended} alarm bitti` : "",
     taken.notices.length === 0
       ? taken.open.length > 0

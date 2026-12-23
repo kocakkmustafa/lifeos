@@ -35,19 +35,22 @@ create table ops_private.alarms (
   opened_at timestamptz not null default now(),
   clear_since timestamptz,
   closed_at timestamptz,
-  amount bigint not null default 0
+  amount bigint not null default 0,
+  -- What the alarm is about, as a hash; it never leaves the database.
+  mark text
 );
 create unique index alarms_one_open on ops_private.alarms (kind, subject) where closed_at is null;
 
 create table ops_private.notices (
   id bigint generated always as identity primary key,
   alarm_id bigint not null references ops_private.alarms (id) on delete cascade,
-  phase text not null check (phase in ('start', 'end')),
+  -- again: the alarm is still open, but what it found is not the same any more.
+  phase text not null check (phase in ('start', 'again', 'end')),
   created_at timestamptz not null default now(),
   lease uuid,
-  sent_at timestamptz,
-  unique (alarm_id, phase)
+  sent_at timestamptz
 );
+create unique index notices_one_each on ops_private.notices (alarm_id, phase) where phase <> 'again';
 create index notices_waiting on ops_private.notices (created_at) where sent_at is null;
 
 create table ops_private.watcher (
@@ -60,7 +63,10 @@ create table ops_private.watcher (
   last_failure_code integer,
   lease uuid,
   lease_until timestamptz,
-  lease_daily boolean not null default false
+  lease_daily boolean not null default false,
+  -- What the AI may cost before somebody is told; set with watch_budget().
+  ai_day_nano_usd bigint check (ai_day_nano_usd > 0),
+  ai_month_nano_usd bigint check (ai_month_nano_usd > 0)
 );
 insert into ops_private.watcher default values;
 
@@ -77,12 +83,16 @@ create table ops_private.refused_calls (
   primary key (subject, slot)
 );
 
+-- What the AI had cost in total when a day (UTC) began.
+create table ops_private.budget_days (day date primary key, total_nano_usd bigint not null);
+
 create table ops_private.accepted_rights (line text primary key);
 
 do $$
 declare t text;
 begin
-  foreach t in array array['rules', 'alarms', 'notices', 'watcher', 'backup_state', 'refused_calls', 'accepted_rights'] loop
+  foreach t in array array['rules', 'alarms', 'notices', 'watcher', 'backup_state', 'refused_calls', 'budget_days',
+    'accepted_rights'] loop
     execute format('alter table ops_private.%I enable row level security', t);
     execute format('revoke all on ops_private.%I from public, anon, authenticated, service_role', t);
   end loop;
@@ -108,9 +118,13 @@ insert into ops_private.rules (kind, subject, limit_time, limit_count, active) v
   ('access_refused', 'apple-asn-v2', '1 hour', 30, true),
   ('access_refused', 'google-rtdn', '1 hour', 30, true),
   ('access_rights_changed', 'database', null, 1, true),
-  ('budget_used', 'percent-70', null, 70, true),
-  ('budget_used', 'percent-90', null, 90, true),
-  ('budget_used', 'percent-100', null, 100, true),
+  ('budget_used', 'day-70', null, 70, true),
+  ('budget_used', 'day-90', null, 90, true),
+  ('budget_used', 'day-100', null, 100, true),
+  ('budget_used', 'month-70', null, 70, true),
+  ('budget_used', 'month-90', null, 90, true),
+  ('budget_used', 'month-100', null, 100, true),
+  ('budget_used', 'stopped', null, 1, true),
   ('check_failed', 'database', null, 1, true);
 
 -- Who may do what in our schemas, one line per right: roles, memberships,
@@ -131,25 +145,30 @@ begin
        and not exists (select 1 from pg_catalog.pg_depend d
                         where d.classid = 'pg_catalog.pg_class'::regclass and d.objid = c.oid and d.deptype = 'e')
   ), fun as (
-    select p.oid, p.oid::regprocedure::text as name, p.proacl, p.proowner, p.prosecdef, p.prosrc, p.proconfig
+    select p.oid, p.oid::regprocedure::text as name, p.proacl, p.proowner, p.prosecdef, p.proconfig,
+           pg_catalog.md5(concat(p.prosrc, pg_catalog.pg_get_function_sqlbody(p.oid))) as body
       from pg_catalog.pg_proc p join ours o on o.oid = p.pronamespace
      where not exists (select 1 from pg_catalog.pg_depend d
                         where d.classid = 'pg_catalog.pg_proc'::regclass and d.objid = p.oid and d.deptype = 'e')
+  ), role as (
+    -- The command line tool of the platform makes a role of this name at each
+    -- sign-in, valid for minutes. One that lasts, or can do more, counts.
+    select r.*, r.rolname like 'cli\_login\_%' and not (r.rolsuper or r.rolbypassrls or r.rolcreaterole)
+             and coalesce(r.rolvaliduntil < now() + interval '1 day', false) as passing
+      from pg_catalog.pg_roles r
   )
   select concat_ws(' ', 'role', r.rolname, r.rolsuper, r.rolcanlogin, r.rolcreaterole, r.rolcreatedb,
                    r.rolbypassrls, r.rolreplication)
-    from pg_catalog.pg_roles r
-   -- The command line tool of the platform makes a short-lived role of this name
-   -- at each sign-in. It counts only when it can do more than that.
-   where r.rolname not like 'cli\_login\_%' or r.rolsuper or r.rolbypassrls or r.rolcreaterole
+    from role r where not r.passing
   union
   select concat_ws(' ', 'member', m.member::regrole, m.roleid::regrole, m.admin_option)
-    from pg_catalog.pg_auth_members m where m.member::regrole::text not like 'cli\_login\_%'
+    from pg_catalog.pg_auth_members m join role r on r.oid = m.member where not r.passing
   union
   select concat_ws(' ', 'schema', o.nspname, o.nspowner::regrole, a.grantee::regrole, a.privilege_type, a.is_grantable)
     from ours o left join lateral pg_catalog.aclexplode(o.nspacl) a on true
   union
   select concat_ws(' ', 'table', t.name, t.relkind, t.relowner::regrole, t.relrowsecurity, t.relforcerowsecurity, t.reloptions,
+                   case when t.relkind in ('v', 'm') then pg_catalog.md5(pg_catalog.pg_get_viewdef(t.oid)) end,
                    a.grantee::regrole, a.privilege_type, a.is_grantable)
     from rel t left join lateral pg_catalog.aclexplode(t.relacl) a on true
   union
@@ -157,7 +176,7 @@ begin
     from rel t join pg_catalog.pg_attribute c on c.attrelid = t.oid and c.attnum > 0 and not c.attisdropped
    cross join lateral pg_catalog.aclexplode(c.attacl) a
   union
-  select concat_ws(' ', 'function', f.name, f.proowner::regrole, f.prosecdef, pg_catalog.md5(f.prosrc), f.proconfig,
+  select concat_ws(' ', 'function', f.name, f.proowner::regrole, f.prosecdef, f.body, f.proconfig,
                    a.grantee::regrole, a.privilege_type, a.is_grantable)
     from fun f
     left join lateral pg_catalog.aclexplode(coalesce(f.proacl, pg_catalog.acldefault('f', f.proowner))) a on true
@@ -204,9 +223,40 @@ begin
 end
 $$;
 
+-- The gateway has no limit of its own on the money by default, so the amounts to
+-- compare with are set here, by hand. They only warn; they stop nothing.
+create function ops_private.watch_budget(p_day_usd numeric, p_month_usd numeric)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if p_day_usd is null or p_month_usd is null or not (p_day_usd between 0.01 and 1000000)
+     or not (p_month_usd between 0.01 and 1000000) then
+    raise exception 'both amounts are needed, in US dollars' using errcode = '22023';
+  end if;
+  update ops_private.watcher
+     set ai_day_nano_usd = p_day_usd * 1000000000, ai_month_nano_usd = p_month_usd * 1000000000;
+end
+$$;
+
+-- Spent and reserved since the day and the month began (UTC). The gateway keeps
+-- one running total; the first look of a day writes down where it stood. The
+-- total falls when a reservation was too high, and the start falls with it.
+create function ops_private.budget_spent(p_today date, out day_nano_usd bigint, out month_nano_usd bigint)
+language plpgsql security definer set search_path = '' as $$
+declare v_total bigint;
+begin
+  select t.held_nano_usd + t.spent_nano_usd into strict v_total from ai_gateway_private.totals t where t.singleton;
+  insert into ops_private.budget_days as b (day, total_nano_usd) values (p_today, v_total)
+  on conflict (day) do update set total_nano_usd = excluded.total_nano_usd where b.total_nano_usd > excluded.total_nano_usd;
+  select v_total - min(b.total_nano_usd) filter (where b.day = p_today), v_total - min(b.total_nano_usd)
+    into day_nano_usd, month_nano_usd
+    from ops_private.budget_days b
+   where b.day between pg_catalog.date_trunc('month', p_today::timestamp)::date and p_today;
+end
+$$;
+
 -- One rule: is it broken now, and by how much (minutes, hours, rows, calls,
 -- changes or percent, by kind).
-create function ops_private.measure(r ops_private.rules, out firing boolean, out amount bigint)
+create function ops_private.measure(r ops_private.rules, out firing boolean, out amount bigint, out mark text)
 language plpgsql security definer set search_path = '' as $$
 declare
   since timestamptz;
@@ -264,14 +314,24 @@ begin
     firing := amount >= r.limit_count;
 
   elsif r.kind = 'access_rights_changed' then
-    select count(*) into amount from ops_private.rights_changed();
+    select count(*), pg_catalog.md5(string_agg(c.change || c.line, '|' order by c.line, c.change))
+      into amount, mark from ops_private.rights_changed() c;
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'budget_used' and r.subject = 'stopped' then
+    -- The gateway itself takes nothing more: it stopped, or its own limit is used up.
+    select count(*) into amount from ai_gateway_private.totals t, ai_gateway_private.policy p
+     where t.singleton and p.singleton
+       and (t.admission_stopped or t.held_nano_usd + t.spent_nano_usd >= p.total_budget_nano_usd);
     firing := amount >= r.limit_count;
 
   elsif r.kind = 'budget_used' then
-    select case when t.admission_stopped then 100 else 0 end into amount from ai_gateway_private.totals t where t.singleton;
-    select greatest(amount, floor((t.held_nano_usd::numeric + t.spent_nano_usd) * 100 / nullif(p.total_budget_nano_usd, 0))::bigint, 0)
-      into amount from ai_gateway_private.totals t, ai_gateway_private.policy p where t.singleton and p.singleton;
-    amount := coalesce(amount, 0);
+    select floor(case when r.subject like 'day-%' then s.day_nano_usd * 100.0 / w.ai_day_nano_usd
+                      else s.month_nano_usd * 100.0 / w.ai_month_nano_usd end)::bigint
+      into amount from ops_private.watcher w, ops_private.budget_spent((now() at time zone 'UTC')::date) s;
+    if amount is null then
+      raise exception 'watch_budget() was not called: nothing to compare with' using errcode = '55000';
+    end if;
     firing := amount >= r.limit_count;
 
   elsif r.kind = 'mail_failing' then
@@ -291,17 +351,23 @@ begin
 end
 $$;
 
-create function ops_private.set_alarm(p_kind text, p_subject text, p_firing boolean, p_amount bigint)
+create function ops_private.set_alarm(p_kind text, p_subject text, p_firing boolean, p_amount bigint,
+                                      p_mark text default null)
 returns void language plpgsql security definer set search_path = '' as $$
 declare a ops_private.alarms%rowtype;
 begin
   select * into a from ops_private.alarms where kind = p_kind and subject = p_subject and closed_at is null;
   if p_firing then
     if a.id is null then
-      insert into ops_private.alarms (kind, subject, amount) values (p_kind, p_subject, p_amount) returning * into a;
+      insert into ops_private.alarms (kind, subject, amount, mark) values (p_kind, p_subject, p_amount, p_mark)
+      returning * into a;
       insert into ops_private.notices (alarm_id, phase) values (a.id, 'start');
     else
-      update ops_private.alarms set amount = p_amount, clear_since = null where id = a.id;
+      update ops_private.alarms set amount = p_amount, mark = p_mark, clear_since = null where id = a.id;
+      -- A second change must not hide behind the first one.
+      if a.mark is distinct from p_mark then
+        insert into ops_private.notices (alarm_id, phase) values (a.id, 'again');
+      end if;
     end if;
   elsif a.id is not null then
     if a.clear_since is null then
@@ -327,7 +393,7 @@ begin
   for r in select * from ops_private.rules where kind <> 'check_failed' order by kind, subject loop
     begin
       select * into m from ops_private.measure(r);
-      perform ops_private.set_alarm(r.kind, r.subject, m.firing, m.amount);
+      perform ops_private.set_alarm(r.kind, r.subject, m.firing, m.amount, m.mark);
     exception when others then
       -- One rule that breaks must not blind the others. Its alarm stays as it is.
       failed := failed + 1;
@@ -336,6 +402,7 @@ begin
   end loop;
   perform ops_private.set_alarm('check_failed', 'database', failed > 0, failed);
   delete from ops_private.refused_calls where slot < now() - interval '2 days';
+  delete from ops_private.budget_days where day < current_date - 62;
   delete from ops_private.alarms a where a.closed_at < now() - interval '90 days'
      and not exists (select 1 from ops_private.notices n where n.alarm_id = a.id and n.sent_at is null);
   update ops_private.watcher set last_check_at = now();
@@ -354,13 +421,20 @@ begin
 end
 $$;
 
+-- Once a day from 06:00 UTC, also when all is well: only so is the silence noticed.
+create function ops_private.daily_due(p_last timestamptz, p_now timestamptz)
+returns boolean language sql immutable set search_path = '' as $$
+  -- The last 06:00 that has passed; a mail that was missed is due at any hour.
+  select p_last is null
+      or p_last < pg_catalog.date_trunc('day', p_now - interval '6 hours', 'UTC') + interval '6 hours';
+$$;
+
 -- What the function ops-alarm calls. Checks first, then hands out what waits for
 -- three minutes; a second caller in that time gets nothing.
 create function public.ops_alarm_take()
-returns jsonb language plpgsql security definer set search_path = '' set timezone = 'UTC' as $$
+returns jsonb language plpgsql security definer set search_path = '' set timezone = 'UTC' set lock_timeout = '5s' as $$
 declare
   w ops_private.watcher%rowtype;
-  today timestamptz := pg_catalog.date_trunc('day', now(), 'UTC') + interval '6 hours';
   v_lease uuid;
   v_daily boolean;
   v_notices jsonb;
@@ -369,10 +443,15 @@ declare
 begin
   perform ops_private.check_alarms();
   select * into w from ops_private.watcher for update;
+  -- The check stepped back because another one holds its place. When that one
+  -- hangs, nothing was looked at: say so instead of "all is well".
+  if w.last_check_at is null or w.last_check_at < now() - interval '15 minutes' then
+    perform ops_private.set_alarm('job_late', 'ops-alarm-check', true, (extract(epoch from now()
+      - coalesce(w.last_check_at, (select min(r.watched_since) from ops_private.rules r))) / 60)::bigint);
+  end if;
   if w.lease_until > now() then return jsonb_build_object('lease', null, 'busy', true); end if;
   select count(*) into v_waiting from ops_private.notices where sent_at is null;
-  -- Once a day, also when all is well: only so is the silence noticed.
-  v_daily := w.last_daily_at is null or (now() >= today and w.last_daily_at < today);
+  v_daily := ops_private.daily_due(w.last_daily_at, now());
   if v_waiting = 0 and not v_daily then return jsonb_build_object('lease', null, 'busy', false); end if;
 
   v_lease := pg_catalog.gen_random_uuid();
@@ -494,6 +573,9 @@ begin
   if not exists (select 1 from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid = p.pronamespace
                   where n.nspname = 'net' and p.proname = 'http_post') then
     raise exception 'pg_net is not there: no call could leave' using errcode = '55000';
+  end if;
+  if exists (select 1 from ops_private.watcher where ai_day_nano_usd is null or ai_month_nano_usd is null) then
+    raise exception 'watch_budget() was not called: no amount to compare the AI cost with' using errcode = '55000';
   end if;
   -- Raises when a value is missing. The first mail comes from this call.
   update ops_private.watcher set mail_on_since = now(), last_daily_at = null;

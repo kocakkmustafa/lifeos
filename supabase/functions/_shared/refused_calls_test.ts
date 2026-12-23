@@ -95,6 +95,30 @@ Deno.test("while one report is on its way the others are added up, not lost", as
   await settled();
 });
 
+Deno.test("a report that hangs does not end the counting", async () => {
+  const sent: number[] = [];
+  let clock = 0;
+  const logged = await quietly(async () => {
+    const door = countingRefusals(
+      "door",
+      () => new Response(null, { status: 401 }),
+      (count) => {
+        sent.push(count);
+        return new Promise(() => {});
+      },
+      () => clock,
+      5,
+    );
+    await door(call());
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    clock = 10_000;
+    await door(call());
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  });
+  assert(sent.join() === "1,1", `${sent}`);
+  assert(logged.length === 2, `${logged}`);
+});
+
 Deno.test("an allowed call is not counted", async () => {
   const door = countingRefusals("door", () => new Response("ok"), () => {
     throw new Error("must not be called");

@@ -125,7 +125,7 @@
     },
     {
       "kind": "budget_used",
-      "subject": "percent-70",
+      "subject": "day-70",
       "phase": "end",
       "openedAt": "2026-01-05T21:15:00.123456+00:00",
       "closedAt": "2026-01-05T22:15:00+00:00",
@@ -133,19 +133,51 @@
     },
     {
       "kind": "budget_used",
-      "subject": "percent-90",
+      "subject": "day-90",
       "phase": "start",
-      "openedAt": "2026-01-05T21:16:00.123456+00:00",
+      "openedAt": "2026-01-05T21:15:00.123456+00:00",
       "closedAt": null,
       "count": 46
     },
     {
       "kind": "budget_used",
-      "subject": "percent-100",
+      "subject": "day-100",
       "phase": "end",
-      "openedAt": "2026-01-05T21:17:00.123456+00:00",
-      "closedAt": "2026-01-05T22:17:00+00:00",
+      "openedAt": "2026-01-05T21:15:00.123456+00:00",
+      "closedAt": "2026-01-05T22:15:00+00:00",
       "count": 47
+    },
+    {
+      "kind": "budget_used",
+      "subject": "month-70",
+      "phase": "start",
+      "openedAt": "2026-01-05T21:15:00.123456+00:00",
+      "closedAt": null,
+      "count": 48
+    },
+    {
+      "kind": "budget_used",
+      "subject": "month-90",
+      "phase": "end",
+      "openedAt": "2026-01-05T21:15:00.123456+00:00",
+      "closedAt": "2026-01-05T22:15:00+00:00",
+      "count": 49
+    },
+    {
+      "kind": "budget_used",
+      "subject": "month-100",
+      "phase": "start",
+      "openedAt": "2026-01-05T21:15:00.123456+00:00",
+      "closedAt": null,
+      "count": 50
+    },
+    {
+      "kind": "budget_used",
+      "subject": "stopped",
+      "phase": "end",
+      "openedAt": "2026-01-05T21:15:00.123456+00:00",
+      "closedAt": "2026-01-05T22:15:00+00:00",
+      "count": 1
     },
     {
       "kind": "check_failed",
@@ -154,6 +186,14 @@
       "openedAt": "2026-01-05T21:18:00.123456+00:00",
       "closedAt": null,
       "count": 48
+    },
+    {
+      "kind": "access_rights_changed",
+      "subject": "database",
+      "phase": "again",
+      "openedAt": "2026-01-05T21:14:00.123456+00:00",
+      "closedAt": null,
+      "count": 49
     }
   ],
   "open": [
@@ -207,7 +247,7 @@
     },
     {
       "kind": "budget_used",
-      "subject": "percent-90",
+      "subject": "month-90",
       "openedAt": "2026-01-05T21:16:00.123456+00:00",
       "count": 46
     },

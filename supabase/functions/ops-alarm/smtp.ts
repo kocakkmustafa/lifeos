@@ -143,7 +143,7 @@ async function talk(conn: Conn, box: Mailbox, mail: Mail): Promise<void> {
     buffer = buffer.slice(end + 1);
     return out;
   };
-  const expect = async (wanted: number): Promise<void> => {
+  const expect = async (...wanted: number[]): Promise<void> => {
     let text: string;
     let lines = 0;
     do {
@@ -151,7 +151,7 @@ async function talk(conn: Conn, box: Mailbox, mail: Mail): Promise<void> {
       if (!/^\d{3}([ -]|$)/.test(text) || ++lines > 100) throw new MailError(0);
     } while (text[3] === "-");
     const code = Number(text.slice(0, 3));
-    if (code !== wanted) throw new MailError(code);
+    if (!wanted.includes(code)) throw new MailError(code);
   };
 
   await expect(220);
@@ -162,7 +162,7 @@ async function talk(conn: Conn, box: Mailbox, mail: Mail): Promise<void> {
   await send(`MAIL FROM:<${box.from}>\r\n`);
   await expect(250);
   await send(`RCPT TO:<${box.to}>\r\n`);
-  await expect(250);
+  await expect(250, 251); // 251: taken, and passed on to where the box is now
   await send("DATA\r\n");
   await expect(354);
   // Base64 and headers of ours: no line starts with a dot.

@@ -4,6 +4,7 @@
 pg_cron, pg_net and the store for secrets are stand-ins with the columns that are used. Time passes by
 moving every stored time back (`later`), because now() cannot be set.
 """
+import contextlib
 import importlib.util
 import json
 import pathlib
@@ -58,7 +59,7 @@ class Alarms(unittest.TestCase):
             for job in JOBS:
                 db.sql(f"select cron.schedule('{job}', '*/5 * * * *', 'select 1')")
             db.sql(f"insert into auth.users (id, email) values ('{USER}', '{MARK}@example.invalid')")
-            db.sql("select ops_private.accept_rights()")
+            db.sql("select ops_private.watch_budget(10, 100); select ops_private.accept_rights()")
             # Each test starts from a copy of this state.
             subprocess.run([str(cls.tools / "psql"), "-X", "-q", "-h", str(db.dir), "-U", "postgres", "-d", "template1",
                             "-c", "create database start template postgres"], env=db.env, check=True, capture_output=True)
@@ -251,6 +252,44 @@ class Alarms(unittest.TestCase):
 
     # ── access and budget ──
 
+    def test_a_fault_that_comes_and_goes_is_one_alarm(self):
+        for _ in range(3):
+            self.pair("8 days")
+            self.check()
+            self.sql("delete from public.sync_pairing_sessions")
+            self.check()
+            self.later(14)
+            self.check()
+            self.assertEqual(self.notices(), ["retention_overdue:start"])
+            self.later(5, healthy=True)
+            self.pair("8 days")  # back before it was over: the quiet time begins anew
+            self.check()
+        self.sql("delete from public.sync_pairing_sessions")
+        self.check()
+        self.later(14)
+        self.check()
+        self.assertEqual(self.notices(), ["retention_overdue:start"])
+        self.later(2)
+        self.check()
+        self.assertEqual(self.notices(), ["retention_overdue:start", "retention_overdue:end"])
+
+    def test_a_token_that_asked_for_too_much_counts_too(self):
+        self.sql("set session_replication_role = replica; do $$ declare c record; begin for c in select conname from"
+                 " pg_constraint where conrelid = 'mcp_private.access_log'::regclass and contype = 'c' loop execute format("
+                 "'alter table mcp_private.access_log drop constraint %I', c.conname); end loop; end $$")
+        columns = self.sql("select string_agg(column_name || ':' || data_type, ',') from information_schema.columns"
+                           " where table_schema = 'mcp_private' and table_name = 'access_log' and is_nullable = 'NO'"
+                           " and column_default is null and is_identity = 'NO' and column_name not in ('outcome', 'at')")
+        kinds = {"uuid": f"'{USER}'::uuid", "text": "'x'", "integer": "1", "bigint": "1", "boolean": "false"}
+        more = [c.split(":") for c in (columns or "").split(",") if c]
+        names = "".join(f", {n}" for n, _ in more)
+        values = "".join(f", {kinds[t]}" for _, t in more)
+        for outcome, at in (("denied", "now()"), ("ok", "now()"), ("denied", "now() - interval '61 minutes'")):
+            self.sql(f"set session_replication_role = replica; insert into mcp_private.access_log (outcome, at{names})"
+                     f" select '{outcome}', {at}{values} from generate_series(1, 30)")
+        self.check()
+        self.assertIn("access_refused/mcp=30", self.open())
+
     def test_refused_calls_at_a_door(self):
         self.sql("select public.ops_call_refused('mcp', 29)")
         self.sql("select public.ops_call_refused('google-rtdn', 29)")
@@ -306,33 +345,98 @@ class Alarms(unittest.TestCase):
         self.check()
         self.assertEqual(self.open(), [])
         # The sign-in of the platform's command line tool is not news, a powerful role of that name is.
-        self.sql("create role cli_login_x login")
+        self.sql("create role cli_login_x login in role postgres; do $$ begin execute format("
+                 "'alter role cli_login_x valid until %L', now() + interval '10 minutes'); end $$")
         self.check()
         self.assertEqual(self.open(), [])
-        self.sql("alter role cli_login_x bypassrls")
+        for power, lines in (("bypassrls valid until '2000-01-01'", 2), ("nobypassrls valid until 'infinity'", 2)):
+            self.sql(f"alter role cli_login_x {power}")
+            self.assertEqual(self.sql("select count(*) from ops_private.rights_changed()"), str(lines))
         self.check()
-        self.assertEqual(self.open(), ["access_rights_changed/database=1"])
+        self.assertEqual(self.open(), ["access_rights_changed/database=2"])
         self.sql("drop role cli_login_x")
 
-    def test_budget(self):
-        def spent(percent):
-            self.sql("update ai_gateway_private.totals set held_nano_usd = 0, spent_nano_usd = (select"
-                     f" (total_budget_nano_usd::numeric * {percent} / 100)::bigint from ai_gateway_private.policy)")
-        self.sql("set session_replication_role = replica;"
-                 " update ai_gateway_private.policy set total_budget_nano_usd = 1000000")
-        spent(69)
+    def test_a_second_change_does_not_hide_behind_the_first(self):
+        self.sql("create policy wide on public.encrypted_sync_records for select using (true)")
+        self.check()
+        self.check()
+        self.assertEqual(self.notices(), ["access_rights_changed:start"])
+        self.sql("grant select on public.encrypted_sync_records to anon")
+        self.check()
+        self.check()
+        self.assertEqual(self.notices(), ["access_rights_changed:start", "access_rights_changed:again"])
+
+    def test_a_changed_view_or_body_is_a_changed_right(self):
+        self.sql("create view public.shown as select 1 as n; create function public.told() returns int language sql"
+                 " begin atomic select 1; end; select ops_private.accept_rights()")
+        for change in ("create or replace view public.shown as select 2 as n",
+                       "create or replace function public.told() returns int language sql begin atomic select 2; end"):
+            self.check()
+            self.assertEqual(self.open(), [])
+            self.sql(change)
+            self.check()
+            self.assertEqual([a.split("=")[0] for a in self.open()], ["access_rights_changed/database"])
+            self.sql("select ops_private.accept_rights()")
+            self.check()
+            self.later(16)
+
+    def spent(self, dollars):
+        self.sql(f"update ai_gateway_private.totals set held_nano_usd = 1000000000, spent_nano_usd = {dollars - 1} * 1000000000::bigint")
+
+    def test_budget_of_the_day_and_the_month(self):
+        # As shipped: the gateway has no limit of its own.
+        self.assertEqual(self.sql("select total_budget_nano_usd is null from ai_gateway_private.policy"), "t")
+        self.spent(500)  # what was spent before the watch began is not today's
+        self.sql("select ops_private.watch_budget(10, 1000)")
+        self.sql("delete from ops_private.budget_days")
+        self.check()
+        self.spent(506)
         self.check()
         self.assertEqual(self.open(), [])
-        spent(70)
+        self.spent(507)
         self.check()
-        self.assertEqual(self.open(), ["budget_used/percent-70=70"])
-        spent(95)
+        self.assertEqual(self.open(), ["budget_used/day-70=70"])
+        self.spent(512)
         self.check()
-        self.assertEqual(self.open(), ["budget_used/percent-70=95", "budget_used/percent-90=95"])
+        self.check()
+        self.assertEqual(self.open(), ["budget_used/day-100=120", "budget_used/day-70=120", "budget_used/day-90=120"])
+        self.assertEqual(self.notices(), ["budget_used:start"] * 3)
+        self.sql("select ops_private.watch_budget(1000, 10)")
+        self.check()
+        self.assertEqual([a for a in self.open() if "month" in a],
+                         ["budget_used/month-100=120", "budget_used/month-70=120", "budget_used/month-90=120"])
+        for bad in ("null, 1", "1, null", "0, 1", "1, -1", "'NaN', 1"):
+            with self.assertRaisesRegex(replay.Failed, "both amounts are needed"):
+                self.sql(f"select ops_private.watch_budget({bad})")
+
+    def test_a_day_and_a_month_begin_anew(self):
+        def on(day, dollars):
+            self.spent(dollars)
+            return self.sql("select day_nano_usd / 1000000000 || ' ' || month_nano_usd / 1000000000"
+                            f" from ops_private.budget_spent('{day}')")
+        self.sql("delete from ops_private.budget_days")
+        self.assertEqual([on("2026-03-30", 100), on("2026-03-30", 104), on("2026-03-31", 104), on("2026-03-31", 109),
+                          on("2026-04-01", 109), on("2026-04-01", 112), on("2026-04-03", 115), on("2026-04-03", 116)],
+                         ["0 0", "4 4", "0 4", "5 9", "0 0", "3 3", "0 6", "1 7"])
+        # A reservation that is given back lowers the start of the day, never below zero spent.
+        self.assertEqual([on("2026-04-04", 120), on("2026-04-04", 118), on("2026-04-04", 119)], ["0 11", "0 9", "1 10"])
+
+    def test_a_gateway_that_stopped_is_one_alarm(self):
         self.sql("update ai_gateway_private.totals set admission_stopped = true")
         self.check()
-        self.assertIn("budget_used/percent-100=100", self.open())
-        self.assertEqual(self.notices(), ["budget_used:start"] * 3)
+        self.assertEqual(self.open(), ["budget_used/stopped=1"])
+        self.once_and_over("budget_used", lambda: self.sql(
+            "update ai_gateway_private.totals set admission_stopped = false"))
+        self.sql("set session_replication_role = replica;"
+                 " update ai_gateway_private.policy set total_budget_nano_usd = 1000000;"
+                 " update ai_gateway_private.totals set spent_nano_usd = 1000000")
+        self.check()
+        self.assertEqual(self.open(), ["budget_used/stopped=1"])
+
+    def test_without_an_amount_the_budget_is_not_silently_fine(self):
+        self.sql("update ops_private.watcher set ai_day_nano_usd = null")
+        self.check()
+        self.assertEqual(self.open(), ["check_failed/database=3"])
 
     # ── the watcher itself ──
 
@@ -354,6 +458,10 @@ class Alarms(unittest.TestCase):
 
     def test_switching_on_without_a_value_stops_loudly(self):
         self.assertFalse(self.status()["watching"])
+        self.sql("update ops_private.watcher set ai_month_nano_usd = null")
+        with self.assertRaisesRegex(replay.Failed, "watch_budget.. was not called"):
+            self.sql("select ops_private.alarm_mail_on()")
+        self.sql("select ops_private.watch_budget(10, 100)")
         with self.assertRaisesRegex(replay.Failed, "ops_alarm_url is not set"):
             self.sql("select ops_private.alarm_mail_on()")
         self.sql("insert into vault.decrypted_secrets values ('ops_alarm_url', 'https://alarm.invalid/')")
@@ -389,9 +497,19 @@ class Alarms(unittest.TestCase):
                          (False, [("access_refused", "start", 40)]))
         self.sql(f"select public.ops_alarm_sent('{raised['lease']}')")
         self.assertEqual(self.take(), {"lease": None, "busy": False})
-        self.sql("update ops_private.watcher set last_daily_at = now() - interval '24 hours'")
-        self.assertEqual("lease" in self.take() and self.sql(
-            "select lease_daily or now() < date_trunc('day', now(), 'UTC') + interval '6 hours' from ops_private.watcher"), "t")
+        self.sql("update ops_private.watcher set last_daily_at = now() - interval '49 hours'")
+        self.assertTrue(self.take()["daily"])
+
+    def test_the_daily_mail_comes_every_day_from_six(self):
+        for last, now, due in (("null", "2026-03-01 02:00", "t"),
+                               ("'2026-03-01 06:02+00'", "2026-03-01 23:57", "f"),
+                               ("'2026-03-01 06:02+00'", "2026-03-02 05:57", "f"),
+                               ("'2026-03-01 06:02+00'", "2026-03-02 06:00", "t"),
+                               ("'2026-03-02 02:00+00'", "2026-03-02 06:02", "t"),
+                               ("'2026-02-28 06:02+00'", "2026-03-02 05:57", "t")):
+            for zone in ("UTC", "Asia/Tokyo"):
+                self.assertEqual(self.sql(f"set timezone = '{zone}'; select ops_private.daily_due({last}, '{now}+00')"),
+                                 due, (last, now, zone))
 
     def test_a_mail_that_cannot_leave_is_visible(self):
         self.switch_on()
@@ -405,7 +523,9 @@ class Alarms(unittest.TestCase):
         self.assertEqual([(n["kind"], n["phase"]) for n in again["notices"]],
                          [("access_refused", "start"), ("mail_failing", "start")])
         self.assertFalse(self.status()["watching"])
-        self.later(4)  # the caller died with the notices in its hand
+        self.later(2)  # still in the hand of that caller
+        self.assertTrue(self.take()["busy"])
+        self.later(2)  # it died
         self.assertEqual(len(self.take()["notices"]), 2)
         self.later(4)
         taken = self.take()
@@ -415,6 +535,26 @@ class Alarms(unittest.TestCase):
         self.later(16)
         self.check()
         self.assertIn("mail_failing:end", self.notices())
+
+    def test_no_daily_mail_for_more_than_a_day_is_a_failure(self):
+        self.switch_on()
+        self.sql(f"select public.ops_alarm_sent('{self.take()['lease']}')")
+        self.later(24 * 60 + 50)
+        self.check()
+        self.assertEqual(self.open(), [])
+        self.assertTrue(self.status()["watching"])
+        self.later(15)
+        self.check()
+        self.assertEqual(self.open(), ["mail_failing/mail=0"])
+        self.assertFalse(self.status()["watching"])
+
+    def test_a_check_that_no_longer_runs_is_not_watching(self):
+        self.switch_on()
+        self.sql(f"select public.ops_alarm_sent('{self.take()['lease']}')")
+        self.later(14)
+        self.assertTrue(self.status()["watching"])
+        self.later(2)
+        self.assertFalse(self.status()["watching"])
 
     def test_no_daily_mail_is_a_failure_even_without_a_notice(self):
         self.switch_on()
@@ -426,19 +566,44 @@ class Alarms(unittest.TestCase):
         self.assertEqual(self.open(), ["mail_failing/mail=0"])
         self.assertFalse(self.status()["watching"])
 
-    def test_two_checks_that_meet_write_one_notice(self):
-        self.pair("8 days")
+    def test_a_check_that_hangs_is_not_all_is_well(self):
+        self.switch_on()
+        self.sql(f"select public.ops_alarm_sent('{self.take()['lease']}')")
+        with self.held():
+            self.take()
+            self.assertEqual(self.open(), [])
+            self.later(26 * 60)
+            taken = self.take()
+            self.assertEqual([(n["kind"], n["subject"], n["phase"]) for n in taken["notices"]],
+                             [("job_late", "ops-alarm-check", "start")])
+            self.assertEqual([a["kind"] for a in taken["open"]], ["job_late"])
+            self.assertFalse(self.status()["watching"])
+            self.later(4)
+            self.assertEqual(len(self.take()["notices"]), 1, "it fired again")
+        self.check()
+        self.later(16)
+        self.check()
+        self.assertIn("job_late:end", self.notices())
+
+    @contextlib.contextmanager
+    def held(self):
+        """Another session holds the place of the check."""
         holder = subprocess.Popen(self.command("begin; select pg_advisory_xact_lock(1480, 1); select pg_sleep(60)"),
                                   env=self.cluster.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             self.sql("do $$ begin for i in 1..200 loop exit when exists (select 1 from pg_locks where locktype ="
                      " 'advisory' and granted); perform pg_sleep(0.05); end loop; end $$")
-            self.check()
-            self.assertEqual(self.notices(), [])
+            yield
         finally:
             self.sql("select pg_terminate_backend(pid) from pg_stat_activity where query like '%pg_sleep(60)%'"
                      " and pid <> pg_backend_pid()")
             holder.wait()
+
+    def test_two_checks_that_meet_write_one_notice(self):
+        self.pair("8 days")
+        with self.held():
+            self.check()
+            self.assertEqual(self.notices(), [])
         both = [subprocess.Popen(self.command("select ops_private.check_alarms()"), env=self.cluster.env,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for _ in range(6)]
         self.assertEqual([p.wait() for p in both], [0] * 6)
@@ -466,7 +631,7 @@ class Alarms(unittest.TestCase):
         known = set(self.sql("select kind from ops_private.rules union select subject from ops_private.rules").split())
         for notice in taken["notices"] + taken["open"]:
             for name, value in notice.items():
-                self.assertTrue(value is None or isinstance(value, int) or value in known | {"start", "end"}
+                self.assertTrue(value is None or isinstance(value, int) or value in known | {"start", "again", "end"}
                                 or re.fullmatch(r"\d{4}-\d\d-\d\dT[\d:.]+\+00:00", value), (name, value))
         # The function's own tests read the sample: same shape as the real answer.
         sample = json.loads(SAMPLE.read_text(encoding="utf-8"))
