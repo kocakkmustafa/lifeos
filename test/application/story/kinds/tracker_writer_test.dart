@@ -2,6 +2,7 @@
 // one journal row, a double tap is a duplicate, undo removes it exactly, a
 // cut leaves nothing and the retry writes once, another owner writes and
 // reads nothing, the product's limit and a same-named tracker refuse.
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -15,6 +16,7 @@ import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
@@ -272,4 +274,63 @@ void main() {
       expect(HiveService.readTrackers(), hasLength(1));
     },
   );
+
+  test(
+    'the product limit is the screen rule: five active trackers on free',
+    () {
+      for (var n = 0; n < 5; n++) {
+        expect(productTrackerLimit(n), isTrue, reason: '$n');
+      }
+      expect(productTrackerLimit(5), isFalse);
+      expect(productTrackerLimit(9), isFalse);
+    },
+  );
+
+  void usePort(GateTrackerStoryPort port) {
+    kind = TrackerKind(port: port);
+    kinds = StoryKinds.forTest([kind]);
+  }
+
+  test(
+    'sync after a new write only; its failure keeps the answer saved',
+    () async {
+      var syncs = 0;
+      var fail = false;
+      usePort(
+        GateTrackerStoryPort(
+          allowsOneMore: (_) => allow,
+          executor: () => exec,
+          clock: () => now,
+          afterWrite: () async {
+            syncs++;
+            if (fail) throw StateError('offline');
+          },
+        ),
+      );
+      allow = false;
+      await commit().choose(item(a), ownerRefNow: a, now: now);
+      expect(syncs, 0);
+      allow = true;
+      fail = true;
+      final saved = await commit().choose(item(a), ownerRefNow: a, now: now);
+      expect(saved.state, StripItemState.saved);
+      expect(syncs, 1);
+      expect(HiveService.readTrackers(), hasLength(1));
+    },
+  );
+
+  test('a wipe under way: nothing written, the answer is failed', () async {
+    final hold = Completer<void>();
+    final wipe = BackupLifecycle.wipe(() => hold.future);
+    addTearDown(() async {
+      if (!hold.isCompleted) hold.complete();
+      await wipe;
+      BackupLifecycle.debugResetForTesting();
+    });
+    final it = await commit().choose(item(a), ownerRefNow: a, now: now);
+    expect(it.state, StripItemState.open);
+    expect(it.note, StripNote.failed);
+    expect(HiveService.readTrackers(), isEmpty);
+    expect(await journal(), isEmpty);
+  });
 }

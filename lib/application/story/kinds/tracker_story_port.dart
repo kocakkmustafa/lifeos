@@ -6,7 +6,8 @@ library;
 
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/core/domain/category_models.dart';
-import 'package:lifeos/core/services/category_providers.dart' as screen
+import 'package:lifeos/core/services/category_providers.dart'
+    as screen
     show TrackerWriter;
 import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -89,6 +90,7 @@ class GateTrackerStoryPort implements TrackerStoryPort {
     double? target,
   }) async {
     if (_executor() == null) return _refused('noGate');
+    WriteResult? answered;
     final WriteResult r;
     try {
       // Count and write in the trackers' own queue, as the screen does: a
@@ -116,7 +118,7 @@ class GateTrackerStoryPort implements TrackerStoryPort {
           createdAtEpochMs: now,
           updatedAtEpochMs: now,
         );
-        return GateWrites.steps(
+        return answered = await GateWrites.steps(
           StepsWriteRequest(
             kind: 'tracker',
             op: WriteOp.create,
@@ -140,6 +142,10 @@ class GateTrackerStoryPort implements TrackerStoryPort {
         );
       });
     } on BackupOperationCancelled {
+      // A write the gate already answered stays answered (a scope change after
+      // it only cancels the lease); before that nothing was written.
+      final done = answered;
+      if (done != null) return done;
       return const WriteResult(
         status: WriteStatus.failed,
         journalId: null,
