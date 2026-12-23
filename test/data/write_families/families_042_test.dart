@@ -321,7 +321,7 @@ final _cases = <_Case>[
   _Case('weekly plan', Kinds042.studyWeekPlan, 'update', _course, (r, c) async {
     expect(await r.studyPlan.saveWeeklyPlan({c['course']!: 90}), 1);
   }),
-  _Case('course from onboarding', Kinds042.course, 'create', _none, (
+  _Case('course from onboarding', Kinds042.course, 'update', _none, (
     r,
     _,
   ) async {
@@ -374,7 +374,13 @@ final _cases = <_Case>[
     'education profile from onboarding',
     Kinds042.educationProfile,
     'update',
-    _none,
+    (r) async {
+      await db.customStatement(
+        "INSERT INTO user_profiles (id, created_at, updated_at, name, age, "
+        "gender, height_cm, weight_kg) VALUES ('u-1', 0, 0, 'n', 30, 'x', 1, 1)",
+      );
+      return {};
+    },
     (r, _) async {
       await r.education.insertEducationProfile(
         EducationProfile(

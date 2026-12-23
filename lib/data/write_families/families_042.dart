@@ -64,7 +64,8 @@ abstract final class Kinds042 {
       final a = Uri.decodeComponent(parts[0]);
       final b = Uri.decodeComponent(parts[1]);
       return a.isEmpty || b.isEmpty ? null : (a, b);
-    } on ArgumentError {
+    } on Object {
+      // ArgumentError (bad escape) or FormatException (bad UTF-8).
       return null;
     }
   }
@@ -74,7 +75,8 @@ abstract final class Kinds042 {
     try {
       final s = Uri.decodeComponent(id.substring(prefix.length));
       return s.isEmpty || s.contains('/') ? null : s;
-    } on ArgumentError {
+    } on Object {
+      // ArgumentError (bad escape) or FormatException (bad UTF-8).
       return null;
     }
   }
