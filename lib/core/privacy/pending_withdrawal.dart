@@ -83,7 +83,7 @@ class PendingWithdrawals {
   void clear() => _events.clear();
 }
 
-/// Yeniden açılış için İÇERİKSİZ bayrak (Q2, Orchestration 22:16).
+/// Yeniden açılış için İÇERİKSİZ bayrak (Q2).
 ///
 /// Her geri çekmede, ana kayıt (`secure_settings`) yazılmadan ÖNCE (niyet
 /// önce) ikinci, BAĞIMSIZ depoya (SharedPreferences) tek bir bayrak yazılır;

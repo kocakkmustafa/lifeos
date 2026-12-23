@@ -6,7 +6,7 @@ import 'package:lifeos/domain/compute/receipt_parser.dart';
 
 /// FK6 — fiş tarama: kamera → cihazdaki OCR → ayrıştırma → onay kartı.
 ///
-/// Gizlilik sözleşmesi (kurucu kararı 2026-11-01):
+/// Gizlilik sözleşmesi (karar 2026-11-01):
 /// - Görüntü yalnız bu tarama için çekilir ve cihazda okunur
 ///   (iOS Vision, Android paketli ML Kit).
 /// - Görüntü SAKLANMAZ: kameranın yazdığı geçici dosya, sonuç ne olursa olsun

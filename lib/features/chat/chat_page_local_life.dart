@@ -53,9 +53,24 @@ extension _ChatLocalLife on _ChatPageState {
     final day = DateTime.tryParse(a.date);
     final parts = said.days[day];
     if (day == null || parts == null) return true;
-    final rows = all.where((x) => x.type != 'unknown' && x.date == a.date);
-    return said.open &&
-        (DateUtils.isSameDay(day, today) || rows.length > parts);
+    final rows = all.where(
+      (x) =>
+          x.type != 'unknown' &&
+          DateUtils.isSameDay(DateTime.tryParse(x.date), day),
+    );
+    if (said.open) {
+      return DateUtils.isSameDay(day, today) || rows.length > parts;
+    }
+    // Metnin söylediği bir gün hiçbir satırda yoksa model o günün kaydını
+    // başka bir güne koymuştur: payından çok satırı olan gün sorulur.
+    final dropped = said.days.keys.any(
+      (d) => !all.any(
+        (x) =>
+            x.type != 'unknown' &&
+            DateUtils.isSameDay(DateTime.tryParse(x.date), d),
+      ),
+    );
+    return dropped && rows.length > parts;
   }
 
   /// Tahliller dışında mesajda yalnız gün mü kaldı ("dün … ve …")?
@@ -70,7 +85,13 @@ extension _ChatLocalLife on _ChatPageState {
     final parts = splitCaptureSegments(dayText, englishAnd: true);
     final days = resolveCaptureDays([
       for (final p in parts)
-        (raw: p, record: p.contains('¤'), document: false, sleep: false),
+        (
+          raw: p,
+          record: p.contains('¤'),
+          document: false,
+          ahead: false,
+          sleep: false,
+        ),
     ], dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep, now: now));
     return [
       for (final (i, p) in parts.indexed)

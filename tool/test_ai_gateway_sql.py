@@ -127,7 +127,7 @@ def main():
         check('cancelled renewal retains unexpired paid period',reserve()[1]['outcome']=='reserved')
         sql(f"update public.subscriptions set environment='Sandbox' where user_id='{users[0]}';")
         if sandbox_paid:
-            # Owner decision 2026-10-30: App Review/TestFlight buy in Sandbox.
+            # Decision 2026-10-30: App Review/TestFlight buy in Sandbox.
             check('unexpired sandbox subscription grants paid AI',reserve()[1]['outcome']=='reserved')
             if narrative:
                 # 20261101 must keep 20261030's Sandbox rule (it redefines the same function).
@@ -428,7 +428,7 @@ def main():
               sql('select count(*) from ai_gateway_private.requests;') == '0' and
               reserve(who=1)[1]['outcome'] == 'budget_limit')
         if any('trial_subscriber' in m.name for m in args.migration):
-            # Owner decision 2026-10-21: 1-day / 20-entry trial, then paid only;
+            # Decision 2026-10-21: 1-day / 20-entry trial, then paid only;
             # no global ceiling (NULL budget). Fresh synthetic accounts.
             def account(age_hours):
                 u, s = str(uuid.uuid4()), str(uuid.uuid4())
@@ -473,7 +473,7 @@ def main():
                   sql('select total_budget_nano_usd is null from ai_gateway_private.policy;') == 't' and
                   out['outcome'] == 'reserved')
             if sandbox_paid:
-                # Owner decision 2026-10-30: Sandbox (App Review/TestFlight)
+                # Decision 2026-10-30: Sandbox (App Review/TestFlight)
                 # subscriptions are paid; the 20/UTC-day limit still applies.
                 sandbox = account(500)
                 sql(f"insert into public.subscriptions values('{users[sandbox]}','pro','active',clock_timestamp()+interval '30 day',null,"
