@@ -13,6 +13,7 @@ import {
   GoogleSubscriptionNotification,
   GoogleSubscriptionState,
   periodFromProductId,
+  PRODUCT_IDS,
   SubscriptionRow,
   SubscriptionStatus,
   tierFromProductId,
@@ -28,6 +29,11 @@ const MAX_BODY_BYTES = 64 * 1024;
  * SQL (20261211000000_redrive_owner_conflict.sql).
  */
 const RESTRICTIVE: SubscriptionStatus[] = ["expired", "refunded", "revoked"];
+
+/** voidedPurchaseNotification.productType: 1 subscription, 2 one-time. */
+const VOIDED_ONE_TIME = 2;
+/** voidedPurchaseNotification.refundType: 1 full, 2 quantity-based partial. */
+const VOIDED_PARTIAL = 2;
 
 export type WebhookFields = {
   userId?: string | null;
@@ -246,10 +252,29 @@ export function createRtdnHandler(deps: RtdnDependencies) {
       }
 
       if (notification.voidedPurchaseNotification) {
-        console.log(
-          "google-rtdn: voidedPurchaseNotification received",
-          notification.voidedPurchaseNotification,
-        );
+        const voided = notification.voidedPurchaseNotification;
+        console.log("google-rtdn: voidedPurchaseNotification received");
+        // L2-181: a refund of a one-time purchase arrives ONLY here (its own
+        // notification type 2 covers a pending purchase that was canceled),
+        // and it has no expiry that would end it. The lifetime product is the
+        // only one-time product. A subscription's refund reaches us as its own
+        // subscription notification with the state read from Play; a
+        // quantity-based partial refund (2) does not void the purchase.
+        if (
+          voided.productType === VOIDED_ONE_TIME &&
+          voided.refundType !== VOIDED_PARTIAL
+        ) {
+          return await handleOneTimeProduct(
+            {
+              version: notification.version,
+              notificationType: 2,
+              purchaseToken: voided.purchaseToken,
+              sku: PRODUCT_IDS.proLifetime,
+            },
+            storeEventAt,
+            deps,
+          );
+        }
         return jsonResponse({ ok: true, kind: "voided" }, 200);
       }
 
@@ -455,9 +480,8 @@ async function handleOneTimeProduct(
   // expiry; revocation is the only way to lose it (handled below by status).
   //
   // We do NOT call the Play Developer API here — the notification carries
-  // enough information for a single non-consumable purchase. If the founder
-  // later needs richer state (e.g., refunds), wire in
-  // `purchases.products.get` mirroring the subscription path.
+  // enough information for a single non-consumable purchase. The owner is not
+  // in it: /verify binds the row (purchase_verify.ts).
 
   // "refunded", not "cancelled". ONE_TIME_PRODUCT_CANCELED means a refund was
   // issued, and a lifetime purchase has no expiry — so mapping it to
