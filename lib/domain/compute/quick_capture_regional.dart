@@ -162,13 +162,14 @@ Set<String> _explicitCurrencyCodes(String raw) => {
 
 // L2-060 — yerel yazılışlar: tutarın yanındaki "kr", "Kč", "Ft", "lei",
 // "Fr.", "rand", "dirham", "dólares". Büyük/küçük harf önemlidir: "Ft"
-// forinttir, "500 ft" ayaktır. Sözcük de olabilen işaret ("lei" İtalyancada
-// "o"dur, "Fr." Almancada cuma) yalnız sayıdan hemen sonra para sayılır;
+// forinttir, "500 ft" ayaktır; tutardan sonra "kr" küçük yazılır. Sözcük de
+// olabilen işaret ("lei" İtalyancada "o"dur, "Fr." Almancada cuma) yalnız
+// sayıdan hemen sonra para sayılır;
 // birden çok birimi adlandıran işaret profilin birimiyse odur, yoksa sorulur.
 const _localBefore = r'(?<=\d\s?)';
 const _localAfter = r'(?![\p{L}\p{N}])';
 final _localSign = RegExp(
-  '$_localBefore(?:[Kk]r\\.?|[Kk]ron(?:or|er|ur|e)|[Kk]rónur|Kč|KČ|'
+  '$_localBefore(?:kr\\.?|[Kk]ron(?:or|er|ur|e)|[Kk]rónur|Kč|KČ|'
   '[Kk]orun[ay]?|Ft|[Ff]orint(?:s|ot|ok)?|[Rr]ands?|[Dd]irhams?|Dhs?|DHS?|'
   '[Ff]ranken|[Ff]rancs?|S?Fr\\.|S?Fr(?![\\p{L}.])|[Pp]esos|درهم|دراهم|ريال|'
   'ريالات)$_localAfter|'
