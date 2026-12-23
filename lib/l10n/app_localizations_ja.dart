@@ -6190,7 +6190,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '確認済みの記録から気づいたことがあるときに届く短いメモです。内容と出典はアプリで読めます。根拠がない日は送りません。ルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
+      '確認済みの記録から気づいたことがあるときに届く短いメモです。内容と出典はアプリで読めます。根拠がない日は送りません。「毎日」を選んでいてルーティンのリマインダーがある場合は、別に届かず、その中に含まれます。';
 
   @override
   String get settingsMentorNoticeDaily => '毎日';
@@ -8410,9 +8410,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · メンター';
-
-  @override
-  String get onb2NotifPreviewBody => '「夜のリラックスの時間が近づいています。一日を終える準備はできましたか？」';
 
   @override
   String get onb2NotifFootnote => 'しつこい通知はありません。ルーティンの時間にだけ、そっと一度お知らせします。';

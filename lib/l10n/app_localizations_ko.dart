@@ -6198,7 +6198,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '확인한 기록에서 발견한 내용이 있을 때 보내는 짧은 메모예요. 내용과 출처는 앱에서 읽을 수 있고, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
+      '확인한 기록에서 발견한 내용이 있을 때 보내는 짧은 메모예요. 내용과 출처는 앱에서 읽을 수 있고, 근거가 없으면 보내지 않아요. ‘매일’을 선택했고 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
 
   @override
   String get settingsMentorNoticeDaily => '매일';
@@ -8422,9 +8422,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · 멘토';
-
-  @override
-  String get onb2NotifPreviewBody => '‘저녁 마무리 시간이 다가와요. 하루를 마칠 준비가 되었나요?’';
 
   @override
   String get onb2NotifFootnote => '스팸 없이, 루틴 시간에만 한 번 부드럽게 알려드립니다.';

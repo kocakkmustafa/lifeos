@@ -6396,7 +6396,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
+      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si eliges «Diario» y tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -8693,10 +8693,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '“Se acerca la rutina para terminar el día. ¿Listo para cerrar la jornada?”.';
 
   @override
   String get onb2NotifFootnote =>
@@ -22882,7 +22878,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
+      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si eliges «Diario» y tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -25179,10 +25175,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '“Se acerca la rutina para terminar el día. ¿Listo para cerrar la jornada?”.';
 
   @override
   String get onb2NotifFootnote =>

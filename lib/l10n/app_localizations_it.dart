@@ -6410,7 +6410,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una breve nota quando c’è un’osservazione dai dati che hai confermato. L’osservazione e la fonte si leggono nell’app. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.';
+      'Una breve nota quando c’è un’osservazione dai dati che hai confermato. L’osservazione e la fonte si leggono nell’app. Senza dati su cui basarsi non viene inviata. Se hai scelto «Giornaliera» e hai un promemoria di routine, arriva al suo interno invece che a parte.';
 
   @override
   String get settingsMentorNoticeDaily => 'Giornaliera';
@@ -8704,10 +8704,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentore';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '«È quasi ora di rilassarti per la sera. Vuoi concludere la giornata?»';
 
   @override
   String get onb2NotifFootnote =>

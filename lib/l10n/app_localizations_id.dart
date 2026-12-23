@@ -6365,7 +6365,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Catatan singkat saat ada pengamatan dari catatan yang kamu konfirmasi. Pengamatan dan sumbernya kamu baca di aplikasi. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
+      'Catatan singkat saat ada pengamatan dari catatan yang kamu konfirmasi. Pengamatan dan sumbernya kamu baca di aplikasi. Tidak dikirim jika tidak ada dasarnya. Jika kamu memilih “Harian” dan punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
 
   @override
   String get settingsMentorNoticeDaily => 'Harian';
@@ -8646,10 +8646,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Rutinitas menjelang tidur segera tiba. Siap menutup hari?\"';
 
   @override
   String get onb2NotifFootnote =>

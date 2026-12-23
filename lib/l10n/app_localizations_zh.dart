@@ -6132,7 +6132,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -8337,9 +8337,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · 导师';
-
-  @override
-  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
 
   @override
   String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';
@@ -21836,7 +21833,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsMentorNoticeSub =>
-      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
+      '当你确认过的记录中得出观察时发送的简短提示。观察内容和来源可在应用中查看。没有依据时不会发送。如果你选择了“每天”并设置了例行提醒，它会包含在该提醒中，而不会单独发送。';
 
   @override
   String get settingsMentorNoticeDaily => '每天';
@@ -24041,9 +24038,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · 导师';
-
-  @override
-  String get onb2NotifPreviewBody => '“晚间放松时间快到了，准备结束今天了吗？”';
 
   @override
   String get onb2NotifFootnote => '没有骚扰，仅在例行事项的时间温柔提醒一次。';

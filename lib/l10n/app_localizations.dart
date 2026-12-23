@@ -11516,7 +11516,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMentorNoticeSub.
   ///
   /// In en, this message translates to:
-  /// **'A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.'**
+  /// **'A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.'**
   String get settingsMentorNoticeSub;
 
   /// No description provided for @settingsMentorNoticeDaily.
@@ -15528,12 +15528,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'LifeOS · Mentor'**
   String get onb2NotifPreviewApp;
-
-  /// No description provided for @onb2NotifPreviewBody.
-  ///
-  /// In en, this message translates to:
-  /// **'\"Evening wind-down is coming up. Ready to close the day?\"'**
-  String get onb2NotifPreviewBody;
 
   /// No description provided for @onb2NotifFootnote.
   ///

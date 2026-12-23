@@ -6383,7 +6383,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta quando há uma observação a partir dos seus registros confirmados. A observação e a fonte você lê no app. Sem base, nada é enviado. Se você tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
+      'Uma nota curta quando há uma observação a partir dos seus registros confirmados. A observação e a fonte você lê no app. Sem base, nada é enviado. Se você escolher “Diário” e tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -8677,10 +8677,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Está chegando a hora de desacelerar à noite. Pronto para encerrar o dia?\"';
 
   @override
   String get onb2NotifFootnote =>
@@ -22847,7 +22843,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Uma nota curta quando há uma observação a partir dos seus registros confirmados. A observação e a fonte você lê no app. Sem base, nada é enviado. Se você tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
+      'Uma nota curta quando há uma observação a partir dos seus registros confirmados. A observação e a fonte você lê no app. Sem base, nada é enviado. Se você escolher “Diário” e tiver um lembrete de rotina, ela chega dentro dele em vez de separada.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diário';
@@ -25141,10 +25137,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Está chegando a hora de desacelerar à noite. Pronto para encerrar o dia?\"';
 
   @override
   String get onb2NotifFootnote =>

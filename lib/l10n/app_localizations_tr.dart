@@ -6327,7 +6327,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Onayladığın kayıtlardan bir gözlem çıktığında kısa bir not. Gözlemi ve kaynağını uygulamada okursun. Dayanacak kayıt yoksa gönderilmez. Rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
+      'Onayladığın kayıtlardan bir gözlem çıktığında kısa bir not. Gözlemi ve kaynağını uygulamada okursun. Dayanacak kayıt yoksa gönderilmez. “Günlük” seçiliyse ve rutin hatırlatman varsa ayrı gelmez, onun içinde gelir.';
 
   @override
   String get settingsMentorNoticeDaily => 'Günlük';
@@ -8584,10 +8584,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '\"Akşam sarma vakti yaklaşıyor. Bugünü kapatmaya hazır mısın?\"';
 
   @override
   String get onb2NotifFootnote =>

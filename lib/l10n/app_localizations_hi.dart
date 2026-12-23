@@ -6357,7 +6357,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
+      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपने “रोज़” चुना है और आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -8637,10 +8637,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · मार्गदर्शक';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '“शाम को शांत होने का समय आने वाला है। दिन पूरा करने के लिए तैयार हैं?”';
 
   @override
   String get onb2NotifFootnote =>

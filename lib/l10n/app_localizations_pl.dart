@@ -6367,7 +6367,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'Krótka notatka, gdy jest obserwacja na podstawie potwierdzonych wpisów. Obserwację i jej źródło przeczytasz w aplikacji. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
+      'Krótka notatka, gdy jest obserwacja na podstawie potwierdzonych wpisów. Obserwację i jej źródło przeczytasz w aplikacji. Bez podstawy nic nie jest wysyłane. Jeśli wybierzesz „Codziennie” i masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
 
   @override
   String get settingsMentorNoticeDaily => 'Codziennie';
@@ -8656,10 +8656,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '„Zbliża się wieczorne wyciszenie. Gotowość na zakończenie dnia?”';
 
   @override
   String get onb2NotifFootnote =>

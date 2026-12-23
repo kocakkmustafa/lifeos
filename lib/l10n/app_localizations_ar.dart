@@ -6322,7 +6322,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsMentorNoticeSub =>
-      'تنبيه قصير عند وجود ملاحظة مستخلصة من سجلاتك المؤكدة. تقرأ الملاحظة ومصدرها في التطبيق. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا كان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.';
+      'تنبيه قصير عند وجود ملاحظة مستخلصة من سجلاتك المؤكدة. تقرأ الملاحظة ومصدرها في التطبيق. لا يُرسل شيء إن لم يوجد ما تستند إليه. إذا اخترت «يوميًا» وكان لديك تذكير روتين، فإنه يصل ضمنه بدلاً من أن يصل منفصلاً.';
 
   @override
   String get settingsMentorNoticeDaily => 'يوميًا';
@@ -8594,10 +8594,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · المرشد';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '«اقترب موعد التهدئة المسائية. هل أنت مستعد لإنهاء اليوم؟»';
 
   @override
   String get onb2NotifFootnote =>
