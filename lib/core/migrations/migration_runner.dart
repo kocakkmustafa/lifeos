@@ -1,4 +1,3 @@
-// ignore_for_file: constant_identifier_names
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/health/data_self_check.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -6,18 +5,18 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 
 class MigrationRunner {
-  static const int CURRENT_SCHEMA_VERSION = 4;
+  static const int currentSchemaVersion = 4;
 
   static Future<void> run() => ensureUpToDate();
 
   static Future<void> ensureUpToDate({void Function()? checkCurrent}) async {
     checkCurrent?.call();
     final storedVersion = HiveService.readSchemaVersion();
-    if (storedVersion > CURRENT_SCHEMA_VERSION) {
+    if (storedVersion > currentSchemaVersion) {
       await _log(
         'error',
         'schema_version_ahead',
-        data: {'stored': storedVersion, 'current': CURRENT_SCHEMA_VERSION},
+        data: {'stored': storedVersion, 'current': currentSchemaVersion},
       );
       return;
     }
@@ -25,12 +24,12 @@ class MigrationRunner {
     await _log(
       'info',
       'migration_start',
-      data: {'stored': storedVersion, 'current': CURRENT_SCHEMA_VERSION},
+      data: {'stored': storedVersion, 'current': currentSchemaVersion},
     );
 
     final lastStep = storedVersion;
     final steps = _steps;
-    for (var next = storedVersion + 1; next <= CURRENT_SCHEMA_VERSION; next++) {
+    for (var next = storedVersion + 1; next <= currentSchemaVersion; next++) {
       checkCurrent?.call();
       final step = steps.firstWhere(
         (s) => s.to == next && s.from == next - 1,
@@ -71,7 +70,7 @@ class MigrationRunner {
         ? DateTime.tryParse(lastCheckStr)
         : null;
     final needsCheck =
-        lastStep != CURRENT_SCHEMA_VERSION ||
+        lastStep != currentSchemaVersion ||
         lastCheck == null ||
         DateTime.now().difference(lastCheck).inHours > 24;
 
@@ -80,7 +79,7 @@ class MigrationRunner {
       checkCurrent?.call();
       await HiveService.writeAppMeta({
         ...HiveService.readAppMeta() ?? {},
-        'schemaVersion': CURRENT_SCHEMA_VERSION,
+        'schemaVersion': currentSchemaVersion,
         'lastMigrationAt': DateTime.now().toIso8601String(),
         'lastSelfCheckAt': DateTime.now().toIso8601String(),
         'lastSelfCheckSummary': report.toJson(),
@@ -98,7 +97,7 @@ class MigrationRunner {
     } else {
       await HiveService.writeAppMeta({
         ...meta,
-        'schemaVersion': CURRENT_SCHEMA_VERSION,
+        'schemaVersion': currentSchemaVersion,
       });
     }
 
@@ -107,7 +106,7 @@ class MigrationRunner {
       'info',
       'migration_complete',
       data: {
-        'schemaVersion': CURRENT_SCHEMA_VERSION,
+        'schemaVersion': currentSchemaVersion,
         'selfCheckSkipped': !needsCheck,
       },
     );

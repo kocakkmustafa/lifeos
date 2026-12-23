@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-// ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart';
 
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';

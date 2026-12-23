@@ -81,6 +81,7 @@ void main() {
         4.5,
       );
     });
+    // Rapor bu ölçüm testinin çıktısıdır.
     // ignore: avoid_print
     print('KONTRAST RAPORU\n${satirlar.join('\n')}');
     final beklenmeyen = [

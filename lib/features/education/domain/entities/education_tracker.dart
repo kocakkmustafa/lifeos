@@ -1,3 +1,5 @@
+// The values are saved by their name (see education_tracker_model.dart);
+// renaming them would no longer read saved trackers.
 // ignore_for_file: constant_identifier_names
 /// Education tracker type (context).
 enum EducationTrackerType {

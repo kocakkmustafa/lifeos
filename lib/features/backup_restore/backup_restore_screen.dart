@@ -1,4 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -173,7 +172,8 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
                         await ref
                             .read(backupRestoreControllerProvider.notifier)
                             .loadPreviewFromPath(_pathController.text.trim());
-                        if (!mounted || revision != BackupLifecycle.revision) {
+                        if (!context.mounted ||
+                            revision != BackupLifecycle.revision) {
                           return;
                         }
                         final updated = ref
@@ -328,9 +328,13 @@ class _BackupRestoreScreenState extends ConsumerState<BackupRestoreScreen> {
         ],
       ),
     );
-    if (ok != true || !mounted || revision != BackupLifecycle.revision) return;
+    if (ok != true ||
+        !context.mounted ||
+        revision != BackupLifecycle.revision) {
+      return;
+    }
     await ref.read(backupRestoreControllerProvider.notifier).restore();
-    if (!mounted || revision != BackupLifecycle.revision) return;
+    if (!context.mounted || revision != BackupLifecycle.revision) return;
     final updated = ref
         .read(backupRestoreControllerProvider)
         .maybeWhen(data: (v) => v, orElse: () => null);
