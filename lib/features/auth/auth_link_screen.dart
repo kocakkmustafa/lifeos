@@ -307,7 +307,9 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
         setState(() => _sentTo = email);
         return;
       }
-      setState(() => _sendError = authFailureMessage(l10n, kind));
+      setState(
+        () => _sendError = authFailureMessage(l10n, kind, mailRequest: true),
+      );
     } finally {
       if (mounted) {
         setState(() => _sending = false);
@@ -422,6 +424,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       ..._head(Icons.link_off, l10n.authLinkFailedTitle, switch (_failure) {
         null => l10n.authLinkDamaged,
         AuthFailureKind.recoveryExpired => l10n.authLinkExpired,
+        // Opening a link never says that an account exists (L2-117).
+        AuthFailureKind.emailAlreadyRegistered => l10n.authLinkExpired,
         final kind => authFailureMessage(l10n, kind),
       }),
       if (_canRetry) ...[
