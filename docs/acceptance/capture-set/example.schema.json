@@ -3,7 +3,7 @@
   "title": "LifeOS capture acceptance example (L2-089)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "synthetic", "language", "channel", "person_id", "event_family", "source", "context", "input", "risk_group", "labeller_1", "labeller_2", "final", "first_model_run_at"],
+  "required": ["id", "synthetic", "language", "channel", "person_id", "event_family", "source", "context", "input", "risk_group", "health", "labeller_1", "labeller_2", "final", "first_model_run_at"],
   "properties": {
     "id": {"type": "string", "pattern": "^ex-[a-z0-9-]+$"},
     "synthetic": {"type": "boolean"},
@@ -45,6 +45,7 @@
       "type": "array",
       "items": {"enum": ["punctuation", "background_noise", "two_times", "past_negation", "broken_image", "code_switch", "language_specific"]}
     },
+    "health": {"type": "boolean"},
     "risk_group": {"enum": ["standard", "money", "health", "time", "negation", "delete_or_overwrite", "must_ask"]},
     "labeller_1": {"$ref": "#/$defs/label"},
     "labeller_2": {"$ref": "#/$defs/label"},
