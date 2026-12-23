@@ -1,0 +1,415 @@
+// L2-045: the copy of the old store into the protected area
+// (`requests/L2-045.md` sections 2 and 3). The old store is only read; this
+// file writes only `legacy_holds` and `legacy_copy_runs`.
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
+import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
+import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+
+/// Result of one source in a run.
+final class LegacyCopySourceResult {
+  LegacyCopySourceResult(this.store, this.name);
+  final String store;
+  final String name;
+  int copied = 0;
+  int refused = 0;
+
+  /// Owner → first difference of the reconcile (only owners with one).
+  final Map<String, String> differences = {};
+}
+
+/// Result of [LegacyCopier.run].
+final class LegacyCopyResult {
+  LegacyCopyResult(this.runId);
+  final String runId;
+  final List<LegacyCopySourceResult> sources = [];
+  bool get equal => sources.every((s) => s.differences.isEmpty);
+}
+
+/// Thrown by a test hook to cut a batch (section 4).
+typedef LegacyCopyCut =
+    void Function(String store, String name, int writtenInBatch);
+
+/// Copies every value of the given sources into `legacy_holds`, in batches,
+/// resumable after a cut at any point, then reconciles (section 3).
+class LegacyCopier {
+  LegacyCopier(
+    this.db, {
+    this.batch = 200,
+    int Function()? nowMs,
+    this.moneyOf = const {},
+    this.cutAt,
+  }) : _nowMs = nowMs ?? (() => DateTime.now().toUtc().millisecondsSinceEpoch);
+
+  final AppDatabase db;
+
+  /// Old entries per batch (one entry of `app_meta` gives several values).
+  final int batch;
+  final int Function() _nowMs;
+
+  /// Money of a source (`'<store>/<name>'`) for the sums of the reconcile.
+  final Map<String, LegacyMoneyOf> moneyOf;
+
+  /// Test hook, called inside the batch transaction after each hold.
+  final LegacyCopyCut? cutAt;
+
+  static const _star = '*';
+
+  String _rowId(String run, String store, String name, String owner) =>
+      '$run|$store|$name|$owner';
+
+  /// Runs (or continues) a copy over [sources]. An open run (a cut one) is
+  /// continued after the cursor of each source; a finished one starts anew.
+  Future<LegacyCopyResult> run(List<LegacyCopySource> sources) async {
+    final runId = await _openRun();
+    final result = LegacyCopyResult(runId);
+    for (final s in sources) {
+      result.sources.add(await _copySource(runId, s));
+    }
+    await db.customStatement(
+      'UPDATE legacy_copy_runs SET finished_at = ? WHERE id = ?',
+      [_nowMs(), _rowId(runId, _star, _star, _star)],
+    );
+    return result;
+  }
+
+  Future<String> _openRun() async {
+    final open = await db
+        .customSelect(
+          'SELECT run_id FROM legacy_copy_runs WHERE store = ? AND name = ? '
+          'AND owner_ref = ? AND finished_at IS NULL LIMIT 1',
+          variables: [
+            Variable.withString(_star),
+            Variable.withString(_star),
+            Variable.withString(_star),
+          ],
+        )
+        .get();
+    if (open.isNotEmpty) return open.first.read<String>('run_id');
+    final runId = 'r${DateTime.now().toUtc().microsecondsSinceEpoch}';
+    await _ensureRow(runId, _star, _star, _star);
+    return runId;
+  }
+
+  Future<void> _ensureRow(
+    String run,
+    String store,
+    String name,
+    String owner,
+  ) => db.customStatement(
+    'INSERT OR IGNORE INTO legacy_copy_runs (id, run_id, store, name, '
+    'owner_ref, codec_version, copied_count, refused_count) '
+    'VALUES (?, ?, ?, ?, ?, ?, 0, 0)',
+    [
+      _rowId(run, store, name, owner),
+      run,
+      store,
+      name,
+      owner,
+      kLegacyCodecVersion,
+    ],
+  );
+
+  Future<LegacyCopySourceResult> _copySource(
+    String runId,
+    LegacyCopySource s,
+  ) async {
+    final out = LegacyCopySourceResult(s.store, s.name);
+    final cursorId = _rowId(runId, s.store, s.name, _star);
+    await _ensureRow(runId, s.store, s.name, _star);
+    final cursor = await db
+        .customSelect(
+          'SELECT last_key, finished_at FROM legacy_copy_runs WHERE id = ?',
+          variables: [Variable.withString(cursorId)],
+        )
+        .getSingle();
+    if (cursor.read<int?>('finished_at') == null) {
+      var after = cursor.read<String?>('last_key');
+      while (true) {
+        final page = await s.read(after: after, limit: batch);
+        await db.transaction(() async {
+          var written = 0;
+          final counts = <String, (int, int)>{};
+          for (final v in page.values.where((v) => v.copied)) {
+            final LegacyHoldDraft h;
+            try {
+              h = LegacyCopyPlan.holdOf(v);
+            } on LegacyCodecRefused {
+              final c = counts[v.ownerRef] ?? (0, 0);
+              counts[v.ownerRef] = (c.$1, c.$2 + 1);
+              continue;
+            }
+            await _put(h);
+            final c = counts[v.ownerRef] ?? (0, 0);
+            counts[v.ownerRef] = (c.$1 + 1, c.$2);
+            cutAt?.call(s.store, s.name, ++written);
+          }
+          for (final MapEntry(key: owner, value: (copied, refused))
+              in counts.entries) {
+            await _ensureRow(runId, s.store, s.name, owner);
+            await db.customStatement(
+              'UPDATE legacy_copy_runs SET copied_count = copied_count + ?, '
+              'refused_count = refused_count + ? WHERE id = ?',
+              [copied, refused, _rowId(runId, s.store, s.name, owner)],
+            );
+          }
+          if (page.lastKey != null) {
+            await db.customStatement(
+              'UPDATE legacy_copy_runs SET last_key = ? WHERE id = ?',
+              [page.lastKey, cursorId],
+            );
+          }
+        });
+        if (page.done || page.lastKey == null) break;
+        after = page.lastKey;
+      }
+      await _reconcile(runId, s);
+      await db.customStatement(
+        'UPDATE legacy_copy_runs SET finished_at = ? WHERE id = ?',
+        [_nowMs(), cursorId],
+      );
+    }
+    for (final r
+        in await db
+            .customSelect(
+              'SELECT owner_ref, copied_count, refused_count, difference '
+              'FROM legacy_copy_runs WHERE run_id = ? AND store = ? AND name = ? '
+              'AND owner_ref <> ?',
+              variables: [
+                Variable.withString(runId),
+                Variable.withString(s.store),
+                Variable.withString(s.name),
+                Variable.withString(_star),
+              ],
+            )
+            .get()) {
+      out.copied += r.read<int>('copied_count');
+      out.refused += r.read<int>('refused_count');
+      final d = r.read<String?>('difference');
+      if (d != null) out.differences[r.read<String>('owner_ref')] = d;
+    }
+    return out;
+  }
+
+  /// Id of the hold of (owner, source): stable, so a repeat finds it.
+  static String holdId(String ownerRef, String sourceRef) =>
+      'h-${sha256.convert(utf8.encode('$ownerRef\u0000$sourceRef')).toString().substring(0, 40)}';
+
+  /// Inserts the hold, or replaces the payload of the existing hold when the
+  /// old value changed. An unclaimed value whose hold was claimed since (it
+  /// has another owner now) adds no second hold.
+  Future<void> _put(LegacyHoldDraft h) async {
+    if (h.ownerRef.isEmpty) {
+      final any = await db
+          .customSelect(
+            'SELECT owner_ref FROM legacy_holds WHERE source_ref = ?',
+            variables: [Variable.withString(h.sourceRef)],
+          )
+          .get();
+      if (any.any((r) => r.read<String>('owner_ref').isNotEmpty) &&
+          !any.any((r) => r.read<String>('owner_ref').isEmpty)) {
+        return;
+      }
+    }
+    await db.customStatement(
+      'INSERT INTO legacy_holds (id, owner_ref, source_ref, legacy_store, '
+      'legacy_name, reason, payload, held_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT (owner_ref, source_ref) DO UPDATE SET '
+      'payload = excluded.payload, reason = excluded.reason, '
+      'legacy_store = excluded.legacy_store, '
+      'legacy_name = excluded.legacy_name, held_at = excluded.held_at '
+      'WHERE legacy_holds.payload IS NOT excluded.payload',
+      [
+        holdId(h.ownerRef, h.sourceRef),
+        h.ownerRef,
+        h.sourceRef,
+        h.legacyStore,
+        h.legacyName,
+        h.reason,
+        h.payload,
+        _nowMs(),
+      ],
+    );
+  }
+
+  /// Step 3: per owner, count, digest, money and every value (to the
+  /// microsecond) of the old store equal to its holds. A difference is
+  /// written to the owner's row; no old value or hold is changed.
+  Future<void> _reconcile(String runId, LegacyCopySource s) async {
+    final old = <String, Map<String, (String, Object?)>>{};
+    final refused = <String, int>{};
+    String? after;
+    while (true) {
+      final page = await s.read(after: after, limit: batch);
+      for (final v in page.values.where((v) => v.copied)) {
+        try {
+          final h = LegacyCopyPlan.holdOf(v);
+          (old[v.ownerRef] ??= {})[v.sourceRef] = (
+            h.payload,
+            v.sealed ? null : v.value,
+          );
+        } on LegacyCodecRefused {
+          refused[v.ownerRef] = (refused[v.ownerRef] ?? 0) + 1;
+        }
+      }
+      if (page.done || page.lastKey == null) break;
+      after = page.lastKey;
+    }
+    final prefix = '${s.store}/${s.name}/';
+    final holds = await db
+        .customSelect(
+          'SELECT owner_ref, source_ref, payload FROM legacy_holds '
+          'WHERE substr(source_ref, 1, ?) = ?',
+          variables: [
+            Variable.withInt(prefix.length),
+            Variable.withString(prefix),
+          ],
+        )
+        .get();
+    final byOwner = <String, Map<String, String>>{};
+    final byRef = <String, List<(String, String)>>{};
+    for (final r in holds) {
+      final owner = r.read<String>('owner_ref');
+      final ref = r.read<String>('source_ref');
+      final payload = r.read<String>('payload');
+      (byOwner[owner] ??= {})[ref] = payload;
+      (byRef[ref] ??= []).add((owner, payload));
+    }
+    final money = moneyOf['${s.store}/${s.name}'];
+    for (final owner in {...old.keys, ...byOwner.keys, ...refused.keys}) {
+      final mine = old[owner] ?? const {};
+      final matched = <(String, String)>[];
+      final matchedValues = <(String, Object?)>[];
+      final oldValues = <(String, Object?)>[];
+      var missing = 0, changed = 0;
+      final used = <String>{};
+      for (final MapEntry(key: ref, value: (payload, value)) in mine.entries) {
+        oldValues.add((ref, value));
+        var held = byOwner[owner]?[ref];
+        if (held != null) {
+          used.add(ref);
+        } else if (owner.isEmpty) {
+          // Claimed since: the hold has its new owner now.
+          held = byRef[ref]?.first.$2;
+        }
+        if (held == null) {
+          missing++;
+          continue;
+        }
+        matched.add((ref, held));
+        final back = held == kLegacySealedPayload ? null : legacyDecode(held);
+        matchedValues.add((ref, back));
+        if (held != payload || !legacyDeepEquals(back, value)) changed++;
+      }
+      final extra = (byOwner[owner]?.keys ?? const <String>[])
+          .where((r) => !used.contains(r))
+          .length;
+      final digestOld = LegacyCopyPlan.digest([
+        for (final e in mine.entries) (e.key, e.value.$1),
+      ]);
+      final digestHeld = LegacyCopyPlan.digest(matched);
+      String? difference;
+      if (missing > 0) {
+        difference = '$missing old values without a hold';
+      } else if (changed > 0 || digestOld != digestHeld) {
+        difference = '$changed holds differ from their old value';
+      } else if ((refused[owner] ?? 0) > 0) {
+        difference = '${refused[owner]} old values the codec refused';
+      } else if (extra > 0) {
+        difference = '$extra holds without a current old value';
+      }
+      String? sums;
+      if (money != null) {
+        final a = LegacyCopyPlan.sums(oldValues, money);
+        final b = LegacyCopyPlan.sums(matchedValues, money);
+        sums = jsonEncode(a);
+        if (difference == null && jsonEncode(a) != jsonEncode(b)) {
+          difference = 'sums differ: ${jsonEncode(a)} / ${jsonEncode(b)}';
+        }
+      }
+      await _ensureRow(runId, s.store, s.name, owner);
+      await db.customStatement(
+        'UPDATE legacy_copy_runs SET digest = ?, sums = ?, difference = ?, '
+        'finished_at = ? WHERE id = ?',
+        [
+          digestOld,
+          sums,
+          difference,
+          _nowMs(),
+          _rowId(runId, s.store, s.name, owner),
+        ],
+      );
+    }
+  }
+}
+
+/// Reads the protected area (section 2). Holds are never summed, synced or
+/// shown as normal records; the person reads them here.
+class LegacyHoldReader {
+  LegacyHoldReader(this.db);
+  final AppDatabase db;
+
+  /// Holds of [ownerRef] (`'guest'` or `'acct:<id>'`); none for `''`.
+  Future<List<LegacyHoldRow>> forOwner(String ownerRef) async {
+    if (!isClaimedOwnerRef(ownerRef)) return const [];
+    return (db.select(db.legacyHolds)
+          ..where((t) => t.ownerRef.equals(ownerRef))
+          ..orderBy([(t) => OrderingTerm.asc(t.sourceRef)]))
+        .get();
+  }
+
+  /// Unclaimed holds of the device: listed, never summed or synced.
+  Future<List<LegacyHoldRow>> unclaimed() =>
+      (db.select(db.legacyHolds)
+            ..where((t) => t.ownerRef.equals(''))
+            ..orderBy([(t) => OrderingTerm.asc(t.sourceRef)]))
+          .get();
+
+  /// True when the value stays in its secure store (key name only).
+  static bool isSealed(LegacyHoldRow row) =>
+      row.payload == kLegacySealedPayload;
+
+  /// The old value of [row] as it was; throws for a sealed hold.
+  static Object? valueOf(LegacyHoldRow row) {
+    if (isSealed(row)) {
+      throw StateError('sealed hold: the value stays in its secure store');
+    }
+    return legacyDecode(row.payload);
+  }
+
+  /// The person claims an unclaimed hold for [ownerRef]: sets the owner
+  /// once. Refused (false) when the owner is not a claimed one, the hold is
+  /// not unclaimed any more, or its kept key names another scope.
+  Future<bool> claim(String holdId, String ownerRef) async {
+    if (!isClaimedOwnerRef(ownerRef)) return false;
+    return db.transaction(() async {
+      final row = await (db.select(
+        db.legacyHolds,
+      )..where((t) => t.id.equals(holdId))).getSingleOrNull();
+      if (row == null || row.ownerRef.isNotEmpty) return false;
+      final named = legacyKeyScopeOwner(row.sourceRef);
+      if (named.isNotEmpty && named != ownerRef) return false;
+      final n = await db.customUpdate(
+        "UPDATE legacy_holds SET owner_ref = ? WHERE id = ? AND owner_ref = ''",
+        variables: [Variable.withString(ownerRef), Variable.withString(holdId)],
+        updates: {db.legacyHolds},
+        updateKind: UpdateKind.update,
+      );
+      return n == 1;
+    });
+  }
+}
+
+/// Owner a kept key names by its scope (`hive/<box>/s:<scope>::<id>`);
+/// `''` when the key names none.
+String legacyKeyScopeOwner(String sourceRef) {
+  final parts = sourceRef.split('/');
+  if (parts.length < 3 || parts.first != 'hive') return '';
+  final key = parts.sublist(2).join('/');
+  if (!key.startsWith('s:')) return '';
+  return readOwnerRef(LegacyOwnerSource.scopeKey, key.substring(2));
+}

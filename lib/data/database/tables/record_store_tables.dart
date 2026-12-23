@@ -114,3 +114,44 @@ class LegacyHolds extends Table {
     {ownerRef, sourceRef},
   ];
 }
+
+/// Progress and result of the copy of the old store into [LegacyHolds]
+/// (schema 28, L2-045). One row per (run, store, name, owner); the row of
+/// owner `'*'` of a source holds its cursor. Counts and digests only, never
+/// a value of a person.
+@DataClassName('LegacyCopyRunRow')
+class LegacyCopyRuns extends Table {
+  /// `'<run_id>|<store>|<name>|<owner_ref>'`.
+  TextColumn get id => text()();
+  TextColumn get runId => text()();
+  TextColumn get store => text()();
+  TextColumn get name => text()();
+
+  /// Owner of the counted values (`''` = unclaimed), or `'*'` for the
+  /// cursor row of the source. Never written from the active account.
+  TextColumn get ownerRef => text()();
+  IntColumn get codecVersion => integer()();
+
+  /// Cursor after the last finished batch (cursor row only).
+  TextColumn get lastKey => text().nullable()();
+  IntColumn get copiedCount => integer().withDefault(const Constant(0))();
+
+  /// Values the codec could not hold without loss: not copied, reported.
+  IntColumn get refusedCount => integer().withDefault(const Constant(0))();
+
+  /// SHA-256 of the old values at the reconcile.
+  TextColumn get digest => text().nullable()();
+
+  /// Sums per currency of a money source at the reconcile (JSON).
+  TextColumn get sums => text().nullable()();
+
+  /// First difference found by the reconcile; null = equal. A difference
+  /// blocks the handover of this owner (L2-047).
+  TextColumn get difference => text().nullable()();
+
+  /// UTC epoch ms; null while the run is open.
+  IntColumn get finishedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
