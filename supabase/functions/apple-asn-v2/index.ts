@@ -21,6 +21,7 @@ import {
 } from "./handler.ts";
 import { writeSubscription as writeSubscriptionRow } from "./subscription_write.ts";
 import type { StoreSubscriptionWriteDb } from "../_shared/store_subscription_write.ts";
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { SubscriptionRow } from "../_shared/types.ts";
 import { verifyAppleJws } from "./verify.ts";
@@ -34,8 +35,7 @@ import {
   type ExistingAppleRow,
 } from "./purchase_verify.ts";
 
-const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ??
-  "com.mustafakaankocak.lifeos";
+const APPLE_BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID") ?? "";
 // Comma-separated. DEFAULT IS PRODUCTION ONLY: an unset or unreadable value
 // never admits Sandbox. TestFlight / App Review purchases are Sandbox, so a
 // deployment that needs them sets "Production,Sandbox" explicitly.
@@ -114,12 +114,19 @@ const verifyPurchase = createAppleVerifyHandler({
       appleApiCredentials(),
     ),
   verifyJws: (jws) => verifyAppleJws(jws),
+  verifyDeviceJws: (jws) => verifyAppleJws(jws, { atSignedDate: true }),
   findExisting,
   writeSubscription,
   bindOwner,
 });
 
-Deno.serve((req) => isVerifyPath(req) ? verifyPurchase(req) : webhook(req));
+const openWebhook = closedWhenIncomplete("apple-asn-v2", "webhook", webhook);
+const openVerify = closedWhenIncomplete(
+  "apple-asn-v2",
+  "verify",
+  verifyPurchase,
+);
+Deno.serve((req) => isVerifyPath(req) ? openVerify(req) : openWebhook(req));
 
 /**
  * First-owner-wins write (LIFE-170) through one narrow RPC (LIFE-192 slice

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show mapEquals, visibleForTesting;
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -118,9 +118,16 @@ final class ResyncRestoreResult {
   const ResyncRestoreResult({required this.restored, required this.skipped});
   final int restored;
 
-  /// Kalıcı silinmiş ya da ebeveyn tracker'ı yerelde olmayan kayıtlar.
+  /// Kalıcı silinmiş, ebeveyn tracker'ı yerelde olmayan ya da geri yükleme
+  /// sürerken yerelde değişen kayıtlar.
   final int skipped;
 }
+
+Map<String, dynamic>? _localRow(ResyncBackupRecord r) => switch (r.kind) {
+  ResyncKind.tracker => HiveService.readTracker(r.id),
+  ResyncKind.plan => HiveService.readTrackerPlan(r.id),
+  ResyncKind.entry => HiveService.readEntry(r.id),
+};
 
 /// [run] içindeki kayıtları yerele geri yazar: önce tracker, sonra plan/entry
 /// (ebeveyn yoksa atlanır: yetim kayıt yazılmaz). Ardından elle senkron.
@@ -138,7 +145,8 @@ Future<ResyncRestoreResult> restoreResyncBackup(
   var restored = 0;
   var skipped = 0;
   Future<bool> put(ResyncBackupRecord r) async {
-    final data = Map<String, dynamic>.from(r.raw)..['updatedAtEpochMs'] = now;
+    // Yalnız karşılaştırma içindir; belirleyici okuma kilit içindedir.
+    final before = _localRow(r);
     try {
       // LIFE-099c2f1 (adlı muafiyet "yedekten geri yükleme"): kayıt kilidi +
       // hesap denetimi KİLİT İÇİNDE, yazımdan hemen önce; geri alma verisi yok.
@@ -146,6 +154,11 @@ Future<ResyncRestoreResult> restoreResyncBackup(
       // önceydi): kilit beklenirken silinen ebeveynin altına yetim yazılmaz.
       return await RecordWriteLock.run<bool>([r.id], () async {
         if (!sameAccount()) return false;
+        // L2-030: kilit beklenirken satır değişti ya da silindiyse yedek onu
+        // ezmez ve diriltmez; kullanıcı isterse yeniden geri yükler.
+        if (!mapEquals(_localRow(r), before)) {
+          return false;
+        }
         if (r.kind != ResyncKind.tracker) {
           final parent = (r.raw['trackerId'] ?? r.raw['categoryId'])
               ?.toString();
@@ -153,6 +166,13 @@ Future<ResyncRestoreResult> restoreResyncBackup(
             return false;
           }
         }
+        // L2-028: kullanıcı kaydı geri istedi; silme izi kalkar ve kayıt
+        // ondan KESİN sonra damgalanır (LWW'de silmeyi yenmesi için).
+        final deletedAt = HiveService.readTombstone(r.id)?['deletedAtEpochMs'];
+        final data = Map<String, dynamic>.from(r.raw)
+          ..['updatedAtEpochMs'] = deletedAt is int && deletedAt >= now
+              ? deletedAt + 1
+              : now;
         switch (r.kind) {
           case ResyncKind.tracker:
             await HiveService.writeTracker(r.id, data);
@@ -165,6 +185,10 @@ Future<ResyncRestoreResult> restoreResyncBackup(
               pendingSync: true,
               locallyCreated: true,
             );
+        }
+        // Önce kayıt, sonra iz: arada kesilirse iz tek başına kaybolmaz.
+        if (deletedAt != null && sameAccount()) {
+          await HiveService.deleteTombstone(r.id);
         }
         return true;
       });

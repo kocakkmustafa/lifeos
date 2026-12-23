@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/app/routes/consent_route_path.dart';
 import 'package:lifeos/features/privacy/consent/consent_center_screen.dart';
 import 'package:lifeos/features/brain/presentation/people_screen.dart';
+import 'package:lifeos/features/settings/domain/mcp_connect_service.dart';
 import 'package:lifeos/features/settings/mcp_connect_screen.dart';
 import 'package:lifeos/features/settings/settings_screen.dart';
 import 'package:lifeos/features/settings/today_focus_screen.dart';
@@ -22,7 +23,11 @@ import 'package:lifeos/features/settings/your_data_screen.dart';
 import 'package:lifeos/features/diagnostics/diagnostics_screen.dart';
 import 'package:lifeos/features/paywall/paywall_screen.dart';
 
-final List<RouteBase> settingsRoutes = [
+final List<RouteBase> settingsRoutes = buildSettingsRoutes();
+
+/// [mcpEnabled] kapalıyken (varsayılan) `/settings/mcp` tanımsızdır; bağlantı
+/// ya da adresle de açılamaz. Testte anahtar parametreyle verilir.
+List<RouteBase> buildSettingsRoutes({bool mcpEnabled = McpConfig.enabled}) => [
   GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
   GoRoute(path: '/paywall', builder: (_, _) => const PaywallScreen()),
 
@@ -56,7 +61,8 @@ final List<RouteBase> settingsRoutes = [
     builder: (_, _) => const SyncBackupsScreen(),
   ),
   GoRoute(path: '/settings/people', builder: (_, _) => const PeopleScreen()),
-  GoRoute(path: '/settings/mcp', builder: (_, _) => const McpConnectScreen()),
+  if (mcpEnabled)
+    GoRoute(path: '/settings/mcp', builder: (_, _) => const McpConnectScreen()),
   GoRoute(
     path: '/settings/finance-rules',
     builder: (_, _) => const FinanceRulesScreen(),

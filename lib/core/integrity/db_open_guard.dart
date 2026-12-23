@@ -4,36 +4,38 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
 
+/// Opens the database and journals the outcome.
+///
+/// L2-013-R1: every call really tries. The guard used to refuse after three
+/// journaled failures, so a fault that had passed (storage full, key store not
+/// readable) ended in a screen where only erasing worked. The count never saw a
+/// crash (it is written after a returned error), so refusing protected nothing;
+/// it stays as a diagnostic.
 class DbOpenGuard {
-  static const int maxRetries = 3;
-
   static Future<DbBootStatus> open(AppDatabase db) async {
-    final retryCount = await FailureJournal.getRetryCount();
-
-    if (retryCount >= maxRetries) {
-      debugPrint('[Integrity] Max retries reached ($retryCount). Forced recovery.');
-      return DbBootStatus.failedUnknown; // BootScreen will show recovery
-    }
-
+    DbBootStatus status;
+    Object? error;
     try {
-      final status = await DatabaseBootManager.bootstrap(db);
-      
-      if (status == DbBootStatus.success) {
-        await FailureJournal.reset();
-      } else if (!RecoveryOrchestrator.isLocalDataKeyMissing(
-        DatabaseBootManager.lastError,
-      )) {
-        // LIFE-142: "data present, key never recorded" is a known state, not a
-        // flaky open. Counting it would lock the screen into the generic
-        // forced-recovery text after three launches and hide the real cause.
-        await FailureJournal.recordFailure(status.toString());
-      }
-      
-      return status;
+      status = await DatabaseBootManager.bootstrap(db);
+      error = DatabaseBootManager.lastError;
     } catch (e) {
       debugPrint('[Integrity] Critical open failure: $e');
-      await FailureJournal.recordFailure(e.toString());
-      return DbBootStatus.failedUnknown;
+      status = DbBootStatus.failedUnknown;
+      error = e;
     }
+    // Best effort: with the storage full the journal cannot be written either,
+    // and that must not hide the outcome (the screen would load forever).
+    try {
+      if (status == DbBootStatus.success) {
+        await FailureJournal.reset();
+      } else if (!RecoveryOrchestrator.isLocalDataKeyMissing(error)) {
+        // LIFE-142: "data present, key never recorded" is a known state, not a
+        // flaky open.
+        await FailureJournal.recordFailure(status.toString());
+      }
+    } catch (e) {
+      debugPrint('[Integrity] Failure journal not written: ${e.runtimeType}');
+    }
+    return status;
   }
 }

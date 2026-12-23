@@ -1,5 +1,5 @@
 /// LIFE-099c2b1 — kalıcı silme kancası. Kayıt kalıcı silinince, kapının günlüğündeki
-/// o kayda ait ters bilgi de silinir (Dayanak §3). Çekirdek/özellik katmanı
+/// o kayda ait ters bilgi, kayıt kimliği ve olay zamanı da silinir (L2-031). Çekirdek/özellik katmanı
 /// günlük deposunu BİLMEZ; kompozisyon kökü (`lib/app/di`) işleyiciyi bağlar.
 /// İşleyici yoksa (test, erken açılış) sessiz geçer; hata silmeyi düşürmez.
 library;
@@ -36,11 +36,11 @@ abstract final class RecordErasureHook {
     );
   }
 
-  /// Kompozisyon kökü atar: verilen kimliklerden günlükte hâlâ ters bilgi
-  /// taşıyanlar. null = süzgeç yok (hepsi sayılır).
+  /// Kompozisyon kökü atar: verilen kimliklerden günlükte hâlâ izi (kimliği ya
+  /// da ters bilgisi) duranlar. null = süzgeç yok (hepsi sayılır).
   static Future<Set<String>> Function(Iterable<String> ids)? pendingFilter;
 
-  /// [ids] içinde ters bilgisi hâlâ duran kimlikler. Süzgeç yoksa ya da
+  /// [ids] içinde günlük izi hâlâ duran kimlikler. Süzgeç yoksa ya da
   /// fırlatırsa güvenli yön: hepsi (süpürme eskisi gibi tam çalışır).
   static Future<Set<String>> pending(Iterable<String> ids) async {
     final f = pendingFilter;

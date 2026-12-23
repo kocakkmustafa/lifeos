@@ -11,11 +11,14 @@ on:
     branches: [main, develop]
     paths:
       - 'android/**'
+      - 'rust/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.github/workflows/ci.yml'
       - '.github/workflows/android-smoke.yml'
       - 'lib/main.dart'
+      - 'tool/build_settings.py'
+      - 'tool/policy/build_settings.json'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -71,9 +74,25 @@ jobs:
             gradle-debug-${{ runner.os }}-${{ steps.flutter.outputs.VERSION }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'android/gradle.properties', 'pubspec.lock') }}
             gradle-release-${{ runner.os }}-
             gradle-debug-${{ runner.os }}-
+      - name: Rust araç zinciri
+        working-directory: rust/crate
+        run: rustup show active-toolchain || rustup toolchain install
+      # L2-199: the real Gradle build refuses a switch that is on, before it compiles.
+      - name: A wrong build setting stops the build
+        env:
+          LIFEOS_UNSIGNED_PREPARATION: '1'
+        run: |
+          # -v: only then Gradle names its tasks.
+          if flutter build appbundle -v --release --dart-define=BUILD_ENV=smoke --dart-define=ENABLE_MCP=true > stop.log 2>&1; then
+            echo "The build went on with a wrong setting" >&2; exit 1
+          fi
+          tail -n 60 stop.log
+          grep -q 'ENABLE_MCP: must be off' stop.log
+          if grep -q 'Task :app:compileFlutterBuild' stop.log; then echo "It stopped too late" >&2; exit 1; fi
+          rm stop.log
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'
-        run: flutter build appbundle --release
+        run: flutter build appbundle --release --dart-define=BUILD_ENV=smoke
       - name: Verify Android 16 KiB ELF alignment
         run: python3 tool/android_16kb_elf_check.py build/app/outputs/bundle/release/app-release.aab

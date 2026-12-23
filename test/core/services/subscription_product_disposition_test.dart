@@ -114,6 +114,26 @@ void main() {
     await sut.dispose();
   });
 
+  // L2-181: holders of a yearly plan keep and restore it; nobody starts one.
+  test('a yearly plan is refused before query or launch', () async {
+    final sut = service(productsFor: (ids) => ids.map(_details).toList());
+    const yearly = SubscriptionProduct(
+      id: SubscriptionService.kPremiumYearlyId,
+      tier: SubscriptionTier.pro,
+      period: SubscriptionPeriod.yearly,
+      title: 'Premium',
+      description: '',
+      price: r'$1.00',
+      currencyCode: 'USD',
+      rawPrice: 1,
+    );
+
+    expect(await sut.purchase(yearly), isA<PurchaseError>());
+    expect(queries, isEmpty);
+    expect(purchases, isEmpty);
+    await sut.dispose();
+  });
+
   test('IAP-TRUTH-07 Premium purchase launches exact selected SKU', () async {
     final sut = service(productsFor: (ids) => ids.map(_details).toList());
     const premium = SubscriptionProduct(

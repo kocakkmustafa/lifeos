@@ -22,15 +22,18 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
-import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
+import 'package:lifeos/core/rust/rust_core.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
 import 'package:lifeos/app/di/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
@@ -134,16 +137,13 @@ Future<void> main() async {
 
     // ── Init local storage (Deferred to BootScreen) ──
     // ── Init Supabase (deferred to prevent blocking cold start) ──
+    // Only the stored session is read here; its first request waits until
+    // the consent records were read (StartNetworkGate, L2-024).
     unawaited(
       Future(() async {
         if (!kE2E) {
           try {
-            final initialized = await SupabaseService.initialize();
-            if (initialized) {
-              try {
-                await SyncService.startBackground();
-              } catch (_) {}
-            }
+            await SyncService.startBackground();
           } catch (_) {}
         }
       }),
@@ -257,7 +257,10 @@ Future<void> main() async {
     unawaited(_rehydrateRoutineNotifications(container));
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
-    unawaited(_excludePlainBackupsFromDeviceBackup());
+    unawaited(_keepDataOutOfDeviceBackup());
+    unawaited(
+      const GratitudeJournalStore().migrateAllDays().catchError((Object _) {}),
+    );
     _listenQuickCapture(container);
     _listenSharedCapture(container);
 
@@ -271,6 +274,11 @@ Future<void> main() async {
         .read(performanceLoggerProvider.notifier)
         .logDuration('Bootstrap before runApp', initDuration);
 
+    // L2-022: before anybody can sign in.
+    GuestLegacyRows.listen(
+      authEvents: container.read(authServiceProvider).onAuthStateChange,
+    );
+
     StartupTracker.mark('T4: before runApp');
     runApp(
       UncontrolledProviderScope(
@@ -281,6 +289,19 @@ Future<void> main() async {
             themeMode: ref.watch(appearancePreferencesProvider).themeMode,
             child: const LifeOSApp(),
           ),
+        ),
+      ),
+    );
+
+    // LIFE-204: after the first frame, so that loading costs the start nothing.
+    // start() never throws; without the library the Dart code stays in use.
+    // Listening, not reading: erasing private data rebuilds every provider.
+    unawaited(
+      WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+        (_) => container.listen(
+          rustCoreProvider,
+          (_, core) => unawaited(core.start()),
+          fireImmediately: true,
         ),
       ),
     );
@@ -304,14 +325,16 @@ Future<void> main() async {
   );
 }
 
-/// LIFE-142: flags a plain backup folder written by an older build as "not in
-/// the device backup" (iOS). Flag only; nothing is deleted. Never throws.
-Future<void> _excludePlainBackupsFromDeviceBackup() async {
+/// LIFE-142, L2-026: flags the app's data and a plain backup folder written by
+/// an older build as "not in the device backup" (iOS). Flag only; nothing is
+/// deleted. Never throws.
+Future<void> _keepDataOutOfDeviceBackup() async {
   try {
     if (!Platform.isIOS) return;
+    await BackupExclusion.applyToAppData();
     await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
   } catch (_) {
-    // Never blocks launch; the next export applies the flag again.
+    // Never blocks launch; the next start applies the flag again.
   }
 }
 

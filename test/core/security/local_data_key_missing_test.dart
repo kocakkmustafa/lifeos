@@ -5,10 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/database/encryption_key_manager.dart';
 import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -27,9 +29,7 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     HiveEncryptionService.forgetCachedCipherAfterErasure();
     EncryptionKeyManager.setStorage(
-      const FlutterSecureStorage(
-        aOptions: AndroidOptions(resetOnError: false),
-      ),
+      const FlutterSecureStorage(aOptions: AndroidOptions(resetOnError: false)),
     );
     data = {};
     calls = [];
@@ -159,18 +159,20 @@ void main() {
       expect(calls, everyElement('read'));
     });
 
-    test('read FAILURE stays HiveKeyUnavailableException, not "no key"',
-        () async {
-      readFails = true;
-      await expectLater(
-        HiveEncryptionService.getEncryptionCipherFromStorage(
-          encryptedDataPresent: true,
-        ),
-        throwsA(isA<HiveKeyUnavailableException>()),
-      );
-      expect(data, isEmpty);
-      expect(calls, everyElement('read'));
-    });
+    test(
+      'read FAILURE stays HiveKeyUnavailableException, not "no key"',
+      () async {
+        readFails = true;
+        await expectLater(
+          HiveEncryptionService.getEncryptionCipherFromStorage(
+            encryptedDataPresent: true,
+          ),
+          throwsA(isA<HiveKeyUnavailableException>()),
+        );
+        expect(data, isEmpty);
+        expect(calls, everyElement('read'));
+      },
+    );
   });
 
   group('HiveService.encryptedBoxDataPresent (narrow trigger)', () {
@@ -209,6 +211,49 @@ void main() {
         f.deleteSync();
       }
       expect(HiveService.encryptedBoxDataPresent(dir.path), isFalse);
+    });
+
+    for (final file in [
+      'bloodwork_entries.hive', // opened only by the encrypted opener
+      'user_profile.hivec', // left by an interrupted compaction
+      'finance_prefs__enc.hive', // staging copy of an unfinished migration
+    ]) {
+      test('marker + only $file filled: true', () {
+        touch('hive_encryption_migration.hive', bytes: 20);
+        touch(file, bytes: 64);
+        expect(HiveService.encryptedBoxDataPresent(dir.path), isTrue);
+      });
+    }
+
+    test('plain boxes alone do not trigger', () {
+      for (final name in HiveKeyCrossGuard.plainBoxNames) {
+        touch('$name.hive', bytes: 64);
+      }
+      expect(HiveService.encryptedBoxDataPresent(dir.path), isFalse);
+    });
+
+    test('only the diagnostics log is filled: no user data to lose', () {
+      touch('hive_encryption_migration.hive', bytes: 20);
+      touch('app_health_logs.hive', bytes: 64);
+      expect(HiveService.encryptedBoxDataPresent(dir.path), isFalse);
+    });
+
+    test('old box still in plain text: no key was lost; one encrypted box '
+        'next to it: lost', () async {
+      touch('hive_encryption_migration.hive', bytes: 20);
+      Hive.init(dir.path);
+      final plain = await Hive.openBox<Map>('lifeos_categories');
+      await plain.put('a', {'title': 'x'});
+      await plain.close();
+      expect(HiveService.encryptedBoxDataPresent(dir.path), isFalse);
+
+      final encrypted = await Hive.openBox<Map>(
+        'bloodwork_entries',
+        encryptionCipher: HiveAesCipher(List<int>.generate(32, (i) => i)),
+      );
+      await encrypted.put('a', {'value': 1});
+      await encrypted.close();
+      expect(HiveService.encryptedBoxDataPresent(dir.path), isTrue);
     });
 
     test('non-sensitive box alone does not trigger', () {

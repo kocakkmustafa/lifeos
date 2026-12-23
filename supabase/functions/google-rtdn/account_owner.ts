@@ -23,3 +23,15 @@ export function googlePurchaseOwner(
     ? raw.toLowerCase()
     : null;
 }
+
+/**
+ * L2-181: true only when Play holds NO account id for the purchase (bought
+ * signed out, or before the app sent one). An id that is present but is not a
+ * user id is not "unlinked": it names something, just not an account we know.
+ */
+export function googlePurchaseUnlinked(
+  purchase: GooglePlaySubscriptionPurchaseV2,
+): boolean {
+  const ids = purchase.externalAccountIdentifiers;
+  return !ids?.obfuscatedExternalAccountId && !ids?.externalAccountId;
+}

@@ -75,6 +75,11 @@ case "$step" in
     python3 -I supabase/local/replay.py || replay=$?
     [ "$replay" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
     [ "$replay" -eq 0 ] || rc=1
+    # L2-113: aynı anda gelen AI istekleri (kendi geçici kümesi): hesap sınırı ve bütçe aşılmıyor, aynı istek bir kez.
+    races=0
+    python3 -I supabase/local/ai_gateway_races.py || races=$?
+    [ "$races" -eq 77 ] && [ "$rc" -eq 0 ] && unrun "initdb/pg_ctl yok"
+    [ "$races" -eq 0 ] || rc=1
     exit $rc
     ;;
 
@@ -111,10 +116,21 @@ case "$step" in
     ;;
 
   license)
-    # Dart bağımlılık lisansları (pub önbelleği); copyleft/ticari-kısıtlı lisans = FAIL.
+    # Dart bağımlılık lisansları (pub önbelleği; kök ve rust/ paketi); copyleft, ticari-kısıtlı ya da tanınmayan lisans = FAIL.
+    # Swift, CocoaPods, Edge Function paketleri ve varlıklar: tool/policy/components.json kaydı (L2-197).
+    # Android kitaplıkları apk_smoke adımında (çözülmüş Gradle grafiği ister).
     need python3
     rc=0
-    PYTHONDONTWRITEBYTECODE=1 python3 -I tool/license_check.py --lock pubspec.lock || rc=$?
+    comp=0
+    python3 -I tool/component_check.py || comp=1
+    for lock in pubspec.lock rust/pubspec.lock; do
+      [ -f "$lock" ] || continue
+      one=0
+      PYTHONDONTWRITEBYTECODE=1 python3 -I tool/license_check.py --lock "$lock" || one=$?
+      # Yasaklı lisans (1), denetlenemeyenden (77) ağır basar.
+      if [ "$one" -ne 0 ] && [ "$rc" -ne 1 ]; then rc=$one; fi
+    done
+    [ "$comp" -eq 0 ] || rc=1
     [ "$rc" -eq 77 ] && unrun "lisans denetlenemedi: lisanssiz/onbellekte-yok paket var (ayrıntı license.log)"
     # Rust lisansları (cargo-deny licenses) artık `rust` adımında: rust/gates.sh tam `cargo deny check` koşar.
     exit $rc

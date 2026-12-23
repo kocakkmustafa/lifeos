@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -833,7 +832,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appLockTitle => 'LifeOS はロックされています';
 
   @override
-  String get appLockSubtitle => 'データはこのデバイス上で暗号化されたままです。続けるにはロックを解除してください。';
+  String get appLockSubtitle => '続けるにはロックを解除してください。';
 
   @override
   String get appLockUnlock => 'ロックを解除';
@@ -1201,23 +1200,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 プライバシー';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AIモデルの状態';
-
-  @override
   String get brainSettingsPreparing => '準備中…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Brain AIをダウンロード';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AIモデルをダウンロードしますか？';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      '端末内で動作するAIモデルのダウンロード容量は約2.4GBです。Wi-Fiの利用をおすすめします。モバイル通信では料金がかかる場合があります。ダウンロードは任意です。モデルがなくてもLifeOSのその他の機能はすべて利用でき、データが端末の外に出ることはありません。';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'ダウンロード';
 
   @override
   String get brainSettingsCycleSection => '🩸 月経・周期の記録';
@@ -1237,7 +1220,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      '端末内AIの回答に誤りや不適切な内容がありましたか。報告を残せます。報告はこの端末内にのみ保存されます。';
+      'AIの回答に誤りや不適切な内容がありましたか。報告を残せます。報告はこの端末内にのみ保存されます。';
 
   @override
   String get aiReportTitle => 'AIの回答を報告';
@@ -1297,10 +1280,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'この端末で暗号化されたBrainデータベースを開けなかったため、一時メモリで動作しています。このセッションで書き込んだ内容は保存されず、アプリを閉じると失われます。通常はアプリの再起動で解消します。';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI Brainはまだダウンロードされていません。ダウンロードすると、一日の内容を自動で整理したり、自分についてBrainに質問したりできます。それまでは、手動入力した情報からパターンを探します。';
-
-  @override
   String get brainSettingsModelLabel => 'モデル';
 
   @override
@@ -1311,12 +1290,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => '読み込み済み';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'ダウンロード済み';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => '未ダウンロード';
 
   @override
   String get brainSettingsCapabilitiesLabel => '機能';
@@ -1356,14 +1329,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Brainには$count個の知識セルがあります。';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AIモデルをダウンロード・読み込み中です。最初のモデルは約2.4GBあるため、Wi-Fiをおすすめします。完了すると状態が更新されます。';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI Brainの準備ができました ✅ — これからは端末内で提案が生成されます。';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1509,7 +1474,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      '写真を分析できませんでした。端末内AIの準備ができていないか、このモデルが画像に対応していません。写真は今日のレポートに追加されていません。';
+      '写真は分析されませんでした。写真の分析は現在利用できません。写真は今日のレポートに追加されていません。';
 
   @override
   String get brainZReportAbsentValue => 'なかった';
@@ -1557,8 +1522,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get brainZReportEmptyNote => '処理するには、まず一日の内容を数文で入力するか、食事の写真を追加してください。';
 
   @override
-  String get brainZReportNoMetrics =>
-      'このレポートから測定可能な情報をまだ抽出できませんでした。AI Brainをダウンロードすると、一日の内容を自動で整理します。';
+  String get brainZReportNoMetrics => 'このレポートから測定可能な情報をまだ抽出できませんでした。';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5827,7 +5791,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Brainの設定';
 
   @override
-  String get settingsRowBrainSettingsSub => 'モデルの状態、ダウンロード、プライバシー、Brainのリセット';
+  String get settingsRowBrainSettingsSub => 'プライバシー、Brainのリセット';
 
   @override
   String get settingsRowProgramsTitle => 'プログラム';
@@ -6160,11 +6124,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => '削除を確認できませんでした。';
 
   @override
-  String get settingsMemoryAddPreviewAi => '端末内でカテゴリを判断し、その信頼度スコアとともにメモを保存します。';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi =>
-      '端末内AIの準備ができていないため、カテゴリを設定せず、入力したとおりに保存します。';
+  String get settingsMemoryAddPreviewNoAi => 'カテゴリを設定せず、入力したとおりに保存します。';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8000,9 +7960,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'サプリメント名';
 
   @override
-  String get onboardingSupplementDosePlaceholder => '摂取量（例：1000IU）';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => '頻度（例：毎日）';
 
   @override
@@ -8206,6 +8163,50 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => '別のアドレスを使う';
+
+  @override
+  String get authLinkWorking => 'リンクを開いています…';
+
+  @override
+  String get authLinkSwitchTitle => 'アカウントを切り替えますか？';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email でログイン中です。このリンクは送信先のアカウントを開き、この端末の現在のログインを終了します。ご自身でこのメールをリクエストした場合のみ開いてください。';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'リンクを開く';
+
+  @override
+  String get authLinkConfirmedTitle => 'メールアドレスを確認しました';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email でログインしました。';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'このリンクは使えませんでした';
+
+  @override
+  String get authLinkExpired =>
+      '期限切れか、すでに使われています。メールアドレスが確認済みなら、そのままログインしてください。まだの場合は、新しいメールを送信してください。';
+
+  @override
+  String get authLinkDamaged =>
+      'リンクが不完全か、壊れているか、LifeOS のものではありません。LifeOS からのメールで直接開くか、新しいメールを送信してください。';
+
+  @override
+  String get authLinkSendConfirmation => '確認メールを再送信';
+
+  @override
+  String get authLinkSendReset => 'リセット用メールを再送信';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email に手続き待ちのアカウントがある場合、新しいメールが届きます。';
+  }
 
   @override
   String get authErrorNotInThisVersion =>
@@ -8575,6 +8576,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'すでにPremiumです';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。';
+
+  @override
+  String get restoreRefusedSignIn => 'LifeOSアカウントにサインインしてから、もう一度復元してください。';
+
+  @override
+  String get restoreRefusedNotConfirmed => 'ストアでこのアカウントの有効な購入を確認できませんでした。';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      '現在、購入を確認できません。変更は行われていません。後でもう一度お試しください。';
+
+  @override
+  String get onb2PlusActive => 'Plusプランは有効です';
+
+  @override
+  String get paywallPlusTitle => 'Plusプランをご利用中です。含まれる機能：';
+
+  @override
+  String get paywallPlusOther =>
+      'その他の機能はPremiumに含まれます。切り替えるには、ストアでPlusを解約してください。期間が終了すると、ここでPremiumを開始できます。';
+
+  @override
+  String get paywallManageSubscription => 'サブスクリプションを管理';
 
   @override
   String get pw2GoPlus => 'Plusにする';
@@ -9353,10 +9381,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       '両方がある場合、手動の記録を自動データより優先します。';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'ヘルスデータは端末内に保存され、クラウド同期の前に暗号化されます。健康データを第三者と共有することはありません。唯一の例外はオンラインAIを利用する場合で、リクエストごとにあなたが承認したテキストだけがAIの提供元に送信されます。';
 
   @override
   String get healthConnectMetricSteps => '歩数';
@@ -11144,6 +11168,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       '現在、データのセキュリティキーにアクセスできません。安全な保存領域が利用できる状態で再試行するか、サポートにお問い合わせください。端末内データをリセットしても、キーへのアクセスは復旧しません。';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'データはまだこの端末にあります。空き容量を増やすか、しばらく待ってから再試行してください。問題が続く場合は、サポートにお問い合わせください。';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'リセットは完了していません。一部のデータはすでに削除されている可能性があります。続行すると残りも削除されます。';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'アプリを何度起動してもデータを開けませんでした。データはまだこの端末にあります。まず端末を再起動し、アプリを更新してから再試行してください。解決しない場合は、サポートに問い合わせるか、リセットして最初から始めてください。';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -13097,11 +13133,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '前回のAI処理の結果が不明です。テキストは保持されています。AIリクエストを追加する前に、サポートに確認を依頼してください。手動での記録は引き続き利用できます。';
+      '前回のAI処理の結果が不明です。テキストは保持されています。約10分後に新しいAIリクエストを送信できます。手動での記録は引き続き利用できます。';
 
   @override
   String get aiGatewayNotRetryable =>
-      'このテキストの前回の処理結果が不明なため、再送信できません。テキストは保持されています。サポートに確認を依頼するか、手動で記録してください。';
+      'このテキストの前回の処理結果が不明なため、まだ再送信できません。テキストは保持されています。約10分後にもう一度お試しいただくか、手動で記録してください。';
 
   @override
   String get aiGatewayModelRefused => 'AIはこのリクエストに応答しませんでした。テキストは保持されています。';
@@ -13721,6 +13757,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
+  @override
+  String get xferLegacyShared =>
+      'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';
+
+  @override
+  String get xferLegacyReview => '確認する';
+
+  @override
+  String get xferLegacyDeleteFailed => '古いバックアップファイルを削除できませんでした。もう一度お試しください。';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'スマートフォン本体のバックアップ（iCloud または Google）には、LifeOS のデータは含まれません。機種変更の前に、ここで移行ファイルを作成してください。感謝日記の内容は、まだこのファイルに含まれません。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -14709,7 +14759,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return '検査値：$marker = $value $unit$unitNote · 日付：今日';
+    return '検査値：$marker = $value $unit$unitNote';
   }
 
   @override
@@ -14789,7 +14839,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return '習慣を達成：$name · 日付：今日';
+    return '習慣を達成：$name';
   }
 
   @override
@@ -15077,6 +15127,15 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       '何も削除していません。同じ記録にあなた自身のメモや要因があります。その画面から削除してください。';
+
+  @override
+  String get chatEraseUnfinished => '削除を始めましたが、完了していません。残りは次にアプリを開いたときに続行します。';
+
+  @override
+  String get chatEraseNotStarted => '削除を開始できず、何も削除されていません。もう一度お試しください。';
+
+  @override
+  String get chatEraseGone => 'この記録はもう存在しないか、その後変更されています。';
 
   @override
   String chatFixRow(String item, String to) {
@@ -15757,4 +15816,124 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => '今はしない';
+
+  @override
+  String get guestMemoryTitle => 'ゲスト領域のメモリーをアカウントに移しますか？';
+
+  @override
+  String get guestMemoryWhat =>
+      'ログインせずにこの端末を使っていた間に、LifeOSはゲスト領域にメモリーを作りました。記録から作られたメモ、そのつながり、あなたについての情報や分析です。';
+
+  @override
+  String guestMemoryCount(int count) {
+    return '移せる項目：$count件';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'アカウントに同じ内容についての別の記録があるか、アカウントのメモリーがいっぱいのため、ゲスト領域に残る項目：$count件。';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => '移動先：このアカウント';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return '移動先：$account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      '移すと、このアカウントだけのものになり、ゲスト領域からはなくなります。元に戻すことはできません。';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return '分けたままにすると、何も変わりません。あとから設定の「$screen」で移すこともできます。';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'お金の記録は、どちらの場合もゲスト領域に残ります。メモリーにあるお金についての情報は、メモリーと一緒に移ります。';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'ゲスト領域にプロフィール、日記、健康の記録があった場合、それらはすでにこのアカウントのものです。';
+
+  @override
+  String get guestMemoryRecordsStay => 'ゲスト領域のプロフィール、日記、健康の記録は、ゲスト領域に残ります。';
+
+  @override
+  String get guestMemoryKeep => '分けたままにする';
+
+  @override
+  String get guestMemoryMove => 'アカウントに移す';
+
+  @override
+  String get guestMemoryMoved => 'ゲスト領域のメモリーをアカウントに移しました。';
+
+  @override
+  String get guestMemoryUnfinished => '移動はまだ終わっていません。LifeOSが自動で完了します。';
+
+  @override
+  String get guestMemoryNotMoved => '何も移されていません。設定からもう一度試せます。';
+
+  @override
+  String get guestMemoryCardTitle => 'ゲスト領域のメモリー';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '月額$price';
+  }
+
+  @override
+  String get pw2TermsRenewal => '解約するまで毎月自動更新されます。';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'ストアで無料トライアルが提供される場合、期限までに解約しないと、終了時に有料の月額サブスクリプションに移行します。App Storeでは終了の24時間前まで、Google Playでは終了前に解約してください。';
+
+  @override
+  String get pw2TermsCancel =>
+      'App StoreまたはGoogle Playの「サブスクリプション」からいつでも解約できます。アプリを削除しても解約にはなりません。';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      '購入すると、Premiumをすぐに開始するよう依頼したことになります。法令に定めがある場合、その後は契約撤回の権利を行使できなくなることがあります。強行法規上の権利は影響を受けません。';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'AIへのリクエストは1日に最大$count回までです。';
+  }
+
+  @override
+  String get rk1Title => '復元コード';
+
+  @override
+  String get rk1Why => 'このコードがあれば、古い端末が手元になくても、同期したデータを新しい端末で開けます。';
+
+  @override
+  String get rk1Keep =>
+      'コードを紙に書き、端末とは別の場所に保管してください。この端末がなくても開けるパスワード管理アプリでもかまいません。';
+
+  @override
+  String get rk1Avoid =>
+      'スクリーンショットを撮ったり、この端末のメモに保存したり、誰かに送ったりしないでください。当社の担当者がこのコードをお尋ねすることは決してありません。';
+
+  @override
+  String get rk1Lost =>
+      'コードをなくしても、お使いの端末のどれかでまだデータを開ける場合は、そこで新しいコードを作成してください。そのような端末もない場合、同期したデータは誰にも開けません。私たちにも開けません。';
+
+  @override
+  String get rk1Seen =>
+      'ほかの人にコードを見られた可能性がある場合は、すぐに新しいコードを作成し、アカウントのパスワードを変更してください。古いコードは少なくとも1週間は使えることがありますが、アカウントにもアクセスできる場合に限られます。すでに誰かがデータをコピーしていた場合、そのコピーは取り戻せません。';
+
+  @override
+  String get rk1Confirm => '正しく書き留めたことを確認するため、コードをもう一度入力してください。同期が始まるのはその後です。';
+
+  @override
+  String get rk1Invalid => '復元コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get rk1Newer =>
+      'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
 }

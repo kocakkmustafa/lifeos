@@ -3,6 +3,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
 /// YENİ-10 dilim 4: "yeniden eşitle" yedeği (silinmeden önce alınan ham
@@ -39,9 +40,18 @@ class ResyncBackupStore {
     return HiveService.readScopedMeta()[legacyMetaKey];
   }
 
-  /// Geçerli kapsamın yedek haritasını şifreli kutuya yazar ve diske basar.
-  /// Anahtar yoksa fırlatır: yedek yazılamadıysa çağıran silmeye geçmemeli.
-  static Future<void> write(Map<String, dynamic> runs) async {
+  /// [update] ile geçerli kapsamın bütün yedeğini değiştirir.
+  static Future<void> write(Map<String, dynamic> runs) => update((_) => runs);
+
+  /// Geçerli kapsamın yedek haritasını şifreli kutuda değiştirir ve diske
+  /// basar. [change] yazım anındaki haritayı alır; okuma ile yazma arasında
+  /// await yoktur, araya başka yazım girmez. Beklerken hesap değiştiyse
+  /// [BackupOperationCancelled]: hiçbir hesaba yazılmaz. Anahtar yoksa
+  /// fırlatır: yedek yazılamadıysa çağıran silmeye geçmemeli.
+  static Future<void> update(
+    Map<String, dynamic> Function(Map<String, dynamic> runs) change,
+  ) async {
+    final scope = ScopeService.currentScope();
     if (!HiveService.hasDataKey) {
       throw StateError('Resync backup needs the data key; nothing written.');
     }
@@ -55,7 +65,15 @@ class ResyncBackupStore {
     if (!await EncryptedBoxOpener.isCommitted(boxName)) {
       throw StateError('Resync backup box is not encrypted; nothing written.');
     }
-    await box.put(ScopeService.currentScope(), runs);
+    if (ScopeService.currentScope() != scope) {
+      throw const BackupOperationCancelled();
+    }
+    final current = read();
+    final next = change({
+      if (current is Map)
+        for (final e in current.entries) e.key.toString(): e.value,
+    });
+    await box.put(scope, next);
     await box.flush();
   }
 

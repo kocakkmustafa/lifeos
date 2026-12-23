@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/config/runtime_flags.dart';
@@ -12,6 +13,7 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/password_update_transport.dart';
+import 'package:lifeos/core/services/supabase_service.dart';
 
 class AuthUser {
   final String id;
@@ -188,11 +190,36 @@ String? _readSessionId(String token) {
 }
 
 abstract interface class PasswordRecoveryAuthService {
+  /// Is the present session the one a reset link opened? The password form is
+  /// shown for no other one: who is signed in when it is built proves nothing.
+  bool get isRecoverySession;
+
   PasswordUpdateOwner capturePasswordUpdateOwner();
   bool isPasswordUpdateOwnerCurrent(PasswordUpdateOwner owner);
   Future<void> updatePasswordForOwner({
     required String newPassword,
     required PasswordUpdateOwner owner,
+  });
+}
+
+/// Optional capability (L2-118): turns the one-time token of an e-mail link
+/// (sign-up confirmation, password reset) into a session.
+abstract interface class EmailLinkAuthService {
+  /// Waits until the stored session was read. False when there is no backend or
+  /// the read failed: "nobody is signed in" is not known then.
+  Future<bool> prepareEmailLinks();
+
+  /// Spends [link]. [replacing] is the account the user agreed to leave (null:
+  /// nobody is signed in); if another account is current by then, nothing is
+  /// sent. Every failure is an [AuthFailure]: SDK errors never leave this call.
+  /// A link the server refuses is [AuthFailureKind.recoveryExpired].
+  ///
+  /// [stillAgreed] is asked when the answer arrives: once the user took the
+  /// agreement back, the session of the link is not taken over.
+  Future<AuthUser> openEmailLink(
+    AuthLink link, {
+    required String? replacing,
+    bool Function()? stillAgreed,
   });
 }
 
@@ -306,10 +333,20 @@ class SupabaseAuthService
         AuthService,
         PasswordRecoveryAuthService,
         SignOutReceiptAuthService,
-        RecentSignInAuthService {
-  SupabaseAuthService({SupabaseClient? client}) : _clientOverride = client;
+        RecentSignInAuthService,
+        EmailLinkAuthService {
+  SupabaseAuthService({
+    SupabaseClient? client,
+    Future<bool> Function() sessionReady = SupabaseService.sessionReady,
+    GoTrueClient Function(SupabaseClient app) linkClient =
+        SupabaseService.linkClient,
+  }) : _clientOverride = client,
+       _sessionReady = sessionReady,
+       _linkClient = linkClient;
 
   final SupabaseClient? _clientOverride;
+  final Future<bool> Function() _sessionReady;
+  final GoTrueClient Function(SupabaseClient app) _linkClient;
   SupabaseClient get _client => _clientOverride ?? Supabase.instance.client;
 
   bool get _isReady {
@@ -455,7 +492,150 @@ class SupabaseAuthService
     if (!_isReady) return const Stream.empty();
     return _client.auth.onAuthStateChange
         .where((event) => event.event == AuthChangeEvent.passwordRecovery)
-        .map((_) {});
+        // Also the links the SDK opens itself (`code`): the event carries the
+        // session it was sent for.
+        .map((event) => _rememberRecovery(event.session));
+  }
+
+  @override
+  Future<bool> prepareEmailLinks() => _sessionReady();
+
+  @override
+  Future<AuthUser> openEmailLink(
+    AuthLink link, {
+    required String? replacing,
+    bool Function()? stillAgreed,
+  }) async {
+    if (BackupLifecycle.isWiping) {
+      throw const AuthFailure(AuthFailureKind.unavailable);
+    }
+    if (currentUser?.id != replacing) {
+      throw const AuthFailure(AuthFailureKind.sessionChanged);
+    }
+    // Not `revision`: signing in changes the scope and moves that one too.
+    final erasure = BackupLifecycle.erasureRevision;
+    bool erased() =>
+        BackupLifecycle.isWiping || erasure != BackupLifecycle.erasureRevision;
+    final agreed = _client.auth.currentSession;
+    // Spent on a client of its own: the app's session, its listeners and the
+    // password form see nothing before the answer was accepted.
+    final redeemer = _linkClient(_client);
+    var adopted = false;
+    try {
+      final Session? opened;
+      try {
+        opened = (await redeemer.verifyOTP(
+          tokenHash: link.tokenHash,
+          type: link.type == 'recovery' ? OtpType.recovery : OtpType.signup,
+        )).session;
+      } catch (error) {
+        throw AuthFailure(_emailLinkFailure(error));
+      }
+      // From here on the link is spent: every refusal says so.
+      const spent = AuthFailure(AuthFailureKind.recoveryExpired);
+      final present = _client.auth.currentSession;
+      if (opened == null ||
+          erased() ||
+          stillAgreed?.call() == false ||
+          // Somebody signed in while the server answered: that session stays,
+          // also when it is the agreed account signing in anew. A renewed token
+          // of the agreed session is still that session.
+          (present != null &&
+              present.user.id != opened.user.id &&
+              (agreed == null ||
+                  _sessionKey(present) != _sessionKey(agreed)))) {
+        throw spent;
+      }
+      // Saves before it returns; only a session that this phone's clock calls
+      // expired is renewed first.
+      final taking = _client.auth.recoverSession(jsonEncode(opened.toJson()));
+      if (_client.auth.currentSession?.accessToken == opened.accessToken) {
+        taking.ignore();
+      } else {
+        try {
+          await taking;
+        } catch (_) {
+          throw spent;
+        }
+        final renewed = _client.auth.currentSession;
+        if (renewed == null || _sessionKey(renewed) != _sessionKey(opened)) {
+          throw spent;
+        }
+        if (erased()) {
+          // This phone was erased meanwhile: keep no session.
+          try {
+            await _client.auth.signOut(scope: SignOutScope.local);
+          } catch (_) {}
+          throw spent;
+        }
+      }
+      // No await between the check above and the event: it names this session.
+      adopted = true;
+      if (link.type == 'recovery') {
+        _rememberRecovery(_client.auth.currentSession);
+      }
+      // The SDK sends this event for its own `verifyOTP`; it also stores the
+      // session when the same account was signed in already.
+      // ignore: invalid_use_of_internal_member
+      _client.auth.notifyAllSubscribers(
+        link.type == 'recovery'
+            ? AuthChangeEvent.passwordRecovery
+            : AuthChangeEvent.signedIn,
+      );
+      return _fromUser(opened.user)!;
+    } finally {
+      unawaited(_closeLinkClient(redeemer, revoke: !adopted));
+    }
+  }
+
+  /// A session nobody uses is ended at the server as well, when it answers.
+  Future<void> _closeLinkClient(
+    GoTrueClient redeemer, {
+    required bool revoke,
+  }) async {
+    if (revoke) {
+      try {
+        await redeemer.signOut(scope: SignOutScope.local);
+      } catch (_) {}
+    }
+    redeemer.dispose();
+  }
+
+  /// Sessions a reset link opened since the app started.
+  final _recoverySessions = <String>{};
+
+  void _rememberRecovery(Session? session) {
+    if (session != null) _recoverySessions.add(_sessionKey(session));
+  }
+
+  /// Stays the same when the token is renewed, differs for every sign-in.
+  static String _sessionKey(Session session) =>
+      '${session.user.id} '
+      '${_readSessionId(session.accessToken) ?? session.accessToken}';
+
+  @override
+  bool get isRecoverySession {
+    if (!_isReady) return false;
+    final session = _client.auth.currentSession;
+    return session != null && _recoverySessions.contains(_sessionKey(session));
+  }
+
+  /// The token is all this request carries, so a client error of the server
+  /// (other than its rate limit) means: this link does not work any more.
+  AuthFailureKind _emailLinkFailure(Object error) {
+    final kind = classifyAuthFailure(error, recovery: true);
+    if (kind == AuthFailureKind.rateLimited ||
+        kind == AuthFailureKind.offline ||
+        kind == AuthFailureKind.recoveryExpired) {
+      return kind;
+    }
+    final status = error is AuthException
+        ? int.tryParse(error.statusCode ?? '')
+        : null;
+    // 401 is a refused app key, not a refused link.
+    return status != null && status >= 400 && status < 500 && status != 401
+        ? AuthFailureKind.recoveryExpired
+        : AuthFailureKind.unavailable;
   }
 
   @override

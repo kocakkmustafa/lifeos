@@ -3,6 +3,8 @@
 Haiku 5.5 remains selected. Everything here is source/mock preparation. Production
 registry is empty, no Anthropic secret is loaded, policy is disabled and global
 budget is NULL. No real provider call, live migration, deployment or spend occurred.
+The day and month budgets that apply since L2-113 are described in "Daily and
+monthly budget" below.
 
 ## Economic policy A
 
@@ -40,6 +42,62 @@ rejected. **No generation starts without confirmed repricing.** A lost or late D
 acknowledgment causes no retry; the server charges/holds its current row reserve,
 never a stale amount supplied by the worker.
 
+## Daily and monthly budget (L2-113)
+
+Migration `20261223110000_ai_gateway_budget.sql`. The policy row holds every
+amount; nothing is repeated in the functions.
+
+| Amount | Column | Value |
+|---|---|---|
+| Requests per account and UTC day | `daily_requests` | 20 |
+| Budget per UTC day | `daily_budget_nano_usd` | set by the operator; the migration starts with 1 USD |
+| Budget per UTC month | `monthly_budget_nano_usd` | set by the operator; the migration starts with 10 USD |
+| Share of trials and store tests in both budgets | `unpaid_budget_percent` | 20 % |
+
+The app says the 20 from `lib/core/config/ai_limits.dart`;
+`test/core/config/ai_limits_test.dart` compares both. An enabled policy without
+both budgets is refused by the database and by the function.
+
+- **One step.** `ai_gateway_reserve` locks the policy row, counts, compares and
+  writes the reserve in one transaction. `supabase/local/ai_gateway_races.py`
+  sends 15 requests at the same moment and shows that the limit, the budget and
+  one id hold, and that they do not without the lock.
+- **What counts as one request:** an admitted request, whatever came of it,
+  because the provider may have charged for it. Not counted: a refusal before
+  admission, a repeat with the same id, and a request that ended before the paid
+  call could start. The last one gets the state `released`
+  (`ai_gateway_release`): its reserve goes back at once, nothing is charged and
+  the answer is `503 provider_unavailable`. It is only possible while the token
+  count is not confirmed; after that the uncertain rule below applies. An account
+  has at most 60 of these a day (three times the limit), and the health view
+  counts them as errors.
+- **What the budget counts:** the day and the month of admission; an open
+  request with its whole reserve, a settled one with its cost, an uncertain one
+  with its protective charge. `spend_days` keeps the sums, also when request rows
+  are deleted.
+- **70 %:** a note in `budget_alerts`, nothing else changes.
+- **90 %:** no background work (`429 background_paused`) and no trial or store
+  test. A request marks itself with `"background": true`; without it, it is a
+  request a person is waiting for. The mark is a courtesy of our own app, not a
+  protection.
+- **100 %:** no request at all, also not one whose reserve no longer fits
+  (`429 budget_limit`).
+- **People who pay come first.** Trials and store tests share at most
+  `unpaid_budget_percent` of each budget, trials alone three quarters of that, and
+  trials fill at most half of the global places (the migration makes them at least two; with a single one a trial can hold it).
+  Requests of a trial or a store test do not count against the 20 of a plan bought
+  the same day.
+- **Alarm.** `public.ai_gateway_budget_status()` (service role) returns the
+  amounts and the notes. The gateway sends no message itself.
+- **Order.** The migration first, then the function: the older function works with
+  the new schema, the new function refuses a policy without a budget. On the way
+  back the function first, then `supabase/rollbacks/` from the newest to the
+  oldest (L2-114 before L2-113); it stops in the wrong order and while the gateway
+  is on and no total budget is set.
+
+The budget holds what our own ledger knows. The provider's own spend limit stays
+necessary for the reasons in the next section.
+
 ## Usage, debt and limits of this control
 
 Published standard prices: <=100000 input tokens uses 100 nanoUSD/input and 500
@@ -62,13 +120,39 @@ price changes and provider contract violations are not bounded by our ledger.
 
 An unknown timeout/crash retains the current **estimated** reservation as a
 protective charge, with actual usage/cost unknown. This is not proof of complete
-real provider liability. There is no automatic refund, retry or TTL release.
-`review_required` stops new text upload at metadata GET. A service-only operator
-may explicitly quarantine the exact lease, retaining its estimated charge and a
-separate append-only audit reference. Different newly approved text can proceed
-if all limits permit; identical task/text remains blocked while unknown, even
-under a new ID/model/policy. Valid late proof may unblock a new explicitly
-approved request; the old ID never dispatches again.
+real provider liability. There is no automatic refund and no automatic retry.
+`review_required` stops new text upload at metadata GET for at most ten minutes
+(next section). A service-only operator may explicitly quarantine the exact lease,
+retaining its estimated charge and a separate append-only audit reference.
+Different newly approved text can then proceed if all limits permit; identical
+task/text stays blocked until the ten minutes are over, even under a new
+ID/model/policy. Valid late proof may unblock it earlier; the old ID never
+dispatches again.
+
+### A request without an answer closes by itself (L2-114)
+
+Migration `20261223120000_ai_gateway_open_requests_close.sql`. Ten minutes after
+its admission (`ai_gateway_private.closing_time()`, the one place) a request can no
+longer be running: a call ends after 20 seconds, the function after 400.
+
+| Found open after ten minutes | Closed as | Money |
+|---|---|---|
+| `pending`, count not confirmed | `released` | the paid call never started: the whole hold goes back, nothing is charged, the request is not counted |
+| `pending`, count confirmed | `uncertain` | the hold ends, the estimate is charged once |
+| `uncertain` | `uncertain` with `closed_at` | charged already; only the review ends |
+
+- Rows are closed at the next admission of anybody and by the job
+  `ai-gateway-close-open-requests` every five minutes. What stops an account is
+  asked by time, so nobody waits for the job.
+- **Charged at most once.** A repeat with the same id answers with the state of
+  the row and sends nothing. A late settlement of a closed row is refused. A late
+  receipt raises the one charge to the real cost if that is higher.
+- After closing the person may send the same text again. That is a new request
+  with its own charge; the app never sends it by itself.
+- The migration goes live before an app version whose texts name ten minutes.
+- A hold whose account was deleted is moved to the spent sum at the next run.
+- Time stamps kept for the retention rule: `created_at`, `settled_at`,
+  `closed_at`, `terminal_verified_at`, `quarantined_at`.
 
 A validated terminal HTTPS receipt binds account/request/lease, provider request
 and message IDs, model, response SHA256, bounded integer usage and terminal stop.
@@ -109,7 +193,7 @@ automatically, since a new request is a new charge.
   quarantined. `uncertain` rows no longer count globally (their user is already
   stopped by `review_required`). A hung row therefore stops blocking everyone
   after 420 s (audit SUN-2). The per-user count (pending + uncertain, limit
-  1..4) is unchanged; the sandbox/production split is kept.
+  1..4) looks back ten minutes since L2-114; the sandbox/production split is kept.
 - **Range:** `global_concurrent_requests` check is now 1..64 (was 1..4); the
   handler's `validPolicy` accepts the same range. The live value is NOT changed
   by the migration. Recommended: 16 (a call lasts at most 20 s, so 16 slots
@@ -136,8 +220,9 @@ entitlement rows authorize paid AI: Premium (and the legacy Plus/Pro rows, kept 
 metrics. Sandbox counts since owner decision 2026-10-30 (migration
 `20261030120000_ai_gateway_count_sandbox_subscribers.sql`): App Review and
 TestFlight purchase in Sandbox, and a reviewer who buys Premium must get the AI
-the paywall promises (Guideline 2.1). The 20 requests per UTC day limit and the
-no-global-ceiling rule are identical for both environments.
+the paywall promises (Guideline 2.1). The 20 requests per UTC day are the same for
+both environments; Sandbox shares the smaller part of the budget with the trials
+(L2-113).
 Known current Premium and legacy product IDs retain their existing mapping.
 Free/anonymous/other-owner, expired/refunded/revoked/hold/paused rows or rows
 from any other environment cannot grant paid use. No client subscription flag,
@@ -174,7 +259,7 @@ granted/withdrawn times; **no content**) and checks it on every inference.
 Rules the code and tests hold:
 - The account always comes from the verified session, never from request JSON; the
   body of `PUT` can name only version and scope (extra keys are `400`).
-- Consent is checked before `ai_gateway_reserve`, so a refused request consumes no
+- Consent is checked before and with `ai_gateway_reserve`, so a refused request consumes no
   quota or budget. `ai_gateway_reserve` itself is not redefined by this change.
 - The body's `consentVersion` on `POST` is only an echo; with no record it is not
   consent (negative test). A new consent text version needs a new `PUT`.
@@ -183,32 +268,24 @@ Rules the code and tests hold:
   class names are the record `sensitivity` of LIFE-108; the gateway reads no other
   source of scope. The server derives two things itself: a **floor per task type**
   (LIFE-194, below) and a conservative **reading of the text** (YENI-12,
-  `ai-gateway/data_class.ts`: Turkish and English health/finance terms in the
-  message and the history turns, user and assistant; text and terms are folded
-  first: compatibility forms such as fullwidth letters become ASCII, accents and
-  other combining marks, zero-width and soft-hyphen characters are dropped, and
-  common Cyrillic/Greek look-alike letters read as Latin, so "maas ve borc" and
-  "sаlary" with a Cyrillic "а" are read; terms match from a word start).
-  The text reading is **off by default**: it runs only when the operator sets the
-  Edge secret `AI_TEXT_CLASS_DETECT` to `1` or `true` (any case, surrounding spaces
-  ignored; any other value or none = off, i.e. the task floor and the declaration
-  only, as before; an error reading the switch counts as off).
-  When on, the request needs `normal`, every class of its
-  task's floor, every class found in the text, and the declared class. The
-  client's `sensitivity` and the text reading can only **raise** that set;
-  declaring `normal` (or nothing) does not lower it. A health/finance `ask` sent
-  unlabeled is then refused (`403 consent_required`) unless the record covers the
-  class found; mixed health+finance text needs both. The `403` body is
-  `{"error":"consent_required","missing":["health", ...]}`: class names only,
-  never the text or the matched term. `relationships` and other
-  languages are not read from the text: there the declaration and the floor still
-  decide, and the client contract (LIFE-155/108) must label by the record's
-  class. The term list is a heuristic that catches common cases, **not a
-  guarantee**: words outside the list, terms spelled apart ("s-a-l-a-r-y") or
-  letters outside the look-alike table pass under the floor and the declaration,
-  which stay the real contract. A false positive refuses (safe direction).
+  `ai-gateway/data_class.ts`), always on: health, finance and relationship terms
+  of the app's 14 languages in the message and the history turns, user and
+  assistant. Text and terms are folded first (fullwidth letters, accents, zero-width
+  characters, common Cyrillic/Greek look-alikes). A text in a script the lists do
+  not cover counts as all three classes.
+  The request needs `normal`, every class of its task's floor, every class found
+  in the text, and the declared class. The declaration can only **raise** that set;
+  declaring `normal`, or nothing, does not lower it, and an unknown class name is
+  `400`. The `403` body is `{"error":"consent_required","missing":["health", ...]}`:
+  class names only, never the text or the matched term. The lists are a heuristic
+  that catches common cases, **not a guarantee**: words outside them and terms
+  spelled apart ("s-a-l-a-r-y") pass under the floor and the declaration. A false
+  positive refuses (safe direction).
+- The reservation checks the record once more, in its own transaction
+  (`ai_gateway_reserve_consented`): a withdrawal that lands after the first read
+  leaves no row, no held amount and no provider call.
 - Withdrawal stops the next request, not one already in flight: consent is read
-  before `reserve`, and a provider call may run up to 20 s afterwards.
+  with `reserve`, and a provider call may run up to 20 s afterwards.
 - A client must send `PUT` and `DELETE` one after the other (await the first); the
   server cannot repair a reordered pair (a `DELETE` with no record yet is a no-op).
 - The record is deleted with the account (FK cascade; SQL contract test).
@@ -282,14 +359,38 @@ for 1.6.1 users in between (LIFE-142 decides). The live step is the main account
 one extra class, gets `403 consent_required` on the journal entry screen, the
 Z-Report and the narrative path (the current client does not call `PUT`, sends no
 `sensitivity` and, until LIFE-193, turns every 403 into the paywall). `ask` is not
-affected by the task floor; with the text reading switched on (`AI_TEXT_CLASS_DETECT`,
-default off, YENI-12) an `ask` that carries health/finance terms needs the same
+affected by the task floor, but an `ask` that carries health/finance terms needs the same
 class. The client reads `missing` and opens the contextual consent card on the
-chat, journal entry and Z-Report screens (LIFE-218, merged); the switch is turned
-on as an operator step (H1) once a build with that card has reached users. `GET` reports the granted scope but not the floor, so the 2.0 client has
+chat, journal entry and Z-Report screens (LIFE-218, merged);
+this gateway goes live only once a build with that card has reached users. `GET` reports the granted scope but not the floor, so the 2.0 client has
 to hard-code "extraction = normal + health + finance" in its consent screen (contract
 line to LIFE-155/193). An optional, backward-compatible `taskFloor` field in the `GET`
 answer would remove that duplication; it is not part of this change.
+
+### Consent decisions of every purpose (L2-112)
+
+`consent_record` keeps each decision an account makes on the device: purpose, text
+version, time of the decision, time of arrival; no content. The account writes its
+own through its session. Who decides without an account keeps the record on the
+device only, and signing in later sends none of it. The app repeats the call until it
+arrives; the same decision is stored once. External access is open on the server while
+a grant for today's text has no withdrawal after it, by arrival or by the time of the
+decision; a grant from a device whose clock is far behind can therefore stay closed.
+The gateway does not use these rows: for AI text the `consents` record above decides.
+For health and crash reports they are the record of the decision; no server function
+handles that content.
+
+| Function | Handles content | Consent on the server |
+|---|---|---|
+| `ai-gateway` `POST` | text for the model | `consents` record: version, classes, not withdrawn; read before and with the reservation |
+| `ai-gateway` `GET`, `PUT`, `DELETE` | no | sets or shows the record itself |
+| `mcp` | sealed snapshot, opened per request | `mcp_resolve` answers only while `external_access` is open |
+| `mcp/token` | the sealed key of the snapshot, for the exchange only | `mcp_redeem` answers only while `external_access` is open |
+| `mcp_authorize`, `mcp_refresh` (RPC) | store the sealed snapshot | `consent_required` unless `external_access` is open |
+| `delete-account`, `apple-asn-v2`, `google-rtdn` | no | none needed: erasure and purchase records |
+
+Rollout: the migration first, then the gateway. The other way round the gateway
+answers `503` and reserves nothing.
 
 Manual records, omitted health fields and row identity remain preserved. Legacy
 local-model (Gemma) files/adapters and user data remain intact; production startup does not initialize
@@ -376,16 +477,12 @@ Without it `checkAvailable()` returns `false` before any network call and every
 AI entry point, paywall/onboarding AI promise stays hidden, whatever the server
 says. With it, visibility follows the server (key + `policy.enabled`).
 
-Store builds must pass it together with the other public defines, for example:
-
-```bash
-flutter build ipa --release --build-name=1.6.1 --build-number=29 \
-  --dart-define-from-file=<public-defines.json> \
-  --dart-define=ENABLE_AI_GATEWAY=true
-```
-
-or add `"ENABLE_AI_GATEWAY": "true"` to the public defines JSON (the file holds
-only public client values; it never contains a provider key). The legacy
+The expected value of each channel stands in `tool/policy/build_settings.json`.
+A release build with another value stops before it compiles, on Android and iOS.
+To open online AI in a release, change the rule there to `on` for that channel in
+its own reviewed change; the settings file of the build (README, "Build") then
+carries `true`. That file holds only public client values, never a provider key.
+The legacy
 `ENABLE_CLOUD_AI` key is read by nothing. Verify before upload, e.g. by checking
 that the AI entry points appear on TestFlight once the server is enabled.
 

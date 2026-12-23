@@ -8,13 +8,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/integrity/db_open_guard.dart';
+import 'package:lifeos/core/integrity/failure_journal.dart';
+import 'package:lifeos/core/integrity/recovery_orchestrator.dart';
+import 'package:lifeos/core/integrity/secure_wipe_service.dart';
+import 'package:lifeos/core/services/subscription_service.dart';
 import 'package:lifeos/core/utils/completion_tracker.dart';
 import 'package:lifeos/core/utils/startup_tracker.dart';
+import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/core/privacy/consent_providers.dart';
 import 'package:lifeos/core/privacy/consent_store.dart';
 import 'package:lifeos/features/transfer/presentation/transfer_boot_screens.dart';
@@ -46,9 +52,25 @@ class BootScreen extends ConsumerStatefulWidget {
   ConsumerState<BootScreen> createState() => _BootScreenState();
 }
 
-class _BootScreenState extends ConsumerState<BootScreen> {
+class _BootScreenState extends ConsumerState<BootScreen>
+    with WidgetsBindingObserver {
+  final _recoveryNavigator = GlobalKey<NavigatorState>();
+
   DbBootStatus _status = DbBootStatus.idle;
   Object? _error;
+  bool? _resetPending = false;
+
+  /// Bu açılışta silme çalıştı mı (kurtarma ekranından ya da yarım kalmış bir
+  /// sıfırlama soğuk açılışta sürdürülerek).
+  final int _deletionsAtStart = SecureWipeService.deletionsStarted;
+  bool get _erasedHere =>
+      SecureWipeService.deletionsStarted != _deletionsAtStart;
+
+  /// Kalıcı olabilecek arızayla biten açılış sayısı, son iyi açılıştan beri
+  /// (L2-013). Bu açılış bir kez sayılır.
+  int? _stuckStarts;
+  bool _faultPersists = false;
+
   bool _didRefreshRouter = false;
 
   /// LIFE-142 PR3: yarım kalmış taşıma geri yüklemesi kapısı. `proceed` dışında
@@ -58,8 +80,22 @@ class _BootScreenState extends ConsumerState<BootScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     BootScreen._boots.track(_initializeApp());
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Sistem geri tuşu: yönlendirici henüz ağaçta olmadığından açık onay
+  /// penceresini burası kapatır (vazgeçme sayılır). Pencere yoksa ya da ekran
+  /// kurtarma ekranı değilse karışılmaz.
+  @override
+  Future<bool> didPopRoute() async =>
+      await _recoveryNavigator.currentState?.maybePop() ?? false;
 
   Future<void> _initializeApp() async {
     StartupTracker.mark('T1.5: BootScreen initialization started');
@@ -116,11 +152,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
           break;
       }
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _status = DbBootStatus.failedStorageInit;
-        _error = e;
-      });
+      await _showFailure(DbBootStatus.failedStorageInit, e);
       return;
     }
 
@@ -143,11 +175,7 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       try {
         await stale.close();
       } catch (e) {
-        if (!mounted) return;
-        setState(() {
-          _status = DbBootStatus.failedUnknown;
-          _error = e;
-        });
+        await _showFailure(DbBootStatus.failedUnknown, e);
         return;
       }
     }
@@ -157,19 +185,57 @@ class _BootScreenState extends ConsumerState<BootScreen> {
 
     if (status == DbBootStatus.success) {
       StartupTracker.mark('T3: DB open complete');
+      unawaited(FailureJournal.clearStuckStarts());
+      if ((_retryBusy || _erasedHere) && mounted) {
+        try {
+          await ref.read(privateDataErasureProvider).retryBrainPersistence();
+        } catch (e) {
+          // Beyin deposu açılışı engellemez; bellek içi kalır.
+          debugPrint('BootScreen: brain reopen failed: ${e.runtimeType}');
+        }
+        // Silme mağaza dinleyicisini de kapatır; açıksa bu çağrı boştur.
+        if (mounted) {
+          unawaited(
+            ref
+                .read(subscriptionServiceProvider)
+                .initialize()
+                .catchError((Object _) {}),
+          );
+        }
+      }
+      // YENİ-66c: yarım kalmış kayıt silmeleri ilk ekrandan ve kapıdan önce
+      // tamamlanır (fırlatmaz, bekleme sınırlı).
+      if (mounted) await ref.read(captureEraseRecoveryProvider).start();
       // LIFE-099c2b1: Hive + Drift açık; kapı saklama + Recovery'si ARKA
       // PLANDA koşar (açılışı beklemez/düşürmez; hata içeride yakalanır).
       unawaited(startWriteGateRuntime(db));
     }
 
-    if (mounted) {
-      setState(() {
-        _status = status;
-        if (status != DbBootStatus.success) {
-          _error = DatabaseBootManager.lastError;
-        }
-      });
+    if (status != DbBootStatus.success) {
+      await _showFailure(status, DatabaseBootManager.lastError);
+    } else if (mounted) {
+      setState(() => _status = status);
     }
+  }
+
+  /// Yarım kalmış bir sıfırlama varsa ekran bunu söyler ve geri yükleme
+  /// önermez: sonraki açılış geri yüklenen veriyi silerdi (L2-013-R1).
+  Future<void> _showFailure(DbBootStatus status, Object? error) async {
+    final resetPending = await SecureWipeService.isResetPending();
+    // Kalıcı olabilecek arıza: ancak üç ayrı açılışta görüldüyse VE bu açılışta
+    // «Tekrar dene» de çözmediyse kalıcı sayılır (sayaç okunamazsa sayılmaz).
+    var persists = false;
+    if (RecoveryOrchestrator.mayBePermanent(error)) {
+      final starts = _stuckStarts ??= await FailureJournal.recordStuckStart();
+      persists = starts >= 3 && _retryBusy;
+    }
+    if (!mounted) return;
+    setState(() {
+      _status = status;
+      _error = error;
+      _resetPending = resetPending;
+      _faultPersists = persists;
+    });
   }
 
   bool _retryBusy = false;
@@ -365,12 +431,28 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       );
     }
 
-    return RecoveryScreen(
-      status: _status,
-      error: _error,
-      // LIFE-229 A: her kolda tam açılış (sıfırlamadan sonra Hive + taşıma
-      // kapısı yeniden); yalnız veri tabanını yeniden açmak yetmezdi.
-      onRetry: () => BootScreen._boots.track(_retryFullBoot()),
+    // L2-013-R1: `LifeOSApp` bu ekranı `MaterialApp.router(builder:)` içinde,
+    // uygulamanın Navigator'ının ÜSTÜNDE kurar. Sıfırlama onayları (`showDialog`)
+    // ve metin alanı menüleri bir Navigator/Overlay ister; burada yalnız kurtarma
+    // ekranına ait olanı verilir. `none`: uygulamanın Hero denetleyicisi buna
+    // bağlanmaz. Sayfa her çizimde güncellenir, ekranın durumu korunur.
+    return HeroControllerScope.none(
+      child: Navigator(
+        key: _recoveryNavigator,
+        onDidRemovePage: (_) {},
+        pages: [
+          MaterialPage<void>(
+            child: RecoveryScreen(
+              status: _status,
+              error: _error,
+              resetPending: _resetPending,
+              dataErased: _erasedHere,
+              faultPersists: _faultPersists,
+              onRetry: () => BootScreen._boots.track(_retryFullBoot()),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

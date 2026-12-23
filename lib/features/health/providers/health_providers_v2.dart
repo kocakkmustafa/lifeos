@@ -1,3 +1,5 @@
+import 'package:lifeos/app/di/account_scope_provider.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/localization/app_locale.dart';
@@ -111,6 +113,7 @@ final healthGoalProfileProvider = StateProvider<HealthGoalProfile>(
 // ─── Repository ──────────────────────────────────────────────────────────────
 
 final healthRepoV2Provider = Provider<HealthRepositoryV2>((ref) {
+  ref.watch(ownedRecordsProvider);
   return HealthRepositoryV2Impl();
 });
 
@@ -302,7 +305,10 @@ final restingHRValuesProvider = FutureProvider<List<double>>((ref) async {
 
 // ─── PSS-10 / PSQI Questionnaire Storage ─────────────────────────────────────
 
-final pss10RepoProvider = Provider<Pss10Repository>((ref) => Pss10Repository());
+final pss10RepoProvider = Provider<Pss10Repository>((ref) {
+  ref.watch(ownedRecordsProvider);
+  return Pss10Repository();
+});
 
 /// Kalıcı PSS-10 geçmişi (tarihe göre artan). Tek kaynak: Hive deposu.
 /// Yazıldıktan sonra `ref.invalidate(pss10ResultsProvider)` ile tazelenir.
@@ -317,16 +323,25 @@ final latestPSS10Provider = Provider<PSS10Result?>((ref) {
 });
 
 /// Latest PSQI result.
-final latestPSQIProvider = StateProvider<PSQIResult?>((ref) => null);
+final latestPSQIProvider = StateProvider<PSQIResult?>((ref) {
+  ref.watch(accountScopeProvider);
+  return null;
+});
 
 // ─── Daily Stress Quick Entry ────────────────────────────────────────────────
 
 /// List of daily quick stress values (0-10) for the past week.
-final dailyStressValuesProvider = StateProvider<List<double>>((ref) => []);
+final dailyStressValuesProvider = StateProvider<List<double>>((ref) {
+  ref.watch(accountScopeProvider);
+  return [];
+});
 
 // ─── Breathwork Sessions ─────────────────────────────────────────────────────
 
-final breathworkSessionsWeekProvider = StateProvider<int>((ref) => 0);
+final breathworkSessionsWeekProvider = StateProvider<int>((ref) {
+  ref.watch(accountScopeProvider);
+  return 0;
+});
 
 // ─── User Targets (for nutrition scoring) ────────────────────────────────────
 
@@ -340,9 +355,10 @@ final fatsTargetProvider = StateProvider<double>((ref) => 75);
 /// (DEFTER L-019: iki yüzey farklı sayı söylüyordu ve değer hiçbir ekrandan
 /// değiştirilemiyordu). Yazım için `setHydrationGoalMl` kullanın —
 /// yalnız state'i set etmek kalıcılığı ATLAR.
-final hydrationGoalMlProvider = StateProvider<double>(
-  (ref) => HiveService.readHydrationGoalMl().toDouble(),
-);
+final hydrationGoalMlProvider = StateProvider<double>((ref) {
+  ref.watch(ownedRecordsProvider);
+  return HiveService.readHydrationGoalMl().toDouble();
+});
 
 /// Hedefi hem ekranda hem diskte günceller.
 Future<void> setHydrationGoalMl(WidgetRef ref, int ml) async {
@@ -648,7 +664,10 @@ final plannedBehaviorChangesProvider =
     StateNotifierProvider<
       PlannedBehaviorChangesNotifier,
       List<ImpactEstimation>
-    >((ref) => PlannedBehaviorChangesNotifier());
+    >((ref) {
+      ref.watch(accountScopeProvider);
+      return PlannedBehaviorChangesNotifier();
+    });
 
 class PlannedBehaviorChangesNotifier
     extends StateNotifier<List<ImpactEstimation>> {

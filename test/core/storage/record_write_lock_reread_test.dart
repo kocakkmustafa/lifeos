@@ -18,7 +18,10 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
+
+import '../../domain/write_gate/write_gate_test_support.dart';
 
 typedef _Row = Map<String, dynamic>;
 
@@ -453,6 +456,96 @@ void main() {
       await race('e1', migrate, () => HiveService.deleteTrackerEntry('e1'));
       expect(HiveService.readEntry('e1'), isNull);
     });
+  });
+
+  // Geri yükleme de son değeri kilit içinde okur: kilit beklenirken satırı
+  // değişen ya da silinen kayıt atlanır, yedek araya giren yazımı ezmez.
+  for (final (i, kind) in kinds.indexed) {
+    ResyncBackupRun backup() => ResyncBackupRun(
+      runId: 'r',
+      at: DateTime.fromMillisecondsSinceEpoch(1000),
+      records: [
+        ResyncBackupRecord(
+          id: 'r1',
+          kind: ResyncKind.values[i],
+          label: 'Yedek',
+          raw: {...concurrent('r1'), 'title': 'Yedek'},
+        ),
+      ],
+    );
+    Future<ResyncRestoreResult> restore() =>
+        restoreResyncBackup(backup(), syncAfter: false);
+
+    test('geri yükleme ${kind.name}: beklerken gelen yazım kalır', () async {
+      await seedParent();
+      await kind.write('r1', broken('r1'));
+      final result = await race(
+        'r1',
+        restore,
+        () => kind.write('r1', concurrent('r1')),
+      );
+      expect(kind.read('r1'), concurrent('r1'));
+      expect((result.restored, result.skipped), (0, 1));
+    });
+
+    test('geri yükleme ${kind.name}: beklerken silinen satır dirilmez, '
+        'silme izi kalır', () async {
+      await seedParent();
+      await kind.write('r1', broken('r1'));
+      final result = await race('r1', restore, () async {
+        await HiveService.writeTombstoneRaw({
+          'id': 'r1',
+          'entityType': const ['tracker', 'tracker_entry', 'tracker_plan'][i],
+          'deletedAtEpochMs': 5,
+          'deviceId': 'd',
+        });
+        await kind.delete('r1');
+      });
+      expect(kind.read('r1'), isNull);
+      expect(HiveService.readTombstone('r1'), isNotNull);
+      expect((result.restored, result.skipped), (0, 1));
+    });
+
+    test('geri yükleme ${kind.name}: değişmeyen satırın yerine yedek '
+        'yazılır', () async {
+      await seedParent();
+      await kind.write('r1', broken('r1'));
+      final result = await race('r1', restore, () async {});
+      expect(kind.read('r1')!['title'], 'Yedek');
+      expect((result.restored, result.skipped), (1, 0));
+    });
+  }
+
+  test('adlı muafiyetler geri alma kopyası yazmaz: kapı bağlıyken günlükte '
+      'satır oluşmaz', () async {
+    final journal = FakeExecutor();
+    TrackerEntryGateWriter.executor = journal;
+    addTearDown(() => TrackerEntryGateWriter.executor = null);
+    await HiveService.writeTracker('m1', {'id': 'm1', 'orderIndex': 1});
+    await HiveService.writeTracker('bad', {'note': 'kimliksiz'});
+    await HiveService.writeSchemaVersion(1);
+    await MigrationRunner.ensureUpToDate();
+    await runSelfCheck();
+    final result = await restoreResyncBackup(
+      ResyncBackupRun(
+        runId: 'r',
+        at: DateTime.fromMillisecondsSinceEpoch(1000),
+        records: [
+          ResyncBackupRecord(
+            id: 'r1',
+            kind: ResyncKind.tracker,
+            label: 'Yedek',
+            raw: concurrent('r1'),
+          ),
+        ],
+      ),
+      syncAfter: false,
+    );
+    expect(result.restored, 1);
+    expect(HiveService.readTracker('m1')!['sortOrder'], 1);
+    expect(HiveService.readTracker('bad'), isNull);
+    expect(journal.journals, isEmpty);
+    expect(journal.writes + journal.deletes, 0);
   });
 
   test('geri yükleme: ebeveyn izci kilit beklenirken silinirse yetim girdi '

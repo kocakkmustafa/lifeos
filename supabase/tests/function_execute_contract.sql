@@ -23,7 +23,8 @@ BEGIN
     -- Client RPCs. Each body binds the caller through auth.uid().
     ('authenticated', 'public.consume_household_invitation(text)'),
     ('authenticated', 'public.erase_tracker_records(uuid[],uuid[],uuid[])'),
-    ('authenticated', 'public.mcp_register(text,text,text[],text,timestamp with time zone,text,text)'),
+    ('authenticated', 'public.consent_record(uuid,jsonb)'),
+    ('authenticated', 'public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text)'),
     ('authenticated', 'public.mcp_refresh(text,text[],text,text)'),
     ('authenticated', 'public.mcp_revoke(text)'),
     ('authenticated', 'public.mcp_access_log(text)'),

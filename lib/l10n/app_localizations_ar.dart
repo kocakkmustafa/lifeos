@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -853,8 +852,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appLockTitle => 'LifeOS مقفل';
 
   @override
-  String get appLockSubtitle =>
-      'تبقى بياناتك مشفّرة على هذا الجهاز. افتح القفل للمتابعة.';
+  String get appLockSubtitle => 'افتح القفل للمتابعة.';
 
   @override
   String get appLockUnlock => 'فتح القفل';
@@ -1229,24 +1227,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 الخصوصية';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 حالة نموذج الذكاء الاصطناعي';
-
-  @override
   String get brainSettingsPreparing => 'جارٍ التحضير…';
-
-  @override
-  String get brainSettingsDownloadAi => 'تنزيل ذكاء العقل الاصطناعي';
-
-  @override
-  String get brainModelDownloadConfirmTitle =>
-      'هل تريد تنزيل نموذج الذكاء الاصطناعي؟';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'حجم نموذج الذكاء الاصطناعي على الجهاز كبير (نحو 2.4 غيغابايت). يُنصح باستخدام Wi-Fi؛ فقد تُفرض رسوم على بيانات الهاتف. التنزيل اختياري: تعمل بقية ميزات LifeOS دونه، ولا تغادر بياناتك الجهاز مطلقًا.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'تنزيل';
 
   @override
   String get brainSettingsCycleSection => '🩸 تتبّع الحيض / الدورة';
@@ -1267,7 +1248,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'هل لاحظت إجابة غير صحيحة أو غير مناسبة من الذكاء الاصطناعي على الجهاز؟ أبلغ عنها — يظل بلاغك خاصًا على هذا الجهاز.';
+      'هل لاحظت إجابة غير صحيحة أو غير مناسبة من الذكاء الاصطناعي؟ أبلغ عنها — يظل بلاغك خاصًا على هذا الجهاز.';
 
   @override
   String get aiReportTitle => 'الإبلاغ عن إجابة ذكاء اصطناعي';
@@ -1327,10 +1308,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر فتح قاعدة بيانات العقل المشفّرة على هذا الجهاز؛ لذلك يعمل العقل في ذاكرة مؤقتة: كل ما يُكتب خلال هذه الجلسة لن يُحفَظ وسيُفقَد عند إغلاق التطبيق. غالبًا ما تحل إعادة تشغيل التطبيق المشكلة.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'لم يُنزَّل عقل الذكاء الاصطناعي بعد. بعد تنزيله، ينظّم أيامك تلقائيًا ويمكنك طرح أسئلة شخصية عليه. وحتى ذلك الحين، يستخرج العقل الأنماط من المعلومات التي تدخلها يدويًا فقط.';
-
-  @override
   String get brainSettingsModelLabel => 'النموذج';
 
   @override
@@ -1341,12 +1318,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'محمّل في الذاكرة';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'تم تنزيله';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'لم يُنزَّل';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'القدرات';
@@ -1386,14 +1357,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'عدد خلايا المعرفة في عقلك: $count.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'جارٍ تنزيل/تحميل نموذج الذكاء الاصطناعي… النموذج الأول كبير (نحو 2.4 غيغابايت) — يُنصح باستخدام Wi-Fi. تتحدّث الحالة عند اكتماله.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'عقل الذكاء الاصطناعي جاهز ✅ — ستُولَّد الاقتراحات الآن على الجهاز.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1540,7 +1503,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'تعذّر تحليل صورك: الذكاء الاصطناعي على الجهاز غير جاهز (أو لا يستطيع هذا النموذج قراءة الصور). لم تُضَف إلى تقرير اليوم.';
+      'لم تُحلَّل صورك: تحليل الصور غير متاح حاليًا. لم تُضَف إلى تقرير اليوم.';
 
   @override
   String get brainZReportAbsentValue => 'لم يحدث';
@@ -1591,7 +1554,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد. بعد تنزيل عقل الذكاء الاصطناعي، ينظّم يومك تلقائيًا.';
+      'لم يُستخرَج شيء قابل للقياس من هذا التقرير بعد.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5945,8 +5908,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'إعدادات العقل';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'حالة النموذج وتنزيله والخصوصية وإعادة ضبط العقل';
+  String get settingsRowBrainSettingsSub => 'الخصوصية وإعادة ضبط العقل';
 
   @override
   String get settingsRowProgramsTitle => 'البرامج';
@@ -6291,12 +6253,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMemoryDeleteUnconfirmed => 'تعذّر تأكيد الحذف.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'سأصنّف هذه المعلومة على جهازك وأحفظ الملاحظة مع درجة الثقة الناتجة.';
-
-  @override
-  String get settingsMemoryAddPreviewNoAi =>
-      'الذكاء الاصطناعي على الجهاز غير جاهز. سأحفظ النص كما كتبته، دون فئة.';
+  String get settingsMemoryAddPreviewNoAi => 'سأحفظ النص كما كتبته، دون فئة.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8169,10 +8126,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'اسم المكمّل';
 
   @override
-  String get onboardingSupplementDosePlaceholder =>
-      'الجرعة (مثل 1000 وحدة دولية)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'التكرار (مثل يوميًا)';
 
   @override
@@ -8385,6 +8338,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'استخدام عنوان آخر';
+
+  @override
+  String get authLinkWorking => 'جارٍ فتح الرابط…';
+
+  @override
+  String get authLinkSwitchTitle => 'هل تريد تبديل الحساب؟';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'أنت مسجّل الدخول بحساب $email. يفتح هذا الرابط الحساب الذي أُرسل إليه ويسجّل خروجك من هذا الهاتف. لا تفتحه إلا إذا طلبت هذه الرسالة بنفسك.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'فتح الرابط';
+
+  @override
+  String get authLinkConfirmedTitle => 'تم تأكيد البريد الإلكتروني';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'أنت مسجّل الدخول بحساب $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'لم يعمل هذا الرابط';
+
+  @override
+  String get authLinkExpired =>
+      'انتهت صلاحيته أو استُخدم بالفعل. إذا كان بريدك الإلكتروني مؤكدًا، فما عليك سوى تسجيل الدخول. وإلا فأرسل إلى نفسك رسالة جديدة.';
+
+  @override
+  String get authLinkDamaged =>
+      'الرابط ناقص أو تالف أو ليس من LifeOS. افتحه مباشرة من رسالتنا أو أرسل إلى نفسك رسالة جديدة.';
+
+  @override
+  String get authLinkSendConfirmation => 'إرسال رسالة تأكيد جديدة';
+
+  @override
+  String get authLinkSendReset => 'إرسال رسالة إعادة ضبط جديدة';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'إذا كان هناك حساب بانتظار الإجراء للعنوان $email، فستصل رسالة جديدة قريبًا.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>
@@ -8770,6 +8767,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'أنت بالفعل على Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'عملية الشراء هذه تخص حساب LifeOS آخر. سجّل الدخول إلى ذلك الحساب لاستخدامها.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'سجّل الدخول إلى حسابك في LifeOS، ثم أعد الاستعادة.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'لم يؤكد المتجر وجود عملية شراء نشطة لهذا الحساب.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'تعذّر علينا التحقق من عملية الشراء الآن. لم يتغير شيء. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String get onb2PlusActive => 'خطة Plus لديك نشطة';
+
+  @override
+  String get paywallPlusTitle => 'لديك خطة Plus. وتشمل:';
+
+  @override
+  String get paywallPlusOther =>
+      'الوظائف الأخرى جزء من Premium. للتبديل، ألغِ Plus من متجرك. وعند انتهاء مدتها يمكنك بدء Premium من هنا.';
+
+  @override
+  String get paywallManageSubscription => 'إدارة الاشتراك';
 
   @override
   String get pw2GoPlus => 'الترقية إلى Plus';
@@ -9584,10 +9610,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'تتقدّم المدخلات اليدوية على البيانات التلقائية عند وجود النوعين.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'تُخزَّن بياناتك الصحية محليًا على جهازك وتُشفَّر قبل أي مزامنة سحابية. لا نشارك بياناتك الصحية مع جهات خارجية. الاستثناء الوحيد هو الذكاء الاصطناعي عبر الإنترنت إذا اخترت استخدامه: لا يُرسَل إلى مزوّد الذكاء الاصطناعي إلا النص الذي توافق عليه في كل طلب.';
 
   @override
   String get healthConnectMetricSteps => 'الخطوات';
@@ -11407,6 +11429,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'لا يستطيع التطبيق الوصول إلى مفتاح أمان بياناتك الآن. أعِد المحاولة عند إتاحة التخزين الآمن، أو تواصل مع الدعم. إعادة ضبط البيانات المحلية لن تُعيد الوصول إلى المفتاح.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'لا تزال بياناتك على هذا الهاتف. وفّر مساحة تخزين أو انتظر قليلًا، ثم حاول مجددًا. إذا استمرت المشكلة، فتواصل مع الدعم.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'لم تكتمل إعادة الضبط. ربما حُذفت بعض البيانات بالفعل. ستؤدي المتابعة إلى حذف الباقي.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'تعذّر على التطبيق فتح بياناتك في عدة مرات تشغيل. لا تزال البيانات على هذا الهاتف. أعد تشغيل الهاتف أولًا، وحدّث التطبيق، ثم حاول مجددًا. إذا لم ينجح ذلك، فتواصل مع الدعم أو أعد الضبط وابدأ من جديد.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -13489,11 +13523,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. تواصل مع الدعم للمراجعة قبل إرسال طلبات أخرى. ما زال بإمكانك إضافة السجلات يدويًا.';
+      'نتيجة طلب الذكاء الاصطناعي السابق غير معروفة. احتُفظ بنصك. يمكنك إرسال طلب جديد للذكاء الاصطناعي بعد نحو عشر دقائق. ما زال بإمكانك إضافة السجلات يدويًا.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا. احتُفظ بنصك. تواصل مع الدعم للمراجعة أو أضف السجل يدويًا.';
+      'نتيجة هذا النص السابقة غير معروفة؛ لذا لا يمكن إرساله مجددًا الآن. احتُفظ بنصك. حاول مرة أخرى بعد نحو عشر دقائق أو أضف السجل يدويًا.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14013,7 +14047,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلاتك كنص عادي.';
+    return 'ملفات النسخ الاحتياطي القديمة من الإصدارات السابقة: $count. وهي مخزّنة على هذا الهاتف دون تشفير وتحتوي على سجلات كنص عادي.';
   }
 
   @override
@@ -14137,6 +14171,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+
+  @override
+  String get xferLegacyShared =>
+      'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';
+
+  @override
+  String get xferLegacyReview => 'عرض';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'تعذّر حذف ملفات النسخ الاحتياطي القديمة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'لا تتضمن النسخة الاحتياطية الخاصة بهاتفك (iCloud أو Google) بيانات LifeOS. قبل تغيير الهاتف، أنشئ ملف نقل من هنا. لا يتضمن هذا الملف سطور يوميات الامتنان بعد.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15168,7 +15217,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'قيمة تحليل: $marker = $value $unit$unitNote · التاريخ: اليوم';
+    return 'قيمة تحليل: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15248,7 +15297,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'تمت العادة: $name · التاريخ: اليوم';
+    return 'تمت العادة: $name';
   }
 
   @override
@@ -15544,6 +15593,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'لم أحذف شيئًا: توجد ملاحظتك أو عوامل خاصة بك على السجل نفسه. احذفه من شاشته.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'بدأ الحذف لكنه لم يكتمل. سيُستكمل الباقي عند فتح التطبيق في المرة القادمة.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'تعذّر بدء الحذف ولم يُحذف أي شيء. يمكنك المحاولة مرة أخرى.';
+
+  @override
+  String get chatEraseGone =>
+      'لم يعد هذا السجل موجودًا أو تغيّر منذ ذلك الحين.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16250,4 +16311,129 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'ليس الآن';
+
+  @override
+  String get guestMemoryTitle => 'هل تريد نقل ذاكرة منطقة الضيف إلى حسابك؟';
+
+  @override
+  String get guestMemoryWhat =>
+      'أثناء استخدامك هذا الهاتف دون تسجيل الدخول، أنشأ LifeOS ذاكرة في منطقة الضيف: ملاحظات من سجلاتك، والروابط بينها، ومعلومات ورؤى عنك.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'عدد العناصر التي يمكن نقلها: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'عدد العناصر التي تبقى في منطقة الضيف لأن لدى حسابك سجلًا خاصًا به للشيء نفسه أو لأن ذاكرته ممتلئة: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'الوجهة: هذا الحساب';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'الوجهة: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'إذا نقلتها، فستصبح تابعة لهذا الحساب وحده وتخرج من منطقة الضيف. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'إذا أبقيتها منفصلة، فلن يتغير شيء. يمكنك نقلها لاحقًا من الإعدادات ضمن «$screen».';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'تبقى سجلات المال في منطقة الضيف في كلتا الحالتين. أما المعلومات عن المال الموجودة في الذاكرة فتنتقل معها.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'إذا كان في منطقة الضيف ملف شخصي أو يوميات أو سجلات صحة، فهي تابعة لهذا الحساب بالفعل.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'يبقى الملف الشخصي واليوميات وسجلات الصحة الخاصة بمنطقة الضيف في منطقة الضيف.';
+
+  @override
+  String get guestMemoryKeep => 'إبقاؤها منفصلة';
+
+  @override
+  String get guestMemoryMove => 'نقلها إلى حسابي';
+
+  @override
+  String get guestMemoryMoved => 'أصبحت ذاكرة منطقة الضيف في حسابك الآن.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'لم يكتمل النقل بعد. سيُكمله LifeOS تلقائيًا.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'لم يُنقل أي شيء. يمكنك المحاولة مجددًا من الإعدادات.';
+
+  @override
+  String get guestMemoryCardTitle => 'الذاكرة في منطقة الضيف';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price شهريًا';
+  }
+
+  @override
+  String get pw2TermsRenewal => 'يتجدّد تلقائيًا كل شهر إلى أن تلغيه.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'إذا عرض عليك المتجر تجربة مجانية، فإنها تتحول عند انتهائها إلى اشتراك شهري مدفوع ما لم تلغِ في الوقت المناسب: قبل النهاية بـ 24 ساعة على الأقل في App Store، وقبل النهاية في Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'يمكنك الإلغاء في أي وقت من قسم الاشتراكات في App Store أو Google Play. إزالة التطبيق لا تلغي الاشتراك.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'بالشراء تطلب أن يبدأ Premium فورًا. في الحالات التي ينص عليها القانون، قد لا تتمكن بعد ذلك من ممارسة حق العدول. حقوقك الإلزامية محفوظة.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'حتى $count طلبًا للذكاء الاصطناعي يوميًا.';
+  }
+
+  @override
+  String get rk1Title => 'رمز الاسترداد الخاص بك';
+
+  @override
+  String get rk1Why =>
+      'بهذا الرمز يمكنك فتح بياناتك المتزامنة على هاتف جديد، حتى إن لم يعد هاتفك القديم معك.';
+
+  @override
+  String get rk1Keep =>
+      'اكتب الرمز على ورقة واحتفظ بها في مكان غير هاتفك. ويصلح أيضًا مدير كلمات مرور يمكنك فتحه من دون هذا الهاتف.';
+
+  @override
+  String get rk1Avoid =>
+      'لا تلتقط صورة للشاشة، ولا تحفظ الرمز في ملاحظة على هذا الهاتف، ولا ترسله إلى أي شخص. لن يطلبه منك أي شخص من فريقنا أبدًا.';
+
+  @override
+  String get rk1Lost =>
+      'إذا فقدت الرمز وكانت بياناتك لا تزال تُفتح على أحد هواتفك، فأنشئ رمزًا جديدًا هناك. وإذا لم يكن لديك هاتف كهذا أيضًا، فلن يستطيع أحد فتح بياناتك المتزامنة، ولا حتى نحن.';
+
+  @override
+  String get rk1Seen =>
+      'إذا كان من المحتمل أن شخصًا آخر رأى الرمز، فأنشئ رمزًا جديدًا فورًا وغيّر كلمة مرور حسابك. قد يظل الرمز القديم يعمل لمدة أسبوع على الأقل، ولكن فقط مع إمكانية الدخول إلى حسابك. وإذا كان أحد قد نسخ بياناتك من قبل، فلا يمكن استرجاع تلك النسخة.';
+
+  @override
+  String get rk1Confirm =>
+      'أدخل الرمز مرة أخرى لنتحقق من أنك دوّنته بشكل صحيح. لا تبدأ المزامنة إلا بعد ذلك.';
+
+  @override
+  String get rk1Invalid => 'لا يبدو هذا رمز استرداد. تحقق منه وحاول مرة أخرى.';
+
+  @override
+  String get rk1Newer =>
+      'أُنشئ هذا الرمز بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى.';
 }

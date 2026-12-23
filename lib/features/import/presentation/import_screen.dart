@@ -22,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/error/app_failure.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/shared/widgets/failure_detail.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/import_model.dart';
@@ -241,9 +242,10 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       return;
     }
     if (file == null) return;
+    if (!mounted) return AppTempFiles.deleteAfterUse(file.path);
 
-    setState(() => _loading = true);
     try {
+      setState(() => _loading = true);
       if (file.name.toLowerCase().endsWith('.zip')) {
         // Size is checked from the file's LENGTH, before a single byte is
         // read. Doing it inside readArchiveTextEntries was too late: the file
@@ -281,6 +283,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       // iletisi görünür, ham metin yalnız katlanır "Ayrıntı" alanındadır.
       if (mounted) setState(() => _failure = appFailureFrom(e, st));
     } finally {
+      // İçerik bellekte; seçicinin kopyası artık gerekmez.
+      await AppTempFiles.deleteAfterUse(file.path);
       if (mounted) setState(() => _loading = false);
     }
   }

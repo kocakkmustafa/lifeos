@@ -18,14 +18,16 @@ class DriftWriteJournalStore {
   final AppDatabase _db;
 
   Future<void> putJournal(JournalEntry e) => _db.transaction(() async {
-    // Silinmiş (boş) ters bilgi geri yazılmaz: Recovery arka planda bellekteki
-    // eski satırla durum güncellerken araya giren kalıcı silme kaybolmasın.
+    // Silinmiş (boş) ters bilgi ve kimlik geri yazılmaz: Recovery arka planda
+    // bellekteki eski satırla durum güncellerken araya giren kalıcı silme
+    // kaybolmasın.
     final existing = await (_db.select(
       _db.writeJournals,
     )..where((t) => t.journalId.equals(e.journalId))).getSingleOrNull();
     final inverse = existing != null && existing.inverseEnc.isEmpty
         ? Uint8List(0)
         : e.inverseEnc;
+    final erased = existing != null && existing.recordId.isEmpty;
     await _db
         .into(_db.writeJournals)
         .insertOnConflictUpdate(
@@ -36,8 +38,8 @@ class DriftWriteJournalStore {
             origin: e.origin.name,
             kind: e.kind,
             op: e.op.name,
-            recordId: e.recordId,
-            occurredAt: e.occurredAt,
+            recordId: erased ? '' : e.recordId,
+            occurredAt: erased ? 0 : e.occurredAt,
             status: e.status.name,
             stepCount: e.stepCount,
             schemaVersion: e.schemaVersion,
@@ -116,26 +118,31 @@ class DriftWriteJournalStore {
         .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
   }
 
-  /// Kayıt kalıcı silinince o kaydın bütün günlük satırlarının `inverseEnc`
-  /// baytı (her durumda) aynı işlemde boşaltılır.
-  Future<int> eraseInverseForRecord(String recordId) =>
-      (_db.update(_db.writeJournals)..where((t) => t.recordId.equals(recordId)))
-          .write(WriteJournalsCompanion(inverseEnc: Value(Uint8List(0))));
+  /// Kayıt kalıcı silinince o kaydın bütün günlük satırları (her durumda) tek
+  /// güncellemede kimliksiz ize döner: ters bilgi, kayıt kimliği ve olay zamanı
+  /// boşalır. Kalan: ne zaman, hangi kaynaktan, hangi tür/işlem, hangi sonuç.
+  Future<int> eraseRecordTrace(String recordId) =>
+      (_db.update(
+        _db.writeJournals,
+      )..where((t) => t.recordId.equals(recordId))).write(
+        WriteJournalsCompanion(
+          inverseEnc: Value(Uint8List(0)),
+          recordId: const Value(''),
+          occurredAt: const Value(0),
+        ),
+      );
 
-  /// [ids] içinden, günlükte HÂLÂ dolu ters bilgi baytı taşıyan kayıt
-  /// kimlikleri (yalnız `recordId` okunur, bayt okunmaz). Kalıcı silme
-  /// süpürmesini sınırlar; parçalı sorgu (SQLite değişken sınırı).
-  Future<Set<String>> recordIdsWithInverse(Iterable<String> ids) async {
+  /// [ids] içinden, günlükte HÂLÂ satırı bulunan kayıt kimlikleri (yalnız
+  /// `recordId` okunur). Kalıcı silme süpürmesini sınırlar; parçalı sorgu
+  /// (SQLite değişken sınırı).
+  Future<Set<String>> recordIdsInJournal(Iterable<String> ids) async {
     final all = ids.toSet().toList();
     final found = <String>{};
     for (var i = 0; i < all.length; i += 500) {
       final chunk = all.sublist(i, i + 500 > all.length ? all.length : i + 500);
       final q = _db.selectOnly(_db.writeJournals, distinct: true)
         ..addColumns([_db.writeJournals.recordId])
-        ..where(
-          _db.writeJournals.recordId.isIn(chunk) &
-              _db.writeJournals.inverseEnc.equals(Uint8List(0)).not(),
-        );
+        ..where(_db.writeJournals.recordId.isIn(chunk));
       for (final row in await q.get()) {
         found.add(row.read(_db.writeJournals.recordId)!);
       }

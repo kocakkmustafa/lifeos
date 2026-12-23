@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
@@ -958,7 +959,8 @@ void main() {
         'base: 0.0, contributions: {fin-1: 120.0}}]',
     'expense-ledgersiz 1':
         'health=[] | fin=[fin-1:expense:120.0] | cand=2 | '
-        'brain=1 [$spend={value: 120.0, source: quick_capture}]',
+        'brain=1 [$spend={value: 120.0, source: quick_capture, '
+        'settledErasures: [fin-0]}]',
     'mood 0': 'health=[] | fin=[] | cand=1 | brain=0 []',
   };
   for (final kind in writesOf.keys) {
@@ -1110,17 +1112,16 @@ void main() {
       );
     }
 
-    // DOCUMENTED LIMIT (YENI-66c is not on main): the barrier timeout fires
-    // while a store write is still in flight, so the switch is applied in the
-    // middle of the erase. Main then stops the erase (`interrupted`) and leaves
-    // the old account half deleted. This case pins that behaviour as it is; it
-    // is NOT an "all good" claim. When the convergence slice lands, the final
-    // expectation (half deleted) is expected to change to a complete erase.
+    // YENI-66c: the barrier timeout fires while a store write is still in
+    // flight, so the switch is applied in the middle of the erase, which stops
+    // (`interrupted`). What is on disk at that moment is still pinned
+    // ([limitStates], [halfShapes]); the durable record then finishes the erase
+    // once the old account is active again. The same 17 cases with real stores
+    // and a real reopen: capture_erase_recovery_test.dart.
     for (var k = 0; k < writesOf[kind]!; k++) {
       test(
-        'YENI-66 documented limit (YENI-66c): bariyer süresi yazma ortasında '
-        'dolar ($kind, yazma $k): interrupted, eski hesap yarım silinmiş '
-        'kalabilir',
+        'YENI-66c: bariyer süresi yazma ortasında dolar ($kind, yazma $k): '
+        'interrupted, tamamlamadan sonra eski hesapta yarım silme kalmaz',
         () async {
           final ownerA = FinanceOwnerRefs.forScope('acct-a');
           final ownerB = FinanceOwnerRefs.forScope('acct-b');
@@ -1146,11 +1147,15 @@ void main() {
             switchAt: k,
             stall: const Duration(milliseconds: 30),
           );
-          final first = await CaptureRecordEraser(
-            stores,
-          ).erase(spec).timeout(const Duration(seconds: 5));
+          final intents = _MemoryIntents();
+          final e = CaptureRecordEraser(stores, intents: intents);
+          final first = await e.erase(spec).timeout(const Duration(seconds: 5));
           stores.armed = false;
           await stores.applied;
+          expect(intents.rows, hasLength(1));
+          // In the new account the old account's record is not touched.
+          expect((await e.recover()).completed, 0);
+          expect(intents.rows, hasLength(1));
 
           expect(stores.requested, isTrue);
           expect(
@@ -1180,7 +1185,7 @@ void main() {
             limitStates[kind]![k],
             reason:
                 'state of the old account when the switch is forced in '
-                'write $k. "half" is the known limit (YENI-66c); '
+                'write $k. "half" is finished below; '
                 '"complete" means the data was fully erased but the caller '
                 'still got interrupted; "untouched" means the in-flight '
                 'finance write was stopped by its own guard first.',
@@ -1205,6 +1210,17 @@ void main() {
           } else {
             expect(exact, isNull);
           }
+
+          // The wanted result, in all 17 cases: a complete erase, and the same
+          // again when it runs twice.
+          for (var i = 0; i < 2; i++) {
+            final report = await e.recover();
+            expect(report.left, isEmpty);
+            expect(report.completed, i == 0 ? 1 : 0);
+            expect(await _snapshot(a), erasedClean);
+          }
+          expect(intents.rows, isEmpty);
+          expect(await b.empty, isTrue);
         },
       );
     }
@@ -1231,6 +1247,29 @@ Future<String> _snapshot(CaptureWorld w) async {
     'cand=${w.candidates.length}',
     'brain=${await w.brainCount} $cells',
   ].join('\n');
+}
+
+/// Erase records in memory (the Hive form: capture_erase_recovery_test.dart).
+class _MemoryIntents extends CaptureEraseIntents {
+  final rows = <String, CaptureEraseIntent>{};
+  @override
+  Future<String> begin(String scope, CaptureEraseIntent intent) async {
+    final key = '$scope::${rows.length}';
+    rows[key] = intent;
+    return key;
+  }
+
+  @override
+  Future<void> advance(String key, int step) async {}
+  @override
+  Future<void> clear(String key) async => rows.remove(key);
+  @override
+  Future<List<String>> pending(String scope) async => [
+    for (final k in rows.keys)
+      if (k.startsWith('$scope::')) k,
+  ];
+  @override
+  Future<CaptureEraseIntent?> read(String key) async => rows[key];
 }
 
 /// Stores that resolve to the world of the account current at call time.
@@ -1307,6 +1346,8 @@ class _ScopedStores implements CaptureEraseStores {
 
   @override
   Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  Future<double?> financeAmount(String id) => _w.financeAmount(id);
   @override
   String spendingCellId(DateTime day) => _w.spendingCellId(day);
   @override
@@ -1411,6 +1452,8 @@ class _GateBrain implements CaptureEraseStores {
   @override
   Future<bool> journalHas(String id) => _w.journalHas(id);
   @override
+  Future<double?> financeAmount(String id) => _w.financeAmount(id);
+  @override
   Future<Cell?> brainCell(String id) => _w.brainCell(id);
   @override
   Future<void> removeBrainCell(String id) => _w.removeBrainCell(id);
@@ -1459,6 +1502,8 @@ class _FlakyBrain implements CaptureEraseStores {
 
   @override
   Future<bool> journalHas(String id) => _w.journalHas(id);
+  @override
+  Future<double?> financeAmount(String id) => _w.financeAmount(id);
   @override
   String spendingCellId(DateTime day) => _w.spendingCellId(day);
   @override

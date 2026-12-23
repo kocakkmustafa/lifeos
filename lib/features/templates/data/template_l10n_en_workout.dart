@@ -129,9 +129,7 @@ const Map<String, String> _enContentWorkout = {
   'bodyweight_beginner.description':
       'Push-up, Squat, Lunge, Plank, Pull-up. Equipment: only a doorway bar '
           '(optional). After 6 weeks you are ready to transition to the gym.',
-  'bodyweight_beginner.rationale':
-      'For gym anxiety / pandemic conditions. A bodyweight base builds strong '
-          'movement patterns. An ideal start for the transition to calisthenics.',
+  'bodyweight_beginner.rationale': 'A bodyweight base builds strong movement patterns. An ideal start for the transition to calisthenics.',
   'bodyweight_beginner.item.0.name': 'Push-up Progression',
   'bodyweight_beginner.item.0.detail': 'Knee → Classic → Diamond',
   'bodyweight_beginner.item.1.name': 'Squat Progression',
@@ -149,10 +147,7 @@ const Map<String, String> _enContentWorkout = {
   'couch_to_5k.description':
       'From someone who has never run to a 5K. Week 1: run 1 min / walk 90 sec × 8. '
           'Week 9: run 30 min nonstop. 3 days a week.',
-  'couch_to_5k.rationale':
-      'Clinically validated by the UK National Health Service. >85% completion rate '
-          'in 9 weeks. Systematically develops aerobic capacity while minimizing injury '
-          'risk.',
+  'couch_to_5k.rationale': '>85% completion rate in 9 weeks. Systematically develops aerobic capacity while minimizing injury risk.',
   'couch_to_5k.item.0.name': 'Weeks 1-2',
   'couch_to_5k.item.0.detail': 'Run 1 min / walk 90 sec × 8',
   'couch_to_5k.item.1.name': 'Weeks 3-4',
@@ -163,12 +158,8 @@ const Map<String, String> _enContentWorkout = {
   'couch_to_5k.item.3.detail': 'Run 20-25 min nonstop',
   'couch_to_5k.item.4.name': 'Week 9',
   'couch_to_5k.item.4.detail': 'Run 30 min nonstop (5K)',
-  'couch_to_5k.citation.0.finding':
-      'WHO: 150-300 min/week of moderate-intensity aerobic activity improves cardiometabolic, cancer and mental-health outcomes (GRADE).',
-  'couch_to_5k.evidence.caveat':
-      'Gradual progression lowers injury risk; that is why C25K slowly increases the run/walk ratio.',
-  'couch_to_5k.evidence.safety':
-      'With uncontrolled hypertension or a recent cardiac event, get medical clearance before starting.',
+  'couch_to_5k.item.5.name': 'Caution',
+  'couch_to_5k.item.5.detail': 'With uncontrolled hypertension or a recent cardiac event, get medical clearance before starting.',
 
   // ── interval_runner ──
   'interval_runner.description':
@@ -213,33 +204,22 @@ const Map<String, String> _enContentWorkout = {
   'zone2_cardio.item.1.detail': '45-90 min per session',
   'zone2_cardio.item.2.name': 'Frequency',
   'zone2_cardio.item.2.detail': '3-5 days a week',
-  'zone2_cardio.citation.0.finding':
-      '15 cohorts (n=47,471): regular moderate-intensity aerobic activity significantly reduced cardiovascular mortality.',
-  'zone2_cardio.citation.1.finding':
-      'A review of 167 sources: the benefit comes from general aerobic exercise; the specific "Zone 2" label being optimal for mitochondria is not supported.',
+  'zone2_cardio.citation.0.finding': 'A review of 167 sources: the benefit comes from general aerobic exercise; the specific "Zone 2" label being optimal for mitochondria is not supported.',
   'zone2_cardio.evidence.caveat':
       'The benefit comes not from the "Zone 2" brand but from sustainable moderate-intensity aerobic exercise; higher intensities may be consistently superior for mitochondrial adaptation.',
   'zone2_cardio.evidence.safety':
       'Contraindicated in unstable cardiac conditions; in extreme heat, long sessions and fasted training carry a heat/hypoglycemia risk.',
 
   // ── mict_cardio ──
-  'mict_cardio.description':
-      '3-5 days a week, 30-60 min of continuous moderate-intensity (60-75% max heart '
-          'rate) brisk walking, swimming or cycling. Suitable for those who cannot '
-          'tolerate HIIT and for cardiac rehabilitation.',
-  'mict_cardio.rationale':
-      'Continuous moderate-intensity exercise provides a similar benefit to HIIT in '
-          'quality of life and mental health, with a high adherence rate.',
+  'mict_cardio.description': '3-5 days a week, 30-60 min of continuous moderate-intensity (60-75% max heart rate) brisk walking, swimming or cycling.',
+  'mict_cardio.rationale': 'A movement goal that fits easily into daily life.',
   'mict_cardio.item.0.name': 'Pace',
   'mict_cardio.item.0.detail': '60-75% max heart rate, continuous',
   'mict_cardio.item.1.name': 'Duration',
   'mict_cardio.item.1.detail': '30-60 min',
   'mict_cardio.item.2.name': 'Frequency',
   'mict_cardio.item.2.detail': '3-5 days a week',
-  'mict_cardio.citation.0.finding':
-      '25 studies: MICT and HIIT have a similar effect on quality of life and mental health; both had 70%+ adherence.',
-  'mict_cardio.citation.1.finding':
-      'WHO: 150-300 min/week of moderate-intensity aerobic activity is recommended.',
+  'mict_cardio.citation.0.finding': 'WHO: 150-300 min/week of moderate-intensity aerobic activity is recommended.',
   'mict_cardio.evidence.caveat':
       'Per unit of time it gives less VO2max increase than HIIT; for time-constrained individuals HIIT may be more efficient.',
   'mict_cardio.evidence.safety':
@@ -249,48 +229,32 @@ const Map<String, String> _enContentWorkout = {
   'daily_steps.description':
       'Aim for at least 7,000 steps a day. 8,000-10,000 for under 60s, 6,000-8,000 '
           'for over 60s is optimal. Your phone or watch step counter is enough.',
-  'daily_steps.rationale':
-      'Step count is a low-threshold, easy-to-measure daily activity goal; the '
-          'mortality benefit plateaus at around 7-10 thousand steps.',
+  'daily_steps.rationale': 'A movement goal that fits easily into daily life.',
   'daily_steps.item.0.name': 'Target',
   'daily_steps.item.0.detail': '7,000+ (age <60: 8-10k · age 60+: 6-8k)',
   'daily_steps.item.1.name': 'Pace bonus',
   'daily_steps.item.1.detail': '>100 steps/min brisk walking adds benefit',
   'daily_steps.item.2.name': 'Measurement',
   'daily_steps.item.2.detail': 'Phone/watch step counter',
-  'daily_steps.citation.0.finding':
-      '15 cohorts: 7,000-10,000 steps reduced all-cause mortality by ~40-53% versus the lowest quartile; no extra benefit above 10,000.',
-  'daily_steps.citation.1.finding':
-      'The optimal step count is age-dependent: ~6-8 thousand in the elderly, ~8-10 thousand in the young.',
+  'daily_steps.citation.0.finding': 'The optimal step count is age-dependent: ~6-8 thousand in the elderly, ~8-10 thousand in the young.',
   'daily_steps.evidence.caveat':
       'The "10,000 steps" goal is not scientific but marketing-derived; step count does not reflect exercise intensity.',
   'daily_steps.evidence.safety':
       'With joint problems, supplement daily steps with low-impact activities (swimming, cycling).',
 
   // ── perimenopause_resistance ──
-  'perimenopause_resistance.description':
-      'To preserve muscle mass and bone density in perimenopause or after '
-          'menopause, do progressive resistance training 2-3 times a week, at loads '
-          '≥70% 1RM, targeting all major muscle groups. Sustain it for at least 48 '
-          'weeks; support it with 1.2-1.6 g/kg of protein daily.',
-  'perimenopause_resistance.rationale':
-      'The drop in estrogen accelerates bone loss; sufficiently challenging (≥70% '
-          '1RM) resistance training increases bone mineral density and slows muscle '
-          'loss.',
+  'perimenopause_resistance.description': 'Progressive resistance training 2-3 times a week at ≥70% 1RM, targeting all major muscle groups. Continue for at least 48 weeks; support it with 1.2-1.6 g/kg of protein daily.',
+  'perimenopause_resistance.rationale': 'You increase the load step by step.',
   'perimenopause_resistance.item.0.name': 'Load',
   'perimenopause_resistance.item.0.detail': '≥70% 1RM, progressive increase',
   'perimenopause_resistance.item.1.name': 'Frequency',
   'perimenopause_resistance.item.1.detail': '2-3 days a week · all major muscle groups',
   'perimenopause_resistance.item.2.name': 'Duration',
-  'perimenopause_resistance.item.2.detail': 'At least 48 weeks (bone adaptation is slow)',
+  'perimenopause_resistance.item.2.detail': 'At least 48 weeks',
   'perimenopause_resistance.item.3.name': 'Support',
   'perimenopause_resistance.item.3.detail': '1.2-1.6 g/kg of protein daily',
-  'perimenopause_resistance.citation.0.finding':
-      '17 RCTs (690 people): ≥70% 1RM, 3×/week, ≥48 weeks of resistance training significantly increased lumbar/femoral/hip bone density (ES 0.30-0.89).',
-  'perimenopause_resistance.evidence.caveat':
-      'Most of the evidence is from POST-menopausal women; perimenopause-specific RCTs are more limited. With osteoporosis/joint problems, start at a lower intensity.',
-  'perimenopause_resistance.evidence.safety':
-      'With undiagnosed osteoporosis or suspected bone fragility, get a DEXA scan before starting ≥70% 1RM. With uncontrolled hypertension/CVD, the program must be adapted under medical supervision.',
+  'perimenopause_resistance.item.4.name': 'Caution',
+  'perimenopause_resistance.item.4.detail': 'With osteoporosis/joint problems, start at a lower intensity. With undiagnosed osteoporosis or suspected bone fragility, get a DEXA scan before starting ≥70% 1RM. With uncontrolled hypertension/CVD, the program must be adapted under medical supervision.',
 
   // ── cycle_phase_strength ──
   'cycle_phase_strength.description':
@@ -317,26 +281,6 @@ const Map<String, String> _enContentWorkout = {
       'In PCOS, amenorrhea, irregular cycles or for those using hormonal contraceptives, cycle-based planning can be misleading and should not be applied.',
 
   // ── pms_aerobic ──
-  'pms_aerobic.description':
-      '3-5 days a week, do 30 minutes of moderate-intensity aerobic exercise (brisk '
-          'walking, light running, swimming, cycling) and sustain it as a routine '
-          'requiring continuity throughout the cycle. On premenstrual (luteal) days, '
-          'log the mood/physical symptom score alongside the exercise.',
-  'pms_aerobic.rationale':
-      'Regular aerobic exercise reduces the overall PMS symptom burden '
-          '(psychological, physical, behavioral) versus control groups. HONEST note: '
-          'most studies are at high risk of bias and heterogeneous, so the effect may '
-          'be inflated — still a low-risk intervention beneficial to general health.',
-  'pms_aerobic.item.0.name': '3-5 days a week',
-  'pms_aerobic.item.0.detail': '30 min moderate intensity',
-  'pms_aerobic.item.1.name': 'Throughout the cycle',
-  'pms_aerobic.item.1.detail': 'Not only luteal',
-  'pms_aerobic.item.2.name': 'Log the symptom',
-  'pms_aerobic.item.2.detail': 'Mood on luteal days',
-  'pms_aerobic.citation.0.finding':
-      'A meta-analysis of 7 RCTs (n=265): exercise reduced the global PMS score (SMD -1.08). However 87% were at high risk of bias, I²=87%.',
-  'pms_aerobic.evidence.caveat':
-      'The level was HONESTLY set to RCT: although the evidence comes from a systematic review, 87% of studies are at high risk of bias and heterogeneity is very high (I²=87%); the real effect may be smaller.',
-  'pms_aerobic.evidence.safety':
-      'If there is a severe mood disorder or PMDD symptoms that impair functioning (intense depression, suicidal thoughts), exercise alone is not enough; see a doctor. Hormonal contraceptives can alter PMS/PMDD.',
+  'pms_aerobic.description': 'We removed this template because it contained health advice. Routines you created earlier stay exactly as they are.',
+  'pms_aerobic.rationale': 'Ask your doctor or pharmacist if you have questions about your health.',
 };

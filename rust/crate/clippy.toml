@@ -1,0 +1,33 @@
+# Kitaplık sınırı (LIFE-203/210; rust/README.md "Kurallar"): çekirdek saf işlevlerdir; dosya, ağ ve süreç açmaz.
+# Clippy yalnız BİZİM kaynağımızı görür. Bağımlılıkların getirdiğini tests/gate.rs ikilinin sembollerinde arar.
+disallowed-types = [
+  { path = "std::fs::File", reason = "çekirdek dosya açmaz; veriyi Dart verir" },
+  { path = "std::fs::OpenOptions", reason = "çekirdek dosya açmaz; veriyi Dart verir" },
+  { path = "std::net::TcpStream", reason = "çekirdek ağ açmaz" },
+  { path = "std::net::TcpListener", reason = "çekirdek ağ açmaz" },
+  { path = "std::net::UdpSocket", reason = "çekirdek ağ açmaz" },
+  { path = "std::os::unix::net::UnixStream", reason = "çekirdek ağ açmaz" },
+  { path = "std::os::unix::net::UnixListener", reason = "çekirdek ağ açmaz" },
+  { path = "std::os::unix::net::UnixDatagram", reason = "çekirdek ağ açmaz" },
+  { path = "std::process::Command", reason = "çekirdek süreç başlatmaz" },
+]
+disallowed-methods = [
+  { path = "std::fs::read", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::read_to_string", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::read_dir", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::write", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::copy", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::rename", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::create_dir", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::create_dir_all", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::remove_file", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::remove_dir", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::remove_dir_all", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::hard_link", reason = "çekirdek dosya açmaz" },
+  { path = "std::fs::set_permissions", reason = "çekirdek dosya açmaz" },
+  { path = "std::os::unix::fs::symlink", reason = "çekirdek dosya açmaz" },
+  { path = "std::path::Path::read_dir", reason = "çekirdek dosya açmaz" },
+  { path = "std::net::ToSocketAddrs::to_socket_addrs", reason = "çekirdek ağ açmaz (ad çözümleme dahil)" },
+  { path = "std::process::exit", reason = "uygulamayı çekirdek kapatamaz" },
+  { path = "std::process::abort", reason = "uygulamayı çekirdek kapatamaz" },
+]

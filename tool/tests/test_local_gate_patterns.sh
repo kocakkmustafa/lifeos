@@ -226,6 +226,12 @@ check "Anthropic key inside deflated zip flagged" 1 "$(scan "$WORK/bundle.zip")"
 # --- 3. local stack scripts (L2-106): guards, migration proof, function probe -
 ROOT="$HERE"
 python3 -I "$ROOT/tool/tests/test_lifeos_local_stack.py" || fail=$((fail + 1))
+# L2-107: the rights contract notices each kind of new or widened object.
+python3 -I "$ROOT/tool/tests/test_final_rights.py" || fail=$((fail + 1))
+# L2-128: the key of the encrypted records with rows in place, and its way back.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py" || fail=$((fail + 1))
+# L2-129: one write per version and the order of the server, side by side.
+python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

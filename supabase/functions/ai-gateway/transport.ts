@@ -67,7 +67,12 @@ export function supabasePorts(
       }
     },
     async policy() {
-      return await rpc("ai_gateway_policy", {}) as Policy;
+      const p = await rpc("ai_gateway_policy", {}) as Policy;
+      // Without its budget the policy is from an older database: no request.
+      if (!(p?.daily_budget_nano_usd! > 0 && p.monthly_budget_nano_usd! > 0)) {
+        throw new Error("budget_missing");
+      }
+      return p;
     },
     // Registry: the Anthropic adapter, selected by the policy row's provider
     // and an allowlisted model id, only when the server secret is present.
@@ -102,15 +107,25 @@ export function supabasePorts(
     async withdrawConsent(c) {
       await rpc("ai_gateway_consent_withdraw", { p_user: c.userId });
     },
-    async reserve(c, id, digest, version, task) {
-      return await rpc("ai_gateway_reserve", {
+    async reserve(c, id, digest, version, task, consent, background) {
+      return await rpc("ai_gateway_reserve_consented", {
         p_user: c.userId,
         p_session: c.sessionId,
         p_request: id,
         p_digest: digest,
         p_version: version,
         p_task: task,
+        p_consent_version: consent.version,
+        p_classes: consent.classes,
+        p_background: background === true,
       }) as Reservation;
+    },
+    async release(c, id, lease) {
+      return await rpc("ai_gateway_release", {
+        p_user: c.userId,
+        p_request: id,
+        p_lease: lease,
+      }) === true;
     },
     async estimateReservation(c, id, lease, tokens) {
       return await rpc("ai_gateway_estimate_reservation", {

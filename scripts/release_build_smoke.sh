@@ -44,9 +44,9 @@ if ! lifeos_lock_sha_before="$(lock_sha256)"; then
 fi
 readonly lifeos_lock_sha_before
 if [[ "${BUILD_IOS:-0}" == 1 ]]; then
-  "$lifeos_flutter_bin" build ios --release --no-codesign
+  "$lifeos_flutter_bin" build ios --release --no-codesign --dart-define=BUILD_ENV=smoke
 else
-  "$lifeos_flutter_bin" build apk --release
+  "$lifeos_flutter_bin" build apk --release --dart-define=BUILD_ENV=smoke
 fi
 
 if ! lifeos_lock_sha_after="$(lock_sha256)"; then

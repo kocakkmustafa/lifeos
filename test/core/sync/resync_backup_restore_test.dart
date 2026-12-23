@@ -7,6 +7,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
 
 void main() {
@@ -188,6 +189,92 @@ void main() {
     );
     expect(result.restored, 2);
     expect(HiveService.readTrackerPlan('p1')!['updatedAtEpochMs'], 900);
+  });
+
+  group('restore: silme izi (L2-028)', () {
+    Map<String, dynamic> plan(String id) => {
+      'id': id,
+      'trackerId': 't1',
+      'title': 'Plan',
+      'cadence': 'daily',
+      'deviceId': 'this-device',
+      'createdAtEpochMs': 1,
+      'updatedAtEpochMs': 5,
+    };
+
+    Future<void> mark(String id, String type, int at) =>
+        HiveService.writeTombstoneRaw({
+          'id': id,
+          'entityType': type,
+          'deletedAtEpochMs': at,
+          'deviceId': 'other-device',
+        });
+
+    ResyncBackupRun run(Map<String, Map<String, dynamic>> records) =>
+        parseResyncBackups(
+          meta({
+            'r': {'at': 1000, 'records': records},
+          }),
+        ).single;
+
+    test('geri gelen kaydın izi kalkar ve kayıt izden sonra damgalanır; '
+        'geri gelmeyenin izi durur', () async {
+      await mark('t1', 'tracker', 600);
+      await mark('p1', 'tracker_plan', 9000);
+      await mark('e1', 'entry', 700);
+      await mark('gone', 'tracker_plan', 800);
+      final result = await restoreResyncBackup(
+        run({
+          't1': {'kind': 'tracker', 'record': tracker('t1', 5)},
+          'p1': {'kind': 'plan', 'record': plan('p1')},
+          'e1': {'kind': 'entry', 'record': entry('e1', 't1', 5)},
+        }),
+        syncAfter: false,
+        nowEpochMs: 7000,
+      );
+      expect(result.restored, 3);
+      for (final id in ['t1', 'p1', 'e1']) {
+        expect(HiveService.readTombstone(id), isNull, reason: id);
+      }
+      expect(HiveService.readTracker('t1')!['updatedAtEpochMs'], 7000);
+      expect(HiveService.readEntry('e1')!['updatedAtEpochMs'], 7000);
+      expect(HiveService.readTrackerPlan('p1')!['updatedAtEpochMs'], 9001);
+      expect(HiveService.readTombstone('gone')!['deletedAtEpochMs'], 800);
+      expect(HiveService.readTrackerPlan('gone'), isNull);
+    });
+
+    test('yazılmayan kaydın izi durur (ebeveyn yok)', () async {
+      await mark('p1', 'tracker_plan', 600);
+      final result = await restoreResyncBackup(
+        run({
+          'p1': {'kind': 'plan', 'record': plan('p1')},
+        }),
+        syncAfter: false,
+      );
+      expect(result.restored, 0);
+      expect(HiveService.readTombstone('p1'), isNotNull);
+    });
+
+    test('yazım sırasında hesap değişirse öteki hesabın izine '
+        'dokunulmaz', () async {
+      ScopeService.setCurrentUserId('baska-hesap');
+      await mark('t1', 'tracker', 600);
+      ScopeService.setCurrentUserId('05kd-account');
+      await mark('t1', 'tracker', 600);
+      RecordWriteLock.locker = <T>(ids, body) {
+        final written = body(); // ilk beklemeye kadar yürür
+        ScopeService.setCurrentUserId('baska-hesap');
+        return written;
+      };
+      addTearDown(() => RecordWriteLock.locker = null);
+      await restoreResyncBackup(
+        run({
+          't1': {'kind': 'tracker', 'record': tracker('t1', 5)},
+        }),
+        syncAfter: false,
+      );
+      expect(HiveService.readTombstoneInScope('baska-hesap', 't1'), isNotNull);
+    });
   });
 
   test('restore: kalıcı silinmiş kayıt atlanır', () async {

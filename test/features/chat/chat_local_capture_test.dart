@@ -254,7 +254,6 @@ void main() {
   });
 
   for (final (lang, text) in [
-    ('tr', 'bir bardak su içtim'),
     ('tr', 'biraz su içtim'),
     ('tr', 'market harcaması yaptım'),
     ('tr', 'ruh halimi kaydet'),
@@ -276,6 +275,19 @@ void main() {
       expect(e.mem.store.load(), isEmpty, reason: 'varsayılan miktar yok');
     });
   }
+
+  // Yazıyla söylenen sayı da miktardır: "bir bardak" = "1 bardak".
+  testWidgets('[tr] "bir bardak su içtim": kart var, onayla 250 ml', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    await _send(tester, 'bir bardak su içtim');
+    expect(find.textContaining('tam miktar lazım'), findsNothing);
+    expect(e.sinks.calls, isEmpty, reason: 'onaydan önce yazım yok');
+    await tester.tap(find.text('Onayla'));
+    await tester.pumpAndSettle();
+    expect(e.sinks.calls, ['health:hydration_ml:250']);
+  });
 
   // Düşük güven: sözcükten sayı TÜRETİLMEZ (reviewer ENGEL 1). Kart yok,
   // yazım yok, soru var; anlamlı ham metin bekleyen notta kalır.

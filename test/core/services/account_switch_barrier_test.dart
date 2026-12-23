@@ -218,6 +218,49 @@ void main() {
     expect(seen, 'a', reason: 'açılış: eşzamanlı, bekleme yok');
   });
 
+  test('YENİ-66c onSwitched: kapsam değişince çağrılır, geçişi bekletmez; '
+      'belirteç yenilemede ve güvenli silmede çağrılmaz', () {
+    final calls = <String?>[];
+    AccountSwitchBarrier.onSwitched = () async {
+      calls.add(ScopeService.currentUserId());
+      await Completer<void>().future; // hiç bitmeyen tamamlama
+    };
+    expect(AccountSwitchBarrier.switchTo('a'), isNot(isA<Future<void>>()));
+    AccountSwitchBarrier.switchTo('a'); // belirteç yenileme
+    AccountSwitchBarrier.switchTo(null, force: true);
+    expect(calls, ['a']);
+  });
+
+  test(
+    'YENİ-66c: arka arkaya iki geçiş, ikisinde de tamamlanacak iş var: '
+    'işler geçiş sırasıyla ve beklemeden koşar (widget son hesabı bilir)',
+    () async {
+      final slowForB = Completer<void>();
+      AccountSwitchBarrier.onSwitched = () async {
+        if (ScopeService.currentUserId() == 'b') await slowForB.future;
+      };
+      for (final busy in [false, true]) {
+        AccountSwitchBarrier.switchTo('a');
+        final release = Completer<void>();
+        final h = busy ? AccountSwitchBarrier.hold(() => release.future) : null;
+        final order = <String>[];
+        for (final u in ['b', 'c']) {
+          AccountSwitchBarrier.whenApplied(
+            AccountSwitchBarrier.switchTo(u),
+            () => order.add(u),
+          );
+        }
+        if (!busy) expect(order, ['b', 'c'], reason: 'aynı karede');
+        release.complete();
+        await h;
+        await pumpEventQueue();
+        expect(order, ['b', 'c'], reason: 'süren iş: $busy');
+        expect(ScopeService.currentUserId(), 'c');
+      }
+      slowForB.complete();
+    },
+  );
+
   test('whenApplied: geçiş beklerken işi geçiş uygulanınca koşar', () async {
     AccountSwitchBarrier.switchTo('a');
     final release = Completer<void>();

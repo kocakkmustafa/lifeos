@@ -122,6 +122,8 @@ function setup(opts: {
   timeout?: boolean;
   /** Get Transaction Info answer: an originalTransactionId, or "notfound". */
   infoOriginal?: string | "notfound" | "error" | "timeout" | "badjws";
+  /** Signed renewal info beside the transaction. */
+  renewal?: Record<string, unknown>;
 } = {}) {
   const store = opts.store ?? makeStore();
   let apiCalls = 0;
@@ -145,6 +147,7 @@ function setup(opts: {
           originalTransactionId: "2000000000001",
           status: opts.status ?? 1,
           signedTransactionInfo: jws(tx(opts.tx)),
+          signedRenewalInfo: opts.renewal && jws(opts.renewal),
         }],
       });
     },
@@ -168,6 +171,7 @@ function setup(opts: {
       );
     },
     verifyJws: fakeVerify,
+    verifyDeviceJws: fakeVerify,
     findExisting: store.findExisting,
     writeSubscription: store.writeSubscription,
     bindOwner: (id, userId) => store.bindOwner(id, userId),
@@ -728,4 +732,259 @@ Deno.test("api client: Production 404 falls back to Sandbox only when allowed", 
     threw = e instanceof AppleApiNotFound;
   }
   assert(threw && urls.length === 1 && !urls[0].includes("sandbox"));
+});
+
+Deno.test("verify: an oversize body is 413, also without a Content-Length", async () => {
+  const chunk = new TextEncoder().encode("x".repeat(4 * 1024));
+  for (const chunked of [false, true]) {
+    let sent = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent++ < 64) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    const s = setup();
+    const res = await s.handler(
+      new Request("https://x.test/apple-asn-v2/verify", {
+        method: "POST",
+        headers: { authorization: "Bearer user.jwt.value" },
+        body: chunked ? stream : "x".repeat(256 * 1024),
+        // deno-lint-ignore no-explicit-any
+        duplex: "half",
+      } as any),
+    );
+    assert(res.status === 413, `status ${res.status}`);
+    // Reading stopped at the limit: most of the 64 chunks were never asked for.
+    assert(sent < 8, `${sent} chunks were read`);
+  }
+});
+
+// ─── L2-181: purchases without an account token, and the lifetime product ────
+
+const LIFETIME = "com.mustafakaankocak.lifeos.pro.lifetime";
+const OTID = "2000000000001";
+const unlinkedTx = (over: Record<string, unknown> = {}) => ({
+  appAccountToken: undefined,
+  inAppOwnershipType: "PURCHASED",
+  type: "Auto-Renewable Subscription",
+  ...over,
+});
+const bindBody = (shown: Record<string, unknown> = unlinkedTx()) => ({
+  transactionId: "2000000000002",
+  signedTransaction: jws(tx(shown)),
+  bindUnlinked: true,
+});
+const verify = async (
+  handler: (r: Request) => Promise<Response>,
+  body: unknown,
+): Promise<[number, Record<string, unknown>]> => {
+  const res = await call(handler, undefined, body);
+  return [res.status, await res.json()];
+};
+
+Deno.test("L2-181 verify: an unlinked receipt binds to the first account, the second gets nothing", async () => {
+  const store = makeStore();
+  const first = setup({ store, tx: unlinkedTx() });
+  assert((await verify(first.handler, bindBody()))[0] === 200);
+  assert(store.rows.get(OTID)?.user_id === USER && store.binds === 1);
+
+  const before = JSON.stringify(store.rows.get(OTID));
+  const second = setup({
+    store,
+    tx: unlinkedTx(),
+    user: { id: OTHER, isAnonymous: false },
+  });
+  const [status, body] = await verify(second.handler, bindBody());
+  assert(status === 403 && body.error === "owner_conflict", `${body.error}`);
+  assert(JSON.stringify(store.rows.get(OTID)) === before, "row untouched");
+
+  // The same account again (a new phone) stays fine.
+  const again = setup({ store, tx: unlinkedTx() });
+  assert((await verify(again.handler, bindBody()))[0] === 200);
+  assert(store.rows.get(OTID)?.user_id === USER);
+});
+
+Deno.test("L2-181 verify: a bare transaction id, or no restore, never binds an unlinked purchase", async () => {
+  const full = bindBody();
+  for (
+    const body of [
+      { transactionId: full.transactionId, bindUnlinked: true },
+      { ...full, bindUnlinked: undefined },
+      { ...full, bindUnlinked: "true" },
+    ]
+  ) {
+    const s = setup({ tx: unlinkedTx() });
+    const [status, answer] = await verify(s.handler, body);
+    assert(status === 403 && answer.error === "account_token_missing");
+    assert(s.store.writes === 0 && s.store.binds === 0);
+  }
+});
+
+Deno.test("L2-181 verify: a signed transaction that does not fit is refused before any write", async () => {
+  const cases: Array<[Record<string, unknown> | string, number, string]> = [
+    ["not-a-jws", 400, "invalid_signed_transaction"],
+    [
+      unlinkedTx({ transactionId: "9", originalTransactionId: "8" }),
+      400,
+      "signed_transaction_mismatch",
+    ],
+    [unlinkedTx({ bundleId: "com.evil.app" }), 400, "bundle_id_mismatch"],
+    [unlinkedTx({ environment: "Sandbox" }), 400, "environment_mismatch"],
+    // Same transaction id, another purchase.
+    [
+      unlinkedTx({ originalTransactionId: "2999999999999" }),
+      403,
+      "account_token_missing",
+    ],
+    [
+      unlinkedTx({ inAppOwnershipType: "FAMILY_SHARED" }),
+      403,
+      "not_the_purchaser",
+    ],
+    [unlinkedTx({ inAppOwnershipType: undefined }), 403, "not_the_purchaser"],
+    [unlinkedTx({ appAccountToken: OTHER }), 403, "account_token_mismatch"],
+  ];
+  for (const [shown, want, error] of cases) {
+    const s = setup({ tx: unlinkedTx() });
+    const body = typeof shown === "string"
+      ? { ...bindBody(), signedTransaction: shown }
+      : bindBody(shown);
+    const [status, answer] = await verify(s.handler, body);
+    assert(status === want && answer.error === error, `${answer.error}`);
+    assert(s.store.writes === 0 && s.store.binds === 0, error);
+  }
+});
+
+Deno.test("L2-181 verify: the store's own answer decides ownership type and account", async () => {
+  for (
+    const [over, error] of [
+      [{ inAppOwnershipType: "FAMILY_SHARED" }, "not_the_purchaser"],
+      [{ appAccountToken: OTHER }, "account_token_mismatch"],
+      [{ appAccountToken: "not-a-uuid" }, "account_token_missing"],
+    ] as const
+  ) {
+    const s = setup({ tx: unlinkedTx(over) });
+    const [status, body] = await verify(s.handler, bindBody());
+    assert(status === 403 && body.error === error, `${body.error}`);
+    assert(s.store.writes === 0 && s.store.binds === 0);
+  }
+});
+
+Deno.test("L2-181 verify: a failed or lost bind of an unlinked receipt is never ok", async () => {
+  const down = makeStore();
+  down.bindFails = true;
+  const [failed] = await verify(
+    setup({ store: down, tx: unlinkedTx() }).handler,
+    bindBody(),
+  );
+  assert(failed === 500, `status ${failed}`);
+
+  const lost = makeStore();
+  lost.bindOwner = () => Promise.resolve("owner_conflict");
+  const [status, body] = await verify(
+    setup({ store: lost, tx: unlinkedTx() }).handler,
+    bindBody(),
+  );
+  assert(status === 403 && body.error === "owner_conflict");
+});
+
+function lifetimeSetup(
+  info: Record<string, unknown> | Error,
+  verifyJws: typeof fakeVerify = fakeVerify,
+) {
+  const store = makeStore();
+  let statusCalls = 0;
+  const handler = createAppleVerifyHandler({
+    bundleId: BUNDLE,
+    allowedEnvironments: ["Production"],
+    getUser: () => Promise.resolve({ id: USER, isAnonymous: false }),
+    fetchStatus: () => {
+      statusCalls++;
+      return Promise.reject(new AppleApiNotFound());
+    },
+    fetchTransactionInfo: () =>
+      info instanceof Error
+        ? Promise.reject(info)
+        : Promise.resolve(jws(tx(info))),
+    verifyJws,
+    verifyDeviceJws: fakeVerify,
+    findExisting: store.findExisting,
+    writeSubscription: store.writeSubscription,
+    bindOwner: (id, userId) => store.bindOwner(id, userId),
+  });
+  return { handler, store, statusCalls: () => statusCalls };
+}
+const lifetimeTx = (over: Record<string, unknown> = {}) =>
+  unlinkedTx({
+    productId: LIFETIME,
+    type: "Non-Consumable",
+    expiresDate: undefined,
+    ...over,
+  });
+
+Deno.test("L2-181 verify: a lifetime purchase is bound with no expiry", async () => {
+  const s = lifetimeSetup(lifetimeTx());
+  const [status, body] = await verify(s.handler, bindBody(lifetimeTx()));
+  assert(status === 200, `status ${status}`);
+  assert(body.status === "active" && body.expires_at === null);
+  assert(s.statusCalls() === 0, "no subscription status asked");
+  const row = s.store.rows.get(OTID)!;
+  assert(row.user_id === USER && row.period === "lifetime");
+});
+
+Deno.test("L2-181 verify: a refunded lifetime purchase is revoked although the device copy is not", async () => {
+  const s = lifetimeSetup(
+    lifetimeTx({ revocationDate: Date.parse("2026-12-12T00:00:00Z") }),
+  );
+  const [, body] = await verify(s.handler, bindBody(lifetimeTx()));
+  assert(body.status === "revoked", `${body.status}`);
+  assert(s.store.rows.get(OTID)?.status === "revoked");
+});
+
+Deno.test("L2-181 verify: an unclear lifetime answer writes nothing", async () => {
+  for (
+    const [info, want] of [
+      [new Error("apple_api_failed: 503"), 502],
+      [new AppleApiNotFound(), 404],
+      [lifetimeTx({ type: "Consumable" }), 400],
+      // A subscription answer for a one-time purchase, whatever its type says.
+      [unlinkedTx({ type: "Non-Consumable" }), 400],
+      [unlinkedTx(), 400],
+    ] as const
+  ) {
+    const s = lifetimeSetup(info);
+    const [status] = await verify(s.handler, bindBody(lifetimeTx()));
+    assert(status === want, `status ${status}, expected ${want}`);
+    assert(s.store.writes === 0 && s.store.binds === 0);
+  }
+});
+
+Deno.test("L2-181 verify: a renewal that names an account is never overruled, trusted or not", async () => {
+  const s = setup({
+    tx: unlinkedTx(),
+    renewal: { appAccountToken: OTHER, originalTransactionId: "7" },
+  });
+  const [status, body] = await verify(s.handler, bindBody());
+  assert(status === 403 && body.error === "account_token_missing");
+  assert(s.store.writes === 0 && s.store.binds === 0);
+});
+
+Deno.test("L2-181 verify: the device copy has its own check, the store's answer keeps the strict one", async () => {
+  // The certificate of the kept copy has run out: only the strict check minds.
+  const kept = jws(tx(lifetimeTx({ signedDate: 1 })));
+  const strict =
+    ((value: string) =>
+      value === kept
+        ? Promise.reject(new Error("jws_cert_expired"))
+        : fakeVerify(value)) as typeof fakeVerify;
+  const body = { ...bindBody(), signedTransaction: kept };
+  const ok = lifetimeSetup(lifetimeTx(), strict);
+  assert((await verify(ok.handler, body))[0] === 200);
+  assert(ok.store.rows.get(OTID)?.user_id === USER);
+
+  // The same old signature as the STORE's answer is refused.
+  const old = lifetimeSetup(lifetimeTx({ signedDate: 1 }), strict);
+  assert((await verify(old.handler, body))[0] === 502);
+  assert(old.store.writes === 0 && old.store.binds === 0);
 });

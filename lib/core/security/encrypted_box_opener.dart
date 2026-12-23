@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/security/hive_encryption_service.dart';
+import 'package:lifeos/core/security/hive_file_key_probe.dart';
 import 'package:lifeos/core/security/hive_key_cross_guard.dart';
 import 'package:lifeos/core/security/local_data_key_missing.dart';
+import 'package:lifeos/core/security/torn_box_repair.dart';
 
 /// LIFE-234: anahtar alınamadığı için kutu açılmadı (düz metin açılış reddedildi).
 /// `StateError` alt tipidir; var olan `on StateError`/`throwsStateError`
@@ -46,6 +50,9 @@ class EncryptedBoxKeyUnavailableException extends StateError {
 ///   • Şifreli her açılış `crashRecovery: false` ile yapılır (F2): checksum
 ///     uymayan kutuyu Hive sessizce `truncate(0)` etmek yerine HiveError
 ///     fırlatır — sessiz imha yerine kurtarılabilir hata.
+///   • L2-025: anahtar, Hive'a verilmeden ÖNCE salt-okur sınanır
+///     ([HiveFileKeyProbe]). Uymayan anahtarla hiçbir dosyaya dokunulmaz:
+///     göç başlamaz, boş kutu yaratılmaz, `.hivec`/`.lock` değişmez.
 ///
 /// Defter kutusu kullanıcı verisi içermez (yalnız kutu adı → format/geçiş durumu) ve bu
 /// yüzden düz metindir.
@@ -69,13 +76,18 @@ class EncryptedBoxOpener {
       if (debugCipherProvider != null) {
         cipher = await debugCipherProvider!();
       } else {
-        cipher = await HiveEncryptionService.getEncryptionCipher(
-          // LIFE-243: init ile aynı bileşik kanıt (Hive kutuları + DB çapraz
-          // koruma).
-          encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
-            boxDataPresent: await HiveService.encryptedBoxDataPresentOnDisk(),
-          ),
-        );
+        // L2-025: depo açıksa onun anahtarı geçerlidir; aynı klasöre iki
+        // ayrı anahtarla yazılamaz.
+        cipher =
+            HiveService.activeCipher ??
+            await HiveEncryptionService.getEncryptionCipher(
+              // LIFE-243: init ile aynı bileşik kanıt (Hive kutuları + DB
+              // çapraz koruma).
+              encryptedDataPresent: await HiveKeyCrossGuard.hiveKeyLossEvidence(
+                boxDataPresent:
+                    await HiveService.encryptedBoxDataPresentOnDisk(),
+              ),
+            );
       }
     } on LocalDataKeyMissingException catch (e) {
       // LIFE-244: çapraz korumanın kapalı kapısı düz metne dönmez.
@@ -113,14 +125,119 @@ class EncryptedBoxOpener {
         : await Hive.openBox<dynamic>(_registryBoxName, crashRecovery: false);
   }
 
+  /// L2-025: `HiveService` hiçbir kutuyu açmadan ÖNCE çağırır.
+  ///
+  /// 1. Anahtar diskteki dolu şifreli kutulardan hiçbirini açmıyorsa fırlatır;
+  ///    o ana dek hiçbir dosya değişmemiştir.
+  /// 2. Son yazımı yarım kalmış defter ve kutular onarılır ([TornBoxRepair]).
+  ///    Kopyası yazılamayan (ör. dolu disk) kutuya dokunulmaz: [required]
+  ///    içindeyse dosya hatası yükselir, değilse yalnız o özellik beklemede
+  ///    kalır, açılış sürer.
+  /// 3. Defterde kaydı olmayan ama ilk satırı bu anahtarla yazılmış kutu
+  ///    deftere işlenir (defter kaybolmuş ya da son kaydı yarım kalmış).
+  static Future<void> prepareStorage(
+    String directory,
+    HiveAesCipher cipher, {
+    Set<String> required = const {},
+  }) async {
+    final probe = HiveFileKeyProbe(directory);
+    if (_keyContradicted(cipher, probe)) {
+      throw EncryptedBoxKeyUnavailableException(
+        'The key opens none of the encrypted boxes; refusing to start.',
+      );
+    }
+    final ledger = probe.dataFile(_registryBoxName);
+    if (ledger != null && !Hive.isBoxOpen(_registryBoxName)) {
+      TornBoxRepair.run(ledger, 0, mayBeEmpty: true);
+    }
+    final proven = [
+      for (final name in probe.boxNames())
+        if (!name.endsWith('__enc') && _provenBy(cipher, probe, name)) name,
+    ];
+    TornBoxRepair.deleteOrphanCopies(directory);
+    if (proven.isEmpty) return;
+    final reg = await _registry();
+    for (final name in proven) {
+      if (reg.get(name) == null && probe.length('${name}__enc') == 0) {
+        await reg.put(name, true);
+      }
+      if (reg.get(name) != true || Hive.isBoxOpen(name)) continue;
+      try {
+        TornBoxRepair.run(probe.dataFile(name)!, cipher.calculateKeyCrc());
+      } on FileSystemException catch (e) {
+        if (required.contains(name)) rethrow;
+        debugPrint('EncryptedBoxOpener: "$name" not repaired: ${e.osError}');
+      }
+    }
+    await reg.flush();
+  }
+
+  /// Diskteki dolu şifreli kutular bu anahtarı yalanlıyor mu? Biri bile
+  /// açılıyorsa hayır. Deftere bakılmaz: o da eksik olabilir. Düz ya da boş
+  /// dosya kanıt değildir. Okunamayan dosya, başka bir kutu anahtarı
+  /// kanıtlamıyorsa "bilinmiyor" sayılmaz: dosya hatası yükselir.
+  static bool _keyContradicted(HiveAesCipher cipher, HiveFileKeyProbe probe) {
+    var contradicted = false;
+    FileSystemException? unreadable;
+    for (final name in probe.boxNames()) {
+      if (HiveKeyCrossGuard.isNoKeyEvidence(name)) continue;
+      try {
+        switch (probe.check(name, cipher)) {
+          case HiveKeyProbe.matches:
+            return false;
+          case HiveKeyProbe.mismatch:
+            contradicted = true;
+          case HiveKeyProbe.plain || HiveKeyProbe.unknown:
+        }
+      } on FileSystemException catch (e) {
+        unreadable = e;
+      }
+    }
+    if (!contradicted && unreadable != null) throw unreadable;
+    return contradicted;
+  }
+
+  /// Okunamayan kutu kanıtlanmış sayılmaz ve açılışı durdurmaz; gerekiyorsa
+  /// kendi açılışı hatasını verir.
+  static bool _provenBy(
+    HiveAesCipher cipher,
+    HiveFileKeyProbe probe,
+    String name,
+  ) {
+    try {
+      return probe.check(name, cipher) == HiveKeyProbe.matches;
+    } on FileSystemException catch (e) {
+      debugPrint('EncryptedBoxOpener: "$name" not readable: ${e.osError}');
+      return false;
+    }
+  }
+
   /// `HiveService` gibi kutularını KENDİ açan katmanlar, şifreli açtıkları
   /// kutu adlarını deftere işler — buradan açılma ihtimaline karşı
   /// (boot-sırası yarışı) düz-metin denemesi ve Hive'ın sessiz silmesi
   /// imkânsızlaşır.
+  ///
+  /// L2-025: taşıması yarım kalmış kutu "tamam" yazılamaz. Yazılırsa sonraki
+  /// açılış, verinin tek kopyası olan hazırlık kutusunu bayat sanıp siler
+  /// (çağıran asıl kutuyu bu arada boş yaratmıştır). Bütün kutular kapatılıp
+  /// [StateError] fırlatılır; açılış yeniden denenince taşıma sürer.
   static Future<void> registerExternallyEncrypted(
     Iterable<String> names,
   ) async {
     final reg = await _registry();
+    final probe = _probe(reg);
+    for (final name in names) {
+      final state = reg.get(name);
+      if (state == true) continue;
+      if (state == _copying ||
+          state == _promoting ||
+          (probe != null &&
+              probe.length(name) == 0 &&
+              probe.length('${name}__enc') > 0)) {
+        await Hive.close();
+        throw StateError('Migration "$name" is unfinished.');
+      }
+    }
     for (final name in names) {
       if (reg.get(name) != true) {
         await reg.put(name, true);
@@ -225,16 +342,61 @@ class EncryptedBoxOpener {
     return result;
   }
 
+  static HiveFileKeyProbe? _probe(Box<dynamic> reg) {
+    final path = reg.path;
+    return path == null ? null : HiveFileKeyProbe(p.dirname(path));
+  }
+
+  /// Yalnız `.lock` kalmış kutu "var" değildir (`Hive.boxExists` öyle sayar ve
+  /// açılış onu boş yaratırdı).
+  static Future<bool> _dataExists(String name, HiveFileKeyProbe? probe) async =>
+      probe == null ? await Hive.boxExists(name) : probe.dataFile(name) != null;
+
+  /// L2-025: [cipher] bu kutuyu açamayacaksa, hiçbir dosyaya dokunmadan
+  /// fırlatır. Kutunun kendisi kanıt vermiyorsa (yok, boş, eski düz metin)
+  /// diskteki şifreli kutulara bakılır: dolu olanlardan hiçbiri bu anahtarla
+  /// yazılmamışsa anahtar yanlıştır; onunla göç ya da yeni kutu, doğru anahtar
+  /// geri geldiğinde okunamayan veri demektir.
+  static void _refuseWrongKey(
+    String name,
+    HiveAesCipher cipher,
+    Box<dynamic> reg,
+    HiveFileKeyProbe probe,
+  ) {
+    var own = probe.check('${name}__enc', cipher);
+    if (reg.get(name) == true) own = probe.check(name, cipher);
+    if (own == HiveKeyProbe.matches) return;
+    if (own == HiveKeyProbe.mismatch || own == HiveKeyProbe.plain) {
+      throw HiveError('Encrypted box "$name" does not open with this key.');
+    }
+    if (_keyContradicted(cipher, probe)) {
+      throw EncryptedBoxKeyUnavailableException(
+        'The key opens none of the encrypted boxes; refusing "$name".',
+      );
+    }
+  }
+
   static Future<Box<T>> _open<T>(String name) async {
     if (Hive.isBoxOpen(name)) return Hive.box<T>(name);
     final reg = await _registry();
     final state = reg.get(name);
     final registered = state == true;
     final stagingName = '${name}__enc';
-    final staged = await Hive.boxExists(stagingName);
-    final exists = await Hive.boxExists(name);
     // LIFE-234: anahtar yoksa fırlatır; hiçbir kutu düz metin açılmaz.
     final cipher = await _cipher();
+    final probe = _probe(reg);
+    if (probe != null) _refuseWrongKey(name, cipher, reg, probe);
+    final staged = await _dataExists(stagingName, probe);
+    var exists = await _dataExists(name, probe);
+    // Tam hazırlık kopyasının yanındaki 0 baytlık asıl kutu sonradan boş
+    // yaratılmıştır: düz kaynak sayılırsa hazırlık kopyası boşaltılırdı.
+    if (exists &&
+        !registered &&
+        probe != null &&
+        probe.length(name) == 0 &&
+        probe.length(stagingName) > 0) {
+      exists = false;
+    }
     if (state == _promoting || (!exists && staged && state != _copying)) {
       return _promote<T>(name, cipher, reg);
     }
@@ -286,12 +448,14 @@ class EncryptedBoxOpener {
       final copy = plain.toMap();
       await reg.put(name, _copying);
       await reg.flush();
+      // Düz kaynak esastır; önceki denemenin yarım kalmış kopyası okunmadan
+      // atılır (yarım son kayıt açılışı kalıcı olarak düşürürdü).
+      await Hive.deleteBoxFromDisk('${name}__enc');
       staging = await Hive.openBox<T>(
         '${name}__enc',
         encryptionCipher: cipher,
         crashRecovery: false,
       );
-      await staging.clear();
       await staging.putAll(copy);
       await staging.flush();
       await staging.close();
@@ -375,7 +539,7 @@ class EncryptedBoxOpener {
     Box<dynamic> reg,
   ) async {
     final stagingName = '${name}__enc';
-    if (!await Hive.boxExists(stagingName)) {
+    if (!await _dataExists(stagingName, _probe(reg))) {
       throw StateError('Migration "$name" has no complete staging copy.');
     }
     Box<T>? staging;

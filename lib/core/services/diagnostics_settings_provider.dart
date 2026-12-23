@@ -23,6 +23,7 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
     // Rebuilds whenever a consent decision is recorded.
     ref.watch(consentSnapshotProvider);
     ref.watch(consentAccountIdProvider); // sahip değişimi
+    // Only what is stored, never a request that is still being saved.
     try {
       return crashReportingAllowed();
     } catch (_) {
@@ -35,9 +36,35 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
   /// the local flag and starts / closes the native handlers. If the record
   /// cannot be stored nothing changes (reporting stays as it was).
   Future<void> setEnabled(bool value) async {
-    if (state == value) return;
+    // Per account: another account's pending decision says nothing about ours.
+    final account = ref.read(consentAccountIdProvider);
+    final pending = _requested.where((r) => r.$1 == account).lastOrNull?.$2;
+    var wanted = value;
+    if (pending == null) {
+      if (state == value) return;
+    } else if (pending == value) {
+      // The switch still shows "off" while an "on" is being saved: the second
+      // tap undoes it. Any other repeat asks for nothing new; an "off" never
+      // turns into a grant.
+      if (!value || state) return;
+      wanted = false;
+    }
+    _requested.add((account, wanted));
+    try {
+      await _apply(wanted);
+    } finally {
+      _requested.removeAt(0);
+      if (ref.mounted) ref.invalidateSelf();
+    }
+  }
+
+  /// Decisions in progress, oldest first (the consent service runs them in
+  /// this order).
+  final _requested = <(String?, bool)>[];
+
+  Future<void> _apply(bool value) async {
     final service = ref.read(consentServiceProvider);
-    final result = value
+    value
         ? await service.grant(
             ConsentPurpose.crashReport,
             source: 'settings.privacy',
@@ -46,8 +73,6 @@ class CrashReportingEnabledNotifier extends Notifier<bool> {
             ConsentPurpose.crashReport,
             source: 'settings.privacy',
           );
-    if (!result.changed) return;
-    state = crashReportingAllowed();
   }
 }
 

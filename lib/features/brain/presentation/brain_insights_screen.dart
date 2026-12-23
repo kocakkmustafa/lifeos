@@ -1149,7 +1149,7 @@ class BrainAnswerView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              Icons.cloud_download_outlined,
+              Icons.info_outline,
               size: 18,
               color: LifePalette.of(context).inkTertiary,
             ),

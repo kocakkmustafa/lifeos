@@ -176,7 +176,7 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   AwesomeRoutineNotificationService(this._db);
 
   final AppDatabase _db;
-  final _log = Logger('AwesomeRoutineNotificationService');
+  static final _log = Logger('AwesomeRoutineNotificationService');
   static const _channelKey = 'lifeos_routines';
 
   /// v2 L2.4 — yeniden-aktivasyon ("geçmişine bak") daveti: ayrı, düşük
@@ -606,7 +606,11 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
   }
 
   @override
-  Future<void> cancelAll() async {
+  Future<void> cancelAll() => cancelEverything();
+
+  /// Veri tabanı olmadan da çalışır: tam silme (L2-013) sağlayıcılar
+  /// kapalıyken çağırır. Hata atmaz.
+  static Future<void> cancelEverything() async {
     try {
       await AwesomeNotifications().cancelAll();
       _log.info('cancelAll — every scheduled notification cancelled');

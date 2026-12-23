@@ -94,9 +94,10 @@ insert into ai_gateway_private.requests(user_id, request_id, session_id, digest,
 
 -- mcp: 3 ok (2 son 1 saatte, 1 -5 sa) + 1 denied + 1 rate_limited + 1 error (24 saat icinde)
 -- + 1 ok -30 sa (disarida).
-insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at) values
+-- Kapali kayit: acik olani onay ister (L2-166), burada yalniz gunluk sayilir.
+insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at, revoked_at) values
   (repeat('a',32), '02900000-0000-4000-8000-000000000001', repeat('0',64), array['life'], 'l029',
-   now() + interval '7 days');
+   now() + interval '7 days', now());
 insert into mcp_private.access_log(token_id, at, tool, outcome) values
   (repeat('a',32), now() - interval '10 minutes', 't', 'ok'),
   (repeat('a',32), now() - interval '20 minutes', 't', 'ok'),

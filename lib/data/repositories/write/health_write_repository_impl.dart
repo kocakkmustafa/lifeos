@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/domain/repositories/write/health_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -16,7 +15,8 @@ import 'package:lifeos/domain/models/health/workout_program.dart';
 import 'package:lifeos/domain/models/health/workout_exercise.dart';
 import 'package:lifeos/domain/models/health/supplement.dart';
 import 'package:lifeos/domain/models/health/health_daily_log.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 
 class HealthWriteRepositoryImpl implements HealthWriteRepository {
   final AppDatabase db;
@@ -152,22 +152,19 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     }
   }
 
-  /// Hive box holding raw bloodwork entry maps, keyed by UUID.
-  static const String bloodworkBoxName = 'bloodwork_entries';
+  // Raw bloodwork entry maps live in [BloodworkEntryStore], keyed by owner.
 
   @override
   Future<void> saveBloodworkEntry(Map<String, dynamic> entry) async {
+    final scope = ScopeService.currentScope();
     try {
-      final box = Hive.isBoxOpen(bloodworkBoxName)
-          ? Hive.box<Map>(bloodworkBoxName)
-          : await EncryptedBoxOpener.open<Map>(bloodworkBoxName);
       final id = (entry['id'] as String?) ?? _uuid.v4();
       final stored = <String, dynamic>{
         ...entry,
         'id': id,
         'savedAt': DateTime.now().toUtc().toIso8601String(),
       };
-      await box.put(id, stored);
+      await BloodworkEntryStore.save(scope, id, stored);
 
       if (domainEventBus != null) {
         final dateIso = entry['date'] as String?;
@@ -196,10 +193,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
   @override
   Future<List<Map<String, dynamic>>> getBloodworkEntries() async {
     try {
-      final box = Hive.isBoxOpen(bloodworkBoxName)
-          ? Hive.box<Map>(bloodworkBoxName)
-          : await EncryptedBoxOpener.open<Map>(bloodworkBoxName);
-      return box.values.map((m) => Map<String, dynamic>.from(m)).toList();
+      return await BloodworkEntryStore.read(ScopeService.currentScope());
     } catch (e) {
       debugPrint('HealthWriteRepository.getBloodworkEntries failed: $e');
       return const [];
@@ -208,13 +202,10 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
 
   @override
   Future<void> deleteBloodworkEntry(String id) async {
+    final scope = ScopeService.currentScope();
     try {
-      final box = Hive.isBoxOpen(bloodworkBoxName)
-          ? Hive.box<Map>(bloodworkBoxName)
-          : await EncryptedBoxOpener.open<Map>(bloodworkBoxName);
-      final raw = box.get(id);
+      final raw = await BloodworkEntryStore.remove(scope, id);
       if (raw == null) return;
-      await box.delete(id);
       final dateIso = raw['date'] as String?;
       final parsed = dateIso == null ? null : DateTime.tryParse(dateIso);
       if (domainEventBus != null && parsed != null) {

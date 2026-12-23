@@ -18,6 +18,7 @@ void main() {
   setUp(() async {
     fixture = AuthSdkFixture();
     await fixture.initialize();
+    await fixture.recoverAs('user-a');
     router = GoRouter(
       initialLocation: '/reset-password',
       routes: [
@@ -64,6 +65,11 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('shows whose password is being set', (tester) async {
+    await mount(tester);
+    expect(find.text('user-a@example.test'), findsOneWidget);
+  });
 
   Future<void> submit(WidgetTester tester) async {
     await tester.enterText(

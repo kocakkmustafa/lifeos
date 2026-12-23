@@ -207,7 +207,8 @@ void main() {
       expect(absent['present_on_device'], false);
       expect(zip['boxes/lifeos_tombstones.json'], '[]');
       // 51: YENİ-10f `app_meta_personal` (app_meta'dan taşınan kişisel veri).
-      expect(FullExportService.userBoxes.length, 51);
+      // 52: L2-018 `health_v2_cache`.
+      expect(FullExportService.userBoxes.length, 52);
     },
   );
 
@@ -427,10 +428,10 @@ void main() {
     addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
     addTearDown(() => Hive.deleteBoxFromDisk('app_meta_personal'));
     final box = await EncryptedBoxOpener.open<dynamic>('app_meta_personal');
-    await box.put('reminders', [
+    await box.put('guest::reminders', [
       {'title': 'hatirlatici-benzersiz'},
     ]);
-    await box.put('okrObjectives', [
+    await box.put('guest::okrObjectives', [
       {'title': 'okr-benzersiz'},
     ]);
 

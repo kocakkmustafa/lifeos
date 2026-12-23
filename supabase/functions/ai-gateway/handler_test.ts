@@ -41,6 +41,8 @@ const policy: Policy = {
   input_nano_usd_per_token: 10,
   output_nano_usd_per_token: 20,
   total_budget_nano_usd: 10000,
+  daily_budget_nano_usd: 10000,
+  monthly_budget_nano_usd: 10000,
 };
 function fixture() {
   const state = {
@@ -437,7 +439,7 @@ Deno.test("verified Auth user/session and service RPC payload contracts use serv
     if (String(url).endsWith("/ai_gateway_policy")) {
       return Response.json(policy);
     }
-    if (String(url).endsWith("/ai_gateway_reserve")) {
+    if (String(url).endsWith("/ai_gateway_reserve_consented")) {
       return Response.json({ outcome: "reserved", lease });
     }
     return Response.json(true);
@@ -454,7 +456,10 @@ Deno.test("verified Auth user/session and service RPC payload contracts use serv
   );
   assert(c?.userId === user && c.sessionId === session);
   await d.policy();
-  await d.reserve(c, id, "a".repeat(64), policy.version, "ask");
+  await d.reserve(c, id, "a".repeat(64), policy.version, "ask", {
+    version: CONSENT_VERSION,
+    classes: ["normal"],
+  });
   assert(
     await d.settle(c, id, lease, 400, "succeeded", {
       inputTokens: 30,

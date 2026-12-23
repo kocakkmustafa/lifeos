@@ -1,6 +1,6 @@
 import { createAiGateway } from "./handler.ts";
-import { switchOn } from "./data_class.ts";
 import { supabasePorts } from "./transport.ts";
+import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 
 // The company Claude API key comes only from the Edge secret store
@@ -15,10 +15,6 @@ const disabled = () =>
   );
 let handler: (req: Request) => Promise<Response> = disabled;
 try {
-  handler = createAiGateway({
-    ...supabasePorts(url, key, fetch, anthropicKey),
-    // YENI-12 text reading: off unless the operator sets "1" or "true".
-    classDetect: () => switchOn(Deno.env.get("AI_TEXT_CLASS_DETECT")),
-  });
+  handler = createAiGateway(supabasePorts(url, key, fetch, anthropicKey));
 } catch { /* closed */ }
-Deno.serve(handler);
+Deno.serve(closedWhenIncomplete("ai-gateway", "main", handler));

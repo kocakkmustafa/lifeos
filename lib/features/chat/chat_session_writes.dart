@@ -40,12 +40,25 @@ class ChatWrite {
   final String raw;
   final String? candidateId;
   final String ownerRef;
+
+  /// Silmesi başladı ama bitmedi: kalanı sonraki açılışta silinir.
+  bool eraseStarted = false;
+
+  /// Süren düzelt/sil onayı; sonraki onay onu bekler.
+  Future<void>? running;
 }
 
-List<ChatWrite> _pool(List<ChatWrite> writes, EditKind kind) => [
-  for (final w in writes.reversed)
-    if (kind == EditKind.any || w.kind == kind) w,
-];
+/// En yeni önce. Bir günün tek ruh hâli vardır: üzerine yazılmış olan aday
+/// değildir, sonuncusu geri alınınca yeniden aday olur.
+List<ChatWrite> _pool(List<ChatWrite> writes, EditKind kind) {
+  final moodDays = <String>{};
+  return [
+    for (final w in writes.reversed)
+      if ((kind == EditKind.any || w.kind == kind) &&
+          (w.kind != EditKind.mood || moodDays.add(w.day)))
+        w,
+  ];
+}
 
 /// Cümlede ADI geçen kayıtlar (en yeni önce); ad yoksa boş.
 List<ChatWrite> namedCandidates(

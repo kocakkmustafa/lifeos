@@ -9,7 +9,8 @@ const _extractionPath =
     'android/app/src/main/res/xml/data_extraction_rules.xml';
 const _backupPath = 'android/app/src/main/res/xml/backup_rules.xml';
 
-const _domains = ['file', 'database', 'sharedpref'];
+// `root`: Flutter'ın Documents klasörü (`app_flutter`) `file` alanında DEĞİL.
+const _domains = ['file', 'database', 'sharedpref', 'root', 'external'];
 
 String _read(String path) => File(path).readAsStringSync();
 
@@ -24,11 +25,9 @@ String _section(String xml, String tag) {
   return m!.group(1)!;
 }
 
-Set<String> _excludedDomains(String block) =>
-    RegExp(r'<exclude\s+domain="([a-z]+)"\s*/>')
-        .allMatches(block)
-        .map((m) => m.group(1)!)
-        .toSet();
+Set<String> _excludedDomains(String block) => RegExp(
+  r'<exclude\s+domain="([a-z]+)"\s*/>',
+).allMatches(block).map((m) => m.group(1)!).toSet();
 
 void main() {
   group('AndroidManifest', () {

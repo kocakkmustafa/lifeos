@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -858,8 +857,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get appLockTitle => 'LifeOS terkunci';
 
   @override
-  String get appLockSubtitle =>
-      'Datamu tetap terenkripsi di perangkat ini. Buka kunci untuk melanjutkan.';
+  String get appLockSubtitle => 'Buka kunci untuk melanjutkan.';
 
   @override
   String get appLockUnlock => 'Buka kunci';
@@ -1240,23 +1238,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 PRIVASI';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 STATUS MODEL AI';
-
-  @override
   String get brainSettingsPreparing => 'Menyiapkan…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Unduh AI Otak';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'Unduh model AI?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'Model AI di perangkat memerlukan unduhan besar (~2,4 GB). Wi-Fi disarankan — data seluler dapat dikenai biaya. Ini opsional: semua fitur LifeOS lainnya tetap berfungsi tanpanya, dan data Anda tidak pernah meninggalkan perangkat.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'Unduh';
 
   @override
   String get brainSettingsCycleSection => '🩸 PELACAKAN MENSTRUASI / SIKLUS';
@@ -1277,7 +1259,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Ada respons AI di perangkat yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
+      'Ada respons AI yang salah atau tidak pantas? Tandai — laporan Anda tetap privat di perangkat ini.';
 
   @override
   String get aiReportTitle => 'Laporkan respons AI';
@@ -1338,10 +1320,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Database Otak terenkripsi tidak dapat dibuka di perangkat ini, sehingga Otak berjalan di memori sementara: apa pun yang ditulis dalam sesi ini TIDAK disimpan dan akan hilang saat Anda menutup aplikasi. Memulai ulang aplikasi biasanya mengatasinya.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI Otak belum diunduh. Setelah diunduh, AI menyusun hari-hari Anda secara otomatis dan Anda dapat mengajukan pertanyaan pribadi kepada Otak. Sampai saat itu, Otak hanya menemukan pola dari informasi yang Anda masukkan secara manual.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1352,12 +1330,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Dimuat';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'Diunduh';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'Belum diunduh';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Kemampuan';
@@ -1397,14 +1369,6 @@ class AppLocalizationsId extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Otak Anda memiliki $count sel pengetahuan.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'Mengunduh/memuat model AI… Model pertama berukuran besar (~2,4GB) — Wi-Fi disarankan. Status akan diperbarui setelah selesai.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI Otak siap ✅ — saran kini akan dibuat di perangkat.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1552,7 +1516,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Foto Anda tidak dapat dianalisis: AI di perangkat belum siap (atau model ini tidak dapat membaca gambar). Foto tidak ditambahkan ke laporan hari ini.';
+      'Foto Anda tidak dianalisis: analisis foto belum tersedia saat ini. Foto tidak ditambahkan ke laporan hari ini.';
 
   @override
   String get brainZReportAbsentValue => 'tidak terjadi';
@@ -1603,7 +1567,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Belum ada hal terukur yang dapat diekstrak dari laporan ini. Setelah AI Otak diunduh, AI menyusun hari Anda secara otomatis.';
+      'Belum ada hal terukur yang dapat diekstrak dari laporan ini.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5976,8 +5940,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Pengaturan Otak';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Status model + unduh + privasi + reset Otak';
+  String get settingsRowBrainSettingsSub => 'Privasi + reset Otak';
 
   @override
   String get settingsRowProgramsTitle => 'Program';
@@ -6332,12 +6295,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Kami tidak dapat memastikan penghapusan.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Saya akan mengategorikan ini di perangkat Anda dan menyimpan catatan beserta skor keyakinannya.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'AI di perangkat belum siap. Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
+      'Saya akan menyimpannya sesuai tulisan Anda, tanpa kategori.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8213,9 +8172,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Nama suplemen';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Dosis (mis. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder =>
       'Frekuensi (mis. setiap hari)';
 
@@ -8430,6 +8386,50 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'Gunakan alamat lain';
+
+  @override
+  String get authLinkWorking => 'Membuka tautan Anda…';
+
+  @override
+  String get authLinkSwitchTitle => 'Ganti akun?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return 'Anda masuk sebagai $email. Tautan ini membuka akun tujuan pengirimannya dan mengeluarkan Anda di ponsel ini. Buka hanya jika Anda yang meminta email ini.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Buka tautan';
+
+  @override
+  String get authLinkConfirmedTitle => 'Email dikonfirmasi';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return 'Anda masuk sebagai $email.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Tautan ini tidak berfungsi';
+
+  @override
+  String get authLinkExpired =>
+      'Tautan sudah kedaluwarsa atau sudah digunakan. Jika email Anda sudah dikonfirmasi, cukup masuk. Jika belum, kirim email baru untuk Anda.';
+
+  @override
+  String get authLinkDamaged =>
+      'Tautan tidak lengkap, rusak, atau bukan dari LifeOS. Buka langsung dari email kami, atau kirim email baru untuk Anda.';
+
+  @override
+  String get authLinkSendConfirmation => 'Kirim email konfirmasi baru';
+
+  @override
+  String get authLinkSendReset => 'Kirim email reset baru';
+
+  @override
+  String authLinkSent(Object email) {
+    return 'Jika ada akun yang menunggu untuk $email, email baru sedang dikirim.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>
@@ -8821,6 +8821,35 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Kamu sudah Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Pembelian ini milik akun LifeOS lain. Masuk ke akun itu untuk memakainya.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Masuk ke akun LifeOS kamu, lalu pulihkan lagi.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Toko tidak mengonfirmasi pembelian aktif untuk akun ini.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Kami belum bisa memeriksa pembelian saat ini. Tidak ada yang berubah. Coba lagi nanti.';
+
+  @override
+  String get onb2PlusActive => 'Paket Plus kamu aktif';
+
+  @override
+  String get paywallPlusTitle => 'Kamu punya paket Plus. Isinya:';
+
+  @override
+  String get paywallPlusOther =>
+      'Fungsi lainnya termasuk dalam Premium. Untuk beralih, batalkan Plus di toko kamu. Setelah masa Plus habis, kamu bisa memulai Premium di sini.';
+
+  @override
+  String get paywallManageSubscription => 'Kelola langganan';
 
   @override
   String get pw2GoPlus => 'Beralih ke Plus';
@@ -9638,10 +9667,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'Entri manual mengesampingkan data otomatis ketika keduanya tersedia.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Data kesehatan Anda disimpan secara lokal di perangkat Anda dan dienkripsi sebelum sinkronisasi cloud apa pun. Kami tidak membagikan data kesehatan Anda kepada pihak ketiga. Satu-satunya pengecualian adalah AI daring jika Anda memilih menggunakannya: hanya teks yang Anda setujui untuk setiap permintaan yang dikirim ke penyedia AI.';
 
   @override
   String get healthConnectMetricSteps => 'Langkah';
@@ -11470,6 +11495,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Aplikasi tidak dapat mengakses kunci keamanan data Anda saat ini. Coba lagi saat penyimpanan aman tersedia, atau hubungi dukungan. Mereset data lokal tidak akan memulihkan akses kunci.';
 
   @override
+  String get sysRecoveryTemporaryFault =>
+      'Data Anda masih ada di ponsel ini. Kosongkan ruang penyimpanan atau tunggu sebentar, lalu coba lagi. Jika masalah berlanjut, hubungi dukungan.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Reset belum selesai. Sebagian data mungkin sudah terhapus. Jika dilanjutkan, sisanya akan dihapus.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Aplikasi tidak dapat membuka data Anda pada beberapa kali mulai. Data masih ada di ponsel ini. Mulai ulang ponsel terlebih dahulu, perbarui aplikasi, lalu coba lagi. Jika tidak membantu, hubungi dukungan, atau reset dan mulai dari awal.';
+
+  @override
   String sysRecoveryKeyMissingBody(String feature) {
     return 'Data Anda masih ada di ponsel ini, tetapi kunci keamanannya tidak ikut terbawa saat ponsel dicadangkan atau diganti.\n\nDi ponsel lama Anda, perbarui aplikasi lalu buat file pemindahan dengan “$feature” di Pengaturan. Atau siapkan ulang ponsel ini dari cadangan komputer yang terenkripsi.\n\nJika Anda tidak lagi memiliki ponsel lama, data ini tidak dapat dibuka. Anda dapat mengatur ulang dan memulai dari awal.';
   }
@@ -11997,7 +12034,8 @@ class AppLocalizationsId extends AppLocalizations {
       locale: localeName,
       other:
           'Anda memiliki $count skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
-      one: 'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
+      one:
+          'Anda memiliki 1 skrining pencegahan yang mungkin sudah perlu dijadwalkan.',
     );
     return '$_temp0';
   }
@@ -13533,11 +13571,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau sebelum mengirim permintaan AI lainnya. Anda tetap dapat menambahkan catatan secara manual.';
+      'Hasil AI sebelumnya tidak diketahui. Teks Anda dipertahankan. Anda dapat mengirim permintaan AI baru dalam sekitar sepuluh menit. Anda tetap dapat menambahkan catatan secara manual.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga tidak dapat dikirim lagi. Teks Anda dipertahankan. Hubungi dukungan untuk ditinjau atau tambahkan catatan secara manual.';
+      'Hasil sebelumnya untuk teks ini tidak diketahui, sehingga belum dapat dikirim lagi. Teks Anda dipertahankan. Coba lagi dalam sekitar sepuluh menit atau tambahkan catatan secara manual.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14060,7 +14098,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri sebagai teks biasa.';
   }
 
   @override
@@ -14171,6 +14209,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'File cadangan lama dihapus.';
+
+  @override
+  String get xferLegacyShared =>
+      'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyReview => 'Tinjau';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'File cadangan lama tidak dapat dihapus. Silakan coba lagi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini. Baris jurnal syukur belum ada di file itu.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15187,7 +15240,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Nilai lab: $marker = $value $unit$unitNote · tanggal: hari ini';
+    return 'Nilai lab: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15267,7 +15320,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Kebiasaan selesai: $name · tanggal: hari ini';
+    return 'Kebiasaan selesai: $name';
   }
 
   @override
@@ -15566,6 +15619,18 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Saya tidak menghapus apa pun: catatan atau faktor milikmu ada pada entri yang sama. Hapus lewat layarnya.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Penghapusan sudah dimulai tetapi belum selesai. Sisanya dilanjutkan saat aplikasi dibuka lagi.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Penghapusan tidak dapat dimulai, tidak ada yang dihapus. Kamu bisa mencoba lagi.';
+
+  @override
+  String get chatEraseGone =>
+      'Entri ini sudah tidak ada atau telah berubah sejak itu.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16276,4 +16341,131 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Nanti saja';
+
+  @override
+  String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Saat Anda memakai ponsel ini tanpa masuk, LifeOS membuat memori di area tamu: catatan dari entri Anda, hubungan di antaranya, serta fakta dan wawasan tentang Anda.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Entri yang dapat dipindahkan: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Entri yang tetap di area tamu karena akun Anda sudah punya entri sendiri untuk hal yang sama atau memorinya penuh: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Tujuan: akun ini';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Tujuan: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Jika dipindahkan, semuanya hanya menjadi milik akun ini dan keluar dari area tamu. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Jika tetap dipisahkan, tidak ada yang berubah. Anda dapat memindahkannya nanti di Pengaturan, pada “$screen”.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Catatan uang tetap berada di area tamu, apa pun pilihan Anda. Fakta tentang uang di dalam memori ikut dipindahkan.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Jika area tamu memiliki profil, jurnal, atau entri kesehatan, semuanya sudah menjadi milik akun ini.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Profil, jurnal, dan entri kesehatan area tamu tetap berada di area tamu.';
+
+  @override
+  String get guestMemoryKeep => 'Biarkan terpisah';
+
+  @override
+  String get guestMemoryMove => 'Pindahkan ke akun saya';
+
+  @override
+  String get guestMemoryMoved => 'Memori area tamu kini ada di akun Anda.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Pemindahan belum selesai. LifeOS akan menyelesaikannya sendiri.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Tidak ada yang dipindahkan. Anda dapat mencoba lagi di Pengaturan.';
+
+  @override
+  String get guestMemoryCardTitle => 'Memori di area tamu';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price per bulan';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Diperpanjang otomatis setiap bulan sampai Anda membatalkannya.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Hingga $count permintaan AI per hari.';
+  }
+
+  @override
+  String get rk1Title => 'Kode pemulihan Anda';
+
+  @override
+  String get rk1Why =>
+      'Dengan kode ini Anda dapat membuka data yang disinkronkan di ponsel baru, meskipun ponsel lama sudah tidak ada.';
+
+  @override
+  String get rk1Keep =>
+      'Tulis kode di kertas dan simpan di tempat yang terpisah dari ponsel Anda. Pengelola kata sandi yang juga bisa dibuka tanpa ponsel ini juga boleh.';
+
+  @override
+  String get rk1Avoid =>
+      'Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Tidak seorang pun dari tim kami akan pernah memintanya.';
+
+  @override
+  String get rk1Lost =>
+      'Jika kode hilang tetapi data Anda masih terbuka di salah satu ponsel Anda, buat kode baru di sana. Jika ponsel seperti itu juga tidak ada, tidak seorang pun dapat membuka data Anda yang disinkronkan, termasuk kami.';
+
+  @override
+  String get rk1Seen =>
+      'Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.';
+
+  @override
+  String get rk1Confirm =>
+      'Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.';
+
+  @override
+  String get rk1Invalid =>
+      'Itu tidak terlihat seperti kode pemulihan. Periksa lalu coba lagi.';
+
+  @override
+  String get rk1Newer =>
+      'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
 }

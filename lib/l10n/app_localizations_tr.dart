@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -858,8 +857,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appLockTitle => 'LifeOS kilitli';
 
   @override
-  String get appLockSubtitle =>
-      'Verilerin bu cihazda şifreli duruyor. Devam etmek için kilidi aç.';
+  String get appLockSubtitle => 'Devam etmek için kilidi aç.';
 
   @override
   String get appLockUnlock => 'Kilidi aç';
@@ -1237,23 +1235,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get brainSettingsPrivacySection => '🔒 GİZLİLİK';
 
   @override
-  String get brainSettingsAiModelSection => '🧩 AI MODEL DURUMU';
-
-  @override
   String get brainSettingsPreparing => 'Hazırlanıyor…';
-
-  @override
-  String get brainSettingsDownloadAi => 'Beyin AI\'sını indir';
-
-  @override
-  String get brainModelDownloadConfirmTitle => 'AI modeli indirilsin mi?';
-
-  @override
-  String get brainModelDownloadConfirmBody =>
-      'Cihaz-içi AI modeli büyük bir indirmedir (~2,4 GB). Wi-Fi önerilir — hücresel veride ek ücret oluşabilir. Tamamen opsiyoneldir: LifeOS\'un diğer tüm özellikleri modelsiz çalışır ve verin cihazdan çıkmaz.';
-
-  @override
-  String get brainModelDownloadConfirmCta => 'İndir';
 
   @override
   String get brainSettingsCycleSection => '🩸 REGL / DÖNGÜ TAKİBİ';
@@ -1274,7 +1256,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsReportDesc =>
-      'Cihaz-içi AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
+      'AI yanlış ya da uygunsuz bir şey mi söyledi? İşaretle — raporun bu cihazda gizli kalır.';
 
   @override
   String get aiReportTitle => 'AI yanıtını bildir';
@@ -1334,10 +1316,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Şifreli beyin veritabanı bu cihazda açılamadı; beyin geçici bellekte çalışıyor: bu oturumda yazılanlar KAYDEDİLMİYOR ve uygulamayı kapatınca kaybolacak. Uygulamayı yeniden başlatmak genellikle sorunu çözer.';
 
   @override
-  String get brainSettingsModelNotDownloaded =>
-      'AI beyni henüz indirilmedi. İndirdiğinde günlerini otomatik yapılandırır ve beyne kişisel sorular sorabilirsin. O zamana dek beyin yalnızca senin elle verdiğin bilgiden örüntü çıkarır.';
-
-  @override
   String get brainSettingsModelLabel => 'Model';
 
   @override
@@ -1348,12 +1326,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainSettingsStatusLoaded => 'Yüklü';
-
-  @override
-  String get brainSettingsStatusDownloaded => 'İndirildi';
-
-  @override
-  String get brainSettingsStatusNotDownloaded => 'İndirilmedi';
 
   @override
   String get brainSettingsCapabilitiesLabel => 'Yetenekler';
@@ -1393,14 +1365,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String brainSettingsCellCount(Object count) {
     return 'Beyninde $count bilgi hücresi var.';
   }
-
-  @override
-  String get brainSettingsDownloadSnack =>
-      'AI modeli indiriliyor/yükleniyor… İlk model büyük (~2.4GB) — Wi-Fi önerilir. Tamamlanınca durum güncellenir.';
-
-  @override
-  String get brainSettingsDownloadSuccess =>
-      'AI beyni hazır ✅ — öneriler artık cihazda üretilecek.';
 
   @override
   String get brainSettingsDownloadFailed =>
@@ -1546,7 +1510,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportPhotosNotAnalyzed =>
-      'Fotoğrafların analiz edilemedi: cihaz-içi AI hazır değil (ya da bu model görsel okuyamıyor). Bugünün raporuna eklenmediler.';
+      'Fotoğrafların analiz edilmedi: fotoğraf analizi şu an kullanılamıyor. Bugünün raporuna eklenmediler.';
 
   @override
   String get brainZReportAbsentValue => 'olmadı';
@@ -1597,7 +1561,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainZReportNoMetrics =>
-      'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı. AI beynin indirildiğinde gününü otomatik olarak yapılandırır.';
+      'Bu rapordan henüz ölçülebilir bir şey çıkarılamadı.';
 
   @override
   String brainZReportResultProcessed(Object count) {
@@ -5944,8 +5908,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsRowBrainSettingsTitle => 'Beyin Ayarları';
 
   @override
-  String get settingsRowBrainSettingsSub =>
-      'Model durumu + indirme + gizlilik + beyni sıfırla';
+  String get settingsRowBrainSettingsSub => 'Gizlilik + beyni sıfırla';
 
   @override
   String get settingsRowProgramsTitle => 'Programlar';
@@ -6294,12 +6257,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Silme işlemini doğrulayamadık.';
 
   @override
-  String get settingsMemoryAddPreviewAi =>
-      'Bunu cihazında kategorileyip çıkan güven skoruyla kaydedeceğim.';
-
-  @override
   String get settingsMemoryAddPreviewNoAi =>
-      'Cihaz-içi AI hazır değil. Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
+      'Bunu yazdığın gibi, kategorisiz kaydedeceğim.';
 
   @override
   String settingsMemoryFilterAll(Object count) {
@@ -8152,9 +8111,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onboardingSupplementNamePlaceholder => 'Takviye adı';
 
   @override
-  String get onboardingSupplementDosePlaceholder => 'Doz (örn. 1000 IU)';
-
-  @override
   String get onboardingSupplementFreqPlaceholder => 'Sıklık (örn. her gün)';
 
   @override
@@ -8370,6 +8326,50 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authCheckEmailChange => 'Adresi değiştir';
+
+  @override
+  String get authLinkWorking => 'Bağlantın açılıyor…';
+
+  @override
+  String get authLinkSwitchTitle => 'Hesap değiştirilsin mi?';
+
+  @override
+  String authLinkSwitchBody(Object email) {
+    return '$email hesabıyla oturumun açık. Bu bağlantı, gönderildiği hesabı açar ve bu telefondaki oturumunu kapatır. Yalnız bu e-postayı sen istediysen aç.';
+  }
+
+  @override
+  String get authLinkSwitchConfirm => 'Bağlantıyı aç';
+
+  @override
+  String get authLinkConfirmedTitle => 'E-posta onaylandı';
+
+  @override
+  String authLinkConfirmedBody(Object email) {
+    return '$email hesabıyla oturum açtın.';
+  }
+
+  @override
+  String get authLinkFailedTitle => 'Bu bağlantı çalışmadı';
+
+  @override
+  String get authLinkExpired =>
+      'Süresi dolmuş veya daha önce kullanılmış. E-postan zaten onaylıysa giriş yapman yeterli. Değilse kendine yeni bir e-posta gönder.';
+
+  @override
+  String get authLinkDamaged =>
+      'Eksik, bozuk ya da LifeOS\'a ait değil. Bağlantıyı doğrudan e-postamızdan aç veya kendine yeni bir e-posta gönder.';
+
+  @override
+  String get authLinkSendConfirmation => 'Yeni onay e-postası gönder';
+
+  @override
+  String get authLinkSendReset => 'Yeni sıfırlama e-postası gönder';
+
+  @override
+  String authLinkSent(Object email) {
+    return '$email için bekleyen bir hesap varsa yeni e-posta yolda.';
+  }
 
   @override
   String get authErrorNotInThisVersion =>
@@ -8757,6 +8757,35 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pw2AlreadyPremium => 'Zaten Premium\'sun';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Bu satın alma başka bir LifeOS hesabına ait. Kullanmak için o hesapla giriş yap.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'LifeOS hesabına giriş yap, sonra yeniden geri yükle.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Mağaza bu hesap için etkin bir satın alma doğrulamadı.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Satın almayı şu anda kontrol edemedik. Hiçbir şey değişmedi. Daha sonra yeniden dene.';
+
+  @override
+  String get onb2PlusActive => 'Plus planın etkin';
+
+  @override
+  String get paywallPlusTitle => 'Plus planın var. İçindekiler:';
+
+  @override
+  String get paywallPlusOther =>
+      'Diğer işlevler Premium\'a dahil. Geçmek için mağazanda Plus\'ı iptal et. Süresi dolunca Premium\'u buradan başlatabilirsin.';
+
+  @override
+  String get paywallManageSubscription => 'Aboneliği yönet';
 
   @override
   String get pw2GoPlus => 'Plus\'a geç';
@@ -9569,10 +9598,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get healthConnectPreferManualDescription =>
       'İkisi de varken manuel girişler otomatik veriyi geçersiz kılar.';
-
-  @override
-  String get healthConnectPrivacyNote =>
-      'Sağlık verileriniz cihazınızda yerel olarak saklanır ve herhangi bir bulut senkronizasyonundan önce şifrelenir. Sağlık verilerinizi üçüncü taraflarla paylaşmayız. Tek istisna, kullanmayı seçerseniz çevrimiçi AI\'dır: yalnız her istek için onayladığınız metin AI sağlayıcısına gönderilir.';
 
   @override
   String get healthConnectMetricSteps => 'Adımlar';
@@ -11394,6 +11419,18 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get sysRecoveryKeyAccessUnavailable =>
       'Uygulama şu anda verilerinizin güvenlik anahtarına erişemiyor. Güvenli depolama erişimi geri geldiğinde yeniden deneyin veya destek alın. Yerel verileri sıfırlamak anahtar erişimini geri getirmez.';
+
+  @override
+  String get sysRecoveryTemporaryFault =>
+      'Verileriniz hâlâ bu telefonda. Depolama alanı açın ya da biraz bekleyin, sonra tekrar deneyin. Sorun sürerse destek alın.';
+
+  @override
+  String get sysRecoveryResetUnfinished =>
+      'Sıfırlama bitmedi. Bazı veriler silinmiş olabilir. Devam ederseniz kalanlar da silinir.';
+
+  @override
+  String get sysRecoveryFaultPersists =>
+      'Uygulama birkaç açılışta verilerinizi açamadı. Veriler hâlâ bu telefonda. Önce telefonu yeniden başlatın, uygulamayı güncelleyin ve tekrar deneyin. Bu işe yaramazsa destek alın ya da sıfırlayıp yeniden başlayın.';
 
   @override
   String sysRecoveryKeyMissingBody(String feature) {
@@ -13427,11 +13464,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yeni AI isteği göndermeden önce inceleme için destekle iletişime geçin. Manuel kayıt ekleyebilirsiniz.';
+      'Önceki AI işleminin sonucu bilinmiyor. Metniniz korundu. Yaklaşık on dakika sonra yeni bir AI isteği gönderebilirsiniz. Manuel kayıt ekleyebilirsiniz.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Bu metnin önceki işlem sonucu bilinmediği için yeniden gönderilemez. Metniniz korundu. İnceleme için destekle iletişime geçin veya manuel kayıt ekleyin.';
+      'Bu metnin önceki işlem sonucu bilinmediği için şimdilik yeniden gönderilemez. Metniniz korundu. Yaklaşık on dakika sonra yeniden deneyin veya manuel kayıt ekleyin.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -13954,7 +13991,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.';
+    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtları düz metin olarak içeriyor.';
   }
 
   @override
@@ -14065,6 +14102,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
+  @override
+  String get xferLegacyShared =>
+      'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
+
+  @override
+  String get xferLegacyReview => 'Göz at';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Eski yedek dosyaları silinemedi. Lütfen yeniden deneyin.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Telefonunuzun kendi yedeği (iCloud ya da Google) LifeOS verilerinizi içermez. Telefon değiştirmeden önce buradan taşıma dosyası oluşturun. Şükran günlüğü satırları bu dosyada henüz yok.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -15071,7 +15123,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatLabRow(String marker, String value, String unit, String unitNote) {
-    return 'Tahlil: $marker = $value $unit$unitNote · tarih: bugün';
+    return 'Tahlil: $marker = $value $unit$unitNote';
   }
 
   @override
@@ -15151,7 +15203,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String chatHabitDoneRow(String name) {
-    return 'Alışkanlık yapıldı: $name · tarih: bugün';
+    return 'Alışkanlık yapıldı: $name';
   }
 
   @override
@@ -15450,6 +15502,17 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatEditBlocked =>
       'Hiçbir şeyi silmedim: aynı kayıtta senin kendi notun ya da faktörlerin var. İlgili ekrandan kendin sil.';
+
+  @override
+  String get chatEraseUnfinished =>
+      'Silme başladı ama bitmedi. Kalanı, uygulama bir dahaki açılışında kaldığı yerden sürdürür.';
+
+  @override
+  String get chatEraseNotStarted =>
+      'Silmeye başlayamadım, hiçbir şey silinmedi. Tekrar deneyebilirsin.';
+
+  @override
+  String get chatEraseGone => 'Bu kayıt artık yok ya da sonradan değişmiş.';
 
   @override
   String chatFixRow(String item, String to) {
@@ -16155,4 +16218,131 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get smartQuestionDismiss => 'Şimdi değil';
+
+  @override
+  String get guestMemoryTitle => 'Misafir hafızası hesabına taşınsın mı?';
+
+  @override
+  String get guestMemoryWhat =>
+      'Bu telefonu giriş yapmadan kullanırken LifeOS misafir alanında bir hafıza oluşturdu: kayıtlarından çıkan notlar, aralarındaki bağlantılar, seninle ilgili gerçekler ve içgörüler.';
+
+  @override
+  String guestMemoryCount(int count) {
+    return 'Taşınabilecek kayıt: $count';
+  }
+
+  @override
+  String guestMemoryStaying(int count) {
+    return 'Hesabında aynı şey için ayrı bir kayıt olduğu ya da hesabının hafızası dolu olduğu için misafir alanında kalan kayıt: $count.';
+  }
+
+  @override
+  String get guestMemoryToThisAccount => 'Hedef: bu hesap';
+
+  @override
+  String guestMemoryToAccount(String account) {
+    return 'Hedef: $account';
+  }
+
+  @override
+  String get guestMemoryYesMeans =>
+      'Taşırsan yalnız bu hesaba ait olurlar ve misafir alanından çıkarlar. Bu işlem geri alınamaz.';
+
+  @override
+  String guestMemoryNoMeans(String screen) {
+    return 'Ayrı tutarsan hiçbir şey değişmez. İstersen sonra Ayarlar’daki “$screen” bölümünden taşıyabilirsin.';
+  }
+
+  @override
+  String get guestMemoryMoneyStays =>
+      'Para kayıtları her durumda misafir alanında kalır. Hafızada yer alan, parayla ilgili bilgiler de hafızayla birlikte taşınır.';
+
+  @override
+  String get guestMemoryRecordsHere =>
+      'Misafir alanında profil, günlük ya da sağlık kaydı vardıysa bunlar zaten bu hesaba ait.';
+
+  @override
+  String get guestMemoryRecordsStay =>
+      'Misafir alanındaki profil, günlük ve sağlık kayıtları misafir alanında kalır.';
+
+  @override
+  String get guestMemoryKeep => 'Ayrı tut';
+
+  @override
+  String get guestMemoryMove => 'Hesabıma taşı';
+
+  @override
+  String get guestMemoryMoved => 'Misafir hafızası artık hesabında.';
+
+  @override
+  String get guestMemoryUnfinished =>
+      'Taşıma henüz bitmedi. LifeOS bunu kendiliğinden tamamlayacak.';
+
+  @override
+  String get guestMemoryNotMoved =>
+      'Hiçbir şey taşınmadı. Ayarlar’dan yeniden deneyebilirsin.';
+
+  @override
+  String get guestMemoryCardTitle => 'Misafir alanındaki hafıza';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return 'Ayda $price';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Siz iptal edene kadar her ay otomatik yenilenir.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Mağaza size ücretsiz deneme sunuyorsa, zamanında iptal etmezseniz deneme sonunda ücretli aylık aboneliğe dönüşür. App Store\'da bitişten en az 24 saat önce, Google Play\'de bitişten önce iptal edin.';
+
+  @override
+  String get pw2TermsCancel =>
+      'App Store ya da Google Play\'deki Abonelikler bölümünden istediğiniz zaman iptal edebilirsiniz. Uygulamayı kaldırmak aboneliği iptal etmez.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Satın alarak Premium\'un hemen başlamasını istersiniz. Yasanın öngördüğü durumlarda bundan sonra cayma hakkınızı kullanamayabilirsiniz. Emredici haklarınız saklıdır.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Günde en fazla $count yapay zekâ isteği.';
+  }
+
+  @override
+  String get rk1Title => 'Kurtarma kodunuz';
+
+  @override
+  String get rk1Why =>
+      'Eski telefonunuz elinizde olmasa bile, eşitlenen verilerinizi bu kodla yeni telefonunuzda açabilirsiniz.';
+
+  @override
+  String get rk1Keep =>
+      'Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.';
+
+  @override
+  String get rk1Avoid =>
+      'Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Ekibimizden hiç kimse sizden bu kodu istemez.';
+
+  @override
+  String get rk1Lost =>
+      'Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.';
+
+  @override
+  String get rk1Seen =>
+      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+
+  @override
+  String get rk1Confirm =>
+      'Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.';
+
+  @override
+  String get rk1Invalid =>
+      'Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get rk1Newer =>
+      'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
 }

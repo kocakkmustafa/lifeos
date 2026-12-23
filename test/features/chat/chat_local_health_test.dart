@@ -1,6 +1,7 @@
 // LIFE-UI-08b — AI kapalıyken sohbet: tahlil değeri ve ilaç alındı. Kriz önce;
 // değer/birim uydurulmaz; onaysız yazım yok; ağ/AI yok.
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -124,6 +125,12 @@ final _markers = {
 };
 
 LocalHealthParse _p(String t) => parseLocalHealth(t, markers: _markers);
+
+/// Uygulamada `HiveService.init` bu kutuyu sohbetten ÖNCE açar (açılamazsa
+/// ilk ekran hata ekranıdır); silme, niyetini ilk adımdan önce buraya yazar.
+/// Bellek kutusu: sahte zamanlı testte gerçek disk işi bitmez.
+Future<void> _openSecureSettings() =>
+    Hive.openBox<dynamic>('secure_settings', bytes: Uint8List(0));
 
 void main() {
   group('ayrıştırıcı (saf)', () {
@@ -438,6 +445,8 @@ void main() {
     testWidgets(
       'LIFE-UI-11: tahlil sil: kart, iptalde dokunmaz, onayda silinir',
       (tester) async {
+        await _openSecureSettings();
+        addTearDown(Hive.close);
         final e = await _pump(tester);
         await _send(tester, 'hemoglobin 13,5');
         await tester.tap(find.text('Onayla'));
@@ -453,6 +462,34 @@ void main() {
         await tester.tap(find.text('Sil'));
         await tester.pumpAndSettle();
         expect(e.write.entries, isEmpty);
+      },
+    );
+
+    testWidgets(
+      'L2-021: silme niyeti yazılamıyorsa kayıt durur, kullanıcıya "olmadı" '
+      'denir, "silindi" denmez; depo dönünce aynı kart siler',
+      (tester) async {
+        addTearDown(Hive.close);
+        final e = await _pump(tester);
+        await _send(tester, 'hemoglobin 13,5');
+        await tester.tap(find.text('Onayla'));
+        await tester.pumpAndSettle();
+        await _send(tester, 'son tahlil kaydını sil');
+        await tester.tap(find.text('Sil')); // kutu kapalı, açılamıyor
+        await tester.pumpAndSettle();
+        final l = AppLocalizations.of(tester.element(find.byType(ChatPage)))!;
+        expect(e.write.entries, hasLength(1));
+        // L2-036: silmenin kendi sözü ("hiçbir şey silinmedi"), yazmanınki değil.
+        expect(find.textContaining(l.chatEraseNotStarted), findsOneWidget);
+        expect(find.textContaining(l.chatDeletedOk), findsNothing);
+
+        await _openSecureSettings();
+        await tester.ensureVisible(find.text('Sil'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Sil'));
+        await tester.pumpAndSettle();
+        expect(e.write.entries, isEmpty);
+        expect(find.textContaining(l.chatDeletedOk), findsOneWidget);
       },
     );
 

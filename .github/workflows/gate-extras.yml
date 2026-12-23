@@ -57,6 +57,24 @@ jobs:
           echo "$d" >> "$GITHUB_PATH"
       - name: rust kapısı sözleşme testi (sahte cargo; UNRUN/FAIL çıkış kodları)
         run: bash tool/tests/test_rust_gates.sh
+      # Koşucu (x86_64 Linux) gönderilen hedef değil; sembol testi gerçek Android kitaplığını da okur.
+      # NDK yoksa adım DÜŞER, atlanmaz.
+      - name: Android arm64 kitaplığı (koşucunun NDK'sı; sembol testi için)
+        working-directory: rust/crate
+        run: |
+          set -euo pipefail
+          bin="$(echo "${ANDROID_NDK_LATEST_HOME:?NDK yok}"/toolchains/llvm/prebuilt/*/bin)"
+          for t in aarch64-linux-android24-clang llvm-ar llvm-nm; do
+            [ -x "$bin/$t" ] || { echo "NDK aracı yok: $bin/$t" >&2; exit 1; }
+          done
+          export CC_aarch64_linux_android="$bin/aarch64-linux-android24-clang"
+          export AR_aarch64_linux_android="$bin/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$bin/aarch64-linux-android24-clang"
+          cargo build --locked --release --lib --target aarch64-linux-android
+          lib="$PWD/target/aarch64-linux-android/release/liblifeos_rust.so"
+          [ -f "$lib" ] || { echo "kitaplık yok: $lib" >&2; exit 1; }
+          echo "LIFEOS_RUST_LIBS=$lib" >> "$GITHUB_ENV"
+          echo "NM=$bin/llvm-nm" >> "$GITHUB_ENV"
       - name: rust kapısı (fmt, clippy, test, cargo-deny)
         run: bash tool/ci_local_extra.sh rust
 
@@ -123,5 +141,7 @@ jobs:
           cache: true
       - name: Flutter pub get
         run: flutter pub get --enforce-lockfile
+      - name: rust/ pub get (o paketin lisansları da okunur)
+        run: bash tool/ci_local_rust_pubget.sh "$GITHUB_WORKSPACE"
       - name: lisans denetimi
         run: bash tool/ci_local_extra.sh license

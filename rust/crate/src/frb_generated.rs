@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 68611447;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1998920781;
 
 // Section: executor
 
@@ -47,6 +47,43 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__conflict_rules__conflict_decide_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "conflict_decide",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_owner = <String>::sse_decode(&mut deserializer);
+            let api_stored = <crate::conflict_rules::VersionLookup>::sse_decode(&mut deserializer);
+            let api_incoming =
+                <crate::conflict_rules::VersionLookup>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::conflict_rules::conflict_decide(
+                    api_owner,
+                    api_stored,
+                    api_incoming,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__simple__core_info_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -73,40 +110,6 @@ fn wire__crate__api__simple__core_info_impl(
                 let output_ok = Ok::<_, ()>(crate::api::simple::core_info())?;
                 std::result::Result::Ok(output_ok)
             })())
-        },
-    )
-}
-fn wire__crate__api__simple__init_app_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "init_app",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>({
-                        crate::api::simple::init_app();
-                    })?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
         },
     )
 }
@@ -140,14 +143,14 @@ fn wire__crate__api__simple__normalize_kind_impl(
         },
     )
 }
-fn wire__crate__api__simple__panic_probe_impl(
+fn wire__crate__api__registry__registry_decide_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "panic_probe",
+            debug_name: "registry_decide",
             port: None,
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
         },
@@ -161,9 +164,12 @@ fn wire__crate__api__simple__panic_probe_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_text = <String>::sse_decode(&mut deserializer);
+            let api_now_ms = <i64>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Ok::<_, ()>(crate::api::simple::panic_probe())?;
+                let output_ok =
+                    Ok::<_, ()>(crate::api::registry::registry_decide(api_text, api_now_ms))?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -375,6 +381,88 @@ fn wire__crate__api__search__search_tokens_impl(
         },
     )
 }
+fn wire__crate__api__write_rules__undo_decide_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "undo_decide",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_ask = <crate::write_rules::UndoAsk>::sse_decode(&mut deserializer);
+            let api_active = <crate::write_rules::ActiveSession>::sse_decode(&mut deserializer);
+            let api_operation =
+                <crate::write_rules::OperationLookup>::sse_decode(&mut deserializer);
+            let api_target = <crate::write_rules::OperationLookup>::sse_decode(&mut deserializer);
+            let api_row = <crate::write_rules::RowLookup>::sse_decode(&mut deserializer);
+            let api_now_ms = <i64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::write_rules::undo_decide(
+                    api_ask,
+                    api_active,
+                    api_operation,
+                    api_target,
+                    api_row,
+                    api_now_ms,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__write_rules__write_decide_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "write_decide",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_ask = <crate::write_rules::WriteAsk>::sse_decode(&mut deserializer);
+            let api_active = <crate::write_rules::ActiveSession>::sse_decode(&mut deserializer);
+            let api_operation =
+                <crate::write_rules::OperationLookup>::sse_decode(&mut deserializer);
+            let api_row = <crate::write_rules::RowLookup>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::write_rules::write_decide(
+                    api_ask,
+                    api_active,
+                    api_operation,
+                    api_row,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 
 // Section: dart2rust
 
@@ -383,6 +471,74 @@ impl SseDecode for String {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<u8>>::sse_decode(deserializer);
         return String::from_utf8(inner).unwrap();
+    }
+}
+
+impl SseDecode for crate::write_rules::ActiveSession {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_owner = <String>::sse_decode(deserializer);
+        let mut var_session = <i64>::sse_decode(deserializer);
+        return crate::write_rules::ActiveSession {
+            owner: var_owner,
+            session: var_session,
+        };
+    }
+}
+
+impl SseDecode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
+impl SseDecode for crate::conflict_rules::ConflictAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::conflict_rules::ConflictAction::Keep,
+            1 => crate::conflict_rules::ConflictAction::Take,
+            2 => crate::conflict_rules::ConflictAction::Erase,
+            3 => crate::conflict_rules::ConflictAction::Hold,
+            4 => crate::conflict_rules::ConflictAction::Refuse,
+            _ => unreachable!("Invalid variant for ConflictAction: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::conflict_rules::ConflictDecision {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_action = <crate::conflict_rules::ConflictAction>::sse_decode(deserializer);
+        let mut var_reason = <crate::conflict_rules::ConflictReason>::sse_decode(deserializer);
+        let mut var_keepOther = <bool>::sse_decode(deserializer);
+        let mut var_review = <bool>::sse_decode(deserializer);
+        return crate::conflict_rules::ConflictDecision {
+            action: var_action,
+            reason: var_reason,
+            keep_other: var_keepOther,
+            review: var_review,
+        };
+    }
+}
+
+impl SseDecode for crate::conflict_rules::ConflictReason {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::conflict_rules::ConflictReason::NewRecord,
+            1 => crate::conflict_rules::ConflictReason::SameVersion,
+            2 => crate::conflict_rules::ConflictReason::LaterVersion,
+            3 => crate::conflict_rules::ConflictReason::Erased,
+            4 => crate::conflict_rules::ConflictReason::StoredUnreadable,
+            5 => crate::conflict_rules::ConflictReason::IncomingUnreadable,
+            6 => crate::conflict_rules::ConflictReason::OtherOwner,
+            7 => crate::conflict_rules::ConflictReason::InvalidVersion,
+            _ => unreachable!("Invalid variant for ConflictReason: {}", inner),
+        };
     }
 }
 
@@ -436,6 +592,59 @@ impl SseDecode for Vec<crate::api::search::SearchParam> {
     }
 }
 
+impl SseDecode for crate::write_rules::OperationFact {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_owner = <String>::sse_decode(deserializer);
+        let mut var_recordId = <String>::sse_decode(deserializer);
+        let mut var_op = <crate::write_rules::RecordOp>::sse_decode(deserializer);
+        let mut var_contentKey = <String>::sse_decode(deserializer);
+        let mut var_status = <crate::write_rules::OperationStatus>::sse_decode(deserializer);
+        let mut var_revision = <i64>::sse_decode(deserializer);
+        let mut var_finishedAtMs = <i64>::sse_decode(deserializer);
+        let mut var_hasPrevious = <bool>::sse_decode(deserializer);
+        let mut var_undone = <bool>::sse_decode(deserializer);
+        return crate::write_rules::OperationFact {
+            owner: var_owner,
+            record_id: var_recordId,
+            op: var_op,
+            content_key: var_contentKey,
+            status: var_status,
+            revision: var_revision,
+            finished_at_ms: var_finishedAtMs,
+            has_previous: var_hasPrevious,
+            undone: var_undone,
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::OperationLookup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_readable = <bool>::sse_decode(deserializer);
+        let mut var_found = <Option<crate::write_rules::OperationFact>>::sse_decode(deserializer);
+        return crate::write_rules::OperationLookup {
+            readable: var_readable,
+            found: var_found,
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::OperationStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::write_rules::OperationStatus::Intent,
+            1 => crate::write_rules::OperationStatus::Compensating,
+            2 => crate::write_rules::OperationStatus::Applied,
+            3 => crate::write_rules::OperationStatus::RolledBack,
+            4 => crate::write_rules::OperationStatus::Failed,
+            _ => unreachable!("Invalid variant for OperationStatus: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -455,6 +664,107 @@ impl SseDecode for Option<i64> {
         } else {
             return None;
         }
+    }
+}
+
+impl SseDecode for Option<crate::write_rules::OperationFact> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::write_rules::OperationFact>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::write_rules::RowFact> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::write_rules::RowFact>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::conflict_rules::VersionFact> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::conflict_rules::VersionFact>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for crate::write_rules::RecordOp {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::write_rules::RecordOp::Create,
+            1 => crate::write_rules::RecordOp::Update,
+            2 => crate::write_rules::RecordOp::Delete,
+            _ => unreachable!("Invalid variant for RecordOp: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::registry::RegistryAccess {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::registry::RegistryAccess::Editable,
+            1 => crate::api::registry::RegistryAccess::ReadOnly,
+            2 => crate::api::registry::RegistryAccess::Rejected,
+            _ => unreachable!("Invalid variant for RegistryAccess: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::registry::RegistryDecisionDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_access = <crate::api::registry::RegistryAccess>::sse_decode(deserializer);
+        let mut var_violations = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::registry::RegistryDecisionDto {
+            access: var_access,
+            violations: var_violations,
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::RowFact {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_owner = <String>::sse_decode(deserializer);
+        let mut var_revision = <i64>::sse_decode(deserializer);
+        let mut var_deleted = <bool>::sse_decode(deserializer);
+        return crate::write_rules::RowFact {
+            owner: var_owner,
+            revision: var_revision,
+            deleted: var_deleted,
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::RowLookup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_readable = <bool>::sse_decode(deserializer);
+        let mut var_found = <Option<crate::write_rules::RowFact>>::sse_decode(deserializer);
+        return crate::write_rules::RowLookup {
+            readable: var_readable,
+            found: var_found,
+        };
     }
 }
 
@@ -547,15 +857,166 @@ impl SseDecode for u8 {
     }
 }
 
+impl SseDecode for crate::write_rules::UndoAsk {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_operationId = <String>::sse_decode(deserializer);
+        let mut var_targetOperationId = <String>::sse_decode(deserializer);
+        let mut var_owner = <String>::sse_decode(deserializer);
+        let mut var_session = <i64>::sse_decode(deserializer);
+        return crate::write_rules::UndoAsk {
+            operation_id: var_operationId,
+            target_operation_id: var_targetOperationId,
+            owner: var_owner,
+            session: var_session,
+        };
+    }
+}
+
 impl SseDecode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
-impl SseDecode for bool {
+impl SseDecode for crate::conflict_rules::VersionFact {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap() != 0
+        let mut var_owner = <String>::sse_decode(deserializer);
+        let mut var_recordId = <String>::sse_decode(deserializer);
+        let mut var_state = <crate::conflict_rules::VersionState>::sse_decode(deserializer);
+        let mut var_updatedAtMs = <i64>::sse_decode(deserializer);
+        let mut var_deviceId = <String>::sse_decode(deserializer);
+        let mut var_contentKey = <String>::sse_decode(deserializer);
+        let mut var_changed = <bool>::sse_decode(deserializer);
+        return crate::conflict_rules::VersionFact {
+            owner: var_owner,
+            record_id: var_recordId,
+            state: var_state,
+            updated_at_ms: var_updatedAtMs,
+            device_id: var_deviceId,
+            content_key: var_contentKey,
+            changed: var_changed,
+        };
+    }
+}
+
+impl SseDecode for crate::conflict_rules::VersionLookup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_readable = <bool>::sse_decode(deserializer);
+        let mut var_found = <Option<crate::conflict_rules::VersionFact>>::sse_decode(deserializer);
+        return crate::conflict_rules::VersionLookup {
+            readable: var_readable,
+            found: var_found,
+        };
+    }
+}
+
+impl SseDecode for crate::conflict_rules::VersionState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::conflict_rules::VersionState::Live,
+            1 => crate::conflict_rules::VersionState::Deleted,
+            2 => crate::conflict_rules::VersionState::Erased,
+            _ => unreachable!("Invalid variant for VersionState: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::WriteAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::write_rules::WriteAction::Nothing,
+            1 => crate::write_rules::WriteAction::Put,
+            2 => crate::write_rules::WriteAction::Remove,
+            3 => crate::write_rules::WriteAction::Restore,
+            _ => unreachable!("Invalid variant for WriteAction: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::WriteAsk {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_operationId = <String>::sse_decode(deserializer);
+        let mut var_contentKey = <String>::sse_decode(deserializer);
+        let mut var_op = <crate::write_rules::RecordOp>::sse_decode(deserializer);
+        let mut var_recordId = <String>::sse_decode(deserializer);
+        let mut var_owner = <String>::sse_decode(deserializer);
+        let mut var_session = <i64>::sse_decode(deserializer);
+        let mut var_expectedRevision = <Option<i64>>::sse_decode(deserializer);
+        return crate::write_rules::WriteAsk {
+            operation_id: var_operationId,
+            content_key: var_contentKey,
+            op: var_op,
+            record_id: var_recordId,
+            owner: var_owner,
+            session: var_session,
+            expected_revision: var_expectedRevision,
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::WriteDecision {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_verdict = <crate::write_rules::WriteVerdict>::sse_decode(deserializer);
+        let mut var_action = <crate::write_rules::WriteAction>::sse_decode(deserializer);
+        let mut var_revision = <Option<i64>>::sse_decode(deserializer);
+        let mut var_reason = <crate::write_rules::WriteReason>::sse_decode(deserializer);
+        return crate::write_rules::WriteDecision {
+            verdict: var_verdict,
+            action: var_action,
+            revision: var_revision,
+            reason: var_reason,
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::WriteReason {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::write_rules::WriteReason::Ok,
+            1 => crate::write_rules::WriteReason::AlreadyApplied,
+            2 => crate::write_rules::WriteReason::AlreadyGone,
+            3 => crate::write_rules::WriteReason::AlreadyUndone,
+            4 => crate::write_rules::WriteReason::OperationUnreadable,
+            5 => crate::write_rules::WriteReason::RecordUnreadable,
+            6 => crate::write_rules::WriteReason::UnfinishedOperation,
+            7 => crate::write_rules::WriteReason::RecordExists,
+            8 => crate::write_rules::WriteReason::RecordMissing,
+            9 => crate::write_rules::WriteReason::RevisionChanged,
+            10 => crate::write_rules::WriteReason::InvalidRequest,
+            11 => crate::write_rules::WriteReason::OtherOwner,
+            12 => crate::write_rules::WriteReason::OtherSession,
+            13 => crate::write_rules::WriteReason::OperationReused,
+            14 => crate::write_rules::WriteReason::OperationEnded,
+            15 => crate::write_rules::WriteReason::NothingToUndo,
+            16 => crate::write_rules::WriteReason::UndoExpired,
+            _ => unreachable!("Invalid variant for WriteReason: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::write_rules::WriteVerdict {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::write_rules::WriteVerdict::Apply,
+            1 => crate::write_rules::WriteVerdict::Done,
+            2 => crate::write_rules::WriteVerdict::Retry,
+            3 => crate::write_rules::WriteVerdict::Recover,
+            4 => crate::write_rules::WriteVerdict::Conflict,
+            5 => crate::write_rules::WriteVerdict::Refused,
+            _ => unreachable!("Invalid variant for WriteVerdict: {}", inner),
+        };
     }
 }
 
@@ -568,7 +1029,6 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        2 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -581,9 +1041,10 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__simple__core_info_impl(ptr, rust_vec_len, data_len),
+        1 => wire__crate__api__conflict_rules__conflict_decide_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__simple__core_info_impl(ptr, rust_vec_len, data_len),
         3 => wire__crate__api__simple__normalize_kind_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__simple__panic_probe_impl(ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__registry__registry_decide_impl(ptr, rust_vec_len, data_len),
         5 => wire__crate__api__search__search_fold_impl(ptr, rust_vec_len, data_len),
         6 => wire__crate__api__search__search_fold_version_impl(ptr, rust_vec_len, data_len),
         7 => wire__crate__api__search__search_plan_impl(ptr, rust_vec_len, data_len),
@@ -591,12 +1052,281 @@ fn pde_ffi_dispatcher_sync_impl(
         9 => wire__crate__api__search__search_schema_statements_impl(ptr, rust_vec_len, data_len),
         10 => wire__crate__api__search__search_sensitive_bits_impl(ptr, rust_vec_len, data_len),
         11 => wire__crate__api__search__search_tokens_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__write_rules__undo_decide_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__write_rules__write_decide_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::ActiveSession {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.owner.into_into_dart().into_dart(),
+            self.session.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::ActiveSession
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::ActiveSession>
+    for crate::write_rules::ActiveSession
+{
+    fn into_into_dart(self) -> crate::write_rules::ActiveSession {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::conflict_rules::ConflictAction {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Keep => 0.into_dart(),
+            Self::Take => 1.into_dart(),
+            Self::Erase => 2.into_dart(),
+            Self::Hold => 3.into_dart(),
+            Self::Refuse => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::conflict_rules::ConflictAction
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::conflict_rules::ConflictAction>
+    for crate::conflict_rules::ConflictAction
+{
+    fn into_into_dart(self) -> crate::conflict_rules::ConflictAction {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::conflict_rules::ConflictDecision {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.action.into_into_dart().into_dart(),
+            self.reason.into_into_dart().into_dart(),
+            self.keep_other.into_into_dart().into_dart(),
+            self.review.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::conflict_rules::ConflictDecision
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::conflict_rules::ConflictDecision>
+    for crate::conflict_rules::ConflictDecision
+{
+    fn into_into_dart(self) -> crate::conflict_rules::ConflictDecision {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::conflict_rules::ConflictReason {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::NewRecord => 0.into_dart(),
+            Self::SameVersion => 1.into_dart(),
+            Self::LaterVersion => 2.into_dart(),
+            Self::Erased => 3.into_dart(),
+            Self::StoredUnreadable => 4.into_dart(),
+            Self::IncomingUnreadable => 5.into_dart(),
+            Self::OtherOwner => 6.into_dart(),
+            Self::InvalidVersion => 7.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::conflict_rules::ConflictReason
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::conflict_rules::ConflictReason>
+    for crate::conflict_rules::ConflictReason
+{
+    fn into_into_dart(self) -> crate::conflict_rules::ConflictReason {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::OperationFact {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.owner.into_into_dart().into_dart(),
+            self.record_id.into_into_dart().into_dart(),
+            self.op.into_into_dart().into_dart(),
+            self.content_key.into_into_dart().into_dart(),
+            self.status.into_into_dart().into_dart(),
+            self.revision.into_into_dart().into_dart(),
+            self.finished_at_ms.into_into_dart().into_dart(),
+            self.has_previous.into_into_dart().into_dart(),
+            self.undone.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::OperationFact
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::OperationFact>
+    for crate::write_rules::OperationFact
+{
+    fn into_into_dart(self) -> crate::write_rules::OperationFact {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::OperationLookup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.readable.into_into_dart().into_dart(),
+            self.found.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::OperationLookup
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::OperationLookup>
+    for crate::write_rules::OperationLookup
+{
+    fn into_into_dart(self) -> crate::write_rules::OperationLookup {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::OperationStatus {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Intent => 0.into_dart(),
+            Self::Compensating => 1.into_dart(),
+            Self::Applied => 2.into_dart(),
+            Self::RolledBack => 3.into_dart(),
+            Self::Failed => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::OperationStatus
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::OperationStatus>
+    for crate::write_rules::OperationStatus
+{
+    fn into_into_dart(self) -> crate::write_rules::OperationStatus {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::RecordOp {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Create => 0.into_dart(),
+            Self::Update => 1.into_dart(),
+            Self::Delete => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::write_rules::RecordOp {}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::RecordOp>
+    for crate::write_rules::RecordOp
+{
+    fn into_into_dart(self) -> crate::write_rules::RecordOp {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::registry::RegistryAccess {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Editable => 0.into_dart(),
+            Self::ReadOnly => 1.into_dart(),
+            Self::Rejected => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::registry::RegistryAccess
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::registry::RegistryAccess>
+    for crate::api::registry::RegistryAccess
+{
+    fn into_into_dart(self) -> crate::api::registry::RegistryAccess {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::registry::RegistryDecisionDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.access.into_into_dart().into_dart(),
+            self.violations.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::registry::RegistryDecisionDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::registry::RegistryDecisionDto>
+    for crate::api::registry::RegistryDecisionDto
+{
+    fn into_into_dart(self) -> crate::api::registry::RegistryDecisionDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::RowFact {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.owner.into_into_dart().into_dart(),
+            self.revision.into_into_dart().into_dart(),
+            self.deleted.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::write_rules::RowFact {}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::RowFact>
+    for crate::write_rules::RowFact
+{
+    fn into_into_dart(self) -> crate::write_rules::RowFact {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::RowLookup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.readable.into_into_dart().into_dart(),
+            self.found.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::write_rules::RowLookup {}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::RowLookup>
+    for crate::write_rules::RowLookup
+{
+    fn into_into_dart(self) -> crate::write_rules::RowLookup {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::search::SearchIntentDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -710,11 +1440,296 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::search::SearchTextMode>
         self
     }
 }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::UndoAsk {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.operation_id.into_into_dart().into_dart(),
+            self.target_operation_id.into_into_dart().into_dart(),
+            self.owner.into_into_dart().into_dart(),
+            self.session.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::write_rules::UndoAsk {}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::UndoAsk>
+    for crate::write_rules::UndoAsk
+{
+    fn into_into_dart(self) -> crate::write_rules::UndoAsk {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::conflict_rules::VersionFact {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.owner.into_into_dart().into_dart(),
+            self.record_id.into_into_dart().into_dart(),
+            self.state.into_into_dart().into_dart(),
+            self.updated_at_ms.into_into_dart().into_dart(),
+            self.device_id.into_into_dart().into_dart(),
+            self.content_key.into_into_dart().into_dart(),
+            self.changed.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::conflict_rules::VersionFact
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::conflict_rules::VersionFact>
+    for crate::conflict_rules::VersionFact
+{
+    fn into_into_dart(self) -> crate::conflict_rules::VersionFact {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::conflict_rules::VersionLookup {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.readable.into_into_dart().into_dart(),
+            self.found.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::conflict_rules::VersionLookup
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::conflict_rules::VersionLookup>
+    for crate::conflict_rules::VersionLookup
+{
+    fn into_into_dart(self) -> crate::conflict_rules::VersionLookup {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::conflict_rules::VersionState {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Live => 0.into_dart(),
+            Self::Deleted => 1.into_dart(),
+            Self::Erased => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::conflict_rules::VersionState
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::conflict_rules::VersionState>
+    for crate::conflict_rules::VersionState
+{
+    fn into_into_dart(self) -> crate::conflict_rules::VersionState {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::WriteAction {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Nothing => 0.into_dart(),
+            Self::Put => 1.into_dart(),
+            Self::Remove => 2.into_dart(),
+            Self::Restore => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::WriteAction
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::WriteAction>
+    for crate::write_rules::WriteAction
+{
+    fn into_into_dart(self) -> crate::write_rules::WriteAction {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::WriteAsk {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.operation_id.into_into_dart().into_dart(),
+            self.content_key.into_into_dart().into_dart(),
+            self.op.into_into_dart().into_dart(),
+            self.record_id.into_into_dart().into_dart(),
+            self.owner.into_into_dart().into_dart(),
+            self.session.into_into_dart().into_dart(),
+            self.expected_revision.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::write_rules::WriteAsk {}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::WriteAsk>
+    for crate::write_rules::WriteAsk
+{
+    fn into_into_dart(self) -> crate::write_rules::WriteAsk {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::WriteDecision {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.verdict.into_into_dart().into_dart(),
+            self.action.into_into_dart().into_dart(),
+            self.revision.into_into_dart().into_dart(),
+            self.reason.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::WriteDecision
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::WriteDecision>
+    for crate::write_rules::WriteDecision
+{
+    fn into_into_dart(self) -> crate::write_rules::WriteDecision {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::WriteReason {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Ok => 0.into_dart(),
+            Self::AlreadyApplied => 1.into_dart(),
+            Self::AlreadyGone => 2.into_dart(),
+            Self::AlreadyUndone => 3.into_dart(),
+            Self::OperationUnreadable => 4.into_dart(),
+            Self::RecordUnreadable => 5.into_dart(),
+            Self::UnfinishedOperation => 6.into_dart(),
+            Self::RecordExists => 7.into_dart(),
+            Self::RecordMissing => 8.into_dart(),
+            Self::RevisionChanged => 9.into_dart(),
+            Self::InvalidRequest => 10.into_dart(),
+            Self::OtherOwner => 11.into_dart(),
+            Self::OtherSession => 12.into_dart(),
+            Self::OperationReused => 13.into_dart(),
+            Self::OperationEnded => 14.into_dart(),
+            Self::NothingToUndo => 15.into_dart(),
+            Self::UndoExpired => 16.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::WriteReason
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::WriteReason>
+    for crate::write_rules::WriteReason
+{
+    fn into_into_dart(self) -> crate::write_rules::WriteReason {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::write_rules::WriteVerdict {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Apply => 0.into_dart(),
+            Self::Done => 1.into_dart(),
+            Self::Retry => 2.into_dart(),
+            Self::Recover => 3.into_dart(),
+            Self::Conflict => 4.into_dart(),
+            Self::Refused => 5.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::write_rules::WriteVerdict
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::write_rules::WriteVerdict>
+    for crate::write_rules::WriteVerdict
+{
+    fn into_into_dart(self) -> crate::write_rules::WriteVerdict {
+        self
+    }
+}
 
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::ActiveSession {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.owner, serializer);
+        <i64>::sse_encode(self.session, serializer);
+    }
+}
+
+impl SseEncode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
+impl SseEncode for crate::conflict_rules::ConflictAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::conflict_rules::ConflictAction::Keep => 0,
+                crate::conflict_rules::ConflictAction::Take => 1,
+                crate::conflict_rules::ConflictAction::Erase => 2,
+                crate::conflict_rules::ConflictAction::Hold => 3,
+                crate::conflict_rules::ConflictAction::Refuse => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::conflict_rules::ConflictDecision {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::conflict_rules::ConflictAction>::sse_encode(self.action, serializer);
+        <crate::conflict_rules::ConflictReason>::sse_encode(self.reason, serializer);
+        <bool>::sse_encode(self.keep_other, serializer);
+        <bool>::sse_encode(self.review, serializer);
+    }
+}
+
+impl SseEncode for crate::conflict_rules::ConflictReason {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::conflict_rules::ConflictReason::NewRecord => 0,
+                crate::conflict_rules::ConflictReason::SameVersion => 1,
+                crate::conflict_rules::ConflictReason::LaterVersion => 2,
+                crate::conflict_rules::ConflictReason::Erased => 3,
+                crate::conflict_rules::ConflictReason::StoredUnreadable => 4,
+                crate::conflict_rules::ConflictReason::IncomingUnreadable => 5,
+                crate::conflict_rules::ConflictReason::OtherOwner => 6,
+                crate::conflict_rules::ConflictReason::InvalidVersion => 7,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -762,6 +1777,48 @@ impl SseEncode for Vec<crate::api::search::SearchParam> {
     }
 }
 
+impl SseEncode for crate::write_rules::OperationFact {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.owner, serializer);
+        <String>::sse_encode(self.record_id, serializer);
+        <crate::write_rules::RecordOp>::sse_encode(self.op, serializer);
+        <String>::sse_encode(self.content_key, serializer);
+        <crate::write_rules::OperationStatus>::sse_encode(self.status, serializer);
+        <i64>::sse_encode(self.revision, serializer);
+        <i64>::sse_encode(self.finished_at_ms, serializer);
+        <bool>::sse_encode(self.has_previous, serializer);
+        <bool>::sse_encode(self.undone, serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::OperationLookup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.readable, serializer);
+        <Option<crate::write_rules::OperationFact>>::sse_encode(self.found, serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::OperationStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::write_rules::OperationStatus::Intent => 0,
+                crate::write_rules::OperationStatus::Compensating => 1,
+                crate::write_rules::OperationStatus::Applied => 2,
+                crate::write_rules::OperationStatus::RolledBack => 3,
+                crate::write_rules::OperationStatus::Failed => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for Option<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -779,6 +1836,95 @@ impl SseEncode for Option<i64> {
         if let Some(value) = self {
             <i64>::sse_encode(value, serializer);
         }
+    }
+}
+
+impl SseEncode for Option<crate::write_rules::OperationFact> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::write_rules::OperationFact>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::write_rules::RowFact> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::write_rules::RowFact>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::conflict_rules::VersionFact> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::conflict_rules::VersionFact>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for crate::write_rules::RecordOp {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::write_rules::RecordOp::Create => 0,
+                crate::write_rules::RecordOp::Update => 1,
+                crate::write_rules::RecordOp::Delete => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::registry::RegistryAccess {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::registry::RegistryAccess::Editable => 0,
+                crate::api::registry::RegistryAccess::ReadOnly => 1,
+                crate::api::registry::RegistryAccess::Rejected => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::registry::RegistryDecisionDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::registry::RegistryAccess>::sse_encode(self.access, serializer);
+        <Vec<String>>::sse_encode(self.violations, serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::RowFact {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.owner, serializer);
+        <i64>::sse_encode(self.revision, serializer);
+        <bool>::sse_encode(self.deleted, serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::RowLookup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.readable, serializer);
+        <Option<crate::write_rules::RowFact>>::sse_encode(self.found, serializer);
     }
 }
 
@@ -852,15 +1998,148 @@ impl SseEncode for u8 {
     }
 }
 
+impl SseEncode for crate::write_rules::UndoAsk {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.operation_id, serializer);
+        <String>::sse_encode(self.target_operation_id, serializer);
+        <String>::sse_encode(self.owner, serializer);
+        <i64>::sse_encode(self.session, serializer);
+    }
+}
+
 impl SseEncode for () {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
 }
 
-impl SseEncode for bool {
+impl SseEncode for crate::conflict_rules::VersionFact {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self as _).unwrap();
+        <String>::sse_encode(self.owner, serializer);
+        <String>::sse_encode(self.record_id, serializer);
+        <crate::conflict_rules::VersionState>::sse_encode(self.state, serializer);
+        <i64>::sse_encode(self.updated_at_ms, serializer);
+        <String>::sse_encode(self.device_id, serializer);
+        <String>::sse_encode(self.content_key, serializer);
+        <bool>::sse_encode(self.changed, serializer);
+    }
+}
+
+impl SseEncode for crate::conflict_rules::VersionLookup {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.readable, serializer);
+        <Option<crate::conflict_rules::VersionFact>>::sse_encode(self.found, serializer);
+    }
+}
+
+impl SseEncode for crate::conflict_rules::VersionState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::conflict_rules::VersionState::Live => 0,
+                crate::conflict_rules::VersionState::Deleted => 1,
+                crate::conflict_rules::VersionState::Erased => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::write_rules::WriteAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::write_rules::WriteAction::Nothing => 0,
+                crate::write_rules::WriteAction::Put => 1,
+                crate::write_rules::WriteAction::Remove => 2,
+                crate::write_rules::WriteAction::Restore => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::write_rules::WriteAsk {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.operation_id, serializer);
+        <String>::sse_encode(self.content_key, serializer);
+        <crate::write_rules::RecordOp>::sse_encode(self.op, serializer);
+        <String>::sse_encode(self.record_id, serializer);
+        <String>::sse_encode(self.owner, serializer);
+        <i64>::sse_encode(self.session, serializer);
+        <Option<i64>>::sse_encode(self.expected_revision, serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::WriteDecision {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::write_rules::WriteVerdict>::sse_encode(self.verdict, serializer);
+        <crate::write_rules::WriteAction>::sse_encode(self.action, serializer);
+        <Option<i64>>::sse_encode(self.revision, serializer);
+        <crate::write_rules::WriteReason>::sse_encode(self.reason, serializer);
+    }
+}
+
+impl SseEncode for crate::write_rules::WriteReason {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::write_rules::WriteReason::Ok => 0,
+                crate::write_rules::WriteReason::AlreadyApplied => 1,
+                crate::write_rules::WriteReason::AlreadyGone => 2,
+                crate::write_rules::WriteReason::AlreadyUndone => 3,
+                crate::write_rules::WriteReason::OperationUnreadable => 4,
+                crate::write_rules::WriteReason::RecordUnreadable => 5,
+                crate::write_rules::WriteReason::UnfinishedOperation => 6,
+                crate::write_rules::WriteReason::RecordExists => 7,
+                crate::write_rules::WriteReason::RecordMissing => 8,
+                crate::write_rules::WriteReason::RevisionChanged => 9,
+                crate::write_rules::WriteReason::InvalidRequest => 10,
+                crate::write_rules::WriteReason::OtherOwner => 11,
+                crate::write_rules::WriteReason::OtherSession => 12,
+                crate::write_rules::WriteReason::OperationReused => 13,
+                crate::write_rules::WriteReason::OperationEnded => 14,
+                crate::write_rules::WriteReason::NothingToUndo => 15,
+                crate::write_rules::WriteReason::UndoExpired => 16,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::write_rules::WriteVerdict {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::write_rules::WriteVerdict::Apply => 0,
+                crate::write_rules::WriteVerdict::Done => 1,
+                crate::write_rules::WriteVerdict::Retry => 2,
+                crate::write_rules::WriteVerdict::Recover => 3,
+                crate::write_rules::WriteVerdict::Conflict => 4,
+                crate::write_rules::WriteVerdict::Refused => 5,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

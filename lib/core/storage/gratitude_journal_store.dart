@@ -118,3 +118,30 @@ class GratitudeJournalStore {
     }
   }
 }
+
+/// L2-026: lines written before the encrypted storage lie as readable text in
+/// the preferences, which are part of the iPhone's own backup. They used to
+/// move only when their day was opened; now every day moves at the start.
+extension GratitudeJournalMigration on GratitudeJournalStore {
+  Future<void> migrateAllDays() async {
+    if (await _sim()) return; // memory only there: nothing may move
+    final prefs = await SharedPreferences.getInstance();
+    final line = RegExp('^${GratitudeJournalStore._prefix}(.+)_l[1-3]\$');
+    final days = {
+      for (final key in prefs.getKeys()) ?line.firstMatch(key)?.group(1),
+    };
+    for (final day in days) {
+      try {
+        try {
+          await readDay(day);
+        } on BackupOperationCancelled {
+          // The session was restored meanwhile. Once more; a wipe refuses it.
+          await readDay(day);
+        }
+      } catch (e) {
+        // The readable line stays until it is stored; next start tries again.
+        debugPrint('GratitudeJournalStore: move deferred: ${e.runtimeType}');
+      }
+    }
+  }
+}

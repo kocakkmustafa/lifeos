@@ -69,6 +69,20 @@ void main() {
     },
   );
 
+  test('Android: yeniden verilen eski bağlantı Flutter okumadan silinir', () {
+    final kod = File(
+      'android/app/src/main/kotlin/com/mustafakaankocak/lifeos/MainActivity.kt',
+    ).readAsStringSync();
+    final sil = kod.indexOf('dropReplayedLink(savedInstanceState) //');
+    expect(sil, greaterThan(0));
+    expect(sil, lessThan(kod.indexOf('super.onCreate(savedInstanceState)')));
+    // Bağlantının iki biçimi: https adresi ve sayfa düğmesinin şeması.
+    expect(
+      kod,
+      contains('intent.data?.scheme in setOf("https", "$kAuthLinkAppScheme")'),
+    );
+  });
+
   test('Dart sabitleri tutarlı', () {
     expect(kAuthLinkConfirmPath.startsWith(kAuthLinkPathPrefix), isTrue);
   });
