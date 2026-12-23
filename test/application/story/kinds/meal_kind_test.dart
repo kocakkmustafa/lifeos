@@ -155,6 +155,7 @@ void main() {
       ).where((i) => i.proposal is WorkoutProposal);
       expect(w, hasLength(1), reason: 'the workout stays its own');
       expect(only('2 litre su ve tost yedim').foodsValue, 'tost yedim');
+      expect(only('işe gittim ve tost yedim').foodsValue, 'tost yedim');
     });
   });
 
@@ -393,6 +394,25 @@ void main() {
       expect(
         k.same(m('öğle yemeğinde 300 kcal tavuk yedim'), saved.single),
         isFalse,
+      );
+      final unnamed = MealKind(
+        port: _ListPort([
+          const HealthDayEntry(
+            recordId: 'r3',
+            type: 'diet_kcal',
+            value: null,
+            unit: 'kcal',
+            day: today,
+            meta: {'foods': 'tavuk'},
+          ),
+        ]),
+      );
+      final u = (await unnamed.existingOn('acct:a', today)).single;
+      expect(u.summary, '');
+      expect(
+        unnamed.same(m('tavuk yedim'), u),
+        isFalse,
+        reason: 'no meal named on either side: never the same',
       );
       expect(await MealKind().existingOn('acct:a', today), isEmpty);
     });
