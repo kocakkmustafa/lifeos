@@ -199,7 +199,7 @@ DO $$
 DECLARE
   affected INTEGER;
 BEGIN
-  UPDATE public.encrypted_sync_records SET updated_at = now()
+  UPDATE public.encrypted_sync_records SET updated_at = now(), revision = revision + 1
   WHERE id = '33333333-3333-3333-3333-333333333333';
   GET DIAGNOSTICS affected = ROW_COUNT;
   IF affected <> 0 THEN
