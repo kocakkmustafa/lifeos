@@ -1,0 +1,216 @@
+// L2-064 — voice start, stop and back to text over a fake recorder and a fake
+// clock: refused permission, lost network, a late result and an account that
+// signed in meanwhile add nothing.
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/voice_story.dart';
+
+class FakeRecorder implements VoiceRecorder {
+  bool allow = true;
+  bool throwOnStart = false;
+  Completer<bool>? startGate;
+  Completer<String>? words;
+  int starts = 0, stops = 0, cancels = 0;
+  String? locale;
+
+  @override
+  Future<bool> start(String localeId) async {
+    starts++;
+    locale = localeId;
+    if (throwOnStart) throw StateError('platform');
+    if (startGate != null) return startGate!.future;
+    return allow;
+  }
+
+  @override
+  Future<String> stop() {
+    stops++;
+    words = Completer<String>();
+    return words!.future;
+  }
+
+  @override
+  Future<void> cancel() async => cancels++;
+}
+
+/// A clock whose waits end only when the test says so.
+class FakeClock {
+  final waits = <Completer<void>>[];
+  Future<void> wait(Duration d) {
+    final c = Completer<void>();
+    waits.add(c);
+    return c.future;
+  }
+
+  void elapse() {
+    for (final c in waits) {
+      if (!c.isCompleted) c.complete();
+    }
+  }
+}
+
+void main() {
+  late FakeRecorder rec;
+  late FakeClock clock;
+  late String active;
+  late VoiceStory voice;
+
+  setUp(() {
+    rec = FakeRecorder();
+    clock = FakeClock();
+    active = 'acct:a';
+    voice = VoiceStory(
+      recorder: rec,
+      activeOwner: () => active,
+      wait: clock.wait,
+    );
+  });
+
+  Future<VoiceResult> stopWith(String words, {String? owner}) async {
+    final r = voice.stop(ownerRefNow: owner ?? active);
+    await Future<void>.delayed(Duration.zero);
+    rec.words?.complete(words);
+    return r;
+  }
+
+  test('start, stop: the words go back to the text box of the owner', () async {
+    expect(await voice.start('tr-TR'), VoiceStart.listening);
+    expect(rec.locale, 'tr-TR');
+    expect(voice.state, VoiceState.listening);
+    final r = await stopWith('  dün 85 TL kahve  ');
+    expect(r.end, VoiceEnd.text);
+    expect(r.text, 'dün 85 TL kahve');
+    expect(r.ownerRef, 'acct:a');
+    expect(voice.state, VoiceState.idle);
+    // Ready for the next turn.
+    expect(await voice.start('tr-TR'), VoiceStart.listening);
+  });
+
+  test('nothing heard: empty, nothing added', () async {
+    await voice.start('tr-TR');
+    final r = await stopWith('   ');
+    expect(r.end, VoiceEnd.empty);
+    expect(r.text, isNull);
+  });
+
+  test('refused permission or no recognition: nothing, idle again', () async {
+    rec.allow = false;
+    expect(await voice.start('tr-TR'), VoiceStart.refused);
+    expect(voice.state, VoiceState.idle);
+    rec.throwOnStart = true;
+    expect(await voice.start('tr-TR'), VoiceStart.refused);
+    expect((await voice.stop(ownerRefNow: 'acct:a')).end, VoiceEnd.ignored);
+    expect(rec.stops, 0);
+  });
+
+  test('lost network: the recognizer fails, nothing added', () async {
+    await voice.start('tr-TR');
+    final r = voice.stop(ownerRefNow: 'acct:a');
+    await Future<void>.delayed(Duration.zero);
+    rec.words!.completeError(StateError('network'));
+    final got = await r;
+    expect(got.end, VoiceEnd.failed);
+    expect(got.text, isNull);
+    expect(voice.state, VoiceState.idle);
+  });
+
+  test('a result later than the wait adds nothing, also when it comes after '
+      'all', () async {
+    await voice.start('tr-TR');
+    final r = voice.stop(ownerRefNow: 'acct:a');
+    await Future<void>.delayed(Duration.zero);
+    clock.elapse();
+    final got = await r;
+    expect(got.end, VoiceEnd.late);
+    expect(rec.cancels, 1);
+    rec.words!.complete('dün 85 TL');
+    await Future<void>.delayed(Duration.zero);
+    expect(voice.state, VoiceState.idle);
+  });
+
+  test('another account signed in while listening: nothing, the microphone '
+      'is closed', () async {
+    await voice.start('tr-TR');
+    active = 'acct:b';
+    final r = await voice.stop(ownerRefNow: 'acct:b');
+    expect(r.end, VoiceEnd.ownerChanged);
+    expect(r.text, isNull);
+    expect(rec.stops, 0);
+    expect(rec.cancels, 1);
+    expect(voice.state, VoiceState.idle);
+    expect(await voice.start('tr-TR'), VoiceStart.listening);
+  });
+
+  test('the screen asks for another owner than the start: nothing', () async {
+    await voice.start('tr-TR');
+    final r = await voice.stop(ownerRefNow: 'guest');
+    expect(r.end, VoiceEnd.ownerChanged);
+  });
+
+  test(
+    'another account signed in while the words were coming: nothing',
+    () async {
+      await voice.start('tr-TR');
+      final r = voice.stop(ownerRefNow: 'acct:a');
+      await Future<void>.delayed(Duration.zero);
+      active = 'acct:b';
+      rec.words!.complete('dün 85 TL');
+      final got = await r;
+      expect(got.end, VoiceEnd.ownerChanged);
+      expect(got.text, isNull);
+    },
+  );
+
+  test('another account signed in while the microphone was starting: closed '
+      'again, nothing', () async {
+    rec.startGate = Completer<bool>();
+    final s = voice.start('tr-TR');
+    active = 'acct:b';
+    rec.startGate!.complete(true);
+    expect(await s, VoiceStart.ownerChanged);
+    expect(rec.cancels, 1);
+    expect(voice.state, VoiceState.idle);
+  });
+
+  test(
+    'cancel while starting: the microphone that opened late is closed',
+    () async {
+      rec.startGate = Completer<bool>();
+      final s = voice.start('tr-TR');
+      expect(await voice.start('tr-TR'), VoiceStart.ignored);
+      await voice.cancel();
+      rec.startGate!.complete(true);
+      expect(await s, VoiceStart.cancelled);
+      expect(rec.cancels, 2);
+      expect(voice.state, VoiceState.idle);
+    },
+  );
+
+  test('cancel while the words are coming: they add nothing', () async {
+    await voice.start('tr-TR');
+    final r = voice.stop(ownerRefNow: 'acct:a');
+    await Future<void>.delayed(Duration.zero);
+    await voice.cancel();
+    rec.words!.complete('dün 85 TL');
+    expect((await r).end, VoiceEnd.cancelled);
+    expect(voice.state, VoiceState.idle);
+  });
+
+  test('a stale result never closes the newer turn', () async {
+    await voice.start('tr-TR');
+    final r = voice.stop(ownerRefNow: 'acct:a');
+    await Future<void>.delayed(Duration.zero);
+    final stale = rec.words!;
+    await voice.cancel();
+    expect(await voice.start('tr-TR'), VoiceStart.listening);
+    stale.complete('old words');
+    expect((await r).end, VoiceEnd.cancelled);
+    expect(voice.state, VoiceState.listening);
+  });
+
+  test('cancel when idle does nothing', () async {
+    await voice.cancel();
+    expect(rec.cancels, 0);
+  });
+}
