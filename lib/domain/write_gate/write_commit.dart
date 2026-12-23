@@ -500,6 +500,25 @@ Future<WriteResult?> _preconditionConflict(
   );
 }
 
+/// `error` of a write whose idempotency key was used for another record.
+const kKeyOfOtherRecord = 'anahtar başka kayıtta';
+
+/// `error` of a write whose idempotency key was used by another owner.
+const kKeyOfOtherOwner = 'anahtar başka sahipte';
+
+String? _keyClash(JournalEntry existing, WritePlan plan) {
+  if (existing.recordId.isNotEmpty &&
+      existing.recordId != plan.journal.recordId) {
+    return kKeyOfOtherRecord;
+  }
+  if (existing.ownerRef.isNotEmpty &&
+      plan.journal.ownerRef.isNotEmpty &&
+      existing.ownerRef != plan.journal.ownerRef) {
+    return kKeyOfOtherOwner;
+  }
+  return null;
+}
+
 Future<WriteResult> _commitLocked(
   WritePlan plan,
   StoreExecutor ex, {
@@ -508,6 +527,20 @@ Future<WriteResult> _commitLocked(
   final id = plan.journal.journalId;
   final existing = await ex.getJournal(id);
   if (existing != null) {
+    // L2-039 (W1): a caller's key names one record of one owner. A finished
+    // row of another record or owner is no duplicate of this write (an
+    // erased trace, record id '', stays one). An open row keeps its own
+    // path: the plan is checked against it in runSteps.
+    final clash = _keyClash(existing, plan);
+    if (clash != null &&
+        existing.status != JournalStatus.intent &&
+        existing.status != JournalStatus.compensating) {
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: id,
+        error: clash,
+      );
+    }
     switch (existing.status) {
       case JournalStatus.applied:
         return WriteResult(
