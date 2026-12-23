@@ -73,6 +73,9 @@ frozen.
 | `fresh5` now | 258 | 249 | 96.5 % | 19.4 % | 11.9 % |
 | **`fresh6`, measured once** | 263 | 250 | **95.1 %** | 13.8 % | 6.3 % |
 
+The "after" rows are the state after the first repair. The counts of today
+(`first`: 68 right, 2 unclear) stand in the test.
+
 `fresh6` by language: Turkish 93.1 %, English 97.0 %. Weakest kind: caffeine,
 72.7 % (16 of 22); expense 94.8 %. Its wrong records are not read.
 
@@ -177,5 +180,6 @@ falls below 250 of 263 or `fresh5` below 230 of 239, when the app asks about
 more than 20 % of the records said in any part or in all of them together, or
 when any part has fewer right records, more questions or more missed records
 than measured. With the rules from before
-this work 11 of its 12 tests are red. For `fresh6` it prints totals only, so that
+the first repair 11 of its then 12 tests were red; that run was not repeated
+for the 15 tests of today. For `fresh6` it prints totals only, so that
 the part stays unread.

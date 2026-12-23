@@ -56,7 +56,11 @@ extension _ChatLocalLife on _ChatPageState {
     final day = DateTime.tryParse(a.date);
     final parts = said.days[day];
     if (day == null || parts == null) return true;
-    final rows = all.where((x) => x.type != 'unknown' && x.date == a.date);
+    final rows = all.where(
+      (x) =>
+          x.type != 'unknown' &&
+          DateUtils.isSameDay(DateTime.tryParse(x.date), day),
+    );
     if (said.open) {
       return DateUtils.isSameDay(day, today) || rows.length > parts;
     }

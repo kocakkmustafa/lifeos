@@ -7,7 +7,12 @@ import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart'
-    show CaptureDay, captureDayOf, splitCaptureSegments;
+    show
+        CaptureDay,
+        CaptureType,
+        captureDayOf,
+        parseCaptureSegment,
+        splitCaptureSegments;
 
 /// Bu dilimde (08a) sohbetten yerel yazılan türler.
 const kLocalChatKinds = <CandidateKind>{
@@ -118,9 +123,13 @@ SaidDays saidDays(
   final days = <DateTime, int>{};
   var open = false;
   for (final part in splitCaptureSegments(text, englishAnd: true)) {
-    // "dün gece uyudum" hem dün hem uyanılan gün (bugün) olarak okunabilir.
+    // "dün gece uyudum" hem dün hem uyanılan gün (bugün) olarak okunabilir;
+    // uyku olmayan "dün gece 50 lira kahve" yalnız dündür.
     final here = <DateTime>{};
-    for (final sleep in [false, true]) {
+    final sleepPart =
+        parseCaptureSegment(part, languageCode: languageCode).type ==
+        CaptureType.sleep;
+    for (final sleep in [false, if (sleepPart) true]) {
       final d = captureDayOf(
         part,
         now: now,
