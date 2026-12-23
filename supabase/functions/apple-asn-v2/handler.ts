@@ -348,11 +348,13 @@ export function createAppleHandler(deps: AppleDependencies) {
     let status = mapAppleStatus(payload.notificationType, payload.subtype);
     // A later event about a transaction that Apple took back (auto-renew off, a
     // declined second request) still carries its revocation date. Only Apple's
-    // own reversal gives the right back.
+    // own reversal gives the right back. An upgrade refunds the rest of the old
+    // plan while the new one runs, so it is no loss.
     if (
       status !== null && !RESTRICTIVE.includes(status) &&
       transactionInfo.revocationDate &&
-      payload.notificationType !== "REFUND_REVERSED"
+      payload.notificationType !== "REFUND_REVERSED" &&
+      payload.subtype !== "UPGRADE"
     ) {
       status = "revoked";
     }

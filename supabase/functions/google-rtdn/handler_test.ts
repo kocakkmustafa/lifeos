@@ -45,7 +45,9 @@ function fixture() {
     verifyPushOidc: async () => unauthorized ? "oidc_verify_failed" : null,
     fetchPurchase: async () => {
       verificationCalls++;
-      if (verificationFailures-- > 0) throw new Error("fixture Play 503");
+      if (verificationFailures-- > 0) {
+        throw new Error("fixture Play 503 for /tokens/purchase-a");
+      }
       return {
         subscriptionState: state,
         externalAccountIdentifiers: identifiers ??
@@ -610,4 +612,23 @@ Deno.test("L2-181: a voided subscription or a partial refund writes nothing here
     const res = await f.handler(f.request("voided", undefined, voided));
     assert(res.status === 200 && f.rows.length === 0, JSON.stringify(over));
   }
+});
+
+Deno.test("L2-181: a failed Play read does not log the purchase token", async () => {
+  const f = fixture();
+  f.failVerification();
+  const lines: string[] = [];
+  const real = console.error;
+  console.error = (...a: unknown[]) => {
+    lines.push(a.map(String).join(" "));
+  };
+  try {
+    const res = await f.handler(f.request());
+    assert(res.status === 500, `status ${res.status}`);
+  } finally {
+    console.error = real;
+  }
+  const log = lines.join("\n");
+  assert(log.includes("fixture Play 503"), `reason logged: ${log}`);
+  assert(!log.includes("purchase-a"), `token logged: ${log}`);
 });

@@ -323,9 +323,13 @@ async function handleSubscription(
   try {
     purchase = await deps.fetchPurchase(n.purchaseToken);
   } catch (err) {
+    // A network error can name the URL, and the URL holds the purchase token:
+    // the buyer's proof of a restore does not go into the log.
     console.error(
       "google-rtdn: failed to fetch SubscriptionPurchaseV2",
-      err,
+      String(err)
+        .replaceAll(n.purchaseToken, "[token]")
+        .replaceAll(encodeURIComponent(n.purchaseToken), "[token]"),
     );
     // FAIL-CLOSED: without the authoritative SubscriptionPurchaseV2 we cannot
     // trust the notification type alone to grant entitlement (the old fallback

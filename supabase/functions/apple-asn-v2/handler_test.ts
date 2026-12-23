@@ -573,6 +573,16 @@ Deno.test("L2-181: a later event about a revoked transaction never grants again"
     );
     assert(f.rows[0].status === want, `${type}: ${f.rows[0].status}`);
   }
+  // An upgrade refunds the rest of the old plan; the new one runs.
+  const up = fixture({ user_id: OWNER, store_event_at: null });
+  await up.send(
+    body({
+      type: "DID_CHANGE_RENEWAL_PREF",
+      subtype: "UPGRADE",
+      tx: { appAccountToken: OWNER, revocationDate },
+    }),
+  );
+  assert(up.rows[0].status === "active", `upgrade: ${up.rows[0].status}`);
 });
 
 Deno.test("L2-181: no clear answer about the named account keeps Apple's retry alive", async () => {
