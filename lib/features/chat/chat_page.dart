@@ -162,6 +162,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// L2-054: notes whose write had started, already shown this session.
   final _toldStarted = <String>{};
 
+  /// L2-054: notes whose write runs now (one at a time per note) and notes
+  /// the person sent again after "may already be saved".
+  final _writingNotes = <String>{};
+  final _retriedNotes = <String>{};
+
   /// LIFE-UI-08d: sürmekte olan PSS-10 sohbet akışının yanıtları (null = yok).
   List<int>? _pss;
   String _pssTrigger = '';
@@ -597,7 +602,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     // L2-054: a pending note is marked BEFORE its records are written; after
     // a cut it is never written again by itself (see _processPending).
     final note = c.pendingId;
-    if (note != null && !await _markNote(note, on: true)) {
+    // One write of a note at a time, whatever card of it is approved.
+    if (note != null && !_writingNotes.add(note)) {
+      setState(() => c.state = _CardState.idle);
+      return;
+    }
+    if (note != null &&
+        !await _markNote(note, on: true, again: _retriedNotes.contains(note))) {
+      _writingNotes.remove(note);
       if (stale()) return _revoke(c);
       setState(() {
         c.state = _CardState.idle;
@@ -617,6 +629,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (stale()) return _revoke(c);
       if (n > 0 && note != null) {
         await ref.read(chatPendingNotesProvider.notifier).remove(note);
+        _retriedNotes.remove(note);
       } else if (note != null) {
         // Nothing was written (one transaction): the note is free again.
         await _markNote(note, on: false);
@@ -638,6 +651,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } on MoodReplaceNeeded catch (e) {
       // Hiçbir şey yazılmadı: geçmiş ruh hâli yalnız ayrı onayla değişir.
       if (stale()) return _revoke(c);
+      if (note != null) await _markNote(note, on: false);
       setState(() {
         c.applyStarted = false;
         c.moodSwap = e;
@@ -655,6 +669,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
+      if (note != null) await _markNote(note, on: false);
       final profile = ref.read(currencyCodeProvider).asData?.value;
       setState(() {
         c.state = _CardState.idle;
@@ -673,6 +688,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           c.result = s.failedBeforeWrite;
         }
       });
+      // A note's mark stays: its write may have begun (shown after a cut).
+    } finally {
+      if (note != null) _writingNotes.remove(note);
     }
   }
 
@@ -1265,11 +1283,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Future<bool> _markNote(String id, {required bool on}) async {
+  Future<bool> _markNote(
+    String id, {
+    required bool on,
+    bool again = false,
+  }) async {
     try {
       return await ref
           .read(chatPendingNotesProvider.notifier)
-          .markStarted(id, on: on);
+          .markStarted(id, on: on, again: again);
     } on Object {
       return false;
     }
@@ -1306,7 +1328,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         .read(chatPendingNotesProvider)
         .where((x) => x.id == id)
         .firstOrNull;
-    if (n == null || !await _markNote(id, on: false) || !mounted) return;
+    if (n == null || _writingNotes.contains(id)) return;
+    // The mark stays until a card of it writes or nothing was written: a cut
+    // in between still shows "may already be saved".
+    _retriedNotes.add(id);
     await _handle(n.text, pendingId: n.id, refDate: n.createdAt);
   }
 

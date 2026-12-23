@@ -142,7 +142,9 @@ extension _ChatPageView on _ChatPageState {
                       _pill(
                         context,
                         s.sendNoteAgain,
-                        _busy ? null : () => _retryNote(m.retryId!),
+                        _busy || _writingNotes.contains(m.retryId)
+                            ? null
+                            : () => _retryNote(m.retryId!),
                         filled: true,
                       ),
                     _pill(context, s.deleteNote, () async {

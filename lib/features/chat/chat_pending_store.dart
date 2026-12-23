@@ -141,8 +141,17 @@ class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
   /// L2-054: marks note [id] as being written ([on]) or not; true only when
   /// the store holds the new mark (read back). The write starts only after
   /// true.
-  Future<bool> markStarted(String id, {bool on = true, DateTime? now}) async {
-    if (!state.any((n) => n.id == id)) return false;
+  /// A note already marked is refused ([on] true) unless [again]: the
+  /// person sent it again after "may already be saved".
+  Future<bool> markStarted(
+    String id, {
+    bool on = true,
+    bool again = false,
+    DateTime? now,
+  }) async {
+    final cur = state.where((n) => n.id == id).firstOrNull;
+    if (cur == null) return false;
+    if (on && cur.startedAt != null && !again) return false;
     final at = now ?? DateTime.now();
     final next = [
       for (final n in state)

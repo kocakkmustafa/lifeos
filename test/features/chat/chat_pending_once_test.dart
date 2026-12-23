@@ -1,5 +1,7 @@
 // L2-054 gap (a): a pending note is marked before its records are written;
 // a note still marked after a cut is never written again by itself.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -46,12 +48,15 @@ class _Apply implements AiEntryApplyService {
   final void Function() onApply;
   final int result;
   int applied = 0;
+  Completer<void>? hold;
   @override
   Future<int> apply(
     AiParseResult result, {
     required AiAnswerSource source,
     void Function()? checkCurrent,
   }) async {
+    final h = hold;
+    if (h != null) await h.future;
     applied++;
     onApply();
     return this.result;
@@ -167,11 +172,51 @@ void main() {
     await t.pumpAndSettle();
     expect(parse.calls, 1);
     expect(apply.applied, 0); // a card, nothing written before approve
-    expect(mem.store.load().single.startedAt, isNull);
+    // The mark stays until a card of it writes: a cut now still warns.
+    expect(mem.store.load().single.startedAt, isNotNull);
     await t.tap(find.text('Onayla'));
     await t.pumpAndSettle();
     expect(apply.applied, 1);
     expect(mem.store.load(), isEmpty);
+  });
+
+  testWidgets('two cards of one note: while one writes, the other writes '
+      'nothing', (t) async {
+    final mem = await _mem();
+    final apply = _Apply(() {})..hold = Completer<void>();
+    await _pump(t, mem, _Parse(), apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    expect(find.text('Onayla'), findsNWidgets(2));
+    await t.tap(find.text('Onayla').first);
+    await t.pump();
+    await t.tap(find.text('Onayla').last);
+    await t.pump();
+    apply.hold!.complete();
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
+    expect(mem.store.load(), isEmpty);
+  });
+
+  testWidgets('a marked note: a second plain approve is refused', (t) async {
+    final mem = await _mem();
+    final apply = _Apply(() {});
+    await _pump(t, mem, _Parse(), apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    // Marked meanwhile (e.g. by another card whose write was cut).
+    await mem.store.save([
+      mem.store.load().single.withStarted(DateTime(2026, 11, 18, 9)),
+    ]);
+    final c = ProviderScope.containerOf(t.element(find.text('Onayla')));
+    c.invalidate(chatPendingNotesProvider);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 0);
+    expect(mem.store.load(), hasLength(1));
   });
 
   testWidgets('delete of a marked note removes it, writes nothing', (t) async {
