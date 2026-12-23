@@ -368,6 +368,9 @@ const String _marker = 'device or job marker, no content of a person';
 const String _secret = 'key material or token; never copied or exported';
 const String _journal =
     'the gate journal itself; continues in schema 27, not copied';
+const String _newStore =
+    'new store (schema 27): target of the copy, never its source; '
+    'exported and erased per owner through OwnedRows';
 const String _plan = 'user setting or plan; no kind holds its values';
 const String _freeMap =
     'free-form map rows; no loss-free field list for any kind';
@@ -698,8 +701,16 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'PendingCaptureDrafts',
     'inference has no field for draft text, amount, unit, day, position',
   ),
-  LegacyKindEntry.exempt(_d, 'WriteJournals', _journal, _device),
+  LegacyKindEntry.exempt(_d, 'WriteJournals', _journal, _column),
   LegacyKindEntry.exempt(_d, 'WriteJournalSteps', _journal, _device),
+  LegacyKindEntry.exempt(_d, 'Records', _newStore, _column),
+  LegacyKindEntry.exemptChild(
+    _d,
+    'RecordOutbox',
+    'local sync queue of the new store; its records are in Records',
+    parent: 'Records',
+  ),
+  LegacyKindEntry.exempt(_d, 'LegacyHolds', _newStore, _column),
 
   // ---- Drift: BrainDatabase ----
   LegacyKindEntry.split(
