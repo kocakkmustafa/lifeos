@@ -33,6 +33,12 @@ class RestoreRefusals {
 
   Stream<RestoreRefusal> get stream => _controller.stream;
 
+  /// Counts the restores, so that a screen tells only the one it started.
+  int get restores => _restores;
+  int _restores = 0;
+
+  void restoreStarted() => _restores++;
+
   void add(RestoreRefusal refusal) {
     if (!_controller.isClosed) _controller.add(refusal);
   }
@@ -46,14 +52,21 @@ class PurchaseCheck {
     required this.active,
     this.productId,
     this.originalTransactionId,
-  }) : refusal = null;
+  }) : refusal = null,
+       noAnswer = false;
 
-  const PurchaseCheck.refused(RestoreRefusal this.refusal)
-    : active = false,
-      productId = null,
-      originalTransactionId = null;
+  const PurchaseCheck.refused(
+    RestoreRefusal this.refusal, {
+    this.noAnswer = false,
+  }) : active = false,
+       productId = null,
+       originalTransactionId = null;
 
   final RestoreRefusal? refusal;
+
+  /// Nothing came back at all (offline or a time limit). An unclear answer
+  /// about one purchase says nothing about the next one; this does.
+  final bool noAnswer;
 
   /// The stored status can still carry a right. The row decides, not this flag.
   final bool active;
@@ -116,16 +129,16 @@ class PurchaseVerifier {
       );
     } on FunctionException catch (error) {
       final details = error.details;
-      // The right is stored; only the confirmation to the store is missing, and
-      // the next check repeats it.
-      if (details is Map && details['entitlement_written'] == true) {
-        return const PurchaseCheck.answered(active: true);
-      }
       return PurchaseCheck.refused(
         refusalFor(error.status, details is Map ? details['error'] : null),
+        // The client reports a request that never got an answer as status 0.
+        noAnswer: error.status == 0,
       );
     } catch (_) {
-      return const PurchaseCheck.refused(RestoreRefusal.unreachable);
+      return const PurchaseCheck.refused(
+        RestoreRefusal.unreachable,
+        noAnswer: true,
+      );
     }
   }
 

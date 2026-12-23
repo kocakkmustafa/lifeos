@@ -383,7 +383,8 @@ void main() {
     answer = () async => throw const SocketException('offline');
     await restore(storeWith(both));
     expect(checks, hasLength(1));
-    expect(told, [RestoreRefusal.unreachable]);
+    expect(told, everyElement(RestoreRefusal.unreachable));
+    expect(told, hasLength(2), reason: 'the skipped one is told too');
 
     told.clear();
     checks.clear();
@@ -398,6 +399,36 @@ void main() {
     expect(checks, hasLength(2));
     expect(premium.currentTier, PremiumTier.pro);
     expect(told, [RestoreRefusal.otherAccount]);
+  });
+
+  for (final (code, status) in [
+    ('purchase_pending', 409),
+    ('store_api_failed', 502),
+  ]) {
+    test('an unclear first purchase does not block the next ($code)', () async {
+      answer = () async {
+        if (checks.last.body['purchaseToken'] == 'token-1') {
+          return json({'error': code}, status);
+        }
+        rows.add(row(_lifetime, latest: 'order-2', original: 'token-2'));
+        return json({'ok': true, 'status': 'active'});
+      };
+      await restore(
+        storeWith([
+          _google(_monthly),
+          _google(_lifetime, order: 'order-2', token: 'token-2'),
+        ]),
+      );
+      expect(checks, hasLength(2));
+      expect(premium.currentTier, PremiumTier.pro);
+    });
+  }
+
+  test('each restore is counted', () async {
+    final service = storeWith(const []);
+    await restore(service);
+    await restore(service);
+    expect(refusals.restores, 2);
   });
 
   test('a refusal never takes the present right away', () async {

@@ -98,7 +98,7 @@ final class _StoreOwner {
   /// deliver one twice; one restore asks once.
   final checked = <String>{};
 
-  /// The server gave no clear answer in this restore; the rest is not asked.
+  /// The server could not be reached in this restore; the rest is not asked.
   bool unreachable = false;
 }
 
@@ -496,6 +496,7 @@ class SubscriptionService {
     if (!_ownerIsCurrent(owner)) return;
     if (!_initialized) throw StateError('Mağaza şu anda erişilebilir değil.');
     _restoreOwner = owner;
+    _refusals?.restoreStarted();
     try {
       await _storeRestore();
     } catch (_) {
@@ -874,11 +875,13 @@ class SubscriptionService {
       return false;
     }
     // Without a connection every purchase would wait for its own time limit.
-    if (owner.unreachable) return false;
+    if (owner.unreachable) {
+      _refusals?.add(RestoreRefusal.unreachable);
+      return false;
+    }
     final check = await verifier.check(purchase);
     if (!_ownerIsCurrent(owner)) return false;
     var refusal = check.refusal;
-    owner.unreachable = refusal == RestoreRefusal.unreachable;
     // An answer that was lost on the way can still have bound the purchase, so
     // the row is read again before "could not check".
     if (refusal == null || refusal == RestoreRefusal.unreachable) {
@@ -886,6 +889,7 @@ class SubscriptionService {
         return true;
       }
       if (!_ownerIsCurrent(owner)) return false;
+      owner.unreachable = check.noAnswer;
       refusal ??= check.active
           ? RestoreRefusal.unreachable
           : RestoreRefusal.notConfirmed;

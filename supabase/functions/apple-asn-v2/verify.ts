@@ -47,6 +47,9 @@ export const APPLE_LEAF_OID = "1.2.840.113635.100.6.11.1";
 /** Marker extension on the intermediate that issues those leaves. */
 export const APPLE_INTERMEDIATE_OID = "1.2.840.113635.100.6.2.1";
 
+/** How far Apple's clock may run ahead of ours for a copy signed just now. */
+const SIGNED_DATE_SKEW_MS = 5 * 60_000;
+
 export interface VerifyOptions {
   /** Pinned trust anchor (PEM). Tests inject their own; production never does. */
   rootPem?: string;
@@ -131,9 +134,12 @@ export async function verifyAppleJws<T>(
   });
   if (options.atSignedDate) {
     // Signed, so the date is the signer's own word; none, or one in the
-    // future, is refused.
+    // future (beyond the difference of two clocks), is refused.
     const signedDate = payload.signedDate;
-    if (typeof signedDate !== "number" || signedDate > now.getTime()) {
+    if (
+      typeof signedDate !== "number" ||
+      signedDate > now.getTime() + SIGNED_DATE_SKEW_MS
+    ) {
       throw new Error("jws_signed_date_invalid");
     }
     requireValidAt(new Date(signedDate));

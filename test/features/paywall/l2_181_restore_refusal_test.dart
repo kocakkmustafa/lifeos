@@ -54,13 +54,16 @@ class _Repairable extends _Tier {
 
 /// Tells [refused] while the restore runs, as the real event queue does.
 class _Store extends Fake implements SubscriptionService {
-  _Store(this.refusals, this.refused);
+  _Store(this.refusals, this.refused, {this.fails = false});
+  final bool fails;
   final RestoreRefusals refusals;
   final List<RestoreRefusal> refused;
 
   @override
   Future<void> restorePurchases() async {
+    refusals.restoreStarted();
     refused.forEach(refusals.add);
+    if (fails) throw StateError('store');
     await Future<void>.delayed(Duration.zero);
   }
 }
@@ -73,6 +76,7 @@ void main() {
     Widget home, {
     PremiumService premium = const _Tier(PremiumTier.free),
     List<RestoreRefusal> refused = const [],
+    bool fails = false,
     Locale locale = const Locale('en'),
     double textScale = 1,
   }) => ProviderScope(
@@ -81,7 +85,9 @@ void main() {
       subscriptionProductsProvider.overrideWith((ref) async => [_monthly]),
       premiumServiceProvider.overrideWithValue(premium),
       restoreRefusalsProvider.overrideWithValue(refusals),
-      subscriptionServiceProvider.overrideWithValue(_Store(refusals, refused)),
+      subscriptionServiceProvider.overrideWithValue(
+        _Store(refusals, refused, fails: fails),
+      ),
     ],
     child: MaterialApp(
       locale: locale,
@@ -237,23 +243,47 @@ void main() {
     expect(find.text(l.restoreRefusedOtherAccount), findsNothing);
   });
 
-  testWidgets('a refusal told on a screen above is not told twice', (
+  testWidgets('the banner tells a late refusal of its own restore only', (
     tester,
   ) async {
+    const premium = _Tier(PremiumTier.pro, repair: true);
+    const home = Scaffold(body: EntitlementRepairBanner());
+    final l = await open(tester, app(home, premium: premium));
+    await tester.tap(find.text(l.entitlementRepairAction));
+    await tester.pumpAndSettle();
+    refusals.add(RestoreRefusal.otherAccount);
+    await tester.pumpAndSettle();
+    expect(find.text(l.restoreRefusedOtherAccount), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, app(home, premium: premium));
+    await tester.tap(find.text(l.entitlementRepairAction));
+    await tester.pumpAndSettle();
+    // The purchase screen starts its own restore above this one.
+    refusals.restoreStarted();
+    refusals.add(RestoreRefusal.otherAccount);
+    await tester.pumpAndSettle();
+    expect(find.text(l.restoreRefusedOtherAccount), findsNothing);
+  });
+
+  testWidgets('a repair that failed tells the error once', (tester) async {
     final l = await open(
       tester,
       app(
         const Scaffold(body: EntitlementRepairBanner()),
         premium: const _Tier(PremiumTier.pro, repair: true),
+        refused: [RestoreRefusal.unreachable],
+        fails: true,
       ),
     );
     await tester.tap(find.text(l.entitlementRepairAction));
-    await tester.pumpAndSettle();
-    tester
-        .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     refusals.add(RestoreRefusal.otherAccount);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l.genericError), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.text(l.restoreRefusedOtherAccount), findsNothing);
   });

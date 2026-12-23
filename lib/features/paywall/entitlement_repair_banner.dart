@@ -46,6 +46,7 @@ class _EntitlementRepairBannerState
   // Refusals of the restore this banner started. While it runs they are
   // collected and the most useful one is told at the end, if it still matters.
   bool _asked = false;
+  int _restore = 0;
   bool _collecting = false;
   RestoreRefusal? _refusal;
   StreamSubscription<RestoreRefusal>? _refusals;
@@ -55,6 +56,11 @@ class _EntitlementRepairBannerState
     super.initState();
     _refusals = ref.read(restoreRefusalsProvider).stream.listen((refusal) {
       if (!mounted || !_asked) return;
+      // Another screen has started its own restore since and tells that one.
+      if (ref.read(restoreRefusalsProvider).restores != _restore) {
+        _asked = false;
+        return;
+      }
       if (_refusal == null || refusal.index > _refusal!.index) {
         _refusal = refusal;
       }
@@ -64,8 +70,7 @@ class _EntitlementRepairBannerState
 
   void _tell() {
     final refusal = _refusal;
-    // A screen above this one (the purchase screen) tells its own restore.
-    if (refusal == null || ModalRoute.of(context)?.isCurrent == false) return;
+    if (refusal == null) return;
     _asked = false;
     _refusal = null;
     // Repaired by another purchase of the same restore: nothing to explain.
@@ -95,10 +100,13 @@ class _EntitlementRepairBannerState
         _asked = true;
         _collecting = true;
         _refusal = null;
+        _restore = ref.read(restoreRefusalsProvider).restores + 1;
         await ref.read(subscriptionServiceProvider).restorePurchases();
         if (mounted) _tell();
       }
     } catch (_) {
+      _asked = false;
+      _refusal = null;
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),

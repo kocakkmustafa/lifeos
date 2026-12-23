@@ -156,6 +156,8 @@ Deno.test("L2-181: a device copy is checked at its signing date, nothing else is
     at(outside.token, outside.rootPem, new Date()),
     "jws_signed_date_invalid",
   );
+  const ahead = await build({ signedDate: Date.now() + 60_000 });
+  await at(ahead.token, ahead.rootPem, new Date());
   const undated = await build({});
   await rejects(at(undated.token, undated.rootPem), "jws_signed_date_invalid");
   const rogue = await build({
