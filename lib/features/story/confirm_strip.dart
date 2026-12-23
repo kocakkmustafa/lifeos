@@ -12,6 +12,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart'
+    show currencyDigits;
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
@@ -264,15 +266,6 @@ Set<String> openFieldsOf(StripItem i) => {
 /// be confirmed (L2-061): the item is not saved.
 bool currencyBlocked(StripItem i) =>
     i.verdict.gapsOf(0).any((g) => g.blocked && g.key == 'currency');
-
-/// Digits after the decimal mark of [currency] (JPY 0, TRY 2, ...).
-int currencyDigits(String currency) {
-  try {
-    return NumberFormat.simpleCurrency(name: currency).decimalDigits ?? 2;
-  } on Object {
-    return 2;
-  }
-}
 
 /// [text] typed in the fix sheet as minor units of [currency]: '250',
 /// '250,50', '1.250,50', '1,250.50'. Null when it is not a plain positive
