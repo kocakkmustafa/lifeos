@@ -34,6 +34,10 @@ abstract interface class TrackerStoryPort {
   /// Null when the store cannot be read for that owner now.
   List<KnownTracker>? existing(String ownerRef);
 
+  /// The product's rule: one more active tracker is allowed when [activeNow]
+  /// are active (the trackers screen's free limit).
+  bool allowsAnother(int activeNow);
+
   /// ONE journaled write of the new tracker with [c.key] as idempotency key
   /// into the scope of [c.ownerRef]; the result carries the journal id.
   Future<WriteResult> writeTracker(
@@ -399,6 +403,12 @@ class TrackerKind implements StoryKind {
       if (unit == null) const FieldProblem('unit', 'asked'),
       if (known == null) const FieldProblem('title', 'unchecked'),
       if (same != null) const FieldProblem('title', 'exists'),
+      if (known != null &&
+          same == null &&
+          !(_port ?? TrackerStoryPorts.current)!.allowsAnother(
+            known.where((k) => !k.archived).length,
+          ))
+        const FieldProblem('title', 'limit'),
       if (same != null &&
           unit != null &&
           trackerNameKey(same.unit) != trackerNameKey(unit))

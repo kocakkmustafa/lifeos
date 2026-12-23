@@ -65,6 +65,9 @@ class GateTrackerStoryPort implements TrackerStoryPort {
   }
 
   @override
+  bool allowsAnother(int activeNow) => allowsOneMore(activeNow);
+
+  @override
   List<KnownTracker>? existing(String ownerRef) {
     if (_activeScopeOf(ownerRef) == null) return null;
     return [
@@ -101,7 +104,7 @@ class GateTrackerStoryPort implements TrackerStoryPort {
         if (scope == null) return _refused('foreignOwner');
         if (ex == null) return _refused('noGate');
         final active = existing(c.ownerRef)!.where((t) => !t.archived).length;
-        if (!allowsOneMore(active)) return _refused('limit');
+        if (!allowsAnother(active)) return _refused('limit');
         lease.checkCurrent();
         final now = _clock().millisecondsSinceEpoch;
         final tracker = Tracker(

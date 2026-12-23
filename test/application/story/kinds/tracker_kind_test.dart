@@ -13,8 +13,11 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 class _Port implements TrackerStoryPort {
   _Port([this.known = const []]);
   List<KnownTracker>? known;
+  int limit = 5;
   @override
   List<KnownTracker>? existing(String ownerRef) => known;
+  @override
+  bool allowsAnother(int activeNow) => activeNow < limit;
   @override
   Future<WriteResult> writeTracker(
     KindWriteContext c, {
@@ -182,6 +185,30 @@ void main() {
       final ps = k.validate(proposeAll(k, i).single, ctxOf(i));
       expect(ps, contains(const FieldProblem('unit', 'differsFromHistory')));
     });
+
+    test(
+      'the product limit is shown before a choose; archived ones do not count',
+      () {
+        final port = _Port([
+          for (var n = 0; n < 2; n++)
+            KnownTracker(id: 't$n', title: 'old $n', unit: 'x'),
+          const KnownTracker(
+            id: 'ta',
+            title: 'gone',
+            unit: 'x',
+            archived: true,
+          ),
+        ])..limit = 2;
+        final k = TrackerKind(port: port);
+        final i = story('track my weight in kg');
+        expect(
+          k.validate(proposeAll(k, i).single, ctxOf(i)),
+          contains(const FieldProblem('title', 'limit')),
+        );
+        port.limit = 3;
+        expect(k.validate(proposeAll(k, i).single, ctxOf(i)), isEmpty);
+      },
+    );
 
     test('store not readable: unchecked, cannot be chosen', () {
       final port = _Port()..known = null;
