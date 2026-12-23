@@ -474,5 +474,48 @@ void main() {
       );
       expect(m.recordText, isNot(contains('Dün')));
     });
+    String? rec(String text, [String app = 'tr']) =>
+        routeMessage(text, appLanguage: app).recordText;
+    test('a day asked in a question of the sentence does not', () {
+      expect(
+        rec('Dün ne kadar harcadım, çay aldım 20 lira'),
+        isNot(contains('Dün')),
+      );
+      expect(
+        rec('Cuma ne kadar harcadım, kahve aldım 30 lira'),
+        isNot(contains('Cuma')),
+      );
+    });
+    test('a day of a plan does not (it would become a past day)', () {
+      expect(
+        rec('Cuma günü doktora gideceğim, kahve aldım 50 lira'),
+        isNot(contains('Cuma')),
+      );
+      expect(
+        rec("Ayın 28'inde tatile çıkacağım, kahve aldım 50 lira"),
+        isNot(contains('28')),
+      );
+    });
+    test('a day of a change does not', () {
+      expect(
+        rec('Dünkü kahveyi düzelt 40 olsun, çay aldım 20 lira'),
+        isNot(contains('Dünkü')),
+      );
+    });
+    test('a negation that denies the day itself does not', () {
+      expect(rec('Dün değil, 50 lira ödedim'), isNot(contains('Dün')));
+      expect(
+        rec('Not yesterday, I paid 50 dollars', 'en'),
+        isNot(contains('yesterday')),
+      );
+    });
+    test('a day alone between a record and a question is the record\'s', () {
+      final m = routeMessage(
+        '300 lira harcadım. Dün. Bu ay ne kadar oldu?',
+        appLanguage: 'tr',
+      );
+      expect(m.parts.map((x) => x.route), [r, r, q]);
+      expect(m.recordText, contains('Dün'));
+    });
   });
 }

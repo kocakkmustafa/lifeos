@@ -366,6 +366,18 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     if (i > 0 && out[i - 1].route == MessageRoute.record && sameSentence(i)) {
       continue;
     }
+    // "300 lira harcadım. Dün. Bu ay ne kadar oldu?": a day that is a
+    // sentence of its own between a record and a question, plan or negation
+    // is the record's day ("kahve içtim. dün, ne kadar?" still asks).
+    if (i > 0 &&
+        out[i - 1].route == MessageRoute.record &&
+        i + 1 < out.length &&
+        out[i + 1].route != MessageRoute.record &&
+        !sameSentence(i + 1) &&
+        !_digit.hasMatch(p.text) &&
+        captureDayOf(p.text, now: DateTime(2000)).dateOnly) {
+      continue;
+    }
     final n = i + 1 < out.length ? out[i + 1] : (i > 0 ? out[i - 1] : null);
     if (n == null || n.route == MessageRoute.record) continue;
     out[i] = RoutedPart(p.text, n.route, p.language);
@@ -431,17 +443,24 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     out[i] = RoutedPart(out[i].text, MessageRoute.record, out[i].language);
   }
   // A record without its own day takes the day said before it in the same
-  // sentence by a question, plan or negation part: the record never moves
-  // to today because only it goes on.
+  // sentence by a negation part ("Dün kahve içmedim ama çay aldım 20 lira"):
+  // the record never moves to today because only it goes on. A day asked in
+  // a question or meant for a plan is not the record's day.
   final ref = DateTime(2000);
   for (var i = 1; i < out.length; i++) {
     final p = out[i];
     if (p.route != MessageRoute.record || !sameSentence(i)) continue;
     if (captureDayOf(p.text, now: ref).mentioned) continue;
     for (var j = i - 1; j >= 0; j--) {
-      if (out[j].route == MessageRoute.record) break;
+      if (out[j].route != MessageRoute.negation) break;
       final d = captureDayOf(out[j].text, now: ref);
-      if (d.mentioned && d.phrase.trim().isNotEmpty) {
+      // "Dün değil, 50 lira ödedim", "not yesterday, I paid 50": the
+      // negation denies the day itself; nothing but the day and one word.
+      final rest = out[j].text
+          .replaceFirst(d.phrase.trim(), ' ')
+          .split(RegExp(r'[\s,.;:!?]+'))
+          .where((w) => w.isNotEmpty);
+      if (d.mentioned && d.phrase.trim().isNotEmpty && rest.length > 1) {
         out[i] = RoutedPart(p.text, p.route, p.language, day: d.phrase.trim());
         break;
       }
