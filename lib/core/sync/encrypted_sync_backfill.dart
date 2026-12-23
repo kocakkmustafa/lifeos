@@ -186,6 +186,7 @@ class SyncBackfillService {
         final fetched = await _client
             .from(kEncryptedSyncTable)
             .select()
+            .eq('user_id', userId)
             .eq('id', id)
             .single();
         final decrypted = await EncryptedSyncRowCodec.fromRow(

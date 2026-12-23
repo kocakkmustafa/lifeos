@@ -22,6 +22,8 @@ import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 const _user = 'user-a';
 
 void main() {
@@ -176,9 +178,6 @@ void main() {
           final q = request.url.queryParameters;
           final id = q['id'];
           if (id != null && id.startsWith('eq.')) return reply(request, null);
-          final after = id != null && id.startsWith('gt.')
-              ? id.substring(3)
-              : null;
           pageReads++;
           // Hata kalıcıdır (yeniden deneme de aynı sayfada düşer).
           if (failOnPage != null && pageReads >= failOnPage!) {
@@ -191,12 +190,8 @@ void main() {
             );
           }
           final limit = int.tryParse(q['limit'] ?? '') ?? remoteRows.length;
-          final sorted = [
-            for (final row in remoteRows)
-              if (after == null || (row['id'] as String).compareTo(after) > 0)
-                row,
-          ]..sort((a, b) => (a['id'] as String).compareTo(b['id'] as String));
-          return reply(request, sorted.take(limit).toList());
+          final rows = afterChange(numbered(remoteRows), q);
+          return reply(request, rows.take(limit).toList());
         }
         return reply(request, []);
       }),
