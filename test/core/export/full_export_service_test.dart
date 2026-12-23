@@ -428,10 +428,10 @@ void main() {
     addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
     addTearDown(() => Hive.deleteBoxFromDisk('app_meta_personal'));
     final box = await EncryptedBoxOpener.open<dynamic>('app_meta_personal');
-    await box.put('reminders', [
+    await box.put('guest::reminders', [
       {'title': 'hatirlatici-benzersiz'},
     ]);
-    await box.put('okrObjectives', [
+    await box.put('guest::okrObjectives', [
       {'title': 'okr-benzersiz'},
     ]);
 
