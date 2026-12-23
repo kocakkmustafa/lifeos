@@ -14,9 +14,12 @@ Deno.test("mcp: closed without its environment", () =>
   }));
 
 Deno.test("mcp: a complete environment opens it to its own checks", () =>
-  expectAnswers(completeEnv("mcp"), () => import("./index.ts?complete"), {
-    main: { path: "/mcp", status: 401 },
-  }));
+  expectAnswers(
+    completeEnv("mcp"),
+    () => import("./index.ts?complete"),
+    { main: { path: "/mcp", status: 401 } },
+    true,
+  ));
 
 Deno.test("mcp: a blank service key keeps it closed", () =>
   expectAnswers(
@@ -31,3 +34,20 @@ Deno.test("mcp: a caller it turns away is counted", () =>
   expectCounted("mcp", () => import("./index.ts?counted"), {
     main: { path: "/mcp", status: 401 },
   }));
+
+// L2-223: the stop switch answers before the caller is looked at.
+Deno.test("mcp: stopped by the switch, before the caller is looked at", () =>
+  expectAnswers(
+    completeEnv("mcp"),
+    () => import("./index.ts?stopped"),
+    { main: { path: "/mcp", status: 503 } },
+    false,
+  ));
+
+Deno.test("mcp: a switch that cannot be read counts as stopped", () =>
+  expectAnswers(
+    completeEnv("mcp"),
+    () => import("./index.ts?unreadable"),
+    { main: { path: "/mcp", status: 503 } },
+    "unreadable",
+  ));

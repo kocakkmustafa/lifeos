@@ -31,7 +31,26 @@ export async function expectAnswers(
   env: Record<string, string>,
   load: () => Promise<unknown>,
   expected: Expected,
+  // L2-223: what the stop switch answers (service_open), for the functions
+  // that ask it; "unreadable" is an answer of 500. Absent: nothing is stubbed.
+  stopSwitch?: boolean | "unreadable",
 ): Promise<void> {
+  if (stopSwitch !== undefined) {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = ((input: URL | string, init?: RequestInit) =>
+      new URL(String(input)).pathname === "/rest/v1/rpc/service_open"
+        ? Promise.resolve(
+          stopSwitch === "unreadable"
+            ? new Response("no", { status: 500 })
+            : Response.json(stopSwitch),
+        )
+        : realFetch(input, init)) as typeof fetch;
+    try {
+      return await expectAnswers(env, load, expected);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  }
   const realServe = Deno.serve;
   const realGet = Deno.env.get;
   const realError = console.error;
@@ -90,5 +109,10 @@ export async function expectCounted(
   }
   const wanted =
     `/rest/v1/rpc/ops_call_refused {"p_source":"${fn}","p_count":1}`;
-  if (calls.join("|") !== wanted) throw new Error(`called: ${calls}`);
+  // L2-223: a function behind the stop switch asks it first; that ask is no
+  // count of a refusal.
+  const counted = calls.filter((c) =>
+    !c.startsWith("/rest/v1/rpc/service_open ")
+  );
+  if (counted.join("|") !== wanted) throw new Error(`called: ${calls}`);
 }

@@ -16,6 +16,7 @@ Deno.test("ai-gateway: a complete environment opens it to its own checks", () =>
     {
       main: { path: "/ai-gateway", status: 401 },
     },
+    true,
   ));
 
 Deno.test("ai-gateway: a blank service key keeps it closed", () =>
@@ -25,4 +26,21 @@ Deno.test("ai-gateway: a blank service key keeps it closed", () =>
     {
       main: { path: "/ai-gateway", status: 503 },
     },
+  ));
+
+// L2-223: the stop switch answers before the caller is looked at.
+Deno.test("ai-gateway: stopped by the switch, before the caller is looked at", () =>
+  expectAnswers(
+    completeEnv("ai-gateway"),
+    () => import("./index.ts?stopped"),
+    { main: { path: "/ai-gateway", status: 503 } },
+    false,
+  ));
+
+Deno.test("ai-gateway: a switch that cannot be read counts as stopped", () =>
+  expectAnswers(
+    completeEnv("ai-gateway"),
+    () => import("./index.ts?unreadable"),
+    { main: { path: "/ai-gateway", status: 503 } },
+    "unreadable",
   ));
