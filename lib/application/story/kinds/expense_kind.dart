@@ -21,7 +21,17 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Digits after the point per ISO currency (the rest have two).
 const _zeroDigit = {'JPY', 'KRW', 'IDR'};
-int currencyDigits(String code) => _zeroDigit.contains(code) ? 0 : 2;
+int currencyDigits(String code) => _zeroDigit.contains(code)
+    ? 0
+    : _threeDigit.contains(code)
+    ? 3
+    : 2;
+
+/// Currencies with three minor digits (ISO 4217).
+const _threeDigit = {'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'};
+
+/// Above this a minor amount is no longer exact in a double: asked.
+const _maxMinor = 1e15;
 
 /// minor = round(amount x 10^digits); null when [amount] has more decimals
 /// than the currency has (then the amount is asked).
@@ -31,6 +41,7 @@ int? toMinor(double amount, String currency) {
     f *= 10;
   }
   final m = amount * f;
+  if (!m.isFinite || m <= 0 || m > _maxMinor) return null;
   final r = m.roundToDouble();
   return (m - r).abs() < 1e-6 ? r.toInt() : null;
 }
@@ -106,17 +117,18 @@ class ExpenseProposal extends Proposal {
 
   @override
   Proposal withField(String key, Object? value) {
-    SourcedField fix(SourcedField f) => SourcedField(
+    // A value of the wrong type is never kept: the field is asked again.
+    SourcedField fix(SourcedField f, bool ok) => SourcedField(
       key: f.key,
       spec: f.spec,
-      value: value,
+      value: ok ? value : null,
       conversion: SourceConversion.confirmed,
       checkFields: f.checkFields,
     );
     return switch (key) {
-      'amount' => _copy(amount: fix(amount)),
-      'day' => _copy(day: fix(day)),
-      'note' => _copy(note: fix(note)),
+      'amount' => _copy(amount: fix(amount, value is Money)),
+      'day' => _copy(day: fix(day, value is String)),
+      'note' => _copy(note: fix(note, value is String)),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }

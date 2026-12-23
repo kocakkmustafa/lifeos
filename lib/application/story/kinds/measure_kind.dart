@@ -109,16 +109,17 @@ class MeasureProposal extends Proposal {
 
   @override
   Proposal withField(String key, Object? value) {
-    SourcedField fix(SourcedField f) => SourcedField(
+    // A value of the wrong type is never kept: the field is asked again.
+    SourcedField fix(SourcedField f, bool ok) => SourcedField(
       key: f.key,
       spec: f.spec,
-      value: value,
+      value: ok ? value : null,
       conversion: SourceConversion.confirmed,
       checkFields: f.checkFields,
     );
     return switch (key) {
-      'value' => _copy(value: fix(this.value)),
-      'day' => _copy(day: fix(day)),
+      'value' => _copy(value: fix(this.value, value is Quantity)),
+      'day' => _copy(day: fix(day, value is String)),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }

@@ -155,6 +155,39 @@ void main() {
     expect(seven.canChoose, isFalse);
   });
 
+  test('a fix of the wrong type is asked again, never kept', () {
+    final c = StoryCommit(
+      kinds: StoryKinds.forTest(kinds),
+      activeOwner: () => 'acct:a',
+      isUndone: (_) async => false,
+    );
+    final e = proposeStory(
+      story('dün 250 TL harcadım'),
+      kinds,
+      now: now,
+    ).single;
+    final bad = c.fix(e, 'amount', '250', now);
+    expect((bad.proposal as ExpenseProposal).money, isNull);
+    expect(bad.canChoose, isFalse);
+    final w = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds,
+      now: now,
+    ).single;
+    final badW = c.fix(w, 'value', const Money(1, 'TRY'), now);
+    expect((badW.proposal as MeasureProposal).quantity, isNull);
+    expect(badW.canChoose, isFalse);
+  });
+
+  test('minor units: three-digit currencies, no amount beyond exact', () {
+    expect(toMinor(1.25, 'KWD'), 1250);
+    expect(toMinor(1.2345, 'KWD'), isNull);
+    expect(toMinor(1500, 'JPY'), 1500);
+    expect(toMinor(12.5, 'TRY'), 1250);
+    expect(toMinor(1e14, 'TRY'), isNull);
+    expect(toMinor(-5, 'TRY'), isNull);
+  });
+
   group('model rows (AI on)', () {
     Map<String, Object?> tx(
       Object? amount, {
@@ -164,11 +197,7 @@ void main() {
     }) => {
       'type': 'finance_tx',
       'date': date,
-      'data': {
-        'tx_type': ?type,
-        'amount': amount,
-        'currency': ?currency,
-      },
+      'data': {'tx_type': ?type, 'amount': amount, 'currency': ?currency},
     };
 
     test(
