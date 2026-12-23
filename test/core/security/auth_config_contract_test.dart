@@ -33,6 +33,35 @@ void main() {
     expect(_tomlValue(toml, 'auth.email', 'secure_password_change'), 'true');
   });
 
+  // L2-117: what the app's sign-up flow takes for granted. The live project is
+  // read back against the same names (release steps), never by this test.
+  test('mail confirmation and double-confirmed address change stay on', () {
+    expect(_tomlValue(toml, 'auth.email', 'enable_confirmations'), 'true');
+    expect(_tomlValue(toml, 'auth.email', 'double_confirm_changes'), 'true');
+  });
+
+  test('robot check: Turnstile, secret only from the environment', () {
+    expect(_tomlValue(toml, 'auth.captcha', 'provider'), '"turnstile"');
+    expect(
+      _tomlValue(toml, 'auth.captcha', 'secret'),
+      '"env(SUPABASE_AUTH_CAPTCHA_SECRET)"',
+    );
+  });
+
+  test(
+    'sign-in and sign-up attempts per address of the network are limited',
+    () {
+      final perFiveMinutes = int.parse(
+        _tomlValue(toml, 'auth.rate_limit', 'sign_in_sign_ups')!,
+      );
+      final verifications = int.parse(
+        _tomlValue(toml, 'auth.rate_limit', 'token_verifications')!,
+      );
+      expect(perFiveMinutes, inInclusiveRange(1, 30));
+      expect(verifications, inInclusiveRange(1, 30));
+    },
+  );
+
   test('client policy is at least as strict as the server policy', () {
     final min = int.parse(_tomlValue(toml, 'auth', 'minimum_password_length')!);
     expect(PasswordPolicy.minLength, greaterThanOrEqualTo(min));
