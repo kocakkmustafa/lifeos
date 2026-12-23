@@ -21,7 +21,17 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Digits after the point per ISO currency (the rest have two).
 const _zeroDigit = {'JPY', 'KRW', 'IDR'};
-int currencyDigits(String code) => _zeroDigit.contains(code) ? 0 : 2;
+int currencyDigits(String code) => _zeroDigit.contains(code)
+    ? 0
+    : _threeDigit.contains(code)
+    ? 3
+    : 2;
+
+/// Currencies with three minor digits (ISO 4217).
+const _threeDigit = {'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'};
+
+/// Above this a minor amount is no longer exact in a double: asked.
+const _maxMinor = 1e15;
 
 /// minor = round(amount x 10^digits); null when [amount] has more decimals
 /// than the currency has (then the amount is asked).
@@ -31,6 +41,7 @@ int? toMinor(double amount, String currency) {
     f *= 10;
   }
   final m = amount * f;
+  if (!m.isFinite || m <= 0 || m > _maxMinor) return null;
   final r = m.roundToDouble();
   return (m - r).abs() < 1e-6 ? r.toInt() : null;
 }
@@ -106,17 +117,18 @@ class ExpenseProposal extends Proposal {
 
   @override
   Proposal withField(String key, Object? value) {
-    SourcedField fix(SourcedField f) => SourcedField(
+    // A value of the wrong type is never kept: the field is asked again.
+    SourcedField fix(SourcedField f, bool ok) => SourcedField(
       key: f.key,
       spec: f.spec,
-      value: value,
+      value: ok ? value : null,
       conversion: SourceConversion.confirmed,
       checkFields: f.checkFields,
     );
     return switch (key) {
-      'amount' => _copy(amount: fix(amount)),
-      'day' => _copy(day: fix(day)),
-      'note' => _copy(note: fix(note)),
+      'amount' => _copy(amount: fix(amount, value is Money)),
+      'day' => _copy(day: fix(day, value is String)),
+      'note' => _copy(note: fix(note, value is String)),
       _ => throw ArgumentError.value(key, 'key'),
     };
   }
@@ -236,8 +248,7 @@ class SpendTotal implements KindTotal {
 }
 
 class ExpenseKind implements StoryKind, KindDuplicates {
-  ExpenseKind({ExpenseMovementPort? port, this.release = KindRelease.off})
-    : _port = port;
+  ExpenseKind({this._port, this.release = KindRelease.off});
 
   static const kindId = 'expense';
   final ExpenseMovementPort? _port;
@@ -278,7 +289,10 @@ class ExpenseKind implements StoryKind, KindDuplicates {
       }
       final at = part.start < 0 ? -1 : placeOf(part.text, c.raw, from);
       if (at >= 0) from = at + c.raw.length;
-      out.add(_fromCandidate(c, part, at, ctx));
+      // A reading the context put in doubt is never placed: every field is
+      // asked.
+      final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
+      out.add(_fromCandidate(c, part, low ? -1 : at, ctx));
     }
     return out;
   }
@@ -303,7 +317,11 @@ class ExpenseKind implements StoryKind, KindDuplicates {
       CapturedEntry(type: CaptureType.expense, raw: c.raw),
     );
     final currency = explicit ?? (needsMark ? null : input.profileCurrency);
-    final value = c.amount;
+    // An amount the reader is not sure of (a separator read two ways, a
+    // condition, another person) is asked, never kept.
+    final value = captureAmountSure(c, languageCode: part.language)
+        ? c.amount
+        : null;
     final minor = value == null || currency == null
         ? null
         : toMinor(value, currency);
@@ -425,24 +443,31 @@ class ExpenseKind implements StoryKind, KindDuplicates {
     if (row['type'] != 'finance_tx') return null;
     final data = row['data'];
     if (data is! Map) return null;
-    final tx = data['tx_type'] ?? 'expense';
+    // No guessed direction: a row without its type is not taken.
+    final tx = data['tx_type'];
     if (tx != 'expense' && tx != 'income') return null;
     final input = ctx.input;
     final part = partIndex >= 0 ? ctx.parts[partIndex] : null;
+    final placed = part != null && part.start >= 0;
     final amountRaw = data['amount'];
-    final value = amountRaw is num && amountRaw.isFinite
+    final value = amountRaw is num && amountRaw.isFinite && amountRaw > 0
         ? amountRaw.toDouble()
         : null;
     final given = data['currency'];
-    final currency = given is String && given.length == 3
+    final code = given is String && RegExp(r'^[A-Za-z]{3}$').hasMatch(given)
         ? given.toUpperCase()
-        : input.profileCurrency;
-    final minor = value == null || currency == null
+        : null;
+    // A currency the model gave that is not a code is asked, never the
+    // profile's.
+    final currency = given == null ? input.profileCurrency : code;
+    // The amount counts only when the part's words hold exactly this number.
+    final sourced = placed && value != null && readsAsWritten(part.text, value);
+    final minor = !sourced || currency == null
         ? null
         : toMinor(value, currency);
-    final place = part != null && part.start >= 0 && value != null
-        ? numberSpan(part.text, part.start, value)
-        : null;
+    final place = minor == null
+        ? null
+        : numberSpan(part!.text, part.start, value!);
     final date = row['date'];
     final day = date is String && parseStoryDay(date) != null ? date : null;
     final span = part?.span ?? const SourceSpan(0, 0);
@@ -455,18 +480,31 @@ class ExpenseKind implements StoryKind, KindDuplicates {
         spec: const MoneySpec(),
         value: minor == null ? null : Money(minor, currency!),
         span: place?.$1,
-        conversion: given is String
-            ? (place?.$2 ?? SourceConversion.asWritten)
-            : SourceConversion.profileCurrency,
+        conversion: given == null
+            ? SourceConversion.profileCurrency
+            : SourceConversion.asWritten,
         checkFields: const {SourceField.amount, SourceField.currency},
       ),
-      day: SourcedField(
-        key: 'day',
-        spec: const DaySpec(),
-        value: day ?? storyDay(input.writtenAt),
-        conversion: SourceConversion.dayWords,
-        checkFields: const {SourceField.day},
-      ),
+      day: day != null
+          ? SourcedField(
+              key: 'day',
+              spec: const DaySpec(),
+              value: day,
+              conversion: SourceConversion.dayWords,
+              checkFields: const {SourceField.day},
+            )
+          : placed
+          ? storyDayField(
+              (date: null, ask: false, named: false),
+              writtenAt: input.writtenAt,
+              text: input.text,
+              near: part.start,
+            )
+          : const SourcedField(
+              key: 'day',
+              spec: DaySpec(),
+              checkFields: {SourceField.day},
+            ),
       note: SourcedField(
         key: 'note',
         spec: const TextSpec(),
@@ -474,6 +512,10 @@ class ExpenseKind implements StoryKind, KindDuplicates {
         span: part?.span,
       ),
       writtenAt: input.writtenAt,
+      // No model day: the part's own day words decide (resolved with the
+      // whole story), never the day it was written silently.
+      raw: day == null && placed ? part.text : '',
+      dayPhrase: day == null && placed ? ctx.dayOf(part.text).phrase : null,
       storyText: input.text,
     );
     return p;

@@ -6863,7 +6863,7 @@
   "rk1Confirm": "Ingrese el código una vez más para que podamos comprobar que lo anotó bien. La sincronización comienza solo después de eso.",
   "rk1Invalid": "Eso no parece un código de recuperación. Revíselo e inténtelo de nuevo.",
   "rk1Newer": "Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.",
-  "aiSourceFieldAmount": "Importe",
+  "aiSourceFieldAmount": "Monto",
   "aiSourceFieldCurrency": "Moneda",
   "aiSourceFieldUnit": "Unidad",
   "aiSourceFieldType": "Tipo",

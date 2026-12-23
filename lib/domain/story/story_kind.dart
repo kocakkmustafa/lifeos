@@ -108,6 +108,15 @@ abstract interface class StoryKind {
 }
 
 /// ONE journaled write per chosen item, through the gate of L2-038.
+/// A kind that needs one async step before its proposal is shown: it reads
+/// the owner's own data (a finance rule previews the movements it would
+/// touch). [StoryCommit.prepare] calls it after propose and after every fix
+/// of the item, before the check, so the preview always matches the shown
+/// words. Optional: a kind without it is shown as proposed.
+abstract interface class KindPrepare {
+  Future<Proposal> prepare(Proposal p, String ownerRef);
+}
+
 abstract interface class KindWriter {
   /// One write with [c.key] as idempotency key. Returns the journal id, or a
   /// status. Writes into the scope of [c.ownerRef] and fails when the active

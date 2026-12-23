@@ -109,10 +109,13 @@ bool _kayitParcasinda(String raw, RoutedMessage yol) {
 
 /// Ayrıştırıcının gördüğü metin: yönlendiricinin parçaları '; ' ile; kayıt
 /// olmayan, yalnız gün olan parça ("Dün, ne kadar harcadım?") çıkar ki günü
-/// başka bir kayda taşınmasın.
+/// başka bir kayda taşınmasın. Kaydın başka parçada söylenen günü
+/// ([RoutedPart.day]) önüne yazılır, sohbetteki gibi.
 String _ayriMetin(RoutedMessage yol) => [
   for (final p in yol.parts)
-    if (p.route == MessageRoute.record ||
+    if (p.route == MessageRoute.record && p.day != null)
+      '${p.day} ${p.text}'
+    else if (p.route == MessageRoute.record ||
         !captureDayOf(p.text, now: DateTime(2000)).dateOnly)
       p.text,
 ].join('; ');

@@ -48,6 +48,28 @@ class FakeGate implements JournaledWriter {
   }
 }
 
+/// A gate whose first write of a key is rolled back; the key stays spent.
+class RollbackOnceGate extends FakeGate {
+  final spent = <String>{};
+
+  @override
+  Future<WriteResult> run(TxWrite w, Future<void> Function() apply) async {
+    final id = 'j-${w.idempotencyKey}';
+    if (spent.contains(id)) {
+      return WriteResult(
+        status: WriteStatus.rolledBack,
+        journalId: id,
+        duplicate: true,
+      );
+    }
+    if (rows.isEmpty && spent.isEmpty) {
+      spent.add(id);
+      return WriteResult(status: WriteStatus.rolledBack, journalId: id);
+    }
+    return super.run(w, apply);
+  }
+}
+
 /// A gate that never checks the owner key on undo.
 class OpenGate extends FakeGate {
   @override
@@ -222,6 +244,87 @@ void main() {
     expect((await totals())["water.day"], isEmpty);
   });
 
+  test('a rolled-back key is spent: the retry takes a new key and writes '
+      'once, never "saved" with nothing written', () async {
+    final rb = RollbackOnceGate();
+    final c = StoryCommit(
+      kinds: kinds,
+      activeOwner: () => active,
+      isUndone: (j) async => rb.undone.contains(j),
+      gate: () => rb,
+    );
+    final item = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final first = await c.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(first.note, StripNote.failed);
+    expect(first.state, StripItemState.open);
+    expect(first.attempt, 2);
+    // The same key again would be answered rolledBack + duplicate.
+    final same = await c.choose(item, ownerRefNow: 'acct:a', now: now);
+    expect(same.state, isNot(StripItemState.saved));
+    final retry = await c.choose(first, ownerRefNow: 'acct:a', now: now);
+    expect(retry.state, StripItemState.saved);
+    expect(rb.rows, hasLength(1));
+    // Restore finds attempt 2 past the failed attempt 1.
+    final back = await c.restore(
+      [item],
+      isApplied: (j) async => rb.rows.containsKey(j),
+      isUndone: (j) async => rb.undone.contains(j),
+    );
+    expect(back.single.state, StripItemState.saved);
+    expect(back.single.attempt, 2);
+  });
+
+  test('choose on a saved item says duplicate and writes nothing', () async {
+    final item = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds.all,
+      now: now,
+    ).single;
+    final saved = await commit.choose(item, ownerRefNow: 'acct:a', now: now);
+    final again = await commit.choose(saved, ownerRefNow: 'acct:a', now: now);
+    expect(again.note, StripNote.duplicate);
+    expect(gate.rows, hasLength(1));
+  });
+
+  test(
+    'prepare runs the async step of a kind after propose and after a fix',
+    () async {
+      final prep = _Preparing();
+      final c = StoryCommit(
+        kinds: StoryKinds.forTest([prep, measure]),
+        activeOwner: () => active,
+        isUndone: (_) async => false,
+        gate: () => gate,
+      );
+      final item = proposeStory(story('dün 250 TL harcadım'), [
+        prep,
+        measure,
+      ], now: now).single;
+      final ready = await c.prepare(item, now);
+      expect(prep.owners, ['acct:a']);
+      expect(ready.proposal.field('note')?.value, 'prepared 1');
+      expect(ready.itemId, item.itemId);
+      final fixed = c.fix(ready, 'note', 'market', now);
+      final again = await c.prepare(fixed, now);
+      expect(again.proposal.field('note')?.value, 'prepared 2');
+      // Another account signed in: nothing of theirs is read.
+      active = 'acct:b';
+      final foreign = await c.prepare(item, now);
+      expect(foreign.note, StripNote.foreignOwner);
+      expect(prep.owners, hasLength(2));
+      // A kind without the step is shown as proposed.
+      final water = proposeStory(story('dün 2 litre su içtim'), [
+        measure,
+      ], now: now).single;
+      active = 'acct:a';
+      expect(await c.prepare(water, now), same(water));
+    },
+  );
+
   test('restore finds saved and undone items by their keys', () async {
     final items = proposeStory(
       story('dün 2 litre su içtim'),
@@ -360,4 +463,14 @@ class _TwinPort implements ExpenseMovementPort {
     required bool income,
     required String note,
   }) async => const WriteResult(status: WriteStatus.failed);
+}
+
+class _Preparing extends ExpenseKind implements KindPrepare {
+  final owners = <String>[];
+
+  @override
+  Future<Proposal> prepare(Proposal p, String ownerRef) async {
+    owners.add(ownerRef);
+    return p.withField('note', 'prepared ${owners.length}');
+  }
 }
