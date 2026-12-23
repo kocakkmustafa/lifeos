@@ -26,7 +26,7 @@ Future<LegacyCopyResult?> startLegacyCopyRuntime(
   AppDatabase db, {
   bool enabled = kLegacyCopyEnabled,
   List<LegacyCopySource>? sources,
-  BrainPersistenceOwner? brain,
+  BrainPersistenceOwner? Function()? brain,
 }) async {
   if (!enabled) return null;
   try {
@@ -57,12 +57,13 @@ final Map<String, LegacyMoneyOf> legacyCopyMoney = {
 /// open; one that cannot be read is reported, never skipped),
 /// every table of the main database, and the preferences. Not here (named
 /// in the receipt): secure storage (no way to list keys without reading
-/// values) and capture sources (L2-040). The brain (L2-046): its cells and
-/// relations when [brain] holds the encrypted database; a brain that fell
-/// back to memory cannot be read and is a difference of its own.
+/// values) and capture sources (L2-040). The brain (L2-046) when [brain] is
+/// given (the start screen gives it): its cells and relations when the app
+/// holds the encrypted database; a brain that fell back to memory, is closed
+/// or was never wired (null) cannot be read and is a difference of its own.
 Future<List<LegacyCopySource>> legacyCopySources(
   AppDatabase db, {
-  BrainPersistenceOwner? brain,
+  BrainPersistenceOwner? Function()? brain,
 }) async {
   final out = <LegacyCopySource>[];
   final boxes = {
@@ -91,7 +92,7 @@ Future<List<LegacyCopySource>> legacyCopySources(
     if (entry == null || entry.outcome == LegacyOutcome.exempt) continue;
     out.add(DriftTableCopySource(db, t.actualTableName, entry));
   }
-  if (brain != null) out.addAll(legacyBrainSources(brain));
+  if (brain != null) out.addAll(legacyBrainSources(brain()));
   final prefs = await SharedPreferences.getInstance();
   out.add(
     SettingsCopySource(
@@ -106,11 +107,11 @@ Future<List<LegacyCopySource>> legacyCopySources(
 
 /// Cells and relations of the brain. An unreadable brain (memory fallback,
 /// closed store) is a difference of its own for both tables.
-List<LegacyCopySource> legacyBrainSources(BrainPersistenceOwner brain) {
+List<LegacyCopySource> legacyBrainSources(BrainPersistenceOwner? brain) {
   const tables = ['cells', 'edges'];
   BrainDatabase? db;
   try {
-    if (brain.mode == BrainStorageMode.encrypted) db = brain.database;
+    if (brain?.mode == BrainStorageMode.encrypted) db = brain!.database;
   } on StateError {
     db = null;
   }
@@ -121,7 +122,8 @@ List<LegacyCopySource> legacyBrainSources(BrainPersistenceOwner brain) {
           : LegacyUnreadableSource(
               'brain',
               t,
-              'brain storage not readable at the copy (${brain.mode.name})',
+              'brain storage not readable at the copy '
+                  '(${brain == null ? 'not wired' : brain.mode.name})',
             ),
   ];
 }

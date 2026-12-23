@@ -560,9 +560,7 @@ void main() {
       'lib/features/system/recovery/boot_screen.dart',
     ).readAsStringSync();
     final gate = src.indexOf('unawaited(startWriteGateRuntime(db));');
-    final copy = src.indexOf(
-      'unawaited(Future<void>(() => startLegacyCopyRuntime(db, brain: brain)));',
-    );
+    final copy = src.indexOf('startLegacyCopyRuntime(db, brain: () => brain)');
     expect(gate, greaterThan(0));
     expect(copy, greaterThan(gate));
     // L2-046: the brain owner of the app is passed (cells and relations).

@@ -37,27 +37,27 @@ String? legacyBrainScopedOwner(String physicalId) {
 
 /// The owner of a cell row: the stamp the app reads (`financeOwnerRef` for a
 /// finance cell, else `ownerRef`), when it is a claimed owner and the stored
-/// id names no other one. An unstamped cell is held unclaimed: the device's
-/// legacy claim decides who sees it in the app today, not the copy.
+/// id names no other one. Every other cell is held unclaimed, its doubt
+/// named.
 LegacyBrainOwner legacyBrainCellOwner(Map<String, Object?> row) {
-  final named = _cellNamed(row);
-  return switch (named) {
-    (owner: final o, doubt: null) => (owner: o, doubt: null),
-    (owner: _, doubt: final d) => (owner: '', doubt: d),
-  };
+  final c = _cellNamed(row);
+  return (owner: c.doubt == null ? c.named : '', doubt: c.doubt);
 }
 
-/// The owner a cell row names, for the claim: `''` when it names none,
-/// [kLegacyOwnersDisagree] when two of its parts name different owners.
-String legacyBrainCellNamedOwner(Map<String, Object?> row) {
-  final named = _cellNamed(row);
-  if (named.doubt == _disagree) return kLegacyOwnersDisagree;
-  return named.owner;
-}
+/// Who may claim a cell hold: the owner it names; [kLegacyOwnersDisagree]
+/// (nobody) when its parts disagree or it names no valid owner where the app
+/// shows it to nobody; [kLegacyBrainLegacyClaim] for an unstamped cell the
+/// app shows only to the device's legacy claimant.
+String legacyBrainCellNamedOwner(Map<String, Object?> row) =>
+    _cellNamed(row).named;
 
-const String _disagree = 'owner stamp and stored id name different owners';
+/// Named owner of an unstamped, non-finance cell with a plain id: only the
+/// device's legacy claimant (`BrainLegacyClaim`) may claim it.
+const String kLegacyBrainLegacyClaim = '\u0000brain-legacy-claim';
 
-LegacyBrainOwner _cellNamed(Map<String, Object?> row) {
+const String _nobody = kLegacyOwnersDisagree;
+
+({String named, String? doubt}) _cellNamed(Map<String, Object?> row) {
   final id = '${row['id']}';
   final scoped = legacyBrainScopedOwner(id);
   Object? data;
@@ -67,28 +67,42 @@ LegacyBrainOwner _cellNamed(Map<String, Object?> row) {
     data = null;
   }
   if (data is! Map) {
-    return (owner: scoped ?? '', doubt: 'cell data not readable');
+    return (named: scoped ?? _nobody, doubt: 'cell data not readable');
   }
   final fin = data[kLegacyBrainFinanceOwnerKey];
   final own = data[kLegacyBrainOwnerKey];
   final finance =
       kLegacyBrainFinanceKinds.contains(row['kind']) ||
       data.containsKey(kLegacyBrainFinanceOwnerKey);
-  // The app reads a finance cell by `financeOwnerRef` only.
-  final stamp = finance ? fin : own;
-  if (finance && fin is String && own is String && fin != own) {
-    return (owner: '', doubt: _disagree);
+  const disagree = 'owner stamp and stored id name different owners';
+  // The app reads a finance cell by `financeOwnerRef` only; one with only
+  // `ownerRef` is shown to nobody, and only that owner may claim it.
+  if (finance && fin is! String) {
+    if (own is! String) {
+      return (named: _nobody, doubt: 'finance cell has no owner stamp');
+    }
+    if (!isClaimedOwnerRef(own) || (scoped != null && scoped != own)) {
+      return (named: _nobody, doubt: 'finance cell has no finance stamp');
+    }
+    return (named: own, doubt: 'finance cell has no finance stamp');
   }
+  if (finance && own is String && fin != own) {
+    return (named: _nobody, doubt: disagree);
+  }
+  final stamp = finance ? fin : own;
   if (stamp is! String) {
-    return (owner: scoped ?? '', doubt: 'cell has no owner stamp');
+    return (
+      named: scoped ?? kLegacyBrainLegacyClaim,
+      doubt: 'cell has no owner stamp',
+    );
   }
   if (!isClaimedOwnerRef(stamp)) {
-    return (owner: '', doubt: 'cell owner stamp is not an owner');
+    return (named: _nobody, doubt: 'cell owner stamp is not an owner');
   }
   if (scoped != null && scoped != stamp) {
-    return (owner: '', doubt: _disagree);
+    return (named: _nobody, doubt: disagree);
   }
-  return (owner: stamp, doubt: null);
+  return (named: stamp, doubt: null);
 }
 
 /// The owner of a relation: the one owner its ends name. An end with a cell
@@ -111,8 +125,11 @@ LegacyBrainOwner legacyBrainEdgeOwner(
       continue;
     }
     final scoped = legacyBrainScopedOwner('$end');
-    if (scoped == null) continue;
-    if (!isClaimedOwnerRef(scoped)) {
+    // A broken scoped id is foreign to every owner in the app.
+    if (scoped == null && !'$end'.startsWith(kLegacyBrainScopeMarker)) {
+      continue;
+    }
+    if (scoped == null || !isClaimedOwnerRef(scoped)) {
       return (owner: '', doubt: 'relation end has no owner');
     }
     owners.add(scoped);
@@ -234,16 +251,18 @@ class BrainTableCopySource implements LegacyCopySource {
 /// names the owners of its scoped end ids; its end cells are checked by the
 /// claim against their own holds.
 String legacyBrainNamedOwner(String sourceRef, Object? value) {
-  if (value is! Map) return '';
+  if (value is! Map) return _nobody;
   final row = value.cast<String, Object?>();
   if (sourceRef.startsWith('brain/cells/')) {
     return legacyBrainCellNamedOwner(row);
   }
-  final owners = {
-    for (final end in [row['from_cell_id'], row['to_cell_id']])
-      ?legacyBrainScopedOwner('$end'),
-  };
-  if (owners.length > 1) return kLegacyOwnersDisagree;
+  final owners = <String>{};
+  for (final end in [row['from_cell_id'], row['to_cell_id']]) {
+    if (!'$end'.startsWith(kLegacyBrainScopeMarker)) continue;
+    final o = legacyBrainScopedOwner('$end');
+    owners.add(o != null && isClaimedOwnerRef(o) ? o : _nobody);
+  }
+  if (owners.length > 1) return _nobody;
   return owners.firstOrNull ?? '';
 }
 

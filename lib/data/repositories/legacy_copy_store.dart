@@ -495,8 +495,13 @@ class LegacyCopier {
 /// Reads the protected area (section 2). Holds are never summed, synced or
 /// shown as normal records; the person reads them here.
 class LegacyHoldReader {
-  LegacyHoldReader(this.db);
+  LegacyHoldReader(this.db, {this.brainLegacyClaimant});
   final AppDatabase db;
+
+  /// The device's legacy claimant of unstamped brain cells for an asking
+  /// owner (`BrainLegacyClaim.resolve`): only that owner may claim such a
+  /// cell. Without it no one may (they stay held, listed, unclaimed).
+  final String? Function(String ownerRef)? brainLegacyClaimant;
 
   /// Holds of [ownerRef] (`'guest'` or `'acct:<id>'`); none for `''`.
   Future<List<LegacyHoldRow>> forOwner(String ownerRef) async {
@@ -543,7 +548,11 @@ class LegacyHoldReader {
       final named = brain
           ? legacyBrainNamedOwner(row.sourceRef, value)
           : legacyNamedOwner(row.sourceRef, value);
-      if (named.isNotEmpty && named != ownerRef) return false;
+      if (named == kLegacyBrainLegacyClaim) {
+        if (brainLegacyClaimant?.call(ownerRef) != ownerRef) return false;
+      } else if (named.isNotEmpty && named != ownerRef) {
+        return false;
+      }
       if (row.sourceRef.startsWith('brain/edges/') &&
           !await _endsHeldBy(value, ownerRef)) {
         return false;
@@ -565,14 +574,13 @@ class LegacyHoldReader {
     });
   }
 
-  /// A relation is claimed only after its ends: every end cell that has a
-  /// hold has it under [ownerRef], and at least one end is [ownerRef]'s
-  /// (held, or a scoped id of theirs). Two ends of different owners, or an
-  /// end still unclaimed, refuse the claim: no relation reaches a person
-  /// whose cells it does not join.
+  /// A relation is claimed only after its ends: each end is a cell held
+  /// under [ownerRef] only, or an id scoped for [ownerRef] that has no hold.
+  /// Two ends of different owners, an end still unclaimed, or an end with
+  /// no hold (a plain id, a row the copy refused or has not reached) refuse
+  /// the claim: no relation reaches a person whose cells it does not join.
   Future<bool> _endsHeldBy(Object? edge, String ownerRef) async {
     if (edge is! Map) return false;
-    var own = false;
     for (final end in [edge['from_cell_id'], edge['to_cell_id']]) {
       final owners = [
         for (final r
@@ -584,12 +592,12 @@ class LegacyHoldReader {
                 .get())
           r.read<String>('owner_ref'),
       ];
-      if (owners.any((o) => o != ownerRef)) return false;
-      if (owners.isNotEmpty || legacyBrainScopedOwner('$end') == ownerRef) {
-        own = true;
-      }
+      final ok = owners.isEmpty
+          ? legacyBrainScopedOwner('$end') == ownerRef
+          : owners.every((o) => o == ownerRef);
+      if (!ok) return false;
     }
-    return own;
+    return true;
   }
 }
 

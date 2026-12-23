@@ -105,6 +105,7 @@ void main() {
     await edge('e-scoped-a', BrainIdScope.scoped(_a, 'n1'), 'gone');
     await edge('e-a-doubt', 'a1', scopedB);
     await edge('e-a-a', 'a2', scopedA);
+    await edge('e-a-broken', 'a1', '~o1:05:acct:acct-a:x'); // broken scope
     await brain.customStatement(
       "INSERT INTO vectors (cell_id, vector_json) VALUES ('a1', '[0.5]')",
     );
@@ -122,7 +123,7 @@ void main() {
     final h = await holds();
     // Nothing dropped: one hold per row of both tables.
     expect(h.keys.where((k) => k.startsWith('brain/cells/')).length, 13);
-    expect(h.keys.where((k) => k.startsWith('brain/edges/')).length, 9);
+    expect(h.keys.where((k) => k.startsWith('brain/edges/')).length, 10);
     // The vector cache is not copied.
     expect(h.keys.where((k) => k.contains('vectors')), isEmpty);
 
@@ -134,7 +135,7 @@ void main() {
     expect(ownerOf(h, 'brain/cells/odd'), _a);
     for (final (id, doubt) in [
       ('old', 'no owner stamp'),
-      ('f2', 'no owner stamp'),
+      ('f2', 'no finance stamp'),
       ('f3', 'different owners'),
       (scopedB, 'different owners'),
       ('bad', 'not readable'),
@@ -158,6 +159,7 @@ void main() {
       ('e-a-old', 'end has no owner'),
       ('e-a-doubt', 'end has no owner'),
       ('e-gone', 'name no owner'),
+      ('e-a-broken', 'end has no owner'),
     ]) {
       expect(ownerOf(h, 'brain/edges/$id'), '', reason: id);
       expect(h['brain/edges/$id']!['reason'], contains(doubt), reason: id);
@@ -244,9 +246,52 @@ void main() {
     String idOf(Map<String, Map<String, Object?>> h, String ref) =>
         h[ref]!['id']! as String;
 
+    // The device's legacy claim of unstamped cells names [claimant].
+    String? claimant;
     setUp(() async {
       await LegacyCopier(db).run(sources());
-      reader = LegacyHoldReader(db);
+      claimant = _a;
+      reader = LegacyHoldReader(db, brainLegacyClaimant: (_) => claimant);
+    });
+
+    test('an unstamped cell is claimed only by the device\'s legacy '
+        'claimant; without that decision by nobody', () async {
+      final h = await holds();
+      final old = idOf(h, 'brain/cells/old');
+      expect(await LegacyHoldReader(db).claim(old, _a), isFalse);
+      claimant = ''; // decided: nobody (two accounts on the device)
+      expect(await reader.claim(old, _a), isFalse);
+      expect(await reader.claim(old, _b), isFalse);
+      claimant = _a;
+      expect(await reader.claim(old, _b), isFalse);
+      expect(await reader.claim(old, _a), isTrue);
+    });
+
+    test('a finance cell is claimed only by the owner it names; an '
+        'unstamped one or a stamp that is no owner by nobody', () async {
+      await cell('f4', kind: 'spending', data: {'amount': 1});
+      await LegacyCopier(db).run(sources());
+      final h = await holds();
+      expect(await reader.claim(idOf(h, 'brain/cells/f2'), _b), isFalse);
+      expect(await reader.claim(idOf(h, 'brain/cells/f4'), _a), isFalse);
+      expect(await reader.claim(idOf(h, 'brain/cells/x1'), _a), isFalse);
+      expect(await reader.claim(idOf(h, 'brain/cells/bad'), _a), isFalse);
+      expect(await reader.claim(idOf(h, 'brain/cells/f2'), _a), isTrue);
+    });
+
+    test('a relation with an end that has no hold is not claimed', () async {
+      final h = await holds();
+      expect(await reader.claim(idOf(h, 'brain/cells/old'), _a), isTrue);
+      // The end's hold is missing (a value the codec refused): A cannot see
+      // that cell in the app, so the relation stays unclaimed.
+      await db.customStatement(
+        "DELETE FROM legacy_holds WHERE source_ref = 'brain/cells/old'",
+      );
+      expect(await reader.claim(idOf(h, 'brain/edges/e-a-old'), _a), isFalse);
+      expect(
+        await reader.claim(idOf(h, 'brain/edges/e-a-broken'), _a),
+        isFalse,
+      );
     });
 
     test('a relation between two owners can be claimed by neither', () async {
@@ -271,6 +316,7 @@ void main() {
       expect(await reader.claim(e, _a), isFalse);
       expect(await reader.claim(e, _b), isFalse);
       // B takes the old cell: A's relation to it stays unclaimed for both.
+      claimant = _b;
       expect(await reader.claim(idOf(h, 'brain/cells/old'), _b), isTrue);
       expect(await reader.claim(e, _a), isFalse);
       expect(await reader.claim(e, _b), isFalse);
@@ -336,7 +382,7 @@ void main() {
     expect(legacyBrainScopedOwner('~o1:99:short'), isNull);
     expect(legacyBrainScopedOwner('~o1:x:acct'), isNull);
     expect(legacyBrainScopedOwner('~o1:3'), isNull);
-    expect(legacyBrainNamedOwner('brain/edges/e', null), '');
+    expect(legacyBrainNamedOwner('brain/edges/e', null), kLegacyOwnersDisagree);
     expect(
       legacyBrainNamedOwner('brain/edges/e', {
         'from_cell_id': BrainIdScope.scoped(_a, '1'),
@@ -366,6 +412,13 @@ void main() {
     expect(r.equal, isFalse);
     expect(r.sources.first.differences[''], contains('not readable'));
     await mem.close();
+    // A brain the start never wired (its open threw) is not readable.
+    final none = legacyBrainSources(null);
+    expect(none.whereType<LegacyUnreadableSource>().length, 2);
+    expect(
+      none.whereType<LegacyUnreadableSource>().first.reason,
+      contains('not wired'),
+    );
     // A closed store is not readable either.
     final closed = BrainPersistenceOwner(
       BrainDatabase(NativeDatabase.memory()),

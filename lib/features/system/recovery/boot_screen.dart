@@ -214,7 +214,9 @@ class _BootScreenState extends ConsumerState<BootScreen>
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
       final brain = ref.read(brainPersistenceOwnerProvider);
-      unawaited(Future<void>(() => startLegacyCopyRuntime(db, brain: brain)));
+      unawaited(
+        Future<void>(() => startLegacyCopyRuntime(db, brain: () => brain)),
+      );
     }
 
     if (status != DbBootStatus.success) {
