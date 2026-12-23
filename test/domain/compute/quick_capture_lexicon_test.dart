@@ -10,6 +10,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 typedef _Case = (String text, CaptureType type, double amount);
 
 const _kindOf = {
+  CaptureType.workout: CandidateKind.workout,
   CaptureType.income: CandidateKind.income,
   CaptureType.sleep: CandidateKind.sleep,
   CaptureType.water: CandidateKind.water,
@@ -245,7 +246,8 @@ void main() {
     test('id: tek başına "air" İngilizce sözcüğü yutmaz', () {
       // Lexicon öncesi sonuç korunur: unknown (kalan sözcük "air"/"squats"/
       // "fresh" egzersiz kuralında tanınmaz); su ya da başka tür DEĞİL.
-      _expectNegative('20 min walk in fresh air');
+      // L2-058: süresi yazılı yürüyüş kayıttır; "air" onu suya çevirmez.
+      _expectPositive(('20 min walk in fresh air', CaptureType.workout, 20));
       _expectNegative('air squats 10 min');
       _expectNegative('air 500');
       _expectPositive(('Saya minum 500 ml air hari ini', _water, 500));

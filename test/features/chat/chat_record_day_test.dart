@@ -379,20 +379,26 @@ void main() {
   );
 
   // İkinci inceleme (2026-12-22): kayıt yolu.
-  for (final text in [
-    'dün 300 TL fatura ödedim ve 50 lira harcadım',
-    'geçen salı 300 TL fatura ödedim, 50 lira harcadım',
-  ]) {
-    testWidgets('fatura parçasındaki geçmiş gün saklanmaz: $text', (
-      tester,
-    ) async {
-      final w = await _pump(tester);
-      await _send(tester, text);
-      expect(find.textContaining('tarih gerekli'), findsOneWidget);
-      await _tap(tester, 'Onayla');
-      expect(await w.empty, isTrue);
-    });
-  }
+  testWidgets('ödenen fatura söylenen günün gideridir, öbür tutar gün ister', (
+    tester,
+  ) async {
+    final w = await _pump(tester);
+    await _send(tester, 'dün 300 TL fatura ödedim ve 50 lira harcadım');
+    expect(find.textContaining('tarih gerekli'), findsOneWidget);
+    await _tap(tester, 'Onayla');
+    expect(await _days(w), {yesterday}, reason: 'bugüne yazılmaz');
+    expect(w.finance.single.amount, 300, reason: '50 lira gün bekler');
+  });
+
+  testWidgets('ödenen faturanın açık günü saklanmaz, iki tutar da sorulur', (
+    tester,
+  ) async {
+    final w = await _pump(tester);
+    await _send(tester, 'geçen salı 300 TL fatura ödedim, 50 lira harcadım');
+    expect(find.textContaining('tarih gerekli'), findsNWidgets(2));
+    await _tap(tester, 'Onayla');
+    expect(await w.empty, isTrue);
+  });
 
   testWidgets('fatura vadesi kaydın günü değildir', (tester) async {
     final w = await _pump(tester);
