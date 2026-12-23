@@ -1,0 +1,217 @@
+// L2-054 gap (a): a pending note is marked before its records are written;
+// a note still marked after a cut is never written again by itself.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
+import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
+import 'package:lifeos/features/today/domain/ai_parse_service.dart';
+import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+class _Parse implements AiParseService {
+  int calls = 0;
+  @override
+  bool get requiresSharing => false;
+  @override
+  void checkApproved(AiInput input, grant) {}
+  @override
+  Future<AiParseResult> parseApproved(AiInput input, grant) =>
+      throw UnimplementedError();
+  @override
+  Future<AiParseResult> parse(AiInput input) async {
+    calls++;
+    return const AiParseResult(
+      confidence: .9,
+      actions: [
+        AiAction(
+          type: 'health_log',
+          date: '2026-11-18',
+          data: {'type': 'health_log', 'water_ml': 500},
+        ),
+      ],
+    );
+  }
+}
+
+/// [onApply] sees the store at the moment of the write.
+class _Apply implements AiEntryApplyService {
+  _Apply(this.onApply, {this.result = 1});
+  final void Function() onApply;
+  final int result;
+  int applied = 0;
+  @override
+  Future<int> apply(
+    AiParseResult result, {
+    required AiAnswerSource source,
+    void Function()? checkCurrent,
+  }) async {
+    applied++;
+    onApply();
+    return this.result;
+  }
+}
+
+class _Mem {
+  Object? value;
+  bool failWrites = false;
+  late final store = ChatPendingStore(
+    read: (_) => value,
+    write: (_, v) async {
+      if (!failWrites) value = v;
+    },
+  );
+}
+
+Future<void> _pump(WidgetTester t, _Mem mem, _Parse parse, _Apply apply) async {
+  final container = ProviderContainer(
+    overrides: [
+      aiAvailableProvider.overrideWith((ref) async => true),
+      chatPendingStoreProvider.overrideWithValue(mem.store),
+      currencySymbolProvider.overrideWith((ref) async => '₺'),
+      aiParseServiceProvider.overrideWithValue(parse),
+      aiEntryApplyServiceProvider.overrideWithValue(apply),
+    ],
+  );
+  addTearDown(container.dispose);
+  await t.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ChatPage(),
+      ),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+Future<_Mem> _mem({DateTime? started}) async {
+  final mem = _Mem();
+  await mem.store.save([
+    ChatPendingNote(
+      id: 'p1',
+      text: '500 ml su içtim',
+      createdAt: DateTime(2026, 11, 18),
+      startedAt: started,
+    ),
+  ]);
+  return mem;
+}
+
+void main() {
+  test('the mark survives the store; an unreadable mark counts as set', () {
+    final n = ChatPendingNote(
+      id: 'a',
+      text: 'x',
+      createdAt: DateTime(2026),
+      startedAt: DateTime(2026, 1, 2),
+    );
+    final back = ChatPendingNote.fromJson(n.toJson())!;
+    expect(back.startedAt, DateTime(2026, 1, 2));
+    expect(
+      ChatPendingNote.fromJson({...n.toJson(), 'started': 'x'})!.startedAt,
+      isNotNull,
+    );
+    expect(
+      ChatPendingNote.fromJson(n.withStarted(null).toJson())!.startedAt,
+      isNull,
+    );
+  });
+
+  testWidgets('approve: the note is marked in the store before the write, '
+      'removed after it', (t) async {
+    final mem = await _mem();
+    DateTime? markedAtWrite;
+    final apply = _Apply(
+      () => markedAtWrite = mem.store.load().single.startedAt,
+    );
+    await _pump(t, mem, _Parse(), apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
+    expect(markedAtWrite, isNotNull);
+    expect(mem.store.load(), isEmpty);
+  });
+
+  testWidgets('a note marked before a cut is not written again by itself; '
+      'send again only on the person\'s word', (t) async {
+    final mem = await _mem(started: DateTime(2026, 11, 18, 9));
+    final parse = _Parse();
+    final apply = _Apply(() {});
+    await _pump(t, mem, parse, apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    expect(parse.calls, 0);
+    expect(apply.applied, 0);
+    expect(find.textContaining('kaydedilmiş olabilir'), findsOneWidget);
+    expect(find.text('Onayla'), findsNothing);
+    expect(mem.store.load(), hasLength(1));
+    // Asking again does not process it either, nor repeats the message.
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    expect(parse.calls, 0);
+    expect(find.textContaining('kaydedilmiş olabilir'), findsOneWidget);
+
+    await t.tap(find.text('Yeniden gönder'));
+    await t.pumpAndSettle();
+    expect(parse.calls, 1);
+    expect(apply.applied, 0); // a card, nothing written before approve
+    expect(mem.store.load().single.startedAt, isNull);
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
+    expect(mem.store.load(), isEmpty);
+  });
+
+  testWidgets('delete of a marked note removes it, writes nothing', (t) async {
+    final mem = await _mem(started: DateTime(2026, 11, 18, 9));
+    final apply = _Apply(() {});
+    await _pump(t, mem, _Parse(), apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Notu sil'));
+    await t.pumpAndSettle();
+    expect(mem.store.load(), isEmpty);
+    expect(apply.applied, 0);
+  });
+
+  testWidgets('nothing written: the mark is taken off, the note stays', (
+    t,
+  ) async {
+    final mem = await _mem();
+    final apply = _Apply(() {}, result: 0);
+    await _pump(t, mem, _Parse(), apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
+    final n = mem.store.load().single;
+    expect(n.startedAt, isNull);
+  });
+
+  testWidgets('the mark cannot be stored: nothing is written', (t) async {
+    final mem = await _mem();
+    final apply = _Apply(() {});
+    await _pump(t, mem, _Parse(), apply);
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    mem.failWrites = true;
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 0);
+    expect(find.textContaining('Hiçbir şey yazılmadı'), findsOneWidget);
+    expect(mem.store.load(), hasLength(1));
+  });
+}
