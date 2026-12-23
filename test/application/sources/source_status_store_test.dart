@@ -35,6 +35,31 @@ void main() {
     expect(boxes['a']!.keys, [sourceStatusKey]);
   });
 
+  test('two updates at once of one row: each sees the other (one step '
+      'each, a slow write in between)', () async {
+    final slowBoxes = <String, Map<String, dynamic>>{};
+    final slow = PersonalMetaSourceStatusStore(
+      read: ({String? scope}) => Map.of(slowBoxes[scope] ?? const {}),
+      write: (data, {String? scope}) async {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+        (slowBoxes[scope!] ??= {}).addAll(data);
+      },
+    );
+    SourceStatus add(SourceStatus? now, String k) => SourceStatus(
+      sourceId: 'healthkit',
+      state: SourceState.ok,
+      kept: {...?now?.kept, k: 'v'},
+    );
+    await Future.wait([
+      slow.update('acct:a', 'healthkit', (now) => add(now, 'x')),
+      slow.update('acct:a', 'healthkit', (now) => add(now, 'y')),
+    ]);
+    expect((await slow.get('acct:a', 'healthkit'))!.kept.keys.toSet(), {
+      'x',
+      'y',
+    });
+  });
+
   test('forget removes only that source of that owner', () async {
     await store.put('acct:a', st('healthkit', 1));
     await store.put('acct:a', st('file:loop', 2));

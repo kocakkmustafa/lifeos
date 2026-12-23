@@ -791,6 +791,16 @@ void main() {
     expect([b.status.newCount, b.status.conflictCount, b.known], [0, 0, 2]);
   });
 
+  test('Watch and phone with the same steps: the phone meets the written '
+      'Watch record, still known with it, no conflict', () async {
+    adapter.records = [_rec('w', origin: 'Watch'), _rec('p', origin: 'Phone')];
+    await strip.chooseAll(await read('acct:a'), ownerRefNow: 'acct:a');
+    expect(await fam.count('acct:a'), 1);
+    final b = await read('acct:a');
+    expect(b.items, isEmpty);
+    expect([b.status.newCount, b.status.conflictCount, b.known], [0, 0, 2]);
+  });
+
   test(
     'replace changes the existing record in one journaled write; undo '
     'restores it; the journal row says import and names the source',
