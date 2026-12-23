@@ -16508,4 +16508,39 @@ class AppLocalizationsIt extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Fino a $count richieste di IA al giorno.';
   }
+
+  @override
+  String get rk1Title => 'Il suo codice di recupero';
+
+  @override
+  String get rk1Why =>
+      'Con questo codice può aprire i suoi dati sincronizzati su un telefono nuovo, anche se non ha più quello vecchio.';
+
+  @override
+  String get rk1Keep =>
+      'Scriva il codice su carta e lo conservi in un luogo diverso dal telefono. Va bene anche un gestore di password che possa aprire anche senza questo telefono.';
+
+  @override
+  String get rk1Avoid =>
+      'Non faccia screenshot, non conservi il codice in una nota su questo telefono e non lo invii a nessuno. Nessuno del nostro team glielo chiederà mai.';
+
+  @override
+  String get rk1Lost =>
+      'Se perde il codice ma i suoi dati si aprono ancora su uno dei suoi telefoni, crei lì un nuovo codice. Se non ha più nemmeno un telefono così, nessuno può aprire i suoi dati sincronizzati, nemmeno noi.';
+
+  @override
+  String get rk1Seen =>
+      'Se è possibile che qualcun altro abbia visto il codice, ne crei subito uno nuovo e cambi la password del suo account. Il vecchio codice può funzionare ancora per almeno una settimana, ma solo insieme all\'accesso al suo account. Se qualcuno ha già copiato i suoi dati, quella copia non può essere ritirata.';
+
+  @override
+  String get rk1Confirm =>
+      'Inserisca il codice ancora una volta, così possiamo verificare che lo abbia annotato correttamente. La sincronizzazione inizia solo dopo.';
+
+  @override
+  String get rk1Invalid =>
+      'Questo non sembra un codice di recupero. Lo controlli e riprovi.';
+
+  @override
+  String get rk1Newer =>
+      'Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l\'app su questo telefono e riprovi.';
 }

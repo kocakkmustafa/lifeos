@@ -6844,5 +6844,14 @@
   "pw2TermsTrialEnd": "Jika toko aplikasi menawarkan uji coba gratis, saat berakhir uji coba menjadi langganan bulanan berbayar kecuali Anda membatalkan tepat waktu: paling lambat 24 jam sebelum berakhir di App Store, sebelum berakhir di Google Play.",
   "pw2TermsCancel": "Anda dapat membatalkan kapan saja di bagian Langganan di App Store atau Google Play. Menghapus aplikasi tidak membatalkan langganan.",
   "pw2TermsImmediateStart": "Dengan membeli, Anda meminta Premium segera dimulai. Dalam hal yang diatur undang-undang, setelah itu hak penarikan diri mungkin tidak dapat digunakan lagi. Hak wajib Anda tetap berlaku.",
-  "aiDailyLimitNote": "Hingga {count} permintaan AI per hari."
+  "aiDailyLimitNote": "Hingga {count} permintaan AI per hari.",
+  "rk1Title": "Kode pemulihan Anda",
+  "rk1Why": "Dengan kode ini Anda dapat membuka data yang disinkronkan di ponsel baru, meskipun ponsel lama sudah tidak ada.",
+  "rk1Keep": "Tulis kode di kertas dan simpan di tempat yang terpisah dari ponsel Anda. Pengelola kata sandi yang juga bisa dibuka tanpa ponsel ini juga boleh.",
+  "rk1Avoid": "Jangan ambil tangkapan layar, jangan simpan kode dalam catatan di ponsel ini, dan jangan kirim kepada siapa pun. Tidak seorang pun dari tim kami akan pernah memintanya.",
+  "rk1Lost": "Jika kode hilang tetapi data Anda masih terbuka di salah satu ponsel Anda, buat kode baru di sana. Jika ponsel seperti itu juga tidak ada, tidak seorang pun dapat membuka data Anda yang disinkronkan, termasuk kami.",
+  "rk1Seen": "Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.",
+  "rk1Confirm": "Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.",
+  "rk1Invalid": "Itu tidak terlihat seperti kode pemulihan. Periksa lalu coba lagi.",
+  "rk1Newer": "Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi."
 }

@@ -15933,4 +15933,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'AI 요청은 하루 최대 $count회입니다.';
   }
+
+  @override
+  String get rk1Title => '복구 코드';
+
+  @override
+  String get rk1Why => '이 코드가 있으면 이전 휴대전화가 없어도 새 휴대전화에서 동기화된 데이터를 열 수 있어요.';
+
+  @override
+  String get rk1Keep =>
+      '코드를 종이에 적어 휴대전화와 다른 곳에 보관하세요. 이 휴대전화 없이도 열 수 있는 비밀번호 관리 앱도 괜찮아요.';
+
+  @override
+  String get rk1Avoid =>
+      '스크린샷을 찍거나, 이 휴대전화의 메모에 저장하거나, 다른 사람에게 보내지 마세요. 저희 팀의 누구도 이 코드를 묻지 않아요.';
+
+  @override
+  String get rk1Lost =>
+      '코드를 잃어버렸지만 사용 중인 휴대전화 중 하나에서 데이터가 아직 열린다면, 그 휴대전화에서 새 코드를 만드세요. 그런 휴대전화도 없다면 동기화된 데이터는 아무도 열 수 없고, 저희도 열 수 없어요.';
+
+  @override
+  String get rk1Seen =>
+      '다른 사람이 코드를 봤을 수 있다면 바로 새 코드를 만들고 계정 비밀번호를 변경하세요. 이전 코드는 적어도 일주일 동안 계속 작동할 수 있지만, 계정에도 접근할 수 있을 때만 그래요. 누군가 이미 데이터를 복사했다면 그 사본은 되돌릴 수 없어요.';
+
+  @override
+  String get rk1Confirm =>
+      '올바르게 적었는지 확인할 수 있도록 코드를 한 번 더 입력하세요. 동기화는 그다음에야 시작돼요.';
+
+  @override
+  String get rk1Invalid => '복구 코드가 아닌 것 같아요. 확인하고 다시 시도해 주세요.';
+
+  @override
+  String get rk1Newer =>
+      '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
 }

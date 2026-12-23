@@ -1,0 +1,33 @@
+{
+  "_comment": "TEST KEYS ONLY. Calculated by tool/crypto_formats/reference.mjs, not by the app.",
+  "codeBytesHex": "000102030405060708090a0b0c0d0e0f",
+  "code": "RK1-000G-40R4-0M30-E209-185G-R38E-1WY9-PD5X",
+  "accountBinding": "test-only-account",
+  "derived": [
+    {
+      "generation": 1,
+      "wrappingSha256": "1df35a8514f1705e7f7d2c4e74a0210181fb7122aced7eecf01e3641ae0e7c7b",
+      "locatorHex": "faca9a519c7d227e9ad84a032c046dbc17b13a111e811517b5734381b54428f4",
+      "confirmationHex": "529f98812b12c1f37f64da082ad5a64d67f08179fb3aa20fe57e59e32f9140f6"
+    },
+    {
+      "generation": 2,
+      "wrappingSha256": "b54ba841505cd7630ff1073be4ffb159929e605b58bd46f9c139700584847f46",
+      "locatorHex": "4dc8e32ce9c53603171d870a9280bc489b0d8ae98153cbf75135c3600d815d45",
+      "confirmationHex": "3902a526443648321d47843445d9640dda6e8d4826daf94066f878e9dd482357"
+    }
+  ],
+  "wrapper": {
+    "sourceDeviceId": "test-only-device-a",
+    "recipientDeviceId": "test-only-device-b",
+    "generation": 1,
+    "keyVersion": 1,
+    "sessionId": "test-only-session",
+    "recipientPublicKeyDigest": "test-only-digest",
+    "expiresAt": "2100-01-01T00:00:00.000Z",
+    "nonceHex": "a0a1a2a3a4a5a6a7a8a9aaab",
+    "cipherTextHex": "232353f9a7dbaf7d0ba51566e35797fb308c4064e96a42b4d05e4c3a96cd908c",
+    "macHex": "e0770653fb03b3faa73c84b79bd0321d",
+    "rootKeyHex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+  }
+}
