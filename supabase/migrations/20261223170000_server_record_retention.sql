@@ -222,7 +222,7 @@ begin
   -- A token whose log still shows a call of the last 90 days stays, with that log.
   -- First the due tokens are locked; the delete is a new statement and reads the log again,
   -- so a call logged after the selection began keeps its token. A call logged after the
-  -- lock waits for it (the log row locks its token) and then finds no token.
+  -- lock waits for it (the log row locks its token) and then fails on the foreign key.
   select coalesce(array_agg(x.token_id), '{}') into token_ids from (
     select t.token_id from mcp_private.tokens t
      where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
