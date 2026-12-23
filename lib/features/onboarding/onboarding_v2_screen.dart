@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
+import 'package:lifeos/core/services/app_refresh.dart';
+import 'package:lifeos/core/services/premium_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/services/subscription_service.dart';
@@ -430,23 +432,25 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
       const Spacer(),
       SizedBox(
         height: kLifeTouchTarget,
-        child: FilledButton(
-          key: const ValueKey('onb2-next'),
-          onPressed: onPrimary,
-          style: FilledButton.styleFrom(
-            backgroundColor: LifePalette.of(context).accent,
-            foregroundColor: LifePalette.of(context).onAccent,
-            disabledBackgroundColor: LifePalette.of(context).accentSoft,
-            shape: const StadiumBorder(),
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            textStyle: LifeType.body(
-              context,
-            ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-          child: Text(primary),
-        ),
+        child: _primaryButton(primary, onPrimary),
       ),
     ],
+  );
+
+  Widget _primaryButton(String label, VoidCallback? onPressed) => FilledButton(
+    key: const ValueKey('onb2-next'),
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      backgroundColor: LifePalette.of(context).accent,
+      foregroundColor: LifePalette.of(context).onAccent,
+      disabledBackgroundColor: LifePalette.of(context).accentSoft,
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      textStyle: LifeType.body(
+        context,
+      ).copyWith(fontSize: 15, fontWeight: FontWeight.w600),
+    ),
+    child: Text(label),
   );
 
   // ── 1/7 Açılış / Vaat ──
@@ -937,6 +941,31 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
 
   // ── 7/7 Soft paywall ──
   Widget _paywallStep(AppLocalizations l10n) {
+    // L2-181: whoever already has a right sees no offer, decided by the local
+    // entitlement as on the purchase screen (L2-180), never by the store.
+    ref.watch(appRefreshProvider);
+    final tier = ref.watch(premiumServiceProvider).currentTier;
+    if (tier == PremiumTier.plus || tier == PremiumTier.pro) {
+      return _frame(
+        stepLabel: '7 / 7',
+        children: [
+          Text(
+            tier == PremiumTier.plus
+                ? l10n.onb2PlusActive
+                : l10n.pw2AlreadyPremium,
+            key: const ValueKey('onb2-has-right'),
+            style: LifeType.h1(context),
+          ),
+        ],
+        footer: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: SizedBox(
+            height: kLifeTouchTarget,
+            child: _primaryButton(l10n.onb2Start, () => _complete()),
+          ),
+        ),
+      );
+    }
     final products = ref.watch(subscriptionProductsProvider);
     // v2 P1-1 (adversarial tur 2026-07-29): burası `tier == pro` ile İLK
     // ürünü alıyordu — L-077'nin paywall'da öldürdüğü desenin AYNISI, altıncı

@@ -112,16 +112,42 @@ fn normalize(input: &str) -> Option<String> {
     }
     Some(
         trimmed
-            .to_uppercase()
             .chars()
             .filter(|c| !is_dropped(*c))
-            .map(|c| match c {
+            // Yalnız ASCII, `ı` ve `ſ`: Dart eşiyle aynı sonuç (`ß` harf kalır).
+            .map(|c| match c.to_ascii_uppercase() {
                 'O' => '0',
-                'I' | 'L' => '1',
+                'I' | 'L' | 'ı' => '1',
+                'ſ' => 'S',
                 other => other,
             })
             .collect(),
     )
+}
+
+const MIN_NEWER_SYMBOLS: usize = 16;
+
+/// Kod bu türün DAHA YENİ bir biçimine mi benziyor (`TC2-…`, `RK3-…`)? Yalnız
+/// doğru iletiyi seçmek içindir; [`parse`] yine `None` verir. Dart eşi:
+/// `HumanCode.looksNewer`.
+pub fn looks_newer(kind: Kind, input: &str) -> bool {
+    let Some(normalized) = normalize(input) else {
+        return false;
+    };
+    let Some(family) = kind.prefix().strip_suffix('1') else {
+        return false;
+    };
+    let Some(rest) = normalized.strip_prefix(family) else {
+        return false;
+    };
+    let Some(symbols) = rest.strip_prefix(|c: char| ('2'..='9').contains(&c)) else {
+        return false;
+    };
+    symbols.chars().count() >= MIN_NEWER_SYMBOLS
+        && symbols
+            .chars()
+            .all(|c| ALPHABET.iter().any(|a| char::from(*a) == c))
+        && parse(kind, &format!("{}{symbols}", kind.prefix())).is_none()
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {

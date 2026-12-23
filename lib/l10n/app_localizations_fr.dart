@@ -8895,6 +8895,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pw2AlreadyPremium => 'Vous êtes déjà Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Cet achat est lié à un autre compte LifeOS. Connectez-vous à ce compte pour l\'utiliser.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Connectez-vous à votre compte LifeOS, puis relancez la restauration.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'La boutique n\'a confirmé aucun achat actif pour ce compte.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Impossible de vérifier l\'achat pour le moment. Rien n\'a changé. Réessayez plus tard.';
+
+  @override
+  String get onb2PlusActive => 'Votre formule Plus est active';
+
+  @override
+  String get paywallPlusTitle => 'Vous avez la formule Plus. Elle comprend :';
+
+  @override
+  String get paywallPlusOther =>
+      'Les autres fonctions font partie de Premium. Pour changer, résiliez Plus dans votre boutique. Une fois Plus arrivé à échéance, vous pourrez démarrer Premium ici.';
+
+  @override
+  String get paywallManageSubscription => 'Gérer l\'abonnement';
+
+  @override
   String get pw2GoPlus => 'Passer à Plus';
 
   @override
@@ -16547,4 +16576,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Jusqu’à $count requêtes d’IA par jour.';
   }
+
+  @override
+  String get rk1Title => 'Votre code de récupération';
+
+  @override
+  String get rk1Why =>
+      'Avec ce code, vous pouvez ouvrir vos données synchronisées sur un nouveau téléphone, même si vous n’avez plus l’ancien.';
+
+  @override
+  String get rk1Keep =>
+      'Notez le code sur papier et conservez-le ailleurs que dans votre téléphone. Un gestionnaire de mots de passe que vous pouvez aussi ouvrir sans ce téléphone convient également.';
+
+  @override
+  String get rk1Avoid =>
+      'Ne faites pas de capture d’écran, ne gardez pas le code dans une note sur ce téléphone et ne l’envoyez à personne. Personne de notre équipe ne vous le demandera jamais.';
+
+  @override
+  String get rk1Lost =>
+      'Si vous perdez le code mais que vos données s’ouvrent encore sur l’un de vos téléphones, créez-y un nouveau code. Si vous n’avez pas non plus de tel téléphone, personne ne peut ouvrir vos données synchronisées, pas même nous.';
+
+  @override
+  String get rk1Seen =>
+      'Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite et changez le mot de passe de votre compte. L’ancien code peut encore fonctionner pendant au moins une semaine, mais seulement avec un accès à votre compte. Si quelqu’un a déjà copié vos données, il n’est plus possible de retirer cette copie.';
+
+  @override
+  String get rk1Confirm =>
+      'Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté. La synchronisation ne commence qu’ensuite.';
+
+  @override
+  String get rk1Invalid =>
+      'Cela ne ressemble pas à un code de récupération. Vérifiez-le et réessayez.';
+
+  @override
+  String get rk1Newer =>
+      'Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez.';
 }

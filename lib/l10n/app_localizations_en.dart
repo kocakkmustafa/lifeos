@@ -8786,6 +8786,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pw2AlreadyPremium => 'You\'re already Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'This purchase belongs to another LifeOS account. Sign in to that account to use it.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Sign in to your LifeOS account, then restore again.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'The store did not confirm an active purchase for this account.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'We couldn\'t check the purchase right now. Nothing has changed. Try again later.';
+
+  @override
+  String get onb2PlusActive => 'Your Plus plan is active';
+
+  @override
+  String get paywallPlusTitle => 'You have the Plus plan. It includes:';
+
+  @override
+  String get paywallPlusOther =>
+      'The other functions are part of Premium. To switch, cancel Plus in your store. When it has run out, you can start Premium here.';
+
+  @override
+  String get paywallManageSubscription => 'Manage subscription';
+
+  @override
   String get pw2GoPlus => 'Go Plus';
 
   @override
@@ -16335,4 +16364,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Up to $count AI requests a day.';
   }
+
+  @override
+  String get rk1Title => 'Your recovery code';
+
+  @override
+  String get rk1Why =>
+      'With this code you can open your synced data on a new phone, even if your old one is gone.';
+
+  @override
+  String get rk1Keep =>
+      'Write the code on paper and keep it somewhere other than your phone. A password manager that you can also open without this phone works too.';
+
+  @override
+  String get rk1Avoid =>
+      'Do not take a screenshot, do not keep the code in a note on this phone and do not send it to anyone. Nobody from our team will ever ask you for it.';
+
+  @override
+  String get rk1Lost =>
+      'If you lose the code but your data still opens on one of your phones, create a new code there. If you have no such phone either, nobody can open your synced data, not even us.';
+
+  @override
+  String get rk1Seen =>
+      'If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.';
+
+  @override
+  String get rk1Confirm =>
+      'Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.';
+
+  @override
+  String get rk1Invalid =>
+      'That does not look like a recovery code. Check it and try again.';
+
+  @override
+  String get rk1Newer =>
+      'This code was made by a newer version of LifeOS. Update the app on this phone and try again.';
 }

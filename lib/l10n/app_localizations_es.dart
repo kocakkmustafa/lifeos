@@ -8866,6 +8866,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pw2AlreadyPremium => 'Ya tienes Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Esta compra pertenece a otra cuenta de LifeOS. Inicia sesión en esa cuenta para usarla.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Inicia sesión en tu cuenta de LifeOS y vuelve a restaurar.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'La tienda no confirmó una compra activa para esta cuenta.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'No pudimos verificar la compra en este momento. Nada cambió. Inténtalo más tarde.';
+
+  @override
+  String get onb2PlusActive => 'Tu plan Plus está activo';
+
+  @override
+  String get paywallPlusTitle => 'Tienes el plan Plus. Incluye:';
+
+  @override
+  String get paywallPlusOther =>
+      'Las demás funciones son parte de Premium. Para cambiar, cancela Plus en tu tienda. Cuando termine, podrás iniciar Premium aquí.';
+
+  @override
+  String get paywallManageSubscription => 'Administrar suscripción';
+
+  @override
   String get pw2GoPlus => 'Obtener Plus';
 
   @override
@@ -16488,6 +16517,41 @@ class AppLocalizationsEs extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Hasta $count solicitudes de IA por día.';
   }
+
+  @override
+  String get rk1Title => 'Su código de recuperación';
+
+  @override
+  String get rk1Why =>
+      'Con este código puede abrir sus datos sincronizados en un teléfono nuevo, aunque ya no tenga el anterior.';
+
+  @override
+  String get rk1Keep =>
+      'Escriba el código en papel y guárdelo en un lugar que no sea su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.';
+
+  @override
+  String get rk1Avoid =>
+      'No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nadie de nuestro equipo se lo pedirá nunca.';
+
+  @override
+  String get rk1Lost =>
+      'Si pierde el código, pero sus datos todavía se abren en uno de sus teléfonos, cree allí un código nuevo. Si tampoco tiene un teléfono así, nadie podrá abrir sus datos sincronizados, ni siquiera nosotros.';
+
+  @override
+  String get rk1Seen =>
+      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato y cambie la contraseña de su cuenta. El código anterior puede seguir funcionando durante al menos una semana, pero solo junto con el acceso a su cuenta. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
+
+  @override
+  String get rk1Confirm =>
+      'Ingrese el código una vez más para que podamos comprobar que lo anotó bien. La sincronización comienza solo después de eso.';
+
+  @override
+  String get rk1Invalid =>
+      'Eso no parece un código de recuperación. Revíselo e inténtelo de nuevo.';
+
+  @override
+  String get rk1Newer =>
+      'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -25352,6 +25416,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get pw2AlreadyPremium => 'Ya tienes Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Esta compra pertenece a otra cuenta de LifeOS. Inicia sesión en esa cuenta para usarla.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Inicia sesión en tu cuenta de LifeOS y vuelve a restaurar.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'La tienda no confirmó una compra activa para esta cuenta.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'No pudimos verificar la compra en este momento. Nada cambió. Inténtalo más tarde.';
+
+  @override
+  String get onb2PlusActive => 'Tu plan Plus está activo';
+
+  @override
+  String get paywallPlusTitle => 'Tienes el plan Plus. Incluye:';
+
+  @override
+  String get paywallPlusOther =>
+      'Las demás funciones son parte de Premium. Para cambiar, cancela Plus en tu tienda. Cuando termine, podrás iniciar Premium aquí.';
+
+  @override
+  String get paywallManageSubscription => 'Administrar suscripción';
+
+  @override
   String get pw2GoPlus => 'Obtener Plus';
 
   @override
@@ -32974,4 +33067,39 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String aiDailyLimitNote(int count) {
     return 'Hasta $count solicitudes de IA por día.';
   }
+
+  @override
+  String get rk1Title => 'Su código de recuperación';
+
+  @override
+  String get rk1Why =>
+      'Con este código puede abrir sus datos sincronizados en un teléfono nuevo, aunque ya no tenga el anterior.';
+
+  @override
+  String get rk1Keep =>
+      'Escriba el código en papel y guárdelo en un lugar que no sea su teléfono. También sirve un gestor de contraseñas que pueda abrir sin este teléfono.';
+
+  @override
+  String get rk1Avoid =>
+      'No haga una captura de pantalla, no guarde el código en una nota de este teléfono y no se lo envíe a nadie. Nadie de nuestro equipo se lo pedirá nunca.';
+
+  @override
+  String get rk1Lost =>
+      'Si pierde el código, pero sus datos todavía se abren en uno de sus teléfonos, cree allí un código nuevo. Si tampoco tiene un teléfono así, nadie podrá abrir sus datos sincronizados, ni siquiera nosotros.';
+
+  @override
+  String get rk1Seen =>
+      'Si otra persona pudo haber visto el código, cree uno nuevo de inmediato y cambie la contraseña de su cuenta. El código anterior puede seguir funcionando durante al menos una semana, pero solo junto con el acceso a su cuenta. Si alguien ya copió sus datos, ya no es posible retirar esa copia.';
+
+  @override
+  String get rk1Confirm =>
+      'Ingrese el código una vez más para que podamos comprobar que lo anotó bien. La sincronización comienza solo después de eso.';
+
+  @override
+  String get rk1Invalid =>
+      'Eso no parece un código de recuperación. Revíselo e inténtelo de nuevo.';
+
+  @override
+  String get rk1Newer =>
+      'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 }

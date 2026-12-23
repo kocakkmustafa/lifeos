@@ -338,7 +338,7 @@ void main() {
               'tier,status,expires_at,grace_period_expires_at,product_id,latest_transaction_id,original_transaction_id',
           'user_id': 'eq.user-a',
           'order': 'last_notification_at.desc.nullslast',
-          'limit': '1',
+          'limit': '50',
         });
         expect(HiveService.readEntitlement()!['subscriptionTier'], tier);
         expect(HiveService.readEntitlement()!['premiumVerified'], isTrue);
