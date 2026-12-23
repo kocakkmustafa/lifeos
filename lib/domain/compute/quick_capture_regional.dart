@@ -172,16 +172,17 @@ final _localSign = RegExp(
   '$_localBefore(?:kr\\.?|[Kk]ron(?:or|er|ur)|[Kk]rónur|Kč|KČ|'
   '[Kk]orun[ay]?|Ft|[Ff]orint(?:s|ot|ok)?|[Rr]ands?|[Dd]irhams?|Dhs?|DHS?|'
   // "Fr" Almancada cuma, "Krone" diş kronudur: yalnız "Fr." ve "SFr." alınır.
-  '[Ff]ranken|[Ff]rancs?|S?Fr\\.|[Pp]esos)$_localAfter|'
+  '[Ff]ranken|[Ff]rancs?|S?Fr\\.(?!\\s?\\d)|[Pp]esos)$_localAfter|'
   // Arapça; ekli biçim ("50 ريالاً") de. "ريال مدريد" kulüptür, para değil.
   '$_localBefore(?:درهم|دراهم|ريال|ريالات)[اً]{0,2}(?![\\p{L}\\p{N}])'
-  '(?!\\s*مدريد)|'
+  '(?!\\s*(?:مدريد|سوسيداد|بيتيس|مايوركا|سرقسطة|بلد الوليد))|'
   // Danca ve Norveççe tutardan önce de yazar: "kr. 50", "kr 50".
   r'(?<![\p{L}\p{N}])[Kk]r\.?\s?(?=\d)|'
   // Rumence: "50 de lei" her yerde; çıplak "lei" yalnız cümle sonunda
   // ("cafea 15 lei"). İtalyancada "lei" zamirdir ("Alle 5 lei è uscita",
-  // "Il 12 lei compie gli anni"): ardından sözcük gelen "lei" para değildir.
-  r'(?<=\d\s)de\s[Ll]ei(?![\p{L}\p{N}])|'
+  // "Il 12 lei compie gli anni"): ardından sözcük gelen "lei" para sayılmaz,
+  // parça sorulur ([_unsupportedCurrency]); birim tahmin edilmez.
+  r'(?<=\d\s)de [Ll]ei(?![\p{L}\p{N}])|'
   r'(?<=\d\s?)[Ll]ei(?=\s*[.,;!?)]?\s*$)|'
   // "dólares" ABD doları ya da profildeki dolardır, sayı gerekmez ("dollars").
   r'(?<![\p{L}\p{N}])[Dd][óÓ]lar(?:es)?(?![\p{L}\p{N}])',

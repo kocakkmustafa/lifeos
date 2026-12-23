@@ -118,11 +118,25 @@ void main() {
       ('Zahnarzt 1 Krone 650 €', 'de', 650),
     ]) {
       test(raw, () {
-        expect(captureExplicitCurrencyCode(raw), 'EUR');
+        expect(captureExplicitCurrencyCode(raw.split(', ').last), 'EUR');
         final money = parseQuickCapture(raw, languageCode: lang).where(_money);
         expect(money.map((e) => e.amount), everyElement(amount), reason: raw);
       });
     }
+
+    test('cümle ortasındaki "lei" hiçbir profilde kaydedilmez', () {
+      for (final raw in ['am dat 15 lei pe cafea', '2 cafele 15 lei azi']) {
+        final e = _one(raw, languageCode: 'en');
+        for (final p in ['RON', 'EUR', 'USD']) {
+          expect(captureCurrencyMatches(e, p) && _money(e), isFalse);
+        }
+      }
+      // Yapıştırılmış bölünmez boşluk USD'ye düşmez.
+      expect(
+        captureExplicitCurrencyCode('lunch 50 de lei', profileCurrency: 'USD'),
+        isNot('USD'),
+      );
+    });
 
     test('درهم ve ريال ekli biçimleriyle profille çözülür', () {
       for (final (raw, code) in [
@@ -176,6 +190,12 @@ void main() {
       ('alle 17:30 lei arriva', 'it'),
       ('Gym Mo-Do 8-18 Fr 8-14', 'de'),
       ('برشلونة 2 ريال مدريد 1', 'ar'),
+      ('برشلونة 3 ريال سوسيداد 1', 'ar'),
+      ('Gym Mo-Do 8-18 Fr. 8-14', 'de'),
+      // Cümle ortasındaki "lei" sorulur: ne ilk sayı ne profilin birimi.
+      ('am dat 15 lei pe cafea', 'en'),
+      ('2 cafele 15 lei azi', 'en'),
+      ('Il 12 lei compie gli anni', 'it'),
     ];
     for (final (raw, lang) in cases) {
       test(raw, () {
