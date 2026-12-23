@@ -16603,22 +16603,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
-
-  @override
-  String get storyTrackerExists =>
-      'Ya tienes una medición con este nombre. No se agrega nada nuevo.';
-
-  @override
-  String get storyTrackerUnitDiffers =>
-      'Tu medición con este nombre usa otra unidad. Revisa la unidad.';
-
-  @override
-  String get storyTrackerUnchecked =>
-      'No se pudieron leer tus mediciones ahora, así que esta aún no se puede agregar.';
-
-  @override
-  String get storyTrackerLimit =>
-      'Llegaste al número de mediciones activas. Archiva una para agregar otra.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33220,20 +33204,4 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
-
-  @override
-  String get storyTrackerExists =>
-      'Ya tienes una medición con este nombre. No se agrega nada nuevo.';
-
-  @override
-  String get storyTrackerUnitDiffers =>
-      'Tu medición con este nombre usa otra unidad. Revisa la unidad.';
-
-  @override
-  String get storyTrackerUnchecked =>
-      'No se pudieron leer tus mediciones ahora, así que esta aún no se puede agregar.';
-
-  @override
-  String get storyTrackerLimit =>
-      'Llegaste al número de mediciones activas. Archiva una para agregar otra.';
 }

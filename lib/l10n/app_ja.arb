@@ -6876,9 +6876,5 @@
   "routePlanNotSaved": "予定のようなので、何も保存していません。実際に起きたら、もう一度入力してください。",
   "routeNegationNotSaved": "起きなかったとのことなので、何も保存していません。",
   "routeChangeAsk": "前の記録を変えるには、その記録を開いて修正または削除してください。新しい記録は保存していません。",
-  "routeQuestionOffline": "AIがオフの間は質問に答えられません。質問からは何も保存していません。",
-  "storyTrackerExists": "この名前の測定はすでにあります。新しく追加されるものはありません。",
-  "storyTrackerUnitDiffers": "この名前の測定は別の単位を使っています。単位を確認してください。",
-  "storyTrackerUnchecked": "今は測定を読み込めなかったため、これはまだ追加できません。",
-  "storyTrackerLimit": "有効な測定の数に達しました。別の測定を追加するには、1つをアーカイブしてください。"
+  "routeQuestionOffline": "AIがオフの間は質問に答えられません。質問からは何も保存していません。"
 }

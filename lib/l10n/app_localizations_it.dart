@@ -16625,20 +16625,4 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
-
-  @override
-  String get storyTrackerExists =>
-      'Hai già una misurazione con questo nome. Non viene aggiunto nulla di nuovo.';
-
-  @override
-  String get storyTrackerUnitDiffers =>
-      'La tua misurazione con questo nome usa un\'altra unità. Controlla l\'unità.';
-
-  @override
-  String get storyTrackerUnchecked =>
-      'Non è stato possibile leggere le tue misurazioni ora, quindi questa non può ancora essere aggiunta.';
-
-  @override
-  String get storyTrackerLimit =>
-      'Hai raggiunto il numero di misurazioni attive. Archiviane una per aggiungerne un\'altra.';
 }

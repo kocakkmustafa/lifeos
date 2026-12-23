@@ -6744,9 +6744,5 @@
   "routePlanNotSaved": "Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.",
   "routeNegationNotSaved": "Olmadığını söyledin; hiçbir şey kaydedilmedi.",
   "routeChangeAsk": "Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.",
-  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.",
-  "storyTrackerExists": "Bu adda bir ölçümün zaten var. Yeni bir şey eklenmez.",
-  "storyTrackerUnitDiffers": "Bu addaki ölçümün başka bir birim kullanıyor. Birimi kontrol et.",
-  "storyTrackerUnchecked": "Ölçümlerin şu an okunamadı, bu yüzden bu ölçüm henüz eklenemiyor.",
-  "storyTrackerLimit": "Etkin ölçüm sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle."
+  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi."
 }

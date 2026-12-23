@@ -8505,13 +8505,5 @@
   "routeChangeAsk": "To change an earlier entry, open it and correct or delete it there. Nothing new was saved.",
   "@routeChangeAsk": {"description": "Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved."},
   "routeQuestionOffline": "I can't answer questions while AI is off. Nothing was saved from the question.",
-  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."},
-  "storyTrackerExists": "You already have a measurement with this name. Nothing new is added.",
-  "@storyTrackerExists": {"description": "Chat suggestion strip: a measurement (tracker) with the same name already exists, so the suggested new one cannot be added."},
-  "storyTrackerUnitDiffers": "Your measurement with this name uses another unit. Check the unit.",
-  "@storyTrackerUnitDiffers": {"description": "Chat suggestion strip: the person's existing measurement with this name uses a different unit than the one in the sentence."},
-  "storyTrackerUnchecked": "Your measurements could not be read just now, so this one cannot be added yet.",
-  "@storyTrackerUnchecked": {"description": "Chat suggestion strip: the person's measurements could not be read now, so a new one cannot be added yet."},
-  "storyTrackerLimit": "You have reached the number of active measurements. Archive one to add another.",
-  "@storyTrackerLimit": {"description": "Chat suggestion strip: the person has as many active measurements as allowed; archiving one frees a place."}
+  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."}
 }
