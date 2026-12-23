@@ -15938,11 +15938,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get rk1Title => '복구 코드';
 
   @override
-  String get rk1Why => '이 코드가 있으면 이전 휴대전화이 없어도 새 휴대전화에서 동기화된 데이터를 열 수 있어요.';
+  String get rk1Why => '이 코드가 있으면 이전 휴대전화가 없어도 새 휴대전화에서 동기화된 데이터를 열 수 있어요.';
 
   @override
   String get rk1Keep =>
-      '코드를 종이에 적어 휴대전화과 다른 곳에 보관하세요. 이 휴대전화 없이도 열 수 있는 비밀번호 관리 앱도 괜찮아요.';
+      '코드를 종이에 적어 휴대전화와 다른 곳에 보관하세요. 이 휴대전화 없이도 열 수 있는 비밀번호 관리 앱도 괜찮아요.';
 
   @override
   String get rk1Avoid =>
