@@ -1,5 +1,7 @@
 // L2-054 — the strip on screen: three acts while open, a visible undo once
 // saved, only the owner of now, the fix sheet, very large text.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
@@ -114,6 +116,32 @@ void main() {
     await t.pumpAndSettle();
     expect(strip.items, hasLength(3));
     expect(find.byKey(ValueKey('strip-split-$merged')), findsNothing);
+  });
+
+  testWidgets('tap targets at least 48 dp', (t) async {
+    final h = t.ensureSemantics();
+    await addWater();
+    await t.pumpWidget(app(view()));
+    await expectLater(t, meetsGuideline(androidTapTargetGuideline));
+    h.dispose();
+  });
+
+  testWidgets('while a save runs every act of the item is off', (t) async {
+    final id = await addWater();
+    await t.pumpWidget(app(view()));
+    gate.hold = Completer<void>();
+    await t.tap(find.byKey(ValueKey('strip-save-$id')));
+    await t.pump();
+    for (final k in ['save', 'fix', 'drop']) {
+      final b = t.widget<ButtonStyleButton>(
+        find.byKey(ValueKey('strip-$k-$id')),
+      );
+      expect(b.onPressed, isNull, reason: k);
+    }
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    gate.hold!.complete();
+    await t.pumpAndSettle();
+    expect(gate.applies, 1);
   });
 
   testWidgets('drop removes the acts and writes nothing', (t) async {

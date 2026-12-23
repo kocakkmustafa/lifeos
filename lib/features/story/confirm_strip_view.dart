@@ -293,7 +293,10 @@ class _FieldRow extends StatelessWidget {
     final shown = value ?? l.stripAsked;
     return InkWell(
       onTap: onTap,
-      child: Padding(
+      child: Container(
+        // A tap target of at least 48 dp (fix of this field).
+        constraints: const BoxConstraints(minHeight: 48),
+        alignment: AlignmentDirectional.centerStart,
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Semantics(
           button: onTap != null,
