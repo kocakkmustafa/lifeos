@@ -7,6 +7,7 @@ import 'package:lifeos/application/story/kinds/budget_kind.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/finance_story_words.dart';
 import 'package:lifeos/application/story/kinds/kinds_071.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
@@ -98,6 +99,48 @@ const _sentences = <String, (String, int, String, String)>{
   ),
 };
 
+/// (sentence, category, amount words, period words, profile currency).
+const _worded = [
+  ('market için aylık 5000 TL bütçe koy', 'market', '5000 TL', 'aylık', 'TRY'),
+  ('market bütçem aylık 5000 TL olsun', 'market', '5000 TL', 'aylık', 'TRY'),
+  ('kira bütçem aylık 15000 TL olsun', 'kira', '15000 TL', 'aylık', 'TRY'),
+  ('yakıt için aylık 3000 TL bütçe', 'yakıt', '3000 TL', 'aylık', 'TRY'),
+  ('eğlence bütçesi aylık 2000 TL', 'eğlence', '2000 TL', 'aylık', 'TRY'),
+  ('giyim bütçem her ay 1500 TL olsun', 'giyim', '1500 TL', 'her ay', 'TRY'),
+  ('kafe için aylık 800 TL bütçe ayarla', 'kafe', '800 TL', 'aylık', 'TRY'),
+  ('ulaşım bütçesi aylık 1200 TL olsun', 'ulaşım', '1200 TL', 'aylık', 'TRY'),
+  ('fatura için aylık 4000 TL bütçe', 'fatura', '4000 TL', 'aylık', 'TRY'),
+  ('hediye bütçem aylık 1000 TL', 'hediye', '1000 TL', 'aylık', 'TRY'),
+  (
+    'set a monthly grocery budget of \$400',
+    'grocery',
+    '\$400',
+    'monthly',
+    'USD',
+  ),
+  (
+    'my monthly budget for groceries is 400 dollars',
+    'groceries',
+    '400 dollars',
+    'monthly',
+    'USD',
+  ),
+  ('budget 400 a month for fuel', 'fuel', '400', 'a month', 'USD'),
+  ('monthly coffee budget \$60', 'coffee', '\$60', 'monthly', 'USD'),
+  (
+    'set a \$300 monthly budget for dining',
+    'dining',
+    '\$300',
+    'monthly',
+    'USD',
+  ),
+  ('monthly rent budget of \$900', 'rent', '\$900', 'monthly', 'USD'),
+  ('my gym budget is \$50 a month', 'gym', '\$50', 'a month', 'USD'),
+  ('monthly budget for travel \$200', 'travel', '\$200', 'monthly', 'USD'),
+  ('set a pet budget of \$120 per month', 'pet', '\$120', 'per month', 'USD'),
+  ('monthly gift budget 100 dollars', 'gift', '100 dollars', 'monthly', 'USD'),
+];
+
 void main() {
   late AppDatabase db;
   late _Port port;
@@ -120,6 +163,43 @@ void main() {
 
   List<FieldProblem> problems(String text) =>
       kind.validate(one(text), contextOf(inputOf(text)));
+
+  group('every value has its exact words (10 tr, 10 en)', () {
+    for (final (t, cat, amount, period, cur) in _worded) {
+      test(t, () {
+        final input = inputOf(t, profileCurrency: cur);
+        final p = one(t, profile: cur);
+        expectSourced(p, t, {
+          'category': cat,
+          'amount': amount,
+          'period': period,
+        });
+        expect(p.period, budgetMonth);
+        expect(kind.validate(p, contextOf(input)), isEmpty);
+        expect(checkOf(kind, p, input).canSave(0), isTrue);
+      });
+    }
+  });
+
+  test('a fix is validated again', () {
+    const t = 'market bütçem 5000 TL olsun';
+    final ctx = contextOf(inputOf(t));
+    final p = one(t);
+    expect(
+      kind.validate(p, ctx),
+      contains(const FieldProblem('period', 'asked')),
+    );
+    final fixed = p.withField('period', budgetMonth);
+    expect(kind.validate(fixed, ctx), isEmpty);
+    expect(
+      kind.validate(fixed.withField('period', 'week'), ctx),
+      contains(const FieldProblem('period', 'unsupported')),
+    );
+    expect(
+      kind.validate(fixed.withField('category', 'all'), ctx),
+      contains(const FieldProblem('category', 'invalid')),
+    );
+  });
 
   group('proposals and sources', () {
     for (final MapEntry(key: text, value: (cat, minor, cur, period))
@@ -169,6 +249,8 @@ void main() {
       ('my grocery budget for next month is \$400', 'grocery'),
       ('set an eating out budget of \$200 a month', null),
       ('dışarıda yemek için aylık 2000 TL bütçe', null),
+      ('set a \$200 monthly budget for eating out', null),
+      ('presupuesto mensual de 300 € para comida rápida', null),
     ]) {
       test(t, () => expect(one(t).category, cat));
     }
@@ -465,6 +547,11 @@ void main() {
           UndoStatus.undone,
         );
         expect(await port.budgets(ownerA), isEmpty);
+        expect(
+          (await gate.undo(r.journalId!, ownerRef: ownerA)).status,
+          UndoStatus.duplicate,
+        );
+        expect(await kind.totals.single.read(_q(ownerA)), {'budgets': 0});
       },
     );
 
@@ -528,7 +615,39 @@ void main() {
       expect(kinds071().map((k) => k.id), [budgetKind]);
       expect(kind.routes, {MessageRoute.plan, MessageRoute.record});
       expect(kind.replaces, isEmpty);
+      expect(
+        StoryKinds.liveFrom(sliceOn: true, listed: () => [kind]).all,
+        isEmpty,
+      );
+      expect(
+        StoryKinds.liveFrom(
+          sliceOn: false,
+          listed: () => throw StateError('list read'),
+        ).all,
+        isEmpty,
+      );
     });
+
+    test(
+      'one journal row: kind, create, owner; no words in plain columns',
+      () async {
+        final gate = gateOf(db);
+        await kind.writer.write(
+          one('market için aylık 5000 TL bütçe koy'),
+          writeContext(gate, budgetKind),
+        );
+        final j = await journalOf(db);
+        expect(j, hasLength(1));
+        expect(j.single['kind'], budgetKind);
+        expect(j.single['op'], 'create');
+        expect(j.single['owner_ref'], ownerA);
+        expect(j.single['status'], 'applied');
+        for (final e in j.single.entries) {
+          if (e.key == 'inverse_enc') continue;
+          expect('${e.value}', isNot(contains('market')), reason: e.key);
+        }
+      },
+    );
 
     test('the model path gives no budget', () {
       final ctx = contextOf(inputOf('market bütçem aylık 5000 TL olsun'));

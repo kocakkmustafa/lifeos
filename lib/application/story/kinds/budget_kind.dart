@@ -136,7 +136,7 @@ final _notCategoryFolded = {for (final w in _notCategory) _fold(w)};
 final _spendOrChange = _re(
   r'(?<!\p{L})(?:spent|spend|spending|paid|exceeded|over|increase\p{L}*|'
   r'reduce\p{L}*|raise\p{L}*|lower\p{L}*|cut|add|by|harca\p{L}*|öde\p{L}*|'
-  r'aş\p{L}*|art\p{L}*|azalt\p{L}*|düşür\p{L}*|yükselt\p{L}*|'
+  r'aş\p{L}*|artır\p{L}*|arttır\p{L}*|azalt\p{L}*|düşür\p{L}*|yükselt\p{L}*|'
   r'gasté|gastado|gastamos|gastaste|pagado|pagué|aument\p{L}*|reduc\p{L}*|'
   r'ausgegeben|bezahlt|erhöh\p{L}*|senk\p{L}*|überschritten|um)(?!\p{L})',
 );
@@ -144,6 +144,52 @@ final _spendOrChange = _re(
 /// A word that may stand right before a one-word category: an article, a
 /// period, a verb of setting. Any other word may be the first part of a
 /// longer name ("eating out"): the category is then asked.
+/// After a category at the end of its form ("budget for X"): only the end
+/// of the words, a period, an amount or a joining word; another word may be
+/// the rest of a longer name ("eating out").
+bool _cleanAfter(String after) {
+  final w = RegExp(r'^\s*(\p{L}+)', unicode: true).firstMatch(after);
+  if (w == null) return true;
+  final word = _fold(w.group(1)!);
+  return _notCategoryFolded.contains(word) ||
+      _afterCategory.contains(word) ||
+      _periods.values.any((re) => re.hasMatch(after.trimLeft()));
+}
+
+const _afterCategory = {
+  'is',
+  'of',
+  'at',
+  'to',
+  'be',
+  'olsun',
+  'koy',
+  'yap',
+  'es',
+  'sea',
+  'ist',
+  'sein',
+  'und',
+  've',
+  'and',
+  'y',
+  'with',
+  'tl',
+  'try',
+  'usd',
+  'eur',
+  'dollars',
+  'euros',
+  'lira',
+  'please',
+  'lütfen',
+  'bitte',
+  'por',
+  'pro',
+  'im',
+  'al',
+};
+
 bool _cleanBefore(String before) {
   final w = RegExp(r'(\p{L}+)\s*$', unicode: true).firstMatch(before);
   return w == null || _notCategoryFolded.contains(_fold(w.group(1)!));
@@ -447,8 +493,10 @@ class BudgetKind implements StoryKind, KindDuplicates {
         // ("eating out budget"): the category is asked, never cut.
         if (cm != null) {
           final c = cm.namedGroup('c')!;
-          final at0 = cm.group(0)!.startsWith(c) ? cm.start : cm.end - c.length;
-          if (!_cleanBefore(text.substring(0, at0))) {
+          final atStart = cm.group(0)!.startsWith(c);
+          final at0 = atStart ? cm.start : cm.end - c.length;
+          if (!_cleanBefore(text.substring(0, at0)) ||
+              !atStart && !_cleanAfter(text.substring(at0 + c.length))) {
             cm = null;
             unclear = true;
           }
