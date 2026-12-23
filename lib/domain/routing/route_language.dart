@@ -103,6 +103,11 @@ const _words = <String, String>{
       'berapa minum tidur habis bayar beli sudah udah akan mau rp ribu '
       'gelas jam langkah untuk dengan gaji uang kopi air pagi malam minggu '
       'bulan juta',
+  // Hindi typed in Latin letters (Hinglish).
+  'hi':
+      'maine mera meri mere kal aaj kitna kitni kitne kya nahi nahin nhi '
+      'karo kiya kiye diya diye liya liye piya piye hai hain tha thi wala '
+      'wali wale rupaye rupay aur lekin bhi kar',
 };
 
 final _wordSets = {

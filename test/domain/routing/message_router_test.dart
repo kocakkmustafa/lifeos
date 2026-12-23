@@ -245,4 +245,46 @@ void main() {
       expect(m.recordLanguage, 'tr');
     });
   });
+
+  group('repair round: joints and words the first set showed weak', () {
+    test('Arabic: the comma "،" and an attached "و" before a question', () {
+      expectRoutes('اشتريت قهوة ب ٢٠ ريال، وبكرة ناوي اشتري كتاب', [
+        r,
+        p,
+      ], app: 'ar');
+      expectRoutes('شربت ٣ كاسات مويه اليوم وكم شربت امس؟', [r, q], app: 'ar');
+    });
+    test('Arabic: a word that merely starts with "و" is no record', () {
+      expectRoutes('لم آكل وجبة الغداء', [n], app: 'ar');
+    });
+    test('Arabic: a plan word with an attached pronoun', () {
+      expectRoutes('هدفي ١٠٠٠٠ خطوة', [p], app: 'ar');
+      expectRoutes('ميزانيتي للمطاعم ٥٠٠', [p], app: 'ar');
+    });
+    test('Korean: a finished past form or "-고" ends a part', () {
+      expectRoutes('점심 8000원 썼어 이번 주 합계 얼마야?', [r, q], app: 'ko');
+      expectRoutes('맥주는 안 마시고 물 두 잔 마셨어', [n, r], app: 'ko');
+    });
+    test('Korean: a wish, an "instead of" and a trailing sign stay whole', () {
+      expectRoutes('커피 마시고 싶어', [p], app: 'ko');
+      expectRoutes('커피 5000원 말고 4500원으로 수정해줘', [c], app: 'ko');
+      expectRoutes('오늘 산책 못 했어 ㅠㅠ', [n], app: 'ko');
+    });
+    test('Hindi: one amount set to another is a change', () {
+      expectRoutes('चाय ५० नहीं ४० कर दो', [c], app: 'hi');
+    });
+    test('Hinglish is judged as Hindi, also on a Turkish phone', () {
+      expectRoutes('aaj wali chai delete kar do', [c], app: 'hi');
+      expectRoutes('aaj wali chai delete kar do', [c], app: 'tr');
+      expectRoutes('maine aaj coffee nahi piya', [n], app: 'tr');
+    });
+    test('"not <number>" after a change belongs to the change', () {
+      expectRoutes('change the taxi to 30, not 40', [c], app: 'en');
+    });
+    test("someone else's purchase is no record of the user", () {
+      expectRoutes('my brother paid 300 for the tickets', [p], app: 'en');
+      expectRoutes('my wife and I spent 200 on dinner', [r], app: 'en');
+      expectRoutes('I bought my sister a gift for 50', [r], app: 'en');
+    });
+  });
 }

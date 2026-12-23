@@ -132,6 +132,21 @@ const _joints = <String, String>{
 
 final _cjkJoint = RegExp(r'、|，|,|けど|けれど|でも|그리고|근데|하지만|지만|但是|可是|不过|還|还');
 
+/// Korean joins two sentences without a mark: a finished past form ("냈어",
+/// "마셨다", "샀어요") or a "-고" form ("안 마시고") followed by more words.
+/// "마시고 싶어" is one wish, "12000원 말고 9500원" one change, and a trailing
+/// "ㅠ" no part of its own.
+final _koJoint = RegExp(
+  r'(?<=(?:[었았했였웠셨갔왔샀봤잤졌썼냈켰쳤찍][어다]요?|습니다|\p{L}(?<!말)고))'
+  r'\s+(?!싶)(?=.*[가-힯0-9])',
+  unicode: true,
+);
+
+/// Arabic writes "and" on the next word ("وكم", "والشهر"). Split there only
+/// when the rest alone is not a record: a word that merely starts with the
+/// letter ("وجبة") must never become a record of its own.
+final _arPrefixJoint = RegExp(r'(?<=\s)[وف](?=\p{L}{2})', unicode: true);
+
 List<String> _hardParts(String text) => [
   for (final s in text.split(_sentenceEnd))
     for (final p in splitCaptureSegments(s, englishAnd: true))
@@ -248,13 +263,18 @@ bool _leansOnNeighbour(RoutedPart p) {
 List<RoutedPart> _refine(String part, String lang) {
   final whole = routePart(part, lang);
   final joints = kRouteRulesCjk.containsKey(lang)
-      ? _cjkJoint.allMatches(part).toList()
+      ? [
+          ..._cjkJoint.allMatches(part),
+          if (lang == 'ko') ..._koJoint.allMatches(part),
+        ]
       : [
           ..._words(
             _joints[lang] ?? _joints['en']!,
           ).allMatches(routeLatinLanguage(lang) ? routeFold(part) : part),
-          // A comma between digits is a decimal mark ("13,5"), not a joint.
-          ...RegExp(r'(?<!\d),|,(?!\d)').allMatches(part),
+          // A comma between digits is a decimal mark ("13,5"), not a joint;
+          // the Arabic comma is a comma.
+          ...RegExp(r'(?<!\d)[,،]|[,،](?!\d)').allMatches(part),
+          if (lang == 'ar') ..._arPrefixJoint.allMatches(part),
         ];
   for (final j in joints) {
     if (j.start == 0) continue;
@@ -264,6 +284,7 @@ List<RoutedPart> _refine(String part, String lang) {
     final l = routePart(left, lang);
     final r = routePart(right, lang);
     if (l == r) continue;
+    if (j.pattern == _arPrefixJoint && r == MessageRoute.record) continue;
     // Only split when a side alone differs from the whole: "didn't drink
     // coffee and tea" stays one negation.
     if (l == whole && r == whole) continue;
@@ -296,6 +317,18 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
     final n = i + 1 < out.length ? out[i + 1] : (i > 0 ? out[i - 1] : null);
     if (n == null || n.route == MessageRoute.record) continue;
     out[i] = RoutedPart(p.text, n.route, p.language);
+  }
+  // "corrige o almoço pra 35, não 53", "make it 250, not 280": a short "not
+  // <number>" after a change is part of that change, not a negation.
+  for (var i = 1; i < out.length; i++) {
+    final p = out[i];
+    if (p.route != MessageRoute.negation ||
+        out[i - 1].route != MessageRoute.change ||
+        !_digit.hasMatch(p.text) ||
+        p.text.trim().split(RegExp(r'\s+')).length > 3) {
+      continue;
+    }
+    out[i] = RoutedPart(p.text, MessageRoute.change, p.language);
   }
   // A coming appointment, bill or warranty is a record with its own date:
   // "yarın 14:00 doktor randevum var" is not a plan to leave out, and an

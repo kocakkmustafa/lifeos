@@ -116,6 +116,13 @@ const kRouteRules = <String, RouteRules>{
         r'if|budget\p{L}*|goal\p{L}*|(?:my|the|a) target|target (?:is|of|for)|'
         r'remind\p{L}*|intend\p{L}*|'
         r'aim\p{L}* to',
+    // Someone else's spending or income is not the user's record: "my sister
+    // bought a laptop". "My wife and I spent 200" stays the user's.
+    planRaw:
+        r'^\W*(?:my |his |her |our |their )?(?:sister|brother|mom|mum|mother|'
+        r'dad|father|wife|husband|friend|son|daughter|boss|colleague|roommate|'
+        r'neighbou?r|partner|cousin|uncle|aunt|he|she|they)\b(?! and (?:i|me)\b)'
+        r"(?:'s)?\s+(?:\w+\s+)?(?:bought|paid|spent|got paid|earned|ordered)\b",
     negation:
         r"didn't|didnt|did not|don't|dont|do not|doesn't|doesnt|haven't|"
         r"havent|have not|hasn't|hasnt|wasn't|wasnt|was not|weren't|not|no|"
@@ -238,20 +245,29 @@ const kRouteRules = <String, RouteRules>{
         r'بالاحرى|خطا|غلط|غير (?:ال)?\p{L}+ (?:الى|ل)',
     plan:
         r'سوف|اريد|اود|ارغب|يجب|لازم|ينبغي|غدا|بكره|بكرة|القادم|القادمه|'
-        r'القادمة|اذا|لو|ميزانيه|ميزانية|هدف|ذكرني|لن|خطه|خطة|انوي|ناوي|بدي',
+        r'القادمة|اذا|لو|ميزاني[هةت]\p{L}*|هدف\p{L}*|ذكرني|لن|خط[هةت]\p{L}{0,2}|انوي|ناوي|بدي',
     planRaw: r'(?<![\p{L}\p{M}])[وف]?س[أن]\p{L}+',
     negation: r'لم|لا|ما(?= \p{L})|ليس|لست|ابدا|مافي',
   ),
   'hi': RouteRules(
-    questionAny: r'क्या|कितना|कितनी|कितने|कब|कहाँ|कहां|कैसे|कौन|क्यों',
+    questionAny:
+        r'क्या|कितना|कितनी|कितने|कब|कहाँ|कहां|कैसे|कौन|क्यों|'
+        r'kya|kitna|kitni|kitne|kab|kahan|kaise|kaun|kyon|kyun',
     change:
         r'बदल\p{L}*|बदलो|सही कर\p{L}*|ठीक कर\p{L}*|सुधार\p{L}*|हटा\p{L}*|'
-        r'मिटा\p{L}*|डिलीट|असल में|दरअसल|गलत|ग़लत|की जगह',
+        r'मिटा\p{L}*|डिलीट|असल में|दरअसल|गलत|ग़लत|की जगह|'
+        r'delete|hata\p{L}*|badal\p{L}*|galat|sahi kar\p{L}*|theek kar\p{L}*|'
+        r'ki jagah|'
+        // "लंच २८० नहीं २५० कर दो": one amount set to another.
+        r'[\d०-९][\d०-९.,]*\s*(?:\p{L}+\s+)?(?:नहीं|nahi|nahin),?\s*[\d०-९]|'
+        r'[\d०-९][\d०-९.,]*\s*(?:\p{L}+\s+)?(?:कर|kar) (?:दो|दें|दीजिए|do|dijiye)',
     plan:
         r'चाहता|चाहती|चाहते|चाहिए|अगर|यदि|बजट|लक्ष्य|याद दिला\p{L}*|योजना|'
-        r'प्लान|परसों',
-    planRaw: r'\p{L}+(?:ूंगा|ूँगा|ूंगी|ूँगी|ेंगे|ेगा|ेगी|ोगे)',
-    negation: r'नहीं|नही|न|मत',
+        r'प्लान|परसों|chahta|chahti|chahte|chahiye|agar|budget|plan',
+    planRaw:
+        r'\p{L}+(?:ूंगा|ूँगा|ूंगी|ूँगी|ेंगे|ेगा|ेगी|ोगे)|'
+        r'(?<![\p{L}\p{M}])\p{L}+(?:unga|ungi|enge|oge)(?![\p{L}\p{M}])',
+    negation: r'नहीं|नही|न|मत|nahi|nahin|nhi|mat',
   ),
 };
 
@@ -276,7 +292,7 @@ const kRouteRulesCjk = <String, RouteRules>{
     questionAny:
         r'얼마|몇|언제|어디|어떻게|누가|누구|왜|무엇|뭐|무슨|'
         r'(?:까|까요|니|나요|냐|는지|었나|았나)[.]?$',
-    change: r'수정|바꿔|바꾸|변경|고쳐|삭제|지워|취소|사실은|아니라|잘못',
+    change: r'수정|바꿔|바꾸|변경|고쳐|삭제|지워|취소|사실은|아니라|잘못|\d[\d.,]*\S* 말고',
     plan:
         r'거예요|거에요|거야|겠|할 거|려고|싶어|싶다|싶네|내일|모레|다음 ?주|'
         r'다음 ?달|만약|만일|예산|목표|계획|알려 ?줘|예정',
