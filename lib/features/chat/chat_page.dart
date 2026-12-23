@@ -423,6 +423,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         now: input.createdAt,
         dayFirst: dayFirst,
         languageCode: _language,
+        countryCode: _country,
         monthNames: _monthNames,
       );
       _add(

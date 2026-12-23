@@ -9,9 +9,14 @@ part of 'quick_capture_parser.dart';
 /// sırasını [captureDayOf] kendi tutar.
 bool? captureDayFirst({String? languageCode, String? countryCode}) {
   final country = countryCode?.toUpperCase();
-  // ja/ko/zh ay önce yazar ([_DayScan] de öyle okur); Hong Kong ve Makao gün.
+  // ja/ko/zh ay önce yazar; Hong Kong ve Makao gün ([captureDayOf] ülkeyle).
   if (const {'ja', 'ko'}.contains(languageCode)) return false;
-  if (languageCode == 'zh') return country == 'HK' || country == 'MO';
+  // Singapur Çincesinde ve ABD İspanyolcasında iki sıra da yaygındır:
+  // yer bilinir ama sıra bilinmez, iki okuması olan tarih sorulur (null).
+  if (languageCode == 'zh') {
+    return country == 'SG' ? null : country == 'HK' || country == 'MO';
+  }
+  if (languageCode == 'es' && country == 'US') return null;
   if (languageCode != 'en') return true;
   if (country == null || country.isEmpty || country == 'CA') return null;
   return !_monthFirstPlaces.contains(country);
@@ -45,7 +50,8 @@ final _weightWords = RegExp(
   caseSensitive: false,
 );
 
-/// ¥ JPY ya da CNY profilinde o birimdir, başka profilde belirsizdir (null).
+/// ¥ JPY ya da CNY profilinde o birimdir, başka profilde belirsizdir (null);
+/// birden çok birimi adlandıran her yerel işaret de öyle ([_localCode]).
 /// Çıplak "\$" ya da "dollar" bir dolar ülkesinin profilinde o dolardır
 /// ("USD" ya da "US\$" yazıldıysa ABD doları kalır).
 String? _resolveSign(String code, String? profileCurrency, String raw) {
@@ -69,8 +75,10 @@ String? _resolveSign(String code, String? profileCurrency, String raw) {
       ).hasMatch(raw)) {
     return profile;
   }
-  if (code != _yenOrYuan) return code;
-  return profile == 'JPY' || profile == 'CNY' ? profile : null;
+  // Birden çok birimi adlandıran işaret ("¥", "kr", "Fr.", "lei") profilin
+  // birimiyse odur; değilse belirsizdir, sorulur (null).
+  if (!code.contains('|')) return code;
+  return code.split('|').contains(profile) ? profile : null;
 }
 
 // L2-059: para işaretli metinde "1.5k" bindir ("\$1.5k" 1500, 1,5 değil).
@@ -101,3 +109,102 @@ bool _poundOnly(String text) {
   ];
   return signs.isNotEmpty && signs.every((w) => w.startsWith('pound'));
 }
+
+// ¥ hem JPY hem CNY için kullanılır: profil bu ikisinden biriyse o alınır,
+// değilse eşleşmez (YENİ-70 tasarım notu §4).
+const _yenOrYuan = 'JPY|CNY';
+
+// Sıfır ondalıklı birimler: ayraçlı sayı ("¥1,500", "₩15.000") binlik mi
+// ondalık mı bilinemez; tutar uydurulmaz, parça anlaşılmadı kalır.
+const _zeroDecimalCodes = {'JPY', 'KRW', 'IDR', _yenOrYuan};
+// Yeni birimlerde binlik görünümlü sayı ("R$ 1.234", "₹1,500") de belirsizdir.
+const _newCodes = {
+  'JPY', 'KRW', 'INR', 'BRL', 'IDR', 'PLN', 'CNY', _yenOrYuan, //
+  ...captureListedCurrencyCodes,
+  ..._localCodes,
+};
+
+// Explicit currency is still present in raw text until persistence. Validate
+// its identity rather than interpreting every marker as the profile currency.
+Set<String> _explicitCurrencyCodes(String raw) => {
+  for (final match in _currency.allMatches(raw))
+    switch (match.group(0)!.trim().toLowerCase()) {
+      'tl' || 'try' || '₺' => 'TRY',
+      'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
+      'eur' || '€' => 'EUR',
+      'jpy' => 'JPY',
+      'krw' || '₩' => 'KRW',
+      'inr' || '₹' => 'INR',
+      'brl' || r'r$' => 'BRL',
+      'idr' => 'IDR',
+      'pln' || 'zł' => 'PLN',
+      'cny' || '元' => 'CNY',
+      '¥' || '￥' => _yenOrYuan,
+      '£' || 'quid' => 'GBP',
+      r'us$' => 'USD',
+      r'c$' || r'ca$' => 'CAD',
+      r'a$' || r'au$' => 'AUD',
+      r'nz$' => 'NZD',
+      r'hk$' => 'HKD',
+      r's$' || r'sg$' => 'SGD',
+      r'mx$' => 'MXN',
+      final w when w.startsWith('sterlin') || w.startsWith('pound') => 'GBP',
+      final w when captureListedCurrencyCodes.contains(w.toUpperCase()) =>
+        w.toUpperCase(),
+      final w when w.startsWith('lira') => 'TRY',
+      final w when w.startsWith('dolar') => 'USD',
+      final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
+      _ => throw StateError('Unrecognized currency regex match'),
+    },
+  if (_rupiah.hasMatch(raw)) 'IDR',
+  for (final m in _localSign.allMatches(raw)) _localCode(m[0]!),
+};
+
+// L2-060 — yerel yazılışlar: tutarın yanındaki "kr", "Kč", "Ft", "lei",
+// "Fr.", "rand", "dirham", "dólares". Büyük/küçük harf önemlidir: "Ft"
+// forinttir, "500 ft" ayaktır. Sözcük de olabilen işaret ("lei" İtalyancada
+// "o"dur, "Fr." Almancada cuma) yalnız sayıdan hemen sonra para sayılır;
+// birden çok birimi adlandıran işaret profilin birimiyse odur, yoksa sorulur.
+const _localBefore = r'(?<=\d\s?)';
+const _localAfter = r'(?![\p{L}\p{N}])';
+final _localSign = RegExp(
+  '$_localBefore(?:[Kk]r\\.?|[Kk]ron(?:or|er|ur|e)|[Kk]rónur|Kč|KČ|'
+  '[Kk]orun[ay]?|Ft|[Ff]orint(?:s|ot|ok)?|[Rr]ands?|[Dd]irhams?|Dhs?|DHS?|'
+  '[Ff]ranken|[Ff]rancs?|S?Fr\\.|S?Fr(?![\\p{L}.])|[Pp]esos|درهم|دراهم|ريال|'
+  'ريالات)$_localAfter|'
+  // Danca ve Norveççe tutardan önce de yazar: "kr. 50", "kr 50".
+  r'(?<![\p{L}\p{N}])[Kk]r\.?\s?(?=\d)|'
+  // Rumence 20 ve üstünde "de" ekler ("50 de lei"); İtalyanca saat "alle 5 lei
+  // è uscita" para değildir.
+  r'(?<!(?:alle|dalle|le|ore|verso)\s+\d{1,2}\s?)(?<=\d\s?(?:de\s)?)[Ll]ei'
+  '$_localAfter|'
+  // "dólares" ABD doları ya da profildeki dolardır, sayı gerekmez ("dollars").
+  r'(?<![\p{L}\p{N}])[Dd][óÓ]lar(?:es)?(?![\p{L}\p{N}])',
+  unicode: true,
+);
+
+/// Yerel işaretin ISO kodu; birden çok birim "|" ile ayrılır, profil seçer.
+String _localCode(String sign) =>
+    switch (sign.trim().toLowerCase().replaceAll('.', '')) {
+      'kr' => 'SEK|NOK|DKK|ISK',
+      'kronor' => 'SEK',
+      'kroner' || 'krone' => 'NOK|DKK',
+      'kronur' || 'krónur' => 'ISK',
+      'kč' || 'koruna' || 'korun' || 'koruny' => 'CZK',
+      'ft' || 'forint' || 'forints' || 'forintot' || 'forintok' => 'HUF',
+      'lei' => 'RON|MDL',
+      'rand' || 'rands' => 'ZAR',
+      'dirham' || 'dirhams' || 'dh' || 'dhs' || 'درهم' || 'دراهم' => 'AED|MAD',
+      'ريال' || 'ريالات' => 'SAR|QAR|OMR|YER',
+      'franken' => 'CHF',
+      'fr' || 'sfr' || 'franc' || 'francs' => 'CHF|XOF|XAF',
+      'pesos' => 'MXN|ARS|CLP|COP|PHP|UYU|DOP',
+      _ => 'USD', // dólar, dólares: [_resolveSign] yerin dolarını seçer
+    };
+
+/// Listede olmayan yerel kodlar (SEK, CZK, HUF, ZAR, CHF listede): binlik
+/// görünümlü sayı onlarda da sorulur.
+const _localCodes = {
+  'SEK|NOK|DKK|ISK', 'NOK|DKK', 'ISK', 'RON|MDL', //
+  'AED|MAD', 'SAR|QAR|OMR|YER', 'CHF|XOF|XAF', 'MXN|ARS|CLP|COP|PHP|UYU|DOP',
+};

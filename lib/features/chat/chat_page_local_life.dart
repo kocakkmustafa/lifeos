@@ -7,6 +7,7 @@ extension _ChatLocalLife on _ChatPageState {
 
   /// "03/04" gün mü ay mı önce: dil ve yerin tek kuralı (L2-059).
   bool? get _dayFirst => captureDayFirstOf(context);
+  String? get _country => captureCountryOf(context);
 
   /// Arayüz dilinin ay adları ("3 de noviembre"); intl verisi, 12'nin katı.
   List<String> get _monthNames {
@@ -23,6 +24,7 @@ extension _ChatLocalLife on _ChatPageState {
         dayFirst: _dayFirst,
         sleep: sleep,
         languageCode: _language,
+        countryCode: _country,
         monthNames: _monthNames,
       );
 
@@ -192,6 +194,7 @@ extension _ChatLocalLife on _ChatPageState {
       now: now,
       dayFirst: dayFirst,
       languageCode: _language,
+      countryCode: _country,
       monthNames: _monthNames,
       context: whole,
       openKinds: _openDay.kinds,

@@ -65,6 +65,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
       dayFirst: dayFirst,
       sleep: sleep,
       languageCode: dil.languageCode,
+      countryCode: captureCountryOf(context),
       monthNames: [...d.MONTHS, ...d.STANDALONEMONTHS, ...d.SHORTMONTHS],
     );
   }
