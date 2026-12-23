@@ -234,6 +234,8 @@ python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py" || fail=$((fail +
 python3 -I "$ROOT/tool/tests/test_ops_alarms.py" || fail=$((fail + 1))
 # L2-129: one write per version and the order of the server, side by side.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
+# L2-123: one root key per account and a pairing that is good once, side by side.
+python3 -I "$ROOT/tool/tests/test_sync_root_and_pairing.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
