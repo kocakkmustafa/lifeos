@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/application/story/voice_story.dart';
+import 'package:lifeos/features/story/voice_recorder_binding.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
@@ -131,6 +133,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
   VoiceRecordingService? _voice;
+
+  /// L2-064: one voice turn at a time over [_voice].
+  VoiceStory? _voiceTurns;
   bool _listening = false;
   bool _voiceStarting = false;
   bool _busy = false;
@@ -206,9 +211,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
-    if (_listening) {
+    if (_listening || _voiceStarting) {
       setState(() => _listening = false);
-      unawaited(_voice?.stopListening());
+      unawaited(_voiceTurns?.cancel());
     }
   }
 
@@ -1352,11 +1357,21 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _toggleVoice() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final voice = _voiceTurns ??= VoiceStory(
+      recorder: PlatformVoiceRecorder(
+        _voice ??= (widget.createVoiceService ?? VoiceRecordingService.new)(),
+      ),
+      activeOwner: _voiceOwner,
+    );
     if (_listening) {
-      final t = (await _voice?.stopListening() ?? '').trim();
+      // L2-064: the words go back to the text box only for the owner who
+      // started; a refusal, a failure, a late result or another account
+      // that signed in meanwhile adds nothing.
+      final r = await voice.stop(ownerRefNow: _voiceOwner());
       if (!mounted) return;
       setState(() => _listening = false);
-      if (t.isNotEmpty) {
+      final t = r.text;
+      if (r.end == VoiceEnd.text && t != null && r.ownerRef == _voiceOwner()) {
         final cur = _ctrl.text.trim();
         _ctrl.text = cur.isEmpty ? t : '$cur $t';
         _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
@@ -1365,21 +1380,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     if (_voiceStarting || _busy) return;
     setState(() => _voiceStarting = true);
-    final startRevision = BackupLifecycle.revision;
     try {
-      final v = _voice ??=
-          (widget.createVoiceService ?? VoiceRecordingService.new)();
       final tag = Localizations.localeOf(context).toLanguageTag();
-      final ok =
-          await v.initialize() &&
-          await v.startListening(localeId: tag) == SpeechListenResult.requested;
+      final started = await voice.start(tag);
       if (!mounted) return;
-      if (ok && startRevision != BackupLifecycle.revision) {
-        // Başlarken hesap değişti: dikte kapatılır, yeni hesapta açık kalmaz.
-        unawaited(v.stopListening());
-      } else if (ok) {
+      if (started == VoiceStart.listening) {
         setState(() => _listening = true);
-      } else {
+      } else if (started == VoiceStart.refused) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.todayCaptureVoiceUnavailable)),
         );
@@ -1388,6 +1395,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (mounted) setState(() => _voiceStarting = false);
     }
   }
+
+  /// The owner of a voice turn: the account revision (a change of account or
+  /// guest makes the next one).
+  String _voiceOwner() => 'rev:${BackupLifecycle.revision}';
 
   // ── Görünüm ───────────────────────────────────────────────────────
   @override

@@ -7,6 +7,8 @@
 /// nothing, above all not to an account that signed in meanwhile.
 library;
 
+import 'dart:async';
+
 /// The microphone and the recognizer (the app binds the platform one).
 abstract interface class VoiceRecorder {
   /// Asks for the microphone and starts listening in [localeId]. False when
@@ -68,18 +70,18 @@ class VoiceResult {
 }
 
 /// One voice turn at a time. [activeOwner] is read at the start and again
-/// when the result comes; [wait] is the clock (tests give a fake one).
+/// when the result comes; [timer] is the clock (tests give a fake one).
 class VoiceStory {
   VoiceStory({
     required this.recorder,
     required this._activeOwner,
-    Future<void> Function(Duration)? wait,
+    Timer Function(Duration, void Function())? timer,
     this.resultWait = const Duration(seconds: 15),
-  }) : _wait = wait ?? Future<void>.delayed;
+  }) : _timer = timer ?? Timer.new;
 
   final VoiceRecorder recorder;
   final String Function() _activeOwner;
-  final Future<void> Function(Duration) _wait;
+  final Timer Function(Duration, void Function()) _timer;
 
   /// How long a stop waits for the words before it gives up.
   final Duration resultWait;
@@ -144,12 +146,20 @@ class VoiceStory {
       await _quietCancel();
       return r;
     }
-    final words = recorder.stop().then<Object?>(
-      (t) => t,
-      onError: (Object _) => const _Failed(),
+    final c = Completer<Object?>();
+    final timer = _timer(resultWait, () {
+      if (!c.isCompleted) c.complete(const _Late());
+    });
+    recorder.stop().then<void>(
+      (t) {
+        if (!c.isCompleted) c.complete(t);
+      },
+      onError: (Object _) {
+        if (!c.isCompleted) c.complete(const _Failed());
+      },
     );
-    final timer = _wait(resultWait).then<Object?>((_) => const _Late());
-    final got = await Future.any([words, timer]);
+    final got = await c.future;
+    timer.cancel();
     if (turn != _turn) return const VoiceResult(VoiceEnd.cancelled);
     if (got is _Late) {
       final r = end(const VoiceResult(VoiceEnd.late));

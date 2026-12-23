@@ -34,20 +34,41 @@ class FakeRecorder implements VoiceRecorder {
   Future<void> cancel() async => cancels++;
 }
 
-/// A clock whose waits end only when the test says so.
+/// A clock whose timers fire only when the test says so.
 class FakeClock {
-  final waits = <Completer<void>>[];
-  Future<void> wait(Duration d) {
-    final c = Completer<void>();
-    waits.add(c);
-    return c.future;
+  final timers = <_FakeTimer>[];
+  Timer start(Duration d, void Function() f) {
+    final t = _FakeTimer(d, f);
+    timers.add(t);
+    return t;
   }
 
   void elapse() {
-    for (final c in waits) {
-      if (!c.isCompleted) c.complete();
+    for (final t in [...timers]) {
+      if (t.isActive) t.fire();
     }
   }
+}
+
+class _FakeTimer implements Timer {
+  _FakeTimer(this.duration, this._f);
+  final Duration duration;
+  final void Function() _f;
+  bool _active = true;
+
+  void fire() {
+    _active = false;
+    _f();
+  }
+
+  @override
+  void cancel() => _active = false;
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => 0;
 }
 
 void main() {
@@ -63,7 +84,7 @@ void main() {
     voice = VoiceStory(
       recorder: rec,
       activeOwner: () => active,
-      wait: clock.wait,
+      timer: clock.start,
     );
   });
 
@@ -83,6 +104,9 @@ void main() {
     expect(r.text, 'dün 85 TL kahve');
     expect(r.ownerRef, 'acct:a');
     expect(voice.state, VoiceState.idle);
+    // The wait ends with the words; it never fires later.
+    expect(clock.timers.single.isActive, isFalse);
+    expect(clock.timers.single.duration, const Duration(seconds: 15));
     // Ready for the next turn.
     expect(await voice.start('tr-TR'), VoiceStart.listening);
   });
