@@ -92,22 +92,66 @@ const Map<String, String> _dynamicBoxes = {
 
 // Settings keys: preferences, the secure settings box and secure storage.
 // Group 1 = literal key, group 2 = identifier.
-const String _prefsTarget =
-    r"(?:\b(?:prefs|_prefs|preferences|sp|p|instance)\s*[!?]?|"
-    r"\(await\s+SharedPreferences\.getInstance\(\)\))\s*\.\s*";
-final _prefsCalls = <RegExp>[
-  RegExp(
-    '$_prefsTarget'
-    r"(?:get|set)(?:String|Bool|Int|Double|StringList)?\(\s*"
-    r"(?:'([^']+)'|([A-Za-z_][\w.]*))",
-  ),
-  RegExp(
-    '$_prefsTarget'
-    r"(?:remove|containsKey)\(\s*"
-    r"(?:'([^']+)'|([A-Za-z_][\w.]*))",
-  ),
-  RegExp(r"\.(?:read|write|delete)\(\s*key:\s*(?:'([^']+)'|([A-Za-z_][\w.]*))"),
+// The receivers of a preference call: the names a file declares as
+// SharedPreferences (type, `= await SharedPreferences.getInstance()`), the
+// usual names, or the inline instance.
+const List<String> _prefsNamesDefault = [
+  'prefs',
+  '_prefs',
+  'preferences',
+  'sp',
+  'p',
+  'instance',
 ];
+final _prefsDecl = RegExp(
+  r'\bSharedPreferences\??\s+(\w+)\s*[;=,)]|'
+  r'\b(\w+)\s*=\s*(?:await\s+)?SharedPreferences\.getInstance\(\)',
+);
+Set<String> _prefsNames(String text) => {
+  ..._prefsNamesDefault,
+  for (final m in _prefsDecl.allMatches(text)) (m.group(1) ?? m.group(2))!,
+};
+String _prefsTarget(Set<String> names) =>
+    '(?:\\b(?:${names.map(RegExp.escape).join('|')})\\s*[!?]?|'
+    r"\(await\s+SharedPreferences\.getInstance\(\)\))\s*\.\s*";
+const String _prefsMethods =
+    r'(?:(?:get|set)(?:String|Bool|Int|Double|StringList)?|remove|containsKey)';
+final _secureStorageCall = RegExp(
+  r"\.(?:read|write|delete)\(\s*key:\s*(?:'([^']+)'|([A-Za-z_][\w.]*))",
+);
+List<RegExp> _prefsCalls(_Src f) => [
+  RegExp(
+    '${_prefsTarget(_prefsNames(f.text))}$_prefsMethods'
+    r"\(\s*(?:'([^']+)'|([A-Za-z_][\w.]*))",
+  ),
+  _secureStorageCall,
+];
+
+/// Receivers of get/set/remove/containsKey in files that use preferences
+/// that are not preferences, each with what it is. A new receiver there
+/// fails the test until it is a declared preference name or listed here.
+const Map<String, String> _notPrefsReceivers = {
+  'core/privacy/pending_withdrawal.dart:_events': 'a map of events',
+  'core/services/memory_facts_service.dart:_unconfirmedDeletes': 'a map',
+  'core/services/memory_category_preferences.dart:current': 'a set',
+  'features/chat/chat_page.dart:_writes': 'a set of pending writes',
+  'features/brain/presentation/brain_insights_screen.dart:data': 'a map',
+  'core/storage/leftover_source.dart:wanted': 'a set',
+  'core/services/memory_facts_service.dart:box': 'Hive box',
+};
+
+/// Receivers of preference-like calls that are neither preference names
+/// nor listed in [_notPrefsReceivers].
+Set<String> _unknownPrefsReceivers() => {
+  for (final f in _files)
+    if (f.text.contains('package:shared_preferences/'))
+      for (final m in RegExp(
+        '\\b([A-Za-z_]\\w*)\\s*[!?]?\\s*\\.\\s*$_prefsMethods\\(',
+      ).allMatches(f.text))
+        if (!_prefsNames(f.text).contains(m.group(1)) &&
+            !_notPrefsReceivers.containsKey('${f.path}:${m.group(1)}'))
+          '${f.path}:${m.group(1)}',
+};
 final _secureSettingCall = RegExp(
   r"(?:readSecureSetting|writeSecureSetting|deleteSecureSetting)\(\s*"
   r"(?:'([^']+)'|([A-Za-z_][\w.]*))",
@@ -152,6 +196,52 @@ const Map<String, String> _passThrough = {
       'erasure loop over keys already present; names no key',
   'core/privacy/consent_store.dart:key':
       'loop over recordsKey, unreadableKey, syncedKey of the same file',
+};
+
+/// How often each dynamic argument ([_dynamicBoxes], [_dynamicKeys],
+/// [_passThrough]) occurs: a new call with the same argument in the same
+/// file fails the test until its count and reason are checked here.
+const Map<String, int> _unresolvedCounts = {
+  'core/security/encrypted_box_opener.dart:name': 11,
+  'core/security/encrypted_box_opener.dart:\'\${name}__enc\'': 3,
+  'core/security/encrypted_box_opener.dart:stagingName': 1,
+  'core/transfer/transfer_restore_service.dart:name': 1,
+  'core/storage/hive_service.dart:String': 5,
+  'core/storage/hive_service.dart:name': 6,
+  'core/storage/hive_service.dart:entry.value': 1,
+  'core/storage/hive_service.dart:boxName': 5,
+  'core/storage/personal_boxes.dart:name': 5,
+  'core/storage/owned_record_stores.dart:name': 1,
+  'core/storage/owned_box.dart:this.name': 1,
+  'core/storage/owned_box.dart:name': 5,
+  'core/storage/owned_box.dart:\'\${name}__enc\'': 1,
+  'core/storage/owned_view.dart:_store.name': 1,
+  'core/storage/owned_boxes.dart:name': 2,
+  'core/storage/legacy_plain_migration.dart:name': 5,
+  'core/storage/legacy_plain_migration.dart:\'\${name}__enc\'': 1,
+  'core/export/full_export_service.dart:name': 5,
+  'core/export/full_export_service.dart:ad': 3,
+  'core/services/account_deletion_service.dart:name': 2,
+  'core/services/account_deletion_service.dart:\'\${name}__enc\'': 1,
+  'features/finance/data/finance_owner_purge.dart:name': 6,
+  'data/repositories/hive_data_executor.dart:n': 2,
+  'data/repositories/hive_data_executor.dart:name': 1,
+  'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'': 2,
+  'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$version\'': 1,
+  'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
+  'core/database/encryption_key_manager.dart:key': 1,
+  'core/crypto/sync_device_key_service.dart:key': 3,
+  'core/crypto/sync_key_service.dart:_activeVersionKey': 4,
+  'core/crypto/sync_key_service.dart:_keyStorageKey': 3,
+  'core/transfer/transfer_keys.dart:name': 3,
+  'core/storage/private_preferences_erasure.dart:key': 1,
+  'core/storage/gratitude_journal_store.dart:key': 6,
+  'core/integrity/failure_journal.dart:key': 8,
+  'core/services/memory_category_preferences.dart:key': 2,
+  'core/services/provider_credential_store.dart:key': 3,
+  'features/settings/domain/mcp_connect_service.dart:_key': 3,
+  'core/privacy/consent_store.dart:key': 2,
+  'core/storage/hive_service.dart:key': 1,
 };
 
 /// Keys reached through an injected reader (no scanned call), each with the
@@ -265,14 +355,20 @@ class _Consts {
 
 final _consts = _Consts();
 
-/// Names found by [calls]; unresolved arguments as `file:argument`.
-({Set<String> found, Set<String> unresolved}) _scanCalls(
-  Iterable<RegExp> calls,
-) {
+typedef _Scan = ({
+  Set<String> found,
+  Set<String> unresolved,
+  Map<String, int> counts,
+});
+
+/// Names found by the calls of each file; unresolved arguments as
+/// `file:argument`, with how often each occurs.
+_Scan _scanCalls(Iterable<RegExp> Function(_Src f) callsOf) {
   final found = <String>{};
   final unresolved = <String>{};
+  final counts = <String, int>{};
   for (final f in _files) {
-    for (final re in calls) {
+    for (final re in callsOf(f)) {
       for (final m in re.allMatches(f.text)) {
         final lit = m.group(1);
         if (lit != null && !lit.contains(r'$')) {
@@ -285,11 +381,12 @@ final _consts = _Consts();
           found.add(hit);
         } else {
           unresolved.add('${f.path}:$id');
+          counts.update('${f.path}:$id', (n) => n + 1, ifAbsent: () => 1);
         }
       }
     }
   }
-  return (found: found, unresolved: unresolved);
+  return (found: found, unresolved: unresolved, counts: counts);
 }
 
 Set<String> _scan(RegExp re) {
@@ -324,7 +421,7 @@ typedef _Inv = ({
 });
 
 _Inv _inventory() {
-  final boxes = _scanCalls([_boxCalls]);
+  final boxes = _scanCalls((_) => [_boxCalls]);
   final unknownBoxes = boxes.unresolved.difference(_dynamicBoxes.keys.toSet());
   expect(unknownBoxes, isEmpty, reason: 'box argument without a name');
   final declared = {
@@ -332,7 +429,13 @@ _Inv _inventory() {
       for (final m in _boxDeclared.allMatches(f.text)) m.group(1)!,
   };
   final prefs = _scanCalls(_prefsCalls);
-  final secure = _scanCalls([_secureSettingCall]);
+  final secure = _scanCalls((_) => [_secureSettingCall]);
+  expect(_unknownPrefsReceivers(), isEmpty, reason: 'preference receiver');
+  final counts = {...boxes.counts};
+  for (final c in [prefs.counts, secure.counts]) {
+    c.forEach((k, n) => counts.update(k, (o) => o + n, ifAbsent: () => n));
+  }
+  expect(counts, _unresolvedCounts, reason: 'dynamic argument count');
   final unknownKeys = {
     ...prefs.unresolved,
     ...secure.unresolved,
@@ -403,8 +506,9 @@ const Map<String, String> _notBoxCollections = {
 };
 
 final _boxCollection = RegExp(
-  r'const\s+(?:Set|List|Map)<[^>]*>\s+(\w*[Bb]ox(?:es|Names?)\w*)\s*=\s*'
-  r'(?:const\s*)?[{\[]([^}\]]*)[}\]]',
+  r'(?:const|final)\s+(?:(?:Set|List|Map|Iterable)<[^>]*>\s+)?'
+  r'(\w*[Bb]ox(?:es|Names?)\w*)\s*=\s*'
+  r'(?:const\s*)?(?:<[^>]*>\s*)?[{\[]([^}\]]*)[}\]]',
 );
 
 /// Literal box names in const box collections (map: the values).
@@ -731,12 +835,16 @@ Set<String>? _sourceFields(LegacyKindEntry e) {
     ).firstMatch(f.text);
     if (m == null) continue;
     final body = _argAt(f.text, m.end - 1);
-    return {
+    final fields = [
       for (final h in RegExp(
-        r'@HiveField\([^)]*\)\s*(?:@\w+(?:\([^)]*\))?\s*)*final\s+[\w<>?, ]+\s+(\w+)\s*;',
+        r'@HiveField\([^)]*\)\s*(?:@\w+(?:\([^)]*\))?\s*)*'
+        r'(?:(?:late|final|var)\s+)*(?:[\w<>?, ]+?\s+)?(\w+)\s*[;=]',
       ).allMatches(body))
         h.group(1)!,
-    };
+    ];
+    // Every @HiveField must be read; else no field list is known.
+    if (fields.length != '@HiveField('.allMatches(body).length) return null;
+    return fields.toSet();
   }
   return null;
 }
@@ -1679,5 +1787,37 @@ void main() {
       expect(readOwnerRef(src, 'smartqx|u1|a|b'), '');
       expect('$kLegacyPipePrefix|', 'smartq|');
     });
+  });
+
+  test('round 3: the scans see other receivers, untyped lists, counts', () {
+    // A preference under another name is scanned through its declaration.
+    const src = (
+      path: 'x.dart',
+      text:
+          "late final SharedPreferences _store;\n"
+          "final sharedPrefs = await SharedPreferences.getInstance();\n"
+          "_store.getString('k_one'); sharedPrefs.setBool('k_two', true);",
+    );
+    expect(_prefsNames(src.text), containsAll(['_store', 'sharedPrefs']));
+    final keys = {
+      for (final re in _prefsCalls(src))
+        for (final m in re.allMatches(src.text)) m.group(1),
+    };
+    expect(keys, containsAll(['k_one', 'k_two']));
+    // An untyped const box list is read.
+    final m = _boxCollection.firstMatch(
+      "static const extraBoxNames = {'box_a', 'box_b'};",
+    );
+    expect(m?.group(1), 'extraBoxNames');
+    // Hive fields that are `late` (not final) are read too.
+    final growth = lookupLegacyKind(LegacyStore.hive, 'GrowthProfileModel')!;
+    expect(_sourceFields(growth), containsAll(['careerGoal', 'lastUpdated']));
+    // Every dynamic argument has a count and nothing else does.
+    expect(_unresolvedCounts.keys.toSet(), {
+      ..._dynamicBoxes.keys,
+      ..._dynamicKeys.keys,
+      ..._passThrough.keys,
+    });
+    expect(_unresolvedCounts.values.every((n) => n > 0), isTrue);
   });
 }
