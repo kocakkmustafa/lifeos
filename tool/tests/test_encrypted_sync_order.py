@@ -15,7 +15,7 @@ spec = importlib.util.spec_from_file_location("replay", ROOT / "supabase/local/r
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)
 
-KEY = "20261223140000"
+KEY = "20261223160000"
 BEFORE = str(int(KEY) - 1)
 BACK = ROOT / f"supabase/rollbacks/{KEY}_encrypted_sync_revision_and_order.sql"
 A, B = (f"a1290000-0000-4000-8000-00000000000{n}" for n in (1, 2))

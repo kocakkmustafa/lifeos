@@ -28,7 +28,7 @@
 -- Rows already there keep everything and get their numbers in the order of
 -- updated_at. The table is locked while this runs. One statement for the table,
 -- so that the limit on waiting for it also holds with psql -f.
--- Way back: supabase/rollbacks/20261223140000_encrypted_sync_revision_and_order.sql.
+-- Way back: supabase/rollbacks/20261223160000_encrypted_sync_revision_and_order.sql.
 
 create or replace function public.encrypted_sync_records_number_change()
 returns trigger language plpgsql security invoker set search_path = '' as $$

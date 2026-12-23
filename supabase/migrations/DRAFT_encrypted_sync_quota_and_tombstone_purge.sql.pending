@@ -25,7 +25,8 @@
 --      (public.encrypted_sync_tombstone_min_retention(), tek yer).
 --      Tek seferde tek temizlik çalışır (advisory kilit).
 --
--- ÖN KOŞUL: 20260818090000_encrypted_sync_records.sql prod'da uygulanmış olmalı
+-- ÖN KOŞUL: 20260818090000_encrypted_sync_records.sql VE
+-- 20261223160000_encrypted_sync_revision_and_order.sql (revision sütunu) prod'da uygulanmış olmalı
 -- (prod durumu doğrulanamadı: Supabase bağlayıcısı LifeOS projesini görmüyor).
 -- Tablo yoksa bu dosya İLK İFADEDE hata verir; yarım uygulanmaz.
 --
