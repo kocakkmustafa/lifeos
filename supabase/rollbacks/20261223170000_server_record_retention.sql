@@ -1,8 +1,14 @@
--- Way back of 20261223170000_server_record_retention.sql.
+-- Way back of 20261223170000_server_record_retention.sql (L2-140).
+-- Order of the ways back: this one runs BEFORE the way back of
+-- 20261223120000_ai_gateway_open_requests_close.sql (L2-114). The functions of this
+-- migration read requests.closed_at, which that way back drops.
 -- Rows the job removed do not come back; they are only in a backup taken before.
 -- After this, nothing removes the AI ledger except the manual purge of succeeded rows
--- (as in 20261216200000), and deletion receipts, store events and ended MCP access stay
--- without a time limit again. The texts must then not name these periods.
+-- (as in 20261216200000), and deletion receipts, store events, ended store purchases
+-- without an owner and ended MCP access stay without a time limit again. The texts must
+-- then not name these periods. Dropping the two functions below also drops the kind
+-- ownerless_purchases and the counts of the rows that go with others; nothing else of
+-- it exists.
 begin;
 do $$
 begin

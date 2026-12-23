@@ -1,4 +1,8 @@
--- Way back of 20261223120000_ai_gateway_open_requests_close.sql. The gateway function does not change.
+-- Way back of 20261223120000_ai_gateway_open_requests_close.sql (L2-114).
+-- Order of the ways back: where 20261223170000_server_record_retention.sql (L2-140) is
+-- applied, its way back runs FIRST, then this one. Its functions read requests.closed_at,
+-- which this way back drops.
+-- The gateway function does not change.
 -- What was closed stays closed for the money: charged once or released. A closed
 -- 'uncertain' request is marked as quarantined, so that nobody is stopped by an old
 -- one; it has no row in manual_reviews, because nobody has decided it. From then on a
