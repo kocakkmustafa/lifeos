@@ -1814,7 +1814,8 @@ void main() {
       'app_settings',
       'onboarding_states',
       // LIFE-099b: yazım günlüğü (önceki değer baytları) veritabanı
-      // dosyasıyla birlikte silinir; ayrı sahip sütunu yok.
+      // dosyasıyla birlikte silinir. Şema 27'den beri owner_ref taşır; bir
+      // hesabın satırları 30 günlük temizliğe kadar kalır (L2-038 sözleşmesi).
       'write_journals',
       'write_journal_steps',
     };
