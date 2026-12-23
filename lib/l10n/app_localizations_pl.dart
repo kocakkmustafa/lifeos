@@ -8832,6 +8832,35 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pw2AlreadyPremium => 'Masz już Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Ten zakup należy do innego konta LifeOS. Zaloguj się na to konto, aby korzystać z zakupu.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Zaloguj się na swoje konto LifeOS, a potem przywróć zakup ponownie.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Sklep nie potwierdził aktywnego zakupu dla tego konta.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Nie udało się teraz sprawdzić zakupu. Nic się nie zmieniło. Spróbuj ponownie później.';
+
+  @override
+  String get onb2PlusActive => 'Twój plan Plus jest aktywny';
+
+  @override
+  String get paywallPlusTitle => 'Masz plan Plus. Obejmuje:';
+
+  @override
+  String get paywallPlusOther =>
+      'Pozostałe funkcje należą do Premium. Aby zmienić plan, anuluj Plus w swoim sklepie. Gdy Plus wygaśnie, możesz tu rozpocząć Premium.';
+
+  @override
+  String get paywallManageSubscription => 'Zarządzaj subskrypcją';
+
+  @override
   String get pw2GoPlus => 'Przejdź na Plus';
 
   @override

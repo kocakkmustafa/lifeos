@@ -343,6 +343,7 @@ Deno.test("LIFE-192 3b site A4 (/verify write): p_row = the built row, all 17 ke
       }),
     fetchTransactionInfo: () => Promise.reject(new AppleApiNotFound()),
     verifyJws: <T>(s: string) => Promise.resolve(JSON.parse(s) as T),
+    verifyDeviceJws: <T>(s: string) => Promise.resolve(JSON.parse(s) as T),
     findExisting: () => Promise.resolve(null),
     writeSubscription: rec.write,
     bindOwner: () => Promise.reject(new Error("not this path")),

@@ -425,6 +425,8 @@ Deno.test("YENI-74 /verify: a different owner bound between the read and the wri
       error: upsertErrorFromWrite(await writeSubscription(f.db, row)),
     }),
     acknowledge: () => Promise.resolve(),
+    fetchProduct: () => Promise.reject(new Error("not this path")),
+    bindOwner: () => Promise.reject(new Error("not this path")),
   });
   const res = await handler(
     new Request("https://x.test/google-rtdn/verify", {
@@ -913,6 +915,8 @@ Deno.test("LIFE-192 3b site G5 (/verify): p_row = the built row, all 17 keys, CL
     findOwner: () => Promise.resolve(null),
     upsertSubscription: rec.upsertSubscription,
     acknowledge: () => Promise.resolve(),
+    fetchProduct: () => Promise.reject(new Error("not this path")),
+    bindOwner: () => Promise.reject(new Error("not this path")),
   });
   const res = await handler(
     new Request("https://x.test/google-rtdn/verify", {

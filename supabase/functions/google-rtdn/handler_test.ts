@@ -123,7 +123,11 @@ function fixture() {
     },
   };
   const handler = createRtdnHandler(deps);
-  const request = (id = "message-a", oneTimeType?: number) =>
+  const request = (
+    id = "message-a",
+    oneTimeType?: number,
+    voided?: Record<string, unknown>,
+  ) =>
     new Request(
       "http://localhost/google-rtdn",
       {
@@ -139,7 +143,9 @@ function fixture() {
               version: "1.0",
               packageName: deps.packageName,
               eventTimeMillis: "1790899200000",
-              ...(oneTimeType === undefined
+              ...(voided
+                ? { voidedPurchaseNotification: voided }
+                : oneTimeType === undefined
                 ? {
                   subscriptionNotification: {
                     version: "1.0",
@@ -554,4 +560,53 @@ Deno.test("YENI-68: obfuscatedExternalAccountId wins over a different externalAc
   });
   await f.handler(f.request());
   assert(f.rows[0].user_id === BUYER, "obfuscated id, lower-cased");
+});
+
+Deno.test("L2-181: a voided one-time purchase ends the lifetime right, without naming an owner", async () => {
+  const f = fixture();
+  const voided = {
+    purchaseToken: "lifetime-a",
+    orderId: "o-1",
+    productType: 2,
+    refundType: 1,
+  };
+  const before = Date.now();
+  const res = await f.handler(f.request("voided", undefined, voided));
+  assert(res.status === 200, `status ${res.status}`);
+  assert(f.rows.length === 1, "one write");
+  const row = f.rows[0];
+  assert(row.status === "refunded", `status ${row.status}`);
+  assert(row.original_transaction_id === "lifetime-a", "same purchase");
+  assert(
+    row.product_id === "com.mustafakaankocak.lifeos.pro.lifetime",
+    "lifetime product",
+  );
+  assert(row.user_id === null, "the stored owner is left to the database");
+  // Final: a late delivery must not lose against a restore checked in between.
+  assert(Date.parse(row.store_event_at!) >= before, "receipt time");
+});
+
+Deno.test("L2-181: a failed write of a voided one-time purchase is retried", async () => {
+  const f = fixture();
+  f.failDb();
+  const voided = { purchaseToken: "lifetime-a", productType: 2, refundType: 1 };
+  const send = () => f.handler(f.request("voided", undefined, voided));
+  assert((await send()).status === 500, "retry asked");
+  assert((await send()).status === 200, "retry works");
+  assert(f.rows.length === 1, "applied once");
+});
+
+Deno.test("L2-181: a voided subscription or a partial refund writes nothing here", async () => {
+  for (
+    const over of [
+      { productType: 1, refundType: 1 },
+      { productType: 2, refundType: 2 },
+      {},
+    ]
+  ) {
+    const f = fixture();
+    const voided = { purchaseToken: "purchase-a", ...over };
+    const res = await f.handler(f.request("voided", undefined, voided));
+    assert(res.status === 200 && f.rows.length === 0, JSON.stringify(over));
+  }
 });

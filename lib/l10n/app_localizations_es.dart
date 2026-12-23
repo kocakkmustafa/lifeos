@@ -8868,6 +8868,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pw2AlreadyPremium => 'Ya tienes Premium';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Esta compra pertenece a otra cuenta de LifeOS. Inicia sesión en esa cuenta para usarla.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Inicia sesión en tu cuenta de LifeOS y vuelve a restaurar.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'La tienda no confirmó una compra activa para esta cuenta.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'No pudimos verificar la compra en este momento. Nada cambió. Inténtalo más tarde.';
+
+  @override
+  String get onb2PlusActive => 'Tu plan Plus está activo';
+
+  @override
+  String get paywallPlusTitle => 'Tienes el plan Plus. Incluye:';
+
+  @override
+  String get paywallPlusOther =>
+      'Las demás funciones son parte de Premium. Para cambiar, cancela Plus en tu tienda. Cuando termine, podrás iniciar Premium aquí.';
+
+  @override
+  String get paywallManageSubscription => 'Administrar suscripción';
+
+  @override
   String get pw2GoPlus => 'Obtener Plus';
 
   @override
@@ -25385,6 +25414,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get pw2AlreadyPremium => 'Ya tienes Premium';
+
+  @override
+  String get restoreRefusedOtherAccount =>
+      'Esta compra pertenece a otra cuenta de LifeOS. Inicia sesión en esa cuenta para usarla.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'Inicia sesión en tu cuenta de LifeOS y vuelve a restaurar.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'La tienda no confirmó una compra activa para esta cuenta.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'No pudimos verificar la compra en este momento. Nada cambió. Inténtalo más tarde.';
+
+  @override
+  String get onb2PlusActive => 'Tu plan Plus está activo';
+
+  @override
+  String get paywallPlusTitle => 'Tienes el plan Plus. Incluye:';
+
+  @override
+  String get paywallPlusOther =>
+      'Las demás funciones son parte de Premium. Para cambiar, cancela Plus en tu tienda. Cuando termine, podrás iniciar Premium aquí.';
+
+  @override
+  String get paywallManageSubscription => 'Administrar suscripción';
 
   @override
   String get pw2GoPlus => 'Obtener Plus';
