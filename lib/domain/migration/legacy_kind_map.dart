@@ -87,9 +87,13 @@ enum LegacyOwnerSource {
   sliceKey,
 
   /// Owner field of the row: `owner_ref` of a Drift root table, or the
-  /// `_financeOwnerV1` field (`o:<owner>|key` for singletons) of a finance
-  /// Hive row; `''` = unclaimed.
+  /// `_financeOwnerV1` field of a finance Hive row; `''` = unclaimed.
   ownerColumn,
+
+  /// `o:<ownerRef>|<key>` key of an owner-qualified finance singleton
+  /// (`FinanceOwnerEnvelope.qualifiedKey`: preferences, snapshot days); a
+  /// day-only or plain key names no owner ([readQualifiedKeyOwner]).
+  ownerKeyPrefix,
 
   /// A child table row belongs to the owner of its parent row
   /// ([LegacyKindEntry.parent]).
@@ -270,7 +274,11 @@ String readOwnerRef(LegacyOwnerSource source, String raw) {
     case LegacyOwnerSource.scopeKeyOrPipe:
       if (segs.length >= 2) return fromScope(segs.first);
       final p = raw.split('|');
-      return p.length >= 4 ? fromScope(p[1]) : '';
+      return p.length >= 4 && p.first == kLegacyPipePrefix
+          ? fromScope(p[1])
+          : '';
+    case LegacyOwnerSource.ownerKeyPrefix:
+      return readQualifiedKeyOwner(raw);
     case LegacyOwnerSource.sliceKey:
       return fromScope(raw);
     case LegacyOwnerSource.ownerColumn:
@@ -278,6 +286,31 @@ String readOwnerRef(LegacyOwnerSource source, String raw) {
     case LegacyOwnerSource.ownerStamp:
       return isClaimedOwnerRef(raw) ? raw : '';
   }
+}
+
+/// First segment of the earlier `smartq|<scope>|<kind>|<metric>` keys.
+const String kLegacyPipePrefix = 'smartq';
+
+/// Boxes of [LegacyOwnerSource.ownerKeyPrefix] whose values also carry the
+/// `_financeOwnerV1` stamp; the code reads a value only when both agree.
+const Set<String> kLegacyStampedKeyBoxes = {'finance_portfolio_snapshots'};
+
+/// Owner of an `o:<ownerRef>|<key>` key; `''` for any other key or an
+/// unclaimed owner. With [stampRequired] the value's `_financeOwnerV1`
+/// ([stamped]) must name the same owner, else `''`; a [stamped] value that
+/// names another owner is `''` in any case. Never the active account.
+String readQualifiedKeyOwner(
+  String key, {
+  bool stampRequired = false,
+  Object? stamped,
+}) {
+  if (!key.startsWith('o:')) return '';
+  final bar = key.indexOf('|');
+  if (bar < 0) return '';
+  final owner = key.substring(2, bar);
+  if (!isClaimedOwnerRef(owner)) return '';
+  if ((stampRequired || stamped != null) && stamped != owner) return '';
+  return owner;
 }
 
 /// Owner under which a value of [e] read with [ownerRef] is held: `''` for a
@@ -309,6 +342,7 @@ const LegacyOwnerSource _infix = LegacyOwnerSource.scopeInfix;
 const LegacyOwnerSource _pipe = LegacyOwnerSource.scopeKeyOrPipe;
 const LegacyOwnerSource _slice = LegacyOwnerSource.sliceKey;
 const LegacyOwnerSource _column = LegacyOwnerSource.ownerColumn;
+const LegacyOwnerSource _keyOwner = LegacyOwnerSource.ownerKeyPrefix;
 const LegacyOwnerSource _stamp = LegacyOwnerSource.ownerStamp;
 const LegacyOwnerSource _device = LegacyOwnerSource.device;
 
@@ -330,6 +364,7 @@ const String _freeMap =
     'free-form map rows; no loss-free field list for any kind';
 const String _deviceHeld =
     'device-wide value of a person; held unclaimed (owner empty)';
+const String _otherKey = 'any other key; doubt, kept as found and';
 
 /// Parts of the secure settings box (keys read and written through
 /// `HiveService.read/write/deleteSecureSetting`).
@@ -348,6 +383,10 @@ const List<String> _secureSettingsParts = [
   'integrity_retry_count',
   'integrity_wipe_state',
   'mentor_persona_id',
+  'on_device_llm_opt_in',
+  'user.persona',
+  'user.persona.<part>',
+  'secure_settings#other',
 ];
 
 /// Parts of the personal meta box (`PersonalMetaBox.keys`).
@@ -372,6 +411,7 @@ const List<String> _personalMetaParts = [
   'reviewPromptCount',
   'gemmaDownloadConsentV1',
   'debugPremiumOverride',
+  'app_meta_personal#other',
 ];
 
 const List<LegacyKindEntry> kLegacyKindMap = [
@@ -732,6 +772,7 @@ const List<LegacyKindEntry> kLegacyKindMap = [
       'app_meta#consents',
       'app_meta#personal_legacy',
       'app_meta#device_marks',
+      'app_meta#test_identity',
       'app_meta#scopes.other',
       'app_meta#other',
     ],
@@ -786,10 +827,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     _slice,
   ),
   LegacyKindEntry.protect(_x, 'app_meta#scopes.userProfile', _profile, _slice),
-  LegacyKindEntry.exempt(
+  LegacyKindEntry.protect(
     _x,
     'app_meta#scopes.sync_state',
-    'sync, backup, erase and pull markers of the account; no content',
+    'sync and backup state and choices of the account (legacyBackupKeep, '
+        'syncLogs, lastBackupPath); doubt',
     _slice,
   ),
   LegacyKindEntry.protect(
@@ -814,6 +856,13 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     _x,
     'app_meta#ageDeclaration',
     'a declaration of the person; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#test_identity',
+    'sign-in name of a test build; the restore counts it as the person\'s; '
+        'doubt, $_deviceHeld',
     _device,
   ),
   LegacyKindEntry.exempt(
@@ -891,10 +940,15 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.protect(
     _x,
     'finance_portfolio_snapshots',
-    'same as PortfolioSnapshots',
-    _column,
+    'same as PortfolioSnapshots (o:<owner>|<day> key and owner stamp)',
+    _keyOwner,
   ),
-  LegacyKindEntry.protect(_x, 'finance_prefs', _plan, _column),
+  LegacyKindEntry.protect(
+    _x,
+    'finance_prefs',
+    '$_plan (o:<owner>|<key> key)',
+    _keyOwner,
+  ),
   LegacyKindEntry.protect(
     _x,
     'finance_rules',
@@ -1187,6 +1241,12 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'a consent decision, kept as proof; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'debugPremiumOverride', 'developer hook'),
+  LegacyKindEntry.protect(
+    _s,
+    'app_meta_personal#other',
+    '$_otherKey held with the scope of its key (bare key = unclaimed)',
+    _scope,
+  ),
 
   // ---- Settings keys: secure storage, secure settings box, preferences ----
   LegacyKindEntry.exempt(_s, '__failure_journal_probe__', _marker),
@@ -1276,13 +1336,51 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'the person\'s own pause of the streak; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'supabase.auth.token', _secret),
+  LegacyKindEntry.exempt(_s, 'supabase.auth.token-code-verifier', _secret),
+  LegacyKindEntry.exempt(_s, 'sb-<ref>-auth-token', _secret),
+  LegacyKindEntry.protect(
+    _s,
+    'on_device_llm_opt_in',
+    'a consent decision (old key), kept as proof; $_deviceHeld',
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'user.persona',
+    'the person\'s chosen persona (old key); $_deviceHeld',
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'user.persona.<part>',
+    'parts of the chosen persona (old keys); $_deviceHeld',
+  ),
+  LegacyKindEntry.protect(_s, 'preferences#other', '$_otherKey $_deviceHeld'),
+  LegacyKindEntry.protect(
+    _s,
+    'secure_storage#other',
+    '$_otherKey $_deviceHeld',
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'secure_settings#other',
+    '$_otherKey $_deviceHeld',
+  ),
+  LegacyKindEntry.exempt(
+    _s,
+    kLegacySecretLikeKey,
+    'unknown key whose name says secret: only its name is recorded, '
+    'the value stays in place',
+  ),
   LegacyKindEntry.exempt(
     _s,
     'integrity_wipe_state',
     'state of a running wipe; stays in place',
   ),
-  LegacyKindEntry.exempt(_s, 'sync key material (per account)', _secret),
-  LegacyKindEntry.exempt(_s, 'transfer key material (per transfer)', _secret),
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_active_version_<account>',
+    _secret,
+  ),
+  LegacyKindEntry.exempt(_s, 'lifeos_sync_key_v<n>_<account>', _secret),
 ];
 
 /// Catch-all key: every key of the box or slice that no other part names.
@@ -1325,6 +1423,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'premiumExpiresAt',
   ],
   'app_meta#medicalDisclaimerAccepted': ['medicalDisclaimerAccepted'],
+  'app_meta#test_identity': ['e2eAuthUser'],
   'app_meta#ageDeclaration': ['ageDeclaration'],
   'app_meta#consents': ['crashReportingEnabled'],
   'app_meta#personal_legacy': [
@@ -1350,7 +1449,6 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'debugPremiumOverride',
   ],
   'app_meta#device_marks': [
-    'scopes',
     'schemaVersion',
     'lastMigrationAt',
     'lastSelfCheckAt',
@@ -1364,7 +1462,6 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'diagnosticsVerbosity',
     'diagnosticsEnabled',
     'deviceId',
-    'e2eAuthUser',
     'entitlementScopeAdopted',
     'entitlementAdoptedBy',
     'guestDataClaim',
@@ -1395,4 +1492,92 @@ LegacyKindEntry? lookupLegacyKind(LegacyStore store, String name) {
     if (e.store == store && e.name == name) return e;
   }
   return null;
+}
+
+/// Top-level `app_meta` key that holds the per-scope slices. It has no part
+/// of its own: the copy reads it slice by slice ([legacyAppMetaPart] with
+/// `inSlice`), and no exempt part may name it.
+const String kLegacySliceContainer = 'scopes';
+
+/// Part of `app_meta` that holds the top-level [key], or the slice [key] when
+/// [inSlice]; the `#other` part of the level for a key no part names. Throws
+/// for [kLegacySliceContainer] at top level: it is read slice by slice.
+String legacyAppMetaPart(String key, {bool inSlice = false}) {
+  if (!inSlice && key == kLegacySliceContainer) {
+    throw ArgumentError.value(key, 'key', 'read slice by slice');
+  }
+  for (final p in lookupLegacyKind(LegacyStore.box, 'app_meta')!.parts) {
+    if (p.startsWith('app_meta#scopes.') != inSlice) continue;
+    if (legacyPartKeys(p).contains(key)) return p;
+  }
+  return inSlice ? 'app_meta#scopes.other' : 'app_meta#other';
+}
+
+/// Where a settings key lives.
+enum LegacySettingsArea {
+  preferences,
+  secureStorage,
+  secureSettings,
+  personalMeta,
+}
+
+/// Catch-all entry of each settings area: every key no other entry names.
+const Map<LegacySettingsArea, String> kLegacySettingsCatchAll = {
+  LegacySettingsArea.preferences: 'preferences#other',
+  LegacySettingsArea.secureStorage: 'secure_storage#other',
+  LegacySettingsArea.secureSettings: 'secure_settings#other',
+  LegacySettingsArea.personalMeta: 'app_meta_personal#other',
+};
+
+/// Entry of an unknown settings key whose name says it holds a secret.
+const String kLegacySecretLikeKey = 'secret-like key (any area)';
+
+final RegExp _secretLikeName = RegExp(
+  r'token|secret|password|passphrase|credential|verifier|private.?key|'
+  r'api.?key|encryption.?key',
+  caseSensitive: false,
+);
+
+/// Setting entries that name keys (no catch-all), each with the pattern of
+/// the keys it covers: `<…>` stands for one or more characters; a
+/// [LegacyOwnerSource.scopeSuffix] entry also covers `<name>::<scope>`.
+final List<(LegacyKindEntry, RegExp)> _namedSettings = [
+  for (final e in kLegacyKindMap)
+    if (e.store == LegacyStore.setting &&
+        e.name != kLegacySecretLikeKey &&
+        !kLegacySettingsCatchAll.containsValue(e.name))
+      (
+        e,
+        RegExp(
+          '^${e.name.split(RegExp('<[^>]+>')).map(RegExp.escape).join('.+')}'
+          '${e.ownerSource == LegacyOwnerSource.scopeSuffix ? '(::.+)?' : ''}'
+          r'$',
+        ),
+      ),
+];
+
+/// Entry of one concrete settings [key] of [area]. Never null, so no key is
+/// without an entry: the entry that names it (exactly or by its pattern; in
+/// the personal meta box also as `<scope>::<key>`), else
+/// [kLegacySecretLikeKey] when its name says secret (only the name is
+/// recorded, never the value), else the catch-all of the area (protected,
+/// held unclaimed).
+LegacyKindEntry legacySettingEntry(LegacySettingsArea area, String key) {
+  for (final (e, _) in _namedSettings) {
+    if (e.name == key) return e;
+  }
+  for (final (e, re) in _namedSettings) {
+    if (re.hasMatch(key)) return e;
+  }
+  final cut = key.indexOf('::');
+  if (area == LegacySettingsArea.personalMeta && cut > 0) {
+    final rest = key.substring(cut + 2);
+    for (final (e, _) in _namedSettings) {
+      if (e.name == rest) return e;
+    }
+  }
+  final name = _secretLikeName.hasMatch(key)
+      ? kLegacySecretLikeKey
+      : kLegacySettingsCatchAll[area]!;
+  return lookupLegacyKind(LegacyStore.setting, name)!;
 }

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
+import 'package:lifeos/core/transfer/transfer_restore_service.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 
@@ -117,11 +118,10 @@ final _secureSettingCall = RegExp(
 /// it is resolved or named here.
 const Map<String, String> _dynamicKeys = {
   'core/crypto/sync_key_service.dart:_activeVersionKey':
-      'sync key material (per account)',
+      'lifeos_sync_key_active_version_<account>',
   'core/crypto/sync_key_service.dart:_keyStorageKey':
-      'sync key material (per account)',
-  'core/transfer/transfer_keys.dart:name':
-      'transfer key material (per transfer)',
+      'lifeos_sync_key_v<n>_<account>',
+  'core/transfer/transfer_keys.dart:name': 'lifeos_db_key_<id>',
   'core/storage/gratitude_journal_store.dart:key': 'gratitude_<day>_l<n>',
   'core/services/memory_category_preferences.dart:key':
       'memory.sensitive.<category>',
@@ -158,6 +158,32 @@ const Map<String, String> _passThrough = {
 /// file that holds its constant.
 const Map<String, String> _indirectKeys = {
   'chat_pending_notes_v1': 'lib/core/storage/hive_service.dart',
+};
+
+/// Old settings keys the code still names (it reads, restores or erases
+/// them) though no current writer is scanned: concrete key → file that holds
+/// its literal. Each must reach a named entry, never a catch-all.
+const Map<String, String> _oldNamedKeys = {
+  'on_device_llm_opt_in': 'core/transfer/transfer_restore_service.dart',
+  'user.persona': 'core/storage/private_preferences_erasure.dart',
+  'user.persona.dashboards': 'core/transfer/transfer_restore_service.dart',
+  'user.persona.selectedAt': 'core/transfer/transfer_restore_service.dart',
+  'supabase.auth.token-code-verifier':
+      'core/storage/private_preferences_erasure.dart',
+};
+
+/// Entries of [_oldNamedKeys], of the restore lists of the secure settings
+/// box, and the catch-alls: all are settings entries of the inventory.
+Set<String> _oldKeyEntries() => {
+  for (final k in {
+    ..._oldNamedKeys.keys,
+    ...HiveBoxTransferValidator.secureSettingsUserKeys,
+    ...HiveBoxTransferValidator.secureSettingsSystemKeys,
+    'sb-abc-auth-token',
+  })
+    legacySettingEntry(LegacySettingsArea.secureSettings, k).name,
+  ...kLegacySettingsCatchAll.values,
+  kLegacySecretLikeKey,
 };
 
 typedef _Src = ({String path, String text});
@@ -337,11 +363,15 @@ _Inv _inventory() {
       ..._dynamicKeys.values,
       ..._indirectKeys.keys,
       ..._directSecureKeys(),
+      ..._oldKeyEntries(),
     },
     secureSettings: {
       ...secure.found,
       ..._indirectKeys.keys,
       ..._directSecureKeys(),
+      for (final k in HiveBoxTransferValidator.secureSettingsUserKeys)
+        legacySettingEntry(LegacySettingsArea.secureSettings, k).name,
+      kLegacySettingsCatchAll[LegacySettingsArea.secureSettings]!,
     },
   );
 }
@@ -520,7 +550,8 @@ List<String> _metaProblems(Map<String, List<String>> keys, _MetaWrites w) {
   ]) {
     final dup = list.where((k) => list.where((x) => x == k).length > 1);
     if (dup.isNotEmpty) out.add('$what key in two parts: ${dup.toSet()}');
-    final missing = written.difference(list.toSet());
+    // The slice container is read slice by slice, not as a part.
+    final missing = written.difference({...list, kLegacySliceContainer});
     if (missing.isNotEmpty) out.add('$what key without part: $missing');
     if (!list.contains(kLegacyOtherKeys)) out.add('$what without catch-all');
   }
@@ -1065,8 +1096,11 @@ void main() {
       'lifeos.sync_recovery.device_key.v1.<binding>',
       'mcp.key.<tokenId>',
       'supabase.auth.token',
-      'sync key material (per account)',
-      'transfer key material (per transfer)',
+      'supabase.auth.token-code-verifier',
+      'sb-<ref>-auth-token',
+      'lifeos_sync_key_active_version_<account>',
+      'lifeos_sync_key_v<n>_<account>',
+      kLegacySecretLikeKey,
     ]) {
       expect(
         lookupLegacyKind(LegacyStore.setting, n)?.outcome,
@@ -1357,5 +1391,293 @@ void main() {
     );
     expect(_sourceFields(drift), contains('frequency'));
     expect(_lossOf(drift), isNotEmpty);
+  });
+
+  group('round 3: settings catch-all and named old keys', () {
+    LegacyKindEntry at(LegacySettingsArea a, String k) =>
+        legacySettingEntry(a, k);
+    bool isCatchAll(LegacyKindEntry e) =>
+        kLegacySettingsCatchAll.containsValue(e.name) ||
+        e.name == kLegacySecretLikeKey;
+
+    test('an unknown key of every area is kept, held unclaimed', () {
+      for (final a in LegacySettingsArea.values) {
+        final e = at(a, 'brand_new_setting');
+        expect(e.name, kLegacySettingsCatchAll[a], reason: a.name);
+        expect(e.outcome, LegacyOutcome.protectedArea, reason: a.name);
+        expect(targetFor(e, ''), LegacyOutcome.protectedArea);
+        if (a != LegacySettingsArea.personalMeta) {
+          expect(heldOwnerRef(e, 'acct:x'), isEmpty, reason: a.name);
+        }
+        expect(e.note.trim(), isNotEmpty);
+      }
+      // Personal meta: a `<scope>::<key>` key keeps the scope as its owner.
+      final pm = at(LegacySettingsArea.personalMeta, 'u1::brand_new');
+      expect(pm.name, 'app_meta_personal#other');
+      expect(readOwnerRef(pm.ownerSource, 'u1::brand_new'), 'acct:u1');
+      expect(readOwnerRef(pm.ownerSource, 'brand_new'), '');
+      expect(
+        at(LegacySettingsArea.personalMeta, 'u1::reminders').name,
+        'reminders',
+      );
+      // Every catch-all is a part of its box or a settings entry.
+      final ss = lookupLegacyKind(LegacyStore.box, 'secure_settings')!;
+      expect(ss.parts, contains('secure_settings#other'));
+      final pmBox = lookupLegacyKind(LegacyStore.box, 'app_meta_personal')!;
+      expect(pmBox.parts, contains('app_meta_personal#other'));
+    });
+
+    test('old keys the code still names reach their own entry', () {
+      for (final MapEntry(:key, :value) in _oldNamedKeys.entries) {
+        final text = _files.singleWhere((f) => f.path == value).text;
+        expect(text, contains("'$key'"), reason: key);
+        final e = at(LegacySettingsArea.preferences, key);
+        expect(isCatchAll(e), isFalse, reason: key);
+      }
+      for (final k in {
+        ...HiveBoxTransferValidator.secureSettingsUserKeys,
+        ...HiveBoxTransferValidator.secureSettingsSystemKeys,
+      }) {
+        final e = at(LegacySettingsArea.secureSettings, k);
+        expect(isCatchAll(e), isFalse, reason: k);
+      }
+      for (final (k, name, outcome) in [
+        (
+          'on_device_llm_opt_in',
+          'on_device_llm_opt_in',
+          LegacyOutcome.protectedArea,
+        ),
+        ('user.persona', 'user.persona', LegacyOutcome.protectedArea),
+        (
+          'user.persona.dashboards',
+          'user.persona.<part>',
+          LegacyOutcome.protectedArea,
+        ),
+        (
+          'user.persona.selectedAt',
+          'user.persona.<part>',
+          LegacyOutcome.protectedArea,
+        ),
+        ('sb-abcdef-auth-token', 'sb-<ref>-auth-token', LegacyOutcome.exempt),
+        (
+          'supabase.auth.token-code-verifier',
+          'supabase.auth.token-code-verifier',
+          LegacyOutcome.exempt,
+        ),
+        (
+          'gratitude_2026-01-02_l1',
+          'gratitude_<day>_l<n>',
+          LegacyOutcome.protectedArea,
+        ),
+        (
+          'chat_pending_notes_v1::u1',
+          'chat_pending_notes_v1',
+          LegacyOutcome.protectedArea,
+        ),
+        (
+          'capture_erase_v1::u1::42',
+          'capture_erase_v1::<scope>::<id>',
+          LegacyOutcome.exempt,
+        ),
+        (
+          'lifeos_sync_key_v2_u1',
+          'lifeos_sync_key_v<n>_<account>',
+          LegacyOutcome.exempt,
+        ),
+        (
+          'lifeos_sync_key_active_version_u1',
+          'lifeos_sync_key_active_version_<account>',
+          LegacyOutcome.exempt,
+        ),
+        (
+          'memory.sensitive.health',
+          'memory.sensitive.<category>',
+          LegacyOutcome.protectedArea,
+        ),
+      ]) {
+        final e = at(LegacySettingsArea.secureStorage, k);
+        expect(e.name, name, reason: k);
+        expect(e.outcome, outcome, reason: k);
+      }
+      // The erasure names these old preference forms.
+      final erasure = _files
+          .singleWhere(
+            (f) => f.path == 'core/storage/private_preferences_erasure.dart',
+          )
+          .text;
+      for (final lit in ["'sb-'", "'-auth-token'", "'user.persona.'"]) {
+        expect(erasure, contains(lit));
+      }
+    });
+
+    test('every named key reaches the entry of its own name', () {
+      for (final e in kLegacyKindMap) {
+        if (e.store != LegacyStore.setting || isCatchAll(e)) continue;
+        if (e.name.contains('<')) continue;
+        for (final a in LegacySettingsArea.values) {
+          expect(at(a, e.name).name, e.name, reason: '${a.name}: ${e.name}');
+        }
+      }
+    });
+
+    test('a secret is named by its key only, never by a value', () {
+      expect(
+        at(LegacySettingsArea.secureStorage, 'some_vendor_refresh_token').name,
+        kLegacySecretLikeKey,
+      );
+      expect(
+        at(LegacySettingsArea.preferences, 'x_api_key').outcome,
+        LegacyOutcome.exempt,
+      );
+      // A token or key value: a long run of letters with several digits.
+      bool valueLike(String t) => RegExp(r'[A-Za-z0-9+/=]{20,}')
+          .allMatches(t)
+          .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
+      expect(valueLike('sb-${'k3Fq9xZ2' * 3}-auth-token'), isTrue);
+      for (final e in kLegacyKindMap) {
+        expect(valueLike(e.name), isFalse, reason: e.name);
+        expect(valueLike(e.note), isFalse, reason: e.note);
+      }
+    });
+  });
+
+  group('round 3: app_meta slices', () {
+    late final _MetaWrites w;
+    setUpAll(() => w = _metaWrites());
+
+    test('the sync state of a slice is protected', () {
+      final e = lookupLegacyKind(
+        LegacyStore.box,
+        'app_meta#scopes.sync_state',
+      )!;
+      expect(e.outcome, LegacyOutcome.protectedArea);
+      expect(
+        legacyAppMetaPart('legacyBackupKeep', inSlice: true),
+        'app_meta#scopes.sync_state',
+      );
+      // Every key the restore calls the person's is in a non-exempt part.
+      for (final k in HiveBoxTransferValidator.appMetaUserScopedKeys) {
+        final p = legacyAppMetaPart(k, inSlice: true);
+        expect(
+          lookupLegacyKind(LegacyStore.box, p)!.outcome,
+          isNot(LegacyOutcome.exempt),
+          reason: '$k in $p',
+        );
+      }
+      for (final k in HiveBoxTransferValidator.appMetaUserKeys) {
+        final p = legacyAppMetaPart(k);
+        expect(
+          lookupLegacyKind(LegacyStore.box, p)!.outcome,
+          isNot(LegacyOutcome.exempt),
+          reason: '$k in $p',
+        );
+      }
+    });
+
+    test('the slice container is no part and never exempt', () {
+      expect(w.top, contains(kLegacySliceContainer));
+      expect(
+        () => legacyAppMetaPart(kLegacySliceContainer),
+        throwsArgumentError,
+      );
+      for (final p in lookupLegacyKind(LegacyStore.box, 'app_meta')!.parts) {
+        expect(
+          legacyPartKeys(p),
+          isNot(contains(kLegacySliceContainer)),
+          reason: p,
+        );
+      }
+      expect(
+        legacyAppMetaPart(kLegacySliceContainer, inSlice: true),
+        'app_meta#scopes.other',
+      );
+      expect(legacyAppMetaPart('brandNewTop'), 'app_meta#other');
+      expect(
+        legacyAppMetaPart('brandNew', inSlice: true),
+        'app_meta#scopes.other',
+      );
+      // Naming the container in the exempt part again is caught.
+      final back = {
+        ...kLegacyPartKeys,
+        'app_meta#device_marks': [
+          ...kLegacyPartKeys['app_meta#device_marks']!,
+          kLegacySliceContainer,
+        ],
+      };
+      expect(
+        back.entries.where(
+          (p) =>
+              lookupLegacyKind(LegacyStore.box, p.key)!.outcome ==
+                  LegacyOutcome.exempt &&
+              p.value.contains(kLegacySliceContainer),
+        ),
+        isNotEmpty,
+      );
+    });
+  });
+
+  group('round 3: owners in the key', () {
+    test('finance singletons read the owner from o:<owner>|<key>', () {
+      for (final n in ['finance_prefs', 'finance_portfolio_snapshots']) {
+        expect(
+          lookupLegacyKind(LegacyStore.box, n)!.ownerSource,
+          LegacyOwnerSource.ownerKeyPrefix,
+          reason: n,
+        );
+      }
+      const src = LegacyOwnerSource.ownerKeyPrefix;
+      expect(readOwnerRef(src, 'o:acct:u1|budget_method'), 'acct:u1');
+      expect(readOwnerRef(src, 'o:guest|budget_method'), 'guest');
+      expect(readOwnerRef(src, 'reflect_done:2026-W01'), '');
+      expect(readOwnerRef(src, 'o:acct:|x'), '');
+      expect(readOwnerRef(src, 'o:acct:a::b|x'), '');
+      expect(readOwnerRef(src, 'o:acct:u1'), '');
+      // The old reading of the owner column lost it.
+      expect(readOwnerRef(LegacyOwnerSource.ownerColumn, 'o:acct:u1|x'), '');
+      // Snapshot days: key and stamp must agree.
+      const day = 'o:acct:u1|2026-01-02T00:00:00.000';
+      expect(kLegacyStampedKeyBoxes, {'finance_portfolio_snapshots'});
+      expect(
+        readQualifiedKeyOwner(day, stampRequired: true, stamped: 'acct:u1'),
+        'acct:u1',
+      );
+      expect(
+        readQualifiedKeyOwner(day, stampRequired: true, stamped: 'acct:u2'),
+        '',
+      );
+      expect(readQualifiedKeyOwner(day, stampRequired: true), '');
+      expect(readQualifiedKeyOwner(day, stamped: 'acct:u2'), '');
+      // The key form and its users are the ones the code builds.
+      String text(String end) =>
+          _files.singleWhere((f) => f.path.endsWith(end)).text;
+      expect(
+        text('finance/domain/finance_owner_scope.dart'),
+        contains(r"'o:$ownerRef|$key'"),
+      );
+      final users = {
+        for (final f in _files)
+          if (f.text.contains('FinanceOwnerEnvelope.qualifiedKey(') &&
+              !f.path.endsWith('finance_owner_purge.dart') &&
+              !f.path.endsWith('finance_export_owner_scope.dart'))
+            f.path,
+      };
+      expect(users, {
+        'features/finance/data/finance_prefs_store.dart',
+        'features/finance/data/repositories/finance_repository.dart',
+      });
+      expect(text('finance_prefs_store.dart'), contains("'finance_prefs'"));
+      expect(
+        text('finance/data/repositories/finance_repository.dart'),
+        contains('FinanceOwnerEnvelope.owns(raw, owner.ref)'),
+      );
+    });
+
+    test('the pipe form names an owner only behind its prefix', () {
+      const src = LegacyOwnerSource.scopeKeyOrPipe;
+      expect(readOwnerRef(src, 'smartq|u1|sleep|hours'), 'acct:u1');
+      expect(readOwnerRef(src, 'x|u1|a|b'), '');
+      expect(readOwnerRef(src, 'smartqx|u1|a|b'), '');
+      expect('$kLegacyPipePrefix|', 'smartq|');
+    });
   });
 }
