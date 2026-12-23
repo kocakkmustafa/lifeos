@@ -6388,16 +6388,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mentorNoticeTitle => 'Tu mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Basado en $days días de tus registros.';
-  }
+  String get mentorNoticeBody =>
+      'Hay una observación a partir de tus registros. Abre la app y mira en «Perspectivas».';
 
   @override
   String get settingsMentorNoticeTitle => 'Aviso del mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
+      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -7481,6 +7480,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Recordatorios diarios para tus rutinas';
+
+  @override
+  String get routineReminderTitle => 'Es hora de una rutina';
 
   @override
   String get routineReminderBodyCalm =>
@@ -14254,6 +14256,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
@@ -22871,16 +22874,15 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get mentorNoticeTitle => 'Tu mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Basado en $days días de tus registros.';
-  }
+  String get mentorNoticeBody =>
+      'Hay una observación a partir de tus registros. Abre la app y mira en «Perspectivas».';
 
   @override
   String get settingsMentorNoticeTitle => 'Aviso del mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una nota breve hecha solo con tus registros confirmados, con su fuente. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
+      'Una nota breve cuando hay una observación a partir de tus registros confirmados. La observación y su fuente se leen en la app. Si no hay en qué basarla, no se envía. Si tienes un recordatorio de rutina, llega dentro de él y no por separado.';
 
   @override
   String get settingsMentorNoticeDaily => 'Diario';
@@ -23964,6 +23966,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routineReminderChannelDesc =>
       'Recordatorios diarios para tus rutinas';
+
+  @override
+  String get routineReminderTitle => 'Es hora de una rutina';
 
   @override
   String get routineReminderBodyCalm =>
@@ -30737,6 +30742,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
@@ -30747,7 +30753,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleteFailed =>
       'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
-
 
   @override
   String get xferDeviceBackupNotice =>

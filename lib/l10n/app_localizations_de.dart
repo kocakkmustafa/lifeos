@@ -6383,16 +6383,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get mentorNoticeTitle => 'Dein Mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Grundlage: $days Tage deiner Einträge.';
-  }
+  String get mentorNoticeBody =>
+      'Es gibt eine Beobachtung aus deinen Einträgen. Öffne die App und sieh unter „Einblicke“ nach.';
 
   @override
   String get settingsMentorNoticeTitle => 'Mentor-Hinweis';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Eine kurze Notiz nur aus deinen bestätigten Einträgen, mit Quelle. Ohne Grundlage wird nichts gesendet. Wenn du eine Routine-Erinnerung hast, kommt sie darin statt separat.';
+      'Eine kurze Notiz, wenn es eine Beobachtung aus deinen bestätigten Einträgen gibt. Die Beobachtung und ihre Quelle liest du in der App. Ohne Grundlage wird nichts gesendet. Wenn du eine Routine-Erinnerung hast, kommt sie darin statt separat.';
 
   @override
   String get settingsMentorNoticeDaily => 'Täglich';
@@ -7478,6 +7477,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Tägliche Erinnerungen an deine Routinen';
+
+  @override
+  String get routineReminderTitle => 'Zeit für eine Routine';
 
   @override
   String get routineReminderBodyCalm =>

@@ -6359,16 +6359,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mentorNoticeTitle => 'Twój mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Na podstawie $days dni Twoich wpisów.';
-  }
+  String get mentorNoticeBody =>
+      'Jest obserwacja na podstawie Twoich wpisów. Otwórz aplikację i zajrzyj do sekcji „Wnioski”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Powiadomienie mentora';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
+      'Krótka notatka, gdy jest obserwacja na podstawie potwierdzonych wpisów. Obserwację i jej źródło przeczytasz w aplikacji. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
 
   @override
   String get settingsMentorNoticeDaily => 'Codziennie';
@@ -7452,6 +7451,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Codzienne przypomnienia o Twoich rutynach';
+
+  @override
+  String get routineReminderTitle => 'Czas na rutynę';
 
   @override
   String get routineReminderBodyCalm =>
@@ -14234,6 +14236,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Stare pliki kopii zapasowych zostały usunięte.';
+
   @override
   String get xferLegacyShared =>
       'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';

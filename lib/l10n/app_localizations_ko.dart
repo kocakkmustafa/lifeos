@@ -6191,16 +6191,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mentorNoticeTitle => '나의 멘토';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence $days일간의 기록을 바탕으로 했어요.';
-  }
+  String get mentorNoticeBody => '기록에서 발견한 내용이 있어요. 앱을 열고 ‘인사이트’에서 확인하세요.';
 
   @override
   String get settingsMentorNoticeTitle => '멘토 알림';
 
   @override
   String get settingsMentorNoticeSub =>
-      '확인한 기록만으로 만든 짧은 메모예요. 출처를 함께 보여 주며, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
+      '확인한 기록에서 발견한 내용이 있을 때 보내는 짧은 메모예요. 내용과 출처는 앱에서 읽을 수 있고, 근거가 없으면 보내지 않아요. 루틴 알림이 있으면 따로 오지 않고 그 알림 안에 함께 와요.';
 
   @override
   String get settingsMentorNoticeDaily => '매일';
@@ -7269,6 +7267,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => '루틴을 위한 일일 알림';
+
+  @override
+  String get routineReminderTitle => '루틴 시간이에요';
 
   @override
   String get routineReminderBodyCalm => '가볍게 알려드려요. 준비되면 언제든 루틴을 시작하세요.';
@@ -13775,6 +13776,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+
   @override
   String get xferLegacyShared =>
       '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';

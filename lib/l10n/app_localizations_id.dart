@@ -6357,16 +6357,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get mentorNoticeTitle => 'Mentormu';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Berdasarkan $days hari catatanmu.';
-  }
+  String get mentorNoticeBody =>
+      'Ada pengamatan dari catatanmu. Buka aplikasi dan lihat di “Wawasan”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Pemberitahuan mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Catatan singkat yang dibuat hanya dari catatan yang kamu konfirmasi, beserta sumbernya. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
+      'Catatan singkat saat ada pengamatan dari catatan yang kamu konfirmasi. Pengamatan dan sumbernya kamu baca di aplikasi. Tidak dikirim jika tidak ada dasarnya. Jika kamu punya pengingat rutinitas, catatan ini ikut di dalamnya, bukan terpisah.';
 
   @override
   String get settingsMentorNoticeDaily => 'Harian';
@@ -7447,6 +7446,9 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Pengingat harian untuk rutinitas Anda';
+
+  @override
+  String get routineReminderTitle => 'Waktunya rutinitas';
 
   @override
   String get routineReminderBodyCalm =>

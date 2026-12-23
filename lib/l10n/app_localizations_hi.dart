@@ -6349,16 +6349,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get mentorNoticeTitle => 'आपका मेंटर';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence आपके $days दिनों के रिकॉर्ड पर आधारित।';
-  }
+  String get mentorNoticeBody =>
+      'आपके रिकॉर्ड से एक अवलोकन मिला है। ऐप खोलें और “अंतर्दृष्टि” में देखें।';
 
   @override
   String get settingsMentorNoticeTitle => 'मेंटर सूचना';
 
   @override
   String get settingsMentorNoticeSub =>
-      'सिर्फ़ आपके पुष्टि किए गए रिकॉर्ड से बना छोटा नोट, स्रोत के साथ। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
+      'आपके पुष्टि किए गए रिकॉर्ड से कोई अवलोकन मिलने पर एक छोटा नोट। अवलोकन और उसका स्रोत आप ऐप में पढ़ते हैं। आधार न हो तो कुछ नहीं भेजा जाता। अगर आपका कोई दिनचर्या रिमाइंडर है, तो यह अलग से नहीं, उसी के अंदर आता है।';
 
   @override
   String get settingsMentorNoticeDaily => 'रोज़';
@@ -7439,6 +7438,9 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'आपकी दिनचर्याओं के लिए रोज़ के रिमाइंडर';
+
+  @override
+  String get routineReminderTitle => 'दिनचर्या का समय';
 
   @override
   String get routineReminderBodyCalm =>
@@ -14162,6 +14164,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+
   @override
   String get xferLegacyShared =>
       'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';

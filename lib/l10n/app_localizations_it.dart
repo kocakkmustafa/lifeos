@@ -6402,16 +6402,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get mentorNoticeTitle => 'Il tuo mentore';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Basato su $days giorni dei tuoi dati.';
-  }
+  String get mentorNoticeBody =>
+      'C’è un’osservazione dai tuoi dati. Apri l’app e guarda in “Approfondimenti”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Nota del mentore';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Una breve nota creata solo dai dati che hai confermato, con la fonte. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.';
+      'Una breve nota quando c’è un’osservazione dai dati che hai confermato. L’osservazione e la fonte si leggono nell’app. Senza dati su cui basarsi non viene inviata. Se hai un promemoria di routine, arriva al suo interno invece che a parte.';
 
   @override
   String get settingsMentorNoticeDaily => 'Giornaliera';
@@ -7494,6 +7493,9 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Promemoria giornalieri per le tue routine';
+
+  @override
+  String get routineReminderTitle => 'È ora di una routine';
 
   @override
   String get routineReminderBodyCalm =>
@@ -14274,6 +14276,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+
   @override
   String get xferLegacyShared =>
       'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';
