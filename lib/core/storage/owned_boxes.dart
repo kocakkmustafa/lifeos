@@ -2,6 +2,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/health_records_store.dart';
+import 'package:lifeos/core/storage/owned_archive_stores.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
@@ -15,6 +16,7 @@ abstract final class OwnedBoxes {
     HealthRecordsStore.boxName,
     PersonalMetaBox.boxName,
     ...OwnedRecordStores.names,
+    ...OwnedArchiveStores.names,
   };
 
   static final List<OwnedBox<dynamic>> all = [
@@ -22,6 +24,7 @@ abstract final class OwnedBoxes {
     HealthRecordsStore.store,
     PersonalMetaBox.store,
     ...OwnedRecordStores.all,
+    ...OwnedArchiveStores.all,
   ];
 
   static OwnedBox<dynamic>? byName(String name) =>
