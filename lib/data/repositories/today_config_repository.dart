@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/onboarding/onboarding_state.dart';
 
@@ -18,9 +19,9 @@ class TodayConfigRepository {
 
   /// All configs ordered by position.
   Future<List<TodayCardConfigRow>> getAll() async {
-    return (_db.select(_db.todayCardConfigs)
-          ..orderBy([(t) => OrderingTerm.asc(t.position)]))
-        .get();
+    return (_db.select(
+      _db.todayCardConfigs,
+    )..orderBy([(t) => OrderingTerm.asc(t.position)])).get();
   }
 
   /// Enabled configs ordered by position.
@@ -39,34 +40,39 @@ class TodayConfigRepository {
 
   Future<void> setEnabled(String id, bool enabled) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.todayCardConfigs)..where((t) => t.id.equals(id)))
-        .write(TodayCardConfigsCompanion(
-      isEnabled: Value(enabled),
-      disableReason: enabled ? const Value(null) : const Value.absent(),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.todayCardConfigs,
+    )..where((t) => t.id.equals(id))).write(
+      TodayCardConfigsCompanion(
+        isEnabled: Value(enabled),
+        disableReason: enabled ? const Value(null) : const Value.absent(),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   Future<void> softDisable(String id, String reason) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.todayCardConfigs)..where((t) => t.id.equals(id)))
-        .write(TodayCardConfigsCompanion(
-      isEnabled: const Value(false),
-      disableReason: Value(reason),
-      updatedAt: Value(now),
-    ));
+    await (_db.update(
+      _db.todayCardConfigs,
+    )..where((t) => t.id.equals(id))).write(
+      TodayCardConfigsCompanion(
+        isEnabled: const Value(false),
+        disableReason: Value(reason),
+        updatedAt: Value(now),
+      ),
+    );
   }
 
   Future<void> updatePositions(List<String> orderedIds) async {
     final now = DateTime.now().toUtc();
     await _db.transaction(() async {
       for (int i = 0; i < orderedIds.length; i++) {
-        await (_db.update(_db.todayCardConfigs)
-              ..where((t) => t.id.equals(orderedIds[i])))
-            .write(TodayCardConfigsCompanion(
-          position: Value(i),
-          updatedAt: Value(now),
-        ));
+        await (_db.update(
+          _db.todayCardConfigs,
+        )..where((t) => t.id.equals(orderedIds[i]))).write(
+          TodayCardConfigsCompanion(position: Value(i), updatedAt: Value(now)),
+        );
       }
     });
   }
@@ -76,7 +82,8 @@ class TodayConfigRepository {
   /// Seeds default configs based on enabled modules.
   /// Idempotent — only inserts if table is empty.
   Future<void> seedDefaults(
-      Map<String, ModuleConfigStatus> moduleStatuses) async {
+    Map<String, ModuleConfigStatus> moduleStatuses,
+  ) async {
     final existing = await getAll();
     if (existing.isNotEmpty) return; // Already seeded
 
@@ -120,7 +127,7 @@ class TodayConfigRepository {
 
   /// Seed routine cards from existing Routines table.
   Future<void> seedRoutineCards() async {
-    final routines = await _db.select(_db.routines).get();
+    final routines = await _db.selectOwn(_db.routines).get();
     final existing = await getAll();
     final existingRoutineIds = existing
         .where((c) => c.cardType == 'routine')

@@ -227,6 +227,7 @@ class WriteGateTests(unittest.TestCase):
         cases = {
             "multiline trailing comma delete": "await (_db.delete(\n  _db.edges,\n)..where((e) => e.id.equals(1))).go();\n",
             "update(variable)": "await (_db.update(table)..where((_) => x)).write(b);\n",
+            "updateOwn(db.table)": "await (_db.updateOwn(_db.routines)..where((_) => x)).write(b);\n",
             "customUpdate": "await _db.customUpdate(\n  'DELETE FROM t',\n);\n",
             "customStatement": "await db.customStatement('x');\n",
             "batch": "await _db.batch((b) {});\n",

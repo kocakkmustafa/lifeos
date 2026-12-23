@@ -14,9 +14,13 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
 import 'package:lifeos/data/repositories/hive_data_executor.dart';
+import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/tracker_entry_gate_writer.dart';
 import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/data/repositories/write_gate_startup.dart';
+import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_lock.dart';
@@ -47,6 +51,7 @@ class WriteGateRuntime {
     current = null;
     _db = null;
     TrackerEntryGateWriter.executor = null;
+    JournaledWriters.current = null;
     RecordErasureHook.handler = null;
     RecordErasureHook.pendingFilter = null;
     RecordErasureHook.locker = null;
@@ -103,6 +108,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   WriteGateRuntime.current = null;
   WriteGateRuntime._db = null;
   TrackerEntryGateWriter.executor = null;
+  JournaledWriters.current = null;
   RecordErasureHook.handler = null;
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
@@ -119,6 +125,15 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // İzci kaydı yazımı bu andan itibaren kapıdan (Recovery ile eşzamanlı
     // olabilir: aynı kilit kümesi `writeGateLock` sıralar).
     TrackerEntryGateWriter.executor = rt.executor;
+    // L2-039: writers of the main database go through one transaction with
+    // their journal row. A kind registered twice throws here: no gate.
+    JournaledWriters.current = DriftJournaledWriter(
+      db,
+      families: writeFamilies(db),
+      cipher: inverseCipherOf(rt.executor),
+      planned: rt.executor,
+      clock: clock,
+    );
     RecordErasureHook.handler = (id) async {
       await rt.journal.eraseRecordTrace(id);
     };

@@ -30,7 +30,7 @@ void main() {
     await prefs.put('currency', 'TRY');
     await prefs.close();
     final events = await Hive.openBox<String>('lifeos_events');
-    await events.put('e1', 'olay-metni');
+    await events.put('guest::e1', 'olay-metni');
     await events.close();
     final plans = await Hive.openBox<Map>('education_plans');
     await plans.put('guest::p1', {'ders': 'mat'});
@@ -82,7 +82,7 @@ void main() {
       'TRY',
     );
     expect(
-      (await EncryptedBoxOpener.open<String>('lifeos_events')).get('e1'),
+      (await EncryptedBoxOpener.open<String>('lifeos_events')).get('guest::e1'),
       'olay-metni',
     );
     expect(

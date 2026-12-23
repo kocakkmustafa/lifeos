@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 
 import 'package:flutter_riverpod/misc.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -18,6 +19,7 @@ import 'package:lifeos/core/services/routine_repository.dart';
 final homeWidgetWiringOverrides = <Override>[
   routineRepositoryProvider.overrideWith((ref) {
     final db = ref.watch(appDatabaseProvider);
+    ref.watch(ownedRecordsProvider); // L2-018: a new owner, new rows
     return RoutineRepository(
       db,
       onMutated: () {

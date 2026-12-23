@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/compute/routine_compute_service.dart';
 
@@ -14,8 +15,8 @@ class DayClosureService {
   Future<void> closeDay(DateTime date) async {
     final dateStr = _formatDate(date);
 
-    final allRoutines = await _db.select(_db.routines).get();
-    final dayLogs = await (_db.select(_db.routineLogs)
+    final allRoutines = await _db.selectOwn(_db.routines).get();
+    final dayLogs = await (_db.selectOwn(_db.routineLogs)
           ..where((l) => l.date.equals(dateStr)))
         .get();
 
@@ -64,7 +65,7 @@ class DayClosureService {
           ),
         );
 
-    final existing = await (_db.select(_db.dailyEntries)
+    final existing = await (_db.selectOwn(_db.dailyEntries)
           ..where((e) => e.date.equals(dateStr)))
         .getSingleOrNull();
 
@@ -86,8 +87,8 @@ class DayClosureService {
 
   Future<List<String>> getMissedRoutineIds(DateTime yesterday) async {
     final dateStr = _formatDate(yesterday);
-    final allRoutines = await _db.select(_db.routines).get();
-    final dayLogs = await (_db.select(_db.routineLogs)
+    final allRoutines = await _db.selectOwn(_db.routines).get();
+    final dayLogs = await (_db.selectOwn(_db.routineLogs)
           ..where((l) => l.date.equals(dateStr)))
         .get();
 
@@ -116,7 +117,7 @@ class DayClosureService {
 
   Future<void> ensureTodayEntry() async {
     final dateStr = _formatDate(DateTime.now());
-    final existing = await (_db.select(_db.dailyEntries)
+    final existing = await (_db.selectOwn(_db.dailyEntries)
           ..where((e) => e.date.equals(dateStr)))
         .getSingleOrNull();
 

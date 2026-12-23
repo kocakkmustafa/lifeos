@@ -2,6 +2,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/db_factory.dart';
 import 'package:lifeos/core/database/db_instance_guard.dart';
 import 'package:lifeos/core/database/finance_rollback_point.dart';
@@ -18,6 +19,7 @@ import 'package:lifeos/data/database/tables/summary_tables.dart';
 import 'package:lifeos/data/database/tables/alignment_tables.dart';
 import 'package:lifeos/data/database/tables/capture_tables.dart';
 import 'package:lifeos/data/database/tables/write_journal_tables.dart';
+import 'package:lifeos/data/database/tables/record_store_tables.dart';
 
 part 'app_database.g.dart';
 
@@ -69,6 +71,9 @@ part 'app_database.g.dart';
     PendingCaptureDrafts,
     WriteJournals,
     WriteJournalSteps,
+    Records,
+    RecordOutbox,
+    LegacyHolds,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -181,6 +186,106 @@ class AppDatabase extends _$AppDatabase {
           }
         }
         fault('verified');
+      });
+    } finally {
+      await customStatement('PRAGMA foreign_keys = ON');
+    }
+  }
+
+  /// Row count and content digest of the tables that get an owner.
+  /// Owned tables the step to 26 found, frozen: a root of a later schema
+  /// does not exist yet when this step runs.
+  static const _rootsOf26 = <String>[
+    'routines',
+    'program_enrollments',
+    'courses',
+    'long_term_goals',
+    'physical_assets',
+    'health_daily_logs',
+    'daily_entries',
+    'daily_alignment_logs',
+    'alignment_days',
+    'weekly_summaries',
+    'monthly_summaries',
+  ];
+
+  Future<Map<String, String>> _ownedRowDigests() async => {
+    for (final table in _rootsOf26)
+      table: financeRowsDigest(
+        (await customSelect(
+          'SELECT * FROM "$table"',
+        ).get()).map((row) => row.data),
+        excludedColumns: const {OwnedRows.column},
+      ),
+  };
+
+  /// All steps and the comparison run in one transaction: a failure leaves
+  /// the database at its previous version.
+  Future<void> _migrateRecordStoreV27(Migrator m) async {
+    await transaction(() async {
+      Future<Set<String>> columnsOf(String table) async => {
+        for (final c in await customSelect('PRAGMA table_info("$table")').get())
+          c.read<String>('name'),
+      };
+      final journal = await columnsOf('write_journals');
+      if (!journal.contains('owner_ref')) {
+        await m.addColumn(writeJournals, writeJournals.ownerRef);
+      }
+      if (!journal.contains('undo_of')) {
+        await m.addColumn(writeJournals, writeJournals.undoOf);
+      }
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_write_journals_owner_record '
+        'ON write_journals (owner_ref, record_id)',
+      );
+      for (final table in <TableInfo<Table, dynamic>>[
+        records,
+        recordOutbox,
+        legacyHolds,
+      ]) {
+        if ((await columnsOf(table.actualTableName)).isEmpty) {
+          await m.createTable(table);
+        }
+      }
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_records_owner_kind '
+        'ON records (owner_ref, kind)',
+      );
+    });
+  }
+
+  Future<void> _migrateRowOwnerV26(Migrator m) async {
+    await customStatement('PRAGMA foreign_keys = OFF');
+    try {
+      await transaction(() async {
+        final before = await _ownedRowDigests();
+        for (final name in _rootsOf26) {
+          final table = allTables.firstWhere((t) => t.actualTableName == name);
+          final columns = await customSelect(
+            'PRAGMA table_info("$name")',
+          ).get();
+          // A table created by an older step above carries it already.
+          final has = columns.any(
+            (c) => c.read<String>('name') == OwnedRows.column,
+          );
+          if (has) continue;
+          // `ALTER TABLE` cannot change a unique column: rebuild.
+          await m.alterTable(
+            TableMigration(
+              table,
+              newColumns: [table.columnsByName[OwnedRows.column]!],
+              columnTransformer: {
+                table.columnsByName[OwnedRows.column]!: const Constant(''),
+              },
+            ),
+          );
+        }
+        final after = await _ownedRowDigests();
+        for (final table in _rootsOf26) {
+          if (before[table] != after[table]) {
+            throw FinanceMigrationVerificationFailed(table);
+          }
+        }
       });
     } finally {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -384,6 +489,11 @@ class AppDatabase extends _$AppDatabase {
                 if (identical(table, portfolioSnapshots))
                   portfolioSnapshots.ownerRef,
               ],
+              // v26 owner_ref does not exist in the source either.
+              columnTransformer: {
+                if (OwnedRows.roots.containsKey(table.actualTableName))
+                  table.ownerRef: const Constant(''),
+              },
             ),
           );
         }
@@ -507,6 +617,18 @@ class AppDatabase extends _$AppDatabase {
           'CREATE INDEX IF NOT EXISTS idx_write_journals_status '
           'ON write_journals (status)',
         );
+      }
+      // v25 → v26: rows of a person carry their owner (L2-018). Every
+      // existing row keeps '' (see OwnedRows); the day of a record is unique
+      // per owner. Nothing but the new column changes.
+      if (from < 26) {
+        await _migrateRowOwnerV26(m);
+      }
+      // v26 → v27: the new record store, its outbox, the protected area and
+      // the journal's owner (L2-038). Only adds; repeats safely after a cut
+      // because every step looks first. The old reader of 26 opens the file.
+      if (from < 27) {
+        await _migrateRecordStoreV27(m);
       }
     },
     beforeOpen: (details) async {

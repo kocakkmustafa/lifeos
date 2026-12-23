@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
 
@@ -16,14 +18,14 @@ class CoursesRepository {
   final _uuid = const Uuid();
 
   Future<List<CourseData>> getCourses() {
-    return (_db.select(_db.courses)
+    return (_db.selectOwn(_db.courses)
           ..where((t) => t.deletedAt.isNull())
           ..orderBy([(t) => OrderingTerm(expression: t.name)]))
         .get();
   }
 
   Future<CourseData?> getCourse(String id) {
-    return (_db.select(_db.courses)
+    return (_db.selectOwn(_db.courses)
           ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
         .getSingleOrNull();
   }
@@ -45,7 +47,7 @@ class CoursesRepository {
     // createdAt'i ezmemek için mevcut satırı önce çek.
     final existing = id == null
         ? null
-        : await (_db.select(_db.courses)..where((t) => t.id.equals(id)))
+        : await (_db.selectOwn(_db.courses)..where((t) => t.id.equals(id)))
             .getSingleOrNull();
     await _db.into(_db.courses).insert(
           CoursesCompanion.insert(
@@ -67,12 +69,14 @@ class CoursesRepository {
 
   Future<void> softDeleteCourse(String id) async {
     final now = DateTime.now().toUtc();
-    await (_db.update(_db.courses)..where((t) => t.id.equals(id)))
+    await (_db.updateOwn(_db.courses)..where((t) => t.id.equals(id)))
         .write(CoursesCompanion(deletedAt: Value(now)));
   }
 }
 
 final coursesRepositoryProvider = Provider<CoursesRepository>((ref) {
+  // Another person's rows: a list held in memory is old then.
+  ref.watch(ownedRecordsProvider);
   return CoursesRepository(ref.watch(appDatabaseProvider));
 });
 

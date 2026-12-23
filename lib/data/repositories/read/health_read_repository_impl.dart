@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/read/health_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';
@@ -12,29 +13,33 @@ class HealthReadRepositoryImpl implements HealthReadRepository {
 
   @override
   Future<HealthProfile?> getHealthProfile(String userId) async {
-    final data = await (_db.select(_db.healthProfiles)
-          ..where((t) => t.userId.equals(userId))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.select(_db.healthProfiles)
+              ..where((t) => t.userId.equals(userId))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? HealthProfileMapper.fromData(data) : null;
   }
 
   @override
   Future<List<WorkoutExercise>> getWorkoutExercisesForProgram(
-      String programId) async {
-    final data = await (_db.select(_db.workoutExercises)
-          ..where((t) => t.programId.equals(programId))
-          ..where((t) => t.deletedAt.isNull()))
-        .get();
+    String programId,
+  ) async {
+    final data =
+        await (_db.select(_db.workoutExercises)
+              ..where((t) => t.programId.equals(programId))
+              ..where((t) => t.deletedAt.isNull()))
+            .get();
     return data.map<WorkoutExercise>(WorkoutExerciseMapper.fromData).toList();
   }
 
   @override
   Future<HealthDailyLog?> getHealthDailyLog(String date) async {
-    final data = await (_db.select(_db.healthDailyLogs)
-          ..where((t) => t.date.equals(date))
-          ..where((t) => t.deletedAt.isNull()))
-        .getSingleOrNull();
+    final data =
+        await (_db.selectOwn(_db.healthDailyLogs)
+              ..where((t) => t.date.equals(date))
+              ..where((t) => t.deletedAt.isNull()))
+            .getSingleOrNull();
     return data != null ? HealthDailyLogMapper.fromData(data) : null;
   }
 
@@ -43,7 +48,7 @@ class HealthReadRepositoryImpl implements HealthReadRepository {
     required int limit,
     String? lastDate,
   }) async {
-    final query = _db.select(_db.healthDailyLogs)
+    final query = _db.selectOwn(_db.healthDailyLogs)
       ..where((t) => t.deletedAt.isNull())
       ..orderBy([
         (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
