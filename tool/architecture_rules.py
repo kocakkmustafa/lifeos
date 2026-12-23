@@ -116,10 +116,10 @@ GATE_ALLOWED_FILES = {
     "core/migration/migration_copier.dart",
     "core/integrity/secure_wipe_service.dart",
 }
-# LIFE-099c2f1 — adıyla yazılı kapı muafiyetleri (kurucu kararı 2026-12-16 10:00). İzin listesi DEĞİLDİR:
+# LIFE-099c2f1 — adıyla yazılı kapı muafiyetleri (karar 2026-12-16 10:00). İzin listesi DEĞİLDİR:
 # sayımı bastırmaz, dosyalar GATE-HIVE tabanında kalır ve sayı yalnız düşer. Her girdinin dosyası ortak kayıt
 # kilidini (`RecordWriteLock.run`; hesap denetimi kilit içinde, geri alma verisi yok) çağırmak ZORUNDA, yoksa
-# GATE-EXEMPT ihlali. Liste en çok DÖRT girdidir; beşinci girdi kurucuya yeniden sorulur.
+# GATE-EXEMPT ihlali. Liste en çok DÖRT girdidir; beşinci girdi yeni bir karar ister.
 GATE_EXEMPT_NAMED = (
     ("onarım", "core/health/data_self_check.dart"),
     ("göç", "core/migrations/migration_runner.dart"),

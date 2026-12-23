@@ -1,4 +1,4 @@
-// YENİ-69 (a), kurucu kararı 2026-12-16: plan adı "Free" her dilde çevrilir,
+// YENİ-69 (a), karar 2026-12-16: plan adı "Free" her dilde çevrilir,
 // "Premium" ise marka olarak her dilde İngilizce kalır. Ödeme duvarı ve
 // karşılama ekranındaki plan başlığı da çevrilmiş adı (miscPaywallFree)
 // kullanır; sabit 'Free' kalmaz.

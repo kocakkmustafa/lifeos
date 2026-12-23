@@ -162,7 +162,7 @@ void main() {
           'the unattributed buyer is still told nothing — they will '
           'discover the problem only when they reinstall and have nothing',
     );
-    // Still premium: this is a prompt, not a gate (founder decision).
+    // Still premium: this is a prompt, not a gate (decision).
     expect(premium.isPremium, isTrue);
   });
 

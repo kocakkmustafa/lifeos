@@ -1,7 +1,7 @@
 // LIFE-UX-05f — token çifti kontrast ölçümü (WCAG AA): metin ≥4.5:1,
 // simge/kenar ≥3:1. DEĞER DEĞİŞTİRMEZ; yalnız ölçer. Yetersiz çift çıkarsa
-// [bilinenYetersiz] listesine NEDENİYLE yazılır ve kullanım yeri kurucuya/UX'e
-// taşınır (değer değişikliği kurucu kararıdır).
+// [bilinenYetersiz] listesine NEDENİYLE yazılır ve kullanım yeri tasarım kararına
+// taşınır (değer değişikliği ayrı bir karardır).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

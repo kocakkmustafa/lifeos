@@ -322,7 +322,7 @@ Deno.test("model id is a parameter restricted to the reviewed allowlist", () => 
   });
 });
 
-// ── Multi-turn mentor chat (owner decision 2026-11-04) ─────────────────────
+// ── Multi-turn mentor chat (decision 2026-11-04) ─────────────────────
 const history = [
   { role: "user" as const, text: "Earlier question" },
   { role: "assistant" as const, text: "Earlier answer" },
