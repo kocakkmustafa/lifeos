@@ -6862,5 +6862,9 @@
   "rk1Seen": "Jika orang lain mungkin telah melihat kode, segera buat yang baru dan ubah kata sandi akun Anda. Kode lama masih dapat berfungsi setidaknya selama seminggu, tetapi hanya bersama akses ke akun Anda. Jika seseorang sudah menyalin data Anda, salinan itu tidak dapat ditarik kembali.",
   "rk1Confirm": "Masukkan kode sekali lagi agar kami dapat memeriksa apakah Anda mencatatnya dengan benar. Sinkronisasi baru dimulai setelah itu.",
   "rk1Invalid": "Itu tidak terlihat seperti kode pemulihan. Periksa lalu coba lagi.",
-  "rk1Newer": "Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi."
+  "rk1Newer": "Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.",
+  "routePlanNotSaved": "Ini terdengar seperti rencana, jadi tidak ada yang disimpan. Tulis lagi setelah terjadi.",
+  "routeNegationNotSaved": "Kamu bilang itu tidak terjadi, jadi tidak ada yang disimpan.",
+  "routeChangeAsk": "Untuk mengubah catatan sebelumnya, buka catatan itu lalu perbaiki atau hapus di sana. Tidak ada yang baru disimpan.",
+  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu."
 }

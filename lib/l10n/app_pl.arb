@@ -6862,5 +6862,9 @@
   "rk1Seen": "Jeśli ktoś inny mógł zobaczyć kod, proszę od razu utworzyć nowy i zmienić hasło do konta. Stary kod może działać jeszcze co najmniej tydzień, ale tylko razem z dostępem do konta. Jeśli ktoś wcześniej skopiował dane, tej kopii nie da się już odebrać.",
   "rk1Confirm": "Proszę wpisać kod jeszcze raz, abyśmy mogli sprawdzić, czy został dobrze zapisany. Synchronizacja zacznie się dopiero potem.",
   "rk1Invalid": "To nie wygląda na kod odzyskiwania. Proszę go sprawdzić i spróbować ponownie.",
-  "rk1Newer": "Ten kod utworzono w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie."
+  "rk1Newer": "Ten kod utworzono w nowszej wersji LifeOS. Proszę zaktualizować aplikację na tym telefonie i spróbować ponownie.",
+  "routePlanNotSaved": "To brzmi jak plan, więc nic nie zapisano. Napisz to ponownie, gdy się wydarzy.",
+  "routeNegationNotSaved": "Piszesz, że to się nie wydarzyło, więc nic nie zapisano.",
+  "routeChangeAsk": "Aby zmienić wcześniejszy wpis, otwórz go i popraw lub usuń. Nic nowego nie zapisano.",
+  "routeQuestionOffline": "Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano."
 }

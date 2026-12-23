@@ -16611,4 +16611,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez.';
+
+  @override
+  String get routePlanNotSaved =>
+      'Cela ressemble à un projet, rien n\'a donc été enregistré. Écris-le à nouveau une fois que c\'est fait.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Tu as dit que cela n\'a pas eu lieu, rien n\'a donc été enregistré.';
+
+  @override
+  String get routeChangeAsk =>
+      'Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n\'a été enregistré.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
 }

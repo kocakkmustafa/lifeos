@@ -6862,5 +6862,9 @@
   "rk1Seen": "Si otra persona pudo haber visto el código, cree uno nuevo de inmediato y cambie la contraseña de su cuenta. El código anterior puede seguir funcionando durante al menos una semana, pero solo junto con el acceso a su cuenta. Si alguien ya copió sus datos, ya no es posible retirar esa copia.",
   "rk1Confirm": "Ingrese el código una vez más para que podamos comprobar que lo anotó bien. La sincronización comienza solo después de eso.",
   "rk1Invalid": "Eso no parece un código de recuperación. Revíselo e inténtelo de nuevo.",
-  "rk1Newer": "Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo."
+  "rk1Newer": "Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.",
+  "routePlanNotSaved": "Parece un plan, así que no se guardó nada. Escríbelo de nuevo cuando haya pasado.",
+  "routeNegationNotSaved": "Dijiste que no pasó, así que no se guardó nada.",
+  "routeChangeAsk": "Para cambiar un registro anterior, ábrelo y corrígelo o bórralo allí. No se guardó nada nuevo.",
+  "routeQuestionOffline": "No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta."
 }

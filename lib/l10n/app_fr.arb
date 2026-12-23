@@ -6862,5 +6862,9 @@
   "rk1Seen": "Si quelqu’un d’autre a pu voir le code, créez-en un nouveau tout de suite et changez le mot de passe de votre compte. L’ancien code peut encore fonctionner pendant au moins une semaine, mais seulement avec un accès à votre compte. Si quelqu’un a déjà copié vos données, il n’est plus possible de retirer cette copie.",
   "rk1Confirm": "Saisissez le code encore une fois pour que nous puissions vérifier que vous l’avez bien noté. La synchronisation ne commence qu’ensuite.",
   "rk1Invalid": "Cela ne ressemble pas à un code de récupération. Vérifiez-le et réessayez.",
-  "rk1Newer": "Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez."
+  "rk1Newer": "Ce code a été créé par une version plus récente de LifeOS. Mettez à jour l’application sur ce téléphone et réessayez.",
+  "routePlanNotSaved": "Cela ressemble à un projet, rien n'a donc été enregistré. Écris-le à nouveau une fois que c'est fait.",
+  "routeNegationNotSaved": "Tu as dit que cela n'a pas eu lieu, rien n'a donc été enregistré.",
+  "routeChangeAsk": "Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n'a été enregistré.",
+  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré."
 }

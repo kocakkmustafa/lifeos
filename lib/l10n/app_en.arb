@@ -8477,5 +8477,13 @@
   "rk1Seen": "If someone else may have seen the code, create a new one right away and change your account password. The old code can still work for at least a week, but only together with access to your account. If someone has already copied your data, that copy cannot be taken back.",
   "rk1Confirm": "Enter the code once more so we can check that you have written it down correctly. Sync starts only after that.",
   "rk1Invalid": "That does not look like a recovery code. Check it and try again.",
-  "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again."
+  "rk1Newer": "This code was made by a newer version of LifeOS. Update the app on this phone and try again.",
+  "routePlanNotSaved": "That sounds like a plan, so nothing was saved. Write it again once it has happened.",
+  "@routePlanNotSaved": {"description": "Reply when the typed text is a plan, wish or condition; nothing is saved."},
+  "routeNegationNotSaved": "You said it did not happen, so nothing was saved.",
+  "@routeNegationNotSaved": {"description": "Reply when the typed text says something did not happen; nothing is saved."},
+  "routeChangeAsk": "To change an earlier entry, open it and correct or delete it there. Nothing new was saved.",
+  "@routeChangeAsk": {"description": "Reply when the typed text asks to change an earlier entry that cannot be named from the text; nothing new is saved."},
+  "routeQuestionOffline": "I can't answer questions while AI is off. Nothing was saved from the question.",
+  "@routeQuestionOffline": {"description": "Chat reply, AI off, when the typed text holds a question; the question part is not saved."}
 }

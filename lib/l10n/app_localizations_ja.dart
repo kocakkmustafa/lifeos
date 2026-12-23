@@ -15938,4 +15938,17 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get rk1Newer =>
       'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
+
+  @override
+  String get routePlanNotSaved => '予定のようなので、何も保存していません。実際に起きたら、もう一度入力してください。';
+
+  @override
+  String get routeNegationNotSaved => '起きなかったとのことなので、何も保存していません。';
+
+  @override
+  String get routeChangeAsk =>
+      '前の記録を変えるには、その記録を開いて修正または削除してください。新しい記録は保存していません。';
+
+  @override
+  String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
 }

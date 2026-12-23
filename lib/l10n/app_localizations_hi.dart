@@ -16449,4 +16449,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get rk1Newer =>
       'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
+
+  @override
+  String get routePlanNotSaved =>
+      'यह एक योजना लगती है, इसलिए कुछ भी सहेजा नहीं गया। जब यह हो जाए तब दोबारा लिखें।';
+
+  @override
+  String get routeNegationNotSaved =>
+      'आपने कहा कि ऐसा नहीं हुआ, इसलिए कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get routeChangeAsk =>
+      'पिछली प्रविष्टि बदलने के लिए उसे खोलें और वहीं सुधारें या हटाएँ। कुछ नया सहेजा नहीं गया।';
+
+  @override
+  String get routeQuestionOffline =>
+      'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
 }

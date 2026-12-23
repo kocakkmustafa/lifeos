@@ -16470,4 +16470,20 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
+
+  @override
+  String get routePlanNotSaved =>
+      'Ini terdengar seperti rencana, jadi tidak ada yang disimpan. Tulis lagi setelah terjadi.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Kamu bilang itu tidak terjadi, jadi tidak ada yang disimpan.';
+
+  @override
+  String get routeChangeAsk =>
+      'Untuk mengubah catatan sebelumnya, buka catatan itu lalu perbaiki atau hapus di sana. Tidak ada yang baru disimpan.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
 }

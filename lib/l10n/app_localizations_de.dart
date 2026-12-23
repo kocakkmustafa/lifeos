@@ -16555,4 +16555,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Dieser Code wurde mit einer neueren Version von LifeOS erstellt. Aktualisieren Sie die App auf diesem Telefon und versuchen Sie es erneut.';
+
+  @override
+  String get routePlanNotSaved =>
+      'Das klingt nach einem Plan, daher wurde nichts gespeichert. Schreib es erneut, wenn es passiert ist.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Du hast gesagt, dass es nicht passiert ist, daher wurde nichts gespeichert.';
+
+  @override
+  String get routeChangeAsk =>
+      'Um einen früheren Eintrag zu ändern, öffne ihn und korrigiere oder lösche ihn dort. Es wurde nichts Neues gespeichert.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
 }

@@ -6730,5 +6730,9 @@
   "rk1Seen": "Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.",
   "rk1Confirm": "Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.",
   "rk1Invalid": "Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.",
-  "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin."
+  "rk1Newer": "Bu kod LifeOS'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.",
+  "routePlanNotSaved": "Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.",
+  "routeNegationNotSaved": "Olmadığını söyledin; hiçbir şey kaydedilmedi.",
+  "routeChangeAsk": "Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.",
+  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi."
 }

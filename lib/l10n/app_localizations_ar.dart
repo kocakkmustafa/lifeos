@@ -16438,4 +16438,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'أُنشئ هذا الرمز بإصدار أحدث من LifeOS. حدّث التطبيق على هذا الهاتف وحاول مرة أخرى.';
+
+  @override
+  String get routePlanNotSaved =>
+      'يبدو هذا خطة، لذلك لم يُحفظ شيء. اكتبه مرة أخرى بعد أن يحدث.';
+
+  @override
+  String get routeNegationNotSaved => 'ذكرت أن ذلك لم يحدث، لذلك لم يُحفظ شيء.';
+
+  @override
+  String get routeChangeAsk =>
+      'لتغيير إدخال سابق، افتحه وصحّحه أو احذفه هناك. لم يُحفظ شيء جديد.';
+
+  @override
+  String get routeQuestionOffline =>
+      'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
 }

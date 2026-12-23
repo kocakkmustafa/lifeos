@@ -15761,6 +15761,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get routePlanNotSaved => '这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。';
+
+  @override
+  String get routeNegationNotSaved => '你说这件事没有发生，所以没有保存任何内容。';
+
+  @override
+  String get routeChangeAsk => '要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。';
+
+  @override
+  String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31520,4 +31532,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
+
+  @override
+  String get routePlanNotSaved => '这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。';
+
+  @override
+  String get routeNegationNotSaved => '你说这件事没有发生，所以没有保存任何内容。';
+
+  @override
+  String get routeChangeAsk => '要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。';
+
+  @override
+  String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
 }
