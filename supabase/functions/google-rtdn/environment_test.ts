@@ -20,6 +20,7 @@ function fixture(opts: { testPurchase?: boolean; dbFails?: boolean } = {}) {
   const events: Recorded[] = [];
   const rows: SubscriptionRow[] = [];
   const deps: RtdnDependencies = {
+    claimantGone: () => Promise.resolve(false),
     packageName: "com.mustafakaankocak.lifeos",
     verifyPushOidc: async () => null,
     fetchPurchase: async () =>

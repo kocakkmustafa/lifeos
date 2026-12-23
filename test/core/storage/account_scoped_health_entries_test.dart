@@ -20,6 +20,7 @@ import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 import 'package:lifeos/features/health/providers/health_detail_providers.dart';
@@ -479,6 +480,28 @@ void main() {
     final dateKey = day.toIso8601String().split('T')[0];
     expect(box().containsKey('hesap-b::$dateKey'), isFalse);
     expect(box().containsKey('hesap-a::$dateKey'), isTrue);
+  });
+
+  test('L2-018 values collected before an erasure are not written after '
+      'it', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    final gate = Completer<void>();
+    final svc = HealthPlatformServiceImpl(health: _GatedHealth(gate.future));
+    final collecting = svc.fetchAllDailyData(DateTime.now());
+    await Future<void>.delayed(Duration.zero);
+    await BackupLifecycle.wipe(() => HiveService.clearScopeData('hesap-a'));
+    gate.complete();
+    await svc.syncToHive(await collecting);
+    expect(box().keys, isEmpty);
+    expect(PersonalMetaBox.read(), isNot(contains('lastHealthSyncTime')));
+  });
+
+  test('L2-018 a sync writes its entry and its time', () async {
+    ScopeService.setCurrentUserId('hesap-a');
+    final svc = HealthPlatformServiceImpl(health: _GatedHealth(Future.value()));
+    await svc.syncToHive(await svc.fetchAllDailyData(DateTime.now()));
+    expect(box().keys, ['hesap-a::${_today()}']);
+    expect(PersonalMetaBox.read(), contains('lastHealthSyncTime'));
   });
 }
 

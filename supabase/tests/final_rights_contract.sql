@@ -112,6 +112,7 @@ function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
 function public.service_open(text) owner-rights service_role
 function public.set_updated_at() caller-rights anon authenticated service_role
+function public.store_account_gone(uuid,uuid) owner-rights service_role
 function public.store_subscription_bind_owner(text,text,uuid) owner-rights service_role
 function public.store_subscription_lookup(text,text) owner-rights service_role
 function public.store_subscription_write(jsonb) owner-rights service_role

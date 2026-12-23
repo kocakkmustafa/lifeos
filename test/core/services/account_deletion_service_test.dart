@@ -1104,6 +1104,11 @@ void main() {
           await HiveService.openDailySummariesPlainTyped();
           continue;
         }
+        if (type == 'String') {
+          final texts = await Hive.openBox<String>(name);
+          await texts.put('user-a::x', '{}');
+          continue;
+        }
         final box = type == 'dynamic'
             ? await Hive.openBox<dynamic>(name)
             : await Hive.openBox<Map>(name);
