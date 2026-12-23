@@ -41,7 +41,7 @@ final class LegacyBackupSummary {
   final String? unreadable;
 
   /// Düz kaynak duruyor ama kayıtlarının hepsinin şifreli veri tabanında
-  /// olduğu gösterilemedi: tek kopya olabilir. Sayılmaz, silinmez.
+  /// olduğu gösterilemedi: tek kopya olabilir. Kişiye bu söylenmeden silinmez.
   final bool keptSource;
 
   bool get isEmpty => fileCount == 0;
@@ -51,7 +51,11 @@ final class LegacyBackupSummary {
 /// Bir ekranın "Sil" düğmesinden başka yerde üretilmez; silme işlevi bunsuz
 /// çağrılamaz.
 final class LegacyBackupDeletionConsent {
-  const LegacyBackupDeletionConsent.userConfirmed();
+  const LegacyBackupDeletionConsent.userConfirmed({this.withOnlyCopy = false});
+
+  /// Dosyalardan birinin uygulamada olmayan kayıtlar taşıyabileceği
+  /// ([LegacyBackupSummary.keptSource]) söylendi ve kişi yine "Sil" dedi.
+  final bool withOnlyCopy;
 }
 
 abstract final class LegacyBackupCleanup {
@@ -79,11 +83,10 @@ abstract final class LegacyBackupCleanup {
       } catch (_) {}
     }
     final source = await _leftoverSource(root.parent);
-    final copied =
+    final keptSource =
         source.isNotEmpty &&
-        await LeftoverSource.isCopied(root.parent, database: database?.call());
-    final keptSource = source.isNotEmpty && !copied;
-    if (copied) {
+        !await LeftoverSource.isCopied(root.parent, database: database);
+    if (source.isNotEmpty) {
       count++; // ana dosya ve günlüğü tek veri tabanıdır
       for (final file in source) {
         try {
@@ -150,7 +153,10 @@ abstract final class LegacyBackupCleanup {
         ),
       );
     } finally {
-      await deleteLeftoverSource(documentsDir: root.parent);
+      await deleteLeftoverSource(
+        documentsDir: root.parent,
+        evenOnlyCopy: consent.withOnlyCopy,
+      );
     }
     try {
       await HiveService.updateScopedMeta({
@@ -194,20 +200,25 @@ abstract final class LegacyBackupCleanup {
       if (documents == null || (await _leftoverSource(documents)).isEmpty) {
         return;
       }
-      await LeftoverSource.isCopied(documents, database: database());
+      await LeftoverSource.isCopied(documents, database: database);
     } catch (_) {
       // Karşılaştırılamadı: dosya durur.
     }
   }
 
   /// Onayla silme ve telefonda başka kimsenin verisi yokken hesap silme.
-  /// Yalnız [LeftoverSource.isCopied] daha önce evet dediyse siler: tek kopya
-  /// olabilecek dosya durur.
-  static Future<void> deleteLeftoverSource({Directory? documentsDir}) async {
+  /// [LeftoverSource.isCopied] daha önce evet demediyse dosya tek kopya
+  /// olabilir: yalnız [evenOnlyCopy] ile, yani kişi bunu bilerek onayladıysa
+  /// silinir.
+  static Future<void> deleteLeftoverSource({
+    Directory? documentsDir,
+    bool evenOnlyCopy = false,
+  }) async {
     final documents = documentsDir ?? await _documents();
     if (documents == null) return;
     final source = await _leftoverSource(documents);
-    if (source.isEmpty || !await LeftoverSource.isCopied(documents)) return;
+    if (source.isEmpty) return;
+    if (!evenOnlyCopy && !await LeftoverSource.isCopied(documents)) return;
     for (final file in source) {
       await file.delete();
     }

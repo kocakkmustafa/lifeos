@@ -182,10 +182,11 @@ void main() {
     Future<LegacyBackupSummary> scan() =>
         LegacyBackupCleanup.scan(documentsDir: documents, database: () => open);
 
-    Future<void> delete() => LegacyBackupCleanup.deleteWithConsent(
-      const LegacyBackupDeletionConsent.userConfirmed(),
-      documentsDir: documents,
-    );
+    Future<void> delete({bool withOnlyCopy = false}) =>
+        LegacyBackupCleanup.deleteWithConsent(
+          LegacyBackupDeletionConsent.userConfirmed(withOnlyCopy: withOnlyCopy),
+          documentsDir: documents,
+        );
 
     test('bütün kayıtları veri tabanındaysa bir sayılır, yalnız onayla '
         'silinir; sonradan silinen kayıt yanıtı değiştirmez', () async {
@@ -208,10 +209,11 @@ void main() {
       expect((await scan()).isEmpty, isTrue);
     });
 
-    test('tek kopya olabilecek kaynak ne sayılır ne silinir', () async {
+    test('tek kopya olabilecek kaynak bildirilir, ama yalnız bunu bilerek '
+        'verilen onayla silinir', () async {
       Future<void> stays(String reason) async {
         final summary = await scan();
-        expect(summary.isEmpty, isTrue, reason: reason);
+        expect(summary.fileCount, 1, reason: reason);
         expect(summary.keptSource, isTrue, reason: reason);
         await delete();
         await LegacyBackupCleanup.compareLeftoverSource(
@@ -233,6 +235,16 @@ void main() {
       await stays('table is missing');
       source.writeAsStringSync('not a database');
       await stays('unreadable source');
+      source.writeAsStringSync('');
+      await stays('empty file');
+      raw.sqlite3.open(source.path)
+        ..execute('PRAGMA user_version = 3')
+        ..close();
+      await stays('no tables');
+      await delete(withOnlyCopy: true);
+      expect((await scan()).isEmpty, isTrue);
+      expect(source.existsSync(), isFalse);
+      expect(encrypted.existsSync(), isTrue);
     });
 
     test('yanıt o dosyaya aittir: başka bir kaynak yeniden '
@@ -374,7 +386,7 @@ void main() {
           .where((f) => f.path != 'lib/core/storage/legacy_backup_cleanup.dart')
           .where(
             (f) => f.readAsStringSync().contains(
-              'LegacyBackupDeletionConsent.userConfirmed()',
+              'LegacyBackupDeletionConsent.userConfirmed(',
             ),
           )
           .map((f) => f.path)

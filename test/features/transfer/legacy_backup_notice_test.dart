@@ -50,6 +50,7 @@ class _Fake implements LegacyBackupGateway {
   final bool failScan;
   final String? unreadable;
   final bool kept;
+  final consents = <bool>[];
 
   @override
   Future<LegacyBackupSummary> scan() async {
@@ -65,6 +66,7 @@ class _Fake implements LegacyBackupGateway {
 
   @override
   Future<void> deleteWithConsent(LegacyBackupDeletionConsent consent) async {
+    consents.add(consent.withOnlyCopy);
     if (failDelete) {
       count = 1; // bir kısmı silindi
       throw const FileSystemException('synthetic');
@@ -321,21 +323,49 @@ void main() {
       expect(log.entries.single.error, contains('PathAccessException'));
     });
 
-    testWidgets('durması gereken kaynak afişe girmez, hata günlüğüne '
-        'yazılır', (t) async {
+    testWidgets('tek kopya olabilecek kaynak afişte sayılır ve hata '
+        'günlüğüne yazılır', (t) async {
       final log = AppHealthLogger();
       final container = ProviderContainer(
         overrides: [
           legacyBackupGatewayProvider.overrideWithValue(
-            _Fake(kept: true)..count = 0,
+            _Fake(kept: true)..count = 1,
           ),
           appHealthLoggerProvider.overrideWithValue(log),
         ],
       )..listen(legacyBackupNoticeProvider, (_, _) {});
       addTearDown(container.dispose);
       await t.pump(const Duration(minutes: 1));
-      expect(container.read(legacyBackupNoticeProvider).value?.isEmpty, isTrue);
+      expect(container.read(legacyBackupNoticeProvider).value?.fileCount, 1);
       expect(log.entries.single.error, contains('NotProvenCopied'));
+    });
+
+    testWidgets('uygulamada olmayan kayıtlar olabilir: kart ve onay penceresi '
+        'söyler, onay bunu kapsar', (t) async {
+      for (final kept in [true, false]) {
+        final gateway = _Fake(kept: kept);
+        await t.pumpWidget(app(gateway: gateway));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
+        await t.pumpAndSettle();
+        final card = find.byKey(const ValueKey('legacy-backup-card'));
+        final note = AppLocalizations.of(t.element(card))!.xferLegacyOnlyCopy;
+        expect(find.text(note), kept ? findsOneWidget : findsNothing);
+        await t.tap(find.byKey(const ValueKey('legacy-delete')));
+        await t.pumpAndSettle();
+        expect(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.textContaining(note),
+          ),
+          kept ? findsOneWidget : findsNothing,
+        );
+        await t.tap(find.byKey(const ValueKey('legacy-confirm-delete')));
+        await t.pumpAndSettle();
+        expect(gateway.consents, [kept]);
+        await t.pumpWidget(const SizedBox.shrink());
+        await t.pumpAndSettle();
+      }
     });
 
     testWidgets('silinince afiş de gider', (t) async {
