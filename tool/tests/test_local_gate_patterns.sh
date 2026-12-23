@@ -232,6 +232,8 @@ python3 -I "$ROOT/tool/tests/test_final_rights.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py" || fail=$((fail + 1))
 # L2-129: one write per version and the order of the server, side by side.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
+# L2-140: the retention job passes over rows a second session holds and takes them next time.
+python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
