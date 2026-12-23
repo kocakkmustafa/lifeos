@@ -199,7 +199,7 @@ class _AiReportSheetState extends State<_AiReportSheet> {
                     },
             ),
           ),
-          // Kurucu kararı 2026-11-02: kullanıcı isterse raporu kendi e-posta
+          // Karar 2026-11-02: kullanıcı isterse raporu kendi e-posta
           // uygulamasından destek ekibine gönderir; içeriği gönderimden önce
           // görür. Yanıt metni yalnız işaretlenirse eklenir.
           if (widget.answerText != null)

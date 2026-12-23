@@ -146,7 +146,7 @@ Deno.test("YENI-72: a migration that redefines the cleanup RPC changes no rows w
   // Only the function definition and its ACL may sit at top level. Any
   // update/delete/insert/truncate/alter/drop there would act on existing
   // rows (or schema) the moment the migration is applied; the historical
-  // rows of earlier deletions are a separate, founder-gated decision.
+  // rows of earlier deletions are a separate, gated decision.
   const allowed = [
     /^create or replace function public\.delete_account_cleanup_step\(p_user uuid, p_step text\) returns void language plpgsql security definer set search_path = '' as \$\$BODY\$\$$/,
     /^revoke all on function public\.delete_account_cleanup_step\(uuid, text\) from public, anon, authenticated$/,

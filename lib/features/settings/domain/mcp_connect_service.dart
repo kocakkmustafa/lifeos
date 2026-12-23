@@ -14,7 +14,7 @@ import 'package:lifeos/features/brain/domain/mcp_access.dart';
 /// varsayılan [McpRemote] kullanılamaz döner ve hiçbir şey gönderilmez.
 ///
 /// Yayın bayrağı: `--dart-define=ENABLE_MCP=true`. Kapalıyken Ayarlar'da
-/// giriş noktası görünmez (sunucu ve kurucu onayı gelene kadar).
+/// giriş noktası görünmez (sunucu ve onay gelene kadar).
 abstract final class McpConfig {
   static const enabled = bool.fromEnvironment('ENABLE_MCP');
 }
