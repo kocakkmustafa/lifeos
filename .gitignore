@@ -26,7 +26,9 @@ ios/build/
 
 # iOS / macOS (CocoaPods & ephemeral)
 ios/Pods/
-ios/Runner.xcworkspace/
+# Flutter needs the workspace file before `pod install` can run (fresh checkout); the rest of it is local.
+ios/Runner.xcworkspace/*
+!ios/Runner.xcworkspace/contents.xcworkspacedata
 macos/Pods/
 macos/Flutter/ephemeral/
 

@@ -24,7 +24,7 @@ LIST = 'tool/policy/build_settings.json'
 CHANNELS = ('debug', 'smoke', 'closed_test', 'store')
 RELEASE_CHANNELS = ('smoke', 'closed_test', 'store')
 RULES = {'any', 'off', 'on', 'off-or-missing', 'set', 'empty', 'empty-or-missing'}
-NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
+NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_.]*\Z')  # with a dot: names of Flutter itself, allowed one by one in the list
 PLAIN_NAME = re.compile(r'(?=.{1,48}\Z)[A-Z][A-Z0-9]*(_[A-Z0-9]+)*\Z')
 
 
@@ -155,7 +155,11 @@ def check_build(policy, mode, encoded, front_end='', target='', unsigned=None, r
     known = set(policy['defines']) | set(policy['added_by_flutter'])
     if channel == 'debug':
         known |= set(policy['added_by_flutter_debug_only'])
-    errors += [f'{shown(n if values[n].strip("=") else "")}: not in {LIST}' for n in sorted(set(values) - known)]
+    for n in sorted(set(values) - known):
+        if n in policy['added_by_flutter_debug_only']:
+            errors.append(f'{n}: only for debug and profile builds')
+        else:
+            errors.append(f'{shown(n if values[n].strip("=") else "")}: not in {LIST}')
     if channel:
         errors += check_values(policy, channel, values)
     if re.search(r'(^|[\s,=\'"])(-D|--define)', front_end):
@@ -205,6 +209,8 @@ def cmd_xcode(_args, env):
                                   env.get('EXTRA_FRONT_END_OPTIONS', ''), env.get('FLUTTER_TARGET', ''),
                                   unsigned=env.get('CODE_SIGNING_ALLOWED') == 'NO',
                                   archive=env.get('ACTION') == 'install')
+    if channel == 'debug' and any(e.startswith('BUILD_ENV:') for e in errors):
+        errors.append(f'the settings of a release build are left over; run `flutter build ios --config-only --{mode}`')
     return report(f'ios, {mode or "no mode"}, {channel or "no channel"}', errors)
 
 

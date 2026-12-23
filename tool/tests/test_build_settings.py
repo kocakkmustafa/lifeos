@@ -98,9 +98,15 @@ class Build(unittest.TestCase):
         for channel in bs.CHANNELS:
             mode = 'debug' if channel == 'debug' else 'release'
             self.stops(run_build(dict(good(channel), ENABLE_NEW_THING='false'), mode), 'ENABLE_NEW_THING: not in')
-        name = POLICY['added_by_flutter_debug_only'][0]
-        self.assertEqual(run_build({name: 'false'}, 'debug'), [])
-        self.stops(run_build(dict(good('store'), **{name: 'false'})), f'{name}: not in')
+        # An editor adds this one by itself to a debug run.
+        self.assertIn('flutter.inspector.structuredErrors', POLICY['added_by_flutter_debug_only'])
+        for name in POLICY['added_by_flutter_debug_only']:
+            for value in ('true', 'false'):
+                for mode in ('debug', 'profile'):
+                    self.assertEqual(run_build({name: value}, mode), [])
+                for channel in bs.RELEASE_CHANNELS:
+                    self.stops(run_build(dict(good(channel), **{name: value})), f'{name}: only for debug')
+        self.stops(run_build({'flutter.inspector.other': 'true'}, 'debug'), 'name is not shown: not in')
 
     def test_wrong_services(self):
         for name, wrong in [
@@ -199,6 +205,9 @@ class Commands(unittest.TestCase):
         self.assertEqual(run(good('store')), 0)
         self.assertEqual(run(good('smoke'), CODE_SIGNING_ALLOWED='NO'), 0)
         self.assertEqual(run({}, 'Debug'), 0)
+        for channel in bs.RELEASE_CHANNELS:  # Debug Run in Xcode after a release build
+            self.assertNotEqual(run(good(channel), 'Debug'), 0)
+            self.assertIn('flutter build ios --config-only --debug', self.message)
         self.assertNotEqual(run(good('smoke'), CODE_SIGNING_ALLOWED='YES'), 0)
         self.assertNotEqual(run({}), 0)
         self.assertNotEqual(run(dict(good('store'), ENABLE_MCP='true')), 0)
