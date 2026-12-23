@@ -1,10 +1,14 @@
 // LIFE-UX-04 adım B — niyet ayrımı (saf Dart). ADR-D01 Soru 4: yerel kural;
-// soru metni asla kayda dönüşmez. `MemoryQuestionParser` tek başına soru
-// ölçütü değildir: "yarın 14:00 toplantı" gibi bir KAYIT cümlesini de
-// ayrıştırır; bu yüzden soru ipucu (soru işareti/soru sözcüğü) ayrıca aranır.
+// soru metni asla kayda dönüşmez.
+//
+// L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı burada
+// VERİLMEZ; tek yer `routeMessage`tır (lib/domain/routing). Bu dosya yalnız
+// yönlendiricinin sonucunu Nehir'in yanıtına çevirir: sorulan kısım hafıza
+// sorusu mu kapsam dışı mı, kayıt parçalarından aday çıktı mı.
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/memory/memory_query.dart';
 import 'package:lifeos/domain/memory/memory_question_parser.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
 
 enum NehirNiyet {
   /// Hafıza sorusu: yalnız onaylı kayıtlardan yanıtlanır.
@@ -16,69 +20,122 @@ enum NehirNiyet {
   /// Kayıt: aday(lar) → onay kartı.
   kayit,
 
+  /// Plan, istek, koşul: hiçbir şey yazılmaz.
+  plan,
+
+  /// Olmadığı söylendi: hiçbir şey yazılmaz.
+  olumsuz,
+
+  /// Önceki bir kaydın değişikliği: yeni kayıt açılmaz, kayıt sorulur.
+  degisiklik,
+
   /// Ne soru ne kayıt olarak anlaşıldı.
   anlasilmadi,
 }
 
-const _soruSozcukleri = {
-  'mi', // mı/mi
-  'mu', // mu/mü
-  'kac',
-  'hangi',
-  'nasil',
-  'nerede',
-  'kim',
-  'neden',
-  'nicin',
-  'how',
-  'what',
-  'when',
-  'which',
-  'where',
-  'who',
-  'why',
-  'any',
-  'listele',
-};
+/// Bir mesajın Nehir'deki ayrımı. Karışık mesaj ("dün 300 lira harcadım, bu ay
+/// ne kadar oldu?") iki sonuç verir: kayıt adayları VE soru.
+class NehirAyrim {
+  const NehirAyrim({
+    required this.yol,
+    required this.adaylar,
+    this.soru,
+    this.soruMetni,
+  });
 
-const _soruObekleri = [
-  ' ne kadar ',
-  ' ne zaman ',
-  ' is there ',
-  ' are there ',
-  ' do i ',
-  ' did i ',
-];
+  final RoutedMessage yol;
 
-/// Metin soru gibi mi (soru işareti ya da soru sözcüğü)?
-bool nehirSoruIpucu(String text) {
-  // ASCII ?, tam genişlik ？ (ja/zh) ve Arapça ؟
-  if (text.contains('?') || text.contains('？') || text.contains('؟')) {
-    return true;
+  /// Yalnız kayıt parçalarından çıkan adaylar.
+  final List<CaptureCandidate> adaylar;
+
+  /// Sorulan kısım: [NehirNiyet.hafizaSorusu] ya da
+  /// [NehirNiyet.kapsamDisiSoru]; soru yoksa null.
+  final NehirNiyet? soru;
+
+  /// Yanıt yoluna giden metin.
+  final String? soruMetni;
+
+  bool get kayitVar => adaylar.any((c) => c.kind != CandidateKind.unknown);
+
+  /// Kayıt ve soru yoksa kullanıcıya gösterilen tek yanıt.
+  NehirNiyet get yanit {
+    if (soru != null) return soru!;
+    if (kayitVar) return NehirNiyet.kayit;
+    for (final r in yol.routes) {
+      switch (r) {
+        case MessageRoute.plan:
+          return NehirNiyet.plan;
+        case MessageRoute.negation:
+          return NehirNiyet.olumsuz;
+        case MessageRoute.change:
+          return NehirNiyet.degisiklik;
+        case MessageRoute.record:
+        case MessageRoute.question:
+          continue;
+      }
+    }
+    return NehirNiyet.anlasilmadi;
   }
-  final norm = MemoryQuestionParser.normalize(text);
-  final padded = ' $norm ';
-  if (_soruObekleri.any(padded.contains)) return true;
-  return norm.split(' ').any(_soruSozcukleri.contains);
 }
 
+/// [adayla]: kayıt metninden (ve onun dilinden) aday çıkarır; Nehir'de
+/// `parseCaptureCandidates` + `nehirGunleri`.
+NehirAyrim nehirAyir(
+  String text,
+  DateTime now, {
+  String? dil,
+  required List<CaptureCandidate> Function(String metin, String dil) adayla,
+}) {
+  final yol = routeMessage(text, appLanguage: dil);
+  final kayitMetni = yol.recordText;
+  final adaylar = kayitMetni == null
+      ? const <CaptureCandidate>[]
+      : adayla(kayitMetni, yol.recordLanguage);
+  var soruMetni = yol.questionText;
+  if (soruMetni == null && !yol.has(MessageRoute.change)) {
+    // Soru işareti ya da soru sözcüğü yok, onaylanabilir kayıt da yok ama
+    // AÇIK dönem var ("önümüzdeki 14 günde faturalarım"): soru. Dönemsiz
+    // ("internet faturası 312 TL") kayıttır; eksik tarih kartta sorulur.
+    final q = MemoryQuestionParser.parse(text, now);
+    final onaylanabilir = adaylar.any(
+      (c) => c.kind != CandidateKind.unknown && c.missingFields.isEmpty,
+    );
+    if (q != null && !onaylanabilir && q.period.kind != MemoryPeriodKind.all) {
+      return NehirAyrim(
+        yol: yol,
+        adaylar: const [],
+        soru: NehirNiyet.hafizaSorusu,
+        soruMetni: text,
+      );
+    }
+  }
+  NehirNiyet? soru;
+  if (soruMetni != null) {
+    soru = MemoryQuestionParser.parse(soruMetni, now) != null
+        ? NehirNiyet.hafizaSorusu
+        : NehirNiyet.kapsamDisiSoru;
+  }
+  return NehirAyrim(
+    yol: yol,
+    adaylar: adaylar,
+    soru: soru,
+    soruMetni: soruMetni,
+  );
+}
+
+/// Tek sonuçlu kısa yol (testler ve örnek çipleri): [adaylar] mesajın
+/// tamamından çıkarılmıştır; yalnız kayıt parçalarına düşenler sayılır.
 NehirNiyet nehirNiyet(
   String text,
   DateTime now,
-  List<CaptureCandidate> adaylar,
-) {
-  final q = MemoryQuestionParser.parse(text, now);
-  final bilinen = adaylar.where((c) => c.kind != CandidateKind.unknown);
-  final onaylanabilir = bilinen.any((c) => c.missingFields.isEmpty);
-  if (nehirSoruIpucu(text)) {
-    return q != null ? NehirNiyet.hafizaSorusu : NehirNiyet.kapsamDisiSoru;
-  }
-  // İpucu yok, onaylanabilir kayıt da yok ama AÇIK dönem var ("önümüzdeki 14
-  // günde faturalarım"): soru. Dönemsiz ("internet faturası 312 TL") kayıttır;
-  // eksik tarih kartta sorulur.
-  if (q != null && !onaylanabilir && q.period.kind != MemoryPeriodKind.all) {
-    return NehirNiyet.hafizaSorusu;
-  }
-  if (bilinen.isEmpty) return NehirNiyet.anlasilmadi;
-  return NehirNiyet.kayit;
-}
+  List<CaptureCandidate> adaylar, {
+  String? dil,
+}) => nehirAyir(
+  text,
+  now,
+  dil: dil,
+  adayla: (metin, _) => [
+    for (final c in adaylar)
+      if (metin == text || metin.contains(c.raw)) c,
+  ],
+).yanit;
