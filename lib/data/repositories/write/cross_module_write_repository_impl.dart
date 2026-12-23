@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/cross_module_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:drift/drift.dart';
@@ -22,15 +23,17 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
     final now = DateTime.now().toUtc();
     final companion = entry.toCompanion();
     
+    final owner = OwnedRows.forWrite();
     String? existingId;
     if (companion.date.present) {
-      final existing = await (_db.select(_db.dailyEntries)
+      final existing = await (_db.selectOwn(_db.dailyEntries)
             ..where((t) => t.date.equals(companion.date.value)))
           .getSingleOrNull();
       existingId = existing?.id;
     }
 
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),

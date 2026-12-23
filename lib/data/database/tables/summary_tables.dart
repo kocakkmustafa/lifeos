@@ -1,12 +1,18 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 
 /// Weekly summaries calculated purely from daily logs.
-/// Unique constraint on week_start_date ensures exactly one summary per week globally.
+/// The unique key ensures one summary per owner and week.
 class WeeklySummaries extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
 
   /// ISO 8601 YYYY-MM-DD. Always a Monday.
-  TextColumn get weekStartDate => text().unique()();
+  TextColumn get weekStartDate => text()();
 
   /// ISO 8601 YYYY-MM-DD. Always a Sunday.
   TextColumn get weekEndDate => text()();
@@ -24,15 +30,25 @@ class WeeklySummaries extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, weekStartDate},
+  ];
 }
 
 /// Monthly summaries calculated purely from WeeklySummary rows.
-/// Unique constraint on month ensures exactly one summary per month globally.
+/// The unique key ensures one summary per owner and month.
 class MonthlySummaries extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
 
   /// Format: YYYY-MM.
-  TextColumn get month => text().unique()();
+  TextColumn get month => text()();
 
   /// JSON encoded Map<String, dynamic> of aggregated metrics.
   TextColumn get aggregatedMetricsJson => text()();
@@ -47,4 +63,9 @@ class MonthlySummaries extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {ownerRef, month},
+  ];
 }
