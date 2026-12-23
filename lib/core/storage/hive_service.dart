@@ -19,9 +19,9 @@ import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/core/storage/backup_models.dart';
 import 'package:lifeos/core/storage/app_meta_profile_migration.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/core/storage/bloodwork_entry_store.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
 import 'package:lifeos/core/storage/legacy_plain_migration.dart';
+import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/storage/personal_boxes.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
@@ -826,7 +826,6 @@ class HiveService {
   }
 
   static Box<Map> get _onboardingBox => Hive.box<Map>(_onboardingBoxName);
-  static Box<Map> get healthV2CacheBox => Hive.box<Map>(_healthV2CacheBoxName);
   static Box<DailySummary> get dailySummariesBox =>
       Hive.box<DailySummary>(_dailySummariesBoxName);
 
@@ -2374,7 +2373,7 @@ class HiveService {
     _streakDayStatusesBoxName,
     _streakUserStatusBoxName,
     _aiMemoryFactsBoxName,
-    BloodworkEntryStore.boxName,
+    ...OwnedBoxes.names,
   };
 
   /// Dışa aktarımın `<scope>::` anahtarıyla süzdüğü tüm hesap kapsamlı kutular.
@@ -2413,7 +2412,7 @@ class HiveService {
       box: () => Hive.box<dynamic>(_mainBoxName),
       notify: _notifyDataChanged,
     );
-    await BloodworkEntryStore.adopt(_initialized, _notifyDataChanged);
+    await OwnedBoxes.adopt(_initialized, _notifyDataChanged);
   }
 
   /// lifeos-02 account-only purge: deletes ONLY [scope]'s keys from the
@@ -2450,9 +2449,9 @@ class HiveService {
     // Skipped if neither open nor on disk; opened with the ENCRYPTED opener.
     for (final box in accountScopedPersonalBoxNames.skip(1)) {
       await progress.attempt(
-        () async => deleted += box == BloodworkEntryStore.boxName
-            ? await BloodworkEntryStore.deleteScope(scope)
-            : await PersonalBoxes.deleteScopeKeys(box, scope),
+        () async => deleted +=
+            await (OwnedBoxes.byName(box)?.deleteScope(scope) ??
+                PersonalBoxes.deleteScopeKeys(box, scope)),
       );
     }
     await progress.attempt(

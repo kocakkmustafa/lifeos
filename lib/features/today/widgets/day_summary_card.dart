@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
 import 'package:lifeos/features/health/providers/health_providers_v2.dart';
@@ -34,9 +35,9 @@ class DaySummaryCard extends ConsumerWidget {
     final education = ref.watch(educationSummaryProvider(date));
     final lessonsCount = education.completedTasks;
     final routinesCount =
-        ref.watch(daySummaryRoutinesProvider(date)).value ?? 0;
+        ref.watch(daySummaryRoutinesProvider(date)).valueIfRead ?? 0;
     final workoutsCount =
-        ref.watch(daySummaryWorkoutsProvider(date)).value ?? 0;
+        ref.watch(daySummaryWorkoutsProvider(date)).valueIfRead ?? 0;
 
     final parts = <String>[
       if (lessonsCount > 0) l10n.daySummaryLessons(lessonsCount),
