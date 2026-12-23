@@ -1,58 +1,76 @@
-**TASLAK. Bir avukat tarafından kontrol edilmedi. Henüz imzalanmamalıdır.**
+> Makine yazımı taslak. Ana dili Türkçe olan biri bu metni okumadı. İmzadan önce [KÖŞELİ] yerler doldurulmalıdır.
 
 # LifeOS örnek toplama izin formu
 
-## 1. Kim topluyor?
+Bu form aynı kâğıtta iki bölümdür: **A bölümü** örneklerime ne olacağını anlatır, **B bölümü** açık rızamı ister. Her bölümün ayrı imzası vardır.
 
-Yula Lab. İletişim: **[İLETİŞİM ADRESİ]**
+## A bölümü. Aydınlatma
 
-## 2. Ne alınıyor?
+### A1. Kim topluyor?
 
-Kendi yazdığım cümleler, ses kayıtlarım ve seçip gönderdiğim görseller; yazı, ses, görsel ve karışık örnek kanalları için. İzin verdiklerimi işaretliyorum:
+Yula Lab, **[TİCARİ UNVAN VE ADRES]**. İletişim: support@yulalab.com
 
-- [ ] Yazı
-- [ ] Ses
-- [ ] Görsel
-- [ ] Karışık (yazı, ses ve görselin şaşırtmacalı örnekleri)
+### A2. Ne alınıyor, ne için?
 
-Ses kişisel veridir ve sahibini tanıtabilir.
+Kendi yazdığım cümleler, ses kayıtlarım ve seçip gönderdiğim görseller; yazı, ses, görsel ve karışık örnek kanalları için. Amaç, LifeOS'un girilen kayıtları ne kadar doğru kaydettiğini ölçmektir. Gönderdiklerim yapay zekâ modeli eğitmekte **kullanılmaz**.
 
-## 3. Ne için?
+Ses kişisel veridir ve sahibini tanıtabilir. Bazı cümleler sağlıkla ilgili olabilir. Benden, kendimin ya da bir başkasının gerçek sağlık bilgisini yazmamam, söylememem ve fotoğraflamamam istenir; uydurulmuş ayrıntılar sorun değildir. <!-- health-rule -->
 
-LifeOS'un girilen kayıtları ne kadar doğru kaydettiğini ölçmek için. Gönderdiklerim yapay zekâ modeli eğitmekte **kullanılmaz** (öneri; onaylanacak).
+### A3. Kim görür, nerede saklanır?
 
-## 4. Kim görür, nerede saklanır?
+Örnekler bir bulut hizmetinde değil, Türkiye'deki şifreli bir diskte saklanır. Diski yalnız kurucu açar.
 
-- Görebilecek kişiler: **[ERİŞİMİ OLAN KİŞİLER / ROLLER]**, örnekleri etiketleyen kişiler dahil.
-- Saklama yeri (ülkesiyle): **[SAKLAMA YERİ]**
-- Test çalıştırmalarında örneklerim şu yapay zekâ ya da konuşma tanıma sağlayıcılarına gönderilebilir: **[SAĞLAYICI ADLARI VE ÜLKELERİ]**
-- Sağlayıcıların bu verileri ne kadar tuttuğu: **[SAĞLAYICILARIN SAKLAMA SÜRESİ]**
+Örnekleri etiketleyen kişilere, adımın yerine bir kod (örneğin p-017) yazılmış bir kopya verilir. Her biri kısa bir gizlilik taahhüdü imzalar ve iş bitince kopyayı siler.
 
-## 5. Ne kadar süre saklanır?
+### A4. Yurt dışına ya da yapay zekâ şirketlerine gider mi?
 
-**[SAKLAMA SÜRESİ]**
+Hayır. Bir test bunu gerektirirse, şirketin adı, ülkesi ve verileri ne kadar sakladığı bana bildirilerek yeniden iznim istenir. Bundan önce hiçbir şey Türkiye'den çıkmaz.
 
-## 6. İznimi geri çekebilir miyim?
+### A5. Ne kadar süre saklanır?
 
-Evet, istediğim zaman ve gerekçe göstermeden. **[İLETİŞİM ADRESİ]** adresine yazmam yeterlidir. Bunun üzerine verilerim silinir. Sağlayıcılara daha önce gönderilmiş kopyalar için: **[SAĞLAYICILARDAN SİLME YOLU VE SÜRESİ]**
+En çok 12 ay, sonra silinir.
 
-## 7. Beyanım
+### A6. Haklarım ve iznimi geri çekme
 
-- 18 yaşını doldurdum.
-- Gönderdiklerimi kendim hazırladım.
-- İçlerinde başka bir kişiye ait veri ya da gerçek bir gizli bilgi (parola, anahtar, kimlik, kart ya da hesap numarası) yok.
+İstediğim zaman ve gerekçe göstermeden support@yulalab.com adresine yazarak vazgeçebilirim. Bunun üzerine örneklerim çalışma diskinden hemen, tüm yedeklerden en geç 30 gün içinde silinir. Hakkımda neyin tutulduğunu sorabilir, düzeltme isteyebilir ve ülkemin veri koruma kurumuna şikâyette bulunabilirim.
 
-## 8. Ödeme
+Avrupa Birliği'nde yaşıyorsam: dayanak açık rızamdır (B bölümü); onu istediğim zaman geri çekebilirim ve geri çekmek önceki işlemeyi hukuka aykırı yapmaz.
+
+### A7. Ödeme
 
 Yok. Katılım gönüllü ve ücretsizdir.
 
-## 9. İmza
+A bölümünü okudum.
 
 Ad soyad: ______________________
 
 Tarih: ______________________
 
-İmza: ______________________
+1. imza: ______________________
+
+## B bölümü. Açık rızam
+
+Yalnız izin verdiklerimi işaretliyorum. Her kutu ayrı bir rızadır.
+
+- [ ] **Yazı.** Yula Lab yazdığım cümleleri saklayıp kullanabilir.
+- [ ] **Ses.** Yula Lab ses kayıtlarımı saklayıp kullanabilir.
+- [ ] **Görsel.** Yula Lab gönderdiğim görselleri saklayıp kullanabilir.
+- [ ] **Karışık.** Yula Lab yazı, ses ya da görsel olarak şaşırtmacalı örneklerimi saklayıp kullanabilir.
+- [ ] **Sağlık.** Örneklerimde sağlıkla ilgili cümleler olabilir ve Yula Lab bunları bu test için işleyebilir.
+
+Bir kutuyu boş bırakırsam o türden hiçbir şey kullanılmaz.
+
+Ayrıca şunları beyan ederim:
+
+- 18 yaşını doldurdum.
+- Gönderdiklerimi kendim hazırladım.
+- İçlerinde başka bir kişiye ait veri ya da gerçek bir gizli bilgi (parola, anahtar, kimlik, kart ya da hesap numarası) yok.
+
+Ad soyad: ______________________
+
+Tarih: ______________________
+
+2. imza: ______________________
 
 Takma kod (Yula Lab doldurur): p-______________
 

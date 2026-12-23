@@ -240,10 +240,12 @@ begin
   get diagnostics tokens = row_count;
 
   -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
-  -- function may not delete there, the other kinds still go: the answer says null and the
-  -- count of overdue rows keeps showing those rows to the alarm.
-  if pg_catalog.to_regclass('cron.job_run_details') is not null then
-    begin
+  -- function may not delete there, or may not even look into its schema, the other kinds
+  -- still go and the answer says null. Where it may still read the log, the count of overdue
+  -- rows keeps showing those rows to the alarm. The lookup of the table is inside the block:
+  -- without the right on the schema the lookup itself is refused.
+  begin
+    if pg_catalog.to_regclass('cron.job_run_details') is not null then
       with keep as (
         select max(k.runid) as runid from cron.job_run_details k group by k.jobid
         union
@@ -256,13 +258,13 @@ begin
          limit p_max_rows for update skip locked)
       delete from cron.job_run_details d using due where d.runid = due.runid;
       get diagnostics cron_runs = row_count;
-    exception when insufficient_privilege then
-      -- Worded without the statement itself: unconditional_write_contract.sql also reads
-      -- quoted text, as a statement that might be run.
-      raise warning 'purge_expired_server_records: no right to prune the pg_cron run log';
-      cron_runs := null;
-    end;
-  end if;
+    end if;
+  exception when insufficient_privilege then
+    -- Worded without the statement itself: unconditional_write_contract.sql also reads
+    -- quoted text, as a statement that might be run.
+    raise warning 'purge_expired_server_records: no right to prune the pg_cron run log';
+    cron_runs := null;
+  end;
 
   return jsonb_build_object('ai_requests', ai, 'deletion_receipts', receipts, 'store_events', events,
     'ownerless_purchases', purchases, 'mcp_access_log', log_rows, 'mcp_snapshots', snapshots, 'mcp_tokens', tokens,

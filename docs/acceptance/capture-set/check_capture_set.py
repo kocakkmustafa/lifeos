@@ -34,6 +34,13 @@ METRICS = {
 TYPE_FIELDS = {"movement": {"amount_minor", "currency", "direction"},
                "measurement": {"metric", "unit", "value", "absent"},
                "asset": {"amount_minor", "currency"}}
+# A media file counts as sound unless it is a known still image: the file name
+# is the contributor's, so an unknown or misleading extension must not hide sound.
+STILL_IMAGES = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".gif", ".bmp",
+                ".tif", ".tiff"}
+# Every measure of the body counts as health, whatever area a labeller gave it.
+HEALTH_METRICS = set(METRICS) - {"study_minutes"}
+BOXES = {"text", "voice", "image", "mixed"}
 ORIGIN = {"text": "written_by_contributor", "voice": "spoken_by_contributor",
           "image": "image_by_contributor"}  # mixed takes any of them
 NEEDED = {"written_by_contributor": ["text"],
@@ -175,6 +182,14 @@ def check_answer(answer, where):
     return errors
 
 
+def has_sound(example):
+    """A recording, a transcript or an audio or video file, in any channel."""
+    given = example["input"]
+    media = given.get("media_path")
+    return (example["source"]["origin"] == "spoken_by_contributor" or "transcript" in given
+            or (media is not None and Path(media).suffix.lower() not in STILL_IMAGES))
+
+
 def check_example(example, permissions, development, data_dir):
     errors = validate(example, SCHEMA)
     if errors:
@@ -200,6 +215,11 @@ def check_example(example, permissions, development, data_dir):
             errors.append("permission: belongs to another person")
         if channel not in permission.get("channels", []):
             errors.append("permission: channel not covered")
+        # The voice box is its own consent: any sound needs it, whatever the channel.
+        if has_sound(example) and "voice" not in permission.get("channels", []):
+            errors.append("permission: voice box not ticked")
+        if example["health"] and permission.get("health_consent") is not True:
+            errors.append("permission: health box not ticked")
         if permission.get("withdrawn_on"):
             errors.append("permission: withdrawn, remove the example")
         granted = permission.get("granted_on")
@@ -207,6 +227,12 @@ def check_example(example, permissions, development, data_dir):
             errors.append("permission: not granted before collection")
         if not permission.get("signed_form"):
             errors.append("permission: signed form reference missing")
+
+    if not example["health"] and (example["risk_group"] == "health" or any(
+            e["area"] == "health" or e.get("metric") in HEALTH_METRICS
+            for key in ("labeller_1", "labeller_2", "final")
+            for e in example[key]["answer"]["events"])):
+        errors.append("health: marked false but a label or the risk group is about health")
 
     first, second, final = example["labeller_1"], example["labeller_2"], example["final"]
     if first["labeller_id"] == second["labeller_id"]:
@@ -324,6 +350,12 @@ def load(data_dir, development_path):
         if record["id"] in permissions:
             errors.append(f"permissions.json: permission id used twice: {record['id']}")
         permissions[record["id"]] = record
+        boxes = record.get("channels")
+        if (not isinstance(boxes, list) or not all(b in BOXES for b in boxes)
+                or not isinstance(record.get("health_consent", False), bool)):
+            errors.append(f"permissions.json: {record['id']}: channels must be a list of "
+                          "text, voice, image, mixed and health_consent true or false")
+            record["channels"], record["health_consent"] = [], False
     listed = (json.loads(development_path.read_text(encoding="utf-8"))
               if development_path.is_file() else {})
     development = {key: listed.get(key) or [] for key in ("person_ids", "event_families")}

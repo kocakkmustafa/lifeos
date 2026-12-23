@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/integrity/failure_journal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lifeos/core/database/db_factory.dart' show appSchemaVersion;
 import 'package:lifeos/core/database/sqlcipher_key_escape.dart';
 import 'package:lifeos/core/transfer/transfer_code.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart';
@@ -405,8 +406,8 @@ void main() {
       makeDb(
         File('${oldDocs.path}/lifeos_encrypted.sqlite'),
         packageDbKey,
-        // LIFE-230: main'in şeması 25 (varsayılan appDbSchema); bir fazlası "yeni".
-        version: 26,
+        // LIFE-230: uygulamanın şemasının bir fazlası "yeni".
+        version: appSchemaVersion + 1,
         sentinel: 'gelecek',
       );
       File('${share.path}/new.lxt');

@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/read/cross_module_read_repository.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
 import 'package:lifeos/data/mappers/cross_module/cross_module_mappers.dart';
@@ -11,7 +12,7 @@ class CrossModuleReadRepositoryImpl implements CrossModuleReadRepository {
 
   @override
   Future<DailyEntry?> getDailyEntry(String date) async {
-    final data = await (_db.select(_db.dailyEntries)
+    final data = await (_db.selectOwn(_db.dailyEntries)
           ..where((t) => t.date.equals(date))
           ..where((t) => t.deletedAt.isNull()))
         .getSingleOrNull();

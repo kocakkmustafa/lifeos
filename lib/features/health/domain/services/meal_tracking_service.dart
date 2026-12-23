@@ -1,15 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
+import 'package:lifeos/core/storage/owned_archive_stores.dart';
 import 'package:lifeos/features/health/domain/models/food_item.dart';
 import 'package:lifeos/features/health/domain/services/nutrition_database.dart';
 
 /// Service for tracking meals and calculating nutrition summaries
 class MealTrackingService {
   // ignore: unused_field
-  static const String _mealsBoxName = 'nutrition_meal_entries';
+  static const String _mealsBoxName = OwnedArchiveStores.mealsBox;
   // ignore: unused_field
-  static const String _goalsBoxName = 'nutrition_daily_goals';
+  static const String _goalsBoxName = OwnedArchiveStores.nutritionGoalsBox;
 
   /// Stores all meal entries in memory cache
   /// In production, this would be persisted via HiveService
