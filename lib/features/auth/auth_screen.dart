@@ -360,9 +360,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
     _captchaToken = null;
     try {
-      await ref
-          .read(authServiceProvider)
-          .sendPasswordReset(email: email, captchaToken: captchaToken);
+      try {
+        await ref
+            .read(authServiceProvider)
+            .sendPasswordReset(email: email, captchaToken: captchaToken);
+      } catch (e) {
+        // L2-117: "this address has an account" looks exactly like a sent
+        // link.
+        if (classifyAuthFailure(e) != AuthFailureKind.emailAlreadyRegistered) {
+          rethrow;
+        }
+      }
       if (!context.mounted || !canPublish()) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

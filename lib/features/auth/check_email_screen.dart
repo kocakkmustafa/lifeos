@@ -110,6 +110,11 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
       setState(() => _info = l10n.authCheckEmailResent);
     } catch (e) {
       if (!mounted) return;
+      // L2-117: "this address has an account" looks exactly like a sent mail.
+      if (classifyAuthFailure(e) == AuthFailureKind.emailAlreadyRegistered) {
+        setState(() => _info = l10n.authCheckEmailResent);
+        return;
+      }
       setState(
         () => _error = authFailureMessage(
           l10n,

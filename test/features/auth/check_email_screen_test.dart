@@ -13,6 +13,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
 import 'package:lifeos/features/auth/auth_screen.dart';
+import 'package:lifeos/features/auth/auth_widgets.dart';
 import 'package:lifeos/features/auth/check_email_screen.dart';
 import 'package:lifeos/features/auth/turnstile_widget.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -20,7 +21,14 @@ import 'package:lifeos/l10n/app_localizations.dart';
 const _email = 'fixture@example.test';
 
 class _Auth extends Fake implements AuthService {
-  _Auth({this.signInFailure, this.resendFailure, this.signUpFailure});
+  _Auth({
+    this.signInFailure,
+    this.resendFailure,
+    this.signUpFailure,
+    this.resetFailure,
+  });
+
+  final Object? resetFailure;
 
   final Object? signInFailure;
   final Object? resendFailure;
@@ -36,6 +44,7 @@ class _Auth extends Fake implements AuthService {
     String? captchaToken,
   }) async {
     resets.add(captchaToken);
+    if (resetFailure != null) throw resetFailure!;
   }
 
   @override
@@ -425,6 +434,68 @@ void main() {
         expect(find.text(loc.authErrorRateLimited), findsNothing);
       },
     );
+
+    testWidgets('L2-117: a resend answered "has an account" looks exactly '
+        'like a sent mail', (tester) async {
+      _bigView(tester);
+      Future<List<String>> banners(_Auth auth) async {
+        await tester.pumpWidget(
+          _app(
+            auth,
+            const CheckEmailScreen(email: _email, cooldown: Duration.zero),
+          ),
+        );
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('check_email_resend')));
+        await tester.pump();
+        final shown = [
+          for (final b in tester.widgetList<AuthBanner>(
+            find.byType(AuthBanner),
+          ))
+            '${b.text}|${b.label}|${b.color}|${b.tinted}|${b.icon}',
+        ];
+        await tester.pumpWidget(const SizedBox());
+        return shown;
+      }
+
+      final sent = await banners(_Auth());
+      final existing = await banners(
+        _Auth(
+          resendFailure: const AuthException(
+            'x',
+            statusCode: '422',
+            code: 'email_exists',
+          ),
+        ),
+      );
+      expect(sent, hasLength(1));
+      expect(existing, sent);
+    });
+
+    testWidgets('L2-117: a reset answered "has an account" shows the sent '
+        'answer', (tester) async {
+      _bigView(tester);
+      final auth = _Auth(
+        resetFailure: const AuthException(
+          'x',
+          statusCode: '422',
+          code: 'email_exists',
+        ),
+      );
+      await tester.pumpWidget(
+        _app(auth, const AuthScreen(popOnSuccess: false)),
+      );
+      await tester.pumpAndSettle();
+      final loc = AppLocalizations.of(tester.element(find.byType(AuthScreen)))!;
+      await tester.enterText(find.byKey(const Key('auth_email')), _email);
+      await tester.tap(find.text(loc.authForgotPasswordLink));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(loc.authSend));
+      await tester.pumpAndSettle();
+      expect(find.text(loc.authResetLinkSent(_email)), findsOneWidget);
+      expect(find.text(loc.authErrorEmailAlreadyRegistered), findsNothing);
+      expect(find.text(loc.authErrorLabel), findsNothing);
+    });
 
     test('L2-117: a mail request never says that an account exists', () {
       for (final locale in AppLocalizations.supportedLocales) {
