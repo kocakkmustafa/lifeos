@@ -66,15 +66,33 @@ enum LegacyOutcome { mapped, protectedArea, exempt, split }
 
 /// Where the copy reads the owner of one old value.
 enum LegacyOwnerSource {
-  /// `<scope>::<id>` key of a Hive box; a bare key has no owner (`''`).
+  /// `<scope>::<id>` key of a Hive box (also `<scope>::<id>::aside`); a bare
+  /// key has no owner (`''`).
   scopeKey,
+
+  /// `<base>::<scope>` key (scope LAST, e.g. `chat_pending_notes_v1`); the
+  /// bare `<base>` key has no owner.
+  scopeSuffix,
+
+  /// `<base>::<scope>::<rest>` key (scope in the MIDDLE, e.g.
+  /// `capture_erase_v1`).
+  scopeInfix,
+
+  /// `<scope>::<id>` key, or an earlier `<prefix>|<scope>|<rest>` key of the
+  /// same box (`smartq|<scope>|<kind>|<metric>`).
+  scopeKeyOrPipe,
+
+  /// The map key of `app_meta.meta['scopes'][<scope>]`: the slice key is the
+  /// scope itself.
+  sliceKey,
 
   /// Owner field of the row: `owner_ref` of a Drift root table, or the
   /// `_financeOwnerV1` field (`o:<owner>|key` for singletons) of a finance
   /// Hive row; `''` = unclaimed.
   ownerColumn,
 
-  /// A child table row belongs to the owner of its parent row.
+  /// A child table row belongs to the owner of its parent row
+  /// ([LegacyKindEntry.parent]).
   parentRow,
 
   /// Owner stamp of a brain cell (edges: both end cells).
@@ -127,6 +145,9 @@ class LegacyKindEntry {
   /// Owner source named by the entry; null = [defaultOwnerSource].
   final LegacyOwnerSource? owner;
 
+  /// Only for [LegacyOwnerSource.parentRow]: the Drift class of the parent.
+  final String? parent;
+
   const LegacyKindEntry.mapsTo(
     this.store,
     this.name,
@@ -136,7 +157,8 @@ class LegacyKindEntry {
     this.owner,
   }) : outcome = LegacyOutcome.mapped,
        parts = const [],
-       partStore = null;
+       partStore = null,
+       parent = null;
 
   const LegacyKindEntry.protect(
     this.store,
@@ -144,6 +166,21 @@ class LegacyKindEntry {
     String reason, [
     this.owner,
   ]) : outcome = LegacyOutcome.protectedArea,
+       kind = null,
+       carries = const {},
+       parts = const [],
+       partStore = null,
+       parent = null,
+       note = reason;
+
+  /// A child row kept in the protected area with the owner of [parent].
+  const LegacyKindEntry.protectChild(
+    this.store,
+    this.name,
+    String reason, {
+    required String this.parent,
+  }) : outcome = LegacyOutcome.protectedArea,
+       owner = LegacyOwnerSource.parentRow,
        kind = null,
        carries = const {},
        parts = const [],
@@ -160,6 +197,21 @@ class LegacyKindEntry {
        carries = const {},
        parts = const [],
        partStore = null,
+       parent = null,
+       note = reason;
+
+  /// A child row that holds nothing of a person; [parent] names its owner.
+  const LegacyKindEntry.exemptChild(
+    this.store,
+    this.name,
+    String reason, {
+    required String this.parent,
+  }) : outcome = LegacyOutcome.exempt,
+       owner = LegacyOwnerSource.parentRow,
+       kind = null,
+       carries = const {},
+       parts = const [],
+       partStore = null,
        note = reason;
 
   const LegacyKindEntry.split(
@@ -172,16 +224,61 @@ class LegacyKindEntry {
   }) : outcome = LegacyOutcome.split,
        kind = null,
        carries = const {},
+       parent = null,
        note = note_;
 
   LegacyOwnerSource get ownerSource => owner ?? defaultOwnerSource(store);
 }
 
-/// True for `'guest'` and `'acct:<scope>'`; `''` and anything else is
-/// unclaimed.
-bool isClaimedOwnerRef(String ownerRef) =>
-    ownerRef == 'guest' ||
-    (ownerRef.startsWith('acct:') && ownerRef.length > 'acct:'.length);
+/// A scope as the app writes it: `'guest'` or an account id (letters,
+/// digits, `-`, `_`; no `::`, `|` or blank).
+final RegExp _scopeRe = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]*$');
+
+/// Owner ref of [scope] as `FinanceOwnerRefs.forScope` writes it; `''` for
+/// anything that is not a scope.
+String ownerRefForScope(String scope) {
+  if (scope == 'guest') return 'guest';
+  return _scopeRe.hasMatch(scope) ? 'acct:$scope' : '';
+}
+
+/// True only for what [ownerRefForScope] produces: `'guest'` and
+/// `'acct:<account id>'`. `''`, `'acct:'`, `'acct: '`, `'acct:a::b'`,
+/// `'acct:guest'` and anything else are unclaimed.
+bool isClaimedOwnerRef(String ownerRef) {
+  if (ownerRef == 'guest') return true;
+  if (!ownerRef.startsWith('acct:')) return false;
+  final scope = ownerRef.substring('acct:'.length);
+  return scope != 'guest' && _scopeRe.hasMatch(scope);
+}
+
+/// Owner ref of one old value whose owner [source] reads from [raw]: the
+/// Hive key for the key sources, the slice key for
+/// [LegacyOwnerSource.sliceKey], the stored owner for the row and stamp
+/// sources. `''` when no owner is named; never the active account.
+String readOwnerRef(LegacyOwnerSource source, String raw) {
+  String fromScope(String scope) => ownerRefForScope(scope);
+  final segs = raw.split('::');
+  switch (source) {
+    case LegacyOwnerSource.device:
+      return '';
+    case LegacyOwnerSource.scopeKey:
+      return segs.length < 2 ? '' : fromScope(segs.first);
+    case LegacyOwnerSource.scopeSuffix:
+      return segs.length == 2 ? fromScope(segs.last) : '';
+    case LegacyOwnerSource.scopeInfix:
+      return segs.length >= 3 ? fromScope(segs[1]) : '';
+    case LegacyOwnerSource.scopeKeyOrPipe:
+      if (segs.length >= 2) return fromScope(segs.first);
+      final p = raw.split('|');
+      return p.length >= 4 ? fromScope(p[1]) : '';
+    case LegacyOwnerSource.sliceKey:
+      return fromScope(raw);
+    case LegacyOwnerSource.ownerColumn:
+    case LegacyOwnerSource.parentRow:
+    case LegacyOwnerSource.ownerStamp:
+      return isClaimedOwnerRef(raw) ? raw : '';
+  }
+}
 
 /// Owner under which a value of [e] read with [ownerRef] is held: `''` for a
 /// device-source entry or an unclaimed owner, never the active account.
@@ -207,8 +304,11 @@ const LegacyStore _x = LegacyStore.box;
 const LegacyStore _s = LegacyStore.setting;
 
 const LegacyOwnerSource _scope = LegacyOwnerSource.scopeKey;
+const LegacyOwnerSource _suffix = LegacyOwnerSource.scopeSuffix;
+const LegacyOwnerSource _infix = LegacyOwnerSource.scopeInfix;
+const LegacyOwnerSource _pipe = LegacyOwnerSource.scopeKeyOrPipe;
+const LegacyOwnerSource _slice = LegacyOwnerSource.sliceKey;
 const LegacyOwnerSource _column = LegacyOwnerSource.ownerColumn;
-const LegacyOwnerSource _parent = LegacyOwnerSource.parentRow;
 const LegacyOwnerSource _stamp = LegacyOwnerSource.ownerStamp;
 const LegacyOwnerSource _device = LegacyOwnerSource.device;
 
@@ -235,6 +335,7 @@ const String _deviceHeld =
 /// `HiveService.read/write/deleteSecureSetting`).
 const List<String> _secureSettingsParts = [
   '__failure_journal_probe__',
+  'capture_erase_v1::<scope>::<id>',
   'chat_pending_notes_v1',
   'consent.pending_withdrawal.v1',
   'consent.purge_pending.v1',
@@ -417,12 +518,17 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'Courses',
     'intent has no field for type, dates, platform, progress, certificate',
   ),
-  LegacyKindEntry.protect(_d, 'StudyPrograms', _template, _parent),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.protectChild(
+    _d,
+    'StudyPrograms',
+    _template,
+    parent: 'Courses',
+  ),
+  LegacyKindEntry.protectChild(
     _d,
     'StudyDailyLogs',
     'event has no field for course and completed flag',
-    _parent,
+    parent: 'Courses',
   ),
   LegacyKindEntry.protect(
     _d,
@@ -464,17 +570,17 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'PhysicalAssets',
     'asset has no field for dates, warranty, serial, make, model, mileage',
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.protectChild(
     _d,
     'AssetMaintenanceRecords',
     'event has no field for amount, odometer, energy, note, link',
-    _parent,
+    parent: 'PhysicalAssets',
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.protectChild(
     _d,
     'AssetReminders',
     'intent has no field for kind, due date, due mileage',
-    _parent,
+    parent: 'PhysicalAssets',
   ),
   LegacyKindEntry.protect(
     _d,
@@ -487,11 +593,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'LongTermGoals',
     'intent has no field for horizon, description, date, milestones',
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.protectChild(
     _d,
     'GoalProgressLogs',
     'measurement needs a metric and unit; the row holds a goal link',
-    _parent,
+    parent: 'LongTermGoals',
   ),
   LegacyKindEntry.protect(
     _d,
@@ -503,11 +609,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'Routines',
     'intent has no field for module, frequency, days, streak, metadata',
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.protectChild(
     _d,
     'RoutineLogs',
     'event has no field for completed, skipped, value, note',
-    _parent,
+    parent: 'Routines',
   ),
   LegacyKindEntry.protect(_d, 'Programs', _template, _device),
   LegacyKindEntry.protect(_d, 'ProgramDays', _template, _device),
@@ -555,13 +661,18 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     parts: ['event', 'measurement', 'entity', 'concept', 'goal', 'inference'],
     owner: _stamp,
   ),
-  LegacyKindEntry.protect(
+  LegacyKindEntry.protectChild(
     _d,
     'Edges',
     'no owner stamp: owner of both end cells; differ or unstamped = unclaimed',
-    _parent,
+    parent: 'Cells',
   ),
-  LegacyKindEntry.exempt(_d, 'Vectors', 'embedding cache; recomputed', _parent),
+  LegacyKindEntry.exemptChild(
+    _d,
+    'Vectors',
+    'embedding cache; recomputed',
+    parent: 'Cells',
+  ),
 
   // ---- Brain: Cells.family (columns domain, kind, label, dataJson,
   // provenance, confidence; no kind carries them all) ----
@@ -618,40 +729,68 @@ const List<LegacyKindEntry> kLegacyKindMap = [
       'app_meta#premium',
       'app_meta#medicalDisclaimerAccepted',
       'app_meta#ageDeclaration',
+      'app_meta#consents',
+      'app_meta#personal_legacy',
       'app_meta#device_marks',
+      'app_meta#scopes.other',
+      'app_meta#other',
     ],
     owner: _device,
   ),
   LegacyKindEntry.protect(
     _x,
+    'app_meta#consents',
+    'a consent decision, kept as proof; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#personal_legacy',
+    'personal meta keys not yet moved out of app_meta; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#scopes.other',
+    'any other key of a scope slice; doubt, kept as found',
+    _slice,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#other',
+    'any other top-level key; doubt, $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
     'app_meta#scopes.entitlement',
     'purchase state of the account; doubt',
-    _scope,
+    _slice,
   ),
   LegacyKindEntry.protect(
     _x,
     'app_meta#scopes.syncResurrectionHeld',
     'records held back from sync (kResurrectionHeldMetaKey)',
-    _scope,
+    _slice,
   ),
   LegacyKindEntry.protect(
     _x,
     'app_meta#scopes.syncResyncBackup',
     'old copies of records waiting for a new sync',
-    _scope,
+    _slice,
   ),
   LegacyKindEntry.protect(
     _x,
     'app_meta#scopes.todayFocusAreas',
     'old chosen focus areas; a setting',
-    _scope,
+    _slice,
   ),
-  LegacyKindEntry.protect(_x, 'app_meta#scopes.userProfile', _profile, _scope),
+  LegacyKindEntry.protect(_x, 'app_meta#scopes.userProfile', _profile, _slice),
   LegacyKindEntry.exempt(
     _x,
     'app_meta#scopes.sync_state',
-    'sync time, switch, logs, error code, erase and pull markers',
-    _scope,
+    'sync, backup, erase and pull markers of the account; no content',
+    _slice,
   ),
   LegacyKindEntry.protect(
     _x,
@@ -680,7 +819,7 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.exempt(
     _x,
     'app_meta#device_marks',
-    'reduce motion, onboarding, claim and adoption marks',
+    'versions, appearance, onboarding, claim and adoption marks',
     _device,
   ),
   LegacyKindEntry.split(
@@ -706,7 +845,8 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.protect(
     _x,
     'brain_hidden_insights',
-    'the person\'s choice to hide insights; a setting',
+    'the person\'s choice to hide insights (also smartq|<scope>|... keys)',
+    _pipe,
   ),
   LegacyKindEntry.protect(
     _x,
@@ -761,7 +901,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'the person\'s own rules',
     _column,
   ),
-  LegacyKindEntry.exempt(_x, 'health_baselines_rolling', _cache),
+  LegacyKindEntry.protect(
+    _x,
+    'health_baselines_rolling',
+    'raw biometric history of the person, not only a cache',
+  ),
   LegacyKindEntry.protect(_x, 'health_daily_entries', _freeMap),
   LegacyKindEntry.protect(
     _x,
@@ -791,7 +935,13 @@ const List<LegacyKindEntry> kLegacyKindMap = [
       'health_v2_cache#health_nutrition_plans',
       'health_v2_cache#health_routines',
       'health_v2_cache#health_training_programs',
+      'health_v2_cache#other',
     ],
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#other',
+    'any other key of the health box; doubt, kept as found',
   ),
   LegacyKindEntry.protect(
     _x,
@@ -886,7 +1036,12 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'lifeos',
     'main box: journal and people cards; each key family has an entry',
     partStore: _x,
-    parts: ['lifeos#journal_entries', 'lifeos#people_cards_v1'],
+    parts: ['lifeos#journal_entries', 'lifeos#people_cards_v1', 'lifeos#other'],
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'lifeos#other',
+    'any other key of the main box; doubt, kept as found',
   ),
   LegacyKindEntry.protect(
     _x,
@@ -921,7 +1076,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'lifeos_tombstones',
     'deletion marks; the copy reads them to skip deleted records',
   ),
-  LegacyKindEntry.exempt(_x, 'onboarding_flags', 'setup screen state'),
+  LegacyKindEntry.protect(
+    _x,
+    'onboarding_flags',
+    'answers of the person during setup may be in it; doubt',
+  ),
   LegacyKindEntry.protect(_x, 'quarterly_plans', _freeMap),
   LegacyKindEntry.exempt(_x, 'restore_intent_v1', _marker, _device),
   LegacyKindEntry.protect(
@@ -942,16 +1101,32 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'streak_day_statuses',
     'day marks may hold the person\'s own pauses',
   ),
-  LegacyKindEntry.exempt(_x, 'streak_user_status', _cache),
+  LegacyKindEntry.protect(
+    _x,
+    'streak_user_status',
+    'the person\'s own rest or sick status',
+  ),
   LegacyKindEntry.protect(_x, 'today_focus', 'chosen focus areas; a setting'),
   LegacyKindEntry.protect(_x, 'user_identity', _profile),
   LegacyKindEntry.protect(_x, 'user_profile', _profile),
   LegacyKindEntry.protect(_x, 'vehicles_data', _freeMap),
-  LegacyKindEntry.exempt(_x, 'weekly_insights', _cache),
+  LegacyKindEntry.protect(
+    _x,
+    'weekly_insights',
+    'insights shown to the person; sources may be gone',
+  ),
   LegacyKindEntry.exempt(_x, 'box_cipher_registry', _marker, _device),
   LegacyKindEntry.exempt(_x, 'hive_encryption_migration', _marker, _device),
-  LegacyKindEntry.exempt(_x, 'lifeos_events', 'no writer; stays empty'),
-  LegacyKindEntry.exempt(_x, 'lifeos_snapshots', 'no writer; stays empty'),
+  LegacyKindEntry.protect(
+    _x,
+    'lifeos_events',
+    'earlier versions wrote JSON records here; kept as found',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'lifeos_snapshots',
+    'earlier versions wrote JSON records here; kept as found',
+  ),
 
   // ---- Settings keys: personal meta box (PersonalMetaBox.keys) ----
   LegacyKindEntry.protect(
@@ -1010,11 +1185,17 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   // ---- Settings keys: secure storage, secure settings box, preferences ----
   LegacyKindEntry.exempt(_s, '__failure_journal_probe__', _marker),
   LegacyKindEntry.exempt(_s, 'app_lock.enabled', 'device lock switch'),
+  LegacyKindEntry.exempt(
+    _s,
+    'capture_erase_v1::<scope>::<id>',
+    'state of a running capture erase (no value of the capture); stays in place',
+    _infix,
+  ),
   LegacyKindEntry.protect(
     _s,
     'chat_pending_notes_v1',
     'pending chat notes (<base>::<scope>; bare key = unclaimed)',
-    _scope,
+    _suffix,
   ),
   LegacyKindEntry.exempt(
     _s,
@@ -1061,7 +1242,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'lifeos.sync_recovery.device_key.v1.<binding>',
     _secret,
   ),
-  LegacyKindEntry.exempt(_s, 'mcp.tokens.v1', _secret),
+  LegacyKindEntry.protect(
+    _s,
+    'mcp.tokens.v1',
+    'history of the person\'s sharing grants (no secret); $_deviceHeld',
+  ),
   LegacyKindEntry.exempt(_s, 'mcp.key.<tokenId>', _secret),
   LegacyKindEntry.protect(
     _s,
@@ -1093,6 +1278,102 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.exempt(_s, 'sync key material (per account)', _secret),
   LegacyKindEntry.exempt(_s, 'transfer key material (per transfer)', _secret),
 ];
+
+/// Catch-all key: every key of the box or slice that no other part names.
+const String kLegacyOtherKeys = '*';
+
+/// Keys of the `app_meta.meta` map each part covers: top-level keys, or the
+/// keys inside one scope slice for `app_meta#scopes.*`. Bound to the code by
+/// `legacy_kind_map_test.dart` (every key written there is named here, and
+/// every key named here is in the code). The `#other` parts take what is
+/// left, so the copy never drops an unnamed key.
+const Map<String, List<String>> kLegacyPartKeys = {
+  'app_meta#scopes.entitlement': ['entitlement'],
+  'app_meta#scopes.syncResurrectionHeld': ['syncResurrectionHeld'],
+  'app_meta#scopes.syncResyncBackup': ['syncResyncBackup'],
+  'app_meta#scopes.todayFocusAreas': ['todayFocusAreas'],
+  'app_meta#scopes.userProfile': ['userProfile'],
+  'app_meta#scopes.sync_state': [
+    'syncEnabled',
+    'syncStatus',
+    'syncLogs',
+    'lastSyncError',
+    'lastSyncAtEpochMs',
+    'syncQuotaBlockedAtEpochMs',
+    'encryptedSyncEnabled',
+    'encryptedPullAfter',
+    'trackerErasurePending',
+    'lastBackupPath',
+    'lastBackupAtEpochMs',
+    'legacyBackupKeep',
+    'uncategorizedCategoryId',
+  ],
+  'app_meta#scopes.other': [kLegacyOtherKeys],
+  'app_meta#userProfile': ['userProfile'],
+  'app_meta#premium': [
+    'isPremium',
+    'subscriptionTier',
+    'premiumVerified',
+    'premiumUnverifiedSince',
+    'premiumTransactionId',
+    'premiumExpiresAt',
+  ],
+  'app_meta#medicalDisclaimerAccepted': ['medicalDisclaimerAccepted'],
+  'app_meta#ageDeclaration': ['ageDeclaration'],
+  'app_meta#consents': ['crashReportingEnabled'],
+  'app_meta#personal_legacy': [
+    'reminders',
+    'permaScores',
+    'swlsAssessments',
+    'okrCycles',
+    'okrObjectives',
+    'okrKeyResults',
+    'okrHealthChecks',
+    'okrMetricLinks',
+    'habitLogs',
+    'habitStacks',
+    'providerCredentialDenied',
+    'providerCredentialAccountBinding',
+    'hydrationGoalMl',
+    'hydrationReminderMin',
+    'lastHealthSyncTime',
+    'reviewActiveDays',
+    'reviewLastPromptAt',
+    'reviewPromptCount',
+    'gemmaDownloadConsentV1',
+    'debugPremiumOverride',
+  ],
+  'app_meta#device_marks': [
+    'scopes',
+    'schemaVersion',
+    'lastMigrationAt',
+    'lastSelfCheckAt',
+    'lastSelfCheckSummary',
+    'reduceMotion',
+    'reduceGlass',
+    'appearanceTheme',
+    'uiLocaleTag',
+    'onboardingCompleted',
+    'onboardingExitMode',
+    'diagnosticsVerbosity',
+    'diagnosticsEnabled',
+    'deviceId',
+    'e2eAuthUser',
+    'entitlementScopeAdopted',
+    'entitlementAdoptedBy',
+    'guestDataClaim',
+  ],
+  'app_meta#other': [kLegacyOtherKeys],
+};
+
+/// Keys a part covers: [kLegacyPartKeys], else the name after `#` (one key
+/// family of a box: `health_v2_cache#mood_list`, `lifeos#other` = `*`).
+List<String> legacyPartKeys(String part) {
+  final listed = kLegacyPartKeys[part];
+  if (listed != null) return listed;
+  final family = part.substring(part.indexOf('#') + 1);
+  return [family == 'other' ? kLegacyOtherKeys : family];
+}
 
 /// Entry for (store, name); null when there is none.
 LegacyKindEntry? lookupLegacyKind(LegacyStore store, String name) {
