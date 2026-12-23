@@ -25,6 +25,12 @@ CHANNELS = ('debug', 'smoke', 'closed_test', 'store')
 RELEASE_CHANNELS = ('smoke', 'closed_test', 'store')
 RULES = {'any', 'off', 'on', 'off-or-missing', 'set', 'empty', 'empty-or-missing'}
 NAME = re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
+PLAIN_NAME = re.compile(r'(?=.{1,48}\Z)[A-Z][A-Z0-9]*(_[A-Z0-9]+)*\Z')
+
+
+def shown(name):
+    """A name for a message. A key pasted without its name ends in `=` and looks like NAME=: not repeated."""
+    return name if PLAIN_NAME.match(name) else 'a setting whose name is not shown'
 
 
 def load(root):
@@ -51,6 +57,20 @@ def _supabase_public_key(value):
     except (binascii.Error, ValueError):
         return False
     return isinstance(body, dict) and body.get('role') == 'anon'
+
+
+def _secret_key(value):
+    """A key of the account service that opens everything, under whatever name it is passed."""
+    if 'sb_secret_' in value:
+        return True
+    parts = value.strip().split('.')
+    if len(parts) != 3:
+        return False
+    try:
+        body = json.loads(base64.urlsafe_b64decode(parts[1] + '=' * (-len(parts[1]) % 4)))
+    except (binascii.Error, ValueError):
+        return False
+    return isinstance(body, dict) and body.get('role') == 'service_role'
 
 
 FORMS = {
@@ -117,7 +137,9 @@ def check_build(policy, mode, encoded, front_end='', target='', unsigned=None, r
     values = {}
     for name, value in pairs:
         if name in values and values[name] != value:
-            errors.append(f'{name}: passed twice with different values')
+            errors.append(f'{shown(name)}: passed twice with different values')
+        if _secret_key(value):
+            errors.append(f'{shown(name)}: holds a secret key')
         values[name] = value
     marker = policy['channel_marker']
     if mode != 'release':
@@ -133,13 +155,15 @@ def check_build(policy, mode, encoded, front_end='', target='', unsigned=None, r
     known = set(policy['defines']) | set(policy['added_by_flutter'])
     if channel == 'debug':
         known |= set(policy['added_by_flutter_debug_only'])
-    errors += [f'{n}: not in {LIST}' for n in sorted(set(values) - known)]
+    errors += [f'{shown(n)}: not in {LIST}' for n in sorted(set(values) - known)]
     if channel:
         errors += check_values(policy, channel, values)
     if re.search(r'(^|[\s,=\'"])(-D|--define)', front_end):
         errors.append('settings may not be passed through the front end options')
     if channel == 'smoke' and unsigned is False:
         errors.append('a smoke build must be unsigned')
+    if channel == 'smoke' and archive:
+        errors.append('a smoke build is not archived')
     if mode == 'release' and target:
         path = pathlib.Path(target)
         path = path if path.is_absolute() else root / path
@@ -280,6 +304,11 @@ def check_source(policy, root):
             if name in read:
                 errors.append(f'{path}:{line}: {name} is read in two places')
             read[name] = (path, m.start())
+            # The switch is the setting itself: `!`, `|| x` or `? :` around it would turn a checked value into another.
+            if defines[name]['type'] == 'switch' and not (
+                    re.search(r'\bconst\s+(?:bool\s+)?\w+\s*=\s*(?:const\s+)?bool\s*\.\s*$', text[:m.start()])
+                    and re.match(r'\s*;', text[m.start() + call.end():])):
+                errors.append(f'{path}:{line}: {name} must be held as it is, "const NAME = bool.fromEnvironment(...);"')
             kind = re.search(r'(\w+)\s*\.\s*$', text[:m.start()])
             if (kind and kind.group(1)) != ('bool' if defines[name]['type'] == 'switch' else 'String'):
                 errors.append(f'{path}:{line}: {name} is read with another type than in the list')
@@ -353,18 +382,31 @@ def check_source(policy, root):
     # 3. routes
     hidden = {r for d in list(defines.values()) + list(policy['derived'].values()) for r in d['routes']}
     route_files = [p for p in dart if p.startswith('lib/app/routes/') or p == 'lib/app/router.dart']
-    built, redirects = set(), set()
+    built, named = set(), {}
     for p in route_files:
         for chunk in re.split(r'\bGoRoute\s*\(', dart[p])[1:]:
-            m = re.match(r"\s*path:\s*'([^']+)'", chunk)
-            if m:
-                (built if re.search(r'\b(page)?[bB]uilder\s*:', chunk) else redirects).add(m.group(1))
+            m = re.search(r"\bpath:\s*(?:'([^'$]+)'|\"([^\"$]+)\"|(\w+))\s*,", chunk)
+            route = m and (m.group(1) or m.group(2))
+            if m and m.group(3):
+                held = [v for t in dart.values() if m.group(3) in t for v in re.findall(
+                    r"\bconst\s+(?:String\s+)?%s\s*=\s*'([^'$]+)'\s*;" % re.escape(m.group(3)), t)]
+                route = held[0] if len(held) == 1 else None
+                named[route] = m.group(3)
+            if not route:
+                errors.append(f'{p}: a route whose path is no plain text and no constant with plain text')
+            elif re.search(r'\b(page)?[bB]uilder\s*:', chunk):
+                built.add(route)
     errors += [f'route {r} is in the list, but not in the code' for r in sorted(hidden - built)]
-    # Every address in the code, without the `path:` of the routes themselves.
-    links = '\n'.join(x for t in dart.values() for x in re.findall(r"(?<!path: )['\"]/[^'\"\n]*['\"]", t))
+    # Every address in the code, without the routes themselves and the table of the dock, which opens nothing.
+    links = '\n'.join(x for p, t in dart.items() if p != 'lib/app/shell/dock_sections.dart'
+                      for x in re.findall(r"['\"]/[^'\"\n]*['\"]", re.sub(r"\bpath:\s*'[^'\n]*'", '', t)))
     for r in sorted(built - hidden):
         stem = re.escape(r.split('/:')[0])
-        if not re.search(r"['\"]%s['\"?/$]" % stem, links):
+        if r in named:  # a constant is used more often than in its declaration and its route
+            linked = count(named[r], dart.values()) > 2
+        else:
+            linked = re.search(r"['\"]%s['\"?/$]" % stem, links)
+        if not linked:
             errors.append(f'route {r}: no screen links to it and it is not in the list')
 
     # 4. what scripts and workflows pass
@@ -373,7 +415,7 @@ def check_source(policy, root):
                and 'tests' not in p.relative_to(root).parts]
     for p in scripts:
         rel, text = p.relative_to(root).as_posix(), strip_hash(p.read_text(encoding='utf-8'))
-        for name in re.findall(r'--dart-define[= ]["\']?([A-Za-z0-9_]+)=', text):
+        for name in re.findall(r'(?:--dart-define[= ]|(?<!\S)-D ?)["\']?([A-Za-z0-9_]+)=', text):
             if name not in defines:
                 errors.append(f'{rel}: passes {name}, which is not in the list')
         joined = re.sub(r'\\\n', ' ', text)
@@ -402,8 +444,15 @@ def check_source(policy, root):
     errors += [f'{n} is in the list, but no build script reads it' for n in sorted(listed - used)]
 
     # 6. both platforms really ask before they compile
-    if not re.search(r'whenReady\s*\{.*"tool/build_settings\.py",\s*"build"', gradle_text, re.S):
+    hook = re.search(r'^gradle\.taskGraph\.whenReady\s*\{.*?^\}', gradle_text, re.S | re.M)
+    needed = (r'"tool/build_settings\.py",\s*"build"', r'findProperty\("dart-defines"\)',
+              r'findProperty\("extra-front-end-options"\)', r'findProperty\("target"\)',
+              r'waitFor\(\) != 0\) throw GradleException')
+    if not hook or not all(re.search(n, hook.group(0)) for n in needed) \
+            or 'Regex("(?:compileFlutterBuild|pre)(Debug|Profile|Release)(?:Build)?")' not in gradle_text:
         errors.append('android/app/build.gradle.kts does not call this check')
+    if re.search(r'\bflutter\s*\{[^}]*\btarget\b', gradle_text):
+        errors.append('android/app/build.gradle.kts names an entry point of its own')
     project = (root / 'ios/Runner.xcodeproj/project.pbxproj').read_text(encoding='utf-8')
     phases = [l for l in project.splitlines() if 'shellScript' in l and 'xcode_backend.sh\\" build' in l]
     if len(phases) != 1 or not re.search(

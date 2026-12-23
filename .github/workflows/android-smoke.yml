@@ -17,6 +17,8 @@ on:
       - '.github/workflows/ci.yml'
       - '.github/workflows/android-smoke.yml'
       - 'lib/main.dart'
+      - 'tool/build_settings.py'
+      - 'tool/policy/build_settings.json'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
@@ -75,6 +77,18 @@ jobs:
       - name: Rust araç zinciri
         working-directory: rust/crate
         run: rustup show active-toolchain || rustup toolchain install
+      # L2-199: the real Gradle build refuses a switch that is on, before it compiles.
+      - name: A wrong build setting stops the build
+        env:
+          LIFEOS_UNSIGNED_PREPARATION: '1'
+        run: |
+          if flutter build appbundle --release --dart-define=BUILD_ENV=smoke --dart-define=ENABLE_MCP=true > stop.log 2>&1; then
+            echo "The build went on with a wrong setting" >&2; exit 1
+          fi
+          cat stop.log
+          grep -q 'ENABLE_MCP: must be off' stop.log
+          if grep -q 'Task :app:compileFlutterBuild' stop.log; then echo "It stopped too late" >&2; exit 1; fi
+          rm stop.log
       - name: Build unsigned release smoke bundle (not for submission)
         env:
           LIFEOS_UNSIGNED_PREPARATION: '1'

@@ -173,11 +173,10 @@ Any unset key is gracefully degraded:
 - No `SUPABASE_URL` → cloud sync stays off, app is fully offline.
 - No `SENTRY_DSN` → crash reporting is disabled (CI / local dev friendly).
 - No `ENABLE_AI_GATEWAY=true` → online AI is compiled out and every AI entry
-  point stays hidden. The gateway is an opt-in build-time choice: pass
-  `--dart-define=ENABLE_AI_GATEWAY=true` (or `"ENABLE_AI_GATEWAY": "true"` in
-  the `--dart-define-from-file` JSON) to enable it. The iOS CI script
-  `ci_scripts/lifeos_ios_ci_build.sh` does not pass it, so builds it produces
-  have online AI off. See `docs/AI_GATEWAY.md`.
+  point stays hidden. In a debug build pass
+  `--dart-define=ENABLE_AI_GATEWAY=true` to try it. A release build takes the
+  value from `tool/policy/build_settings.json` and stops on another one. See
+  `docs/AI_GATEWAY.md`.
 
 ### E2E mode
 

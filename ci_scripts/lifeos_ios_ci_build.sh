@@ -11,7 +11,8 @@ export PATH="$HOME/.local/bin:$PATH" LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
 # stops here, before anything is removed or built. Tracing is off from here on: .env holds values.
 # LIFEOS_BUILD_CHANNEL: store (also for a build that testers get first) or closed_test.
 set +x
-set -a; source .env 2>/dev/null; set +a
+source .env 2>/dev/null
+export SUPABASE_URL SUPABASE_ANON_KEY SENTRY_DSN  # only these; flutter and xcodebuild need nothing else of .env
 : "${LIFEOS_BUILD_CHANNEL:?LIFEOS_BUILD_CHANNEL must be closed_test or store}"
 SETTINGS="$(mktemp)" || exit 2
 trap 'rm -f "$SETTINGS"' EXIT

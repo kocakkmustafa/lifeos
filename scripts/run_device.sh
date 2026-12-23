@@ -3,6 +3,7 @@
 # LifeOS — run with existing public Supabase and optional diagnostics config.
 # Provider secrets are server-only. No local model or cloud AI is auto-enabled.
 # Usage: bash scripts/run_device.sh -d <device-id>
+#        with --release all three names below must have a value (SENTRY_DSN too), otherwise the build stops
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

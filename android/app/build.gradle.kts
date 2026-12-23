@@ -43,8 +43,8 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 }
 
 // L2-199: a missing, unknown or wrong build setting stops the build before any
-// task runs. The one list is tool/policy/build_settings.json. The values go
-// through the environment, so they do not show in the process list.
+// task runs. The one list is tool/policy/build_settings.json. This call
+// hands the values over in the environment, not in its arguments.
 val buildSettingsTask = Regex("(?:compileFlutterBuild|pre)(Debug|Profile|Release)(?:Build)?")
 gradle.taskGraph.whenReady {
     allTasks.filter { it.project == project }

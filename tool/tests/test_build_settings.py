@@ -44,7 +44,7 @@ def good(channel):
         return dict(FLUTTER)
     if channel == 'smoke':
         return dict(FLUTTER, BUILD_ENV='smoke')
-    off = {n: 'false' for n, d in POLICY['defines'].items() if d['type'] == 'switch'}
+    off = {n: 'true' if d[channel] == 'on' else 'false' for n, d in POLICY['defines'].items() if d['type'] == 'switch'}
     marker = {'closed_test': 'closed_test', 'store': 'production'}[channel]
     return dict(FLUTTER, BUILD_ENV=marker, TURNSTILE_SITE_KEY='', **off, **SERVICES)
 
@@ -89,7 +89,8 @@ class Build(unittest.TestCase):
         for channel in ('smoke', 'closed_test', 'store'):
             for name, d in POLICY['defines'].items():
                 if d['type'] == 'switch':
-                    self.stops(run_build(dict(good(channel), **{name: 'true'})), f'{name}: must be off')
+                    wrong, word = ('false', 'on') if d[channel] == 'on' else ('true', 'off')
+                    self.stops(run_build(dict(good(channel), **{name: wrong})), f'{name}: must be {word}')
                     for odd in ('TRUE', '1', '', 'yes', ' true'):
                         self.stops(run_build(dict(good(channel), **{name: odd})), f'{name}: must be exactly')
 
@@ -126,6 +127,10 @@ class Build(unittest.TestCase):
         self.assertEqual(run_build(ok, target=str(ROOT / 'lib/main.dart')), [])
         self.stops(run_build(good('smoke'), unsigned=False), 'must be unsigned')
         self.stops(run_build(good('debug'), 'debug', archive=True), 'archive')
+        self.stops(run_build(good('smoke'), unsigned=True, archive=True), 'not archived')
+        for name in ('SUPABASE_URL', 'SENTRY_DSN', 'TURNSTILE_SITE_KEY'):
+            for key in (jwt('service_role'), 'sb_' + 'secret_' + 'a' * 20):
+                self.stops(run_build({name: key}, 'debug'), f'{name}: holds a secret key')
         self.stops(run_build('%%%'), 'not base64')
         self.stops(bs.check_build(POLICY, 'jit_release', '')[1], 'unknown build mode')
 
@@ -137,6 +142,10 @@ class Build(unittest.TestCase):
         bare = base64.b64encode(secret.encode()).decode()
         odd = base64.b64encode(f'{secret}-x=1'.encode()).decode()
         lines += run_build(bare) + run_build(odd)
+        for end in ('=', '=='):  # a pasted key with padding looks like a name without a value
+            for mode in ('debug', 'release'):
+                lines += run_build(base64.b64encode((secret + end).encode()).decode(), mode)
+        lines += run_build([(secret, 'a'), (secret, 'b')])
         self.assertGreater(len(lines), 10)
         self.assertNotIn(secret, '\n'.join(lines))
 
@@ -181,6 +190,7 @@ class Commands(unittest.TestCase):
                 self.env, FLUTTER_ROOT=str(self.dir), COMPILED=str(compiled), SRCROOT=str(ROOT / 'ios'),
                 CONFIGURATION=configuration, DART_DEFINES=encode(values), **env))
             self.assertEqual(r.returncode == 0, compiled.exists(), r.stderr)
+            self.message = r.stderr
             return r.returncode
 
         self.assertEqual(run(good('store')), 0)
@@ -191,7 +201,8 @@ class Commands(unittest.TestCase):
         self.assertNotEqual(run(dict(good('store'), ENABLE_MCP='true')), 0)
         self.assertNotEqual(run(dict(good('store'), NEW='1')), 0)
         self.assertNotEqual(run({}, 'Debug', ACTION='install'), 0)
-        self.assertNotEqual(run({}, 'Debug', FLUTTER_BUILD_MODE='release'), 0)
+        self.assertNotEqual(run(good('store'), 'Debug', FLUTTER_BUILD_MODE='release'), 0)
+        self.assertIn('FLUTTER_BUILD_MODE and CONFIGURATION differ', self.message)
         self.assertNotEqual(run({}, 'Other'), 0)
 
     def test_write(self):
@@ -287,6 +298,13 @@ class Source(unittest.TestCase):
         self.broken(new, lambda _: 'const bool kNew = !kReleaseMode;\n', 'kNew is built from a switch')
         self.broken(new, lambda _: 'const bool kNew = kE2E || kNehirPrototype;\n', 'kNew is built from a switch')
 
+    def test_switch_is_the_setting_itself(self):
+        mcp = 'lib/features/settings/domain/mcp_connect_service.dart'
+        call = "bool.fromEnvironment('ENABLE_MCP')"
+        for other in (f'!{call}', f'{call} || true', f'{call} || kReleaseMode', f'kReleaseMode || {call}',
+                      f'{call} ? false : true', f'({call}) == false'):
+            self.broken(mcp, lambda t, o=other: t.replace(call, o), 'ENABLE_MCP must be held as it is')
+
     def test_comment_is_not_code(self):
         file = self.root / 'lib/core/config/new_flag.dart'
         file.write_text("// bool.fromEnvironment('ENABLE_NEW')\n/* const bool kNew = true; */\nconst a = 'http://x';\n")
@@ -327,10 +345,17 @@ class Source(unittest.TestCase):
         self.broken('lib/app/routes/life_routes.dart', lambda t: t.replace(
             "  GoRoute(path: '/life/breathing'", "  GoRoute(path: '/life/secret', builder: (_, _) => const X()),\n"
             "  GoRoute(path: '/life/breathing'", 1), 'route /life/secret: no screen links to it')
+        for path, expected in ((":'/life/secret'", 'route /life/secret'), (': kSecretPath', 'route /life/secret'),
+                               (": '/life/$secret'", 'no plain text'), (': secretPath()', 'no plain text')):
+            self.broken('lib/app/routes/life_routes.dart', lambda t, p=path: t.replace(
+                "  GoRoute(path: '/life/breathing'",
+                f"  GoRoute(name: 's', path{p}, builder: (_, _) => const X()),\n  GoRoute(path: '/life/breathing'", 1)
+                + "\nconst kSecretPath = '/life/secret';\n" * ('kSecretPath' in p), expected)
 
     def test_scripts_and_platforms(self):
         run = 'scripts/run_device.sh'
         self.broken(run, lambda t: t + 'flutter run --dart-define=OLD_KEY=x\n', 'passes OLD_KEY')
+        self.broken(run, lambda t: t + 'flutter run -D OLD_KEY=x\n', 'passes OLD_KEY')
         self.broken(run, lambda t: t + 'echo "${NEW_NAME:-}"\n', 'NEW_NAME: a build script reads it')
         ci = '.github/workflows/ci.yml'
         self.broken(ci, lambda t: t.replace(' --dart-define=BUILD_ENV=smoke', '', 1), 'a release build without')
@@ -338,6 +363,11 @@ class Source(unittest.TestCase):
         self.broken(gradle, lambda t: t.replace('gradle.taskGraph.whenReady {', 'run {'), 'does not call this check')
         self.broken(gradle, lambda t: re.sub(r'^gradle\.taskGraph', '// gradle.taskGraph', t, flags=re.M),
                     'does not call this check')
+        for part, other in (('"dart-defines"', '"dart-definez"'), ('waitFor() != 0', 'waitFor() > 9'),
+                            ('compileFlutterBuild|pre', 'nothing')):
+            self.broken(gradle, lambda t, a=part, b=other: t.replace(a, b), 'does not call this check')
+        self.broken(gradle, lambda t: re.sub(r'^flutter \{', 'flutter {\n    target = "lib/x.dart"', t, flags=re.M),
+                    'entry point of its own')
         self.broken('ios/Runner.xcodeproj/project.pbxproj', lambda t: t.replace(' xcode || exit 1', ' xcode'),
                     'does not call this check')
 
