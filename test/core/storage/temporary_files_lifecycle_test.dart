@@ -543,6 +543,8 @@ void main() {
               stopped.complete();
               return Completer<void>().future;
             },
+            // It stays stopped, however long the rest of this file takes.
+            clearLimit: const Duration(days: 1),
           ),
         ),
       ],

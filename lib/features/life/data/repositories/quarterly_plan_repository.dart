@@ -1,36 +1,32 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/life/domain/models/quarterly_plan_models.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for Quarterly Plans using Hive.
 class QuarterlyPlanRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String boxName = 'quarterly_plans';
+  static const String boxName = OwnedRecordStores.quarterlyPlansBox;
 
-  Box<Map>? _box;
+  /// The records of the account this repository was made for.
+  final _view = OwnedRecordStores.quarterlyPlans.view(
+    ScopeService.currentScope(),
+  );
 
   Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
   Future<void> _ensureBoxOpen() async {
     _lifetime.checkCurrent();
-    _box ??= Hive.isBoxOpen(boxName)
-        ? Hive.box<Map>(boxName)
-        : await EncryptedBoxOpener.open<Map>(boxName);
+    await _view.open();
   }
 
-  bool get isReady => _lifetime.isCurrent && (_box?.isOpen ?? false);
+  bool get isReady => _lifetime.isCurrent && _view.isOpen;
 
-  Box<Map> get _plans {
+  OwnedView<Map> get _plans {
     _lifetime.checkCurrent();
-    if (_box == null) {
-      throw StateError(
-        'QuarterlyPlanRepository: box is null. '
-        'Call ensureBoxOpen() before accessing plans.',
-      );
-    }
-    return _box!;
+    return _view;
   }
 
   /// Returns the currently active plan (date range covers today), or null.

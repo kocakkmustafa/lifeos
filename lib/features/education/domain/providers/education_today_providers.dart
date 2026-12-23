@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/domain/core/clock.dart';
 import 'package:lifeos/domain/models/education/education_task_item.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
@@ -11,11 +12,13 @@ import 'package:lifeos/domain/compute/education/education_compute_service.dart';
 // ─── Repository singletons ───────────────────────────────────────
 
 final educationTaskRepoProvider = Provider<EducationTaskRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
   return EducationTaskRepository(const SystemClock());
 });
 
 final dailyTaskProgressRepoProvider =
     Provider<DailyTaskProgressRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
   return DailyTaskProgressRepository();
 });
 

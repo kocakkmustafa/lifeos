@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:lifeos/app/di/account_scope_provider.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/brain/presentation/on_this_day_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -403,11 +405,21 @@ class _BrainInsightsScreenState extends ConsumerState<_BrainInsightsBody>
   @override
   void initState() {
     super.initState();
-    loadHiddenInsightKeys().then((keys) {
-      if (brainIsCurrent && keys.isNotEmpty) {
-        setState(() => _hidden.addAll(keys));
+    ref.listenManual(ownedRecordsProvider, (before, now) {
+      if (before != null && before.scope != now.scope) {
+        setState(_hidden.clear);
       }
-    });
+      _loadHidden(now.scope);
+    }, fireImmediately: true);
+  }
+
+  Future<void> _loadHidden(AccountScope scope) async {
+    final keys = await loadHiddenInsightKeys();
+    if (brainIsCurrent &&
+        keys.isNotEmpty &&
+        ref.read(accountScopeProvider) == scope) {
+      setState(() => _hidden.addAll(keys));
+    }
   }
 
   /// "Yanlış · gizle": ekranda gizle + kalıcı yaz + cihaz-içi geri bildirim

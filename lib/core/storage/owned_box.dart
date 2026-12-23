@@ -4,6 +4,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/scope_key_move.dart';
 
 /// L2-018: a box whose records keep their owner.
@@ -21,6 +22,7 @@ class OwnedBox<E> {
     required this.openEncrypted,
     required this.claimUnit,
     this.isPersonal,
+    this.scopedKey,
     this.beforeMove,
     this.combine,
   });
@@ -38,6 +40,10 @@ class OwnedBox<E> {
   /// their bare key. Null: all of them.
   final bool Function(String id)? isPersonal;
 
+  /// The key with its owner for a bare key that names one in an older layout.
+  /// Such a record goes to that owner, never to the first account.
+  final String? Function(Object? key)? scopedKey;
+
   /// Runs before a move; false puts the move off to the next start.
   final Future<bool> Function(Box<E> box)? beforeMove;
 
@@ -49,20 +55,33 @@ class OwnedBox<E> {
   /// Rises when records changed their key: a list held in memory is old then.
   static final moves = ValueNotifier<int>(0);
 
-  static String key(String scope, String id) => '$scope::$id';
+  static String key(String scope, Object id) => '$scope::$id';
 
   /// Where a bare record with another version of an entry is kept: it
   /// belongs to [scope] (export, deletion) and is not shown.
-  static String asideKey(String scope, String id) => '${key(scope, id)}::aside';
+  static String asideKey(String scope, Object id) => '${key(scope, id)}::aside';
 
   static bool isBare(Object? key) => !'$key'.contains('::');
 
-  /// A bare key of a person, not of the device.
+  /// A bare key of a person, not of the device, that names no owner.
   bool isBareRecord(Object? key) =>
-      isBare(key) && (isPersonal?.call('$key') ?? true);
+      isBare(key) &&
+      (isPersonal?.call('$key') ?? true) &&
+      scopedKey?.call(key) == null;
+
+  /// Is the bare [key] of a person who is not [scope]?
+  bool isBareOfOthers(Object? key, String scope) {
+    final named = isBare(key) ? scopedKey?.call(key) : null;
+    return named != null
+        ? !named.startsWith('$scope::')
+        : isBareRecord(key) && !ownsBare(scope);
+  }
 
   /// Keys of the open box.
-  Iterable<dynamic> get openKeys => Hive.box<E>(name).keys;
+  Iterable<dynamic> get openKeys => openBox.keys;
+
+  /// The box, which must be open.
+  Box<E> get openBox => Hive.box<E>(name);
 
   /// Do bare keys belong to [scope]? Unreadable `app_meta`: to nobody.
   static bool ownsBare(String scope) {
@@ -72,7 +91,10 @@ class OwnedBox<E> {
   }
 
   Future<Box<E>> open() async =>
-      Hive.isBoxOpen(name) ? Hive.box<E>(name) : await openEncrypted();
+      Hive.isBoxOpen(name) ? openBox : await openEncrypted();
+
+  /// The records of [scope] alone, for a repository of that person.
+  OwnedView<E> view(String scope) => OwnedView(this, scope);
 
   /// The staging file counts too: the opener goes on from there.
   Future<bool> _exists() async =>
@@ -92,7 +114,7 @@ class OwnedBox<E> {
 
   /// The record [id] of [scope]; the box is open.
   E? get(String scope, String id) {
-    final box = Hive.box<E>(name);
+    final box = openBox;
     return box.get(key(scope, id)) ?? (ownsBare(scope) ? box.get(id) : null);
   }
 
@@ -107,7 +129,7 @@ class OwnedBox<E> {
   /// Writes the record [id] of [scope]; the box is open. It replaces the bare
   /// record that [get] returned until now, and the source of a running move.
   Future<void> put(String scope, String id, E value) async {
-    final box = Hive.box<E>(name);
+    final box = openBox;
     final k = key(scope, id);
     final own = box.get(k);
     final guestKey = key(ScopeService.guestScope, id);
@@ -128,10 +150,28 @@ class OwnedBox<E> {
     await box.deleteAll(replaced);
   }
 
+  /// Removes the record [id] of [scope] with its other version; the box is
+  /// open. The source of a running move goes too, or it would come back.
+  Future<void> remove(String scope, String id) async {
+    final box = openBox;
+    final k = key(scope, id);
+    final guestKey = key(ScopeService.guestScope, id);
+    await box.deleteAll([
+      for (final x in [k, asideKey(scope, id)])
+        if (box.containsKey(x)) x,
+      if (box.containsKey(id) && isBareRecord(id) && ownsBare(scope)) id,
+      if (box.containsKey(k) &&
+          box.containsKey(guestKey) &&
+          _isMoving(scope) &&
+          ScopeKeyMove.deepEq(box.get(k), box.get(guestKey)))
+        guestKey,
+    ]);
+  }
+
   Future<void> _combineBare(Box<E> box, String owner) async {
     final join = combine;
     if (join == null) return;
-    for (final id in box.keys.where(isBareRecord).map((k) => '$k').toList()) {
+    for (final id in box.keys.where(isBareRecord).toList()) {
       final k = key(owner, id);
       final own = box.get(k);
       final bare = box.get(id);
@@ -167,7 +207,7 @@ class OwnedBox<E> {
           if (box.keys.any(isBareRecord)) moves.value++;
           await _combineBare(box, owner);
           for (final id in box.keys.where(isBareRecord).toList()) {
-            await ScopeKeyMove.moveKey(box, '$id', key(owner, '$id'));
+            await ScopeKeyMove.moveKey(box, id, key(owner, id));
           }
         }
         await GuestDataClaim.claim(
@@ -186,6 +226,10 @@ class OwnedBox<E> {
       await serial(box, () async {
         final before = box.keys.toList();
         try {
+          for (final k in box.keys.where(isBare).toList()) {
+            final named = scopedKey?.call(k);
+            if (named != null) await ScopeKeyMove.moveKey(box, k, named);
+          }
           if (await beforeMove?.call(box) == false) return;
           await claimGuestRecords([box]);
         } finally {
@@ -213,9 +257,14 @@ class OwnedBox<E> {
       final owner = GuestDataClaim.ownerOf(
         HiveService.readAppMeta(orThrow: true) ?? const {},
       );
-      final bare = (owner ?? ScopeService.guestScope) == scope
-          ? box.keys.where(isBareRecord).toList()
-          : const <dynamic>[];
+      final ownsBare = (owner ?? ScopeService.guestScope) == scope;
+      final bare = [
+        for (final k in box.keys.where(isBare))
+          if (isBareRecord(k)
+              ? ownsBare
+              : scopedKey?.call(k)?.startsWith('$scope::') ?? false)
+            k,
+      ];
       await box.deleteAll(bare);
       // Always: records deleted before this call leave the file as well.
       await box.compact();

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/tokens.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 
 /// Hive box holding on-device AI-content feedback reports. Reports NEVER leave
 /// the device (no network) — consistent with LifeOS's privacy model. This is
 /// the GenAI-safety "report a response" mechanism (Play GenAI policy / Apple
 /// 5.1.2): the user can flag an AI output as inaccurate/inappropriate and it is
 /// genuinely persisted locally.
-const String aiFeedbackBoxName = 'ai_feedback';
+const String aiFeedbackBoxName = OwnedRecordStores.aiFeedbackBox;
 
 /// Append one AI feedback report to the local box. Best-effort — never throws
 /// (a feedback write must not crash the UI).
@@ -27,11 +27,13 @@ Future<void> saveAiFeedback({
   String? contextId,
 }) async {
   try {
-    final box = Hive.isBoxOpen(aiFeedbackBoxName)
-        ? Hive.box(aiFeedbackBoxName)
-        : await EncryptedBoxOpener.open(aiFeedbackBoxName);
-    await box.add(<String, dynamic>{
-      'ts': DateTime.now().toIso8601String(),
+    final now = DateTime.now();
+    final store = OwnedRecordStores.aiFeedback;
+    final view = store.view(ScopeService.currentScope());
+    await view.open();
+    final id = '${now.microsecondsSinceEpoch}_${store.openKeys.length}';
+    await view.put(id, <String, dynamic>{
+      'ts': now.toIso8601String(),
       'reason': reason,
       if (note.trim().isNotEmpty) 'note': note.trim(),
       'contextType': ?contextType,

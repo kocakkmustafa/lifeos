@@ -1,5 +1,7 @@
 import 'package:hive_ce/hive.dart';
 
+import 'package:lifeos/features/today/domain/models/daily_models.dart';
+
 /// LIFE-245: bir kutudaki kaydı bir anahtardan ötekine KAYIPSIZ taşır.
 ///
 /// Sıra: yaz → diske it → geri oku → eşitse eski anahtarı sil. Doğrulama
@@ -12,7 +14,7 @@ class ScopeKeyMove {
 
   /// [from] anahtarındaki kaydı [to] anahtarına taşır. Gerçekten taşındıysa
   /// ya da hedefle aynı olduğu için eski anahtar silindiyse true.
-  static Future<bool> moveKey(Box<dynamic> box, String from, String to) async {
+  static Future<bool> moveKey(Box<dynamic> box, Object from, String to) async {
     if (!box.containsKey(from)) return false;
     final value = box.get(from);
     if (value == null) return false;
@@ -82,6 +84,9 @@ class ScopeKeyMove {
         if (!deepEq(a[i], b[i])) return false;
       }
       return true;
+    }
+    if (a is DailySummary && b is DailySummary) {
+      return deepEq(a.toJson(), b.toJson());
     }
     return a == b;
   }

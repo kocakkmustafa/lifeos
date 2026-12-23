@@ -18,6 +18,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/di/private_data_erasure.dart';
+import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/database/encryption_key_manager.dart';
@@ -1068,7 +1069,12 @@ void main() {
       final profile = await Hive.openBox<dynamic>(UserProfileStore.boxName);
       await profile.put(UserProfileStore.scopedKey('user-a'), {'v': 1});
       for (final name in HiveService.accountScopedPersonalBoxNames.skip(1)) {
-        final box = name == PersonalMetaBox.boxName
+        final type = FullExportService.boxValueType(name);
+        if (type == 'DailySummary') {
+          await HiveService.openDailySummariesPlainTyped();
+          continue;
+        }
+        final box = type == 'dynamic'
             ? await Hive.openBox<dynamic>(name)
             : await Hive.openBox<Map>(name);
         await box.put('user-a::x', {'v': 1});

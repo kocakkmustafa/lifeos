@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/features/life/data/repositories/habit_repository.dart';
 import 'package:lifeos/features/life/domain/models/habit_models.dart';
 
-// ─── Repository provider (singleton) ────────────────────────────
+// ─── Repository provider (per account) ───────────────────────────
 
 final habitRepositoryProvider = Provider<HabitRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
   return HabitRepository();
 });
 
@@ -97,6 +99,7 @@ class HabitNotifier extends Notifier<HabitState> {
 
   @override
   HabitState build() {
+    ref.watch(habitRepositoryProvider);
     // Yalnız duraklatma verisi değişince yeniden kur (enabled değişimi sıfırlamaz).
     ref.watch(streakPreferencesProvider.select(_pauseKey));
     // build() invalidate'te yeniden çalışır: eski zamanlayıcı/dinleyici
@@ -145,15 +148,16 @@ class HabitNotifier extends Notifier<HabitState> {
     final seq = ++_loadSeq;
     _loadedDay = _dayKey(_now());
     try {
-      await _repo.ensureBoxOpen();
-      final habits = await _repo.getHabits();
+      final repo = _repo;
+      await repo.ensureBoxOpen();
+      final habits = await repo.getHabits();
       final now = _now();
       final todayStatus = <String, bool>{};
       final stats = <String, HabitStats>{};
 
       for (final habit in habits) {
-        todayStatus[habit.id] = _repo.isHabitDone(habit.id, now);
-        stats[habit.id] = _repo.getStats(habit, isPaused: _isPaused, now: now);
+        todayStatus[habit.id] = repo.isHabitDone(habit.id, now);
+        stats[habit.id] = repo.getStats(habit, isPaused: _isPaused, now: now);
       }
 
       if (!ref.mounted || seq != _loadSeq) return;

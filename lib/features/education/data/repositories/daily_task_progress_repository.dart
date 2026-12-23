@@ -1,84 +1,50 @@
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/domain/models/education/daily_task_progress.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// Offline-first repository for DailyTaskProgress records.
 /// Supports multiple entries per task per day with proper aggregation.
 class DailyTaskProgressRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String boxName = 'education_daily_progress';
-  static const String _completionBoxName = 'education_daily_completion';
+  static const String boxName = OwnedRecordStores.educationProgressBox;
 
-  Box<Map>? _boxCache;
-  Box<Map>? _completionBoxCache;
+  /// The records of the account this repository was made for.
+  final OwnedView<Map> _progress;
+  final OwnedView<Map> _completions;
 
-  DailyTaskProgressRepository();
+  DailyTaskProgressRepository._(String scope)
+    : _progress = OwnedRecordStores.educationProgress.view(scope),
+      _completions = OwnedRecordStores.educationCompletion.view(scope);
+
+  DailyTaskProgressRepository() : this._(ScopeService.currentScope());
 
   // ── Box accessors ─────────────────────────────────────────────
 
-  Box<Map> get _box {
+  OwnedView<Map> get _box {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) {
-      _boxCache = Hive.box<Map>(boxName);
-      return _boxCache!;
-    }
-    throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
+    return _progress;
   }
 
-  Box<Map> get _completionBox {
+  OwnedView<Map> get _completionBox {
     _lifetime.checkCurrent();
-    if (_completionBoxCache != null && _completionBoxCache!.isOpen) {
-      return _completionBoxCache!;
-    }
-    if (Hive.isBoxOpen(_completionBoxName)) {
-      _completionBoxCache = Hive.box<Map>(_completionBoxName);
-      return _completionBoxCache!;
-    }
-    throw HiveError(
-      'Box $_completionBoxName not open. Call ensureBoxOpen() first.',
-    );
+    return _completions;
   }
 
   Future<void> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
 
   Future<void> _ensureBoxOpen() async {
+    for (final box in [_progress, _completions]) {
+      _lifetime.checkCurrent();
+      await box.open();
+    }
     _lifetime.checkCurrent();
-    if (_boxCache == null || !_boxCache!.isOpen) {
-      if (Hive.isBoxOpen(boxName)) {
-        _boxCache = Hive.box<Map>(boxName);
-      } else {
-        _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
-        _lifetime.checkCurrent();
-        debugPrint('DailyTaskProgressRepo: Opened box $boxName on demand');
-      }
-    }
-    if (_completionBoxCache == null || !_completionBoxCache!.isOpen) {
-      if (Hive.isBoxOpen(_completionBoxName)) {
-        _completionBoxCache = Hive.box<Map>(_completionBoxName);
-      } else {
-        _completionBoxCache = await EncryptedBoxOpener.open<Map>(
-          _completionBoxName,
-        );
-        _lifetime.checkCurrent();
-        debugPrint(
-          'DailyTaskProgressRepo: Opened box $_completionBoxName on demand',
-        );
-      }
-    }
   }
 
-  bool get isReady {
-    if (!_lifetime.isCurrent) return false;
-    final mainReady =
-        (_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName);
-    final compReady =
-        (_completionBoxCache != null && _completionBoxCache!.isOpen) ||
-        Hive.isBoxOpen(_completionBoxName);
-    return mainReady && compReady;
-  }
+  bool get isReady =>
+      _lifetime.isCurrent && _progress.isOpen && _completions.isOpen;
 
   // ── CREATE ─────────────────────────────────────────────────────
 
