@@ -1057,6 +1057,24 @@ void main() {
     );
   });
 
+  test('P11 resync while stopped keeps the device and waits quietly', () async {
+    await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
+    await seedLocal(313);
+    await SyncService.syncNow();
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    rest.servicePaused = true;
+    final before = localIds();
+    final result = await SyncService.resync();
+    expect(result, isNull);
+    expect(
+      HiveService.readScopedMeta()['syncStatus'],
+      kSyncStatusServicePaused,
+      reason: syncContext(),
+    );
+    expect(servicePauseActive(), isTrue);
+    expect(localIds(), containsAll(before));
+  });
+
   test('Q04 a transient server error is not mistaken for quota', () async {
     await HiveService.updateScopedMeta({'encryptedSyncEnabled': true});
     await seedLocal(303);

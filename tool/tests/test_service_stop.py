@@ -9,6 +9,7 @@ Prints how long each step took. Usage: python3 -I tool/tests/test_service_stop.p
 """
 import importlib.util
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -34,6 +35,9 @@ class StopSwitch(unittest.TestCase):
     def setUpClass(cls):
         tools = replay.server_tools()
         if tools is None:
+            # A gate run must not pass without running: CI is set on every CI runner.
+            if os.environ.get("CI"):
+                raise RuntimeError("no Postgres server tools on a CI runner")
             raise unittest.SkipTest("no Postgres server tools")
         cls.tools = tools
 

@@ -447,7 +447,14 @@ class SettingsScreen extends ConsumerWidget {
     if (result == null) {
       // Başka bir senkron sürüyorsa sessiz; hata varsa dürüstçe göster.
       final meta = HiveService.readScopedMeta();
-      if (meta['syncStatus'] == 'error') {
+      if (meta['syncStatus'] == kSyncStatusServicePaused) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(l10n.settingsSyncPausedSnack),
+            duration: const Duration(seconds: 6),
+          ),
+        );
+      } else if (meta['syncStatus'] == 'error') {
         final err = (meta['lastSyncError'] as String?) ?? '';
         messenger.showSnackBar(
           failureSnackBar(
