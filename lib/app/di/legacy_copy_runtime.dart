@@ -10,7 +10,10 @@ import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
+import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -126,6 +129,28 @@ List<LegacyCopySource> legacyBrainSources(BrainPersistenceOwner? brain) {
                   '(${brain == null ? 'not wired' : brain.mode.name})',
             ),
   ];
+}
+
+/// The device's legacy claimant of unstamped brain cells for the claim of a
+/// hold (`LegacyHoldReader.brainLegacyClaimant`): only a decision that is
+/// already kept or is final now. An open decision (a pure guest device,
+/// whose first account still takes the guest area) names nobody, so no
+/// claim moves an old cell before the device knows its owner.
+String? legacyBrainFinalClaimant(String ownerRef) =>
+    legacyBrainFinalClaimantFrom(HiveService.readAppMeta(), ownerRef);
+
+@visibleForTesting
+String? legacyBrainFinalClaimantFrom(
+  Map<String, dynamic>? meta,
+  String ownerRef,
+) {
+  if (meta == null || !isClaimedOwnerRef(ownerRef)) return null;
+  final scope = ownerRef.startsWith('acct:')
+      ? ownerRef.substring('acct:'.length)
+      : ScopeService.guestScope;
+  final kept = meta[BrainLegacyClaim.metaKey] is Map;
+  final d = BrainLegacyClaim.decide(meta: meta, currentScope: scope);
+  return kept || d.final_ ? d.claimant : null;
 }
 
 /// The source of one named box; null when there is no box on disk.

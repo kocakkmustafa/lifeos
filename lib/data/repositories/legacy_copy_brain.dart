@@ -51,8 +51,9 @@ LegacyBrainOwner legacyBrainCellOwner(Map<String, Object?> row) {
 String legacyBrainCellNamedOwner(Map<String, Object?> row) =>
     _cellNamed(row).named;
 
-/// Named owner of an unstamped, non-finance cell with a plain id: only the
-/// device's legacy claimant (`BrainLegacyClaim`) may claim it.
+/// Named owner of an unstamped, non-finance cell: only the device's legacy
+/// claimant (`BrainLegacyClaim`, a kept or final decision) may claim it, and
+/// not when its scoped id names another owner.
 const String kLegacyBrainLegacyClaim = '\u0000brain-legacy-claim';
 
 const String _nobody = kLegacyOwnersDisagree;
@@ -91,10 +92,8 @@ const String _nobody = kLegacyOwnersDisagree;
   }
   final stamp = finance ? fin : own;
   if (stamp is! String) {
-    return (
-      named: scoped ?? kLegacyBrainLegacyClaim,
-      doubt: 'cell has no owner stamp',
-    );
+    // The app shows it only to the legacy claimant, whatever its id says.
+    return (named: kLegacyBrainLegacyClaim, doubt: 'cell has no owner stamp');
   }
   if (!isClaimedOwnerRef(stamp)) {
     return (named: _nobody, doubt: 'cell owner stamp is not an owner');

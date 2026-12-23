@@ -499,8 +499,9 @@ class LegacyHoldReader {
   final AppDatabase db;
 
   /// The device's legacy claimant of unstamped brain cells for an asking
-  /// owner (`BrainLegacyClaim.resolve`): only that owner may claim such a
-  /// cell. Without it no one may (they stay held, listed, unclaimed).
+  /// owner, only from a kept or final decision (`legacyBrainFinalClaimant`):
+  /// only that owner may claim such a cell. Without it no one may (they stay
+  /// held, listed, unclaimed).
   final String? Function(String ownerRef)? brainLegacyClaimant;
 
   /// Holds of [ownerRef] (`'guest'` or `'acct:<id>'`); none for `''`.
@@ -550,6 +551,10 @@ class LegacyHoldReader {
           : legacyNamedOwner(row.sourceRef, value);
       if (named == kLegacyBrainLegacyClaim) {
         if (brainLegacyClaimant?.call(ownerRef) != ownerRef) return false;
+        final scoped = legacyBrainScopedOwner(
+          row.sourceRef.substring('brain/cells/'.length),
+        );
+        if (scoped != null && scoped != ownerRef) return false;
       } else if (named.isNotEmpty && named != ownerRef) {
         return false;
       }

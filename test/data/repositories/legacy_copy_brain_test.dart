@@ -14,6 +14,7 @@ import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
+import 'package:lifeos/features/brain/data/brain_legacy_claim.dart';
 import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
@@ -346,18 +347,38 @@ void main() {
       expect(await reader.claim(idOf(h, 'brain/edges/e-a-doubt'), _a), isFalse);
     });
 
-    test(
-      'an unstamped cell under a scoped id is claimed only by that owner',
-      () async {
-        final id = BrainIdScope.scoped(_b, 'n2');
-        await cell(id, data: {'text': 'no stamp'});
-        await LegacyCopier(db).run(sources());
-        final h = await holds();
-        expect(ownerOf(h, 'brain/cells/$id'), '');
-        expect(await reader.claim(idOf(h, 'brain/cells/$id'), _a), isFalse);
-        expect(await reader.claim(idOf(h, 'brain/cells/$id'), _b), isTrue);
-      },
-    );
+    test('an unstamped cell under a scoped id is claimed only by the legacy '
+        'claimant, and only when the id is theirs', () async {
+      final id = BrainIdScope.scoped(_b, 'n2');
+      await cell(id, data: {'text': 'no stamp'});
+      await LegacyCopier(db).run(sources());
+      final h = await holds();
+      expect(ownerOf(h, 'brain/cells/$id'), '');
+      // A is the claimant, but the id is B's.
+      expect(await reader.claim(idOf(h, 'brain/cells/$id'), _a), isFalse);
+      // B owns the id, but the device's decision names A.
+      expect(await reader.claim(idOf(h, 'brain/cells/$id'), _b), isFalse);
+      claimant = _b;
+      expect(await reader.claim(idOf(h, 'brain/cells/$id'), _b), isTrue);
+    });
+  });
+
+  test('the claimant of old cells comes only from a kept or final '
+      'decision of the device', () {
+    String? of(Map<String, dynamic>? meta, String owner) =>
+        legacyBrainFinalClaimantFrom(meta, owner);
+    // A pure guest device: open, its first account takes the area later.
+    expect(of({}, 'guest'), isNull);
+    expect(of(null, _a), isNull);
+    expect(of({}, 'acct:guest'), isNull);
+    // One account known: final.
+    expect(of({}, _a), _a);
+    // A kept decision wins for every asker.
+    final kept = {
+      BrainLegacyClaim.metaKey: {'owner': _b},
+    };
+    expect(of(kept, _a), _b);
+    expect(of(kept, 'guest'), _b);
   });
 
   test('the names the copy reads are the brain\'s own', () {
