@@ -31,6 +31,7 @@ import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/today_priority_providers.dart';
 import 'package:lifeos/features/nehir/nehir_c_strings.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// Girdi satırı: metin alanı + gönder + Alanlar.
@@ -55,7 +56,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     super.dispose();
   }
 
-  CaptureDayReader _gunOkuyucu(DateTime now, bool dayFirst, String dilKodu) {
+  CaptureDayReader _gunOkuyucu(DateTime now, bool? dayFirst, String dilKodu) {
     final dil = Localizations.localeOf(context);
     final d = DateFormat.MMMM(dil.toLanguageTag()).dateSymbols;
     return (raw, {sleep = false}) => captureDayOf(
@@ -73,7 +74,7 @@ class _NehirAnlatSorState extends ConsumerState<NehirAnlatSor> {
     if (text.isEmpty || _busy) return;
     final b = NehirB.of(context);
     final uygulamaDili = Localizations.localeOf(context).languageCode;
-    final dayFirst = uygulamaDili != 'en';
+    final dayFirst = captureDayFirstOf(context);
     final now = DateTime.now();
     final seciliGun = ref.read(nehirSeciliGunProvider);
     // L2-053: soru / plan / kayıt / değişiklik / olumsuzluk kararı tek yerde

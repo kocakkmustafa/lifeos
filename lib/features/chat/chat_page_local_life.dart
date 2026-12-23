@@ -5,6 +5,9 @@ part of 'chat_page.dart';
 extension _ChatLocalLife on _ChatPageState {
   String get _language => Localizations.localeOf(context).languageCode;
 
+  /// "03/04" gün mü ay mı önce: dil ve yerin tek kuralı (L2-059).
+  bool? get _dayFirst => captureDayFirstOf(context);
+
   /// Arayüz dilinin ay adları ("3 de noviembre"); intl verisi, 12'nin katı.
   List<String> get _monthNames {
     final d = DateFormat.MMMM(
@@ -17,7 +20,7 @@ extension _ChatLocalLife on _ChatPageState {
       captureDayOf(
         raw,
         now: now ?? ref.read(clockProvider).now(),
-        dayFirst: _language != 'en',
+        dayFirst: _dayFirst,
         sleep: sleep,
         languageCode: _language,
         monthNames: _monthNames,
@@ -151,7 +154,7 @@ extension _ChatLocalLife on _ChatPageState {
   Future<void> _localCapture(
     String text,
     ChatStrings s,
-    bool dayFirst, {
+    bool? dayFirst, {
     String? whole,
     String? languageCode,
   }) async {
