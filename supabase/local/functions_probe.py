@@ -37,7 +37,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 API_PORT, DB_PORT, TLS_PORT, DENO_PORT = 3110, 3111, 3120, 3121
 API_URL = f"http://127.0.0.1:{API_PORT}"
 DB_URL = f"postgresql://postgres:postgres@127.0.0.1:{DB_PORT}/postgres"
-FUNCTIONS = ("ai-gateway", "apple-asn-v2", "delete-account", "google-rtdn", "mcp")
+FUNCTIONS = ("ai-gateway", "apple-asn-v2", "delete-account", "google-rtdn", "mcp", "ops-alarm")
 
 
 def declared_functions(root=ROOT):
@@ -186,6 +186,8 @@ def probe_edge(results, keys):
         c("ai-gateway", "kullanıcı; http yüzünden kapalı",
           call("ai-gateway", user.auth, method="DELETE"), 503, "gateway_disabled")
         c("mcp", "kimliksiz; http yüzünden kapalı", call("mcp", body={}), 503, "unavailable")
+        # Posta değerleri yerel ayarda hiç yok: işlev kapalı kalmalı, posta çıkmamalı.
+        c("ops-alarm", "değerleri yok", call("ops-alarm", body={}), 503, "unavailable")
 
 
 # ── deno ────────────────────────────────────────────────────────────────────

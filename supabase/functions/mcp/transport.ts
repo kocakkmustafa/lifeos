@@ -41,3 +41,27 @@ export function supabasePorts(
     },
   };
 }
+
+/** L2-148: how many callers were turned away; a number and nothing else. */
+export function refusalReport(
+  url: string,
+  serviceKey: string,
+  fetcher: typeof fetch = fetch,
+): (count: number) => Promise<{ error: unknown }> {
+  const rpc = async (name: string, body: unknown) => {
+    const res = await fetcher(new URL(`/rest/v1/rpc/${name}`, url), {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+      headers: {
+        ...serviceKeyHeaders(serviceKey),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+    await res.body?.cancel();
+    return { error: res.ok ? null : res.status };
+  };
+  return (count) =>
+    rpc("ops_call_refused", { p_source: "mcp", p_count: count });
+}

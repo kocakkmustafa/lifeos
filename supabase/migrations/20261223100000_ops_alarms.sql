@@ -439,7 +439,7 @@ $$;
 
 -- A door that turned callers away says how many. Never who.
 create function public.ops_call_refused(p_source text, p_count integer)
-returns void language plpgsql security definer set search_path = '' set lock_timeout = '2s' as $$
+returns boolean language plpgsql security definer set search_path = '' set lock_timeout = '2s' as $$
 begin
   if p_source is null or p_source not in ('mcp', 'apple-asn-v2', 'google-rtdn') or p_count is null or p_count < 1 then
     raise exception 'unknown source or count' using errcode = '22023';
@@ -447,6 +447,7 @@ begin
   insert into ops_private.refused_calls as c (subject, slot, calls)
   values (p_source, pg_catalog.date_bin('10 minutes', now(), '2000-01-01 00:00:00+00'), least(p_count, 10000))
   on conflict (subject, slot) do update set calls = c.calls + excluded.calls;
+  return true;
 end
 $$;
 

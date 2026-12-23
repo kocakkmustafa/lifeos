@@ -25,6 +25,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as jose from "npm:jose@5.9.6";
 
 import { closedWhenIncomplete } from "../_shared/required_env.ts";
+import { countingRefusals } from "../_shared/refused_calls.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
 import type { GoogleServiceAccountKey } from "../_shared/types.ts";
 import {
@@ -172,7 +173,18 @@ const openVerify = closedWhenIncomplete(
   "verify",
   verifyPurchase,
 );
-Deno.serve((req) => isVerifyPath(req) ? openVerify(req) : openWebhook(req));
+// L2-148: many callers turned away at this door become an alarm.
+Deno.serve(countingRefusals(
+  "google-rtdn",
+  (req) => isVerifyPath(req) ? openVerify(req) : openWebhook(req),
+  (count) =>
+    createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+    }).rpc("ops_call_refused", {
+      p_source: "google-rtdn",
+      p_count: count,
+    }),
+));
 
 // ─── Google Play Developer API ───────────────────────────────────────────────
 

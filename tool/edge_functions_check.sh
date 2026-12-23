@@ -26,6 +26,8 @@ run deno test --frozen --no-prompt --config "$F/ai-gateway/deno.json" "$F/ai-gat
 run deno test --frozen --no-prompt --config "$F/google-rtdn/deno.json" "$F/google-rtdn/"
 run deno test --frozen --no-prompt --allow-read=supabase/migrations --config "$F/delete-account/deno.json" "$F/delete-account/"
 run deno test --frozen --no-prompt --allow-read="$F/mcp/testdata" --config "$F/mcp/deno.json" "$F/mcp/"
+run deno check --frozen --config "$F/ops-alarm/deno.json" "$F/ops-alarm/index.ts"
+run deno test --frozen --no-prompt --allow-read="$F/ops-alarm/testdata" --config "$F/ops-alarm/deno.json" "$F/ops-alarm/"
 # _shared dizin olarak koşar: yeni *_test.ts dosyaları (import_pin, product_catalog, env_docs, service_headers…) kendiliğinden girer.
 run deno test --frozen --no-prompt --allow-read="$F,supabase/config.toml,supabase/local,docs/AI_GATEWAY.md,supabase/migrations/20261216100000_store_webhook_ledger_rpc.sql,supabase/migrations/20261216400000_store_subscription_lookup.sql,supabase/migrations/20261216700000_store_subscription_bind_owner.sql,supabase/migrations/20261216800000_store_subscription_write.sql" "$F/_shared/"
 
