@@ -44,6 +44,11 @@ class DriftWriteJournalStore {
             stepCount: e.stepCount,
             schemaVersion: e.schemaVersion,
             inverseEnc: inverse,
+            // L2-038: the owner is written once; a later state update never
+            // clears it.
+            ownerRef: e.ownerRef.isEmpty && existing != null
+                ? const Value.absent()
+                : Value(e.ownerRef),
           ),
         );
   });
@@ -168,6 +173,7 @@ class DriftWriteJournalStore {
     stepCount: r.stepCount,
     schemaVersion: r.schemaVersion,
     inverseEnc: r.inverseEnc,
+    ownerRef: r.ownerRef,
   );
 }
 

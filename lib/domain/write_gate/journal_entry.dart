@@ -29,6 +29,10 @@ class JournalEntry {
   /// Opak ters-bilgi (önceki değerler). Düz alanlara ASLA kopyalanmaz.
   final Uint8List inverseEnc;
 
+  /// L2-038: owner key of the write (`'guest'`, `'acct:<scope>'`); `''` on
+  /// rows from before schema 27. A plain column: never a value of the record.
+  final String ownerRef;
+
   const JournalEntry({
     required this.journalId,
     required this.ts,
@@ -42,6 +46,7 @@ class JournalEntry {
     required this.stepCount,
     required this.schemaVersion,
     required this.inverseEnc,
+    this.ownerRef = '',
   });
 
   static final Uint8List emptyInverse = Uint8List(0);
@@ -60,6 +65,7 @@ class JournalEntry {
         stepCount: stepCount,
         schemaVersion: schemaVersion,
         inverseEnc: inverseEnc ?? this.inverseEnc,
+        ownerRef: ownerRef,
       );
 
   /// Yalnız düz meta (şifresiz sütunlar). Değer yok.
@@ -75,6 +81,7 @@ class JournalEntry {
     'status': status.name,
     'stepCount': stepCount,
     'schemaVersion': schemaVersion,
+    'ownerRef': ownerRef,
   };
 
   Map<String, Object?> toJson() => {
@@ -100,6 +107,7 @@ class JournalEntry {
       stepCount: j['stepCount']! as int,
       schemaVersion: j['schemaVersion']! as int,
       inverseEnc: base64Decode(j['inverseEnc']! as String),
+      ownerRef: j['ownerRef'] as String? ?? '',
     );
   }
 }

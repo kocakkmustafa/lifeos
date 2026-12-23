@@ -122,6 +122,36 @@ class HiveWriteRequest {
   });
 }
 
+/// L2-039: one journaled write of several steps into ONE store that is not
+/// the main database (brain, or several Hive keys of one owner).
+class StepsWriteRequest {
+  const StepsWriteRequest({
+    required this.kind,
+    required this.op,
+    required this.recordId,
+    required this.ownerRef,
+    required this.source,
+    this.origin = WriteOrigin.confirmed,
+    required this.occurredAt,
+    required this.idempotencyKey,
+    required this.steps,
+  });
+
+  final String kind;
+  final WriteOp op;
+  final String recordId;
+
+  /// Owner key, taken once by the writer; never empty.
+  final String ownerRef;
+  final WriteSource source;
+  final WriteOrigin origin;
+  final int occurredAt;
+  final String idempotencyKey;
+
+  /// Numbered 0..n-1, all of one store.
+  final List<WriteStep> steps;
+}
+
 /// Bir deponun tek adımı: `put` (create/update) ya da `delete`.
 class WriteStep {
   final int stepNo;
