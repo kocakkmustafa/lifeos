@@ -43,6 +43,7 @@ List<CaptureCandidate> nehirGunleri(
         raw: c.raw,
         record: c.kind != CandidateKind.unknown && !c.kind.isDocument,
         document: c.kind.isDocument,
+        ahead: c.kind.looksAhead,
         sleep: c.kind == CandidateKind.sleep,
       ),
   ], dayOf: dayOf);

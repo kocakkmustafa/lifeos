@@ -259,6 +259,12 @@ bool capturePlanDenies(String before, String moneyPart) {
   return _things(rest) == 0;
 }
 
+/// Alma planından hemen sonra ödendiği söylenmeyen tutar ("need to buy milk,
+/// lunch \$12"): harcama olabilir, planın fiyatı da. Silinmez, sorulur.
+bool capturePlanClouds(String before, String moneyPart) =>
+    _buyPlan.hasMatch(captureFold(before)) &&
+    !_paidVerb.hasMatch(captureFold(moneyPart));
+
 /// Bir parçadaki para sözünün anlamı.
 enum MoneyMeaning { out, income, ask, none }
 

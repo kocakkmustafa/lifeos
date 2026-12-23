@@ -82,7 +82,7 @@ List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
 final _splitBase = RegExp(
   '[;·\\n]|,(?!\\d)'
   '(?!(?<=(?<![a-z])(?:$_enMonthPat)\\.?\\s*\\d{1,2}(?:st|nd|rd|th)?,)'
-  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem\\s+(?!de\\s)(?=.*\\d)',
+  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem(?:\\s+de)?\\s+(?=.*\\d)',
   caseSensitive: false,
 );
 

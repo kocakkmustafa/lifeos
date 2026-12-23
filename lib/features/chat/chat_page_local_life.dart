@@ -81,7 +81,13 @@ extension _ChatLocalLife on _ChatPageState {
     final parts = splitCaptureSegments(dayText, englishAnd: true);
     final days = resolveCaptureDays([
       for (final p in parts)
-        (raw: p, record: p.contains('¤'), document: false, sleep: false),
+        (
+          raw: p,
+          record: p.contains('¤'),
+          document: false,
+          ahead: false,
+          sleep: false,
+        ),
     ], dayOf: (raw, {sleep = false}) => _dayOf(raw, sleep: sleep, now: now));
     return [
       for (final (i, p) in parts.indexed)
