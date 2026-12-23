@@ -8305,6 +8305,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authErrorSessionExpired => 'انتهت جلستك. سجّل الدخول مجددًا.';
 
   @override
+  String get authErrorSessionEnded =>
+      'تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول مجددًا لرؤيتها.';
+
+  @override
   String get authErrorSessionChanged =>
       'تغيّرت جلستك. افتح رابط إعادة ضبط جديدًا للمتابعة.';
 
@@ -14142,6 +14146,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'حُذفت ملفات النسخ الاحتياطي القديمة.';
+
   @override
   String get xferLegacyShared =>
       'قد تحتوي هذه الملفات أيضًا على سجلات أشخاص آخرين استخدموا التطبيق على هذا الهاتف.';

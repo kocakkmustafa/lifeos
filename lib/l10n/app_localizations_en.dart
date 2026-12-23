@@ -8321,6 +8321,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Sign in again.';
 
   @override
+  String get authErrorSessionEnded =>
+      'You were signed out. Your records are still on this phone. Sign in again to see them.';
+
+  @override
   String get authErrorSessionChanged =>
       'Your session changed. Open a new reset link to continue.';
 
@@ -14119,6 +14123,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Old backup files deleted.';
+
   @override
   String get xferLegacyShared =>
       'These files may also hold entries of other people who used the app on this phone.';

@@ -8062,6 +8062,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
 
   @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。重新登录即可查看。';
+
+  @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
 
   @override
@@ -13587,6 +13590,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
 
@@ -23764,6 +23768,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get authErrorSessionExpired => '会话已过期，请重新登录。';
 
   @override
+  String get authErrorSessionEnded => '你已退出登录。你的记录仍保存在这部手机上。重新登录即可查看。';
+
+  @override
   String get authErrorSessionChanged => '会话已更改，请打开新的重置链接以继续。';
 
   @override
@@ -29289,6 +29296,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+
   @override
   String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
 
@@ -29297,7 +29305,6 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
-
 
   @override
   String get xferDeviceBackupNotice =>

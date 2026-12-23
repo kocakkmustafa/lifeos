@@ -8397,6 +8397,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu sesión venció. Inicia sesión de nuevo.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión de nuevo para verlos.';
+
+  @override
   String get authErrorSessionChanged =>
       'Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.';
 
@@ -14254,6 +14258,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
@@ -24880,6 +24885,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Tu sesión venció. Inicia sesión de nuevo.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión de nuevo para verlos.';
+
+  @override
   String get authErrorSessionChanged =>
       'Tu sesión cambió. Abre un nuevo enlace de restablecimiento para continuar.';
 
@@ -30737,6 +30746,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
@@ -30747,7 +30757,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleteFailed =>
       'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
-
 
   @override
   String get xferDeviceBackupNotice =>

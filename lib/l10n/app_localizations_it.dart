@@ -8408,6 +8408,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La sessione è scaduta. Accedi di nuovo.';
 
   @override
+  String get authErrorSessionEnded =>
+      'La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi di nuovo per vederli.';
+
+  @override
   String get authErrorSessionChanged =>
       'La sessione è cambiata. Apri un nuovo link di reimpostazione per continuare.';
 
@@ -14274,6 +14278,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+
   @override
   String get xferLegacyShared =>
       'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';

@@ -8343,6 +8343,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपका सत्र समाप्त हो गया है। फिर साइन इन करें।';
 
   @override
+  String get authErrorSessionEnded =>
+      'आपको साइन आउट कर दिया गया है। आपके रिकॉर्ड अब भी इस फ़ोन पर हैं। उन्हें देखने के लिए फिर साइन इन करें।';
+
+  @override
   String get authErrorSessionChanged =>
       'आपका सत्र बदल गया है। जारी रखने के लिए नया रीसेट लिंक खोलें।';
 
@@ -14162,6 +14166,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+
   @override
   String get xferLegacyShared =>
       'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';

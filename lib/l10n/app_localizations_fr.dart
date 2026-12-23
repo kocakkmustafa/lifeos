@@ -8422,6 +8422,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre session a expiré. Reconnectez-vous.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Vous avez été déconnecté. Vos données sont toujours sur ce téléphone. Reconnectez-vous pour les voir.';
+
+  @override
   String get authErrorSessionChanged =>
       'Votre session a changé. Ouvrez un nouveau lien de réinitialisation pour continuer.';
 
@@ -14300,6 +14304,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Anciens fichiers de sauvegarde supprimés.';
+
   @override
   String get xferLegacyShared =>
       'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';

@@ -8140,6 +8140,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorSessionExpired => '세션이 만료되었습니다. 다시 로그인하세요.';
 
   @override
+  String get authErrorSessionEnded =>
+      '로그아웃되었습니다. 기록은 이 휴대폰에 그대로 있습니다. 다시 로그인하면 볼 수 있습니다.';
+
+  @override
   String get authErrorSessionChanged => '세션이 변경되었습니다. 계속하려면 새 재설정 링크를 여세요.';
 
   @override
@@ -13775,6 +13779,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '이전 백업 파일을 삭제했어요.';
+
   @override
   String get xferLegacyShared =>
       '이 파일에는 이 휴대전화에서 앱을 사용한 다른 사람의 기록도 들어 있을 수 있어요.';

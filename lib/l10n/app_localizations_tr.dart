@@ -8292,6 +8292,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oturumunun süresi dolmuş. Yeniden giriş yap.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için yeniden giriş yap.';
+
+  @override
   String get authErrorSessionChanged =>
       'Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.';
 
@@ -14073,6 +14077,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+
   @override
   String get xferLegacyShared =>
       'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';

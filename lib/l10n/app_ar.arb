@@ -3419,6 +3419,7 @@
   "authErrorEmailUnconfirmed": "أكّد بريدك الإلكتروني قبل تسجيل الدخول.",
   "authErrorRecoveryExpired": "انتهت صلاحية رابط إعادة الضبط أو استُخدم بالفعل. اطلب رابطًا جديدًا.",
   "authErrorSessionExpired": "انتهت جلستك. سجّل الدخول مجددًا.",
+  "authErrorSessionEnded": "تم تسجيل خروجك. لا تزال سجلاتك على هذا الهاتف. سجّل الدخول مجددًا لرؤيتها.",
   "authErrorSessionChanged": "تغيّرت جلستك. افتح رابط إعادة ضبط جديدًا للمتابعة.",
   "authErrorUnavailable": "تعذّر إكمال هذا الطلب. حاول مجددًا.",
   "authErrorCaptchaFailed": "لم ينجح التحقق الأمني. حاول مجددًا.",

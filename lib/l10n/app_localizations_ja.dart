@@ -8130,6 +8130,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorSessionExpired => 'セッションの有効期限が切れました。もう一度ログインしてください。';
 
   @override
+  String get authErrorSessionEnded =>
+      'ログアウトされました。記録はこのスマートフォンに残っています。もう一度ログインすると表示されます。';
+
+  @override
   String get authErrorSessionChanged =>
       'セッションが変わりました。続けるには、新しいリセット用リンクを開いてください。';
 
@@ -13730,6 +13734,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '古いバックアップファイルを削除しました。';
+
   @override
   String get xferLegacyShared =>
       'これらのファイルには、この端末でアプリを使ったほかの人の記録も含まれている可能性があります。';

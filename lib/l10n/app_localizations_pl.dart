@@ -8361,6 +8361,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twoja sesja wygasła. Zaloguj się ponownie.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Wylogowano Cię. Twoje wpisy nadal są na tym telefonie. Zaloguj się ponownie, aby je zobaczyć.';
+
+  @override
   String get authErrorSessionChanged =>
       'Twoja sesja się zmieniła. Aby kontynuować, otwórz nowy link resetujący.';
 
@@ -14234,6 +14238,7 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Stare pliki kopii zapasowych zostały usunięte.';
+
   @override
   String get xferLegacyShared =>
       'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';
