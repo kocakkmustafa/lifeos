@@ -8,6 +8,7 @@ Audience: the backend operator. Every step below that touches production is an H
 (migration `20261216200000_ai_gateway_request_purge.sql`, contract test `supabase/tests/ai_gateway_request_purge_contract.sql`).
 
 - Deletes at most `p_max_rows` rows of `ai_gateway_private.requests` with `state = 'succeeded'`, `created_at` older than `p_retention`, and no `terminal_receipts` or `manual_reviews` row. Oldest first. Returns how many were deleted.
+- Does not delete `released` rows either (L2-113: ended before the paid call, no cost; at most 60 per account and day).
 - Never deletes `pending` or `uncertain` rows (held money, review queue, quarantine, same-text retry block, reconciliation). Never changes `totals`.
 - `p_retention` has no default and must be at least 8 days (trial window 7 days + 1 day margin); `p_max_rows` must be 1..50000. Anything else fails with SQLSTATE 22023.
 - The 8-day floor is checked twice: on the interval itself and on the real calendar cutoff (an interval like `-1 year 368 days` compares as 8 days but would cut only 2-3 days back; it is refused).
@@ -15,6 +16,7 @@ Audience: the backend operator. Every step below that touches production is an H
 
 ## What a purge changes besides the rows
 
+- The daily and monthly budget does not change: `spend_days` keeps what the deleted rows cost (L2-113).
 - `ai_gateway_private.v_request_counters_by_plan` sums `requests` rows over all time. After a purge its request counts and reserved/cost sums drop, while `totals.spent_nano_usd` stays. That is expected, not a money mismatch: do not reconcile "spent = sum of rows" after a purge. If a per-plan usage history is wanted, save that view's output before each purge.
 - Idempotency of a purged `request_id` ends with its row: if the same id arrived again after the retention, `reserve` would treat it as a new request (and a late `settle` for it returns false). The app makes a new UUID per call and never retries automatically, so this only matters for a replay older than the retention.
 - The 8-day floor assumes the trial window is at most 168 hours (the `policy.trial_hours` check). If that check is ever widened, raise the floor in the same migration.

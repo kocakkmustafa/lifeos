@@ -13632,11 +13632,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'L\'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Contatta l\'assistenza per una verifica prima di inviare altre richieste IA. Puoi ancora aggiungere registrazioni manualmente.';
+      'L\'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Potrai inviare una nuova richiesta IA tra circa dieci minuti. Puoi ancora aggiungere registrazioni manualmente.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'L\'esito precedente per questo testo è sconosciuto, quindi non può essere inviato di nuovo. Il testo è conservato. Contatta l\'assistenza per una verifica oppure aggiungi la registrazione manualmente.';
+      'L\'esito precedente per questo testo è sconosciuto, quindi non può ancora essere inviato di nuovo. Il testo è conservato. Riprova tra circa dieci minuti oppure aggiungi la registrazione manualmente.';
 
   @override
   String get aiGatewayModelRefused =>

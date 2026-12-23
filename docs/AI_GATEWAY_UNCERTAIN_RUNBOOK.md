@@ -1,8 +1,8 @@
 # AI gateway: uncertain request operator runbook (LIFE-010)
 
-Audience: the backend operator. Running any step below against production is an H1 (founder-gated) task; this document only describes the path. Nothing here is automatic.
+Audience: the backend operator. Running any step below against production is an H1 (founder-gated) task; this document only describes the path. Since L2-114 a request closes by itself ten minutes after its admission and stays charged once; the steps below are for somebody who wants to settle it earlier or to add a late receipt.
 
-An `uncertain` request is one where the provider outcome is unknown (timeout, lost response). Its full worst-case reserve stays charged and it keeps blocking new admissions for that user and globally until an operator resolves it. See `docs/AI_GATEWAY.md` for the model.
+An `uncertain` request is one where the provider outcome is unknown (timeout, lost response). Its estimated reserve stays charged and it stops new requests of that account, only of that account and for at most ten minutes. See `docs/AI_GATEWAY.md` for the model.
 
 All calls use the `service_role` key from a trusted backend shell. `anon` and `authenticated` cannot call any of them.
 
@@ -13,7 +13,7 @@ select * from public.ai_gateway_uncertain_review_queue();   -- oldest first
 select public.ai_gateway_admission_stopped();
 ```
 
-Queue columns: `user_id`, `request_id`, `lease`, `task`, `model`, `reserved_nano_usd`, `cost_nano_usd`, `created_at`, `age_seconds`. There is no prompt, text or response column. The queue lists only `state='uncertain'` rows with neither `terminal_verified_at` nor `quarantined_at`.
+Queue columns: `user_id`, `request_id`, `lease`, `task`, `model`, `reserved_nano_usd`, `cost_nano_usd`, `created_at`, `age_seconds`. There is no prompt, text or response column. The queue lists only `state='uncertain'` rows with none of `terminal_verified_at`, `quarantined_at` and `closed_at`.
 
 `ai_gateway_admission_stopped()` reports `totals.admission_stopped`, which can be true while the queue is empty.
 
@@ -30,7 +30,7 @@ Ask the provider side for a terminal receipt for that `request_id`.
 select public.ai_gateway_reconcile(:'user_id'::uuid, :'request_id'::uuid, :'lease'::uuid, :'receipt'::jsonb);
 ```
 
-`true` means the row is marked `terminal_verified_at` and leaves the queue. `false` means the receipt was rejected or the row is no longer open: stop and re-read the queue.
+`true` means the row is marked `terminal_verified_at` and leaves the queue. It also works for a row that has closed by itself: read its ids from `ai_gateway_private.requests`; the charge only changes if the real cost was higher. `false` means the receipt was rejected or the row is no longer open: stop and re-read the queue.
 
 ## 4. No receipt: quarantine with an audit id
 
