@@ -13,6 +13,13 @@
 --   deletion_receipts  3 years from the end of the deletion (completed_at), or from the
 --                      request when it never ended
 --   store_events       until the end of the tenth calendar year after the event
+--   ownerless_purchases  a store purchase row without an owner (public.subscriptions with
+--                      user_id null), once it ended: the same period as store_events,
+--                      counted from its end, the latest of expires_at,
+--                      grace_period_expires_at, last_notification_at and updated_at. Ended
+--                      means expired or cancelled (not a lifetime purchase), refunded or
+--                      revoked. A running one (active, in_grace_period, on_hold, paused) and
+--                      a lifetime purchase that was not refunded or revoked are never removed.
 --   mcp_access_log     90 days from the call
 --   mcp_snapshots      when the access ends (expired or revoked): nobody can read it any more
 --   mcp_tokens         90 days after the access ended; its log goes with it
@@ -32,13 +39,19 @@
 create function public.server_record_periods()
 returns table(kind text, keep interval, counted_from text)
 language sql immutable set search_path = '' as $$
-  values
+  -- The period of the store records is written once: a store event and the store state of
+  -- an ended purchase without an owner are kept alike.
+  with store(keep) as (values (interval '10 years'))
+  select v.kind, v.keep, v.counted_from from (values
     ('ai_requests'::text, interval '12 months', 'created_at, once closed'::text),
     ('deletion_receipts', interval '3 years', 'completed_at, else requested_at'),
-    ('store_events', interval '10 years', 'end of the calendar year of received_at'),
+    ('store_events', (select st.keep from store st), 'end of the calendar year of received_at'),
+    ('ownerless_purchases', (select st.keep from store st),
+     'end of the calendar year in which the purchase ended (latest of expires_at, grace_period_expires_at, last_notification_at, updated_at)'),
     ('mcp_access_log', interval '90 days', 'at'),
     ('mcp_snapshots', interval '0', 'end of the access'),
     ('mcp_tokens', interval '90 days', 'end of the access')
+  ) as v(kind, keep, counted_from)
 $$;
 revoke all on function public.server_record_periods() from public, anon, authenticated;
 grant execute on function public.server_record_periods() to service_role;
@@ -114,6 +127,8 @@ declare
   ai integer;
   receipts integer;
   events integer;
+  purchases integer;
+  purchases_before timestamptz;
   log_rows integer;
   snapshots integer;
   tokens integer;
@@ -142,6 +157,29 @@ begin
   delete from public.webhook_events d using due where d.id = due.id;
   get diagnostics events = row_count;
 
+  -- A purchase without an owner, once it ended; never a running one, never a lifetime one
+  -- that was not refunded or revoked.
+  purchases_before := (date_trunc('year', now_at at time zone 'UTC')
+                       - public.server_record_period('ownerless_purchases')) at time zone 'UTC';
+  with due as (
+    select s.id from public.subscriptions s
+     where s.user_id is null
+       and (s.status in ('refunded', 'revoked')
+            or (s.status in ('expired', 'cancelled')
+                and s.period <> 'lifetime' and s.product_id not like '%.lifetime'))
+       and greatest(s.expires_at, s.grace_period_expires_at, s.last_notification_at, s.updated_at) < purchases_before
+     order by greatest(s.expires_at, s.grace_period_expires_at, s.last_notification_at, s.updated_at), s.id
+     limit p_max_rows for update skip locked)
+  delete from public.subscriptions d using due
+   where d.id = due.id
+     -- Read again under the lock: still without an owner, still ended, still over its day.
+     and d.user_id is null
+     and (d.status in ('refunded', 'revoked')
+          or (d.status in ('expired', 'cancelled')
+              and d.period <> 'lifetime' and d.product_id not like '%.lifetime'))
+     and greatest(d.expires_at, d.grace_period_expires_at, d.last_notification_at, d.updated_at) < purchases_before;
+  get diagnostics purchases = row_count;
+
   with due as (
     select l.id from mcp_private.access_log l
      where l.at < now_at - public.server_record_period('mcp_access_log')
@@ -169,14 +207,17 @@ begin
   get diagnostics tokens = row_count;
 
   return jsonb_build_object('ai_requests', ai, 'deletion_receipts', receipts, 'store_events', events,
-    'mcp_access_log', log_rows, 'mcp_snapshots', snapshots, 'mcp_tokens', tokens);
+    'ownerless_purchases', purchases, 'mcp_access_log', log_rows, 'mcp_snapshots', snapshots, 'mcp_tokens', tokens);
 end;
 $$;
 revoke all on function public.purge_expired_server_records(integer) from public, anon, authenticated;
 grant execute on function public.purge_expired_server_records(integer) to service_role;
 
 -- 4. Rows still there more than p_grace after their day, by kind. An alarm can read this (none does yet);
---    zero everywhere while the job keeps up.
+--    zero everywhere while the job keeps up. The kinds with a dot count the rows that go WITH
+--    those rows (receipt and review rows of the AI requests, log rows and snapshots of the
+--    tokens); a row of these may also be due on its own and then is counted under its own
+--    kind as well. The answer of the job counts the rows of the kinds without a dot only.
 create function public.server_records_overdue(p_grace interval)
 returns table(kind text, overdue bigint)
 language plpgsql stable security definer set search_path = '' set timezone = 'UTC' as $$
@@ -193,12 +234,35 @@ begin
           or (r.state = 'uncertain' and (r.closed_at is not null or r.terminal_verified_at is not null
                                          or r.quarantined_at is not null)))
   union all
+  select 'ai_requests.receipts', count(*) from ai_gateway_private.terminal_receipts x
+    join ai_gateway_private.requests r using (user_id, request_id)
+   where r.created_at < at_time - public.server_record_period('ai_requests')
+     and (r.state in ('succeeded', 'released')
+          or (r.state = 'uncertain' and (r.closed_at is not null or r.terminal_verified_at is not null
+                                         or r.quarantined_at is not null)))
+  union all
+  select 'ai_requests.reviews', count(*) from ai_gateway_private.manual_reviews x
+    join ai_gateway_private.requests r using (user_id, request_id)
+   where r.created_at < at_time - public.server_record_period('ai_requests')
+     and (r.state in ('succeeded', 'released')
+          or (r.state = 'uncertain' and (r.closed_at is not null or r.terminal_verified_at is not null
+                                         or r.quarantined_at is not null)))
+  union all
   select 'deletion_receipts', count(*) from public.account_deletion_receipts r
    where coalesce(r.completed_at, r.requested_at) < at_time - public.server_record_period('deletion_receipts')
   union all
   select 'store_events', count(*) from public.webhook_events e
    where e.received_at < (date_trunc('year', at_time at time zone 'UTC')
                           - public.server_record_period('store_events')) at time zone 'UTC'
+  union all
+  select 'ownerless_purchases', count(*) from public.subscriptions p
+   where p.user_id is null
+     and (p.status in ('refunded', 'revoked')
+          or (p.status in ('expired', 'cancelled')
+              and p.period <> 'lifetime' and p.product_id not like '%.lifetime'))
+     and greatest(p.expires_at, p.grace_period_expires_at, p.last_notification_at, p.updated_at)
+         < (date_trunc('year', at_time at time zone 'UTC')
+            - public.server_record_period('ownerless_purchases')) at time zone 'UTC'
   union all
   select 'mcp_access_log', count(*) from mcp_private.access_log l
    where l.at < at_time - public.server_record_period('mcp_access_log')
@@ -208,6 +272,14 @@ begin
          <= at_time - public.server_record_period('mcp_snapshots')
   union all
   select 'mcp_tokens', count(*) from mcp_private.tokens t
+   where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
+         < at_time - public.server_record_period('mcp_tokens')
+  union all
+  select 'mcp_tokens.access_log', count(*) from mcp_private.access_log x join mcp_private.tokens t using (token_id)
+   where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
+         < at_time - public.server_record_period('mcp_tokens')
+  union all
+  select 'mcp_tokens.snapshots', count(*) from mcp_private.snapshots x join mcp_private.tokens t using (token_id)
    where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
          < at_time - public.server_record_period('mcp_tokens');
 end;

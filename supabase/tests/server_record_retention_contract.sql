@@ -6,8 +6,11 @@
 --   (a) the periods, and who may call the functions (service_role only).
 --   (b) each kind on both sides of its limit, ten minutes apart: one row goes, one stays;
 --       an AI request that is still open stays at any age; receipt and review rows go
---       with their request.
---   (c) the count of overdue rows sees what the job will take, and nothing after it.
+--       with their request. A store purchase without an owner goes one second after the end
+--       of the tenth calendar year after it ended and stays one second before; a running one,
+--       a lifetime one that was not refunded and one with an owner stay at any age.
+--   (c) the count of overdue rows sees what the job will take, and nothing after it, and
+--       the rows that go with them (receipt and review rows, log rows and snapshots).
 --   (d) a second run changes nothing; a batch that is too small leaves the rest for the
 --       next run; a run that stops changes nothing and the next one does its work.
 --   (e) the money: what deleted AI rows cost stays in the day and month budget and in
@@ -27,10 +30,13 @@ declare
 begin
   assert (select array_agg(p.kind || '=' || p.keep::text order by p.kind) from public.server_record_periods() p)
     = array['ai_requests=1 year', 'deletion_receipts=3 years', 'mcp_access_log=90 days',
-            'mcp_snapshots=00:00:00', 'mcp_tokens=90 days', 'store_events=10 years'],
+            'mcp_snapshots=00:00:00', 'mcp_tokens=90 days', 'ownerless_purchases=10 years',
+            'store_events=10 years'],
     '(a) periods: ' || (select string_agg(p.kind || '=' || p.keep::text, ', ') from public.server_record_periods() p);
   assert public.server_record_period('ai_requests') = interval '12 months', '(a) AI ledger 12 months';
   assert public.server_record_period('nothing') is null, '(a) unknown kind';
+  assert public.server_record_period('ownerless_purchases') = public.server_record_period('store_events'),
+    '(a) a purchase without an owner is kept like a store event';
   foreach f in array array['public.purge_expired_server_records(integer)'::regprocedure,
                            'public.server_records_overdue(interval)'::regprocedure,
                            'public.server_record_periods()'::regprocedure,
@@ -64,6 +70,7 @@ delete from public.webhook_events;
 delete from mcp_private.access_log;
 delete from mcp_private.snapshots;
 delete from mcp_private.tokens;
+delete from public.subscriptions;
 insert into auth.users(id) values ('14000000-0000-4000-8000-000000000001');
 
 create temp table _ids (name text primary key, id uuid not null) on commit drop;
@@ -123,6 +130,34 @@ insert into public.webhook_events(store, event_id, received_at) values
   ('apple', 'event-old', (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' - interval '1 second'),
   ('google', 'event-new', (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' + interval '1 second');
 
+-- Store purchases, most without an owner. b is the same boundary as above; the end of a
+-- purchase is the latest of expires_at, grace_period_expires_at, last_notification_at and
+-- updated_at, and each "new" row has a different one of them one second after b.
+insert into public.subscriptions(user_id, store, product_id, tier, period, status, original_transaction_id,
+  expires_at, grace_period_expires_at, last_notification_at, created_at, updated_at)
+select v.owner, 'apple', v.product, 'pro', v.period, v.status, v.otid,
+       b.at + v.expires, b.at + v.grace, b.at + v.notified, b.at - interval '3 years', b.at + v.updated
+  from (select (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' as at) b,
+       (values
+    ('ended-old', null::uuid, 'fixture.pro.monthly', 'monthly', 'expired',
+     interval '-1 second', null::interval, interval '-1 day', interval '-2 years'),
+    ('expiry-new', null, 'fixture.pro.monthly', 'monthly', 'expired', interval '1 second', null, interval '-1 day', interval '-2 years'),
+    ('grace-new', null, 'fixture.pro.monthly', 'monthly', 'expired', interval '-1 day', interval '1 second', interval '-1 day', interval '-2 years'),
+    ('notified-new', null, 'fixture.pro.yearly', 'yearly', 'cancelled', interval '-1 day', null, interval '1 second', interval '-2 years'),
+    ('updated-new', null, 'fixture.pro.monthly', 'monthly', 'expired', interval '-1 day', null, interval '-1 day', interval '1 second'),
+    -- running: never removed, whatever its dates
+    ('running', null, 'fixture.pro.monthly', 'monthly', 'active', interval '-1 year', null, interval '-1 year', interval '-2 years'),
+    -- lifetime, not refunded: running, also when a store called it expired
+    ('lifetime', null, 'fixture.pro.lifetime', 'lifetime', 'active', null, null, interval '-1 year', interval '-2 years'),
+    ('lifetime-expired', null, 'fixture.pro.lifetime', 'lifetime', 'expired', null, null, interval '-1 year', interval '-2 years'),
+    -- lifetime, refunded: ended with the refund
+    ('lifetime-refunded', null, 'fixture.pro.lifetime', 'lifetime', 'refunded', null, null,
+     interval '-1 year -1 day', interval '-2 years'),
+    -- with an owner: not this kind; it goes with the account
+    ('owned-old', '14000000-0000-4000-8000-000000000001', 'fixture.pro.monthly', 'monthly', 'expired',
+     interval '-1 second', null, interval '-1 day', interval '-2 years')
+  ) as v(otid, owner, product, period, status, expires, grace, notified, updated);
+
 -- Tokens: "gone" ended 90 days and ten minutes ago, "ended" ended a day ago, "live"
 -- ends in an hour (as a revocation in the future, which every version of the token
 -- table allows).
@@ -143,7 +178,9 @@ insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label,
    now() - interval '120 days', now() - interval '100 days', now() - interval '10 days');
 insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size) values
   (repeat('3', 32), repeat('n', 16), 'x', 1),
-  (repeat('4', 32), repeat('n', 16), 'x', 1);
+  (repeat('4', 32), repeat('n', 16), 'x', 1),
+  -- of a token that is due: goes with it at the latest
+  (repeat('5', 32), repeat('n', 16), 'x', 1);
 insert into mcp_private.access_log(token_id, at, tool, outcome) values
   (repeat('1', 32), now() - interval '100 days', 'read', 'ok'),
   (repeat('2', 32), now() - interval '90 days 10 minutes', 'read', 'ok'),
@@ -162,15 +199,21 @@ do $$
 declare
   got text;
 begin
-  select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind) into got
+  select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
     from public.server_records_overdue(interval '0') o;
-  assert got = 'ai_requests=5 deletion_receipts=2 mcp_access_log=2 mcp_snapshots=1 mcp_tokens=3 store_events=1',
+  assert got = 'ai_requests=5 ai_requests.receipts=1 ai_requests.reviews=1 deletion_receipts=2 mcp_access_log=2'
+               ' mcp_snapshots=2 mcp_tokens=3 mcp_tokens.access_log=2 mcp_tokens.snapshots=1 ownerless_purchases=2 store_events=1',
     '(c) overdue before: ' || got;
   -- Ten minutes late is not late with a grace of an hour.
-  select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind) into got
+  select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind collate "C") into got
     from public.server_records_overdue(interval '1 hour') o;
-  -- (store_events: in the first hour of a year the hour of grace reaches into the year before)
-  assert got = 'ai_requests=0 deletion_receipts=0 mcp_access_log=1 mcp_snapshots=1 mcp_tokens=2 store_events='
+  -- (store_events, ownerless_purchases: in the first hour of a year the hour of grace reaches
+  -- into the year before)
+  assert got = 'ai_requests=0 ai_requests.receipts=0 ai_requests.reviews=0 deletion_receipts=0 mcp_access_log=1'
+               ' mcp_snapshots=2 mcp_tokens=2 mcp_tokens.access_log=1 mcp_tokens.snapshots=1 ownerless_purchases='
+               || 1 + (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
+                       = date_trunc('year', now() at time zone 'UTC'))::int
+               || ' store_events='
                || (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
                    = date_trunc('year', now() at time zone 'UTC'))::int,
     '(c) overdue with an hour of grace: ' || got;
@@ -201,7 +244,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records(1);
-  assert got = '{"ai_requests": 1, "deletion_receipts": 1, "store_events": 1, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 1}'::jsonb,
+  assert got = '{"ai_requests": 1, "deletion_receipts": 1, "store_events": 1, "ownerless_purchases": 1, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 1}'::jsonb,
     '(d) batch of one: ' || got::text;
   -- The oldest receipt went first (counted from its end).
   assert not exists (select 1 from public.account_deletion_receipts where idempotency_key = 'receipt-done-old'),
@@ -211,6 +254,9 @@ reset role;
 do $$
 begin
   assert not exists (select 1 from mcp_private.access_log where at < now() - interval '95 days'), '(d) oldest log row first';
+  -- The purchase that ended first went first.
+  assert not exists (select 1 from public.subscriptions where original_transaction_id = 'lifetime-refunded'),
+    '(d) oldest purchase first';
 end $$;
 set local role service_role;
 
@@ -220,7 +266,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "mcp_access_log": 1, "mcp_snapshots": 0, "mcp_tokens": 2}'::jsonb,
+  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "ownerless_purchases": 1, "mcp_access_log": 1, "mcp_snapshots": 1, "mcp_tokens": 2}'::jsonb,
     '(b) second run: ' || got::text;
 end $$;
 -- Read as the owner: the job's role cannot read every one of these tables.
@@ -235,6 +281,10 @@ begin
   assert (select array_agg(idempotency_key order by idempotency_key) from public.account_deletion_receipts)
     = array['receipt-done-new', 'receipt-late-end', 'receipt-open-new'], '(b) receipts left';
   assert (select array_agg(event_id) from public.webhook_events) = array['event-new'], '(b) store events left';
+  assert (select array_agg(original_transaction_id order by original_transaction_id collate "C") from public.subscriptions)
+    = array['expiry-new', 'grace-new', 'lifetime', 'lifetime-expired', 'notified-new', 'owned-old', 'running', 'updated-new'],
+    '(b) purchases left: ' || (select string_agg(original_transaction_id, ' ' order by original_transaction_id collate "C")
+                                 from public.subscriptions);
   assert (select array_agg(label order by label) from mcp_private.tokens) = array['ended', 'kept', 'live'], '(b) tokens left';
   assert (select array_agg(token_id) from mcp_private.snapshots) = array[repeat('4', 32)], '(b) snapshots left';
   assert (select count(*) from mcp_private.access_log) = 1
@@ -248,7 +298,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 0, "deletion_receipts": 0, "store_events": 0, "mcp_access_log": 0, "mcp_snapshots": 0, "mcp_tokens": 0}'::jsonb,
+  assert got = '{"ai_requests": 0, "deletion_receipts": 0, "store_events": 0, "ownerless_purchases": 0, "mcp_access_log": 0, "mcp_snapshots": 0, "mcp_tokens": 0}'::jsonb,
     '(d) a repeat changed something: ' || got::text;
   assert (select sum(o.overdue) from public.server_records_overdue(interval '0') o) = 0, '(c) still overdue after the run';
 end $$;
