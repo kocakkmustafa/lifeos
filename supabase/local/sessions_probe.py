@@ -8,6 +8,7 @@ every token here is issued and signed by the local Auth itself. The one exceptio
 the same claims with another end time, signed with the local stack's own throwaway secret.
 """
 import base64
+import datetime
 import hashlib
 import hmac
 import importlib.util
@@ -212,6 +213,37 @@ def reload_wait(ready, what):
     return f"{time.monotonic() - start:.1f} s"
 
 
+def assistant(person, token):
+    """Two accesses of an assistant, made like mcp_authorize makes them: one code gets used, one stays open."""
+    back, resource, challenge = "https://probe.invalid/back", "https://probe.invalid/mcp", "a" * 43
+    ids = {name: uuid.uuid4().hex for name in ("used", "open")}
+    code = lambda name: hashlib.sha256(ids[name].encode()).hexdigest()
+
+    def rpc(name, headers, body):
+        status, answer = request(base.API_PORT, "POST", f"/rest/v1/rpc/{name}", {**person.key, **headers}, body)
+        if status not in (200, 204):
+            raise SystemExit(f"❌ {name}: {status} {(answer or {}).get('message')}")
+        return answer
+
+    rpc("consent_record", bearer(token), {"p_account": person.id, "p_decisions": [
+        {"purpose": "external_access", "granted": True, "textVersion": "external-v1", "scopeVersion": 1, "scope": [],
+         "decidedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}]})
+    base.local_sql(f"insert into mcp_private.clients(client_id, name, redirect_uris) values ('{CLIENT}', 'probe', "
+                   f"array['{back}']) on conflict do nothing")
+    for name, token_id in ids.items():
+        base.local_sql(
+            "insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at, client_id, "
+            "redirect_uri, resource, code_challenge, code_sha256, wrapped_key) "
+            f"values ('{token_id}', '{person.id}', '{'0' * 64}', '{{health}}', 'probe', now() + interval '5 minutes', "
+            f"'{CLIENT}', '{back}', '{resource}', '{challenge}', '{code(name)}', '{'A' * 80}'); "
+            "insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size) "
+            f"values ('{token_id}', '{'A' * 16}', 'AAAA', 4)")
+    return (lambda name: rpc("mcp_redeem", person.admin, {
+                "p_code_sha256": code(name), "p_client_id": CLIENT, "p_redirect_uri": back, "p_resource": resource,
+                "p_code_challenge": challenge}),
+            lambda name: rpc("mcp_resolve", person.admin, {"p_token_id": ids[name], "p_resource": resource}))
+
+
 def ending(check, keys):
     print("— ending sessions —")
     with Person(keys) as a, Person(keys) as b:
@@ -221,25 +253,23 @@ def ending(check, keys):
               [a.rest(token), a.rest(tablet["access_token"]), b.rest(other["access_token"])] == [200, 200, 200])
         recovery = a.link("recovery")
         code = a.code
-        base.local_sql(
-            "insert into mcp_private.clients(client_id, name, redirect_uris) values "
-            f"('{CLIENT}', 'probe', array['https://probe.invalid/back']) on conflict do nothing; "
-            "insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at, client_id, "
-            "redirect_uri, resource, code_challenge, code_sha256, redeemed_at) "
-            f"values ('{uuid.uuid4().hex}', '{a.id}', '{'0' * 64}', '{{health}}', 'probe', now() + interval '15 minutes', "
-            f"'{CLIENT}', 'https://probe.invalid/back', 'https://probe.invalid/mcp', '{'a' * 43}', '{'0' * 64}', now())")
+        redeem, resolve = assistant(a, token)
+        check("an assistant: a code opens the access, and the access reads",
+              redeem("used") is not None and resolve("used") is not None)
         counted = ops_run("count", "--account", a.id)
         ended = ops_run("end", "--account", a.id)
         left = ops_run("count", "--account", a.id)
         names = ("sessions", "email_links", "email_codes", "assistant_tokens")
         check("one account: ended is what was counted, nothing is left",
-              [counted[n] for n in names] == [ended[n] for n in names] == [2, 1, 1, 1]
+              [counted[n] for n in names] == [ended[n] for n in names] == [2, 1, 1, 2]
               and [left[n] for n in names] == [0, 0, 0, 0], [ended[n] for n in names])
         for name, session in (("phone", phone), ("tablet", tablet)):
             status, body = a.try_renew(session)
             check(f"{name}: the session cannot be renewed", status == 400, (status, (body or {}).get("error_code")))
         check("the open recovery link is dead", a.open(recovery)[0] == 403, a.open(recovery)[0])
         check("the code of the same mail is dead", a.open(code)[0] == 403, a.open(code)[0])
+        check("an assistant: the access is dead and an open code opens nothing",
+              resolve("used") is None and redeem("open") is None and resolve("open") is None)
         check("the other account noticed nothing", b.rest(other["access_token"]) == 200
               and b.account(other["access_token"]) == 200)
         other = b.renew(other)

@@ -121,6 +121,27 @@ void main() {
     expect(await use(coin), made(coin, 'guest'));
   });
 
+  test('a key that waited while the account changed is not stored for the next '
+      'one', () async {
+    for (final next in [null, 'user-b']) {
+      ScopeService.setCurrentUserId('user-a');
+      final verified = service.replaceAndVerify(coin, made(coin, 'a'));
+      final unverified = service.importUnverified(face, made(face, 'a'));
+      ScopeService.setCurrentUserId(next);
+      final changed = throwsA(isA<ProviderBindingUnavailable>());
+      await Future.wait([
+        expectLater(verified, changed),
+        expectLater(unverified, changed),
+      ]);
+      expect(await store.hasAnyGeneration(coin), isFalse);
+      expect(await store.hasAnyGeneration(face), isFalse);
+      expect(
+        PersonalMetaBox.read(),
+        isNot(contains('providerCredentialAccountBinding')),
+      );
+    }
+  });
+
   test('a closed box does not make a new key wipe the owners of the other '
       'keys', () async {
     await service.replaceAndVerify(face, made(face, 'a'));

@@ -251,7 +251,17 @@ final class ProviderCredentialService {
     return result.future;
   }
 
-  Future<String> _currentOrNewBinding() async {
+  Future<T> _savedBy<T>(
+    String? account,
+    Future<T> Function(String? account) action,
+  ) => _serialized(() => action(account));
+
+  /// The binding for a key that [account] entered. The account is taken when
+  /// the person saves: if it changed while the key waited, nothing is stored.
+  Future<String> _currentOrNewBinding(String? account) async {
+    if (ScopeService.currentUserId() != account) {
+      throw const ProviderBindingUnavailable('accountChanged');
+    }
     final current = await _ledger.readCurrentBinding();
     if (current != null && current.isNotEmpty) return current;
     final created = _bindingFactory();
@@ -277,8 +287,8 @@ final class ProviderCredentialService {
   Future<ProviderCredentialState> importUnverified(
     ProviderId provider,
     String raw,
-  ) => _serialized(() async {
-    final binding = await _currentOrNewBinding();
+  ) => _savedBy(ScopeService.currentUserId(), (account) async {
+    final binding = await _currentOrNewBinding(account);
     final previous = await _staged(provider, await _ledger.readBindings());
     if (previous != null) {
       // Retire the previous staged value before writing its replacement. A
@@ -300,8 +310,8 @@ final class ProviderCredentialService {
   });
 
   Future<void> replaceAndVerify(ProviderId provider, String raw) =>
-      _serialized(() async {
-        final binding = await _currentOrNewBinding();
+      _savedBy(ScopeService.currentUserId(), (account) async {
+        final binding = await _currentOrNewBinding(account);
         final generation = await _store.nextGeneration(provider);
         final secret = ProviderSecret.parse(provider, raw);
         await _store.stage(provider, generation, secret, binding);

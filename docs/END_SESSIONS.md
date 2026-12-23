@@ -16,6 +16,10 @@ project it only prints the SQL for that project's SQL editor; it never connects 
 | Access token at Auth, account deletion, purchase check, AI gateway | refused at once: they look the session up | refused at once |
 | **Access token at the data API** | **works until it runs out**: the token life (3600 s in `config.toml`; read the project's own value) plus up to 30 s | refused at once |
 
+Tried on the local stack: a token 25 s past its end was still accepted, one 45 s past it was refused. The guard
+answered within a second of being set and of being taken away; a hosted project was never tried, so the steps below
+allow it a minute.
+
 The data API checks only the signature and the end time of an access token. The guard is a small check the API runs
 before every request: the token's session must still exist. It costs one indexed lookup per request.
 
@@ -32,6 +36,8 @@ the app uses neither.
   The legacy service key is itself a signed token: disable the legacy keys, then revoke the legacy signing secret.
 - **A known password**: whoever knows it signs in again. The person has to set a new one.
 - Data that was already read stays read.
+- **An assistant program that is itself the problem**: `end` cuts its accesses, but people can allow it again. Set
+  `disabled_at` of its row in `mcp_private.clients`.
 - An anonymous account can never sign in again, so it is left out unless `--include-anonymous` is given. The result
   says how many were left out; their sessions live on.
 
