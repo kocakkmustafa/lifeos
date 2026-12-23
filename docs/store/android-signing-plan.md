@@ -41,8 +41,9 @@ excludes `key.properties`, `*.jks`, `*.keystore`).
 4. Produce the receipts `scripts/build_store.sh` requires: provider rotation,
    binary secret scan (`tool/provider_binary_secret_check.sh`), privacy parity,
    independent R2.
-5. `flutter build appbundle --release` with only the intended defines. Online
-   AI stays off unless lifeos-14 activation is complete.
+5. `python3 -I tool/build_settings.py write --channel store --out build/settings.json`,
+   then `flutter build appbundle --release --dart-define-from-file=build/settings.json`.
+   Any other setting stops the build (`tool/policy/build_settings.json`).
 6. Verify:
    - `jarsigner -verify -verbose -certs build/app/outputs/bundle/release/app-release.aab`
      → `jar verified` and the certificate SHA-256 equals the Play upload

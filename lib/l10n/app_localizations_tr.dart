@@ -8759,6 +8759,35 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pw2AlreadyPremium => 'Zaten Premium\'sun';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'Bu satın alma başka bir LifeOS hesabına ait. Kullanmak için o hesapla giriş yap.';
+
+  @override
+  String get restoreRefusedSignIn =>
+      'LifeOS hesabına giriş yap, sonra yeniden geri yükle.';
+
+  @override
+  String get restoreRefusedNotConfirmed =>
+      'Mağaza bu hesap için etkin bir satın alma doğrulamadı.';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      'Satın almayı şu anda kontrol edemedik. Hiçbir şey değişmedi. Daha sonra yeniden dene.';
+
+  @override
+  String get onb2PlusActive => 'Plus planın etkin';
+
+  @override
+  String get paywallPlusTitle => 'Plus planın var. İçindekiler:';
+
+  @override
+  String get paywallPlusOther =>
+      'Diğer işlevler Premium\'a dahil. Geçmek için mağazanda Plus\'ı iptal et. Süresi dolunca Premium\'u buradan başlatabilirsin.';
+
+  @override
+  String get paywallManageSubscription => 'Aboneliği yönet';
+
+  @override
   String get pw2GoPlus => 'Plus\'a geç';
 
   @override
@@ -16281,4 +16310,39 @@ class AppLocalizationsTr extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'Günde en fazla $count yapay zekâ isteği.';
   }
+
+  @override
+  String get rk1Title => 'Kurtarma kodunuz';
+
+  @override
+  String get rk1Why =>
+      'Eski telefonunuz elinizde olmasa bile, eşitlenen verilerinizi bu kodla yeni telefonunuzda açabilirsiniz.';
+
+  @override
+  String get rk1Keep =>
+      'Kodu kâğıda yazın ve telefonunuzdan ayrı bir yerde saklayın. Bu telefon olmadan da açabildiğiniz bir parola yöneticisi de olur.';
+
+  @override
+  String get rk1Avoid =>
+      'Ekran görüntüsü almayın, kodu bu telefondaki bir nota yazmayın ve kimseye göndermeyin. Ekibimizden hiç kimse sizden bu kodu istemez.';
+
+  @override
+  String get rk1Lost =>
+      'Kodu kaybederseniz ama verileriniz telefonlarınızdan birinde hâlâ açılıyorsa, orada yeni bir kod oluşturun. Böyle bir telefonunuz da yoksa eşitlenen verilerinizi kimse açamaz, biz de açamayız.';
+
+  @override
+  String get rk1Seen =>
+      'Kodu başka birinin görmüş olabileceğini düşünüyorsanız hemen yeni bir kod oluşturun ve hesabınızın şifresini değiştirin. Eski kod en az bir hafta daha çalışabilir, ama yalnızca hesabınıza da erişilebiliyorsa. Biri verilerinizi daha önce kopyaladıysa o kopya geri alınamaz.';
+
+  @override
+  String get rk1Confirm =>
+      'Doğru yazdığınızı kontrol edebilmemiz için kodu bir kez daha girin. Eşitleme ancak bundan sonra başlar.';
+
+  @override
+  String get rk1Invalid =>
+      'Bu bir kurtarma koduna benzemiyor. Kontrol edip yeniden deneyin.';
+
+  @override
+  String get rk1Newer =>
+      'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
 }

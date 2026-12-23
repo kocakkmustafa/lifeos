@@ -735,8 +735,10 @@ symbols = {
     "kPremiumMonthlyId": "lifeos.premium.monthly",
     "kPremiumYearlyId": "lifeos.premium.yearly",
     "_kPlusMonthlyId": "com.mustafakaankocak.lifeos.plus.monthly",
+    "_kPlusYearlyId": "com.mustafakaankocak.lifeos.plus.yearly",
     "_kProMonthlyId": "com.mustafakaankocak.lifeos.pro.monthly",
     "_kProYearlyId": "com.mustafakaankocak.lifeos.pro.yearly",
+    "_kProLifetimeId": "com.mustafakaankocak.lifeos.pro.lifetime",
 }
 
 def ids(name):
@@ -764,13 +766,13 @@ try:
 except ValueError as error:
     failures.append(str(error))
 else:
-    if new_sale != {
-        "lifeos.premium.monthly",
-        "lifeos.premium.yearly",
-    }:
-        failures.append("new-sale set is not exact Premium monthly/yearly")
+    if new_sale != {"lifeos.premium.monthly"}:
+        failures.append("new-sale set is not exact Premium monthly")
     if legacy != {
+        "lifeos.premium.yearly",
         "com.mustafakaankocak.lifeos.plus.monthly",
+        "com.mustafakaankocak.lifeos.plus.yearly",
+        "com.mustafakaankocak.lifeos.pro.lifetime",
         "com.mustafakaankocak.lifeos.pro.monthly",
         "com.mustafakaankocak.lifeos.pro.yearly",
     }:
@@ -788,8 +790,8 @@ if not re.search(r"_planHeader\(\s*context,\s*'Premium'", paywall):
 if re.search(r"_planHeader\(\s*context,\s*'(?:Plus|Pro)'", paywall):
     failures.append("legacy plan header remains on paywall")
 for statement in (
-    "New sales use one Premium subscription with monthly/yearly store products.",
-    "Legacy Plus/Pro products are restore/migration-only and are not offered for new sale.",
+    "New sales use one Premium subscription with one monthly store product.",
+    "Yearly and legacy Plus/Pro products are restore/migration-only and are not offered for new sale.",
 ):
     if statement not in review:
         failures.append("review-notes Premium/legacy statement drifted")

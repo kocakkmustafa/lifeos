@@ -19,6 +19,8 @@ import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 const owner = '11111111-1111-1111-1111-111111111111';
 const other = '22222222-2222-2222-2222-222222222222';
 const root = '10000000-0000-0000-0000-000000000001';
@@ -279,12 +281,15 @@ void main() {
         }
         if (r.method != 'GET') return response(r, []);
         var rows = [...tables[table] ?? <Map<String, dynamic>>[]];
+        if (table == kEncryptedSyncTable) {
+          rows = afterChange(numbered(rows), r.url.queryParameters);
+        }
         for (final e in r.url.queryParameters.entries) {
           if (e.value.startsWith('eq.')) {
             rows = rows
                 .where((row) => row[e.key].toString() == e.value.substring(3))
                 .toList();
-          } else if (e.value.startsWith('gt.')) {
+          } else if (e.value.startsWith('gt.') && e.key != 'change_seq') {
             rows = rows
                 .where(
                   (row) =>
@@ -311,6 +316,11 @@ void main() {
               final column = parts.first;
               final left = a[column];
               final right = b[column];
+              if (left is num && right is num) {
+                final order = left.compareTo(right);
+                if (order != 0) return parts.contains('desc') ? -order : order;
+                continue;
+              }
               if (left == null || right == null) {
                 if (left == right) continue;
                 final nullFirst = parts.contains('nullsfirst');
@@ -700,7 +710,10 @@ void main() {
               !requested.isCompleted) {
             requested.complete();
             await release.future;
-            return response(r, snapshot);
+            return response(
+              r,
+              held == kEncryptedSyncTable ? numbered(snapshot) : snapshot,
+            );
           }
           return null;
         };

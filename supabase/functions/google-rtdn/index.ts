@@ -27,7 +27,10 @@ import * as jose from "npm:jose@5.9.6";
 import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { countingRefusals } from "../_shared/refused_calls.ts";
 import { serviceKeyFor } from "../_shared/service_key.ts";
-import type { GoogleServiceAccountKey } from "../_shared/types.ts";
+import type {
+  GooglePlayProductPurchase,
+  GoogleServiceAccountKey,
+} from "../_shared/types.ts";
 import {
   createRtdnHandler,
   insertLedgerRow,
@@ -134,6 +137,14 @@ const verifyPurchase = createGoogleVerifyHandler({
     return sessionUserFrom(await supabase.auth.getUser(jwt));
   },
   fetchPurchase,
+  fetchProduct: async (productId, purchaseToken) =>
+    fetchProductPurchase(
+      await getGoogleAccessToken(),
+      GOOGLE_PLAY_PACKAGE_NAME,
+      productId,
+      purchaseToken,
+    ),
+  bindOwner,
   findOwner: async (purchaseToken) => {
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
@@ -185,6 +196,37 @@ Deno.serve(countingRefusals(
       p_count: count,
     }),
 ));
+
+/**
+ * L2-181: /verify on a row without an owner. The same narrow RPC as Apple's
+ * route (migration 20261216700000): one UPDATE that matches only an unowned
+ * row or one this same user owns. Only true/false are verdicts; anything else
+ * throws (500, the client may retry), never a 403.
+ */
+async function bindOwner(
+  purchaseToken: string,
+  userId: string,
+): Promise<"bound" | "owner_conflict"> {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await supabase.rpc("store_subscription_bind_owner", {
+    p_store: "google",
+    p_otid: purchaseToken,
+    p_user: userId,
+  });
+  if (error) {
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "google-rtdn: bind RPC missing (PGRST202): apply migration 20261216700000_store_subscription_bind_owner first",
+      );
+    }
+    throw new Error(`owner_bind_failed: ${error.message}`);
+  }
+  if (data === true) return "bound";
+  if (data === false) return "owner_conflict";
+  throw new Error("owner_bind_failed: unexpected answer from the bind RPC");
+}
 
 // ─── Google Play Developer API ───────────────────────────────────────────────
 
@@ -296,6 +338,30 @@ async function fetchSubscriptionPurchaseV2(
 
   return await res
     .json() as import("../_shared/types.ts").GooglePlaySubscriptionPurchaseV2;
+}
+
+/** GET .../applications/{pkg}/purchases/products/{productId}/tokens/{purchaseToken} */
+async function fetchProductPurchase(
+  accessToken: string,
+  packageName: string,
+  productId: string,
+  purchaseToken: string,
+): Promise<GooglePlayProductPurchase> {
+  const url =
+    `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${
+      encodeURIComponent(packageName)
+    }/purchases/products/${encodeURIComponent(productId)}/tokens/${
+      encodeURIComponent(purchaseToken)
+    }`;
+  const res = await fetch(url, {
+    headers: { authorization: `Bearer ${accessToken}` },
+    signal: storeTimeout(),
+  });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(`google_play_api_failed: ${res.status}`);
+  }
+  return await res.json() as GooglePlayProductPurchase;
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────

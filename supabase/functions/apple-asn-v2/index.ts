@@ -115,6 +115,7 @@ const verifyPurchase = createAppleVerifyHandler({
       appleApiCredentials(),
     ),
   verifyJws: (jws) => verifyAppleJws(jws),
+  verifyDeviceJws: (jws) => verifyAppleJws(jws, { atSignedDate: true }),
   findExisting,
   writeSubscription,
   bindOwner,

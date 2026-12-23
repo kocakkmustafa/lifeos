@@ -8503,6 +8503,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
+  String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
+
+  @override
+  String get restoreRefusedSignIn => '请登录你的 LifeOS 账户，然后重新恢复购买。';
+
+  @override
+  String get restoreRefusedNotConfirmed => '商店未确认此账户有有效的购买。';
+
+  @override
+  String get restoreRefusedUnreachable => '目前无法核实此购买。没有任何更改。请稍后重试。';
+
+  @override
+  String get onb2PlusActive => '你的 Plus 方案已生效';
+
+  @override
+  String get paywallPlusTitle => '你正在使用 Plus 方案，其中包括：';
+
+  @override
+  String get paywallPlusOther =>
+      '其他功能属于 Premium。如需切换，请在商店中取消 Plus。到期后，你可以在这里开通 Premium。';
+
+  @override
+  String get paywallManageSubscription => '管理订阅';
+
+  @override
   String get pw2GoPlus => '升级至 Plus';
 
   @override
@@ -15705,6 +15730,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return '每天最多 $count 次 AI 请求。';
   }
+
+  @override
+  String get rk1Title => '您的恢复代码';
+
+  @override
+  String get rk1Why => '有了此代码，即使旧手机已不在手边，您也可以在新手机上打开已同步的数据。';
+
+  @override
+  String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
+
+  @override
+  String get rk1Avoid =>
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
+
+  @override
+  String get rk1Lost =>
+      '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
+
+  @override
+  String get rk1Seen =>
+      '如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。';
+
+  @override
+  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
+
+  @override
+  String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
+
+  @override
+  String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -24206,6 +24261,31 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get pw2AlreadyPremium => '你已是 Premium 用户';
 
   @override
+  String get restoreRefusedOtherAccount => '此购买属于另一个 LifeOS 账户。请登录该账户后使用。';
+
+  @override
+  String get restoreRefusedSignIn => '请登录你的 LifeOS 账户，然后重新恢复购买。';
+
+  @override
+  String get restoreRefusedNotConfirmed => '商店未确认此账户有有效的购买。';
+
+  @override
+  String get restoreRefusedUnreachable => '目前无法核实此购买。没有任何更改。请稍后重试。';
+
+  @override
+  String get onb2PlusActive => '你的 Plus 方案已生效';
+
+  @override
+  String get paywallPlusTitle => '你正在使用 Plus 方案，其中包括：';
+
+  @override
+  String get paywallPlusOther =>
+      '其他功能属于 Premium。如需切换，请在商店中取消 Plus。到期后，你可以在这里开通 Premium。';
+
+  @override
+  String get paywallManageSubscription => '管理订阅';
+
+  @override
   String get pw2GoPlus => '升级至 Plus';
 
   @override
@@ -31408,4 +31488,34 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String aiDailyLimitNote(int count) {
     return '每天最多 $count 次 AI 请求。';
   }
+
+  @override
+  String get rk1Title => '您的恢复代码';
+
+  @override
+  String get rk1Why => '有了此代码，即使旧手机已不在手边，您也可以在新手机上打开已同步的数据。';
+
+  @override
+  String get rk1Keep => '请将代码写在纸上，并存放在手机以外的地方。也可以使用不依赖这部手机就能打开的密码管理器。';
+
+  @override
+  String get rk1Avoid =>
+      '请不要截屏，不要将代码存放在这部手机的备忘录中，也不要发送给任何人。我们团队的任何人都绝不会向您索要此代码。';
+
+  @override
+  String get rk1Lost =>
+      '如果代码丢失，但您的某部手机仍能打开数据，请在那部手机上创建新代码。如果连这样的手机也没有，任何人都无法打开您已同步的数据，我们也不能。';
+
+  @override
+  String get rk1Seen =>
+      '如果其他人可能看到了代码，请立即创建新代码，并更改账户密码。旧代码在至少一周内可能仍然有效，但必须同时能够访问您的账户。如果有人已经复制了您的数据，该副本无法收回。';
+
+  @override
+  String get rk1Confirm => '请再次输入代码，以便我们确认您记录无误。之后才会开始同步。';
+
+  @override
+  String get rk1Invalid => '这看起来不像恢复代码。请检查后重试。';
+
+  @override
+  String get rk1Newer => '此代码由更新版本的 LifeOS 创建。请更新这部手机上的应用，然后重试。';
 }

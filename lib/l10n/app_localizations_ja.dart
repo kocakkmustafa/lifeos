@@ -8578,6 +8578,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pw2AlreadyPremium => 'すでにPremiumです';
 
   @override
+  String get restoreRefusedOtherAccount =>
+      'この購入は別のLifeOSアカウントのものです。利用するには、そのアカウントでサインインしてください。';
+
+  @override
+  String get restoreRefusedSignIn => 'LifeOSアカウントにサインインしてから、もう一度復元してください。';
+
+  @override
+  String get restoreRefusedNotConfirmed => 'ストアでこのアカウントの有効な購入を確認できませんでした。';
+
+  @override
+  String get restoreRefusedUnreachable =>
+      '現在、購入を確認できません。変更は行われていません。後でもう一度お試しください。';
+
+  @override
+  String get onb2PlusActive => 'Plusプランは有効です';
+
+  @override
+  String get paywallPlusTitle => 'Plusプランをご利用中です。含まれる機能：';
+
+  @override
+  String get paywallPlusOther =>
+      'その他の機能はPremiumに含まれます。切り替えるには、ストアでPlusを解約してください。期間が終了すると、ここでPremiumを開始できます。';
+
+  @override
+  String get paywallManageSubscription => 'サブスクリプションを管理';
+
+  @override
   String get pw2GoPlus => 'Plusにする';
 
   @override
@@ -15877,4 +15904,36 @@ class AppLocalizationsJa extends AppLocalizations {
   String aiDailyLimitNote(int count) {
     return 'AIへのリクエストは1日に最大$count回までです。';
   }
+
+  @override
+  String get rk1Title => '復元コード';
+
+  @override
+  String get rk1Why => 'このコードがあれば、古い端末が手元になくても、同期したデータを新しい端末で開けます。';
+
+  @override
+  String get rk1Keep =>
+      'コードを紙に書き、端末とは別の場所に保管してください。この端末がなくても開けるパスワード管理アプリでもかまいません。';
+
+  @override
+  String get rk1Avoid =>
+      'スクリーンショットを撮ったり、この端末のメモに保存したり、誰かに送ったりしないでください。当社の担当者がこのコードをお尋ねすることは決してありません。';
+
+  @override
+  String get rk1Lost =>
+      'コードをなくしても、お使いの端末のどれかでまだデータを開ける場合は、そこで新しいコードを作成してください。そのような端末もない場合、同期したデータは誰にも開けません。私たちにも開けません。';
+
+  @override
+  String get rk1Seen =>
+      'ほかの人にコードを見られた可能性がある場合は、すぐに新しいコードを作成し、アカウントのパスワードを変更してください。古いコードは少なくとも1週間は使えることがありますが、アカウントにもアクセスできる場合に限られます。すでに誰かがデータをコピーしていた場合、そのコピーは取り戻せません。';
+
+  @override
+  String get rk1Confirm => '正しく書き留めたことを確認するため、コードをもう一度入力してください。同期が始まるのはその後です。';
+
+  @override
+  String get rk1Invalid => '復元コードではないようです。確認して、もう一度お試しください。';
+
+  @override
+  String get rk1Newer =>
+      'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
 }

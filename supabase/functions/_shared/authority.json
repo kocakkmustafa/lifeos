@@ -1,5 +1,5 @@
 {
-  "_comment": "LIFE-192: what each Edge Function may do with the service key, taken from the code. authority_test.ts is a best-effort source scan for the call shapes the code uses today: it fails when the code and this table drift apart in either direction and reports shapes it cannot read, but it cannot see calls made through an alias or an outside helper (see functions/README.md, Authority table). Each function's code reads its own named key (`secretKeyName`, the entry in the injected SUPABASE_SECRET_KEYS dictionary; _shared/service_key.ts, service_key_test.ts) and falls back to the legacy key while its own does not exist (LIFE-192a). The operation is the call's leading one: apple-asn-v2 and google-rtdn touch public.subscriptions only through narrow RPCs: read store_subscription_lookup (LIFE-192 slice 2), owner bind store_subscription_bind_owner (slice 3a, apple only), write store_subscription_write (slice 3b); the service_role table privileges they no longer need are revoked by migration 20261223010000 (slice 4). wideKeyReason says why a function needs the service key at all instead of the caller's own session. delete-account's user-data cleanup is one narrow SECURITY DEFINER RPC (delete_account_cleanup_step), not table DML; a per-function database role is a later slice (YENI-50). This table is the reviewed claim, not an enforced database role.",
+  "_comment": "LIFE-192: what each Edge Function may do with the service key, taken from the code. authority_test.ts is a best-effort source scan for the call shapes the code uses today: it fails when the code and this table drift apart in either direction and reports shapes it cannot read, but it cannot see calls made through an alias or an outside helper (see functions/README.md, Authority table). Each function's code reads its own named key (`secretKeyName`, the entry in the injected SUPABASE_SECRET_KEYS dictionary; _shared/service_key.ts, service_key_test.ts) and falls back to the legacy key while its own does not exist (LIFE-192a). The operation is the call's leading one: apple-asn-v2 and google-rtdn touch public.subscriptions only through narrow RPCs: read store_subscription_lookup (LIFE-192 slice 2), owner bind store_subscription_bind_owner (slice 3a, google since L2-181), write store_subscription_write (slice 3b); the service_role table privileges they no longer need are revoked by migration 20261223010000 (slice 4). wideKeyReason says why a function needs the service key at all instead of the caller's own session. delete-account's user-data cleanup is one narrow SECURITY DEFINER RPC (delete_account_cleanup_step), not table DML; a per-function database role is a later slice (YENI-50). This table is the reviewed claim, not an enforced database role.",
   "apple-asn-v2": {
     "wideKeyReason": "Apple's notice carries no user, so there is no session whose rights could be used. The rows it writes belong to the account named in the signed purchase. No table right: every write is one owner-rights RPC that only the job role may execute.",
     "secretKeyName": "apple_asn_v2",
@@ -17,11 +17,12 @@
     "authAdmin": false
   },
   "google-rtdn": {
-    "wideKeyReason": "Google's push carries no user either; its identity token is checked in code. No table right, the same RPCs as Apple except the owner bind.",
+    "wideKeyReason": "Google's push carries no user either; its identity token is checked in code. No table right, the same RPCs as Apple.",
     "secretKeyName": "google_rtdn",
     "tables": {},
     "rpc": [
       "ops_call_refused",
+      "store_subscription_bind_owner",
       "store_subscription_lookup",
       "store_subscription_write",
       "webhook_event_insert",

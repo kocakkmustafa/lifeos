@@ -333,7 +333,7 @@ a later slice (YENI-50).
 
 apple-asn-v2 and google-rtdn touch `public.subscriptions` only through narrow
 SECURITY DEFINER RPCs (LIFE-192): `store_subscription_lookup` (read, slice 2),
-`store_subscription_bind_owner` (apple /verify owner bind, slice 3a) and
+`store_subscription_bind_owner` (/verify owner bind, slice 3a) and
 `store_subscription_write` (every row write, slice 3b; migration
 `20261216800000`). The write RPC is the SQL twin of the PostgREST
 upsert + update it replaces: insert if absent; otherwise a key present in the
@@ -517,8 +517,28 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   `account_id_mismatch` / `account_id_missing` / `owner_conflict`), writes,
   then acknowledges a pending purchase (502 `acknowledge_failed` with `entitlement_written: true`;
   409 `purchase_pending` writes nothing).
+- Purchases without an account (L2-181): a purchase made signed out, or before
+  the app sent an account id, can be bound ONCE. The body then also carries
+  `"bindUnlinked": true`, which the app sends only for a restore the user asked
+  for. Apple also needs `"signedTransaction"`, the transaction as the App Store
+  signed it on the device: a transactionId alone is a number and proves
+  nothing. It must name the same purchase and be the buyer's own, not a family
+  member's (`invalid_signed_transaction` and `signed_transaction_mismatch` 400,
+  `not_the_purchaser` 403). For Google the purchase token is the proof. A
+  purchase that names any account is never bound this way, the first account
+  stays the owner (`owner_conflict`), and a Google token that replaced another
+  account's token is refused too. The bind is
+  `store_subscription_bind_owner`, called after the write: its answer, not the
+  write's, says who owns the row.
+- Lifetime product (one-time): Apple reads Get Transaction Info (so the body
+  needs `signedTransaction`, which names the product), Google reads
+  `purchases.products.get`. `expires_at` is null. A refund ends it: Apple through
+  `revocationDate`, Google through `purchaseState` 1 or a
+  `voidedPurchaseNotification` with `productType` 2 on the webhook. A stored
+  Google refund is never undone by `/verify`.
 - Success: `200 {"ok": true, "status", "tier", "period", "product_id",
-  "expires_at"}` (Apple adds `"stale": true` when newer information is already
+  "expires_at"}` (Apple adds `"original_transaction_id"`, the key of the row,
+  and `"stale": true` when newer information is already
   stored, and then the fields are the STORED row's, the one that stays in
   force, not the older snapshot's; Google adds `"acknowledged"`). Other codes: `invalid_json`,
   `invalid_transaction_id`, `invalid_purchase_token`, `unknown_product`,
@@ -547,24 +567,21 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   This may close access (the store says expired) but never overwrites newly
   arrived payment information (the 10 min window), and the stale-row trigger
   still drops it if the stored event time is newer.
-- Design notes: if a row has no `user_id` and its stored
-  `store_event_at` is newer than the verification's stamp, the trigger drops the
-  write and the row stays unbound (very rare; worth a monitoring query for
-  Google rows with a null `user_id`).
+- A row with no `user_id` whose stored `store_event_at` is newer than the
+  verification's stamp keeps its fields (the trigger drops the write); only the
+  owner is bound.
 - Limits: every store call has an 8 s limit (`_shared/store_http.ts`); a
   timeout is the normal error branch (502 `store_api_failed` on `/verify`).
   Google also refuses a row already owned by another account (403
   `owner_conflict`) and acknowledges only an entitled purchase (active, grace
   period, or cancelled but not yet expired).
-- Old Apple purchases made without an `appAccountToken` cannot be bound
-  through `/verify` (403 `account_token_missing`); the webhook path still
-  handles them as before. `/verify` has no per-user rate limit yet (later).
+- `/verify` has no per-user rate limit yet (later).
 - Environment names (values never in the repo): Apple `APPLE_IAP_KEY_ID`,
   `APPLE_IAP_ISSUER_ID`, `APPLE_IAP_PRIVATE_KEY`; Google reuses
   `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY` and `GOOGLE_PLAY_PACKAGE_NAME`.
 - Deploy: on H1 only; order: first the live migration (if any), then the
-  function, after the LIFE-182a secret step. The Flutter client call is not part
-  of this change.
+  function, after the LIFE-182a secret step. The app calls the route for a
+  restore that its own stored rows cannot answer.
 
 ## Local sanity-check
 
