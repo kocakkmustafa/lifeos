@@ -107,7 +107,7 @@ final _kwReceipt = RegExp(
 );
 final _kwBill = RegExp('$_b(fatura[a-z]*|bills?|invoices?)$_e');
 final _kwAppointment = RegExp(
-  '$_b(randevu[a-z]*|appointments?|appts?|toplanti[a-z]*|meetings?)$_e',
+  '$_b(randevu[a-z]*|gorusmem|mulakatim|job interview|appointments?|appts?|toplanti[a-z]*|meetings?)$_e',
 );
 
 /// Öncelik sırası sabittir (çoklu eşleşmede ilk gelen seçilir, güven düşer).
@@ -287,7 +287,7 @@ _DateScan _scanDates(
         ? (today.weekday - target) % 7
         : (target - today.weekday) % 7;
     // Bugünün adı: bugün mü, gelecek hafta mı? Kontrol edilir.
-    if (delta == 0) scan.ambiguous = true;
+    if (delta == 0 && scan.dates.isEmpty) scan.ambiguous = true;
     final days = delta == 0 ? 7 : delta;
     return DateTime(today.year, today.month, today.day + (past ? -days : days));
   });

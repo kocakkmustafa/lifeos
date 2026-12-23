@@ -438,7 +438,7 @@ final _dayToday = _dayRe(
 // değildir.
 final _dayWeekday = _dayRe(
   "($_weekdayPat)(?!'s)(?:'?(?:da|de|ta|te|ya|ye|den|dan|ki|si|leri|lari))?"
-  '(?:\\s+gun\\p{L}*)?(?!\\s+pazar)|'
+  '(?:\\s+gun\\p{L}*)?(?!\\s+pazar(?:i|lari)?(?!\\p{L}))|'
   '(pazar)\\s+(?:gun\\p{L}*|sabah\\p{L}*|aksam\\p{L}*|gecesi)',
 );
 const _dayYear = "(?:,?\\s*((?:19|20)\\d{2})(?![\\d.,]*\\d)(?:'\\p{L}{1,4})?)?";
@@ -1032,7 +1032,7 @@ bool _ambiguousSeparator(String raw, Set<String> codes) {
 }
 
 final _incomeWords = _kw(
-  r'gelir|maaş|maas|maaş[ıi]m|maas[ıi]m|income|salary|paycheck|wages?|'
+  r'gelir(?:im)?|maaş|maas|maaş[ıi]m|maas[ıi]m|income|salary|paycheck|wages?|'
   r'kazandım|kazandim|kazandık|earned',
 );
 final _sleepWords = RegExp(
@@ -1049,7 +1049,10 @@ final _workoutWords = RegExp(
   'yüz(?:dü|me|üş)[$_ltr]*|yuz(?:du|me)[$_ltr]*|swim|swam|swimming|plank|yoga|'
   'pilates|kardiyo|cardio|bisiklet[$_ltr]*|biked?|biking|cycled|cycling|'
   'jog|jogged|jogging|hiked?|hiking|fitness|rowed|rowing|lifted weights|'
-  'weight training|crossfit|hiit|treadmill|stretching|esneme)(?![$_ltr])',
+  'weight training|crossfit|hiit|treadmill|stretching|esneme|spin class|'
+  'stationary bike|bike ride|a[ğg][ıi]rl[ıi]k [cç]al[ıi][sş]t[ıi]m|ip atlad[ıi]m|'
+  '(?:basketbol|futbol|tenis|voleybol|hal[ıi] saha) oynad[ıi]m|'
+  'played (?:basketball|football|soccer|tennis|volleyball))(?![$_ltr])',
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
@@ -1158,7 +1161,7 @@ double? _durationMinutes(String raw) {
   final said = _durationParts.allMatches(free).toList();
   final did = _sleepWords.hasMatch(raw)
       ? _sleptVerb.hasMatch(raw)
-      : captureDidSport(raw);
+      : !captureStates(raw);
   if (did &&
       said.isNotEmpty &&
       !_numbers.hasMatch(free.replaceAll(_durationParts, ' '))) {
@@ -1183,7 +1186,7 @@ double? _durationMinutes(String raw) {
 }
 
 final _sleptVerb = _kw(
-  r'uyudum|uyumuştum|uyumustum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
+  r'uyudum|uyuyup|uyumuştum|uyumustum|uyuyabildim|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
 );
 
 double _sumMinutes(List<RegExpMatch> parts) {
@@ -1225,6 +1228,11 @@ double? _firstNumber(String s) {
   return double.tryParse(m.group(0)!.replaceAll(',', '.').replaceAll('−', '-'));
 }
 
+// Miktardan sonra gelen yer/zaman/eşlik sözü: "… with my meds", "… at work".
+final _trailing = RegExp(
+  r'(?<=\d.*)(?<![a-z])(?:with|after|before|during|at|when|while)\s[^\d]*$',
+  caseSensitive: false,
+);
 final _waterContext = _kw(
   r'i|drank|drink|of|for|today|yesterday|about|approximately|'
   r'ben|içtim|ictim|bugün|bugun|dün|dun|yaklaşık|yaklasik|'
@@ -1248,6 +1256,7 @@ double? _waterMilliliters(String raw, double? number) {
     return null;
   }
   final remainder = raw
+      .replaceAll(_trailing, ' ')
       .replaceAll(_waterWords, ' ')
       .replaceAll(_mlUnits, ' ')
       .replaceAll(_literUnits, ' ')
@@ -1396,6 +1405,7 @@ bool _sleepSure(String raw) {
 /// "8000 adım" kayıt; "the recipe has 5 steps" sorulur.
 bool _stepsSure(String raw) {
   if (captureStepped(raw)) return true;
+  if ((readStepCount(raw) ?? 0) >= 1000 && !captureStates(raw)) return true;
   final rest = raw
       .replaceAll(_stepsWords, ' ')
       .replaceAll(_waterContext, ' ')
@@ -1409,6 +1419,8 @@ bool _stepsSure(String raw) {
 bool _caffeineSure(String raw) {
   if (captureDrank(raw)) return true;
   return raw
+      .replaceAll(_trailing, ' ')
+      .replaceAll(_waterContext, ' ')
       .replaceAll(_caffeineWords, ' ')
       .replaceAll(_caffeineShort, ' ')
       .replaceAll(_numbers, ' ')

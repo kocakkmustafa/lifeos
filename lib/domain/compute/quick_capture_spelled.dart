@@ -349,6 +349,9 @@ final _hourWord = r'(?:saat|sa|hours?|hrs?|h)(?!\p{L})';
 final _hourHalf = _re(
   '(\\d+)\\s*($_hourWord)\\s+(?:and\\s+(?:a\\s+)?half|bu[çc]uk)(?!\\p{L})',
 );
+final _literHalf = _re(
+  r'(\d+)\s*(lit(?:er|re)s?|cups?|glass(?:es)?)\s+and\s+a\s+half(?!\p{L})',
+);
 final _hourTail = _re(
   '(\\d+)\\s*($_hourWord)\\s+(\\d{1,2})'
   r'(?=\s*[.!]?\s*$|\s+(?:ko[sş]tum|y[uü]r[uü]d[uü]m|uyudum|y[uü]zd[uü]m))',
@@ -388,6 +391,7 @@ List<(int, int)> captureJoinedAmounts(String raw) {
       .replaceAllMapped(_moneyTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
       .replaceAllMapped(_signTail, (m) => '${m[1]}${cents(m[2]!, m[3]!)}')
       .replaceAllMapped(_looseTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
+      .replaceAllMapped(_literHalf, (m) => '${m[1]}.5 ${m[2]}')
       .replaceAllMapped(_hourHalf, (m) => '${m[1]}.5 ${m[2]}')
       .replaceAllMapped(_hourAnd, (m) => '${m[1]} ${m[2]} ${m[3]} ${m[4]}')
       .replaceAllMapped(_hourTail, (m) => '${m[1]} ${m[2]} ${m[3]} dk')
