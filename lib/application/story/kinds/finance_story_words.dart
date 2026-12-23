@@ -128,6 +128,15 @@ final _frame = RegExp(
   caseSensitive: false,
 );
 
+/// Words before a plain number that make it a day of the month.
+final _dayBefore = RegExp(
+  '(?:^|[^$_l])(?:ayın|günü|the|am|el|día|tag|den)\\s*\$',
+  caseSensitive: false,
+);
+
+/// An ordinal dot: "5. günü", "3. Mai".
+final _ordinalAfter = RegExp('^\\.\\s*[$_l]');
+
 /// Decimals written after the decimal mark of [language].
 int _decimals(String token, String language) {
   final dec = _commaDecimal.contains(language) ? ',' : '.';
@@ -140,12 +149,14 @@ int _decimals(String token, String language) {
 /// Amounts in [text] (a part's words) whose first character stands at
 /// [offset] in the story. A number glued to letters ("15inde", "3rd") or a
 /// year without a mark is no amount. A plain number counts only when it is
-/// the only one and [profileCurrency] is known.
+/// the only one and [profileCurrency] is known, and the words after it are a
+/// frame of money (or [frame], given by a kind, e.g. a budget's period).
 List<MoneyWords> findMoney(
   String text, {
   required int offset,
   required String language,
   String? profileCurrency,
+  RegExp? frame,
 }) {
   final marked = <MoneyWords>[];
   final plain = <(int, int, String)>[];
@@ -161,6 +172,11 @@ List<MoneyWords> findMoney(
     final a = _markAfter.firstMatch(after);
     final b = _markBefore.firstMatch(text.substring(0, m.start));
     if (a == null && b == null) {
+      // A day of the month ("ayın 5", "on the 3") or an ordinal ("5. gün")
+      // is no amount and no count of amounts.
+      if (_dayBefore.hasMatch(before) || _ordinalAfter.hasMatch(after)) {
+        continue;
+      }
       plain.add((m.start, m.end, m.group(0)!));
       continue;
     }
@@ -197,7 +213,9 @@ List<MoneyWords> findMoney(
   // A year is no amount; a plain number before an unknown word (perhaps a
   // currency the reader does not know) is asked.
   if (_yearLike.hasMatch(token)) return const [];
-  final usable = _frame.hasMatch(text.substring(e));
+  final rest = text.substring(e);
+  final usable =
+      _frame.hasMatch(rest) || (frame != null && frame.hasMatch(rest));
   return [
     MoneyWords(
       span: SourceSpan(offset + s, offset + e),

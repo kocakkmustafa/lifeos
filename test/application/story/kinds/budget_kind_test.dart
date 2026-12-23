@@ -1,0 +1,465 @@
+// L2-071: a budget from chat. One budget per period and category, real
+// spending apart, money never guessed (requests/L2-062.md section 6).
+// Synthetic values only.
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/budget_kind.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/kinds_071.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_totals.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+import 'finance_story_support.dart';
+
+/// The budget table of the finance family, read the way the budget screen
+/// reads it (owner, not deleted).
+class _Port implements FinanceBudgetPort {
+  _Port(this.db);
+  final AppDatabase db;
+
+  @override
+  Future<List<BudgetRecord>> budgets(String ownerRef) async => [
+    for (final r
+        in await (db.select(db.financeBudgets)
+              ..where((t) => t.ownerRef.equals(ownerRef))
+              ..where((t) => t.deletedAt.isNull()))
+            .get())
+      BudgetRecord(
+        id: r.id,
+        category: r.category,
+        limit: Money(
+          (r.monthlyLimit * (r.currency == 'JPY' ? 1 : 100)).round(),
+          r.currency,
+        ),
+      ),
+  ];
+
+  @override
+  Future<void> put(
+    String ownerRef,
+    String recordId,
+    BudgetRecord row, {
+    required bool create,
+  }) async {
+    final digits = row.limit.currency == 'JPY' ? 1 : 100;
+    final now = DateTime.utc(2026, 12, 23);
+    if (create) {
+      await db
+          .into(db.financeBudgets)
+          .insert(
+            FinanceBudgetsCompanion.insert(
+              id: recordId,
+              ownerRef: Value(ownerRef),
+              category: row.category,
+              monthlyLimit: row.limit.minor / digits,
+              currency: Value(row.limit.currency),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+    } else {
+      await (db.update(db.financeBudgets)
+            ..where((t) => t.id.equals(recordId))
+            ..where((t) => t.ownerRef.equals(ownerRef)))
+          .write(
+            FinanceBudgetsCompanion(
+              monthlyLimit: Value(row.limit.minor / digits),
+              currency: Value(row.limit.currency),
+              updatedAt: Value(now),
+            ),
+          );
+    }
+  }
+}
+
+/// Sentence -> (category, minor, currency, period), exactly as written.
+const _sentences = <String, (String, int, String, String)>{
+  'market için aylık 5000 TL bütçe koy': ('market', 500000, 'TRY', 'month'),
+  'market bütçem aylık 5000 TL olsun': ('market', 500000, 'TRY', 'month'),
+  'set a monthly grocery budget of \$400': ('grocery', 40000, 'USD', 'month'),
+  'my monthly budget for groceries is 400 dollars': (
+    'groceries',
+    40000,
+    'USD',
+    'month',
+  ),
+  'budget 400 a month for fuel': ('fuel', 40000, 'TRY', 'month'),
+  'presupuesto mensual de 300 € para comida': ('comida', 30000, 'EUR', 'month'),
+  'monatliches Budget für Lebensmittel 300 €': (
+    'Lebensmittel',
+    30000,
+    'EUR',
+    'month',
+  ),
+};
+
+void main() {
+  late AppDatabase db;
+  late _Port port;
+  late BudgetKind kind;
+  var active = ownerA;
+
+  setUp(() {
+    db = memoryDb();
+    port = _Port(db);
+    active = ownerA;
+    kind = BudgetKind(port: port, activeOwner: () => active);
+  });
+  tearDown(() => db.close());
+
+  BudgetProposal one(String text, {String? profile = 'TRY'}) {
+    final ps = proposeAll(kind, inputOf(text, profileCurrency: profile));
+    expect(ps, hasLength(1), reason: text);
+    return ps.single as BudgetProposal;
+  }
+
+  List<FieldProblem> problems(String text) =>
+      kind.validate(one(text), contextOf(inputOf(text)));
+
+  group('proposals and sources', () {
+    for (final MapEntry(key: text, value: (cat, minor, cur, period))
+        in _sentences.entries) {
+      test(text, () {
+        final p = one(text);
+        expect(p.category, cat);
+        expect(p.limit, Money(minor, cur));
+        expect(p.period, period);
+        for (final f in p.fields) {
+          expect(f.hasSource, isTrue, reason: f.key);
+        }
+        expect(p.field('category')!.span!.of(text), cat);
+        expect(problems(text), isEmpty);
+        expect(checkOf(kind, p, inputOf(text)).canSave(0), isTrue);
+      });
+    }
+
+    test('a plain number takes the profile currency by name', () {
+      final p = one('budget 400 a month for fuel');
+      expect(p.field('amount')!.conversion, SourceConversion.profileCurrency);
+      expect(
+        one('market bütçem aylık 5000 TL olsun').field('amount')!.conversion,
+        SourceConversion.asWritten,
+      );
+    });
+  });
+
+  group('asked, never guessed', () {
+    test('no period written: the period is asked', () {
+      const t = 'market bütçem 5000 TL olsun';
+      expect(one(t).period, isNull);
+      expect(problems(t), contains(const FieldProblem('period', 'asked')));
+    });
+
+    test('another period is shown but cannot be chosen; never converted', () {
+      const t = 'haftalık market bütçesi 1000 TL';
+      final p = one(t);
+      expect(p.period, 'week');
+      expect(p.limit, const Money(100000, 'TRY'));
+      expect(
+        problems(t),
+        contains(const FieldProblem('period', 'unsupported')),
+      );
+    });
+
+    test('two periods: asked', () {
+      expect(one('weekly or monthly grocery budget of \$400').period, isNull);
+    });
+
+    test('no profile and no mark: the amount is asked', () {
+      final p = one('budget 400 a month for fuel', profile: null);
+      expect(p.limit, isNull);
+      expect(p.field('amount')!.asked, isTrue);
+    });
+
+    test('an unknown mark or an unclear number: asked', () {
+      expect(one('monthly budget for fuel 400 rub').limit, isNull);
+      expect(one('aylık market bütçesi 10.99 TL').limit, isNull);
+    });
+
+    test('no category named: asked', () {
+      const t = 'aylık bütçem 5000 TL';
+      expect(one(t).category, isNull);
+      expect(problems(t), contains(const FieldProblem('category', 'asked')));
+    });
+
+    for (final t in [
+      'market bütçesi koyma',
+      "don't set a grocery budget",
+      'no budget for groceries',
+      'market bütçesini sil',
+      'Starbucks kahve 90 TL',
+    ]) {
+      test('no budget: $t', () {
+        expect(proposeAll(kind, inputOf(t)), isEmpty);
+      });
+    }
+
+    test('a question never reaches the kind', () {
+      final ctx = contextOf(inputOf('market bütçem ne kadar?'));
+      expect(ctx.parts.every((p) => !kindReads(kind, p.route)), isTrue);
+    });
+  });
+
+  group('real spending stays apart', () {
+    test('a spend told beside it is never the limit', () {
+      const t = 'market bütçem aylık 5000 TL, bu ay 3200 TL harcadım';
+      final ps = proposeAll(kind, inputOf(t));
+      expect(ps, hasLength(1));
+      final p = ps.single as BudgetProposal;
+      expect(p.limit, const Money(500000, 'TRY'));
+      expect(p.span.of(t), isNot(contains('3200')));
+    });
+
+    test('two amounts in the budget words: the limit is asked', () {
+      final p = one('monthly grocery budget 400 dollars or 500 dollars');
+      expect(p.limit, isNull);
+    });
+
+    test('the expense of the same story stays its own item', () {
+      const t = 'market bütçem aylık 5000 TL, bu ay 3200 TL harcadım';
+      final items = proposeStory(inputOf(t), [
+        ExpenseKind(),
+        kind,
+      ], now: writtenAt);
+      final kinds = [
+        for (final i in items)
+          for (final a in i.alternatives) a.proposal.kindId,
+      ];
+      expect(kinds, containsAll(['expense', budgetKind]));
+    });
+
+    test('a budget write leaves the movements untouched', () async {
+      final gate = gateOf(db);
+      const t = 'market için aylık 5000 TL bütçe koy';
+      final r = await kind.writer.write(one(t), writeContext(gate, budgetKind));
+      expect(r.status, StoryWriteStatus.applied);
+      expect(await db.select(db.financeTransactions).get(), isEmpty);
+      expect(await kind.totals.single.read(_q(ownerA)), {
+        'budgets': 1,
+        'TRY': 500000,
+      });
+    });
+  });
+
+  group('one budget per period and category', () {
+    const t = 'market için aylık 5000 TL bütçe koy';
+
+    test(
+      'a saved budget of the category is that budget, not a second',
+      () async {
+        final gate = gateOf(db);
+        await kind.writer.write(one(t), writeContext(gate, budgetKind));
+        final saved = await kind.existingOn(ownerA, '2026-12-23');
+        expect(saved, hasLength(1));
+        expect(saved.single.summary, 'market · 5000.00 TRY / month');
+        expect(
+          kind.same(one('MARKET bütçem aylık 4000 TL olsun'), saved.single),
+          isTrue,
+        );
+        expect(
+          kind.same(one('aylık yakıt bütçem 900 TL'), saved.single),
+          isFalse,
+        );
+        // A second create of the category is refused; nothing changes.
+        final again = await kind.writer.write(
+          one('Market için aylık 4000 TL bütçe'),
+          writeContext(gate, budgetKind, key: 'story:in2:in2:0:0:1'),
+        );
+        expect(again.status, StoryWriteStatus.rejected);
+        expect(await port.budgets(ownerA), hasLength(1));
+        expect((await port.budgets(ownerA)).single.limit.minor, 500000);
+      },
+    );
+
+    test('replace changes exactly that budget, and undo restores it', () async {
+      final gate = gateOf(db);
+      final first = await kind.writer.write(
+        one(t),
+        writeContext(gate, budgetKind),
+      );
+      final id = first.recordId!;
+      final r = await kind.writer.write(
+        one('market bütçem aylık 4000 TL olsun'),
+        KindWriteContext(
+          ownerRef: ownerA,
+          key: 'story:in2:in2:0:0:1:replace',
+          recordId: id,
+          source: WriteSource.chat,
+          occurredAt: writtenAt,
+          gate: gate,
+          op: WriteOp.update,
+          replaces: id,
+        ),
+      );
+      expect(r.status, StoryWriteStatus.applied);
+      final rows = await port.budgets(ownerA);
+      expect(rows, hasLength(1));
+      expect(rows.single.limit, const Money(400000, 'TRY'));
+      final u = await gate.undo(r.journalId!, ownerRef: ownerA);
+      expect(u.status, UndoStatus.undone);
+      expect((await port.budgets(ownerA)).single.limit.minor, 500000);
+    });
+
+    test('an update of another category is refused', () async {
+      final gate = gateOf(db);
+      final first = await kind.writer.write(
+        one(t),
+        writeContext(gate, budgetKind),
+      );
+      final r = await kind.writer.write(
+        one('aylık yakıt bütçem 900 TL'),
+        KindWriteContext(
+          ownerRef: ownerA,
+          key: 'k2',
+          recordId: first.recordId!,
+          source: WriteSource.chat,
+          occurredAt: writtenAt,
+          gate: gate,
+          op: WriteOp.update,
+          replaces: first.recordId,
+        ),
+      );
+      expect(r.status, StoryWriteStatus.rejected);
+      expect((await port.budgets(ownerA)).single.category, 'market');
+    });
+
+    test('a retry of the same write is the same row', () async {
+      final gate = gateOf(db);
+      final a = await kind.writer.write(one(t), writeContext(gate, budgetKind));
+      final b = await kind.writer.write(one(t), writeContext(gate, budgetKind));
+      expect(a.status, StoryWriteStatus.applied);
+      expect(b.status, StoryWriteStatus.duplicate);
+      expect(await port.budgets(ownerA), hasLength(1));
+    });
+
+    test('two proposals of one category are the same thing', () {
+      expect(
+        kind.sameProposal(
+          one('market bütçem aylık 5000 TL olsun'),
+          one('Market için aylık 5000 TL bütçe'),
+        ),
+        isTrue,
+      );
+    });
+  });
+
+  group('gate, undo, two accounts', () {
+    const t = 'market için aylık 5000 TL bütçe koy';
+
+    for (final step in TxStep.values) {
+      test('a cut at ${step.name} leaves nothing', () async {
+        final gate = gateOf(
+          db,
+          cut: (s) {
+            if (s == step) throw StateError('cut');
+          },
+        );
+        final r = await kind.writer.write(
+          one(t),
+          writeContext(gate, budgetKind),
+        );
+        expect(r.status, StoryWriteStatus.failed);
+        expect(await port.budgets(ownerA), isEmpty);
+        expect(await journalOf(db), isEmpty);
+      });
+    }
+
+    test(
+      'undo by the owner removes it; another owner changes nothing',
+      () async {
+        final gate = gateOf(db);
+        final r = await kind.writer.write(
+          one(t),
+          writeContext(gate, budgetKind),
+        );
+        expect(
+          (await gate.undo(r.journalId!, ownerRef: ownerB)).status,
+          UndoStatus.foreignOwner,
+        );
+        expect(await port.budgets(ownerA), hasLength(1));
+        expect(
+          (await gate.undo(r.journalId!, ownerRef: ownerA)).status,
+          UndoStatus.undone,
+        );
+        expect(await port.budgets(ownerA), isEmpty);
+      },
+    );
+
+    test("A's story never writes into B's scope", () async {
+      final gate = gateOf(db);
+      active = ownerB;
+      final r = await kind.writer.write(one(t), writeContext(gate, budgetKind));
+      expect(r.status, StoryWriteStatus.foreignOwner);
+      expect(await journalOf(db), isEmpty);
+      expect(await port.budgets(ownerA), isEmpty);
+      expect(await port.budgets(ownerB), isEmpty);
+    });
+
+    test("B's budgets are never A's: not counted, not the same", () async {
+      final gate = gateOf(db);
+      active = ownerB;
+      await kind.writer.write(
+        one(t),
+        writeContext(gate, budgetKind, owner: ownerB),
+      );
+      expect(await kind.existingOn(ownerA, '2026-12-23'), isEmpty);
+      expect(await kind.totals.single.read(_q(ownerA)), {'budgets': 0});
+    });
+
+    test('the writer refuses what the validator refuses', () async {
+      final gate = gateOf(db);
+      final r = await kind.writer.write(
+        one('market bütçem 5000 TL olsun'),
+        writeContext(gate, budgetKind),
+      );
+      expect(r.status, StoryWriteStatus.rejected);
+      expect(await journalOf(db), isEmpty);
+    });
+
+    test('no store bound: no write', () async {
+      final r = await BudgetKind().writer.write(
+        one(t),
+        writeContext(gateOf(db), budgetKind),
+      );
+      expect(r.status, StoryWriteStatus.noGate);
+    });
+
+    test('currencies are never summed together', () async {
+      final gate = gateOf(db);
+      await kind.writer.write(one(t), writeContext(gate, budgetKind));
+      await kind.writer.write(
+        one('set a monthly fuel budget of \$400'),
+        writeContext(gate, budgetKind, key: 'story:in3:in3:0:0:1'),
+      );
+      expect(await kind.totals.single.read(_q(ownerA)), {
+        'budgets': 2,
+        'TRY': 500000,
+        'USD': 40000,
+      });
+    });
+  });
+
+  group('off', () {
+    test('release off; listed once; reads plan and record parts', () {
+      expect(kind.release, KindRelease.off);
+      expect(kinds071().map((k) => k.id), [budgetKind]);
+      expect(kind.routes, {MessageRoute.plan, MessageRoute.record});
+      expect(kind.replaces, isEmpty);
+    });
+
+    test('the model path gives no budget', () {
+      final ctx = contextOf(inputOf('market bütçem aylık 5000 TL olsun'));
+      expect(kind.fromModel(const {'kind': budgetKind}, 0, ctx), isNull);
+    });
+  });
+}
+
+TotalQuery _q(String owner) =>
+    TotalQuery(ownerRef: owner, day: '2026-12-23', period: TotalPeriod.month);
