@@ -283,6 +283,23 @@ class CaptureDay {
   final String phrase;
 }
 
+/// L2-059: sayısal kısa tarihte gün mü önce yazılır? Bir yer ve dil için tek
+/// kural: İngilizce ABD ve çevresinde ay önce (false), öbür İngilizce
+/// ülkelerde gün önce (true); ülkesi bilinmeyen İngilizce ve Kanada'da null
+/// (iki okuması olan tarih sorulur). Öbür dillerde gün önce; ja/zh/ko yıl-ay-gün
+/// sırasını [captureDayOf] kendi tutar.
+bool? captureDayFirst({String? languageCode, String? countryCode}) {
+  final country = countryCode?.toUpperCase();
+  if (languageCode != 'en') return true;
+  if (country == null || country.isEmpty || country == 'CA') return null;
+  return !_monthFirstPlaces.contains(country);
+}
+
+/// Ay-gün sırasıyla yazan yerler (ABD ve ona bağlı bölgeler, Filipinler).
+const _monthFirstPlaces = {
+  'US', 'PR', 'GU', 'VI', 'AS', 'MP', 'UM', 'PH', 'FM', 'MH', 'PW', //
+};
+
 /// Yerel takvimde [day]'den [days] gün önce. 24 saat ÇIKARILMAZ: yaz saati
 /// geçişinde gün kaymaz.
 DateTime captureDaysBefore(DateTime day, int days) =>
@@ -295,7 +312,7 @@ DateTime captureDaysBefore(DateTime day, int days) =>
 CaptureDay captureDayOf(
   String segment, {
   required DateTime now,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   bool sleep = false,
   String? languageCode,
   List<String> monthNames = const [],
@@ -588,14 +605,16 @@ List<({int start, int end, String number})> _moneySpans(String s) {
 
 /// Bir parçadaki gün ifadelerini konumlarıyla toplar.
 class _DayScan {
-  _DayScan(this._raw, this._today, bool dayFirst, this._lang, this._monthNames)
-    : _dayFirst = dayFirst && !const {'ja', 'zh', 'ko'}.contains(_lang) {
+  _DayScan(this._raw, this._today, bool? dayFirst, this._lang, this._monthNames)
+    : _dayFirst = const {'ja', 'zh', 'ko'}.contains(_lang) ? false : dayFirst {
     _run();
   }
 
   final String _raw;
   final DateTime _today;
-  final bool _dayFirst;
+
+  /// null: yerin gün sırası bilinmiyor; iki okuması da olan tarih sorulur.
+  final bool? _dayFirst;
   final String? _lang;
   final List<String> _monthNames;
   String _text = '';
@@ -696,7 +715,9 @@ class _DayScan {
     if (a < 1 || b < 1 || a > 31 || b > 31 || (a > 12 && b > 12)) return false;
     // 12.11.26: yüzyıl belirsiz, sorulur.
     if (year?.length == 2) return open = true;
-    final (d, mo) = _dayFirst ? (a, b) : (b, a);
+    // L2-059: "03/04" yeri bilinmeden 3 Nisan da 4 Mart da olabilir.
+    if (_dayFirst == null && a <= 12 && b <= 12 && a != b) return open = true;
+    final (d, mo) = (_dayFirst ?? a > 12) ? (a, b) : (b, a);
     if (mo > 12) return open = true;
     return _named(year, mo, d);
   }
@@ -934,15 +955,21 @@ RegExp _kw(String alts) =>
 // harfe duyarlıdır (aşağıda [_rupiah]).
 final _currency = RegExp(
   '(?<![$_ltr])(tl|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
-  'jpy|krw|inr|brl|idr|pln|cny)(?![$_ltr])|'
-  r'(?<![a-zA-Z])R\$|'
+  'jpy|krw|inr|brl|idr|pln|cny|$_listedCodePattern|sterlin[$_ltr]*|quid)(?![$_ltr])|'
+  // L2-059: "pound" ağırlık da olabilir; yalnız sayıdan hemen sonra ve
+  // "of" gelmiyorsa para sayılır, o zaman da sorulur ([_poundOnly]).
+  r'(?<=\d\s?)pounds?(?![a-zA-Z])(?!\s+of(?![a-zA-Z]))|'
+  // Harf önekli dolarlar: yalnız bu liste tanınır, gerisi [_unsupportedCurrency].
+  r'(?<![a-zA-Z])(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$|'
   '(?<![$_ltr])zł(?![$_ltr])|'
   // 元 "元気", "单元", "元素", "公元" gibi sözcüklerde de geçer: yalnız sayıya
   // bitişikse ve öbür yanında CJK/kana harfi yoksa ("120 元", "120元",
   // "元120"; "单元 3", "3 元素", "公元2026" değil).
   r'(?<=\d)\s*元(?![぀-ヿ㐀-鿿])|'
   r'(?<![぀-ヿ㐀-鿿])元(?=\d)|'
-  '[₺\$€¥￥₩₹]',
+  '[₺€¥￥₩₹£]|'
+  // Çıplak "\$" önünde harf yoksa: "CL\$", "AR\$" ABD doları DEĞİLDİR.
+  r'(?<![a-zA-Z])\$',
   caseSensitive: false,
 );
 // "Rp" yalnız bir sayıya bitişik ya da boşlukla ayrılmışsa para birimidir
@@ -954,11 +981,30 @@ bool _hasCurrency(String raw) =>
 // Known currency markers outside the parser's vocabulary must not fall
 // through to a bare amount or a caffeine count.
 final _unsupportedCurrency = RegExp(
-  '(?<![$_ltr])(gbp|chf|cad|aud|sek|nok|dkk|czk|huf|ron|'
-  'mxn|zar|sgd|hkd|nzd|aed|sar|rub)(?![$_ltr])|[£]|'
-  // Harf önekli dolarlar USD değildir ("BR$" de: "R$" ancak önünde harf
-  // yoksa BRL).
-  r'(?<![a-zA-Z])(C|A|NZ|HK|SG|S|BR|MX|CA|AU|NT)\$',
+  '(?<![$_ltr])(rub|ars|clp|twd|uyu)(?![$_ltr])|'
+  // Listede olmayan harf önekli her dolar ("AR\$", "CL\$", "NT\$", "BR\$")
+  // tanınmaz: USD sayılmaz, kaydedilmez.
+  r'(?<![a-zA-Z])(?!(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$)[a-zA-Z]{1,3}\$',
+  caseSensitive: false,
+);
+
+/// L2-059: profilde seçilebilen ve metinde kodla yazılabilen para birimleri
+/// (Ayarlar'daki liste; bir test ikisini eşit tutar).
+const captureListedCurrencyCodes = {
+  'GBP', 'CHF', 'CAD', 'AUD', 'SEK', 'NOK', 'DKK', 'CZK', 'HUF', 'RON', //
+  'MXN', 'ZAR', 'SGD', 'HKD', 'NZD', 'AED', 'SAR',
+};
+final _listedCodePattern = captureListedCurrencyCodes
+    .map((c) => c.toLowerCase())
+    .join('|');
+
+/// Çıplak "\$" ve "dollar" yerin dolarıdır: profil bunlardan biriyse o alınır.
+const _dollarPlaces = {'USD', 'CAD', 'AUD', 'NZD', 'SGD', 'HKD', 'MXN'};
+
+/// Ağırlık sözcüğü: "lost 2 pounds", "I weigh 150 pounds" para değildir.
+final _weightWords = RegExp(
+  r'(?<![a-zA-Z])(?:lost|lose|losing|gained|gain|gaining|weigh[a-z]*|'
+  r'heavier|lighter|lbs?)(?![a-zA-Z])',
   caseSensitive: false,
 );
 
@@ -970,7 +1016,10 @@ const _yenOrYuan = 'JPY|CNY';
 // ondalık mı bilinemez; tutar uydurulmaz, parça anlaşılmadı kalır.
 const _zeroDecimalCodes = {'JPY', 'KRW', 'IDR', _yenOrYuan};
 // Yeni birimlerde binlik görünümlü sayı ("R$ 1.234", "₹1,500") de belirsizdir.
-const _newCodes = {'JPY', 'KRW', 'INR', 'BRL', 'IDR', 'PLN', 'CNY', _yenOrYuan};
+const _newCodes = {
+  'JPY', 'KRW', 'INR', 'BRL', 'IDR', 'PLN', 'CNY', _yenOrYuan, //
+  ...captureListedCurrencyCodes,
+};
 final _anySeparatedNumber = RegExp(r'\d[.,]\d');
 final _groupedNumber = RegExp(r'\d[.,]\d{3}(?!\d)');
 
@@ -990,6 +1039,17 @@ Set<String> _explicitCurrencyCodes(String raw) => {
       'pln' || 'zł' => 'PLN',
       'cny' || '元' => 'CNY',
       '¥' || '￥' => _yenOrYuan,
+      '£' || 'quid' => 'GBP',
+      r'us$' => 'USD',
+      r'c$' || r'ca$' => 'CAD',
+      r'a$' || r'au$' => 'AUD',
+      r'nz$' => 'NZD',
+      r'hk$' => 'HKD',
+      r's$' || r'sg$' => 'SGD',
+      r'mx$' => 'MXN',
+      final w when w.startsWith('sterlin') || w.startsWith('pound') => 'GBP',
+      final w when captureListedCurrencyCodes.contains(w.toUpperCase()) =>
+        w.toUpperCase(),
       final w when w.startsWith('lira') => 'TRY',
       final w when w.startsWith('dolar') => 'USD',
       final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
@@ -1006,12 +1066,24 @@ String? captureExplicitCurrencyCode(String raw, {String? profileCurrency}) {
   if (_unsupportedCurrency.hasMatch(raw)) return null;
   final codes = _explicitCurrencyCodes(raw);
   if (codes.length != 1) return null;
-  return _resolveYen(codes.single, profileCurrency);
+  return _resolveSign(codes.single, profileCurrency, raw);
 }
 
-String? _resolveYen(String code, String? profileCurrency) {
-  if (code != _yenOrYuan) return code;
+/// ¥ JPY ya da CNY profilinde o birimdir, başka profilde belirsizdir (null).
+/// Çıplak "\$" ya da "dollar" bir dolar ülkesinin profilinde o dolardır
+/// ("USD" ya da "US\$" yazıldıysa ABD doları kalır).
+String? _resolveSign(String code, String? profileCurrency, String raw) {
   final profile = profileCurrency?.toUpperCase();
+  if (code == 'USD' &&
+      profile != null &&
+      _dollarPlaces.contains(profile) &&
+      !RegExp(
+        r'(?<![a-zA-Z])us(?:d(?![a-zA-Z])|\$)',
+        caseSensitive: false,
+      ).hasMatch(raw)) {
+    return profile;
+  }
+  if (code != _yenOrYuan) return code;
   return profile == 'JPY' || profile == 'CNY' ? profile : null;
 }
 
@@ -1026,7 +1098,8 @@ bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
   if (_unsupportedCurrency.hasMatch(entry.raw)) return false;
   final codes = _explicitCurrencyCodes(entry.raw);
   if (codes.length != 1 || currencyCode == null) return false;
-  return _resolveYen(codes.single, currencyCode) == currencyCode.toUpperCase();
+  return _resolveSign(codes.single, currencyCode, entry.raw) ==
+      currencyCode.toUpperCase();
 }
 
 /// Metindeki tek açık birim YENİ-70a birimlerinden biriyse ve tutar ayraç
@@ -1141,7 +1214,8 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
     null,
     const [],
   );
-  final text = _blank(plain, scan.strip, ' ').replaceAll(_timeAgo, ' ').trim();
+  final blanked = _blank(plain, scan.strip, ' ').replaceAll(_timeAgo, ' ');
+  final text = _thousandSuffix(blanked).trim();
   final e = _judged(
     _parseGrouped(text, languageCode),
     source,
@@ -1154,13 +1228,45 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
   final lost =
       spelled.unclear ||
       (scan.conflict && _numbers.allMatches(text).length > 1);
+  final money = e.type == CaptureType.expense || e.type == CaptureType.income;
+  // "lost 2 pounds": ağırlıktır, para değil.
+  if (money && _poundOnly(text) && _weightWords.hasMatch(text)) {
+    return CapturedEntry(type: CaptureType.unknown, raw: source);
+  }
   return CapturedEntry(
     type: e.type,
     raw: source,
     amount: lost ? null : e.amount,
     unit: e.unit,
-    confident: e.confident,
+    // "12 pounds" sterlin de ağırlık da olabilir: gösterilir, sorulur.
+    confident: e.confident && !(money && _poundOnly(text)),
   );
+}
+
+// L2-059: para işaretli metinde "1.5k" bindir ("\$1.5k" 1500, 1,5 değil).
+// Hemen ardından harf gelirse ("5 km") çarpan değildir.
+final _kSuffix = RegExp(
+  r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s?[kK](?![\p{L}\p{N}])',
+  unicode: true,
+);
+
+String _thousandSuffix(String text) {
+  if (!_hasCurrency(text)) return text;
+  return text.replaceAllMapped(_kSuffix, (m) {
+    final v = double.tryParse(m[1]!.replaceAll(',', '.'));
+    if (v == null) return m[0]!;
+    final n = v * 1000;
+    final whole = n.roundToDouble() == n;
+    return whole ? n.toInt().toString() : n.toString();
+  });
+}
+
+/// Metnin tek sterlin işareti "pound(s)" sözcüğüyse true.
+bool _poundOnly(String text) {
+  final signs = [
+    for (final m in _currency.allMatches(text)) m[0]!.trim().toLowerCase(),
+  ];
+  return signs.isNotEmpty && signs.every((w) => w.startsWith('pound'));
 }
 
 /// Sayı ve tür okundu; cümle gerçekten bu kaydı söylüyor mu? Plan, olumsuz

@@ -28,7 +28,7 @@ List<CaptureCandidate> parseCaptureCandidates(
   required DateTime now,
   CaptureSource source = CaptureSource.userManual,
   String? sourceRef,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   String? languageCode,
 }) {
   final today = DateTime(now.year, now.month, now.day);
@@ -224,7 +224,7 @@ _DateScan _scanDates(
   String folded, {
   required DateTime today,
   required bool past,
-  required bool dayFirst,
+  required bool? dayFirst,
 }) {
   final scan = _DateScan(folded);
 
@@ -276,8 +276,9 @@ _DateScan _scanDates(
   DateTime? numeric(Match m, {required bool hasYear}) {
     final a = int.parse(m[1]!);
     final b = int.parse(m[2]!);
-    final day = dayFirst ? a : b;
-    final mon = dayFirst ? b : a;
+    final first = dayFirst ?? a > 12;
+    final day = first ? a : b;
+    final mon = first ? b : a;
     // Her iki sıra da geçerli ve farklıysa gün/ay belirsizdir.
     if (a != b && a <= 12 && b <= 12) scan.ambiguous = true;
     return hasYear
@@ -473,7 +474,7 @@ CaptureCandidate _documentCandidate(
   required DateTime today,
   required CaptureSource source,
   required String? sourceRef,
-  required bool dayFirst,
+  required bool? dayFirst,
 }) {
   final kind = kinds.first;
   final spelled = readSpelledNumbers(captureDashAsSpace(raw));
