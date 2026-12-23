@@ -277,7 +277,10 @@ class ExpenseKind implements StoryKind, KindDuplicates {
       }
       final at = part.start < 0 ? -1 : placeOf(part.text, c.raw, from);
       if (at >= 0) from = at + c.raw.length;
-      out.add(_fromCandidate(c, part, at, ctx));
+      // A reading the context put in doubt is never placed: every field is
+      // asked.
+      final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
+      out.add(_fromCandidate(c, part, low ? -1 : at, ctx));
     }
     return out;
   }
@@ -302,7 +305,11 @@ class ExpenseKind implements StoryKind, KindDuplicates {
       CapturedEntry(type: CaptureType.expense, raw: c.raw),
     );
     final currency = explicit ?? (needsMark ? null : input.profileCurrency);
-    final value = c.amount;
+    // An amount the reader is not sure of (a separator read two ways, a
+    // condition, another person) is asked, never kept.
+    final value = captureAmountSure(c, languageCode: part.language)
+        ? c.amount
+        : null;
     final minor = value == null || currency == null
         ? null
         : toMinor(value, currency);

@@ -214,11 +214,12 @@ List<StripItem> proposeStory(
   final kept = _withoutReplaced(dated);
   final groups = _groups(kept);
   final unplaced = <int, int>{};
+  final used = <String>{};
   final items = <StripItem>[];
   for (final g in groups) {
     final first = g.first;
     final p = first.proposal;
-    final String itemId;
+    String itemId;
     if (first.row != null && p.partIndex < 0) {
       itemId = '${input.inputId}:-1:${first.row}';
     } else if (p.partIndex >= 0 &&
@@ -227,6 +228,13 @@ List<StripItem> proposeStory(
       itemId = '${input.inputId}:${p.partIndex}:u$k';
     } else {
       itemId = '${input.inputId}:${p.partIndex}:${p.span.start}';
+    }
+    // Two items never share an id (two model rows on the same words).
+    if (!used.add(itemId)) {
+      final base = itemId;
+      for (var n = 1; !used.add(itemId); n++) {
+        itemId = '$base:$n';
+      }
     }
     items.add(
       _itemOf(
@@ -347,13 +355,16 @@ class _Found {
 const _notReadable = -2;
 
 /// The numbers of a model row: top-level values and the values of its
-/// nested `data` map (health rows keep them there).
+/// nested `data` map (health rows keep them there), each also in the units
+/// a kind converts from (2000 ml written as 2 litres, hours as minutes).
+/// Only the part is found here; the kind checks the exact value.
 Set<String> _rowNumbers(Map<String, Object?> row) {
   String text(num v) => v == v.roundToDouble() ? '${v.round()}' : '$v';
   final data = row['data'];
   return {
     for (final v in [...row.values, if (data is Map) ...data.values])
-      if (v is num && v.isFinite) text(v),
+      if (v is num && v.isFinite && v > 0)
+        for (final w in [v, v / 1000, v * 60, v / 60]) text(w),
   };
 }
 

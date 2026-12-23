@@ -95,8 +95,10 @@ final _number = RegExp(r'\d+(?:[.,\s]\d{3})*(?:[.,]\d+)?');
         : (SourceSpan(offset, offset + segment.length), otherwise);
   }
   for (final m in matches) {
-    final r = _reads(m.group(0)!).toSet();
-    if (r.isNotEmpty && r.every((n) => (n - value).abs() < 1e-9)) {
+    // The reader already chose one reading ([captureAmountSure]); the span
+    // points at the number that allows it. A model value must instead read
+    // one way only ([readsAsWritten]).
+    if (_reads(m.group(0)!).any((n) => (n - value).abs() < 1e-9)) {
       return (
         SourceSpan(offset + m.start, offset + m.end),
         SourceConversion.asWritten,

@@ -252,7 +252,10 @@ class MeasureKind implements StoryKind {
       if (type == null) continue;
       final at = part.start < 0 ? -1 : placeOf(part.text, c.raw, from);
       if (at >= 0) from = at + c.raw.length;
-      out.add(_fromCandidate(c, type, part, at, ctx));
+      // A reading the context put in doubt is never placed: every field is
+      // asked.
+      final low = c.provenance.confidence <= CaptureCandidate.contextDoubt;
+      out.add(_fromCandidate(c, type, part, low ? -1 : at, ctx));
     }
     return out;
   }
@@ -282,7 +285,9 @@ class MeasureKind implements StoryKind {
     }
     final start = part.start + at;
     final span = SourceSpan(start, start + c.raw.length);
-    final v = c.amount;
+    final v = captureAmountSure(c, languageCode: part.language)
+        ? c.amount
+        : null;
     final ok = v != null && v.isFinite && v > 0 && _inRange(type, v);
     // A converted value points at the number as written ("2" of "2 litre"
     // for 2000 ml); a value no number reads as gets the whole words.
