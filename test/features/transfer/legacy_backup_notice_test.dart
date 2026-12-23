@@ -349,7 +349,10 @@ void main() {
         await t.tap(find.byKey(const ValueKey('legacy-banner-review')));
         await t.pumpAndSettle();
         final card = find.byKey(const ValueKey('legacy-backup-card'));
-        final note = AppLocalizations.of(t.element(card))!.xferLegacyOnlyCopy;
+        final l10n = AppLocalizations.of(t.element(card))!;
+        final note = l10n.xferLegacyOnlyCopy;
+        final hint = find.text(l10n.xferLegacyHint(l10n.xferFeatureName));
+        expect(hint, kept ? findsNothing : findsOneWidget);
         expect(find.text(note), kept ? findsOneWidget : findsNothing);
         await t.tap(find.byKey(const ValueKey('legacy-delete')));
         await t.pumpAndSettle();

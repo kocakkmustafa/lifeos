@@ -128,11 +128,14 @@ class _LegacyBackupCardState extends ConsumerState<LegacyBackupCard> {
               const SizedBox(height: 6),
             ],
             Text(l10n.xferLegacyShared),
-            const SizedBox(height: 6),
-            Text(
-              l10n.xferLegacyHint(l10n.xferFeatureName),
-              style: TextStyle(color: palette.inkTertiary),
-            ),
+            // A copy made from the app would lack those very entries.
+            if (!_summary.keptSource) ...[
+              const SizedBox(height: 6),
+              Text(
+                l10n.xferLegacyHint(l10n.xferFeatureName),
+                style: TextStyle(color: palette.inkTertiary),
+              ),
+            ],
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
