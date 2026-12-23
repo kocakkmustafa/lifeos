@@ -6104,6 +6104,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है';
 
   @override
+  String get settingsSyncPausedSub =>
+      'सिंक हमारी ओर से रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'सिंक हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है और कुछ भी नहीं खोया। बाद में यह अपने आप फिर चलेगा।';
+
+  @override
   String get settingsRowExportTitle => 'एक्सपोर्ट करें';
 
   @override
@@ -13514,6 +13522,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI उपलब्ध नहीं है या आपके सत्र पर ध्यान देने की ज़रूरत है। आपका लिखा हुआ रखा गया है। आप खुद प्रविष्टि कर सकते हैं।';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका टेक्स्ट रखा गया है और कुछ भी गिना नहीं गया। आप मैन्युअल एंट्री का उपयोग कर सकते हैं।';
 
   @override
   String get aiGatewayLimit =>

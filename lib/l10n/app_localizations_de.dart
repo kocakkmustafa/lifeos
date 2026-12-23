@@ -6135,6 +6135,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Cloud-Speicher voll – Synchronisierung pausiert';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Die Synchronisierung ist bei uns pausiert. Deine Daten sind auf diesem Gerät sicher';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Die Synchronisierung ist bei uns für eine Weile pausiert. Deine Daten sind auf diesem Gerät sicher, nichts ist verloren. Sie läuft später von selbst weiter.';
+
+  @override
   String get settingsRowExportTitle => 'Exportieren';
 
   @override
@@ -13601,6 +13609,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'KI ist nicht verfügbar oder deine Sitzung erfordert Aufmerksamkeit. Dein Text bleibt erhalten. Du kannst manuell erfassen.';
+
+  @override
+  String get aiGatewayPaused =>
+      'KI ist bei uns für eine Weile pausiert. Dein Text wurde behalten und nichts wurde angerechnet. Du kannst die manuelle Eingabe nutzen.';
 
   @override
   String get aiGatewayLimit =>

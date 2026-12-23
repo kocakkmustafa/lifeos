@@ -6082,6 +6082,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Cloud storage full — sync paused';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Sync is paused on our side. Your data is safe on this device';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.';
+
+  @override
   String get settingsRowExportTitle => 'Export';
 
   @override
@@ -13472,6 +13480,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI is paused on our side for a while. Your text has been kept and nothing was counted. You can use manual entry.';
 
   @override
   String get aiGatewayLimit =>

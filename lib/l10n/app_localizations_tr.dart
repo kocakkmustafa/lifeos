@@ -6074,6 +6074,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Senkron bizim tarafta duraklatıldı. Verilerin bu cihazda güvende';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.';
+
+  @override
   String get settingsRowExportTitle => 'Dışa aktar';
 
   @override
@@ -13426,6 +13434,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI bizim tarafta bir süreliğine duraklatıldı. Metniniz korundu ve hiçbir şey sayılmadı. Manuel giriş yapabilirsiniz.';
 
   @override
   String get aiGatewayLimit =>

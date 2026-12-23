@@ -6127,6 +6127,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
 
   @override
+  String get settingsSyncPausedSub =>
+      'A sincronização está pausada do nosso lado. Seus dados estão seguros neste aparelho';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -13584,6 +13592,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'A IA está indisponível ou sua sessão precisa de atenção. Seu texto foi mantido. Você pode usar o registro manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'A IA está pausada do nosso lado por um tempo. Seu texto foi mantido e nada foi contado. Você pode usar a entrada manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -22655,6 +22667,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsSyncQuotaRowSub => 'Nuvem cheia — sincronização pausada';
 
   @override
+  String get settingsSyncPausedSub =>
+      'A sincronização está pausada do nosso lado. Seus dados estão seguros neste aparelho';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'A sincronização está pausada do nosso lado por um tempo. Seus dados estão seguros neste aparelho e nada foi perdido. Ela continuará sozinha mais tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -30112,6 +30132,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiGatewayUnavailable =>
       'A IA está indisponível ou sua sessão precisa de atenção. Seu texto foi mantido. Você pode usar o registro manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'A IA está pausada do nosso lado por um tempo. Seu texto foi mantido e nada foi contado. Você pode usar a entrada manual.';
 
   @override
   String get aiGatewayLimit =>

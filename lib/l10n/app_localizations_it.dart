@@ -6152,6 +6152,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cloud pieno: sincronizzazione in pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronizzazione è in pausa da parte nostra. I tuoi dati sono al sicuro su questo dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronizzazione è in pausa da parte nostra per un po\'. I tuoi dati sono al sicuro su questo dispositivo e non è andato perso nulla. Riprenderà da sola più tardi.';
+
+  @override
   String get settingsRowExportTitle => 'Esporta';
 
   @override
@@ -13625,6 +13633,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'L\'IA non è disponibile oppure la sessione richiede attenzione. Il testo è stato conservato. Puoi usare l\'inserimento manuale.';
+
+  @override
+  String get aiGatewayPaused =>
+      'L\'IA è in pausa da parte nostra per un po\'. Il tuo testo è stato conservato e non è stato conteggiato nulla. Puoi usare l\'inserimento manuale.';
 
   @override
   String get aiGatewayLimit =>
