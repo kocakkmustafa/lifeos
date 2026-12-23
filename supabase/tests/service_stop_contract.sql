@@ -94,6 +94,12 @@ INSERT INTO public.trackers (id, user_id, title) VALUES
 INSERT INTO public.tracker_entries (id, user_id, tracker_id, occurred_at, value_text) VALUES
   ('22300000-0000-0000-0000-000000000201', '22300000-0000-0000-0000-000000000001',
    '22300000-0000-0000-0000-000000000101', now(), 'A');
+-- A recovery wrapper of A: the one table whose stop policy calls the function
+-- directly (its delete policy reads the table itself). Written past its guard.
+SET LOCAL session_replication_role = replica;
+INSERT INTO public.sync_recovery_wrappers (user_id, generation, key_version, wrapper_version, locator_b64, wrapper_b64, rotation_verifier_b64)
+VALUES ('22300000-0000-0000-0000-000000000001', 1, 1, 1, repeat('S', 22), 'x', repeat('v', 43));
+SET LOCAL session_replication_role = origin;
 INSERT INTO public.subscriptions (user_id, store, product_id, tier, period, status, original_transaction_id, store_event_at)
 VALUES ('22300000-0000-0000-0000-000000000001', 'apple', 'p1', 'plus', 'monthly', 'active', 'stop-a', now());
 
@@ -114,7 +120,9 @@ DECLARE
     ['change tracker', 'WITH x AS (UPDATE public.trackers SET title = title WHERE id IS NOT NULL RETURNING 1) SELECT count(*) FROM x'],
     ['delete entry', 'WITH x AS (DELETE FROM public.tracker_entries WHERE id = ''22300000-0000-0000-0000-000000000201'' RETURNING 1) SELECT count(*) FROM x'],
     ['erase rpc', 'SELECT count(*) FROM public.erase_tracker_records(ARRAY[''22300000-0000-0000-0000-000000000101'']::uuid[], ARRAY[]::uuid[], ARRAY[]::uuid[])'],
-    ['read plan', 'SELECT count(*) FROM public.subscriptions']
+    ['read plan', 'SELECT count(*) FROM public.subscriptions'],
+    ['read wrappers', 'SELECT count(*) FROM public.sync_recovery_wrappers'],
+    ['delete wrappers', 'WITH x AS (DELETE FROM public.sync_recovery_wrappers WHERE true RETURNING 1) SELECT count(*) FROM x']
   ];
   i int;
 BEGIN
@@ -168,6 +176,7 @@ SELECT pg_temp.as_job('open');
 SELECT pg_temp.expect('open', ARRAY[
   ['read trackers', 'rows 1'], ['read entries', 'rows 1'], ['add tracker', 'rows 1'],
   ['change tracker', 'rows 1'], ['delete entry', 'rows 1'], ['read plan', 'rows 1'],
+  ['read wrappers', 'rows 1'], ['delete wrappers', 'rows 0'],
   ['job ai', 'true'], ['job external', 'true'], ['job sync', 'true']]);
 \echo 'PASS open: the account reads and writes, the functions are let through'
 
@@ -184,6 +193,7 @@ SELECT pg_temp.expect('sync', ARRAY[
   ['add tracker', 'stopped service_paused'], ['change tracker', 'stopped service_paused'],
   ['delete entry', 'stopped service_paused'], ['erase rpc', 'stopped service_paused'],
   ['read encrypted', 'rows 0'], ['read markers', 'rows 0'], ['read plan', 'rows 1'],
+  ['read wrappers', 'stopped service_paused'], ['delete wrappers', 'stopped service_paused'],
   ['job ai', 'true'], ['job external', 'true'], ['job sync', 'false']]);
 -- An account with no row of its own: a write is refused; a read or change
 -- answers nothing or is refused, as the plan of the database meets rows.

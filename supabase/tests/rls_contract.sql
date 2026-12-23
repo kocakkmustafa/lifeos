@@ -296,7 +296,8 @@ BEGIN
                           'store_subscription_write',
                           -- L2-223: the stop switch. Both read one row of
                           -- ops_private.service_stops, which no client role can
-                          -- touch, and give one boolean; no argument reaches a row
+                          -- touch; service_open answers true or false, sync_open
+                          -- true or refuses; no argument reaches a row
                           -- of an account. service_open: service role only (it
                           -- counts a refused call); sync_open: authenticated only,
                           -- for the restrictive sync_stop policy, which calls it
