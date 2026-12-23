@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:lifeos/core/localization/app_locale.dart';
 import 'package:lifeos/core/services/mentor_notice_preferences.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/domain/insights/insight_confidence.dart';
@@ -187,25 +188,27 @@ void main() {
     );
   });
 
-  test('bildirim metni kullanıcının dilinde ve kaynağı yazar', () {
+  test('bildirim metni sabittir: cümleyi ve gün sayısını taşımaz, nerede '
+      'okunacağını kullanıcının dilinde söyler', () {
     final f = _facts().first;
-    String body(String lang) {
-      final l10n = lookupAppLocalizations(Locale(lang));
-      return l10n.mentorNoticeBody(
-        insightSentenceFor(
-          l10n,
-          a: f.sourceRefs[0],
-          b: f.sourceRefs[1],
-          lagDays: f.lagDays!,
-          positive: f.positive!,
-        ),
-        mentorNoticeSampleSize(f)!,
+    for (final locale in AppLocale.supported) {
+      final l10n = lookupAppLocalizations(locale);
+      final sentence = insightSentenceFor(
+        l10n,
+        a: f.sourceRefs[0],
+        b: f.sourceRefs[1],
+        lagDays: f.lagDays!,
+        positive: f.positive!,
       );
+      final body = l10n.mentorNoticeBody;
+      expect(body, isNot(contains(sentence)));
+      expect(body, isNot(matches(RegExp(r'\d'))));
+      expect(body, contains(l10n.lifeStringsInsights));
     }
-
-    expect(body('en'), contains('21 days'));
-    expect(body('en'), isNot(contains('sleep__mood')));
-    expect(body('tr'), contains('21 günlük'));
+    expect(
+      lookupAppLocalizations(const Locale('tr')).mentorNoticeBody,
+      isNot(lookupAppLocalizations(const Locale('en')).mentorNoticeBody),
+    );
   });
 
   test('tercih: varsayılan günlük, değişiklik kalıcı', () async {

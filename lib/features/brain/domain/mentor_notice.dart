@@ -3,9 +3,9 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 /// FK1 / K5 — proaktif mentör bildirimi. Kurucu kararı: varsayılan GÜNLÜK;
 /// kullanıcı haftalığa çevirebilir ya da kapatabilir.
 ///
-/// Bildirim metni yalnız onaylı kayıtlardan türemiş hafıza olgusundan
-/// kurulur ([MemoryFact.isDerived]) ve kaynağını (gün sayısı) yazar. Uygun
-/// olgu yoksa bildirim kurulmaz: kayda dayanmayan cümle gönderilmez.
+/// Bildirim yalnız onaylı kayıtlardan türemiş, kaynağı (gün sayısı) belli bir
+/// hafıza olgusu varken kurulur ([MemoryFact.isDerived]). Metni sabittir:
+/// olgunun cümlesini ve sayısını taşımaz, uygulamada okunacağını söyler.
 enum MentorNoticeFrequency { daily, weekly, off }
 
 const mentorNoticeHour = 20;
@@ -40,7 +40,7 @@ DateTime? mentorNoticeFireTime({
   return at;
 }
 
-/// Bildirimde kullanılacak olgu. Yalnız türetilmiş, silinmemiş, iki
+/// Bildirimin haber verdiği olgu. Yalnız türetilmiş, silinmemiş, iki
 /// kaynağı olan ve hassas kategorisi açık olgular aday olur. Gün gün
 /// sırayla döner (aynı cümle her akşam tekrarlanmasın); sıra kimliğe göre
 /// kararlıdır.

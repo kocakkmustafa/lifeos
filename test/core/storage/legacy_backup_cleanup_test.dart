@@ -4,14 +4,31 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+/// Yarım kalan şifrelemenin günlüğü geçici klasörde durur.
+class _Paths extends PathProviderPlatform {
+  _Paths(this.temporary);
+  final Directory temporary;
+  @override
+  Future<String?> getTemporaryPath() async => temporary.path;
+}
 
 // LIFE-142 PR3: eski düz yedekler yalnız kullanıcı onayıyla silinir; onaysız
 // silme 0. Düz yedek yazım yolu 0 (kaynak taraması).
 void main() {
   late Directory documents;
   late Directory managed;
+  late Directory temporary;
+  late PathProviderPlatform paths;
+
+  File journal() =>
+      File(p.join(temporary.path, 'lifeos_migration_journal.jsonl'));
 
   setUp(() {
+    temporary = Directory.systemTemp.createTempSync('lifeos_legacy_tmp_');
+    paths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(temporary);
     documents = Directory.systemTemp.createTempSync('lifeos_legacy_backup_');
     managed = BackupLifecycle.managedDirectory(documents);
     final export = Directory(p.join(managed.path, 'export_a1'))
@@ -27,6 +44,8 @@ void main() {
   });
 
   tearDown(() {
+    PathProviderPlatform.instance = paths;
+    temporary.deleteSync(recursive: true);
     if (documents.existsSync()) documents.deleteSync(recursive: true);
   });
 
@@ -82,6 +101,8 @@ void main() {
     managed.deleteSync(recursive: true);
     final copy = BackupLifecycle.openDatabaseCopy(documents)
       ..writeAsStringSync('plain rows');
+    // Günlük dururken düz kaynak şifrelemenindir.
+    journal().writeAsStringSync('{"state":"cleanup"}');
     final kept = [
       for (final name in ['lifeos_drift.sqlite', 'lifeos_encrypted.sqlite'])
         File(p.join(documents.path, name))..writeAsStringSync(name),
@@ -112,6 +133,82 @@ void main() {
     );
     expect(managed.existsSync(), isFalse);
     expect(copy.readAsStringSync(), 'plain rows');
+  });
+
+  group('kesilen şifrelemeden kalan düz kaynak', () {
+    late File encrypted;
+    late List<File> source;
+
+    setUp(() {
+      managed.deleteSync(recursive: true);
+      encrypted = File(p.join(documents.path, 'lifeos_encrypted.sqlite'));
+      source = BackupLifecycle.openDatabaseSource(documents);
+      for (final file in source) {
+        file.writeAsStringSync('rows');
+      }
+    });
+
+    Future<int> counted() async =>
+        (await LegacyBackupCleanup.scan(documentsDir: documents)).fileCount;
+
+    Future<void> delete() => LegacyBackupCleanup.deleteWithConsent(
+      const LegacyBackupDeletionConsent.userConfirmed(),
+      documentsDir: documents,
+    );
+
+    test('günlük kaybolduysa bir sayılır ve yalnız onayla, günlük dosyalarıyla '
+        'birlikte silinir', () async {
+      encrypted.writeAsStringSync('db');
+      final summary = await LegacyBackupCleanup.scan(documentsDir: documents);
+      expect(summary.fileCount, 1);
+      expect(summary.bytes, 12);
+      expect(source.every((f) => f.existsSync()), isTrue);
+      await delete();
+      expect(source.any((f) => f.existsSync()), isFalse);
+      expect(encrypted.readAsStringSync(), 'db');
+      expect(await counted(), 0);
+    });
+
+    test('ana dosya gitmiş, yazma günlüğü kalmışsa yine sayılır', () async {
+      encrypted.writeAsStringSync('db');
+      source.last.deleteSync();
+      expect(await counted(), 1);
+      await delete();
+      expect(source.any((f) => f.existsSync()), isFalse);
+    });
+
+    test('şifreli veri tabanı yoksa ya da şifreleme sürüyorsa ne sayılır ne '
+        'silinir', () async {
+      expect(await counted(), 0);
+      await delete();
+      encrypted.writeAsStringSync('db');
+      journal().writeAsStringSync('{"state":"swapping"}');
+      expect(await counted(), 0);
+      await delete();
+      expect(source.every((f) => f.existsSync()), isTrue);
+    });
+  });
+
+  test('listelenemeyen klasör sıfır sayılmaz: hatanın türü bildirilir, '
+      'bulunan öteki dosya da sayılır', () async {
+    await Process.run('chmod', ['000', managed.path]);
+    addTearDown(() => Process.run('chmod', ['700', managed.path]));
+    final alone = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(alone.isEmpty, isFalse);
+    expect(alone.fileCount, 1);
+    expect(alone.unreadable, isNotNull);
+    expect(alone.unreadable, isNot(contains(documents.path)));
+    File(
+      p.join(documents.path, 'lifeos_encrypted.sqlite'),
+    ).writeAsStringSync('db');
+    BackupLifecycle.openDatabaseCopy(documents).writeAsStringSync('rows');
+    final both = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(both.fileCount, 2);
+    expect(both.bytes, 4);
+    await Process.run('chmod', ['700', managed.path]);
+    final open = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(open.fileCount, 3);
+    expect(open.unreadable, isNull);
   });
 
   test('L2-026: klasör silinemese de kopya silinir, hata yükselir', () async {

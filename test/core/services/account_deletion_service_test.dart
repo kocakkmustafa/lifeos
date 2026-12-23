@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/app/di/private_data_erasure.dart';
@@ -219,6 +220,14 @@ List<ProviderDeletionReceipt> completeProviderReceipts() => [
       retryFrom: ProviderDeletionPhase.complete,
     ),
 ];
+
+/// Where the journal of an unfinished encryption would be.
+class _TempPath extends PathProviderPlatform {
+  _TempPath(this.path);
+  final String path;
+  @override
+  Future<String?> getTemporaryPath() async => path;
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -1009,6 +1018,8 @@ void main() {
     late File oldBackup;
     late List<File> temporary;
     late File unlisted;
+    late List<File> plainSource;
+    late PathProviderPlatform paths;
 
     File seed(String path) => File(path)
       ..createSync(recursive: true)
@@ -1026,7 +1037,15 @@ void main() {
         seed('$cache/zreport_1.m4a'),
       ];
       unlisted = seed('$cache/WebView/state');
+      plainSource = [
+        for (final file in BackupLifecycle.openDatabaseSource(dbDir))
+          seed(file.path),
+      ];
+      paths = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _TempPath(tempDir.path);
     });
+
+    tearDown(() => PathProviderPlatform.instance = paths);
 
     Future<Object?> purge(AccountDeletionService service) =>
         service.wipeLocalDevice(userId: 'user-a', documentsDir: dbDir);
@@ -1039,6 +1058,7 @@ void main() {
       expect(temporary.where((f) => f.existsSync()), isEmpty);
       expect(unproven.existsSync(), isTrue);
       expect(oldBackup.existsSync(), isTrue);
+      expect(plainSource.every((f) => f.existsSync()), isTrue);
       expect(unlisted.existsSync(), isTrue);
       expectOnlyOwnerErased(run, ownerRef: 'acct:user-a', scope: 'user-a');
     });
@@ -1056,7 +1076,7 @@ void main() {
         operation: purge,
       );
       expect(run.outcome, isA<LocalWipeReceipt>());
-      for (final f in [proven, oldBackup, ...temporary]) {
+      for (final f in [proven, oldBackup, ...plainSource, ...temporary]) {
         expect(f.existsSync(), isFalse, reason: f.path);
       }
       expect(unlisted.existsSync(), isTrue);

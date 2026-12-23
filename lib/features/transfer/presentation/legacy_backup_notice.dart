@@ -41,7 +41,8 @@ final legacyBackupGatewayProvider = Provider<LegacyBackupGateway>(
 /// Hesap değişince ve bir silme bitince yeniden bakılır.
 ///
 /// Bakılamadıysa afiş çıkmaz, dosyalar durur ve hata uygulamanın kendi hata
-/// günlüğüne yazılır (yalnız türü: ileti dosya yolu taşıyabilir). Kendiliğinden
+/// günlüğüne yazılır (yalnız türü: ileti dosya yolu taşıyabilir). Klasör
+/// yarıda okunamadıysa afiş en az sayıyla çıkar, hata yine yazılır. Kendiliğinden
 /// yinelenmez; sonraki açılışta ve yukarıdaki değişimlerde yine bakılır.
 final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
   ref,
@@ -54,21 +55,20 @@ final legacyBackupNoticeProvider = FutureProvider<LegacyBackupSummary>((
   changes.addListener(refresh);
   ref.onDispose(() => changes.removeListener(refresh));
   if (BackupLifecycle.isWiping) return LegacyBackupSummary.none;
+  void log(String message, String type) {
+    if (!ref.mounted) return;
+    ref
+        .read(appHealthLoggerProvider)
+        .logError('legacy_backup', message, type, null);
+  }
+
   try {
     // Önce tarama: karar "kalsın" olsa da klasör cihaz yedeği dışında kalır.
     final summary = await ref.read(legacyBackupGatewayProvider).scan();
+    if (summary.unreadable case final type?) log('listing failed', type);
     return !summary.isEmpty && _kept() ? LegacyBackupSummary.none : summary;
   } catch (error) {
-    if (ref.mounted) {
-      ref
-          .read(appHealthLoggerProvider)
-          .logError(
-            'legacy_backup',
-            'scan failed',
-            '${error.runtimeType}',
-            null,
-          );
-    }
+    log('scan failed', '${error.runtimeType}');
     return LegacyBackupSummary.none;
   }
 });

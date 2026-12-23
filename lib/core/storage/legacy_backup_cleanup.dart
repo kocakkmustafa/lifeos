@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:lifeos/core/migration/migration_journal.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -18,7 +19,11 @@ import 'package:lifeos/core/storage/hive_service.dart';
 ///  * [deleteWithConsent]: yalnız [LegacyBackupDeletionConsent] ile silebilir.
 ///    Onay nesnesi yalnız kullanıcının "Sil" dediği yerde üretilir.
 final class LegacyBackupSummary {
-  const LegacyBackupSummary({required this.fileCount, required this.bytes});
+  const LegacyBackupSummary({
+    required this.fileCount,
+    required this.bytes,
+    this.unreadable,
+  });
 
   static const LegacyBackupSummary none = LegacyBackupSummary(
     fileCount: 0,
@@ -27,6 +32,10 @@ final class LegacyBackupSummary {
 
   final int fileCount;
   final int bytes;
+
+  /// Klasör sonuna dek listelenemediyse hatanın türü (ileti dosya yolu
+  /// taşıyabilir). [fileCount] o zaman en az sayıdır.
+  final String? unreadable;
 
   bool get isEmpty => fileCount == 0;
 }
@@ -40,8 +49,10 @@ final class LegacyBackupDeletionConsent {
 
 abstract final class LegacyBackupCleanup {
   /// Yönetilen yedek klasöründeki (bağlantı izlenmeden) düz dosyaları ve eski
-  /// sürümün kenara aldığı düz veri tabanını (L2-026) sayar.
+  /// sürümün düz veri tabanı dosyalarını (L2-026) sayar.
   /// Hiçbir şeyi değiştirmez. Mobil olmayan ortamda ve klasör yoksa boştur.
+  /// Listelenemeyen klasör sıfır sayılmaz: içinden dosya sayılamadıysa
+  /// kendisi bir sayılır, kişiye yine sorulur.
   static Future<LegacyBackupSummary> scan({Directory? documentsDir}) async {
     final root = await _root(documentsDir);
     if (root == null) return LegacyBackupSummary.none;
@@ -54,10 +65,21 @@ abstract final class LegacyBackupCleanup {
         bytes += await copy.length();
       } catch (_) {}
     }
+    final source = await _leftoverSource(root.parent);
+    if (source.isNotEmpty) {
+      count++; // ana dosya ve günlüğü tek veri tabanıdır
+      for (final file in source) {
+        try {
+          bytes += await file.length();
+        } catch (_) {}
+      }
+    }
     final type = await FileSystemEntity.type(root.path, followLinks: false);
     if (type != FileSystemEntityType.directory) {
       return LegacyBackupSummary(fileCount: count, bytes: bytes);
     }
+    final outside = count;
+    String? unreadable;
     try {
       await for (final entity in root.list(
         recursive: true,
@@ -70,10 +92,15 @@ abstract final class LegacyBackupCleanup {
           } catch (_) {}
         }
       }
-    } on FileSystemException {
-      // Okunamayan klasör: sayım eksik kalabilir; silme yine yalnız onayla.
+    } on FileSystemException catch (error) {
+      unreadable = '${error.runtimeType}';
+      if (count == outside) count++;
     }
-    return LegacyBackupSummary(fileCount: count, bytes: bytes);
+    return LegacyBackupSummary(
+      fileCount: count,
+      bytes: bytes,
+      unreadable: unreadable,
+    );
   }
 
   /// iOS'ta eski dosyalar silinene dek cihaz yedeğine girmesin diye klasörü
@@ -85,19 +112,24 @@ abstract final class LegacyBackupCleanup {
   }
 
   /// Yalnız kullanıcı onayıyla. Yönetilen klasörü (ve içindeki her şeyi) ve
-  /// sayılan düz veri tabanı kopyasını siler; "son yedek" kaydını temizler. Başka hiçbir yere dokunmaz.
+  /// sayılan düz veri tabanı dosyalarını siler; "son yedek" kaydını temizler.
+  /// Başka hiçbir yere dokunmaz.
   static Future<void> deleteWithConsent(
     LegacyBackupDeletionConsent consent, {
     Directory? documentsDir,
   }) async {
     final root = await _root(documentsDir);
     if (root == null) return;
-    await BackupLifecycle.deleteManagedFiles(
-      documentsDir: documentsDir ?? root.parent,
-      withDatabaseCopy: await _isLeftover(
-        BackupLifecycle.openDatabaseCopy(root.parent),
-      ),
-    );
+    try {
+      await BackupLifecycle.deleteManagedFiles(
+        documentsDir: documentsDir ?? root.parent,
+        withDatabaseCopy: await _isLeftover(
+          BackupLifecycle.openDatabaseCopy(root.parent),
+        ),
+      );
+    } finally {
+      await deleteLeftoverSource(documentsDir: root.parent);
+    }
     try {
       await HiveService.updateScopedMeta({
         'lastBackupPath': null,
@@ -115,6 +147,28 @@ abstract final class LegacyBackupCleanup {
       await FileSystemEntity.type(copy.path, followLinks: false) ==
           FileSystemEntityType.file &&
       await File(p.join(copy.parent.path, 'lifeos_encrypted.sqlite')).exists();
+
+  /// Şifreleme, dosya yerine konduktan sonra ve düz kaynak silinmeden kesilip
+  /// günlüğü de (geçici klasörde durur) kaybolduysa kaynağı bir daha kimse
+  /// silmez. Şifreli veri tabanı yokken ya da günlük dururken dosyalar
+  /// şifrelemenindir: ne sayılır ne silinir.
+  static Future<List<File>> _leftoverSource(Directory documents) async {
+    final found = [
+      for (final file in BackupLifecycle.openDatabaseSource(documents))
+        if (await _isLeftover(file)) file,
+    ];
+    if (found.isEmpty || await MigrationJournal.exists()) return const [];
+    return found;
+  }
+
+  /// Onayla silme ve telefonda başka kimsenin verisi yokken hesap silme.
+  static Future<void> deleteLeftoverSource({Directory? documentsDir}) async {
+    final documents = documentsDir ?? await _documents();
+    if (documents == null) return;
+    for (final file in await _leftoverSource(documents)) {
+      await file.delete();
+    }
+  }
 
   static Future<Directory?> _documents() async {
     if (!Platform.isIOS && !Platform.isAndroid) return null;

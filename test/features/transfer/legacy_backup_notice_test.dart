@@ -38,17 +38,22 @@ class _Folder implements LegacyBackupGateway {
 
 /// Bekletmeyen sahte (ekran testleri).
 class _Fake implements LegacyBackupGateway {
-  _Fake({this.failDelete = false, this.failScan = false});
+  _Fake({this.failDelete = false, this.failScan = false, this.unreadable});
   int count = 3;
   int scans = 0;
   final bool failDelete;
   final bool failScan;
+  final String? unreadable;
 
   @override
   Future<LegacyBackupSummary> scan() async {
     scans++;
     if (failScan) throw const FileSystemException('synthetic', '/x/secret');
-    return LegacyBackupSummary(fileCount: count, bytes: 10);
+    return LegacyBackupSummary(
+      fileCount: count,
+      bytes: 10,
+      unreadable: unreadable,
+    );
   }
 
   @override
@@ -290,6 +295,23 @@ void main() {
       expect(gateway.scans, 1);
       expect(log.entries.single.error, contains('FileSystemException'));
       expect('${log.entries.single.toMap()}', isNot(contains('secret')));
+    });
+
+    testWidgets('klasör yarıda okunamadıysa: afiş en az sayıyla çıkar, hatanın '
+        'türü günlüğe yazılır', (t) async {
+      final log = AppHealthLogger();
+      final container = ProviderContainer(
+        overrides: [
+          legacyBackupGatewayProvider.overrideWithValue(
+            _Fake(unreadable: 'PathAccessException')..count = 1,
+          ),
+          appHealthLoggerProvider.overrideWithValue(log),
+        ],
+      )..listen(legacyBackupNoticeProvider, (_, _) {});
+      addTearDown(container.dispose);
+      await t.pump(const Duration(minutes: 1));
+      expect(container.read(legacyBackupNoticeProvider).value?.fileCount, 1);
+      expect(log.entries.single.error, contains('PathAccessException'));
     });
 
     testWidgets('silinince afiş de gider', (t) async {

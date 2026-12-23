@@ -20,6 +20,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
@@ -549,6 +550,9 @@ class AccountDeletionService {
     );
     if (!othersHaveData) {
       await BackupLifecycle.deleteManagedFiles(documentsDir: documentsDir);
+      await LegacyBackupCleanup.deleteLeftoverSource(
+        documentsDir: documentsDir,
+      );
     }
   }
 

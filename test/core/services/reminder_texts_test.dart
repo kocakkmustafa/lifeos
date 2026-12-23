@@ -1,0 +1,395 @@
+// Every planned reminder uses fixed, neutral texts. What it is about is read
+// in the app. Checked on the calls that reach the plugin, in all languages.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' show Locale;
+
+import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications_method_channel.dart';
+import 'package:awesome_notifications/awesome_notifications_platform_interface.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:lifeos/core/localization/app_locale.dart';
+import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/mentor_notice_preferences.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:lifeos/features/brain/domain/mentor_notice.dart';
+import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+
+const _channel = MethodChannel('awesome_notifications');
+
+/// Names and numbers a person could have entered.
+const _entered = [
+  'Metformin',
+  '850',
+  'Therapy',
+  'Hearing aid',
+  '4711',
+  'rtn-x',
+];
+
+/// Kinds of the insight engine that say something about health. Steps and
+/// reading are left out: the fixed texts speak of "small steps".
+const _healthKinds = [
+  'sleep',
+  'mood',
+  'weight',
+  'cycle_phase',
+  'energy',
+  'caffeine',
+  'water',
+  'workout',
+  'meditation',
+];
+
+const _fact = MemoryFact(
+  id: 'fact-1',
+  content: 'sleep and mood move together (n=4711, r=0.90)',
+  addedAt: '2026-12-01T00:00:00.000',
+  derivedKey: 'sleep__mood',
+  sourceRefs: ['sleep', 'mood'],
+  sensitive: 'health',
+  lagDays: 1,
+  positive: true,
+);
+
+String _tag(Locale l) => l.toLanguageTag();
+
+/// [name] at the start of a word (endings may follow), short names as a whole
+/// word: "eau" is not found in "jumeau". Japanese and Chinese have no spaces.
+bool _names(String text, String name, Locale locale) {
+  final word = RegExp.escape(name.toLowerCase());
+  final pattern = const {'ja', 'zh', 'ko'}.contains(locale.languageCode)
+      ? word
+      : '(?<!\\p{L})$word${name.length < 4 ? '(?!\\p{L})' : ''}';
+  return RegExp(pattern, unicode: true).hasMatch(text);
+}
+
+/// The only texts a planned reminder may have.
+Set<String> _fixed(AppLocalizations l) => {
+  l.routineReminderTitle,
+  for (final body in [
+    l.routineReminderBodyCalm,
+    l.routineReminderBodyTough,
+    l.routineReminderBodyStoic,
+  ]) ...[body, '$body\n${l.mentorNoticeBody}'],
+  l.mentorNoticeTitle,
+  l.mentorNoticeBody,
+  l.reengageTitle,
+  l.reengageBody,
+  l.earlyWindowTitle,
+  l.earlyWindowBody,
+  l.financeDueNotifTitle,
+  l.financeDueNotifBody,
+  l.financeReflectNotifTitle,
+  l.financeReflectNotifBody,
+  l.assetsDueNotifTitle,
+  l.assetsDueNotifBody,
+};
+
+/// The real plugin class. Two calls need callback handles, which do not exist
+/// in `flutter test`; they are recorded with the function they were given.
+class _Plugin extends MethodChannelAwesomeNotifications {
+  Map<String, Function?> listeners = {};
+
+  @override
+  Future<bool> initialize(
+    String? defaultIcon,
+    List<NotificationChannel> channels, {
+    List<NotificationChannelGroup>? channelGroups,
+    bool debug = false,
+    String? languageCode,
+  }) async => true;
+
+  @override
+  Future<bool> setListeners({
+    required ActionHandler onActionReceivedMethod,
+    NotificationHandler? onNotificationCreatedMethod,
+    NotificationHandler? onNotificationDisplayedMethod,
+    ActionHandler? onDismissActionReceivedMethod,
+  }) async {
+    listeners = {
+      'action': onActionReceivedMethod,
+      'created': onNotificationCreatedMethod,
+      'displayed': onNotificationDisplayedMethod,
+      'dismissed': onDismissActionReceivedMethod,
+    };
+    return await methodChannel.invokeMethod<bool>('setEventHandles') ?? false;
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late Directory root;
+  late AppDatabase db;
+  late List<MethodCall> calls;
+  late bool allowed;
+  late _Plugin plugin;
+  String? failing;
+
+  List<Map<Object?, Object?>> planned() => [
+    for (final call in calls)
+      if (call.method == 'createNewNotification')
+        call.arguments as Map<Object?, Object?>,
+  ];
+
+  /// Everything of a notice except its time and technical switches.
+  String shown(Map<Object?, Object?> notice) => jsonEncode({
+    'content': {
+      for (final e in (notice['content']! as Map).entries)
+        if (e.value is String || e.value is Map) '${e.key}': e.value,
+    },
+    'buttons': notice['actionButtons'],
+  });
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    root = Directory.systemTemp.createTempSync('reminder_texts_');
+    await HiveService.initForTesting(
+      root.path,
+      cipher: HiveAesCipher(List.generate(32, (i) => i)),
+    );
+    ScopeService.setCurrentUserId('person-a');
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    calls = [];
+    allowed = true;
+    failing = null;
+    plugin = _Plugin();
+    AwesomeNotificationsPlatform.instance = plugin;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, (call) async {
+          calls.add(call);
+          if (call.method == failing) throw PlatformException(code: 'x');
+          return call.method == 'isNotificationAllowed' ? allowed : true;
+        });
+  });
+
+  tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_channel, null);
+    AwesomeNotificationsPlatform.resetInstance();
+    await db.close();
+    ScopeService.setCurrentUserId(null);
+    await Hive.close();
+    root.deleteSync(recursive: true);
+  });
+
+  Future<void> fill({bool withRoutine = true}) async {
+    final now = DateTime.now();
+    final soon = now.add(const Duration(days: 9)).toIso8601String();
+    if (withRoutine) {
+      await db
+          .into(db.routines)
+          .insert(
+            RoutinesCompanion.insert(
+              id: 'rtn-x',
+              moduleType: 'health',
+              name: 'Metformin 850 mg',
+              frequency: 'daily',
+              metadataJson: const Value('{"reminderTime":"20:15"}'),
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+    }
+    await db
+        .into(db.subscriptions)
+        .insert(
+          SubscriptionsCompanion.insert(
+            ownerRef: Value(FinanceOwner.tryCapture()!.ref),
+            id: 'sub-1',
+            title: 'Therapy',
+            amount: 4711,
+            nextChargeDate: Value(soon.substring(0, 10)),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await db
+        .into(db.physicalAssets)
+        .insert(
+          PhysicalAssetsCompanion.insert(
+            id: 'asset-1',
+            name: 'Hearing aid',
+            warrantyUntil: Value(soon.substring(0, 10)),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    await db
+        .into(db.onboardingStates)
+        .insertOnConflictUpdate(
+          OnboardingStatesCompanion.insert(completedAt: Value(now)),
+        );
+    await HiveService.aiMemoryFactsBox()!.put(
+      '${ScopeService.currentScope()}::${_fact.id}',
+      _fact.toMap(),
+    );
+    expect(MemoryFactsService().all().single.id, _fact.id);
+  }
+
+  Future<void> language(Locale locale) async => HiveService.writeAppMeta({
+    ...?HiveService.readAppMeta(),
+    'uiLocaleTag': _tag(locale),
+  });
+
+  Future<void> frequency(MentorNoticeFrequency value) async =>
+      (await SharedPreferences.getInstance()).setString(
+        MentorNoticePreferences.key,
+        value.name,
+      );
+
+  test('no planned reminder holds an entered name, a value or a health '
+      'area, in all languages', () async {
+    await fill();
+    final service = AwesomeRoutineNotificationService(db);
+    expect(AppLocale.supported, hasLength(14));
+    for (final locale in AppLocale.supported) {
+      final l10n = lookupAppLocalizations(locale);
+      await language(locale);
+      for (final rhythm in MentorNoticeFrequency.values) {
+        await frequency(rhythm);
+        calls.clear();
+        await service.rehydrateAll();
+        final reason = '${_tag(locale)} ${rhythm.name}';
+        final notices = planned();
+        final ids = {
+          for (final n in notices) (n['content']! as Map)['id'] as int,
+        };
+        // One-offs 900001 to 900005 and the routine; weekly adds its own.
+        expect(ids, containsAll([for (var i = 1; i < 6; i++) 900000 + i]));
+        expect(
+          ids.contains(900006),
+          rhythm == MentorNoticeFrequency.weekly,
+          reason: reason,
+        );
+        expect(
+          ids,
+          hasLength(rhythm == MentorNoticeFrequency.weekly ? 7 : 6),
+          reason: reason,
+        );
+        final all = notices.map(shown).join('\n').toLowerCase();
+        expect(
+          all.contains(l10n.mentorNoticeBody.toLowerCase()),
+          rhythm != MentorNoticeFrequency.off,
+          reason: '$reason: the language and the note really arrive',
+        );
+        for (final word in _entered) {
+          expect(all, isNot(contains(word.toLowerCase())), reason: reason);
+        }
+        for (final kind in _healthKinds) {
+          final name = canonicalInsightLabel(l10n, kind)!;
+          expect(_names(all, name, locale), isFalse, reason: '$reason: $name');
+        }
+        for (final notice in notices) {
+          final content = notice['content']! as Map;
+          expect(_fixed(l10n), contains(content['title']), reason: reason);
+          expect(_fixed(l10n), contains(content['body']), reason: reason);
+          for (final field in ['payload', 'summary', 'ticker', 'groupKey']) {
+            expect(content[field], isNull, reason: '$reason: $field');
+          }
+          expect(
+            [
+              for (final b in (notice['actionButtons'] as List?) ?? const [])
+                (b as Map)['label'],
+            ],
+            anyOf(isEmpty, [l10n.routineReminderActionDone]),
+            reason: reason,
+          );
+        }
+      }
+    }
+  });
+
+  test('without a routine the note goes alone, with the same fixed text '
+      'and the way to the screen', () async {
+    await fill(withRoutine: false);
+    final service = AwesomeRoutineNotificationService(db);
+    for (final locale in AppLocale.supported) {
+      final l10n = lookupAppLocalizations(locale);
+      await language(locale);
+      calls.clear();
+      await service.rearmMentorNotice();
+      final content = planned().single['content']! as Map;
+      expect(content['id'], 900006);
+      expect(content['title'], l10n.mentorNoticeTitle);
+      expect(content['body'], l10n.mentorNoticeBody);
+      expect(content['payload'], isNull);
+      expect(content['body'], contains(l10n.lifeStringsInsights));
+    }
+  });
+
+  group('planned reminders carry the current texts', () {
+    List<String> steps() => [
+      for (final call in calls)
+        if (const {
+          'cancelAllNotifications',
+          'setEventHandles',
+          'createNewNotification',
+        }.contains(call.method))
+          call.method,
+    ];
+
+    test('the first start cancels everything, then plans again; later starts '
+        'leave the plan alone', () async {
+      await fill();
+      final service = AwesomeRoutineNotificationService(db);
+      await service.init(requestPermission: false);
+      await service.rehydrateAll();
+      expect(steps().take(3), [
+        'cancelAllNotifications',
+        'setEventHandles',
+        'createNewNotification',
+      ]);
+      calls.clear();
+      await service.init(requestPermission: false);
+      expect(steps(), ['setEventHandles']);
+    });
+
+    test('also without permission', () async {
+      allowed = false;
+      final service = AwesomeRoutineNotificationService(db);
+      await service.init(requestPermission: false);
+      await service.rehydrateAll();
+      expect(steps(), ['cancelAllNotifications', 'setEventHandles']);
+    });
+
+    test('a failed step is tried again at the next start and does not stop '
+        'the reminders', () async {
+      final service = AwesomeRoutineNotificationService(db);
+      for (final method in ['cancelAllNotifications', 'setEventHandles']) {
+        failing = method;
+        calls.clear();
+        expect(await service.init(requestPermission: false), isTrue);
+        expect(steps(), contains('cancelAllNotifications'), reason: method);
+      }
+      failing = null;
+      calls.clear();
+      await service.init(requestPermission: false);
+      expect(steps(), ['cancelAllNotifications', 'setEventHandles']);
+    });
+
+    test('the plugin gets a handler for taps only: it then keeps no list of '
+        'created, shown and dismissed notices', () async {
+      await AwesomeRoutineNotificationService(
+        db,
+      ).init(requestPermission: false);
+      expect(plugin.listeners['action'], same(onReminderAction));
+      for (final kind in ['created', 'displayed', 'dismissed']) {
+        expect(plugin.listeners[kind], isNull, reason: kind);
+      }
+    });
+  });
+}
