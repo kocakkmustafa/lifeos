@@ -22,6 +22,12 @@ T _enumByName<T extends Enum>(List<T> values, Object? name, String what) {
   throw FormatException('$what bilinmiyor: $name');
 }
 
+/// Owner key of a scope (L2-038 contract section 1): `'guest'` for the device
+/// guest area, `'acct:<scope>'` for an account. Same mapping as
+/// `FinanceOwnerRefs.forScope` (domain does not import core). Never empty.
+String ownerRefForScope(String scope) =>
+    scope == 'guest' ? 'guest' : 'acct:$scope';
+
 /// Kapıya gelen yazma isteği.
 class WriteRequest {
   /// Registry tür kimliği (`kKindRegistry` anahtarı).
