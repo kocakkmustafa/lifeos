@@ -22,7 +22,8 @@ class EncryptedSyncRowException implements Exception {
 }
 
 /// Invalid ordering cannot be skipped like an undecryptable payload: without
-/// a strictly advancing ID, the caller cannot know that the pull is complete.
+/// strictly advancing numbers, the caller cannot know that the pull is
+/// complete.
 class EncryptedSyncPageException implements Exception {
   const EncryptedSyncPageException(this.message);
 
@@ -191,6 +192,30 @@ class EncryptedSyncRowCodec {
   }
 }
 
+/// Hesap kapsamlı meta anahtarı: yarıda kalan çekimin uyguladığı son
+/// `change_seq`. Çekim bitince boşalır; sonraki çekim yine baştan başlar.
+const String kEncryptedPullAfterMetaKey = 'encryptedPullAfter';
+
+/// One page of a pull and the server's number of its last row. Once the page is
+/// applied, a pull that starts after [lastChange] goes on where it ended.
+class EncryptedSyncPage {
+  const EncryptedSyncPage({
+    required this.records,
+    required this.failedRowIds,
+    required this.lastChange,
+  });
+
+  final List<DecryptedSyncRecord> records;
+  final List<String> failedRowIds;
+  final int lastChange;
+
+  /// The newest time an author wrote on this page, at least [floor] (ms).
+  int newestAuthoredAt(int floor) => records.fold(floor, (newest, r) {
+    final at = r.meta.updatedAt.millisecondsSinceEpoch;
+    return at > newest ? at : newest;
+  });
+}
+
 /// Result of an encrypted pull — successfully decrypted
 /// records plus a count of rows that failed and were skipped, so a caller
 /// can log/surface that without the failures aborting the whole pull.
@@ -351,6 +376,7 @@ class EncryptedSyncRepository {
   final SupabaseClient _client;
   final void Function()? checkCurrent;
   static const _pullPageSize = 200;
+  static const _idPageSize = 1000;
   static const _maxPullPages = 1000;
   static const _pullPageTimeout = Duration(seconds: 15);
 
@@ -396,34 +422,40 @@ class EncryptedSyncRepository {
     ).write(candidate);
   }
 
-  /// Pulls every row for [userId] updated after [since], decrypting each
-  /// via [keyResolver]. A row that fails to decrypt (wrong/missing key,
-  /// tampered or corrupted envelope, malformed columns) is skipped and
-  /// its id recorded in [EncryptedSyncPullResult.failedRowIds] — it does
-  /// NOT abort the pull of the other rows. Missing or non-increasing cursor
-  /// IDs instead throw [EncryptedSyncPageException], because completeness
-  /// cannot be established by skipping them.
-  Future<EncryptedSyncPullResult> pullSince({
-    required String userId,
-    required DateTime since,
-    required SyncKeyResolver keyResolver,
-  }) => _pullPages(userId: userId, since: since, keyResolver: keyResolver);
-
-  /// Reconciles the user's rows without relying on authored timestamps.
-  /// Subsequent full passes also pick up late or backdated remote writes.
+  /// [pages] from the first change on, in one result.
   Future<EncryptedSyncPullResult> pullAll({
     required String userId,
     required SyncKeyResolver keyResolver,
-  }) => _pullPages(userId: userId, keyResolver: keyResolver);
-
-  Future<EncryptedSyncPullResult> _pullPages({
-    required String userId,
-    required SyncKeyResolver keyResolver,
-    DateTime? since,
   }) async {
     final records = <DecryptedSyncRecord>[];
     final failedRowIds = <String>[];
-    String? lastId;
+    await for (final page in pages(userId: userId, keyResolver: keyResolver)) {
+      records.addAll(page.records);
+      failedRowIds.addAll(page.failedRowIds);
+    }
+    return EncryptedSyncPullResult(
+      records: records,
+      failedRowIds: failedRowIds,
+    );
+  }
+
+  /// The user's rows in the order in which the server stored their last change
+  /// (`change_seq`), never by a time a device wrote. A row that changes while
+  /// this reads moves behind the reader's place to the end and comes again in
+  /// its new version; no version comes twice.
+  ///
+  /// A row that fails to decrypt (wrong/missing key, tampered or corrupted
+  /// envelope, malformed columns) is skipped and its id recorded in
+  /// [EncryptedSyncPage.failedRowIds] — it does NOT abort the pull of the other
+  /// rows. Missing or non-increasing numbers instead throw
+  /// [EncryptedSyncPageException], because completeness cannot be established
+  /// by skipping them.
+  Stream<EncryptedSyncPage> pages({
+    required String userId,
+    required SyncKeyResolver keyResolver,
+    int after = 0,
+  }) async* {
+    var lastChange = after;
     var pages = 0;
     while (true) {
       checkCurrent?.call();
@@ -433,22 +465,20 @@ class EncryptedSyncRepository {
         );
       }
       pages++;
-      var query = _client
+      // change_seq is unique within one account. A server may cap below our
+      // requested limit, so only an empty page proves exhaustion.
+      final rows = await _client
           .from(kEncryptedSyncTable)
           .select()
-          .eq('user_id', userId);
-      if (since != null) {
-        query = query.gt('updated_at', since.toUtc().toIso8601String());
-      }
-      if (lastId != null) query = query.gt('id', lastId);
-      // id is the table's globally unique UUID primary key. A server may cap
-      // below our requested limit, so only an empty page proves exhaustion.
-      final rows = await query
-          .order('id', ascending: true)
+          .eq('user_id', userId)
+          .gt('change_seq', lastChange)
+          .order('change_seq', ascending: true)
           .limit(_pullPageSize)
           .timeout(_pullPageTimeout);
       checkCurrent?.call();
-      if (rows.isEmpty) break;
+      if (rows.isEmpty) return;
+      final records = <DecryptedSyncRecord>[];
+      final failedRowIds = <String>[];
 
       for (final raw in rows) {
         checkCurrent?.call();
@@ -459,15 +489,17 @@ class EncryptedSyncRepository {
           );
         }
         final id = row['id'];
+        final change = row['change_seq'];
         if (id is! String ||
             id.trim().isEmpty ||
-            (lastId != null && id.compareTo(lastId) <= 0)) {
+            change is! int ||
+            change <= lastChange) {
           throw const EncryptedSyncPageException(
-            'missing or non-advancing encrypted sync row ID',
+            'missing or non-advancing encrypted sync row number',
           );
         }
         // Even an undecryptable row must advance the pagination cursor.
-        lastId = id;
+        lastChange = change;
         try {
           final record = await EncryptedSyncRowCodec.fromRow(
             row: row,
@@ -485,10 +517,47 @@ class EncryptedSyncRepository {
           }
         }
       }
+      yield EncryptedSyncPage(
+        records: records,
+        failedRowIds: failedRowIds,
+        lastChange: lastChange,
+      );
     }
-    return EncryptedSyncPullResult(
-      records: records,
-      failedRowIds: failedRowIds,
+  }
+
+  /// Every record id the server holds for [userId], without the contents. A
+  /// pull that went on in the middle needs it: "not on the server" may only be
+  /// said about the whole set.
+  Future<Set<String>> readIds(String userId) async {
+    final ids = <String>{};
+    String? lastId;
+    for (var page = 0; page < _maxPullPages; page++) {
+      checkCurrent?.call();
+      var query = _client
+          .from(kEncryptedSyncTable)
+          .select('id')
+          .eq('user_id', userId);
+      if (lastId != null) query = query.gt('id', lastId);
+      final rows = await query
+          .order('id', ascending: true)
+          .limit(_idPageSize)
+          .timeout(_pullPageTimeout);
+      checkCurrent?.call();
+      if (rows.isEmpty) return ids;
+      for (final row in rows) {
+        final id = row['id'];
+        if (id is! String ||
+            id.trim().isEmpty ||
+            (lastId != null && id.compareTo(lastId) <= 0)) {
+          throw const EncryptedSyncPageException(
+            'missing or non-advancing encrypted sync row ID',
+          );
+        }
+        ids.add(lastId = id);
+      }
+    }
+    throw const EncryptedSyncPageException(
+      'encrypted sync page budget exhausted before completion',
     );
   }
 }
@@ -554,16 +623,32 @@ class _SupabaseEncryptedSyncCasPort implements EncryptedSyncCasPort {
     required EncryptedSyncCandidate replacement,
   }) async {
     _checkCurrent?.call();
-    final rows = await _client
-        .from(kEncryptedSyncTable)
-        .update(encryptedSyncReplacementUpdateRow(replacement))
-        .eq('user_id', observed.row['user_id'] as String)
-        .eq('id', observed.row['id'] as String)
-        .eq('updated_at', observed.row['updated_at'] as String)
-        .eq('device_id', observed.row['device_id'] as String)
-        .eq('content_hash', observed.row['content_hash'] as String)
-        .select('id');
-    _checkCurrent?.call();
-    return rows.isNotEmpty;
+    // The server numbers the versions: a write names the one after the version
+    // it has read, and only one write can get that number.
+    final revision = observed.row['revision'];
+    if (revision is! int) {
+      throw const EncryptedSyncRowException('row without a server version');
+    }
+    try {
+      final rows = await _client
+          .from(kEncryptedSyncTable)
+          .update({
+            ...encryptedSyncReplacementUpdateRow(replacement),
+            'revision': revision + 1,
+          })
+          .eq('user_id', observed.row['user_id'] as String)
+          .eq('id', observed.row['id'] as String)
+          .eq('revision', revision)
+          .eq('updated_at', observed.row['updated_at'] as String)
+          .eq('device_id', observed.row['device_id'] as String)
+          .eq('content_hash', observed.row['content_hash'] as String)
+          .select('id');
+      _checkCurrent?.call();
+      return rows.isNotEmpty;
+    } on PostgrestException catch (error) {
+      _checkCurrent?.call();
+      if (error.code == 'PT409') return false;
+      rethrow;
+    }
   }
 }

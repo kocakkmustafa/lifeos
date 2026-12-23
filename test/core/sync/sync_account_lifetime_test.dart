@@ -35,6 +35,8 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
 
+import '../../support/encrypted_sync_server.dart';
+
 void main() {
   // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
   setUpAll(() => SyncService.debugCloudSyncAvailableOverride = true);
@@ -402,7 +404,7 @@ void main() {
               request.url.queryParameters.containsKey('id')) {
             requested.complete();
             await release.future;
-            return reply(request, observed ? oldRow : null);
+            return reply(request, observed ? numbered([oldRow]).single : null);
           }
           return reply(
             request,
@@ -428,6 +430,11 @@ void main() {
           expect(writes, hasLength(1));
           expect(writes.single.method, observed ? 'PATCH' : 'POST');
           expect(jsonDecode(writes.single.body)['user_id'], 'user-a');
+          // A replacement names the version after the one that was read.
+          expect(
+            jsonDecode(writes.single.body)['revision'],
+            observed ? 2 : null,
+          );
           expect(HiveService.readScopedMeta()['syncStatus'], 'success');
           expect(callbacks, 1);
         }
@@ -484,15 +491,14 @@ void main() {
         responder = (request) async {
           if (request.method == 'GET' &&
               request.url.pathSegments.last == kEncryptedSyncTable) {
-            // An `id=eq.` lookup (upload readback) finds nothing; an
-            // `id=gt.` keyset page after the single row is empty (LO-K02).
-            final id = request.url.queryParameters['id'];
-            if (id != null) {
-              return reply(request, id.startsWith('eq.') ? null : []);
-            }
+            // An `id=eq.` lookup (upload readback) finds nothing; a page
+            // after the single row is empty (LO-K02).
+            final query = request.url.queryParameters;
+            if (query['id'] != null) return reply(request, null);
+            if (query['change_seq'] != 'gt.0') return reply(request, []);
             requested.complete();
             await release.future;
-            return reply(request, [row]);
+            return reply(request, numbered([row]));
           }
           return reply(request, []);
         };
@@ -1130,7 +1136,8 @@ void main() {
         if (request.method != 'GET' || id != null) return reply(request, []);
         return reply(request, [
           if (table == 'tracker_entries' && withPlain) plain,
-          if (table == kEncryptedSyncTable) encrypted,
+          if (table == kEncryptedSyncTable)
+            ...afterChange(numbered([encrypted]), request.url.queryParameters),
         ]);
       };
       final journal = bindGate();

@@ -20,6 +20,7 @@ import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_flags.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
+import 'package:lifeos/core/sync/plain_sync_pages.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
@@ -388,6 +389,7 @@ class SyncService {
         cursor,
         SyncConflictStats(),
         observed,
+        resume: false,
       );
       lifetime.checkCurrent();
 
@@ -723,20 +725,28 @@ class SyncService {
     lifetime.checkCurrent();
     // updated_at is an author timestamp, not an arrival/change sequence. A
     // late offline upload can be older than our last successful wall clock.
-    // Reconcile the complete owner scope on each run until a server-issued
-    // change sequence exists. Stable ID keysets also survive server row caps.
+    // Reconcile the complete owner scope on each run. The plain tables have no
+    // change number of the server; stable ID keysets survive server row caps.
     int maxSeen = lastSync;
-    await for (final row in _remotePages(lifetime, 'trackers', userId)) {
+    await for (final row in plainSyncPages(
+      lifetime.client,
+      'trackers',
+      userId,
+      lifetime.checkCurrent,
+    )) {
       final dto = TrackerDto.fromRow(row);
-      observed.trackers[dto.id] = dto.toLocal();
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
       await lifetime.local(
         () => _applyRemoteTracker(dto, lifetime.checkCurrent),
       );
     }
-    await for (final row in _remotePages(lifetime, 'tracker_entries', userId)) {
+    await for (final row in plainSyncPages(
+      lifetime.client,
+      'tracker_entries',
+      userId,
+      lifetime.checkCurrent,
+    )) {
       final dto = TrackerEntryDto.fromRow(row);
-      observed.entries[dto.id] = dto.toLocal();
       maxSeen = _maxIso(maxSeen, dto.updatedAtIso);
       await lifetime.local(
         () => _applyRemoteEntry(
@@ -749,12 +759,8 @@ class SyncService {
       );
     }
 
-    // LIFEOS-P0-02: dual-read — pull encrypted_sync_records too, so a
-    // device that has already migrated still sees what other devices
-    // wrote there, on top of the plaintext pull above. Gated by the same
-    // flag as the push side (see _syncOnce); with the flag off (current
-    // production default) this table is unconditionally empty for every
-    // user anyway, since nothing has ever written to it.
+    // LIFEOS-P0-02: dual-read — pull encrypted_sync_records too, on top of the
+    // plaintext pull above, gated by the same flag as the push side.
     lifetime.checkCurrent();
     if (EncryptedSyncFlags.isEnabled) {
       final encryptedMax = await _pullRemoteEncrypted(
@@ -770,67 +776,89 @@ class SyncService {
     return maxSeen;
   }
 
-  static Stream<Map<String, dynamic>> _remotePages(
-    _SyncLifetime lifetime,
-    String table,
-    String userId,
-  ) async* {
-    String? afterId;
-    for (var page = 0; page < 1000; page++) {
-      lifetime.checkCurrent();
-      var query = lifetime.client.from(table).select().eq('user_id', userId);
-      if (afterId != null) query = query.gt('id', afterId);
-      final rows = await query
-          .order('id', ascending: true)
-          .limit(200)
-          .timeout(const Duration(seconds: 15));
-      lifetime.checkCurrent();
-      if (rows.isEmpty) return;
-      for (final raw in rows) {
-        lifetime.checkCurrent();
-        final row = Map<String, dynamic>.from(raw);
-        final id = row['id'];
-        if (id is! String ||
-            id.isEmpty ||
-            (afterId != null && id.compareTo(afterId) <= 0) ||
-            row['user_id'] != userId) {
-          throw StateError('Invalid sync page ordering or owner');
-        }
-        afterId = id;
-        yield row;
-      }
-      // A server may enforce a cap below 200. A short page is not completion;
-      // only an empty page after the last observed key proves this pass ended.
-      // Inserts behind the key are found by the next full reconciliation.
-    }
-    throw StateError('Sync page budget exhausted before completion');
-  }
-
   /// LIFEOS-P0-02 dual-read: decrypts and applies encrypted_sync_records
   /// rows via NEW, encrypted-path-specific apply methods (below) rather
   /// than reusing _applyRemoteTracker/_applyRemoteEntry — those are the
   /// existing, live, untested-but-proven-in-production plaintext path;
   /// duplicating their (small) conflict-resolution logic here keeps this
   /// new, unreviewed code from being able to affect it at all.
+  ///
+  /// Each page is applied, then its place is kept: an interrupted pull goes on
+  /// there, also after a restart. [resume] false reads everything ("yeniden
+  /// eşitle" needs every tombstone).
   static Future<int> _pullRemoteEncrypted(
     _SyncLifetime lifetime,
     String userId,
     String localDeviceId,
     int lastSync,
     SyncConflictStats stats,
-    _PlainSyncSnapshot observed,
-  ) async {
+    _PlainSyncSnapshot observed, {
+    bool resume = true,
+  }) async {
     lifetime.checkCurrent();
     final repo = EncryptedSyncRepository(
       lifetime.client,
       checkCurrent: lifetime.checkCurrent,
     );
-    final result = await repo.pullAll(
+    final saved = HiveService.readScopedMeta()[kEncryptedPullAfterMetaKey];
+    final after = resume && saved is int ? saved : 0;
+    final failedRowIds = <String>[];
+    var maxSeen = lastSync;
+    await for (final page in repo.pages(
       userId: userId,
+      after: after,
       keyResolver: (owner, version) =>
           lifetime.local(() => SyncKeyService.getKeyForVersion(owner, version)),
+    )) {
+      lifetime.checkCurrent();
+      failedRowIds.addAll(page.failedRowIds);
+      if (failedRowIds.isNotEmpty) observed.hadUnreadableEncryptedRows = true;
+      maxSeen = page.newestAuthoredAt(maxSeen);
+      await _applyEncryptedPage(
+        lifetime,
+        page,
+        localDeviceId,
+        lastSync,
+        stats,
+        observed,
+      );
+      // Okunamayan satırın önünde kalınır: devam eden çekim onu yeniden görür.
+      if (resume && !observed.hadUnreadableEncryptedRows) {
+        await lifetime.local(
+          () => HiveService.updateScopedMeta({
+            kEncryptedPullAfterMetaKey: page.lastChange,
+          }),
+        );
+      }
+    }
+    if (after > 0) {
+      observed.remoteEncryptedIds.addAll(await repo.readIds(userId));
+    }
+    await lifetime.local(
+      () => HiveService.updateScopedMeta({kEncryptedPullAfterMetaKey: null}),
     );
-    lifetime.checkCurrent();
+    if (failedRowIds.isNotEmpty) {
+      await lifetime.local(
+        () => HiveService.appendLog({
+          'level': 'warn',
+          'tag': 'encrypted_sync',
+          'message': 'undecryptable_rows_skipped',
+          'timestamp': DateTime.now().toIso8601String(),
+          'data': {'count': failedRowIds.length, 'ids': failedRowIds},
+        }),
+      );
+    }
+    return maxSeen;
+  }
+
+  static Future<void> _applyEncryptedPage(
+    _SyncLifetime lifetime,
+    EncryptedSyncPage result,
+    String localDeviceId,
+    int lastSync,
+    SyncConflictStats stats,
+    _PlainSyncSnapshot observed,
+  ) async {
     // Sunucuda var olan her kimlik (çözülemeyenler dahil): diriltme korumasının
     // "sunucuda yok" kararı yalnız bu kümeye dayanır.
     observed.remoteEncryptedIds
@@ -841,25 +869,7 @@ class SyncService {
           .where((r) => r.meta.recordType == 'tombstone')
           .map((r) => r.meta.id),
     );
-    if (result.failedRowIds.isNotEmpty) {
-      observed.hadUnreadableEncryptedRows = true;
-      await lifetime.local(
-        () => HiveService.appendLog({
-          'level': 'warn',
-          'tag': 'encrypted_sync',
-          'message': 'undecryptable_rows_skipped',
-          'timestamp': DateTime.now().toIso8601String(),
-          'data': {
-            'count': result.failedRowIds.length,
-            'ids': result.failedRowIds,
-          },
-        }),
-      );
-    }
-    var maxSeen = lastSync;
     for (final record in result.records) {
-      final updatedMs = record.meta.updatedAt.millisecondsSinceEpoch;
-      if (updatedMs > maxSeen) maxSeen = updatedMs;
       switch (record.meta.recordType) {
         case 'tracker':
           await lifetime.local(
@@ -897,7 +907,6 @@ class SyncService {
           break;
       }
     }
-    return maxSeen;
   }
 
   /// Sunucu sırayı satırın cihazıyla kurar; eski kayıtta yazar yazılı değildir.
@@ -1174,16 +1183,11 @@ class SyncService {
     _ => TrackerSyncGateWriter.entries,
   };
 
-  /// LIFEOS-P0-02 encrypted push. KNOWN SIMPLIFICATION vs _pushLocal: this
-  /// does a direct upsert per changed record with no read-before-write
-  /// conflict check — two devices racing to write the SAME id both land,
-  /// last network arrival wins outright, no merge. _pushLocal's entry
-  /// path is careful about this (reads the remote row first, runs it
-  /// through ConflictResolver); replicating that exactly for the
-  /// encrypted table is deferred rather than rushed. Acceptable for now
-  /// because EncryptedSyncFlags defaults OFF — this path is not reachable
-  /// in production until a session deliberately enables it — but MUST be
-  /// closed before that happens for real. Flagged in EVIDENCE-LEDGER.md.
+  /// LIFEOS-P0-02 encrypted push. Each record is read, compared and replaced
+  /// only from the version that was read (L2-129): of two devices writing the
+  /// same id one is stored, the other reads again. A losing version is not
+  /// merged here; the next pull does that.
+  ///
   /// Fixed 2026-08-19 (independent R2 review of ac98fb3, self-found gap):
   /// `Tracker.toMap()` alone would leak `pinnedRank`/`targetValue`/
   /// `targetDirection`/`aggregation` into the synced payload — the
@@ -1723,7 +1727,4 @@ final class _PlainSyncSnapshot {
 
   /// Sunucuda tombstone olan kimlikler ("yeniden eşitle" için).
   final remoteTombstoneIds = <String>{};
-
-  final trackers = <String, models.Tracker>{};
-  final entries = <String, models.TrackerEntry>{};
 }
