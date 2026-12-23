@@ -165,7 +165,20 @@ class _ImportBatchFamily implements TxFamily {
     return batch.isEmpty ? null : batch;
   }
 
-  Future<List<FinanceTransactionData>> _rows(String batch) =>
+  /// Rows of exactly this run: `imp-<batch>-<n>` with a number at the end,
+  /// never a row of a run whose id only starts with [batch].
+  Future<List<FinanceTransactionData>> _rows(String batch) async {
+    final prefix = '$financeImportIdPrefix$batch-';
+    final digits = RegExp(r'^[0-9]+$');
+    return [
+      for (final r in await _candidates(batch))
+        if (r.id.startsWith(prefix) &&
+            digits.hasMatch(r.id.substring(prefix.length)))
+          r,
+    ];
+  }
+
+  Future<List<FinanceTransactionData>> _candidates(String batch) =>
       (_db.select(_db.financeTransactions)
             ..where(
               (t) => t.id.like(

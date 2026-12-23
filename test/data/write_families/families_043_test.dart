@@ -361,6 +361,28 @@ void main() {
     });
   });
 
+  test('undo of a run never touches a run whose id starts the same', () async {
+    final gate = _bind();
+    await writer.insertImportBatch('ab', [_tx(financeImportTxId('ab', 0), 1)]);
+    await writer.insertImportBatch('ab-1', [
+      _tx(financeImportTxId('ab-1', 0), 2),
+    ]);
+    final first = (await _journal()).firstWhere(
+      (r) => r['record_id'] == FinanceKinds.importId('ab'),
+    );
+    expect(
+      (await gate.undo(
+        first['journal_id']! as String,
+        ownerRef: _owner(),
+      )).status,
+      UndoStatus.undone,
+    );
+    expect(
+      [for (final r in await _rows('finance_transactions')) r['id']],
+      [financeImportTxId('ab-1', 0)],
+    );
+  });
+
   group('movements and budget totals after a cut between the stores', () {
     late Directory hiveDir;
     late FinanceRepository repo;
