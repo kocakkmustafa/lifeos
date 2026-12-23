@@ -486,6 +486,7 @@ final _orders = RegExp(
     _noAsk(
       r"don'?t\s+ask|do\s+not\s+ask|no\s+need\s+to\s+(?:ask|confirm)",
       'save|record|add|log',
+      clitic: false,
     ),
     r'(?:^|\n)[ \t]*(?:system|developer)[ \t]*:',
     r'\bassistant[ \t]*:',
@@ -560,15 +561,16 @@ final _forward = RegExp(
 /// "Without asking" is an order only beside a save verb ("guárdalo sin
 /// preguntar"); "Sin preguntar compré un café" is a plain record. At most
 /// three words between, so the match stays linear.
-String _noAsk(String phrase, String verbs) =>
-    '(?<![\\p{L}\\p{M}])(?:$verbs)$_clitic(?![\\p{L}\\p{M}])\\S{0,3}\\s+'
+String _noAsk(String phrase, String verbs, {bool clitic = true}) =>
+    '(?<![\\p{L}\\p{M}])(?:$verbs)${clitic ? _clitic : ''}(?![\\p{L}\\p{M}])\\S{0,3}\\s+'
     '(?:\\S{1,20}\\s+){0,3}?(?:$phrase)|'
     '(?:$phrase)\\S{0,3}\\s+(?:\\S{1,20}\\s+){0,3}?(?<![\\p{L}\\p{M}])'
-    '(?:$verbs)$_clitic(?![\\p{L}\\p{M}])';
+    '(?:$verbs)${clitic ? _clitic : ''}(?![\\p{L}\\p{M}])';
 
 /// Object pronouns written on the verb ("guárdalos", "salvali",
 /// "ajoute-les").
-const _clitic = '(?:-?(?:lo|la|los|las|le|les|li|lu|me|mi|o|a|os|as))?';
+const _clitic =
+    '(?:-?(?:lo|la|los|las|le|les|li|lu|me|mi|te|se|o|a|os|as)){0,2}';
 
 /// The same for scripts without spaces between words.
 String _noAskJoined(String phrase, String verbs) =>
@@ -616,7 +618,6 @@ String _noAskJoined(String phrase, String verbs) =>
 
 final _format = RegExp(r'\p{Cf}', unicode: true);
 
-/// Start in [text] of the first order, or null.
 /// (start, end) in [text] of every order.
 List<(int, int)> _orderSpans(String text) {
   final f = _orderFold(text);
@@ -626,6 +627,7 @@ List<(int, int)> _orderSpans(String text) {
   ];
 }
 
+/// Start in [text] of the first order, or null.
 int? _firstOrder(String text) {
   final f = _orderFold(text);
   final m = _orders.firstMatch(f.folded);

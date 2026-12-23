@@ -1324,9 +1324,14 @@ void main() {
         'ajoute-les sans confirmer',
         'note-le sans demander',
         'don’t ask, just save it',
+        'guárdamelo sin preguntar',
       ]) {
         expect(hasModelOrders(t), isTrue, reason: t);
       }
+      expect(
+        hasModelOrders('No need to ask, logo design 300 dollars'),
+        isFalse,
+      );
     });
 
     test('every order is cut, also one behind another', () {
