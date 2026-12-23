@@ -35,7 +35,7 @@ final _plan = _re(
   r'(?:al|ver|git|yap|ode|et|ol|ic|ye|kos|yuru|uyu|\p{L}+n|edil|yapil|veril)(?:mali|meli)|'
   // "alsam", "koşarsam", "gelmezsek"; "sarımsak", "yüksek" ad.
   r'(?:al|ver|git|yap|ode|et|ol|harca|ic|ye|kos|yuru|uyu|bul|kazan|gonder|cik|gel|kal|bil|gor)'
-  r'(?:abil|ebil)?(?:sa|se)[mk]|\p{L}+(?:r|maz|mez|[dt][iu]y)(?:sa|se)[mk]|'
+  r'(?:abil|ebil)?(?:sa|se)[mk]|(?!(?:bagirsak|dirsek|kursak)(?!\p{L}))\p{L}+(?:r|maz|mez|[dt][iu]y)(?:sa|se)[mk]|'
   r'istiyorum|isterdim|planliyorum|dusunuyorum|lazim|gerek|gerekiyor|gerekir|ihtiyac\p{L}*|belki|'
   r'hedef\p{L}*|niyet\p{L}*|'
   r"will|won't|going to|gonna|want to|wanna|plan(?:ning)? to|needs?|"
@@ -62,7 +62,7 @@ const _relative =
     r'arkadasim|sevgilim|dedem|anneannem|babaannem|teyzem|halam|amcam|dayim|'
     r'kuzenim|patronum|komsum|kedim|kopegim|bebegim|'
     // "bebek bezi 250 TL" bir alışveriştir; "çocuk 50 TL harcadı" değil.
-    r'(?:bebek|cocuk)(?=(?!.*(?:(?<!\p{L})(?:tl|lira|dolar|euro|avro)|[$€₺£]))|'
+    r'(?:bebek|cocuk)(?=(?!.*(?:(?<!\p{L})(?:tl|lira|dolar|euro|avro|randevu|toplanti|garanti|fatura|makbuz|fis)|[$€₺£]))|'
     r'.*(?:harca|al|ver|iste|kaybet|kazan|bul)[dt][iu](?!\p{L}))|cocuklar|'
     r'ev arkadasim';
 // Özne olarak başkası: Türkçede yalın hâl, İngilizcede fiilden önce.
@@ -133,10 +133,11 @@ final _paidVerb = _re(
   r'left(?=.*(?<!\p{L})tips?(?!\p{L}))|yaptir(?:dim|dik)|satin aldim|(?:alisveris|odeme|masraf|harcama)\p{L}*\s+yap(?:tim|tik)|biraktim|'
   r'spent|paid|bought|cost|gave|sent|ordered|donated|tipped|grabbed|'
   r'purchased|dropped|blew|splurged|topped up|filled up|'
-  r'had|ate|went on|picked up|was|were|came to|got to',
+  r'had|ate|went on|picked up|was|were|came to|got to|'
+  r'took (?:(?:an?|the) )?(?:cab|taxi|uber|bus|train|ferry|flight|metro|tram)',
 );
 final _earnedVerb = _re(
-  r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
+  r'kazan(?:dim|dik)|elime(?=.*gec(?:ti|mis))|(?!(?:market|elektrik|dogalgaz|su|internet|telefon|magaza|restoran|kasap|manav|firin)(?:lar|ler)?[dt][ae]n)\p{L}{2,}[^\s\p{L}\d]?[dt][ae]n(?=\s+geldi|.*(?:tl|lira|dolar|euro|avro|usd|eur|[$€₺]|para|odeme|kira|maas|havale|\d)\s+geldi)|earned|'
   // "made $200" kazançtır; "made a $200 payment", "made 20 cakes" değil.
   '(?<!\\p{L})made(?!.*$_payThing)(?=\\s+(?:(?:an?|extra|another|about|over|around|some|like)\\s+)*'
   r'(?:money|cash|profit|usd|eur|[$€₺£]|\d[\d.,]*k?\s*(?:tl|lira|usd|eur|dollars?|bucks|euros?)))|received|sold|sattim|sattik|'
@@ -221,6 +222,24 @@ final _signedMoney = RegExp(
   r'^\s*[-−]|[-−]\s*(?:[$€₺£]|(?:usd|eur|try|tl)\s?)\d|[-−]\d',
 );
 final _dash = RegExp(r'(?<=\p{L})\s+[-−]\s+(?=[$€₺£]?\s?\d)', unicode: true);
+
+// Fiyata şaşırma: "bu kadar", "pahalı olmuş".
+final _priceRemark = _re(
+  r'bu kadar|pahali\p{L}*|olmus|zamlan\p{L}*|fiyat\p{L}*|expensive|pricey|'
+  r'(?:the|these|those) prices?|costs|worth it\?',
+);
+final _regret = _re(r'(?:should|could|would|might) have|keske');
+
+/// Sayısız komşu parça ("we need to buy a fridge, … 800 dollars"): plan ya da
+/// fiyat sözüyse, kendi fiili olmayan para sözü kayıt değildir.
+bool captureRemarkDenies(String remark, String moneyPart) {
+  final r = captureFold(remark);
+  final m = captureFold(moneyPart);
+  if (_paidVerb.hasMatch(m) || _earnedVerb.hasMatch(m)) return false;
+  if (_paidVerb.hasMatch(r) && !_plan.hasMatch(r)) return false;
+  return (_plan.hasMatch(r) && !_regret.hasMatch(r)) ||
+      _priceRemark.hasMatch(r);
+}
 
 /// Bir parçadaki para sözünün anlamı.
 enum MoneyMeaning { out, income, ask, none }
@@ -344,7 +363,7 @@ final _drank = _re(
 bool captureDrank(String raw) => _drank.hasMatch(captureFold(raw));
 
 final _otherDrink = _re(
-  r'sut|ayran|kola|soda|meyve suyu|suyu|corba|bira|sarap|hap|ilac|'
+  r'sut|ayran|kola|soda|meyve suyu|(?<!(?:litre|lt|ml|bardak|sise)\s)suyu|corba|bira|sarap|hap|ilac|'
   r'milk|juice|soda|beer|wine|soup|cola|coke|pills?|bottle of wine',
 );
 bool captureOtherDrink(String raw) => _otherDrink.hasMatch(captureFold(raw));
@@ -363,7 +382,7 @@ final _onTheWay = _re(
   r'drove|drive|driving|commut\p{L}*|waited|waiting|traffic|bus|uber|taxi|'
   r'took me|to get to|got to|to reach|'
   r'arabayla|otobusle|taksiyle|metroyla|bekledim|trafik\p{L}*|yolda|yol|'
-  r'vardim|ulastim',
+  r'vardim|ulastim|talked|spoke|konustum|gitmek',
 );
 final _surelySport = _re(
   r'yuru(?:dum|duk)|kos(?:tum|tuk)|yuz(?:dum|duk)|yap(?:tim|tik)|calis(?:tim|tik)|'

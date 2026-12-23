@@ -45,9 +45,31 @@ void main() {
       ('tr', 'bebek mama 250 TL', 'expense 250 TRY $_today'),
       ('tr', 'çocuk ayakkabı 600 TL', 'expense 600 TRY $_today'),
       ('tr', 'arabayla parka gidip 30 dk koştum', 'workout 30 $_today'),
+      ('tr', 'çocuk doktoru randevusu 25 Aralık', 'appointment 2026-12-25'),
+      ('tr', 'bebek aşı randevusu yarın', 'appointment 2026-12-15'),
+      ('tr', 'bağırsak ilacı 150 TL', 'expense 150 TRY $_today'),
+      ('tr', 'dirsek kremi 120 TL', 'expense 120 TRY $_today'),
+      ('en', 'coffee beans, twelve dollars fifty', 'expense 12.5 USD $_today'),
+      ('en', r'lunch $12, should have cooked', 'expense 12 USD $_today'),
+      ('tr', 'market 850 TL, çok yoruldum', 'expense 850 TRY $_today'),
+      ('en', 'new gloves 25 dollars, yesterday', 'expense 25 USD 2026-12-13'),
+      ('tr', 'dün balık aldım, 420 lira tuttu', 'expense 420 TRY 2026-12-13'),
+      (
+        'en',
+        'took a taxi home yesterday, 18 dollars',
+        'expense 18 USD 2026-12-13',
+      ),
+      ('en', 'slept from 10:30pm to 6am', 'sleep 7.5 $_today'),
+      ('tr', '1 litre suyu bitirdim', 'water 1000 $_today'),
+      ('en', 'boxing class 45 minutes', 'workout 45 $_today'),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, [want]));
     }
+  });
+
+  test('two records joined by hem … hem are both read', () {
+    final got = readAsApp('hem 20 dk yoga yaptım hem 3 bardak su içtim', 'tr');
+    expect(got.records, ['workout 20 $_today', 'water 750 $_today']);
   });
 
   group('nothing is offered as ready', () {
@@ -82,6 +104,16 @@ void main() {
       ('tr', '30 dk yürürsem iyi gelir'),
       ('tr', 'arabayı satarsam 700 bin lira eder'),
       ('tr', 'çocuk iki saat yüzdü'),
+      ('tr', 'Marketten alışveriş 600 TL geldi'),
+      ('tr', 'Elektrikten 800 TL geldi'),
+      ('en', 'Talked to the gym manager for 20 minutes'),
+      ('en', 'we want to paint the house, about 900 dollars'),
+      ('tr', 'yeni araba almamız lazım, 900 bin TL'),
+      ('tr', 'kombi 60 bin TL, inanılmaz pahalı olmuş'),
+      ('en', 'some time ago I paid 60 dollars for shoes'),
+      ('tr', 'geçenlerde 400 TL kitap aldım'),
+      ('en', 'over the weekend I ran 40 minutes'),
+      ('en', 'ran 30 minutes, paid 20 dollars, yesterday'),
       ('tr', 'çocuk 50 TL harcadı'),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, isEmpty));

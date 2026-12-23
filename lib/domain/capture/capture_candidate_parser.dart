@@ -43,9 +43,18 @@ List<CaptureCandidate> parseCaptureCandidates(
         : (segments.length == 1 ? sourceRef : '$sourceRef#$i');
     final docKinds = _documentKinds(seg);
     if (docKinds.isEmpty) {
+      var entry = parseCaptureSegment(seg, languageCode: languageCode);
+      if (entry.type == CaptureType.expense &&
+          segments.any(
+            (s) =>
+                !RegExp(r'\d').hasMatch(readSpelledNumbers(s).text) &&
+                captureRemarkDenies(s, seg),
+          )) {
+        entry = CapturedEntry(type: CaptureType.unknown, raw: entry.raw);
+      }
       out.add(
         CaptureCandidate.fromCapturedEntry(
-          parseCaptureSegment(seg, languageCode: languageCode),
+          entry,
           createdAt: now,
           source: source,
           sourceRef: ref,
@@ -300,8 +309,8 @@ const _amountPat = r'\d+(?:[.,]\d+)*';
 const _moneyUnit =
     r'(?:tl|lira|try|usd|eur|dolar|dollars?|bucks|euros?|avro|[$€₺])';
 final _bareMoney = RegExp(
-  '^(?:(?:toplam|total|it was)\\s+)?(?:$_moneyUnit\\s*$_amountPat|'
-  '$_amountPat\\s*$_moneyUnit)(?:\\s+(?:tuttu|total))?[\\s.!]*\$',
+  '^(?:(?:toplam|total|it was|(?:it )?(?:came to|cost)(?: me)?|(?:i )?paid)\\s+)?(?:$_moneyUnit\\s*$_amountPat|'
+  '$_amountPat\\s*$_moneyUnit)(?:\\s+(?:tuttu|total|odedim|verdim|gitti))?[\\s.!]*\$',
 );
 const _timeUnit = r'(?:saat|sa|dakika|dakka|dk|hours?|hrs?|h|minutes?|mins?)';
 final _bareTime = RegExp(

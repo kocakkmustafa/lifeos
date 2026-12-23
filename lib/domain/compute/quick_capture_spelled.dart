@@ -350,7 +350,7 @@ class _Reader {
             RegExp(r'^[$€₺£]$').hasMatch(at(end)) &&
             isDigits(end + 1) &&
             // "dinner for two $80", "at five $50": tane değil.
-            !RegExp(r'^(?:for|of|at|by|in|on)$').hasMatch(before) &&
+            !RegExp(r'^(?:for|of|at|by|in|on|us)$').hasMatch(before) &&
             _enWords.containsKey(at(i))) {
           unclear = true;
         }
@@ -382,6 +382,24 @@ class _Reader {
         copied = tokens[end - 1].end;
       }
       i = end;
+      // "eight dollars fifty": sondaki sayı kuruştur.
+      if (money &&
+          RegExp('^(?:$_moneyWord)\$', unicode: true).hasMatch(at(end))) {
+        final c = at(end + 1) == 'on'
+            ? null
+            : spelled(end + 1, _enWords) ?? spelled(end + 1, _trWords);
+        if (c != null &&
+            !c.$3 &&
+            c.$1 >= 10 &&
+            c.$1 < 100 &&
+            const {'', '.', '!'}.contains(at(c.$2))) {
+          out
+            ..write(source.substring(copied, tokens[end + 1].start))
+            ..write(_write(c.$1));
+          copied = tokens[c.$2 - 1].end;
+          i = c.$2;
+        }
+      }
     }
     out.write(source.substring(copied));
     return out.toString();
@@ -389,6 +407,16 @@ class _Reader {
 }
 
 RegExp _re(String s) => RegExp(s, caseSensitive: false, unicode: true);
+
+// "slept from 11pm to 6am": saat aralığı.
+final _ampmRange = _re(
+  r'(?<!\d)(1[0-2]|[1-9])(?::([0-5]\d))?\s*([ap])\.?m\.?\s*(?:-|–|to|till|until)\s*'
+  r'(1[0-2]|[1-9])(?::([0-5]\d))?\s*([ap])\.?m(?!\p{L})',
+);
+String _clock(String hour, String? minute, String half) {
+  final h = int.parse(hour) % 12 + (half.toLowerCase() == 'p' ? 12 : 0);
+  return '${'$h'.padLeft(2, '0')}:${minute ?? '00'}';
+}
 
 const _joiner = r'\s*(?:,|&|\bve\b|\band\b)?\s*';
 const _cents = r'(?:kuruş|kurus|kr|sent|cents?)(?!\p{L})';
@@ -448,6 +476,10 @@ List<(int, int)> captureJoinedAmounts(String raw) {
   String cents(String major, String minor) =>
       '${major.replaceAll(RegExp('[.,]'), '')}.${minor.padLeft(2, '0')}';
   s = s
+      .replaceAllMapped(
+        _ampmRange,
+        (m) => '${_clock(m[1]!, m[2], m[3]!)}-${_clock(m[4]!, m[5], m[6]!)}',
+      )
       .replaceAllMapped(_moneyTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
       .replaceAllMapped(_signTail, (m) => '${m[1]}${cents(m[2]!, m[3]!)}')
       .replaceAllMapped(_looseTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')

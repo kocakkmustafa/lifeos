@@ -81,7 +81,7 @@ List<CapturedEntry> parseQuickCapture(String input, {String? languageCode}) => [
 final _splitBase = RegExp(
   '[;·\\n]|,(?!\\d)'
   '(?!(?<=(?<![a-z])(?:$_enMonthPat)\\.?\\s*\\d{1,2}(?:st|nd|rd|th)?,)'
-  '\\s*(?:19|20)\\d{2}(?!\\d))| ve ',
+  '\\s*(?:19|20)\\d{2}(?!\\d))| ve |\\s+hem(?:\\s+de)?\\s+(?=.*\\d)',
   caseSensitive: false,
 );
 
@@ -384,7 +384,10 @@ final _dayPastVague = _dayRe(
       "(?:'\\p{L}+)?(?:\\s+gun\\p{L}*)?|gun\\p{L}*|hafta\\p{L}*|"
       'ay(?:in|ki|da)?|yil\\p{L}*|sene\\p{L}*|gece\\p{L}*|aksam\\p{L}*)|'
       'last\\s+(?:$_weekdayPat|week|weekend|month|year)|'
-      'the\\s+other\\s+(?:day|night)',
+      'the\\s+other\\s+(?:day|night)|gecenlerde|gecende|recently|'
+      '(?:a\\s+(?:long\\s+)?while|some\\s+time|ages)\\s+(?:back|ago)|'
+      '(?:gecen\\s+|bu\\s+)?hafta\\s+sonu\\p{L}*|'
+      '(?:(?:on|over|at)\\s+the|this)\\s+weekend',
   '|一昨日',
 );
 // Diğer dillerin "N gün önce" kalıbı: gün sayısı yazılıysa kesin gündür.
@@ -440,7 +443,8 @@ final _dayToday = _dayRe(
 final _dayWeekday = _dayRe(
   "($_weekdayPat)(?!'s)(?:'?(?:da|de|ta|te|ya|ye|den|dan|ki|si|leri|lari))?"
   '(?:\\s+gun\\p{L}*)?(?!\\s+pazar(?:i|lari)?(?!\\p{L}))|'
-  '(pazar)\\s+(?:gun\\p{L}*|sabah\\p{L}*|aksam\\p{L}*|gecesi)',
+  '(pazar)\\s+(?:gun\\p{L}*|sabah\\p{L}*|aksam\\p{L}*|gecesi|kahvalti\\p{L}*|'
+  'ogle\\p{L}*|brunch\\p{L}*|kosu\\p{L}*|yuruyus\\p{L}*)',
 );
 const _dayYear = "(?:,?\\s*((?:19|20)\\d{2})(?![\\d.,]*\\d)(?:'\\p{L}{1,4})?)?";
 final _dayMonth = _dayRe(
@@ -1040,10 +1044,10 @@ final _sleepWords = RegExp(
   '(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)|$quickCaptureSleepPattern',
   caseSensitive: false,
 );
-final _waterWords = _kw(r'su|water');
+final _waterWords = _kw(r'su|water|(?<=(?:litre|lt|ml|bardak|şişe)\s)suyu');
 final _caffeineWords = _kw(
   r'kahve(?:si|m)?|coffees?|kafein|caffeine|espressos?|çay|cay|teas?|latte|'
-  r'cappuccino|americano',
+  r'cappuccinos?|americanos?|lattes|macchiatos?|flat whites?',
 );
 final _workoutWords = RegExp(
   '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym|'
@@ -1051,7 +1055,8 @@ final _workoutWords = RegExp(
   'pilates|kardiyo|cardio|bisiklet[$_ltr]*|biked?|biking|cycled|cycling|'
   'jog|jogged|jogging|hiked?|hiking|fitness|rowed|rowing|lifted weights|'
   'weight training|crossfit|hiit|treadmill|stretching|esneme|spin class|'
-  'stationary bike|bike ride|a[ğg][ıi]rl[ıi]k [cç]al[ıi][sş]t[ıi]m|ip atlad[ıi]m|'
+  'stationary bike|bike ride|a[ğg][ıi]rl[ıi]k [cç]al[ıi][sş]t[ıi]m|ip atla[$_ltr]*|'
+  'jump(?:ed|ing)? rope|skipping rope|boks|boxing|kick ?boks|kickboxing|spinning|spin|zumba|tabata|elliptical|eliptik|hal[ıi] saha ma[çc][ıi] (?=.*yapt[ıi][mk])|'
   '(?:basketbol|futbol|tenis|voleybol|hal[ıi] saha) oynad[ıi]m|'
   'played (?:basketball|football|soccer|tennis|volleyball))(?![$_ltr])',
   caseSensitive: false,
