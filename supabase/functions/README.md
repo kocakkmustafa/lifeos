@@ -592,15 +592,17 @@ deno test --frozen --no-prompt --allow-read=supabase/functions,supabase/config.t
 
 ### Local stack probe
 
-Three test files make real calls with `sb_secret_…` keys against the local stack
+Four test files make real calls with `sb_secret_…` keys against the local stack
 (LIFE-013, API on port 3110): `ai-gateway/secret_key_local_test.ts`,
-`delete-account/supabase_secret_key_local_test.ts` and
+`delete-account/supabase_secret_key_local_test.ts`,
+`google-rtdn/restore_local_test.ts` (L2-181: restoring a deleted account's
+purchase, with a synthetic Google; its command is in its header) and
 `google-rtdn/subscription_write_local_test.ts` (LIFE-192 3b: the old PostgREST
 subscription write and `store_subscription_write` on twin rows give the same
 rows and answers; needs migration `20261216800000` on the stack and not yet
 `20261223010000`, see its header). Without the three names
 below the tests are reported as ignored, so the commands above stay as they are.
-They create one disposable account on the local stack and remove it again.
+They create disposable accounts on the local stack and remove them again.
 `_shared/local_stack.ts` refuses any URL that is not plain http on `127.0.0.1` or
 `localhost`, and any key that is not in the new shape. The names, from
 `supabase status -o env` of the running local stack (`API_URL`, `SECRET_KEY`,
