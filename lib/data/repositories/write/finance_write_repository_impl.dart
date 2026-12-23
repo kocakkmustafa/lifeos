@@ -422,10 +422,17 @@ class FinanceWriteRepositoryImpl
               ..where((t) => t.ownerRef.equals(owner.ref))
               ..where((t) => t.deletedAt.isNull())
               ..where((t) => t.date.equals(day))
-              ..where((t) => t.id.like('$financeImportIdPrefix%')))
+              ..where(
+                (t) =>
+                    t.id.like('$financeImportIdPrefix%') |
+                    t.id.like('${FinanceImportRuns.idPrefix}%'),
+              ))
             .get();
     owner.check();
-    return [for (final r in rows) FinanceTransactionMapper.fromData(r)];
+    return [
+      for (final r in rows)
+        if (isFinanceImportTxId(r.id)) FinanceTransactionMapper.fromData(r),
+    ];
   }
 
   @override
@@ -443,10 +450,23 @@ class FinanceWriteRepositoryImpl
     };
     final out = <String>{};
     final undone = <String, bool>{};
+    final runUndone = <String, bool>{};
     for (final id in ids) {
-      if (stored.contains(id) || !id.startsWith(financeImportIdPrefix)) {
+      if (stored.contains(id)) continue;
+      final keyed = FinanceImportRuns.parseTxId(id);
+      if (keyed != null) {
+        final batch = keyed.$1;
+        final taken = runUndone[batch] ??= await _runTakenBack(
+          owner.ref,
+          batch,
+          recordId: FinanceImportRuns.runId(owner.ref, batch),
+          kind: FinanceImportRuns.kind,
+        );
+        owner.check();
+        if (taken) out.add(id);
         continue;
       }
+      if (!id.startsWith(financeImportIdPrefix)) continue;
       final cut = id.lastIndexOf('-');
       if (cut <= financeImportIdPrefix.length) continue;
       final batch = id.substring(financeImportIdPrefix.length, cut);
@@ -458,7 +478,12 @@ class FinanceWriteRepositoryImpl
   }
 
   /// True when a journal row of this owner's run [batch] was undone.
-  Future<bool> _runTakenBack(String ownerRef, String batch) async {
+  Future<bool> _runTakenBack(
+    String ownerRef,
+    String batch, {
+    String? recordId,
+    String kind = FinanceKinds.importBatch,
+  }) async {
     final row = await db
         .customSelect(
           'SELECT 1 FROM write_journals j JOIN write_journals u '
@@ -466,9 +491,11 @@ class FinanceWriteRepositoryImpl
           'WHERE j.record_id = ?1 AND j.owner_ref = ?2 AND j.kind = ?3 '
           'LIMIT 1',
           variables: [
-            Variable.withString(FinanceKinds.importId(ownerRef, batch)),
+            Variable.withString(
+              recordId ?? FinanceKinds.importId(ownerRef, batch),
+            ),
             Variable.withString(ownerRef),
-            Variable.withString(FinanceKinds.importBatch),
+            Variable.withString(kind),
           ],
           readsFrom: {db.writeJournals},
         )

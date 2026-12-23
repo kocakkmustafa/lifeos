@@ -1,3 +1,5 @@
+> Machine-written draft. No native speaker has checked this text.
+
 # Could you help us test LifeOS?
 
 Hello,
@@ -27,19 +29,19 @@ Next to each sample, note the date and time you made it. Tell us once which coun
 - Anything about another person who could be recognised: names, faces, numbers, accounts, their health or money (if you need a name, invent one)
 - Anything from or about children
 - Passwords, keys, ID, card or account numbers, or addresses
-- Health details you would not want others to see
+- Real health information of any kind, yours or anyone else's (made-up details are fine) <!-- health-rule -->
 - Photos that carry location data (switch off location for your camera)
 - Text copied from the web, or written or polished by an AI
 
 ## How to send it
 
-1. Read the permission form that comes with this invitation. It says who will see your samples, where they are kept and which AI or speech services they may be sent to.
+1. Read the permission form that comes with this invitation. It says who can see your samples, where they are kept, for how long (at most 12 months) and that they are not sent to AI companies unless you are asked again.
 2. If you agree, sign it.
 3. Send the signed form and your six samples to **[ADDRESS FOR SENDING BACK]**. We do not use samples without a signed form.
 
 ## If you change your mind
 
-You can withdraw at any time by writing to the same address. You don't have to say why, and what you sent will be deleted.
+You can withdraw at any time by writing to support@yulalab.com. You don't have to say why, and what you sent will be deleted.
 
 Thank you.
 

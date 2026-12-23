@@ -90,7 +90,7 @@ void main() {
 
   test('parts are placed left to right, equal parts get two starts', () {
     const text = 'su içtim, su içtim';
-    final routed = RoutedMessage(text, const [
+    const routed = RoutedMessage(text, [
       RoutedPart('su içtim', MessageRoute.record, 'tr'),
       RoutedPart('su içtim', MessageRoute.record, 'tr'),
       RoutedPart('yok', MessageRoute.record, 'tr'),

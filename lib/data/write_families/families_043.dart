@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart'
-    show financeImportTxId, financeImportIdPrefix;
+    show FinanceImportRuns, financeImportTxId, financeImportIdPrefix;
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
 /// Kinds of the finance family (journal column `kind`).
@@ -90,6 +90,7 @@ List<TxFamily> families043(AppDatabase db) => [
   ),
   _ProfileFamily(db),
   _ImportBatchFamily(db),
+  _ImportRunFamily(db),
 ];
 
 /// One row of a table with a text `id` primary key.
@@ -202,6 +203,8 @@ class _ImportBatchFamily implements TxFamily {
     final rows = await _rows(recordId);
     if (rows.isEmpty) return null;
     return {
+      // The run's owner (its rows are read by it), checked by the gate.
+      kTxOwnerField: FinanceKinds.parsePair(recordId, 'finance_import:')!.$1,
       'rows': [for (final r in rows) r.toJson()],
     };
   }
@@ -209,6 +212,70 @@ class _ImportBatchFamily implements TxFamily {
   @override
   Future<void> restore(String recordId, Map<String, Object?>? state) async {
     if (FinanceKinds.parsePair(recordId, 'finance_import:') == null) {
+      throw ArgumentError.value(recordId, 'recordId');
+    }
+    for (final r in await _rows(recordId)) {
+      await (_db.delete(
+        _db.financeTransactions,
+      )..where((t) => t.id.equals(r.id))).go();
+    }
+    final rows = state?['rows'];
+    if (rows is List) {
+      for (final r in rows) {
+        await _db
+            .into(_db.financeTransactions)
+            .insert(
+              FinanceTransactionData.fromJson(
+                Map<String, dynamic>.from(r as Map),
+              ),
+            );
+      }
+    }
+  }
+}
+
+/// All rows of one keyed import run of one owner (ids `imr-<batch>-<row>`),
+/// as one state `{"rows": [...]}` ordered by id, or null when the run left no
+/// row. Undo of the run removes exactly its rows (or puts back their prior
+/// values); rows the run skipped because the owner held them are never its.
+class _ImportRunFamily implements TxFamily {
+  _ImportRunFamily(this._db);
+  final AppDatabase _db;
+
+  @override
+  String get kind => FinanceImportRuns.kind;
+
+  Future<List<FinanceTransactionData>> _rows(String recordId) async {
+    final key = FinanceImportRuns.parseRunId(recordId);
+    if (key == null) return const [];
+    final (owner, batch) = key;
+    // Batch and row ids are letters and digits: no LIKE wildcard inside.
+    final prefix = '${FinanceImportRuns.idPrefix}$batch-';
+    final candidates =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(owner))
+              ..where((t) => t.id.like('$prefix%'))
+              ..orderBy([(t) => OrderingTerm(expression: t.id)]))
+            .get();
+    return [
+      for (final r in candidates)
+        if (FinanceImportRuns.parseTxId(r.id)?.$1 == batch) r,
+    ];
+  }
+
+  @override
+  Future<Map<String, Object?>?> read(String recordId) async {
+    final rows = await _rows(recordId);
+    if (rows.isEmpty) return null;
+    return {
+      kTxOwnerField: FinanceImportRuns.parseRunId(recordId)!.$1,
+      'rows': [for (final r in rows) r.toJson()],
+    };
+  }
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) async {
+    if (FinanceImportRuns.parseRunId(recordId) == null) {
       throw ArgumentError.value(recordId, 'recordId');
     }
     for (final r in await _rows(recordId)) {
