@@ -5,6 +5,7 @@
 library;
 
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/story_commit.dart' show storyJournalId;
 import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -43,16 +44,27 @@ class FinanceExpensePort implements ExpenseMovementPort {
     if (amount.currency != currency()) {
       return const WriteResult(status: WriteStatus.rejected, error: 'currency');
     }
-    return _expense.record(
-      c.gate,
-      ownerRef: c.ownerRef,
-      key: c.key,
-      amount: fromMinor(amount.minor, amount.currency),
-      day: d,
-      note: note,
-      source: c.source,
-      occurredAt: c.occurredAt,
-    );
+    try {
+      return await _expense.record(
+        c.gate,
+        ownerRef: c.ownerRef,
+        key: c.key,
+        amount: fromMinor(amount.minor, amount.currency),
+        day: d,
+        note: note,
+        source: c.source,
+        occurredAt: c.occurredAt,
+      );
+    } on FinanceStoryKeyTakenBack {
+      // The key's movement was undone: answered as the earlier write of the
+      // key, which the strip shows as undone (never as stored); a new choice
+      // takes a new key (StoryCommit.reopen).
+      return WriteResult(
+        status: WriteStatus.applied,
+        journalId: storyJournalId(c.key),
+        duplicate: true,
+      );
+    }
   }
 
   @override
