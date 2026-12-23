@@ -4,27 +4,43 @@
 ///
 /// Every place that can hold something of a person has exactly one entry:
 /// every `@HiveType` type, every Drift table class, every brain `CellFamily`,
-/// every Hive box and every settings key (secure storage, preferences and the
-/// personal meta box). The inventory is locked by `legacy_kind_map_test.dart`:
-/// a new type, table, box or key without an entry turns it red.
+/// every Hive box (and every key family of a box that holds several) and
+/// every settings key (secure storage, preferences, the secure settings box
+/// and the personal meta box). The inventory is locked by
+/// `legacy_kind_map_test.dart`: a new type, table, family, box or key without
+/// an entry turns it red, and so does removing any single entry.
 ///
 /// The rule (decided 2026-12-23): no old record of a person is deleted,
 /// dropped or hidden.
-/// - [LegacyOutcome.mapped]: a target kind of `kind_registry.dart`. The copy
-///   fills the kind's fields; every field the kind does not carry stays, with
-///   the whole old value, in the protected area under the same owner and
-///   source (`legacy_holds`, schema 27), so nothing is lost.
+/// - [LegacyOutcome.mapped]: a target kind of `kind_registry.dart`, ONLY when
+///   the kind carries every field of the old value without loss
+///   ([LegacyKindEntry.carries]: old field → kind or envelope field).
 /// - [LegacyOutcome.protectedArea]: no kind fits without loss, or there is
-///   doubt. The old value is kept as it is in the protected area, readable and
-///   exportable by its owner, with the one-line reason in [LegacyKindEntry.note].
+///   doubt. The old value is kept as it is in the protected area
+///   (`legacy_holds`), readable and exportable by its owner, with the
+///   one-line reason in [LegacyKindEntry.note].
 /// - [LegacyOutcome.exempt]: holds nothing of a person (cache, counter, screen
 ///   state, device marker, key material). It stays where it is; it is not
-///   copied. Key material and access tokens are never copied or exported.
-/// - [LegacyOutcome.split]: a box whose parts or keys have entries of their
-///   own (`box#part` or settings keys).
+///   copied. Key material and access tokens are never copied or exported,
+///   but they are listed here so the inventory is whole.
+/// - [LegacyOutcome.split]: a box or table whose parts have entries of their
+///   own ([LegacyKindEntry.parts] in [LegacyKindEntry.partStore]).
+///
+/// Owners. Owner refs are `'guest'`, `'acct:<scope>'`, or `''` (unclaimed).
+/// Every entry has a [LegacyOwnerSource] that says where the copy reads the
+/// owner of one old value: the `<scope>::<id>` key of a box (a bare key has
+/// no owner), the owner field of a row (Drift `owner_ref`, finance Hive
+/// `_financeOwnerV1`; finance `''` is the unclaimed device archive), the parent row of a child table, the owner
+/// stamp of a brain cell, or nothing at all ([LegacyOwnerSource.device]:
+/// preferences, secure storage, the secure settings box, top-level
+/// `app_meta`, archive tables, bare box keys).
+///
+/// A value whose owner is `''` (unclaimed, or any device-source value) NEVER
+/// becomes a normal record and is NEVER attributed to the active or the
+/// first account of the device: [targetFor] sends it to the protected area,
+/// held unclaimed with owner `''` ([heldOwnerRef]). Only its owner can claim
+/// it later.
 library;
-
-import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// Where the old value lives.
 enum LegacyStore {
@@ -37,16 +53,56 @@ enum LegacyStore {
   /// Brain `CellFamily` value (name = enum value; Drift `Cells.family`).
   brain,
 
-  /// Hive box (name = box name, or `box#part` for one record family of a
-  /// box that holds several).
+  /// Hive box (name = box name, or `box#part` for one key family of a box
+  /// that holds several).
   box,
 
-  /// Settings key (secure storage, preferences, personal meta box; name =
-  /// the key).
+  /// Settings key (secure storage, preferences, secure settings box,
+  /// personal meta box; name = the key or its pattern).
   setting,
 }
 
 enum LegacyOutcome { mapped, protectedArea, exempt, split }
+
+/// Where the copy reads the owner of one old value.
+enum LegacyOwnerSource {
+  /// `<scope>::<id>` key of a Hive box; a bare key has no owner (`''`).
+  scopeKey,
+
+  /// Owner field of the row: `owner_ref` of a Drift root table, or the
+  /// `_financeOwnerV1` field (`o:<owner>|key` for singletons) of a finance
+  /// Hive row; `''` = unclaimed.
+  ownerColumn,
+
+  /// A child table row belongs to the owner of its parent row.
+  parentRow,
+
+  /// Owner stamp of a brain cell (edges: both end cells).
+  ownerStamp,
+
+  /// Device-wide: no owner is stored; always held unclaimed (`''`).
+  device,
+}
+
+/// Envelope fields of `registry_envelope.dart` an old field may land in.
+const Set<String> kLegacyEnvelopeFields = {
+  'id',
+  'ownerRef',
+  'occurredAt',
+  'recordedAt',
+  'localDay',
+  'deletedAt',
+  'revision',
+};
+
+/// Owner source of a store when the entry names none.
+LegacyOwnerSource defaultOwnerSource(LegacyStore store) => switch (store) {
+  LegacyStore.hive => LegacyOwnerSource.scopeKey,
+  LegacyStore.drift => LegacyOwnerSource.ownerColumn,
+  LegacyStore.brain => LegacyOwnerSource.ownerStamp,
+  LegacyStore.box => LegacyOwnerSource.scopeKey,
+  LegacyStore.setting => LegacyOwnerSource.device,
+};
 
 class LegacyKindEntry {
   final LegacyStore store;
@@ -56,30 +112,92 @@ class LegacyKindEntry {
   /// Only for [LegacyOutcome.mapped]: a `kKindRegistry` key.
   final String? kind;
 
+  /// Only for [LegacyOutcome.mapped]: every old field → the kind payload
+  /// field or envelope field ([kLegacyEnvelopeFields]) that carries it.
+  final Map<String, String> carries;
+
+  /// Only for [LegacyOutcome.split]: names of the part entries, all in
+  /// [partStore].
+  final List<String> parts;
+  final LegacyStore? partStore;
+
   /// One line: reason of a protected or exempt entry, note of a mapped one.
   final String note;
+
+  /// Owner source named by the entry; null = [defaultOwnerSource].
+  final LegacyOwnerSource? owner;
 
   const LegacyKindEntry.mapsTo(
     this.store,
     this.name,
-    String this.kind, [
+    String this.kind, {
+    required this.carries,
     this.note = '',
-  ]) : outcome = LegacyOutcome.mapped;
+    this.owner,
+  }) : outcome = LegacyOutcome.mapped,
+       parts = const [],
+       partStore = null;
 
-  const LegacyKindEntry.protect(this.store, this.name, String reason)
-    : outcome = LegacyOutcome.protectedArea,
-      kind = null,
-      note = reason;
+  const LegacyKindEntry.protect(
+    this.store,
+    this.name,
+    String reason, [
+    this.owner,
+  ]) : outcome = LegacyOutcome.protectedArea,
+       kind = null,
+       carries = const {},
+       parts = const [],
+       partStore = null,
+       note = reason;
 
-  const LegacyKindEntry.exempt(this.store, this.name, String reason)
-    : outcome = LegacyOutcome.exempt,
-      kind = null,
-      note = reason;
+  const LegacyKindEntry.exempt(
+    this.store,
+    this.name,
+    String reason, [
+    this.owner,
+  ]) : outcome = LegacyOutcome.exempt,
+       kind = null,
+       carries = const {},
+       parts = const [],
+       partStore = null,
+       note = reason;
 
-  const LegacyKindEntry.split(this.store, this.name, String note_)
-    : outcome = LegacyOutcome.split,
-      kind = null,
-      note = note_;
+  const LegacyKindEntry.split(
+    this.store,
+    this.name,
+    String note_, {
+    required LegacyStore this.partStore,
+    required this.parts,
+    this.owner,
+  }) : outcome = LegacyOutcome.split,
+       kind = null,
+       carries = const {},
+       note = note_;
+
+  LegacyOwnerSource get ownerSource => owner ?? defaultOwnerSource(store);
+}
+
+/// True for `'guest'` and `'acct:<scope>'`; `''` and anything else is
+/// unclaimed.
+bool isClaimedOwnerRef(String ownerRef) =>
+    ownerRef == 'guest' ||
+    (ownerRef.startsWith('acct:') && ownerRef.length > 'acct:'.length);
+
+/// Owner under which a value of [e] read with [ownerRef] is held: `''` for a
+/// device-source entry or an unclaimed owner, never the active account.
+String heldOwnerRef(LegacyKindEntry e, String ownerRef) =>
+    e.ownerSource == LegacyOwnerSource.device || !isClaimedOwnerRef(ownerRef)
+    ? ''
+    : ownerRef;
+
+/// Outcome for one old value of [e] whose owner reads as [ownerRef]. A
+/// mapped value without a claimed owner goes to the protected area, held
+/// unclaimed; every other outcome stays as the entry says.
+LegacyOutcome targetFor(LegacyKindEntry e, String ownerRef) {
+  if (e.outcome != LegacyOutcome.mapped) return e.outcome;
+  return heldOwnerRef(e, ownerRef).isEmpty
+      ? LegacyOutcome.protectedArea
+      : LegacyOutcome.mapped;
 }
 
 const LegacyStore _h = LegacyStore.hive;
@@ -87,6 +205,12 @@ const LegacyStore _d = LegacyStore.drift;
 const LegacyStore _b = LegacyStore.brain;
 const LegacyStore _x = LegacyStore.box;
 const LegacyStore _s = LegacyStore.setting;
+
+const LegacyOwnerSource _scope = LegacyOwnerSource.scopeKey;
+const LegacyOwnerSource _column = LegacyOwnerSource.ownerColumn;
+const LegacyOwnerSource _parent = LegacyOwnerSource.parentRow;
+const LegacyOwnerSource _stamp = LegacyOwnerSource.ownerStamp;
+const LegacyOwnerSource _device = LegacyOwnerSource.device;
 
 const String _enumField =
     'enum value inside a record, no stored value of its own';
@@ -102,6 +226,52 @@ const String _secret = 'key material or token; never copied or exported';
 const String _journal =
     'the gate journal itself; continues in schema 27, not copied';
 const String _plan = 'user setting or plan; no kind holds its values';
+const String _freeMap =
+    'free-form map rows; no loss-free field list for any kind';
+const String _deviceHeld =
+    'device-wide value of a person; held unclaimed (owner empty)';
+
+/// Parts of the secure settings box (keys read and written through
+/// `HiveService.read/write/deleteSecureSetting`).
+const List<String> _secureSettingsParts = [
+  '__failure_journal_probe__',
+  'chat_pending_notes_v1',
+  'consent.pending_withdrawal.v1',
+  'consent.purge_pending.v1',
+  'consent.records.v1',
+  'consent.records.v1.unreadable',
+  'consent.server_synced.v1',
+  'health_connected',
+  'integrity_last_failure_time',
+  'integrity_last_failure_type',
+  'integrity_retry_count',
+  'integrity_wipe_state',
+  'mentor_persona_id',
+];
+
+/// Parts of the personal meta box (`PersonalMetaBox.keys`).
+const List<String> _personalMetaParts = [
+  'reminders',
+  'permaScores',
+  'swlsAssessments',
+  'okrCycles',
+  'okrObjectives',
+  'okrKeyResults',
+  'okrHealthChecks',
+  'okrMetricLinks',
+  'habitLogs',
+  'habitStacks',
+  'providerCredentialDenied',
+  'providerCredentialAccountBinding',
+  'hydrationGoalMl',
+  'hydrationReminderMin',
+  'lastHealthSyncTime',
+  'reviewActiveDays',
+  'reviewLastPromptAt',
+  'reviewPromptCount',
+  'gemmaDownloadConsentV1',
+  'debugPremiumOverride',
+];
 
 const List<LegacyKindEntry> kLegacyKindMap = [
   // ---- Hive types: today/domain/models/daily_models.dart ----
@@ -118,15 +288,27 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'DailyHealthData',
     'mixed day health container (measurement, event, goal)',
   ),
-  LegacyKindEntry.mapsTo(_h, 'DailyMeal', kKindEvent, 'meal (isCompleted)'),
+  LegacyKindEntry.protect(
+    _h,
+    'DailyMeal',
+    'isCompleted defaults to false: a planned meal is no event; doubt',
+  ),
   LegacyKindEntry.protect(
     _h,
     'WorkoutExercise',
     'program item or done set cannot be told apart',
   ),
-  LegacyKindEntry.mapsTo(_h, 'DailyMed', kKindEvent, 'medicine taken'),
+  LegacyKindEntry.protect(
+    _h,
+    'DailyMed',
+    'isTaken defaults to false: a not-taken medicine is no event; doubt',
+  ),
   LegacyKindEntry.protect(_h, 'DailyEducationData', _inSummary),
-  LegacyKindEntry.mapsTo(_h, 'DailyTask', kKindIntent),
+  LegacyKindEntry.protect(
+    _h,
+    'DailyTask',
+    'intent has no field for progress (0..1 next to isCompleted)',
+  ),
   LegacyKindEntry.protect(_h, 'DailyFinanceData', _inSummary),
   LegacyKindEntry.protect(
     _h,
@@ -138,25 +320,44 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.exempt(_h, 'TaskStatus', _enumField),
   LegacyKindEntry.exempt(_h, 'SkillMasteryLevel', _enumField),
   LegacyKindEntry.protect(_h, 'SkillNode', 'skill graph node; no kind fits'),
-  LegacyKindEntry.mapsTo(_h, 'EducationTask', kKindIntent),
+  LegacyKindEntry.protect(
+    _h,
+    'EducationTask',
+    'intent has no field for course, due date, duration, priority',
+  ),
   LegacyKindEntry.protect(_h, 'EducationLesson', _template),
   LegacyKindEntry.protect(_h, 'EducationModule', _template),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _h,
     'EducationCourse',
-    kKindIntent,
-    'a course is a plan to learn (title, status)',
+    'intent has no field for hours, modules, skill tree, priority',
   ),
-  LegacyKindEntry.mapsTo(_h, 'FocusSession', kKindEvent, 'durationMs'),
+  LegacyKindEntry.protect(
+    _h,
+    'FocusSession',
+    'event has no field for course, task, focus score, notes',
+  ),
   LegacyKindEntry.protect(
     _h,
     'EducationDailySnapshot',
     'day snapshot whose sources may be gone',
   ),
-  LegacyKindEntry.mapsTo(_h, 'PlannedScheduleItem', kKindIntent),
+  LegacyKindEntry.protect(
+    _h,
+    'PlannedScheduleItem',
+    'intent has no field for course, weekday, time slot, recurrence',
+  ),
   // ---- Hive types: education/data/models ----
-  LegacyKindEntry.mapsTo(_h, 'GrowthRecommendationModel', kKindInference),
-  LegacyKindEntry.mapsTo(_h, 'SkillMetricModel', kKindMeasurement),
+  LegacyKindEntry.protect(
+    _h,
+    'GrowthRecommendationModel',
+    'inference has no field for url, source, saved or done flags',
+  ),
+  LegacyKindEntry.protect(
+    _h,
+    'SkillMetricModel',
+    'measurement has no unit for a score nor a field for the trend',
+  ),
   LegacyKindEntry.protect(
     _h,
     'GrowthProfileModel',
@@ -164,123 +365,216 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   ),
 
   // ---- Drift: AppDatabase ----
-  LegacyKindEntry.protect(_d, 'UserProfiles', _profile),
-  LegacyKindEntry.exempt(_d, 'AppSettings', 'theme, motion, setup flag'),
-  LegacyKindEntry.exempt(_d, 'OnboardingStates', 'setup screen state'),
-  LegacyKindEntry.exempt(_d, 'TodayCardConfigs', 'screen layout'),
+  LegacyKindEntry.protect(_d, 'UserProfiles', _profile, _device),
+  LegacyKindEntry.exempt(
+    _d,
+    'AppSettings',
+    'theme, motion, setup flag',
+    _device,
+  ),
+  LegacyKindEntry.exempt(_d, 'OnboardingStates', 'setup screen state', _device),
+  LegacyKindEntry.exempt(_d, 'TodayCardConfigs', 'screen layout', _device),
   LegacyKindEntry.protect(
     _d,
     'HealthProfiles',
     'dated statements about health; profile, no kind',
+    _device,
   ),
-  LegacyKindEntry.protect(_d, 'WorkoutPrograms', _template),
-  LegacyKindEntry.protect(_d, 'WorkoutExercises', _template),
-  LegacyKindEntry.mapsTo(_d, 'DietTargets', kKindIntent, 'target'),
-  LegacyKindEntry.mapsTo(_d, 'HydrationTargets', kKindIntent, 'target'),
-  LegacyKindEntry.mapsTo(_d, 'SleepTargets', kKindIntent, 'target'),
+  LegacyKindEntry.protect(_d, 'WorkoutPrograms', _template, _device),
+  LegacyKindEntry.protect(_d, 'WorkoutExercises', _template, _device),
+  LegacyKindEntry.protect(
+    _d,
+    'DietTargets',
+    'intent has no fields for calories and macro targets',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'HydrationTargets',
+    'intent has no field for the daily ml target',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'SleepTargets',
+    'intent has no field for the target hours',
+    _device,
+  ),
   LegacyKindEntry.protect(
     _d,
     'SupplementLists',
     'plan or stock cannot be told apart',
+    _device,
   ),
-  LegacyKindEntry.mapsTo(_d, 'HealthDailyLogs', kKindMeasurement),
-  LegacyKindEntry.protect(_d, 'EducationProfiles', _profile),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
+    _d,
+    'HealthDailyLogs',
+    'one row holds many values (food, water, sleep, workout flags)',
+  ),
+  LegacyKindEntry.protect(_d, 'EducationProfiles', _profile, _device),
+  LegacyKindEntry.protect(
     _d,
     'Courses',
-    kKindIntent,
-    'a course is a plan to learn (title, status)',
+    'intent has no field for type, dates, platform, progress, certificate',
   ),
-  LegacyKindEntry.protect(_d, 'StudyPrograms', _template),
-  LegacyKindEntry.mapsTo(_d, 'StudyDailyLogs', kKindEvent, 'study time'),
+  LegacyKindEntry.protect(_d, 'StudyPrograms', _template, _parent),
+  LegacyKindEntry.protect(
+    _d,
+    'StudyDailyLogs',
+    'event has no field for course and completed flag',
+    _parent,
+  ),
   LegacyKindEntry.protect(
     _d,
     'FinanceProfiles',
     'stated income is a setting, never a movement',
   ),
-  LegacyKindEntry.mapsTo(_d, 'Assets', kKindAsset),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
+    _d,
+    'Assets',
+    'asset has no field for quantity, average price, value override',
+  ),
+  LegacyKindEntry.protect(
     _d,
     'FinanceTransactions',
-    kKindMovement,
-    'amount real to amountMinor and currency (legacy_value_converters)',
+    'movement has no field for the note; converters exist (L2-045 decides)',
   ),
   LegacyKindEntry.protect(
     _d,
     'PortfolioSnapshots',
     'value at a date in a real column; measurement would round money',
   ),
-  LegacyKindEntry.mapsTo(_d, 'FinanceBudgets', kKindIntent, 'budget'),
-  LegacyKindEntry.mapsTo(_d, 'FinanceGoals', kKindIntent),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
+    _d,
+    'FinanceBudgets',
+    'intent has no field for the monthly limit and currency',
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'FinanceGoals',
+    'intent has no field for target, current, contribution, date',
+  ),
+  LegacyKindEntry.protect(
     _d,
     'Subscriptions',
-    kKindIntent,
-    'a plan; a paid charge is a separate movement, never made up here',
+    'a plan; intent has no field for amount, period, next charge',
   ),
-  LegacyKindEntry.mapsTo(_d, 'PhysicalAssets', kKindAsset),
-  LegacyKindEntry.mapsTo(_d, 'AssetMaintenanceRecords', kKindEvent, 'repair'),
-  LegacyKindEntry.mapsTo(_d, 'AssetReminders', kKindIntent, 'reminder'),
+  LegacyKindEntry.protect(
+    _d,
+    'PhysicalAssets',
+    'asset has no field for dates, warranty, serial, make, model, mileage',
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'AssetMaintenanceRecords',
+    'event has no field for amount, odometer, energy, note, link',
+    _parent,
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'AssetReminders',
+    'intent has no field for kind, due date, due mileage',
+    _parent,
+  ),
   LegacyKindEntry.protect(
     _d,
     'LifeProfiles',
     'identity text is a setting; a memory only by the person\'s choice',
+    _device,
   ),
-  LegacyKindEntry.mapsTo(_d, 'LongTermGoals', kKindIntent),
-  LegacyKindEntry.mapsTo(_d, 'GoalProgressLogs', kKindMeasurement),
+  LegacyKindEntry.protect(
+    _d,
+    'LongTermGoals',
+    'intent has no field for horizon, description, date, milestones',
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'GoalProgressLogs',
+    'measurement needs a metric and unit; the row holds a goal link',
+    _parent,
+  ),
   LegacyKindEntry.protect(
     _d,
     'DailyAlignmentLogs',
     'own score next to a computed one in one row',
   ),
-  LegacyKindEntry.mapsTo(_d, 'Routines', kKindIntent),
-  LegacyKindEntry.mapsTo(_d, 'RoutineLogs', kKindEvent),
-  LegacyKindEntry.protect(_d, 'Programs', _template),
-  LegacyKindEntry.protect(_d, 'ProgramDays', _template),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
+    _d,
+    'Routines',
+    'intent has no field for module, frequency, days, streak, metadata',
+  ),
+  LegacyKindEntry.protect(
+    _d,
+    'RoutineLogs',
+    'event has no field for completed, skipped, value, note',
+    _parent,
+  ),
+  LegacyKindEntry.protect(_d, 'Programs', _template, _device),
+  LegacyKindEntry.protect(_d, 'ProgramDays', _template, _device),
+  LegacyKindEntry.protect(
     _d,
     'ProgramEnrollments',
-    kKindIntent,
-    'enrolment and progress',
+    'intent has no field for program, start date, completed days',
   ),
   LegacyKindEntry.protect(_d, 'DailyEntries', _mixed),
   LegacyKindEntry.protect(
     _d,
     'LegacyWeeklySummaries',
     'old scores without a source hash; sources may be gone',
+    _device,
   ),
   LegacyKindEntry.protect(
     _d,
     'LegacyMonthlySummaries',
     'old scores without a source hash; sources may be gone',
+    _device,
   ),
-  LegacyKindEntry.protect(_d, 'DailyStatus', _mixed),
+  LegacyKindEntry.protect(_d, 'DailyStatus', _mixed, _device),
   LegacyKindEntry.exempt(_d, 'WeeklySummaries', '$_cache (source hash)'),
   LegacyKindEntry.exempt(_d, 'MonthlySummaries', '$_cache (source hash)'),
   LegacyKindEntry.exempt(_d, 'AlignmentDays', '$_cache (source hash)'),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _d,
     'CaptureCandidates',
-    kKindInference,
-    'sourceText and rawText are kept as capture_input too',
+    'inference has no field for amount, unit, date, source, edit history',
   ),
-  LegacyKindEntry.mapsTo(_d, 'PendingCaptureDrafts', kKindInference),
-  LegacyKindEntry.exempt(_d, 'WriteJournals', _journal),
-  LegacyKindEntry.exempt(_d, 'WriteJournalSteps', _journal),
+  LegacyKindEntry.protect(
+    _d,
+    'PendingCaptureDrafts',
+    'inference has no field for draft text, amount, unit, day, position',
+  ),
+  LegacyKindEntry.exempt(_d, 'WriteJournals', _journal, _device),
+  LegacyKindEntry.exempt(_d, 'WriteJournalSteps', _journal, _device),
 
   // ---- Drift: BrainDatabase ----
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.split(
     _d,
     'Cells',
-    kKindMemory,
-    'by family, see the brain entries',
+    'each cell family decides; cells carry an owner stamp',
+    partStore: _b,
+    parts: ['event', 'measurement', 'entity', 'concept', 'goal', 'inference'],
+    owner: _stamp,
   ),
-  LegacyKindEntry.mapsTo(_d, 'Edges', kKindMemory, 'relation = relatedIds'),
-  LegacyKindEntry.exempt(_d, 'Vectors', 'embedding cache; recomputed'),
+  LegacyKindEntry.protect(
+    _d,
+    'Edges',
+    'no owner stamp: owner of both end cells; differ or unstamped = unclaimed',
+    _parent,
+  ),
+  LegacyKindEntry.exempt(_d, 'Vectors', 'embedding cache; recomputed', _parent),
 
-  // ---- Brain: Cells.family ----
-  LegacyKindEntry.mapsTo(_b, 'event', kKindEvent),
-  LegacyKindEntry.mapsTo(_b, 'measurement', kKindMeasurement),
+  // ---- Brain: Cells.family (columns domain, kind, label, dataJson,
+  // provenance, confidence; no kind carries them all) ----
+  LegacyKindEntry.protect(
+    _b,
+    'event',
+    'event has no field for domain, dataJson, provenance, confidence',
+  ),
+  LegacyKindEntry.protect(
+    _b,
+    'measurement',
+    'measurement has no field for domain, label, provenance, confidence',
+  ),
   LegacyKindEntry.protect(
     _b,
     'entity',
@@ -291,8 +585,16 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'concept',
     'mood, label, place mixed; memory or measurement unclear',
   ),
-  LegacyKindEntry.mapsTo(_b, 'goal', kKindIntent),
-  LegacyKindEntry.mapsTo(_b, 'inference', kKindInference),
+  LegacyKindEntry.protect(
+    _b,
+    'goal',
+    'intent has no field for domain, dataJson, provenance, confidence',
+  ),
+  LegacyKindEntry.protect(
+    _b,
+    'inference',
+    'cell has no basis ids; inference needs them; dataJson kept whole',
+  ),
 
   // ---- Hive boxes ----
   LegacyKindEntry.protect(
@@ -300,21 +602,107 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'ai_feedback',
     'the person\'s feedback on answers',
   ),
-  LegacyKindEntry.exempt(
+  LegacyKindEntry.split(
     _x,
     'app_meta',
-    'device keys only; personal keys moved out (box exit inventory test)',
+    'device markers next to per-scope slices and old personal values',
+    partStore: _x,
+    parts: [
+      'app_meta#scopes.entitlement',
+      'app_meta#scopes.syncResurrectionHeld',
+      'app_meta#scopes.syncResyncBackup',
+      'app_meta#scopes.todayFocusAreas',
+      'app_meta#scopes.userProfile',
+      'app_meta#scopes.sync_state',
+      'app_meta#userProfile',
+      'app_meta#premium',
+      'app_meta#medicalDisclaimerAccepted',
+      'app_meta#ageDeclaration',
+      'app_meta#device_marks',
+    ],
+    owner: _device,
   ),
-  LegacyKindEntry.split(_x, 'app_meta_personal', 'each key has an entry'),
-  LegacyKindEntry.mapsTo(_x, 'ai_memory_facts', kKindMemory, 'fact text'),
-  LegacyKindEntry.exempt(_x, 'ai_summary_cache', _cache),
-  LegacyKindEntry.exempt(_x, 'app_health_logs', 'app error codes, no content'),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _x,
-    'bloodwork_entries',
-    kKindMeasurement,
-    'lab value: metric, unit, value',
+    'app_meta#scopes.entitlement',
+    'purchase state of the account; doubt',
+    _scope,
   ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#scopes.syncResurrectionHeld',
+    'records held back from sync (kResurrectionHeldMetaKey)',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#scopes.syncResyncBackup',
+    'old copies of records waiting for a new sync',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#scopes.todayFocusAreas',
+    'old chosen focus areas; a setting',
+    _scope,
+  ),
+  LegacyKindEntry.protect(_x, 'app_meta#scopes.userProfile', _profile, _scope),
+  LegacyKindEntry.exempt(
+    _x,
+    'app_meta#scopes.sync_state',
+    'sync time, switch, logs, error code, erase and pull markers',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#userProfile',
+    'old top-level profile; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#premium',
+    'old isPremium, subscriptionTier, premium*; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#medicalDisclaimerAccepted',
+    'a declaration of the person; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'app_meta#ageDeclaration',
+    'a declaration of the person; $_deviceHeld',
+    _device,
+  ),
+  LegacyKindEntry.exempt(
+    _x,
+    'app_meta#device_marks',
+    'reduce motion, onboarding, claim and adoption marks',
+    _device,
+  ),
+  LegacyKindEntry.split(
+    _x,
+    'app_meta_personal',
+    'each key has an entry',
+    partStore: _s,
+    parts: _personalMetaParts,
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'ai_memory_facts',
+    'memory has no field for category, confidence, sensitive, sources',
+  ),
+  LegacyKindEntry.exempt(_x, 'ai_summary_cache', _cache),
+  LegacyKindEntry.exempt(
+    _x,
+    'app_health_logs',
+    'app error codes, no content',
+    _device,
+  ),
+  LegacyKindEntry.protect(_x, 'bloodwork_entries', _freeMap),
   LegacyKindEntry.protect(
     _x,
     'brain_hidden_insights',
@@ -325,7 +713,7 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'conflict_audits',
     'sync conflict log may hold earlier values',
   ),
-  LegacyKindEntry.mapsTo(_x, 'daily_log_entries', kKindMeasurement),
+  LegacyKindEntry.protect(_x, 'daily_log_entries', _freeMap),
   LegacyKindEntry.protect(_x, 'daily_summaries', 'boxes of DailySummary'),
   LegacyKindEntry.protect(
     _x,
@@ -337,49 +725,156 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'education_daily_progress',
     'day progress whose sources may be gone',
   ),
-  LegacyKindEntry.mapsTo(_x, 'education_plans', kKindIntent),
+  LegacyKindEntry.protect(_x, 'education_plans', _freeMap),
   LegacyKindEntry.protect(_x, 'education_routine_templates', _template),
-  LegacyKindEntry.protect(_x, 'education_settings', _plan),
-  LegacyKindEntry.mapsTo(_x, 'education_task_entities', kKindIntent),
-  LegacyKindEntry.mapsTo(_x, 'education_tasks', kKindIntent),
-  LegacyKindEntry.mapsTo(_x, 'education_trackers', kKindIntent),
+  LegacyKindEntry.protect(
+    _x,
+    'education_settings',
+    'per-account key settings: study preferences; no kind holds them',
+  ),
+  LegacyKindEntry.protect(_x, 'education_task_entities', _freeMap),
+  LegacyKindEntry.protect(_x, 'education_tasks', _freeMap),
+  LegacyKindEntry.protect(_x, 'education_trackers', _freeMap),
   LegacyKindEntry.protect(
     _x,
     'finance_bridge_journal',
     'finance bridge log may hold amounts',
+    _column,
   ),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _x,
     'finance_daily_entries',
-    kKindMovement,
-    'amount to amountMinor and currency (legacy_value_converters)',
+    '$_freeMap; converters exist (L2-045 decides)',
+    _column,
   ),
-  LegacyKindEntry.mapsTo(_x, 'finance_portfolio_assets', kKindAsset),
+  LegacyKindEntry.protect(_x, 'finance_portfolio_assets', _freeMap, _column),
   LegacyKindEntry.protect(
     _x,
     'finance_portfolio_snapshots',
     'same as PortfolioSnapshots',
+    _column,
   ),
-  LegacyKindEntry.protect(_x, 'finance_prefs', _plan),
-  LegacyKindEntry.protect(_x, 'finance_rules', 'the person\'s own rules'),
+  LegacyKindEntry.protect(_x, 'finance_prefs', _plan, _column),
+  LegacyKindEntry.protect(
+    _x,
+    'finance_rules',
+    'the person\'s own rules',
+    _column,
+  ),
   LegacyKindEntry.exempt(_x, 'health_baselines_rolling', _cache),
-  LegacyKindEntry.mapsTo(_x, 'health_daily_entries', kKindMeasurement),
+  LegacyKindEntry.protect(_x, 'health_daily_entries', _freeMap),
   LegacyKindEntry.protect(
     _x,
     'health_inventory',
     'medicine stock or plan cannot be told apart',
   ),
-  LegacyKindEntry.exempt(_x, 'health_v2_cache', _cache),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.split(
+    _x,
+    'health_v2_cache',
+    'per-owner box of health records (HealthRecordsStore); key families',
+    partStore: _x,
+    parts: [
+      'health_v2_cache#workouts_list',
+      'health_v2_cache#cardio_list',
+      'health_v2_cache#nutrition_list',
+      'health_v2_cache#bloodTests_list',
+      'health_v2_cache#medDocs_list',
+      'health_v2_cache#medications_list',
+      'health_v2_cache#bodyMeasure_list',
+      'health_v2_cache#mood_list',
+      'health_v2_cache#snapshots_list',
+      'health_v2_cache#bio_list_<metric>',
+      'health_v2_cache#routine_<y>_<m>_<d>',
+      'health_v2_cache#meds_<y>_<m>_<d>',
+      'health_v2_cache#pss10_list',
+      'health_v2_cache#health_meds_management',
+      'health_v2_cache#health_nutrition_plans',
+      'health_v2_cache#health_routines',
+      'health_v2_cache#health_training_programs',
+    ],
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#workouts_list',
+    'workout records with sets; no kind fits',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#cardio_list',
+    'cardio records with distance and pace; no kind fits',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#nutrition_list',
+    'meal records with nutrients; no kind fits',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#bloodTests_list',
+    'lab results with several values; no kind fits',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#medDocs_list',
+    'medical documents of the person',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#medications_list',
+    'medicines of the person; plan or intake unclear',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#bodyMeasure_list',
+    'body measurements with several values per row',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#mood_list',
+    'mood records with notes; no kind fits',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#snapshots_list',
+    'health snapshots whose sources may be gone',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#bio_list_<metric>',
+    'biometric readings per metric; unit and source fields vary',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#routine_<y>_<m>_<d>',
+    'day record of the health routine',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#meds_<y>_<m>_<d>',
+    'day medicine schedule; taken or not unclear',
+  ),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#pss10_list',
+    'stress questionnaire answers (PSS-10)',
+  ),
+  LegacyKindEntry.protect(_x, 'health_v2_cache#health_meds_management', _plan),
+  LegacyKindEntry.protect(_x, 'health_v2_cache#health_nutrition_plans', _plan),
+  LegacyKindEntry.protect(_x, 'health_v2_cache#health_routines', _plan),
+  LegacyKindEntry.protect(
+    _x,
+    'health_v2_cache#health_training_programs',
+    _plan,
+  ),
+  LegacyKindEntry.protect(
     _x,
     'l3_capture_events',
-    kKindCaptureInput,
-    'raw captured text',
+    'parse quality counts of the person\'s captures; no kind fits',
   ),
-  LegacyKindEntry.mapsTo(_x, 'nutrition_meal_entries', kKindEvent, 'meal'),
-  LegacyKindEntry.mapsTo(_x, 'nutrition_daily_goals', kKindIntent, 'target'),
-  LegacyKindEntry.mapsTo(_x, 'life_habit_logs', kKindEvent),
-  LegacyKindEntry.mapsTo(_x, 'life_habits', kKindIntent),
+  LegacyKindEntry.protect(_x, 'nutrition_meal_entries', _freeMap),
+  LegacyKindEntry.protect(_x, 'nutrition_daily_goals', _freeMap),
+  LegacyKindEntry.protect(_x, 'life_habit_logs', _freeMap),
+  LegacyKindEntry.protect(_x, 'life_habits', _freeMap),
   LegacyKindEntry.protect(
     _x,
     'lifecenter_alignment_snapshots',
@@ -389,49 +884,59 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.split(
     _x,
     'lifeos',
-    'main box: trackers, entries and plans have entries',
+    'main box: journal and people cards; each key family has an entry',
+    partStore: _x,
+    parts: ['lifeos#journal_entries', 'lifeos#people_cards_v1'],
   ),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _x,
-    'lifeos#trackers',
-    kKindIntent,
-    'a tracker is a plan to follow (title, active or archived)',
+    'lifeos#journal_entries',
+    'journal text of the person (<scope>::journal_entries; bare = unclaimed)',
   ),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _x,
-    'lifeos#tracker_entries',
-    kKindMeasurement,
-    'metric = tracker, unit, value',
+    'lifeos#people_cards_v1',
+    'people cards under one bare key; $_deviceHeld',
+    _device,
   ),
-  LegacyKindEntry.mapsTo(_x, 'lifeos#tracker_plans', kKindIntent),
   LegacyKindEntry.protect(
     _x,
     'lifeos_categories',
-    'the person\'s own grouping; no kind',
+    'trackers: the person\'s own grouping, target, unit, scale; no kind',
   ),
-  LegacyKindEntry.mapsTo(
+  LegacyKindEntry.protect(
     _x,
     'lifeos_category_entries',
-    kKindMeasurement,
-    'older form of tracker entries',
+    'tracker entries: measurement has no field for bool, text, note, meta',
   ),
-  LegacyKindEntry.mapsTo(_x, 'lifeos_category_plans', kKindIntent),
+  LegacyKindEntry.protect(
+    _x,
+    'lifeos_category_plans',
+    'tracker plans; intent holds only title and status',
+  ),
   LegacyKindEntry.protect(_x, 'lifeos_daily', 'old day box; content mixed'),
-  LegacyKindEntry.mapsTo(_x, 'lifeos_lifestyle', kKindEvent, 'activity'),
+  LegacyKindEntry.protect(_x, 'lifeos_lifestyle', _freeMap),
   LegacyKindEntry.exempt(
     _x,
     'lifeos_tombstones',
     'deletion marks; the copy reads them to skip deleted records',
   ),
   LegacyKindEntry.exempt(_x, 'onboarding_flags', 'setup screen state'),
-  LegacyKindEntry.mapsTo(_x, 'quarterly_plans', kKindIntent),
-  LegacyKindEntry.exempt(_x, 'restore_intent_v1', _marker),
+  LegacyKindEntry.protect(_x, 'quarterly_plans', _freeMap),
+  LegacyKindEntry.exempt(_x, 'restore_intent_v1', _marker, _device),
   LegacyKindEntry.protect(
     _x,
     'resync_backups',
     'copies of records waiting for a new sync',
   ),
-  LegacyKindEntry.split(_x, 'secure_settings', 'each key has an entry'),
+  LegacyKindEntry.split(
+    _x,
+    'secure_settings',
+    'device-wide box; each key has an entry',
+    partStore: _s,
+    parts: _secureSettingsParts,
+    owner: _device,
+  ),
   LegacyKindEntry.protect(
     _x,
     'streak_day_statuses',
@@ -441,24 +946,39 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.protect(_x, 'today_focus', 'chosen focus areas; a setting'),
   LegacyKindEntry.protect(_x, 'user_identity', _profile),
   LegacyKindEntry.protect(_x, 'user_profile', _profile),
-  LegacyKindEntry.mapsTo(_x, 'vehicles_data', kKindAsset, 'vehicle'),
+  LegacyKindEntry.protect(_x, 'vehicles_data', _freeMap),
   LegacyKindEntry.exempt(_x, 'weekly_insights', _cache),
-  LegacyKindEntry.exempt(_x, 'box_cipher_registry', _marker),
-  LegacyKindEntry.exempt(_x, 'hive_encryption_migration', _marker),
+  LegacyKindEntry.exempt(_x, 'box_cipher_registry', _marker, _device),
+  LegacyKindEntry.exempt(_x, 'hive_encryption_migration', _marker, _device),
   LegacyKindEntry.exempt(_x, 'lifeos_events', 'no writer; stays empty'),
   LegacyKindEntry.exempt(_x, 'lifeos_snapshots', 'no writer; stays empty'),
 
   // ---- Settings keys: personal meta box (PersonalMetaBox.keys) ----
-  LegacyKindEntry.protect(_s, 'reminders', 'the person\'s reminders and texts'),
-  LegacyKindEntry.protect(_s, 'permaScores', 'questionnaire answers'),
-  LegacyKindEntry.protect(_s, 'swlsAssessments', 'questionnaire answers'),
-  LegacyKindEntry.protect(_s, 'okrCycles', _plan),
-  LegacyKindEntry.protect(_s, 'okrObjectives', _plan),
-  LegacyKindEntry.protect(_s, 'okrKeyResults', _plan),
-  LegacyKindEntry.protect(_s, 'okrHealthChecks', _plan),
-  LegacyKindEntry.protect(_s, 'okrMetricLinks', _plan),
-  LegacyKindEntry.protect(_s, 'habitLogs', 'habit log inside a setting'),
-  LegacyKindEntry.protect(_s, 'habitStacks', _plan),
+  LegacyKindEntry.protect(
+    _s,
+    'reminders',
+    'the person\'s reminders and texts',
+    _scope,
+  ),
+  LegacyKindEntry.protect(_s, 'permaScores', 'questionnaire answers', _scope),
+  LegacyKindEntry.protect(
+    _s,
+    'swlsAssessments',
+    'questionnaire answers',
+    _scope,
+  ),
+  LegacyKindEntry.protect(_s, 'okrCycles', _plan, _scope),
+  LegacyKindEntry.protect(_s, 'okrObjectives', _plan, _scope),
+  LegacyKindEntry.protect(_s, 'okrKeyResults', _plan, _scope),
+  LegacyKindEntry.protect(_s, 'okrHealthChecks', _plan, _scope),
+  LegacyKindEntry.protect(_s, 'okrMetricLinks', _plan, _scope),
+  LegacyKindEntry.protect(
+    _s,
+    'habitLogs',
+    'habit log inside a setting',
+    _scope,
+  ),
+  LegacyKindEntry.protect(_s, 'habitStacks', _plan, _scope),
   LegacyKindEntry.exempt(
     _s,
     'providerCredentialDenied',
@@ -469,12 +989,13 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'providerCredentialAccountBinding',
     'binding of a credential to the device account; re-created',
   ),
-  LegacyKindEntry.protect(_s, 'hydrationGoalMl', _plan),
-  LegacyKindEntry.protect(_s, 'hydrationReminderMin', _plan),
+  LegacyKindEntry.protect(_s, 'hydrationGoalMl', _plan, _scope),
+  LegacyKindEntry.protect(_s, 'hydrationReminderMin', _plan, _scope),
   LegacyKindEntry.protect(
     _s,
     'lastHealthSyncTime',
     'time of the person\'s own health sync; doubt',
+    _scope,
   ),
   LegacyKindEntry.exempt(_s, 'reviewActiveDays', _counter),
   LegacyKindEntry.exempt(_s, 'reviewLastPromptAt', _counter),
@@ -482,14 +1003,19 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.protect(
     _s,
     'gemmaDownloadConsentV1',
-    'a consent decision; kept as proof',
+    'a consent decision, kept as proof; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'debugPremiumOverride', 'developer hook'),
 
   // ---- Settings keys: secure storage, secure settings box, preferences ----
-  LegacyKindEntry.exempt(_s, '_financeOwnerV1', _marker),
   LegacyKindEntry.exempt(_s, '__failure_journal_probe__', _marker),
   LegacyKindEntry.exempt(_s, 'app_lock.enabled', 'device lock switch'),
+  LegacyKindEntry.protect(
+    _s,
+    'chat_pending_notes_v1',
+    'pending chat notes (<base>::<scope>; bare key = unclaimed)',
+    _scope,
+  ),
   LegacyKindEntry.exempt(
     _s,
     'consent.pending_withdrawal.v1',
@@ -503,50 +1029,62 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.protect(
     _s,
     'consent.records.v1',
-    'the person\'s consent history; kept as proof',
+    'consent history, kept as proof; $_deviceHeld',
   ),
   LegacyKindEntry.protect(
     _s,
     'consent.records.v1.unreadable',
-    'unreadable consent history; kept as found',
+    'unreadable consent history, kept as found; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'consent.server_synced.v1', _marker),
+  LegacyKindEntry.protect(
+    _s,
+    'gratitude_<day>_l<n>',
+    'gratitude lines (secure storage, old preferences); $_deviceHeld',
+  ),
   LegacyKindEntry.exempt(_s, 'health_connected', 'device health link switch'),
-  LegacyKindEntry.protect(_s, 'health_meds_management', _plan),
-  LegacyKindEntry.protect(_s, 'health_nutrition_plans', _plan),
-  LegacyKindEntry.protect(_s, 'health_routines', _plan),
-  LegacyKindEntry.protect(_s, 'health_training_programs', _plan),
   LegacyKindEntry.exempt(_s, 'integrity_last_failure_time', _counter),
   LegacyKindEntry.exempt(_s, 'integrity_last_failure_type', _counter),
   LegacyKindEntry.exempt(_s, 'integrity_retry_count', _counter),
   LegacyKindEntry.exempt(_s, 'integrity_stuck_starts', _counter),
   LegacyKindEntry.exempt(_s, 'leftover_source_proven', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_db_active_key_id', _secret),
+  LegacyKindEntry.exempt(_s, 'lifeos_db_key_<id>', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_device_id', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_entitlement_check', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_hive_encryption_key', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_set_aside_erase_pending', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_temp_erase_before_ms', _marker),
+  LegacyKindEntry.exempt(_s, 'lifeos.provider_credential.v1.<suffix>', _secret),
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos.sync_recovery.device_key.v1.<binding>',
+    _secret,
+  ),
   LegacyKindEntry.exempt(_s, 'mcp.tokens.v1', _secret),
+  LegacyKindEntry.exempt(_s, 'mcp.key.<tokenId>', _secret),
+  LegacyKindEntry.protect(
+    _s,
+    'memory.sensitive.<category>',
+    'the person\'s choice to share sensitive memory; $_deviceHeld',
+  ),
   LegacyKindEntry.exempt(_s, 'memory_facts.last_purge_at', _counter),
   LegacyKindEntry.exempt(_s, 'mentor.notice.frequency', 'screen preference'),
   LegacyKindEntry.exempt(_s, 'mentor_persona_id', 'screen preference'),
   LegacyKindEntry.exempt(_s, 'receipt.scan.rationale.seen', _marker),
   LegacyKindEntry.exempt(_s, 'reminder_texts_version', _marker),
-  LegacyKindEntry.protect(_s, 'settings', 'secure settings blob; doubt'),
   LegacyKindEntry.exempt(_s, 'streak.enabled', 'feature switch'),
   LegacyKindEntry.protect(
     _s,
     'streak.pausedRanges',
-    'the person\'s own pauses of the streak',
+    'the person\'s own pauses of the streak; $_deviceHeld',
   ),
   LegacyKindEntry.protect(
     _s,
     'streak.pausedSince',
-    'the person\'s own pause of the streak',
+    'the person\'s own pause of the streak; $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'supabase.auth.token', _secret),
-  LegacyKindEntry.protect(_s, 'userProfile', _profile),
   LegacyKindEntry.exempt(
     _s,
     'integrity_wipe_state',
