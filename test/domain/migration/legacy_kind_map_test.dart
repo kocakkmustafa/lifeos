@@ -43,7 +43,8 @@ const Map<String, String> _dynamicBoxes = {
   'app/di/legacy_copy_runtime.dart:name':
       'L2-045 copy: loop over the boxes the map names; isBoxOpen, then box '
       'with each value type a box is opened with; boxExists finds a closed '
-      'one, read once with the export\'s read-only open',
+      'one, read once with the export\'s read-only open; isBoxOpen again '
+      'after the read (an encrypted one stays open and is read live)',
   "app/di/legacy_copy_runtime.dart:'\${name}__enc'":
       'L2-045 copy: boxExists of the encrypted twin of a box the map names',
   'core/security/encrypted_box_opener.dart:name':
@@ -217,7 +218,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'': 3,
   'core/security/encrypted_box_opener.dart:stagingName': 1,
   'core/transfer/transfer_restore_service.dart:name': 1,
-  'app/di/legacy_copy_runtime.dart:name': 6,
+  'app/di/legacy_copy_runtime.dart:name': 7,
   'app/di/legacy_copy_runtime.dart:k': 1,
   "app/di/legacy_copy_runtime.dart:'\${name}__enc'": 1,
   'core/storage/hive_service.dart:String': 5,

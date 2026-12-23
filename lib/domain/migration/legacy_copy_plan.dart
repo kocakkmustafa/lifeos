@@ -251,10 +251,22 @@ String legacyOwnerOf(LegacyKindEntry e, String key, Object? value) {
 /// Owner any part of a hold names, whatever owner it was held under: the
 /// key read by its entry's own owner source (an `o:<owner>|` prefix also
 /// without its stamp) and an owner stamp in the value. `''` when nothing
-/// names one. A claim by another owner is refused (L2-045 section 2).
+/// names one. A claim by another owner is refused (L2-045 section 2). When
+/// the key and the stamp name two different owners, [kLegacyOwnersDisagree]
+/// is returned: no person can claim that hold.
 String legacyNamedOwner(String sourceRef, Object? value) {
   final stamp = value is Map ? value['_financeOwnerV1'] : null;
-  if (stamp is String && isClaimedOwnerRef(stamp)) return stamp;
+  final key = _keyNamedOwner(sourceRef);
+  if (stamp is String && isClaimedOwnerRef(stamp)) {
+    return key.isEmpty || key == stamp ? stamp : kLegacyOwnersDisagree;
+  }
+  return key;
+}
+
+/// Named owner of a hold whose key and stamp name two owners: matches none.
+const String kLegacyOwnersDisagree = '\u0000owners-disagree';
+
+String _keyNamedOwner(String sourceRef) {
   final parts = sourceRef.split('/');
   if (parts.length < 3) return '';
   final rest = parts.sublist(2).join('/');

@@ -156,7 +156,8 @@ const LegacyKindEntry _unknownBox = LegacyKindEntry.protect(
 
 /// Typed Hive objects of the app, as [LegacyTyped]: the adapter's own write
 /// is recorded (field count, then index and value per field), so every
-/// stored field is kept, also one the class no longer reads.
+/// field the class holds is kept. A field the class no longer reads was
+/// already dropped by its adapter's read; it stays only in the old file.
 Object? legacyHivePlain(Object? v) {
   if (v == null || v is bool || v is String || v is num || v is DateTime) {
     return v;

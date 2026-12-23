@@ -345,6 +345,8 @@ class LegacyCopier {
       }
       if (page.done || page.lastKey == null) break;
       after = page.lastKey;
+      // Leave the screen its frame between pages.
+      await Future<void>.delayed(Duration.zero);
     }
     final prefix = '${s.store}/${s.name}/';
     final holds = await db

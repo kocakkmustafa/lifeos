@@ -414,6 +414,14 @@ void main() {
       'acct:acct-b',
     );
     expect(legacyNamedOwner('drift/finance_transactions/["f3"]', {}), '');
+    // Key and stamp name two owners: nobody can claim it.
+    expect(
+      legacyNamedOwner(
+        'hive/finance_portfolio_snapshots/s:o:acct:acct-a|2026-01-01',
+        {'_financeOwnerV1': 'acct:acct-b'},
+      ),
+      kLegacyOwnersDisagree,
+    );
     expect(legacyNamedOwner('hive/daily_log_entries/i:7', null), '');
     // A key of a scope-suffix entry names its scope LAST, not first.
     expect(
@@ -612,10 +620,33 @@ void main() {
     final refs = [for (final h in await holds()) h['source_ref']! as String];
     expect(refs, contains(startsWith('hive/ai_feedback/')));
     expect(refs, contains(startsWith('hive/finance_prefs/')));
+    // The encrypted box stays open and is read live: a write made after the
+    // source list was taken still reaches the copy.
+    final live = await legacyCopySources(db);
+    await Hive.box<dynamic>('ai_feedback').put('acct-a::f2', {'note': 'new'});
+    await LegacyCopier(db).run(live);
+    expect([
+      for (final h in await holds()) h['source_ref'],
+    ], contains('hive/ai_feedback/s:acct-a::f2'));
     final plainAgain = await Hive.openBox<dynamic>('finance_prefs');
     expect(plainAgain.get('k'), 1);
     await plainAgain.deleteFromDisk();
     await Hive.box<dynamic>('ai_feedback').deleteFromDisk();
+  });
+
+  test('an open box of a type the copy cannot take is reported; the other '
+      'sources are still copied', () async {
+    SharedPreferences.setMockInitialValues({});
+    final odd = await Hive.openBox<int>('finance_prefs');
+    await odd.put('k', 1);
+    final list = await legacyCopySources(db);
+    final unread = list.whereType<LegacyUnreadableSource>().single;
+    expect(unread.name, 'finance_prefs');
+    expect(unread.reason, contains('not readable'));
+    expect([
+      for (final s in list) s.name,
+    ], containsAll(['daily_log_entries', 'finance_daily_entries']));
+    await odd.deleteFromDisk();
   });
 
   test('a box whose data is only in its encryption twin is reported', () async {

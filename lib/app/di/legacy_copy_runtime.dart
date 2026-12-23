@@ -60,35 +60,20 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
   }.toList()..sort();
   final reader = closedBoxReader ?? _readClosedBox;
   for (final name in boxes) {
-    if (Hive.isBoxOpen(name)) {
-      out.add(HiveBoxCopySource(_boxOfAnyType(name)));
-      continue;
-    }
-    if (!await Hive.boxExists(name) &&
-        // A half-done encryption move may leave the data in the twin only.
-        !await Hive.boxExists('${name}__enc')) {
-      continue;
-    }
-    // A box the app opens late (its own store opens it on first use) is
-    // read here with the export's read-only open and closed again.
-    Map<dynamic, dynamic>? entries;
-    String? why;
     try {
-      entries = await reader(name);
+      final source = await _boxSource(name, reader);
+      if (source != null) out.add(source);
     } catch (e) {
-      // The type of the error only: a message may carry a value.
-      why = e.runtimeType.toString();
+      // One box that cannot be listed or read is a difference of its own;
+      // the other sources are still copied. The error type only.
+      out.add(
+        LegacyUnreadableSource(
+          'hive',
+          name,
+          'box not readable at the copy (${e.runtimeType})',
+        ),
+      );
     }
-    out.add(
-      entries != null
-          ? HiveBoxCopySource.snapshot(name, entries)
-          : LegacyUnreadableSource(
-              'hive',
-              name,
-              'box on disk, not open at the copy and not readable'
-                  '${why == null ? '' : ' ($why)'}',
-            ),
-    );
   }
   for (final t in db.allTables) {
     final entry = legacyDriftEntry(t.actualTableName);
@@ -107,6 +92,43 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
   return out;
 }
 
+/// The source of one named box; null when there is no box on disk.
+Future<LegacyCopySource?> _boxSource(
+  String name,
+  Future<Map<dynamic, dynamic>?> Function(String name) reader,
+) async {
+  if (Hive.isBoxOpen(name)) return HiveBoxCopySource(_boxOfAnyType(name));
+  if (!await Hive.boxExists(name) &&
+      // A half-done encryption move may leave the data in the twin only.
+      !await Hive.boxExists('${name}__enc')) {
+    return null;
+  }
+  // A box the app opens late (its own store opens it on first use) is read
+  // here with the export's read-only open.
+  Map<dynamic, dynamic>? entries;
+  String? why;
+  try {
+    entries = await reader(name);
+  } catch (e) {
+    // The type of the error only: a message may carry a value.
+    why = e.runtimeType.toString();
+  }
+  if (entries == null) {
+    return LegacyUnreadableSource(
+      'hive',
+      name,
+      'box on disk, not open at the copy and not readable'
+          '${why == null ? '' : ' ($why)'}',
+    );
+  }
+  // An encrypted box stays open after the read: it is read live, so a write
+  // during the copy reaches the reconcile. A plain box was closed again: its
+  // snapshot is read.
+  return Hive.isBoxOpen(name)
+      ? HiveBoxCopySource(_boxOfAnyType(name))
+      : HiveBoxCopySource.snapshot(name, entries);
+}
+
 /// Reads a closed box: keys and stored values, or null when there is no
 /// box file to read (only a half-done encryption move). Test seam.
 @visibleForTesting
@@ -121,8 +143,8 @@ Future<Map<dynamic, dynamic>?> _readClosedBox(String name) =>
 
 /// The open box whatever value type it was opened with (`Box<Map>`,
 /// `Box<String>`, `Box<DailySummary>`): `Hive.box` refuses a box asked for
-/// with another type. A box none fits stops the run (it continues at the next
-/// start); it is never skipped in silence.
+/// with another type. A box none fits is reported as not readable; it is
+/// never skipped in silence.
 Box<dynamic> _boxOfAnyType(String name) {
   final tries = <Box<dynamic> Function()>[
     () => Hive.box<dynamic>(name),
