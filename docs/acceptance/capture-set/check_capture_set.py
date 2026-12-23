@@ -38,6 +38,8 @@ TYPE_FIELDS = {"movement": {"amount_minor", "currency", "direction"},
 # is the contributor's, so an unknown or misleading extension must not hide sound.
 STILL_IMAGES = {".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp", ".gif", ".bmp",
                 ".tif", ".tiff"}
+# Every measure of the body counts as health, whatever area a labeller gave it.
+HEALTH_METRICS = set(METRICS) - {"study_minutes"}
 BOXES = {"text", "voice", "image", "mixed"}
 ORIGIN = {"text": "written_by_contributor", "voice": "spoken_by_contributor",
           "image": "image_by_contributor"}  # mixed takes any of them
@@ -227,7 +229,8 @@ def check_example(example, permissions, development, data_dir):
             errors.append("permission: signed form reference missing")
 
     if not example["health"] and (example["risk_group"] == "health" or any(
-            e["area"] == "health" for key in ("labeller_1", "labeller_2", "final")
+            e["area"] == "health" or e.get("metric") in HEALTH_METRICS
+            for key in ("labeller_1", "labeller_2", "final")
             for e in example[key]["answer"]["events"])):
         errors.append("health: marked false but a label or the risk group is about health")
 

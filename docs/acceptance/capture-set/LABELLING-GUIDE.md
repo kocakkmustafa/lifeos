@@ -8,7 +8,7 @@ One fact that could be edited or deleted on its own: one amount of money, one me
 
 ## 2. Area and type
 
-Areas: `health`, `finance`, `education`, `life` (daily life, work, relationships, mood), `vehicle`.
+Areas: `health`, `finance`, `education`, `life` (daily life, work, relationships), `vehicle`.
 
 | Type | Use for | Required |
 |---|---|---|
@@ -73,7 +73,7 @@ Use `ask` when a careful person could not record without guessing: two readings 
 6. Final labels are fixed before any model sees the example.
 7. A labeller or adjudicator works on a copy in which the contributor's name is replaced by the pseudonym, signs the confidentiality pledge (`trial/LABELLER-PLEDGE.*.md`) first, and deletes the copy when the work is done. Samples with voice stay in Türkiye: a labeller who lives abroad starts only after the transfer contract exists.
 
-`health` is true when the sample is about health. Contributors are asked to send no real health information of anyone, only made-up details, but made-up health sentences are still health: then the giver's health box must be ticked. A sample that looks like real health information is deleted, not kept (section 11). `health` is false only if no label has a health event. `risk_group` follows the final answer. If it is `ask`: `delete_or_overwrite` for such a request, otherwise `must_ask`. If not, the first that applies: `health` (any health event), `money` (a movement or an amount), `negation` or `time` (any `absent` value is one of these two), else `time`, `negation` or `standard` as fits.
+`health` is true when the sample is about health. Everything about the body is health, in whatever area it stands: sleep, weight and body measures, pulse, blood pressure, steps and workouts, food and drink amounts, caffeine, mood and energy, medicine, cycle. Give such events the area `health` (the checker also treats the measures of the list in section 3 as health wherever they stand). Contributors are asked to send no real health information of anyone, only made-up details, but made-up health sentences are still health: then the giver's health box must be ticked. A sample that looks like real health information is deleted, not kept (section 11). `health` is false only if no label has a health event. `risk_group` follows the final answer. If it is `ask`: `delete_or_overwrite` for such a request, otherwise `must_ask`. If not, the first that applies: `health` (any health event), `money` (a movement or an amount), `negation` or `time` (any `absent` value is one of these two), else `time`, `negation` or `standard` as fits.
 
 ## 10. Cases every language needs
 

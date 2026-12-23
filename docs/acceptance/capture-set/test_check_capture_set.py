@@ -216,6 +216,33 @@ class CheckerTest(unittest.TestCase):
         self.permissions["records"][0]["channels"] = ["text", "voice"]
         self.assertEqual(self.run_check()[0], [])
 
+    def life_measure(self, metric, unit, value):
+        event = {"area": "life", "type": "measurement", "metric": metric, "unit": unit,
+                 "value": value, "when": {"precision": "day", "date": "2000-01-02"}}
+        for key in ("labeller_1", "labeller_2", "final"):
+            self.example[key]["answer"] = {"decision": "record", "events": [event]}
+        self.example["risk_group"] = "standard"
+
+    def test_body_measure_counts_as_health_in_any_area(self):
+        cases = (("sleep_hours", "h", 7), ("steps", "count", 8000),
+                 ("workout_minutes", "min", 30), ("calories", "kcal", 600),
+                 ("water_ml", "ml", 500), ("caffeine_count", "count", 2),
+                 ("mood_score", "score5", 4), ("energy_score", "score5", 3))
+        for metric, unit, value in cases:
+            self.example = template("example.template.json")
+            self.life_measure(metric, unit, value)
+            self.example["health"] = False
+            self.assert_error("health: marked false but a label or the risk group is about health")
+            self.example["health"] = True
+            self.permissions["records"][0]["health_consent"] = False
+            self.assert_error("permission: health box not ticked")
+            self.permissions["records"][0]["health_consent"] = True
+        # Study time is not a body measure.
+        self.example = template("example.template.json")
+        self.life_measure("study_minutes", "min", 60)
+        self.example["health"] = False
+        self.assertEqual(self.run_check()[0], [])
+
     def test_any_unknown_file_name_counts_as_sound(self):
         for name in ("rec.bin", "rec.M4A", "rec.aiff", "rec.wmv", "rec.mov", "rec"):
             media = self.data / "media/en" / name
@@ -353,6 +380,7 @@ class CheckerTest(unittest.TestCase):
             self.answer([event], risk="standard")
             self.assert_error(message)
         self.answer([measurement("sleep_hours", "h", 7.5)], risk="standard")
+        self.example["health"] = True  # a body measure is health in any area
         self.assertEqual(self.run_check()[0], [])
 
     def test_metric_table_matches_the_app(self):

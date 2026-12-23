@@ -31,11 +31,11 @@ Examples marked `synthetic: true` are checked but never counted. Never clear tha
 
 ## What the checker enforces from the permission form
 
-The boxes of the signed form go into `permissions.json`: `channels` holds the ticked boxes (`text`, `voice`, `image`, `mixed`) and `health_consent` the health box. Every example states `health` (true if it contains or is about health). It is refused if: `health` is true and the health box is empty; `health` is false but a label or the risk group is about health; the example carries sound (spoken origin, a transcript, or an audio or video file) in any channel and the voice box is empty.
+The boxes of the signed form go into `permissions.json`: `channels` holds the ticked boxes (`text`, `voice`, `image`, `mixed`) and `health_consent` the health box. Every example states `health` (true if it contains or is about health). It is refused if: `health` is true and the health box is empty; `health` is false but a label has area `health`, or a body measure (sleep, steps, workouts, food or water amounts, caffeine, mood, energy) in any area, or the risk group is health; the example carries sound (spoken origin, a transcript, or an audio or video file) in any channel and the voice box is empty.
 
 ## What the checker does not prove
 
-- That a measurement outside area `health` (for example sleep hours under `life`) is not health: only the area `health` and the risk group set the flag. The product owner decides which metrics count.
+- Health that is not a measure: weight, pulse, blood pressure, medicine, cycle and food amounts have no metric in the app's list, so only the area a labeller gives them marks them. The guide tells labellers to give them area `health`; the checker cannot see a wrong area.
 - That a media file is what its name says: any file that is not a known still image is treated as sound.
 - That a person really wrote, spoke or signed anything, or that two labellers worked apart.
 - That the development list is complete.
