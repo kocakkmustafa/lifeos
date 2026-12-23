@@ -206,9 +206,10 @@ insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label,
   -- ended 100 days ago; the last call in its log is ten minutes younger than 90 days: it stays
   (repeat('a', 32), '14000000-0000-4000-8000-000000000001', repeat('4', 64), array['life'], 'recent-call',
    now() - interval '120 days', now() - interval '100 days', null),
-  -- ended 100 days ago; the last call in its log is ten minutes older than 90 days: it goes
+  -- ended 110 days ago, the due token that ended first; the last call in its log is ten
+  -- minutes older than 90 days: it goes
   (repeat('b', 32), '14000000-0000-4000-8000-000000000001', repeat('5', 64), array['life'], 'old-call',
-   now() - interval '120 days', now() - interval '100 days', null);
+   now() - interval '120 days', now() - interval '110 days', null);
 insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size) values
   (repeat('3', 32), repeat('n', 16), 'x', 1),
   (repeat('4', 32), repeat('n', 16), 'x', 1),
@@ -294,6 +295,8 @@ reset role;
 do $$
 begin
   assert not exists (select 1 from mcp_private.access_log where at < now() - interval '95 days'), '(d) oldest log row first';
+  -- The token that ended first went first, although its own log row is still there to be taken.
+  assert not exists (select 1 from mcp_private.tokens where label = 'old-call'), '(d) oldest token first';
   -- The purchase that ended first went first.
   assert not exists (select 1 from public.subscriptions where original_transaction_id = 'revoked-old'),
     '(d) oldest purchase first';

@@ -231,6 +231,8 @@ begin
   delete from mcp_private.tokens d using due
    where d.token_id = due.token_id
      -- Read again under the lock: a call logged since the selection keeps the token.
+     -- Not reachable by a test: a new log row locks its token (FOR KEY SHARE), so the
+     -- selection skips a token with an open insert and an insert waits for this delete.
      and not exists (select 1 from mcp_private.access_log l
                       where l.token_id = d.token_id
                         and l.at >= now_at - public.server_record_period('mcp_tokens'));
