@@ -5,7 +5,7 @@
 
 STEP    count      what would be ended; changes nothing. Also the check afterwards.
         guard-on   from now on the data API refuses an access token whose session is gone
-        end        deletes the sessions, open e-mail links and assistant tokens
+        end        deletes the sessions, open e-mail links and codes, and assistant tokens
         guard-off  takes the guard away again (the way back)
         guard-clean  removes the guard's function; only when the API has reloaded
 TARGET  local      runs on the local stack (127.0.0.1:3111)
@@ -40,6 +40,7 @@ declare
   v_ids uuid[];
   v_skipped bigint;
   v_links bigint;
+  v_codes bigint;
   v_flows bigint;
   v_assistants bigint := 0;
   v_result jsonb;
@@ -58,6 +59,14 @@ begin
     raise exception 'this account is anonymous: it could never sign in again; nothing was changed';
   end if;
 
+  -- Every new session and assistant token needs a lock on its account that this one excludes: a
+  -- sign-in that is under way finishes first and is ended too.
+  perform 1 from auth.users where id = any(v_ids) order by id for update;
+
+  -- Auth keeps an open e-mail code in the account itself, next to the link in one_time_tokens.
+  select count(*) into v_codes from auth.users where id = any(v_ids) and '' <> concat(
+    confirmation_token, recovery_token, email_change_token_current, email_change_token_new,
+    phone_change_token, reauthentication_token);
   select count(*) into v_links from auth.one_time_tokens where user_id = any(v_ids);
   select count(*) into v_flows from auth.flow_state
     where user_id = any(v_ids) or (p_all and user_id is null);
@@ -69,16 +78,15 @@ begin
     'ended', p_end, 'at', now(), 'accounts', cardinality(v_ids),
     'anonymous_accounts_left_out', v_skipped,
     'sessions', count(*), 'oldest_session', min(s.created_at),
-    'email_links', v_links, 'open_sign_ins', v_flows, 'assistant_tokens', v_assistants
+    'email_links', v_links, 'email_codes', v_codes, 'open_sign_ins', v_flows, 'assistant_tokens', v_assistants
   ) into v_result from auth.sessions s where s.user_id = any(v_ids);
 
   if p_end then
-    -- Its refresh tokens and sign-in records go with the session (cascade).
-    delete from auth.sessions where user_id = any(v_ids);
-    -- Refresh tokens from before sessions existed have no session.
-    delete from auth.refresh_tokens where user_id = any(v_ids::text[]);
-    -- An open recovery or sign-in link would be a way back in.
+    -- An open recovery or sign-in mail would be a way back in: its link and its code.
     delete from auth.one_time_tokens where user_id = any(v_ids);
+    update auth.users set confirmation_token = '', recovery_token = '', email_change_token_current = '',
+      email_change_token_new = '', phone_change_token = '', reauthentication_token = ''
+      where id = any(v_ids);
     delete from auth.flow_state where user_id = any(v_ids) or (p_all and user_id is null);
     if to_regclass('mcp_private.tokens') is not null then
       update mcp_private.tokens set revoked_at = now()
@@ -86,6 +94,10 @@ begin
       delete from mcp_private.snapshots s using mcp_private.tokens t
         where s.token_id = t.token_id and t.user_id = any(v_ids);
     end if;
+    -- Refresh tokens from before sessions existed have no session.
+    delete from auth.refresh_tokens where user_id = any(v_ids::text[]);
+    -- Its refresh tokens and sign-in records go with the session (cascade).
+    delete from auth.sessions where user_id = any(v_ids);
   end if;
   return v_result;
 end $sessions$;

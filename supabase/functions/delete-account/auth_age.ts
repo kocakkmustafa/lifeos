@@ -16,8 +16,13 @@ export const MAX_AUTH_AGE_SECONDS = 600;
 /**
  * The `amr` methods that are a sign-in (L2-121): the same list as the step-up
  * rule of sync_recovery_wrappers_guard. Nothing else counts: token_refresh and
- * anonymous are no sign-in, and a second factor or an address change can be
- * added from inside a stolen session, which would make that session fresh.
+ * anonymous are no sign-in, and a second factor can be added from inside a
+ * stolen session, which would make that session fresh.
+ *
+ * An address change is `email_change` only in the PKCE flow; confirmed with a
+ * code or a plain link, Auth calls it `otp`. So this rule needs
+ * `double_confirm_changes` (config.toml): then the change also takes the old
+ * mailbox, and whoever has that can sign in anyway.
  */
 export const SIGN_IN_METHODS: readonly string[] = [
   "password",

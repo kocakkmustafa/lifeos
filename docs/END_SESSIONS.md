@@ -11,7 +11,7 @@ project it only prints the SQL for that project's SQL editor; it never connects 
 | What is out there | After `end` | With the guard on |
 |---|---|---|
 | Refresh token (the phone's session) | dead at once | dead at once |
-| Open recovery, sign-in or confirmation link | dead at once | dead at once |
+| Open recovery, sign-in or confirmation mail (link and code) | dead at once | dead at once |
 | Assistant (MCP) token | dead at once | dead at once |
 | Access token at Auth, account deletion, purchase check, AI gateway | refused at once: they look the session up | refused at once |
 | **Access token at the data API** | **works until it runs out**: the token life (3600 s in `config.toml`; read the project's own value) plus up to 30 s | refused at once |
@@ -19,10 +19,16 @@ project it only prints the SQL for that project's SQL editor; it never connects 
 The data API checks only the signature and the end time of an access token. The guard is a small check the API runs
 before every request: the token's session must still exist. It costs one indexed lookup per request.
 
+Without the guard an old access token can also still make a new assistant token until it runs out. So without the
+guard, run `end` once more after the token life. The guard covers the data API only, not file storage or live updates;
+the app uses neither.
+
 ## What this does not do
 
-- **A leaked signing key or service key**: somebody who has one makes new tokens. Replace the key first; that alone
-  also makes the tokens signed with it worthless. Then end the sessions.
+- **A leaked signing key**: somebody who has it makes new tokens, also service tokens, which the guard lets through.
+  A new key alone does not help, because the project goes on trusting the old one until it is **revoked**. Then end
+  the sessions.
+- **A leaked service key**: it does not need a session. Make a new one, move the functions to it, delete the old one.
 - **A known password**: whoever knows it signs in again. The person has to set a new one.
 - Data that was already read stays read.
 - An anonymous account can never sign in again, so it is left out unless `--include-anonymous` is given. The result
@@ -32,13 +38,14 @@ before every request: the token's session must still exist. It costs one indexed
 
 `WHO` is `--account <user id>` or `--all`. Run every step with the same `--target`.
 
-1. If a key leaked: replace it before anything else.
+1. If a key leaked: make a new one and revoke or delete the old one before anything else.
 2. `count WHO`: read the numbers. For one account, `accounts` is 1.
 3. `guard-on`. Wait until the API has read it (seconds; at most a minute), then check that a signed-in app still
    syncs. If it does not, go to "The way back"; nobody has lost a session yet.
 4. `end WHO`. Keep the result: `at` is the moment.
-5. `count WHO` again. `sessions` is 0, or `oldest_session` is later than `at` (somebody signed in again).
-6. Wait for the token life plus five minutes, counted from `at`.
+5. A minute later run `end WHO` once more: it takes a sign-in that was under way at the first run. Whoever signed in
+   in between does it once more. Then `count WHO`: everything is 0, or `oldest_session` is later than the second `at`.
+6. Wait for the token life plus five minutes, counted from the second `at`.
 7. `guard-off`. Check that a signed-in app still syncs.
 8. Ten minutes later: `guard-clean`.
 

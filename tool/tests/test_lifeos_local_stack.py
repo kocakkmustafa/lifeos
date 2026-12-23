@@ -421,6 +421,9 @@ class EndSessionsSql(unittest.TestCase):
     # The parts of the Auth and assistant tables the script touches, with their column types.
     TABLES = """
       create role authenticator nologin noinherit;
+      alter table auth.users add confirmation_token varchar(255), add recovery_token varchar(255) default '',
+        add email_change_token_current varchar(255) default '', add email_change_token_new varchar(255),
+        add phone_change_token text default '', add reauthentication_token varchar(255) default '';
       create table auth.refresh_tokens (id bigserial primary key, user_id varchar(255),
         session_id uuid references auth.sessions(id) on delete cascade);
       create table auth.one_time_tokens (id uuid primary key default gen_random_uuid(),
@@ -442,6 +445,7 @@ class EndSessionsSql(unittest.TestCase):
               insert into auth.sessions(id, user_id) values ('{session}', '{who}'), (gen_random_uuid(), '{who}');
               insert into auth.refresh_tokens(user_id, session_id) values ('{who}', '{session}'), ('{who}', null);
               insert into auth.one_time_tokens(user_id) values ('{who}');
+              update auth.users set recovery_token = 'open' where id = '{who}';
               insert into auth.flow_state(user_id) values ('{who}');
               insert into mcp_private.tokens values ('t{n}', '{who}', now() + interval '1 day', null);
               insert into mcp_private.snapshots values ('t{n}')""")
@@ -455,22 +459,37 @@ class EndSessionsSql(unittest.TestCase):
           (select count(*) from auth.sessions where user_id = '{who}') || ' ' ||
           (select count(*) from auth.refresh_tokens where user_id = '{who}') || ' ' ||
           (select count(*) from auth.one_time_tokens where user_id = '{who}') || ' ' ||
+          (select count(*) from auth.users where id = '{who}' and recovery_token <> '') || ' ' ||
           (select count(*) from auth.flow_state where user_id = '{who}') || ' ' ||
           (select count(*) from mcp_private.tokens where user_id = '{who}' and revoked_at is null) || ' ' ||
           (select count(*) from mcp_private.snapshots s join mcp_private.tokens t using (token_id)
             where t.user_id = '{who}')""")
 
-    FULL, EMPTY = "2 2 1 1 1 1", "0 0 0 0 0 0"
+    FULL, EMPTY = "2 2 1 1 1 1 1", "0 0 0 0 0 0 0"
 
     def test_one_account(self):
         counted = json.loads(self.step("count", account=self.A))
         self.assertEqual(self.left(self.A), self.FULL)
         ended = json.loads(self.step("end", account=self.A))
-        for name in ("accounts", "sessions", "email_links", "open_sign_ins", "assistant_tokens"):
+        for name in ("accounts", "sessions", "email_links", "email_codes", "open_sign_ins", "assistant_tokens"):
             self.assertEqual(counted[name], ended[name], name)
         self.assertEqual((ended["accounts"], ended["sessions"]), (1, 2))
         self.assertEqual([self.left(w) for w in (self.A, self.B, self.GUEST)], [self.EMPTY, self.FULL, self.FULL])
         self.assertEqual(self.db.sql("select count(*) from auth.users"), "3")
+
+    def test_a_sign_in_under_way_is_ended_too(self):
+        with open(self.db.dir / "open", "w", encoding="utf-8") as out:
+            under_way = subprocess.Popen(
+                [str(self.db.tools / "psql"), "-X", "-q", "-h", str(self.db.dir), "-U", "postgres", "-d", "postgres", "-c",
+                 f"begin; insert into auth.sessions(id, user_id) values (gen_random_uuid(), '{self.A}'); "
+                 "select pg_sleep(3); commit"], env=self.db.env, stdout=out, stderr=out)
+        for _ in range(100):
+            if self.db.sql("select count(*) from pg_stat_activity where wait_event = 'PgSleep'") == "1":
+                break
+            time.sleep(0.05)
+        ended = json.loads(self.step("end", account=self.A))
+        self.assertEqual(under_way.wait(timeout=30), 0)
+        self.assertEqual((ended["sessions"], self.left(self.A)), (3, self.EMPTY))
 
     def test_all_accounts_and_the_guest_only_when_asked(self):
         self.assertEqual(json.loads(self.step("end", everyone=True))["anonymous_accounts_left_out"], 1)

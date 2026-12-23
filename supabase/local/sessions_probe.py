@@ -108,6 +108,7 @@ class Person(base.Identity):
                                {"type": kind, "email": self.login["email"], **more})
         if status != 200:
             raise SystemExit(f"❌ link {kind}: {status} {(body or {}).get('error_code')}")
+        self.code = {"type": body["verification_type"], "email": self.login["email"], "token": body["email_otp"]}
         return {"type": body["verification_type"], "token_hash": body["hashed_token"]}
 
     def open(self, link):
@@ -168,16 +169,13 @@ def fresh_sign_in(check, keys):
         got = p.recovery_row(stale["access_token"])
         check("… and the recovery guard refuses it", got[1] == "LS401", got)
 
-        # From inside the old session the address is changed; both links are opened.
+        # Auth calls a confirmed address change `otp`; what protects is that it takes both mailboxes.
         moved = f"probe-{uuid.uuid4()}@example.invalid"
-        status, _ = p.open(p.link("email_change_current", new_email=moved))
-        last = p.open(p.link("email_change_new", new_email=moved))
-        check("an e-mail change alone is no sign-in", status == 200 and last[0] == 200
-              and "access_token" in (last[1] or {})
-              and not set(methods(last[1]["access_token"])) & listed
-              and answer(p.delete(last[1]["access_token"])) == refused,
-              methods(last[1]["access_token"]) if "access_token" in (last[1] or {}) else last[0])
-        p.login["email"] = moved
+        status, one = p.open(p.link("email_change_new", new_email=moved))
+        check("an address change confirmed only from the new mailbox gives no session and changes nothing",
+              status == 200 and "access_token" not in (one or {})
+              and p.session(request(base.API_PORT, "POST", "/auth/v1/token?grant_type=password", p.key,
+                                    p.login))["user"]["email"] == p.login["email"], status)
 
         near = p.aged(p.password(), 560)
         got = p.recovery_row(near["access_token"])
@@ -217,20 +215,22 @@ def ending(check, keys):
         check("before: both devices and the other account work",
               [a.rest(token), a.rest(tablet["access_token"]), b.rest(other["access_token"])] == [200, 200, 200])
         recovery = a.link("recovery")
+        code = a.code
         base.local_sql("insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at) "
                        f"values ('{uuid.uuid4().hex}', '{a.id}', '{'0' * 64}', '{{health}}', 'probe', "
                        "now() + interval '1 day')")
         counted = ops_run("count", "--account", a.id)
         ended = ops_run("end", "--account", a.id)
         left = ops_run("count", "--account", a.id)
-        names = ("sessions", "email_links", "assistant_tokens")
+        names = ("sessions", "email_links", "email_codes", "assistant_tokens")
         check("one account: ended is what was counted, nothing is left",
-              [counted[n] for n in names] == [ended[n] for n in names] == [2, 1, 1]
-              and [left[n] for n in names] == [0, 0, 0], [ended[n] for n in names])
+              [counted[n] for n in names] == [ended[n] for n in names] == [2, 1, 1, 1]
+              and [left[n] for n in names] == [0, 0, 0, 0], [ended[n] for n in names])
         for name, session in (("phone", phone), ("tablet", tablet)):
             status, body = a.try_renew(session)
             check(f"{name}: the session cannot be renewed", status == 400, (status, (body or {}).get("error_code")))
         check("the open recovery link is dead", a.open(recovery)[0] == 403, a.open(recovery)[0])
+        check("the code of the same mail is dead", a.open(code)[0] == 403, a.open(code)[0])
         check("the other account noticed nothing", b.rest(other["access_token"]) == 200
               and b.account(other["access_token"]) == 200)
         other = b.renew(other)
@@ -245,13 +245,18 @@ def ending(check, keys):
             check(f"an access token {ago} s past its end: {'still accepted' if wanted == 200 else 'refused'}",
                   got == wanted, got)
 
+        def guest():
+            return request(base.API_PORT, "GET", "/rest/v1/subscriptions?select=user_id",
+                           {**a.key, **bearer(keys["ANON_KEY"])})
+
+        guest_before = guest()
         try:
             ops_run("guard-on")
             reload_wait(lambda: a.rest(token) == 401, "guard")
             check("guard on: the old access token is refused", a.rest(token) == 401, a.rest(token))
             check("guard on: the other account, a guest and the server still work",
-                  b.rest(other["access_token"]) == 200
-                  and request(base.API_PORT, "GET", "/rest/v1/subscriptions?select=user_id", a.admin)[0] == 200)
+                  b.rest(other["access_token"]) == 200 and guest() == guest_before
+                  and request(base.API_PORT, "GET", "/rest/v1/subscriptions?select=user_id", a.admin)[0] == 200, f"guest {guest_before[0]}")
             again = a.password()
             check("guard on: signing in again works", a.rest(again["access_token"]) == 200)
 
@@ -271,10 +276,11 @@ def ending(check, keys):
         ops_run("guard-clean")
         check("guard removed: the API still answers", b.rest(back["access_token"]) == 200)
 
+        out = ops_run("count", "--all")["anonymous_accounts_left_out"]
         base.local_sql(f"update auth.users set is_anonymous = true where id = '{b.id}'")
         kept = ops_run("end", "--all")
         check("an anonymous account is left out unless asked for",
-              kept["anonymous_accounts_left_out"] == 1 and b.try_renew(back)[0] == 200)
+              kept["anonymous_accounts_left_out"] == out + 1 and b.try_renew(back)[0] == 200)
 
 
 def main(argv):
