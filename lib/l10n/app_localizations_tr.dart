@@ -16398,4 +16398,20 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyTrackerExists =>
+      'Bu adda bir ölçümün zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Bu addaki ölçümün başka bir birim kullanıyor. Birimi kontrol et.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Ölçümlerin şu an okunamadı, bu yüzden bu ölçüm henüz eklenemiyor.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Etkin ölçüm sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
 }

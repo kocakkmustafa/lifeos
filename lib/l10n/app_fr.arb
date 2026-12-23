@@ -6876,5 +6876,9 @@
   "routePlanNotSaved": "Cela ressemble à un projet, rien n'a donc été enregistré. Écris-le à nouveau une fois que c'est fait.",
   "routeNegationNotSaved": "Tu as dit que cela n'a pas eu lieu, rien n'a donc été enregistré.",
   "routeChangeAsk": "Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n'a été enregistré.",
-  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré."
+  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré.",
+  "storyTrackerExists": "Vous avez déjà une mesure portant ce nom. Rien de nouveau n'est ajouté.",
+  "storyTrackerUnitDiffers": "Votre mesure portant ce nom utilise une autre unité. Vérifiez l'unité.",
+  "storyTrackerUnchecked": "Vos mesures n'ont pas pu être lues pour le moment, celle-ci ne peut donc pas encore être ajoutée.",
+  "storyTrackerLimit": "Vous avez atteint le nombre de mesures actives. Archivez-en une pour en ajouter une autre."
 }

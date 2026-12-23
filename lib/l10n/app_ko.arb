@@ -6876,5 +6876,9 @@
   "routePlanNotSaved": "계획처럼 보여서 아무것도 저장하지 않았어요. 실제로 일어난 뒤에 다시 적어 주세요.",
   "routeNegationNotSaved": "일어나지 않았다고 해서 아무것도 저장하지 않았어요.",
   "routeChangeAsk": "이전 기록을 바꾸려면 그 기록을 열어 수정하거나 삭제해 주세요. 새로 저장한 것은 없어요.",
-  "routeQuestionOffline": "AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요."
+  "routeQuestionOffline": "AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.",
+  "storyTrackerExists": "이 이름의 측정이 이미 있습니다. 새로 추가되는 것은 없습니다.",
+  "storyTrackerUnitDiffers": "이 이름의 측정은 다른 단위를 사용합니다. 단위를 확인하세요.",
+  "storyTrackerUnchecked": "지금은 측정을 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.",
+  "storyTrackerLimit": "활성 측정 수에 도달했습니다. 다른 측정을 추가하려면 하나를 보관하세요."
 }

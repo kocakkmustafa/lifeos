@@ -16487,4 +16487,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String get storyTrackerExists =>
+      'لديك بالفعل قياس بهذا الاسم. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'قياسك بهذا الاسم يستخدم وحدة أخرى. تحقّق من الوحدة.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'تعذّرت قراءة قياساتك الآن، لذا لا يمكن إضافة هذا القياس بعد.';
+
+  @override
+  String get storyTrackerLimit =>
+      'وصلت إلى عدد القياسات النشطة. أرشِف واحدًا لإضافة آخر.';
 }
