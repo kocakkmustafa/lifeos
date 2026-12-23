@@ -26,9 +26,6 @@ GATE-DRIFT	application/compute/day_closure_service.dart	3
 GATE-DRIFT	core/services/programs_repository.dart	8
 GATE-DRIFT	core/services/routine_repository.dart	6
 GATE-DRIFT	features/assets/providers/assets_providers.dart	10
-GATE-DRIFT	features/brain/data/brain_database.dart	3
-GATE-DRIFT	features/brain/data/drift_brain_repository.dart	8
-GATE-DRIFT	features/brain/data/drift_semantic_index.dart	2
 GATE-DRIFT	features/education/domain/services/study_log_service.dart	2
 GATE-DRIFT	features/education/domain/services/study_plan_service.dart	2
 GATE-DRIFT	features/education/providers/courses_providers.dart	2
