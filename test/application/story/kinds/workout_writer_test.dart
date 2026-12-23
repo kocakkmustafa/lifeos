@@ -312,6 +312,23 @@ void main() {
     },
   );
 
+  test('the total adds a day entry of its type whatever unit it carries, '
+      'like Today', () async {
+    h.data.data['hive/health_story/a/today-1'] = {
+      'type': 'cardio_minutes',
+      'value': 5.0,
+      'unit': 'dk',
+      'day': day,
+      'meta': <String, Object?>{},
+    };
+    await h.commit().choose(
+      items('30 dk koştum', a).single,
+      ownerRefNow: a,
+      now: now,
+    );
+    expect((await totals(a))['cardio.day'], {'min': 35});
+  });
+
   test(
     'the port itself refuses another owner, also without the commit',
     () async {
