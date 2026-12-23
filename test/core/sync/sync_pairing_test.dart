@@ -319,9 +319,18 @@ void main() {
     test(
       'a digest that does not fit the key: refused on the old phone',
       () async {
-        final (_, offer) = await askAndShow();
-        server.onRead = (row) => row..['requester_key_digest_b64'] = 'x' * 43;
+        final request = await pairing(
+          newPhone,
+        ).request(userId: _user, deviceId: 'new-phone');
+        // The request was written so from the start (no change after showing).
+        server.rows[request.sessionId]!['requester_key_digest_b64'] = 'x' * 43;
+        final offer = await pairing(oldPhone).inspect(
+          userId: _user,
+          sessionId: request.sessionId,
+          ownDeviceId: 'old-phone',
+        );
         await expectLater(yes(offer), refused(PairingRefusal.changed));
+        expect(server.rows[request.sessionId]!['approved_at'], isNull);
       },
     );
 
