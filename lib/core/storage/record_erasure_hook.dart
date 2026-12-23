@@ -5,8 +5,13 @@
 library;
 
 import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 
 typedef RecordErasureHandler = Future<void> Function(String recordId);
+
+/// L2-039: erasure of [recordId] of one owner (`'guest'` or `'acct:<scope>'`).
+typedef RecordOwnedErasureHandler =
+    Future<void> Function(String recordId, String ownerRef);
 
 abstract final class RecordErasureHook {
   /// Kompozisyon kökü tarafından bağlanır; null = kapı henüz açılmadı.
@@ -52,12 +57,31 @@ abstract final class RecordErasureHook {
     }
   }
 
-  /// Kayıt kalıcı silindikten sonra çağrılır. Asla fırlatmaz.
-  static Future<void> erased(String recordId) async {
+  /// L2-039: bound by the composition root; wins over [handler]. Empties
+  /// only the journal rows of the erasing owner (and rows without an owner),
+  /// so one account's erasure of an id that another account also uses (a
+  /// lifestyle day `lf_<date>`) never empties the other's undo data.
+  static RecordOwnedErasureHandler? ownedHandler;
+
+  /// Owner key of the active scope (same form as `ownerRefForScope`).
+  static String currentOwnerRef() {
+    final scope = ScopeService.currentScope();
+    return scope == ScopeService.guestScope ? 'guest' : 'acct:$scope';
+  }
+
+  /// Kayıt kalıcı silindikten sonra çağrılır. Asla fırlatmaz. [ownerRef]:
+  /// owner of the erased record; null = the active scope's (the erasing
+  /// callers run inside [guard], which holds the account switch).
+  static Future<void> erased(String recordId, {String? ownerRef}) async {
+    final owned = ownedHandler;
     final h = handler;
-    if (h == null) return;
+    if (owned == null && h == null) return;
     try {
-      await h(recordId);
+      if (owned != null) {
+        await owned(recordId, ownerRef ?? currentOwnerRef());
+      } else {
+        await h!(recordId);
+      }
     } catch (_) {
       // Ters bilgi temizliği silmeyi engellemez; saklama süresi yine boşaltır.
     }

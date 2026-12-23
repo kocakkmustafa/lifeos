@@ -500,6 +500,85 @@ Future<WriteResult?> _preconditionConflict(
   );
 }
 
+/// `error` of a write whose idempotency key was used for another record.
+const kKeyOfOtherRecord = 'anahtar başka kayıtta';
+
+/// `error` of a write whose idempotency key was used by another owner.
+const kKeyOfOtherOwner = 'anahtar başka sahipte';
+
+/// `error` of a write refused because a cut write of the same record could
+/// not be resolved (key missing, store unreadable): nothing was written.
+const kOpenStepOfRecord = 'kayıtta açık adım';
+
+/// Under the record's lock (`recordEraseLockKey`, also taken by Recovery):
+/// every `intent` or `compensating` row of the plan's record is rolled back
+/// like Recovery does without a plan (conditional on the target still being
+/// as that write left it; an interfered target makes the row `failed` and
+/// writes nothing). Null: none left open. A row that stays open (key or
+/// store not readable now) refuses this write.
+Future<WriteResult?> _resolveOpenRowsOf(
+  StoreExecutor ex,
+  String recordId,
+  String selfId,
+) async {
+  if (recordId.isEmpty) return null;
+  final List<JournalEntry> open;
+  try {
+    open = [
+      for (final st in const [JournalStatus.intent, JournalStatus.compensating])
+        for (final j in await ex.journalByStatus(st))
+          if (j.recordId == recordId && j.journalId != selfId) j,
+    ];
+  } on Exception {
+    return WriteResult(
+      status: WriteStatus.failed,
+      journalId: selfId,
+      error: 'okuma hatası',
+    );
+  }
+  for (final o in open) {
+    try {
+      await compensate(ex, o);
+    } on InverseKeyUnavailableException {
+      // stays open: refused below
+    } on StoreReadFailure {
+      // stays open: refused below
+    } on Exception {
+      // Interfered or erased: like Recovery, the row ends `failed`.
+      final fresh = await ex.getJournal(o.journalId);
+      if (fresh != null &&
+          (fresh.status == JournalStatus.intent ||
+              fresh.status == JournalStatus.compensating)) {
+        await ex.putJournal(fresh.copyWith(status: JournalStatus.failed));
+      }
+    }
+    final now = await ex.getJournal(o.journalId);
+    if (now != null &&
+        (now.status == JournalStatus.intent ||
+            now.status == JournalStatus.compensating)) {
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: selfId,
+        error: kOpenStepOfRecord,
+      );
+    }
+  }
+  return null;
+}
+
+String? _keyClash(JournalEntry existing, WritePlan plan) {
+  if (existing.recordId.isNotEmpty &&
+      existing.recordId != plan.journal.recordId) {
+    return kKeyOfOtherRecord;
+  }
+  if (existing.ownerRef.isNotEmpty &&
+      plan.journal.ownerRef.isNotEmpty &&
+      existing.ownerRef != plan.journal.ownerRef) {
+    return kKeyOfOtherOwner;
+  }
+  return null;
+}
+
 Future<WriteResult> _commitLocked(
   WritePlan plan,
   StoreExecutor ex, {
@@ -508,6 +587,20 @@ Future<WriteResult> _commitLocked(
   final id = plan.journal.journalId;
   final existing = await ex.getJournal(id);
   if (existing != null) {
+    // L2-039 (W1): a caller's key names one record of one owner. A finished
+    // row of another record or owner is no duplicate of this write (an
+    // erased trace, record id '', stays one). An open row keeps its own
+    // path: the plan is checked against it in runSteps.
+    final clash = _keyClash(existing, plan);
+    if (clash != null &&
+        existing.status != JournalStatus.intent &&
+        existing.status != JournalStatus.compensating) {
+      return WriteResult(
+        status: WriteStatus.rejected,
+        journalId: id,
+        error: clash,
+      );
+    }
     switch (existing.status) {
       case JournalStatus.applied:
         return WriteResult(
@@ -537,6 +630,18 @@ Future<WriteResult> _commitLocked(
           resume: true,
         ); // yarım kalanı sürdür
     }
+  }
+  // L2-039 (wish of L2-041): an open row of the same record (a cut write
+  // that Recovery has not reached yet) is resolved first, else its later
+  // rollback would set back a value this write put again (A-B-A).
+  // An undo resolved them before it read its targets.
+  if (checkPrecondition) {
+    final open = await _resolveOpenRowsOf(
+      ex,
+      plan.journal.recordId,
+      plan.journal.journalId,
+    );
+    if (open != null) return open;
   }
   // Intent yazılmadan önceki okuma hatası: hiçbir şey yazılmamıştır.
   final prior = <Map<String, Object?>>[];
@@ -654,6 +759,14 @@ Future<UndoResult> undoPlanned(
         )) {
       return const UndoResult(UndoStatus.unknown);
     }
+    // An open row of the record is resolved before the targets are read.
+    final WriteResult? open;
+    try {
+      open = await _resolveOpenRowsOf(ex, row.recordId, undoId);
+    } on Object {
+      return const UndoResult(UndoStatus.failed);
+    }
+    if (open != null) return const UndoResult(UndoStatus.failed);
     final List<_TargetState> states;
     try {
       states = [for (final e in entries) await _classify(ex, e)];

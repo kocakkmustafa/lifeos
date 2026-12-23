@@ -1,12 +1,14 @@
 // LIFE-099c2b1 — açılış bağlaması, kalıcı silmede ters bilgi temizliği,
 // Error'lu purge ve erase sonrası Recovery.
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
@@ -137,6 +139,60 @@ void main() {
       await startWriteGateRuntime(db, runtimeOverride: rt, clock: () => now);
       await RecordErasureHook.erased(plan.journal.recordId);
       expect((await store.getJournal(id))!.inverseEnc, isEmpty);
+    },
+  );
+
+  test(
+    'L2-039: an erasure empties only the erasing owner\'s rows (and rows '
+    'without an owner); another account\'s undo data of the same id stays',
+    () async {
+      JournalEntry row(String id, String owner) => JournalEntry(
+        journalId: id,
+        ts: kNow,
+        source: WriteSource.ui,
+        origin: WriteOrigin.confirmed,
+        kind: 'lifestyle_factor',
+        op: WriteOp.update,
+        recordId: 'lf_2026-12-23',
+        occurredAt: kNow,
+        status: JournalStatus.applied,
+        stepCount: 1,
+        schemaVersion: 1,
+        inverseEnc: Uint8List.fromList([7, 7, 7]),
+        ownerRef: owner,
+      );
+      await store.putJournal(row('j-a', 'acct:a'));
+      await store.putJournal(row('j-b', 'acct:b'));
+      await store.putJournal(row('j-old', ''));
+      final rt = WriteGateRuntime(
+        journal: store,
+        executor: exec(),
+        planFor: (_) async => null,
+      );
+      await startWriteGateRuntime(db, runtimeOverride: rt, clock: () => now);
+      ScopeService.setCurrentUserId('a');
+      addTearDown(() => ScopeService.setCurrentUserId(null));
+      Future<bool> emptied(String id) async =>
+          (await store.getJournal(id))!.inverseEnc.isEmpty;
+
+      await RecordErasureHook.erased('lf_2026-12-23');
+      expect(await emptied('j-a'), isTrue);
+      expect(await emptied('j-old'), isTrue);
+      expect(await emptied('j-b'), isFalse);
+      expect((await store.getJournal('j-b'))!.recordId, 'lf_2026-12-23');
+
+      // The old one-argument handler takes the active owner too.
+      await store.putJournal(row('j-a2', 'acct:a'));
+      await RecordErasureHook.handler!('lf_2026-12-23');
+      expect(await emptied('j-a2'), isTrue);
+      expect(await emptied('j-b'), isFalse);
+
+      await RecordErasureHook.erased('lf_2026-12-23', ownerRef: 'acct:b');
+      expect(await emptied('j-b'), isTrue);
+      // Without an owner the store still empties every row of the id.
+      await store.putJournal(row('j-c', 'acct:c'));
+      await store.eraseRecordTrace('lf_2026-12-23');
+      expect(await emptied('j-c'), isTrue);
     },
   );
 
