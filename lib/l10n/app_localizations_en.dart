@@ -14008,7 +14008,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Old backup files from earlier versions: $count. They are stored on this phone without encryption and hold your entries as plain text.';
+    return 'Old backup files from earlier versions: $count. They are stored on this phone without encryption and contain entries as plain text.';
   }
 
   @override
@@ -14119,6 +14119,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Old backup files deleted.';
+  @override
+  String get xferLegacyShared =>
+      'These files may also hold entries of other people who used the app on this phone.';
+
+  @override
+  String get xferLegacyReview => 'Review';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'The old backup files could not be deleted. Please try again.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Your phone\'s own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.';
 
   @override
   String xferBackupNotice(String feature) {

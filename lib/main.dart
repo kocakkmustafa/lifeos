@@ -22,6 +22,7 @@ import 'package:lifeos/core/database/database_boot_manager.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/app_health_logger.dart';
 import 'package:lifeos/core/storage/backup_exclusion.dart';
+import 'package:lifeos/core/storage/gratitude_journal_store.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/storage/guest_legacy_rows.dart';
@@ -262,7 +263,10 @@ Future<void> main() async {
     unawaited(_rehydrateRoutineNotifications(container));
     // LIFE-142: a plain backup folder written by an older build gets the
     // "not in the iPhone backup" flag too. Flag only: nothing is deleted.
-    unawaited(_excludePlainBackupsFromDeviceBackup());
+    unawaited(_keepDataOutOfDeviceBackup());
+    unawaited(
+      const GratitudeJournalStore().migrateAllDays().catchError((Object _) {}),
+    );
     _listenQuickCapture(container);
     _listenSharedCapture(container);
 
@@ -327,14 +331,16 @@ Future<void> main() async {
   );
 }
 
-/// LIFE-142: flags a plain backup folder written by an older build as "not in
-/// the device backup" (iOS). Flag only; nothing is deleted. Never throws.
-Future<void> _excludePlainBackupsFromDeviceBackup() async {
+/// LIFE-142, L2-026: flags the app's data and a plain backup folder written by
+/// an older build as "not in the device backup" (iOS). Flag only; nothing is
+/// deleted. Never throws.
+Future<void> _keepDataOutOfDeviceBackup() async {
   try {
     if (!Platform.isIOS) return;
+    await BackupExclusion.applyToAppData();
     await BackupExclusion.applyTo(await getApplicationDocumentsDirectory());
   } catch (_) {
-    // Never blocks launch; the next export applies the flag again.
+    // Never blocks launch; the next start applies the flag again.
   }
 }
 

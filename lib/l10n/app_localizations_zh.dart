@@ -13477,7 +13477,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。';
   }
 
   @override
@@ -13587,6 +13587,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+  @override
+  String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyReview => '查看';
+
+  @override
+  String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
 
   @override
   String xferBackupNotice(String feature) {
@@ -29167,7 +29179,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String xferLegacyBody(int count) {
-    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含您的记录。';
+    return '早期版本留下的旧备份文件：$count 个。它们未经加密存放在这部手机上，并以纯文本形式包含记录。';
   }
 
   @override
@@ -29277,6 +29289,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get xferLegacyDeleted => '旧的备份文件已删除。';
+  @override
+  String get xferLegacyShared => '这些文件中也可能包含在这部手机上使用过本应用的其他人的记录。';
+
+  @override
+  String get xferLegacyReview => '查看';
+
+  @override
+  String get xferLegacyDeleteFailed => '无法删除旧的备份文件。请重试。';
+
+
+  @override
+  String get xferDeviceBackupNotice =>
+      '手机自带的备份（iCloud 或 Google）不包含您的 LifeOS 数据。更换手机前，请在此创建迁移文件。感恩日记的内容目前还不在该文件中。';
 
   @override
   String xferBackupNotice(String feature) {

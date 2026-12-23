@@ -14141,7 +14141,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.';
+    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.';
   }
 
   @override
@@ -14254,6 +14254,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+  @override
+  String get xferLegacyShared =>
+      'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyReview => 'Revisar';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado. Las líneas del diario de gratitud aún no están en ese archivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -30610,7 +30624,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen sus registros como texto sin formato.';
+    return 'Archivos de copia de seguridad antiguos de versiones anteriores: $count. Están guardados en este teléfono sin cifrado y contienen registros como texto sin formato.';
   }
 
   @override
@@ -30723,6 +30737,21 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+  @override
+  String get xferLegacyShared =>
+      'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
+
+  @override
+  String get xferLegacyReview => 'Revisar';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
+
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'La copia de seguridad de su teléfono (iCloud o Google) no incluye sus datos de LifeOS. Antes de cambiar de teléfono, cree aquí un archivo de traslado. Las líneas del diario de gratitud aún no están en ese archivo.';
 
   @override
   String xferBackupNotice(String feature) {

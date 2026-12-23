@@ -14069,7 +14069,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri Anda sebagai teks biasa.';
+    return 'File cadangan lama dari versi sebelumnya: $count. File ini disimpan di ponsel ini tanpa enkripsi dan berisi entri sebagai teks biasa.';
   }
 
   @override
@@ -14180,6 +14180,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'File cadangan lama dihapus.';
+
+  @override
+  String get xferLegacyShared =>
+      'File ini mungkin juga berisi entri orang lain yang pernah memakai aplikasi di ponsel ini.';
+
+  @override
+  String get xferLegacyReview => 'Tinjau';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'File cadangan lama tidak dapat dihapus. Silakan coba lagi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Cadangan bawaan ponsel Anda (iCloud atau Google) tidak mencakup data LifeOS Anda. Sebelum berganti ponsel, buat file pemindahan di sini. Baris jurnal syukur belum ada di file itu.';
 
   @override
   String xferBackupNotice(String feature) {

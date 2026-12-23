@@ -14122,7 +14122,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.';
+    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.';
   }
 
   @override
@@ -14233,6 +14233,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Arquivos de backup antigos excluídos.';
+
+  @override
+  String get xferLegacyShared =>
+      'Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.';
+
+  @override
+  String get xferLegacyReview => 'Ver';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.';
 
   @override
   String xferBackupNotice(String feature) {
@@ -30569,7 +30584,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm seus registros em texto simples.';
+    return 'Arquivos de backup antigos de versões anteriores: $count. Eles estão guardados neste celular sem criptografia e contêm registros em texto simples.';
   }
 
   @override
@@ -30680,6 +30695,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get xferLegacyDeleted => 'Arquivos de backup antigos excluídos.';
+
+  @override
+  String get xferLegacyShared =>
+      'Esses arquivos também podem conter registros de outras pessoas que usaram o aplicativo neste celular.';
+
+  @override
+  String get xferLegacyReview => 'Ver';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Não foi possível excluir os arquivos de backup antigos. Tente novamente.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'O backup do seu celular (iCloud ou Google) não inclui seus dados do LifeOS. Antes de trocar de celular, crie aqui um arquivo de transferência. As linhas do diário de gratidão ainda não estão nesse arquivo.';
 
   @override
   String xferBackupNotice(String feature) {
