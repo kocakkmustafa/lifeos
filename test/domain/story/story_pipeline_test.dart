@@ -64,7 +64,11 @@ void main() {
     final water = items[1];
     expect((water.proposal as MeasureProposal).dayValue, isNull);
     expect(water.canChoose, isFalse);
-    final c = StoryCommit(kinds: StoryKinds.forTest(kinds));
+    final c = StoryCommit(
+      kinds: StoryKinds.forTest(kinds),
+      activeOwner: () => 'acct:a',
+      isUndone: (_) async => false,
+    );
     final fixed = c.fix(water, 'day', today, now);
     expect(fixed.canChoose, isTrue, reason: '${fixed.verdict.gaps}');
     expect(fixed.itemId, water.itemId);
@@ -117,7 +121,11 @@ void main() {
 
   test('a fixed amount that is not in the words stays a gap', () {
     final items = proposeStory(story('dün 250 TL harcadım'), kinds, now: now);
-    final c = StoryCommit(kinds: StoryKinds.forTest(kinds));
+    final c = StoryCommit(
+      kinds: StoryKinds.forTest(kinds),
+      activeOwner: () => 'acct:a',
+      isUndone: (_) async => false,
+    );
     final fixed = c.fix(items.single, 'amount', const Money(99900, 'TRY'), now);
     // The person confirmed it: their confirmation is the source.
     expect(fixed.canChoose, isTrue, reason: '${fixed.verdict.gaps}');

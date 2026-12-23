@@ -27,11 +27,26 @@ String sourceWriteKey(StripItem item, String ownerRef) {
 String storyJournalId(String key) => 'j-$key';
 
 class StoryCommit {
-  StoryCommit({required this.kinds, JournaledWriter? Function()? gate})
-    : _gate = gate ?? (() => JournaledWriters.current);
+  StoryCommit({
+    required this.kinds,
+    required String Function() activeOwner,
+    required Future<bool> Function(String journalId) isUndone,
+    JournaledWriter? Function()? gate,
+  }) : _gate = gate ?? (() => JournaledWriters.current),
+       _activeOwner = activeOwner,
+       _isUndone = isUndone;
+
+  /// Reads the journal: an undo row exists for this journal id. A repeated
+  /// key whose row was undone is answered as undone, never as saved.
+  final Future<bool> Function(String journalId) _isUndone;
 
   final StoryKinds kinds;
   final JournaledWriter? Function() _gate;
+
+  /// The signed-in owner now. Read right before the write and the undo, with
+  /// no await in between: an account that signed in meanwhile gets nothing,
+  /// even when the port below does not check the owner.
+  final String Function() _activeOwner;
 
   /// The gate now; null = no gate (the surface keeps the old path).
   JournaledWriter? currentGate() => _gate();
@@ -93,6 +108,9 @@ class StoryCommit {
     final writeKey = replace ? '$key:replace' : key;
     final p = item.proposal;
     final day = parseStoryDay(_dayOf(p)) ?? item.input.writtenAt;
+    if (_activeOwner() != owner) {
+      return item.copyWith(note: StripNote.foreignOwner);
+    }
     final r = await kind.writer.write(
       p,
       KindWriteContext(
@@ -109,9 +127,17 @@ class StoryCommit {
     switch (r.status) {
       case StoryWriteStatus.applied:
       case StoryWriteStatus.duplicate:
+        final jid = r.journalId ?? storyJournalId(writeKey);
+        if (r.status == StoryWriteStatus.duplicate && await _isUndone(jid)) {
+          return item.copyWith(
+            state: StripItemState.undone,
+            journalId: jid,
+            note: StripNote.duplicate,
+          );
+        }
         final saved = item.copyWith(
           state: StripItemState.saved,
-          journalId: r.journalId ?? storyJournalId(writeKey),
+          journalId: jid,
           note: r.status == StoryWriteStatus.duplicate
               ? StripNote.duplicate
               : StripNote.none,
@@ -182,6 +208,9 @@ class StoryCommit {
     }
     final gate = _gate();
     if (gate == null) return item.copyWith(note: StripNote.noGate);
+    if (_activeOwner() != ownerRefNow) {
+      return item.copyWith(note: StripNote.foreignOwner);
+    }
     final r = await gate.undo(jid, ownerRef: ownerRefNow);
     switch (r.status) {
       case UndoStatus.undone:
