@@ -6,6 +6,7 @@
 //  - `studyChatAdd` yalnız o Drift deposunu OKUYAN ekranlarda;
 //  - sohbet/günlük education_log yazınca ekranlar bayat kalmaz;
 //  - bozuk (NaN/∞/negatif/0/aşırı) süre uygulanmaz.
+import '../../helpers/ai_answer_confirmed.dart';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -76,7 +77,7 @@ void main() {
     expect(await c.read(todayStudyLogsProvider.future), isEmpty);
     expect(await c.read(coursesListProvider.future), isEmpty);
 
-    final applied = await AiEntryApplyService(db).apply(_study(50));
+    final applied = await AiEntryApplyService(db).applyConfirmed(_study(50));
     expect(applied, 1);
 
     // Yardımcı çağrılmadan önce önbellek bayat (neden gerekli olduğu).
@@ -111,7 +112,7 @@ void main() {
         // Doğrulama hatası yutulmaz (çağıran onay kartını başarısız gösterir);
         // hiçbir şey yazılmaz.
         await expectLater(
-          AiEntryApplyService(db).apply(_study(bad)),
+          AiEntryApplyService(db).applyConfirmed(_study(bad)),
           throwsA(isA<ValidationException>()),
         );
         expect(await db.select(db.studyDailyLogs).get(), isEmpty);
@@ -119,7 +120,9 @@ void main() {
     }
 
     test('25.0 (ondalıklı JSON) tam dakikaya çevrilir ve yazılır', () async {
-      final applied = await AiEntryApplyService(db).apply(_study(25.0));
+      final applied = await AiEntryApplyService(
+        db,
+      ).applyConfirmed(_study(25.0));
       expect(applied, 1);
       expect(
         (await db.select(db.studyDailyLogs).get()).single.minutesStudied,
@@ -128,7 +131,7 @@ void main() {
     });
 
     test('1440 dk (bir gün) sınırda kabul edilir', () async {
-      expect(await AiEntryApplyService(db).apply(_study(1440)), 1);
+      expect(await AiEntryApplyService(db).applyConfirmed(_study(1440)), 1);
     });
   });
 

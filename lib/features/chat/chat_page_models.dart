@@ -113,6 +113,7 @@ class _Card {
     this.health,
     this.note,
     this.aiAsk = const {},
+    this.aiSource,
     this.recordDay,
     this.part,
     bool askDay = false,
@@ -134,6 +135,38 @@ class _Card {
   /// seçim onaya kadar değiştirilebilir, öbür satırların günü değişmez.
   final Set<int> aiAsk;
   final aiPicked = <int, DateTime>{};
+
+  /// L2-061: modelin okuduğu metin ve kişinin kartta onayladığı alanlar.
+  final AiAnswerSource? aiSource;
+
+  /// Model satırlarının kaynak denetimi (onaylar dahil, şimdiki hâliyle).
+  SourceVerdict? get aiVerdict => ai == null ? null : aiSource?.check(ai!);
+
+  /// Günden başka, kişinin onaylaması gereken alan açık mı?
+  bool get sourceOpen {
+    final v = aiVerdict;
+    if (v == null) return false;
+    return v.gaps.any(
+      (g) =>
+          g.field != SourceField.day &&
+          !g.blocked &&
+          !v.refused.contains(g.row) &&
+          ai!.actions[g.row].type != 'unknown',
+    );
+  }
+
+  /// Kaydedilebilecek model satırı sayısı (başka para birimi ve modele verilen
+  /// emirden gelen satır sayılmaz).
+  int get aiSavable {
+    final v = aiVerdict;
+    final a = ai;
+    if (a == null) return 0;
+    return [
+      for (final (i, x) in a.actions.indexed)
+        if (x.type != 'unknown' && (v == null || !v.isBlocked(i))) i,
+    ].length;
+  }
+
   final AiInput? input;
   final AiTextGrant? grant;
 

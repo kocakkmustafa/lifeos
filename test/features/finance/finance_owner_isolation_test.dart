@@ -2,6 +2,7 @@
 // 2026-10-21). Synthetic data only. Real file SQLite upgraded from the exact
 // v21 schema, real AES Hive box files, and a full close/reopen ("restart")
 // after every phase: legacy -> A -> B -> guest -> A, plus A -> B -> A lifetime.
+import '../../helpers/ai_answer_confirmed.dart';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -712,7 +713,7 @@ void main() {
       await device.open();
       ScopeService.setCurrentUserId('synthetic-a');
       await expectLater(
-        AiEntryApplyService(device.db).apply(
+        AiEntryApplyService(device.db).applyConfirmed(
           AiParseResult(
             confidence: 1,
             actions: [
@@ -742,7 +743,7 @@ void main() {
     () async {
       await device.open();
       ScopeService.setCurrentUserId('synthetic-a');
-      final applied = await AiEntryApplyService(device.db).apply(
+      final applied = await AiEntryApplyService(device.db).applyConfirmed(
         const AiParseResult(
           confidence: 1,
           actions: [

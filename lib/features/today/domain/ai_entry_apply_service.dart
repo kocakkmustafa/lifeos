@@ -4,6 +4,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/validation/data_validator.dart';
 import 'package:lifeos/features/education/domain/services/study_log_service.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
@@ -46,10 +47,17 @@ class AiEntryApplyService {
 
   /// Apply all actions from a parse result inside a transaction.
   /// Returns the count of successfully applied actions.
+  ///
+  /// L2-061: [source] is the text the model read. Every action is checked
+  /// against it here, right before the write; an action with a value that has
+  /// no source in the person's words (and was not confirmed on the card) is
+  /// not written.
   Future<int> apply(
     AiParseResult result, {
+    required AiAnswerSource source,
     void Function()? checkCurrent,
   }) async {
+    final verdict = source.check(result);
     // Finance actions are bound to the owner of THIS apply, captured before
     // the first await; an account change aborts the whole transaction.
     final financeOwner = result.actions.any((a) => a.type == 'finance_tx')
@@ -69,8 +77,9 @@ class AiEntryApplyService {
         int applied = 0;
         final appliedActions = <AiAction>[];
 
-        for (final action in result.actions) {
+        for (final (i, action) in result.actions.indexed) {
           check();
+          if (!verdict.canSave(i)) continue;
           try {
             switch (action.type) {
               case 'health_log':

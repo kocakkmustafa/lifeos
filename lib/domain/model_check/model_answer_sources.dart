@@ -110,8 +110,9 @@ class ModelRow {
   /// data key -> a type claimed without a number ("workout done").
   final Map<String, CaptureType> claims;
 
-  /// data key -> field: values the store would fill by a default (a score of
-  /// 50, a type of "expense"); a default is a guess, so it is asked.
+  /// data key -> field: values the model left out that the store would fill
+  /// by a default (a score of 50, no course): a default is a guess and there
+  /// is nothing to confirm, so the row is not saved (a blocked gap).
   final Map<String, SourceField> missing;
 
   /// The day the row is saved on.
@@ -329,8 +330,9 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         gap(SourceField.type, key);
       }
     }
+    // Nothing to confirm: the model gave no value; the row is not saved.
     for (final MapEntry(:key, :value) in row.missing.entries) {
-      gap(value, key);
+      gap(value, key, blocked: true);
     }
 
     for (final MapEntry(:key, :value) in row.people.entries) {

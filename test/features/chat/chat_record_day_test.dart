@@ -1,5 +1,6 @@
 // L2-036-R1 — sohbet kaydı söylenen güne yazılır: "dün" bugüne yazılmaz, onay
 // kartı günü gösterir, çözülemeyen gün sessizce bugün sayılmaz (kullanıcı seçer).
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -58,11 +59,14 @@ class _AiParse implements AiParseService {
 /// AI yazımının gününü kaydeder.
 class _AiApply implements AiEntryApplyService {
   final dates = <String>[];
+  AiAnswerSource? source;
   @override
   Future<int> apply(
     AiParseResult result, {
+    required AiAnswerSource source,
     void Function()? checkCurrent,
   }) async {
+    this.source = source;
     dates.addAll([for (final a in result.actions) a.date]);
     return result.actions.length;
   }
@@ -578,6 +582,28 @@ void main() {
   });
 
   group('AI kartı', () {
+    // L2-061: metinde olmayan miktar (400 yazıldı, model 500 dedi) kartta
+    // tek başına sorulur; onaylanmadan kart onaylanamaz.
+    testWidgets('metinde kaynağı olmayan miktar sorulur, onayla açılır', (
+      tester,
+    ) async {
+      final apply = _AiApply();
+      await _pump(tester, ai: _AiParse(today), aiApply: apply);
+      final l = await AppLocalizations.delegate.load(const Locale('tr'));
+      await _send(tester, '400 ml su içtim');
+      expect(
+        find.textContaining(l.aiSourceNotInText(l.aiSourceFieldAmount)),
+        findsOneWidget,
+      );
+      await _tap(tester, l.chatApprove);
+      expect(apply.dates, isEmpty, reason: 'kaynaksız miktar yazılmaz');
+      await _tap(tester, l.aiSourceConfirm(l.aiSourceFieldAmount, '500'));
+      await _tap(tester, l.chatApprove);
+      expect(apply.dates, [today]);
+      expect(apply.source!.confirmed, {(0, 'water_ml')});
+      expect(apply.source!.text, '400 ml su içtim');
+    });
+
     testWidgets('günü her zaman gösterir, bugünü de', (tester) async {
       final apply = _AiApply();
       await _pump(tester, ai: _AiParse(today), aiApply: apply);

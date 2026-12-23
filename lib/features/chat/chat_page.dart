@@ -83,6 +83,7 @@ import 'package:lifeos/features/paywall/paywall_screen.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/receipt_scan_service.dart';
@@ -417,24 +418,28 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         return;
       }
       final day = ref.read(clockProvider).now();
-      final said = saidDays(
-        text,
-        now: input.createdAt,
-        dayFirst: dayFirst,
-        languageCode: _language,
-        monthNames: _monthNames,
+      // L2-061: her model satırı kişinin metnine karşı denetlenir; metinde
+      // kaynağı olmayan alan (gün dahil) kartta sorulur.
+      final source = aiAnswerSourceFor(
+        context,
+        input,
+        profileCurrency: ref.read(currencyCodeProvider).asData?.value,
       );
+      final verdict = source.check(result, now: day);
       _add(
         _Msg.card(
           _Card(
             original: text,
             ai: result,
+            aiSource: source,
             // Modelin günü metinde yazan günlerden biri değilse sorulur.
             aiAsk: {
-              for (final (i, a) in result.actions.indexed)
-                if (a.type != 'unknown' &&
-                    _asksDay(a, result.actions, said, input.createdAt))
-                  i,
+              for (final g in verdict.gaps)
+                if (g.field == SourceField.day &&
+                    !g.blocked &&
+                    !verdict.refused.contains(g.row) &&
+                    result.actions[g.row].type != 'unknown')
+                  g.row,
             },
             input: input,
             grant: grant,
@@ -1036,6 +1041,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final input = c.input!;
     final count = await apply.apply(
       c.ai!,
+      source: c.aiSource!,
       checkCurrent: () {
         if (grant != null) parse.checkApproved(input, grant);
       },
