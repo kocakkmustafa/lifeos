@@ -6876,5 +6876,9 @@
   "routePlanNotSaved": "To brzmi jak plan, więc nic nie zapisano. Napisz to ponownie, gdy się wydarzy.",
   "routeNegationNotSaved": "Piszesz, że to się nie wydarzyło, więc nic nie zapisano.",
   "routeChangeAsk": "Aby zmienić wcześniejszy wpis, otwórz go i popraw lub usuń. Nic nowego nie zapisano.",
-  "routeQuestionOffline": "Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano."
+  "routeQuestionOffline": "Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.",
+  "storyTrackerExists": "Masz już pomiar o tej nazwie. Nic nowego nie zostanie dodane.",
+  "storyTrackerUnitDiffers": "Twój pomiar o tej nazwie używa innej jednostki. Sprawdź jednostkę.",
+  "storyTrackerUnchecked": "Nie udało się teraz odczytać Twoich pomiarów, więc tego nie można jeszcze dodać.",
+  "storyTrackerLimit": "Osiągnięto liczbę aktywnych pomiarów. Zarchiwizuj jeden, aby dodać kolejny."
 }

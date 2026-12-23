@@ -16662,4 +16662,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
+
+  @override
+  String get storyTrackerExists =>
+      'Vous avez déjà une mesure portant ce nom. Rien de nouveau n\'est ajouté.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Votre mesure portant ce nom utilise une autre unité. Vérifiez l\'unité.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Vos mesures n\'ont pas pu être lues pour le moment, celle-ci ne peut donc pas encore être ajoutée.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Vous avez atteint le nombre de mesures actives. Archivez-en une pour en ajouter une autre.';
 }
