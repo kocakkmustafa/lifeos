@@ -676,6 +676,12 @@ void main() {
       );
     }
     switch (otherTrace) {
+      case 'copy-cursor':
+        // The copy's progress (L2-045): its cursor row names no person.
+        await database.customStatement(
+          'INSERT INTO legacy_copy_runs (id, run_id, store, name, owner_ref, '
+          "codec_version) VALUES ('r|*|*|*', 'r', '*', '*', '*', 1)",
+        );
       case 'hive':
         await Hive.box<Map>('lifeos_categories').put('user-b::x', {'v': 1});
       case 'profile':
@@ -1189,6 +1195,18 @@ void main() {
         expect(oldBackup.existsSync(), isTrue);
       });
     }
+
+    test('the copy\'s cursor row is no trace of another account: the old '
+        'backups go', () async {
+      unproven.parent.deleteSync(recursive: true);
+      final run = await runAccountOperation(
+        onlyOwner: 'user-a',
+        otherTrace: 'copy-cursor',
+        operation: purge,
+      );
+      expect(run.outcome, isA<LocalWipeReceipt>());
+      expect(oldBackup.existsSync(), isFalse);
+    });
 
     test('account deletion removes all of them', () async {
       final run = await runAccountOperation(
