@@ -457,4 +457,22 @@ void main() {
       expectRoutes('besok mau belanja, 50 ribu rupiah', [p], app: 'id');
     });
   });
+
+  group('the day of a record said in another part', () {
+    test('a negation before the record carries the day to it', () {
+      final m = routeMessage(
+        'Dün kahve içmedim ama çay aldım 20 lira.',
+        appLanguage: 'tr',
+      );
+      expect(m.routes, [n, r]);
+      expect(m.recordText, startsWith('Dün'));
+    });
+    test('a day in another sentence does not', () {
+      final m = routeMessage(
+        'Dün ne kadar harcadım? Çay aldım 20 lira.',
+        appLanguage: 'tr',
+      );
+      expect(m.recordText, isNot(contains('Dün')));
+    });
+  });
 }

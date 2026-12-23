@@ -41,10 +41,14 @@ enum MessageRoute {
 }
 
 class RoutedPart {
-  const RoutedPart(this.text, this.route, this.language);
+  const RoutedPart(this.text, this.route, this.language, {this.day});
 
   final String text;
   final MessageRoute route;
+
+  /// The day words of the sentence when they stand in another part before
+  /// this record ("Dün kahve içmedim ama çay aldım 20 lira": "Dün").
+  final String? day;
 
   /// Language whose rules judged this part ('tr', 'es', ...).
   final String language;
@@ -82,7 +86,10 @@ class RoutedMessage {
   /// Null when no part is a record.
   String? get recordText {
     if (onlyRecords) return text;
-    final r = of(MessageRoute.record).map((p) => p.text).toList();
+    final r = [
+      for (final p in of(MessageRoute.record))
+        p.day == null ? p.text : '${p.day} ${p.text}',
+    ];
     return r.isEmpty ? null : r.join('; ');
   }
 
@@ -422,6 +429,24 @@ RoutedMessage routeMessage(String text, {String? appLanguage}) {
       continue;
     }
     out[i] = RoutedPart(out[i].text, MessageRoute.record, out[i].language);
+  }
+  // A record without its own day takes the day said before it in the same
+  // sentence by a question, plan or negation part: the record never moves
+  // to today because only it goes on.
+  final ref = DateTime(2000);
+  for (var i = 1; i < out.length; i++) {
+    final p = out[i];
+    if (p.route != MessageRoute.record || !sameSentence(i)) continue;
+    if (captureDayOf(p.text, now: ref).mentioned) continue;
+    for (var j = i - 1; j >= 0; j--) {
+      if (out[j].route == MessageRoute.record) break;
+      final d = captureDayOf(out[j].text, now: ref);
+      if (d.mentioned && d.phrase.trim().isNotEmpty) {
+        out[i] = RoutedPart(p.text, p.route, p.language, day: d.phrase.trim());
+        break;
+      }
+      if (j == 0 || !sameSentence(j)) break;
+    }
   }
   return RoutedMessage(t, out, msgLang);
 }
