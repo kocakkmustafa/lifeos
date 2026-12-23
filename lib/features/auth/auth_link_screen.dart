@@ -115,8 +115,10 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _type = arrival.link?.type;
     _sentTo = null;
     _sendError = null;
-    // Two failed links in a row keep the same challenge on screen; this also
-    // takes its token back (`onToken(null)`).
+    // The token belongs to the link before. Without the challenge on screen the
+    // reset does not reach it, so both are needed.
+    _captchaToken = null;
+    // Two failed links in a row keep the same challenge on screen.
     _turnstile.reset().ignore();
     _arrivals++;
     unawaited(_openLink(arrival.link));

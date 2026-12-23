@@ -65,6 +65,7 @@ void main() {
         fixture.service.isRecoverySession,
         event == AuthChangeEvent.passwordRecovery,
       );
+      expect(ScopeService.isRestoredSession, isFalse);
 
       final request = fixture.requests.single;
       final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -218,6 +219,18 @@ void main() {
     );
     expect(user.id, 'user-b');
     expect(fixture.service.currentUser!.id, 'user-b');
+  });
+
+  test('the agreed account signs in anew: that session stays', () async {
+    fixture.onVerify = () async {
+      await fixture.service.signOut();
+      await fixture.authAs('user-a');
+    };
+    final failure = await refusal(
+      fixture.service.openEmailLink(_signup, replacing: 'user-a'),
+    );
+    expect(failure.kind, AuthFailureKind.recoveryExpired);
+    expect(fixture.service.currentUser!.id, 'user-a');
   });
 
   test('a phone erased during the request keeps no session', () async {

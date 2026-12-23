@@ -29,7 +29,9 @@ const _start = <String, (String, String)>{
   // Oturum yenileme, eşitleme, yetki okuma: hepsi bu istemciden geçer.
   'lib/core/services/supabase_service.dart': (
     'lib/core/services/supabase_service.dart',
-    r'httpClient:\s*StartGatedHttpClient\(\)',
+    // Uygulamanın istemcisi ve bağlantı harcayan istemci: ikisi de.
+    r'\bSupabase\.initialize\([\s\S]*?httpClient:\s*StartGatedHttpClient\(\)'
+        r'[\s\S]*\bGoTrueClient\([^;]*?httpClient:\s*StartGatedHttpClient\(\)',
   ),
   // Mağaza: sağlayıcı ilk okunduğunda bağlanır; açılışta okuyan tek yer.
   'lib/core/services/subscription_service.dart': (

@@ -510,6 +510,7 @@ class SupabaseAuthService
         BackupLifecycle.isWiping || erasure != BackupLifecycle.erasureRevision;
     // Spent on a client of its own: the app's session, its listeners and the
     // password form see nothing before the answer was accepted.
+    final agreed = _client.auth.currentSession;
     final redeemer = _linkClient(_client);
     var adopted = false;
     try {
@@ -524,13 +525,16 @@ class SupabaseAuthService
       }
       // From here on the link is spent: every refusal says so.
       const spent = AuthFailure(AuthFailureKind.recoveryExpired);
-      final present = currentUser?.id;
+      final present = _client.auth.currentSession;
       if (opened == null ||
           erased() ||
-          // Somebody signed in while the server answered: that account stays.
+          // Somebody signed in while the server answered: that session stays,
+          // also when it is the agreed account signing in anew. A renewed token
+          // of the agreed session is still that session.
           (present != null &&
-              present != replacing &&
-              present != opened.user.id)) {
+              present.user.id != opened.user.id &&
+              (agreed == null ||
+                  _sessionKey(present) != _sessionKey(agreed)))) {
         throw spent;
       }
       // Saves before it returns; only a session that this phone's clock calls

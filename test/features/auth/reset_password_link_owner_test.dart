@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'package:lifeos/app/router.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
@@ -20,6 +21,17 @@ import '../../support/auth_sdk_fixture.dart';
 
 const _recovery = AuthLink(tokenHash: 'fixture-hash', type: 'recovery');
 
+class _PkceStorage extends GotrueAsyncStorage {
+  final _values = <String, String>{};
+  @override
+  Future<String?> getItem({required String key}) async => _values[key];
+  @override
+  Future<void> setItem({required String key, required String value}) async =>
+      _values[key] = value;
+  @override
+  Future<void> removeItem({required String key}) async => _values.remove(key);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late AuthSdkFixture fixture;
@@ -29,7 +41,7 @@ void main() {
 
   setUp(() async {
     BackupLifecycle.debugResetForTesting();
-    fixture = AuthSdkFixture();
+    fixture = AuthSdkFixture()..pkceStorage = _PkceStorage();
     await fixture.initialize();
     await fixture.service.signOut();
     await pumpEventQueue();
@@ -131,7 +143,7 @@ void main() {
     expectNewMailOffered();
   });
 
-  testWidgets('another account signs in while the form is open: it closes', (
+  testWidgets('another account signs in while the form is open: it is locked', (
     t,
   ) async {
     await mount(t);
@@ -172,6 +184,32 @@ void main() {
     router.go('/reset-password');
     await t.pumpAndSettle();
     expect(formOpened, 0);
+    expectNewMailOffered();
+  });
+
+  testWidgets('a reset link the SDK opens itself (`code`) proves its session', (
+    t,
+  ) async {
+    await mount(t);
+    await fixture.service.sendPasswordReset(email: 'user-b@example.test');
+    final link = Uri.parse('io.supabase.lifeos://reset-password?code=fixture');
+    await fixture.client.auth.getSessionFromUrl(link);
+    await t.pumpAndSettle();
+    expect(formOpened, 1);
+    expect(byKey('reset_password_field'), findsOneWidget);
+    expect(find.text('user-b@example.test'), findsOneWidget);
+  });
+
+  testWidgets('and only its own', (t) async {
+    await mount(t);
+    await fixture.service.sendPasswordReset(email: 'user-b@example.test');
+    await fixture.client.auth.getSessionFromUrl(
+      Uri.parse('io.supabase.lifeos://reset-password?code=fixture'),
+    );
+    await fixture.authAs('user-c');
+    await t.pumpAndSettle();
+    expect(formOpened, 1);
+    expect(find.text('user-c@example.test'), findsNothing);
     expectNewMailOffered();
   });
 }

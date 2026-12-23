@@ -85,11 +85,15 @@ class SupabaseService {
   /// kalır. Bu arada oturum açan hesabın yerine geçmez.
   static Future<void> _readSessionAgain(SupabaseClient client) async {
     final stored = await authOptions.localStorage!.accessToken();
-    if (stored == null || client.auth.currentSession != null) return;
+    if (client.auth.currentSession != null) return;
     try {
+      if (stored == null) throw const FormatException('no stored session');
       await client.auth.setInitialSession(stored);
     } catch (_) {
-      return; // Bozuk kayıt: açılışta da oturum yok sayılır.
+      // Kayıt yok ya da bozuk: SDK açılışındaki gibi "oturum yok" bildirilir.
+      // ignore: invalid_use_of_internal_member
+      client.auth.notifyAllSubscribers(AuthChangeEvent.initialSession);
+      return;
     }
     // SDK açılışındaki gibi: süresi dolduysa arkada yenilenir.
     client.auth.recoverSession(stored).ignore();

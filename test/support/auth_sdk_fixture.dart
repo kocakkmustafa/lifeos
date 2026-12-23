@@ -177,8 +177,15 @@ class AuthSdkFixture {
           _session(_refreshUsers[token]!, sessionId: _refreshSessions[token]),
         );
       }
+      if (request.url.queryParameters['grant_type'] == 'pkce') {
+        await onVerify?.call();
+        return _reply(request, _session(verifyUserId));
+      }
       final id = (body['email'] as String).split('@').first;
       return _reply(request, _session(id));
+    }
+    if (request.method == 'POST' && path == '/auth/v1/recover') {
+      return _reply(request, <String, Object?>{});
     }
     if (request.method == 'POST' && path == '/auth/v1/verify') {
       await onVerify?.call();

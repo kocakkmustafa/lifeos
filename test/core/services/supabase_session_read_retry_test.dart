@@ -1,29 +1,36 @@
 // L2-118: the stored session could not be read at start. "Retry" on the link
 // screen calls `prepareEmailLinks()`; that call has to read it again.
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
+import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 
 const _key = 'supabase.auth.token';
 
-String _session(String id) {
+const _link = AuthLink(tokenHash: 'fixture', type: 'recovery');
+
+String _session(String id, {String? sessionId}) {
   String part(Map<String, Object?> json) =>
       base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
   final exp = DateTime.now().millisecondsSinceEpoch ~/ 1000 + 7200;
   return jsonEncode({
     'access_token':
-        '${part({'alg': 'HS256'})}.${part({'sub': id, 'exp': exp})}.x',
+        '${part({'alg': 'HS256'})}.${part({'sub': id, 'exp': exp, 'session_id': ?sessionId})}.x',
     'refresh_token': 'r',
     'token_type': 'bearer',
     'expires_in': 7200,
@@ -37,23 +44,21 @@ String _session(String id) {
   });
 }
 
-/// Counts connections; nothing leaves the test.
+/// Records requests; nothing leaves the test.
 class _NoNetwork extends HttpOverrides {
-  int clients = 0;
-  int requests = 0;
+  final requests = <String>[];
   @override
   HttpClient createHttpClient(SecurityContext? context) {
-    clients++;
-    return _NoClient(() => requests++);
+    return _NoClient(requests.add);
   }
 }
 
 class _NoClient extends Fake implements HttpClient {
   _NoClient(this.onRequest);
-  final void Function() onRequest;
+  final void Function(String) onRequest;
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) async {
-    onRequest();
+    onRequest('$method $url');
     throw const SocketException('offline test');
   }
 
@@ -67,6 +72,7 @@ void main() {
   const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
   late Map<String, String> secure;
   late bool locked;
+  Future<void> Function()? onRead;
   late _NoNetwork network;
   late SupabaseAuthService service;
 
@@ -81,6 +87,7 @@ void main() {
     HttpOverrides.global = network = _NoNetwork();
     secure = {_key: _session('stored-user')};
     locked = true;
+    onRead = null;
     messenger.setMockMethodCallHandler(channel, (call) async {
       final key = (call.arguments as Map?)?['key'] as String?;
       switch (call.method) {
@@ -88,6 +95,7 @@ void main() {
           if (locked && key == _key) {
             throw PlatformException(code: '-25308', message: 'locked');
           }
+          if (key == _key) await onRead?.call();
           return secure[key];
         case 'write':
           secure[key!] = (call.arguments as Map)['value'] as String;
@@ -121,15 +129,20 @@ void main() {
     await sub.cancel();
     expect(seen, contains('stored-user'), reason: 'listeners stay connected');
     expect(identical(SupabaseService.client, client), isTrue);
-    expect(network.requests, 0);
+    expect(network.requests, isEmpty);
   });
 
   test('nothing stored: nobody is signed in, and that is known', () async {
     expect(await service.prepareEmailLinks(), isFalse);
     secure.clear();
     locked = false;
+    final seen = <AuthUser?>[];
+    final sub = service.onAuthStateChange.listen(seen.add);
     expect(await service.prepareEmailLinks(), isTrue);
     expect(service.currentUser, isNull);
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(seen, [null], reason: 'the first event of a start');
   });
 
   test('a damaged record counts as none, like at start', () async {
@@ -150,22 +163,64 @@ void main() {
     expect(service.currentUser!.id, 'newer-user');
   });
 
+  test('an account that signs in while the record is read stays', () async {
+    expect(await service.prepareEmailLinks(), isFalse);
+    locked = false;
+    onRead = () =>
+        SupabaseService.client.auth.recoverSession(_session('newer-user'));
+    expect(await service.prepareEmailLinks(), isTrue);
+    expect(service.currentUser!.id, 'newer-user');
+  });
+
+  test('the session of a link is stored, also for the same account', () async {
+    locked = false;
+    final linked = _session('stored-user', sessionId: 'from-link');
+    final service = SupabaseAuthService(
+      linkClient: (app) => GoTrueClient(
+        url: 'https://retry.invalid/auth/v1',
+        autoRefreshToken: false,
+        httpClient: MockClient(
+          (request) async => http.Response(
+            linked,
+            200,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          ),
+        ),
+      ),
+    );
+    expect(await service.prepareEmailLinks(), isTrue);
+    await service.openEmailLink(_link, replacing: 'stored-user');
+    await pumpEventQueue();
+    final stored = jsonDecode(secure[_key]!) as Map<String, dynamic>;
+    expect(
+      stored['access_token'],
+      (jsonDecode(linked) as Map<String, dynamic>)['access_token'],
+    );
+  });
+
   test(
     'the link request waits for the consent read like every other',
     () async {
+      final dir = await Directory.systemTemp.createTemp('lifeos_link_gate_');
+      addTearDown(() async {
+        await Hive.deleteFromDisk();
+        await dir.delete(recursive: true);
+      });
+      await HiveService.initForTesting(dir.path);
       locked = false;
       secure.clear();
       expect(await service.prepareEmailLinks(), isTrue);
-      unawaited(
-        service
-            .openEmailLink(
-              const AuthLink(tokenHash: 'fixture', type: 'recovery'),
-              replacing: null,
-            )
-            .then<void>((_) {}, onError: (_) {}),
+      final answer = expectLater(
+        service.openEmailLink(_link, replacing: null),
+        throwsA(isA<AuthFailure>()),
       );
       await pumpEventQueue();
-      expect(network.requests, 0);
+      expect(network.requests, isEmpty);
+
+      expect(StartNetworkGate.openAfterRead(), isTrue);
+      await answer;
+      expect(network.requests, ['POST https://retry.invalid/auth/v1/verify']);
     },
   );
 }

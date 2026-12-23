@@ -553,6 +553,31 @@ void main() {
     expect(auth.mails, ['signup b@example.test new']);
   });
 
+  testWidgets('a link that comes during a retry asks for a new captcha', (
+    t,
+  ) async {
+    late void Function(String) post;
+    final retry = Completer<Object>();
+    auth.answers.addAll([const AuthFailure(AuthFailureKind.offline), retry]);
+    await mount(t, siteKey: 'site-key', onHost: (p) => post = p);
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    post('{"type":"token","token":"old"}');
+    await t.pumpAndSettle();
+    await t.tap(byKey('auth_link_retry'));
+    await t.pump();
+    await t.pump();
+    expect(find.byType(TurnstileWidget), findsNothing);
+    await open(t, _url('a.b')); // Damaged; waits for the running request.
+    retry.complete(const AuthFailure(AuthFailureKind.offline));
+    await t.pumpAndSettle();
+    expect(find.textContaining('incomplete, damaged'), findsOneWidget);
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(auth.mails, isEmpty);
+  });
+
   testWidgets('a mail sent for one link is not shown for the next', (t) async {
     auth.mailGate = Completer();
     await mount(t);
