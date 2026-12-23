@@ -33,6 +33,7 @@ def load(path):
 base = load("supabase/local/functions_probe.py")
 ops = load("supabase/ops/end_sessions.py")
 request, bearer = base.request, base.bearer
+CLIENT = "l2-121-probe"
 
 
 def claims_of(token):
@@ -205,7 +206,10 @@ def fresh_sign_in(check, keys):
 
 
 def reload_wait(ready, what):
+    """Seconds until the API answers by its new setting."""
+    start = time.monotonic()
     base.wait_until(ready, what, 60)
+    return f"{time.monotonic() - start:.1f} s"
 
 
 def ending(check, keys):
@@ -217,9 +221,13 @@ def ending(check, keys):
               [a.rest(token), a.rest(tablet["access_token"]), b.rest(other["access_token"])] == [200, 200, 200])
         recovery = a.link("recovery")
         code = a.code
-        base.local_sql("insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at) "
-                       f"values ('{uuid.uuid4().hex}', '{a.id}', '{'0' * 64}', '{{health}}', 'probe', "
-                       "now() + interval '1 day')")
+        base.local_sql(
+            "insert into mcp_private.clients(client_id, name, redirect_uris) values "
+            f"('{CLIENT}', 'probe', array['https://probe.invalid/back']) on conflict do nothing; "
+            "insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, expires_at, client_id, "
+            "redirect_uri, resource, code_challenge, code_sha256, redeemed_at) "
+            f"values ('{uuid.uuid4().hex}', '{a.id}', '{'0' * 64}', '{{health}}', 'probe', now() + interval '15 minutes', "
+            f"'{CLIENT}', 'https://probe.invalid/back', 'https://probe.invalid/mcp', '{'a' * 43}', '{'0' * 64}', now())")
         counted = ops_run("count", "--account", a.id)
         ended = ops_run("end", "--account", a.id)
         left = ops_run("count", "--account", a.id)
@@ -253,8 +261,8 @@ def ending(check, keys):
         guest_before = guest()
         try:
             ops_run("guard-on")
-            reload_wait(lambda: a.rest(token) == 401, "guard")
-            check("guard on: the old access token is refused", a.rest(token) == 401, a.rest(token))
+            took = reload_wait(lambda: a.rest(token) == 401, "guard")
+            check("guard on: the old access token is refused", a.rest(token) == 401, f"after {took}")
             check("guard on: the other account, a guest and the server still work",
                   b.rest(other["access_token"]) == 200 and guest() == guest_before
                   and request(base.API_PORT, "GET", "/rest/v1/subscriptions?select=user_id", a.admin)[0] == 200, f"guest {guest_before[0]}")
@@ -271,9 +279,9 @@ def ending(check, keys):
             check("everybody can sign in again", b.rest(back["access_token"]) == 200)
         finally:
             ops_run("guard-off")
-        reload_wait(lambda: a.rest(token) == 200, "guard off")
+        took = reload_wait(lambda: a.rest(token) == 200, "guard off")
         check("way back: without the guard the API answers as before",
-              a.rest(token) == 200 and b.rest(back["access_token"]) == 200)
+              a.rest(token) == 200 and b.rest(back["access_token"]) == 200, f"after {took}")
         ops_run("guard-clean")
         check("guard removed: the API still answers", b.rest(back["access_token"]) == 200)
 
@@ -282,6 +290,8 @@ def ending(check, keys):
         kept = ops_run("end", "--all")
         check("an anonymous account is left out unless asked for",
               kept["anonymous_accounts_left_out"] == out + 1 and b.try_renew(back)[0] == 200)
+    base.local_sql(f"delete from mcp_private.tokens where client_id = '{CLIENT}'; "
+                   f"delete from mcp_private.clients where client_id = '{CLIENT}'")
 
 
 def main(argv):
