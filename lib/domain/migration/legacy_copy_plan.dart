@@ -78,6 +78,25 @@ abstract interface class LegacyCopySource {
   Future<LegacyCopyPage> read({String? after, required int limit});
 }
 
+/// An old store that exists but cannot be read at the copy (a box on disk
+/// that is not open). It holds nothing and is reported as a difference of
+/// the unclaimed values, so the handover waits; it is never skipped.
+final class LegacyUnreadableSource implements LegacyCopySource {
+  const LegacyUnreadableSource(this.store, this.name, this.reason);
+
+  @override
+  final String store;
+
+  @override
+  final String name;
+
+  final String reason;
+
+  @override
+  Future<LegacyCopyPage> read({String? after, required int limit}) async =>
+      const LegacyCopyPage([], null, done: true);
+}
+
 /// Money of one old value for the reconcile (section 3, step 3): amount per
 /// currency; `''` when the source names no currency.
 typedef LegacyMoneyOf = Map<String, num> Function(Object? value);

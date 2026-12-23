@@ -161,6 +161,16 @@ class LegacyCopier {
     LegacyCopySource s,
   ) async {
     final out = LegacyCopySourceResult(s.store, s.name);
+    if (s is LegacyUnreadableSource) {
+      await _ensureRow(runId, s.store, s.name, '');
+      await db.customStatement(
+        'UPDATE legacy_copy_runs SET difference = ?, finished_at = ? '
+        'WHERE id = ?',
+        [s.reason, _nowMs(), _rowId(runId, s.store, s.name, '')],
+      );
+      out.differences[''] = s.reason;
+      return out;
+    }
     final cursorId = _rowId(runId, s.store, s.name, _star);
     await _ensureRow(runId, s.store, s.name, _star);
     final cursor = await db

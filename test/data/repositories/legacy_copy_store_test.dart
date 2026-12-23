@@ -502,6 +502,17 @@ void main() {
       for (final s in await legacyCopySources(db)) '${s.store}/${s.name}',
     };
     expect(names, containsAll(['hive/finance_rules', 'hive/lifeos_events']));
+    // A named box on disk that is not open is reported, never skipped.
+    final closed = await Hive.openBox<dynamic>('finance_prefs');
+    await closed.put('k', 1);
+    await closed.close();
+    final list = await legacyCopySources(db);
+    final unread = list.whereType<LegacyUnreadableSource>().single;
+    expect(unread.name, 'finance_prefs');
+    final r = await LegacyCopier(db).run([unread]);
+    expect(r.equal, isFalse);
+    expect(r.sources.single.differences[''], contains('not open'));
+    await Hive.deleteBoxFromDisk('finance_prefs');
     await typed.deleteFromDisk();
     await events.deleteFromDisk();
   });

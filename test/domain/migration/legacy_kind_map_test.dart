@@ -42,7 +42,8 @@ final _boxCalls = RegExp(
 const Map<String, String> _dynamicBoxes = {
   'app/di/legacy_copy_runtime.dart:name':
       'L2-045 copy: loop over the boxes the map names; isBoxOpen, then box '
-      'with each value type a box is opened with; reads open ones only',
+      'with each value type a box is opened with; boxExists reports a '
+      'closed one; reads open ones only',
   'core/security/encrypted_box_opener.dart:name':
       'generic opener; its callers name the box',
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'':
@@ -211,7 +212,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/security/encrypted_box_opener.dart:\'\${name}__enc\'': 3,
   'core/security/encrypted_box_opener.dart:stagingName': 1,
   'core/transfer/transfer_restore_service.dart:name': 1,
-  'app/di/legacy_copy_runtime.dart:name': 5,
+  'app/di/legacy_copy_runtime.dart:name': 6,
   'app/di/legacy_copy_runtime.dart:k': 1,
   'core/storage/hive_service.dart:String': 5,
   'core/storage/hive_service.dart:name': 6,
@@ -499,6 +500,8 @@ const Map<String, String> _secureSettingsFiles = {
   'core/export/full_export_service.dart': 'names the box, writes no key',
   'data/repositories/legacy_copy_sources.dart':
       'L2-045 copy: names the box to pick the settings area, writes no key',
+  'domain/migration/legacy_copy_plan.dart':
+      'L2-045 claim: names the box to pick the settings area, writes no key',
 };
 
 /// Key families written with `box.put` straight into `secure_settings`.

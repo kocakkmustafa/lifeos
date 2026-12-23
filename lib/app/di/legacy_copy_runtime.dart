@@ -45,7 +45,8 @@ final Map<String, LegacyMoneyOf> legacyCopyMoney = {
   },
 };
 
-/// Every old store this build can read: the open Hive boxes the map names,
+/// Every old store this build can read: the open Hive boxes the map names
+/// (a named box on disk that is not open is reported, never skipped),
 /// every table of the main database, and the preferences. Not here (named
 /// in the receipt): secure storage (no way to list keys without reading
 /// values), brain cells (L2-046), capture sources (L2-040).
@@ -56,7 +57,17 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
       if (e.store == LegacyStore.box && !e.name.contains('#')) e.name,
   }.toList()..sort();
   for (final name in boxes) {
-    if (Hive.isBoxOpen(name)) out.add(HiveBoxCopySource(_boxOfAnyType(name)));
+    if (Hive.isBoxOpen(name)) {
+      out.add(HiveBoxCopySource(_boxOfAnyType(name)));
+    } else if (await Hive.boxExists(name)) {
+      out.add(
+        LegacyUnreadableSource(
+          'hive',
+          name,
+          'box on disk, not open at the copy',
+        ),
+      );
+    }
   }
   for (final t in db.allTables) {
     final entry = legacyDriftEntry(t.actualTableName);
