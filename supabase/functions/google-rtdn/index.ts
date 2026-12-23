@@ -43,6 +43,8 @@ import {
 } from "./subscription_write.ts";
 import { isVerifyPath, sessionUserFrom } from "../_shared/user_auth.ts";
 import { storeTimeout } from "../_shared/store_http.ts";
+import { readAccountGone } from "../_shared/store_account_gone.ts";
+import { fetchOrder } from "./order_refund.ts";
 import {
   acknowledgeSubscription,
   createGoogleVerifyHandler,
@@ -121,6 +123,11 @@ const webhook = createRtdnHandler({
   verifyPushOidc,
   fetchPurchase,
   upsertSubscription,
+  claimantGone: async (purchaseToken, claimedUserId) => {
+    const owner = (await findOwner(purchaseToken))?.user_id;
+    if (!owner) throw new Error("claimant_check_failed: no owner");
+    return await accountGone(claimedUserId, owner);
+  },
   recordEvent: recordWebhookEvent,
   releaseEvent: deleteWebhookEvent,
   completeEvent: completeWebhookEvent,
@@ -144,30 +151,15 @@ const verifyPurchase = createGoogleVerifyHandler({
       productId,
       purchaseToken,
     ),
+  fetchOrder: async (orderId) =>
+    fetchOrder(
+      await getGoogleAccessToken(),
+      GOOGLE_PLAY_PACKAGE_NAME,
+      orderId,
+    ),
+  accountGone,
   bindOwner,
-  findOwner: async (purchaseToken) => {
-    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false },
-    });
-    // LIFE-192 slice 2: one read-only RPC (migration 20261216400000), not a
-    // table SELECT; it returns the same nine columns this read selected.
-    const { data, error } = await supabase
-      .rpc("store_subscription_lookup", {
-        p_store: "google",
-        p_otid: purchaseToken,
-      })
-      .maybeSingle<ExistingGoogleRow>();
-    // Fail closed: if ownership cannot be read, do not write.
-    if (error) {
-      if ((error as { code?: string }).code === "PGRST202") {
-        console.error(
-          "google-rtdn: lookup RPC missing (PGRST202): apply migration 20261216400000_store_subscription_lookup first",
-        );
-      }
-      throw new Error(`existing_lookup_failed: ${error.message}`);
-    }
-    return data;
-  },
+  findOwner,
   upsertSubscription,
   acknowledge: async (productId, purchaseToken) =>
     acknowledgeSubscription(
@@ -196,6 +188,50 @@ Deno.serve(countingRefusals(
       p_count: count,
     }),
 ));
+
+/** The stored row of a purchase token (null: no row). Throws on failure. */
+async function findOwner(
+  purchaseToken: string,
+): Promise<ExistingGoogleRow | null> {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+  // LIFE-192 slice 2: one read-only RPC (migration 20261216400000), not a
+  // table SELECT; it returns the same nine columns this read selected.
+  const { data, error } = await supabase
+    .rpc("store_subscription_lookup", {
+      p_store: "google",
+      p_otid: purchaseToken,
+    })
+    .maybeSingle<ExistingGoogleRow>();
+  // Fail closed: if ownership cannot be read, do not write.
+  if (error) {
+    if ((error as { code?: string }).code === "PGRST202") {
+      console.error(
+        "google-rtdn: lookup RPC missing (PGRST202): apply migration 20261216400000_store_subscription_lookup first",
+      );
+    }
+    throw new Error(`existing_lookup_failed: ${error.message}`);
+  }
+  return data;
+}
+
+/** L2-181: is this account gone for good? See _shared/store_account_gone.ts. */
+async function accountGone(
+  accountId: string,
+  witness: string,
+): Promise<boolean> {
+  const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+  });
+  return readAccountGone(
+    "google-rtdn",
+    await supabase.rpc("store_account_gone", {
+      p_user: accountId,
+      p_witness: witness,
+    }),
+  );
+}
 
 /**
  * L2-181: /verify on a row without an owner. The same narrow RPC as Apple's
