@@ -18,6 +18,7 @@ import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
 
@@ -670,7 +671,9 @@ class FullExportService {
       }
       items.add({
         'key': codec.encode(key),
-        'value': codec.encode(box.get(key)),
+        'value': codec.encode(
+          PersonalMetaBox.exportable(name, box.get(key), accountScope),
+        ),
       });
     }
     return (

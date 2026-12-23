@@ -1,39 +1,35 @@
-import 'package:hive_ce/hive.dart';
 import 'package:lifeos/features/education/domain/entities/education_plan.dart';
 import 'package:lifeos/features/education/data/models/education_plan_model.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
+import 'package:lifeos/core/storage/owned_view.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 
 /// CRUD for daily plans (e.g. tomorrow's plan).
 /// Uses Hive box education_plans. Key = date string yyyy-mm-dd.
 class EducationPlanRepository {
   final _lifetime = PrivateDataLifetime();
-  static const String boxName = 'education_plans';
-  Box<Map>? _boxCache;
+  static const String boxName = OwnedRecordStores.educationPlansBox;
 
-  Future<Box<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+  /// The records of the account this repository was made for.
+  final _view = OwnedRecordStores.educationPlans.view(
+    ScopeService.currentScope(),
+  );
 
-  Future<Box<Map>> _ensureBoxOpen() async {
+  Future<OwnedView<Map>> ensureBoxOpen() => _lifetime.run(_ensureBoxOpen);
+
+  Future<OwnedView<Map>> _ensureBoxOpen() async {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) {
-      _boxCache = Hive.box<Map>(boxName);
-    } else {
-      _boxCache = await EncryptedBoxOpener.open<Map>(boxName);
-      _lifetime.checkCurrent();
-    }
-    return _boxCache!;
+    await _view.open();
+    _lifetime.checkCurrent();
+    return _view;
   }
 
-  bool get isReady =>
-      _lifetime.isCurrent &&
-      ((_boxCache != null && _boxCache!.isOpen) || Hive.isBoxOpen(boxName));
+  bool get isReady => _lifetime.isCurrent && _view.isOpen;
 
-  Box<Map> get _box {
+  OwnedView<Map> get _box {
     _lifetime.checkCurrent();
-    if (_boxCache != null && _boxCache!.isOpen) return _boxCache!;
-    if (Hive.isBoxOpen(boxName)) return Hive.box<Map>(boxName);
-    throw HiveError('Box $boxName not open. Call ensureBoxOpen() first.');
+    return _view;
   }
 
   String _dateKey(DateTime date) =>

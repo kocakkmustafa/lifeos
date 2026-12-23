@@ -1,6 +1,6 @@
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/storage/owned_box.dart';
-import 'package:lifeos/core/storage/scope_key_move.dart';
+import 'package:lifeos/core/storage/owned_join.dart';
 
 /// L2-018: health records (stress answers, medicines, routines, plans,
 /// programs, readings, records of a day) keep their owner.
@@ -14,25 +14,14 @@ abstract final class HealthRecordsStore {
     combine: joinLists,
   );
 
-  /// `{'list': [...]}` of both: entries of [own] first, then those only [bare]
-  /// has. Another shape, or another version of one entry: [own] wins.
+  /// `{'list': [...]}` of both, joined by [OwnedJoin.lists].
   static ({Map joined, bool whole}) joinLists(Map own, Map bare) {
     final a = own['list'];
     final b = bare['list'];
     if (a is! List || b is! List || own.length > 1 || bare.length > 1) {
       return (joined: own, whole: false);
     }
-    Object? id(Object? e) => e is Map ? e['id'] : null;
-    final joined = [...a];
-    var whole = true;
-    for (final e in b) {
-      if (a.any((x) => ScopeKeyMove.deepEq(x, e))) continue;
-      if (id(e) != null && a.any((x) => id(x) == id(e))) {
-        whole = false;
-      } else {
-        joined.add(e);
-      }
-    }
+    final (:joined, :whole) = OwnedJoin.lists(a, b);
     return (joined: {'list': joined}, whole: whole);
   }
 }

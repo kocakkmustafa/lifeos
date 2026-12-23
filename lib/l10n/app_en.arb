@@ -2777,19 +2777,9 @@
   "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
   "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
   "mentorNoticeTitle": "Your mentor",
-  "mentorNoticeBody": "{sentence} Based on {days} days of your records.",
-  "@mentorNoticeBody": {
-    "placeholders": {
-      "sentence": {
-        "type": "String"
-      },
-      "days": {
-        "type": "int"
-      }
-    }
-  },
+  "mentorNoticeBody": "There is an observation from your records. Open the app and look under “Insights”.",
   "settingsMentorNoticeTitle": "Mentor notice",
-  "settingsMentorNoticeSub": "A short note built only from your confirmed records, with its source. Nothing is sent when there is nothing to base it on. If you have a routine reminder, it arrives inside that reminder instead of separately.",
+  "settingsMentorNoticeSub": "A short note when there is an observation from your confirmed records. You read the observation and its source in the app. Nothing is sent when there is nothing to base it on. If you chose “Daily” and have a routine reminder, it arrives inside that reminder instead of separately.",
   "settingsMentorNoticeDaily": "Daily",
   "settingsMentorNoticeWeekly": "Weekly",
   "settingsMentorNoticeOff": "Off",
@@ -3512,6 +3502,7 @@
   },
   "routineReminderChannelName": "Routine reminders",
   "routineReminderChannelDesc": "Daily reminders for your routines",
+  "routineReminderTitle": "Time for a routine",
   "routineReminderBodyCalm": "A gentle nudge: your routine is waiting — whenever you're ready.",
   "routineReminderBodyTough": "No excuses. Knock out today's routine — now.",
   "routineReminderBodyStoic": "What is within your control: this routine. Tend to it.",
@@ -3982,7 +3973,6 @@
   "onb2NotifTitle": "Want a reminder for your evening routine?",
   "onb2NotifSub": "In your mentor's voice, at most 1 a day. Turn it off any time.",
   "onb2NotifPreviewApp": "LifeOS · Mentor",
-  "onb2NotifPreviewBody": "\"Evening wind-down is coming up. Ready to close the day?\"",
   "onb2NotifFootnote": "No spam. One gentle nudge, only at your routine's time.",
   "privacyHookPermissionMicro": "Reminders are scheduled on your device — nothing about them leaves it.",
   "onb2NotifDecline": "Not now",
@@ -6984,6 +6974,7 @@
   "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
   "xferLegacyDeleted": "Old backup files deleted.",
   "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
+  "xferLegacyOnlyCopy": "One of these files may hold entries that are not in the app. If you delete it, those entries are gone for good.",
   "xferLegacyReview": "Review",
   "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
   "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",

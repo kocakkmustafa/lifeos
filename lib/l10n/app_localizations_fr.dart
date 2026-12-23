@@ -6405,16 +6405,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get mentorNoticeTitle => 'Ton mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence D\'après $days jours de tes entrées.';
-  }
+  String get mentorNoticeBody =>
+      'Il y a une observation tirée de tes entrées. Ouvre l’app et regarde sous « Analyses ».';
 
   @override
   String get settingsMentorNoticeTitle => 'Note du mentor';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Une courte note construite uniquement à partir de tes entrées confirmées, avec sa source. Rien n\'est envoyé sans base. Si tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
+      'Une courte note quand il y a une observation tirée de tes entrées confirmées. Tu lis l’observation et sa source dans l’app. Rien n\'est envoyé sans base. Si tu as choisi « Quotidienne » et que tu as un rappel de routine, elle arrive dans ce rappel plutôt qu\'à part.';
 
   @override
   String get settingsMentorNoticeDaily => 'Quotidienne';
@@ -7505,6 +7504,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get routineReminderChannelDesc => 'Rappels quotidiens de vos routines';
+
+  @override
+  String get routineReminderTitle => 'C’est l’heure d’une routine';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8719,10 +8721,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '« Votre retour au calme du soir approche. Prêt à terminer la journée ? »';
 
   @override
   String get onb2NotifFootnote =>
@@ -14333,6 +14331,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'Ces fichiers peuvent aussi contenir des entrées d’autres personnes ayant utilisé l’application sur ce téléphone.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'L’un de ces fichiers contient peut-être des entrées absentes de l’application. Si tu le supprimes, ces entrées seront perdues définitivement.';
 
   @override
   String get xferLegacyReview => 'Voir';

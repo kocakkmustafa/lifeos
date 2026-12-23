@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/features/lifecenter/data/models/lifecenter_models.dart';
 import 'package:lifeos/features/lifecenter/data/repositories/lifecenter_repository.dart';
 import 'package:lifeos/features/education/domain/providers/education_today_providers.dart';
@@ -11,6 +12,7 @@ import 'package:lifeos/features/lifecenter/domain/services/alignment_compute_ser
 // ─── Repository singleton ────────────────────────────────────────
 
 final lifeCenterRepoProvider = Provider<LifeCenterRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
   return LifeCenterRepository();
 });
 
@@ -37,7 +39,7 @@ class LifeCenterEntriesNotifier extends StateNotifier<List<LifeCenterEntry>> {
       await _repo.ensureBoxOpen();
       state = _repo.listEntriesByDate(_date);
     } catch (e) {
-      debugPrint('LifeCenterEntriesNotifier: init error: $e');
+      debugPrint('LifeCenterEntriesNotifier: init error');
     }
   }
 

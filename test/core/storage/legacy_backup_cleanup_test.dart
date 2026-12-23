@@ -1,17 +1,38 @@
 import 'dart:io';
 
+import 'package:drift/native.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as raw;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+
+/// Yarım kalan şifrelemenin günlüğü geçici klasörde durur.
+class _Paths extends PathProviderPlatform {
+  _Paths(this.temporary);
+  final Directory temporary;
+  @override
+  Future<String?> getTemporaryPath() async => temporary.path;
+}
 
 // LIFE-142 PR3: eski düz yedekler yalnız kullanıcı onayıyla silinir; onaysız
 // silme 0. Düz yedek yazım yolu 0 (kaynak taraması).
 void main() {
   late Directory documents;
   late Directory managed;
+  late Directory temporary;
+  late PathProviderPlatform paths;
+
+  File journal() =>
+      File(p.join(temporary.path, 'lifeos_migration_journal.jsonl'));
 
   setUp(() {
+    temporary = Directory.systemTemp.createTempSync('lifeos_legacy_tmp_');
+    paths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(temporary);
     documents = Directory.systemTemp.createTempSync('lifeos_legacy_backup_');
     managed = BackupLifecycle.managedDirectory(documents);
     final export = Directory(p.join(managed.path, 'export_a1'))
@@ -27,6 +48,8 @@ void main() {
   });
 
   tearDown(() {
+    PathProviderPlatform.instance = paths;
+    temporary.deleteSync(recursive: true);
     if (documents.existsSync()) documents.deleteSync(recursive: true);
   });
 
@@ -82,6 +105,8 @@ void main() {
     managed.deleteSync(recursive: true);
     final copy = BackupLifecycle.openDatabaseCopy(documents)
       ..writeAsStringSync('plain rows');
+    // Günlük dururken düz kaynak şifrelemenindir.
+    journal().writeAsStringSync('{"state":"cleanup"}');
     final kept = [
       for (final name in ['lifeos_drift.sqlite', 'lifeos_encrypted.sqlite'])
         File(p.join(documents.path, name))..writeAsStringSync(name),
@@ -112,6 +137,166 @@ void main() {
     );
     expect(managed.existsSync(), isFalse);
     expect(copy.readAsStringSync(), 'plain rows');
+  });
+
+  group('kesilen şifrelemeden kalan düz kaynak', () {
+    late File encrypted;
+    late File source;
+    late AppDatabase open;
+
+    void insert(raw.Database db, String id, String note) =>
+        db.execute('INSERT INTO records (id, note) VALUES (?, ?)', [id, note]);
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      managed.deleteSync(recursive: true);
+      encrypted = File(p.join(documents.path, 'lifeos_encrypted.sqlite'))
+        ..writeAsStringSync('db');
+      source = BackupLifecycle.openDatabaseSource(documents).last;
+      final db = raw.sqlite3.open(source.path);
+      db.execute('CREATE TABLE records (id TEXT PRIMARY KEY, note TEXT)');
+      db.execute('CREATE TABLE counted (id INTEGER PRIMARY KEY, note TEXT)');
+      insert(db, 'a', 'one');
+      insert(db, 'b', 'two');
+      db.execute("INSERT INTO counted (id, note) VALUES (1, 'first')");
+      db.close();
+      open = AppDatabase.forTesting(NativeDatabase.memory());
+      await open.customStatement(
+        'CREATE TABLE records (id TEXT PRIMARY KEY, note TEXT)',
+      );
+      await open.customStatement(
+        'CREATE TABLE counted (id INTEGER PRIMARY KEY, note TEXT)',
+      );
+    });
+
+    tearDown(() => open.close());
+
+    Future<void> run(String sql) => open.customStatement(sql);
+
+    Future<void> copyAll() async {
+      await run("INSERT INTO records VALUES ('a', 'one'), ('b', 'two')");
+      await run("INSERT INTO counted VALUES (1, 'first'), (2, 'new')");
+    }
+
+    Future<LegacyBackupSummary> scan() =>
+        LegacyBackupCleanup.scan(documentsDir: documents, database: () => open);
+
+    Future<void> delete({bool withOnlyCopy = false}) =>
+        LegacyBackupCleanup.deleteWithConsent(
+          LegacyBackupDeletionConsent.userConfirmed(withOnlyCopy: withOnlyCopy),
+          documentsDir: documents,
+        );
+
+    test('bütün kayıtları veri tabanındaysa bir sayılır, yalnız onayla '
+        'silinir; sonradan değişen ya da silinen kayıt yanıtı '
+        'değiştirmez', () async {
+      await copyAll();
+      final summary = await scan();
+      expect(summary.fileCount, 1);
+      expect(summary.bytes, source.lengthSync());
+      expect(summary.keptSource, isFalse);
+      await run("DELETE FROM records WHERE id = 'b'");
+      await run("UPDATE records SET note = 'edited' WHERE id = 'a'");
+      expect((await scan()).fileCount, 1);
+      expect(source.existsSync(), isTrue);
+      await delete();
+      expect(
+        BackupLifecycle.openDatabaseSource(
+          documents,
+        ).any((f) => f.existsSync()),
+        isFalse,
+      );
+      expect(encrypted.readAsStringSync(), 'db');
+      expect((await scan()).isEmpty, isTrue);
+    });
+
+    test('tek kopya olabilecek kaynak bildirilir, ama yalnız bunu bilerek '
+        'verilen onayla silinir', () async {
+      Future<void> stays(String reason) async {
+        final summary = await scan();
+        expect(summary.fileCount, 1, reason: reason);
+        expect(summary.keptSource, isTrue, reason: reason);
+        await delete();
+        await LegacyBackupCleanup.compareLeftoverSource(
+          documentsDir: documents,
+          database: () => open,
+        );
+        await LegacyBackupCleanup.deleteLeftoverSource(documentsDir: documents);
+        expect(source.existsSync(), isTrue, reason: reason);
+      }
+
+      await stays('empty database');
+      await run("INSERT INTO records VALUES ('a', 'one')");
+      await run("INSERT INTO counted VALUES (1, 'first')");
+      await stays('one record is missing');
+      await run("INSERT INTO records VALUES ('b', 'entered again')");
+      await stays('same key, other content');
+      await run("UPDATE records SET note = 'two' WHERE id = 'b'");
+      await run("UPDATE counted SET note = 'another first'");
+      await stays('same number, other row');
+      await run('DROP TABLE counted');
+      await stays('table is missing');
+      source.writeAsStringSync('not a database');
+      await stays('unreadable source');
+      source.writeAsStringSync('');
+      await stays('empty file');
+      raw.sqlite3.open(source.path)
+        ..execute('PRAGMA user_version = 3')
+        ..close();
+      await stays('no tables');
+      await delete(withOnlyCopy: true);
+      expect((await scan()).isEmpty, isTrue);
+      expect(source.existsSync(), isFalse);
+      expect(encrypted.existsSync(), isTrue);
+    });
+
+    test('yanıt o dosyaya aittir: başka bir kaynak yeniden '
+        'karşılaştırılır', () async {
+      await copyAll();
+      expect((await scan()).fileCount, 1);
+      final db = raw.sqlite3.open(source.path);
+      insert(db, 'c', 'three' * 2000);
+      db.close();
+      expect((await scan()).keptSource, isTrue);
+      await delete();
+      expect(source.existsSync(), isTrue);
+    });
+
+    test('şifreli veri tabanı yoksa ya da şifreleme sürüyorsa ne sayılır ne '
+        'silinir', () async {
+      await copyAll();
+      expect((await scan()).fileCount, 1);
+      encrypted.deleteSync();
+      expect((await scan()).isEmpty, isTrue);
+      await delete();
+      encrypted.writeAsStringSync('db');
+      journal().writeAsStringSync('{"state":"swapping"}');
+      expect((await scan()).isEmpty, isTrue);
+      await delete();
+      expect(source.existsSync(), isTrue);
+    });
+  });
+
+  test('listelenemeyen klasör sıfır sayılmaz: hatanın türü bildirilir, '
+      'bulunan öteki dosya da sayılır', () async {
+    await Process.run('chmod', ['000', managed.path]);
+    addTearDown(() => Process.run('chmod', ['700', managed.path]));
+    final alone = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(alone.isEmpty, isFalse);
+    expect(alone.fileCount, 1);
+    expect(alone.unreadable, isNotNull);
+    expect(alone.unreadable, isNot(contains(documents.path)));
+    File(
+      p.join(documents.path, 'lifeos_encrypted.sqlite'),
+    ).writeAsStringSync('db');
+    BackupLifecycle.openDatabaseCopy(documents).writeAsStringSync('rows');
+    final both = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(both.fileCount, 2);
+    expect(both.bytes, 4);
+    await Process.run('chmod', ['700', managed.path]);
+    final open = await LegacyBackupCleanup.scan(documentsDir: documents);
+    expect(open.fileCount, 3);
+    expect(open.unreadable, isNull);
   });
 
   test('L2-026: klasör silinemese de kopya silinir, hata yükselir', () async {
@@ -204,7 +389,7 @@ void main() {
           .where((f) => f.path != 'lib/core/storage/legacy_backup_cleanup.dart')
           .where(
             (f) => f.readAsStringSync().contains(
-              'LegacyBackupDeletionConsent.userConfirmed()',
+              'LegacyBackupDeletionConsent.userConfirmed(',
             ),
           )
           .map((f) => f.path)

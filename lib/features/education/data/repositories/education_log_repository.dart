@@ -1,22 +1,24 @@
-import 'package:hive_ce/hive.dart';
-import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_record_stores.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:lifeos/features/education/domain/entities/education_log.dart';
 
 /// Read-only adapter for education logs (sourced from Today > DailySummary).
 /// This repository abstracts the DailySummary structure into flat EducationLog entries.
 class EducationLogRepository {
+  /// The records of the account this repository was made for.
+  final _view = OwnedRecordStores.dailySummaries.view(
+    ScopeService.currentScope(),
+  );
+
   /// Ensure requirements are met (dummy for consistency).
   Future<void> ensureBoxOpen() async => Future.value();
 
   /// Get logs for a specific date range.
   /// Aggregates all [EducationLog]s from [DailySummary]s in the range.
   List<EducationLog> listByDateRange(DateTime start, DateTime end) {
-    if (!Hive.isBoxOpen('daily_summaries')) {
-      return [];
-    }
+    if (!_view.isOpen) return [];
 
-    final box = HiveService.dailySummariesBox;
     final startDate = DateTime(start.year, start.month, start.day);
     final endDate = DateTime(end.year, end.month, end.day);
 
@@ -27,10 +29,7 @@ class EducationLogRepository {
     // But iterating all values might be fast enough for local DB (< 5 years data).
     // Let's iterate all for now safely.
 
-    for (var i = 0; i < box.length; i++) {
-      final summary = box.getAt(i);
-      if (summary == null) continue;
-
+    for (final summary in _view.values) {
       final d =
           DateTime(summary.date.year, summary.date.month, summary.date.day);
       if (d.isBefore(startDate) || d.isAfter(endDate)) continue;

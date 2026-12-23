@@ -54,6 +54,21 @@ function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
+function mcp_private.copy_is_valid(text[],text,text) caller-rights
+function ops_private.accept_rights() owner-rights
+function ops_private.accept_send_job() owner-rights
+function ops_private.alarm_mail_off() owner-rights
+function ops_private.alarm_mail_on() owner-rights
+function ops_private.backup_done(timestamp with time zone) owner-rights
+function ops_private.budget_spent(date) owner-rights
+function ops_private.call_sender() owner-rights
+function ops_private.check_alarms() owner-rights
+function ops_private.daily_due(timestamp with time zone,timestamp with time zone) caller-rights
+function ops_private.measure(ops_private.rules) owner-rights
+function ops_private.rights_changed() owner-rights
+function ops_private.rights_now() owner-rights
+function ops_private.set_alarm(text,text,boolean,bigint,text) owner-rights
+function ops_private.watch_budget(numeric,numeric) owner-rights
 function public.ai_gateway_admission_stopped() caller-rights service_role
 function public.ai_gateway_budget_status() owner-rights service_role
 function public.ai_gateway_consent_grant(uuid,uuid,text,text[]) caller-rights service_role
@@ -80,11 +95,17 @@ function public.encrypted_sync_records_number_change() caller-rights
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
+function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
+function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
-function public.mcp_register(text,text,text[],text,timestamp with time zone,text,text) owner-rights authenticated
-function public.mcp_resolve(text) owner-rights service_role
+function public.mcp_resolve(text,text) owner-rights service_role
 function public.mcp_revoke(text) owner-rights authenticated
+function public.ops_alarm_failed(uuid,integer) owner-rights service_role
+function public.ops_alarm_sent(uuid) owner-rights service_role
+function public.ops_alarm_status() owner-rights service_role
+function public.ops_alarm_take() owner-rights service_role
+function public.ops_call_refused(text,integer) owner-rights service_role
 function public.purge_expired_server_records(integer) owner-rights service_role
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
@@ -178,9 +199,12 @@ role authenticated
 role service_role BYPASSRLS
 schema ai_gateway_private service_role=U
 schema mcp_private service_role=U
+schema ops_private
 schema public anon=U authenticated=U service_role=U
 sequence ai_gateway_private.consent_decisions_id_seq
 sequence mcp_private.access_log_id_seq
+sequence ops_private.alarms_id_seq
+sequence ops_private.notices_id_seq
 table ai_gateway_private.budget_alerts
 table ai_gateway_private.consent_decisions
 table ai_gateway_private.consents service_role=raw
@@ -191,8 +215,17 @@ table ai_gateway_private.spend_days
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
 table mcp_private.access_log service_role=r
+table mcp_private.clients
 table mcp_private.snapshots service_role=rd
 table mcp_private.tokens service_role=rd
+table ops_private.accepted_rights
+table ops_private.alarms
+table ops_private.backup_state
+table ops_private.budget_days
+table ops_private.notices
+table ops_private.refused_calls
+table ops_private.rules
+table ops_private.watcher
 table public.account_deletion_receipts
 table public.ai_memory_facts
 table public.daily_snapshots
@@ -362,7 +395,7 @@ INSERT INTO _actual
 SELECT format('platform function %s%s', p.oid::regprocedure, CASE WHEN p.prosecdef THEN ' owner-rights' ELSE '' END)
   FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
  WHERE n.nspname IN (SELECT name FROM _platform) AND n.nspname <> 'information_schema'
-   AND (p.prosrc ~* '\m(public|mcp_private|ai_gateway_private)"?\s*\.'
+   AND (p.prosrc ~* '\m(public|mcp_private|ai_gateway_private|ops_private)"?\s*\.'
         OR (n.nspname = 'graphql_public' AND (p.prosecdef OR p.proname <> 'graphql'))
         OR (p.prosecdef
             AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_depend d
@@ -465,6 +498,7 @@ BEGIN
   -- pg_cron is not everywhere (the replay has none). Where it is, the jobs are exact.
   IF to_regclass('cron.job') IS NOT NULL THEN
     INSERT INTO _expected VALUES
+      ('job ops-alarm-check as postgres at */5 * * * *: select ops_private.check_alarms();'),
       ('job ai-gateway-close-open-requests as postgres at */5 * * * *: select ai_gateway_private.close_open_requests();'),
       ('job purge-expired-server-records as postgres at 41 * * * *: select public.purge_expired_server_records();'),
       ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
@@ -472,6 +506,9 @@ BEGIN
     INSERT INTO _actual
     SELECT format('job %s as %s%s at %s: %s', j.jobname, j.username, CASE WHEN j.active THEN '' ELSE ' SWITCHED-OFF' END,
                   j.schedule, btrim(j.command)) FROM cron.job j;
+    -- Only where the alarm mail was switched on by hand (docs/MAINTENANCE_TIMES.md).
+    INSERT INTO _expected SELECT 'job ops-alarm-send as postgres at 2-57/5 * * * *: select ops_private.call_sender();'
+     WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'ops-alarm-send');
   END IF;
 END
 $files_and_jobs$;

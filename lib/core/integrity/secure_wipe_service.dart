@@ -98,7 +98,7 @@ class SecureWipeService {
         // A half-done transfer restore must not resume: the next start looks at
         // it before it finishes this wipe. Its folders go last.
         await SetAsideFolders.dropRestoreMarker(supportDir: supportDir);
-        // Kurulu bildirimler (rutin adı) ve ana ekran özeti veri tabanından
+        // Kurulu bildirimler ve ana ekran özeti veri tabanından
         // uzun yaşar. Burada durduğu için her silmede koşar: kurtarma ekranları,
         // hesap silme ve açılışta sürdürülen silme.
         await _clearSystemSurfaces();

@@ -333,7 +333,7 @@ void main() {
         databases: const {},
         appVersion: '9.9.9',
         boxOpener: (name) async => name == 'daily_summaries'
-            ? _FakeBox({'2026-12-10': summary})
+            ? _FakeBox({'guest::2026-12-10': summary})
             : null,
       );
       final zip = _unzip(await svc.buildZip());
@@ -428,10 +428,10 @@ void main() {
     addTearDown(() => EncryptedBoxOpener.debugCipherProvider = null);
     addTearDown(() => Hive.deleteBoxFromDisk('app_meta_personal'));
     final box = await EncryptedBoxOpener.open<dynamic>('app_meta_personal');
-    await box.put('reminders', [
+    await box.put('guest::reminders', [
       {'title': 'hatirlatici-benzersiz'},
     ]);
-    await box.put('okrObjectives', [
+    await box.put('guest::okrObjectives', [
       {'title': 'okr-benzersiz'},
     ]);
 
@@ -491,6 +491,8 @@ void main() {
       addTearDown(() => ScopeService.setCurrentUserId(null));
       final names = HiveService.allAccountScopedBoxNames
           .intersection(FullExportService.userBoxes.toSet())
+          // Holds typed objects: covered by `owned_record_stores_test`.
+          .difference({'daily_summaries'})
           .toList();
       expect(names, isNotEmpty);
       expect(

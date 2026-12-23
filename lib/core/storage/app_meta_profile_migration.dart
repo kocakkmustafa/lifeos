@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/profile_streak_adoption.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 
@@ -51,8 +54,8 @@ abstract final class AppMetaProfileMigration {
     );
   }
 
-  /// Hesap silme: [meta], [scope]'un dilimi ve ona ait üst düzey profil
-  /// kopyası olmadan. Silinecek bir şey yoksa null.
+  /// Hesap silme: [meta], [scope]'un dilimi, ona ait üst düzey profil kopyası
+  /// ve (L2-018) eski kişisel kopyalar olmadan. Silinecek bir şey yoksa null.
   static Map<String, dynamic>? withoutAccount(
     Map<String, dynamic> meta,
     String scope,
@@ -62,10 +65,15 @@ abstract final class AppMetaProfileMigration {
     final ownsCopy =
         meta.containsKey(_key) &&
         meta[ProfileStreakAdoption.adoptedByKey] == scope;
-    if (!hasSlice && !ownsCopy) return null;
+    final copies =
+        (GuestDataClaim.ownerOf(meta) ?? ScopeService.guestScope) == scope
+        ? meta.keys.where(PersonalMetaBox.personalKeys.contains).toList()
+        : const <String>[];
+    if (!hasSlice && !ownsCopy && copies.isEmpty) return null;
     final rest = {...meta};
     if (hasSlice) rest['scopes'] = scopes!..remove(scope);
     if (ownsCopy) rest.remove(_key);
+    copies.forEach(rest.remove);
     return rest;
   }
 

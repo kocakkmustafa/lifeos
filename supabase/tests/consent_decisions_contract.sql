@@ -20,13 +20,23 @@ returns jsonb language sql as $$
   select jsonb_build_array(jsonb_build_object('purpose', purpose, 'granted', granted,
     'textVersion', version, 'scopeVersion', 1, 'scope', '[]'::jsonb, 'decidedAt', now() - ago));
 $$;
+insert into mcp_private.clients(client_id, name, redirect_uris)
+  values ('contract-client', 'Contract', array['https://client.example/cb']);
 create function pg_temp.register(token text) returns text language plpgsql as $$
 begin
-  perform public.mcp_register(repeat(token, 32), repeat('0', 64), array['life'], 'x',
-    now() + interval '7 days', 'bm9uY2Vub25jZW5vbmNl', 'Y2lwaGVy');
+  perform public.mcp_authorize('contract-client', 'https://client.example/cb', 'https://project.example/mcp',
+    array['life'], repeat('c', 43), 'S256', repeat(token, 64), repeat(token, 32), repeat('0', 64),
+    repeat('w', 80), 'bm9uY2Vub25jZW5vbmNl', 'Y2lwaGVy');
   return 'ok';
 exception when raise_exception then return sqlerrm;
 end $$;
+create function pg_temp.redeem(token text) returns jsonb language sql as $$
+  select public.mcp_redeem(repeat(token, 64), 'contract-client', 'https://client.example/cb',
+    'https://project.example/mcp', repeat('c', 43));
+$$;
+create function pg_temp.resolve(token text) returns jsonb language sql as $$
+  select public.mcp_resolve(repeat(token, 32), 'https://project.example/mcp');
+$$;
 
 -- 1. The job role and a visitor cannot write a decision; nobody reads the table.
 do $$ begin
@@ -62,7 +72,10 @@ do $$ begin
             and decided_at < now() - interval '6 days' and recorded_at = now()) = 3;
 end $$;
 set local role service_role;
-do $$ begin assert public.mcp_resolve(repeat('a', 32)) is not null; end $$;
+do $$ begin
+  assert pg_temp.redeem('a') is not null;
+  assert pg_temp.resolve('a') is not null;
+end $$;
 
 -- A snapshot is not renewed with an outdated consent; closing the token works.
 reset role;
@@ -97,18 +110,23 @@ do $$ begin
   assert pg_temp.register('b') = 'consent_required', 'a late old grant undid the withdrawal';
   perform public.consent_record(auth.uid(), pg_temp.decision('external_access', true, 'external-v1', '2 days'));
   assert pg_temp.register('b') = 'ok', 'a newer grant must open it';
+  assert pg_temp.register('c') = 'ok';
 end $$;
 set local role service_role;
 do $$ begin
-  assert public.mcp_resolve(repeat('a', 32)) is null, 'the old token came back';
-  assert public.mcp_resolve(repeat('b', 32)) is not null;
+  assert pg_temp.resolve('a') is null, 'the old token came back';
+  assert pg_temp.redeem('b') is not null;
+  assert pg_temp.resolve('b') is not null;
 end $$;
 -- The server itself refuses as well, even when a token was left open.
 reset role;
 update ai_gateway_private.consent_decisions set text_version = 'external-v0'
   where user_id = 'a1120000-0000-4000-8000-000000000001' and purpose = 'external_access';
 set local role service_role;
-do $$ begin assert public.mcp_resolve(repeat('b', 32)) is null, 'an outdated consent hands out data'; end $$;
+do $$ begin
+  assert pg_temp.resolve('b') is null, 'an outdated consent hands out data';
+  assert pg_temp.redeem('c') is null, 'an outdated consent exchanges a code';
+end $$;
 
 -- 4. Sent again: no second row. A bad entry writes nothing at all.
 set local role authenticated;

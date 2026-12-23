@@ -193,23 +193,30 @@ insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label,
    now() - interval '150 days', now() - interval '60 days', now() - interval '140 days'),
   -- revoked after it had expired: its end is the expiry
   (repeat('6', 32), '14000000-0000-4000-8000-000000000001', repeat('f', 64), array['life'], 'late',
-   now() - interval '120 days', now() - interval '100 days', now() - interval '10 days'),
-  -- ran out 91 days ago and was never revoked: its end is the expiry, it goes
-  (repeat('7', 32), '14000000-0000-4000-8000-000000000001', repeat('1', 64), array['life'], 'expired',
-   now() - interval '92 days', now() - interval '91 days', null),
-  -- ran out five seconds ago, never revoked: its sealed copy stays for the first minute
-  (repeat('8', 32), '14000000-0000-4000-8000-000000000001', repeat('2', 64), array['life'], 'just-ended',
-   now() - interval '1 hour', now() - interval '5 seconds', null),
-  -- ran out five minutes ago, never revoked: its sealed copy goes
-  (repeat('9', 32), '14000000-0000-4000-8000-000000000001', repeat('3', 64), array['life'], 'minutes-ago',
-   now() - interval '1 hour', now() - interval '5 minutes', null),
-  -- ended 100 days ago; the last call in its log is ten minutes younger than 90 days: it stays
-  (repeat('a', 32), '14000000-0000-4000-8000-000000000001', repeat('4', 64), array['life'], 'recent-call',
-   now() - interval '120 days', now() - interval '100 days', null),
-  -- ended 110 days ago, the due token that ended first; the last call in its log is ten
-  -- minutes older than 90 days: it goes
-  (repeat('b', 32), '14000000-0000-4000-8000-000000000001', repeat('5', 64), array['life'], 'old-call',
-   now() - interval '120 days', now() - interval '110 days', null);
+   now() - interval '120 days', now() - interval '100 days', now() - interval '10 days');
+-- Tokens that were never revoked: their end is the expiry. Such a token carries its grant
+-- (20261223130000) and lives at most 20 minutes; these were redeemed.
+insert into mcp_private.clients(client_id, name, redirect_uris)
+values ('fixture-client-140', 'Fixture', array['https://client.example.invalid/back']);
+insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label, created_at, expires_at, revoked_at,
+  client_id, redirect_uri, resource, code_challenge, code_sha256, redeemed_at)
+select v.token_id, '14000000-0000-4000-8000-000000000001', v.key, array['life'], v.label,
+       now() - v.ended - interval '15 minutes', now() - v.ended, null,
+       'fixture-client-140', 'https://client.example.invalid/back', 'https://mcp.example.invalid/mcp',
+       repeat('c', 43), repeat(v.code, 64), now() - v.ended - interval '14 minutes'
+  from (values
+    -- ran out 91 days ago and was never revoked: it goes
+    (repeat('7', 32), repeat('1', 64), 'expired', interval '91 days', '1'),
+    -- ran out five seconds ago: its sealed copy stays for the first minute
+    (repeat('8', 32), repeat('2', 64), 'just-ended', interval '5 seconds', '2'),
+    -- ran out five minutes ago: its sealed copy goes
+    (repeat('9', 32), repeat('3', 64), 'minutes-ago', interval '5 minutes', '3'),
+    -- ended 100 days ago; the last call in its log is ten minutes younger than 90 days: it stays
+    (repeat('a', 32), repeat('4', 64), 'recent-call', interval '100 days', '4'),
+    -- ended 110 days ago, the due token that ended first; the last call in its log is ten
+    -- minutes older than 90 days: it goes
+    (repeat('b', 32), repeat('5', 64), 'old-call', interval '110 days', '5')
+  ) as v(token_id, key, label, ended, code);
 insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size) values
   (repeat('3', 32), repeat('n', 16), 'x', 1),
   (repeat('4', 32), repeat('n', 16), 'x', 1),

@@ -26,7 +26,7 @@ void main() {
     Hive.init(tmp.path);
     EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
     final habits = await Hive.openBox<Map>(box);
-    await habits.put('h1', {'name': 'su-ic'});
+    await habits.put('guest::h1', {'name': 'su-ic'});
     await habits.close();
   });
 
@@ -44,7 +44,7 @@ void main() {
   Future<void> expectEncryptedAndIntact() async {
     expect(await EncryptedBoxOpener.isCommitted(box), isTrue);
     final b = await EncryptedBoxOpener.open<Map>(box);
-    expect(b.get('h1'), {'name': 'su-ic'});
+    expect(b.get('guest::h1'), {'name': 'su-ic'});
     await b.close();
     // Düz yazım yok: şifresiz açmak (kurtarmasız) başarısız olmalı ya da
     // düz anahtar okunamamalı; kayıt defteri şifreli diyor, dosya düz değil.
@@ -89,7 +89,7 @@ void main() {
       expect(Hive.isBoxOpen(box), isFalse);
       gate.complete();
       final opened = await opening;
-      expect(opened.get('h1'), {'name': 'su-ic'});
+      expect(opened.get('guest::h1'), {'name': 'su-ic'});
       final zip = _unzip(await export);
       final manifest = jsonDecode(zip['manifest.json']!) as Map;
       expect(manifest['errors'], isEmpty);
@@ -128,7 +128,7 @@ void main() {
       expect(manifest['errors'], isEmpty);
       expect(zip['boxes/$box.json'], contains('su-ic'));
       final opened = await opening;
-      expect(opened.get('h1'), {'name': 'su-ic'});
+      expect(opened.get('guest::h1'), {'name': 'su-ic'});
       await opened.close();
       await expectEncryptedAndIntact();
     },

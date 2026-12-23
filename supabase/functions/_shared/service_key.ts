@@ -16,6 +16,7 @@ export const SECRET_KEY_NAMES = {
   "delete-account": "delete_account",
   "ai-gateway": "ai_gateway",
   "mcp": "mcp",
+  "ops-alarm": "ops_alarm",
 } as const;
 
 export type FunctionName = keyof typeof SECRET_KEY_NAMES;

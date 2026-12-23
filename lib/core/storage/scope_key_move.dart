@@ -12,7 +12,7 @@ class ScopeKeyMove {
 
   /// [from] anahtarındaki kaydı [to] anahtarına taşır. Gerçekten taşındıysa
   /// ya da hedefle aynı olduğu için eski anahtar silindiyse true.
-  static Future<bool> moveKey(Box<dynamic> box, String from, String to) async {
+  static Future<bool> moveKey(Box<dynamic> box, Object from, String to) async {
     if (!box.containsKey(from)) return false;
     final value = box.get(from);
     if (value == null) return false;
@@ -24,6 +24,12 @@ class ScopeKeyMove {
     await box.put(to, value);
     await box.flush();
     if (!box.containsKey(to) || !deepEq(box.get(to), value)) return false;
+    // Changed while the copy was written: the newer version stays and the
+    // next start moves it.
+    if (!deepEq(box.get(from), value)) {
+      await box.delete(to);
+      return false;
+    }
     await box.delete(from);
     return true;
   }

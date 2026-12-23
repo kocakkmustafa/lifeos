@@ -35,7 +35,7 @@ Map<String, dynamic> routineBlockToJson(RoutineBlock b) => {
     };
 
 WeeklyRoutineTemplate templateFromJson(Map<String, dynamic> json) {
-  final daysRaw = json['days'] as Map<String, dynamic>? ?? {};
+  final daysRaw = (json['days'] as Map? ?? const {}).cast<String, dynamic>();
   final days = <int, List<RoutineBlock>>{};
   for (final e in daysRaw.entries) {
     final weekday = int.tryParse(e.key);

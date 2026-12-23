@@ -6359,16 +6359,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get mentorNoticeTitle => 'Twój mentor';
 
   @override
-  String mentorNoticeBody(String sentence, int days) {
-    return '$sentence Na podstawie $days dni Twoich wpisów.';
-  }
+  String get mentorNoticeBody =>
+      'Jest obserwacja na podstawie Twoich wpisów. Otwórz aplikację i zajrzyj do sekcji „Wnioski”.';
 
   @override
   String get settingsMentorNoticeTitle => 'Powiadomienie mentora';
 
   @override
   String get settingsMentorNoticeSub =>
-      'Krótka notatka tylko z potwierdzonych wpisów, ze źródłem. Bez podstawy nic nie jest wysyłane. Jeśli masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
+      'Krótka notatka, gdy jest obserwacja na podstawie potwierdzonych wpisów. Obserwację i jej źródło przeczytasz w aplikacji. Bez podstawy nic nie jest wysyłane. Jeśli wybierzesz „Codziennie” i masz przypomnienie o rutynie, przychodzi w nim, a nie osobno.';
 
   @override
   String get settingsMentorNoticeDaily => 'Codziennie';
@@ -7452,6 +7451,9 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routineReminderChannelDesc =>
       'Codzienne przypomnienia o Twoich rutynach';
+
+  @override
+  String get routineReminderTitle => 'Czas na rutynę';
 
   @override
   String get routineReminderBodyCalm =>
@@ -8654,10 +8656,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get onb2NotifPreviewApp => 'LifeOS · Mentor';
-
-  @override
-  String get onb2NotifPreviewBody =>
-      '„Zbliża się wieczorne wyciszenie. Gotowość na zakończenie dnia?”';
 
   @override
   String get onb2NotifFootnote =>
@@ -14267,6 +14265,10 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get xferLegacyShared =>
       'Te pliki mogą zawierać także wpisy innych osób, które korzystały z aplikacji na tym telefonie.';
+
+  @override
+  String get xferLegacyOnlyCopy =>
+      'Jeden z tych plików może zawierać wpisy, których nie ma w aplikacji. Jeśli go usuniesz, te wpisy przepadną na zawsze.';
 
   @override
   String get xferLegacyReview => 'Zobacz';

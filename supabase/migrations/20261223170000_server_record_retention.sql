@@ -426,16 +426,119 @@ begin
 end
 $$;
 
--- 7. Watched like the other jobs where the alarms exist already (20261223100000).
-do $$
+-- 7. Watched like the other jobs (20261223100000): late, stuck, and rows past their day.
+--    ops_private.measure as in 20261223100000 with one more branch, for the rule
+--    retention_overdue/server-records. Its rights stay as they are.
+insert into ops_private.rules (kind, subject, limit_time, limit_count, active) values
+  ('job_late', 'purge-expired-server-records', '3 hours', null, true),
+  ('job_stuck', 'purge-expired-server-records', '30 minutes', null, true),
+  -- The time is what the hourly job may be behind, on top of the period itself.
+  ('retention_overdue', 'server-records', '3 hours', 1, true)
+on conflict (kind, subject) do update set active = true, watched_since = now();
+
+create or replace function ops_private.measure(r ops_private.rules, out firing boolean, out amount bigint, out mark text)
+language plpgsql security definer set search_path = '' as $$
+declare
+  since timestamptz;
+  begun timestamptz;
+  known boolean;
 begin
-  if to_regclass('ops_private.rules') is not null then
-    execute $rules$
-      insert into ops_private.rules (kind, subject, limit_time) values
-        ('job_late', 'purge-expired-server-records', '3 hours'),
-        ('job_stuck', 'purge-expired-server-records', '30 minutes')
-      on conflict (kind, subject) do update set active = true, watched_since = now()
-    $rules$;
+  firing := false;
+  amount := 0;
+  if not r.active then return; end if;
+
+  if r.kind in ('job_late', 'job_stuck') then
+    known := false;
+    if pg_catalog.to_regclass('cron.job') is not null then
+      select true into known from cron.job j where j.jobname = r.subject and j.active;
+      known := coalesce(known, false);
+      select max(d.end_time) into since
+        from cron.job_run_details d join cron.job j using (jobid)
+       where j.jobname = r.subject and d.status = 'succeeded';
+      -- The newest run only: an older one that a crash left open is over.
+      select case when d.status in ('starting', 'running', 'connecting', 'sending') then d.start_time end into begun
+        from cron.job_run_details d join cron.job j using (jobid)
+       where j.jobname = r.subject order by d.runid desc limit 1;
+    end if;
+    if r.kind = 'job_stuck' then
+      firing := coalesce(begun < now() - r.limit_time, false);
+      amount := coalesce(extract(epoch from now() - begun) / 60, 0)::bigint;
+    else
+      since := greatest(since, r.watched_since);
+      -- A job that is gone or switched off will not run: no need to wait.
+      firing := not known or since < now() - r.limit_time;
+      amount := (extract(epoch from now() - since) / 60)::bigint;
+    end if;
+
+  elsif r.kind = 'backup_late' then
+    select greatest(b.finished_at, r.watched_since) into since from ops_private.backup_state b;
+    since := coalesce(since, r.watched_since);
+    firing := since < now() - r.limit_time;
+    amount := (extract(epoch from now() - since) / 3600)::bigint;
+
+  elsif r.kind = 'retention_overdue' and r.subject = 'sync-pairing-sessions' then
+    -- The two periods of purge_sync_pairing_sessions().
+    select count(*) into amount from public.sync_pairing_sessions s
+     where s.expires_at < now() - interval '7 days' - r.limit_time
+        or (s.expires_at < now() - r.limit_time and s.approved_at is not null and s.consumed_at is null);
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'retention_overdue' and r.subject = 'server-records' then
+    -- Rows past their day by more than the hourly job may be behind (20261223170000);
+    -- the kinds with a dot are rows that go with others and are not counted twice.
+    select coalesce(sum(o.overdue), 0) into amount from public.server_records_overdue(r.limit_time) o
+     where o.kind not like '%.%';
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'access_refused' then
+    select coalesce(sum(c.calls), 0) into amount from ops_private.refused_calls c
+     where c.subject = r.subject and c.slot > now() - r.limit_time;
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'access_rights_changed' then
+    select count(*), pg_catalog.md5(string_agg(c.change || c.line, '|' order by c.line, c.change))
+      into amount, mark from ops_private.rights_changed() c;
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'budget_used' and r.subject = 'stopped' then
+    -- The gateway itself takes nothing more: it stopped, or one more request does
+    -- not fit into its total.
+    select count(*) into amount from ai_gateway_private.totals t, ai_gateway_private.policy p
+     where t.singleton and p.singleton
+       and (t.admission_stopped or t.held_nano_usd + t.spent_nano_usd
+         + ai_gateway_private.estimated_reserve(to_jsonb(p), p.max_input_estimate_tokens) > p.total_budget_nano_usd);
+    -- Its budget for the day or the month comes with a later migration
+    -- (20261223110000), reckoned the same way. Its noted level stays for the whole period, also when
+    -- there is room again, so it is not asked.
+    if amount = 0 and pg_catalog.to_regprocedure('public.ai_gateway_budget_status()') is not null then
+      execute 'select count(*) from (select 1 from public.ai_gateway_budget_status() s, ai_gateway_private.policy p
+        where p.singleton and s.used_nano_usd + ai_gateway_private.estimated_reserve(to_jsonb(p), p.max_input_estimate_tokens)
+          > s.budget_nano_usd limit 1) x' into amount;
+    end if;
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'budget_used' then
+    select floor(case when r.subject like 'day-%' then s.day_nano_usd * 100.0 / w.ai_day_nano_usd
+                      else s.month_nano_usd * 100.0 / w.ai_month_nano_usd end)::bigint
+      into amount from ops_private.watcher w, ops_private.budget_spent((now() at time zone 'UTC')::date) s;
+    if amount is null then
+      raise exception 'watch_budget() was not called: nothing to compare with' using errcode = '55000';
+    end if;
+    firing := amount >= r.limit_count;
+
+  elsif r.kind = 'mail_failing' then
+    -- Its own notice does not count: it can only leave once the mail works.
+    select count(*), min(n.created_at) into amount, since
+      from ops_private.notices n join ops_private.alarms a on a.id = n.alarm_id
+     where n.sent_at is null and a.kind <> 'mail_failing';
+    -- What was found before the mail was switched on waits since then.
+    select greatest(since, w.mail_on_since) < now() - r.limit_time and since is not null
+           or coalesce(w.last_daily_at < now() - interval '25 hours', w.mail_on_since < now() - r.limit_time)
+      into firing from ops_private.watcher w;
+    firing := coalesce(firing, false);
+
+  else
+    raise exception 'no measure for this rule' using errcode = '0A000';
   end if;
 end
 $$;

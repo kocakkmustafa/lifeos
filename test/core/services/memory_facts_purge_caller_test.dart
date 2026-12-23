@@ -4,10 +4,18 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/after_database_opens.dart';
+import 'package:lifeos/core/database/database_boot_manager.dart';
+import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Box extends Fake implements Box<Map> {
@@ -67,6 +75,45 @@ MemoryFact _derived(String key, {bool deleted = false, String? deletedAt}) =>
       positive: true,
     );
 
+class _Notifications extends Fake implements RoutineNotificationService {
+  final calls = <String>[];
+  @override
+  Future<bool> init({bool requestPermission = true}) async {
+    calls.add('init');
+    return true;
+  }
+
+  @override
+  Future<void> rehydrateAll() async => calls.add('plan');
+}
+
+class _Widget extends Fake implements HomeWidgetService {
+  int updates = 0;
+  @override
+  Future<void> updateToday() async => updates++;
+}
+
+/// Counts the calls and passes them to the real service.
+class _Counted extends Fake implements MemoryFactsService {
+  _Counted(this.real);
+  final MemoryFactsService real;
+  int purges = 0;
+  @override
+  Future<int?> purgeIfDue({DateTime? now}) {
+    purges++;
+    return real.purgeIfDue(now: now);
+  }
+}
+
+class _Paths extends PathProviderPlatform {
+  _Paths(this.path);
+  final String path;
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
+  @override
+  Future<String?> getTemporaryPath() async => path;
+}
+
 void main() {
   late _Box box;
   late MemoryFactsService service;
@@ -108,16 +155,93 @@ void main() {
     });
   });
 
-  test('purgeIfDue has real callers: app start and end of syncDerived', () {
-    // Hive is open only after the boot succeeded; a call before that is a
-    // no-op (closed box), so the start caller must sit after the success wait.
+  test('the start purges once, only after the database is open, also when it '
+      'opens after a retry', () async {
+    final root = Directory.systemTemp.createTempSync('purge_start_');
+    final paths = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(root.path);
+    final open = AppDatabase.forTesting(NativeDatabase.memory());
+    // One service per opening, as in the app: a retry opens a new database.
+    final services = <_Notifications>[];
+    final widget = _Widget();
+    final counted = _Counted(service);
+    final container = ProviderContainer(
+      overrides: [
+        routineNotificationServiceProvider.overrideWith((_) {
+          services.add(_Notifications());
+          return services.last;
+        }),
+        homeWidgetServiceProvider.overrideWithValue(widget),
+        memoryFactsServiceProvider.overrideWithValue(counted),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await open.close();
+      PathProviderPlatform.instance = paths;
+      root.deleteSync(recursive: true);
+    });
+    box.data['x'] = MemoryFact(
+      id: 'x',
+      content: 'Old',
+      addedAt: _ago(90),
+      deleted: true,
+      deletedAt: _ago(31),
+    ).toMap();
+
+    final start = runAfterDatabaseOpens(container);
+    await pumpEventQueue();
+    expect(services.single.calls, ['init']);
+    final broken = AppDatabase.forTesting(
+      NativeDatabase(
+        File('${root.path}/broken.sqlite')
+          ..writeAsStringSync('not a database, long enough to be read ' * 9),
+      ),
+    );
+    expect(
+      await DatabaseBootManager.bootstrap(broken),
+      isNot(DbBootStatus.success),
+    );
+    await broken.close();
+    await pumpEventQueue();
+    expect(counted.purges, 0);
+    expect(box.data.containsKey('x'), isTrue);
+    expect(services.single.calls, ['init']);
+    container.invalidate(routineNotificationServiceProvider);
+
+    expect(await DatabaseBootManager.bootstrap(open), DbBootStatus.success);
+    await start;
+    await pumpEventQueue();
+    expect(counted.purges, 1);
+    expect(box.data.containsKey('x'), isFalse);
+    expect(services.map((s) => s.calls), [
+      ['init'],
+      ['plan'],
+    ], reason: 'the service of the new database plans');
+    expect(widget.updates, 1);
+
+    // The database opens again (a later reset): the start work is done.
+    expect(await DatabaseBootManager.bootstrap(open), DbBootStatus.success);
+    await pumpEventQueue();
+    expect(counted.purges, 1);
+    expect(services.last.calls, ['plan']);
+  });
+
+  test('purgeIfDue has two callers, the start and the end of syncDerived; '
+      'main starts the first one once', () {
+    final callers = {
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File &&
+            f.path.endsWith('.dart') &&
+            f.readAsStringSync().contains('.purgeIfDue()'))
+          f.path,
+    };
+    expect(callers, {
+      'lib/app/after_database_opens.dart',
+      'lib/features/brain/presentation/brain_insights_screen.dart',
+    });
     final main = File('lib/main.dart').readAsStringSync();
-    final booted = main.indexOf('if (status == DbBootStatus.success) {');
-    expect(booted, greaterThan(0));
-    final call = main.indexOf('.purgeIfDue()');
-    expect(call, greaterThan(booted));
-    expect(main.indexOf('.purgeIfDue()', call + 1), -1);
-    expect(main.indexOf('return;', booted), greaterThan(call));
+    expect('runAfterDatabaseOpens('.allMatches(main), hasLength(1));
     final screen = File(
       'lib/features/brain/presentation/brain_insights_screen.dart',
     ).readAsStringSync();
