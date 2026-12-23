@@ -84,8 +84,12 @@ function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
 function public.mcp_register(text,text,text[],text,timestamp with time zone,text,text) owner-rights authenticated
 function public.mcp_resolve(text) owner-rights service_role
 function public.mcp_revoke(text) owner-rights authenticated
+function public.purge_expired_server_records(integer) owner-rights service_role
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
+function public.server_record_period(text) caller-rights service_role
+function public.server_record_periods() caller-rights service_role
+function public.server_records_overdue(interval) owner-rights service_role
 function public.set_updated_at() caller-rights anon authenticated service_role
 function public.store_subscription_bind_owner(text,text,uuid) owner-rights service_role
 function public.store_subscription_lookup(text,text) owner-rights service_role
@@ -460,6 +464,7 @@ BEGIN
   IF to_regclass('cron.job') IS NOT NULL THEN
     INSERT INTO _expected VALUES
       ('job ai-gateway-close-open-requests as postgres at */5 * * * *: select ai_gateway_private.close_open_requests();'),
+      ('job purge-expired-server-records as postgres at 41 * * * *: select public.purge_expired_server_records();'),
       ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
       ('job redrive-failed-subscription-writes as postgres at */5 * * * *: select public.redrive_failed_subscription_writes();');
     INSERT INTO _actual

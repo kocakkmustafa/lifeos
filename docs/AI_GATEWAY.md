@@ -151,8 +151,11 @@ longer be running: a call ends after 20 seconds, the function after 400.
   with its own charge; the app never sends it by itself.
 - The migration goes live before an app version whose texts name ten minutes.
 - A hold whose account was deleted is moved to the spent sum at the next run.
-- Time stamps kept for the retention rule: `created_at`, `settled_at`,
-  `closed_at`, `terminal_verified_at`, `quarantined_at`.
+- Retention: a request that is no longer open (succeeded, released, or
+  `uncertain` once closed, matched with a receipt or reviewed) is removed with
+  its receipt and review rows 12 months after `created_at`, by the hourly job
+  `purge-expired-server-records`. An open request is never removed. All kinds
+  of server records: `docs/RECORD_RETENTION.md`.
 
 A validated terminal HTTPS receipt binds account/request/lease, provider request
 and message IDs, model, response SHA256, bounded integer usage and terminal stop.
@@ -209,7 +212,8 @@ automatically, since a new request is a new charge.
 - **Latency metric:** `haiku.ts` does not stream. The "first chunk of the
   stream p95" criterion is replaced by non-streaming total response p95 measured
   at the gateway (`public.admin_health_summary.p95_ms`, `settled_at -
-  created_at`).
+  created_at`). A time that the closing itself wrote is left out; a call that
+  ran into its timeout and was closed later keeps its time.
 - **Deploy note:** done at H1; order: live migration first, then the function.
 
 ## Existing identity, privacy and mobile behavior
