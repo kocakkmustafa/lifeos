@@ -211,8 +211,8 @@ It is the only way to the synced data when no phone of the person is left.
   The app says so before the code is made, not only afterwards.
 - **Seen by somebody:** make a new code at once and change the password of the
   account. The old code can still work for at least a week, but only together
-  with access to the account. A copy that somebody already took cannot be taken
-  back.
+  with access to the account or to a copy of the stored wrapper. A copy that
+  somebody already took cannot be taken back.
 
 A new code by itself does not end the old one. The server keeps the earlier
 wrapper for at least seven days on purpose: a stolen sign-in must not be able to
@@ -222,14 +222,15 @@ seen, close later data with a new root key, because somebody who opened the old
 wrapper could otherwise read later data too; encrypt again what must stay
 protected; set the end date of section 2. No text may promise more than this.
 
-**Duties of the screen, L2-125:** it hides the code when the app goes to the background,
-never copies it by itself, never writes it into a log or a crash report, lets
+**Duties of the screen, L2-125:** it hides the code when the app goes to the
+background, never copies it by itself, never writes it into a log or a crash report, lets
 the person enter it once more before the sync starts, and shows
 `HumanCode.looksNewer` as "update the app". The words stand ready in
 `lib/l10n` under `rk1Title`, `rk1Why`, `rk1Keep`, `rk1Avoid`, `rk1Lost`,
 `rk1Seen`, `rk1Confirm`, `rk1Invalid` and `rk1Newer`. No screen shows them yet.
 For an account without a password (sign-in with Apple or Google) it names that
-sign-in instead. The screen also says that opening the data on a new phone needs the sign-in.
+sign-in instead. The screen also says that opening the data on a new phone needs
+the sign-in.
 
 ### TC1, the transfer code
 
@@ -275,5 +276,5 @@ answered all of them as expected.
 - The Dart comparison of codes is written without an early end, but not
   measured. It guards only the typing check.
 - The package shows its size, date, app version and database version to anyone.
-- An RK1 code opens the data for whoever holds it. Making an old code useless
-  is the task of the generation on the server, not of this format.
+- An RK1 code opens the data for whoever holds it. An old code
+  becomes useless when its wrapper is removed on the server, not by this format.
