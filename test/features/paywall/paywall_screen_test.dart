@@ -136,15 +136,12 @@ void main() {
     );
   });
 
-  // ── L-077: aylık/yıllık periyot davranışı ────────────────────────────
+  // ── L2-180: no yearly plan from 2.0 on ───────────────────────────────
   //
-  // L-081'in UI yarısı: yıllık ürün varken paywall (tier, period) ikilisiyle
-  // aramalı, "/ay" yerine "/yıl" göstermeli ve deneme CTA'sını (K17: deneme
-  // yalnız aylıklarda) yıllıkta ÇİZMEMELİ. Yıllık ürün yokken ise hiçbir
-  // yıllık öge görünmemeli — konsol SKU'su açılmadan yıllık UI sızarsa
-  // olmayan ürünü tanıtmış oluruz.
+  // The store may still list a yearly product (holders restore it), but the
+  // app never draws, selects or buys it.
 
-  testWidgets('yıllık ürün YOKKEN periyot seçici çizilmez, etiket /ay', (
+  testWidgets('monthly only: price from the store, no period selector', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1000, 2400);
@@ -162,53 +159,35 @@ void main() {
     expect(find.text('Yıllık'), findsNothing);
     expect(find.text('Aylık'), findsNothing);
     expect(find.textContaining('/yıl'), findsNothing);
-    expect(find.textContaining(r'$15.99/ay'), findsOneWidget);
+    expect(find.text(r'Ayda $15.99'), findsOneWidget);
     expect(find.text('Premium'), findsOneWidget);
     expect(find.text('Plus'), findsNothing);
     expect(find.text('Pro'), findsNothing);
   });
 
-  testWidgets(
-    'yıllık ürün VARKEN: seçici çizilir, yıllık seçilince /yıl etiketi + '
-    'tasarruf rozeti, deneme CTA\'sı kaybolur',
-    (tester) async {
-      tester.view.physicalSize = const Size(1000, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets('a yearly product in the store is never drawn nor bought', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        _harness(
-          products: [
-            _product(SubscriptionPeriod.monthly, r'$15.99', 15.99),
-            _product(SubscriptionPeriod.yearly, r'$129.99', 129.99),
-          ],
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpWidget(
+      _harness(
+        products: [
+          _product(SubscriptionPeriod.monthly, r'$15.99', 15.99),
+          _product(SubscriptionPeriod.yearly, r'$129.99', 129.99),
+        ],
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
 
-      // Varsayılan: aylık seçili — deneme CTA'sı ve "/ay" etiketi var.
-      expect(find.text('Yıllık'), findsOneWidget);
-      expect(find.text('14 gün ücretsiz dene'), findsNothing);
-      expect(find.textContaining(r'$15.99/ay'), findsOneWidget);
-      // 129.99 / (15.99×12) → %32 tasarruf; iki fiyat da mağazadan bilinirken
-      // hesaplanır, aksi hâlde rozet hiç çizilmez.
-      expect(find.text('%32 tasarruf'), findsOneWidget);
-
-      await tester.tap(find.text('Yıllık'));
-      await tester.pump();
-
-      expect(find.textContaining(r'$129.99/yıl'), findsOneWidget);
-      expect(find.textContaining('/ay ·'), findsNothing);
-      expect(find.text('14 gün ücretsiz dene'), findsNothing);
-      expect(find.text("Premium'a geç"), findsOneWidget);
-      // K17 dürüst notu: deneme aylık planlarda.
-      expect(
-        find.textContaining('Onaylamadan önce mağaza fiyatı'),
-        findsOneWidget,
-      );
-    },
-  );
+    expect(find.text('Yıllık'), findsNothing);
+    expect(find.textContaining(r'$129.99'), findsNothing);
+    expect(find.textContaining('tasarruf'), findsNothing);
+    expect(find.text(r'Ayda $15.99'), findsOneWidget);
+  });
 
   testWidgets('IAP-TRUTH-09 legacy products are never rendered or selected', (
     tester,

@@ -28628,6 +28628,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Memory in the guest area'**
   String get guestMemoryCardTitle;
+
+  /// No description provided for @pw2TermsPricePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per month'**
+  String pw2TermsPricePeriod(String price);
+
+  /// No description provided for @pw2TermsRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews automatically every month until you cancel.'**
+  String get pw2TermsRenewal;
+
+  /// No description provided for @pw2TermsTrialEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'If the store offers you a free trial, it becomes a paid monthly subscription when it ends, unless you cancel in time: at least 24 hours before the end on the App Store, before the end on Google Play.'**
+  String get pw2TermsTrialEnd;
+
+  /// No description provided for @pw2TermsCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'You can cancel at any time under Subscriptions in the App Store or Google Play. Removing the app does not cancel the subscription.'**
+  String get pw2TermsCancel;
+
+  /// No description provided for @pw2TermsImmediateStart.
+  ///
+  /// In en, this message translates to:
+  /// **'By buying, you ask for Premium to start immediately. Where the law provides for it, your right of withdrawal may then no longer apply. Your mandatory rights remain unaffected.'**
+  String get pw2TermsImmediateStart;
+
+  /// No description provided for @aiDailyLimitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} AI requests a day.'**
+  String aiDailyLimitNote(int count);
 }
 
 class _AppLocalizationsDelegate
