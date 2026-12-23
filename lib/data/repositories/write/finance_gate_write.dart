@@ -22,6 +22,19 @@ final class FinanceGateWriteFailed implements Exception {
   String toString() => 'Finance write not stored (${status.name})';
 }
 
+/// The gate refused the write because the record names another owner
+/// (before or after the change): nothing was stored, no journal row. Callers
+/// answer it as their own owner check does (a denial, or a silent no-op).
+final class FinanceForeignRecord implements Exception {
+  const FinanceForeignRecord();
+  @override
+  String toString() => 'Finance record of another owner';
+}
+
+/// Reason the gate gives when the record names another owner
+/// (`JournaledTransaction.run`); kept equal by a test of the family.
+const kFinanceGateForeignOwnerReason = 'kayıt başka sahipte';
+
 const _uuid = Uuid();
 
 /// Runs [body] (Drift writes of the finance family only) behind the gate.
@@ -64,7 +77,13 @@ Future<T> financeGateWrite<T>({
   );
   final thrown = error;
   if (thrown != null) Error.throwWithStackTrace(thrown, stack!);
-  if (!result.ok) throw FinanceGateWriteFailed(result.status, result.error);
+  if (!result.ok) {
+    if (result.status == WriteStatus.rejected &&
+        result.error == kFinanceGateForeignOwnerReason) {
+      throw const FinanceForeignRecord();
+    }
+    throw FinanceGateWriteFailed(result.status, result.error);
+  }
   // A duplicate key ran nothing now; the first run stored the same change.
   if (result.duplicate) return null as T;
   return out;

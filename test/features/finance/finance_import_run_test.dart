@@ -9,12 +9,14 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
 import 'package:lifeos/data/repositories/write/finance_import_run_store.dart';
 import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
 late AppDatabase db;
@@ -37,12 +39,13 @@ ImportRunRow _row(String rowId, double amount, {String day = '2026-12-02'}) {
 }
 
 Future<List<Map<String, Object?>>> _tx() async => [
-  for (final r in await db
-      .customSelect(
-        'SELECT id, owner_ref, amount, deleted_at FROM finance_transactions '
-        'ORDER BY id',
-      )
-      .get())
+  for (final r
+      in await db
+          .customSelect(
+            'SELECT id, owner_ref, amount, deleted_at FROM finance_transactions '
+            'ORDER BY id',
+          )
+          .get())
     r.data,
 ];
 
@@ -66,7 +69,10 @@ void main() {
       cutAt: (s) => cut?.call(s),
     );
     JournaledWriters.current = gate;
-    runs = FinanceImportRunStore(db);
+    runs = FinanceImportRunStore(db, () {
+      final o = FinanceOwner.capture();
+      return (ref: o.ref, check: o.check);
+    });
   });
   tearDown(() async {
     JournaledWriters.current = null;
@@ -128,11 +134,10 @@ void main() {
     );
     expect(r.writtenRowIds, ['r3']);
     expect(r.heldRowIds, ['r1', 'r2']);
-    expect([for (final t in await _tx()) t['id']], [
-      'imr-b1-r1',
-      'imr-b1-r2',
-      'imr-b2-r3',
-    ]);
+    expect(
+      [for (final t in await _tx()) t['id']],
+      ['imr-b1-r1', 'imr-b1-r2', 'imr-b2-r3'],
+    );
     expect(await _journal(), hasLength(2));
     expect(await runs.heldRowIds(owner(), {'r1', 'r2', 'r3'}), {
       'r1',
@@ -179,10 +184,9 @@ void main() {
       rows: [_row('r1', 10), _row('r2', 20)],
     );
     final writer = FinanceWriteRepositoryImpl(db);
-    expect(
-      [for (final t in await writer.importedOn('2026-12-02')) t.id],
-      unorderedEquals(['imr-b1-r1', 'imr-b2-r2']),
-    );
+    expect([
+      for (final t in await writer.importedOn('2026-12-02')) t.id,
+    ], unorderedEquals(['imr-b1-r1', 'imr-b2-r2']));
     final u = await gate.undo(second.journalId!, ownerRef: owner());
     expect(u.status, UndoStatus.undone);
     expect([for (final t in await _tx()) t['id']], ['imr-b1-r1']);
@@ -253,6 +257,27 @@ void main() {
     );
     expect(own.writtenRowIds, ['r1']);
     expect(await runs.heldRowIds(b, {'r1'}), {'r1'});
+  });
+
+  test('the gate refuses another owner\'s run with the reason the finance '
+      'writers answer as FinanceForeignRecord', () async {
+    final a = owner();
+    await runs.recordImportRun(a, batchId: 'b1', rows: [_row('r1', 10)]);
+    ScopeService.setCurrentUserId('synthetic-b');
+    final r = await gate.run(
+      TxWrite(
+        kind: FinanceImportRuns.kind,
+        op: WriteOp.update,
+        recordId: FinanceImportRuns.runId(a, 'b1'),
+        ownerRef: owner(),
+        source: WriteSource.import,
+        occurredAt: 1,
+        idempotencyKey: 'k-foreign-run',
+      ),
+      () async {},
+    );
+    expect(r.status, WriteStatus.rejected);
+    expect(r.error, kFinanceGateForeignOwnerReason);
   });
 
   test('bad keys are refused before anything is written', () async {
