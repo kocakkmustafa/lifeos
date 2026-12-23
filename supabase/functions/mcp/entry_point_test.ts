@@ -1,7 +1,11 @@
 // L2-110: the entry point itself, started the way the platform starts it: closed
 // (503) while a value is missing, and with all of them it goes on to its own
 // checks.
-import { completeEnv, expectAnswers } from "../_shared/entry_point_check.ts";
+import {
+  completeEnv,
+  expectAnswers,
+  expectCounted,
+} from "../_shared/entry_point_check.ts";
 import { LEGACY_KEY_NAME } from "../_shared/service_key.ts";
 
 Deno.test("mcp: closed without its environment", () =>
@@ -22,3 +26,8 @@ Deno.test("mcp: a blank service key keeps it closed", () =>
       main: { path: "/mcp", status: 503 },
     },
   ));
+
+Deno.test("mcp: a caller it turns away is counted", () =>
+  expectCounted("mcp", () => import("./index.ts?counted"), {
+    main: { path: "/mcp", status: 401 },
+  }));
