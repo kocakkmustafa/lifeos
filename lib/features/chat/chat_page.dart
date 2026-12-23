@@ -1179,8 +1179,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (mounted && !_flowStale) {
         final before = _writes.length;
         final tracked = _trackCommitted(approved, r, c.day, owner);
-        // L2-054: the card's visible undo erases exactly these records.
-        c.writes = _writes.sublist(before);
+        // L2-054: the card's visible undo erases exactly these records; only
+        // when every record the card wrote is among them (else no undo: it
+        // would leave a record and say all were taken back).
+        final mine = _writes.sublist(before);
+        final written = r.outcomes
+            .where((o) => o == CandidateWriteOutcome.written)
+            .length;
+        c.writes = mine.length == written ? mine : const [];
         _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
       }
       invalidateFinanceProviders(container.invalidate);
