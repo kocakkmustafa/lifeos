@@ -14163,7 +14163,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono le sue voci come testo normale.';
+    return 'Vecchi file di backup delle versioni precedenti: $count. Sono salvati su questo telefono senza crittografia e contengono voci come testo normale.';
   }
 
   @override
@@ -14274,6 +14274,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Vecchi file di backup eliminati.';
+  @override
+  String get xferLegacyShared =>
+      'Questi file possono contenere anche voci di altre persone che hanno usato l’app su questo telefono.';
+
+  @override
+  String get xferLegacyReview => 'Vedi';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Non è stato possibile eliminare i vecchi file di backup. Riprovi.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Il backup del suo telefono (iCloud o Google) non include i suoi dati di LifeOS. Prima di cambiare telefono, crei qui un file di trasferimento. Le righe del diario della gratitudine non sono ancora in quel file.';
 
   @override
   String xferBackupNotice(String feature) {

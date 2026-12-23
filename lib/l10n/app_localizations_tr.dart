@@ -13962,7 +13962,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtlarınızı düz metin olarak içeriyor.';
+    return 'Önceki sürümlerden kalan yedek dosyaları: $count. Bu telefonda şifresiz duruyor ve kayıtları düz metin olarak içeriyor.';
   }
 
   @override
@@ -14073,6 +14073,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'Eski yedek dosyaları silindi.';
+  @override
+  String get xferLegacyShared =>
+      'Bu dosyalarda, uygulamayı bu telefonda kullanan başka kişilerin kayıtları da olabilir.';
+
+  @override
+  String get xferLegacyReview => 'Göz at';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'Eski yedek dosyaları silinemedi. Lütfen yeniden deneyin.';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'Telefonunuzun kendi yedeği (iCloud ya da Google) LifeOS verilerinizi içermez. Telefon değiştirmeden önce buradan taşıma dosyası oluşturun. Şükran günlüğü satırları bu dosyada henüz yok.';
 
   @override
   String xferBackupNotice(String feature) {

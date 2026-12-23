@@ -3,4 +3,6 @@
     <exclude domain="database" />
     <exclude domain="sharedpref" />
     <exclude domain="file" />
+    <exclude domain="root" />
+    <exclude domain="external" />
 </full-backup-content>

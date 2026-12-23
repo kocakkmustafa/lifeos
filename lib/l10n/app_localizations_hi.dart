@@ -14051,7 +14051,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String xferLegacyBody(int count) {
-    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें आपकी प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
+    return 'पिछले संस्करणों की पुरानी बैकअप फ़ाइलें: $count। ये इस फ़ोन पर बिना एन्क्रिप्शन के रखी हैं और इनमें प्रविष्टियाँ सादे टेक्स्ट के रूप में हैं।';
   }
 
   @override
@@ -14162,6 +14162,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get xferLegacyDeleted => 'पुरानी बैकअप फ़ाइलें मिटा दी गईं।';
+  @override
+  String get xferLegacyShared =>
+      'इन फ़ाइलों में उन दूसरे लोगों की प्रविष्टियाँ भी हो सकती हैं जिन्होंने इस फ़ोन पर ऐप इस्तेमाल किया है।';
+
+  @override
+  String get xferLegacyReview => 'देखें';
+
+  @override
+  String get xferLegacyDeleteFailed =>
+      'पुरानी बैकअप फ़ाइलें मिटाई नहीं जा सकीं। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get xferDeviceBackupNotice =>
+      'आपके फ़ोन के अपने बैकअप (iCloud या Google) में आपका LifeOS डेटा शामिल नहीं होता। फ़ोन बदलने से पहले यहाँ ट्रांसफ़र फ़ाइल बनाएँ। कृतज्ञता डायरी की पंक्तियाँ अभी उस फ़ाइल में नहीं हैं।';
 
   @override
   String xferBackupNotice(String feature) {

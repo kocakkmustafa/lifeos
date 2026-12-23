@@ -82,7 +82,10 @@ class MigrationOrchestrator {
     final dbFolder = await getApplicationDocumentsDirectory();
     final plaintext = File(p.join(dbFolder.path, _plaintextName));
     final encrypted = File(p.join(dbFolder.path, _encryptedName));
-    return plaintext.existsSync() && !encrypted.existsSync();
+    // Really waits for the file system: this stands before every opening of
+    // the database. Widget tests depend on it: with stopped time the opening
+    // must rest here and not go on to the retry of `db_factory.dart`.
+    return await plaintext.exists() && !await encrypted.exists();
   }
 
   /// Run the migration state machine.
@@ -93,7 +96,34 @@ class MigrationOrchestrator {
   /// - Rollback on failure
   ///
   /// Returns `true` if migration was performed, `false` if skipped.
-  Future<bool> run() async {
+  ///
+  /// Runs one at a time: a caller that comes while a run is going on gets the
+  /// result of that run.
+  Future<bool> run() => _running ??= _run().whenComplete(() => _running = null);
+
+  static Future<bool>? _running;
+
+  /// For whoever opens the main database: the same verified migration the
+  /// start runs, or the rest of an interrupted one, before the first
+  /// connection. A row written in between would no longer match the source.
+  static Future<void> ensureMigrated() async {
+    if (_running == null &&
+        !await needsMigration() &&
+        !await MigrationJournal.exists()) {
+      return;
+    }
+    await MigrationOrchestrator().run();
+  }
+
+  /// The journal is a readable file: no message of the database engine, which
+  /// may quote the values of a row.
+  static String _journalError(Object error) => switch (error) {
+    SqliteException(:final extendedResultCode) =>
+      'SqliteException($extendedResultCode)',
+    _ => '${error.runtimeType}',
+  };
+
+  Future<bool> _run() async {
     final journal = await MigrationJournal.load();
 
     // Determine starting state
@@ -451,7 +481,7 @@ class MigrationOrchestrator {
         debugPrint(stack.toString());
       }
 
-      await journal.writeError(state, error.toString());
+      await journal.writeError(state, _journalError(error));
 
       // Once verified promotion starts, retain every candidate for recovery.
       // A collision or rename/checkpoint error cannot authorize deleting temp.

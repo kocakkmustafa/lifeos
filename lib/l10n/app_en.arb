@@ -6910,7 +6910,7 @@
   "xferResumeFailedBody": "LifeOS could not finish moving your data. Nothing was deleted. You can try again, or give up this move and open the app normally.",
   "xferResumeAbandon": "Give up this move",
   "xferLegacyTitle": "Old unencrypted backups",
-  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and hold your entries as plain text.",
+  "xferLegacyBody": "Old backup files from earlier versions: {count}. They are stored on this phone without encryption and contain entries as plain text.",
   "@xferLegacyBody": {
     "placeholders": {
       "count": {
@@ -6975,6 +6975,10 @@
   "xferLegacyConfirmTitle": "Delete the old backup files?",
   "xferLegacyConfirmBody": "They will be deleted from this phone and cannot be brought back.",
   "xferLegacyDeleted": "Old backup files deleted.",
+  "xferLegacyShared": "These files may also hold entries of other people who used the app on this phone.",
+  "xferLegacyReview": "Review",
+  "xferLegacyDeleteFailed": "The old backup files could not be deleted. Please try again.",
+  "xferDeviceBackupNotice": "Your phone's own backup (iCloud or Google) does not include your LifeOS data. Before you change phones, make a transfer file here. Gratitude journal lines are not in that file yet.",
   "xferBackupNotice": "New plain-text backups are no longer created. To back up or move your data, use “{feature}” in Settings.",
   "@xferBackupNotice": {
     "placeholders": {
