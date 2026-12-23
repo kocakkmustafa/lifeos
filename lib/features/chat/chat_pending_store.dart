@@ -117,15 +117,27 @@ final chatPendingNotesProvider =
 
 class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
   @override
-  List<ChatPendingNote> build() => ref.read(chatPendingStoreProvider).load();
+  List<ChatPendingNote> build() {
+    // L2-054: another account never sees, nor overwrites, these notes: the
+    // list is read again from the store of the new scope.
+    void reload() => ref.invalidateSelf();
+    ScopeService.changes.addListener(reload);
+    ref.onDispose(() => ScopeService.changes.removeListener(reload));
+    return _stored();
+  }
+
+  /// The notes of the scope of now, as stored (every change starts from
+  /// them, never from a list read for another account).
+  List<ChatPendingNote> _stored() => ref.read(chatPendingStoreProvider).load();
 
   /// true: depoya yazıldı ve geri okundu.
   Future<bool> add(String text, {DateTime? now}) async {
     final at = now ?? DateTime.now();
+    final cur = _stored();
     final next = [
-      ...state,
+      ...cur,
       ChatPendingNote(
-        id: '${at.microsecondsSinceEpoch}-${state.length}',
+        id: '${at.microsecondsSinceEpoch}-${cur.length}',
         text: text,
         createdAt: at,
       ),
@@ -149,12 +161,13 @@ class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
     bool again = false,
     DateTime? now,
   }) async {
-    final cur = state.where((n) => n.id == id).firstOrNull;
+    final stored = _stored();
+    final cur = stored.where((n) => n.id == id).firstOrNull;
     if (cur == null) return false;
     if (on && cur.startedAt != null && !again) return false;
     final at = now ?? DateTime.now();
     final next = [
-      for (final n in state)
+      for (final n in stored)
         if (n.id == id) n.withStarted(on ? at : null) else n,
     ];
     final ok = await ref.read(chatPendingStoreProvider).save(next);
@@ -164,7 +177,7 @@ class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
 
   Future<void> remove(String id) async {
     final next = [
-      for (final n in state)
+      for (final n in _stored())
         if (n.id != id) n,
     ];
     if (await ref.read(chatPendingStoreProvider).save(next)) state = next;

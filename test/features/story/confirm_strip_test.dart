@@ -8,6 +8,7 @@ import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -205,20 +206,103 @@ void main() {
   });
 
   test('an item being saved is not merged into; its answer stays', () async {
+    await strip.add(water(), ownerRef: 'acct:a');
+    final id = strip.items.single.itemId;
+    gate.hold = Completer<void>();
+    final saving = strip.choose(id, ownerRefNow: 'acct:a');
+    await strip.add(water(id: 'in2'), ownerRef: 'acct:a');
+    expect(strip.isBusy(id), isTrue, reason: 'the save still runs');
+    gate.hold!.complete();
+    await saving;
+    expect(strip.item(id)!.state, StripItemState.saved);
+    expect(strip.item(id)!.alternatives, hasLength(1));
+    expect(strip.items.where((i) => i.input.inputId == 'in2'), hasLength(1));
+    expect(gate.applies, 1);
+  });
+
+  group('the strip changes while a merge runs', () {
+    late ConfirmStrip held;
+    late Completer<void> release;
+    var calls = 0;
+    setUp(() {
+      calls = 0;
+      release = Completer<void>();
+      held = ConfirmStrip(
+        commit: StoryCommit(
+          kinds: kinds,
+          activeOwner: () => 'acct:a',
+          isUndone: (j) async => gate.undone.contains(j),
+          gate: () => gate,
+        ),
+        kinds: kinds,
+        clock: () => now,
+        merge:
+            (
+              open,
+              incoming, {
+              required kinds,
+              required ownerRef,
+              required now,
+            }) async {
+              // The second merge waits: the person acts meanwhile.
+              if (++calls == 2) await release.future;
+              return merge_lib.mergeIncoming(
+                open,
+                incoming,
+                kinds: kinds,
+                ownerRef: ownerRef,
+                now: now,
+              );
+            },
+      );
+    });
     List<StripItem> coffee(String id) => proposeStory(
       story('dün kahveye 250 lira verdim', id: id),
       kinds.all,
       now: now,
     );
-    await strip.add(coffee('in1'), ownerRef: 'acct:a');
-    final id = strip.items.single.itemId;
-    gate.hold = Completer<void>();
-    final saving = strip.choose(id, ownerRefNow: 'acct:a');
-    await strip.add(coffee('in2'), ownerRef: 'acct:a');
-    gate.hold!.complete();
-    await saving;
-    expect(strip.items, hasLength(2));
-    expect(strip.item(id)!.alternatives, hasLength(1));
+    Object? amountOf(StripItem i) =>
+        i.proposal.fields.firstWhere((f) => f.key == 'amount').value;
+
+    test('saved meanwhile: the new input is not lost', () async {
+      await held.add(water(), ownerRef: 'acct:a');
+      final id = held.items.single.itemId;
+      final adding = held.add(water(id: 'in2'), ownerRef: 'acct:a');
+      await held.choose(id, ownerRefNow: 'acct:a');
+      release.complete();
+      await adding;
+      expect(held.item(id)!.state, StripItemState.saved);
+      expect(
+        held.items.where((i) => i.input.inputId == 'in2'),
+        hasLength(1),
+        reason: 'the second input stays on the strip',
+      );
+      expect(gate.applies, 1);
+    });
+
+    test(
+      'fixed meanwhile: the fix stays, the old value never comes back',
+      () async {
+        await held.add(coffee('in1'), ownerRef: 'acct:a');
+        final id = held.items.single.itemId;
+        final adding = held.add(coffee('in2'), ownerRef: 'acct:a');
+        const fixed = Money(30000, 'TRY');
+        held.fix(id, 'amount', fixed);
+        expect(amountOf(held.item(id)!), fixed);
+        release.complete();
+        await adding;
+        expect(amountOf(held.item(id)!), fixed);
+        // Nothing of the second input is lost either.
+        expect(
+          held.items.any(
+            (i) =>
+                i.input.inputId == 'in2' ||
+                i.alternatives.any((a) => a.input.inputId == 'in2'),
+          ),
+          isTrue,
+        );
+      },
+    );
   });
 
   test('no notice after dispose', () async {
@@ -365,6 +449,11 @@ void main() {
       expect(minorOf('12.500', 'KWD'), isNull); // 12.5 or 12500: asked
       expect(minorOf('12.5', 'KWD'), 12500);
       expect(minorOf('1234567890123', 'TRY'), isNull);
+      // A first thousands group never starts with 0: half a unit or a typo.
+      expect(minorOf('0.500', 'USD'), isNull);
+      expect(minorOf('0,250', 'TRY'), isNull);
+      expect(minorOf('0.500,00', 'TRY'), isNull);
+      expect(minorOf('0.50', 'USD'), 50);
     });
   });
 

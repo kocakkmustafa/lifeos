@@ -281,4 +281,36 @@ void main() {
     expect(apply.applied, 0);
     expect(mem.store.load().single.startedAt, isNotNull);
   });
+
+  test('another account: its own notes are shown and changed, the old '
+      "account's notes are never written under its key", () async {
+    final byKey = <String, Object?>{};
+    final store = ChatPendingStore(
+      read: (k) => byKey[k],
+      write: (k, v) async => byKey[k] = v,
+    );
+    final c = ProviderContainer(
+      overrides: [chatPendingStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(() {
+      c.dispose();
+      ScopeService.setCurrentUserId(null);
+    });
+    ScopeService.setCurrentUserId('acct-a');
+    final sub = c.listen(chatPendingNotesProvider, (_, _) {});
+    addTearDown(sub.close);
+    final notes = c.read(chatPendingNotesProvider.notifier);
+    expect(await notes.add('500 ml su içtim'), isTrue);
+    final idA = c.read(chatPendingNotesProvider).single.id;
+    final keyA = store.key;
+    ScopeService.setCurrentUserId('acct-b');
+    expect(c.read(chatPendingNotesProvider), isEmpty);
+    expect(
+      await c.read(chatPendingNotesProvider.notifier).markStarted(idA),
+      isFalse,
+    );
+    await c.read(chatPendingNotesProvider.notifier).remove(idA);
+    expect(byKey[store.key], isNull);
+    expect(byKey[keyA], isA<String>());
+  });
 }

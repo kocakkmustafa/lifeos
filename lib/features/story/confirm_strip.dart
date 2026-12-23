@@ -98,44 +98,65 @@ class ConfirmStrip extends ChangeNotifier {
   /// the rest are merged with the open items of [ownerRef] (same thing from
   /// two inputs: one item; same as a saved record: a conflict item).
   Future<void> add(List<StripItem> incoming, {required String ownerRef}) async {
-    final known = {for (final i in _items) i.itemId};
-    final fresh = [
-      for (final i in incoming)
-        if (!known.contains(i.itemId) && _ownerOf(i) == ownerRef) i,
-    ];
-    if (fresh.isEmpty) return;
-    final open = [
-      for (final i in _items)
-        // An item being saved is not merged into: its answer would replace
-        // the merged reading.
-        if (i.state == StripItemState.open &&
-            _ownerOf(i) == ownerRef &&
-            !_busy.contains(i.itemId))
-          i,
-    ];
-    final merged = await _merge(
-      open,
-      fresh,
-      kinds: kinds,
-      ownerRef: ownerRef,
-      now: _clock(),
-    );
-    final byId = {for (final m in merged) m.itemId: m};
-    // An item chosen or dropped while the merge ran keeps that state.
-    final next = [
-      for (final i in _items)
-        i.state == StripItemState.open && !_busy.contains(i.itemId)
-            ? (byId.remove(i.itemId) ?? i)
-            : i,
-    ];
-    for (final m in merged) {
-      if (byId.containsKey(m.itemId) &&
-          !next.any((x) => x.itemId == m.itemId)) {
-        next.add(m);
+    for (var attempt = 0; ; attempt++) {
+      final known = {for (final i in _items) i.itemId};
+      final fresh = [
+        for (final i in incoming)
+          if (!known.contains(i.itemId) && _ownerOf(i) == ownerRef) i,
+      ];
+      if (fresh.isEmpty) return;
+      final before = _items;
+      final busyBefore = {..._busy};
+      final open = [
+        for (final i in _items)
+          // An item being saved is not merged into: its answer would replace
+          // the merged reading.
+          if (i.state == StripItemState.open &&
+              _ownerOf(i) == ownerRef &&
+              !_busy.contains(i.itemId))
+            i,
+      ];
+      final merged = await _merge(
+        open,
+        fresh,
+        kinds: kinds,
+        ownerRef: ownerRef,
+        now: _clock(),
+      );
+      // The strip changed while the merge ran (an item chosen, fixed,
+      // dropped or cleared, another input added): the merge read an old
+      // strip and would bring back an old value or lose the new input. It
+      // is read again; after three tries the new items stay apart.
+      if (!identical(_items, before) ||
+          _busy.length != busyBefore.length ||
+          !_busy.containsAll(busyBefore)) {
+        if (attempt < 2) continue;
+        final ids = {for (final i in _items) i.itemId};
+        _items = List.unmodifiable([
+          ..._items,
+          for (final f in fresh)
+            if (ids.add(f.itemId)) f,
+        ]);
+        notifyListeners();
+        return;
       }
+      final byId = {for (final m in merged) m.itemId: m};
+      final next = [
+        for (final i in _items)
+          i.state == StripItemState.open && !_busy.contains(i.itemId)
+              ? (byId.remove(i.itemId) ?? i)
+              : i,
+      ];
+      for (final m in merged) {
+        if (byId.containsKey(m.itemId) &&
+            !next.any((x) => x.itemId == m.itemId)) {
+          next.add(m);
+        }
+      }
+      _items = List.unmodifiable(next);
+      notifyListeners();
+      return;
     }
-    _items = List.unmodifiable(next);
-    notifyListeners();
   }
 
   /// Saved and undone items found again by their keys after a restart;
@@ -355,6 +376,9 @@ int? minorOf(String text, String currency) {
 bool _groupsOk(String t, String mark) {
   final g = t.split(mark);
   if (g.first.isEmpty || g.first.length > 3) return g.length == 1;
+  // A first group of thousands never starts with 0 ('0.500' is half a unit
+  // or a typo, never five hundred): asked.
+  if (g.length > 1 && g.first.startsWith('0')) return false;
   return g.skip(1).every((x) => x.length == 3);
 }
 
