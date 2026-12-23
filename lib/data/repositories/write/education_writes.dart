@@ -11,6 +11,7 @@ library;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/core/storage/owned_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
@@ -224,8 +225,10 @@ class EducationWrites {
     return written ?? 0;
   }
 
-  /// Writes the education profile [row] (a table without an owner column:
-  /// one profile per device, like before).
+  /// Writes the education profile [row]. The table has no owner column: its
+  /// rows belong to whoever owns the device's bare records, so for anyone
+  /// else nothing is written ([NotOwnedRecord]) and another person's profile
+  /// is never overwritten.
   Future<void> putEducationProfile(
     OwnerAtWrite owner,
     EducationProfilesCompanion row,
@@ -235,7 +238,11 @@ class EducationWrites {
     op: WriteOp.update,
     recordId: '${Kinds042.educationProfilePrefix}${row.userId.value}',
     owner: owner,
-    body: () =>
-        _db.into(_db.educationProfiles).insert(row, mode: InsertMode.replace),
+    body: () async {
+      if (!OwnedBox.ownsBare(owner.scope)) throw const NotOwnedRecord();
+      await _db
+          .into(_db.educationProfiles)
+          .insert(row, mode: InsertMode.replace);
+    },
   );
 }

@@ -31,7 +31,8 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await _writes.putEducationProfile(OwnerAtWrite.now(), prepared);
+    // Another person's profile of this device is not overwritten.
+    await ownedOnly(_writes.putEducationProfile(OwnerAtWrite.now(), prepared));
   }
 
   @override
@@ -70,7 +71,10 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
-    await _writes.putStudyProgram(OwnerAtWrite.now(), prepared);
+    // The course is not one of the person using the app: said, not dropped.
+    if (!await _writes.putStudyProgram(OwnerAtWrite.now(), prepared)) {
+      throw const NotOwnedRecord();
+    }
   }
 
   @override
@@ -87,7 +91,9 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
       prepared,
       mode: InsertMode.replace,
     );
-    if (written && companion.date.present && domainEventBus != null) {
+    // A course deleted or of another person: said, not silently dropped.
+    if (!written) throw const NotOwnedRecord();
+    if (companion.date.present && domainEventBus != null) {
       domainEventBus!.broadcast(
         LogChangedEvent(
           date: companion.date.value,

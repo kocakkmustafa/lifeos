@@ -210,10 +210,15 @@ class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
         }
       }
     }
-    await (_db.delete(_table)..where((_) => _id.equals(key))).go();
-    if (state != null) {
-      await _db.into(_table).insert(_fromJson(Map.of(state)));
+    if (state == null) {
+      await (_db.delete(_table)..where((_) => _id.equals(key))).go();
+      return;
     }
+    // One statement: rows that point at this one stay valid (a delete
+    // before the insert would fail on their foreign key).
+    await _db
+        .into(_table)
+        .insert(_fromJson(Map.of(state)), mode: InsertMode.insertOrReplace);
   }
 }
 

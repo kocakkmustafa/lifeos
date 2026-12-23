@@ -1,8 +1,13 @@
 // L2-042: routine, education and asset writers behind the write gate
 // (contract requests/L2-038.md section 6). In-memory SQLite; synthetic values
 // only.
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/services/owner_refs.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
@@ -113,13 +118,16 @@ const _program = 'seed.sleep-reset-7';
 
 Future<Map<String, String>> _none(_Repos r) async => {};
 
-Future<Map<String, String>> _routine(_Repos r) async => {
-  'routine': await r.routines.createCustom(
+Future<Map<String, String>> _routine(_Repos r) async {
+  final id = await r.routines.createCustom(
     name: 'r',
     moduleType: 'life',
     frequency: 'daily',
-  ),
-};
+  );
+  // A log points at the routine: its undo must still put the row back.
+  await r.routines.markCompleted(id, DateTime(2026, 12, 1));
+  return {'routine': id};
+}
 
 Future<Map<String, String>> _asset(_Repos r) async {
   final asset = await r.assets.upsertAsset(name: 'car', kind: 'vehicle');
@@ -136,13 +144,16 @@ Future<Map<String, String>> _asset(_Repos r) async {
   return {'asset': asset, 'record': record, 'reminder': reminder};
 }
 
-Future<Map<String, String>> _course(_Repos r) async => {
-  'course': await r.courses.upsertCourse(
+Future<Map<String, String>> _course(_Repos r) async {
+  final id = await r.courses.upsertCourse(
     name: 'c',
     type: 'self_study',
     startDate: '2026-12-01',
-  ),
-};
+  );
+  // A log points at the course: its undo must still put the row back.
+  expect(await r.studyLog.logStudy(minutes: 5, courseId: id), isTrue);
+  return {'course': id};
+}
 
 Future<Map<String, String>> _run(_Repos r) async {
   await r.programs.seedDefaultsIfEmpty();
@@ -370,29 +381,6 @@ final _cases = <_Case>[
       ),
     );
   }),
-  _Case(
-    'education profile from onboarding',
-    Kinds042.educationProfile,
-    'update',
-    (r) async {
-      await db.customStatement(
-        "INSERT INTO user_profiles (id, created_at, updated_at, name, age, "
-        "gender, height_cm, weight_kg) VALUES ('u-1', 0, 0, 'n', 30, 'x', 1, 1)",
-      );
-      return {};
-    },
-    (r, _) async {
-      await r.education.insertEducationProfile(
-        EducationProfile(
-          userId: 'u-1',
-          primaryFocus: _secret,
-          weeklyTargetHours: 3,
-          createdAt: DateTime.utc(2026, 12, 1),
-          updatedAt: DateTime.utc(2026, 12, 1),
-        ),
-      );
-    },
-  ),
   _Case('first water of onboarding', Kinds042.healthDay, 'update', _none, (
     r,
     _,
@@ -615,6 +603,43 @@ void main() {
   });
 
   group('rules of the writers', () {
+    test('onboarding education rows on a course that is not the person\'s '
+        'are refused, not dropped', () async {
+      final course = (await _course(repos))['course']!;
+      ScopeService.setCurrentUserId(_b);
+      _bind();
+      final before = await _snapshot();
+      await expectLater(
+        repos.education.insertStudyProgram(
+          StudyProgram(
+            id: 'sp-x',
+            courseId: course,
+            scheduledDay: 'mon',
+            plannedMinutes: 30,
+            createdAt: DateTime.utc(2026, 12, 1),
+            updatedAt: DateTime.utc(2026, 12, 1),
+          ),
+        ),
+        throwsA(isA<NotOwnedRecord>()),
+      );
+      await expectLater(
+        repos.education.insertStudyDailyLog(
+          StudyDailyLog(
+            id: 'sl-x',
+            date: '2026-12-02',
+            courseId: course,
+            minutesStudied: 20,
+            completed: true,
+            createdAt: DateTime.utc(2026, 12, 2),
+            updatedAt: DateTime.utc(2026, 12, 2),
+          ),
+        ),
+        throwsA(isA<NotOwnedRecord>()),
+      );
+      expect(await _snapshot(), before);
+      expect(await _journal(), isEmpty);
+    });
+
     test('a second start of an active program writes nothing', () async {
       await repos.programs.seedDefaultsIfEmpty();
       _bind();
@@ -744,6 +769,109 @@ void main() {
       expect(kinds.toSet(), hasLength(kinds.length));
       expect(kinds.toSet(), Kinds042Probe.kinds);
     });
+  });
+
+  group('the device guest owns the bare rows', () {
+    late Directory dir;
+    final key = List<int>.generate(32, (i) => i + 3);
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('lifeos_l2_042_');
+      EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(key);
+      ScopeService.setCurrentUserId(null);
+      await HiveService.initForTesting(dir.path, cipher: HiveAesCipher(key));
+      await HiveService.writeAppMeta({'schemaVersion': 1});
+      await db.customStatement(
+        "INSERT INTO user_profiles (id, created_at, updated_at, name, age, "
+        "gender, height_cm, weight_kg) VALUES ('u-1', 0, 0, 'n', 30, 'x', 1, 1)",
+      );
+    });
+    tearDown(() async {
+      EncryptedBoxOpener.debugCipherProvider = null;
+      await Hive.close();
+      await dir.delete(recursive: true);
+    });
+
+    EducationProfile profile(String focus) => EducationProfile(
+      userId: 'u-1',
+      primaryFocus: focus,
+      weeklyTargetHours: 3,
+      createdAt: DateTime.utc(2026, 12, 1),
+      updatedAt: DateTime.utc(2026, 12, 1),
+    );
+
+    test('a guest row carries no named owner; its journal row says guest; '
+        'undo puts it back', () async {
+      final g = _bind();
+      await repos.routines.createCustom(
+        name: _secret,
+        moduleType: 'life',
+        frequency: 'daily',
+      );
+      expect((await _rows('routines')).single['owner_ref'], '');
+      final j = (await _journal()).single;
+      expect(j['owner_ref'], 'guest');
+      _plainColumnsClean(j);
+      final undo = await g.undo(j['journal_id']! as String, ownerRef: 'guest');
+      expect(undo.status, UndoStatus.undone);
+      expect(await _rows('routines'), isEmpty);
+    });
+
+    test(
+      'the profile of the device: written by its owner through the '
+      'gate (cut: nothing; undo: back); another account writes nothing',
+      () async {
+        final before = await _snapshot();
+        _bind(
+          cut: (s) {
+            if (s == TxStep.afterApply) throw StateError('cut');
+          },
+        );
+        await expectLater(
+          repos.education.insertEducationProfile(profile(_secret)),
+          throwsA(isA<GateWriteFailed>()),
+        );
+        expect(await _snapshot(), before);
+        expect(await _journal(), isEmpty);
+
+        final g = _bind();
+        await repos.education.insertEducationProfile(profile(_secret));
+        final j = (await _journal()).single;
+        expect(j['kind'], Kinds042.educationProfile);
+        expect(j['owner_ref'], 'guest');
+        _plainColumnsClean(j);
+        final written = await _snapshot();
+        expect(written, isNot(before));
+
+        ScopeService.setCurrentUserId(_b);
+        await repos.education.insertEducationProfile(profile('other'));
+        expect(await _snapshot(), written);
+        expect(await _journal(), hasLength(1));
+        expect(
+          (await g.undo(
+            j['journal_id']! as String,
+            ownerRef: _owner(_b),
+          )).status,
+          UndoStatus.foreignOwner,
+        );
+
+        ScopeService.setCurrentUserId(null);
+        final undo = await g.undo(
+          j['journal_id']! as String,
+          ownerRef: 'guest',
+        );
+        expect(undo.status, UndoStatus.undone);
+        expect(await _snapshot(), before);
+      },
+    );
+
+    test(
+      'without a gate the device owner writes the profile the old way',
+      () async {
+        await repos.education.insertEducationProfile(profile('p'));
+        expect(await _rows('education_profiles'), hasLength(1));
+        expect(await _journal(), isEmpty);
+      },
+    );
   });
 }
 
