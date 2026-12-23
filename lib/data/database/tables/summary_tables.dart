@@ -2,7 +2,7 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 
 /// Weekly summaries calculated purely from daily logs.
-/// Unique constraint on week_start_date ensures exactly one summary per week globally.
+/// The unique key ensures one summary per owner and week.
 class WeeklySummaries extends Table {
   /// Whose row it is; see [OwnedRows].
   TextColumn get ownerRef => text()
@@ -38,7 +38,7 @@ class WeeklySummaries extends Table {
 }
 
 /// Monthly summaries calculated purely from WeeklySummary rows.
-/// Unique constraint on month ensures exactly one summary per month globally.
+/// The unique key ensures one summary per owner and month.
 class MonthlySummaries extends Table {
   /// Whose row it is; see [OwnedRows].
   TextColumn get ownerRef => text()

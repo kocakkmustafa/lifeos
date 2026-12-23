@@ -367,17 +367,34 @@ void main() {
     await use('acct-a');
     await fill(db, 'old', ref: '');
     await fill(db, 'b', ref: 'acct:acct-b');
+    for (final id in ['u', 'v']) {
+      await db.customStatement(
+        'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
+        "gender, height_cm, weight_kg) VALUES ('$id', 1, 1, 'old-name', 30, "
+        "'other', 170, 70)",
+      );
+      await db.customStatement(
+        'INSERT INTO life_profiles (user_id, life_score, '
+        "created_at, updated_at) VALUES ('$id', 1, 1, 1)",
+      );
+    }
     await db.customStatement(
-      'INSERT INTO user_profiles (id, created_at, updated_at, name, age, '
-      "gender, height_cm, weight_kg) VALUES ('u', 1, 1, 'old-name', 30, "
-      "'other', 170, 70)",
+      'INSERT INTO finance_profiles (user_id, monthly_income, '
+      'monthly_fixed_expense, risk_profile, created_at, updated_at) '
+      "VALUES ('v', 1, 1, 'low', 1, 1)",
     );
-    Future<int> profiles() async =>
-        (await db.customSelect('SELECT id FROM user_profiles').get()).length;
+    Future<List<String>> profiles() async => [
+      for (final r
+          in await db.customSelect('SELECT id FROM user_profiles').get())
+        r.read<String>('id'),
+    ];
+    await db.customStatement('PRAGMA foreign_keys = ON');
     await OwnedRows.deleteOf(db, 'acct-c');
-    expect(await profiles(), 1);
+    expect(await profiles(), ['u', 'v']);
     await OwnedRows.deleteOf(db, 'acct-a');
-    expect(await profiles(), 0);
+    // The finance profile keeps its parent.
+    expect(await profiles(), ['v']);
+    expect(await db.customSelect('SELECT 1 FROM life_profiles').get(), isEmpty);
     for (final table in [...tables, ...childTables]) {
       final left = await db.customSelect('SELECT id FROM "$table"').get();
       expect([for (final r in left) r.read<String>('id')], ['b-$table']);
