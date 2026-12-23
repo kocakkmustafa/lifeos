@@ -57,7 +57,7 @@ final _periods = <String, RegExp>{
   ),
   budgetMonth: _re(
     r'(?<!\p{L})(?:aylık|ayda|her ay|monthly|a month|per month|each month|'
-    r'every month|mensual|al mes|por mes|monatlich|pro monat|im monat)(?!\p{L})',
+    r'every month|mensual|al mes|por mes|monatlich\p{L}*|pro monat|im monat)(?!\p{L})',
   ),
   'year': _re(
     r'(?<!\p{L})(?:yıllık|yılda|yearly|annual|a year|per year|anual|al año|'
@@ -84,7 +84,8 @@ final _categoryForms = <String, List<RegExp>>{
   ],
   'en': [
     _re(
-      r'(?<!\p{L})budget(?:\s+of\s+\S+(?:\s+\S+)?)?(?:\s+(?:a|per)\s+month)?'
+      r'(?<!\p{L})budget(?:\s+(?:of\s+)?\S+(?:\s+(?:dollars?|euros?|pounds?))?)?'
+      r'(?:\s+(?:a|per)\s+month)?'
       '\\s+for\\s+(?:the\\s+|my\\s+|our\\s+)?$_c',
     ),
     _re('(?<!\\p{L})$_c\\s+budget(?!\\p{L})'),
@@ -115,6 +116,7 @@ const _notCategory = {
   'aylık', 'haftalık', 'yıllık', 'günlük', 'bu', 'her', 'bir', 'benim',
   'genel', 'toplam', 'mensual', 'semanal', 'anual', 'gastos', 'mi', 'el',
   'la', 'de', 'monatlich', 'mein', 'meine', 'das', 'ein', 'eine', 'general',
+  'monatliches', 'monatliche', 'monatlichen', 'monatlicher', 'mensuales',
   'everything', 'all', 'hepsi', 'her şey', 'tüm', 'is', 'of', 'for', 'per',
 };
 

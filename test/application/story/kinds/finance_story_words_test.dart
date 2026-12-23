@@ -132,6 +132,47 @@ void main() {
       expect(one('149,999 TL', lang: 'tr').money, isNull);
     });
 
+    test('a day of the month or an ordinal is no amount', () {
+      for (final (t, lang) in [
+        ('kira her ayın 5. günü', 'tr'),
+        ('kira her ayın 5', 'tr'),
+        ('rent on the 3', 'en'),
+        ('Miete am 3', 'de'),
+        ('el 5 pago el alquiler', 'es'),
+      ]) {
+        expect(
+          findMoney(t, offset: 0, language: lang, profileCurrency: 'TRY'),
+          isEmpty,
+          reason: t,
+        );
+      }
+      // A marked amount beside a day stays money.
+      expect(
+        findMoney(
+          'kira her ayın 5. günü 9000 TL',
+          offset: 0,
+          language: 'tr',
+          profileCurrency: 'TRY',
+        ).single.money,
+        const Money(900000, 'TRY'),
+      );
+    });
+
+    test("a kind's own frame keeps a plain amount money", () {
+      final period = RegExp(r'^\s*a month');
+      expect(one('budget 400 a month').money, isNull);
+      expect(
+        findMoney(
+          'budget 400 a month',
+          offset: 0,
+          language: 'en',
+          profileCurrency: 'TRY',
+          frame: period,
+        ).single.money,
+        const Money(40000, 'TRY'),
+      );
+    });
+
     test('a year or a number glued to letters is no amount', () {
       expect(
         findMoney('warranty until 2028', offset: 0, language: 'en'),

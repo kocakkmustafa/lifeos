@@ -127,7 +127,8 @@ void main() {
     for (final MapEntry(key: text, value: (cat, minor, cur, period))
         in _sentences.entries) {
       test(text, () {
-        final p = one(text);
+        // The person's own currency: the profile.
+        final p = one(text, profile: cur);
         expect(p.category, cat);
         expect(p.limit, Money(minor, cur));
         expect(p.period, period);
@@ -135,10 +136,23 @@ void main() {
           expect(f.hasSource, isTrue, reason: f.key);
         }
         expect(p.field('category')!.span!.of(text), cat);
-        expect(problems(text), isEmpty);
-        expect(checkOf(kind, p, inputOf(text)).canSave(0), isTrue);
+        expect(
+          kind.validate(p, contextOf(inputOf(text, profileCurrency: cur))),
+          isEmpty,
+        );
+        expect(
+          checkOf(kind, p, inputOf(text, profileCurrency: cur)).canSave(0),
+          isTrue,
+        );
       });
     }
+
+    test('a currency other than the profile is held by the check', () {
+      const t = 'set a monthly grocery budget of \$400';
+      final p = one(t);
+      expect(p.limit, const Money(40000, 'USD'));
+      expect(checkOf(kind, p, inputOf(t)).canSave(0), isFalse);
+    });
 
     test('a plain number takes the profile currency by name', () {
       final p = one('budget 400 a month for fuel');
@@ -353,7 +367,12 @@ void main() {
   group('gate, undo, two accounts', () {
     const t = 'market için aylık 5000 TL bütçe koy';
 
-    for (final step in TxStep.values) {
+    // afterOutbox comes only with a sync outbox, which a budget write has not.
+    for (final step in [
+      TxStep.afterRead,
+      TxStep.afterApply,
+      TxStep.afterJournal,
+    ]) {
       test('a cut at ${step.name} leaves nothing', () async {
         final gate = gateOf(
           db,
