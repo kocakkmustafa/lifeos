@@ -30,7 +30,6 @@ import 'package:lifeos/core/services/connectivity_service.dart';
 import 'package:lifeos/core/services/home_widget_service.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
-import 'package:lifeos/core/services/supabase_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/services/performance_logger.dart';
 import 'package:lifeos/core/error/error_handler.dart';
@@ -144,12 +143,7 @@ Future<void> main() async {
       Future(() async {
         if (!kE2E) {
           try {
-            final initialized = await SupabaseService.initialize();
-            if (initialized) {
-              try {
-                await SyncService.startBackground();
-              } catch (_) {}
-            }
+            await SyncService.startBackground();
           } catch (_) {}
         }
       }),

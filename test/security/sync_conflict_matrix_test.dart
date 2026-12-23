@@ -233,12 +233,17 @@ void main() {
     expect(fromA.merged.meta?['source'], fromB.merged.meta?['source'],
         reason: 'the two devices merged the same pair of records into '
             'different meta and stay that way');
-    // Keys only one side had must survive on both — a symmetric rule must not
-    // become a lossy one.
-    expect(fromA.merged.meta?['only_a'], 1);
-    expect(fromA.merged.meta?['only_b'], 2);
-    expect(fromB.merged.meta?['only_a'], 1);
-    expect(fromB.merged.meta?['only_b'], 2);
+    // Keys only one side had must not be lost — a symmetric rule must not
+    // become a lossy one. They are no longer joined into the winner: a join
+    // cannot tell a key the other side never had from one it removed, so every
+    // removed tag came back. The winner stays whole and the losing version
+    // stays complete in the audit, on both devices, flagged for review.
+    for (final result in [fromA, fromB]) {
+      expect(result.merged.meta, {'source': 'B', 'only_b': 2});
+      expect(result.needsReview, isTrue);
+    }
+    expect(fromA.audit?.localSnapshot['meta'], {'source': 'A', 'only_a': 1});
+    expect(fromB.audit?.remoteSnapshot['meta'], {'source': 'A', 'only_a': 1});
   });
 
   group('clock skew', () {
@@ -296,7 +301,11 @@ void main() {
   });
 
   group('deletion', () {
-    test('a remote delete beats a local edit', () {
+    // The two tests below expected the deletion to win whatever the times
+    // were. That lost a later edit or an undo, and the server, which orders
+    // by time, kept the live version: the devices could end up apart. The
+    // later version counts now, and the deletion stays in the audit.
+    test('a remote delete does not beat a LATER local edit', () {
       final lastSync = ms(day.subtract(const Duration(days: 2)));
       final result = resolve(
         local: entry(updatedAt: ms(day), deviceId: deviceA, value: 10),
@@ -307,12 +316,31 @@ void main() {
         lastSync: lastSync,
         remoteDeleted: true,
       );
+      expect(result.merged.isDeleted, isFalse);
+      expect(result.merged.valueNum, 10);
+      expect(result.needsReview, isTrue);
+      expect(result.audit?.remoteSnapshot['isDeleted'], isTrue);
+    });
+
+    test('a remote delete beats an OLDER local edit', () {
+      final lastSync = ms(day.subtract(const Duration(days: 2)));
+      final result = resolve(
+        local: entry(updatedAt: ms(day), deviceId: deviceA, value: 10),
+        remote: entry(
+            updatedAt: ms(day.add(const Duration(hours: 5))),
+            deviceId: deviceB,
+            isDeleted: true),
+        lastSync: lastSync,
+        remoteDeleted: true,
+      );
       expect(result.strategy, 'delete-wins');
       expect(result.merged.isDeleted, isTrue,
           reason: 'a record the user deleted came back as a live row');
+      expect(result.needsReview, isTrue);
+      expect(result.audit?.localSnapshot['valueNum'], 10);
     });
 
-    test('a local delete beats a remote edit', () {
+    test('a local delete does not beat a LATER remote edit', () {
       final lastSync = ms(day.subtract(const Duration(days: 2)));
       final result = resolve(
         local: entry(updatedAt: ms(day), deviceId: deviceA, isDeleted: true),
@@ -322,8 +350,26 @@ void main() {
             value: 99),
         lastSync: lastSync,
       );
+      expect(result.merged.isDeleted, isFalse);
+      expect(result.merged.valueNum, 99);
+      expect(result.needsReview, isTrue);
+      expect(result.audit?.localSnapshot['isDeleted'], isTrue);
+    });
+
+    test('a local delete beats an OLDER remote edit', () {
+      final lastSync = ms(day.subtract(const Duration(days: 2)));
+      final result = resolve(
+        local: entry(updatedAt: ms(day), deviceId: deviceA, isDeleted: true),
+        remote: entry(
+            updatedAt: ms(day.subtract(const Duration(hours: 5))),
+            deviceId: deviceB,
+            value: 99),
+        lastSync: lastSync,
+      );
       expect(result.strategy, 'delete-wins');
       expect(result.merged.isDeleted, isTrue);
+      expect(result.needsReview, isTrue);
+      expect(result.audit?.remoteSnapshot['valueNum'], 99);
     });
 
     test('a one-sided delete is flagged for review', () {

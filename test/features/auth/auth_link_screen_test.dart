@@ -43,6 +43,7 @@ class _Auth extends Fake implements AuthService, EmailLinkAuthService {
   Future<AuthUser> openEmailLink(
     AuthLink link, {
     required String? replacing,
+    bool Function()? stillAgreed,
   }) async {
     opened.add((link.tokenHash, replacing));
     var answer = answers.removeAt(0);
@@ -517,12 +518,65 @@ void main() {
     await open(t, _url('c.d'));
     await t.pumpAndSettle();
     expect(host.resets, 1);
+    // The token of the first challenge is gone with its link.
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(auth.mails, isEmpty);
     post('{"type":"token","token":"new"}');
     await t.pumpAndSettle();
-    await t.enterText(byKey('auth_link_email'), 'b@example.test');
     await t.tap(byKey('auth_link_send_signup'));
     await t.pumpAndSettle();
     expect(auth.mails, ['signup b@example.test new']);
+  });
+
+  testWidgets('an expired link after a damaged one asks for a new captcha', (
+    t,
+  ) async {
+    late void Function(String) post;
+    auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
+    await mount(t, siteKey: 'site-key', onHost: (p) => post = p);
+    await open(t, _url('a.b'));
+    await t.pumpAndSettle();
+    post('{"type":"token","token":"old"}');
+    await t.pumpAndSettle();
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    expect(auth.opened, hasLength(1));
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(auth.mails, isEmpty);
+    post('{"type":"token","token":"new"}');
+    await t.pumpAndSettle();
+    await t.tap(byKey('auth_link_send_signup'));
+    await t.pumpAndSettle();
+    expect(auth.mails, ['signup b@example.test new']);
+  });
+
+  testWidgets('a link that comes during a retry asks for a new captcha', (
+    t,
+  ) async {
+    late void Function(String) post;
+    final retry = Completer<Object>();
+    auth.answers.addAll([const AuthFailure(AuthFailureKind.offline), retry]);
+    await mount(t, siteKey: 'site-key', onHost: (p) => post = p);
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    post('{"type":"token","token":"old"}');
+    await t.pumpAndSettle();
+    await t.tap(byKey('auth_link_retry'));
+    await t.pump();
+    await t.pump();
+    expect(find.byType(TurnstileWidget), findsNothing);
+    await open(t, _url('a.b')); // Damaged; waits for the running request.
+    retry.complete(const AuthFailure(AuthFailureKind.offline));
+    await t.pumpAndSettle();
+    expect(find.textContaining('incomplete, damaged'), findsOneWidget);
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(auth.mails, isEmpty);
   });
 
   testWidgets('a mail sent for one link is not shown for the next', (t) async {

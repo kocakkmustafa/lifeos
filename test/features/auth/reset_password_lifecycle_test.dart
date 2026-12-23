@@ -18,6 +18,7 @@ void main() {
   setUp(() async {
     fixture = AuthSdkFixture();
     await fixture.initialize();
+    await fixture.recoverAs('user-a');
     router = GoRouter(
       initialLocation: '/reset-password',
       routes: [

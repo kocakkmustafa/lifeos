@@ -23,12 +23,21 @@ enum _Step { working, askSwitch, confirmed, failed }
 /// built only after BootScreen, so storage is open before a session appears.
 /// Nothing here is logged.
 class AuthLinkScreen extends ConsumerStatefulWidget {
-  const AuthLinkScreen({super.key, required AuthLinkInbox this.inbox});
+  const AuthLinkScreen({super.key, required AuthLinkInbox this.inbox})
+    : expiredRecovery = false;
 
   /// A link that is not ours: no token is read, only the way forward is shown.
-  const AuthLinkScreen.refused({super.key}) : inbox = null;
+  const AuthLinkScreen.refused({super.key})
+    : inbox = null,
+      expiredRecovery = false;
+
+  /// The password form without a session of a reset link: a new mail is offered.
+  const AuthLinkScreen.expiredRecovery({super.key})
+    : inbox = null,
+      expiredRecovery = true;
 
   final AuthLinkInbox? inbox;
+  final bool expiredRecovery;
 
   @override
   ConsumerState<AuthLinkScreen> createState() => _AuthLinkScreenState();
@@ -48,6 +57,9 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   String? _type;
   bool _busy = false;
   bool _started = false;
+
+  /// The user asked to go; the screen is there until the next frame.
+  bool _left = false;
   int _arrivals = 0;
 
   /// The account that is asked about, or the one the link opened.
@@ -64,6 +76,10 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     widget.inbox?.addListener(_next);
     if (widget.inbox == null) {
       _step = _Step.failed;
+      if (widget.expiredRecovery) {
+        _failure = AuthFailureKind.recoveryExpired;
+        _type = 'recovery';
+      }
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -80,11 +96,15 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   @override
   void dispose() {
     widget.inbox?.removeListener(_next);
-    // A running request goes on; a new tap on the same link joins it.
+    // A running request goes on, but an agreement to switch the account ends
+    // here ([_here]). A new tap on the same link joins the request.
     _letGo();
     _email.dispose();
     super.dispose();
   }
+
+  /// Going to the background does not count as leaving.
+  bool get _here => mounted && !_left;
 
   void _letGo() {
     final link = _link;
@@ -102,6 +122,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _type = arrival.link?.type;
     _sentTo = null;
     _sendError = null;
+    // The token belongs to the link before. Without the challenge on screen the
+    // reset does not reach it, so both are needed.
     _captchaToken = null;
     // Two failed links in a row keep the same challenge on screen.
     _turnstile.reset().ignore();
@@ -129,8 +151,9 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       }
       return;
     }
-    if (inbox.isRunning(link)) {
-      // Left while the request had no answer yet: wait for that same one.
+    if (inbox.isRunning(link) && _auth.currentUser == null) {
+      // Left while the request had no answer yet: wait for that same one. With
+      // an account signed in, the question below comes first.
       await _spend(link, replacing: null);
       return;
     }
@@ -145,7 +168,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     });
     final ready = await (auth as EmailLinkAuthService).prepareEmailLinks();
     _busy = false;
-    if (!mounted) return;
+    if (!_here) return;
     if (inbox.hasWaiting) {
       _next();
       return;
@@ -170,10 +193,16 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   Future<void> _spend(AuthLink link, {required String? replacing}) async {
     if (_busy) return;
     final inbox = widget.inbox!;
+    if (inbox.isSpent(link)) {
+      // Answered while the question was on screen.
+      await _openLink(link);
+      return;
+    }
     setState(() {
       _step = _Step.working;
       _busy = true;
     });
+    inbox.want(link, () => _here);
     AuthUser? user;
     var failure = AuthFailureKind.unavailable;
     try {
@@ -182,6 +211,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
         () => (_auth as EmailLinkAuthService).openEmailLink(
           link,
           replacing: replacing,
+          // Nobody to replace: the link may still open its account later.
+          stillAgreed: replacing == null ? null : () => inbox.isWanted(link),
         ),
       );
     } catch (error) {
@@ -192,7 +223,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       inbox.finish(link, openedUserId: user?.id);
       _link = null;
     }
-    if (!mounted) return;
+    if (!_here) return;
     if (inbox.hasWaiting) {
       _next();
     } else if (user != null) {
@@ -227,6 +258,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   }
 
   void _leave() {
+    _left = true;
     _letGo();
     context.go('/');
   }
@@ -284,7 +316,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final p = LifePalette.of(context);
-    return Scaffold(
+    final screen = Scaffold(
       backgroundColor: p.bgPrimary,
       body: SafeArea(
         child: ListView(
@@ -302,7 +334,7 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
               // A stalled connection may never answer: there is always a way out.
               TextButton(
                 key: const Key('auth_link_leave'),
-                onPressed: () => context.go('/'),
+                onPressed: _leave,
                 child: Text(l10n.routerNotFoundGoHomeButton),
               ),
             ],
@@ -340,6 +372,14 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
           },
         ),
       ),
+    );
+    // Back does what the button of the working step does.
+    return PopScope<Object?>(
+      canPop: _step != _Step.working,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
+      },
+      child: screen,
     );
   }
 
