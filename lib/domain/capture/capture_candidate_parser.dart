@@ -1,5 +1,7 @@
 import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/compute/quick_capture_claim.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
 /// LIFE-P0-03 — çok alanlı doğal dilden aday kayıtlar (TR + EN). Saf Dart,
 /// deterministik, modelsiz. Mevcut ölçüm/finans türleri [parseCaptureSegment]
@@ -111,11 +113,15 @@ final _kwAppointment = RegExp(
 /// Öncelik sırası sabittir (çoklu eşleşmede ilk gelen seçilir, güven düşer).
 List<CandidateKind> _documentKinds(String raw) {
   final f = captureFold(raw);
+  // "fatura ödedim, 250 TL" bir giderdir; tutarsız olanı belge olarak kalır.
+  final paid = capturePaid(raw) && RegExp(r'\d').hasMatch(f);
   return [
     if (_kwWarranty.hasMatch(f)) CandidateKind.warranty,
     if (_kwReceipt.hasMatch(f)) CandidateKind.receipt,
-    if (_kwBill.hasMatch(f)) CandidateKind.bill,
-    if (_kwAppointment.hasMatch(f)) CandidateKind.appointment,
+    if (!paid && (_kwBill.hasMatch(f) || capturePaymentDue(raw)))
+      CandidateKind.bill,
+    if (_kwAppointment.hasMatch(f) && !captureMeetingOver(raw))
+      CandidateKind.appointment,
   ];
 }
 
@@ -152,6 +158,15 @@ final _numShort = RegExp(r'(?<![\d/.])(\d{1,2})/(\d{1,2})(?![\d/])');
 
 final _weekdayPat = RegExp(
   "$_b(${captureAlternatives(captureWeekdays.keys)})(?:'?(?:da|de|ta|te|ya|ye))?$_e",
+);
+final _inDays = RegExp(
+  '$_b(?:(\\d{1,2})\\s+(gun|hafta)\\s+(?:sonra[a-z]*|icinde)|'
+  'in\\s+(\\d{1,2})\\s+(days?|weeks?))$_e',
+);
+// "önümüzdeki salı": bu haftanın mı, gelecek haftanın mı günü?
+final _nextWeekday = RegExp(
+  '$_b(?:onumuzdeki|gelecek|haftaya|next)\\s+'
+  '(?:${captureAlternatives(captureWeekdays.keys)})',
 );
 final _relPat = RegExp(
   '$_b(obur gun|day after tomorrow|bugun|today|yarin|tomorrow|tmrw|dun|yesterday)$_e',
@@ -209,6 +224,12 @@ _DateScan _scanDates(
     return _inferYear(m, d, today, past: past);
   }
 
+  // "5 gün sonra", "in 3 days"
+  take(_inDays, (m) {
+    final n = int.parse(m[1] ?? m[3]!);
+    final week = (m[2] ?? m[4]!).startsWith(RegExp('hafta|week'));
+    return DateTime(today.year, today.month, today.day + n * (week ? 7 : 1));
+  });
   take(captureIsoDate, (m) {
     return captureDate(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!));
   });
@@ -257,6 +278,7 @@ _DateScan _scanDates(
       _ => DateTime(today.year, today.month, today.day - 1),
     };
   });
+  if (_nextWeekday.hasMatch(scan.rest)) scan.ambiguous = true;
   take(_weekdayPat, (m) {
     // "pazar" hem Pazar günü hem pazar yeri: belirsiz say (satır kontrol edilir).
     if (m[1] == 'pazar') scan.ambiguous = true;
@@ -379,7 +401,8 @@ CaptureCandidate _documentCandidate(
   required bool dayFirst,
 }) {
   final kind = kinds.first;
-  final folded = captureFold(raw);
+  final spelled = readSpelledNumbers(captureDashAsSpace(raw));
+  final folded = captureFold(spelled.text);
   final scan = _scanDates(
     folded,
     today: today,
@@ -393,6 +416,10 @@ CaptureCandidate _documentCandidate(
   }
 
   if (kinds.length > 1) lower(0.5); // örn. "garanti belgesi fatura"
+  if (spelled.unclear ||
+      (captureClaimOf(raw) != CaptureClaim.made && !capturePaymentDue(raw))) {
+    lower(0.5); // olumsuz, koşullu ya da başkasının: sorulur
+  }
   final distinct = {for (final d in scan.dates) d.millisecondsSinceEpoch};
   DateTime? date;
   if (distinct.length == 1 && !scan.invalid) {

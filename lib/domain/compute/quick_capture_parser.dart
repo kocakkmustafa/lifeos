@@ -15,8 +15,10 @@
 ///   vurgular, kullanıcı düzeltir (zorunlu onay adımı zaten var).
 library;
 
+import 'package:lifeos/domain/compute/quick_capture_claim.dart';
 import 'package:lifeos/domain/compute/quick_capture_lexicon.dart';
 import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
+import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
 part 'quick_capture_day_words.dart';
 
@@ -88,11 +90,22 @@ final _splitBase = RegExp(
 /// [englishAnd] true ise " and " de ayırıcıdır (aday ayrıştırıcı kullanır;
 /// eski hızlı-kayıt davranışı değişmesin diye varsayılan kapalı).
 List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
-  final base = input
-      .split(_splitBase)
-      .map((s) => s.trim())
-      .where((s) => s.isNotEmpty);
-  if (!englishAnd) return base.toList();
+  // "5 lira, 50 kuruş", "1 hour and 15 minutes" tek miktardır, bölünmez.
+  final joined = captureJoinedAmounts(input);
+  final base = <String>[];
+  var from = 0;
+  void cut(int to) {
+    final s = input.substring(from, to).trim();
+    if (s.isNotEmpty) base.add(s);
+  }
+
+  for (final m in _splitBase.allMatches(input)) {
+    if (joined.any((j) => m.start > j.$1 && m.start < j.$2)) continue;
+    cut(m.start);
+    from = m.end;
+  }
+  cut(input.length);
+  if (!englishAnd) return base;
   // " and ": yalnız iki yanında da rakam varsa ayırıcı ("water 500 and coffee 2");
   // "bread and butter 45 tl" tek parça kalır.
   final digit = RegExp(r'\d');
@@ -101,7 +114,9 @@ List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
     final parts = seg.split(' and ');
     var cur = parts.first;
     for (final p in parts.skip(1)) {
-      if (digit.hasMatch(cur) && digit.hasMatch(p)) {
+      if (digit.hasMatch(readSpelledNumbers(cur).text) &&
+          digit.hasMatch(readSpelledNumbers(p).text) &&
+          captureJoinedAmounts('$cur and $p').isEmpty) {
         out.add(cur.trim());
         cur = p;
       } else {
@@ -994,17 +1009,24 @@ bool _ambiguousSeparator(String raw, Set<String> codes) {
   return _newCodes.contains(code) && _groupedNumber.hasMatch(raw);
 }
 
-final _incomeWords = _kw(r'gelir|maaş|maas|income|salary|kazandım|kazandim');
+final _incomeWords = _kw(
+  r'gelir|maaş|maas|maaş[ıi]m|maas[ıi]m|income|salary|paycheck|wages?|'
+  r'kazandım|kazandim|kazandık|earned',
+);
 final _sleepWords = RegExp(
   '(?<![$_ltr])(uyu[$_ltr]*|uyku|sleep|slept)|$quickCaptureSleepPattern',
   caseSensitive: false,
 );
 final _waterWords = _kw(r'su|water');
 final _caffeineWords = _kw(
-  r'kahve|coffee|kafein|caffeine|espresso|çay|cay|tea',
+  r'kahve|coffees?|kafein|caffeine|espressos?|çay|cay|teas?|latte|'
+  r'cappuccino|americano',
 );
 final _workoutWords = RegExp(
-  '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym)(?![$_ltr])',
+  '(?<![$_ltr])(koş[$_ltr]*|kos[$_ltr]*|run|ran|yürü[$_ltr]*|yuru[$_ltr]*|walk[$_ltr]*|antrenman|workout|spor|egzersiz|exercise|gym|'
+  'yüz(?:dü|me|üş)[$_ltr]*|yuz(?:du|me)[$_ltr]*|swim|swam|swimming|plank|yoga|'
+  'pilates|kardiyo|cardio|bisiklet[$_ltr]*|biked?|biking|cycled|cycling|'
+  'jog|jogged|jogging|hiked?|hiking|fitness|rowed|rowing)(?![$_ltr])',
   caseSensitive: false,
 );
 final _stepsWords = _kw(r'adım|adim|steps?');
@@ -1052,10 +1074,24 @@ double? _sleepRangeHours(String raw) {
 // Match the number with its own unit, including attached units and mixed
 // durations. Looking for a unit anywhere in the segment misreads 1h30min.
 final _durationParts = RegExp(
-  r'([+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?|m)(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])',
+  r'([+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?|m|saniye|sn|seconds?|secs?)(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])',
   caseSensitive: false,
 );
 final _durationHours = _kw(r'saat|sa|hours?|hrs?|h');
+final _durationSeconds = _kw(r'saniye|sn|seconds?|secs?');
+// Süre olmayan ama yanında söylenen ölçüler: "10 km in 55 minutes", "saat 5'te".
+final _sideMeasure = RegExp(
+  r'\d+(?:[.,]\d+)?\s*(?:km|kilometre|kilometers?|miles?|mi|k|kcal|kalori|'
+  r'calories|tur|laps?|sets?)(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])|'
+  r"(?<![a-z])(?:saat|at)\s*\d{1,2}(?:[:.]\d{2})?(?:\s*(?:am|pm)|'[a-zçğıöşü]+)|"
+  r"\d{1,2}[:.]\d{2}'[a-zçğıöşü]+",
+  caseSensitive: false,
+);
+// "m" tek başına metredir de: "ran 400 m".
+final _bareMeters = RegExp(
+  r'(?<![\d.,])\d+\s+m(?![a-zA-ZçğıiİöşüÇĞIÖŞÜ])',
+  caseSensitive: false,
+);
 
 final _durationContext = _kw(
   r'i|for|today|tonight|yesterday|last|night|this|morning|about|approximately|'
@@ -1069,6 +1105,25 @@ double? _durationMinutes(String raw) {
   // A duration is either completely unit-bearing, or genuinely unitless.
   // Permit ordinary TR/EN sentence words around it, not arbitrary leftover
   // tokens that could be an unsupported unit. NaN fails the range check.
+  if (_bareMeters.hasMatch(raw) &&
+      parts.every((p) => p.group(2)!.toLowerCase() == 'm')) {
+    return double.nan;
+  }
+  // Birimi yazılı tek süre ve kişinin kendi fiili: çevredeki sözcükler
+  // miktarı değiştirmez ("sabah parkta 40 dk koştum").
+  if (_sleepWords.hasMatch(raw) && _durationSeconds.hasMatch(raw)) {
+    return double.nan; // uyku saniyeyle söylenmez
+  }
+  final free = raw.replaceAll(_sideMeasure, ' ');
+  final said = _durationParts.allMatches(free).toList();
+  final did = _sleepWords.hasMatch(raw)
+      ? _sleptVerb.hasMatch(raw)
+      : captureDidSport(raw);
+  if (did &&
+      said.isNotEmpty &&
+      !_numbers.hasMatch(free.replaceAll(_durationParts, ' '))) {
+    return _sumMinutes(said);
+  }
   var remainder = raw
       .replaceAll(_sleepWords, ' ')
       .replaceAll(_workoutWords, ' ');
@@ -1084,10 +1139,28 @@ double? _durationMinutes(String raw) {
     return double.nan;
   }
   if (parts.isEmpty) return null;
+  return _sumMinutes(parts);
+}
+
+final _sleptVerb = _kw(
+  r'uyudum|uyuduk|uyumuşum|uyumusum|slept|sleep|sleeping|asleep|uyku|uykum',
+);
+
+double _sumMinutes(List<RegExpMatch> parts) {
   var minutes = 0.0;
+  var last = 3;
   for (final part in parts) {
     final value = double.parse(part.group(1)!.replaceAll(',', '.'));
-    minutes += value * (_durationHours.hasMatch(part.group(2)!) ? 60 : 1);
+    final unit = part.group(2)!;
+    final rank = _durationHours.hasMatch(unit)
+        ? 2
+        : _durationSeconds.hasMatch(unit)
+        ? 0
+        : 1;
+    // "2 saat ... 3 saat": iki ayrı süre, toplanmaz.
+    if (rank >= last) return double.nan;
+    last = rank;
+    minutes += value * const [1 / 60, 1.0, 60.0][rank];
   }
   return minutes;
 }
@@ -1141,7 +1214,10 @@ double? _waterMilliliters(String raw, double? number) {
       .replaceAll(_waterContext, ' ')
       .replaceAll(RegExp(r'[\s.!?]'), '');
   // A remaining token can be an unsupported unit; never guess milliliters.
-  if (remainder.isNotEmpty) return null;
+  // With its own unit and the person's own verb the amount is said.
+  final said =
+      (ml || liters || glasses) && captureDrank(raw) && !captureOtherDrink(raw);
+  if (remainder.isNotEmpty && !said) return null;
   final normalized = liters
       ? number * 1000
       : glasses
@@ -1159,17 +1235,26 @@ double? _waterMilliliters(String raw, double? number) {
 /// Gün ifadesi ("dün", "3 Kasım'da") sayı/sözcük kurallarından ÖNCE çıkarılır:
 /// gün sayısı hiçbir zaman tutar/miktar olmaz. Ham metin aynen saklanır.
 CapturedEntry _parseSegment(String source, [String? languageCode]) {
+  final spelled = readSpelledNumbers(captureDashAsSpace(source));
+  final plain = spelled.text;
   final scan = _DayScan(
-    source,
+    plain,
     captureDaysBefore(DateTime.now(), 0),
     true,
     null,
     const [],
   );
-  final text = _blank(source, scan.strip, ' ').trim();
-  final e = _parseGrouped(text, languageCode);
+  final text = _blank(plain, scan.strip, ' ').trim();
+  final e = _judged(
+    _parseGrouped(text, languageCode),
+    source,
+    plain,
+    openDay: scan.open,
+  );
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
-  final lost = scan.conflict && _numbers.allMatches(text).length > 1;
+  final lost =
+      spelled.unclear ||
+      (scan.conflict && _numbers.allMatches(text).length > 1);
   return CapturedEntry(
     type: e.type,
     raw: source,
@@ -1177,6 +1262,74 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
     unit: e.unit,
     confident: e.confident,
   );
+}
+
+/// Sayı ve tür okundu; cümle gerçekten bu kaydı söylüyor mu? Plan, olumsuz
+/// cümle ve başkasının kaydı kayıt olmaz; şüpheli olan düşük güvenle sorulur.
+///
+/// "yarın 50 lira harcayacağım": günü açık para sözünde günü soran akış
+/// ([openDay]) zaten sorar, kayıt gün seçilmeden yazılmaz.
+CapturedEntry _judged(
+  CapturedEntry e,
+  String source,
+  String plain, {
+  required bool openDay,
+}) {
+  if (e.type == CaptureType.unknown) return e;
+  final claim = captureClaimOf(source);
+  final money = e.type == CaptureType.expense || e.type == CaptureType.income;
+  // Ruh hâli sözcükle de söylenir ("fena değil"): olumsuzluk orada anlamdır.
+  final asksDay = money && openDay && claim == CaptureClaim.planned;
+  if (e.type != CaptureType.mood &&
+      (claim == CaptureClaim.notMine ||
+          (claim == CaptureClaim.planned && !asksDay))) {
+    return CapturedEntry(type: CaptureType.unknown, raw: e.raw);
+  }
+  var type = e.type;
+  var sure = e.confident && (claim == CaptureClaim.made || asksDay);
+  if (money && !quickCaptureIncomeWords.hasMatch(source)) {
+    final meaning = captureMoneyMeaning(
+      plain,
+      incomeWord: _incomeWords.hasMatch(plain),
+    );
+    if (meaning == MoneyMeaning.ask) sure = false;
+    if (meaning == MoneyMeaning.income) type = CaptureType.income;
+  }
+  if (type == CaptureType.caffeine && sure) sure = _caffeineSure(plain);
+  if (type == CaptureType.workout && captureOnlyWatched(source)) sure = false;
+  if (type == CaptureType.mood && _otherMoodScale.hasMatch(plain)) sure = false;
+  return CapturedEntry(
+    type: type,
+    raw: e.raw,
+    amount: e.amount,
+    unit: e.unit,
+    confident: sure,
+  );
+}
+
+// "10 üzerinden 7", "4/10": bu uygulamanın 1-5 ölçeği değildir.
+final _otherMoodScale = RegExp(
+  r'/\s*(?!5(?!\d))\d+|\d+\s*(?:üzerinden|uzerinden)|out of (?!5(?!\d))',
+  caseSensitive: false,
+);
+
+final _caffeineShort = _kw(
+  r'fincan|bardak|kupa|adet|tane|cups?|mugs?|glass(?:es)?|shots?|double|'
+  r'of|i|a|an|ben|bugün|bugun|sabah|today|this|morning|afternoon|evening|'
+  r'türk|turk|filtre|black|sade|green|yeşil|yesil|latte|iced|'
+  r'öğlen|oglen|akşam|aksam|öğleden|sonra|more|another|daha',
+);
+
+/// "2 kahve", "kahve içtim": kayıt. "coffee with Ana at 3", "kahve makinesi":
+/// içildiği söylenmedi, sorulur.
+bool _caffeineSure(String raw) {
+  if (captureDrank(raw)) return true;
+  return raw
+      .replaceAll(_caffeineWords, ' ')
+      .replaceAll(_caffeineShort, ' ')
+      .replaceAll(_numbers, ' ')
+      .replaceAll(RegExp(r'[\s.!]'), '')
+      .isEmpty;
 }
 
 /// Para işaretine bağlı tek sayı; hiç yoksa [first]. Birden çok tutar ya da

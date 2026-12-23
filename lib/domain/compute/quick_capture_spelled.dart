@@ -1,0 +1,399 @@
+/// Hızlı kayıtta yazıyla ve parça parça söylenen sayılar (TR + EN).
+///
+/// "beş bin 250 TL", "$5k", "5 lira 50 kuruş", "bir buçuk saat", "an hour and
+/// a half" tek sayıdır; rakamla yazılır ki sonraki kurallar yalnız bir
+/// parçasını okumasın. Birbirine eklenemeyen sayılar ("fifty 5 dollars")
+/// UYDURULMAZ: `unclear` true döner ve miktar sorulur.
+library;
+
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show captureFold;
+
+const _trWords = {
+  'bir': 1,
+  'iki': 2,
+  'uc': 3,
+  'dort': 4,
+  'bes': 5,
+  'alti': 6,
+  'yedi': 7,
+  'sekiz': 8,
+  'dokuz': 9,
+  'on': 10,
+  'yirmi': 20,
+  'otuz': 30,
+  'kirk': 40,
+  'elli': 50,
+  'altmis': 60,
+  'yetmis': 70,
+  'seksen': 80,
+  'doksan': 90,
+  'yuz': 100,
+  'bin': 1000,
+  'milyon': 1000000,
+};
+
+const _enWords = {
+  'a': 1,
+  'an': 1,
+  'one': 1,
+  'two': 2,
+  'three': 3,
+  'four': 4,
+  'five': 5,
+  'six': 6,
+  'seven': 7,
+  'eight': 8,
+  'nine': 9,
+  'ten': 10,
+  'eleven': 11,
+  'twelve': 12,
+  'thirteen': 13,
+  'fourteen': 14,
+  'fifteen': 15,
+  'sixteen': 16,
+  'seventeen': 17,
+  'eighteen': 18,
+  'nineteen': 19,
+  'twenty': 20,
+  'thirty': 30,
+  'forty': 40,
+  'fifty': 50,
+  'sixty': 60,
+  'seventy': 70,
+  'eighty': 80,
+  'ninety': 90,
+  'hundred': 100,
+  'thousand': 1000,
+  'million': 1000000,
+};
+
+/// Rakamdan sonra gelen büyüklük sözcükleri.
+const _sizes = {
+  'bin': 1000,
+  'thousand': 1000,
+  'grand': 1000,
+  'k': 1000,
+  'milyon': 1000000,
+  'million': 1000000,
+  'm': 1000000,
+};
+
+const _fractions = {'½': 0.5, '¼': 0.25, '¾': 0.75};
+
+const _moneyWord =
+    r'tl|try|lira\p{L}*|dolar\p{L}*|euro\p{L}*|avro\p{L}*|dollars?|bucks?|usd|'
+    r'eur|gbp|pounds?|sterlin';
+const _centWord = r'kurus\p{L}*|kr|sent|cents?';
+const _measureWord =
+    r'saat\p{L}*|sa|dk|dakika\p{L}*|saniye\p{L}*|sn|hours?|hrs?|h|minutes?|'
+    r'mins?|seconds?|secs?|bardak|fincan|kupa|sise|litre|lt|ml|cl|kilo|kg|km|'
+    r'adim|kahve|cay|espresso|glass(?:es)?|cups?|mugs?|shots?|bottles?|'
+    r'lit(?:er|re)s?|steps?|coffees?|teas?|espressos?|kilos?|miles?';
+final _money = RegExp('^(?:$_moneyWord|$_centWord)\$', unicode: true);
+final _unit = RegExp('^(?:$_measureWord)\$', unicode: true);
+final _span = RegExp(r'^(?:gun|hafta|ay|yil|days?|weeks?|months?|years?)$');
+final _moodBefore = RegExp(r'^(?:mood|moral\p{L}*|hal\p{L}*|mod\p{L}{0,2})$');
+final _token = RegExp(r'\p{L}+|\d+(?:[.,]\d+)*|\S', unicode: true);
+final _plain = RegExp(r'^\d+(?:[.,]\d{1,2})?$');
+
+String _write(double v) {
+  final s = v.toStringAsFixed(4);
+  return s.replaceFirst(RegExp(r'\.?0+$'), '');
+}
+
+class _Reader {
+  _Reader(this.source) {
+    final folded = captureFold(source);
+    tokens = _token.allMatches(folded).toList();
+    words = [for (final t in tokens) t[0]!];
+  }
+
+  final String source;
+  late final List<RegExpMatch> tokens;
+  late final List<String> words;
+  bool unclear = false;
+
+  String at(int i) => i >= 0 && i < words.length ? words[i] : '';
+  bool isDigits(int i) => RegExp(r'^\d').hasMatch(at(i));
+  bool glued(int i) =>
+      i > 0 && i < tokens.length && tokens[i - 1].end == tokens[i].start;
+
+  /// Yazıyla sayı: (değer, sonraki sözcük, tutarsız mı). Sayı yoksa null.
+  (double, int, bool)? spelled(int from, Map<String, int> table) {
+    var total = 0;
+    var group = 0;
+    var scale = 1 << 40;
+    var room = 1000; // eklenebilecek parçanın üst sınırı
+    var i = from;
+    var clash = false;
+    while (i < words.length) {
+      final word = at(i);
+      if (word == '-' && glued(i) && i > from && table.containsKey(at(i + 1))) {
+        i++;
+        continue;
+      }
+      if (table == _enWords &&
+          word == 'and' &&
+          i > from &&
+          room == 100 &&
+          (table[at(i + 1)] ?? 1000) < 100 &&
+          at(i + 1) != 'a') {
+        i++;
+        continue;
+      }
+      final v = table[word];
+      if (v == null || (i > from && (word == 'a' || word == 'an'))) break;
+      if (v >= 1000) {
+        if (v >= scale || (table == _enWords && group == 0)) {
+          clash = true;
+          break;
+        }
+        total += (group == 0 ? 1 : group) * v;
+        scale = v;
+        group = 0;
+        room = 1000;
+        if (table == _enWords) room = 100;
+      } else if (v == 100) {
+        if (group > 9 || (table == _enWords && group == 0)) {
+          clash = true;
+          break;
+        }
+        group = (group == 0 ? 1 : group) * 100;
+        room = 100;
+      } else {
+        // Binden sonra yüzler basamağı da gelebilir ("two thousand five hundred").
+        final hundreds = v < 10 && group == 0 && at(i + 1) == 'hundred';
+        if (v >= room && !hundreds) {
+          clash = true;
+          break;
+        }
+        group += v;
+        room = v >= 20 || (v == 10 && table == _trWords) ? 10 : 1;
+        if (hundreds) room = 1000;
+      }
+      i++;
+    }
+    if (i == from) return null;
+    return ((total + group).toDouble(), i, clash);
+  }
+
+  /// [i]'den başlayan sayı ifadesi: (değer, son, tutarsız, sözcük mü).
+  (double, int, bool, bool)? phrase(int i) {
+    final frac = _fractions[at(i)];
+    if (frac != null) return (frac, i + 1, false, true);
+    if (at(i) == 'yarim') return (0.5, i + 1, false, true);
+    if (at(i) == 'half' && (at(i + 1) == 'a' || at(i + 1) == 'an')) {
+      return (0.5, i + 2, false, true);
+    }
+    if (isDigits(i)) {
+      if (at(i + 1) == '/' && glued(i + 1) && glued(i + 2)) {
+        final a = int.tryParse(at(i));
+        final b = int.tryParse(at(i + 2));
+        if (a == null || b == null || a >= b || b > 8) return null;
+        return (a / b, i + 3, false, true);
+      }
+      if (!_plain.hasMatch(at(i))) return null;
+      var v = double.parse(at(i).replaceAll(',', '.'));
+      var end = i + 1;
+      var changed = false;
+      final half = _fractions[at(end)];
+      if (half != null && glued(end)) return (v + half, end + 1, false, true);
+      final size = _sizes[at(end)];
+      final letter = at(end).length == 1;
+      if (size != null && (!letter || (glued(end) && _bigLetter(i, end)))) {
+        v *= size;
+        end++;
+        changed = true;
+        // "5 bin 250 TL"
+        final tail = RegExp(r'^\d{1,3}$').hasMatch(at(end))
+            ? double.parse(at(end))
+            : null;
+        if (tail != null && !letter && _isUnit(end + 1)) {
+          v += tail;
+          end++;
+        } else if (!letter) {
+          final rest =
+              spelled(end, _trWords) ??
+              (at(end) == 'a' ? null : spelled(end, _enWords));
+          if (rest != null && rest.$1 < size && _isUnit(rest.$2)) {
+            return (v + rest.$1, rest.$2, rest.$3, true);
+          }
+        }
+      }
+      return (v, end, false, changed);
+    }
+    for (final table in [_trWords, _enWords]) {
+      var start = i;
+      // "on" İngilizcede edattır.
+      if (table == _trWords &&
+          at(i) == 'on' &&
+          _enWords.containsKey(at(i + 1))) {
+        continue;
+      }
+      final s = spelled(start, table);
+      if (s == null) continue;
+      // "beş bin 250 TL"
+      // (tek başına "bin" Almanca bir fiildir de: "bin 3 km gelaufen")
+      if (s.$1 >= 1000 &&
+          s.$2 > i + 1 &&
+          s.$1 % 1000 == 0 &&
+          RegExp(r'^\d{1,3}$').hasMatch(at(s.$2)) &&
+          _isUnit(s.$2 + 1)) {
+        return (s.$1 + double.parse(at(s.$2)), s.$2 + 1, s.$3, true);
+      }
+      return (s.$1, s.$2, s.$3, true);
+    }
+    return null;
+  }
+
+  /// "5k", "5M": yalnız para ya da adım yanında büyüklüktür.
+  bool _bigLetter(int number, int letter) {
+    final signed = RegExp(r'^[$€₺£]$').hasMatch(at(number - 1));
+    if (at(letter) == 'm') return signed;
+    return signed ||
+        _money.hasMatch(at(letter + 1)) ||
+        RegExp(r'^(?:adim|steps?)').hasMatch(at(letter + 1));
+  }
+
+  bool _isUnit(int i) =>
+      _money.hasMatch(at(i)) ||
+      _unit.hasMatch(at(i)) ||
+      RegExp(r'^[$€₺£]$').hasMatch(at(i));
+
+  String read() {
+    final out = StringBuffer();
+    var copied = 0;
+    var i = 0;
+    while (i < words.length) {
+      final p = phrase(i);
+      if (p == null) {
+        i++;
+        continue;
+      }
+      var (value, end, clash, spelledOut) = p;
+      final single = end == i + 1 && value == 1;
+      if (at(end) == 'bucuk') {
+        value += 0.5;
+        end++;
+        spelledOut = true;
+      } else if (at(end) == 'and' &&
+          at(end + 1) == 'a' &&
+          at(end + 2) == 'half') {
+        value += 0.5;
+        end += 3;
+        spelledOut = true;
+      } else if (at(end) == 'and' && at(end + 1) == 'half') {
+        value += 0.5;
+        end += 2;
+        spelledOut = true;
+      }
+      // "10 A\$" Avustralya dolarıdır, "bir dolar" değil.
+      final money =
+          _money.hasMatch(at(end)) ||
+          (at(end) == r'$' && (isDigits(i) || !glued(end)));
+      final before = at(i - 1);
+      final signBefore =
+          RegExp(r'^[$€₺£]$').hasMatch(before) ||
+          before == 'usd' ||
+          before == 'eur' ||
+          before == 'try';
+      final next =
+          money ||
+          _unit.hasMatch(at(end)) ||
+          signBefore ||
+          (_span.hasMatch(at(end)) && !single) ||
+          _moodBefore.hasMatch(before);
+      if (!next) {
+        i++;
+        continue;
+      }
+      // Hemen önünde eklenemeyen başka bir sayı: "fifty 5 dollars".
+      final joined = before == 'and' || before == '-' ? at(i - 2) : before;
+      final loose =
+          money &&
+          !(before == '-' && !glued(i)) &&
+          (_trWords.containsKey(joined) && joined != 'bir' && joined != 'yuz' ||
+              _enWords.containsKey(joined) && joined != 'a' && joined != 'an' ||
+              (before == 'on' && _enWords.containsKey(at(i))));
+      if (clash || loose) {
+        unclear = true;
+        i = end;
+        continue;
+      }
+      if (spelledOut) {
+        out
+          ..write(source.substring(copied, tokens[i].start))
+          ..write(_write(value));
+        copied = tokens[end - 1].end;
+      }
+      i = end;
+    }
+    out.write(source.substring(copied));
+    return out.toString();
+  }
+}
+
+RegExp _re(String s) => RegExp(s, caseSensitive: false, unicode: true);
+
+const _joiner = r'\s*(?:,|&|\bve\b|\band\b)?\s*';
+const _cents = r'(?:kuruş|kurus|kr|sent|cents?)(?!\p{L})';
+const _major =
+    r'(?:tl|try|lira|dolar|euro|avro|dollars?|bucks?|usd|eur)(?!\p{L})';
+const _paidOrEnd =
+    r"(?=\s*[.!]?\s*$|\s+(?:verdim|ödedim|odedim|tuttu|harcadım|harcadim|gitti|bayıldım))";
+final _moneyTail = _re('(\\d+)\\s*($_major)$_joiner(\\d{1,2})\\s*$_cents');
+final _signTail = _re('([\$€₺£])\\s*(\\d+)$_joiner(\\d{1,2})\\s*$_cents');
+final _looseTail = _re('(\\d+)\\s*($_major)\\s+(\\d{2})$_paidOrEnd');
+final _hourWord = r'(?:saat|sa|hours?|hrs?|h)(?!\p{L})';
+final _hourHalf = _re(
+  '(\\d+)\\s*($_hourWord)\\s+(?:and\\s+(?:a\\s+)?half|bu[çc]uk)(?!\\p{L})',
+);
+final _hourTail = _re(
+  '(\\d+)\\s*($_hourWord)\\s+(\\d{1,2})'
+  r'(?=\s*[.!]?\s*$|\s+(?:ko[sş]tum|y[uü]r[uü]d[uü]m|uyudum|y[uü]zd[uü]m))',
+);
+final _hourAnd = _re(
+  '(\\d+)\\s*($_hourWord)\\s*(?:,|&|\\bve\\b|\\band\\b)\\s*'
+  r'(\d{1,2})\s*(dk|dakika|minutes?|mins?|m)(?!\p{L})',
+);
+final _clockHours = _re('(?<!\\d)(\\d{1,2}):([0-5]\\d)\\s*$_hourWord');
+
+/// "5 lira, elli kuruş" / "1 hour and 15 minutes" tek miktardır: içindeki
+/// ayırıcı parçayı bölmez. Konumlar [raw] içindedir.
+List<(int, int)> captureJoinedAmounts(String raw) {
+  final folded = captureFold(raw);
+  const n = r'(?:\d{1,2}|[a-z]+(?:[ -][a-z]+)?)';
+  final money = RegExp(
+    '(?:(?<![a-z])(?:$_moneyWord)|[\$€₺£]\\s*\\d+)'
+    '\\s*(?:,|&|ve |and )\\s*$n\\s+(?:$_centWord)(?![a-z])',
+    unicode: true,
+  );
+  final hours = RegExp(
+    '(?<![a-z])(?:saat|hours?|hrs?|h)\\s*(?:,|&|ve |and )\\s*'
+    '(?:$n\\s*(?:dk|dakika|minutes?|mins?)(?![a-z])|(?:a )?half(?![a-z]))',
+  );
+  return [
+    for (final re in [money, hours])
+      for (final m in re.allMatches(folded)) (m.start, m.end),
+  ];
+}
+
+/// [raw] metnindeki yazıyla ve parça parça sayıları rakamla yazar.
+({String text, bool unclear}) readSpelledNumbers(String raw) {
+  final r = _Reader(raw);
+  var s = r.read();
+  String cents(String major, String minor) => '$major.${minor.padLeft(2, '0')}';
+  s = s
+      .replaceAllMapped(_moneyTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
+      .replaceAllMapped(_signTail, (m) => '${m[1]}${cents(m[2]!, m[3]!)}')
+      .replaceAllMapped(_looseTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
+      .replaceAllMapped(_hourHalf, (m) => '${m[1]}.5 ${m[2]}')
+      .replaceAllMapped(_hourAnd, (m) => '${m[1]} ${m[2]} ${m[3]} ${m[4]}')
+      .replaceAllMapped(_hourTail, (m) => '${m[1]} ${m[2]} ${m[3]} dk')
+      .replaceAllMapped(
+        _clockHours,
+        (m) => '${int.parse(m[1]!) * 60 + int.parse(m[2]!)} dk',
+      );
+  return (text: s, unclear: r.unclear);
+}
