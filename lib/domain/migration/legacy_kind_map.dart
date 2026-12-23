@@ -369,7 +369,8 @@ const String _secret = 'key material or token; never copied or exported';
 const String _journal =
     'the gate journal itself; continues in schema 27, not copied';
 const String _newStore =
-    'table of the new store (schema 27); the target of the copy, no source';
+    'new store (schema 27): target of the copy, never its source; '
+    'exported and erased per owner through OwnedRows';
 const String _plan = 'user setting or plan; no kind holds its values';
 const String _freeMap =
     'free-form map rows; no loss-free field list for any kind';
