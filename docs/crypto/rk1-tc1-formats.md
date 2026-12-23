@@ -39,8 +39,10 @@ The alphabet is `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Written in 8 groups of 4,
 and are never chosen by a person.
 
 **Reading.** Spaces and `" ' ( ) [ ] < > . , ; :` are cut at both ends. Then
-capital letters, `O` as `0`, `I` and `L` as `1`; spaces, line ends, hyphens,
-dashes and invisible characters are dropped anywhere. Then exactly the prefix
+capital letters, `O` as `0`, `I` and `L` as `1`. Dropped anywhere: every Unicode
+space and line end, `-`, U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D,
+U+200B to U+200D, U+2060 and U+FEFF. Nothing else is dropped; a soft hyphen, for
+example, makes the code wrong. Then exactly the prefix
 and 32 symbols must be left, the two filling bits must be zero and the check
 must fit. A code is not searched inside other text.
 
@@ -69,10 +71,13 @@ is HKDF of the wrapping key with
 The additional data is this JSON, in this order, without spaces:
 `protocol` (`lifeos.option-c.local.v1`), `accountBinding`, `sourceDeviceId`,
 `recipientDeviceId`, `generation`, `keyVersion`, `sessionId`,
-`recipientPublicKeyDigest`, `expiresAt` (UTC, ISO 8601), `proofKind`
-(`offlineKit`). The caller passes the values it expects; the ones that came
-with the data are only compared with them. No identifier may contain a zero
-byte, because that byte separates the parts.
+`recipientPublicKeyDigest`, `expiresAt`, `proofKind` (`offlineKit`).
+`generation` and `keyVersion` are JSON numbers. `expiresAt` is UTC with exactly
+three digits after the second, `2100-01-01T00:00:00.000Z`, or six if it has
+microseconds; the caller should give whole milliseconds. The caller passes the values it expects; the ones that came
+with the data are only compared with them. The caller must not use an identifier
+with a zero byte, because that byte separates the parts; the code does not check
+it. The additional data would still tell two such cases apart.
 
 A code of sixteen equal bytes is refused here: only a broken generator makes one.
 
@@ -82,7 +87,8 @@ A code of sixteen equal bytes is refused here: only a broken generator makes one
 
 `lifeos-rk` `.` `v1` `.` base64url(32 bytes) `.` base64url(SHA-256(`lifeos.option-c.recovery-kit.v1` `0x00` bytes))
 
-without `=`. It uses the same salt and the infos `lifeos.option-c.wrap.v1`,
+without `=`. Refused are 32 equal bytes and 32 bytes that are all printable
+ASCII (0x20 to 0x7E). It uses the same salt and the infos `lifeos.option-c.wrap.v1`,
 `.locator.v1` and `.confirmation.v1`, without `rk1`. It stays readable. Because
 the infos differ, a kit and a code never derive the same keys.
 
@@ -109,12 +115,14 @@ random bytes, base64 with `=`). Any other spelling is refused.
 **Chunk number i**, counted from 0: nonce = prefix + i (8 bytes); additional
 data = SHA-256(header) + i (8 bytes) + `1` for the last chunk, otherwise `0`.
 
-- Chunk 0 is the list: `{"files":[{"name":…,"sha256":…,"size":…}]}`, at most
-  65536 bytes, 1 to 256 files, at most 16 GiB each. A name has at most 128
+- Chunk 0 is the list: `{"files":[{"name":…,"sha256":…,"size":…}]}`, spelled
+  exactly so, keys in this order, no spaces. `sha256` is 64 small hex digits,
+  `size` a number. At most 65536 bytes, 1 to 256 files, at most 16 GiB each. A name has at most 128
   characters out of `A-Z a-z 0-9 . _ -`, starts with a letter or digit, has no
   `..`, and is unique without regard to capitals.
-- The later chunks are all files one after another, cut every 65536 bytes. Only
-  the last one may be shorter, none is empty. If all files are empty there is
+- The later chunks are all files one after another. The writer cuts every 65536
+  bytes; only the last one is shorter, none is empty. The reader does not insist
+  on these cuts, it checks sizes and hashes of the files. If all files are empty there is
   only chunk 0.
 
 Code and salt are new for every package. That is a duty of the writer: the same
@@ -131,8 +139,8 @@ pair used twice would repeat nonces.
 | Cut file; bytes after the end | `truncated`; `trailingData` |
 | List or content does not fit | `manifestInvalid`; `entryMismatch` |
 
-A cut or a changed byte in the first part of the file may get another name of
-this table. It is always a refusal.
+A cut or a changed byte in the mark, the header or one of the length fields may
+get another name of this table. It is always a refusal.
 
 ## 4. Later versions
 

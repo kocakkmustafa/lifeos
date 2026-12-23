@@ -3,7 +3,8 @@
 // own crypto (OpenSSL) and shares no code with the app.
 //
 //   node tool/crypto_formats/reference.mjs          checks every example
-//   node tool/crypto_formats/reference.mjs --write  writes rk1_v1.json anew
+//   node tool/crypto_formats/reference.mjs --write  writes rk1_v1.json, only if
+//                                                   it does not exist yet
 //
 // Test keys only. Never feed it a real code or a real file.
 import assert from 'node:assert/strict';
@@ -254,6 +255,6 @@ function check() {
 }
 
 if (process.argv.includes('--write')) {
-  writeFileSync(new URL('rk1_v1.json', dir), `${JSON.stringify(buildRk1(), null, 2)}\n`);
+  writeFileSync(new URL('rk1_v1.json', dir), `${JSON.stringify(buildRk1(), null, 2)}\n`, { flag: 'wx' });
 }
 check();
