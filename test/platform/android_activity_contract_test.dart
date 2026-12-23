@@ -24,7 +24,7 @@ void main() {
     );
   });
 
-  // YENİ-57 (kurucu kararı 2026-12-11): Android'de ekran görüntüsü engellenmez.
+  // YENİ-57 (karar 2026-12-11): Android'de ekran görüntüsü engellenmez.
   test('Android host does not block screenshots (no FLAG_SECURE)', () {
     expect(activity, contains('super.onCreate(savedInstanceState)'));
     expect(activity, contains('pendingSharedText = sharedTextFrom(intent)'));

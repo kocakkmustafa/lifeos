@@ -443,7 +443,7 @@ class PremiumService {
   /// asserts an invariant nothing enforces is worse than no field: it reads as
   /// enforced.
   ///
-  /// FOUNDER DECISION 2026-08-20 — this drives a PROMPT, never a revocation.
+  /// DECISION 2026-08-20 — this drives a PROMPT, never a revocation.
   /// Revocation was measured and rejected: every gate in this app is
   /// client-side ([kPremiumGatingEnabled] is a const bool), so anyone able to
   /// patch a grant can patch the gate, and revoking buys almost nothing

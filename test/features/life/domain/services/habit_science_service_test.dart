@@ -1,4 +1,6 @@
-// ignore_for_file: unused_local_variable, unused_element
+// Some cases only call the service and keep the result in a local without
+// asserting it: they check that the call completes.
+// ignore_for_file: unused_local_variable
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/life/domain/services/habit_science_service.dart';
