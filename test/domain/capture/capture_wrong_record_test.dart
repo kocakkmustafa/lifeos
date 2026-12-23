@@ -1,6 +1,7 @@
 // L2-058 — everyday sentences where a rule could offer a wrong record as
 // ready, or lose a clear one. Read the way the quick entry of the app does.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
 import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 
 import '../../support/capture_base_measurement.dart';
@@ -31,6 +32,19 @@ void main() {
       ('tr', '2 saat önce kahve içtim', 'caffeine 1 $_today'),
       ('en', 'had coffee 2 hours ago', 'caffeine 1 $_today'),
       ('tr', 'az önce 30 dk koştum', 'workout 30 $_today'),
+      ('en', r'Made a $200 payment', 'expense 200 USD $_today'),
+      ('en', r'Made a $50 donation', 'expense 50 USD $_today'),
+      ('en', r'Got a haircut and left a $10 tip', 'expense 10 USD $_today'),
+      ('tr', 'kahve aldım 20 TL bahşiş verdim', 'expense 20 TRY $_today'),
+      ('en', r'Got to the airport by taxi for $40', 'expense 40 USD $_today'),
+      ('en', r'Dinner for two $80', 'expense 80 USD $_today'),
+      ('tr', "internetten 300 TL'lik sipariş geldi", 'expense 300 TRY $_today'),
+      ('tr', "Ahmet'ten 500 lira geldi", 'income 500 TRY $_today'),
+      ('tr', 'kuruyemiş 120 TL', 'expense 120 TRY $_today'),
+      ('tr', 'bacak epilasyonu 500 TL', 'expense 500 TRY $_today'),
+      ('tr', 'bebek mama 250 TL', 'expense 250 TRY $_today'),
+      ('tr', 'çocuk ayakkabı 600 TL', 'expense 600 TRY $_today'),
+      ('tr', 'arabayla parka gidip 30 dk koştum', 'workout 30 $_today'),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, [want]));
     }
@@ -55,6 +69,20 @@ void main() {
       ('tr', 'yüz 50 lira ödedim'),
       ('en', 'Dentist appointment was moved'),
       ('en', r'bought two $50 shirts'),
+      ('en', r'Made 20 cupcakes for $15'),
+      ('en', 'mood one of those days'),
+      ('en', 'I slept between six and seven hours'),
+      ('tr', 'altı ile yedi saat arası uyudum'),
+      ('tr', 'yedi buçuk sekiz saat uyudum'),
+      ('tr', '2 saat 15 dakika önce koştum'),
+      ('en', 'It took me 30 minutes to get to the gym'),
+      ('tr', 'Spor salonuna arabayla 30 dk gittim'),
+      ('es', 'Yoga 10:00 hrs'),
+      ('tr', '30 dk koşarsam yeter'),
+      ('tr', '30 dk yürürsem iyi gelir'),
+      ('tr', 'arabayı satarsam 700 bin lira eder'),
+      ('tr', 'çocuk iki saat yüzdü'),
+      ('tr', 'çocuk 50 TL harcadı'),
     ]) {
       test(text, () => expect(readAsApp(text, lang).records, isEmpty));
     }
@@ -70,8 +98,16 @@ void main() {
   });
 
   test('a bill keeps its day and amount next to a slash date', () {
-    final got = readAsApp(r'Rent due 3/5 $900', 'en');
-    expect([...got.records, ...got.asked].single, startsWith('bill'));
+    final c = parseCaptureCandidates(
+      r'Rent due 3/5 $900',
+      now: baseNow,
+      dayFirst: false,
+      languageCode: 'en',
+    ).single;
+    expect((c.kind.name, c.amount), ('bill', 900));
+    // The year is inferred, so the app asks before it writes.
+    expect(c.date, DateTime(2027, 3, 5));
+    expect(readAsApp(c.raw, 'en').asked, ['bill']);
   });
 
   test('a moved appointment is still an appointment', () {
@@ -84,6 +120,8 @@ void main() {
       ('es', 'Mi salario 1200 €', 'income'),
       ('pt', 'Almoço no restaurante 25 €', 'expense'),
       ('it', 'Cena per due 40 €', 'expense'),
+      ('de', 'Ich habe im Supermarkt 45 € ausgegeben', 'expense'),
+      ('fr', "J'ai payé 45 € au supermarché", 'expense'),
     ]) {
       test(text, () {
         final e = parseQuickCapture(text, languageCode: lang).single;

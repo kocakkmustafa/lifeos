@@ -1194,10 +1194,8 @@ CapturedEntry _judged(
       _numbers.allMatches(text).length > 1) {
     sure = false;
   }
-  if (type == CaptureType.workout &&
-      (captureOnlyWatched(source) ||
-          (captureOnTheWay(source) && !captureDidSport(source)))) {
-    sure = false;
+  if (type == CaptureType.workout && sure) {
+    sure = _workoutSure(plain, languageCode);
   }
   if (type == CaptureType.mood && _otherMoodScale.hasMatch(plain)) sure = false;
   return CapturedEntry(

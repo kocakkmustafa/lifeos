@@ -4,8 +4,8 @@ What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
 **Goal:** at least 98 % of the records made are right. **State: not reached on
-sentences not used for a repair (96.4 %).** On the sentences the rules were repaired
-with it is 100 %, which says little about new ones.
+sentences not used for a repair before (96.4 %).** On the sentences the rules
+were repaired with it is 100 %, which says little about new ones.
 
 ## Words
 
@@ -27,7 +27,7 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh1` | 160 | new, unseen until the first repair was frozen |
 | `fresh2` | 195 | new, unseen until the second |
 | `fresh3` | 300 | new, unseen until the third |
-| `fresh4` | 296 | new, unseen until the fourth; **not used for any repair** |
+| `fresh4` | 296 | new, unseen until the fourth; **no repair before it was measured used it** |
 
 Every sentence was labelled twice, without sight of the rules or of the other
 labels. The readers were our own (AI sessions), no outside person took part.
@@ -38,9 +38,9 @@ example was changed after the first run. The fresh parts entered the history
 together, after the repairs: that they were unseen, and in which order, rests
 on this description, not on the history.
 
-"Unseen" is not "unlike": only exact repeats were left out. By a reviewer's
-estimate about 59 sentences of `fresh4` share most of their words with an
-earlier one, six differ only in numbers or punctuation. Without them precision
+"Unseen" is not "unlike": only exact repeats were left out. By the
+estimate of our own (AI) review about 59 sentences of `fresh4` share most of
+their words with an earlier one, six differ only in numbers or punctuation. Without them precision
 could be nearer 95 %.
 
 A third of `first` and `later` (91 sentences) was held back during the first
@@ -96,13 +96,17 @@ The groups are small: one sentence moves a kind by several points.
 
 ## After the measurement
 
-A review of the rules then found wrong records the sets do not hold: "1.250
-lira 50 kuruş" read as 1.25, "made a payment of $200" as income, "six or seven
+Our own (AI) review of the rules then found wrong records the sets do not hold:
+"1.250 lira 50 kuruş" read as 1.25, "made a payment of $200" as income, "six or seven
 hours" as seven, "2 hours ago" as a duration, "drove 30 minutes to the gym" as
 a workout; and clear entries that were lost ("içecek 45 TL", "Target $45").
 They are repaired and kept in `test/domain/capture/capture_wrong_record_test.dart`.
 No total above changed by it, `fresh4` included. It shows that the sets do not
 cover everything: the numbers hold for sentences like these, no further.
+
+One of the repaired sentences (an electric bill that "has to be paid") is close
+to one in `fresh4`. From here on `fresh4` guards against steps back; a new claim
+about unseen sentences needs a new set.
 
 ## What the numbers leave out
 

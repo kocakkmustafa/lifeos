@@ -12,8 +12,8 @@ import '../../support/capture_base_measurement.dart';
 const _goal = 0.98;
 
 /// `fresh4` was written and labelled apart, measured once on frozen rules and
-/// NOT used for a repair: the honest number for sentences the rules were not
-/// made with. It is below the goal. Raise the floor, never lower it.
+/// NOT used for a repair before that: the honest number for sentences the rules
+/// were not made with. It is below the goal. Raise the floor, never lower it.
 const _unseen = 'fresh4';
 
 /// Measured counts: records right (at least), asked about, overlooked and

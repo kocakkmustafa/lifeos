@@ -196,8 +196,25 @@ bool _sleepSure(String raw) {
   );
 }
 
-/// "2 saat önce koştum": zamanı söyler, süre ya da adet değil.
+/// Yapılan spor söyleniyor ya da söz kısa ("gym 75 min"); öbürü sorulur.
+bool _workoutSure(String raw, String? languageCode) {
+  if (captureOnlyWatched(raw)) return false;
+  if (captureOnTheWay(raw)) return captureSurelySport(raw);
+  if (captureDidSport(raw) ||
+      !const {null, 'tr', 'en'}.contains(languageCode)) {
+    return true;
+  }
+  final rest = raw
+      .replaceAll(_workoutWords, ' ')
+      .replaceAll(_durationParts, ' ')
+      .replaceAll(_sideMeasure, ' ')
+      .replaceAll(_durationContext, ' ');
+  return RegExp(r'\p{L}+', unicode: true).allMatches(rest).length <= 6;
+}
+
+/// "2 saat önce koştum\": zamanı söyler, süre ya da adet değil.
 final _timeAgo = RegExp(
+  r'(?:\d+(?:[.,]\d+)?\s*(?:saat|sa|hours?|hrs?|h)\s+(?:ve\s+|and\s+)?)?'
   r'\d+(?:[.,]\d+)?\s*(?:saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?)\s+'
   '(?:kadar\\s+)?(?:önce|once|evvel|ago|earlier)(?![$_ltr])',
   caseSensitive: false,

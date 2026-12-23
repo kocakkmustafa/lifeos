@@ -267,7 +267,7 @@ class _Reader {
       (at(i) != 'a' &&
           at(i) != 'an' &&
           RegExp(
-            r'^(?:|[^\p{L}\d]|bugun|today|tonight|out|of|this|bucuk)$',
+            r'^(?:|[^\p{L}\d]|bugun|today|tonight|out|bucuk)$',
             unicode: true,
           ).hasMatch(at(end)));
 
@@ -284,7 +284,10 @@ class _Reader {
     if (before == 'or' ||
         before == 'to' ||
         before == 'veya' ||
-        before == 'ila') {
+        before == 'ila' ||
+        before == 'ile' ||
+        before == 'bucuk' ||
+        (before == 'and' && at(i - 3) == 'between')) {
       return _number(i - 2);
     }
     if (before == 'da' && at(i - 2) == 'ya') return _number(i - 3);
@@ -346,7 +349,9 @@ class _Reader {
         if (!single &&
             RegExp(r'^[$€₺£]$').hasMatch(at(end)) &&
             isDigits(end + 1) &&
-            (_trWords.containsKey(at(i)) || _enWords.containsKey(at(i)))) {
+            // "dinner for two $80", "at five $50": tane değil.
+            !RegExp(r'^(?:for|of|at|by|in|on)$').hasMatch(before) &&
+            _enWords.containsKey(at(i))) {
           unclear = true;
         }
         i++;
@@ -354,8 +359,12 @@ class _Reader {
       }
       // Hemen önünde eklenemeyen başka bir sayı: "fifty 5 dollars".
       final joined = before == 'and' || before == '-' ? at(i - 2) : before;
+      // "Ahmet'ten 500 lira": ek, sayı değil.
+      final suffix =
+          before == 'ten' && RegExp('[\u2019\x27]').hasMatch(at(i - 2));
       final loose =
           money &&
+          !suffix &&
           !(before == '-' && !glued(i)) &&
           (_trWords.containsKey(joined) &&
                   (joined != 'bir' || (spelledOut && value < 10)) ||
@@ -409,7 +418,7 @@ final _hourAnd = _re(
 );
 // "18:30 h" bir saattir, süre değil.
 final _clockHours = _re(
-  r'(?<!\d)(\d|1[0-2]):([0-5]\d)\s*(?:saat|sa|hours?|hrs?)(?!\p{L})',
+  r'(?<!\d)(\d):([0-5]\d)\s*(?:saat|sa|hours?|hr)(?!\p{L})',
 );
 
 /// "5 lira, elli kuruş" / "1 hour and 15 minutes" tek miktardır: içindeki
