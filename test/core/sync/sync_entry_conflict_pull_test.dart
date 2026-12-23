@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:lifeos/core/crypto/sync_envelope.dart';
 import 'package:lifeos/core/crypto/sync_key_service.dart';
+import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/device_id_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/sync_service.dart';
@@ -46,6 +47,9 @@ void main() {
   /// Sunucunun şu an döndürdüğü şifreli satırlar.
   late List<Row> served;
 
+  /// Gönderim anında sunucuda duran satır; yoksa null.
+  Row? atPush;
+
   /// Sunucunun onayladığı kalıcı silmeler.
   late List<Row> erased;
 
@@ -60,6 +64,7 @@ void main() {
     uploads = [];
     served = [];
     erased = [];
+    atPush = null;
     hiddenReads = 0;
     fixture = await Directory.systemTemp.createTemp('lifeos_entry_conflict_');
     FlutterSecureStorage.setMockInitialValues({
@@ -92,8 +97,13 @@ void main() {
             for (final row in sent is List ? sent : [sent])
               Row.from(row as Map),
           ]);
+        } else if (request.method == 'PATCH') {
+          uploads.add(Row.from(jsonDecode(request.body) as Map));
+          body = [
+            {'id': atPush!['id']},
+          ];
         } else if (id != null && id.startsWith('eq.')) {
-          body = null;
+          body = atPush;
         } else if (request.method == 'GET' &&
             id == null &&
             request.url.pathSegments.last == kEncryptedSyncTable) {
@@ -182,22 +192,23 @@ void main() {
     'lastSyncAtEpochMs': now + at,
   });
 
-  Future<Row> sealed(Row row, {String? by}) => EncryptedSyncRowCodec.toRow(
-    payload: row,
-    key: SecretKey(keyBytes),
-    context: SyncRecordContext(
-      userId: 'user-a',
-      recordType: 'entry',
-      id: row['id'] as String,
-      schemaVersion: 1,
-      keyVersion: 1,
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(
-        row['updatedAtEpochMs'] as int,
-        isUtc: true,
-      ),
-    ),
-    deviceId: by ?? row['deviceId'] as String,
-  );
+  Future<Row> sealed(Row row, {String? by, String type = 'entry'}) =>
+      EncryptedSyncRowCodec.toRow(
+        payload: row,
+        key: SecretKey(keyBytes),
+        context: SyncRecordContext(
+          userId: 'user-a',
+          recordType: type,
+          id: row['id'] as String,
+          schemaVersion: 1,
+          keyVersion: 1,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(
+            row['updatedAtEpochMs'] as int,
+            isUtc: true,
+          ),
+        ),
+        deviceId: by ?? row['deviceId'] as String,
+      );
 
   /// [by]: satırı gönderen cihaz; kaydın kendisinde yazılı olmayabilir.
   Future<void> pull(Row row, {String? by}) async {
@@ -349,6 +360,91 @@ void main() {
     final audit = HiveService.readConflictAudits().single;
     expect((audit['localSnapshot'] as Map)['note'], 'Yours');
   });
+
+  test('yazarı yazılmamış plan: sunucudaki satırın cihazı sayılır, '
+      'plan alınır', () async {
+    await cursor(-50000);
+    final plan = {
+      'id': 'p1',
+      'trackerId': 't1',
+      'cadence': 'daily',
+      'title': 'Morning pill',
+      'body': null,
+      'deviceId': null,
+      'createdAtEpochMs': now - 9000,
+      'updatedAtEpochMs': now - 3000,
+    };
+    served = [atPush = await sealed(plan, by: 'device-z', type: 'plan')];
+    await SyncService.syncNow();
+    expect(HiveService.readTrackerPlans(), [
+      {...plan, 'deviceId': 'device-z'},
+    ]);
+    expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    expect(uploads, isEmpty);
+  });
+
+  for (final device in ['device-a', 'device-z']) {
+    test('yazarı yazılmamış takip iki cihazda: eşitleme takılmaz, '
+        'öbür cihaz=$device', () async {
+      final tracker = Tracker.fromMap({
+        'id': 't1',
+        'title': 'Migraine',
+        'valueType': 'number',
+        'createdAtEpochMs': now - 9000,
+        'updatedAtEpochMs': now - 3000,
+      }).toMap();
+      await HiveService.writeTracker('t1', tracker);
+      // Yerel hedef ve sabitleme gönderilmez.
+      final sent = Row.from(tracker)
+        ..remove('pinnedRank')
+        ..remove('targetValue')
+        ..remove('targetDirection')
+        ..remove('aggregation');
+      served = [atPush = await sealed(sent, by: device, type: 'tracker')];
+      for (var i = 0; i < 2; i++) {
+        await cursor(-50000);
+        await SyncService.syncNow();
+        expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+      }
+      expect(HiveService.readTracker('t1')!['deviceId'], device);
+      expect(uploads, isEmpty);
+    });
+  }
+
+  test('gönderim anında sunucuda daha yeni sürüm var: üstüne yazılmaz, '
+      'sonraki çekişte alınır', () async {
+    await cursor(-50000);
+    final mine = version(-2000, device: _here, note: 'Took the blue pill');
+    final theirs = version(-1000, note: 'Migraine');
+    await have(mine, unsent: true);
+    served = [await sealed(version(-3000))];
+    atPush = await sealed(theirs);
+    await SyncService.syncNow();
+    expect(uploads, isEmpty);
+    expect(stored(), content(mine));
+    expect(HiveService.readScopedMeta()['syncStatus'], isNot('success'));
+    await pull(theirs);
+    expect(stored(), content(theirs));
+    expect(uploads, isEmpty);
+    expect(
+      HiveService.readConflictAudits().map(
+        (audit) => (audit['localSnapshot'] as Map)['note'],
+      ),
+      contains('Took the blue pill'),
+    );
+  });
+
+  test(
+    'gönderim anında sunucuda eski sürüm var: yenisi yerine geçer',
+    () async {
+      await cursor(-50000);
+      final mine = version(-1000, device: _here, note: 'Migraine');
+      await have(mine, unsent: true);
+      atPush = await sealed(version(-3000));
+      await pull(version(-3000));
+      expect(await lastUpload(), mine);
+    },
+  );
 
   test('eşit zaman, imleç ileride: kaybeden metin yine çakışma '
       'kaydında durur', () async {

@@ -864,17 +864,13 @@ class SyncService {
         case 'tracker':
           await lifetime.local(
             () => _applyRemoteEncryptedTracker(
-              models.Tracker.fromMap(record.payload),
+              models.Tracker.fromMap(_withAuthor(record)),
               record.meta.deviceId,
               lifetime.checkCurrent,
             ),
           );
         case 'entry':
-          // Eski kayıtta yazar yazılı olmayabilir; sunucu satırınkini sayar.
-          final entry = models.TrackerEntry.fromMap({
-            ...record.payload,
-            'deviceId': record.meta.deviceId,
-          });
+          final entry = models.TrackerEntry.fromMap(_withAuthor(record));
           await lifetime.local(
             () => _pullEntry(
               entry,
@@ -903,6 +899,12 @@ class SyncService {
     }
     return maxSeen;
   }
+
+  /// Sunucu sırayı satırın cihazıyla kurar; eski kayıtta yazar yazılı değildir.
+  static Map<String, dynamic> _withAuthor(DecryptedSyncRecord record) => {
+    ...record.payload,
+    'deviceId': record.meta.deviceId,
+  };
 
   static Future<void> _applyRemoteEncryptedTracker(
     models.Tracker remote,
@@ -1023,14 +1025,14 @@ class SyncService {
 
     final models.TrackerPlan remote;
     try {
-      remote = models.TrackerPlan.fromMap(record.payload);
+      remote = models.TrackerPlan.fromMap(_withAuthor(record));
     } catch (_) {
       return;
     }
     final remoteUpdated = record.meta.updatedAt.millisecondsSinceEpoch;
     if (remote.id != record.meta.id ||
         remote.updatedAtEpochMs != remoteUpdated ||
-        (remote.deviceId ?? '') != record.meta.deviceId) {
+        (record.payload['deviceId'] ?? remote.deviceId) != remote.deviceId) {
       return;
     }
 
