@@ -81,6 +81,27 @@ class PersonalMetaSourceStatusStore implements SourceStatusStore {
   @override
   Future<void> forget(String ownerRef, SourceId sourceId) =>
       _change(ownerRef, (rows) => rows.remove(sourceId));
+
+  @override
+  Future<SourceStatus> update(
+    String ownerRef,
+    SourceId sourceId,
+    SourceStatus Function(SourceStatus? current) change,
+  ) async {
+    late SourceStatus out;
+    await _change(ownerRef, (rows) {
+      final j = rows[sourceId];
+      final cur = j is Map
+          ? sourceStatusFromJson({
+              for (final e in j.entries)
+                if (e.key is String) e.key as String: e.value,
+            })
+          : null;
+      out = change(cur);
+      rows[sourceId] = sourceStatusToJson(out);
+    });
+    return out;
+  }
 }
 
 abstract interface class SourceStatusStore {
@@ -89,6 +110,14 @@ abstract interface class SourceStatusStore {
 
   /// The person's "forget": the status row goes; saved records stay.
   Future<void> forget(String ownerRef, SourceId sourceId);
+
+  /// Read, change and write one row in one step: a read that ends never
+  /// overwrites a choice or an answer given while it ran.
+  Future<SourceStatus> update(
+    String ownerRef,
+    SourceId sourceId,
+    SourceStatus Function(SourceStatus? current) change,
+  );
 }
 
 /// The status as plain JSON: only counts, times, access and the choice.
@@ -169,5 +198,16 @@ class MemorySourceStatusStore implements SourceStatusStore {
   @override
   Future<void> forget(String ownerRef, SourceId sourceId) async {
     _rows.remove((ownerRef, sourceId));
+  }
+
+  @override
+  Future<SourceStatus> update(
+    String ownerRef,
+    SourceId sourceId,
+    SourceStatus Function(SourceStatus? current) change,
+  ) async {
+    final out = change(await get(ownerRef, sourceId));
+    await put(ownerRef, out);
+    return out;
   }
 }

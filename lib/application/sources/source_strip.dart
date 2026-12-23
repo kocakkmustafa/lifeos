@@ -186,6 +186,7 @@ class SourceStrip {
       String day,
     ) async => existing[(kindId, day)] ??= await d.existingOn(owner, day);
     final bySourceRef = <SourceRecordRef>{};
+    final changedAtSource = <SourceRecordRef>{};
     final likelyOf = <SourceRecordRef, ExistingRecord>{};
     for (final rec in mapped) {
       final p = proposals[rec.ref]!;
@@ -197,7 +198,10 @@ class SourceStrip {
           if (d.same(p, e)) {
             bySourceRef.add(rec.ref);
           } else {
-            likelyOf[rec.ref] = e; // changed at the source: replace offered
+            // Changed at the source: replace offered, also when the
+            // journal holds the first write of this record.
+            likelyOf[rec.ref] = e;
+            changedAtSource.add(rec.ref);
           }
           break;
         }
@@ -212,8 +216,16 @@ class SourceStrip {
       memory: _WithSaved(memory, bySourceRef),
       likely: (rec) async => likelyOf.containsKey(rec.ref),
     );
-    var known = [...sorted.known];
+    var known = [
+      for (final rec in sorted.known)
+        if (!changedAtSource.contains(rec.ref)) rec,
+    ];
     var fresh = [...sorted.fresh];
+    var likely = [
+      ...sorted.likely,
+      for (final rec in sorted.known)
+        if (changedAtSource.contains(rec.ref)) rec,
+    ];
     if (offerUndone) {
       final again = [
         for (final rec in known)
@@ -239,19 +251,24 @@ class SourceStrip {
       });
     }
 
+    // Also when the saved twin makes it a conflict (the Watch's written
+    // record seen by the phone's), unless it changed at the source.
     final grouped = [
-      for (final rec in fresh)
-        if (sameAsKnown(rec)) rec,
+      for (final rec in [...fresh, ...likely])
+        if (!changedAtSource.contains(rec.ref) && sameAsKnown(rec)) rec,
     ];
     fresh = [
       for (final rec in fresh)
+        if (!grouped.contains(rec)) rec,
+    ];
+    likely = [
+      for (final rec in likely)
         if (!grouped.contains(rec)) rec,
     ];
     known = [...known, ...grouped];
 
     // A conflict the person answered with "keep existing" is not asked again
     // while the source brings the same value (section 11); it is known.
-    var likely = sorted.likely;
     final answers = before?.kept ?? const <String, String>{};
     if (likely.isNotEmpty && answers.isNotEmpty) {
       final key = await keys.keyFor(owner);
@@ -316,20 +333,32 @@ class SourceStrip {
           .where((rec) => sorted.traces[rec.ref]?.undone ?? false)
           .length,
     );
-    await status.put(owner, st);
+    final saved = await _put(owner, st);
     return SourceBatch(
       ownerRef: owner,
-      status: st,
+      status: saved,
       items: items,
       known: known.length,
       rejects: rejects,
     );
   }
 
-  Future<SourceBatch> _finish(String owner, SourceStatus st) async {
-    await status.put(owner, st);
-    return SourceBatch(ownerRef: owner, status: st);
-  }
+  Future<SourceBatch> _finish(String owner, SourceStatus st) async =>
+      SourceBatch(ownerRef: owner, status: await _put(owner, st));
+
+  /// Writes the status of a read; the choice and the answers are taken from
+  /// the row as it is now, so a pause, a keep or a forget given while the
+  /// read ran stays.
+  Future<SourceStatus> _put(String owner, SourceStatus st) => status.update(
+    owner,
+    st.sourceId,
+    (now) => _copy(
+      st,
+      choice: now?.choice,
+      clearChoice: now?.choice == null,
+      kept: now?.kept ?? const {},
+    ),
+  );
 
   /// One write per choosable item (each its own transaction). Another owner
   /// now writes nothing; a second run after a cut writes only the rest (the
@@ -389,31 +418,48 @@ class SourceStrip {
     }
     final key = await keys.keyFor(b.ownerRef);
     final id = b.status.sourceId;
-    final s = await status.get(b.ownerRef, id) ?? b.status;
-    await status.put(
-      b.ownerRef,
-      _copy(
-        s,
-        kept: {
-          ...s.kept,
-          for (final i in b.items)
-            if (answers(i))
-              keptRefId(i.source!, key: key): keptValue(
-                i.proposal.toJson(),
-                key: key,
-              ),
-        },
-      ),
-    );
-    return b.withItems([
+    final answered = {
       for (final i in b.items)
-        answers(i)
-            ? i.copyWith(
-                state: StripItemState.dropped,
-                conflict: ConflictChoice.keepExisting,
-              )
-            : i,
-    ]);
+        if (answers(i))
+          keptRefId(i.source!, key: key): keptValue(
+            i.proposal.toJson(),
+            key: key,
+          ),
+    };
+    final n = b.items.where(answers).length;
+    final st = await status.update(b.ownerRef, id, (now) {
+      final s = now ?? b.status;
+      final moved = n > s.conflictCount ? s.conflictCount : n;
+      return SourceStatus(
+        sourceId: s.sourceId,
+        state: s.state,
+        lastReadAt: s.lastReadAt,
+        access: s.access,
+        newCount: s.newCount,
+        knownCount: s.knownCount + moved,
+        undoneCount: s.undoneCount,
+        conflictCount: s.conflictCount - moved,
+        rejectCount: s.rejectCount,
+        errorCode: s.errorCode,
+        choice: s.choice,
+        kept: {...s.kept, ...answered},
+      );
+    });
+    return SourceBatch(
+      ownerRef: b.ownerRef,
+      status: st,
+      known: b.known + n,
+      rejects: b.rejects,
+      items: [
+        for (final i in b.items)
+          answers(i)
+              ? i.copyWith(
+                  state: StripItemState.dropped,
+                  conflict: ConflictChoice.keepExisting,
+                )
+              : i,
+      ],
+    );
   }
 
   /// Undo of every saved item; each reports undone, interfered or another
@@ -435,16 +481,21 @@ class SourceStrip {
       await status.forget(ownerRef, id);
       return;
     }
-    final s =
-        await status.get(ownerRef, id) ??
-        SourceStatus(sourceId: id, state: SourceState.notConnected);
-    await status.put(ownerRef, _copy(s, choice: choice));
+    await status.update(
+      ownerRef,
+      id,
+      (now) => _copy(
+        now ?? SourceStatus(sourceId: id, state: SourceState.notConnected),
+        choice: choice,
+      ),
+    );
   }
 }
 
 SourceStatus _copy(
   SourceStatus s, {
   SourceChoice? choice,
+  bool clearChoice = false,
   Map<String, String>? kept,
 }) => SourceStatus(
   sourceId: s.sourceId,
@@ -457,7 +508,7 @@ SourceStatus _copy(
   conflictCount: s.conflictCount,
   rejectCount: s.rejectCount,
   errorCode: s.errorCode,
-  choice: choice ?? s.choice,
+  choice: clearChoice ? null : (choice ?? s.choice),
   kept: kept ?? s.kept,
 );
 

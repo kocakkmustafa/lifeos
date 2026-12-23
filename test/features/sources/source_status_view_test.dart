@@ -117,6 +117,28 @@ void main() {
     expect(find.text('Read now'), findsOneWidget);
   });
 
+  testWidgets('after a failed or cancelled read: the old time, no counts', (
+    t,
+  ) async {
+    for (final st in [SourceState.error, SourceState.cancelled]) {
+      await t.pumpWidget(
+        _app(
+          SourceStatusView(
+            rows: [
+              SourceStatus(
+                sourceId: 'healthkit',
+                state: st,
+                lastReadAt: DateTime(2026, 12, 20, 9, 5),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.textContaining('Last read: '), findsOneWidget);
+      expect(find.textContaining('New '), findsNothing, reason: '$st');
+    }
+  });
+
   testWidgets('an empty list draws nothing', (t) async {
     await t.pumpWidget(_app(const SourceStatusView(rows: [])));
     expect(find.byType(Card), findsNothing);

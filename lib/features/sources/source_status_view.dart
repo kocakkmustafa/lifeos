@@ -66,6 +66,12 @@ class _Row extends StatelessWidget {
     final theme = Theme.of(context);
     final at = s.lastReadAt?.toLocal();
     final paused = s.choice == SourceChoice.pause;
+    // Counts of a read that did not finish are not those of the last read.
+    final counted =
+        at != null &&
+        s.state != SourceState.error &&
+        s.state != SourceState.cancelled &&
+        s.state != SourceState.reading;
     final choice = onChoice;
     return Card(
       key: ValueKey('source-status-${s.sourceId}'),
@@ -89,7 +95,7 @@ class _Row extends StatelessWidget {
                     ),
               style: theme.textTheme.bodySmall,
             ),
-            if (at != null)
+            if (counted)
               Text(
                 l.srcCounts(
                   s.newCount,
@@ -99,7 +105,7 @@ class _Row extends StatelessWidget {
                 ),
                 style: theme.textTheme.bodySmall,
               ),
-            if (at != null && s.undoneCount > 0)
+            if (counted && s.undoneCount > 0)
               Text(
                 l.srcUndone(s.undoneCount),
                 style: theme.textTheme.bodySmall,

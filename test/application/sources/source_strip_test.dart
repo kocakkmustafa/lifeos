@@ -159,9 +159,38 @@ class _Kind implements StoryKind, KindDuplicates {
 
   @override
   Future<List<ExistingRecord>> existingOn(String ownerRef, String day) async =>
-      typed[(ownerRef, day)] ?? const [];
+      [
+        ...typed[(ownerRef, day)] ?? const <ExistingRecord>[],
+        // What the source writes is read back like a screen reads it.
+        for (final r
+            in await (_writer.db.select(_writer.db.records)..where(
+                  (t) =>
+                      t.ownerRef.equals(ownerRef) &
+                      t.localDay.equals(day) &
+                      t.source.equals('import'),
+                ))
+                .get())
+          ExistingRecord(
+            recordId: r.id,
+            kindId: 'steps_t',
+            summary: '$day/${jsonDecode(r.payload)['steps']}',
+            sourceRef: SourceRecordRef(
+              sourceId: r.sourceRef.split('/').first,
+              externalId: r.sourceRef.split('/').last,
+              readAt: _readAt,
+            ),
+          ),
+      ];
+
+  /// Same day; a written record also the same steps.
   @override
-  bool same(Proposal p, ExistingRecord e) => e.summary == (p as _Steps).day;
+  bool same(Proposal p, ExistingRecord e) {
+    final s = p as _Steps;
+    final parts = e.summary.split('/');
+    return parts.first == s.day &&
+        (parts.length == 1 || parts[1] == '${s.value}');
+  }
+
   @override
   bool sameProposal(Proposal a, Proposal b) =>
       (a as _Steps).day == (b as _Steps).day;
@@ -174,6 +203,7 @@ class _Adapter implements SourceAdapter {
   List<SourceReject> rejects = const [];
   bool cancelDuringRead = false;
   bool fail = false;
+  Future<void> Function()? during;
   final asked = <SourceReadRequest>[];
 
   @override
@@ -189,6 +219,7 @@ class _Adapter implements SourceAdapter {
   @override
   Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
     asked.add(r);
+    await during?.call();
     if (fail) throw StateError('platform');
     if (cancelDuringRead) (cancel as SourceCancelFlag).cancelled = true;
     return SourceRead(
@@ -214,7 +245,7 @@ class _Keys implements SourceRowKeys {
   @override
   Future<List<int>> keyFor(String ownerRef) async {
     asked.add(ownerRef);
-    return List<int>.filled(32, ownerRef.length);
+    return List<int>.generate(32, (i) => ownerRef.codeUnits.last + i);
   }
 }
 
@@ -449,6 +480,54 @@ void main() {
       expect(again.status.kept, row.kept, reason: 'a read keeps the answers');
     });
 
+    test('each record has its own answer; the counts move to known; the '
+        'owner key is the one of the read', () async {
+      adapter.records = [_rec('a'), _rec('c')];
+      typed();
+      final b = await read('acct:a');
+      expect(b.items, hasLength(2));
+      final k = await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:a',
+        itemIds: {'src:healthkit:a'},
+      );
+      expect(keys.asked, ['acct:a']);
+      expect([k.status.conflictCount, k.status.knownCount], [1, 1]);
+      expect(k.known, 1);
+      final again = await read('acct:a');
+      expect(again.items.single.itemId, 'src:healthkit:c');
+    });
+
+    test(
+      'answers given while a read runs stay: keep, pause and forget',
+      () async {
+        adapter.records = [_rec('a')];
+        typed();
+        final b = await read('acct:a');
+        adapter.during = () async {
+          adapter.during = null;
+          await strip.keepExisting(
+            b,
+            ownerRefNow: 'acct:a',
+            itemIds: {b.items.single.itemId},
+          );
+          await strip.choose('acct:a', 'healthkit', SourceChoice.pause);
+        };
+        await read('acct:a');
+        final row = (await store.get('acct:a', 'healthkit'))!;
+        expect(row.kept, hasLength(1));
+        expect(row.choice, SourceChoice.pause);
+        expect((await read('acct:a')).items, isEmpty);
+        adapter.during = () async {
+          adapter.during = null;
+          await strip.choose('acct:a', 'healthkit', SourceChoice.forget);
+        };
+        final after = await read('acct:a');
+        expect(after.status.choice, isNull);
+        expect(after.status.kept, isEmpty);
+      },
+    );
+
     test('another value from the source is asked again', () async {
       adapter.records = [_rec('a')];
       typed();
@@ -647,6 +726,28 @@ void main() {
     expect(b.items.single.duplicate, SourceDuplicate.likely);
     expect(b.items.single.existing!.recordId, 'r1');
     expect(b.known, 0);
+  });
+
+  test('changed at the source after it was written: a conflict with the '
+      'written record, replace updates it, never a second record', () async {
+    adapter.records = [_rec('a')];
+    await strip.chooseAll(await read('acct:a'), ownerRefNow: 'acct:a');
+    expect(await fam.count('acct:a'), 1);
+    adapter.records = [_rec('a', value: 5000)];
+    final b = await read('acct:a');
+    final c = b.items.single;
+    expect(c.duplicate, SourceDuplicate.likely);
+    expect(c.existing!.sourceRef, _rec('a').ref);
+    expect([b.status.knownCount, b.status.conflictCount], [0, 1]);
+    final saved = await strip.chooseAll(
+      b.withItems([c.copyWith(conflict: ConflictChoice.replace)]),
+      ownerRefNow: 'acct:a',
+    );
+    expect(saved.items.single.state, StripItemState.saved);
+    expect(await fam.count('acct:a'), 1);
+    final again = await read('acct:a');
+    expect(again.items, isEmpty);
+    expect(again.known, 1);
   });
 
   test(
