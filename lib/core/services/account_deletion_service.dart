@@ -23,7 +23,7 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/legacy_backup_cleanup.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
-import 'package:lifeos/core/storage/user_profile_store.dart';
+import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
@@ -576,17 +576,14 @@ class AccountDeletionService {
       final own = '${plan.scope}::';
       for (final name in HiveService.allAccountScopedBoxNames) {
         if (!Hive.isBoxOpen(name)) {
-          if (await Hive.boxExists(name)) return true;
+          // The staging file of the encrypted opener holds records too.
+          if (await Hive.boxExists(name) ||
+              await Hive.boxExists('${name}__enc')) {
+            return true;
+          }
           continue;
         }
-        // Same type as the store that opened it: Hive refuses any other.
-        final box = name == UserProfileStore.boxName
-            ? Hive.box<dynamic>(name)
-            : Hive.box<Map>(name);
-        final keys = box.keys.whereType<String>();
-        if (keys.any((k) => k.contains('::') && !k.startsWith(own))) {
-          return true;
-        }
+        if (OwnedBoxes.holdsOthers(name, plan.scope)) return true;
       }
       final mainOpen = Hive.isBoxOpen('lifeos');
       if (!mainOpen && await Hive.boxExists('lifeos')) return true;
