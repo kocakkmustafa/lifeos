@@ -144,8 +144,10 @@ void main() {
     late File source;
     late AppDatabase open;
 
-    void insert(raw.Database db, String id, String note) =>
-        db.execute('INSERT INTO records (id, note) VALUES (?, ?)', [id, note]);
+    void insert(raw.Database db, String id, String note) => db.execute(
+      'INSERT INTO kept_rows (id, note) VALUES (?, ?)',
+      [id, note],
+    );
 
     setUp(() async {
       SharedPreferences.setMockInitialValues({});
@@ -154,7 +156,7 @@ void main() {
         ..writeAsStringSync('db');
       source = BackupLifecycle.openDatabaseSource(documents).last;
       final db = raw.sqlite3.open(source.path);
-      db.execute('CREATE TABLE records (id TEXT PRIMARY KEY, note TEXT)');
+      db.execute('CREATE TABLE kept_rows (id TEXT PRIMARY KEY, note TEXT)');
       db.execute('CREATE TABLE counted (id INTEGER PRIMARY KEY, note TEXT)');
       insert(db, 'a', 'one');
       insert(db, 'b', 'two');
@@ -162,7 +164,7 @@ void main() {
       db.close();
       open = AppDatabase.forTesting(NativeDatabase.memory());
       await open.customStatement(
-        'CREATE TABLE records (id TEXT PRIMARY KEY, note TEXT)',
+        'CREATE TABLE kept_rows (id TEXT PRIMARY KEY, note TEXT)',
       );
       await open.customStatement(
         'CREATE TABLE counted (id INTEGER PRIMARY KEY, note TEXT)',
@@ -174,7 +176,7 @@ void main() {
     Future<void> run(String sql) => open.customStatement(sql);
 
     Future<void> copyAll() async {
-      await run("INSERT INTO records VALUES ('a', 'one'), ('b', 'two')");
+      await run("INSERT INTO kept_rows VALUES ('a', 'one'), ('b', 'two')");
       await run("INSERT INTO counted VALUES (1, 'first'), (2, 'new')");
     }
 
@@ -195,8 +197,8 @@ void main() {
       expect(summary.fileCount, 1);
       expect(summary.bytes, source.lengthSync());
       expect(summary.keptSource, isFalse);
-      await run("DELETE FROM records WHERE id = 'b'");
-      await run("UPDATE records SET note = 'edited' WHERE id = 'a'");
+      await run("DELETE FROM kept_rows WHERE id = 'b'");
+      await run("UPDATE kept_rows SET note = 'edited' WHERE id = 'a'");
       expect((await scan()).fileCount, 1);
       expect(source.existsSync(), isTrue);
       await delete();
@@ -226,12 +228,12 @@ void main() {
       }
 
       await stays('empty database');
-      await run("INSERT INTO records VALUES ('a', 'one')");
+      await run("INSERT INTO kept_rows VALUES ('a', 'one')");
       await run("INSERT INTO counted VALUES (1, 'first')");
       await stays('one record is missing');
-      await run("INSERT INTO records VALUES ('b', 'entered again')");
+      await run("INSERT INTO kept_rows VALUES ('b', 'entered again')");
       await stays('same key, other content');
-      await run("UPDATE records SET note = 'two' WHERE id = 'b'");
+      await run("UPDATE kept_rows SET note = 'two' WHERE id = 'b'");
       await run("UPDATE counted SET note = 'another first'");
       await stays('same number, other row');
       await run('DROP TABLE counted');

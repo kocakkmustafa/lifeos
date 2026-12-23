@@ -4,16 +4,18 @@ Nothing has been collected yet. An assistant cannot produce this set: the senten
 
 ## The small trial (your decision, 2026-12-22)
 
-Turkish and English first, 20 examples each. The other 12 languages are decided later. No spending is approved: contributors are unpaid, and a paid legal check or paid labellers need your word first. **Nothing is collected before the permission form is checked.**
+Turkish and English first, 20 examples each. The other 12 languages are decided later. No spending is approved: contributors are unpaid. **Nothing is collected before the form's [BRACKETED] places are filled and you have decided to start.** No sample is collected in the repository work.
 
-Texts are in `trial/`: the invitation and the permission form, each in Turkish and English.
+Texts are in `trial/`: the invitation and the permission form in all 14 languages, and the labeller pledge in Turkish and English. The 12 other languages are machine-written and wait for a native reader (see the table below).
+
+The form has Part A (information) and Part B (consent) on one sheet with two signatures; own boxes for voice and for health sentences; samples on an encrypted disk in Türkiye, not in Drive; labellers get a copy with a code instead of the name and sign the pledge; deleted from working disk at once and from backups within 30 days after a withdrawal; 18 and over.
 
 In this order:
 
-1. **Form checked.** Fill the placeholders in the form (contact, who has access, storage place, providers and countries, retention, deleting provider copies), confirm "no model training", have a lawyer check it, then remove its draft line.
-2. **Invitations.** Fill the address for sending back and send the invitation with the checked form.
-3. **Samples.** Accept a sample only with a signed form. Keep samples outside the repository (`README.md`).
-4. **Labels.** Two labellers and one adjudicator per language, as in `LABELLING-GUIDE.md`; none of them contributes the examples they label.
+1. **Form ready.** Fill the placeholders (trade name and address; the address for sending back in the invitation) and set up the encrypted disk. The register of signed forms and the name-to-code list stay on that disk, apart from the data.
+2. **Invitations.** Send the invitation with the form.
+3. **Samples.** Accept a sample only with both signatures. Keep samples outside the repository (`README.md`).
+4. **Labels.** Two labellers and one adjudicator per language, as in `LABELLING-GUIDE.md`; each signs the pledge first; none of them contributes the examples they label. Labellers who live outside Türkiye wait for the transfer contract, because the form promises that nothing leaves Türkiye. The form also says only you open the disk: if another named person does, change sentence A3 first.
 
 Split of the 20 per language: 7 text, 7 voice, 3 image, 3 mixed, the full set's 2:2:1:1 rounded to 20. Each person is asked for 6 (2, 2, 1, 1), so four people per language cover it with 4 spares.
 
@@ -25,6 +27,15 @@ The checker runs on the trial as it is. It will report the set incomplete (exit 
 - 1 third native speaker who decides disagreements.
 - Contributors who write, speak and photograph. Proposal: at least 5 people who are not labellers, so one person's habits do not decide a result.
 - One person across all languages who keeps the permission register and runs the checker, and does not develop the capture feature.
+
+## Texts per language (state 2026-12-23)
+
+| Language | Invitation | Form | Pledge | Still needed from a person |
+|---|---|---|---|---|
+| tr, en | written | written | written | one reading by a native speaker each |
+| es, pt-BR, de, fr, it, ja, ar, ko, id, pl, hi, zh-Hans | written | written | not yet | one native reader per language corrects the invitation and form; the pledge is translated when the language starts |
+
+The structure test `test_trial_texts.py` fails if one language lacks a part, a box, a signature line or a placeholder. It cannot judge how the words read: that is the native reader's work.
 
 ## Hours (estimate, not measured)
 
@@ -44,31 +55,23 @@ For 14 languages about 660 hours, plus coordination and replacements (rejected o
 
 4,200 is the floor. The roadmap's 0.5% wrong-record claim needs at least 600 suitable writes with zero errors, and a thin language or risk slice stays "not verified".
 
-## The permission form must contain
+## The permission form contains
 
-1. Who collects (Yula Lab) and how to contact them.
-2. What is taken: typed sentences, voice recordings, selected images, and the channels covered.
-3. Purpose: testing how accurately LifeOS records entries. State whether model training is allowed; proposed: no.
-4. Who sees it, where it is stored, and that test runs may send it to named AI or speech providers (list them and their countries).
-5. How long it is kept.
-6. That it can be withdrawn at any time, how, and that the data is then deleted.
-7. That the contributor is an adult, made the material themselves, and includes no other person's data or real secrets.
-8. Payment or none.
-9. Date, signature, and the pseudonym (`p-...`, the same one if the person also labels). The name-to-pseudonym list is kept separately from the data.
+Part A, information: who collects and how to contact them; what is taken and why (no model training); that a voice identifies a person and sentences may touch health; who sees it and where it is kept (encrypted disk in Türkiye, labellers get a coded copy and sign the pledge); that nothing goes abroad or to an AI company without asking again, naming company, country and retention; how long it is kept (12 months); rights and withdrawal (working disk at once, backups within 30 days; the EU point); payment (none). First signature.
 
-Voice is personal data and can identify a person. Have a lawyer check the form and the transfer to providers (KVKK, GDPR and the law of the other countries) before the first recording.
+Part B, consent: one box each for text, voice, image, mixed and health; the statements (18 or over, made it myself, no other person's data or real secrets). Second signature and the pseudonym (`p-...`, the same one if the person also labels). The name-to-pseudonym list is kept separately from the data.
 
 In `permissions.json`, `signed_form` is only a reference to where the signed form is kept.
 
 ## What can start now
 
 - Read and correct the labelling guide.
-- Fill the placeholders in the drafted permission form (`trial/`) and send it for legal review.
-- Choose a private storage place with named access.
+- Fill the placeholders in the permission form (`trial/`).
+- Set up the encrypted disk in Türkiye with named access.
 - Write the development list (people and event families used so far in development).
 - Find the people, language by language; a finished language can be tested on its own.
 - After the form is checked: the trial above.
 
 ## Your decisions
 
-Whether to pay contributors and labellers, the legal review, and where the data is stored.
+Whether to pay contributors and labellers, the signing of the transfer contract that later allows other storage, and the day the first invitation goes out.

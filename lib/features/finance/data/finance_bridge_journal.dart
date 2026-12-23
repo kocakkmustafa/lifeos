@@ -85,4 +85,25 @@ class FinanceBridgeJournal {
 
   Future<Map<dynamic, dynamic>?> row(String mutationId) async =>
       (await _box()).get(mutationId);
+
+  /// L2-043: time (journal `ts`) up to which this owner's story expenses
+  /// were settled; 0 when never. Moved forward only after a finished settle.
+  Future<int> settleMark(FinanceOwner owner) async {
+    final row = (await _box()).get(_markKey(owner.ref));
+    if (row == null || !FinanceOwnerEnvelope.owns(row, owner.ref)) return 0;
+    return (row['ts'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<void> moveSettleMark(FinanceOwner owner, int ts) async {
+    final box = await _box();
+    if (ts <= await settleMark(owner)) return;
+    owner.check();
+    await box.put(
+      _markKey(owner.ref),
+      FinanceOwnerEnvelope.stamp({'kind': 'settle_mark', 'ts': ts}, owner.ref),
+    );
+    await box.flush();
+  }
+
+  static String _markKey(String ref) => 'settle-mark:$ref';
 }
