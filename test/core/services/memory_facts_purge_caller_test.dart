@@ -161,12 +161,16 @@ void main() {
     final paths = PathProviderPlatform.instance;
     PathProviderPlatform.instance = _Paths(root.path);
     final open = AppDatabase.forTesting(NativeDatabase.memory());
-    final notifications = _Notifications();
+    // One service per opening, as in the app: a retry opens a new database.
+    final services = <_Notifications>[];
     final widget = _Widget();
     final counted = _Counted(service);
     final container = ProviderContainer(
       overrides: [
-        routineNotificationServiceProvider.overrideWithValue(notifications),
+        routineNotificationServiceProvider.overrideWith((_) {
+          services.add(_Notifications());
+          return services.last;
+        }),
         homeWidgetServiceProvider.overrideWithValue(widget),
         memoryFactsServiceProvider.overrideWithValue(counted),
       ],
@@ -187,7 +191,7 @@ void main() {
 
     final start = runAfterDatabaseOpens(container);
     await pumpEventQueue();
-    expect(notifications.calls, ['init']);
+    expect(services.single.calls, ['init']);
     final broken = AppDatabase.forTesting(
       NativeDatabase(
         File('${root.path}/broken.sqlite')
@@ -202,21 +206,25 @@ void main() {
     await pumpEventQueue();
     expect(counted.purges, 0);
     expect(box.data.containsKey('x'), isTrue);
-    expect(notifications.calls, ['init']);
+    expect(services.single.calls, ['init']);
+    container.invalidate(routineNotificationServiceProvider);
 
     expect(await DatabaseBootManager.bootstrap(open), DbBootStatus.success);
     await start;
     await pumpEventQueue();
     expect(counted.purges, 1);
     expect(box.data.containsKey('x'), isFalse);
-    expect(notifications.calls, ['init', 'plan']);
+    expect(services.map((s) => s.calls), [
+      ['init'],
+      ['plan'],
+    ], reason: 'the service of the new database plans');
     expect(widget.updates, 1);
 
     // The database opens again (a later reset): the start work is done.
     expect(await DatabaseBootManager.bootstrap(open), DbBootStatus.success);
     await pumpEventQueue();
     expect(counted.purges, 1);
-    expect(notifications.calls, ['init', 'plan']);
+    expect(services.last.calls, ['plan']);
   });
 
   test('purgeIfDue has two callers, the start and the end of syncDerived; '

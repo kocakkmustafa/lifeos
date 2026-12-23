@@ -50,9 +50,8 @@ abstract final class LeftoverSource {
     return '${main.size}:${main.modified.millisecondsSinceEpoch}:$logSize';
   }
 
-  /// Opened without a key on purpose: [plaintextFile] is the source from before
-  /// the encryption, which never had one. Read only; the file itself goes with
-  /// the person's consent.
+  /// Opened without a key on purpose: [plaintextFile] is the unencrypted input
+  /// of the migration, so there is no key to give. Read only.
   static Future<bool> _contained(
     String plaintextFile,
     GeneratedDatabase target,
