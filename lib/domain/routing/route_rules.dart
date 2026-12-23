@@ -37,6 +37,26 @@ class RouteRules {
 
 const _n = r'\d[\d.,]*';
 
+/// How one feels. A negation in such a part ("ruh halim iyi değil", "mood
+/// not good", "je ne me sens pas bien") describes a state, so it stays a
+/// record (a mood the parser reads or asks), not "did not happen".
+const kRouteMood = <String, String>{
+  'tr': r'ruh hal\p{L}*|moral\p{L}*|keyf\p{L}*|hissed\p{L}*|kendimi',
+  'en': r'mood|feel\p{L}*|felt',
+  'de': r'stimmung|laune|fuhle\p{L}*|gefuhlt',
+  'es': r'animo|humor|me siento|me senti',
+  'fr': r'humeur|moral|me sens|me sentais|senti\p{L}*',
+  'it': r'umore|mi sento|mi sentivo|sentit\p{L}*',
+  'pt': r'humor|animo|me sinto|me senti',
+  'pl': r'nastroj\p{L}*|czuje sie|czulem sie|czulam sie',
+  'id': r'suasana hati|mood|merasa',
+  'ar': r'مزاج\p{L}*|اشعر|شعرت',
+  'hi': r'मूड|महसूस',
+  'ja': r'気分|気持ち',
+  'ko': r'기분',
+  'zh': r'心情|感觉|感覺',
+};
+
 const kRouteRules = <String, RouteRules>{
   'tr': RouteRules(
     questionAny:
@@ -47,7 +67,9 @@ const kRouteRules = <String, RouteRules>{
         r'sildir|kaldir\p{L}*|guncelle\p{L}*|geri al\p{L}*|yanlis\p{L}*|'
         r'hatali|aslinda|olacakti|'
         '$_n\\s*(?:\\p{L}+\\s+)?degil(?:\\s|,)+(?:\\p{L}+\\s+)?$_n|'
-        "$_n'?(?:u|i|yi|yu|ni|nu)\\s.*$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*",
+        "$_n'?(?:u|i|yi|yu|ni|nu)\\s.*$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*|"
+        // "hedefi 15 yap", "kahveyi 2 yap": a named record set to a number.
+        '\\p{L}+(?:u|i|yi|yu|ni|nu)\\s+$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*',
     plan:
         r'\p{L}+(?:acag|eceg)\p{L}*|'
         r'(?!(?:icecek|yiyecek|giyecek|yakacak|bacak|gelecek|ecek)(?:ler|lar)?(?!\p{L}))'

@@ -157,6 +157,41 @@ void main() {
     }
   });
 
+  group('a negated feeling is a mood record, not "did not happen"', () {
+    for (final (lang, text) in [
+      ('tr', 'ruh halim iyi değil'),
+      ('tr', 'moralim hiç iyi değil'),
+      ('en', 'mood not good'),
+      ('en', "I don't feel well"),
+      ('de', 'meine Stimmung ist nicht gut'),
+      ('es', 'no me siento bien'),
+      ('fr', 'je ne me sens pas bien'),
+      ('it', 'non mi sento bene'),
+      ('pt', 'não me sinto bem'),
+      ('ja', '気分が良くない'),
+      ('ko', '기분이 안 좋아'),
+      ('zh', '心情不好'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [r], app: lang));
+    }
+    test('without a feeling word the negation still stops', () {
+      expectRoutes('bugün su içmedim', [n]);
+      expectRoutes("I didn't drink coffee today", [n], app: 'en');
+    });
+  });
+
+  test('a decimal comma is no joint', () {
+    final m = routeMessage('hemoglobin 13,5 değil', appLanguage: 'tr');
+    expect(m.parts.single.text, 'hemoglobin 13,5 değil');
+    expect(m.routes, [n]);
+    expectRoutes('su 1,5 litre içtim', [r]);
+  });
+
+  test('a named record set to a number is a change (tr)', () {
+    expectRoutes('hedefi 15 yap', [c]);
+    expectRoutes('kahveyi 2 yap', [c]);
+  });
+
   group('each language by its own rules', () {
     test('"Mi salario 1200 €" on a Turkish phone is a Spanish record', () {
       final m = routeMessage('Mi salario 1200 €', appLanguage: 'tr');

@@ -192,7 +192,9 @@ MessageRoute routePart(String part, String language) {
       return MessageRoute.question;
     }
     if (hit(cjk.plan)) return MessageRoute.plan;
-    if (hit(cjk.negation)) return MessageRoute.negation;
+    if (hit(cjk.negation) && !hit(kRouteMood[lang])) {
+      return MessageRoute.negation;
+    }
     return MessageRoute.record;
   }
   final rules = kRouteRules[lang] ?? kRouteRules['en']!;
@@ -218,7 +220,9 @@ MessageRoute routePart(String part, String language) {
           RegExp(rules.planRaw!, unicode: true).hasMatch(lower))) {
     return MessageRoute.plan;
   }
-  if (hit(rules.negation)) return MessageRoute.negation;
+  if (hit(rules.negation) && !hit(kRouteMood[lang])) {
+    return MessageRoute.negation;
+  }
   return MessageRoute.record;
 }
 
@@ -247,7 +251,8 @@ List<RoutedPart> _refine(String part, String lang) {
           ..._words(
             _joints[lang] ?? _joints['en']!,
           ).allMatches(routeLatinLanguage(lang) ? routeFold(part) : part),
-          ...RegExp(',').allMatches(part),
+          // A comma between digits is a decimal mark ("13,5"), not a joint.
+          ...RegExp(r'(?<!\d),|,(?!\d)').allMatches(part),
         ];
   for (final j in joints) {
     if (j.start == 0) continue;
