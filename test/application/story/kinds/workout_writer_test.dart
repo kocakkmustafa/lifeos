@@ -5,6 +5,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/story/kinds/health_story_port.dart';
 import 'package:lifeos/application/story/kinds/workout_kind.dart';
+import 'package:lifeos/application/story/story_merge.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
@@ -249,11 +250,18 @@ void main() {
         now: now,
       );
       h.exec.armedDelete = true;
-      await expectLater(
-        h.commit().undo(saved, ownerRefNow: a),
-        throwsA(isA<SimulatedCrash>()),
-      );
+      // The gate catches the cut and answers failed; nothing says undone.
+      final cut = await h.commit().undo(saved, ownerRefNow: a);
+      expect(cut.state, StripItemState.saved);
+      expect(cut.note, StripNote.failed);
       await Recovery.run(h.exec, (_) async => null);
+      expect((await totals(a))['cardio.day'], {'min': 30});
+      expect(h.data.data, hasLength(1));
+      // The gate keeps the rolled-back undo row: asking again is answered
+      // failed and still removes nothing (the gate's rule, not the kind's).
+      final again = await h.commit().undo(saved, ownerRefNow: a);
+      expect(again.state, StripItemState.saved);
+      expect(again.note, StripNote.failed);
       expect((await totals(a))['cardio.day'], {'min': 30});
       expect(h.data.data, hasLength(1));
     },
@@ -271,18 +279,19 @@ void main() {
       final key = h.data.data.keys.single;
       // A program session the story does not own stays with the record.
       (h.data.data[key]!['meta']! as Map)['sessionId'] = 'program-1';
-      final second = proposeStory(
-        story('32 dk koştum', a, 'in-2'),
-        h.kinds.all,
+      // The real merge marks the second as a likely twin of the saved one.
+      final second = (await mergeIncoming(
+        const [],
+        proposeStory(story('32 dk koştum', a, 'in-2'), h.kinds.all, now: now),
+        kinds: h.kinds,
+        ownerRef: a,
         now: now,
-      ).single;
+      )).single;
       final existing = await kind.existingOn(a, day);
-      expect(kind.same(second.proposal, existing.single), isTrue);
+      expect(second.existing?.recordId, existing.single.recordId);
+      expect(second.conflict, ConflictChoice.keepExisting);
       final replaced = await c.choose(
-        second.copyWith(
-          existing: existing.single,
-          conflict: ConflictChoice.replace,
-        ),
+        second.copyWith(conflict: ConflictChoice.replace),
         ownerRefNow: a,
         now: now,
       );
@@ -294,8 +303,12 @@ void main() {
       expect(rows.map((r) => r.op), containsAll(['create', 'update']));
       await c.undo(replaced, ownerRefNow: a);
       expect((await totals(a))['cardio.day'], {'min': 30});
-      await c.undo(first, ownerRefNow: a);
-      expect((await totals(a))['cardio.day'], isEmpty);
+      // The program's session id was written by another part after the
+      // first save: undo of that create is refused, the record stays whole.
+      final late = await c.undo(first, ownerRefNow: a);
+      expect(late.note, StripNote.interfered);
+      expect((await totals(a))['cardio.day'], {'min': 30});
+      expect((h.data.data[key]!['meta']! as Map)['sessionId'], 'program-1');
     },
   );
 
