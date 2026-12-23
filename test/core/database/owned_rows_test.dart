@@ -404,6 +404,35 @@ void main() {
     expect(await db.customSelect('SELECT id FROM routines').get(), isNotEmpty);
   });
 
+  test('the deletion takes every table before the ones it refers to', () async {
+    final order = [
+      ...OwnedRows.children.keys,
+      ...OwnedRows.roots.keys,
+      ...OwnedRows.archive,
+    ];
+    final wrong = <String>[];
+    var seen = 0;
+    for (final t in db.allTables) {
+      final name = t.actualTableName;
+      final keys = await db
+          .customSelect('PRAGMA foreign_key_list("$name")')
+          .get();
+      for (final k in keys) {
+        final parent = k.read<String>('table');
+        if (!order.contains(parent)) continue;
+        seen++;
+        // Kept by its own condition, see the test above.
+        if (name == 'finance_profiles' && parent == 'user_profiles') continue;
+        if (!order.contains(name) ||
+            order.indexOf(name) > order.indexOf(parent)) {
+          wrong.add('$name -> $parent');
+        }
+      }
+    }
+    expect(seen, greaterThan(9));
+    expect(wrong, isEmpty);
+  });
+
   test('reminders follow the account', () async {
     final routines = RoutineRepository(db);
     final reminders = _Reminders(db);
