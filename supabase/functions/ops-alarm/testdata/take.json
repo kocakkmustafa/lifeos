@@ -1,0 +1,222 @@
+{
+ "lease": "00000000-0000-4000-8000-000000000148",
+ "busy": false,
+ "daily": true,
+ "notices": [
+  {
+   "kind": "job_late",
+   "subject": "redrive-failed-subscription-writes",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:00:00.123456+00:00",
+   "closedAt": null,
+   "count": 30
+  },
+  {
+   "kind": "job_stuck",
+   "subject": "redrive-failed-subscription-writes",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:01:00.123456+00:00",
+   "closedAt": "2026-01-05T22:01:00+00:00",
+   "count": 31
+  },
+  {
+   "kind": "job_late",
+   "subject": "purge-sync-pairing-sessions",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:02:00.123456+00:00",
+   "closedAt": null,
+   "count": 32
+  },
+  {
+   "kind": "job_stuck",
+   "subject": "purge-sync-pairing-sessions",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:03:00.123456+00:00",
+   "closedAt": "2026-01-05T22:03:00+00:00",
+   "count": 33
+  },
+  {
+   "kind": "job_late",
+   "subject": "ops-alarm-check",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:04:00.123456+00:00",
+   "closedAt": null,
+   "count": 34
+  },
+  {
+   "kind": "job_stuck",
+   "subject": "ops-alarm-check",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:05:00.123456+00:00",
+   "closedAt": "2026-01-05T22:05:00+00:00",
+   "count": 35
+  },
+  {
+   "kind": "job_late",
+   "subject": "ops-alarm-send",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:06:00.123456+00:00",
+   "closedAt": null,
+   "count": 36
+  },
+  {
+   "kind": "job_stuck",
+   "subject": "ops-alarm-send",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:07:00.123456+00:00",
+   "closedAt": "2026-01-05T22:07:00+00:00",
+   "count": 37
+  },
+  {
+   "kind": "mail_failing",
+   "subject": "mail",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:08:00.123456+00:00",
+   "closedAt": null,
+   "count": 38
+  },
+  {
+   "kind": "backup_late",
+   "subject": "database",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:09:00.123456+00:00",
+   "closedAt": "2026-01-05T22:09:00+00:00",
+   "count": 39
+  },
+  {
+   "kind": "retention_overdue",
+   "subject": "sync-pairing-sessions",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:10:00.123456+00:00",
+   "closedAt": null,
+   "count": 40
+  },
+  {
+   "kind": "access_refused",
+   "subject": "mcp",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:11:00.123456+00:00",
+   "closedAt": "2026-01-05T22:11:00+00:00",
+   "count": 41
+  },
+  {
+   "kind": "access_refused",
+   "subject": "apple-asn-v2",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:12:00.123456+00:00",
+   "closedAt": null,
+   "count": 42
+  },
+  {
+   "kind": "access_refused",
+   "subject": "google-rtdn",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:13:00.123456+00:00",
+   "closedAt": "2026-01-05T22:13:00+00:00",
+   "count": 43
+  },
+  {
+   "kind": "access_rights_changed",
+   "subject": "database",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:14:00.123456+00:00",
+   "closedAt": null,
+   "count": 44
+  },
+  {
+   "kind": "budget_used",
+   "subject": "percent-70",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:15:00.123456+00:00",
+   "closedAt": "2026-01-05T22:15:00+00:00",
+   "count": 45
+  },
+  {
+   "kind": "budget_used",
+   "subject": "percent-90",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:16:00.123456+00:00",
+   "closedAt": null,
+   "count": 46
+  },
+  {
+   "kind": "budget_used",
+   "subject": "percent-100",
+   "phase": "end",
+   "openedAt": "2026-01-05T21:17:00.123456+00:00",
+   "closedAt": "2026-01-05T22:17:00+00:00",
+   "count": 47
+  },
+  {
+   "kind": "check_failed",
+   "subject": "database",
+   "phase": "start",
+   "openedAt": "2026-01-05T21:18:00.123456+00:00",
+   "closedAt": null,
+   "count": 48
+  }
+ ],
+ "open": [
+  {
+   "kind": "job_late",
+   "subject": "redrive-failed-subscription-writes",
+   "openedAt": "2026-01-05T21:00:00.123456+00:00",
+   "count": 30
+  },
+  {
+   "kind": "job_late",
+   "subject": "purge-sync-pairing-sessions",
+   "openedAt": "2026-01-05T21:02:00.123456+00:00",
+   "count": 32
+  },
+  {
+   "kind": "job_late",
+   "subject": "ops-alarm-check",
+   "openedAt": "2026-01-05T21:04:00.123456+00:00",
+   "count": 34
+  },
+  {
+   "kind": "job_late",
+   "subject": "ops-alarm-send",
+   "openedAt": "2026-01-05T21:06:00.123456+00:00",
+   "count": 36
+  },
+  {
+   "kind": "mail_failing",
+   "subject": "mail",
+   "openedAt": "2026-01-05T21:08:00.123456+00:00",
+   "count": 38
+  },
+  {
+   "kind": "retention_overdue",
+   "subject": "sync-pairing-sessions",
+   "openedAt": "2026-01-05T21:10:00.123456+00:00",
+   "count": 40
+  },
+  {
+   "kind": "access_refused",
+   "subject": "apple-asn-v2",
+   "openedAt": "2026-01-05T21:12:00.123456+00:00",
+   "count": 42
+  },
+  {
+   "kind": "access_rights_changed",
+   "subject": "database",
+   "openedAt": "2026-01-05T21:14:00.123456+00:00",
+   "count": 44
+  },
+  {
+   "kind": "budget_used",
+   "subject": "percent-90",
+   "openedAt": "2026-01-05T21:16:00.123456+00:00",
+   "count": 46
+  },
+  {
+   "kind": "check_failed",
+   "subject": "database",
+   "openedAt": "2026-01-05T21:18:00.123456+00:00",
+   "count": 48
+  }
+ ],
+ "more": 2
+}

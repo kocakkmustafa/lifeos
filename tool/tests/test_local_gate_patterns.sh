@@ -230,6 +230,8 @@ python3 -I "$ROOT/tool/tests/test_lifeos_local_stack.py" || fail=$((fail + 1))
 python3 -I "$ROOT/tool/tests/test_final_rights.py" || fail=$((fail + 1))
 # L2-128: the key of the encrypted records with rows in place, and its way back.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py" || fail=$((fail + 1))
+# L2-148: each alarm with its fault made to happen, once, and over.
+python3 -I "$ROOT/tool/tests/test_ops_alarms.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
