@@ -8,6 +8,7 @@ import 'package:lifeos/domain/sources/source_duplicates.dart'
     show DuplicateVerdict;
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
 
 /// [incoming] merged into [open]: an item whose kind's `sameProposal` holds
 /// for a still-open item of the same owner from ANOTHER input becomes an
@@ -34,6 +35,8 @@ Future<List<StripItem>> mergeIncoming(
     final at = out.indexWhere(
       (o) =>
           o.state == StripItemState.open &&
+          item.origin != StoryOrigin.example &&
+          o.origin != StoryOrigin.example &&
           o.alternatives.every((a) => a.input.inputId != item.input.inputId) &&
           o.input.ownerRef == ownerRef &&
           item.input.ownerRef == ownerRef &&

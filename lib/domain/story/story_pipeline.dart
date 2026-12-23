@@ -96,6 +96,7 @@ class StripItem {
       verdict.canSave(0) &&
       problems.isEmpty &&
       origin != StoryOrigin.example &&
+      input.origin != StoryOrigin.example &&
       !(duplicate == DuplicateVerdict.likely &&
           conflict == ConflictChoice.keepExisting);
 

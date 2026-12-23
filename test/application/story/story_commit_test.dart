@@ -571,6 +571,101 @@ void main() {
     await c.choose(item, ownerRefNow: 'acct:a', now: now);
     expect(p.written, 1);
   });
+
+  test('restart after a split: the merged item comes back as two, the '
+      'written one saved, the other open; nothing is written twice', () async {
+    final p = _GatePort();
+    final k = StoryKinds.forTest([ExpenseKind(port: p), measure]);
+    final c = StoryCommit(
+      kinds: k,
+      activeOwner: () => active,
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    );
+    Future<List<StripItem>> rebuilt() => mergeIncoming(
+      proposeStory(story('dün kahveye 50 TL harcadım'), k.all, now: now),
+      proposeStory(
+        story('dün öğle yemeğine 50 TL harcadım', id: 'in2'),
+        k.all,
+        now: now,
+      ),
+      kinds: k,
+      ownerRef: 'acct:a',
+      now: now,
+    );
+    final merged = (await rebuilt()).single;
+    final (_, taken) = c.split(merged, 1, now)!;
+    await c.choose(taken, ownerRefNow: 'acct:a', now: now);
+    expect(p.written, 1);
+    final back = await c.restore(
+      await rebuilt(),
+      isApplied: (j) async => gate.rows.containsKey(j),
+      isUndone: (j) async => gate.undone.contains(j),
+    );
+    expect(back, hasLength(2));
+    expect(back[0].state, StripItemState.open);
+    expect(back[0].alternatives.single.input.inputId, 'in1');
+    expect(back[1].state, StripItemState.saved);
+    expect(back[1].alternatives.single.input.inputId, 'in2');
+    await c.choose(back[1], ownerRefNow: 'acct:a', now: now);
+    expect(p.written, 1);
+    await c.choose(back[0], ownerRefNow: 'acct:a', now: now);
+    expect(p.written, 2);
+  });
+
+  test('an example story never becomes an alternative, and an example '
+      'alternative shown or split off is never written', () async {
+    final p = _GatePort();
+    final k = StoryKinds.forTest([ExpenseKind(port: p), measure]);
+    final c = StoryCommit(
+      kinds: k,
+      activeOwner: () => active,
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    );
+    final typed = proposeStory(story('dün 250 TL harcadım'), k.all, now: now);
+    final example = proposeStory(
+      StoryInput(
+        inputId: 'ex1',
+        text: 'dün 250 TL harcadım',
+        ownerRef: 'acct:a',
+        writtenAt: now,
+        origin: StoryOrigin.example,
+        appLanguage: 'tr',
+        profileCurrency: 'TRY',
+      ),
+      k.all,
+      now: now,
+    );
+    final merged = await mergeIncoming(
+      typed,
+      example,
+      kinds: k,
+      ownerRef: 'acct:a',
+      now: now,
+    );
+    expect(merged, hasLength(2));
+    // Built by hand as a merged item: the example alternative is refused.
+    final both = typed.single.copyWith(
+      alternatives: [
+        ...typed.single.alternatives,
+        ...example.single.alternatives,
+      ],
+    );
+    final shown = c.switchAlternative(both, 1, now);
+    expect(shown.canChoose, isFalse);
+    expect(
+      (await c.choose(shown, ownerRefNow: 'acct:a', now: now)).note,
+      StripNote.rejected,
+    );
+    final (_, taken) = c.split(both, 1, now)!;
+    expect(taken.canChoose, isFalse);
+    expect(
+      (await c.choose(taken, ownerRefNow: 'acct:a', now: now)).note,
+      StripNote.rejected,
+    );
+    expect(p.written, 0);
+  });
 }
 
 /// Movements over the shared fake gate; the first [failFirst] writes fail as
