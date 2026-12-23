@@ -129,6 +129,7 @@ class PremiumService {
   Future<bool> _reconcileFromServer({
     String? expectedProductId,
     Set<String>? expectedTransactionIds,
+    Set<String?> endedTransactionIds = const {},
     bool Function()? callerIsCurrent,
   }) async {
     final client = _clientOverride ?? SupabaseService.clientOrNull;
@@ -208,6 +209,14 @@ class PremiumService {
         return false;
       }
 
+      // An older record of a purchase that just ended cannot give it back.
+      if (endedTransactionIds.isNotEmpty) {
+        rows.removeWhere(
+          (row) =>
+              endedTransactionIds.contains(row['latest_transaction_id']) ||
+              endedTransactionIds.contains(row['original_transaction_id']),
+        );
+      }
       if (rows.isEmpty) return false; // no server record → trust local cache
 
       final row = expectedTransactionIds == null
@@ -299,7 +308,10 @@ class PremiumService {
         // Another purchase of this account may still give a right; one restored
         // just before stepped back behind the right that ended now.
         if (expectedTransactionIds != null) {
-          await _reconcileFromServer(callerIsCurrent: callerIsCurrent);
+          await _reconcileFromServer(
+            endedTransactionIds: {?latestTransactionId, ?originalTransactionId},
+            callerIsCurrent: callerIsCurrent,
+          );
         }
       }
       // ServerEntitlementDecision.leave → local cache untouched.
