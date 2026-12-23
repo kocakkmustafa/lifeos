@@ -140,7 +140,8 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     after: '\\s+(?:scors|passat)[oa]',
     // "ho appuntamento" bir şimdiki zamandır: ortaç gerekir.
     past:
-        '(?:ho|abbiamo)\\s+\\p{L}+(?:at[oaie]|ut[oaie]|it[oaie]|s[oaie]|tt[oaie])|'
+        // "ho partita", "ho visita" ad olur: yalnız eril ortaç geçmiştir.
+        '(?:ho|abbiamo)\\s+\\p{L}+(?:ato|uto|ito|so|tto)|'
         'sono\\s+andat[oa]',
     cjk: false,
   ),
@@ -212,7 +213,8 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
     before: '',
     after: '',
     // "したい", "買いたかった": istek geçmiş değildir.
-    past: '[っいしたんべ]た(?![いかくけ])|んだ|ました',
+    // "使ったら" koşuldur; "使ったけど" geçmiştir.
+    past: '[っいしたんべ]た(?![いくら]|かった)|んだ|ました',
     cjk: true,
   ),
   'zh': (
@@ -241,10 +243,14 @@ const Map<String, _WeekdayTongue> _weekdayTongues = {
 
 // Gelecek, istek, koşul, tekrar ya da sınır söyleyen sözler: gün sorulur.
 final _weekdayNotPast = _dayRe(
-  '\\p{L}+(?:acag|eceg)\\p{L}+|\\p{L}+(?:acak|ecek)t?\\p{L}*|\\p{L}+s[ae]yd\\p{L}*|'
+  // "bacak", "yiyecekler" fiil değildir; "-ecekti", "-meliydi", "-ebilirdi"
+  // olmamış işi söyler.
+  '\\p{L}+(?:acag|eceg)\\p{L}+|\\p{L}{2,}(?:acak|ecek)(?:t[iu]\\p{L}*)?|'
+      '\\p{L}+s[ae]yd\\p{L}*|\\p{L}+m[ae]liyd\\p{L}*|\\p{L}+[ae]bilird\\p{L}*|'
       'lazim|gerek\\p{L}*|her|'
       'beri|kadar|icin|bu|haftaya|gelecek|onumuzdeki|onceki|indirim\\p{L}*|'
-      "will|gonna|going\\s+to|need|needs|have\\s+to|should|if|every|each|"
+      "will|gonna|going\\s+to|need|needs|have\\s+to|got\\s+to|gotta|"
+      "\\p{L}+'ve\\s+got|should|if|every|each|"
       "this|by|until|till|since|before|after|black|good|for\\s+\\p{L}+day|"
       "i'll|we'll|jeden|jede|bis|seit|ab|fur|werde|kommend\\p{L}*|n[aä]chst\\p{L}*|"
       'diesen|cada|todos|hasta|desde|pr[oó]xim[oa]|este|voy|viene|todas?|at[eé]|'
@@ -253,9 +259,14 @@ final _weekdayNotPast = _dayRe(
       'następn\\p{L}+|हर|अगले|इस|كل|القادم|المقبل|هذا|حتى|منذ|'
       // Bir önceki haftanın günü: hangi gün olduğu sorulur.
       'vorletzt\\p{L}*|antepasad[oa]|przedzeszł\\p{L}*|przedostatni\\p{L}*|'
-      'avant-derni\\p{L}*|terzultim[oa]',
+      'avant-derni\\p{L}*|terzultim[oa]|penultim[oa]|pen[uú]ltim[oa]|'
+      'vorvergangen\\p{L}*|قبل|'
+      // Konjunktiv: katlama "ä"yı silmez; "hatte" (geçmiş) burada değildir.
+      'hätte\\p{L}*|wäre\\p{L}*',
   '|たい|たかった|毎|今週|来週|先週|から|まで|每|下|上|这|這|本|매주|이번|다음|까지|부터|저번\\s*주|지난\\s*주',
 );
+
+final _weekBeforeLast = RegExp('지지난|先[々先]週|上上(?:周|週|星期|礼拜|禮拜)');
 
 final _weekdayPatterns = {
   for (final MapEntry(key: lang, value: t) in _weekdayTongues.entries)
@@ -307,6 +318,8 @@ bool _saysLast(String? before, String? after) =>
         (_dayVagueByLanguage[lang]?.hasMatch(rest) ?? false)) {
       return null;
     }
+    // "지지난", "先々週": "geçen"in içinde bir önceki hafta saklıdır.
+    if (_weekBeforeLast.hasMatch(text)) return null;
     final last = _saysLast(m[1], m[9]);
     if (!last && !p.past.hasMatch(rest)) return null;
     final weekday = [
