@@ -66,9 +66,10 @@ class _Port implements HealthReadPort {
     DateTime to,
   ) async => [
     // Workouts come unfiltered: the adapter keeps only its period itself.
+    // Sleep as the package gives it: by the start of a period.
     for (final s in type == HealthReadType.sleep ? sleep : workouts)
       if (type == HealthReadType.workout ||
-          (s.to.isAfter(from) && s.from.isBefore(to)))
+          (!s.from.isBefore(from) && s.from.isBefore(to)))
         s,
   ];
 }
@@ -195,6 +196,20 @@ void main() {
       '2026-12-20': 900, // today: open, never read
     });
     port.sleep.addAll([
+      // Night to the 17th (first day): began the evening before.
+      _s(
+        'p1',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 16, 22),
+        DateTime(2026, 12, 17, 5),
+      ),
+      // A nap on the 16th: before the period, never a record.
+      _s(
+        'p0',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 16, 13),
+        DateTime(2026, 12, 16, 14, 30),
+      ),
       // Night to the 18th: a Watch stage that ends before midnight belongs
       // to it; phone and Watch overlap; 22:30-22:50 + 23:00-06:00 = 7 h 20.
       _s(
@@ -262,9 +277,14 @@ void main() {
     expect(byId.keys.toSet(), {
       'src:healthkit:steps:2026-12-17',
       'src:healthkit:steps:2026-12-19',
+      'src:healthkit:sleep:2026-12-17',
       'src:healthkit:sleep:2026-12-18',
       'src:healthkit:workout:w1',
     });
+    expect(
+      (byId['src:healthkit:sleep:2026-12-17']!['value']! as Map)['value'],
+      7.0,
+    );
     expect(
       (byId['src:healthkit:sleep:2026-12-18']!['value']! as Map)['value'],
       7.33,
@@ -283,7 +303,7 @@ void main() {
           b.status.knownCount +
           b.status.conflictCount +
           b.status.rejectCount,
-      4,
+      5,
     );
 
     final steps = await read('acct:a', types: {'steps'});
@@ -301,11 +321,11 @@ void main() {
       final b = await read('acct:a');
       final saved = await strip.chooseAll(b, ownerRefNow: 'acct:a');
       expect(saved.items.every((i) => i.state == StripItemState.saved), isTrue);
-      expect(entries.of('acct:a'), hasLength(4));
+      expect(entries.of('acct:a'), hasLength(5));
       final j = await db
           .customSelect('SELECT journal_id, source FROM write_journals')
           .get();
-      expect(j, hasLength(4));
+      expect(j, hasLength(5));
       for (final r in j) {
         expect(r.read<String>('source'), 'import');
         expect(
@@ -315,15 +335,15 @@ void main() {
       }
       final again = await read('acct:a');
       expect(again.items, isEmpty);
-      expect([again.status.newCount, again.status.knownCount], [0, 4]);
+      expect([again.status.newCount, again.status.knownCount], [0, 5]);
 
       // A later, higher total of a finished day is known: never a second record.
       port.steps['2026-12-19'] = 9000;
       expect((await read('acct:a')).items, isEmpty);
-      expect(entries.of('acct:a'), hasLength(4));
+      expect(entries.of('acct:a'), hasLength(5));
 
       final other = await read('acct:b');
-      expect(other.items, hasLength(4), reason: 'B never wrote them');
+      expect(other.items, hasLength(5), reason: 'B never wrote them');
       expect(entries.of('acct:b'), isEmpty);
       final byA = await strip.chooseAll(other, ownerRefNow: 'acct:a');
       expect(byA.items.first.note, StripNote.foreignOwner);

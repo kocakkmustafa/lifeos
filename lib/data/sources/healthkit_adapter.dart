@@ -89,7 +89,8 @@ class HealthSourceAdapter implements SourceAdapter {
     if (p == null) return _unavailable(t);
     try {
       return _named(await call(p));
-    } on HealthConsentMissing {
+    } on Object {
+      // No consent or a failed sheet: nothing is known to be allowed.
       return {for (final n in t.intersection(types)) n: TypeAccess.notAsked};
     }
   }
@@ -168,7 +169,10 @@ class HealthSourceAdapter implements SourceAdapter {
         final s = await p.samples(
           HealthReadType.sleep,
           from.subtract(const Duration(hours: 12)),
-          end,
+          // The package gives periods by their start: a night that ends on
+          // the last day began the evening before, so read past the end; a
+          // night is kept only when its day is inside the period and closed.
+          end.add(const Duration(hours: 12)),
         );
         for (final e in _nights(s).entries) {
           final day = e.key;
