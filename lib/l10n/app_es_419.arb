@@ -6883,5 +6883,9 @@
   "storyFinanceRuleNewOnly": "Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.",
   "storyFinanceRuleNoPreview": "Aún no se guarda: primero mira la vista previa de esta regla.",
   "storyFinanceRuleConflict": "Estas palabras ya van a otra categoría. Deja primero una sola regla.",
-  "storyFinanceRuleTooGeneral": "Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos."
+  "storyFinanceRuleTooGeneral": "Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.",
+  "storyBudgetTitle": "Presupuesto: {category} · {amount} al mes",
+  "storyBudgetLimitOnly": "Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.",
+  "storyBudgetMonthOnly": "Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.",
+  "storyBudgetExists": "{category} ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo."
 }

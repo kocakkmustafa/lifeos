@@ -6883,5 +6883,9 @@
   "storyFinanceRuleNewOnly": "새 거래에만 이 분류가 붙습니다. 저장된 거래는 바뀌지 않습니다.",
   "storyFinanceRuleNoPreview": "아직 저장되지 않았습니다. 먼저 이 규칙의 미리보기를 확인하세요.",
   "storyFinanceRuleConflict": "이 단어는 이미 다른 분류로 갑니다. 먼저 규칙을 하나만 남기세요.",
-  "storyFinanceRuleTooGeneral": "가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다."
+  "storyFinanceRuleTooGeneral": "가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다.",
+  "storyBudgetTitle": "예산: {category} · 월 {amount}",
+  "storyBudgetLimitOnly": "한도만 저장됩니다. 지출은 내 거래 내역에서 계산됩니다.",
+  "storyBudgetMonthOnly": "예산은 월 단위로 저장됩니다. 월 금액을 입력하세요. 대신 환산하지 않습니다.",
+  "storyBudgetExists": "{category}에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다."
 }

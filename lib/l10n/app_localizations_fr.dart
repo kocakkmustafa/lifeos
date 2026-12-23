@@ -16693,4 +16693,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Indique un magasin ou un mot de la note ; aucune règle n\'est créée pour tous les mouvements.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget : $category · $amount par mois';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Seule la limite est enregistrée ; tes dépenses sont comptées à partir de tes mouvements.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Les budgets sont mensuels. Indique le montant du mois ; rien n\'est converti à ta place.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category a déjà un budget. Remplace-le ou garde-le ; un second n\'est pas créé.';
+  }
 }

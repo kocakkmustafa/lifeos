@@ -16481,4 +16481,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Name a shop or a word of the note; a rule for every movement is not made.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget: $category · $amount a month';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Only the limit is saved; your spending is counted from your movements.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budgets are kept per month. Give the monthly amount; nothing is converted for you.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category already has a budget. Replace it or keep it; a second one is not made.';
+  }
 }

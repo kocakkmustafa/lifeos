@@ -16429,4 +16429,22 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Bütçe: $category · ayda $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.';
+  }
 }

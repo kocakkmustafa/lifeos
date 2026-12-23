@@ -8519,5 +8519,13 @@
   "storyFinanceRuleConflict": "These words already go to another category. Keep one rule first.",
   "@storyFinanceRuleConflict": {"description": "L2-070: the same words already have an enabled rule to another category; the person settles it first."},
   "storyFinanceRuleTooGeneral": "Name a shop or a word of the note; a rule for every movement is not made.",
-  "@storyFinanceRuleTooGeneral": {"description": "L2-070: the rule's words name no shop; a rule on every movement is not made."}
+  "@storyFinanceRuleTooGeneral": {"description": "L2-070: the rule's words name no shop; a rule on every movement is not made."},
+  "storyBudgetTitle": "Budget: {category} · {amount} a month",
+  "@storyBudgetTitle": {"description": "L2-071: confirm strip item of a budget from chat: the category and its monthly limit (amount with currency, already formatted).", "placeholders": {"category": {"type": "String"}, "amount": {"type": "String"}}},
+  "storyBudgetLimitOnly": "Only the limit is saved; your spending is counted from your movements.",
+  "@storyBudgetLimitOnly": {"description": "L2-071: a budget saves only the limit; what was really spent is counted from the person's own movements."},
+  "storyBudgetMonthOnly": "Budgets are kept per month. Give the monthly amount; nothing is converted for you.",
+  "@storyBudgetMonthOnly": {"description": "L2-071: the sentence named another period (day, week, year); budgets are kept per month, the amount is not converted, so the item cannot be saved as it is."},
+  "storyBudgetExists": "{category} already has a budget. Replace it or keep it; a second one is not made.",
+  "@storyBudgetExists": {"description": "L2-071: the category already has a budget; the person replaces it or keeps it. A second budget for the same category is not made.", "placeholders": {"category": {"type": "String"}}}
 }

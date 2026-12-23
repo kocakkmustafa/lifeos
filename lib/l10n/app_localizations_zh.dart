@@ -15834,6 +15834,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '预算：$category · 每月 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '只保存上限；你的支出按你的收支记录计算。';
+
+  @override
+  String get storyBudgetMonthOnly => '预算按月保存。请填写每月金额；不会替你换算。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31666,4 +31682,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '预算：$category · 每月 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '只保存上限；你的支出按你的收支记录计算。';
+
+  @override
+  String get storyBudgetMonthOnly => '预算按月保存。请填写每月金额；不会替你换算。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
 }

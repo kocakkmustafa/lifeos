@@ -16014,4 +16014,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       '店名かメモの語を指定してください。すべての取引に当てはまるルールは作りません。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '予算：$category · 月$amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '保存されるのは上限だけです。支出はあなたの記録から数えます。';
+
+  @override
+  String get storyBudgetMonthOnly => '予算は月ごとです。月の金額を入力してください。自動で換算はしません。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$categoryにはすでに予算があります。置き換えるか、そのままにしてください。2つ目は作りません。';
+  }
 }

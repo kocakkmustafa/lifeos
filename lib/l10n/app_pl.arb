@@ -6883,5 +6883,9 @@
   "storyFinanceRuleNewOnly": "Tylko nowe ruchy dostaną tę kategorię; zapisane się nie zmienią.",
   "storyFinanceRuleNoPreview": "Jeszcze nie zapisano: najpierw zobacz podgląd tej reguły.",
   "storyFinanceRuleConflict": "Te słowa trafiają już do innej kategorii. Najpierw zostaw jedną regułę.",
-  "storyFinanceRuleTooGeneral": "Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie."
+  "storyFinanceRuleTooGeneral": "Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie.",
+  "storyBudgetTitle": "Budżet: {category} · {amount} miesięcznie",
+  "storyBudgetLimitOnly": "Zapisywany jest tylko limit; wydatki liczone są z twoich operacji.",
+  "storyBudgetMonthOnly": "Budżety są miesięczne. Podaj kwotę na miesiąc; nic nie jest przeliczane za ciebie.",
+  "storyBudgetExists": "{category} ma już budżet. Zastąp go lub zachowaj; drugi nie zostanie utworzony."
 }

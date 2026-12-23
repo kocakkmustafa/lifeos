@@ -16552,4 +16552,22 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Anggaran: $category · $amount per bulan';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.';
+  }
 }

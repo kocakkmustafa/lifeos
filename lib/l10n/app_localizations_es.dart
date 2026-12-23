@@ -16634,6 +16634,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Presupuesto: $category · $amount al mes';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Los presupuestos son mensuales. Indica el importe del mes; no se convierte nada por ti.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33266,4 +33284,22 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Presupuesto: $category · $amount al mes';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
 }

@@ -28922,6 +28922,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Name a shop or a word of the note; a rule for every movement is not made.'**
   String get storyFinanceRuleTooGeneral;
+
+  /// L2-071: confirm strip item of a budget from chat: the category and its monthly limit (amount with currency, already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Budget: {category} · {amount} a month'**
+  String storyBudgetTitle(String category, String amount);
+
+  /// L2-071: a budget saves only the limit; what was really spent is counted from the person's own movements.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the limit is saved; your spending is counted from your movements.'**
+  String get storyBudgetLimitOnly;
+
+  /// L2-071: the sentence named another period (day, week, year); budgets are kept per month, the amount is not converted, so the item cannot be saved as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets are kept per month. Give the monthly amount; nothing is converted for you.'**
+  String get storyBudgetMonthOnly;
+
+  /// L2-071: the category already has a budget; the person replaces it or keeps it. A second budget for the same category is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} already has a budget. Replace it or keep it; a second one is not made.'**
+  String storyBudgetExists(String category);
 }
 
 class _AppLocalizationsDelegate

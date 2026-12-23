@@ -16518,4 +16518,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'الميزانية: $category · $amount شهريًا';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'يُحفظ الحد فقط؛ ويُحسب إنفاقك من معاملاتك.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'تُحفظ الميزانيات شهريًا. اكتب المبلغ الشهري؛ لا يُحوَّل شيء نيابةً عنك.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return 'لـ$category ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية.';
+  }
 }

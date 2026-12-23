@@ -6883,5 +6883,9 @@
   "storyFinanceRuleNewOnly": "Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.",
   "storyFinanceRuleNoPreview": "Belum disimpan: lihat dulu pratinjau aturan ini.",
   "storyFinanceRuleConflict": "Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.",
-  "storyFinanceRuleTooGeneral": "Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat."
+  "storyFinanceRuleTooGeneral": "Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.",
+  "storyBudgetTitle": "Anggaran: {category} · {amount} per bulan",
+  "storyBudgetLimitOnly": "Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.",
+  "storyBudgetMonthOnly": "Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.",
+  "storyBudgetExists": "{category} sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat."
 }

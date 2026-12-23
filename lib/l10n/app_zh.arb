@@ -6883,5 +6883,9 @@
   "storyFinanceRuleNewOnly": "只有新的流水会得到这个分类；已保存的不会改变。",
   "storyFinanceRuleNoPreview": "尚未保存：请先查看这条规则的预览。",
   "storyFinanceRuleConflict": "这些词已经归到另一个分类。请先只保留一条规则。",
-  "storyFinanceRuleTooGeneral": "请写出商家或备注里的词；不会创建适用于所有流水的规则。"
+  "storyFinanceRuleTooGeneral": "请写出商家或备注里的词；不会创建适用于所有流水的规则。",
+  "storyBudgetTitle": "预算：{category} · 每月 {amount}",
+  "storyBudgetLimitOnly": "只保存上限；你的支出按你的收支记录计算。",
+  "storyBudgetMonthOnly": "预算按月保存。请填写每月金额；不会替你换算。",
+  "storyBudgetExists": "{category}已有预算。请替换或保留；不会再建第二个。"
 }

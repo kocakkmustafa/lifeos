@@ -16637,4 +16637,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Nenne ein Geschäft oder ein Wort der Notiz; eine Regel für jede Buchung wird nicht angelegt.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget: $category · $amount pro Monat';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Nur das Limit wird gespeichert; deine Ausgaben zählen aus deinen Buchungen.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budgets gelten pro Monat. Gib den Monatsbetrag an; nichts wird für dich umgerechnet.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category hat schon ein Budget. Ersetze es oder behalte es; ein zweites wird nicht angelegt.';
+  }
 }

@@ -6883,5 +6883,9 @@
   "storyFinanceRuleNewOnly": "تحصل الحركات الجديدة فقط على هذه الفئة؛ المحفوظة لا تتغير.",
   "storyFinanceRuleNoPreview": "لم تُحفظ بعد: انظر أولًا إلى معاينة هذه القاعدة.",
   "storyFinanceRuleConflict": "هذه الكلمات تذهب أصلًا إلى فئة أخرى. أبقِ قاعدة واحدة أولًا.",
-  "storyFinanceRuleTooGeneral": "اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات."
+  "storyFinanceRuleTooGeneral": "اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات.",
+  "storyBudgetTitle": "الميزانية: {category} · {amount} شهريًا",
+  "storyBudgetLimitOnly": "يُحفظ الحد فقط؛ ويُحسب إنفاقك من معاملاتك.",
+  "storyBudgetMonthOnly": "تُحفظ الميزانيات شهريًا. اكتب المبلغ الشهري؛ لا يُحوَّل شيء نيابةً عنك.",
+  "storyBudgetExists": "لـ{category} ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية."
 }

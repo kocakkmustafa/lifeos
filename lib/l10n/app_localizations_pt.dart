@@ -16612,6 +16612,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Orçamento: $category · $amount por mês';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Só o limite é salvo; seus gastos são contados a partir das suas movimentações.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category já tem um orçamento. Substitua ou mantenha; um segundo não é criado.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33222,4 +33240,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Orçamento: $category · $amount por mês';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Só o limite é salvo; seus gastos são contados a partir das suas movimentações.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category já tem um orçamento. Substitua ou mantenha; um segundo não é criado.';
+  }
 }

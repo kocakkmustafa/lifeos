@@ -16531,4 +16531,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'कोई दुकान या नोट का कोई शब्द बताएं; हर लेन-देन के लिए नियम नहीं बनाया जाता।';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'बजट: $category · $amount प्रति माह';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'केवल सीमा सहेजी जाती है; आपका खर्च आपके लेन-देन से गिना जाता है।';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'बजट महीने के हिसाब से रखे जाते हैं। मासिक राशि लिखें; आपके लिए कुछ बदला नहीं जाता।';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category का बजट पहले से है। उसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
 }

@@ -6751,5 +6751,9 @@
   "storyFinanceRuleNewOnly": "Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.",
   "storyFinanceRuleNoPreview": "Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.",
   "storyFinanceRuleConflict": "Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.",
-  "storyFinanceRuleTooGeneral": "Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz."
+  "storyFinanceRuleTooGeneral": "Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.",
+  "storyBudgetTitle": "Bütçe: {category} · ayda {amount}",
+  "storyBudgetLimitOnly": "Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.",
+  "storyBudgetMonthOnly": "Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.",
+  "storyBudgetExists": "{category} için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz."
 }

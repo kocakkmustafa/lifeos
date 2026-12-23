@@ -16074,4 +16074,21 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       '가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '예산: $category · 월 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '한도만 저장됩니다. 지출은 내 거래 내역에서 계산됩니다.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      '예산은 월 단위로 저장됩니다. 월 금액을 입력하세요. 대신 환산하지 않습니다.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다.';
+  }
 }

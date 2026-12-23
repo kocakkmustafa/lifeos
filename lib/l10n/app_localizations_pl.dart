@@ -16632,4 +16632,22 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get storyFinanceRuleTooGeneral =>
       'Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budżet: $category · $amount miesięcznie';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Zapisywany jest tylko limit; wydatki liczone są z twoich operacji.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budżety są miesięczne. Podaj kwotę na miesiąc; nic nie jest przeliczane za ciebie.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ma już budżet. Zastąp go lub zachowaj; drugi nie zostanie utworzony.';
+  }
 }
