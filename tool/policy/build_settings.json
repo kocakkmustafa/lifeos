@@ -50,7 +50,7 @@
     },
     "LIFEOS_LEGACY_COPY": {
       "type": "switch", "read_as": "kLegacyCopyEnabled", "file": "lib/app/di/legacy_copy_runtime.dart", "routes": [],
-      "debug": "any", "smoke": "off-or-missing", "closed_test": "any", "store": "off-or-missing",
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Copies the old store into the protected area; off in the store build until the double read is proved."
     },
     "E2E": {
