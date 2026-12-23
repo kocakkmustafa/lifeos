@@ -260,6 +260,38 @@ void main() {
     );
   });
 
+  test('kept ids and values are keyed: other key, other hash; key order '
+      'and doubles written as whole numbers do not change a value', () {
+    final ref = _rec('x').ref;
+    final k2 = List<int>.filled(32, 9);
+    expect(keptRefId(ref, key: _key), hasLength(32));
+    expect(keptRefId(ref, key: _key), isNot(keptRefId(ref, key: k2)));
+    expect(
+      keptValue({
+        'a': 1,
+        'b': 2.0,
+        'c': {
+          'y': 1,
+          'x': [DateTime.utc(2026)],
+        },
+      }, key: _key),
+      keptValue({
+        'c': {
+          'x': [DateTime.utc(2026)],
+          'y': 1,
+        },
+        'b': 2,
+        'a': 1,
+      }, key: _key),
+    );
+    expect(
+      keptValue({'a': 1}, key: _key),
+      isNot(keptValue({'a': 2}, key: _key)),
+    );
+    expect(keptValue({'a': 1}, key: _key), isNot(keptValue({'a': 1}, key: k2)));
+    expect(() => keptRefId(ref, key: const [1]), throwsArgumentError);
+  });
+
   test('switch is off and gives no source', () {
     expect(kSourceStrip, isFalse);
     expect(liveSources([1, 2]), isEmpty);

@@ -72,6 +72,7 @@ class SourceStrip {
     required this.status,
     required this.commit,
     required this.memory,
+    required this.keys,
   });
 
   final Sources sources;
@@ -79,6 +80,9 @@ class SourceStrip {
   final SourceStatusStore status;
   final StoryCommit commit;
   final SourceMemory memory;
+
+  /// The owner's key for the keyed ids of [SourceStatus.kept].
+  final SourceRowKeys keys;
 
   /// Reads, sorts by rules 1 to 3, updates the status row; writes no record.
   /// [offerUndone]: records the person had undone come back as items (the
@@ -244,9 +248,22 @@ class SourceStrip {
         if (!grouped.contains(rec)) rec,
     ];
     known = [...known, ...grouped];
+
+    // A conflict the person answered with "keep existing" is not asked again
+    // while the source brings the same value (section 11); it is known.
+    var likely = sorted.likely;
+    final answers = before?.kept ?? const <String, String>{};
+    if (likely.isNotEmpty && answers.isNotEmpty) {
+      final key = await keys.keyFor(owner);
+      bool answered(SourceRecord rec) =>
+          answers[keptRefId(rec.ref, key: key)] ==
+          keptValue(proposals[rec.ref]!.toJson(), key: key);
+      known = [...known, ...likely.where(answered)];
+      likely = [...likely.where((rec) => !answered(rec))];
+    }
     final traces = await memory.traces(owner, [
       for (final rec in fresh) rec.ref,
-      for (final rec in sorted.likely) rec.ref,
+      for (final rec in likely) rec.ref,
     ]);
 
     final input = StoryInput(
@@ -286,15 +303,15 @@ class SourceStrip {
         items.add(item(rec));
       }
     }
-    for (final rec in sorted.likely) {
+    for (final rec in likely) {
       items.add(item(rec, e: likelyOf[rec.ref]));
     }
     final st = statusAfter(
       kept,
       before: before,
       known: known.length,
-      conflicts: sorted.likely.length,
-      usableCount: fresh.length + known.length + sorted.likely.length,
+      conflicts: likely.length,
+      usableCount: fresh.length + known.length + likely.length,
       undone: known
           .where((rec) => sorted.traces[rec.ref]?.undone ?? false)
           .length,
@@ -349,6 +366,56 @@ class SourceStrip {
     return b.withItems(out);
   }
 
+  /// The person's "keep existing" for conflict items ([itemIds]): nothing is
+  /// written; the status row of the source remembers each record's keyed id
+  /// with the keyed refused value, so the next read with the same value does
+  /// not ask again. Another owner now changes nothing.
+  Future<SourceBatch> keepExisting(
+    SourceBatch b, {
+    required String ownerRefNow,
+    required Set<String> itemIds,
+  }) async {
+    bool answers(StripItem i) =>
+        itemIds.contains(i.itemId) &&
+        i.state == StripItemState.open &&
+        i.duplicate == SourceDuplicate.likely &&
+        i.source != null;
+    if (!b.items.any(answers)) return b;
+    if (ownerRefNow != b.ownerRef) {
+      return b.withItems([
+        for (final i in b.items)
+          answers(i) ? i.copyWith(note: StripNote.foreignOwner) : i,
+      ]);
+    }
+    final key = await keys.keyFor(b.ownerRef);
+    final id = b.status.sourceId;
+    final s = await status.get(b.ownerRef, id) ?? b.status;
+    await status.put(
+      b.ownerRef,
+      _copy(
+        s,
+        kept: {
+          ...s.kept,
+          for (final i in b.items)
+            if (answers(i))
+              keptRefId(i.source!, key: key): keptValue(
+                i.proposal.toJson(),
+                key: key,
+              ),
+        },
+      ),
+    );
+    return b.withItems([
+      for (final i in b.items)
+        answers(i)
+            ? i.copyWith(
+                state: StripItemState.dropped,
+                conflict: ConflictChoice.keepExisting,
+              )
+            : i,
+    ]);
+  }
+
   /// Undo of every saved item; each reports undone, interfered or another
   /// owner in its note.
   Future<SourceBatch> undoAll(
@@ -368,25 +435,31 @@ class SourceStrip {
       await status.forget(ownerRef, id);
       return;
     }
-    final s = await status.get(ownerRef, id);
-    await status.put(
-      ownerRef,
-      SourceStatus(
-        sourceId: id,
-        state: s?.state ?? SourceState.notConnected,
-        lastReadAt: s?.lastReadAt,
-        access: s?.access ?? const {},
-        newCount: s?.newCount ?? 0,
-        knownCount: s?.knownCount ?? 0,
-        undoneCount: s?.undoneCount ?? 0,
-        conflictCount: s?.conflictCount ?? 0,
-        rejectCount: s?.rejectCount ?? 0,
-        errorCode: s?.errorCode,
-        choice: choice,
-      ),
-    );
+    final s =
+        await status.get(ownerRef, id) ??
+        SourceStatus(sourceId: id, state: SourceState.notConnected);
+    await status.put(ownerRef, _copy(s, choice: choice));
   }
 }
+
+SourceStatus _copy(
+  SourceStatus s, {
+  SourceChoice? choice,
+  Map<String, String>? kept,
+}) => SourceStatus(
+  sourceId: s.sourceId,
+  state: s.state,
+  lastReadAt: s.lastReadAt,
+  access: s.access,
+  newCount: s.newCount,
+  knownCount: s.knownCount,
+  undoneCount: s.undoneCount,
+  conflictCount: s.conflictCount,
+  rejectCount: s.rejectCount,
+  errorCode: s.errorCode,
+  choice: choice ?? s.choice,
+  kept: kept ?? s.kept,
+);
 
 /// The journal's traces plus records a saved record already names by its
 /// ref (rule 1, second half).

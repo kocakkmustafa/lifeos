@@ -25,7 +25,6 @@ import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart';
 
 final _readAt = DateTime(2026, 12, 20, 9);
 
@@ -210,6 +209,15 @@ class _Adapter implements SourceAdapter {
   String rejectReason(SourceRecord rec) => 'no_target_yet';
 }
 
+class _Keys implements SourceRowKeys {
+  final asked = <String>[];
+  @override
+  Future<List<int>> keyFor(String ownerRef) async {
+    asked.add(ownerRef);
+    return List<int>.filled(32, ownerRef.length);
+  }
+}
+
 SourceRecord _rec(
   String id, {
   String day = '2026-12-18',
@@ -244,6 +252,7 @@ void main() {
   late _Adapter adapter;
   late MemorySourceStatusStore store;
   late SourceStrip strip;
+  late _Keys keys;
 
   setUp(() {
     db = AppDatabase.forTesting(NativeDatabase.memory());
@@ -256,6 +265,7 @@ void main() {
       _rec('s', type: 'sleep', value: 7),
     ]);
     store = MemorySourceStatusStore();
+    keys = _Keys();
     final gate = DriftJournaledWriter(db, families: {fam.kind: fam});
     final kinds = StoryKinds.forTest([kind]);
     strip = SourceStrip(
@@ -264,6 +274,7 @@ void main() {
       status: store,
       commit: StoryCommit(kinds: kinds, gate: () => gate),
       memory: JournalSourceMemory(db),
+      keys: keys,
     );
   });
   tearDown(() => db.close());
@@ -398,6 +409,105 @@ void main() {
     expect(await fam.count('acct:a'), 1);
   });
 
+  group('keep existing (section 11)', () {
+    void typed() => kind.typed[('acct:a', '2026-12-18')] = const [
+      ExistingRecord(recordId: 'r1', kindId: 'steps_t', summary: '2026-12-18'),
+    ];
+
+    test('answered once, the same value is not asked again; it is counted '
+        'known; the row holds keyed hex only', () async {
+      adapter.records = [_rec('a')];
+      typed();
+      final b = await read('acct:a');
+      final k = await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:a',
+        itemIds: {b.items.single.itemId},
+      );
+      expect(k.items.single.state, StripItemState.dropped);
+      expect(await fam.count('acct:a'), 0);
+      final row = (await store.get('acct:a', 'healthkit'))!;
+      expect(row.kept, hasLength(1));
+      final j = jsonEncode(sourceStatusToJson(row));
+      expect(j, isNot(contains('4200')));
+      expect(j, isNot(contains('2026-12-18')));
+      expect(j, isNot(contains(':a')));
+      for (final e in row.kept.entries) {
+        expect(e.key, matches(RegExp(r'^[0-9a-f]{32}$')));
+        expect(e.value, matches(RegExp(r'^[0-9a-f]{32}$')));
+      }
+      final again = await read('acct:a');
+      expect(again.items, isEmpty);
+      expect(
+        [
+          again.status.newCount,
+          again.status.knownCount,
+          again.status.conflictCount,
+        ],
+        [0, 1, 0],
+      );
+      expect(again.status.kept, row.kept, reason: 'a read keeps the answers');
+    });
+
+    test('another value from the source is asked again', () async {
+      adapter.records = [_rec('a')];
+      typed();
+      final b = await read('acct:a');
+      await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:a',
+        itemIds: {b.items.single.itemId},
+      );
+      adapter.records = [_rec('a', value: 5000)];
+      final again = await read('acct:a');
+      expect(again.items.single.duplicate, SourceDuplicate.likely);
+      expect(again.status.conflictCount, 1);
+    });
+
+    test('another owner now changes nothing; owners never share answers; '
+        'forget erases them; a choice keeps them', () async {
+      adapter.records = [_rec('a')];
+      typed();
+      kind.typed[('acct:b', '2026-12-18')] =
+          kind.typed[('acct:a', '2026-12-18')]!;
+      final b = await read('acct:a');
+      final f = await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:b',
+        itemIds: {b.items.single.itemId},
+      );
+      expect(f.items.single.note, StripNote.foreignOwner);
+      expect(f.items.single.state, StripItemState.open);
+      expect((await store.get('acct:a', 'healthkit'))!.kept, isEmpty);
+      await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:a',
+        itemIds: {b.items.single.itemId},
+      );
+      expect((await read('acct:b')).status.conflictCount, 1);
+      await strip.choose('acct:a', 'healthkit', SourceChoice.pause);
+      expect((await store.get('acct:a', 'healthkit'))!.kept, hasLength(1));
+      await strip.choose('acct:a', 'healthkit', SourceChoice.forget);
+      expect((await read('acct:a')).status.conflictCount, 1);
+    });
+
+    test('an item not named, a new item or a saved one is not remembered; '
+        'no key is asked without an answer', () async {
+      adapter.records = [_rec('a'), _rec('b', day: '2026-12-17')];
+      typed();
+      final b = await read('acct:a');
+      expect(keys.asked, isEmpty);
+      final same = await strip.keepExisting(
+        b,
+        ownerRefNow: 'acct:a',
+        itemIds: {'src:healthkit:b', 'nothing'},
+      );
+      expect(identical(same, b), isTrue);
+      expect((await store.get('acct:a', 'healthkit'))!.kept, isEmpty);
+      expect(keys.asked, isEmpty);
+    });
+  });
+
   test(
     'a saved record that names the ref is known (rule 1, second half)',
     () async {
@@ -501,12 +611,14 @@ void main() {
       conflictCount: 1,
       rejectCount: 4,
       choice: SourceChoice.pause,
+      kept: const {'ab': 'cd'},
     );
     final j = sourceStatusToJson(s);
     final back = sourceStatusFromJson(
       jsonDecode(jsonEncode(j)) as Map<String, Object?>,
     )!;
     expect(sourceStatusToJson(back), j);
+    expect(back.kept, {'ab': 'cd'});
     expect(sourceStatusFromJson(const {'sourceId': 1}), isNull);
   });
 

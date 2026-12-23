@@ -161,10 +161,17 @@ class SourceStatus {
     this.rejectCount = 0,
     this.errorCode,
     this.choice,
+    this.kept = const {},
   });
 
   final SourceId sourceId;
   final SourceState state;
+
+  /// Conflicts the person answered with "keep existing": keyed id of the
+  /// record -> keyed hash of the refused value ([keptRefId], [keptValue]),
+  /// both with the owner's own key. Never a value in the clear. The same
+  /// value is not offered again; another value is asked again.
+  final Map<String, String> kept;
 
   /// Time of the last read that finished (not cancelled, no error).
   final DateTime? lastReadAt;
@@ -228,7 +235,42 @@ SourceStatus statusAfter(
     rejectCount: finished ? read.rejects.length : 0,
     errorCode: read.error,
     choice: before?.choice,
+    kept: before?.kept ?? const {},
   );
+}
+
+/// Keyed id of a source record for [SourceStatus.kept] (owner's key).
+String keptRefId(SourceRecordRef ref, {required List<int> key}) =>
+    _mac(key, ['kept-ref', ref.sourceId, ref.externalId]);
+
+/// Keyed hash of the value a source brought for [SourceStatus.kept]: the
+/// proposal's JSON with its keys in order.
+String keptValue(Map<String, Object?> proposalJson, {required List<int> key}) =>
+    _mac(key, [
+      'kept-value',
+      jsonEncode(_sorted(proposalJson), toEncodable: (o) => '$o'),
+    ]);
+
+Object? _sorted(Object? v) => switch (v) {
+  final Map<Object?, Object?> m => {
+    for (final e
+        in m.entries.toList()..sort((a, b) => '${a.key}'.compareTo('${b.key}')))
+      '${e.key}': _sorted(e.value),
+  },
+  final List<Object?> l => [for (final e in l) _sorted(e)],
+  final DateTime d => d.toUtc().toIso8601String(),
+  final double d when d.isFinite && d == d.roundToDouble() => d.toInt(),
+  _ => v,
+};
+
+String _mac(List<int> key, List<String> parts) {
+  if (key.length < 16) {
+    throw ArgumentError('a source key has at least 16 bytes');
+  }
+  return Hmac(
+    sha256,
+    key,
+  ).convert(utf8.encode(parts.join('\u001f'))).toString().substring(0, 32);
 }
 
 /// Stable ids of file rows: a keyed hash (HMAC-SHA-256 with the owner's own

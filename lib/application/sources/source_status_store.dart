@@ -104,6 +104,7 @@ Map<String, Object?> sourceStatusToJson(SourceStatus s) => {
   'rejects': s.rejectCount,
   'error': s.errorCode,
   'choice': s.choice?.name,
+  if (s.kept.isNotEmpty) 'kept': s.kept,
 };
 
 /// Null for a row this version cannot read (it is then read again).
@@ -126,6 +127,13 @@ SourceStatus? sourceStatusFromJson(Map<String, Object?> j) {
       if (e.key is String && a != null) access[e.key as String] = a;
     }
   }
+  final rawKept = j['kept'];
+  final kept = <String, String>{
+    if (rawKept is Map)
+      for (final e in rawKept.entries)
+        if (e.key is String && e.value is String)
+          e.key as String: e.value as String,
+  };
   int n(String k) => j[k] is int ? j[k]! as int : 0;
   final at = j['lastReadAt'];
   return SourceStatus(
@@ -140,6 +148,7 @@ SourceStatus? sourceStatusFromJson(Map<String, Object?> j) {
     rejectCount: n('rejects'),
     errorCode: j['error'] is String ? j['error']! as String : null,
     choice: by(SourceChoice.values, j['choice']),
+    kept: kept,
   );
 }
 
