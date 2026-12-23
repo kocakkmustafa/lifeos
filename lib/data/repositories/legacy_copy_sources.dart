@@ -173,7 +173,13 @@ Object? legacyHivePlain(Object? v) {
   final adapter = legacyAdapterFor(v);
   if (adapter == null) return v; // the codec refuses it; reported
   final w = _RecordingWriter();
-  adapter.write(w, v);
+  try {
+    adapter.write(w, v);
+  } on Object {
+    // A write the recorder cannot follow (a writer method it lacks): the
+    // value is refused by the codec and reported, the run goes on.
+    return v;
+  }
   return LegacyTyped(v.runtimeType.toString(), w.fields());
 }
 

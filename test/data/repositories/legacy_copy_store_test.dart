@@ -718,6 +718,21 @@ void main() {
     );
   });
 
+  test('an adapter write the recorder cannot follow is refused and '
+      'reported; the run goes on', () async {
+    legacyAdapterFor = (v) => v is _Odd ? _OddAdapter() : null;
+    addTearDown(() => legacyAdapterFor = (_) => null);
+    final r = await LegacyCopier(db).run([
+      HiveBoxCopySource.snapshot('daily_log_entries', {
+        'acct-a::odd': _Odd(),
+        'acct-a::ok': {'note': 'kept'},
+      }),
+    ]);
+    expect(r.sources.single.refused, 1);
+    expect(r.sources.single.copied, 1);
+    expect(r.sources.single.differences['acct:acct-a'], contains('refused'));
+  });
+
   test('plan counts per store, name and owner without writing', () async {
     final counts = await LegacyCopyPlan.plan(sources(), limit: 5);
     final m = {for (final c in counts) '${c.name}/${c.ownerRef}': c.values};
@@ -763,4 +778,20 @@ class _ListSource implements LegacyCopySource {
       after == null
       ? LegacyCopyPage(values, 'end', done: true)
       : const LegacyCopyPage([], null, done: true);
+}
+
+class _Odd {}
+
+class _OddAdapter extends TypeAdapter<_Odd> {
+  @override
+  final int typeId = 251;
+  @override
+  _Odd read(BinaryReader reader) => throw UnimplementedError();
+  @override
+  void write(BinaryWriter writer, _Odd obj) {
+    writer.writeByte(1);
+    // A writer method of a newer Hive the recorder does not know.
+    // ignore: avoid_dynamic_calls
+    (writer as dynamic).writeVarInt(1);
+  }
 }
