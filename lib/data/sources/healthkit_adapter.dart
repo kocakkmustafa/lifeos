@@ -120,14 +120,16 @@ class HealthSourceAdapter implements SourceAdapter {
     );
     final p = _port;
     if (p == null) return failed(kHealthNoPort);
+    final owner = r.ownerRef;
     final asked = _ofNames(r.types);
     try {
-      final access = await p.access(asked);
+      final access = {
+        for (final t in asked) t: TypeAccess.notAsked,
+        ...await p.access(asked, owner: owner),
+      };
       final today = DateTime(readAt.year, readAt.month, readAt.day);
       final from = DateTime(r.from.year, r.from.month, r.from.day);
       final end = r.to.isBefore(today) ? r.to : today;
-      bool granted(HealthReadType t) =>
-          (access[t] ?? TypeAccess.notAsked) == TypeAccess.granted;
       bool closed(DateTime d) => _day(d).compareTo(_day(today)) < 0;
       final records = <SourceRecord>[];
       SourceRecord rec(
@@ -152,19 +154,17 @@ class HealthSourceAdapter implements SourceAdapter {
         value: value,
       );
 
-      if (asked.contains(HealthReadType.steps) &&
-          granted(HealthReadType.steps)) {
+      Future<List<SourceRecord>> steps() async {
+        final out = <SourceRecord>[];
         for (var d = from; d.isBefore(end); d = _next(d)) {
-          if (cancel.cancelled) return cancelled();
-          final n = await p.stepsTotal(d, _next(d));
-          if (n != null && n > 0) {
-            records.add(rec('steps', _day(d), _day(d), n));
-          }
+          if (cancel.cancelled) return out;
+          final n = await p.stepsTotal(d, _next(d), owner: owner);
+          if (n != null && n > 0) out.add(rec('steps', _day(d), _day(d), n));
         }
+        return out;
       }
-      if (cancel.cancelled) return cancelled();
-      if (asked.contains(HealthReadType.sleep) &&
-          granted(HealthReadType.sleep)) {
+
+      Future<List<SourceRecord>> sleep() async {
         // A night that ends on the first day began the evening before.
         final s = await p.samples(
           HealthReadType.sleep,
@@ -173,29 +173,33 @@ class HealthSourceAdapter implements SourceAdapter {
           // the last day began the evening before, so read past the end; a
           // night is kept only when its day is inside the period and closed.
           end.add(const Duration(hours: 12)),
+          owner: owner,
         );
-        for (final e in _nights(s).entries) {
-          final day = e.key;
-          if (day.compareTo(_day(from)) < 0 || !closed(DateTime.parse(day))) {
-            continue;
-          }
-          if (DateTime.parse(day).isBefore(end) && e.value > 0) {
-            final hours = (e.value / 60 * 100).round() / 100;
-            records.add(rec('sleep', day, day, hours));
-          }
-        }
+        return [
+          for (final e in _nights(s).entries)
+            if (e.key.compareTo(_day(from)) >= 0 &&
+                closed(DateTime.parse(e.key)) &&
+                DateTime.parse(e.key).isBefore(end) &&
+                e.value > 0)
+              rec('sleep', e.key, e.key, (e.value / 60 * 100).round() / 100),
+        ];
       }
-      if (cancel.cancelled) return cancelled();
-      if (asked.contains(HealthReadType.workout) &&
-          granted(HealthReadType.workout)) {
-        final s = await p.samples(HealthReadType.workout, from, end);
+
+      Future<List<SourceRecord>> workouts() async {
+        final s = await p.samples(
+          HealthReadType.workout,
+          from,
+          end,
+          owner: owner,
+        );
+        final out = <SourceRecord>[];
         for (final w in s) {
           final start = w.from.toLocal();
           final minutes = (w.to.difference(w.from).inSeconds / 60).round();
           if (!closed(start) || start.isBefore(from) || minutes <= 0) {
             continue;
           }
-          records.add(
+          out.add(
             rec(
               'workout',
               w.id,
@@ -207,15 +211,39 @@ class HealthSourceAdapter implements SourceAdapter {
             ),
           );
         }
+        return out;
+      }
+
+      final readers = <HealthReadType, Future<List<SourceRecord>> Function()>{
+        HealthReadType.steps: steps,
+        HealthReadType.sleep: sleep,
+        HealthReadType.workout: workouts,
+      };
+      var tried = 0;
+      var broken = 0;
+      for (final t in HealthReadType.values) {
+        if (cancel.cancelled) return cancelled();
+        if (!asked.contains(t) || access[t] != TypeAccess.granted) continue;
+        tried++;
+        try {
+          records.addAll(await readers[t]!());
+        } on HealthConsentMissing {
+          rethrow;
+        } on Object {
+          // A platform error of this type: none of its records, and it is
+          // shown as not available at this read, never as read or empty;
+          // the other types stay as they were read.
+          access[t] = TypeAccess.unavailable;
+          broken++;
+        }
       }
       if (cancel.cancelled) return cancelled();
+      if (tried > 0 && broken == tried) return failed(kHealthPlatformError);
       return SourceRead(
         sourceId: sourceId,
         readAt: readAt,
         records: records,
-        access: _named({
-          for (final t in asked) t: access[t] ?? TypeAccess.notAsked,
-        }),
+        access: _named(access),
       );
     } on HealthConsentMissing {
       return failed(kHealthNoConsent);

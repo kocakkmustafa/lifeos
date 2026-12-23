@@ -1,7 +1,8 @@
 /// L2-152 — the one thin port over the `health` package for the source
 /// strip (requests/L2-151.md section 10 points 1 and 2). It is the only file
 /// of this path that imports the package. Every call asks the consent
-/// callback first: without consent nothing is read and the platform is not
+/// callback first, for the owner the data is read for (never simply the
+/// active account): without consent nothing is read and the platform is not
 /// called. Errors are thrown, never answered as empty or 0; the adapter turns
 /// them into `SourceRead.error`.
 library;
@@ -38,22 +39,29 @@ class HealthSample {
   final String? origin;
 }
 
+/// [owner] in every call: the owner the data is read for (`ownerRef`); its
+/// consent is the one asked. null = the person at the screen (the active
+/// account), only for asking the platform about access.
 abstract interface class HealthReadPort {
   /// Apple Health on iOS, Health Connect on Android; null = none here.
   HealthPlatform? get platform;
-  Future<Map<HealthReadType, TypeAccess>> access(Set<HealthReadType> types);
+  Future<Map<HealthReadType, TypeAccess>> access(
+    Set<HealthReadType> types, {
+    String? owner,
+  });
   Future<Map<HealthReadType, TypeAccess>> askAccess(Set<HealthReadType> types);
 
   /// The platform's own total of steps in [from, to) (it removes the doubles
   /// of Watch and phone); null = the platform has none.
-  Future<int?> stepsTotal(DateTime from, DateTime to);
+  Future<int?> stepsTotal(DateTime from, DateTime to, {required String owner});
 
   /// Records of [type] in [from, to).
   Future<List<HealthSample>> samples(
     HealthReadType type,
     DateTime from,
-    DateTime to,
-  );
+    DateTime to, {
+    required String owner,
+  });
 }
 
 enum HealthPlatform { appleHealth, healthConnect }
@@ -86,19 +94,19 @@ const _platformTypes = <HealthReadType, List<HealthDataType>>{
 class PackageHealthReadPort implements HealthReadPort {
   PackageHealthReadPort({
     required this.platform,
-    required bool Function() consented,
+    required bool Function(String? owner) consented,
     Health? health,
   }) : _consented = consented, // ignore: prefer_initializing_formals
        _health = health ?? Health();
 
   @override
   final HealthPlatform? platform;
-  final bool Function() _consented;
+  final bool Function(String? owner) _consented;
   final Health _health;
   bool _configured = false;
 
-  Future<Health> _ready() async {
-    if (!_consented()) throw const HealthConsentMissing();
+  Future<Health> _ready(String? owner) async {
+    if (!_consented(owner)) throw const HealthConsentMissing();
     if (!_configured) {
       await _health.configure();
       _configured = true;
@@ -112,9 +120,10 @@ class PackageHealthReadPort implements HealthReadPort {
 
   @override
   Future<Map<HealthReadType, TypeAccess>> access(
-    Set<HealthReadType> types,
-  ) async {
-    final h = await _ready();
+    Set<HealthReadType> types, {
+    String? owner,
+  }) async {
+    final h = await _ready(owner);
     final out = <HealthReadType, TypeAccess>{};
     for (final t in types) {
       final has = await h.hasPermissions(
@@ -139,7 +148,7 @@ class PackageHealthReadPort implements HealthReadPort {
   Future<Map<HealthReadType, TypeAccess>> askAccess(
     Set<HealthReadType> types,
   ) async {
-    final h = await _ready();
+    final h = await _ready(null);
     final list = _of(types);
     final ok = await h.requestAuthorization(
       list,
@@ -157,8 +166,12 @@ class PackageHealthReadPort implements HealthReadPort {
   }
 
   @override
-  Future<int?> stepsTotal(DateTime from, DateTime to) async {
-    final n = await (await _ready()).getTotalStepsInInterval(from, to);
+  Future<int?> stepsTotal(
+    DateTime from,
+    DateTime to, {
+    required String owner,
+  }) async {
+    final n = await (await _ready(owner)).getTotalStepsInInterval(from, to);
     // The package answers 0 for "no data": no record, never a 0.
     return n > 0 ? n : null;
   }
@@ -167,9 +180,10 @@ class PackageHealthReadPort implements HealthReadPort {
   Future<List<HealthSample>> samples(
     HealthReadType type,
     DateTime from,
-    DateTime to,
-  ) async {
-    final points = await (await _ready()).getHealthDataFromTypes(
+    DateTime to, {
+    required String owner,
+  }) async {
+    final points = await (await _ready(owner)).getHealthDataFromTypes(
       types: _platformTypes[type]!,
       startTime: from,
       endTime: to,

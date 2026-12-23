@@ -18,6 +18,7 @@ import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/sources/health_read_port.dart';
 import 'package:lifeos/data/sources/healthkit_adapter.dart';
 import 'package:lifeos/data/sources/journal_source_memory.dart';
+import 'package:lifeos/domain/consent/consent.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -38,11 +39,21 @@ class _Port implements HealthReadPort {
   final sleep = <HealthSample>[];
   final workouts = <HealthSample>[];
   Object? fail;
+
+  /// A platform error of one type only.
+  final failType = <HealthReadType, Object>{};
   final stepDays = <String>[];
   void Function()? onSteps;
 
+  /// Owner named in each call (null = the active account).
+  final owners = <String?>[];
+
   @override
-  Future<Map<HealthReadType, TypeAccess>> access(Set<HealthReadType> t) async {
+  Future<Map<HealthReadType, TypeAccess>> access(
+    Set<HealthReadType> t, {
+    String? owner,
+  }) async {
+    owners.add(owner);
     if (fail != null) throw fail!;
     return {for (final x in t) x: grants[x]!};
   }
@@ -52,7 +63,13 @@ class _Port implements HealthReadPort {
       access(t);
 
   @override
-  Future<int?> stepsTotal(DateTime from, DateTime to) async {
+  Future<int?> stepsTotal(
+    DateTime from,
+    DateTime to, {
+    required String owner,
+  }) async {
+    owners.add(owner);
+    if (failType[HealthReadType.steps] case final e?) throw e;
     final d = from.toIso8601String().substring(0, 10);
     stepDays.add(d);
     onSteps?.call();
@@ -63,8 +80,19 @@ class _Port implements HealthReadPort {
   Future<List<HealthSample>> samples(
     HealthReadType type,
     DateTime from,
+    DateTime to, {
+    required String owner,
+  }) async {
+    owners.add(owner);
+    if (failType[type] case final e?) throw e;
+    return _samples(type, from, to);
+  }
+
+  List<HealthSample> _samples(
+    HealthReadType type,
+    DateTime from,
     DateTime to,
-  ) async => [
+  ) => [
     // Workouts come unfiltered: the adapter keeps only its period itself.
     // Sleep as the package gives it: by the start of a period.
     for (final s in type == HealthReadType.sleep ? sleep : workouts)
@@ -183,11 +211,16 @@ void main() {
   });
   tearDown(() => db.close());
 
-  Future<SourceBatch> read(String owner, {Set<String>? types}) => strip.read(
-    'healthkit',
-    _req(owner, types: types ?? const {'steps', 'sleep', 'workout'}),
-    SourceCancelFlag(),
-  );
+  Future<SourceBatch> read(String owner, {Set<String>? types, DateTime? to}) =>
+      strip.read(
+        'healthkit',
+        _req(
+          owner,
+          types: types ?? const {'steps', 'sleep', 'workout'},
+          to: to,
+        ),
+        SourceCancelFlag(),
+      );
 
   void sample() {
     port.steps.addAll({
@@ -399,6 +432,122 @@ void main() {
       ..platform = HealthPlatform.appleHealth
       ..fail = const HealthConsentMissing();
     expect(await adapter.askAccess({'steps'}), {'steps': TypeAccess.notAsked});
+  });
+
+  test('`to` before today: a night across the end is read whole and never '
+      'gives a partial night of the day before', () async {
+    port.sleep.addAll([
+      // Ends before midnight: alone it would be a short night of the 18th.
+      _s(
+        'a',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 18, 22, 45),
+        DateTime(2026, 12, 18, 23, 45),
+      ),
+      // Watch stages that begin after midnight, in the same night.
+      _s(
+        'b',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 19, 0, 15),
+        DateTime(2026, 12, 19, 3),
+      ),
+      _s(
+        'c',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 19, 3),
+        DateTime(2026, 12, 19, 6),
+      ),
+    ]);
+    // Period 17th and 18th (`to` is the first day after it).
+    final b = await read(
+      'acct:a',
+      types: {'sleep'},
+      to: DateTime(2026, 12, 19),
+    );
+    expect(b.items, isEmpty, reason: 'the night ends on the 19th: outside');
+    expect(b.status.newCount, 0);
+    final c = await read(
+      'acct:a',
+      types: {'sleep'},
+      to: DateTime(2026, 12, 20),
+    );
+    final night = {for (final i in c.items) i.itemId: json(i)};
+    expect(night.keys, ['src:healthkit:sleep:2026-12-19']);
+    expect(
+      (night['src:healthkit:sleep:2026-12-19']!['value']! as Map)['value'],
+      6.75,
+      reason: 'one night: 60 + 165 + 180 minutes',
+    );
+  });
+
+  test('a platform error of one type: the other types come as read, the '
+      'broken one is shown not available, never as read or empty', () async {
+    sample();
+    port.failType[HealthReadType.sleep] = StateError('sleep store busy');
+    final b = await read('acct:a');
+    expect(b.status.state, SourceState.partial);
+    expect(b.status.errorCode, isNull);
+    expect(b.status.access['sleep'], TypeAccess.unavailable);
+    expect(b.status.access['steps'], TypeAccess.granted);
+    expect(b.status.access['workout'], TypeAccess.granted);
+    final ids = b.items.map((i) => i.itemId).toSet();
+    expect(ids.where((i) => i.contains('sleep')), isEmpty);
+    expect(ids, {
+      'src:healthkit:steps:2026-12-17',
+      'src:healthkit:steps:2026-12-19',
+      'src:healthkit:workout:w1',
+    });
+
+    // Every chosen type broken: an error, never an empty ok read.
+    port.failType[HealthReadType.steps] = StateError('x');
+    port.failType[HealthReadType.workout] = StateError('y');
+    final all = await read('acct:a');
+    expect(all.status.state, SourceState.error);
+    expect(all.status.errorCode, kHealthPlatformError);
+    expect(all.items, isEmpty);
+
+    // Consent gone in the middle: the whole read says so.
+    port.failType
+      ..clear()
+      ..[HealthReadType.workout] = const HealthConsentMissing();
+    expect((await read('acct:a')).status.errorCode, kHealthNoConsent);
+  });
+
+  test('every platform call of a read names the owner of the read', () async {
+    sample();
+    active = 'acct:b';
+    await read('acct:a');
+    expect(port.owners, isNotEmpty);
+    expect(port.owners.toSet(), {'acct:a'});
+  });
+
+  test('the consent asked is the read owner\'s, not the active account\'s', () {
+    ConsentEntry grant(String account) => ConsentEntry(
+      purpose: ConsentPurpose.health,
+      granted: true,
+      decidedAt: _now,
+      source: 'test',
+      textVersion: ConsentPurpose.health.textVersion,
+      scopeVersion: ConsentPurpose.health.scopeVersion,
+      accountId: account,
+    );
+    final onlyB = ConsentSnapshot([grant('b')]);
+    expect(healthConsentOf(onlyB, 'acct:a', activeAccount: 'b'), isFalse);
+    expect(healthConsentOf(onlyB, 'acct:b', activeAccount: 'a'), isTrue);
+    expect(healthConsentOf(onlyB, null, activeAccount: 'b'), isTrue);
+    expect(healthConsentOf(onlyB, null, activeAccount: 'a'), isFalse);
+    for (final o in ['guest', 'acct:', 'acct: ', 'b', '']) {
+      expect(healthConsentOf(onlyB, o, activeAccount: 'b'), isFalse, reason: o);
+    }
+    final port = PackageHealthReadPort(
+      platform: HealthPlatform.appleHealth,
+      consented: (o) => healthConsentOf(onlyB, o, activeAccount: 'b'),
+    );
+    expect(
+      port.stepsTotal(_now, _now, owner: 'acct:a'),
+      throwsA(isA<HealthConsentMissing>()),
+      reason: 'no consent of A: the platform is never called',
+    );
   });
 
   test('a fix of the value keeps the source record', () {

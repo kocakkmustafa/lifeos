@@ -20,16 +20,36 @@ HealthPlatform? healthPlatformHere({bool? ios, bool? android}) =>
     ? HealthPlatform.healthConnect
     : null;
 
-/// The consent is read at every call: a withdrawal stops the next one.
+/// The account whose health consent covers [owner] (`'acct:<id>'`); null
+/// for a guest or anything else, whose health consent is always off.
+String? healthConsentAccountOf(String owner) {
+  if (!owner.startsWith('acct:')) return null;
+  final id = owner.substring(5);
+  return id.trim().isEmpty ? null : id;
+}
+
+/// Health consent of [owner]; null owner = the active account (only when
+/// the platform is asked about access from the screen).
+bool healthConsentOf(
+  ConsentSnapshot consents,
+  String? owner, {
+  required String? activeAccount,
+}) => consents.isGranted(
+  ConsentPurpose.health,
+  accountId: owner == null ? activeAccount : healthConsentAccountOf(owner),
+);
+
+/// The consent is read at every call, for the owner of the read: a
+/// withdrawal stops the next call, and a read for one owner never rides on
+/// the consent of whoever is signed in now.
 HealthReadPort healthReadPortOf(Ref ref, {HealthPlatform? platform}) =>
     PackageHealthReadPort(
       platform: platform ?? healthPlatformHere(),
-      consented: () => ref
-          .read(consentSnapshotProvider)
-          .isGranted(
-            ConsentPurpose.health,
-            accountId: ref.read(consentAccountIdProvider),
-          ),
+      consented: (owner) => healthConsentOf(
+        ref.read(consentSnapshotProvider),
+        owner,
+        activeAccount: ref.read(consentAccountIdProvider),
+      ),
     );
 
 void bindHealthReadPort(Ref ref) {
