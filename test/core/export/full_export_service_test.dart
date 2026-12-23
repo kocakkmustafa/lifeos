@@ -491,8 +491,9 @@ void main() {
       addTearDown(() => ScopeService.setCurrentUserId(null));
       final names = HiveService.allAccountScopedBoxNames
           .intersection(FullExportService.userBoxes.toSet())
-          // Holds typed objects: covered by `owned_record_stores_test`.
-          .difference({'daily_summaries'})
+          // Not boxes of maps: covered by `owned_record_stores_test` and
+          // `owned_archive_stores_test`.
+          .difference({'daily_summaries', 'lifeos_events', 'lifeos_snapshots'})
           .toList();
       expect(names, isNotEmpty);
       expect(
@@ -509,7 +510,12 @@ void main() {
         if (Hive.isBoxOpen(name)) {
           box = Hive.box<Map>(name);
         } else {
-          addTearDown(() => Hive.deleteBoxFromDisk(name));
+          addTearDown(() async {
+            await Hive.deleteBoxFromDisk(name);
+            // The file is gone, so its mark in the registry goes too.
+            final registry = Hive.box<dynamic>('box_cipher_registry');
+            await registry.delete(name.toLowerCase());
+          });
           // Uygulamanın tipiyle aç (dışa aktarım aynı tiple açık kutuyu alır).
           box = FullExportService.boxValueType(name) == 'dynamic'
               ? await EncryptedBoxOpener.open<dynamic>(name)
@@ -560,7 +566,7 @@ void main() {
         final pre = await Hive.openBox<dynamic>(name);
         // lifeos_events uygulamada String değerli açılır (boxValueType).
         await pre.put(
-          'k1',
+          'guest::k1',
           name == 'lifeos_events'
               ? '$name-benzersiz'
               : {'v': '$name-benzersiz'},
@@ -590,7 +596,7 @@ void main() {
         expect(Hive.isBoxOpen(name), isFalse);
         final again = await Hive.openBox<dynamic>(name, crashRecovery: false);
         expect(
-          again.get('k1'),
+          again.get('guest::k1'),
           name == 'lifeos_events'
               ? '$name-benzersiz'
               : {'v': '$name-benzersiz'},

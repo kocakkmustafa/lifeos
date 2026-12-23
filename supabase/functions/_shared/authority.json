@@ -6,6 +6,7 @@
     "tables": {},
     "rpc": [
       "ops_call_refused",
+      "store_account_gone",
       "store_subscription_bind_owner",
       "store_subscription_lookup",
       "store_subscription_write",
@@ -22,6 +23,7 @@
     "tables": {},
     "rpc": [
       "ops_call_refused",
+      "store_account_gone",
       "store_subscription_bind_owner",
       "store_subscription_lookup",
       "store_subscription_write",

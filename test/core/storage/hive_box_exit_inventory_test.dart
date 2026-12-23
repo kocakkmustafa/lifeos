@@ -54,6 +54,8 @@ const Set<String> _encryptedBoxes = {
   'health_inventory',
   'health_v2_cache',
   'l3_capture_events',
+  'nutrition_meal_entries',
+  'nutrition_daily_goals',
   'life_habit_logs',
   'life_habits',
   'lifecenter_alignment_snapshots',
@@ -120,10 +122,7 @@ const Map<String, String> _plainExceptions = {
 /// Kutu adı gibi görünen ama Hive kutusu OLMAYAN sabitler (tarama yanlış
 /// pozitifi): hepsi şifreli `lifeos` kutusundaki anahtar ya da kalıcı olmayan
 /// bellek içi ad.
-const Map<String, String> _notBoxes = {
-  'nutrition_meal_entries': 'bellek içi; Hive\'a yazılmıyor',
-  'nutrition_daily_goals': 'bellek içi; Hive\'a yazılmıyor',
-};
+const Map<String, String> _notBoxes = {};
 
 void main() {
   final declared = RegExp(
