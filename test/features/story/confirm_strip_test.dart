@@ -107,7 +107,12 @@ void main() {
     gate = Gate();
     kinds = StoryKinds.forTest([ExpenseKind(), MeasureKind(port: Port(gate))]);
     strip = ConfirmStrip(
-      commit: StoryCommit(kinds: kinds, gate: () => gate),
+      commit: StoryCommit(
+        kinds: kinds,
+        activeOwner: () => 'acct:a',
+        isUndone: (j) async => gate.undone.contains(j),
+        gate: () => gate,
+      ),
       kinds: kinds,
       clock: () => now,
     );
@@ -241,7 +246,12 @@ void main() {
       await strip.choose(id, ownerRefNow: 'acct:a');
       // A new strip after the app was closed: the same input comes again.
       final fresh = ConfirmStrip(
-        commit: StoryCommit(kinds: kinds, gate: () => gate),
+        commit: StoryCommit(
+          kinds: kinds,
+          activeOwner: () => 'acct:a',
+          isUndone: (j) async => gate.undone.contains(j),
+          gate: () => gate,
+        ),
         kinds: kinds,
         clock: () => now,
       );

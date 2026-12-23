@@ -22,7 +22,12 @@ void main() {
   var owner = 'acct:a';
 
   ConfirmStrip make(StoryKinds kinds) => ConfirmStrip(
-    commit: StoryCommit(kinds: kinds, gate: () => gate),
+    commit: StoryCommit(
+      kinds: kinds,
+      activeOwner: () => 'acct:a',
+      isUndone: (j) async => gate.undone.contains(j),
+      gate: () => gate,
+    ),
     kinds: kinds,
     clock: () => now,
   );

@@ -83,11 +83,11 @@ Future<void> _pump(WidgetTester t, _Mem mem, _Parse parse, _Apply apply) async {
   await t.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        locale: const Locale('tr'),
+      child: const MaterialApp(
+        locale: Locale('tr'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const ChatPage(),
+        home: ChatPage(),
       ),
     ),
   );

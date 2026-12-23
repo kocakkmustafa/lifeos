@@ -140,7 +140,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   static ConfirmStrip _newStrip() {
     final kinds = StoryKinds.live();
     return ConfirmStrip(
-      commit: StoryCommit(kinds: kinds),
+      commit: StoryCommit(
+        kinds: kinds,
+        activeOwner: currentCaptureOwnerRef,
+        // The gate's journal reader comes with its journal; until then a
+        // repeated key is never answered "saved" (the item stays open).
+        isUndone: (_) async => throw UnsupportedError('journal reader'),
+      ),
       kinds: kinds,
     );
   }
