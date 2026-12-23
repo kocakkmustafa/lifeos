@@ -16665,4 +16665,72 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'Simpan terpisah';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Aturan: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Transaksi tersimpan dengan kata ini: $matching. Sudah di kategori ini: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Di kategori lain, dibiarkan apa adanya untuk kamu tinjau: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Belum disimpan: lihat dulu pratinjau aturan ini.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Anggaran: $category · $amount per bulan';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Target tabungan: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Disimpan di target uangmu, bukan di target hidupmu.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Target ini disimpan dalam $currency. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat.';
+  }
 }

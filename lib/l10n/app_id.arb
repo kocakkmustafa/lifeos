@@ -6917,5 +6917,20 @@
   "chatUndone": "Diurungkan: {n} catatan dihapus.",
   "chatSendNoteAgain": "Kirim lagi",
   "chatPendingMaybeSaved": "Catatan ini mungkin sudah tersimpan (aplikasi tertutup saat menyimpannya): \"{text}\". Periksa dulu, lalu kirim lagi atau hapus.",
-  "stripKeepSeparately": "Simpan terpisah"
+  "stripKeepSeparately": "Simpan terpisah",
+  "storyFinanceRuleTitle": "Aturan: {pattern} → {category}",
+  "storyFinanceRulePreview": "Transaksi tersimpan dengan kata ini: {matching}. Sudah di kategori ini: {already}.",
+  "storyFinanceRuleReview": "Di kategori lain, dibiarkan apa adanya untuk kamu tinjau: {count}",
+  "storyFinanceRuleNewOnly": "Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.",
+  "storyFinanceRuleNoPreview": "Belum disimpan: lihat dulu pratinjau aturan ini.",
+  "storyFinanceRuleConflict": "Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.",
+  "storyFinanceRuleTooGeneral": "Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.",
+  "storyBudgetTitle": "Anggaran: {category} · {amount} per bulan",
+  "storyBudgetLimitOnly": "Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.",
+  "storyBudgetMonthOnly": "Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.",
+  "storyBudgetExists": "{category} sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.",
+  "storyFinanceGoalTitle": "Target tabungan: {name} · {amount}",
+  "storyFinanceGoalApart": "Disimpan di target uangmu, bukan di target hidupmu.",
+  "storyFinanceGoalCurrencyKept": "Target ini disimpan dalam {currency}. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.",
+  "storyFinanceGoalExists": "{name} sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat."
 }

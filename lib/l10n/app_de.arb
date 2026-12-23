@@ -6917,5 +6917,20 @@
   "chatUndone": "{n, plural, =1{Rückgängig: 1 Eintrag wurde entfernt.} other{Rückgängig: {n} Einträge wurden entfernt.}}",
   "chatSendNoteAgain": "Erneut senden",
   "chatPendingMaybeSaved": "Diese Notiz ist vielleicht schon gespeichert (die App wurde beim Speichern geschlossen): „{text}“. Prüfe sie, dann sende sie erneut oder lösche sie.",
-  "stripKeepSeparately": "Getrennt behalten"
+  "stripKeepSeparately": "Getrennt behalten",
+  "storyFinanceRuleTitle": "Regel: {pattern} → {category}",
+  "storyFinanceRulePreview": "Gespeicherte Buchungen mit diesen Wörtern: {matching}. Schon in dieser Kategorie: {already}.",
+  "storyFinanceRuleReview": "In einer anderen Kategorie, unverändert zum Prüfen: {count}",
+  "storyFinanceRuleNewOnly": "Nur neue Buchungen bekommen diese Kategorie; gespeicherte bleiben gleich.",
+  "storyFinanceRuleNoPreview": "Noch nicht gespeichert: Sieh dir zuerst die Vorschau dieser Regel an.",
+  "storyFinanceRuleConflict": "Diese Wörter gehen schon in eine andere Kategorie. Behalte zuerst nur eine Regel.",
+  "storyFinanceRuleTooGeneral": "Nenne ein Geschäft oder ein Wort der Notiz; eine Regel für jede Buchung wird nicht angelegt.",
+  "storyBudgetTitle": "Budget: {category} · {amount} pro Monat",
+  "storyBudgetLimitOnly": "Nur das Limit wird gespeichert; deine Ausgaben zählen aus deinen Buchungen.",
+  "storyBudgetMonthOnly": "Budgets gelten pro Monat. Gib den Monatsbetrag an; nichts wird für dich umgerechnet.",
+  "storyBudgetExists": "{category} hat schon ein Budget. Ersetze es oder behalte es; ein zweites wird nicht angelegt.",
+  "storyFinanceGoalTitle": "Sparziel: {name} · {amount}",
+  "storyFinanceGoalApart": "Wird bei deinen Geldzielen gespeichert, nicht bei deinen Lebenszielen.",
+  "storyFinanceGoalCurrencyKept": "Dieses Ziel wird in {currency} geführt. Eine Änderung in einer anderen Währung wird nicht gemacht, nichts wird umgerechnet.",
+  "storyFinanceGoalExists": "Für {name} gibt es schon ein Sparziel. Ersetze es oder behalte es; ein zweites wird nicht angelegt."
 }

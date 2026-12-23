@@ -16180,4 +16180,69 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => '따로 두기';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '규칙: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '이 단어가 들어간 저장된 거래: $matching건. 이미 이 분류에 있음: $already건.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '다른 분류에 있어 검토용으로 그대로 둔 항목: $count건';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '새 거래에만 이 분류가 붙습니다. 저장된 거래는 바뀌지 않습니다.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      '아직 저장되지 않았습니다. 먼저 이 규칙의 미리보기를 확인하세요.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      '이 단어는 이미 다른 분류로 갑니다. 먼저 규칙을 하나만 남기세요.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '가게나 메모의 단어를 적어 주세요. 모든 거래에 맞는 규칙은 만들지 않습니다.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '예산: $category · 월 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '한도만 저장됩니다. 지출은 내 거래 내역에서 계산됩니다.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      '예산은 월 단위로 저장됩니다. 월 금액을 입력하세요. 대신 환산하지 않습니다.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category에는 이미 예산이 있습니다. 바꾸거나 유지하세요. 두 번째 예산은 만들지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '저축 목표: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '인생 목표가 아니라 돈 목표에 저장됩니다.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '이 목표는 $currency(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
 }

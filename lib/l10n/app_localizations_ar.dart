@@ -16625,4 +16625,72 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'الاحتفاظ بشكل منفصل';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'قاعدة: $pattern ← $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'الحركات المحفوظة التي تحتوي هذه الكلمات: $matching. الموجودة في هذه الفئة أصلًا: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'في فئة أخرى، تُركت كما هي لتراجعها: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'تحصل الحركات الجديدة فقط على هذه الفئة؛ المحفوظة لا تتغير.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'لم تُحفظ بعد: انظر أولًا إلى معاينة هذه القاعدة.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'هذه الكلمات تذهب أصلًا إلى فئة أخرى. أبقِ قاعدة واحدة أولًا.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'الميزانية: $category · $amount شهريًا';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'يُحفظ الحد فقط؛ ويُحسب إنفاقك من معاملاتك.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'تُحفظ الميزانيات شهريًا. اكتب المبلغ الشهري؛ لا يُحوَّل شيء نيابةً عنك.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return 'لـ$category ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'هدف الادخار: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'يُحفظ في أهدافك المالية، لا في أهداف حياتك.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'يُحتفظ بهذا الهدف بعملة $currency. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return 'لدى $name هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ.';
+  }
 }

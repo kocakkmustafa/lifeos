@@ -6917,5 +6917,20 @@
   "chatUndone": "元に戻しました：{n}件の記録を取り消しました。",
   "chatSendNoteAgain": "もう一度送る",
   "chatPendingMaybeSaved": "このメモは保存済みかもしれません（保存中にアプリが閉じました）：「{text}」。確認してから、もう一度送るか削除してください。",
-  "stripKeepSeparately": "別々に残す"
+  "stripKeepSeparately": "別々に残す",
+  "storyFinanceRuleTitle": "ルール：{pattern} → {category}",
+  "storyFinanceRulePreview": "この語を含む保存済みの取引：{matching}件。すでにこのカテゴリ：{already}件。",
+  "storyFinanceRuleReview": "別のカテゴリにあり、確認のためそのままのもの：{count}件",
+  "storyFinanceRuleNewOnly": "このカテゴリは新しい取引だけに付きます。保存済みのものは変わりません。",
+  "storyFinanceRuleNoPreview": "まだ保存されていません。先にこのルールのプレビューを見てください。",
+  "storyFinanceRuleConflict": "この語はすでに別のカテゴリに振り分けられています。先にルールを一つにしてください。",
+  "storyFinanceRuleTooGeneral": "店名かメモの語を指定してください。すべての取引に当てはまるルールは作りません。",
+  "storyBudgetTitle": "予算：{category} · 月{amount}",
+  "storyBudgetLimitOnly": "保存されるのは上限だけです。支出はあなたの記録から数えます。",
+  "storyBudgetMonthOnly": "予算は月ごとです。月の金額を入力してください。自動で換算はしません。",
+  "storyBudgetExists": "{category}にはすでに予算があります。置き換えるか、そのままにしてください。2つ目は作りません。",
+  "storyFinanceGoalTitle": "貯金目標：{name} · {amount}",
+  "storyFinanceGoalApart": "人生の目標ではなく、お金の目標に保存されます。",
+  "storyFinanceGoalCurrencyKept": "この目標は{currency}で管理されています。別の通貨での変更は行われず、換算もされません。",
+  "storyFinanceGoalExists": "{name}にはすでに貯金目標があります。置き換えるか、そのままにしてください。2つ目は作られません。"
 }

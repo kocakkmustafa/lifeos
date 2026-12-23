@@ -6785,5 +6785,20 @@
   "chatUndone": "Geri alındı: {n} kayıt kaldırıldı.",
   "chatSendNoteAgain": "Yeniden gönder",
   "chatPendingMaybeSaved": "Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"{text}\". Kontrol et, sonra yeniden gönder ya da sil.",
-  "stripKeepSeparately": "Ayrı tut"
+  "stripKeepSeparately": "Ayrı tut",
+  "storyFinanceRuleTitle": "Kural: {pattern} → {category}",
+  "storyFinanceRulePreview": "Bu sözcükleri içeren kayıtlı hareket: {matching}. Zaten bu kategoride olan: {already}.",
+  "storyFinanceRuleReview": "Başka kategoride, incelemen için olduğu gibi bırakılan: {count}",
+  "storyFinanceRuleNewOnly": "Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.",
+  "storyFinanceRuleNoPreview": "Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.",
+  "storyFinanceRuleConflict": "Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.",
+  "storyFinanceRuleTooGeneral": "Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.",
+  "storyBudgetTitle": "Bütçe: {category} · ayda {amount}",
+  "storyBudgetLimitOnly": "Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.",
+  "storyBudgetMonthOnly": "Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.",
+  "storyBudgetExists": "{category} için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.",
+  "storyFinanceGoalTitle": "Birikim hedefi: {name} · {amount}",
+  "storyFinanceGoalApart": "Yaşam hedeflerine değil, para hedeflerine kaydedilir.",
+  "storyFinanceGoalCurrencyKept": "Bu hedef {currency} olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.",
+  "storyFinanceGoalExists": "{name} için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz."
 }

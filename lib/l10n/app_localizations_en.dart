@@ -16598,4 +16598,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'Keep separately';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Rule: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Saved movements with these words: $matching. Already in this category: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'In another category, left as they are for you to review: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Only new movements get this category; saved ones do not change.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Not saved yet: first look at the preview of this rule.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'These words already go to another category. Keep one rule first.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Name a shop or a word of the note; a rule for every movement is not made.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budget: $category · $amount a month';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Only the limit is saved; your spending is counted from your movements.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budgets are kept per month. Give the monthly amount; nothing is converted for you.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category already has a budget. Replace it or keep it; a second one is not made.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Savings goal: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Saved to your money goals, not to your life goals.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'This goal is kept in $currency. A change in another currency is not made, and nothing is converted.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name already has a savings goal. Replace it or keep it; a second one is not made.';
+  }
 }

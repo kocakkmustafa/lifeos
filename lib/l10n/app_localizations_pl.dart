@@ -16751,4 +16751,72 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'Zachowaj osobno';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Reguła: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Zapisane ruchy z tymi słowami: $matching. Już w tej kategorii: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'W innej kategorii, bez zmian do przejrzenia: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Tylko nowe ruchy dostaną tę kategorię; zapisane się nie zmienią.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Jeszcze nie zapisano: najpierw zobacz podgląd tej reguły.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Te słowa trafiają już do innej kategorii. Najpierw zostaw jedną regułę.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budżet: $category · $amount miesięcznie';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Zapisywany jest tylko limit; wydatki liczone są z twoich operacji.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budżety są miesięczne. Podaj kwotę na miesiąc; nic nie jest przeliczane za ciebie.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ma już budżet. Zastąp go lub zachowaj; drugi nie zostanie utworzony.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Cel oszczędnościowy: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Zapisywany w celach finansowych, nie w celach życiowych.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Ten cel jest prowadzony w $currency. Zmiana w innej walucie nie jest wprowadzana, nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ma już cel oszczędnościowy. Zastąp go albo zachowaj; drugi nie zostanie utworzony.';
+  }
 }

@@ -6917,5 +6917,20 @@
   "chatUndone": "{n, plural, =1{Annullato: 1 voce rimossa.} other{Annullato: {n} voci rimosse.}}",
   "chatSendNoteAgain": "Invia di nuovo",
   "chatPendingMaybeSaved": "Questa nota potrebbe essere già salvata (l'app si è chiusa durante il salvataggio): «{text}». Controllala, poi inviala di nuovo o eliminala.",
-  "stripKeepSeparately": "Tieni separati"
+  "stripKeepSeparately": "Tieni separati",
+  "storyFinanceRuleTitle": "Regola: {pattern} → {category}",
+  "storyFinanceRulePreview": "Movimenti salvati con queste parole: {matching}. Già in questa categoria: {already}.",
+  "storyFinanceRuleReview": "In un'altra categoria, lasciati così da controllare: {count}",
+  "storyFinanceRuleNewOnly": "Solo i nuovi movimenti ricevono questa categoria; quelli salvati non cambiano.",
+  "storyFinanceRuleNoPreview": "Non ancora salvata: guarda prima l'anteprima di questa regola.",
+  "storyFinanceRuleConflict": "Queste parole vanno già in un'altra categoria. Tieni prima una sola regola.",
+  "storyFinanceRuleTooGeneral": "Indica un negozio o una parola della nota; non si crea una regola per tutti i movimenti.",
+  "storyBudgetTitle": "Budget: {category} · {amount} al mese",
+  "storyBudgetLimitOnly": "Viene salvato solo il limite; le tue spese sono contate dai tuoi movimenti.",
+  "storyBudgetMonthOnly": "I budget sono mensili. Indica l'importo del mese; nulla viene convertito al posto tuo.",
+  "storyBudgetExists": "{category} ha già un budget. Sostituiscilo o tienilo; non ne viene creato un secondo.",
+  "storyFinanceGoalTitle": "Obiettivo di risparmio: {name} · {amount}",
+  "storyFinanceGoalApart": "Salvato tra i tuoi obiettivi economici, non tra i tuoi obiettivi di vita.",
+  "storyFinanceGoalCurrencyKept": "Questo obiettivo è tenuto in {currency}. Una modifica in un'altra valuta non viene fatta e nulla viene convertito.",
+  "storyFinanceGoalExists": "{name} ha già un obiettivo di risparmio. Sostituiscilo o tienilo; non ne viene creato un secondo."
 }

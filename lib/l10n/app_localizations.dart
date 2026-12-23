@@ -29126,6 +29126,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep separately'**
   String get stripKeepSeparately;
+
+  /// L2-070: confirm strip item of a finance rule from chat: shop words and the category new movements get.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule: {pattern} → {category}'**
+  String storyFinanceRuleTitle(String pattern, String category);
+
+  /// L2-070: preview of a finance rule before it can be saved: saved movements whose note holds the words, and how many are already in the category.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved movements with these words: {matching}. Already in this category: {already}.'**
+  String storyFinanceRulePreview(int matching, int already);
+
+  /// L2-070: saved movements the rule meets that stand in another category; they are listed for review and not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'In another category, left as they are for you to review: {count}'**
+  String storyFinanceRuleReview(int count);
+
+  /// L2-070: a finance rule only categorizes new movements; saved ones are not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only new movements get this category; saved ones do not change.'**
+  String get storyFinanceRuleNewOnly;
+
+  /// L2-070: a finance rule cannot be saved before its preview was shown for exactly these words.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved yet: first look at the preview of this rule.'**
+  String get storyFinanceRuleNoPreview;
+
+  /// L2-070: the same words already have an enabled rule to another category; the person settles it first.
+  ///
+  /// In en, this message translates to:
+  /// **'These words already go to another category. Keep one rule first.'**
+  String get storyFinanceRuleConflict;
+
+  /// L2-070: the rule's words name no shop; a rule on every movement is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'Name a shop or a word of the note; a rule for every movement is not made.'**
+  String get storyFinanceRuleTooGeneral;
+
+  /// L2-071: confirm strip item of a budget from chat: the category and its monthly limit (amount with currency, already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Budget: {category} · {amount} a month'**
+  String storyBudgetTitle(String category, String amount);
+
+  /// L2-071: a budget saves only the limit; what was really spent is counted from the person's own movements.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the limit is saved; your spending is counted from your movements.'**
+  String get storyBudgetLimitOnly;
+
+  /// L2-071: the sentence named another period (day, week, year); budgets are kept per month, the amount is not converted, so the item cannot be saved as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets are kept per month. Give the monthly amount; nothing is converted for you.'**
+  String get storyBudgetMonthOnly;
+
+  /// L2-071: the category already has a budget; the person replaces it or keeps it. A second budget for the same category is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} already has a budget. Replace it or keep it; a second one is not made.'**
+  String storyBudgetExists(String category);
+
+  /// L2-072: confirm strip item of a savings goal from chat: the goal's name and its target (amount with currency, already formatted).
+  ///
+  /// In en, this message translates to:
+  /// **'Savings goal: {name} · {amount}'**
+  String storyFinanceGoalTitle(String name, String amount);
+
+  /// L2-072: the goal is saved among the money goals only, never among the person's life goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your money goals, not to your life goals.'**
+  String get storyFinanceGoalApart;
+
+  /// L2-072: the saved goal is kept in its own currency; a change told in another currency is not made and nothing is converted.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is kept in {currency}. A change in another currency is not made, and nothing is converted.'**
+  String storyFinanceGoalCurrencyKept(String currency);
+
+  /// L2-072: a goal of this name already exists; the person replaces its target or keeps it. A second goal of the same name is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has a savings goal. Replace it or keep it; a second one is not made.'**
+  String storyFinanceGoalExists(String name);
 }
 
 class _AppLocalizationsDelegate

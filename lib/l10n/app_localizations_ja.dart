@@ -16120,4 +16120,67 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => '別々に残す';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'ルール：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'この語を含む保存済みの取引：$matching件。すでにこのカテゴリ：$already件。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '別のカテゴリにあり、確認のためそのままのもの：$count件';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => 'このカテゴリは新しい取引だけに付きます。保存済みのものは変わりません。';
+
+  @override
+  String get storyFinanceRuleNoPreview => 'まだ保存されていません。先にこのルールのプレビューを見てください。';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'この語はすでに別のカテゴリに振り分けられています。先にルールを一つにしてください。';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '店名かメモの語を指定してください。すべての取引に当てはまるルールは作りません。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '予算：$category · 月$amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '保存されるのは上限だけです。支出はあなたの記録から数えます。';
+
+  @override
+  String get storyBudgetMonthOnly => '予算は月ごとです。月の金額を入力してください。自動で換算はしません。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$categoryにはすでに予算があります。置き換えるか、そのままにしてください。2つ目は作りません。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '貯金目標：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '人生の目標ではなく、お金の目標に保存されます。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'この目標は$currencyで管理されています。別の通貨での変更は行われず、換算もされません。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$nameにはすでに貯金目標があります。置き換えるか、そのままにしてください。2つ目は作られません。';
+  }
 }

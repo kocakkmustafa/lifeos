@@ -16542,4 +16542,72 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'Ayrı tut';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Kural: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Bu sözcükleri içeren kayıtlı hareket: $matching. Zaten bu kategoride olan: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Başka kategoride, incelemen için olduğu gibi bırakılan: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Bütçe: $category · ayda $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Birikim hedefi: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Yaşam hedeflerine değil, para hedeflerine kaydedilir.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Bu hedef $currency olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
 }

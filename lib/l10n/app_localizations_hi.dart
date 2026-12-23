@@ -16641,4 +16641,72 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'अलग रखें';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'नियम: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'इन शब्दों वाले सहेजे गए लेन-देन: $matching. पहले से इस श्रेणी में: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'दूसरी श्रेणी में, आपकी समीक्षा के लिए जैसे के तैसे: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'यह श्रेणी केवल नए लेन-देन को मिलेगी; सहेजे गए नहीं बदलेंगे।';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'अभी सहेजा नहीं गया: पहले इस नियम का पूर्वावलोकन देखें।';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'ये शब्द पहले से दूसरी श्रेणी में जाते हैं। पहले एक ही नियम रखें।';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'कोई दुकान या नोट का कोई शब्द बताएं; हर लेन-देन के लिए नियम नहीं बनाया जाता।';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'बजट: $category · $amount प्रति माह';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'केवल सीमा सहेजी जाती है; आपका खर्च आपके लेन-देन से गिना जाता है।';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'बजट महीने के हिसाब से रखे जाते हैं। मासिक राशि लिखें; आपके लिए कुछ बदला नहीं जाता।';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category का बजट पहले से है। उसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'बचत लक्ष्य: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'यह आपके पैसों के लक्ष्यों में सहेजा जाता है, जीवन के लक्ष्यों में नहीं।';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'यह लक्ष्य $currency में रखा जाता है। किसी दूसरी मुद्रा में बदलाव नहीं किया जाता और कुछ भी बदला नहीं जाता।';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name के लिए पहले से एक बचत लक्ष्य है। इसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
 }

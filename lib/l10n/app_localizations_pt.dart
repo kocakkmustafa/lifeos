@@ -16728,6 +16728,74 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stripKeepSeparately => 'Manter separado';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regra: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimentos salvos com estas palavras: $matching. Já nesta categoria: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Em outra categoria, deixados como estão para você revisar: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Só os movimentos novos recebem esta categoria; os salvos não mudam.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Ainda não salva: primeiro veja a prévia desta regra.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palavras já vão para outra categoria. Mantenha primeiro uma só regra.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Orçamento: $category · $amount por mês';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Só o limite é salvo; seus gastos são contados a partir das suas movimentações.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category já tem um orçamento. Substitua ou mantenha; um segundo não é criado.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de economia: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Salvo nas suas metas de dinheiro, não nas suas metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta é mantida em $currency. Uma mudança em outra moeda não é feita e nada é convertido.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33454,4 +33522,72 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get stripKeepSeparately => 'Manter separado';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regra: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimentos salvos com estas palavras: $matching. Já nesta categoria: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Em outra categoria, deixados como estão para você revisar: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Só os movimentos novos recebem esta categoria; os salvos não mudam.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Ainda não salva: primeiro veja a prévia desta regra.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palavras já vão para outra categoria. Mantenha primeiro uma só regra.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Diga uma loja ou uma palavra da nota; não se cria regra para todos os movimentos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Orçamento: $category · $amount por mês';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Só o limite é salvo; seus gastos são contados a partir das suas movimentações.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Os orçamentos são mensais. Informe o valor do mês; nada é convertido por você.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category já tem um orçamento. Substitua ou mantenha; um segundo não é criado.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de economia: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Salvo nas suas metas de dinheiro, não nas suas metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta é mantida em $currency. Uma mudança em outra moeda não é feita e nada é convertido.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada.';
+  }
 }

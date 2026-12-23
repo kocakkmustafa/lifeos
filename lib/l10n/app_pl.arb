@@ -6917,5 +6917,20 @@
   "chatUndone": "{n, plural, =1{Cofnięto: usunięto 1 wpis.} few{Cofnięto: usunięto {n} wpisy.} other{Cofnięto: usunięto {n} wpisów.}}",
   "chatSendNoteAgain": "Wyślij ponownie",
   "chatPendingMaybeSaved": "Ta notatka może być już zapisana (aplikacja zamknęła się podczas zapisu): „{text}”. Sprawdź ją, a potem wyślij ponownie lub usuń.",
-  "stripKeepSeparately": "Zachowaj osobno"
+  "stripKeepSeparately": "Zachowaj osobno",
+  "storyFinanceRuleTitle": "Reguła: {pattern} → {category}",
+  "storyFinanceRulePreview": "Zapisane ruchy z tymi słowami: {matching}. Już w tej kategorii: {already}.",
+  "storyFinanceRuleReview": "W innej kategorii, bez zmian do przejrzenia: {count}",
+  "storyFinanceRuleNewOnly": "Tylko nowe ruchy dostaną tę kategorię; zapisane się nie zmienią.",
+  "storyFinanceRuleNoPreview": "Jeszcze nie zapisano: najpierw zobacz podgląd tej reguły.",
+  "storyFinanceRuleConflict": "Te słowa trafiają już do innej kategorii. Najpierw zostaw jedną regułę.",
+  "storyFinanceRuleTooGeneral": "Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie.",
+  "storyBudgetTitle": "Budżet: {category} · {amount} miesięcznie",
+  "storyBudgetLimitOnly": "Zapisywany jest tylko limit; wydatki liczone są z twoich operacji.",
+  "storyBudgetMonthOnly": "Budżety są miesięczne. Podaj kwotę na miesiąc; nic nie jest przeliczane za ciebie.",
+  "storyBudgetExists": "{category} ma już budżet. Zastąp go lub zachowaj; drugi nie zostanie utworzony.",
+  "storyFinanceGoalTitle": "Cel oszczędnościowy: {name} · {amount}",
+  "storyFinanceGoalApart": "Zapisywany w celach finansowych, nie w celach życiowych.",
+  "storyFinanceGoalCurrencyKept": "Ten cel jest prowadzony w {currency}. Zmiana w innej walucie nie jest wprowadzana, nic nie jest przeliczane.",
+  "storyFinanceGoalExists": "{name} ma już cel oszczędnościowy. Zastąp go albo zachowaj; drugi nie zostanie utworzony."
 }
