@@ -79,6 +79,21 @@ const trackerUnits = <String>{
   'porsiyon', 'points', 'puan', 'score', 'skor',
 };
 
+/// The unit the model check reads after the number of a target.
+ValueUnit _valueUnitOf(String unit) => switch (unit.toLowerCase()) {
+  'min' ||
+  'mins' ||
+  'minute' ||
+  'minutes' ||
+  'dakika' ||
+  'dk' => ValueUnit.minutes,
+  'h' || 'hour' || 'hours' || 'saat' => ValueUnit.hours,
+  'ml' => ValueUnit.ml,
+  'kcal' || 'kalori' || 'calories' => ValueUnit.kcal,
+  'g' || 'gr' => ValueUnit.grams,
+  _ => ValueUnit.count,
+};
+
 bool _isUnit(String? w) => w != null && trackerUnits.contains(w.toLowerCase());
 
 /// Words before a Turkish start that say when or how, not what.
@@ -259,7 +274,12 @@ class TrackerWriter implements KindWriter {
     // Checked again at write time (and once more inside the trackers' queue
     // by the port): a tracker of the same name made in between is never
     // doubled. The item's own tracker (same key chosen again) is no other.
-    final known = port.existing(c.ownerRef);
+    List<KnownTracker>? known;
+    try {
+      known = port.existing(c.ownerRef);
+    } on Object {
+      known = null; // a closed store (a wipe under way)
+    }
     if (known == null) {
       return const KindWriteResult(
         StoryWriteStatus.failed,
@@ -347,7 +367,14 @@ class TrackerKind implements StoryKind {
       final said = m.namedGroup('name')!.trim();
       final name = said.replaceFirst(_leadFiller, '').trim();
       if (name.isEmpty) continue;
-      final at = text.indexOf(name, m.start + said.length - name.length);
+      // Where the name group itself starts: the match ends with it (English,
+      // "takipçi kur:") or begins with it (Turkish "... takibi başlat").
+      final whole = m.group(0)!;
+      final rawName = m.namedGroup('name')!;
+      final groupAt = whole.endsWith(rawName)
+          ? m.end - rawName.length
+          : m.start + whole.indexOf(rawName);
+      final at = text.indexOf(name, groupAt);
       final placed = part.start >= 0 && at >= 0;
       final base = placed ? part.start : 0;
       SourceSpan? span(int s, int e) =>
@@ -458,7 +485,12 @@ class TrackerKind implements StoryKind {
     final target = t.targetValue;
     return ModelRow(
       values: [
-        if (target != null) ModelValue('target', target, ValueUnit.count),
+        if (target != null)
+          ModelValue(
+            'target',
+            target,
+            _valueUnitOf((t.target!.value! as Quantity).unit),
+          ),
       ],
       missing: const {},
     );

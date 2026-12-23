@@ -360,4 +360,35 @@ void main() {
       expect(trackerIdOf('tracker:story:in-1:x:2'), isNot(a));
     });
   });
+
+  test('every sentence with a unit can be chosen (model check passes)', () {
+    final kinds = [TrackerKind(port: _Port())];
+    for (final (text, lang, _, unit, _) in cases) {
+      final items = proposeStory(story(text, lang: lang), kinds, now: now);
+      expect(items, hasLength(1), reason: text);
+      if (unit != null) {
+        expect(
+          items.single.canChoose,
+          isTrue,
+          reason: '$text ${items.single.problems} ${items.single.verdict.gaps}',
+        );
+      }
+    }
+    for (final t in const [
+      'takipçi kur: meditasyon, hedef 20 dakika',
+      'uyku takibi başlat, saat cinsinden, hedef 8 saat',
+      'start tracking meditation, goal 30 min',
+    ]) {
+      final items = proposeStory(
+        story(t, lang: t.startsWith('start') ? 'en' : 'tr'),
+        kinds,
+        now: now,
+      );
+      expect(
+        items.single.canChoose,
+        isTrue,
+        reason: '$t ${items.single.problems} ${items.single.verdict.gaps}',
+      );
+    }
+  });
 }

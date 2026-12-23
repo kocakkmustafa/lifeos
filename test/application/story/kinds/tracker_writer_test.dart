@@ -224,20 +224,14 @@ void main() {
       final sameKey = await commit().choose(it, ownerRefNow: a, now: now);
       expect(sameKey.state, StripItemState.open);
       expect(sameKey.note, StripNote.failed);
+      // The strip itself moves the item to a new key.
+      expect(sameKey.attempt, it.attempt + 1);
       expect(HiveService.readTrackers(), isEmpty);
-      final retry = await commit().choose(
-        it.copyWith(attempt: it.attempt + 1),
-        ownerRefNow: a,
-        now: now,
-      );
+      final retry = await commit().choose(sameKey, ownerRefNow: a, now: now);
       expect(retry.state, StripItemState.saved);
       expect(HiveService.readTrackers(), hasLength(1));
       expect(await count(a), 1);
-      final again = await commit().choose(
-        it.copyWith(attempt: it.attempt + 1),
-        ownerRefNow: a,
-        now: now,
-      );
+      final again = await commit().choose(sameKey, ownerRefNow: a, now: now);
       expect(again.state, isNot(StripItemState.undone));
       expect(HiveService.readTrackers(), hasLength(1));
     },
@@ -390,5 +384,36 @@ void main() {
     final r = await commit().choose(item(a), ownerRefNow: a, now: now);
     expect(r.note, StripNote.noGate);
     expect(HiveService.readTrackers(), isEmpty);
+  });
+
+  test('two chooses of the same name at once: one tracker, one row', () async {
+    final first = item(a);
+    final second = proposeStory(
+      StoryInput(
+        inputId: 'in-2',
+        text: 'track my Weight in kg',
+        ownerRef: a,
+        writtenAt: now,
+      ),
+      kinds.all,
+      now: now,
+    ).single;
+    final both = await Future.wait([
+      commit().choose(first, ownerRefNow: a, now: now),
+      commit().choose(second, ownerRefNow: a, now: now),
+    ]);
+    expect(both.where((r) => r.state == StripItemState.saved), hasLength(1));
+    expect(HiveService.readTrackers(), hasLength(1));
+    expect((await journal()).where((r) => r.status == 'applied'), hasLength(1));
+  });
+
+  test('a closed store: the answer is failed, nothing thrown', () async {
+    final it = item(a);
+    await Hive.close();
+    final r = await commit().choose(it, ownerRefNow: a, now: now);
+    expect(r.state, StripItemState.open);
+    expect(r.note, StripNote.failed);
+    expect(r.attempt, it.attempt);
+    expect(await journal(), isEmpty);
   });
 }

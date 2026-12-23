@@ -104,7 +104,16 @@ class GateTrackerStoryPort implements TrackerStoryPort {
         if (scope == null) return _refused('foreignOwner');
         if (ex == null) return _refused('noGate');
         final id = trackerIdOf(c.recordId);
-        final known = existing(c.ownerRef)!;
+        final List<KnownTracker> known;
+        try {
+          known = existing(c.ownerRef)!;
+        } on Object {
+          return const WriteResult(
+            status: WriteStatus.failed,
+            journalId: null,
+            error: 'unread',
+          );
+        }
         // Inside the queue: a tracker of the same name made meanwhile (the
         // screen, a sync) is never doubled; the item's own tracker is no other.
         final name = trackerNameKey(title);
