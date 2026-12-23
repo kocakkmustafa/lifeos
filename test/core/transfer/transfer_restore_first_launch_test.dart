@@ -200,11 +200,16 @@ void main() {
       final db = AppDatabase.forTesting(
         createAppDatabase(registration: registration),
       );
-      final status = await DbOpenGuard.open(db);
-      expect(status, DbBootStatus.success, reason: 'açılış başarılı olmalı');
-      if (beforeClose != null) await beforeClose(db);
-      await db.close();
-      registration.dispose();
+      // Bir beklenti düşerse de veri tabanı kapanır: açık kalan bağlantı,
+      // tearDown geçici kökü sildikten sonra sonraki testleri bozuyordu.
+      try {
+        final status = await DbOpenGuard.open(db);
+        expect(status, DbBootStatus.success, reason: 'açılış başarılı olmalı');
+        if (beforeClose != null) await beforeClose(db);
+      } finally {
+        await db.close();
+        registration.dispose();
+      }
     } finally {
       container.dispose();
     }
