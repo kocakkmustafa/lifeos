@@ -271,8 +271,25 @@ class TrackerKind implements StoryKind {
         // L2-061 reads numbers, units and days only.
       );
 
-      final t = _target.firstMatch(text);
-      final u = _unit.firstMatch(text);
+      // The router cuts "track my weight, in kg, target 70" at the commas:
+      // the following parts that only carry a unit or a target belong to
+      // this tracker (up to the next part that starts one).
+      var wideEnd = text.length;
+      if (placed) {
+        for (final q in ctx.parts.skip(part.index + 1)) {
+          if (q.start < 0 ||
+              _starts.any((re) => re.hasMatch(q.text)) ||
+              !(_unit.hasMatch(q.text) || _target.hasMatch(q.text))) {
+            break;
+          }
+          wideEnd = q.start + q.text.length - part.start;
+        }
+      }
+      final wide = placed
+          ? ctx.input.text.substring(part.start, part.start + wideEnd)
+          : text;
+      final t = _target.firstMatch(wide);
+      final u = _unit.firstMatch(wide);
       String? unitWord;
       int? unitAt;
       if (u != null) {
@@ -280,13 +297,13 @@ class TrackerKind implements StoryKind {
           final w = u.namedGroup(g);
           if (w != null) {
             unitWord = w;
-            unitAt = text.indexOf(w, u.start);
+            unitAt = wide.indexOf(w, u.start);
             break;
           }
         }
       } else if (t?.namedGroup('u') != null) {
         unitWord = t!.namedGroup('u');
-        unitAt = text.indexOf(
+        unitAt = wide.indexOf(
           unitWord!,
           t.start + t.group(0)!.indexOf(unitWord),
         );

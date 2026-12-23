@@ -1,0 +1,241 @@
+// L2-068 — tracker from chat: name, unit and target come from the person's
+// words (each with its span), a tracker of the same name is never made twice,
+// the unit of an existing tracker is never changed silently, and nothing is
+// guessed.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/tracker_kind.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+class _Port implements TrackerStoryPort {
+  _Port([this.known = const []]);
+  List<KnownTracker>? known;
+  @override
+  List<KnownTracker>? existing(String ownerRef) => known;
+  @override
+  Future<WriteResult> writeTracker(
+    KindWriteContext c, {
+    required String title,
+    required String unit,
+    double? target,
+  }) => throw UnimplementedError();
+}
+
+final now = DateTime(2026, 3, 10, 21);
+
+StoryInput story(String text, {String lang = 'en'}) => StoryInput(
+  inputId: 'in-1',
+  text: text,
+  ownerRef: 'acct:synthetic-a',
+  writtenAt: now,
+  appLanguage: lang,
+);
+
+List<TrackerProposal> proposeAll(TrackerKind k, StoryInput input) {
+  final ctx = storyContextOf(input, now);
+  return [
+    for (final p in ctx.parts)
+      if (k.routes.contains(p.route))
+        for (final x in k.propose(p, ctx)) x as TrackerProposal,
+  ];
+}
+
+void main() {
+  final kind = TrackerKind(port: _Port());
+
+  /// (sentence, language, title, unit, target)
+  const cases = <(String, String, String, String?, double?)>[
+    ('track my weight in kg, target 70', 'en', 'weight', 'kg', 70),
+    ('start tracking reading in pages', 'en', 'reading', 'pages', null),
+    ('track push ups, goal 50', 'en', 'push ups', null, 50),
+    (
+      'new tracker: meditation, unit: minutes',
+      'en',
+      'meditation',
+      'minutes',
+      null,
+    ),
+    ('track water in glasses, target 8', 'en', 'water', 'glasses', 8),
+    ('Track my weight in kg', 'en', 'weight', 'kg', null),
+    ('start tracking steps, goal 10000 steps', 'en', 'steps', 'steps', 10000),
+    (
+      'track screen time in minutes, target 90',
+      'en',
+      'screen time',
+      'minutes',
+      90,
+    ),
+    ('track coffee in cups', 'en', 'coffee', 'cups', null),
+    ('track my mood', 'en', 'mood', null, null),
+    ('kilo takibi başlat, kg cinsinden, hedef 70', 'tr', 'kilo', 'kg', 70),
+    ('kitap okuma takip et, birim: sayfa', 'tr', 'kitap okuma', 'sayfa', null),
+    (
+      'takipçi kur: meditasyon, hedef 20 dakika',
+      'tr',
+      'meditasyon',
+      'dakika',
+      20,
+    ),
+    ('şınav takibi başlat, hedef 50', 'tr', 'şınav', null, 50),
+    ('su takibi başlat, bardak cinsinden', 'tr', 'su', 'bardak', null),
+    ('adım takibi kur, hedef 8000 adım', 'tr', 'adım', 'adım', 8000),
+    ('kahve takip et', 'tr', 'kahve', null, null),
+    (
+      'ekran süresi takibi başlat, dakika cinsinden',
+      'tr',
+      'ekran süresi',
+      'dakika',
+      null,
+    ),
+    ('takipçi ekle: yürüyüş, birim: km', 'tr', 'yürüyüş', 'km', null),
+    ('uyku takibi aç, saat cinsinden, hedef 8', 'tr', 'uyku', 'saat', 8),
+  ];
+
+  for (final (text, lang, title, unit, target) in cases) {
+    test('proposes with spans: "$text"', () {
+      final input = story(text, lang: lang);
+      final ps = proposeAll(kind, input);
+      expect(ps, hasLength(1), reason: text);
+      final p = ps.single;
+      expect(p.titleValue, title);
+      expect(p.title.span!.of(input.text), title);
+      expect(p.unitValue, unit);
+      if (unit != null) expect(p.unit.span!.of(input.text), unit);
+      expect(p.targetValue, target);
+      if (target != null) {
+        expect(double.parse(p.target!.span!.of(input.text)), target);
+      }
+      for (final f in p.fields) {
+        expect(f.hasSource, isTrue, reason: '${f.key} of "$text"');
+      }
+    });
+  }
+
+  test('other languages and plain records give no tracker', () {
+    for (final (text, lang) in const [
+      ('Gewicht verfolgen in kg', 'de'),
+      ('suivre mon poids en kg', 'fr'),
+      ('slept 7 hours', 'en'),
+      ('2 litre su içtim', 'tr'),
+      ('250 TL market', 'tr'),
+    ]) {
+      expect(proposeAll(kind, story(text, lang: lang)), isEmpty, reason: text);
+    }
+  });
+
+  test('a question or a negation reaches no tracker', () {
+    final input = story('should I track my weight in kg?');
+    final ctx = storyContextOf(input, now);
+    expect(
+      ctx.parts.where((p) => p.route == MessageRoute.question),
+      isNotEmpty,
+    );
+    expect(proposeAll(kind, input), isEmpty);
+  });
+
+  group('validate', () {
+    StoryContext ctxOf(StoryInput i) => storyContextOf(i, now);
+
+    test('no unit is asked, never guessed', () {
+      final i = story('track my mood');
+      final p = proposeAll(kind, i).single;
+      expect(p.unitValue, isNull);
+      expect(
+        kind.validate(p, ctxOf(i)),
+        contains(const FieldProblem('unit', 'asked')),
+      );
+      final fixed = p.withField('unit', 'score') as TrackerProposal;
+      expect(fixed.unit.conversion, SourceConversion.confirmed);
+      expect(kind.validate(fixed, ctxOf(i)), isEmpty);
+    });
+
+    test(
+      'same name already there: exists, also with other case and spaces',
+      () {
+        final k = TrackerKind(
+          port: _Port([
+            const KnownTracker(id: 't1', title: '  Weight ', unit: 'kg'),
+          ]),
+        );
+        final i = story('track my weight in kg');
+        final p = proposeAll(k, i).single;
+        expect(
+          k.validate(p, ctxOf(i)),
+          contains(const FieldProblem('title', 'exists')),
+        );
+        // Counter example: another name is free.
+        final j = story('track my reading in pages');
+        expect(k.validate(proposeAll(k, j).single, ctxOf(j)), isEmpty);
+      },
+    );
+
+    test('unit of an existing tracker is never changed silently', () {
+      final k = TrackerKind(
+        port: _Port([
+          const KnownTracker(id: 't1', title: 'weight', unit: 'kg'),
+        ]),
+      );
+      final i = story('track my weight in lb');
+      final ps = k.validate(proposeAll(k, i).single, ctxOf(i));
+      expect(ps, contains(const FieldProblem('unit', 'differsFromHistory')));
+    });
+
+    test('store not readable: unchecked, cannot be chosen', () {
+      final port = _Port()..known = null;
+      final k = TrackerKind(port: port);
+      final i = story('track my weight in kg');
+      expect(
+        k.validate(proposeAll(k, i).single, ctxOf(i)),
+        contains(const FieldProblem('title', 'unchecked')),
+      );
+    });
+
+    test('target: not positive and another unit are problems', () {
+      final i = story('track my weight in kg, target 70');
+      final p = proposeAll(kind, i).single;
+      final zero = p.withField('target', const Quantity(0, 'kg'));
+      expect(
+        kind.validate(zero, ctxOf(i)),
+        contains(const FieldProblem('target', 'notPositive')),
+      );
+      final lb = p.withField('target', const Quantity(150, 'lb'));
+      expect(
+        kind.validate(lb, ctxOf(i)),
+        contains(const FieldProblem('target', 'unit')),
+      );
+      final empty = p.withField('target', null);
+      expect(
+        kind.validate(empty, ctxOf(i)),
+        contains(const FieldProblem('target', 'asked')),
+      );
+    });
+  });
+
+  test('model check: a target the text does not hold leaves a gap', () {
+    final i = story('track my weight in kg, target 70');
+    final p = proposeAll(kind, i).single;
+    final row = kind.toModelRow(p);
+    expect(row.values.single.key, 'target');
+    final wrong = p.withField('target', const Quantity(75, 'kg'));
+    expect(kind.toModelRow(wrong).values.single.value, 75);
+    expect(
+      kind.fromModel(const {'type': 'tracker'}, 0, storyContextOf(i, now)),
+      isNull,
+    );
+  });
+
+  test('json carries no more than the proposal', () {
+    final i = story('track my weight in kg, target 70');
+    expect(proposeAll(kind, i).single.toJson(), {
+      'kind': 'tracker',
+      'part': 0,
+      'span': [0, i.text.length],
+      'title': 'weight',
+      'unit': 'kg',
+      'target': 70.0,
+    });
+  });
+}
