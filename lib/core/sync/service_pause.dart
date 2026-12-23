@@ -58,10 +58,12 @@ Future<void> recordSyncBlock(Object error) async {
   final now = DateTime.now().millisecondsSinceEpoch;
   final status = paused ? kSyncStatusServicePaused : kSyncStatusQuotaExceeded;
   final code = paused ? kSyncErrServer : kSyncQuotaMessage;
+  // Each key is written by name: the guard of the account keys reads them.
   await HiveService.updateScopedMeta({
     'syncStatus': status,
     'lastSyncError': code,
-    paused ? 'syncServicePausedAtEpochMs' : 'syncQuotaBlockedAtEpochMs': now,
+    if (paused) 'syncServicePausedAtEpochMs': now,
+    if (!paused) 'syncQuotaBlockedAtEpochMs': now,
   });
   await HiveService.appendSyncLog({'at': now, 'status': status, 'code': code});
 }
