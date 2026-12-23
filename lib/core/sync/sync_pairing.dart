@@ -287,6 +287,10 @@ final class PairingRequest {
   String? _code;
   bool _finished = false;
 
+  /// The use was sent: from then on a pending key of this device that fits
+  /// the claim is installed, also when the answer of the use was lost.
+  bool _useSent = false;
+
   @override
   String toString() => 'PairingRequest(<redacted>)';
 }
@@ -415,6 +419,9 @@ final class SyncPairing {
     if (await _store.readHeld(userId, SyncRootGate.keyVersion) != null) {
       throw const PairingRefused(PairingRefusal.repeated);
     }
+    if (request._useSent && await _installPending(request)) {
+      return PairingProgress.paired;
+    }
     var row = await _readRequest(request);
     final digest = pairingKeyDigest(_publicKeyBytes(request._publicB64));
     if (request._approverKeyB64 == null) {
@@ -505,8 +512,14 @@ final class SyncPairing {
     // It runs in the turn of the root gate, so that no root decision of this
     // device reads or removes the pending key meanwhile.
     return SyncRootGate.inTurn(_store, userId, () async {
+      // Another poll of the same request may have finished meanwhile.
+      if (request._finished ||
+          await _store.readHeld(userId, SyncRootGate.keyVersion) != null) {
+        throw const PairingRefused(PairingRefusal.repeated);
+      }
       checkCurrent();
       await _store.keepPending(userId, SyncRootGate.keyVersion, root);
+      request._useSent = true;
       if (!await _server.consume(request.sessionId)) {
         checkCurrent();
         await _store.deletePending(userId, SyncRootGate.keyVersion);
@@ -520,6 +533,34 @@ final class SyncPairing {
       checkCurrent();
       await _store.deletePending(userId, SyncRootGate.keyVersion);
       return PairingProgress.paired;
+    });
+  }
+
+  /// After a use whose answer was lost: the pending key is installed when it
+  /// is the account's root (it was sealed to the key this device held in
+  /// memory only). False when there is none or it does not fit the claim.
+  Future<bool> _installPending(PairingRequest request) {
+    final userId = request._userId;
+    return SyncRootGate.inTurn(_store, userId, () async {
+      final pending = await _store.readPending(userId, SyncRootGate.keyVersion);
+      if (pending == null) return false;
+      final check = await syncRootKeyCheck(
+        pending,
+        userId: userId,
+        keyVersion: SyncRootGate.keyVersion,
+      );
+      if (await _rootServer.readClaim(userId, SyncRootGate.keyVersion) !=
+          check) {
+        return false;
+      }
+      request._finished = true;
+      checkCurrent();
+      await _store.activate(userId, SyncRootGate.keyVersion, pending);
+      checkCurrent();
+      await _store.writeConfirmed(userId, SyncRootGate.keyVersion, check);
+      checkCurrent();
+      await _store.deletePending(userId, SyncRootGate.keyVersion);
+      return true;
     });
   }
 
@@ -565,6 +606,7 @@ final class SyncPairing {
     if (row == null || row.userId != userId) {
       throw const PairingRefused(PairingRefusal.foreign);
     }
+    if (row.id != sessionId) throw const PairingRefused(PairingRefusal.changed);
     _version(row);
     _openRequest(row, ownDeviceId);
     if (row.approverPublicKeyB64 != null || row.answeredAt != null) {

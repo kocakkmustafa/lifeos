@@ -417,6 +417,51 @@ void main() {
       expect(newPhone.pendingBytes, isNull);
     });
 
+    test('a lost answer to the use: the next poll installs the key', () async {
+      server = _LoseUseOnce(() => now);
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      await expectLater(
+        pairing(newPhone).complete(request),
+        throwsA(isA<SocketException>()),
+      );
+      expect(server.rows[request.sessionId]!['consumed_at'], isNotNull);
+      expect(await pairing(newPhone).complete(request), PairingProgress.paired);
+      expect(newPhone.held, _root(1));
+      expect(newPhone.confirmed, rootServer.claim);
+      expect(newPhone.pendingBytes, isNull);
+    });
+
+    test('two polls at once after a crash of the first: the pending key '
+        'stays', () async {
+      newPhone = _CrashOnceStore();
+      final (request, offer) = await askAndShow();
+      await yes(offer);
+      final results = await Future.wait([
+        pairing(
+          newPhone,
+        ).complete(request).then<Object?>((p) => p, onError: (Object e) => e),
+        pairing(
+          newPhone,
+        ).complete(request).then<Object?>((p) => p, onError: (Object e) => e),
+      ]);
+      expect(results.first, isA<StateError>());
+      expect(
+        results.last,
+        isA<PairingRefused>().having(
+          (e) => e.reason,
+          'reason',
+          PairingRefusal.repeated,
+        ),
+      );
+      expect(newPhone.pendingBytes, _root(1));
+      final key = await SyncRootGate(
+        server: rootServer,
+        store: newPhone,
+      ).rootKey(_user);
+      expect(await key.extractBytes(), _root(1));
+    });
+
     test('a request that cannot be used leaves no pending key', () async {
       final (request, offer) = await askAndShow();
       await yes(offer);
@@ -796,6 +841,23 @@ final class _LoseRevealOnce extends FakePairingServer {
       publicKeyB64: publicKeyB64,
       digestB64: digestB64,
     );
+    if (_lose) {
+      _lose = false;
+      throw const SocketException('lost');
+    }
+    return done;
+  }
+}
+
+/// A server that uses the request and then loses its answer, once.
+final class _LoseUseOnce extends FakePairingServer {
+  _LoseUseOnce(super.clock);
+
+  bool _lose = true;
+
+  @override
+  Future<bool> consume(String id) async {
+    final done = await super.consume(id);
     if (_lose) {
       _lose = false;
       throw const SocketException('lost');
