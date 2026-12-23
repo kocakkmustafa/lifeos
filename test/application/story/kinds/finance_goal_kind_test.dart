@@ -246,6 +246,9 @@ void main() {
       ('araba için 1000 \$ ya da 30000 TL biriktirmek istiyorum', 'two'),
       ('save for a car', 'no amount'),
       ('araba için biriktirmek istiyorum', 'no amount'),
+      ('having saved \$200 I want to save up for a trip', 'past saving'),
+      ('tatil için 5000 TL biriktirdim yine biriktireceğim', 'past saving'),
+      ('araba için 200bin TL biriktirmek istiyorum, elimde 10000 TL', 'glued'),
     ]) {
       test('$why: $t', () {
         final p = one(t);
@@ -267,6 +270,7 @@ void main() {
     for (final t in [
       '200.000 TL biriktirmek istiyorum',
       "save \$500 for my daughter's wedding",
+      "Ali'nin düğünü için 5000 TL biriktirmek istiyorum",
       'araba ve ev için 500.000 TL biriktirmek istiyorum',
       'save \$900 for a car and a house',
       'dün markete 300 TL harcadım ve araba için 200000 TL biriktirmek istiyorum',
@@ -298,6 +302,33 @@ void main() {
     });
   });
 
+  group('the name stays in its own line and words', () {
+    test('a new line ends the name', () {
+      const fwd = 'I want to save \$5000 for a car\nbuy milk';
+      final p = all(fwd, profile: 'USD').whereType<FinanceGoalProposal>();
+      expect(p.single.name, 'car');
+      const back = 'süt al\naraba için 200000 TL biriktirmek istiyorum';
+      expect(all(back).whereType<FinanceGoalProposal>().single.name, 'araba');
+    });
+
+    test('a time word before the name is not the name', () {
+      expect(
+        one('Artık araba için 200000 TL biriktirmek istiyorum').name,
+        'araba',
+      );
+    });
+  });
+
+  test('a refusal is no goal even where the router would not catch it', () {
+    for (final t in [
+      'araba için 200000 TL biriktirmek istemiyorum',
+      'araba için 200000 TL biriktirmek zorunda değilim',
+    ]) {
+      final ctx = contextOf(inputOf(t));
+      expect(kind.propose(ctx.parts.single, ctx), isEmpty, reason: t);
+    }
+  });
+
   group('not a goal at all', () {
     for (final t in [
       'araba için 50.000 TL biriktirdim',
@@ -309,6 +340,11 @@ void main() {
       "I don't want to save for a car",
       'araba hedefini sil',
       'savings account balance is \$900',
+      'araba için 200000 TL biriktirmek istemiyorum',
+      'araba için 200000 TL biriktirmek zorunda değilim',
+      'stop saving \$200 for a car',
+      'dejé de ahorrar 300 euros para el viaje',
+      'ich habe aufgehört, 200 Euro für ein Auto zu sparen',
     ]) {
       test(t, () => expect(all(t), isEmpty));
     }
@@ -331,6 +367,31 @@ void main() {
         'USD': 500000,
       });
     });
+
+    test(
+      'a currency changed between check and write stops the update',
+      () async {
+        final gate = gateOf(db);
+        final first = writeContext(gate, financeGoalKind);
+        await kind.writer.write(
+          one('araba için 200000 TL biriktirmek istiyorum'),
+          first,
+        );
+        final k = FinanceGoalKind(
+          port: _SwapPort(port),
+          activeOwner: () => active,
+        );
+        final r = await k.writer.write(
+          one('araba için 250000 TL biriktirmek istiyorum'),
+          _update(gate, first.recordId),
+        );
+        expect(r.status, StoryWriteStatus.failed);
+        expect(
+          (await port.goals(ownerA)).single.target,
+          const Money(20000000, 'TRY'),
+        );
+      },
+    );
 
     test('a change of a goal never changes its currency', () async {
       final gate = gateOf(db);
@@ -647,6 +708,36 @@ class _LatePort implements FinanceGoalPort {
   @override
   Future<List<FinanceGoalRecord>> goals(String ownerRef) async =>
       reads++ == 0 ? const [] : inner.goals(ownerRef);
+
+  @override
+  Future<void> put(
+    String ownerRef,
+    String recordId,
+    FinanceGoalRecord row, {
+    required bool create,
+  }) => inner.put(ownerRef, recordId, row, create: create);
+}
+
+/// The second read finds the goal in another currency (changed between
+/// the check and the write).
+class _SwapPort implements FinanceGoalPort {
+  _SwapPort(this.inner);
+  final FinanceGoalPort inner;
+  var reads = 0;
+
+  @override
+  Future<List<FinanceGoalRecord>> goals(String ownerRef) async {
+    final g = await inner.goals(ownerRef);
+    if (reads++ == 0) return g;
+    return [
+      for (final x in g)
+        FinanceGoalRecord(
+          id: x.id,
+          name: x.name,
+          target: Money(x.target.minor, 'USD'),
+        ),
+    ];
+  }
 
   @override
   Future<void> put(

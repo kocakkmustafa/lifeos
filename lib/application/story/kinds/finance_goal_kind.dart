@@ -54,7 +54,21 @@ final _negation = _re(
   r"(?<!\p{L})(?:\p{L}+n['’]t|dont|do not|not|never|no|nunca|kein\p{L}*|"
   r'nicht|asla|biriktirm(?:e[yd]|i[yş]|ez)\p{L}*|biriktireme\p{L}*|'
   r'vazgeç\p{L}*|iptal\p{L}*|sil|silin|sildim|delete|remove|cancel\p{L}*|'
-  r'borra\p{L}*|lösch\p{L}*|olmasın)(?!\p{L})',
+  r'borra\p{L}*|lösch\p{L}*|olmasın|istemiyorum|istemiyoruz|istemem|'
+  r'değil\p{L}*|stop|stopped|quit|dejé|dejar|aufgehört|aufhören)(?!\p{L})',
+);
+
+/// A saving already made: its amount is no target ("I already saved $200
+/// so I want to save for a trip").
+final _pastSaving = _re(
+  r'(?<!\p{L})(?:biriktirdi\p{L}*|biriktirmişti\p{L}*|biriktirmiş\p{L}*|'
+  r'saved|ahorré|ahorramos|ahorrado|gespart|angespart)(?!\p{L})',
+);
+
+/// A number glued to a multiplier ("200bin", "10k"): the reader skips it, so
+/// another amount must not stand in for it.
+final _gluedMultiplier = _re(
+  r'\d(?:bin|milyon|k|m|mio|thousand|million|tausend|mil)(?!\p{L})',
 );
 
 /// An amount per period is a contribution, not the target.
@@ -89,6 +103,7 @@ const _stop = {
   'week', 'ben', 'biz', 'de', 'da', 've', 'bu', 'şu', 'o', 'bir', 'için',
   'para', 'parası', 'hedef', 'hedefim', 'hedefi', 'birikim', 'tasarruf',
   'yıl', 'ay', 'hafta', 'sonra', 'kadar', 'önce', 'lütfen', 'istiyorum',
+  'artık', 'şimdi', 'hemen', 'önümüzdeki', 'gelecek', 'bundan', 'yakında',
   'un', 'una', 'el', 'la', 'los', 'las', 'mi', 'mis', 'nuestro', 'nuestra',
   'antes', 'hasta', 'en', 'y', 'quiero', 'ahorrar', 'meta',
   'ein', 'eine', 'einen', 'der', 'die', 'das', 'den', 'mein', 'meine',
@@ -127,7 +142,7 @@ final _plainWord = RegExp(r'^[\p{L}\-]+$', unicode: true);
 const _maxNameWords = 3;
 
 /// A clause ends at a punctuation mark before a space or the end.
-final _clauseEnd = RegExp(r'[.,;:!?](?=\s|$)');
+final _clauseEnd = RegExp(r'[.,;:!?](?=\s|$)|\n');
 
 /// Joining words: a name beside another ("araba ve ev", "a car and a
 /// house") is two things, asked.
@@ -195,12 +210,27 @@ bool _isJoin(String w) => _joins.contains(_fold(w));
     name.insert(0, words[i]);
   }
   if (name.isEmpty || name.length > _maxNameWords) return null;
+  // An owner form before it ("Ali'nin düğünü"): the name is longer, asked.
+  if (i >= 0 && RegExp("['’]").hasMatch(words[i].group(0)!)) return null;
   if (i >= 1 &&
       _isJoin(words[i].group(0)!) &&
       _plainWord.hasMatch(words[i - 1].group(0)!)) {
     return null;
   }
   return (from + name.first.start, from + name.last.end);
+}
+
+/// The whole sentence a part stands in: a refusal split off at a comma
+/// ("ich habe aufgehört, 200 Euro für ein Auto zu sparen") still counts.
+String _sentenceOf(StoryPart part, StoryContext ctx) {
+  if (part.start < 0) return part.text;
+  final all = ctx.input.text;
+  final end = part.start + part.text.length;
+  final before = RegExp(r'[.!?\n]').allMatches(all.substring(0, part.start));
+  final from = before.isEmpty ? 0 : before.last.end;
+  final after = RegExp(r'[.!?\n]').firstMatch(all.substring(end));
+  final to = after == null ? all.length : end + after.start;
+  return all.substring(from, to);
 }
 
 // ── Proposal ─────────────────────────────────────────────────────────────
@@ -378,6 +408,14 @@ class FinanceGoalWriter implements KindWriter {
             now.any((g) => _fold(g.name) == name && g.id != c.recordId)) {
           throw const FinanceGoalExists();
         }
+        // An update meets the goal as it is now, in its own currency.
+        if (update &&
+            !now.any(
+              (g) =>
+                  g.id == c.recordId && g.target.currency == p.target!.currency,
+            )) {
+          throw const FinanceGoalExists();
+        }
         await port.put(
           c.ownerRef,
           c.recordId,
@@ -420,7 +458,7 @@ class FinanceGoalTargetTotal implements KindTotal {
   }
 }
 
-/// "araba · 200000,00 TRY": the name stands first, before " · ".
+/// "araba · 200000.00 TRY": the name stands first, before " · ".
 String financeGoalSummary(FinanceGoalRecord g) {
   final digits = minorDigitsOf(g.target.currency);
   final whole = digits == 0
@@ -474,7 +512,9 @@ class FinanceGoalKind implements StoryKind, KindDuplicates {
         break;
       }
     }
-    if (word == null || _negation.hasMatch(text)) return const [];
+    if (word == null || _negation.hasMatch(_sentenceOf(part, ctx))) {
+      return const [];
+    }
     // A bare "save" saves money: an amount, "up", "money" or the thing
     // follows ("save this note" is no goal).
     if (_bareSave.hasMatch(word.group(0)!) &&
@@ -517,7 +557,11 @@ class FinanceGoalKind implements StoryKind, KindDuplicates {
       frame: _goalFrame,
     );
     MoneyWords? one;
-    if (money.length == 1 && base >= 0 && !_period.hasMatch(text)) {
+    if (money.length == 1 &&
+        base >= 0 &&
+        !_period.hasMatch(text) &&
+        !_pastSaving.hasMatch(text) &&
+        !_gluedMultiplier.hasMatch(text)) {
       final m = money.single;
       final after = text.substring(m.span.end - base);
       if (!_multiplier.hasMatch(after)) one = m;
