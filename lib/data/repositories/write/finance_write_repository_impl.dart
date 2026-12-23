@@ -10,11 +10,18 @@ import 'package:lifeos/domain/models/finance/finance_transaction.dart';
 import 'package:lifeos/domain/models/finance/asset.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/data/repositories/write/finance_gate_write.dart';
+import 'package:lifeos/data/write_families/families_043.dart' show FinanceKinds;
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 
 /// Finance writes are bound to the finance owner captured at call time (A/1).
 /// Creates stamp that owner; an existing ID may only be edited or deleted by
 /// its own owner. A known ID of another owner or of the unclaimed legacy
 /// archive is never overwritten (no cross-owner REPLACE).
+///
+/// L2-043: every write runs behind the write gate ([financeGateWrite]): the
+/// row and its journal row (owner, kind, operation, sealed prior and written
+/// value) in ONE transaction. Events are sent only after it committed.
 class FinanceWriteRepositoryImpl
     implements FinanceWriteRepository, FinanceConditionalTransactionWriter {
   final AppDatabase db;
@@ -56,10 +63,30 @@ class FinanceWriteRepositoryImpl
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),
     );
+    final key = FinanceKinds.profileId(owner.ref, profile.userId);
+    final exists =
+        await (db.selectOnly(db.financeProfiles)
+              ..addColumns([db.financeProfiles.userId])
+              ..where(
+                db.financeProfiles.ownerRef.equals(owner.ref) &
+                    db.financeProfiles.userId.equals(profile.userId),
+              ))
+            .getSingleOrNull() !=
+        null;
+    owner.check();
     // PK(owner_ref, user_id): REPLACE can only hit this owner's own profile.
-    await db
-        .into(db.financeProfiles)
-        .insert(prepared, mode: InsertMode.replace);
+    await financeGateWrite<void>(
+      kind: FinanceKinds.profile,
+      op: exists ? WriteOp.update : WriteOp.create,
+      recordId: key,
+      ownerRef: owner.ref,
+      body: () async {
+        owner.check();
+        await db
+            .into(db.financeProfiles)
+            .insert(prepared, mode: InsertMode.replace);
+      },
+    );
     owner.check();
   }
 
@@ -93,6 +120,7 @@ class FinanceWriteRepositoryImpl
         updatedAt: Value(now),
       );
       await _upsertOwned(
+        FinanceKinds.transaction,
         db.financeTransactions,
         prepared.id.value,
         prepared,
@@ -121,33 +149,56 @@ class FinanceWriteRepositoryImpl
   /// when that row already belongs to [ownerRef]. Any other existing row
   /// (other owner, unclaimed legacy) is denied with the same public result.
   Future<void> _upsertOwned<T extends Table, D>(
+    String kind,
     TableInfo<T, D> table,
     String id,
     Insertable<D> row, {
     required void Function() check,
     required String ownerRef,
-  }) => db.transaction(() async {
-    check();
+  }) async {
     final idColumn = table.columnsByName['id']! as GeneratedColumn<String>;
     final ownerColumn =
         table.columnsByName['owner_ref']! as GeneratedColumn<String>;
-    final existing =
-        await (db.selectOnly(table)
-              ..addColumns([ownerColumn])
-              ..where(idColumn.equals(id)))
-            .getSingleOrNull();
+    Future<String?> ownerOfRow() async {
+      final existing =
+          await (db.selectOnly(table)
+                ..addColumns([ownerColumn])
+                ..where(idColumn.equals(id)))
+              .getSingleOrNull();
+      return existing == null
+          ? null
+          : (existing.read<String>(ownerColumn) ?? '');
+    }
+
+    // The journal's operation; the decision itself is taken again inside.
+    final before = await ownerOfRow();
     check();
-    if (existing == null) {
-      await db.into(table).insert(row);
-    } else if (existing.read(ownerColumn) == ownerRef) {
-      await (db.update(table)
-            ..where((_) => idColumn.equals(id) & ownerColumn.equals(ownerRef)))
-          .write(row);
-    } else {
+    if (before != null && before != ownerRef) {
       throw const FinanceOwnerMutationDenied();
     }
-    check();
-  });
+    await financeGateWrite<void>(
+      kind: kind,
+      op: before == null ? WriteOp.create : WriteOp.update,
+      recordId: id,
+      ownerRef: ownerRef,
+      body: () => db.transaction(() async {
+        check();
+        final existing = await ownerOfRow();
+        check();
+        if (existing == null) {
+          await db.into(table).insert(row);
+        } else if (existing == ownerRef) {
+          await (db.update(table)..where(
+                (_) => idColumn.equals(id) & ownerColumn.equals(ownerRef),
+              ))
+              .write(row);
+        } else {
+          throw const FinanceOwnerMutationDenied();
+        }
+        check();
+      }),
+    );
+  }
 
   @override
   Future<void> ensureNewTransaction(
@@ -160,40 +211,51 @@ class FinanceWriteRepositoryImpl
       throw const FinanceTransactionConflict();
     }
     var inserted = false;
-    await db.transaction(() async {
-      token.check(transaction.id);
-      final query = db.select(db.financeTransactions)
-        ..where((row) => row.id.equals(transaction.id));
-      final existing = await query.getSingleOrNull();
-      token.check(transaction.id);
-      owner.check();
-      if (existing != null) {
-        // Compare business payload; updatedAt may be a later sink timestamp.
-        // Another owner's or an unclaimed row is a conflict, never a replay.
-        if (existing.ownerRef != owner.ref ||
-            existing.deletedAt != null ||
-            existing.date != transaction.date ||
-            existing.type != transaction.type ||
-            existing.amount != transaction.amount ||
-            existing.category != transaction.category ||
-            existing.note != transaction.note ||
-            // Drift's integer DateTime mapping stores Unix seconds.
-            existing.createdAt.millisecondsSinceEpoch ~/ 1000 !=
-                transaction.createdAt.millisecondsSinceEpoch ~/ 1000) {
-          throw const FinanceTransactionConflict();
-        }
-        return;
-      }
-      token.check(transaction.id);
-      // No REPLACE / conflict-update: an existing edit/tombstone must survive.
-      await db
-          .into(db.financeTransactions)
-          .insert(
-            transaction.toCompanion().copyWith(ownerRef: Value(owner.ref)),
-          );
-      token.check(transaction.id);
-      inserted = true;
-    });
+    try {
+      await financeGateWrite<void>(
+        kind: FinanceKinds.transaction,
+        op: WriteOp.create,
+        recordId: transaction.id,
+        ownerRef: owner.ref,
+        body: () => db.transaction(() async {
+          token.check(transaction.id);
+          final query = db.select(db.financeTransactions)
+            ..where((row) => row.id.equals(transaction.id));
+          final existing = await query.getSingleOrNull();
+          token.check(transaction.id);
+          owner.check();
+          if (existing != null) {
+            // Compare business payload; updatedAt may be a later sink timestamp.
+            // Another owner's or an unclaimed row is a conflict, never a replay.
+            if (existing.ownerRef != owner.ref ||
+                existing.deletedAt != null ||
+                existing.date != transaction.date ||
+                existing.type != transaction.type ||
+                existing.amount != transaction.amount ||
+                existing.category != transaction.category ||
+                existing.note != transaction.note ||
+                // Drift's integer DateTime mapping stores Unix seconds.
+                existing.createdAt.millisecondsSinceEpoch ~/ 1000 !=
+                    transaction.createdAt.millisecondsSinceEpoch ~/ 1000) {
+              throw const FinanceTransactionConflict();
+            }
+            // Same row already stored: roll back, leave no journal row.
+            throw const _AlreadyStored();
+          }
+          token.check(transaction.id);
+          // No REPLACE / conflict-update: an existing edit/tombstone must survive.
+          await db
+              .into(db.financeTransactions)
+              .insert(
+                transaction.toCompanion().copyWith(ownerRef: Value(owner.ref)),
+              );
+          token.check(transaction.id);
+          inserted = true;
+        }),
+      );
+    } on _AlreadyStored {
+      inserted = false;
+    }
     token.check(transaction.id);
     if (inserted && domainEventBus != null) {
       domainEventBus!.broadcast(
@@ -219,6 +281,7 @@ class FinanceWriteRepositoryImpl
       updatedAt: Value(now),
     );
     await _upsertOwned(
+      FinanceKinds.asset,
       db.assets,
       prepared.id.value,
       prepared,
@@ -246,15 +309,38 @@ class FinanceWriteRepositoryImpl
       token.check(id);
       owner.check();
       final now = DateTime.now().toUtc();
-      await (db.update(
-        db.financeTransactions,
-      )..where((t) => t.id.equals(id) & t.ownerRef.equals(owner.ref))).write(
-        FinanceTransactionsCompanion(
-          deletedAt: Value(now),
-          updatedAt: Value(now),
-        ),
-      );
+      try {
+        await financeGateWrite<void>(
+          kind: FinanceKinds.transaction,
+          op: WriteOp.delete,
+          recordId: id,
+          ownerRef: owner.ref,
+          body: () async {
+            token.check(id);
+            final n =
+                await (db.update(db.financeTransactions)..where(
+                      (t) => t.id.equals(id) & t.ownerRef.equals(owner.ref),
+                    ))
+                    .write(
+                      FinanceTransactionsCompanion(
+                        deletedAt: Value(now),
+                        updatedAt: Value(now),
+                      ),
+                    );
+            // Missing, foreign or unclaimed: no change and no journal row.
+            if (n == 0) throw const _AlreadyStored();
+          },
+        );
+      } on _AlreadyStored {
+        // Silent no-op, as before.
+      }
       token.check(id);
     });
   }
+}
+
+/// Nothing to write (row already there, or not this owner's): rolls the
+/// gate's transaction back so that no journal row is left.
+final class _AlreadyStored implements Exception {
+  const _AlreadyStored();
 }

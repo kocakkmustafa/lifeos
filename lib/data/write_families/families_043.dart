@@ -1,8 +1,210 @@
 /// L2-043 — writer families of finance and import (contract
 /// `requests/L2-038.md` section 5). Only the L2-043 session edits this file.
+///
+/// Each family reads and restores ONE row of its table by id, as plain JSON
+/// (the data class's own `toJson`/`fromJson`). The gate calls `read` inside
+/// its transaction before and after the writer's change and `restore` only
+/// for an undo; owner checks stay in the writers and in the undo's owner key.
 library;
+
+import 'package:drift/drift.dart';
 
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
-List<TxFamily> families043(AppDatabase db) => const [];
+/// Kinds of the finance family (journal column `kind`).
+abstract final class FinanceKinds {
+  static const transaction = 'finance_tx';
+  static const budget = 'finance_budget';
+  static const goal = 'finance_goal';
+  static const asset = 'finance_asset';
+  static const subscription = 'finance_subscription';
+  static const profile = 'finance_profile';
+
+  /// One import run: all its transactions in one row of the journal.
+  static const importBatch = 'finance_import';
+
+  /// Record id of a finance profile (primary key owner + user).
+  static String profileId(String ownerRef, String userId) =>
+      'finance_profiles:$ownerRef/$userId';
+
+  /// Record id of one import run.
+  static String importId(String batchId) => 'finance_import:$batchId';
+
+  /// Id of the [index]-th transaction of an import run. Fixed, so that a
+  /// second run of the same batch finds the rows of the first.
+  static String importTxId(String batchId, int index) => 'imp-$batchId-$index';
+}
+
+List<TxFamily> families043(AppDatabase db) => [
+  _RowFamily<$FinanceTransactionsTable, FinanceTransactionData>(
+    FinanceKinds.transaction,
+    db,
+    db.financeTransactions,
+    FinanceTransactionData.fromJson,
+  ),
+  _RowFamily<$FinanceBudgetsTable, FinanceBudgetData>(
+    FinanceKinds.budget,
+    db,
+    db.financeBudgets,
+    FinanceBudgetData.fromJson,
+  ),
+  _RowFamily<$FinanceGoalsTable, FinanceGoalData>(
+    FinanceKinds.goal,
+    db,
+    db.financeGoals,
+    FinanceGoalData.fromJson,
+  ),
+  _RowFamily<$AssetsTable, AssetData>(
+    FinanceKinds.asset,
+    db,
+    db.assets,
+    AssetData.fromJson,
+  ),
+  _RowFamily<$SubscriptionsTable, SubscriptionData>(
+    FinanceKinds.subscription,
+    db,
+    db.subscriptions,
+    SubscriptionData.fromJson,
+  ),
+  _ProfileFamily(db),
+  _ImportBatchFamily(db),
+];
+
+/// One row of a table with a text `id` primary key.
+class _RowFamily<T extends Table, D extends Insertable<D>> implements TxFamily {
+  _RowFamily(this.kind, this._db, this._table, this._fromJson);
+
+  @override
+  final String kind;
+  final AppDatabase _db;
+  final TableInfo<T, D> _table;
+  final D Function(Map<String, dynamic> json) _fromJson;
+
+  GeneratedColumn<String> get _id =>
+      _table.columnsByName['id']! as GeneratedColumn<String>;
+
+  @override
+  Future<Map<String, Object?>?> read(String recordId) async {
+    final row = await (_db.select(
+      _table,
+    )..where((_) => _id.equals(recordId))).getSingleOrNull();
+    return row == null ? null : (row as DataClass).toJson();
+  }
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) async {
+    await (_db.delete(_table)..where((_) => _id.equals(recordId))).go();
+    if (state != null) {
+      await _db.into(_table).insert(_fromJson(Map.of(state)));
+    }
+  }
+}
+
+/// `finance_profiles` has the key (owner_ref, user_id).
+class _ProfileFamily implements TxFamily {
+  _ProfileFamily(this._db);
+  final AppDatabase _db;
+
+  @override
+  String get kind => FinanceKinds.profile;
+
+  static (String, String)? _key(String recordId) {
+    const prefix = 'finance_profiles:';
+    if (!recordId.startsWith(prefix)) return null;
+    final rest = recordId.substring(prefix.length);
+    final cut = rest.lastIndexOf('/');
+    if (cut < 0) return null;
+    return (rest.substring(0, cut), rest.substring(cut + 1));
+  }
+
+  SimpleSelectStatement<$FinanceProfilesTable, FinanceProfileData> _select(
+    (String, String) key,
+  ) =>
+      _db.select(_db.financeProfiles)
+        ..where((t) => t.ownerRef.equals(key.$1) & t.userId.equals(key.$2));
+
+  @override
+  Future<Map<String, Object?>?> read(String recordId) async {
+    final key = _key(recordId);
+    if (key == null) return null;
+    return (await _select(key).getSingleOrNull())?.toJson();
+  }
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) async {
+    final key = _key(recordId);
+    if (key == null) throw ArgumentError.value(recordId, 'recordId');
+    await (_db.delete(
+      _db.financeProfiles,
+    )..where((t) => t.ownerRef.equals(key.$1) & t.userId.equals(key.$2))).go();
+    if (state != null) {
+      await _db
+          .into(_db.financeProfiles)
+          .insert(FinanceProfileData.fromJson(Map.of(state)));
+    }
+  }
+}
+
+/// All transactions of one import run (ids `imp-<batch>-<n>`), as one state:
+/// `{"rows": [...]}` ordered by id, or null when the run left no row. Undo of
+/// the run removes exactly its rows (or puts back their prior values).
+class _ImportBatchFamily implements TxFamily {
+  _ImportBatchFamily(this._db);
+  final AppDatabase _db;
+
+  @override
+  String get kind => FinanceKinds.importBatch;
+
+  static String? _batch(String recordId) {
+    const prefix = 'finance_import:';
+    if (!recordId.startsWith(prefix)) return null;
+    final batch = recordId.substring(prefix.length);
+    return batch.isEmpty ? null : batch;
+  }
+
+  Future<List<FinanceTransactionData>> _rows(String batch) =>
+      (_db.select(_db.financeTransactions)
+            ..where(
+              (t) => t.id.like('imp-${_escape(batch)}-%', escapeChar: r'\'),
+            )
+            ..orderBy([(t) => OrderingTerm(expression: t.id)]))
+          .get();
+
+  static String _escape(String s) =>
+      s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+
+  @override
+  Future<Map<String, Object?>?> read(String recordId) async {
+    final batch = _batch(recordId);
+    if (batch == null) return null;
+    final rows = await _rows(batch);
+    if (rows.isEmpty) return null;
+    return {
+      'rows': [for (final r in rows) r.toJson()],
+    };
+  }
+
+  @override
+  Future<void> restore(String recordId, Map<String, Object?>? state) async {
+    final batch = _batch(recordId);
+    if (batch == null) throw ArgumentError.value(recordId, 'recordId');
+    for (final r in await _rows(batch)) {
+      await (_db.delete(
+        _db.financeTransactions,
+      )..where((t) => t.id.equals(r.id))).go();
+    }
+    final rows = state?['rows'];
+    if (rows is List) {
+      for (final r in rows) {
+        await _db
+            .into(_db.financeTransactions)
+            .insert(
+              FinanceTransactionData.fromJson(
+                Map<String, dynamic>.from(r as Map),
+              ),
+            );
+      }
+    }
+  }
+}
