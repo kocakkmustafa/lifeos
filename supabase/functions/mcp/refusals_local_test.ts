@@ -171,6 +171,7 @@ async function seal(
 type Grant = {
   id: string;
   key: Uint8Array<ArrayBuffer>;
+  copy: string;
   form: Record<string, string>;
 };
 /** The account approves; what comes back is what the client sends to /token. */
@@ -230,6 +231,7 @@ async function approve(
   return {
     id,
     key,
+    copy: `${quote(b64(copy.iv))}, ${quote(b64(copy.sealed))}`,
     form: {
       grant_type: "authorization_code",
       code,
@@ -365,8 +367,9 @@ Deno.test({
       const c = await connect(ANA, ["life", "health"]);
       const health = { category: "health" };
       assert((await use(c.token, "get_daily_metrics", health)).status === 200);
-      await psql(
-        `update mcp_private.tokens set categories = '{life}' where token_id = '${c.id}'`,
+      await as(
+        ANA,
+        `public.mcp_refresh('${c.id}', '{life}', ${c.copy})`,
       );
       assert((await use(c.token, "get_daily_metrics", health)).status === 403);
       await as(ANA, `public.mcp_revoke('${c.id}')`);

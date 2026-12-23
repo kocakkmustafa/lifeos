@@ -300,7 +300,8 @@ handles that content.
 | `ai-gateway` `POST` | text for the model | `consents` record: version, classes, not withdrawn; read before and with the reservation |
 | `ai-gateway` `GET`, `PUT`, `DELETE` | no | sets or shows the record itself |
 | `mcp` | sealed snapshot, opened per request | `mcp_resolve` answers only while `external_access` is open |
-| `mcp_register`, `mcp_refresh` (RPC) | store the sealed snapshot | `consent_required` unless `external_access` is open |
+| `mcp/token` | the sealed key of the snapshot, for the exchange only | `mcp_redeem` answers only while `external_access` is open |
+| `mcp_authorize`, `mcp_refresh` (RPC) | store the sealed snapshot | `consent_required` unless `external_access` is open |
 | `delete-account`, `apple-asn-v2`, `google-rtdn` | no | none needed: erasure and purchase records |
 
 Rollout: the migration first, then the gateway. The other way round the gateway

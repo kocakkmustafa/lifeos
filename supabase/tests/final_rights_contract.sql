@@ -73,10 +73,11 @@ function public.encrypted_sync_records_forbid_user_id_change() caller-rights ano
 function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authenticated
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
+function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
+function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
-function public.mcp_register(text,text,text[],text,timestamp with time zone,text,text) owner-rights authenticated
-function public.mcp_resolve(text) owner-rights service_role
+function public.mcp_resolve(text,text) owner-rights service_role
 function public.mcp_revoke(text) owner-rights authenticated
 function public.purge_sync_pairing_sessions(interval) caller-rights service_role
 function public.redrive_failed_subscription_writes(integer,integer) owner-rights
@@ -178,6 +179,7 @@ table ai_gateway_private.requests service_role=rawd
 table ai_gateway_private.terminal_receipts service_role=ra
 table ai_gateway_private.totals service_role=r
 table mcp_private.access_log service_role=r
+table mcp_private.clients
 table mcp_private.snapshots service_role=rd
 table mcp_private.tokens service_role=rd
 table public.account_deletion_receipts
