@@ -82,12 +82,10 @@ void main() {
             'android/app/build.gradle.kts',
             RegExp(r'applicationId = "([^"]+)"'),
           ),
+          // The app signing certificate of Play, not the upload one.
           'sha256_cert_fingerprints': [
-            matches(
-              RegExp(
-                r'^(<PLAY_APP_SIGNING_SHA256>|[0-9A-F]{2}(:[0-9A-F]{2}){31})$',
-              ),
-            ),
+            '9E:76:3F:E3:E4:84:AC:11:2B:3C:38:2C:0B:B6:91:FE:'
+                '0D:82:20:42:F3:29:AD:F8:48:5B:97:26:5E:E2:1B:CE',
           ],
         },
       },

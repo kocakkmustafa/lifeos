@@ -27,6 +27,19 @@ void main() {
       expect(l.toString(), isNot(contains('SECRETtoken')));
     });
 
+    // Posta şablonunun adresi: uygulama dili eklenebilir, sonda eğik çizgi yok.
+    for (final type in ['signup', 'recovery']) {
+      test('$type: lang eklenebilir, sondaki eğik çizgi kabul edilmez', () {
+        const base = 'https://links.yulalab.com/lifeos/auth/confirm';
+        final query = 'token_hash=abc_DEF-123&type=$type&lang=tr';
+        final l = parseAuthLink(Uri.parse('$base?$query'));
+        expect(l?.tokenHash, 'abc_DEF-123');
+        expect(l?.type, type);
+        expect(authLinkRedirect(Uri.parse('$base?$query')), kAuthLinkOpenPath);
+        expect(parseAuthLink(Uri.parse('$base/?$query')), isNull);
+      });
+    }
+
     // Host büyük/küçük harfe duyarsızdır (RFC 3986); Uri.parse küçültür.
     test('büyük harfli host aynı alan adıdır', () {
       final l = parseAuthLink(
