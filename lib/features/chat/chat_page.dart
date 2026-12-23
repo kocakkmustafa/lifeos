@@ -30,6 +30,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart'
         splitCaptureSegments;
 import 'package:lifeos/domain/compute/receipt_parser.dart';
 import 'package:lifeos/domain/routing/message_router.dart';
+import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/features/nehir/nehir_b_strings.dart';
 import 'package:lifeos/features/brain/domain/crisis_signal.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -93,6 +94,7 @@ import 'package:lifeos/features/today/domain/providers/health_entry_providers.da
     show todayDateProvider;
 import 'package:lifeos/features/today/presentation/widgets/ai_confirmation_sheet.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
+import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
