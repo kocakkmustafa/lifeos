@@ -202,6 +202,8 @@ class _ImportBatchFamily implements TxFamily {
     final rows = await _rows(recordId);
     if (rows.isEmpty) return null;
     return {
+      // The run's owner (its rows are read by it), checked by the gate.
+      kTxOwnerField: FinanceKinds.parsePair(recordId, 'finance_import:')!.$1,
       'rows': [for (final r in rows) r.toJson()],
     };
   }

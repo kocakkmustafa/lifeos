@@ -117,4 +117,43 @@ class CaptureBrainBridge {
     await _repo.upsertCell(cell);
     await _index(cell); // model yoksa güvenli no-op
   }
+
+  /// L2-043: takes the contribution of [mutationId] (ingested with that id)
+  /// out of the day cell of an additive [type]. Nothing happens when it is
+  /// not there, so a repeat after a cut is safe.
+  Future<void> withdraw(
+    CaptureType type,
+    DateTime date,
+    String mutationId,
+  ) async {
+    final kind = kindFor(type);
+    if (kind == null || !_additive.contains(type)) return;
+    final day = DateTime(date.year, date.month, date.day);
+    final dayKey =
+        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+    final finance = type == CaptureType.expense;
+    final FinanceOwner? owner = finance ? FinanceOwner.capture() : null;
+    final id = finance ? '$kind:${owner!.ref}:$dayKey' : '$kind:$dayKey';
+    final existing = await _repo.cellById(id);
+    final raw = existing?.data['contributions'];
+    if (existing == null || raw is! Map || !raw.containsKey(mutationId)) {
+      return;
+    }
+    final contributions = <String, double>{
+      for (final e in raw.entries)
+        if ('${e.key}' != mutationId) '${e.key}': (e.value as num).toDouble(),
+    };
+    final base = (existing.data['base'] as num?)?.toDouble() ?? 0;
+    final cell = existing.copyWith(
+      data: <String, Object?>{
+        ...existing.data,
+        'value': base + contributions.values.fold<double>(0, (s, v) => s + v),
+        'base': base,
+        'contributions': contributions,
+      },
+    );
+    owner?.check();
+    await _repo.upsertCell(cell);
+    await _index(cell);
+  }
 }

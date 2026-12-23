@@ -1,0 +1,174 @@
+import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show CaptureType;
+import 'package:lifeos/domain/models/finance/finance_transaction.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
+import 'package:lifeos/features/finance/data/models/finance_models.dart';
+import 'package:lifeos/features/finance/data/repositories/finance_repository.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+
+/// Brain sink of the spending series: add or take back the contribution of
+/// one movement (`CaptureBrainBridge.ingest` / `.withdraw` with
+/// `CaptureType.expense`), both repeatable per [mutationId].
+abstract interface class SpendingBrainCell {
+  Future<void> add(double amount, DateTime day, String mutationId);
+  Future<void> remove(DateTime day, String mutationId);
+}
+
+/// L2-043 — the finance method of the story slice (`requests/L2-062.md`
+/// sections 11 P1, 12 point 1, 13 and 14 point 1).
+///
+/// [record] writes ONE journaled Drift movement (kind `finance_tx`), keyed
+/// by the story's idempotency key; nothing else. The Today strip row (Hive)
+/// and the brain cell are DERIVED from it by [settle], with the movement id
+/// as their id: missing ones of applied movements are written, those of
+/// movements taken back by an undo are removed. Every step is repeatable
+/// without a double, so a cut between `applied` (or `undone`) and [settle]
+/// is repaired by the next [settle]. [settlePending] settles every day with
+/// a story journal row newer than the owner's last finished mark (start of
+/// the app; no day limit) and moves the mark only after success.
+final class FinanceStoryExpense {
+  FinanceStoryExpense(this._store, this._repo, this._brain, this._journal);
+
+  final FinanceStoryExpenseStore _store;
+  final FinanceRepository _repo;
+  final SpendingBrainCell _brain;
+  final FinanceBridgeJournal _journal;
+
+  static String dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Movement id of an expense with [key] on [day].
+  static String txId(DateTime day, String key) =>
+      financeStoryTxId(dayKey(day), key);
+
+  /// Writes the expense as one journaled movement of [ownerRef] through
+  /// [gate]; refused (nothing written) when the active finance owner is
+  /// another. The same [key] again is `duplicate` with the same journal id.
+  Future<WriteResult> record(
+    JournaledWriter gate, {
+    required String ownerRef,
+    required String key,
+    required double amount,
+    required DateTime day,
+    String? category,
+    String? note,
+    WriteSource source = WriteSource.ui,
+    DateTime? occurredAt,
+  }) async {
+    final owner = _ownerOf(ownerRef);
+    final d = DateTime(day.year, day.month, day.day);
+    final now = DateTime.now();
+    final result = await _store.write(
+      gate,
+      ownerRef: owner.ref,
+      key: key,
+      source: source,
+      occurredAt: (occurredAt ?? now).toUtc().millisecondsSinceEpoch,
+      tx: FinanceTransaction(
+        id: txId(d, key),
+        date: dayKey(d),
+        type: FinanceEntryType.expense,
+        amount: amount,
+        category: (category == null || category.trim().isEmpty)
+            ? 'general'
+            : category,
+        note: note ?? '',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    return result;
+  }
+
+  /// Derived rows of [ownerRef]'s story expenses on [day]: written where
+  /// missing, removed where the movement was taken back. Fails (writes
+  /// nothing) when the active finance owner is not [ownerRef].
+  Future<void> settle(String ownerRef, String day) async {
+    final owner = _ownerOf(ownerRef);
+    final date = DateTime.parse(day);
+    await _repo.ensureBoxOpen();
+    owner.check();
+    final stored = await _store.storedOn(owner.ref, day);
+    final takenBack = await _store.takenBackOn(owner.ref, day);
+    owner.check();
+    final shown = {
+      for (final e in _repo.listEntriesByDate(date))
+        if (financeStoryDayOf(e.id) == day) e.id,
+    };
+    for (final t in stored) {
+      if (!shown.contains(t.id)) {
+        await _repo.addEntryAs(
+          DailyFinanceEntry(
+            id: t.id,
+            date: date,
+            type: t.type,
+            amount: t.amount,
+            category: t.category,
+            note: t.note.isEmpty ? null : t.note,
+            createdAt: t.createdAt,
+          ),
+          owner,
+        );
+        owner.check();
+      }
+      await _brain.add(t.amount, date, t.id);
+      owner.check();
+    }
+    for (final id in takenBack) {
+      if (shown.contains(id)) {
+        await _repo.deleteEntryAs(id, owner);
+        owner.check();
+      }
+      await _brain.remove(date, id);
+      owner.check();
+    }
+  }
+
+  /// Settles every day of [ownerRef] with a story journal row newer than
+  /// its last finished mark, then moves the mark.
+  Future<void> settlePending(String ownerRef) async {
+    final owner = _ownerOf(ownerRef);
+    final mark = await _journal.settleMark(owner);
+    final since = await _store.journalSince(owner.ref, mark);
+    final newest = since.newest;
+    if (newest == null) return;
+    for (final day in since.days.toList()..sort()) {
+      await settle(owner.ref, day);
+    }
+    await _journal.moveSettleMark(owner, newest);
+  }
+
+  static FinanceOwner _ownerOf(String ownerRef) {
+    final owner = FinanceOwner.capture();
+    if (owner.ref != ownerRef) {
+      throw StateError('Active finance owner is not the expense owner');
+    }
+    return owner;
+  }
+}
+
+/// [SpendingBrainCell] over the capture brain bridge's spending series.
+final class BridgeSpendingBrainCell implements SpendingBrainCell {
+  BridgeSpendingBrainCell(this._ingest, this._withdraw);
+
+  final Future<void> Function(
+    CaptureType type,
+    double amount,
+    DateTime day, {
+    String? mutationId,
+  })
+  _ingest;
+  final Future<void> Function(CaptureType type, DateTime day, String id)
+  _withdraw;
+
+  @override
+  Future<void> add(double amount, DateTime day, String mutationId) =>
+      _ingest(CaptureType.expense, amount, day, mutationId: mutationId);
+
+  @override
+  Future<void> remove(DateTime day, String mutationId) =>
+      _withdraw(CaptureType.expense, day, mutationId);
+}

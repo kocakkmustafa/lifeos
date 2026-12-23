@@ -9,6 +9,11 @@ import 'package:lifeos/data/repositories/write/core_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/health_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/education_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/finance_write_repository_impl.dart';
+import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
+import 'package:lifeos/features/brain/brain_service.dart';
+import 'package:lifeos/features/brain/capture_brain_bridge.dart';
+import 'package:lifeos/features/finance/data/finance_bridge_journal.dart';
+import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
 import 'package:lifeos/data/repositories/write/life_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/write/cross_module_write_repository_impl.dart';
 import 'package:lifeos/data/repositories/read/cross_module_read_repository_impl.dart';
@@ -175,3 +180,17 @@ final captureCandidateAmenderProvider = Provider<CaptureCandidateAmender>((
 final todayFocusStoreProvider = Provider<TodayFocusStore>(
   (ref) => const HiveTodayFocusStore(),
 );
+
+/// L2-043: the finance method of the story slice (`requests/L2-062.md`
+/// section 11 P1): one journaled movement, derived strip row and brain cell.
+final financeStoryExpenseProvider = Provider<FinanceStoryExpense>((ref) {
+  final bridge = CaptureBrainBridge.fromService(
+    ref.watch(brainServiceProvider),
+  );
+  return FinanceStoryExpense(
+    FinanceStoryExpenseStore(ref.watch(appDatabaseProvider)),
+    ref.watch(financeRepoProvider),
+    BridgeSpendingBrainCell(bridge.ingest, bridge.withdraw),
+    FinanceBridgeJournal(),
+  );
+});
