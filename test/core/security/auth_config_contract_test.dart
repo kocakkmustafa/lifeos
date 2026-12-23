@@ -40,7 +40,13 @@ void main() {
     expect(_tomlValue(toml, 'auth.email', 'double_confirm_changes'), 'true');
   });
 
-  test('robot check: Turnstile, secret only from the environment', () {
+  // The robot check is switched OFF in the local config on purpose: local
+  // and test runs have no site key. It is switched on only in the live
+  // project, together with the app's site key (release steps). This test
+  // holds the prepared parts, not the switch.
+  test('robot check prepared off: Turnstile, secret only from the '
+      'environment', () {
+    expect(_tomlValue(toml, 'auth.captcha', 'enabled'), 'false');
     expect(_tomlValue(toml, 'auth.captcha', 'provider'), '"turnstile"');
     expect(
       _tomlValue(toml, 'auth.captcha', 'secret'),

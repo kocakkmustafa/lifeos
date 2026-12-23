@@ -161,11 +161,73 @@ void main() {
       await tester.pumpAndSettle();
       await _submitFromAuth(tester, signUp: false);
       expect(find.byType(CheckEmailScreen), findsOneWidget);
+      final loc = AppLocalizations.of(
+        tester.element(find.byType(CheckEmailScreen)),
+      )!;
+      // L2-117: that sign-in sent no link, so the screen asks to confirm
+      // first and offers the resend at once.
       expect(
         tester.widget<Text>(find.byKey(const Key('check_email_body'))).data,
-        contains(_email),
+        loc.authCheckEmailUnconfirmedBody(_email),
       );
+      expect(_resendEnabled(tester), isTrue);
     });
+
+    testWidgets(
+      'L2-117: "sign in" returns to the sign-in tab with the address',
+      (tester) async {
+        _bigView(tester);
+        await tester.pumpWidget(
+          _app(_Auth(), const AuthScreen(popOnSuccess: false)),
+        );
+        await tester.pumpAndSettle();
+        await _submitFromAuth(tester);
+        await tester.tap(find.byKey(const Key('check_email_sign_in')));
+        await tester.pumpAndSettle();
+        expect(find.byType(CheckEmailScreen), findsNothing);
+        final email = tester.widget<TextField>(
+          find.byKey(const Key('auth_email')),
+        );
+        expect(email.controller!.text, _email);
+        final loc = AppLocalizations.of(
+          tester.element(find.byType(AuthScreen)),
+        )!;
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(const Key('auth_submit')),
+                  matching: find.byType(Text),
+                ),
+              )
+              .data,
+          loc.authSignIn,
+        );
+      },
+    );
+
+    testWidgets(
+      'L2-117: "forgot my password" opens the reset with the address',
+      (tester) async {
+        _bigView(tester);
+        await tester.pumpWidget(
+          _app(_Auth(), const AuthScreen(popOnSuccess: false)),
+        );
+        await tester.pumpAndSettle();
+        await _submitFromAuth(tester);
+        await tester.tap(find.byKey(const Key('check_email_reset')));
+        await tester.pumpAndSettle();
+        expect(find.byType(CheckEmailScreen), findsNothing);
+        expect(find.byType(AlertDialog), findsOneWidget);
+        final field = tester.widget<TextField>(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.byType(TextField),
+          ),
+        );
+        expect(field.controller!.text, _email);
+      },
+    );
 
     testWidgets('"use a different address" returns to the sign-up form', (
       tester,
@@ -209,7 +271,10 @@ void main() {
       await tester.tap(find.byKey(const Key('check_email_resend')));
       await tester.pump();
       expect(auth.resends, [null]);
-      expect(find.text('Email sent again.'), findsOneWidget);
+      expect(
+        find.text('If this address can receive a link, it is on its way.'),
+        findsOneWidget,
+      );
       // Countdown restarts after a send.
       expect(_resendEnabled(tester), isFalse);
       await tester.pump(const Duration(seconds: 60));
@@ -238,7 +303,7 @@ void main() {
       },
     );
 
-    testWidgets('rate limit shows the existing message and restarts', (
+    testWidgets('rate limit shows the mail message and restarts', (
       tester,
     ) async {
       _bigView(tester);
@@ -261,7 +326,9 @@ void main() {
       final loc = AppLocalizations.of(
         tester.element(find.byType(CheckEmailScreen)),
       )!;
-      expect(find.text(loc.authErrorRateLimited), findsOneWidget);
+      // L2-117: a resend asked for no password, so its text speaks of mails.
+      expect(find.text(loc.authErrorRateLimitedMail), findsOneWidget);
+      expect(find.text(loc.authErrorRateLimited), findsNothing);
       expect(_resendEnabled(tester), isFalse);
       await tester.pump(const Duration(seconds: 2));
     });
@@ -342,8 +409,11 @@ void main() {
       'authCheckEmailResendIn',
       'authCheckEmailResent',
       'authCheckEmailChange',
+      'authCheckEmailUnconfirmedBody',
+      'authErrorRateLimitedMail',
+      'authResetLinkSent',
     ];
-    test('every shipped language has all six keys, non-empty', () {
+    test('every shipped language has all check-email keys, non-empty', () {
       for (final locale in AppLocalizations.supportedLocales) {
         final l = lookupAppLocalizations(locale);
         final values = [
@@ -353,6 +423,9 @@ void main() {
           l.authCheckEmailResendIn(7),
           l.authCheckEmailResent,
           l.authCheckEmailChange,
+          l.authCheckEmailUnconfirmedBody(_email),
+          l.authErrorRateLimitedMail,
+          l.authResetLinkSent(_email),
         ];
         expect(values.length, keys.length);
         for (final v in values) {
@@ -360,6 +433,9 @@ void main() {
         }
         expect(values[1], contains(_email), reason: locale.toLanguageTag());
         expect(values[3], contains('7'), reason: locale.toLanguageTag());
+        expect(values[6], contains(_email), reason: locale.toLanguageTag());
+        expect(values[8], contains(_email), reason: locale.toLanguageTag());
+        expect(values[7], isNot(l.authErrorRateLimited));
       }
     });
   });

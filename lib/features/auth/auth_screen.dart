@@ -181,7 +181,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (_mode == AuthMode.signIn &&
           failure.kind == AuthFailureKind.emailUnconfirmed) {
         setState(() => _error = null);
-        await _openCheckEmail(email);
+        await _openCheckEmail(email, CheckEmailOrigin.unconfirmedSignIn);
         return;
       }
       // L2-117: a sign-up for an address that already has an account gets
@@ -217,14 +217,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
-  Future<void> _openCheckEmail(String email) async {
+  Future<void> _openCheckEmail(
+    String email, [
+    CheckEmailOrigin origin = CheckEmailOrigin.signUp,
+  ]) async {
     if (!mounted) return;
     // The password must not linger in the form behind (or after) the
     // check-email screen, e.g. when the user goes back to change the address.
     _passwordController.clear();
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => CheckEmailScreen(email: email)),
+    final next = await Navigator.of(context).push<CheckEmailNext>(
+      MaterialPageRoute(
+        builder: (_) => CheckEmailScreen(email: email, origin: origin),
+      ),
     );
+    if (!mounted || next == null) return;
+    // L2-117: the way on keeps the address; the form is never left behind
+    // in the sign-up tab when the person already has an account.
+    _emailController.text = email;
+    setState(() {
+      _mode = AuthMode.signIn;
+      _error = null;
+      // The sign-up that opened the screen is over; the form is free again.
+      _loading = false;
+    });
+    if (next == CheckEmailNext.resetPassword) {
+      await _showForgotPasswordDialog(context);
+    }
   }
 
   void _showError(String text) {
@@ -334,6 +352,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         authFailureMessage(
           AppLocalizations.of(context)!,
           classifyAuthFailure(e),
+          mailRequest: true,
         ),
       );
     } finally {

@@ -96,9 +96,10 @@ abstract interface class RecentSignInAuthService {
 
 /// With e-mail confirmation on, GoTrue answers a sign-up for an address that
 /// already has an account with a user whose `identities` list is empty and no
-/// session (it does not reveal the account through an error). Showing the
-/// "check your email to confirm" note there is misleading: no confirmation
-/// mail is coming, so the user is pointed to sign-in / password reset instead.
+/// session (it does not reveal the account through an error). The service
+/// still names that case ([AuthFailureKind.emailAlreadyRegistered]); the
+/// sign-up form answers it exactly like a new account (L2-117), with a
+/// check-email text that also points to sign-in and password reset.
 bool isObfuscatedExistingAccount(AuthResponse response) {
   final user = response.user;
   return user != null &&

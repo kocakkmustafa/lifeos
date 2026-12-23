@@ -15,20 +15,41 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// Seconds between two resend requests (LIFE-238).
 const checkEmailResendCooldown = Duration(seconds: 60);
 
+/// Why the check-email screen opened (L2-117).
+enum CheckEmailOrigin {
+  /// A sign-up: a link may be on its way (the text never says whether the
+  /// address already had an account).
+  signUp,
+
+  /// A sign-in refused because the address is not confirmed yet: no link was
+  /// sent by that attempt, so the resend is offered at once.
+  unconfirmedSignIn,
+}
+
+/// What the person chose on the check-email screen besides resending.
+enum CheckEmailNext { signIn, resetPassword }
+
 /// "Check your email" screen shown when sign-up needs e-mail confirmation or
 /// a sign-in is refused because the address is unconfirmed.
 ///
 /// The countdown runs on a periodic [Timer], so tests drive it with a fake
 /// clock; [cooldown] is injectable. "Use a different address" pops back to
-/// the auth form.
+/// the auth form; "Sign in" and "Forgot my password" pop with a
+/// [CheckEmailNext] so the form continues with the same address.
 class CheckEmailScreen extends ConsumerStatefulWidget {
   const CheckEmailScreen({
     super.key,
     required this.email,
-    this.cooldown = checkEmailResendCooldown,
-  });
+    this.origin = CheckEmailOrigin.signUp,
+    Duration? cooldown,
+  }) : cooldown =
+           cooldown ??
+           (origin == CheckEmailOrigin.unconfirmedSignIn
+               ? Duration.zero
+               : checkEmailResendCooldown);
 
   final String email;
+  final CheckEmailOrigin origin;
   final Duration cooldown;
 
   @override
@@ -89,7 +110,13 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
       setState(() => _info = l10n.authCheckEmailResent);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = authFailureMessage(l10n, classifyAuthFailure(e)));
+      setState(
+        () => _error = authFailureMessage(
+          l10n,
+          classifyAuthFailure(e),
+          mailRequest: true,
+        ),
+      );
     } finally {
       if (mounted) {
         setState(() => _sending = false);
@@ -132,7 +159,13 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.authCheckEmailBody(widget.email),
+              switch (widget.origin) {
+                CheckEmailOrigin.signUp => l10n.authCheckEmailBody(
+                  widget.email,
+                ),
+                CheckEmailOrigin.unconfirmedSignIn =>
+                  l10n.authCheckEmailUnconfirmedBody(widget.email),
+              },
               key: const Key('check_email_body'),
               style: LifeType.body(context).copyWith(color: p.inkSecondary),
             ),
@@ -175,6 +208,18 @@ class _CheckEmailScreenState extends ConsumerState<CheckEmailScreen> {
               ),
             ),
             const SizedBox(height: 8),
+            TextButton(
+              key: const Key('check_email_sign_in'),
+              onPressed: () =>
+                  Navigator.of(context).maybePop(CheckEmailNext.signIn),
+              child: Text(l10n.authSignIn),
+            ),
+            TextButton(
+              key: const Key('check_email_reset'),
+              onPressed: () =>
+                  Navigator.of(context).maybePop(CheckEmailNext.resetPassword),
+              child: Text(l10n.authForgotPasswordLink),
+            ),
             TextButton(
               key: const Key('check_email_change'),
               onPressed: () => Navigator.of(context).maybePop(),

@@ -21,19 +21,24 @@ String passwordRuleText(AppLocalizations loc, String ruleId) =>
             .description,
     };
 
-String authFailureMessage(AppLocalizations loc, AuthFailureKind failure) =>
-    switch (failure) {
-      AuthFailureKind.credentialsMismatch => loc.authErrorCredentialsMismatch,
-      AuthFailureKind.emailUnconfirmed => loc.authErrorEmailUnconfirmed,
-      AuthFailureKind.rateLimited => loc.authErrorRateLimited,
-      AuthFailureKind.offline => loc.authErrorOffline,
-      AuthFailureKind.recoveryExpired => loc.authErrorRecoveryExpired,
-      AuthFailureKind.sessionExpired => loc.authErrorSessionExpired,
-      AuthFailureKind.sessionChanged => loc.authErrorSessionChanged,
-      AuthFailureKind.passwordPolicy => loc.authErrorPasswordPolicy,
-      AuthFailureKind.emailAlreadyRegistered =>
-        loc.authErrorEmailAlreadyRegistered,
-      AuthFailureKind.captchaFailed => loc.authErrorCaptchaFailed,
-      AuthFailureKind.unavailable => loc.authErrorUnavailable,
-      AuthFailureKind.notInThisVersion => loc.authErrorNotInThisVersion,
-    };
+/// [mailRequest]: the failed request only asked for a mail (resend, reset);
+/// its rate-limit text then speaks of mails, not of passwords (L2-117).
+String authFailureMessage(
+  AppLocalizations loc,
+  AuthFailureKind failure, {
+  bool mailRequest = false,
+}) => switch (failure) {
+  AuthFailureKind.credentialsMismatch => loc.authErrorCredentialsMismatch,
+  AuthFailureKind.emailUnconfirmed => loc.authErrorEmailUnconfirmed,
+  AuthFailureKind.rateLimited when mailRequest => loc.authErrorRateLimitedMail,
+  AuthFailureKind.rateLimited => loc.authErrorRateLimited,
+  AuthFailureKind.offline => loc.authErrorOffline,
+  AuthFailureKind.recoveryExpired => loc.authErrorRecoveryExpired,
+  AuthFailureKind.sessionExpired => loc.authErrorSessionExpired,
+  AuthFailureKind.sessionChanged => loc.authErrorSessionChanged,
+  AuthFailureKind.passwordPolicy => loc.authErrorPasswordPolicy,
+  AuthFailureKind.emailAlreadyRegistered => loc.authErrorEmailAlreadyRegistered,
+  AuthFailureKind.captchaFailed => loc.authErrorCaptchaFailed,
+  AuthFailureKind.unavailable => loc.authErrorUnavailable,
+  AuthFailureKind.notInThisVersion => loc.authErrorNotInThisVersion,
+};
