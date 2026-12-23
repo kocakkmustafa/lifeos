@@ -16423,6 +16423,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get guestMemoryCardTitle => 'Memória na área de convidado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price por mês';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renovação automática todo mês até você cancelar.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele a tempo: pelo menos 24 horas antes do fim na App Store ou antes do fim no Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Você pode cancelar a qualquer momento em Assinaturas, na App Store ou no Google Play. Remover o app não cancela a assinatura.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Ao comprar, você pede que o Premium comece imediatamente. Nos casos previstos em lei, talvez você não possa mais exercer o direito de arrependimento depois disso. Ficam ressalvados seus direitos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Até $count solicitações de IA por dia.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -32844,4 +32870,30 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get guestMemoryCardTitle => 'Memória na área de convidado';
+
+  @override
+  String pw2TermsPricePeriod(String price) {
+    return '$price por mês';
+  }
+
+  @override
+  String get pw2TermsRenewal =>
+      'Renovação automática todo mês até você cancelar.';
+
+  @override
+  String get pw2TermsTrialEnd =>
+      'Se a loja oferecer um teste gratuito, ao terminar ele se torna uma assinatura mensal paga, a menos que você cancele a tempo: pelo menos 24 horas antes do fim na App Store ou antes do fim no Google Play.';
+
+  @override
+  String get pw2TermsCancel =>
+      'Você pode cancelar a qualquer momento em Assinaturas, na App Store ou no Google Play. Remover o app não cancela a assinatura.';
+
+  @override
+  String get pw2TermsImmediateStart =>
+      'Ao comprar, você pede que o Premium comece imediatamente. Nos casos previstos em lei, talvez você não possa mais exercer o direito de arrependimento depois disso. Ficam ressalvados seus direitos imperativos.';
+
+  @override
+  String aiDailyLimitNote(int count) {
+    return 'Até $count solicitações de IA por dia.';
+  }
 }
