@@ -175,7 +175,7 @@ $$;
 revoke all on function public.purge_expired_server_records(integer) from public, anon, authenticated;
 grant execute on function public.purge_expired_server_records(integer) to service_role;
 
--- 4. Rows still there more than p_grace after their day, by kind. An alarm reads this;
+-- 4. Rows still there more than p_grace after their day, by kind. An alarm can read this (none does yet);
 --    zero everywhere while the job keeps up.
 create function public.server_records_overdue(p_grace interval)
 returns table(kind text, overdue bigint)
