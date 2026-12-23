@@ -26,6 +26,7 @@ import 'package:lifeos/core/sync/sync_offline_guard.dart';
 import 'package:lifeos/core/sync/sync_error_code.dart';
 import 'package:lifeos/core/sync/sync_quota.dart';
 import 'package:lifeos/core/sync/sync_resync.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/data/repositories/tracker_sync_gate_writer.dart';
 
 @foundation.immutable
@@ -1273,17 +1274,17 @@ class SyncService {
       lifetime.client,
       checkCurrent: lifetime.checkCurrent,
     );
-    // LIFE-217: uzakta şifreli kimlik (çözülemeyenler ve mezar taşları dahil)
-    // varken anahtar işareti yoksa (yeni/geri yüklenmiş cihaz) YENİ anahtar
-    // üretilmez: üretilen anahtar var olan veriyi çözemez ve kurtarma ihtiyacını
-    // gizler. `SyncKeyUnavailableException` fırlar (hiçbir şey yazılmaz, uzağa
-    // yazım ve imleç ilerlemesi olmaz); durum "crypto" hatası olarak görünür.
-    final key = await lifetime.local(
-      () => SyncKeyService.getOrCreateActiveKey(
-        userId,
-        createIfAbsent: remoteIds.isEmpty,
+    // LIFE-217 / L2-123: kök anahtar yalnız SyncRootGate'ten gelir. Sunucu bu
+    // hesabın bir kökünü, şifreli kaydını ya da kurtarma sarmalını biliyorsa ve
+    // cihazda o anahtar yoksa YENİ kök üretilmez: `SyncRootNeedsPairing` fırlar
+    // (hiçbir şey yazılmaz, uzağa yazım ve imleç ilerlemesi olmaz). Yeni kök
+    // yalnız sunucu hiçbir şey olmadığını tek adımda kabul ettiğinde doğar.
+    final key = await SyncRootGate(
+      server: SupabaseSyncRootServer(
+        lifetime.client,
+        checkCurrent: lifetime.checkCurrent,
       ),
-    );
+    ).rootKey(userId);
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
 

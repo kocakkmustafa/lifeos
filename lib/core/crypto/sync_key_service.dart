@@ -160,6 +160,99 @@ class SyncKeyService {
     return SecretKey(bytes);
   }
 
+  static String _pendingStorageKey(String userId, int version) =>
+      'lifeos_sync_key_pending_v${version}_$userId';
+
+  static String _confirmedStorageKey(String userId, int version) =>
+      'lifeos_sync_key_confirmed_v${version}_$userId';
+
+  static Future<SecretKey?> _readKeyItem(String name) async {
+    final stored = await _storage.read(key: name);
+    if (stored == null) return null;
+    try {
+      final bytes = base64Decode(stored);
+      if (bytes.length != 32) throw const FormatException();
+      return SecretKey(bytes);
+    } on FormatException {
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
+  /// L2-123: the key stored for [version], with or without its active marker;
+  /// null when none is stored. Used by [SyncRootGate] only.
+  static Future<SecretKey?> readHeldKey(String userId, int version) =>
+      _readKeyItem(_keyStorageKey(userId, version));
+
+  /// L2-123: a root key made on this device that the server has not accepted
+  /// yet. It is never used to encrypt anything.
+  static Future<SecretKey?> readPendingKey(String userId, int version) =>
+      _readKeyItem(_pendingStorageKey(userId, version));
+
+  /// Returns the pending key, making and storing one first when there is none.
+  /// The stored value is read back before it is returned.
+  static Future<SecretKey> pendingKey(String userId, int version) async {
+    final held = await readPendingKey(userId, version);
+    if (held != null) return held;
+    final bytes = await (await AesGcm.with256bits().newSecretKey())
+        .extractBytes();
+    final encoded = base64Encode(bytes);
+    await _storage.write(
+      key: _pendingStorageKey(userId, version),
+      value: encoded,
+    );
+    if (await _storage.read(key: _pendingStorageKey(userId, version)) !=
+        encoded) {
+      throw const SyncKeyUnavailableException();
+    }
+    return SecretKey(bytes);
+  }
+
+  static Future<void> deletePendingKey(String userId, int version) =>
+      _storage.delete(key: _pendingStorageKey(userId, version));
+
+  /// L2-123: makes [key] the active key of [version]. A different key that is
+  /// already stored under that version is never overwritten
+  /// ([SyncKeyUnavailableException]); the same key only gets its marker back.
+  static Future<void> activate(
+    String userId,
+    int version,
+    SecretKey key,
+  ) async {
+    final bytes = await key.extractBytes();
+    if (bytes.length != 32) throw const SyncKeyUnavailableException();
+    final encoded = base64Encode(bytes);
+    final name = _keyStorageKey(userId, version);
+    final stored = await _storage.read(key: name);
+    if (stored == null) {
+      await _storage.write(key: name, value: encoded);
+      if (await _storage.read(key: name) != encoded) {
+        throw const SyncKeyUnavailableException();
+      }
+    } else if (stored != encoded) {
+      throw const SyncKeyUnavailableException();
+    }
+    final marker = await _storage.read(key: _activeVersionKey(userId));
+    if (marker == null) {
+      await _storage.write(
+        key: _activeVersionKey(userId),
+        value: version.toString(),
+      );
+    } else if (marker != version.toString()) {
+      throw const SyncKeyUnavailableException();
+    }
+  }
+
+  /// The check value of the key the server confirmed for [version] (L2-123),
+  /// so that a later start does not ask the server again.
+  static Future<String?> readConfirmedCheck(String userId, int version) =>
+      _storage.read(key: _confirmedStorageKey(userId, version));
+
+  static Future<void> writeConfirmedCheck(
+    String userId,
+    int version,
+    String check,
+  ) => _storage.write(key: _confirmedStorageKey(userId, version), value: check);
+
   static Future<bool> hasActiveKey(String userId) async {
     return await _storage.read(key: _activeVersionKey(userId)) != null;
   }
@@ -174,6 +267,8 @@ class SyncKeyService {
     await _storage.delete(key: _activeVersionKey(userId));
     for (var version = 1; version <= upToVersion; version++) {
       await _storage.delete(key: _keyStorageKey(userId, version));
+      await _storage.delete(key: _pendingStorageKey(userId, version));
+      await _storage.delete(key: _confirmedStorageKey(userId, version));
     }
   }
 
@@ -181,6 +276,11 @@ class SyncKeyService {
     String userId,
     int version,
   ) async {
+    // L2-123: a key that is still there without its marker is never
+    // overwritten; the marker comes back only through [SyncRootGate].
+    if (await _storage.read(key: _keyStorageKey(userId, version)) != null) {
+      throw const SyncKeyUnavailableException();
+    }
     final key = await AesGcm.with256bits().newSecretKey();
     final bytes = await key.extractBytes();
     await _storage.write(
