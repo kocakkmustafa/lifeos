@@ -291,6 +291,24 @@ class StoryCommit {
       ? item.copyWith(state: StripItemState.dropped)
       : item;
 
+  /// The async step of a [KindPrepare] kind on the shown alternative, then
+  /// the check again. Call it after propose and after every [fix] or
+  /// [switchAlternative]; an item of another owner than the signed-in one is
+  /// not prepared (no read of another account's data).
+  Future<StripItem> prepare(StripItem item, DateTime now) async {
+    if (item.state != StripItemState.open) return item;
+    final kind = kinds.byId(item.proposal.kindId);
+    if (kind is! KindPrepare) return item;
+    final owner = item.input.ownerRef;
+    if (_activeOwner() != owner) {
+      return item.copyWith(note: StripNote.foreignOwner);
+    }
+    final p = await (kind as KindPrepare).prepare(item.proposal, owner);
+    final alts = [...item.alternatives];
+    alts[item.shown] = StripAlternative(p, item.input);
+    return _recheck(item.copyWith(alternatives: alts), now);
+  }
+
   /// Changes one field of the shown proposal; checked and validated again.
   /// A saved item is not fixed here (a later change is L2-080).
   StripItem fix(StripItem item, String key, Object? value, DateTime now) {

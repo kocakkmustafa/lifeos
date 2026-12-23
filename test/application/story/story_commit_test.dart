@@ -290,6 +290,41 @@ void main() {
     expect(gate.rows, hasLength(1));
   });
 
+  test(
+    'prepare runs the async step of a kind after propose and after a fix',
+    () async {
+      final prep = _Preparing();
+      final c = StoryCommit(
+        kinds: StoryKinds.forTest([prep, measure]),
+        activeOwner: () => active,
+        isUndone: (_) async => false,
+        gate: () => gate,
+      );
+      final item = proposeStory(story('dün 250 TL harcadım'), [
+        prep,
+        measure,
+      ], now: now).single;
+      final ready = await c.prepare(item, now);
+      expect(prep.owners, ['acct:a']);
+      expect(ready.proposal.field('note')?.value, 'prepared 1');
+      expect(ready.itemId, item.itemId);
+      final fixed = c.fix(ready, 'note', 'market', now);
+      final again = await c.prepare(fixed, now);
+      expect(again.proposal.field('note')?.value, 'prepared 2');
+      // Another account signed in: nothing of theirs is read.
+      active = 'acct:b';
+      final foreign = await c.prepare(item, now);
+      expect(foreign.note, StripNote.foreignOwner);
+      expect(prep.owners, hasLength(2));
+      // A kind without the step is shown as proposed.
+      final water = proposeStory(story('dün 2 litre su içtim'), [
+        measure,
+      ], now: now).single;
+      active = 'acct:a';
+      expect(await c.prepare(water, now), same(water));
+    },
+  );
+
   test('restore finds saved and undone items by their keys', () async {
     final items = proposeStory(
       story('dün 2 litre su içtim'),
@@ -428,4 +463,14 @@ class _TwinPort implements ExpenseMovementPort {
     required bool income,
     required String note,
   }) async => const WriteResult(status: WriteStatus.failed);
+}
+
+class _Preparing extends ExpenseKind implements KindPrepare {
+  final owners = <String>[];
+
+  @override
+  Future<Proposal> prepare(Proposal p, String ownerRef) async {
+    owners.add(ownerRef);
+    return p.withField('note', 'prepared ${owners.length}');
+  }
 }
