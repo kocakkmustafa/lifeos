@@ -374,6 +374,24 @@ Deno.test({
       assert((await use(c.token, "get_daily_metrics", health)).status === 403);
       await as(ANA, `public.mcp_revoke('${c.id}')`);
       refusesToken(await use(c.token), "revoked");
+      // The mark alone is enough, also while the stored copy is still there.
+      const m = await connect(ANA, ["life"]);
+      await psql(
+        `update mcp_private.tokens set revoked_at = now() where token_id = '${m.id}'`,
+      );
+      refusesToken(await use(m.token), "marked as revoked");
+      const n = await approve(ANA, ["life"]);
+      await as(ANA, `public.mcp_revoke('${n.id}')`);
+      refusesCode(await exchange(n.form), "revoked before the exchange");
+      // The text changed after the approval; nobody withdrew anything.
+      const o = await connect(ANA, ["life"]);
+      const q = await approve(ANA, ["life"]);
+      await psql(
+        `update ai_gateway_private.consent_decisions set text_version = 'external-v0' where user_id = '${ANA}'`,
+      );
+      refusesToken(await use(o.token), "consent to an older text");
+      refusesCode(await exchange(q.form), "code of an older consent");
+      await consent(ANA, true);
 
       const d = await connect(ANA, ["life"]);
       await consent(ANA, false);
