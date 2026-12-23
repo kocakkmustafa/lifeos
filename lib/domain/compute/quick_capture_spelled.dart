@@ -261,6 +261,40 @@ class _Reader {
       _unit.hasMatch(at(i)) ||
       RegExp(r'^[$€₺£]$').hasMatch(at(i));
 
+  /// "Mood a bit low", "moralim iki gündür bozuk": sözcük puan değildir.
+  bool _endsMood(int i, int end) =>
+      isDigits(i) ||
+      (at(i) != 'a' &&
+          at(i) != 'an' &&
+          RegExp(
+            r'^(?:|[^\p{L}\d]|bugun|today|tonight|out|of|this|bucuk)$',
+            unicode: true,
+          ).hasMatch(at(end)));
+
+  bool _number(int i) =>
+      isDigits(i) ||
+      at(i) != 'a' &&
+          at(i) != 'an' &&
+          (_trWords.containsKey(at(i)) || _enWords.containsKey(at(i)));
+
+  /// "yedi sekiz saat", "six or seven hours": hangisi olduğu belli değil.
+  bool _range(int i, int end) {
+    if (!_money.hasMatch(at(end)) && !_unit.hasMatch(at(end))) return false;
+    final before = at(i - 1);
+    if (before == 'or' ||
+        before == 'to' ||
+        before == 'veya' ||
+        before == 'ila') {
+      return _number(i - 2);
+    }
+    if (before == 'da' && at(i - 2) == 'ya') return _number(i - 3);
+    if (isDigits(i) || !_unit.hasMatch(at(end))) return false;
+    if (before == '-') return glued(i) && _number(i - 2);
+    // "on two hours of sleep": edat.
+    if (before == 'on' && _enWords.containsKey(at(i))) return false;
+    return !isDigits(i - 1) && _number(i - 1);
+  }
+
   String read() {
     final out = StringBuffer();
     var copied = 0;
@@ -291,7 +325,10 @@ class _Reader {
       // "10 A\$" Avustralya dolarıdır, "bir dolar" değil.
       final money =
           _money.hasMatch(at(end)) ||
-          (at(end) == r'$' && (isDigits(i) || !glued(end)));
+          // "a $120 jacket": işaret sonraki sayınındır.
+          (at(end) == r'$' &&
+              !isDigits(end + 1) &&
+              (isDigits(i) || !glued(end)));
       final before = at(i - 1);
       final signBefore =
           RegExp(r'^[$€₺£]$').hasMatch(before) ||
@@ -303,8 +340,15 @@ class _Reader {
           _unit.hasMatch(at(end)) ||
           signBefore ||
           (_span.hasMatch(at(end)) && !single) ||
-          _moodBefore.hasMatch(before);
+          (_moodBefore.hasMatch(before) && _endsMood(i, end));
       if (!next) {
+        // "two $50 shirts": tanesi mi, hepsi mi, belli değil.
+        if (!single &&
+            RegExp(r'^[$€₺£]$').hasMatch(at(end)) &&
+            isDigits(end + 1) &&
+            (_trWords.containsKey(at(i)) || _enWords.containsKey(at(i)))) {
+          unclear = true;
+        }
         i++;
         continue;
       }
@@ -313,10 +357,11 @@ class _Reader {
       final loose =
           money &&
           !(before == '-' && !glued(i)) &&
-          (_trWords.containsKey(joined) && joined != 'bir' && joined != 'yuz' ||
+          (_trWords.containsKey(joined) &&
+                  (joined != 'bir' || (spelledOut && value < 10)) ||
               _enWords.containsKey(joined) && joined != 'a' && joined != 'an' ||
               (before == 'on' && _enWords.containsKey(at(i))));
-      if (clash || loose) {
+      if (clash || loose || _range(i, end)) {
         unclear = true;
         i = end;
         continue;
@@ -342,25 +387,30 @@ const _major =
     r'(?:tl|try|lira|dolar|euro|avro|dollars?|bucks?|usd|eur)(?!\p{L})';
 const _paidOrEnd =
     r"(?=\s*[.!]?\s*$|\s+(?:verdim|ödedim|odedim|tuttu|harcadım|harcadim|gitti|bayıldım))";
-final _moneyTail = _re('(\\d+)\\s*($_major)$_joiner(\\d{1,2})\\s*$_cents');
-final _signTail = _re('([\$€₺£])\\s*(\\d+)$_joiner(\\d{1,2})\\s*$_cents');
-final _looseTail = _re('(\\d+)\\s*($_major)\\s+(\\d{2})$_paidOrEnd');
+// "1.250 lira 50 kuruş": ayraçlı sayı bütün okunur.
+const _whole = r'(?<![\d.,])(\d{1,3}(?:[.,]\d{3})+|\d+)';
+final _moneyTail = _re('$_whole\\s*($_major)$_joiner(\\d{1,2})\\s*$_cents');
+final _signTail = _re('([\$€₺£])\\s*$_whole$_joiner(\\d{1,2})\\s*$_cents');
+final _looseTail = _re('$_whole\\s*($_major)\\s+(\\d{2})$_paidOrEnd');
 final _hourWord = r'(?:saat|sa|hours?|hrs?|h)(?!\p{L})';
 final _hourHalf = _re(
-  '(\\d+)\\s*($_hourWord)\\s+(?:and\\s+(?:a\\s+)?half|bu[çc]uk)(?!\\p{L})',
+  '(?<![\\d.,])(\\d+)\\s*($_hourWord)\\s+(?:and\\s+(?:a\\s+)?half|bu[çc]uk)(?!\\p{L})',
 );
 final _literHalf = _re(
-  r'(\d+)\s*(lit(?:er|re)s?|cups?|glass(?:es)?)\s+and\s+a\s+half(?!\p{L})',
+  r'(?<![\d.,])(\d+)\s*(lit(?:er|re)s?|cups?|glass(?:es)?)\s+and\s+a\s+half(?!\p{L})',
 );
 final _hourTail = _re(
-  '(\\d+)\\s*($_hourWord)\\s+(\\d{1,2})'
+  '(?<![\\d.,])(\\d+)\\s*($_hourWord)\\s+(\\d{1,2})'
   r'(?=\s*[.!]?\s*$|\s+(?:ko[sş]tum|y[uü]r[uü]d[uü]m|uyudum|y[uü]zd[uü]m))',
 );
 final _hourAnd = _re(
   '(\\d+)\\s*($_hourWord)\\s*(?:,|&|\\bve\\b|\\band\\b)\\s*'
   r'(\d{1,2})\s*(dk|dakika|minutes?|mins?|m)(?!\p{L})',
 );
-final _clockHours = _re('(?<!\\d)(\\d{1,2}):([0-5]\\d)\\s*$_hourWord');
+// "18:30 h" bir saattir, süre değil.
+final _clockHours = _re(
+  r'(?<!\d)(\d|1[0-2]):([0-5]\d)\s*(?:saat|sa|hours?|hrs?)(?!\p{L})',
+);
 
 /// "5 lira, elli kuruş" / "1 hour and 15 minutes" tek miktardır: içindeki
 /// ayırıcı parçayı bölmez. Konumlar [raw] içindedir.
@@ -386,7 +436,8 @@ List<(int, int)> captureJoinedAmounts(String raw) {
 ({String text, bool unclear}) readSpelledNumbers(String raw) {
   final r = _Reader(raw);
   var s = r.read();
-  String cents(String major, String minor) => '$major.${minor.padLeft(2, '0')}';
+  String cents(String major, String minor) =>
+      '${major.replaceAll(RegExp('[.,]'), '')}.${minor.padLeft(2, '0')}';
   s = s
       .replaceAllMapped(_moneyTail, (m) => '${cents(m[1]!, m[3]!)} ${m[2]}')
       .replaceAllMapped(_signTail, (m) => '${m[1]}${cents(m[2]!, m[3]!)}')

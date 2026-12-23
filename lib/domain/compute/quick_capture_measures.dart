@@ -196,6 +196,13 @@ bool _sleepSure(String raw) {
   );
 }
 
+/// "2 saat önce koştum": zamanı söyler, süre ya da adet değil.
+final _timeAgo = RegExp(
+  r'\d+(?:[.,]\d+)?\s*(?:saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?)\s+'
+  '(?:kadar\\s+)?(?:önce|once|evvel|ago|earlier)(?![$_ltr])',
+  caseSensitive: false,
+);
+
 /// "8000 adım" kayıt; "the recipe has 5 steps" sorulur.
 bool _stepsSure(String raw) {
   if (captureStepped(raw)) return true;

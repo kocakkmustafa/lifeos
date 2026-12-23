@@ -4,7 +4,7 @@ What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
 **Goal:** at least 98 % of the records made are right. **State: not reached on
-sentences nobody has seen (96.4 %).** On the sentences the rules were repaired
+sentences not used for a repair (96.4 %).** On the sentences the rules were repaired
 with it is 100 %, which says little about new ones.
 
 ## Words
@@ -34,7 +34,14 @@ labels. The readers were our own (AI sessions), no outside person took part.
 For `first` and `later` 12 differences were settled by a third reader; for the
 fresh parts there were none. Author and readers used the same written label
 rules, so the labels agree with each other more than two people would. No
-example was changed after the first run.
+example was changed after the first run. The fresh parts entered the history
+together, after the repairs: that they were unseen, and in which order, rests
+on this description, not on the history.
+
+"Unseen" is not "unlike": only exact repeats were left out. By a reviewer's
+estimate about 59 sentences of `fresh4` share most of their words with an
+earlier one, six differ only in numbers or punctuation. Without them precision
+could be nearer 95 %.
 
 A third of `first` and `later` (91 sentences) was held back during the first
 repair. Its totals, not its sentences, were seen once before the rules were
@@ -87,6 +94,26 @@ text and are left out of the fixture, so its counts differ slightly.
 
 The groups are small: one sentence moves a kind by several points.
 
+## After the measurement
+
+A review of the rules then found wrong records the sets do not hold: "1.250
+lira 50 kuruş" read as 1.25, "made a payment of $200" as income, "six or seven
+hours" as seven, "2 hours ago" as a duration, "drove 30 minutes to the gym" as
+a workout; and clear entries that were lost ("içecek 45 TL", "Target $45").
+They are repaired and kept in `test/domain/capture/capture_wrong_record_test.dart`.
+No total above changed by it, `fresh4` included. It shows that the sets do not
+cover everything: the numbers hold for sentences like these, no further.
+
+## What the numbers leave out
+
+- A record in another currency than the profile's counts as right when it is
+  read right; the app does not save it (8 in `fresh4`; without them precision
+  is about 96.1 % at worst).
+- A sentence labelled `ask` that the app does not understand at all is counted
+  nowhere. It is no wrong record, but no question either.
+- In a sentence with several records a wrong one can stand in for a missed one,
+  so "missed" and "unclear" can be slightly too low. Precision is not touched.
+
 ## The Rust parser
 
 `rust/crate/src/rule_parser` is a second set of rules that the app does not use.
@@ -105,7 +132,7 @@ Wrong records in `fresh4`:
 5. "pazar kahvaltısında": the day hidden in another word is not seen.
 
 Unclear, about half of it: a past weekday ("cumartesi … harcadım", "on Friday
-I paid …") is always asked, by an earlier decision about days. Next: a day said
+I paid …") is always asked, by design. Next: a day said
 in one part of the sentence and the amount in another.
 
 Missed: pounds sterling (not a currency of the app yet), two records joined

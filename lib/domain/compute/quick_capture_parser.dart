@@ -115,8 +115,8 @@ List<String> splitCaptureSegments(String input, {bool englishAnd = false}) {
     final parts = seg.split(' and ');
     var cur = parts.first;
     for (final p in parts.skip(1)) {
-      if (digit.hasMatch(readSpelledNumbers(cur).text) &&
-          digit.hasMatch(readSpelledNumbers(p).text) &&
+      if (digit.hasMatch(readSpelledNumbers(p).text) &&
+          digit.hasMatch(readSpelledNumbers(cur).text) &&
           captureJoinedAmounts('$cur and $p').isEmpty) {
         out.add(cur.trim());
         cur = p;
@@ -1127,13 +1127,14 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
     null,
     const [],
   );
-  final text = _blank(plain, scan.strip, ' ').trim();
+  final text = _blank(plain, scan.strip, ' ').replaceAll(_timeAgo, ' ').trim();
   final e = _judged(
     _parseGrouped(text, languageCode),
     source,
     plain,
     text,
     openDay: scan.open,
+    languageCode: languageCode,
   );
   // "bugün 20 dün 30 lira": ikinci miktar sessizce kaybolmaz, sorulur.
   final lost =
@@ -1159,9 +1160,10 @@ CapturedEntry _judged(
   String plain,
   String text, {
   required bool openDay,
+  String? languageCode,
 }) {
   if (e.type == CaptureType.unknown) return e;
-  final claim = captureClaimOf(source);
+  final claim = captureClaimOf(source, languageCode: languageCode);
   final money = e.type == CaptureType.expense || e.type == CaptureType.income;
   // Ruh hâli sözcükle de söylenir ("fena değil"): olumsuzluk orada anlamdır.
   final asksDay = money && openDay && claim == CaptureClaim.planned;
@@ -1176,6 +1178,7 @@ CapturedEntry _judged(
     final meaning = captureMoneyMeaning(
       plain,
       incomeWord: _incomeWords.hasMatch(plain),
+      languageCode: languageCode,
     );
     if (meaning == MoneyMeaning.none) {
       return CapturedEntry(type: CaptureType.unknown, raw: e.raw);
@@ -1191,7 +1194,11 @@ CapturedEntry _judged(
       _numbers.allMatches(text).length > 1) {
     sure = false;
   }
-  if (type == CaptureType.workout && captureOnlyWatched(source)) sure = false;
+  if (type == CaptureType.workout &&
+      (captureOnlyWatched(source) ||
+          (captureOnTheWay(source) && !captureDidSport(source)))) {
+    sure = false;
+  }
   if (type == CaptureType.mood && _otherMoodScale.hasMatch(plain)) sure = false;
   return CapturedEntry(
     type: type,
