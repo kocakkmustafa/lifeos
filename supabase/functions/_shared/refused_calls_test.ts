@@ -170,11 +170,17 @@ Deno.test("a count that is not taken changes no answer and logs no reason", asyn
 const VERDICTS = [
   "owner_conflict",
   "not_the_purchaser",
-  "account_token_missing",
-  "account_token_mismatch",
   "account_id_missing",
   "account_id_mismatch",
 ];
+
+Deno.test("an answer reachable with a bare transaction id stays a refusal", async () => {
+  for (const error of ["account_token_missing", "account_token_mismatch"]) {
+    const res = Response.json({ error }, { status: 403 });
+    assert(!await isOwnershipVerdict(res), error);
+    assert(await isRefusal(res), error);
+  }
+});
 
 Deno.test("an ownership verdict on a restore is no refusal", async () => {
   for (const error of VERDICTS) {

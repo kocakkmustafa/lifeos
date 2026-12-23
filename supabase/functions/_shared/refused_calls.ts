@@ -12,14 +12,13 @@ const PAUSE_MS = 10_000;
 const REPORT_MS = 5_000;
 
 /** L2-184: the answers of a restore that the store's own ownership rules
- * refuse rightly (the purchase belongs to another account, or carries no or
- * another account mark). A shared store account meets them in normal use, so
- * they are counted apart and never raise the alarm. */
+ * refuse rightly, reached only with a purchase the store itself vouched for
+ * (the purchase belongs to another account). A shared store account meets them
+ * in normal use, so they are counted apart and never raise the alarm. An
+ * answer that a caller can reach with a bare transaction id is not here. */
 const OWNERSHIP_VERDICTS = new Set([
   "owner_conflict",
   "not_the_purchaser",
-  "account_token_missing",
-  "account_token_mismatch",
   "account_id_missing",
   "account_id_mismatch",
 ]);
