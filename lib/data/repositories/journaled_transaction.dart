@@ -265,9 +265,18 @@ class DriftJournaledWriter implements JournaledWriter {
         } on Object {
           return const UndoResult(UndoStatus.failed);
         }
-        final hadOutbox = await (_db.select(
-          _db.recordOutbox,
-        )..where((t) => t.journalId.equals(journalId))).get();
+        // Only the queue entry of this owner's write (owner checked above).
+        final hadOutbox = await _db
+            .customSelect(
+              'SELECT 1 FROM record_outbox WHERE journal_id = ? '
+              'AND owner_ref = ? LIMIT 1',
+              variables: [
+                Variable.withString(journalId),
+                Variable.withString(row.ownerRef),
+              ],
+              readsFrom: {_db.recordOutbox},
+            )
+            .get();
         var status = UndoStatus.undone;
         try {
           await _db.transaction(() async {
