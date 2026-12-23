@@ -328,6 +328,11 @@ void requireConfirmedAccountDeletionResponse(
   }
 }
 
+/// Longest wait for one sign-in, sign-up or mail request (L2-117). After it
+/// the form stops its spinner with the "try again" text; a request that still
+/// lands later only does what the user asked anyway.
+const authCallTimeout = Duration(seconds: 20);
+
 class SupabaseAuthService
     implements
         AuthService,
@@ -340,9 +345,18 @@ class SupabaseAuthService
     Future<bool> Function() sessionReady = SupabaseService.sessionReady,
     GoTrueClient Function(SupabaseClient app) linkClient =
         SupabaseService.linkClient,
+    Duration callTimeout = authCallTimeout,
   }) : _clientOverride = client,
        _sessionReady = sessionReady,
-       _linkClient = linkClient;
+       _linkClient = linkClient,
+       _callTimeout = callTimeout;
+
+  final Duration _callTimeout;
+
+  Future<T> _limited<T>(Future<T> call) => call.timeout(
+    _callTimeout,
+    onTimeout: () => throw const AuthFailure(AuthFailureKind.unavailable),
+  );
 
   final SupabaseClient? _clientOverride;
   final Future<bool> Function() _sessionReady;
@@ -418,10 +432,12 @@ class SupabaseAuthService
     required String password,
     String? captchaToken,
   }) async {
-    final response = await _client.auth.signInWithPassword(
-      email: email,
-      password: password,
-      captchaToken: captchaToken,
+    final response = await _limited(
+      _client.auth.signInWithPassword(
+        email: email,
+        password: password,
+        captchaToken: captchaToken,
+      ),
     );
     return _fromUser(response.user ?? response.session?.user);
   }
@@ -432,11 +448,13 @@ class SupabaseAuthService
     required String password,
     String? captchaToken,
   }) async {
-    final response = await _client.auth.signUp(
-      email: email,
-      password: password,
-      emailRedirectTo: 'io.supabase.lifeos://login-callback',
-      captchaToken: captchaToken,
+    final response = await _limited(
+      _client.auth.signUp(
+        email: email,
+        password: password,
+        emailRedirectTo: 'io.supabase.lifeos://login-callback',
+        captchaToken: captchaToken,
+      ),
     );
     if (isObfuscatedExistingAccount(response)) {
       throw const AuthFailure(AuthFailureKind.emailAlreadyRegistered);
@@ -449,11 +467,13 @@ class SupabaseAuthService
     required String email,
     String? captchaToken,
   }) async {
-    await _client.auth.resend(
-      type: OtpType.signup,
-      email: email,
-      emailRedirectTo: 'io.supabase.lifeos://login-callback',
-      captchaToken: captchaToken,
+    await _limited(
+      _client.auth.resend(
+        type: OtpType.signup,
+        email: email,
+        emailRedirectTo: 'io.supabase.lifeos://login-callback',
+        captchaToken: captchaToken,
+      ),
     );
   }
 
@@ -643,10 +663,12 @@ class SupabaseAuthService
     required String email,
     String? captchaToken,
   }) async {
-    await _client.auth.resetPasswordForEmail(
-      email,
-      redirectTo: 'io.supabase.lifeos://reset-password',
-      captchaToken: captchaToken,
+    await _limited(
+      _client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'io.supabase.lifeos://reset-password',
+        captchaToken: captchaToken,
+      ),
     );
   }
 
