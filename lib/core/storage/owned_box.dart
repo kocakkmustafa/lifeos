@@ -20,6 +20,7 @@ class OwnedBox<E> {
     this.name, {
     required this.openEncrypted,
     required this.claimUnit,
+    this.isPersonal,
     this.beforeMove,
     this.combine,
   });
@@ -32,6 +33,10 @@ class OwnedBox<E> {
 
   /// Unit of the first account's one-time claim of guest records.
   final String claimUnit;
+
+  /// Which ids belong to a person; the others are of the device and keep
+  /// their bare key. Null: all of them.
+  final bool Function(String id)? isPersonal;
 
   /// Runs before a move; false puts the move off to the next start.
   final Future<bool> Function(Box<E> box)? beforeMove;
@@ -51,6 +56,13 @@ class OwnedBox<E> {
   static String asideKey(String scope, String id) => '${key(scope, id)}::aside';
 
   static bool isBare(Object? key) => !'$key'.contains('::');
+
+  /// A bare key of a person, not of the device.
+  bool isBareRecord(Object? key) =>
+      isBare(key) && (isPersonal?.call('$key') ?? true);
+
+  /// Keys of the open box.
+  Iterable<dynamic> get openKeys => Hive.box<E>(name).keys;
 
   /// Do bare keys belong to [scope]? Unreadable `app_meta`: to nobody.
   static bool ownsBare(String scope) {
@@ -119,7 +131,7 @@ class OwnedBox<E> {
   Future<void> _combineBare(Box<E> box, String owner) async {
     final join = combine;
     if (join == null) return;
-    for (final id in box.keys.where(isBare).map((k) => '$k').toList()) {
+    for (final id in box.keys.where(isBareRecord).map((k) => '$k').toList()) {
       final k = key(owner, id);
       final own = box.get(k);
       final bare = box.get(id);
@@ -152,9 +164,11 @@ class OwnedBox<E> {
         if (owner == null) return;
         for (final box in boxes) {
           // The owner reads bare records from now on.
-          if (box.keys.any(isBare)) moves.value++;
+          if (box.keys.any(isBareRecord)) moves.value++;
           await _combineBare(box, owner);
-          await ScopeKeyMove.moveAllInto(box, scope: owner);
+          for (final id in box.keys.where(isBareRecord).toList()) {
+            await ScopeKeyMove.moveKey(box, '$id', key(owner, '$id'));
+          }
         }
         await GuestDataClaim.claim(
           scope: owner,
@@ -200,7 +214,7 @@ class OwnedBox<E> {
         HiveService.readAppMeta(orThrow: true) ?? const {},
       );
       final bare = (owner ?? ScopeService.guestScope) == scope
-          ? box.keys.where(isBare).toList()
+          ? box.keys.where(isBareRecord).toList()
           : const <dynamic>[];
       await box.deleteAll(bare);
       // Always: records deleted before this call leave the file as well.

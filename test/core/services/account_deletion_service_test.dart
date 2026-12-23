@@ -36,6 +36,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
 import 'package:lifeos/core/transfer/transfer_export_service.dart'
@@ -528,6 +529,9 @@ void main() {
               callbacks.add('scope-purge:$scope');
               final removed = await HiveService.clearScopeData(scope);
               // The main store closes before the leftover files are judged.
+              if (otherTrace == 'personal_meta-closed') {
+                await Hive.box<dynamic>(PersonalMetaBox.boxName).close();
+              }
               if (otherTrace == 'closed') {
                 await Hive.box<dynamic>('lifeos').close();
               }
@@ -663,6 +667,17 @@ void main() {
         await (await Hive.openBox<dynamic>(
           UserProfileStore.boxName,
         )).put(UserProfileStore.scopedKey('user-b'), {'v': 1});
+      case 'personal_meta':
+        await (await Hive.openBox<dynamic>(
+          PersonalMetaBox.boxName,
+        )).put('user-b::permaScores', {'v': 1});
+      case 'personal_meta-bare':
+        // No first account is known: the value is the guest's.
+        await (await Hive.openBox<dynamic>(
+          PersonalMetaBox.boxName,
+        )).put('permaScores', {'v': 1});
+      case 'personal_meta-closed':
+        await Hive.openBox<dynamic>(PersonalMetaBox.boxName);
       case 'closed':
         await (await Hive.openBox<dynamic>(
           'lifeos',
@@ -1049,7 +1064,10 @@ void main() {
       final profile = await Hive.openBox<dynamic>(UserProfileStore.boxName);
       await profile.put(UserProfileStore.scopedKey('user-a'), {'v': 1});
       for (final name in HiveService.accountScopedPersonalBoxNames.skip(1)) {
-        await (await Hive.openBox<Map>(name)).put('user-a::x', {'v': 1});
+        final box = name == PersonalMetaBox.boxName
+            ? await Hive.openBox<dynamic>(name)
+            : await Hive.openBox<Map>(name);
+        await box.put('user-a::x', {'v': 1});
       }
       final run = await runAccountOperation(
         onlyOwner: 'user-a',
@@ -1092,6 +1110,9 @@ void main() {
     for (final trace in [
       'hive',
       'profile',
+      'personal_meta',
+      'personal_meta-bare',
+      'personal_meta-closed',
       'app_meta',
       'app_meta-unreadable',
       'sql',
