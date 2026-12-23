@@ -39,10 +39,11 @@ The alphabet is `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. Written in 8 groups of 4,
 and are never chosen by a person.
 
 **Reading.** Spaces and `" ' ( ) [ ] < > . , ; :` are cut at both ends. Then
-capital letters, `O` as `0`, `I` and `L` as `1`. Dropped anywhere: every Unicode
+`a` to `z`, `ı` and `ſ` as capital letters, `O` as `0`, `I` and `L` as `1`; no other
+letter is changed. Dropped anywhere: every Unicode
 space and line end, `-`, U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D,
-U+200B to U+200D, U+2060 and U+FEFF. Nothing else is dropped; a soft hyphen, for
-example, makes the code wrong. Then exactly the prefix
+U+200B to U+200D, U+2060 and U+FEFF. Nothing else is dropped; a soft hyphen
+(U+00AD) or a direction mark (U+200F), for example, makes the code wrong. Then exactly the prefix
 and 32 symbols must be left, the two filling bits must be zero and the check
 must fit. A code is not searched inside other text.
 
@@ -75,9 +76,17 @@ The additional data is this JSON, in this order, without spaces:
 `generation` and `keyVersion` are JSON numbers. `expiresAt` is UTC with exactly
 three digits after the second, `2100-01-01T00:00:00.000Z`, or six if it has
 microseconds; the caller should give whole milliseconds. The caller passes the values it expects; the ones that came
-with the data are only compared with them. The caller must not use an identifier
-with a zero byte, because that byte separates the parts; the code does not check
-it. The additional data would still tell two such cases apart.
+with the data are only compared with them. An identifier with a zero byte is refused
+when closing and when opening, because that byte separates the parts.
+
+**End of a wrapper.** From `expiresAt` on it is refused, for closing and for
+opening, even with the right code. For a pairing of two phones that is a few
+minutes. For a code that a person keeps, the writer must set
+`9999-12-31T23:59:59.000Z`; any nearer date makes the kept code useless one day.
+Such a code is ended by a new generation, never by the date. The writer also has
+to store the other values of the additional data readable beside the wrapper: a
+new phone cannot know them. Account and generation it must take from the sign-in
+and the server, not from the stored wrapper.
 
 A code of sixteen equal bytes is refused here: only a broken generator makes one.
 
@@ -113,7 +122,8 @@ random bytes, base64 with `=`). Any other spelling is refused.
 | nonce prefix | 4 | `lifeos.transfer.v1.nonce` |
 
 **Chunk number i**, counted from 0: nonce = prefix + i (8 bytes); additional
-data = SHA-256(header) + i (8 bytes) + `1` for the last chunk, otherwise `0`.
+data = SHA-256(header) + i (8 bytes) + one byte, 0x01 for the last chunk,
+otherwise 0x00.
 
 - Chunk 0 is the list: `{"files":[{"name":…,"sha256":…,"size":…}]}`, spelled
   exactly so, keys in this order, no spaces. `sha256` is 64 small hex digits,
@@ -121,12 +131,28 @@ data = SHA-256(header) + i (8 bytes) + `1` for the last chunk, otherwise `0`.
   characters out of `A-Z a-z 0-9 . _ -`, starts with a letter or digit, has no
   `..`, and is unique without regard to capitals.
 - The later chunks are all files one after another. The writer cuts every 65536
-  bytes; only the last one is shorter, none is empty. The reader does not insist
-  on these cuts, it checks sizes and hashes of the files. If all files are empty there is
+  bytes; only the last one is shorter, none is empty. The reader also
+  takes a shorter or an empty chunk in the middle, if it was sealed with the
+  right code; it checks sizes and hashes of the files. If all files are empty there is
   only chunk 0.
 
 Code and salt are new for every package. That is a duty of the writer: the same
 pair used twice would repeat nonces.
+
+**What a restore accepts.** The container above takes any safe name. The restore
+takes only these files and refuses the package as damaged otherwise:
+
+| Name | |
+|---|---|
+| `lifeos_encrypted.sqlite` | required, the main database |
+| `keys.json` | required, kept in memory only |
+| `brain.sqlite` | optional |
+| any other name ending in `.hive` | optional |
+
+`keys.json` is one JSON object of texts: `lifeos_db_active_key_id` (1 to 32
+letters or digits), `lifeos_db_key_` + that id (16 to 128 characters out of
+`A-Z a-z 0-9 _ - =`), `lifeos_hive_encryption_key` (32 bytes, base64url), and
+possibly further `lifeos_db_key_…`. Any other key is refused.
 
 **Refusals.** Nothing is left behind in any of them.
 
@@ -145,23 +171,65 @@ get another name of this table. It is always a refusal.
 ## 4. Later versions
 
 1. Version 1 never changes. Another length, alphabet, key derivation or cipher
-   is a new version with new infos.
+   is a new version with new infos. The same holds for a new kind of file in the
+   package and a new key in `keys.json`: they raise `fmt`, otherwise an older app
+   says "damaged, copy it again", and copying never helps.
 2. A later version of a code has the prefix `RK2` to `RK9` or `TC2` to `TC9`,
-   at least 16 symbols of the same alphabet, and any length.
-3. A later version of the package keeps `LXT1`, the header length and a JSON
-   header with `app` and `fmt`. It raises `fmt` and may then change everything
-   else.
+   at least 16 symbols of the same alphabet, and any length. **It must use its own
+   check domain** (`lifeos.human-code.v2.…`). With the old domain the same bytes
+   would look like a mistyped version 1 and get the wrong answer (rule 5).
+3. A later version of the package keeps `LXT1`, the header length (at most 65536)
+   and a JSON header with `app` and `fmt`. It raises `fmt`, a whole number, and
+   may then change everything else.
 4. An older app opens nothing of it and answers "update the app". For a TC code
    and for the package this is built in. For an RK code the screen that asks
    for it has to use `HumanCode.looksNewer`.
 5. If only the version digit is mistyped and the rest is a right code of
-   version 1, the answer is "wrong code", not "update".
+   version 1, the answer is "that does not look like a transfer code", not
+   "update". A known limit: a mistyped version digit together with a second error
+   does say "update"; the two cannot be told apart.
 6. The header can be read and changed by anyone until the code is checked. A
    changed `fmt` can therefore cause the wrong message, never an opened file.
 7. A newer app keeps reading version 1 for as long as a package or a recovery
    code of version 1 can exist.
 
-## 5. What we chose, and why
+## 5. Keeping the codes safe
+
+### RK1, the recovery code
+
+It is the only way to the synced data when no phone of the person is left.
+
+- **Where:** on paper, in a place other than the phone; or in a password manager
+  that also opens without this phone. Two places are better than one.
+- **Not:** a screenshot, a photo, a chat or mail, a note on the same phone, or
+  together with the sign-in password. Nobody of ours ever asks for the code.
+- **Lost, and a phone still opens the data:** make a new code there. Nothing is
+  lost.
+- **Lost, and no phone is left:** nobody can open the synced data, we neither.
+  The app says so before the code is made, not only afterwards.
+- **Seen by somebody:** make a new code at once. The old one then opens nothing
+  on the server any more. A copy that somebody already took together with the old
+  code cannot be taken back, and the app must not claim it.
+
+Duties of the screen: it hides the code when the app goes to the background,
+never copies it by itself, never writes it into a log or a crash report, lets
+the person enter it once more before the sync starts, and shows
+`HumanCode.looksNewer` as "update the app". The words stand ready in
+`lib/l10n` under `rk1Title`, `rk1Why`, `rk1Keep`, `rk1Avoid`, `rk1Lost`,
+`rk1Seen`, `rk1Confirm`, `rk1Invalid` and `rk1Newer`. No screen shows them yet.
+A screen may show `rk1Seen` only when a new code really ends the old one.
+
+### TC1, the transfer code
+
+It opens one file and nothing else, and every file has its own. The app shows it
+once and keeps it nowhere. The screen says (`xferExportCodeNote`): write it down
+or keep it safe, the file cannot be opened without it, the app does not keep it,
+do not send it together with the file. If it is lost, make a new file on the old
+phone. If somebody has both the code and the file, they can read everything in it;
+there is no way to end a file that was given away. After the move the file and
+the code are best deleted.
+
+## 6. What we chose, and why
 
 We compared the design with published standards ourselves. No outside expert
 has checked it.

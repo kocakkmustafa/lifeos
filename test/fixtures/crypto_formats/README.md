@@ -6,12 +6,16 @@ them ever protected anything, and none may be used outside the tests.
 | File | Written by |
 |---|---|
 | `kit_written_by_1_6_1.json` | the unchanged source of tag `v1.6.1-30` |
-| `tc1_package_v1.json` | `TransferFormat.write`, first version of the format |
+| `tc1_package_v1.json` | `TransferFormat.write` of this repository when the example was made |
 | `rk1_v1.json` | `tool/crypto_formats/reference.mjs`, not by the app |
 | `refused_codes_v1.json` | by hand; read by Dart and Rust |
 | `standards.json` | RFC 5869 and the paper on GCM |
 
 1.6.1 has no RK1 and no TC1, so there is no such example from it.
+
+`tc1_package_v1.json` proves the container only. It has no database and no real
+`keys.json`, so a whole restore would refuse it; that way is tested in
+`test/core/transfer/transfer_restore_service_test.dart`.
 
 Rules:
 

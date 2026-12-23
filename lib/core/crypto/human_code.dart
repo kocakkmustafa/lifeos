@@ -119,6 +119,10 @@ final class HumanCode {
   // eksi, NBSP, sıfır genişlikli karakterler.
   static final RegExp _dropped = RegExp(r'[\s\u0085\- ‐-―−﹘﹣－​-‍⁠﻿]');
 
+  // Yalnız ASCII harfler, `ı` ve `ſ` büyütülür: `ß` gibi harflerin büyüğü
+  // Dart'ta ve Rust'ta farklıdır, kod da farklı okunurdu.
+  static final RegExp _small = RegExp('[a-zıſ]');
+
   static String? _normalize(String input) {
     var start = 0;
     var end = input.length;
@@ -133,7 +137,7 @@ final class HumanCode {
     if (start >= end) return null;
     return input
         .substring(start, end)
-        .toUpperCase()
+        .replaceAllMapped(_small, (m) => m[0]!.toUpperCase())
         .replaceAll('O', '0')
         .replaceAll('I', '1')
         .replaceAll('L', '1')

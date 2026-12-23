@@ -112,12 +112,13 @@ fn normalize(input: &str) -> Option<String> {
     }
     Some(
         trimmed
-            .to_uppercase()
             .chars()
             .filter(|c| !is_dropped(*c))
-            .map(|c| match c {
+            // Yalnız ASCII, `ı` ve `ſ`: Dart eşiyle aynı sonuç (`ß` harf kalır).
+            .map(|c| match c.to_ascii_uppercase() {
                 'O' => '0',
-                'I' | 'L' => '1',
+                'I' | 'L' | 'ı' => '1',
+                'ſ' => 'S',
                 other => other,
             })
             .collect(),

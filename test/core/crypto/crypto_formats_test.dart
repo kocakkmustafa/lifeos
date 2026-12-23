@@ -108,7 +108,7 @@ void main() {
 
   test('refused codes open nothing, and only a later version says so', () {
     final refused = _list(_load('refused_codes_v1')['refused']);
-    expect(refused, hasLength(34));
+    expect(refused, hasLength(58));
     for (final v in refused) {
       final kind = HumanCodeKind.values.byName(v['kind'] as String);
       final input = v['input'] as String;
@@ -261,6 +261,57 @@ void main() {
       ),
       throwsA(isA<SyncRecoveryRejected>()),
     );
+  });
+
+  test('a wrapper ends at its time; a kept code needs a far one', () async {
+    final kit = SyncRecoveryKit.generateCode();
+    final proof = SyncRecoveryProof.offlineKit(kit);
+    final base = _context(
+      'test-only-account',
+      _load('rk1_v1')['wrapper'] as Map<String, dynamic>,
+    );
+    final protocol = SyncRecoveryProtocol();
+    final rootKey = SecretKey(List<int>.generate(32, (i) => i));
+    Future<List<int>> openAt(SyncRecoveryContext context, DateTime now) async {
+      final wrapper = await protocol.wrapRootKey(
+        rootKey: rootKey,
+        proof: proof,
+        context: context,
+        now: DateTime.utc(2026, 12, 23),
+      );
+      final opened = await protocol.unwrapRootKey(
+        wrapper: wrapper,
+        proof: proof,
+        expectedContext: context,
+        now: now,
+      );
+      return opened.extractBytes();
+    }
+
+    final short = base.copyWith(expiresAt: DateTime.utc(2027));
+    final refused = throwsA(isA<SyncRecoveryRejected>());
+    expect(
+      await openAt(short, DateTime.utc(2026, 12, 31, 23, 59, 59)),
+      hasLength(32),
+    );
+    await expectLater(openAt(short, DateTime.utc(2027)), refused);
+    final kept = base.copyWith(
+      expiresAt: DateTime.utc(9999, 12, 31, 23, 59, 59),
+    );
+    expect(
+      utf8.decode(kept.aad(proof.kind)),
+      contains('9999-12-31T23:59:59.000Z'),
+    );
+    expect(await openAt(kept, DateTime.utc(2060)), hasLength(32));
+    for (final bad in [
+      base.copyWith(accountBinding: 'a\u0000b'),
+      base.copyWith(sourceDeviceId: 'a\u0000b'),
+      base.copyWith(recipientDeviceId: 'a\u0000b'),
+      base.copyWith(sessionId: 'a\u0000b'),
+      base.copyWith(recipientPublicKeyDigest: 'a\u0000b'),
+    ]) {
+      await expectLater(openAt(bad, DateTime.utc(2027)), refused);
+    }
   });
 
   test('RK1 kits: new ones differ, a repeated byte is refused', () {
