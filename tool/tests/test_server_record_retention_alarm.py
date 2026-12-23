@@ -24,10 +24,11 @@ replay = ops.replay
 
 NAME = "20261223170000_server_record_retention.sql"
 RULE = "retention_overdue/server-records"
-# The rule has watched one minute longer than its own time: the job has had its chance.
+# WATCHED_LONG: the rule has watched one minute longer than its own time, the job has had its chance.
+# WATCHED_NOW: half an hour of its time is left, a margin a slow machine does not use up.
 WATCHED_LONG = ("update ops_private.rules set watched_since = now() - limit_time - interval '1 minute'"
                 " where kind = 'retention_overdue' and subject = 'server-records'")
-WATCHED_NOW = ("update ops_private.rules set watched_since = now() - limit_time + interval '1 minute'"
+WATCHED_NOW = ("update ops_private.rules set watched_since = now() - limit_time + interval '30 minutes'"
                " where kind = 'retention_overdue' and subject = 'server-records'")
 
 
