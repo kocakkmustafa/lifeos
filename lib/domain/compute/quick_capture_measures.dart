@@ -212,7 +212,7 @@ bool _workoutSure(String raw, String? languageCode) {
   return RegExp(r'\p{L}+', unicode: true).allMatches(rest).length <= 6;
 }
 
-/// "2 saat önce koştum\": zamanı söyler, süre ya da adet değil.
+/// "2 saat önce koştum": zamanı söyler, süre ya da adet değil.
 final _timeAgo = RegExp(
   r'(?:\d+(?:[.,]\d+)?\s*(?:saat|sa|hours?|hrs?|h)\s+(?:ve\s+|and\s+)?)?'
   r'\d+(?:[.,]\d+)?\s*(?:saat|sa|hours?|hrs?|h|dakika|dk|minutes?|mins?)\s+'

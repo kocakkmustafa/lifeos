@@ -4,8 +4,8 @@ What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
 **Goal:** at least 98 % of the records made are right. **State: not reached on
-sentences not used for a repair before (96.4 %).** On the sentences the rules
-were repaired with it is 100 %, which says little about new ones.
+sentences no repair had used when they were measured (96.4 %).** On the
+sentences the rules were repaired with it is 100 %, which says little about new ones.
 
 ## Words
 
@@ -105,8 +105,10 @@ No total above changed by it, `fresh4` included. It shows that the sets do not
 cover everything: the numbers hold for sentences like these, no further.
 
 One of the repaired sentences (an electric bill that "has to be paid") is close
-to one in `fresh4`. From here on `fresh4` guards against steps back; a new claim
-about unseen sentences needs a new set.
+to one in `fresh4`, and while these repairs were made a failing gate showed some
+`fresh4` sentences to the author; the 96.4 % was measured before that.
+From here on `fresh4` guards against steps back; a new claim about unseen
+sentences needs a new set.
 
 ## What the numbers leave out
 
