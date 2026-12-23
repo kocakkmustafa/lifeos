@@ -1,0 +1,183 @@
+// L2-053 — the router decides question, plan, record, change and negation
+// per part and per language, before any part becomes a record.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/routing/message_router.dart';
+
+const r = MessageRoute.record;
+const q = MessageRoute.question;
+const p = MessageRoute.plan;
+const c = MessageRoute.change;
+const n = MessageRoute.negation;
+
+void expectRoutes(String text, List<MessageRoute> want, {String app = 'tr'}) {
+  final m = routeMessage(text, appLanguage: app);
+  expect(m.routes, want, reason: '$text -> ${m.parts}');
+}
+
+void main() {
+  group('mixed message gives both results', () {
+    test('record then question (tr)', () {
+      final m = routeMessage(
+        'dün 300 lira harcadım, bu ay ne kadar oldu?',
+        appLanguage: 'tr',
+      );
+      expect(m.routes, [r, q]);
+      expect(m.recordText, 'dün 300 lira harcadım');
+      expect(m.questionText, 'bu ay ne kadar oldu?');
+    });
+    test('record then question in one sentence (en)', () {
+      expectRoutes('spent 40 on lunch. how much this week?', [r, q], app: 'en');
+    });
+    test('record then plan', () {
+      expectRoutes('2 kahve içtim ve daha içmeyeceğim', [r, p]);
+      expectRoutes('drank 2 coffees but will not drink more', [
+        r,
+        p,
+      ], app: 'en');
+    });
+    test('negation then record', () {
+      expectRoutes('su içmedim ama 3 kahve içtim', [n, r]);
+    });
+    test('a record only: the parser gets the message unchanged', () {
+      final m = routeMessage('dün, 300 TL market', appLanguage: 'tr');
+      expect(m.onlyRecords, isTrue);
+      expect(m.recordText, 'dün, 300 TL market');
+    });
+  });
+
+  group('a question never writes', () {
+    for (final (lang, text) in [
+      ('tr', 'bu ay ne kadar harcadım'),
+      ('tr', 'bugün su içtim mi'),
+      ('en', 'how much did I spend this month'),
+      ('de', 'Wie viel habe ich diese Woche ausgegeben'),
+      ('es', '¿Cuánto gasté este mes?'),
+      ('es', 'cuanto gaste hoy'),
+      ('fr', 'combien j ai dépensé ce mois'),
+      ('it', 'quanto ho speso oggi'),
+      ('pt', 'quanto gastei hoje'),
+      ('pl', 'ile wydałem w tym tygodniu'),
+      ('id', 'berapa pengeluaran saya bulan ini'),
+      ('ar', 'كم صرفت هذا الشهر'),
+      ('hi', 'इस महीने मैंने कितना खर्च किया'),
+      ('ja', '今月いくら使った'),
+      ('ko', '이번 달 얼마 썼어'),
+      ('zh', '这个月花了多少钱'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [q], app: lang));
+    }
+  });
+
+  group('a plan never becomes a spent amount', () {
+    for (final (lang, text) in [
+      ('tr', 'yarın 100 dolar göndereceğim'),
+      ('en', "I'll pay 50 for rent tomorrow"),
+      ('de', 'ich werde morgen 30 euro zahlen'),
+      ('es', 'mañana voy a pagar 200 pesos'),
+      ('fr', 'je vais payer 40 euros demain'),
+      ('it', 'domani pagherò 30 euro'),
+      ('pt', 'vou gastar 50 reais amanhã'),
+      ('pl', 'jutro zapłacę 50 zł, chcę oszczędzać'),
+      ('id', 'besok saya akan bayar 50 ribu'),
+      ('ar', 'سأدفع 50 دولار غدا'),
+      ('hi', 'कल मैं 500 रुपये दूंगा'),
+      ('ja', '明日2000円払う予定'),
+      ('ko', '내일 만원 쓸 거예요'),
+      ('zh', '明天要花100块'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [p], app: lang));
+    }
+  });
+
+  group('a negation never saves', () {
+    for (final (lang, text) in [
+      ('tr', 'bugün kahve içmedim'),
+      ('en', "didn't drink any coffee today"),
+      ('de', 'heute keinen Kaffee getrunken'),
+      ('es', 'hoy no tomé café'),
+      ('fr', "je n'ai pas bu de café"),
+      ('it', 'oggi non ho bevuto caffè'),
+      ('pt', 'não bebi café hoje'),
+      ('pl', 'nie piłem dzisiaj kawy'),
+      ('id', 'hari ini saya tidak minum kopi'),
+      ('ar', 'لم أشرب القهوة اليوم'),
+      ('hi', 'आज मैंने कॉफी नहीं पी'),
+      ('ja', '今日はコーヒーを飲まなかった'),
+      ('ko', '오늘 커피 안 마셨어'),
+      ('zh', '今天没喝咖啡'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [n], app: lang));
+    }
+  });
+
+  group('a change is a change, not a new record', () {
+    for (final (lang, text) in [
+      ('tr', "dünkü 300'ü 350 yap"),
+      ('tr', 'son kahveyi sil'),
+      ('tr', '300 değil 350 olacaktı'),
+      ('en', "change yesterday's lunch to 45"),
+      ('en', 'delete the last coffee'),
+      ('de', 'lösche den letzten Kaffee'),
+      ('es', 'cambia el almuerzo de ayer a 45'),
+      ('fr', 'supprime le dernier café'),
+      ('it', 'cancella l ultimo caffè'),
+      ('pt', 'apaga o último café'),
+      ('pl', 'usuń ostatnią kawę'),
+      ('id', 'hapus kopi terakhir'),
+      ('ar', 'احذف القهوة الأخيرة'),
+      ('hi', 'आखिरी कॉफी हटा दो'),
+      ('ja', '最後のコーヒーを削除して'),
+      ('ko', '마지막 커피 삭제해줘'),
+      ('zh', '把昨天的午饭改成45'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [c], app: lang));
+    }
+  });
+
+  group('records stay records', () {
+    for (final (lang, text) in [
+      ('tr', 'markete 300 TL harcadım'),
+      ('tr', '2 bardak su içtim'),
+      ('tr', 'yemek 250 tl'),
+      ('en', 'spent 40 on lunch'),
+      ('de', 'habe 5 Euro für Kaffee bezahlt'),
+      ('es', 'gasté 30 euros en el almuerzo'),
+      ('fr', "j'ai dépensé 20 euros"),
+      ('it', 'ho speso 30 euro per il pranzo'),
+      ('pt', 'gastei 50 reais no mercado'),
+      ('pl', 'wydałem 50 zł na zakupy'),
+      ('id', 'saya bayar 50 ribu untuk makan siang'),
+      ('ar', 'دفعت 50 دولار على الغداء'),
+      ('hi', 'मैंने 500 रुपये खर्च किए'),
+      ('ja', 'ランチに1000円使った'),
+      ('ko', '점심에 만원 썼어'),
+      ('zh', '午饭花了50块'),
+    ]) {
+      test('[$lang] $text', () => expectRoutes(text, [r], app: lang));
+    }
+  });
+
+  group('each language by its own rules', () {
+    test('"Mi salario 1200 €" on a Turkish phone is a Spanish record', () {
+      final m = routeMessage('Mi salario 1200 €', appLanguage: 'tr');
+      expect(m.routes, [r]);
+      expect(m.recordLanguage, 'es');
+    });
+    test('the Italian "mi" is no question either', () {
+      expectRoutes('Mi è costato 30 euro il pranzo', [r]);
+    });
+    test('the Turkish question word still asks on a Spanish phone', () {
+      final m = routeMessage('kahve içtim mi', appLanguage: 'es');
+      expect(m.routes, [q]);
+    });
+    test('Portuguese "no" is "in the", not a negation', () {
+      final m = routeMessage('gastei 30 reais no mercado', appLanguage: 'es');
+      expect(m.routes, [r]);
+      expect(m.recordLanguage, 'pt');
+    });
+    test('a Turkish sentence without Turkish letters stays Turkish', () {
+      final m = routeMessage('market 300', appLanguage: 'tr');
+      expect(m.recordLanguage, 'tr');
+    });
+  });
+}

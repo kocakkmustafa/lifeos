@@ -1,0 +1,265 @@
+// L2-053 — the words that make a part a question, plan, change or negation,
+// per language. Latin languages are matched on folded text (no accents, see
+// `routeFold`), so "cuanto" and "cuánto" are the same; Arabic on text without
+// vowel marks and with one form of alef.
+library;
+
+/// One language's rules. Every pattern is optional.
+class RouteRules {
+  const RouteRules({
+    this.questionStart,
+    this.questionAny,
+    this.change,
+    this.plan,
+    this.planRaw,
+    this.negation,
+  });
+
+  /// Question words that ask only at the start of a part.
+  final String? questionStart;
+
+  /// Question words or particles that ask anywhere.
+  final String? questionAny;
+
+  /// Correct, change, delete or undo an earlier record.
+  final String? change;
+
+  /// Future, wish, intention, condition, budget, goal, reminder.
+  final String? plan;
+
+  /// Like [plan], matched on the lowercase text WITH accents (future endings
+  /// such as Spanish "pagaré" that fold into ordinary words).
+  final String? planRaw;
+
+  /// Did not happen.
+  final String? negation;
+}
+
+const _n = r'\d[\d.,]*';
+
+const kRouteRules = <String, RouteRules>{
+  'tr': RouteRules(
+    questionAny:
+        r'ne kadar|kac\p{L}*|nasil|nerede|ne zaman|hangi\p{L}*|kim|neden|'
+        r'nicin|niye|acaba',
+    change:
+        r'duzelt\p{L}*|degistir\p{L}*|sil|silin|silsene|silebilir\p{L}*|'
+        r'sildir|kaldir\p{L}*|guncelle\p{L}*|geri al\p{L}*|yanlis\p{L}*|'
+        r'hatali|aslinda|olacakti|'
+        '$_n\\s*(?:\\p{L}+\\s+)?degil(?:\\s|,)+(?:\\p{L}+\\s+)?$_n|'
+        "$_n'?(?:u|i|yi|yu|ni|nu)\\s.*$_n\\s*(?:\\p{L}+\\s+)?yap\\p{L}*",
+    plan:
+        r'\p{L}+(?:acag|eceg)\p{L}*|'
+        r'(?!(?:icecek|yiyecek|giyecek|yakacak|bacak|gelecek|ecek)(?:ler|lar)?(?!\p{L}))'
+        r'\p{L}+(?:acak|ecek)(?:sin|ler|lar|tim|tik|im|iz)?|'
+        r'\p{L}{2,}(?:mali|meli)(?:yim|yiz|sin)?|'
+        r'\p{L}+(?:r|maz|mez)(?:sa|se)[mkn]?|'
+        r'istiyorum|isterim|isterdim|planliyorum|dusunuyorum|lazim|'
+        r'gerek\p{L}*|hedef\p{L}*|butce\p{L}*|niyet\p{L}*|hatirlat\p{L}*|'
+        r'yarin|haftaya|gelecek (?:hafta|ay|yil)|onumuzdeki|eger|belki',
+    negation:
+        r'\p{L}+(?:ma|me)(?:d[iu]m|d[iu]k|d[iu]|m[iu]s\p{L}*)|'
+        r'\p{L}+m[iu]yor\p{L}*|\p{L}+(?:amad|emed)\p{L}*|'
+        r'degil\p{L}*|hic|yok|olmadi|atladim|unuttum|sifir',
+  ),
+  'en': RouteRules(
+    questionStart:
+        r"how|what|what's|whats|when|where|which|who|why|"
+        r'(?:did|do|does|have|has|am|is|are|was|were|can|could|should)\s+'
+        r'(?:i|we|my)',
+    questionAny: r'how (?:much|many|long|often)|did i|do i|have i',
+    change:
+        r'change\p{L}*|correct(?!ly)\p{L}*|fix|update\p{L}*|edit\p{L}*|'
+        r'delete\p{L}*|remove\p{L}*|undo|erase|instead of|was wrong|'
+        r'wrong (?:entry|amount|number|day)|make (?:it|that)|'
+        r'set (?:it|that) to|should (?:be|have been)|'
+        r'actually,? (?:it|that|was|is)|(?:it|that) was actually|meant|'
+        'not $_n\\s*(?:\\p{L}+\\s+)?but',
+    plan:
+        r"will|\p{L}+'ll|won't|wont|going to|gonna|want to|wanna|"
+        r'plan\p{L}* to|planning|need to|have to|has to|got to|gotta|must|'
+        r"should|would like|i'd like|hope to|tomorrow|next (?:week|month|year|time)|"
+        r'if|budget\p{L}*|goal\p{L}*|target\p{L}*|remind\p{L}*|intend\p{L}*|'
+        r'aim\p{L}* to',
+    negation:
+        r"didn't|didnt|did not|don't|dont|do not|doesn't|doesnt|haven't|"
+        r"havent|have not|hasn't|hasnt|wasn't|wasnt|was not|weren't|not|no|"
+        r'never|nothing|none|skipped|forgot to|zero',
+  ),
+  'de': RouteRules(
+    questionStart:
+        r'wie|was|wann|wo|wer|warum|weshalb|wieso|welche\p{L}*|'
+        r'(?:habe|hab|bin|war|hatte|gibt) (?:ich|es)',
+    questionAny: r'wie ?viel\p{L}*|wie lange|wie oft',
+    change:
+        r'(?:ab)?ander(?:e|n|t)? (?:bitte|das|den|die|es|mal|auf)|aendere|'
+        r'korrigier\p{L}*|berichtig\p{L}*|losch\p{L}*|entfern\p{L}*|'
+        r'aktualisier\p{L}*|ruckgangig|eigentlich|falsch|statt|anstatt|'
+        'stattdessen|nicht $_n\\s*(?:\\p{L}+\\s+)?sondern',
+    plan:
+        r'werde|wirst|wird|werden|will|mochte|muss|musst|mussen|sollte\p{L}*|'
+        r'soll|plane|vorhab\p{L}*|(?<!heute |gestern |am |jeden )morgen(?!s)|'
+        r'ubermorgen|nachste\p{L}*|wenn|falls|budget|ziel\p{L}*|erinner\p{L}*',
+    negation: r'nicht|kein\p{L}*|nie|niemals|nichts|ausgelassen|vergessen',
+  ),
+  'es': RouteRules(
+    questionStart: r'cuando|donde|como|cual\p{L}*|quien\p{L}*|por que|que',
+    questionAny: r'cuant[oa]s?',
+    change:
+        r'cambi\p{L}*|corrig\p{L}*|correg\p{L}*|borr\p{L}*|elimin\p{L}*|'
+        r'quit[ae]\p{L}*|actualiz\p{L}*|edit\p{L}*|deshac\p{L}*|'
+        r'en realidad|en vez de|en lugar de|me equivoque|equivocad\p{L}*|'
+        'no (?:eran|era|fueron|fue) $_n|pon(?:lo|la|le)? (?:a|en) $_n',
+    plan:
+        r'voy a|vamos a|va a|quiero|quisiera|queria|tengo que|tenemos que|'
+        r'hay que|debo|deberia|necesito|pienso|planeo|planeamos|'
+        r'(?<!(?:esta|la|cada) )manana|proxim\p{L}*|'
+        r'presupuesto|meta|objetivo|recuerda\p{L}*',
+    planRaw:
+        r'(?<![\p{L}\p{M}])si(?![\p{L}\p{M}])|'
+        r'\p{L}{2,}(?:aré|ará|eré|erá|iré|irá|arán|erán|iremos|aremos|eremos)',
+    negation: r'no|nada|nunca|ningun\p{L}*|tampoco|ni|cero|me salte|olvide',
+  ),
+  'fr': RouteRules(
+    questionStart:
+        r"combien|quand|ou|comment|quel\p{L}*|qui|pourquoi|est-ce|est ce|"
+        r"qu'est",
+    questionAny:
+        r'combien|est-ce que|est ce que|\p{L}+-(?:je|tu|il|elle|on|nous|vous)',
+    change:
+        r'chang\p{L}*|modifi\p{L}*|corrig\p{L}*|supprim\p{L}*|effac\p{L}*|'
+        r'retir\p{L}*|annul\p{L}*|en fait|au lieu de|plutot|'
+        'je me suis trompe\\p{L}*|erreur|pas $_n\\s*(?:\\p{L}+\\s+)?mais',
+    plan:
+        r'vais|vas|allons|allez|vont|veux|voudrais|voudrait|dois|devrais|faut|'
+        r'faudrait|compte|prevois|projette|demain|apres-demain|'
+        r'prochain\p{L}*|si|budget|objectif|rappel\p{L}*|'
+        r'\p{L}{3,}(?:erai|eras|erons|irai|iras|irons|rai)',
+    negation: r"ne|n'\p{L}*|pas|jamais|rien|aucun\p{L}*|zero|saute|oublie",
+  ),
+  'it': RouteRules(
+    questionStart: r'quando|dove|come|qual\p{L}*|chi|perche|cosa|che cosa',
+    questionAny: r'quant[oaie]',
+    change:
+        r'cambi\p{L}*|modific\p{L}*|corregg\p{L}*|corrig\p{L}*|cancell\p{L}*|'
+        r'elimin\p{L}*|togli\p{L}*|aggiorn\p{L}*|annull\p{L}*|in realta|'
+        r'invece di|anziche|sbagliat\p{L}*|ho sbagliato|'
+        'non $_n\\s*(?:\\p{L}+\\s+)?ma',
+    plan:
+        r'voglio|vorrei|devo|dovrei|bisogna|penso di|ho intenzione|intendo|'
+        r'domani|dopodomani|prossim\p{L}*|se|budget|obiettivo|ricorda\p{L}*',
+    planRaw: r'\p{L}{2,}(?:erò|irò|arò|erà|irà|arà|eremo|iremo|aremo)',
+    negation: r'non|mai|niente|nulla|nessun\p{L}*|zero|saltato|dimenticato',
+  ),
+  'pt': RouteRules(
+    questionStart: r'quando|onde|como|qual|quais|quem|por que|porque|o que|que',
+    questionAny: r'quant[oa]s?',
+    change:
+        r'mud[ae]\p{L}*|alter\p{L}*|corrig\p{L}*|apag\p{L}*|exclu\p{L}*|'
+        r'remov\p{L}*|atualiz\p{L}*|edit\p{L}*|desfaz\p{L}*|na verdade|'
+        r'na real|em vez de|ao inves de|errad\p{L}*|errei|'
+        'nao (?:foi|foram|era|eram) $_n',
+    plan:
+        r'vou|vamos|vai|quero|queria|gostaria|preciso|tenho que|temos que|'
+        r'devo|deveria|pretendo|planejo|amanha|proxim\p{L}*|se|orcamento|'
+        r'meta|objetivo|lembr[ae]\p{L}*|'
+        r'\p{L}{2,}(?:arei|erei|irei|aremos|eremos|iremos)',
+    negation: r'nao|nunca|nada|nenhum\p{L}*|zero|pulei|esqueci',
+  ),
+  'pl': RouteRules(
+    questionStart:
+        r'ile|ilu|kiedy|gdzie|jak|jaki\p{L}*|jaka|kto|dlaczego|czemu|czy|co',
+    questionAny: r'ile|ilu|czy',
+    change:
+        r'zmien\p{L}*|popraw\p{L}*|usun\p{L}*|skasuj\p{L}*|edytuj\p{L}*|'
+        r'cofnij|zaktualizuj|wlasciwie|zamiast|blad|pomylk\p{L}*|'
+        'pomylil\\p{L}*|nie $_n\\s*(?:\\p{L}+\\s+)?(?:tylko|ale)',
+    plan:
+        r'bede|bedziemy|chce|chcialbym|chcialabym|musze|powinienem|powinnam|'
+        r'planuje|zamierzam|jutro|pojutrze|nastepn\p{L}*|jesli|jezeli|gdyby|'
+        r'budzet\p{L}*|cel|przypomnij\p{L}*',
+    negation: r'nie|nigdy|nic|zadn\p{L}*|zaden|zero|pominalem|zapomnialem',
+  ),
+  'id': RouteRules(
+    questionStart: r'apa',
+    questionAny:
+        r'berapa|kapan|dimana|di mana|bagaimana|gimana|apakah|siapa|kenapa|'
+        r'mengapa|sudahkah|adakah',
+    change:
+        r'ubah|ganti|koreksi|perbaiki|betulkan|hapus|edit|batalkan|'
+        r'sebenarnya|seharusnya|salah|'
+        'bukan $_n\\s*(?:\\p{L}+\\s+)?(?:tapi|tetapi|melainkan)',
+    plan:
+        r'akan|mau|ingin|pengen|pingin|harus|perlu|rencana\p{L}*|berencana|'
+        r'besok|lusa|nanti|minggu depan|bulan depan|kalau|jika|bila|'
+        r'anggaran|target|ingatkan',
+    negation: r'tidak|tak|belum|gak|nggak|ga|enggak|ngga|bukan|kosong|nol|lupa',
+  ),
+  'ar': RouteRules(
+    questionStart: r'ما هو|ما هي|ماذا|اي',
+    questionAny: r'هل|كم|متى|اين|كيف|ماذا|لماذا',
+    change:
+        r'عدل|صحح|احذف|امسح|الغ|الغي|تراجع|بدل|بدلا|في الحقيقه|في الحقيقة|'
+        r'بالاحرى|خطا|غلط|غير (?:ال)?\p{L}+ (?:الى|ل)',
+    plan:
+        r'سوف|اريد|اود|ارغب|يجب|لازم|ينبغي|غدا|بكره|بكرة|القادم|القادمه|'
+        r'القادمة|اذا|لو|ميزانيه|ميزانية|هدف|ذكرني|لن|خطه|خطة|انوي|ناوي|بدي',
+    planRaw: r'(?<![\p{L}\p{M}])[وف]?س[أن]\p{L}+',
+    negation: r'لم|لا|ما(?= \p{L})|ليس|لست|ابدا|مافي',
+  ),
+  'hi': RouteRules(
+    questionAny: r'क्या|कितना|कितनी|कितने|कब|कहाँ|कहां|कैसे|कौन|क्यों',
+    change:
+        r'बदल\p{L}*|बदलो|सही कर\p{L}*|ठीक कर\p{L}*|सुधार\p{L}*|हटा\p{L}*|'
+        r'मिटा\p{L}*|डिलीट|असल में|दरअसल|गलत|ग़लत|की जगह',
+    plan:
+        r'चाहता|चाहती|चाहते|चाहिए|अगर|यदि|बजट|लक्ष्य|याद दिला\p{L}*|योजना|'
+        r'प्लान|परसों',
+    planRaw: r'\p{L}+(?:ूंगा|ूँगा|ूंगी|ूँगी|ेंगे|ेगा|ेगी|ोगे)',
+    negation: r'नहीं|नही|न|मत',
+  ),
+};
+
+/// Rules for the scripts without spaces between words: plain substrings.
+const kRouteRulesCjk = <String, RouteRules>{
+  'ja': RouteRules(
+    questionAny:
+        r'か[。]?$|かな|かしら|の[。]?$|いくら|何(?!も)|なに|どのくらい|'
+        r'どれくらい|どれだけ|いつ(?!も)|どこ|(?<!ぶ)どう|誰|だれ|なぜ|どうして|'
+        r'いくつ',
+    change:
+        r'変更|修正|直して|直す|訂正|削除|消して|消す|取り消|取消|間違|実は|'
+        r'じゃなくて|ではなく|に変え',
+    plan:
+        r'つもり|予定|[いきしちにびみりぎじ]たい|明日|あした|明後日|来週|来月|来年|'
+        r'もし|なら|予算|目標|しよう|ましょう|リマインド',
+    negation:
+        r'なかった|ません|ていない|てない|しない|ない[。！]?$|なし|ゼロ|抜いた|'
+        r'忘れた',
+  ),
+  'ko': RouteRules(
+    questionAny:
+        r'얼마|몇|언제|어디|어떻게|누가|누구|왜|무엇|뭐|무슨|'
+        r'(?:까|까요|니|나요|냐|는지|었나|았나)[.]?$',
+    change: r'수정|바꿔|바꾸|변경|고쳐|삭제|지워|취소|사실은|아니라|잘못',
+    plan:
+        r'거예요|거에요|거야|겠|할 거|려고|싶어|싶다|싶네|내일|모레|다음 ?주|'
+        r'다음 ?달|만약|만일|예산|목표|계획|알려 ?줘|예정',
+    negation:
+        r'(?<![\p{L}])(?:안|못)(?![\p{L}])|안(?=[마먹했갔잤샀])|않|없었|없어|'
+        r'없다|없음|건너뛰|잊어',
+  ),
+  'zh': RouteRules(
+    questionAny:
+        r'吗|嗎|呢|多少|几(?!乎)|幾|什么|什麼|怎么|怎麼|哪|谁|誰|为什么|為什麼|'
+        r'是否|有没有|有沒有|了没|了沒',
+    change:
+        r'修改|改成|改为|改為|改一下|更正|改正|删除|刪除|删掉|刪掉|撤销|撤銷|其实|'
+        r'其實|错了|錯了|弄错|弄錯|记错|記錯|不是\d[\d.,]*.*是',
+    plan:
+        r'要|将|將|(?<![开開])会(?![议議])|(?<![开開])會(?![议議])|打算|计划|'
+        r'計劃|想|准备|準備|明天|后天|後天|下周|下週|下星期|下个月|下個月|如果|'
+        r'要是|预算|預算|目标|目標|提醒',
+    negation: r'没|沒|未|别|別|无|無|不(?![错錯少过過到同久])',
+  ),
+};
