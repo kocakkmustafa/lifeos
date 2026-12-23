@@ -10,6 +10,7 @@ class _Meta {
   final byScope = <String, Map<String, dynamic>>{};
   int writes = 0;
   bool failNext = false;
+  bool open = true;
 
   Map<String, dynamic> read({String? scope}) => {...?byScope[scope]};
 
@@ -24,16 +25,18 @@ class _Meta {
   }
 }
 
-StoryOriginRef ref(String words, {EntityRef? entity}) => StoryOriginRef(
-  inputId: 'in1',
-  itemId: 'in1:0:0',
-  kindId: 'expense',
-  origin: RecordOrigin.said,
-  story: 'dün $words',
-  start: 4,
-  end: 4 + words.length,
-  entity: entity,
-);
+StoryOriginRef ref(String words, {EntityRef? entity, String? record}) =>
+    StoryOriginRef(
+      inputId: 'in-$words',
+      itemId: 'in1:0:0',
+      kindId: 'expense',
+      origin: RecordOrigin.said,
+      story: 'dün $words',
+      start: 4,
+      end: 4 + words.length,
+      entity: entity,
+      recordId: record,
+    );
 
 void main() {
   late _Meta meta;
@@ -41,7 +44,11 @@ void main() {
 
   setUp(() {
     meta = _Meta();
-    store = PersonalMetaOriginStore(read: meta.read, write: meta.write);
+    store = PersonalMetaOriginStore(
+      read: meta.read,
+      write: meta.write,
+      isOpen: () => meta.open,
+    );
   });
 
   test('the key is a personal key of the encrypted box', () {
@@ -70,7 +77,9 @@ void main() {
         store.put('acct:a', 'j-1', ref('85 TL')),
         store.put('acct:a', 'j-2', ref('12 TL')),
       ]);
-      expect((meta.byScope['a']![storyOriginsKey] as Map).keys, {'j-1', 'j-2'});
+      final raw = meta.byScope['a']![storyOriginsKey] as Map;
+      expect((raw['refs'] as Map).keys, {'j-1', 'j-2'});
+      expect((raw['stories'] as Map).keys, {'in-85 TL', 'in-12 TL'});
       final w = meta.writes;
       await store.put('acct:a', 'j-1', ref('85 TL'));
       await store.forget('acct:a', 'j-9');
@@ -94,10 +103,24 @@ void main() {
 
   test('a broken entry or a foreign value is no entry', () async {
     meta.byScope['a'] = {
-      storyOriginsKey: {'j-1': 'x', 'j-2': ref('5 TL').toJson()},
+      storyOriginsKey: {
+        'stories': {'in-5 TL': 'dün 5 TL', 'in9': 3},
+        'refs': {
+          'j-1': 'x',
+          'j-2': ref('5 TL').toJson()..remove('story'),
+          'j-3': {...ref('5 TL').toJson()..remove('story'), 'input': 'in9'},
+          'j-4': {...ref('5 TL').toJson()..remove('story'), 'input': 'in7'},
+        },
+      },
     };
     expect(await store.of('acct:a', 'j-1'), isNull);
     expect(await store.of('acct:a', 'j-2'), isNotNull);
+    expect(await store.of('acct:a', 'j-3'), isNull);
+    expect(await store.of('acct:a', 'j-4'), isNull);
+    meta.byScope['a'] = {
+      storyOriginsKey: {'stories': 'x', 'refs': 'y'},
+    };
+    expect(await store.of('acct:a', 'j-2'), isNull);
     meta.byScope['a'] = {storyOriginsKey: 'not a map'};
     expect(await store.of('acct:a', 'j-2'), isNull);
   });
@@ -106,5 +129,60 @@ void main() {
     expect(() => storyScopeOf(''), throwsArgumentError);
     expect(() => storyScopeOf('acct:'), throwsArgumentError);
     expect(storyScopeOf('acct:x'), 'x');
+  });
+
+  test(
+    'a story goes with its last entry; forgetRecord finds the record',
+    () async {
+      await store.put('acct:a', 'j-1', ref('85 TL', record: 'expense:k1'));
+      await store.put('acct:a', 'j-2', ref('12 TL', record: 'expense:k2'));
+      await store.forgetRecord('acct:a', 'expense:k1');
+      expect(await store.of('acct:a', 'j-1'), isNull);
+      expect((await store.of('acct:a', 'j-2'))!.recordId, 'expense:k2');
+      final w = meta.writes;
+      await store.forgetRecord('acct:a', 'expense:none');
+      expect(meta.writes, w);
+      await store.forget('acct:a', 'j-2');
+      final raw = meta.byScope['a']![storyOriginsKey] as Map;
+      expect(raw['refs'], isEmpty);
+      expect(raw['stories'], isEmpty);
+    },
+  );
+
+  test('a closed box: no change runs, the entries stay', () async {
+    await store.put('acct:a', 'j-1', ref('85 TL'));
+    meta.open = false;
+    await expectLater(
+      store.put('acct:a', 'j-2', ref('9 TL')),
+      throwsStateError,
+    );
+    await expectLater(store.forget('acct:a', 'j-1'), throwsStateError);
+    meta.open = true;
+    expect(await store.of('acct:a', 'j-1'), isNotNull);
+    expect(await store.of('acct:a', 'j-2'), isNull);
+  });
+
+  test('two records of one story keep the story once', () async {
+    const story = 'dün 85 TL kahve, 12 TL simit';
+    StoryOriginRef part(int start, int end) => StoryOriginRef(
+      inputId: 'in1',
+      itemId: 'in1:0:$start',
+      kindId: 'expense',
+      origin: RecordOrigin.said,
+      story: story,
+      start: start,
+      end: end,
+    );
+    await store.put('acct:a', 'j-1', part(4, 9));
+    await store.put('acct:a', 'j-2', part(17, 22));
+    final raw = meta.byScope['a']![storyOriginsKey] as Map;
+    expect(raw['stories'], {'in1': story});
+    expect(
+      (raw['refs'] as Map).values.any((r) => (r as Map).containsKey('story')),
+      isFalse,
+    );
+    expect((await store.of('acct:a', 'j-2'))!.words, '12 TL');
+    await store.forget('acct:a', 'j-1');
+    expect((await store.of('acct:a', 'j-2'))!.story, story);
   });
 }

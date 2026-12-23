@@ -36,10 +36,12 @@ const _inferred = {SourceConversion.profileCurrency};
 RecordOrigin originOf(StripItem item) {
   if (item.source != null) return RecordOrigin.fromSource;
   for (final f in item.proposal.fields) {
-    if (f.value == null || f.span != null) continue;
-    if (f.conversion == SourceConversion.confirmed) continue;
-    if (_inferred.contains(f.conversion) ||
-        f.conversion == SourceConversion.dayWords ||
+    if (f.value == null) continue;
+    // A value taken from elsewhere is inferred even when its number has a
+    // place in the words ("85" said, the currency from the profile).
+    if (_inferred.contains(f.conversion)) return RecordOrigin.inferred;
+    if (f.span != null || f.conversion == SourceConversion.confirmed) continue;
+    if (f.conversion == SourceConversion.dayWords ||
         f.conversion == SourceConversion.asWritten) {
       return RecordOrigin.inferred;
     }
@@ -58,6 +60,7 @@ class StoryOriginRef {
     required this.start,
     required this.end,
     this.entity,
+    this.recordId,
   }) : assert(0 <= start && start <= end && end <= story.length);
 
   final String inputId;
@@ -75,6 +78,10 @@ class StoryOriginRef {
   /// The entity the record is about, as the person confirmed it.
   final EntityRef? entity;
 
+  /// The saved record ('<kindId>:<key>'), so a permanent delete of the
+  /// record finds its entry ([StoryOriginStore.forgetRecord]).
+  final String? recordId;
+
   /// Longer stories keep their first characters (the span is clipped).
   static const maxStory = 4000;
 
@@ -88,6 +95,7 @@ class StoryOriginRef {
     'story': story,
     'span': [start, end],
     if (entity != null) 'entity': entity!.toJson(),
+    if (recordId != null) 'record': recordId,
   };
 
   static StoryOriginRef? fromJson(Object? raw) {
@@ -117,6 +125,7 @@ class StoryOriginRef {
       start: start,
       end: end,
       entity: EntityRef.fromJson(raw['entity']),
+      recordId: raw['record'] is String ? raw['record'] as String : null,
     );
   }
 
@@ -130,7 +139,8 @@ class StoryOriginRef {
       other.story == story &&
       other.start == start &&
       other.end == end &&
-      other.entity == entity;
+      other.entity == entity &&
+      other.recordId == recordId;
 
   @override
   int get hashCode =>
@@ -139,7 +149,11 @@ class StoryOriginRef {
 
 /// The reference of the shown proposal of [item]; [entity] when it carries a
 /// confirmed link. A source item has no story: its words are empty.
-StoryOriginRef originRefOf(StripItem item, {EntityRef? entity}) {
+StoryOriginRef originRefOf(
+  StripItem item, {
+  EntityRef? entity,
+  String? recordId,
+}) {
   final text = item.source != null ? '' : item.input.text;
   final story = text.length > StoryOriginRef.maxStory
       ? text.substring(0, StoryOriginRef.maxStory)
@@ -156,5 +170,6 @@ StoryOriginRef originRefOf(StripItem item, {EntityRef? entity}) {
     start: start,
     end: end,
     entity: entity,
+    recordId: recordId,
   );
 }
