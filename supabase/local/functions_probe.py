@@ -4,17 +4,19 @@
 Anahtarlar argümanla ya da ortamla değil stdin'den gelir ve hiçbir yere yazılmaz:
   supabase status -o json | python3 -I supabase/local/functions_probe.py [kayıt dosyası]
 
-İki çalışma ortamı:
+Üç çalışma ortamı:
   edge  yerel Edge Runtime, API kapısı üzerinden (`supabase functions serve`): platformun
         verify_jwt denetimi ve işlevin kendisi.
   deno  ai-gateway ve mcp. transport.ts dosyaları https olmayan SUPABASE_URL'i reddeder;
         yerel Edge Runtime ise http://kong:8000 verir. Bu yüzden ikisi edge'de kapalı (503)
         kalır ve aynı index.ts burada `deno run` ile, 127.0.0.1'deki bir https aracısının
         arkasında çalıştırılır. Deno'nun ağ izni yalnız iki yerel porttur: sağlayıcıya çıkamaz.
+  rest  ops-alarm'ın çağırdığı veritabanı fonksiyonları, PostgREST üzerinden.
 
 Sağlayıcı anahtarı verilmez; beklenen yanıt belgelenmiş reddir.
 Çıkış: 0 hepsi beklendiği gibi · 1 sapma · 2 ortam hazır değil · 3 adres yerel değil
 """
+import datetime
 import hashlib
 import http.client
 import http.server
@@ -38,7 +40,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 API_PORT, DB_PORT, TLS_PORT, DENO_PORT = 3110, 3111, 3120, 3121
 API_URL = f"http://127.0.0.1:{API_PORT}"
 DB_URL = f"postgresql://postgres:postgres@127.0.0.1:{DB_PORT}/postgres"
-FUNCTIONS = ("ai-gateway", "apple-asn-v2", "delete-account", "google-rtdn", "mcp")
+FUNCTIONS = ("ai-gateway", "apple-asn-v2", "delete-account", "google-rtdn", "mcp", "ops-alarm")
 
 
 def declared_functions(root=ROOT):
@@ -189,6 +191,37 @@ def probe_edge(results, keys):
         c("ai-gateway", "kullanıcı; http yüzünden kapalı",
           call("ai-gateway", user.auth, method="DELETE"), 503, "gateway_disabled")
         c("mcp", "kimliksiz; http yüzünden kapalı", call("mcp", body={}), 503, "unavailable")
+        # Posta değerleri yerel ayarda hiç yok: işlev kapalı kalmalı, posta çıkmamalı.
+        c("ops-alarm", "değerleri yok", call("ops-alarm", body={}), 503, "unavailable")
+
+
+# ── rest ────────────────────────────────────────────────────────────────────
+def probe_rest(results, keys):
+    """Alarm işlevinin çağırdığı fonksiyonlar, onun geldiği yoldan: PostgREST, safeupdate yüklü.
+
+    psql ve pg_cron o modülü yüklemez; koşulsuz bir UPDATE orada geçer, burada düşer.
+    """
+    def call(method, path, body=None):
+        key = keys["SERVICE_ROLE_KEY"]
+        return request(API_PORT, method, f"/rest/v1/{path}", {"apikey": key, **bearer(key)}, body)
+
+    c = lambda *a, **k: results.check("rest", "ops-alarm", *a, **k)
+    # Önce modülün gerçekten yüklü olduğu. Görev rolünün bu tabloda hakkı yok: yüklü değilse de satır silinmez.
+    c("koşulsuz silme reddedilir (safeupdate yüklü)", call("DELETE", "trackers"), 400,
+      accept=lambda b: b["code"] == "21000")
+    # Her tur aynı yerden başlar: bekleyen bildirim var, kimse almamış.
+    local_sql("select pg_advisory_xact_lock(1480, 1);"  # Yerel görev tam bu anda bakıyorsa önce o biter.
+              " delete from ops_private.alarms where id is not null; delete from ops_private.accepted_rights where line is not null;"
+              " update ops_private.watcher set lease = null, lease_until = null where singleton;"
+              " select ops_private.check_alarms()")
+    for name, more in (("ops_alarm_failed", {"p_code": 0}), ("ops_alarm_sent", {})):
+        taken = call("POST", "rpc/ops_alarm_take", {})
+        c(f"ops_alarm_take, sonra {name}", taken, 200, accept=lambda b: b["lease"] and b["notices"])
+        lease = (taken[1] or {}).get("lease") or str(uuid.uuid4())
+        c(name, call("POST", f"rpc/{name}", {"p_lease": lease, **more}), 200, accept=lambda b: b is True)
+    c("ops_call_refused", call("POST", "rpc/ops_call_refused", {"p_source": "mcp", "p_count": 1}), 200,
+      accept=lambda b: b is True)
+    c("ops_alarm_status", call("POST", "rpc/ops_alarm_status", {}), 200, accept=lambda b: b["mailOn"] is False)
 
 
 # ── deno ────────────────────────────────────────────────────────────────────
@@ -312,25 +345,50 @@ def probe_deno(results, keys):
         back = "https://client.example/callback"
         local_sql("insert into mcp_private.clients(client_id, name, redirect_uris) values "
                   f"('local-probe', 'local probe', array['{back}']) on conflict do nothing")
-        rpc("mcp_authorize", {
+        request_body = {
             "p_client_id": "local-probe", "p_redirect_uri": back, "p_resource": resource,
             "p_categories": ["health"], "p_code_challenge": grant["codeChallenge"], "p_challenge_method": "S256",
             "p_code_sha256": hashlib.sha256(grant["code"].encode()).hexdigest(),
             "p_token_id": token_id, "p_key_sha256": sample["keySha256"], "p_wrapped_key": "".join(grant["wrappedKey"]),
-            "p_nonce": sample["nonce"], "p_ciphertext": sample["ciphertext"]})
-        c(name, "onaylı, kod değişilmeden", call(token, tools), 401, "unauthorized")
+            "p_nonce": sample["nonce"], "p_ciphertext": sample["ciphertext"]}
         form = {"grant_type": "authorization_code", "code": grant["code"], "code_verifier": "x" * 43,
                 "client_id": "local-probe", "redirect_uri": back, "resource": resource}
+
+        def refused_without_consent(label):
+            c(name, label, request(API_PORT, "POST", "/rest/v1/rpc/mcp_authorize",
+                                   {"apikey": keys["ANON_KEY"], **user.auth}, request_body),
+              400, accept=lambda b: b["message"] == "consent_required")
+
+        def decide(granted):
+            rpc("consent_record", {"p_account": user.id, "p_decisions": [
+                {"purpose": "external_access", "granted": granted, "textVersion": "external-v1", "scopeVersion": 1,
+                 "scope": [], "decidedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}]})
+
+        def redeem(label):
+            c(name, label, request(DENO_PORT, "POST", "/token", form=form), 200,
+              accept=lambda b: b["access_token"] == sample["token"] and b["scope"] == "read:health")
+
+        refused_without_consent("onay, izin kayıtlı değil")
+        decide(True)
+        rpc("mcp_authorize", request_body)
+        c(name, "onaylı, kod değişilmeden", call(token, tools), 401, "unauthorized")
         c(name, "kod, yanlış PKCE", request(DENO_PORT, "POST", "/token", form=form), 400, "invalid_grant")
         form["code_verifier"] = grant["codeVerifier"]
-        c(name, "kod, doğru", request(DENO_PORT, "POST", "/token", form=form), 200,
-          accept=lambda b: b["access_token"] == sample["token"] and b["scope"] == "read:health")
+        redeem("kod, doğru")
         c(name, "kayıtlı belirteç, araç listesi", call(token, tools), 200,
           accept=lambda b: len(b["result"]["tools"]) == 3)
         c(name, "kayıtlı belirteç, veri okuma", call(token, read), 200,
           accept=lambda b: [x["category"] for x in b["result"]["structuredContent"]["categories"]] == ["health"])
         rpc("mcp_revoke", {"p_token_id": token_id})
         c(name, "geri alınmış belirteç", call(token, tools), 401, "unauthorized")
+        # İznin geri alınması açık bir belirteci de kapatır; sabit örnek için eski satır silinir.
+        local_sql(f"delete from mcp_private.tokens where token_id = '{token_id}'")
+        rpc("mcp_authorize", request_body)
+        redeem("kod, ikinci onay")
+        c(name, "izin geri alınmadan önce", call(token, tools), 200)
+        decide(False)
+        c(name, "izin geri alındı, belirteç", call(token, tools), 401, "unauthorized")
+        refused_without_consent("izin geri alındı, yeni onay")
     local_sql("delete from mcp_private.clients where client_id = 'local-probe'")
 
 
@@ -354,6 +412,7 @@ def main(argv):
 
     results = Results()
     probe_edge(results, keys)
+    probe_rest(results, keys)
     with tempfile.TemporaryDirectory() as tmp:
         cert, key = f"{tmp}/cert.pem", f"{tmp}/key.pem"
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",

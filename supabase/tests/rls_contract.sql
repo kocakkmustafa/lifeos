@@ -250,6 +250,10 @@ BEGIN
                           -- L2-112: the account's own consent decisions, bound to
                           -- auth.uid() in the body (consent_decisions_contract.sql).
                           'consent_record',
+                          -- L2-148: alarms and their counters; called only by edge
+                          -- functions with the job role. Checked right below.
+                          'ops_alarm_take', 'ops_alarm_sent', 'ops_alarm_failed',
+                          'ops_alarm_status', 'ops_call_refused',
                           'redrive_failed_subscription_writes',
                           'mcp_authorize', 'mcp_refresh', 'mcp_revoke',
                           'mcp_access_log', 'mcp_resolve', 'mcp_redeem', 'mcp_log',
@@ -384,6 +388,20 @@ BEGIN
             OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
   ) THEN
     RAISE EXCEPTION 'a webhook_event_* SECURITY DEFINER function (service-role only) is EXECUTE-able by anon/authenticated';
+  END IF;
+
+  -- L2-148: the alarm functions, the same two measurements.
+  IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+       WHERE ns.nspname = 'public' AND p.proname LIKE 'ops\_%') <> 5 THEN
+    RAISE EXCEPTION 'expected exactly 5 ops_* functions in public; update this allowlist with the migration';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'public' AND p.proname LIKE 'ops\_%'
+       AND (has_function_privilege('anon', p.oid, 'EXECUTE')
+            OR has_function_privilege('authenticated', p.oid, 'EXECUTE'))
+  ) THEN
+    RAISE EXCEPTION 'an ops_* SECURITY DEFINER function (service-role only) is EXECUTE-able by anon/authenticated';
   END IF;
 
   -- The mcp_* claims are measured too, for the same reason as the re-drive:

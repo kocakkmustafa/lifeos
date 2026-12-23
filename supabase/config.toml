@@ -466,3 +466,8 @@ verify_jwt = true
 # expiry and revocation enforced there.
 [functions.mcp]
 verify_jwt = false
+
+# L2-148: called by a job of the database with a key of its own (x-ops-call-key),
+# not with a JWT. The key is compared in code; without it the answer is 401.
+[functions.ops-alarm]
+verify_jwt = false
