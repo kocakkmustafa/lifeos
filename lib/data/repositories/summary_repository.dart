@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:lifeos/core/database/owned_rows.dart';
 import 'package:lifeos/data/database/app_database.dart' as db;
@@ -15,15 +16,27 @@ class SummaryRepository {
   // ── Weekly Summaries ───────────────────────────────────────────────────
 
   Future<void> upsertWeeklySummary(domain.WeeklySummary summary) async {
-    await _db.into(_db.weeklySummaries).insertOnConflictUpdate(
+    final now = DateTime.now();
+    await _db.into(_db.weeklySummaries).insert(
           db.WeeklySummariesCompanion.insert(
-            id: summary.id,
+            id: const Uuid().v4(),
             weekStartDate: summary.weekStartDate,
             weekEndDate: summary.weekEndDate,
             aggregatedMetricsJson: summary.metricsJson,
             sourceVersionHash: Value(summary.sourceVersionHash),
             createdAt: summary.createdAt,
-            updatedAt: DateTime.now(),
+            updatedAt: now,
+          ),
+          // One row per owner and period; the row keeps its id.
+          onConflict: DoUpdate(
+            (_) => db.WeeklySummariesCompanion(
+              weekEndDate: Value(summary.weekEndDate),
+              aggregatedMetricsJson: Value(summary.metricsJson),
+              sourceVersionHash: Value(summary.sourceVersionHash),
+              createdAt: Value(summary.createdAt),
+              updatedAt: Value(now),
+            ),
+            target: [_db.weeklySummaries.ownerRef, _db.weeklySummaries.weekStartDate],
           ),
         );
   }
@@ -55,14 +68,25 @@ class SummaryRepository {
   // ── Monthly Summaries ──────────────────────────────────────────────────
 
   Future<void> upsertMonthlySummary(domain.MonthlySummary summary) async {
-    await _db.into(_db.monthlySummaries).insertOnConflictUpdate(
+    final now = DateTime.now();
+    await _db.into(_db.monthlySummaries).insert(
           db.MonthlySummariesCompanion.insert(
-            id: summary.id,
+            id: const Uuid().v4(),
             month: summary.month,
             aggregatedMetricsJson: summary.metricsJson,
             sourceWeekHash: Value(summary.sourceWeekHash),
             createdAt: summary.createdAt,
-            updatedAt: DateTime.now(),
+            updatedAt: now,
+          ),
+          // One row per owner and period; the row keeps its id.
+          onConflict: DoUpdate(
+            (_) => db.MonthlySummariesCompanion(
+              aggregatedMetricsJson: Value(summary.metricsJson),
+              sourceWeekHash: Value(summary.sourceWeekHash),
+              createdAt: Value(summary.createdAt),
+              updatedAt: Value(now),
+            ),
+            target: [_db.monthlySummaries.ownerRef, _db.monthlySummaries.month],
           ),
         );
   }

@@ -80,6 +80,7 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
   Future<void> upsertAlignmentDay(String dateKey, ComputedAlignmentDay day) async {
     final now = DateTime.now().toUtc();
 
+    final owner = OwnedRows.forWrite();
     String? existingId;
     final existing = await (_db.selectOwn(_db.alignmentDays)
           ..where((t) => t.date.equals(dateKey)))
@@ -90,6 +91,7 @@ class AlignmentRepositoryImpl implements AlignmentRepository {
     final companion = toAlignmentDaysCompanion(id, dateKey, day);
 
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: Value(id),
       createdAt: Value(now),
       updatedAt: Value(now),

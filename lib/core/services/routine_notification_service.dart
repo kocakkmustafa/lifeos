@@ -499,6 +499,8 @@ class AwesomeRoutineNotificationService implements RoutineNotificationService {
           at: assetDueFireTime(now: now, dueDate: earliest!),
           label: 'asset-due',
         );
+      } else {
+        await AwesomeNotifications().cancel(_assetDueNotifId);
       }
     } catch (e) {
       _log.fine('asset-due scheduling skipped: $e');

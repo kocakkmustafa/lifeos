@@ -68,6 +68,26 @@ void main() {
     expect(recorded.map((c) => c.method), contains('cancelAllNotifications'));
   });
 
+  test('rehydrateAll cancels the asset notice when nothing is due', () async {
+    AwesomeNotificationsPlatform.operatingSystem = 'ios';
+    AwesomeNotificationsPlatform.resetInstance();
+    final recorded = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      recorded.add(call);
+      return true;
+    });
+
+    await AwesomeRoutineNotificationService(db).rehydrateAll();
+
+    expect(
+      recorded
+          .where((c) => c.method == 'cancelNotification')
+          .map((c) => c.arguments),
+      contains(900005),
+    );
+  });
+
   test(
       'AwesomeRoutineNotificationService.cancelAll — platform kanalı hiç '
       'bağlı değilken sessizce yutulur, hata fırlatmaz', () async {

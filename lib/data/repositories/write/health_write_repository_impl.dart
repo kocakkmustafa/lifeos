@@ -123,6 +123,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     final companion = log.toCompanion();
 
     // Since date is unique but id is PK, we handle stable ID for the same date.
+    final owner = OwnedRows.forWrite();
     String? existingId;
     if (companion.date.present) {
       final existing = await (db.selectOwn(
@@ -132,6 +133,7 @@ class HealthWriteRepositoryImpl implements HealthWriteRepository {
     }
 
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),

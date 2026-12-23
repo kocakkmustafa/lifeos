@@ -34,6 +34,7 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
     final now = DateTime.now().toUtc();
     final companion = log.toCompanion();
     
+    final owner = OwnedRows.forWrite();
     String? existingId;
     if (companion.date.present) {
       final existing = await (db.selectOwn(db.dailyAlignmentLogs)
@@ -43,6 +44,7 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
     }
 
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),

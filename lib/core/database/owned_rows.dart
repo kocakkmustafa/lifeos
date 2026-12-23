@@ -43,14 +43,13 @@ abstract final class OwnedRows {
     'asset_reminders': (key: 'asset_id', parent: 'physical_assets'),
   };
 
-  /// Tables without an owner column that no code writes: what an earlier
-  /// install left there belongs to whoever owns the bare records.
+  /// Tables without an owner column: no screen writes them. What is there
+  /// belongs to whoever owns the bare records. Children before their parents.
   static const archive = <String>{
-    'user_profiles',
     'app_settings',
     'health_profiles',
-    'workout_programs',
     'workout_exercises',
+    'workout_programs',
     'diet_targets',
     'hydration_targets',
     'sleep_targets',
@@ -61,6 +60,7 @@ abstract final class OwnedRows {
     'legacy_monthly_summaries',
     'daily_status',
     'today_card_configs',
+    'user_profiles',
   };
 
   /// Owner of a row written now.
@@ -117,11 +117,13 @@ abstract final class OwnedRows {
     if (named > 0) OwnedBox.moves.value++;
   }
 
-  /// Deletes the rows of [scope], children first. Returns how many.
+  /// Deletes the rows of [scope], children first. Returns how many; throws
+  /// when the ownership record cannot be read.
   static Future<int> deleteOf(GeneratedDatabase db, String scope) =>
       db.transaction(() async {
+        HiveService.readAppMeta(orThrow: true);
         var deleted = 0;
-        for (final table in [...children.keys, ...roots.keys]) {
+        for (final table in [...children.keys, ...roots.keys, ...archive]) {
           deleted += await db.customUpdate(
             'DELETE FROM "$table" WHERE ${condition(table, scope)}',
             updates: {

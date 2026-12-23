@@ -23,6 +23,7 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
     final now = DateTime.now().toUtc();
     final companion = entry.toCompanion();
     
+    final owner = OwnedRows.forWrite();
     String? existingId;
     if (companion.date.present) {
       final existing = await (_db.selectOwn(_db.dailyEntries)
@@ -32,6 +33,7 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
     }
 
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),

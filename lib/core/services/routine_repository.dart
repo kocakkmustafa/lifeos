@@ -203,6 +203,15 @@ class RoutineRepository {
     return rows.map((r) => r.routineId).toSet().length;
   }
 
+  /// A log belongs to the owner of its routine: none is written for a routine
+  /// that is not one of the person using the app now.
+  Future<bool> _isOwn(String routineId) async =>
+      await (_db.selectOwn(_db.routines)
+            ..where((r) => r.id.equals(routineId))
+            ..limit(1))
+          .getSingleOrNull() !=
+      null;
+
   /// Mark a routine as completed for a specific date.
   ///
   /// NOT idempotent at the row level: [id] is a fresh UUID on every call, so
@@ -223,6 +232,7 @@ class RoutineRepository {
     double? value,
     String? note,
   }) async {
+    if (!await _isOwn(routineId)) return;
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -255,6 +265,7 @@ class RoutineRepository {
     DateTime date, {
     String? note,
   }) async {
+    if (!await _isOwn(routineId)) return;
     final now = DateTime.now().toUtc();
     final dateStr =
         '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
