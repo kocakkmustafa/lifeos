@@ -259,6 +259,11 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'todayFocusAreas',
     'syncResurrectionHeld',
     'syncResyncBackup',
+    // L2-026: "eski açık yedekler şimdilik kalsın" kararı ve zamanı. Kişinin
+    // seçimidir, kurulumu anlatmaz: hesabın diliminde durur, hesapla silinir
+    // ve başka hesabın yerine geçmez. Taşıma paketinde kutuyla birlikte gider;
+    // 30 günde kendiliğinden biter, yeni telefonda yeniden sorulur.
+    'legacyBackupKeep',
   };
 
   static const String secureSettingsBox = 'secure_settings';

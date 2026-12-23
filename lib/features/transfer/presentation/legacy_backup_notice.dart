@@ -75,7 +75,9 @@ Future<void> keepLegacyBackups(WidgetRef ref) async {
   // Kaydı beklerken ekran kapanabilir: kap önce alınır.
   final container = ProviderScope.containerOf(ref.context, listen: false);
   try {
-    await HiveService.updateScopedMeta(LegacyBackupKeep.record(DateTime.now()));
+    await HiveService.updateScopedMeta({
+      kLegacyBackupKeepMetaKey: DateTime.now().millisecondsSinceEpoch,
+    });
   } catch (_) {
     // Kayıt yazılamadı: sonraki bakışta yeniden sorulur, hiçbir şey silinmez.
   }

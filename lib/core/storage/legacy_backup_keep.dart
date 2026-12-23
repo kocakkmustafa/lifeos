@@ -1,15 +1,15 @@
+/// `app_meta` → `scopes.<kapsam>` anahtarı ([LegacyBackupKeep]). Üst düzey sabit:
+/// `app_meta_keys_guard_test.dart` yazılan anahtarı koddan okur.
+const String kLegacyBackupKeepMetaKey = 'legacyBackupKeep';
+
 /// L2-026: "Şimdilik kalsın" kararı. Kararı verenin kendi alanında
 /// (`app_meta` → `scopes` → alan) durur, başka hesap adına konuşmaz ve
 /// [period] dolunca biter. Bu telefondan herhangi bir hesap silinince
 /// herkesin kararı düşer ([forgetIn]): kalan dosyalar artık silinen kişinin
 /// olabilir, kalan kişiye yeniden sorulur.
 abstract final class LegacyBackupKeep {
-  static const String metaKey = 'legacyBackupKeep';
+  static const String metaKey = kLegacyBackupKeepMetaKey;
   static const Duration period = Duration(days: 30);
-
-  static Map<String, dynamic> record(DateTime now) => {
-    metaKey: now.millisecondsSinceEpoch,
-  };
 
   static bool isActive(Map<dynamic, dynamic> scopeMeta, DateTime now) {
     final at = scopeMeta[metaKey];

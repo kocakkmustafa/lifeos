@@ -72,9 +72,11 @@ void main() {
         (await container.read(legacyBackupNoticeProvider.future)).fileCount;
 
     Future<void> keep([Duration ago = Duration.zero]) async {
-      await HiveService.updateScopedMeta(
-        LegacyBackupKeep.record(DateTime.now().subtract(ago)),
-      );
+      await HiveService.updateScopedMeta({
+        LegacyBackupKeep.metaKey: DateTime.now()
+            .subtract(ago)
+            .millisecondsSinceEpoch,
+      });
       container.invalidate(legacyBackupNoticeProvider);
     }
 
