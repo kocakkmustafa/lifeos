@@ -585,24 +585,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         startRevision != BackupLifecycle.revision ||
         startOwner != currentCaptureOwnerRef();
     setState(() => c.state = _CardState.busy);
-    // L2-054: a pending note is marked BEFORE its records are written; after
-    // a cut it is never written again by itself (see _processPending).
+    // L2-054: a pending note is marked BEFORE its records are written.
     final note = c.pendingId;
-    // One write of a note at a time, whatever card of it is approved.
-    if (note != null && !_writingNotes.add(note)) {
-      setState(() => c.state = _CardState.idle);
-      return;
-    }
-    if (note != null &&
-        !await _markNote(note, on: true, again: _retriedNotes.contains(note))) {
-      _writingNotes.remove(note);
-      if (stale()) return _revoke(c);
-      setState(() {
-        c.state = _CardState.idle;
-        c.result = s.failedBeforeWrite;
-      });
-      return;
-    }
+    if (note != null && !await _lockNote(c, note, stale)) return;
     try {
       final n = await _runFlow(
         () => c.health != null

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
@@ -66,9 +67,15 @@ class _Apply implements AiEntryApplyService {
 class _Mem {
   Object? value;
   bool failWrites = false;
+
+  /// Runs once, inside the next store write (the mark is being stored).
+  void Function()? duringWrite;
   late final store = ChatPendingStore(
     read: (_) => value,
     write: (_, v) async {
+      final d = duringWrite;
+      duringWrite = null;
+      d?.call();
       if (!failWrites) value = v;
     },
   );
@@ -258,5 +265,20 @@ void main() {
     expect(apply.applied, 0);
     expect(find.textContaining('Hiçbir şey yazılmadı'), findsOneWidget);
     expect(mem.store.load(), hasLength(1));
+  });
+
+  testWidgets('the account changes while the mark is stored: nothing is '
+      'written, the mark stays with the note', (t) async {
+    final mem = await _mem();
+    final apply = _Apply(() {});
+    await _pump(t, mem, _Parse(), apply);
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    await t.tap(find.text('Şimdi işle'));
+    await t.pumpAndSettle();
+    mem.duringWrite = () => ScopeService.setCurrentUserId('acct-b');
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 0);
+    expect(mem.store.load().single.startedAt, isNotNull);
   });
 }

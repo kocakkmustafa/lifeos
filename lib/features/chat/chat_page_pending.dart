@@ -73,6 +73,38 @@ extension _ChatPending on _ChatPageState {
     });
   }
 
+  /// L2-054: takes the note's lock before a card of it writes: one write of
+  /// a note at a time (whatever card of it is approved), and the mark is
+  /// stored BEFORE the records, so after a cut the note is never written
+  /// again by itself (see [_processPending]). False: the card writes nothing.
+  Future<bool> _lockNote(_Card c, String note, bool Function() stale) async {
+    if (!_writingNotes.add(note)) {
+      _setCard(() => c.state = _CardState.idle);
+      return false;
+    }
+    final s = ChatStrings.of(context);
+    final marked = await _markNote(
+      note,
+      on: true,
+      again: _retriedNotes.contains(note),
+    );
+    // The mark awaited storage: an account switch meanwhile writes nothing
+    // (the mark stays with the note of the old account).
+    if (!marked || stale()) {
+      _writingNotes.remove(note);
+      if (stale()) {
+        _revoke(c);
+      } else {
+        _setCard(() {
+          c.state = _CardState.idle;
+          c.result = s.failedBeforeWrite;
+        });
+      }
+      return false;
+    }
+    return true;
+  }
+
   Future<bool> _markNote(
     String id, {
     required bool on,
