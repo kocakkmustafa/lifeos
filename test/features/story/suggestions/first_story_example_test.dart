@@ -26,6 +26,9 @@ void main() {
 
   StoryCommit commit() => StoryCommit(
     kinds: kinds,
+    activeOwner: () => owner,
+    isUndone: (j) async =>
+        (await db.select(db.writeJournals).get()).any((r) => r.undoOf == j),
     gate: () => DriftJournaledWriter(
       db,
       families: {'finance_tx': FakeFinanceFamily(db)},
