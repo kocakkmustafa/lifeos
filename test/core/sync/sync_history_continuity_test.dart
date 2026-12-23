@@ -71,6 +71,10 @@ class _MemoryRest {
     'tracker_entries': {},
     'tracker_erasure_markers': {},
     kEncryptedSyncTable: {},
+    // L2-123: the one root key claim of the account and the wrappers the root
+    // gate reads before the first encrypted write.
+    'sync_root_claims': {},
+    'sync_recovery_wrappers': {},
   };
   final requests = <http.Request>[];
   final reads = <({String table, Map<String, String> query, int count})>[];
@@ -95,8 +99,10 @@ class _MemoryRest {
   final _numbers = SyncServerNumbers();
 
   void put(String table, Map<String, dynamic> row) {
-    final before = tables[table]![row['id'] as String];
-    tables[table]![row['id'] as String] = table == kEncryptedSyncTable
+    final key =
+        (row['id'] ?? '${row['user_id']}:${row['key_version']}') as String;
+    final before = tables[table]![key];
+    tables[table]![key] = table == kEncryptedSyncTable
         ? _numbers.stored(_copy(row), before: before)
         : _copy(row);
   }
