@@ -68,7 +68,22 @@ class LegacyCopier {
     final runId = await _openRun();
     final result = LegacyCopyResult(runId);
     for (final s in sources) {
-      result.sources.add(await _copySource(runId, s));
+      try {
+        result.sources.add(await _copySource(runId, s));
+      } on _SourceReadFailed catch (e) {
+        // A source that fails while it is read is a difference of its own
+        // (every owner of it waits); the other sources are still copied.
+        result.sources.add(
+          await _copySource(
+            runId,
+            LegacyUnreadableSource(
+              s.store,
+              s.name,
+              'source not readable at the copy (${e.type})',
+            ),
+          ),
+        );
+      }
     }
     await db.customStatement(
       'UPDATE legacy_copy_runs SET finished_at = ? WHERE id = ?',
@@ -76,6 +91,17 @@ class LegacyCopier {
     );
     await _keepLastRuns();
     return result;
+  }
+
+  /// One page of [s]; an error of the source itself (not of this store)
+  /// becomes [_SourceReadFailed].
+  Future<LegacyCopyPage> _read(LegacyCopySource s, String? after) async {
+    try {
+      return await s.read(after: after, limit: batch);
+    } catch (e) {
+      // The type only: a message may carry a value.
+      throw _SourceReadFailed(e.runtimeType.toString());
+    }
   }
 
   /// Runs kept in `legacy_copy_runs` (counts and digests only, no value of
@@ -201,7 +227,7 @@ class LegacyCopier {
     if (cursor.read<int?>('finished_at') == null) {
       var after = cursor.read<String?>('last_key');
       while (true) {
-        final page = await s.read(after: after, limit: batch);
+        final page = await _read(s, after);
         await db.transaction(() async {
           var written = 0;
           final counts = <String, (int, int)>{};
@@ -327,7 +353,7 @@ class LegacyCopier {
     final seen = <String>{};
     String? after;
     while (true) {
-      final page = await s.read(after: after, limit: batch);
+      final page = await _read(s, after);
       for (final v in page.values.where((v) => v.copied)) {
         // Two values under one ref would hide one of them.
         if (!seen.add(v.sourceRef)) {
@@ -532,4 +558,10 @@ class LegacyHoldReader {
       return n == 1;
     });
   }
+}
+
+/// A source failed while it was read (see [LegacyCopier.run]).
+final class _SourceReadFailed implements Exception {
+  const _SourceReadFailed(this.type);
+  final String type;
 }

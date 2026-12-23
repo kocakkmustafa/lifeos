@@ -229,6 +229,23 @@ void main() {
     expect(daySource.differences['acct:acct-b'], contains('without a current'));
   });
 
+  test('a source that fails while it is read is a difference of its own; '
+      'the sources after it are still copied', () async {
+    final r = await LegacyCopier(db).run([
+      SettingsCopySource(
+        LegacySettingsArea.preferences,
+        'preferences',
+        () async => throw StateError('box closed'),
+        (_) async => 1,
+      ),
+      HiveBoxCopySource(fin),
+    ]);
+    expect(r.equal, isFalse);
+    expect(r.sources.first.differences[''], contains('not readable'));
+    expect(r.sources.last.differences, isEmpty);
+    expect((await holds()).length, 3);
+  });
+
   test('a value the codec refuses is reported and not copied', () async {
     final e = legacyBoxEntry('daily_log_entries', 'x')!;
     final r = await LegacyCopier(db).run([
@@ -525,17 +542,13 @@ void main() {
   });
 
   test('a copy that fails at start returns null and throws nothing', () async {
+    // A failure of the store itself (not of a source) stops the run; it
+    // continues at the next start.
+    await db.customStatement('DROP TABLE legacy_copy_runs');
     final r = await startLegacyCopyRuntime(
       db,
       enabled: true,
-      sources: [
-        SettingsCopySource(
-          LegacySettingsArea.preferences,
-          'preferences',
-          () async => throw StateError('disk'),
-          (_) async => 1,
-        ),
-      ],
+      sources: [HiveBoxCopySource(fin)],
     );
     expect(r, isNull);
     expect(await holds(), isEmpty);
