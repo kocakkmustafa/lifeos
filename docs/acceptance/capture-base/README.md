@@ -36,7 +36,7 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh2` | 195 | new, unseen until the second |
 | `fresh3` | 300 | new, unseen until the third |
 | `fresh4` | 296 | new, unseen until the fourth |
-| `fresh5` | 393 | new, unseen until the fifth; seen three times afterwards (totals twice, three causes once), so no longer unread |
+| `fresh5` | 393 | new, unseen until the fifth; measured again afterwards (229 of 238, 230 of 239, now 249 of 258; its floor test measures it on every run) and three of its causes read once, so no longer unread |
 | `fresh6` | 385 | new, written and labelled apart; **unread, no repair used it** |
 
 Every sentence was labelled twice, without sight of the rules or of the other
