@@ -1208,7 +1208,6 @@ void main() {
       'sb-<ref>-auth-token',
       'lifeos_sync_key_active_version_<account>',
       'lifeos_sync_key_v<n>_<account>',
-      kLegacySecretLikeKey,
     ]) {
       expect(
         lookupLegacyKind(LegacyStore.setting, n)?.outcome,
@@ -1514,16 +1513,21 @@ void main() {
         expect(e.name, kLegacySettingsCatchAll[a], reason: a.name);
         expect(e.outcome, LegacyOutcome.protectedArea, reason: a.name);
         expect(targetFor(e, ''), LegacyOutcome.protectedArea);
-        if (a != LegacySettingsArea.personalMeta) {
-          expect(heldOwnerRef(e, 'acct:x'), isEmpty, reason: a.name);
-        }
+        expect(heldOwnerRef(e, 'acct:x'), isEmpty, reason: a.name);
         expect(e.note.trim(), isNotEmpty);
       }
-      // Personal meta: a `<scope>::<key>` key keeps the scope as its owner.
-      final pm = at(LegacySettingsArea.personalMeta, 'u1::brand_new');
-      expect(pm.name, 'app_meta_personal#other');
-      expect(readOwnerRef(pm.ownerSource, 'u1::brand_new'), 'acct:u1');
-      expect(readOwnerRef(pm.ownerSource, 'brand_new'), '');
+      // Personal meta: an unknown key names no owner, whatever its form;
+      // only its own scope-keyed keys are found behind `<scope>::`.
+      for (final k in [
+        'u1::brand_new',
+        'reminders::u1',
+        'u1::chat_pending_notes_v1',
+        'u1::aiTokenUsage',
+      ]) {
+        final pm = at(LegacySettingsArea.personalMeta, k);
+        expect(pm.name, 'app_meta_personal#other', reason: k);
+        expect(heldOwnerRef(pm, readOwnerRef(pm.ownerSource, k)), '');
+      }
       expect(
         at(LegacySettingsArea.personalMeta, 'u1::reminders').name,
         'reminders',
@@ -1633,9 +1637,14 @@ void main() {
         at(LegacySettingsArea.secureStorage, 'some_vendor_refresh_token').name,
         kLegacySecretLikeKey,
       );
+      final secret = at(LegacySettingsArea.preferences, 'x_api_key');
+      expect(secret.name, kLegacySecretLikeKey);
+      expect(secret.outcome, LegacyOutcome.protectedArea);
+      expect(heldOwnerRef(secret, 'acct:x'), '');
+      // In the personal areas the name decides nothing: the catch-all.
       expect(
-        at(LegacySettingsArea.preferences, 'x_api_key').outcome,
-        LegacyOutcome.exempt,
+        at(LegacySettingsArea.secureSettings, 'health_token_consent').name,
+        'secure_settings#other',
       );
       // A token or key value: a long run of letters with several digits.
       bool valueLike(String t) => RegExp(r'[A-Za-z0-9+/=]{20,}')
@@ -1700,6 +1709,10 @@ void main() {
         'app_meta#scopes.other',
       );
       expect(legacyAppMetaPart('brandNewTop'), 'app_meta#other');
+      // A container that is not a map is held whole.
+      expect(legacyAppMetaContainerPart('broken'), 'app_meta#other');
+      expect(legacyAppMetaContainerPart(null), 'app_meta#other');
+      expect(legacyAppMetaContainerPart(<String, Object?>{}), isNull);
       expect(
         legacyAppMetaPart('brandNew', inSlice: true),
         'app_meta#scopes.other',
@@ -1726,13 +1739,13 @@ void main() {
 
   group('round 3: owners in the key', () {
     test('finance singletons read the owner from o:<owner>|<key>', () {
-      for (final n in ['finance_prefs', 'finance_portfolio_snapshots']) {
-        expect(
-          lookupLegacyKind(LegacyStore.box, n)!.ownerSource,
-          LegacyOwnerSource.ownerKeyPrefix,
-          reason: n,
-        );
-      }
+      LegacyOwnerSource of(String n) =>
+          lookupLegacyKind(LegacyStore.box, n)!.ownerSource;
+      expect(of('finance_prefs'), LegacyOwnerSource.ownerKeyPrefix);
+      expect(
+        of('finance_portfolio_snapshots'),
+        LegacyOwnerSource.ownerKeyAndStamp,
+      );
       const src = LegacyOwnerSource.ownerKeyPrefix;
       expect(readOwnerRef(src, 'o:acct:u1|budget_method'), 'acct:u1');
       expect(readOwnerRef(src, 'o:guest|budget_method'), 'guest');
@@ -1744,7 +1757,8 @@ void main() {
       expect(readOwnerRef(LegacyOwnerSource.ownerColumn, 'o:acct:u1|x'), '');
       // Snapshot days: key and stamp must agree.
       const day = 'o:acct:u1|2026-01-02T00:00:00.000';
-      expect(kLegacyStampedKeyBoxes, {'finance_portfolio_snapshots'});
+      // Without the stamp the snapshot source reads no owner at all.
+      expect(readOwnerRef(LegacyOwnerSource.ownerKeyAndStamp, day), '');
       expect(
         readQualifiedKeyOwner(day, stampRequired: true, stamped: 'acct:u1'),
         'acct:u1',
