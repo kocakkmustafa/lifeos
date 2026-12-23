@@ -261,7 +261,7 @@ extension _ChatPageView on _ChatPageState {
       if (ai != null && aiRow != null) {
         c.aiPicked[aiRow] = picked;
         // Kişinin seçtiği gün bir kaynaktır (L2-061).
-        c.aiSource?.confirmed.add((aiRow, 'date'));
+        c.aiSource?.confirmed.add((aiRow, SourceField.day, 'date'));
         c.ai = AiParseResult(
           confidence: ai.confidence,
           actions: [
@@ -413,9 +413,7 @@ extension _ChatPageView on _ChatPageState {
                         ),
                         c.state == _CardState.busy
                             ? null
-                            : () => _setCard(
-                                () => c.aiSource!.confirmed.add((g.row, g.key)),
-                              ),
+                            : () => _setCard(() => c.aiSource!.confirm(g)),
                         filled: true,
                       ),
                 if (c.askDay && c.aiAsk.isEmpty)

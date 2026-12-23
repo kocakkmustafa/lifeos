@@ -72,8 +72,11 @@ class AiAnswerSource {
   final bool dayFirst;
   final List<String> monthNames;
 
-  /// (action index, data key) the person confirmed or corrected.
-  final confirmed = <(int, String)>{};
+  /// (action index, field, data key) the person confirmed or corrected.
+  final confirmed = <(int, SourceField, String)>{};
+
+  /// The person confirmed or corrected exactly the field of [gap].
+  void confirm(SourceGap gap) => confirmed.add((gap.row, gap.field, gap.key));
 
   SourceVerdict check(AiParseResult result, {DateTime? now}) => checkModelRows(
     text,

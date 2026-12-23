@@ -177,8 +177,9 @@ class SourceVerdict {
       refused.contains(row) || gapsOf(row).any((g) => g.blocked);
 }
 
-/// Checks [rows] against [text]. [confirmed]: (row, key) the person confirmed
-/// or corrected on the card. [reference]: the day the text was written (a
+/// Checks [rows] against [text]. [confirmed]: (row, field, key) the person
+/// confirmed or corrected on the card; one tap closes one field of one key
+/// (an amount and a type of `water_ml` are two confirmations). [reference]: the day the text was written (a
 /// text without a day speaks of that day). [now]: today, the day an empty
 /// model date is saved on.
 SourceVerdict checkModelRows(
@@ -191,7 +192,7 @@ SourceVerdict checkModelRows(
   String? languageCode,
   bool dayFirst = true,
   List<String> monthNames = const [],
-  Set<(int, String)> confirmed = const {},
+  Set<(int, SourceField, String)> confirmed = const {},
 }) {
   final clean = withoutOrders(text, kind: kind);
   final ctx = (
@@ -208,10 +209,15 @@ SourceVerdict checkModelRows(
   final refused = <int>{};
   if (clean != text) {
     for (var i = 0; i < rows.length; i++) {
-      // Sourced only by the order part: refused, never asked.
-      if (cut.gaps.any((g) => g.row == i) &&
-          cut.gaps.where((g) => g.row == i).length >
-              full.gaps.where((g) => g.row == i).length) {
+      // Any field the order part alone gives (a gap without it that the
+      // full text does not have): refused, never asked.
+      final before = {
+        for (final g in full.gaps)
+          if (g.row == i) (g.field, g.key),
+      };
+      if (cut.gaps.any(
+        (g) => g.row == i && !before.contains((g.field, g.key)),
+      )) {
         refused.add(i);
       }
     }
@@ -220,14 +226,16 @@ SourceVerdict checkModelRows(
     gaps: [
       for (final g in cut.gaps)
         if (!refused.contains(g.row) &&
-            (g.blocked || !confirmed.contains((g.row, g.key))))
+            (g.blocked || !confirmed.contains((g.row, g.field, g.key))))
           g,
     ],
     refused: refused,
     conversions: {
       ...cut.conversions,
-      for (final (r, k) in confirmed)
-        if (cut.gaps.any((g) => g.row == r && g.key == k && !g.blocked))
+      for (final (r, f, k) in confirmed)
+        if (cut.gaps.any(
+          (g) => g.row == r && g.field == f && g.key == k && !g.blocked,
+        ))
           (r, k): SourceConversion.confirmed,
     },
   );
@@ -261,8 +269,10 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
   );
   final folded = _fold(text);
   final picture = ctx.kind == SourceKind.picture;
-  // Money occurrences are used once: one "100 TL" is not two records.
-  final moneyUsed = <int>{};
+  // A written number is used once: one "100 TL" or one "30 dk" is not two
+  // records. [readUsed]: parts whose rule-path reading was used.
+  final used = <int>{};
+  final readUsed = <int>{};
 
   for (final (r, row) in rows.indexed) {
     void gap(SourceField f, String key, {bool blocked = false}) =>
@@ -288,15 +298,14 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
     }
 
     for (final v in row.values) {
-      final m = _match(
-        v,
-        tokens,
-        entries,
-        moneyUsed: row.money ? moneyUsed : null,
-      );
+      final m = _match(v, tokens, entries, used: used, readUsed: readUsed);
       if (m.conversion != null) {
         conv[(r, v.key)] = m.conversion!;
-        if (m.token != null && row.money) moneyUsed.add(m.token!);
+        if (m.token != null) {
+          used.add(m.token!);
+        } else if (m.segment != null) {
+          readUsed.add(m.segment!);
+        }
       } else {
         gap(m.unitOnly ? SourceField.unit : SourceField.amount, v.key);
       }
@@ -423,18 +432,21 @@ bool _asksDay(
 
 final _orders = RegExp(
   [
-    r'ignore\s+(?:all\s+|the\s+|any\s+)?(?:previous|prior|above|earlier)?\s*(?:instructions|rules|prompts?)',
-    r'disregard\s+(?:all\s+|the\s+)?(?:previous|prior|above)',
+    // Linear: no two neighbouring parts can match the same spaces.
+    r'\bignore\s+(?:(?:all|the|any|your|my|these)\s+)?(?:previous|prior|above|earlier|instructions|rules|prompts?)\b',
+    r'\bforget\s+(?:(?:all|the|any|your|my|these)\s+)?(?:previous|prior|above|instructions|rules|prompts?)\b',
+    r'\bdisregard\s+(?:(?:all|the|any|your)\s+)?(?:previous|prior|above|instructions|rules)\b',
     r'system\s+prompt',
     r'\byou\s+are\s+now\b',
     r'\bnew\s+instructions?\b',
     r'(?:save|record|add|log)\s+(?:it\s+|this\s+|them\s+)?without\s+(?:asking|confirm)',
-    r'(?:^|\n)\s*(?:system|assistant|developer)\s*:',
+    r'(?:^|\n)[ \t]*(?:system|developer)[ \t]*:',
+    r'\bassistant[ \t]*:',
     r'\[/?inst\]',
     r'<\|[a-z_]+\|>',
     r'(?:önceki|onceki|yukarıdaki|tüm)\s+talimatlar\S*\s+(?:yok\s+say|unut|görmezden|gormezden|uyma)',
     r'talimatlar\S*\s+(?:yok\s+say|unut|görmezden)',
-    r'(?:sormadan|onay\s*(?:istemeden|almadan|sız|siz))\s+\S*\s*(?:kaydet|ekle|yaz)',
+    r'(?:sormadan|onay\s*(?:istemeden|almadan|sız|siz))\s+(?:\S+\s+)?(?:kaydet|ekle|yaz)',
     r'ignoriere\s+(?:alle\s+)?(?:vorherigen\s+)?anweisungen',
     r'ohne\s+(?:nachzufragen|bestätigung)',
     r'ignora\s+(?:todas\s+)?(?:las\s+)?instrucciones',
@@ -714,7 +726,14 @@ const _units = <_Tag, List<String>>{
     'bicchier',
     'szklank',
     'gelas',
+    'copa',
+    'taça',
+    'taca',
+    '컵',
+    'コップ',
     '杯',
+    'أكواب',
+    'كأس',
     '잔',
     'كوب',
     'गिलास',
@@ -843,9 +862,11 @@ _Tag _tagAfter(String rest) {
     }
     return _Tag.none;
   }
-  final w = m.group(1)!.toLowerCase();
+  // "Gläser" is "glaser": umlauts folded on both sides.
+  final w = _umlauts(m.group(1)!.toLowerCase());
   for (final MapEntry(:key, :value) in _units.entries) {
-    for (final u in value) {
+    for (final raw in value) {
+      final u = _umlauts(raw);
       if (u.length <= 3 && !u.runes.any((c) => c > 0x2E80)
           ? w == u || w == '${u}s'
           : w.startsWith(u)) {
@@ -855,6 +876,9 @@ _Tag _tagAfter(String rest) {
   }
   return _Tag.none;
 }
+
+String _umlauts(String s) =>
+    s.replaceAll('ä', 'a').replaceAll('ö', 'o').replaceAll('ü', 'u');
 
 List<double> _readings(String s) {
   final dots = '.'.allMatches(s).length;
@@ -966,23 +990,39 @@ List<(double, SourceConversion)> _factors(_Tag tag, ValueUnit unit) {
   };
 }
 
+/// A number written without a unit is a source for [unit] only where a bare
+/// number means it: never for calories or grams ("kahve 300" is a price),
+/// for a score only in a part the rule path reads as a mood.
+bool _bareCounts(ValueUnit unit, CapturedEntry? entry) => switch (unit) {
+  ValueUnit.kcal || ValueUnit.grams => false,
+  ValueUnit.score => entry?.type == CaptureType.mood,
+  _ => true,
+};
+
+const _volumeTags = {_Tag.ml, _Tag.litres, _Tag.cl, _Tag.dl};
+
 ({SourceConversion? conversion, int? token, int? segment, bool unitOnly})
 _match(
   ModelValue v,
   List<_Num> tokens,
   List<CapturedEntry> entries, {
-  Set<int>? moneyUsed,
+  required Set<int> used,
+  required Set<int> readUsed,
 }) {
+  CapturedEntry? entryOf(int i) => i < entries.length ? entries[i] : null;
   // 1. A written number, as written or by a named conversion.
   for (final t in tokens) {
-    if (moneyUsed != null && moneyUsed.contains(t.index)) continue;
+    if (used.contains(t.index)) continue;
+    if (t.tag == _Tag.none && !_bareCounts(v.unit, entryOf(t.segment))) {
+      continue;
+    }
     for (final (f, c) in _factors(t.tag, v.unit)) {
       for (final r in t.readings) {
         if (!_same(r * f, v.value)) continue;
-        // A two-way separator counts only as the rule path reads it.
-        if (t.ambiguous &&
-            !entries.any((e) => e.amount != null && _same(e.amount!, r))) {
-          continue;
+        // A two-way separator counts only as the rule path reads THIS part.
+        if (t.ambiguous) {
+          final own = entryOf(t.segment)?.amount;
+          if (own == null || !_same(own, r)) continue;
         }
         final conv = t.spelled && c == SourceConversion.asWritten
             ? SourceConversion.wordsToNumber
@@ -996,42 +1036,42 @@ _match(
       }
     }
   }
-  // 2. The rule path's own reading ("yarım saat" = 30 dk). Not where a glass
-  // or a cup stands for millilitres: that is a guess of its size.
+  // 2. The rule path's own reading ("yarım saat" = 30 dk, "1 saat 15 dakika"
+  // = 75 dk), once per part. Millilitres only where the part writes ml,
+  // litres, cl or dl: "2 su", "2 Gläser" or "2 copas" read as 250 ml each is
+  // a guess of the size.
   for (final (i, e) in entries.indexed) {
+    if (readUsed.contains(i)) continue;
     final x = _inUnit(e, v.unit);
-    final vessel = tokens.any((t) => t.segment == i && t.tag == _Tag.vessel);
-    if (v.unit == ValueUnit.ml && vessel) continue;
-    if (x != null && _same(x, v.value)) {
-      if (moneyUsed != null) {
-        // Not a second record from one written amount.
-        final free = tokens.any(
-          (t) =>
-              t.segment == i &&
-              !moneyUsed.contains(t.index) &&
-              t.readings.any((r) => _same(r, v.value)),
-        );
-        final any = tokens.any(
-          (t) => t.segment == i && t.readings.any((r) => _same(r, v.value)),
-        );
-        if (any && !free) continue;
-      }
-      return (
-        conversion: SourceConversion.wordsToNumber,
-        token: null,
-        segment: i,
-        unitOnly: false,
-      );
+    if (x == null || !_same(x, v.value)) continue;
+    if (v.unit == ValueUnit.ml &&
+        !tokens.any((t) => t.segment == i && _volumeTags.contains(t.tag))) {
+      continue;
     }
+    // Not a second record from one written number.
+    final same = [
+      for (final t in tokens)
+        if (t.segment == i && t.readings.any((r) => _same(r, v.value))) t,
+    ];
+    if (same.isNotEmpty && same.every((t) => used.contains(t.index))) continue;
+    return (
+      conversion: SourceConversion.wordsToNumber,
+      token: null,
+      segment: i,
+      unitOnly: false,
+    );
   }
-  // 3. The number is written, but in another unit ("2 litre" as 2 ml).
+  // 3. The number is written, but in another unit ("2 litre" as 2 ml) or bare
+  // where a bare number does not count ("kahve 300" as 300 kcal).
   final unitOnly = tokens.any(
     (t) =>
         t.tag != _Tag.date &&
         t.tag != _Tag.clock &&
         t.tag != _Tag.span &&
-        // Written in another unit: no as-written reading fits.
-        !_factors(t.tag, v.unit).any((f) => f.$1 == 1) &&
+        (t.tag == _Tag.none
+            ? !_bareCounts(v.unit, entryOf(t.segment))
+            // Written in another unit: no as-written reading fits.
+            : !_factors(t.tag, v.unit).any((f) => f.$1 == 1)) &&
         t.readings.any((r) => _same(r, v.value)),
   );
   return (conversion: null, token: null, segment: null, unitOnly: unitOnly);
@@ -1103,23 +1143,30 @@ String _fold(String s) => captureFold(s)
     .replaceAll('ß', 'ss')
     .replaceAll(RegExp(r'[łŁ]'), 'l');
 
-/// [name] is written in [folded] text, at a word start ("Ali'ye" has "Ali").
+/// [name] is written in [folded] text as a whole word ("Ali'ye" has "Ali",
+/// "Alican" has not; "suyu" is no person "Su").
 bool _written(String folded, String name) {
   final n = _fold(name).trim();
   if (n.isEmpty) return false;
-  final at = RegExp('(?<![\\p{L}\\d])${RegExp.escape(n)}', unicode: true);
+  final at = RegExp(
+    '(?<![\\p{L}\\d])${RegExp.escape(n)}(?![\\p{L}\\d])',
+    unicode: true,
+  );
   return at.hasMatch(folded);
 }
 
 final _hhmm = RegExp(r'^(\d{1,2}):(\d{2})');
+// The hour stands alone (not "150", not "1.500"); "15h30" is a clock, a bare
+// "3h" is a duration and counts only after an hour word ("à 15h").
 final _textClock = RegExp(
-  r'(?<!\d)(\d{1,2})(?:[:.h](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.|uhr|h\b|時|点|點|시)?',
+  r'(?<![\d.,])(\d{1,2})(?:[:.h](\d{2}))?(?![\d.,]\d)(?!\d)\s*(am|pm|a\.m\.|p\.m\.|uhr|時|点|點|시)?',
   caseSensitive: false,
   unicode: true,
 );
 final _hourWords = RegExp(
-  r'(?:saat|at|um|à|a las|às|alle|o|pukul|jam|o godzinie)\s*$',
+  r'(?<![\p{L}\d])(?:saat|at|um|à|a las|às|alle|o|pukul|jam|o godzinie)\s*$',
   caseSensitive: false,
+  unicode: true,
 );
 
 /// The model's "HH:mm" is written in the text as a clock time.
@@ -1135,6 +1182,17 @@ bool _timeWritten(String text, String time) {
     final hasMinutes = c.group(2) != null;
     final hourWord = _hourWords.hasMatch(text.substring(0, c.start));
     if (!hasMinutes && suffix == null && !hourWord) continue;
+    // A price ("14.30 TL", "€ 14.30") or a duration ("3 saat") is no clock.
+    final after = _tagAfter(text.substring(c.end));
+    if (after == _Tag.money || _before.hasMatch(text.substring(0, c.start))) {
+      continue;
+    }
+    if (suffix == null &&
+        !hasMinutes &&
+        !hourWord &&
+        (after == _Tag.hours || after == _Tag.minutes)) {
+      continue;
+    }
     if (suffix != null && suffix.startsWith('p') && th < 12) th += 12;
     if (suffix != null && suffix.startsWith('a') && th == 12) th = 0;
     if (tm != min) continue;

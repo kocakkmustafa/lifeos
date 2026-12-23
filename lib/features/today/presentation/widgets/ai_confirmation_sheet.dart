@@ -152,9 +152,7 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
                           aiSourceValue(context, a, g),
                         ),
                       ),
-                      onPressed: () => setState(
-                        () => widget.source.confirmed.add((g.row, g.key)),
-                      ),
+                      onPressed: () => setState(() => widget.source.confirm(g)),
                     ),
                 ],
               ),

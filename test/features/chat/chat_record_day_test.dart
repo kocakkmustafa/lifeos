@@ -600,7 +600,7 @@ void main() {
       await _tap(tester, l.aiSourceConfirm(l.aiSourceFieldAmount, '500'));
       await _tap(tester, l.chatApprove);
       expect(apply.dates, [today]);
-      expect(apply.source!.confirmed, {(0, 'water_ml')});
+      expect(apply.source!.confirmed, {(0, SourceField.amount, 'water_ml')});
       expect(apply.source!.text, '400 ml su içtim');
     });
 

@@ -211,4 +211,15 @@ void main() {
     expect(result.cells, isEmpty);
     expect(result.rejected, ['water']);
   });
+
+  test('7. two increments from one written number need a tick', () async {
+    final result = await ZReportPipeline(
+      InMemoryBrainRepository(),
+      (_) async => [
+        water(0.5, ObservationKind.increment),
+        water(0.5, ObservationKind.increment),
+      ],
+    ).process('öğlen 500 ml su içtim', day: day);
+    expect(result.needsConfirmation, ['water']);
+  });
 }

@@ -9,7 +9,7 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 AiAnswerSource confirmedByPerson(AiParseResult result) {
   final source = AiAnswerSource(text: '', reference: DateTime.now());
   for (final g in source.check(result).gaps) {
-    source.confirmed.add((g.row, g.key));
+    source.confirm(g);
   }
   return source;
 }
