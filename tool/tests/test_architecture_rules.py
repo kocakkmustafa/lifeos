@@ -141,14 +141,26 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(rc, 1, out)
             self.assertIn("YENİ mimari ihlal: CORE-FEAT  core/b.dart", out)
 
-    def test_baselined_violation_passes_and_fixed_is_reported(self):
+    def test_baselined_violation_passes(self):
+        with make_repo({"core/a.dart": imp("features/f/domain/d.dart")}) as root:
+            run(root, "--update-baseline")
+            rc, out = run(root)
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("BASELINE-STALE", out)
+
+    def test_fixed_layer_exception_left_in_baseline_fails(self):
         with make_repo({"core/a.dart": imp("features/f/domain/d.dart")}) as root:
             run(root, "--update-baseline")
             with open(os.path.join(root, "lib", "core", "a.dart"), "w", encoding="utf-8") as fh:
-                fh.write("")  # ihlal giderildi
+                fh.write("")  # ihlal giderildi, satır tabanda kaldı
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("BASELINE-STALE", out)
+            self.assertIn("CORE-FEAT  core/a.dart  features/f/domain/d.dart", out)
+            # satır silinince kapı yeniden yeşil
+            run(root, "--update-baseline")
             rc, out = run(root)
             self.assertEqual(rc, 0, out)
-            self.assertIn("giderildi (tabandan silinebilir)", out)
 
     def test_size_growth_fails_but_equal_passes(self):
         n = AR.SIZE_CEILING + 10

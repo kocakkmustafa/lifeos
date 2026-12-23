@@ -24,6 +24,8 @@ katman kurallarını denetler:
 
 Mevcut ihlaller TABAN dosyasındadır (tool/architecture_baseline.tsv); YENİ ihlal kapıyı kırar. Taban yalnız
 küçülebilir: bir ihlal giderilince satırı silin (`--update-baseline` yeniden yazar; PR farkında görünür, gözden geçirilir).
+Artık gerekmeyen bir katman istisnası (kaynak -> hedef satırı) tabanda kalırsa BASELINE-STALE kapıyı kırar: giderilen
+istisna aynı değişiklikte silinir. Sayı kuralları (SIZE, GATE-*) ve CYCLE için düşüş yalnız "giderildi" notudur.
 Yeni kural eklemek için RULES listesine satır ekleyin (örn. LIFE-101 tek kayıt defteri katmanı). Yeni bir üst
 klasör (lib/<yeni>/) kuralda kullanılacaksa LAYERS kümesine de eklenmeli; yoksa layer() onu "root" sayar.
 Boyut tabanı kendiliğinden sıkılaşmaz: dosya küçülünce "giderildi" notu çıkar, tabandaki sayıyı elle düşürün.
@@ -397,7 +399,7 @@ def evaluate(current, baseline):
     g_new, g_fixed = evaluate_gate(cur_all, base_all)
     cur_sizes = {f: n for (r, f), n in cur_all.items() if r == "SIZE"}
     base_sizes = {f: n for (r, f), n in base_all.items() if r == "SIZE"}
-    new, fixed = [], []
+    new, fixed, stale = [], [], []
     # döngü: üyeleri tabandaki bir döngünün alt kümesi değilse YENİ
     base_cycles = [set(x.split("\t")[1].split("+")) for x in base_rest if x.startswith("CYCLE\t")]
     for ln in sorted(cur_rest):
@@ -409,7 +411,7 @@ def evaluate(current, baseline):
             new.append(ln)
     for ln in sorted(base_rest - cur_rest):
         if not ln.startswith("CYCLE\t"):
-            fixed.append(ln)
+            stale.append(ln)
     for f, n in sorted(cur_sizes.items()):
         if f not in base_sizes:
             new.append("SIZE\t%s\t%d (tavan %d, tabanda yok)" % (f, n, SIZE_CEILING))
@@ -420,7 +422,7 @@ def evaluate(current, baseline):
     for f, n in sorted(base_sizes.items()):
         if f not in cur_sizes:
             fixed.append("SIZE\t%s\t(tavanın altında ya da silindi; tabanda %d)" % (f, n))
-    return new + g_new, fixed + g_fixed
+    return new + g_new, fixed + g_fixed, stale
 
 
 def counts(lines):
@@ -464,14 +466,18 @@ def main(argv=None):
     if baseline is None:
         print("❌ Taban dosyası yok: %s (python3 tool/architecture_rules.py --update-baseline)" % baseline_path)
         return 1
-    new, fixed = evaluate(current, baseline)
+    new, fixed, stale = evaluate(current, baseline)
     for ln in fixed:
         print("↓ giderildi (tabandan silinebilir): %s" % ln.replace("\t", "  "))
+    for ln in stale:
+        print("❌ BASELINE-STALE (artık gerekmeyen katman istisnası; satırı tabandan silin): %s" % ln.replace("\t", "  "))
     if new:
         for ln in new:
             print("❌ YENİ mimari ihlal: %s" % ln.replace("\t", "  "))
+    if new or stale:
         print("")
-        print("🚫 ARCHITECTURE RULES VIOLATION. Yeni ihlal ekleme; mevcut olanlar tabanda (tool/architecture_baseline.tsv).")
+        print("🚫 ARCHITECTURE RULES VIOLATION. Yeni ihlal ekleme; mevcut olanlar tabanda (tool/architecture_baseline.tsv);"
+              " giderilen katman istisnası tabandan aynı değişiklikte silinir.")
         return 1
     print("✅ Architecture rules clean (yeni ihlal yok).")
     return 0
