@@ -6876,5 +6876,21 @@
   "routePlanNotSaved": "予定のようなので、何も保存していません。実際に起きたら、もう一度入力してください。",
   "routeNegationNotSaved": "起きなかったとのことなので、何も保存していません。",
   "routeChangeAsk": "前の記録を変えるには、その記録を開いて修正または削除してください。新しい記録は保存していません。",
-  "routeQuestionOffline": "AIがオフの間は質問に答えられません。質問からは何も保存していません。"
+  "routeQuestionOffline": "AIがオフの間は質問に答えられません。質問からは何も保存していません。",
+  "srcStateNotConnected": "未接続",
+  "srcStateReading": "読み込み中…",
+  "srcStateOk": "読み込み済み",
+  "srcStatePartial": "一部のみ読み込み: 許可されていない種類があります",
+  "srcStateRefused": "アクセスが拒否されました",
+  "srcStateRevoked": "アクセスが取り消されました",
+  "srcStateCancelled": "キャンセルしました",
+  "srcStateError": "読み込めませんでした",
+  "srcStatePaused": "一時停止中",
+  "srcNeverRead": "まだ読み込んでいません",
+  "srcLastRead": "最終読み込み: {time}",
+  "srcCounts": "新規 {newCount} · 保存済み {known} · 確認が必要 {conflicts} · 読めなかった {rejects}",
+  "srcUndone": "あなたが取り消した数: {count}",
+  "srcReadNow": "今すぐ読み込む",
+  "srcPause": "一時停止",
+  "srcForget": "忘れる"
 }

@@ -16500,4 +16500,59 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI बंद होने पर मैं सवालों का जवाब नहीं दे सकता। सवाल से कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get srcStateNotConnected => 'जुड़ा नहीं है';
+
+  @override
+  String get srcStateReading => 'पढ़ा जा रहा है…';
+
+  @override
+  String get srcStateOk => 'पढ़ लिया';
+
+  @override
+  String get srcStatePartial =>
+      'आंशिक रूप से पढ़ा: कुछ प्रकारों की अनुमति नहीं है';
+
+  @override
+  String get srcStateRefused => 'पहुँच अस्वीकार';
+
+  @override
+  String get srcStateRevoked => 'पहुँच वापस ली गई';
+
+  @override
+  String get srcStateCancelled => 'रद्द किया गया';
+
+  @override
+  String get srcStateError => 'पढ़ा नहीं जा सका';
+
+  @override
+  String get srcStatePaused => 'रुका हुआ';
+
+  @override
+  String get srcNeverRead => 'अभी तक नहीं पढ़ा';
+
+  @override
+  String srcLastRead(String time) {
+    return 'पिछली बार पढ़ा: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'नए $newCount · पहले से सहेजे $known · जाँचने हैं $conflicts · नहीं पढ़े गए $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'आपने पूर्ववत किए: $count';
+  }
+
+  @override
+  String get srcReadNow => 'अभी पढ़ें';
+
+  @override
+  String get srcPause => 'रोकें';
+
+  @override
+  String get srcForget => 'भूल जाएँ';
 }

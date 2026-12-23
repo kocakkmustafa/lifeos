@@ -16581,6 +16581,61 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get srcStateNotConnected => 'Não conectado';
+
+  @override
+  String get srcStateReading => 'Lendo…';
+
+  @override
+  String get srcStateOk => 'Lido';
+
+  @override
+  String get srcStatePartial =>
+      'Lido em parte: alguns tipos não são permitidos';
+
+  @override
+  String get srcStateRefused => 'Acesso recusado';
+
+  @override
+  String get srcStateRevoked => 'Acesso retirado';
+
+  @override
+  String get srcStateCancelled => 'Cancelado';
+
+  @override
+  String get srcStateError => 'Não foi possível ler';
+
+  @override
+  String get srcStatePaused => 'Pausado';
+
+  @override
+  String get srcNeverRead => 'Ainda não lido';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Última leitura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Novos $newCount · Já salvos $known · Para conferir $conflicts · Não lidos $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Desfeitos por você: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Ler agora';
+
+  @override
+  String get srcPause => 'Pausar';
+
+  @override
+  String get srcForget => 'Esquecer';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -33160,4 +33215,59 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get routeQuestionOffline =>
       'Não consigo responder perguntas com a IA desligada. Nada da pergunta foi salvo.';
+
+  @override
+  String get srcStateNotConnected => 'Não conectado';
+
+  @override
+  String get srcStateReading => 'Lendo…';
+
+  @override
+  String get srcStateOk => 'Lido';
+
+  @override
+  String get srcStatePartial =>
+      'Lido em parte: alguns tipos não são permitidos';
+
+  @override
+  String get srcStateRefused => 'Acesso recusado';
+
+  @override
+  String get srcStateRevoked => 'Acesso retirado';
+
+  @override
+  String get srcStateCancelled => 'Cancelado';
+
+  @override
+  String get srcStateError => 'Não foi possível ler';
+
+  @override
+  String get srcStatePaused => 'Pausado';
+
+  @override
+  String get srcNeverRead => 'Ainda não lido';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Última leitura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Novos $newCount · Já salvos $known · Para conferir $conflicts · Não lidos $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Desfeitos por você: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Ler agora';
+
+  @override
+  String get srcPause => 'Pausar';
+
+  @override
+  String get srcForget => 'Esquecer';
 }

@@ -6876,5 +6876,21 @@
   "routePlanNotSaved": "Sembra un programma, quindi non è stato salvato nulla. Scrivilo di nuovo quando sarà successo.",
   "routeNegationNotSaved": "Hai detto che non è successo, quindi non è stato salvato nulla.",
   "routeChangeAsk": "Per cambiare una voce precedente, aprila e correggila o eliminala lì. Non è stato salvato nulla di nuovo.",
-  "routeQuestionOffline": "Non posso rispondere alle domande mentre l'IA è disattivata. Non è stato salvato nulla della domanda."
+  "routeQuestionOffline": "Non posso rispondere alle domande mentre l'IA è disattivata. Non è stato salvato nulla della domanda.",
+  "srcStateNotConnected": "Non collegato",
+  "srcStateReading": "Lettura…",
+  "srcStateOk": "Letto",
+  "srcStatePartial": "Letto in parte: alcuni tipi non sono consentiti",
+  "srcStateRefused": "Accesso rifiutato",
+  "srcStateRevoked": "Accesso revocato",
+  "srcStateCancelled": "Annullato",
+  "srcStateError": "Impossibile leggere",
+  "srcStatePaused": "In pausa",
+  "srcNeverRead": "Non ancora letto",
+  "srcLastRead": "Ultima lettura: {time}",
+  "srcCounts": "Nuovi {newCount} · Già salvati {known} · Da controllare {conflicts} · Non letti {rejects}",
+  "srcUndone": "Annullati da te: {count}",
+  "srcReadNow": "Leggi ora",
+  "srcPause": "Metti in pausa",
+  "srcForget": "Dimentica"
 }

@@ -6876,5 +6876,21 @@
   "routePlanNotSaved": "Cela ressemble à un projet, rien n'a donc été enregistré. Écris-le à nouveau une fois que c'est fait.",
   "routeNegationNotSaved": "Tu as dit que cela n'a pas eu lieu, rien n'a donc été enregistré.",
   "routeChangeAsk": "Pour modifier une entrée précédente, ouvre-la et corrige-la ou supprime-la. Rien de nouveau n'a été enregistré.",
-  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré."
+  "routeQuestionOffline": "Je ne peux pas répondre aux questions tant que l'IA est désactivée. Rien de la question n'a été enregistré.",
+  "srcStateNotConnected": "Non connecté",
+  "srcStateReading": "Lecture…",
+  "srcStateOk": "Lu",
+  "srcStatePartial": "Lu en partie : certains types ne sont pas autorisés",
+  "srcStateRefused": "Accès refusé",
+  "srcStateRevoked": "Accès retiré",
+  "srcStateCancelled": "Annulé",
+  "srcStateError": "Lecture impossible",
+  "srcStatePaused": "En pause",
+  "srcNeverRead": "Pas encore lu",
+  "srcLastRead": "Dernière lecture : {time}",
+  "srcCounts": "Nouveaux {newCount} · Déjà enregistrés {known} · À vérifier {conflicts} · Non lus {rejects}",
+  "srcUndone": "Annulés par toi : {count}",
+  "srcReadNow": "Lire maintenant",
+  "srcPause": "Mettre en pause",
+  "srcForget": "Oublier"
 }

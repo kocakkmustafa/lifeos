@@ -16662,4 +16662,59 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Je ne peux pas répondre aux questions tant que l\'IA est désactivée. Rien de la question n\'a été enregistré.';
+
+  @override
+  String get srcStateNotConnected => 'Non connecté';
+
+  @override
+  String get srcStateReading => 'Lecture…';
+
+  @override
+  String get srcStateOk => 'Lu';
+
+  @override
+  String get srcStatePartial =>
+      'Lu en partie : certains types ne sont pas autorisés';
+
+  @override
+  String get srcStateRefused => 'Accès refusé';
+
+  @override
+  String get srcStateRevoked => 'Accès retiré';
+
+  @override
+  String get srcStateCancelled => 'Annulé';
+
+  @override
+  String get srcStateError => 'Lecture impossible';
+
+  @override
+  String get srcStatePaused => 'En pause';
+
+  @override
+  String get srcNeverRead => 'Pas encore lu';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Dernière lecture : $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nouveaux $newCount · Déjà enregistrés $known · À vérifier $conflicts · Non lus $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Annulés par toi : $count';
+  }
+
+  @override
+  String get srcReadNow => 'Lire maintenant';
+
+  @override
+  String get srcPause => 'Mettre en pause';
+
+  @override
+  String get srcForget => 'Oublier';
 }

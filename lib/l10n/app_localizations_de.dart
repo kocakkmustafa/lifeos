@@ -16606,4 +16606,59 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.';
+
+  @override
+  String get srcStateNotConnected => 'Nicht verbunden';
+
+  @override
+  String get srcStateReading => 'Wird gelesen…';
+
+  @override
+  String get srcStateOk => 'Gelesen';
+
+  @override
+  String get srcStatePartial =>
+      'Teilweise gelesen: einige Arten sind nicht erlaubt';
+
+  @override
+  String get srcStateRefused => 'Zugriff abgelehnt';
+
+  @override
+  String get srcStateRevoked => 'Zugriff entzogen';
+
+  @override
+  String get srcStateCancelled => 'Abgebrochen';
+
+  @override
+  String get srcStateError => 'Konnte nicht gelesen werden';
+
+  @override
+  String get srcStatePaused => 'Pausiert';
+
+  @override
+  String get srcNeverRead => 'Noch nicht gelesen';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Zuletzt gelesen: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Neu $newCount · Schon gespeichert $known · Zu prüfen $conflicts · Nicht gelesen $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Von dir rückgängig gemacht: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Jetzt lesen';
+
+  @override
+  String get srcPause => 'Pausieren';
+
+  @override
+  String get srcForget => 'Vergessen';
 }

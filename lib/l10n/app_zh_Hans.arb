@@ -6876,5 +6876,21 @@
   "routePlanNotSaved": "这看起来是一个计划，所以没有保存任何内容。等它发生后再写一次。",
   "routeNegationNotSaved": "你说这件事没有发生，所以没有保存任何内容。",
   "routeChangeAsk": "要更改之前的记录，请打开它并在那里修改或删除。没有保存任何新内容。",
-  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。"
+  "routeQuestionOffline": "AI 关闭时我无法回答问题。问题中的内容没有被保存。",
+  "srcStateNotConnected": "未连接",
+  "srcStateReading": "正在读取…",
+  "srcStateOk": "已读取",
+  "srcStatePartial": "部分读取：有些类型未获允许",
+  "srcStateRefused": "访问被拒绝",
+  "srcStateRevoked": "访问已撤回",
+  "srcStateCancelled": "已取消",
+  "srcStateError": "无法读取",
+  "srcStatePaused": "已暂停",
+  "srcNeverRead": "尚未读取",
+  "srcLastRead": "上次读取：{time}",
+  "srcCounts": "新的 {newCount} · 之前已保存 {known} · 待核对 {conflicts} · 未能读取 {rejects}",
+  "srcUndone": "你撤销的：{count}",
+  "srcReadNow": "立即读取",
+  "srcPause": "暂停",
+  "srcForget": "忘记"
 }

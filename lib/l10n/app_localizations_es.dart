@@ -16603,6 +16603,61 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get srcStateNotConnected => 'No conectado';
+
+  @override
+  String get srcStateReading => 'Leyendo…';
+
+  @override
+  String get srcStateOk => 'Leído';
+
+  @override
+  String get srcStatePartial =>
+      'Leído en parte: algunos tipos no están permitidos';
+
+  @override
+  String get srcStateRefused => 'Acceso rechazado';
+
+  @override
+  String get srcStateRevoked => 'Acceso retirado';
+
+  @override
+  String get srcStateCancelled => 'Cancelado';
+
+  @override
+  String get srcStateError => 'No se pudo leer';
+
+  @override
+  String get srcStatePaused => 'En pausa';
+
+  @override
+  String get srcNeverRead => 'Aún no leído';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Última lectura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nuevos $newCount · Ya guardados $known · Por revisar $conflicts · No leídos $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Deshechos por ti: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Leer ahora';
+
+  @override
+  String get srcPause => 'Pausar';
+
+  @override
+  String get srcForget => 'Olvidar';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33204,4 +33259,59 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get srcStateNotConnected => 'No conectado';
+
+  @override
+  String get srcStateReading => 'Leyendo…';
+
+  @override
+  String get srcStateOk => 'Leído';
+
+  @override
+  String get srcStatePartial =>
+      'Leído en parte: algunos tipos no están permitidos';
+
+  @override
+  String get srcStateRefused => 'Acceso rechazado';
+
+  @override
+  String get srcStateRevoked => 'Acceso retirado';
+
+  @override
+  String get srcStateCancelled => 'Cancelado';
+
+  @override
+  String get srcStateError => 'No se pudo leer';
+
+  @override
+  String get srcStatePaused => 'En pausa';
+
+  @override
+  String get srcNeverRead => 'Aún no leído';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Última lectura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nuevos $newCount · Ya guardados $known · Por revisar $conflicts · No leídos $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Deshechos por ti: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Leer ahora';
+
+  @override
+  String get srcPause => 'Pausar';
+
+  @override
+  String get srcForget => 'Olvidar';
 }

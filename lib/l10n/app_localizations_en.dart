@@ -16450,4 +16450,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'I can\'t answer questions while AI is off. Nothing was saved from the question.';
+
+  @override
+  String get srcStateNotConnected => 'Not connected';
+
+  @override
+  String get srcStateReading => 'Reading…';
+
+  @override
+  String get srcStateOk => 'Read';
+
+  @override
+  String get srcStatePartial => 'Read in part: some types are not allowed';
+
+  @override
+  String get srcStateRefused => 'Access refused';
+
+  @override
+  String get srcStateRevoked => 'Access taken back';
+
+  @override
+  String get srcStateCancelled => 'Cancelled';
+
+  @override
+  String get srcStateError => 'Could not read';
+
+  @override
+  String get srcStatePaused => 'Paused';
+
+  @override
+  String get srcNeverRead => 'Not read yet';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Last read: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'New $newCount · Saved before $known · To check $conflicts · Not read $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Undone by you: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Read now';
+
+  @override
+  String get srcPause => 'Pause';
+
+  @override
+  String get srcForget => 'Forget';
 }

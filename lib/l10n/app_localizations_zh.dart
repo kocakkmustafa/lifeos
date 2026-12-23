@@ -15807,6 +15807,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get srcStateNotConnected => '未连接';
+
+  @override
+  String get srcStateReading => '正在读取…';
+
+  @override
+  String get srcStateOk => '已读取';
+
+  @override
+  String get srcStatePartial => '部分读取：有些类型未获允许';
+
+  @override
+  String get srcStateRefused => '访问被拒绝';
+
+  @override
+  String get srcStateRevoked => '访问已撤回';
+
+  @override
+  String get srcStateCancelled => '已取消';
+
+  @override
+  String get srcStateError => '无法读取';
+
+  @override
+  String get srcStatePaused => '已暂停';
+
+  @override
+  String get srcNeverRead => '尚未读取';
+
+  @override
+  String srcLastRead(String time) {
+    return '上次读取：$time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '新的 $newCount · 之前已保存 $known · 待核对 $conflicts · 未能读取 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '你撤销的：$count';
+  }
+
+  @override
+  String get srcReadNow => '立即读取';
+
+  @override
+  String get srcPause => '暂停';
+
+  @override
+  String get srcForget => '忘记';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31612,4 +31666,58 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get routeQuestionOffline => 'AI 关闭时我无法回答问题。问题中的内容没有被保存。';
+
+  @override
+  String get srcStateNotConnected => '未连接';
+
+  @override
+  String get srcStateReading => '正在读取…';
+
+  @override
+  String get srcStateOk => '已读取';
+
+  @override
+  String get srcStatePartial => '部分读取：有些类型未获允许';
+
+  @override
+  String get srcStateRefused => '访问被拒绝';
+
+  @override
+  String get srcStateRevoked => '访问已撤回';
+
+  @override
+  String get srcStateCancelled => '已取消';
+
+  @override
+  String get srcStateError => '无法读取';
+
+  @override
+  String get srcStatePaused => '已暂停';
+
+  @override
+  String get srcNeverRead => '尚未读取';
+
+  @override
+  String srcLastRead(String time) {
+    return '上次读取：$time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '新的 $newCount · 之前已保存 $known · 待核对 $conflicts · 未能读取 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '你撤销的：$count';
+  }
+
+  @override
+  String get srcReadNow => '立即读取';
+
+  @override
+  String get srcPause => '暂停';
+
+  @override
+  String get srcForget => '忘记';
 }

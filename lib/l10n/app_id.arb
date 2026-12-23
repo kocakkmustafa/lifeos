@@ -6876,5 +6876,21 @@
   "routePlanNotSaved": "Ini terdengar seperti rencana, jadi tidak ada yang disimpan. Tulis lagi setelah terjadi.",
   "routeNegationNotSaved": "Kamu bilang itu tidak terjadi, jadi tidak ada yang disimpan.",
   "routeChangeAsk": "Untuk mengubah catatan sebelumnya, buka catatan itu lalu perbaiki atau hapus di sana. Tidak ada yang baru disimpan.",
-  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu."
+  "routeQuestionOffline": "Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.",
+  "srcStateNotConnected": "Tidak terhubung",
+  "srcStateReading": "Membaca…",
+  "srcStateOk": "Sudah dibaca",
+  "srcStatePartial": "Dibaca sebagian: beberapa jenis tidak diizinkan",
+  "srcStateRefused": "Akses ditolak",
+  "srcStateRevoked": "Akses dicabut",
+  "srcStateCancelled": "Dibatalkan",
+  "srcStateError": "Tidak dapat dibaca",
+  "srcStatePaused": "Dijeda",
+  "srcNeverRead": "Belum dibaca",
+  "srcLastRead": "Terakhir dibaca: {time}",
+  "srcCounts": "Baru {newCount} · Sudah disimpan {known} · Perlu dicek {conflicts} · Tidak terbaca {rejects}",
+  "srcUndone": "Kamu batalkan: {count}",
+  "srcReadNow": "Baca sekarang",
+  "srcPause": "Jeda",
+  "srcForget": "Lupakan"
 }

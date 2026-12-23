@@ -28880,6 +28880,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get srcStateNotConnected;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get srcStateReading;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get srcStateOk;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read in part: some types are not allowed'**
+  String get srcStatePartial;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Access refused'**
+  String get srcStateRefused;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Access taken back'**
+  String get srcStateRevoked;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get srcStateCancelled;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read'**
+  String get srcStateError;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get srcStatePaused;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get srcNeverRead;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Last read: {time}'**
+  String srcLastRead(String time);
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'New {newCount} · Saved before {known} · To check {conflicts} · Not read {rejects}'**
+  String srcCounts(int newCount, int known, int conflicts, int rejects);
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Undone by you: {count}'**
+  String srcUndone(int count);
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Read now'**
+  String get srcReadNow;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get srcPause;
+
+  /// L2-151: source status row above the confirm strip.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get srcForget;
 }
 
 class _AppLocalizationsDelegate

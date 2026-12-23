@@ -6876,5 +6876,21 @@
   "routePlanNotSaved": "Das klingt nach einem Plan, daher wurde nichts gespeichert. Schreib es erneut, wenn es passiert ist.",
   "routeNegationNotSaved": "Du hast gesagt, dass es nicht passiert ist, daher wurde nichts gespeichert.",
   "routeChangeAsk": "Um einen früheren Eintrag zu ändern, öffne ihn und korrigiere oder lösche ihn dort. Es wurde nichts Neues gespeichert.",
-  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert."
+  "routeQuestionOffline": "Solange die KI aus ist, kann ich keine Fragen beantworten. Aus der Frage wurde nichts gespeichert.",
+  "srcStateNotConnected": "Nicht verbunden",
+  "srcStateReading": "Wird gelesen…",
+  "srcStateOk": "Gelesen",
+  "srcStatePartial": "Teilweise gelesen: einige Arten sind nicht erlaubt",
+  "srcStateRefused": "Zugriff abgelehnt",
+  "srcStateRevoked": "Zugriff entzogen",
+  "srcStateCancelled": "Abgebrochen",
+  "srcStateError": "Konnte nicht gelesen werden",
+  "srcStatePaused": "Pausiert",
+  "srcNeverRead": "Noch nicht gelesen",
+  "srcLastRead": "Zuletzt gelesen: {time}",
+  "srcCounts": "Neu {newCount} · Schon gespeichert {known} · Zu prüfen {conflicts} · Nicht gelesen {rejects}",
+  "srcUndone": "Von dir rückgängig gemacht: {count}",
+  "srcReadNow": "Jetzt lesen",
+  "srcPause": "Pausieren",
+  "srcForget": "Vergessen"
 }

@@ -16398,4 +16398,58 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get srcStateNotConnected => 'Bağlı değil';
+
+  @override
+  String get srcStateReading => 'Okunuyor…';
+
+  @override
+  String get srcStateOk => 'Okundu';
+
+  @override
+  String get srcStatePartial => 'Kısmen okundu: bazı türlere izin yok';
+
+  @override
+  String get srcStateRefused => 'Erişim reddedildi';
+
+  @override
+  String get srcStateRevoked => 'Erişim geri alındı';
+
+  @override
+  String get srcStateCancelled => 'İptal edildi';
+
+  @override
+  String get srcStateError => 'Okunamadı';
+
+  @override
+  String get srcStatePaused => 'Duraklatıldı';
+
+  @override
+  String get srcNeverRead => 'Henüz okunmadı';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Son okuma: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Yeni $newCount · Önceden kaydedilen $known · Kontrol edilecek $conflicts · Okunamayan $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Senin geri aldıkların: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Şimdi oku';
+
+  @override
+  String get srcPause => 'Duraklat';
+
+  @override
+  String get srcForget => 'Unut';
 }

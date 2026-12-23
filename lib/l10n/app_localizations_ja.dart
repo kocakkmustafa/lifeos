@@ -15985,4 +15985,58 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
+
+  @override
+  String get srcStateNotConnected => '未接続';
+
+  @override
+  String get srcStateReading => '読み込み中…';
+
+  @override
+  String get srcStateOk => '読み込み済み';
+
+  @override
+  String get srcStatePartial => '一部のみ読み込み: 許可されていない種類があります';
+
+  @override
+  String get srcStateRefused => 'アクセスが拒否されました';
+
+  @override
+  String get srcStateRevoked => 'アクセスが取り消されました';
+
+  @override
+  String get srcStateCancelled => 'キャンセルしました';
+
+  @override
+  String get srcStateError => '読み込めませんでした';
+
+  @override
+  String get srcStatePaused => '一時停止中';
+
+  @override
+  String get srcNeverRead => 'まだ読み込んでいません';
+
+  @override
+  String srcLastRead(String time) {
+    return '最終読み込み: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '新規 $newCount · 保存済み $known · 確認が必要 $conflicts · 読めなかった $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'あなたが取り消した数: $count';
+  }
+
+  @override
+  String get srcReadNow => '今すぐ読み込む';
+
+  @override
+  String get srcPause => '一時停止';
+
+  @override
+  String get srcForget => '忘れる';
 }

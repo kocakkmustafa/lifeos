@@ -6744,5 +6744,21 @@
   "routePlanNotSaved": "Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.",
   "routeNegationNotSaved": "Olmadığını söyledin; hiçbir şey kaydedilmedi.",
   "routeChangeAsk": "Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.",
-  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi."
+  "routeQuestionOffline": "Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.",
+  "srcStateNotConnected": "Bağlı değil",
+  "srcStateReading": "Okunuyor…",
+  "srcStateOk": "Okundu",
+  "srcStatePartial": "Kısmen okundu: bazı türlere izin yok",
+  "srcStateRefused": "Erişim reddedildi",
+  "srcStateRevoked": "Erişim geri alındı",
+  "srcStateCancelled": "İptal edildi",
+  "srcStateError": "Okunamadı",
+  "srcStatePaused": "Duraklatıldı",
+  "srcNeverRead": "Henüz okunmadı",
+  "srcLastRead": "Son okuma: {time}",
+  "srcCounts": "Yeni {newCount} · Önceden kaydedilen {known} · Kontrol edilecek {conflicts} · Okunamayan {rejects}",
+  "srcUndone": "Senin geri aldıkların: {count}",
+  "srcReadNow": "Şimdi oku",
+  "srcPause": "Duraklat",
+  "srcForget": "Unut"
 }

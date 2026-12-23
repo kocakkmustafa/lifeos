@@ -16044,4 +16044,58 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String get srcStateNotConnected => '연결되지 않음';
+
+  @override
+  String get srcStateReading => '읽는 중…';
+
+  @override
+  String get srcStateOk => '읽음';
+
+  @override
+  String get srcStatePartial => '일부만 읽음: 허용되지 않은 유형이 있습니다';
+
+  @override
+  String get srcStateRefused => '접근 거부됨';
+
+  @override
+  String get srcStateRevoked => '접근 철회됨';
+
+  @override
+  String get srcStateCancelled => '취소됨';
+
+  @override
+  String get srcStateError => '읽을 수 없음';
+
+  @override
+  String get srcStatePaused => '일시 중지됨';
+
+  @override
+  String get srcNeverRead => '아직 읽지 않음';
+
+  @override
+  String srcLastRead(String time) {
+    return '마지막 읽기: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '새 항목 $newCount · 이미 저장됨 $known · 확인 필요 $conflicts · 읽지 못함 $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return '직접 취소한 항목: $count';
+  }
+
+  @override
+  String get srcReadNow => '지금 읽기';
+
+  @override
+  String get srcPause => '일시 중지';
+
+  @override
+  String get srcForget => '잊기';
 }

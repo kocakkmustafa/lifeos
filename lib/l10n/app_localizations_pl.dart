@@ -16601,4 +16601,59 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Gdy AI jest wyłączona, nie mogę odpowiadać na pytania. Z pytania nic nie zapisano.';
+
+  @override
+  String get srcStateNotConnected => 'Nie połączono';
+
+  @override
+  String get srcStateReading => 'Odczyt…';
+
+  @override
+  String get srcStateOk => 'Odczytano';
+
+  @override
+  String get srcStatePartial =>
+      'Odczytano częściowo: niektóre typy są niedozwolone';
+
+  @override
+  String get srcStateRefused => 'Odmówiono dostępu';
+
+  @override
+  String get srcStateRevoked => 'Dostęp cofnięty';
+
+  @override
+  String get srcStateCancelled => 'Anulowano';
+
+  @override
+  String get srcStateError => 'Nie udało się odczytać';
+
+  @override
+  String get srcStatePaused => 'Wstrzymano';
+
+  @override
+  String get srcNeverRead => 'Jeszcze nie odczytano';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Ostatni odczyt: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nowe $newCount · Zapisane wcześniej $known · Do sprawdzenia $conflicts · Nieodczytane $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Cofnięte przez ciebie: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Odczytaj teraz';
+
+  @override
+  String get srcPause => 'Wstrzymaj';
+
+  @override
+  String get srcForget => 'Zapomnij';
 }

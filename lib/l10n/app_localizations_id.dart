@@ -16521,4 +16521,59 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
+
+  @override
+  String get srcStateNotConnected => 'Tidak terhubung';
+
+  @override
+  String get srcStateReading => 'Membaca…';
+
+  @override
+  String get srcStateOk => 'Sudah dibaca';
+
+  @override
+  String get srcStatePartial =>
+      'Dibaca sebagian: beberapa jenis tidak diizinkan';
+
+  @override
+  String get srcStateRefused => 'Akses ditolak';
+
+  @override
+  String get srcStateRevoked => 'Akses dicabut';
+
+  @override
+  String get srcStateCancelled => 'Dibatalkan';
+
+  @override
+  String get srcStateError => 'Tidak dapat dibaca';
+
+  @override
+  String get srcStatePaused => 'Dijeda';
+
+  @override
+  String get srcNeverRead => 'Belum dibaca';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Terakhir dibaca: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Baru $newCount · Sudah disimpan $known · Perlu dicek $conflicts · Tidak terbaca $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Kamu batalkan: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Baca sekarang';
+
+  @override
+  String get srcPause => 'Jeda';
+
+  @override
+  String get srcForget => 'Lupakan';
 }

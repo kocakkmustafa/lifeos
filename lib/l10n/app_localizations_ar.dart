@@ -16487,4 +16487,58 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'لا يمكنني الإجابة عن الأسئلة والذكاء الاصطناعي متوقف. لم يُحفظ شيء من السؤال.';
+
+  @override
+  String get srcStateNotConnected => 'غير متصل';
+
+  @override
+  String get srcStateReading => 'جارٍ القراءة…';
+
+  @override
+  String get srcStateOk => 'تمت القراءة';
+
+  @override
+  String get srcStatePartial => 'قراءة جزئية: بعض الأنواع غير مسموح بها';
+
+  @override
+  String get srcStateRefused => 'تم رفض الوصول';
+
+  @override
+  String get srcStateRevoked => 'تم سحب الوصول';
+
+  @override
+  String get srcStateCancelled => 'أُلغي';
+
+  @override
+  String get srcStateError => 'تعذّرت القراءة';
+
+  @override
+  String get srcStatePaused => 'متوقف مؤقتًا';
+
+  @override
+  String get srcNeverRead => 'لم تتم القراءة بعد';
+
+  @override
+  String srcLastRead(String time) {
+    return 'آخر قراءة: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'جديد $newCount · محفوظ من قبل $known · للمراجعة $conflicts · لم يُقرأ $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'ألغيتها أنت: $count';
+  }
+
+  @override
+  String get srcReadNow => 'اقرأ الآن';
+
+  @override
+  String get srcPause => 'إيقاف مؤقت';
+
+  @override
+  String get srcForget => 'انسَ';
 }
