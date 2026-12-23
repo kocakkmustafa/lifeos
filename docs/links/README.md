@@ -12,10 +12,13 @@ not from this one.
 Both have to answer with status 200, without a redirect, as
 `Content-Type: application/json`.
 
-`<PLAY_APP_SIGNING_SHA256>` in `assetlinks.json` is replaced on the site with
-the SHA-256 fingerprint of the **app signing key** (Play Console, App
-integrity), written as `AA:BB:…`. The upload key is not the right one: Play
-signs the package again.
+The fingerprint in `assetlinks.json` is the SHA-256 of the **app signing
+certificate** (Play Console, App integrity). The upload certificate is not the
+right one: Play signs the package again.
+
+The address in the mails is `https://links.yulalab.com/lifeos/auth/confirm`
+with `token_hash` and `type=signup` or `type=recovery`, without a slash at the
+end; `lang` may follow.
 
 `test/platform/auth_link_site_files_test.dart` compares team, bundle, package
 and path in these files with the Xcode project, the Gradle file and

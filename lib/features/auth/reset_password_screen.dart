@@ -9,6 +9,7 @@ import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/auth/auth_failure_message.dart';
+import 'package:lifeos/features/auth/auth_link_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/features/auth/auth_widgets.dart';
 import 'package:lifeos/shared/design/aurora_glass.dart';
@@ -22,6 +23,9 @@ import 'package:lifeos/shared/design/tokens.dart';
 /// (`io.supabase.lifeos://reset-password`). Opening the reset e-mail link
 /// signs the user into a recovery session. The form retains that owner;
 /// its captured-token password request cannot mutate the shared SDK session.
+///
+/// The form belongs to the account the link opened (L2-118). For any other
+/// session, or none, a new reset mail is offered instead.
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
 
@@ -39,6 +43,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   late int _ownerRevision;
   int _formRevision = 0;
   bool _retired = false;
+  bool _unproven = false;
   bool _loading = false;
   String? _error;
   AuthFailureKind? _failure;
@@ -89,7 +94,12 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     _retired = _ownerUserId == null || BackupLifecycle.isWiping;
     _failure = _retired ? AuthFailureKind.sessionExpired : null;
     final auth = _auth;
-    if (!_retired && auth is PasswordRecoveryAuthService) {
+    _unproven =
+        auth is PasswordRecoveryAuthService &&
+        !(auth as PasswordRecoveryAuthService).isRecoverySession;
+    if (_unproven) {
+      _retired = true;
+    } else if (!_retired && auth is PasswordRecoveryAuthService) {
       final recovery = auth as PasswordRecoveryAuthService;
       try {
         _owner = recovery.capturePasswordUpdateOwner();
@@ -195,6 +205,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_unproven) return const AuthLinkScreen.expiredRecovery();
     final loc = AppLocalizations.of(context)!;
     final error = _failure == null
         ? _error
