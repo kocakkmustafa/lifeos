@@ -80,17 +80,27 @@ class HealthSourceAdapter implements SourceAdapter {
     for (final n in t.intersection(types)) n: TypeAccess.unavailable,
   };
 
-  @override
-  Future<Map<String, TypeAccess>> access(Set<String> t) async {
+  /// Without consent nothing is asked: every type is "not asked".
+  Future<Map<String, TypeAccess>> _guard(
+    Set<String> t,
+    Future<Map<HealthReadType, TypeAccess>> Function(HealthReadPort p) call,
+  ) async {
     final p = _port;
-    return p == null ? _unavailable(t) : _named(await p.access(_ofNames(t)));
+    if (p == null) return _unavailable(t);
+    try {
+      return _named(await call(p));
+    } on HealthConsentMissing {
+      return {for (final n in t.intersection(types)) n: TypeAccess.notAsked};
+    }
   }
 
   @override
-  Future<Map<String, TypeAccess>> askAccess(Set<String> t) async {
-    final p = _port;
-    return p == null ? _unavailable(t) : _named(await p.askAccess(_ofNames(t)));
-  }
+  Future<Map<String, TypeAccess>> access(Set<String> t) =>
+      _guard(t, (p) => p.access(_ofNames(t)));
+
+  @override
+  Future<Map<String, TypeAccess>> askAccess(Set<String> t) =>
+      _guard(t, (p) => p.askAccess(_ofNames(t)));
 
   @override
   Future<SourceRead> read(SourceReadRequest r, SourceCancel cancel) async {
@@ -177,7 +187,7 @@ class HealthSourceAdapter implements SourceAdapter {
         final s = await p.samples(HealthReadType.workout, from, end);
         for (final w in s) {
           final start = w.from.toLocal();
-          final minutes = w.to.difference(w.from).inMinutes;
+          final minutes = (w.to.difference(w.from).inSeconds / 60).round();
           if (!closed(start) || start.isBefore(from) || minutes <= 0) {
             continue;
           }
@@ -251,33 +261,46 @@ class HealthSourceAdapter implements SourceAdapter {
 /// The next local day (summer time safe).
 DateTime _next(DateTime d) => DateTime(d.year, d.month, d.day + 1);
 
-/// Minutes asleep per night (the local day the period ends), overlapping
-/// periods of two devices joined so no minute counts twice.
+/// A gap of this length or more between asleep periods starts a new night.
+const _nightGap = Duration(hours: 4);
+
+/// Minutes asleep per night. The periods of all devices are sorted; a night
+/// runs until a gap of [_nightGap]; it belongs to the local day it ends, so a
+/// stage that ends before midnight belongs to the same night. Overlaps of two
+/// devices are joined: no minute counts twice.
 Map<String, int> _nights(List<HealthSample> s) {
-  final byDay = <String, List<HealthSample>>{};
-  for (final x in s) {
-    if (!x.to.isAfter(x.from)) continue;
-    (byDay[_day(x.to.toLocal())] ??= []).add(x);
+  final list = [
+    for (final x in s)
+      if (x.to.isAfter(x.from)) x,
+  ]..sort((a, b) => a.from.compareTo(b.from));
+  final out = <String, int>{};
+  var asleep = Duration.zero;
+  DateTime? curFrom, curTo, nightEnd;
+  void closeNight() {
+    if (curTo != null) asleep += curTo!.difference(curFrom!);
+    if (nightEnd != null && asleep > Duration.zero) {
+      final day = _day(nightEnd!.toLocal());
+      out[day] = (out[day] ?? 0) + asleep.inMinutes;
+    }
+    asleep = Duration.zero;
+    curFrom = curTo = nightEnd = null;
   }
-  return {
-    for (final e in byDay.entries)
-      e.key: () {
-        final list = [...e.value]..sort((a, b) => a.from.compareTo(b.from));
-        var total = Duration.zero;
-        DateTime? curFrom, curTo;
-        for (final x in list) {
-          if (curTo == null || x.from.isAfter(curTo)) {
-            if (curTo != null) total += curTo.difference(curFrom!);
-            curFrom = x.from;
-            curTo = x.to;
-          } else if (x.to.isAfter(curTo)) {
-            curTo = x.to;
-          }
-        }
-        if (curTo != null) total += curTo.difference(curFrom!);
-        return total.inMinutes;
-      }(),
-  };
+
+  for (final x in list) {
+    if (nightEnd != null && x.from.difference(nightEnd!) >= _nightGap) {
+      closeNight();
+    }
+    if (curTo == null || x.from.isAfter(curTo!)) {
+      if (curTo != null) asleep += curTo!.difference(curFrom!);
+      curFrom = x.from;
+      curTo = x.to;
+    } else if (x.to.isAfter(curTo!)) {
+      curTo = x.to;
+    }
+    if (nightEnd == null || curTo!.isAfter(nightEnd!)) nightEnd = curTo;
+  }
+  closeNight();
+  return out;
 }
 
 /// A measure proposal that came from a source record: it names the record

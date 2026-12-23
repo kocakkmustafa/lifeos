@@ -65,8 +65,11 @@ class _Port implements HealthReadPort {
     DateTime from,
     DateTime to,
   ) async => [
+    // Workouts come unfiltered: the adapter keeps only its period itself.
     for (final s in type == HealthReadType.sleep ? sleep : workouts)
-      if (s.to.isAfter(from) && s.from.isBefore(to)) s,
+      if (type == HealthReadType.workout ||
+          (s.to.isAfter(from) && s.from.isBefore(to)))
+        s,
   ];
 }
 
@@ -192,7 +195,14 @@ void main() {
       '2026-12-20': 900, // today: open, never read
     });
     port.sleep.addAll([
-      // Night to the 18th: phone and Watch overlap, 23:00-06:00 = 7 h.
+      // Night to the 18th: a Watch stage that ends before midnight belongs
+      // to it; phone and Watch overlap; 22:30-22:50 + 23:00-06:00 = 7 h 20.
+      _s(
+        'n0',
+        HealthReadType.sleep,
+        DateTime(2026, 12, 17, 22, 30),
+        DateTime(2026, 12, 17, 22, 50),
+      ),
       _s(
         'n1',
         HealthReadType.sleep,
@@ -220,6 +230,12 @@ void main() {
         DateTime(2026, 12, 18, 18),
         DateTime(2026, 12, 18, 18, 45),
         origin: 'Watch',
+      ),
+      _s(
+        'w0',
+        HealthReadType.workout,
+        DateTime(2026, 12, 16, 7),
+        DateTime(2026, 12, 16, 7, 30),
       ),
       _s(
         'w2',
@@ -251,7 +267,7 @@ void main() {
     });
     expect(
       (byId['src:healthkit:sleep:2026-12-18']!['value']! as Map)['value'],
-      7.0,
+      7.33,
     );
     expect((byId['src:healthkit:workout:w1']!['value']! as Map)['value'], 45.0);
     expect(
@@ -315,6 +331,13 @@ void main() {
     },
   );
 
+  test('steps of 0 from the platform are no record', () async {
+    port.steps['2026-12-18'] = 0;
+    final b = await read('acct:a', types: {'steps'});
+    expect(b.items, isEmpty);
+    expect(b.status.newCount, 0);
+  });
+
   test(
     'a refused type gives no record, the others still come (partial)',
     () async {
@@ -352,6 +375,10 @@ void main() {
     expect(b.status.state, SourceState.error);
     expect(b.status.errorCode, kHealthNoPort);
     expect(await adapter.access({'steps'}), {'steps': TypeAccess.unavailable});
+    port
+      ..platform = HealthPlatform.appleHealth
+      ..fail = const HealthConsentMissing();
+    expect(await adapter.askAccess({'steps'}), {'steps': TypeAccess.notAsked});
   });
 
   test('a fix of the value keeps the source record', () {

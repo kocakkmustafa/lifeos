@@ -71,7 +71,14 @@ class HealthConsentMissing implements Exception {
 
 const _platformTypes = <HealthReadType, List<HealthDataType>>{
   HealthReadType.steps: [HealthDataType.STEPS],
-  HealthReadType.sleep: [HealthDataType.SLEEP_ASLEEP],
+  // The Watch writes its stages (core, deep, REM) as their own types;
+  // overlaps are joined by the adapter.
+  HealthReadType.sleep: [
+    HealthDataType.SLEEP_ASLEEP,
+    HealthDataType.SLEEP_LIGHT,
+    HealthDataType.SLEEP_DEEP,
+    HealthDataType.SLEEP_REM,
+  ],
   HealthReadType.workout: [HealthDataType.WORKOUT],
 };
 
@@ -107,7 +114,6 @@ class PackageHealthReadPort implements HealthReadPort {
   Future<Map<HealthReadType, TypeAccess>> access(
     Set<HealthReadType> types,
   ) async {
-    if (!_consented()) return {for (final t in types) t: TypeAccess.notAsked};
     final h = await _ready();
     final out = <HealthReadType, TypeAccess>{};
     for (final t in types) {
@@ -139,6 +145,10 @@ class PackageHealthReadPort implements HealthReadPort {
       list,
       permissions: [for (final _ in list) HealthDataAccess.READ],
     );
+    // On Apple Health false is an error of the sheet, not a refusal.
+    if (!ok && platform == HealthPlatform.appleHealth) {
+      throw StateError('authorization sheet failed');
+    }
     if (!ok) return {for (final t in types) t: TypeAccess.refused};
     if (platform == HealthPlatform.appleHealth) {
       return {for (final t in types) t: TypeAccess.granted};
