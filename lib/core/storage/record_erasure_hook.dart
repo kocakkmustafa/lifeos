@@ -64,10 +64,12 @@ abstract final class RecordErasureHook {
   static RecordOwnedErasureHandler? ownedHandler;
 
   /// Owner key of the active scope (same form as `ownerRefForScope`).
-  static String currentOwnerRef() {
-    final scope = ScopeService.currentScope();
-    return scope == ScopeService.guestScope ? 'guest' : 'acct:$scope';
-  }
+  static String currentOwnerRef() =>
+      ownerRefOfScope(ScopeService.currentScope());
+
+  /// Owner key of [scope] (`'guest'` or `'acct:<scope>'`).
+  static String ownerRefOfScope(String scope) =>
+      scope == ScopeService.guestScope ? 'guest' : 'acct:$scope';
 
   /// Kayıt kalıcı silindikten sonra çağrılır. Asla fırlatmaz. [ownerRef]:
   /// owner of the erased record; null = the active scope's (the erasing

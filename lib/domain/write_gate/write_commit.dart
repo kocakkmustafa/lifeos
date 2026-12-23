@@ -520,6 +520,7 @@ Future<WriteResult?> _resolveOpenRowsOf(
   StoreExecutor ex,
   String recordId,
   String selfId,
+  String ownerRef,
 ) async {
   if (recordId.isEmpty) return null;
   final List<JournalEntry> open;
@@ -527,7 +528,13 @@ Future<WriteResult?> _resolveOpenRowsOf(
     open = [
       for (final st in const [JournalStatus.intent, JournalStatus.compensating])
         for (final j in await ex.journalByStatus(st))
-          if (j.recordId == recordId && j.journalId != selfId) j,
+          // Only the writer's own rows and rows without an owner: a row of
+          // another owner (an id every account uses, `lf_<date>`) is left to
+          // Recovery and never blocks this write.
+          if (j.recordId == recordId &&
+              j.journalId != selfId &&
+              (j.ownerRef == ownerRef || j.ownerRef.isEmpty))
+            j,
     ];
   } on Exception {
     return WriteResult(
@@ -553,7 +560,9 @@ Future<WriteResult?> _resolveOpenRowsOf(
       }
     }
     final now = await ex.getJournal(o.journalId);
-    if (now != null &&
+    // A row without an owner that stays open does not refuse the write.
+    if (o.ownerRef.isNotEmpty &&
+        now != null &&
         (now.status == JournalStatus.intent ||
             now.status == JournalStatus.compensating)) {
       return WriteResult(
@@ -566,15 +575,21 @@ Future<WriteResult?> _resolveOpenRowsOf(
   return null;
 }
 
+/// `error` of a write whose key names a row whose record was permanently
+/// erased: no duplicate (the record is gone), the caller writes the old way.
+const kKeyOfErasedTrace = 'anahtar silinmiş izde';
+
 String? _keyClash(JournalEntry existing, WritePlan plan) {
   if (existing.recordId.isNotEmpty &&
       existing.recordId != plan.journal.recordId) {
     return kKeyOfOtherRecord;
   }
-  if (existing.ownerRef.isNotEmpty &&
-      plan.journal.ownerRef.isNotEmpty &&
+  if (plan.journal.ownerRef.isNotEmpty &&
       existing.ownerRef != plan.journal.ownerRef) {
     return kKeyOfOtherOwner;
+  }
+  if (existing.recordId.isEmpty && existing.stepCount > 0) {
+    return kKeyOfErasedTrace;
   }
   return null;
 }
@@ -588,13 +603,15 @@ Future<WriteResult> _commitLocked(
   final existing = await ex.getJournal(id);
   if (existing != null) {
     // L2-039 (W1): a caller's key names one record of one owner. A finished
-    // row of another record or owner is no duplicate of this write (an
-    // erased trace, record id '', stays one). An open row keeps its own
-    // path: the plan is checked against it in runSteps.
+    // row of another record or owner, or of an erased record, is no
+    // duplicate of this write. An open row of another owner is never
+    // touched by this write (Recovery takes it); an open row of the same
+    // owner keeps its own path: the plan is checked against it in runSteps.
     final clash = _keyClash(existing, plan);
-    if (clash != null &&
-        existing.status != JournalStatus.intent &&
-        existing.status != JournalStatus.compensating) {
+    final open =
+        existing.status == JournalStatus.intent ||
+        existing.status == JournalStatus.compensating;
+    if (clash != null && (!open || clash == kKeyOfOtherOwner)) {
       return WriteResult(
         status: WriteStatus.rejected,
         journalId: id,
@@ -635,11 +652,16 @@ Future<WriteResult> _commitLocked(
   // that Recovery has not reached yet) is resolved first, else its later
   // rollback would set back a value this write put again (A-B-A).
   // An undo resolved them before it read its targets.
-  if (checkPrecondition) {
+  // Only plans without a step of the main database: a Drift step checks its
+  // expected revision, which a rollback here would move (the user's write
+  // would then be refused).
+  if (checkPrecondition &&
+      plan.steps.every((st) => st.store != StoreKind.drift)) {
     final open = await _resolveOpenRowsOf(
       ex,
       plan.journal.recordId,
       plan.journal.journalId,
+      plan.journal.ownerRef,
     );
     if (open != null) return open;
   }
@@ -762,7 +784,7 @@ Future<UndoResult> undoPlanned(
     // An open row of the record is resolved before the targets are read.
     final WriteResult? open;
     try {
-      open = await _resolveOpenRowsOf(ex, row.recordId, undoId);
+      open = await _resolveOpenRowsOf(ex, row.recordId, undoId, row.ownerRef);
     } on Object {
       return const UndoResult(UndoStatus.failed);
     }
