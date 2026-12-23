@@ -1,6 +1,6 @@
 # How long the server keeps each kind of record
 
-What the code does, kind by kind; the last table lists periods that are settings at a provider, not code. A period stands in a user-facing text only when a running job (or that setting) removes the record on its day. The periods of the job have one place in the database, `public.server_record_periods()` (migration `20261223170000_server_record_retention.sql`); `supabase/tests/server_record_retention_contract.sql` checks each of its six kinds on both sides of its limit. The column "At account deletion" is read from the code and not tested by that file.
+What the code does, kind by kind; the last table lists periods that are settings at a provider, not code. A period stands in a user-facing text only when a running job (or that setting) removes the record on its day. The periods of the job have one place in the database, `public.server_record_periods()` (migration `20261223170000_server_record_retention.sql`); `supabase/tests/server_record_retention_contract.sql` checks each of its seven kinds on both sides of its limit. The column "At account deletion" is read from the code and not tested by that file.
 
 Data on the device is not covered here: it stays until the person deletes it or the app.
 
@@ -9,11 +9,11 @@ Data on the device is not covered here: it stays until the person deletes it or 
 `purge-expired-server-records` (pg_cron, minute 41 of every hour) calls `public.purge_expired_server_records()`.
 
 - At most 5,000 rows of each kind per run, oldest first (by the day they count from). What one run cannot take, the next one does.
-- A run that stops or fails rolls back as a whole, all six kinds; the next run takes the same rows. A repeat removes nothing more.
+- A run that stops or fails rolls back as a whole, all seven kinds; the next run takes the same rows. A repeat removes nothing more.
 - Its calendar is UTC, whatever the time zone of the session.
 - Nothing is removed before its day. After its day a row normally waits for the next run, at most an hour. Longer when: more than 5,000 rows of one kind fall due in an hour; a row is locked by another transaction at that moment (it is skipped and taken next time); a run fails; or the database has no pg_cron (then the job is not scheduled at all and the migration says so in a notice).
 - What a removed AI request cost stays in the day and month budget (`ai_gateway_private.spend_days`) and in the money totals: the budget counts inserts and updates, never a delete.
-- `public.server_records_overdue(grace)` counts, per kind, the rows still there `grace` after their day; no alarm reads it yet. Where `ops_private.rules` exists when the migration runs, the job is registered for the "late" and "stuck" job alarms.
+- `public.server_records_overdue(grace)` counts, per kind, the rows still there `grace` after their day; no alarm reads it yet. The kinds with a dot (`ai_requests.receipts`, `ai_requests.reviews`, `mcp_tokens.access_log`, `mcp_tokens.snapshots`) count the rows that go with those rows; such a row may also be due on its own and is then counted under its own kind as well. The answer of the job counts the kinds without a dot only. Where `ops_private.rules` exists when the migration runs, the job is registered for the "late" and "stuck" job alarms.
 
 ## Records with a time limit
 
@@ -26,10 +26,16 @@ Data on the device is not covered here: it stays until the person deletes it or 
 | AI request, unclear outcome, settled by a provider receipt or a review, with its receipt and review rows | same, `terminal_receipts`, `manual_reviews` | 12 months | admission | the job (the receipt and review rows go with the request) | removed with the account |
 | Deletion receipt | `public.account_deletion_receipts` | 3 years | end of the deletion (`completed_at`), or the request when it never ended | the job | it is the receipt of the deletion and stays for its period: the key the app sent, account id, times, counts and warnings of the deletion, no content |
 | Store event (purchase notification from Apple or Google) | `public.webhook_events` | until the end of the tenth calendar year after the event | the event (`received_at`) | the job | the account id is removed from the row, and from `detail` and the stored payload of the rows that name the account at that moment; the store's transaction id stays. Not cleaned: rows of accounts deleted before that step existed, and an event that arrives between that step and the removal of the sign-in account. The row stays for its period |
+| Store state of a purchase without an owner, once it ended (expired or cancelled and not a lifetime purchase; refunded; revoked) | `public.subscriptions` with no account | until the end of the tenth calendar year after it ended, like a store event | the end: the latest of `expires_at`, `grace_period_expires_at`, `last_notification_at` and `updated_at` | the job | not concerned: the row names no account |
+| Store state of a purchase without an owner, running (active, in grace, on hold, paused; a lifetime purchase until it is refunded or revoked) | same | as long as it runs | - | never; once it ended it counts as ended | not concerned |
 | External access log (MCP) | `mcp_private.access_log` | 90 days, or earlier when its token is removed | the call | the job, or with its token | removed with the account |
 | External access snapshot (sealed copy for one access) | `mcp_private.snapshots` | until the access ends (expired or revoked) | end of the access | revocation, else the job | removed with the account |
 | External access token | `mcp_private.tokens` | 90 days after the access ended | end of the access | the job (its log goes with it) | removed with the account |
 | Device pairing request | `public.sync_pairing_sessions` | 7 days after it expired; an approved one that was not taken, at the first run after it expired | expiry (10 minutes after the request) | `purge-sync-pairing-sessions`, hourly | removed with the account |
+
+### A late restore of a removed purchase
+
+When a person restores a purchase whose ownerless row was removed, `/verify` writes the row again from the store's own answer: the write function inserts a missing row (`supabase/migrations/20261216800000_store_subscription_write.sql:77-89`), Apple through `supabase/functions/apple-asn-v2/purchase_verify.ts:405`, Google through `supabase/functions/google-rtdn/purchase_verify.ts:360`. Status and end come from that answer, so an ended subscription comes back as ended and a running one as running. Apple's signed answer carries a refund itself (`revocationDate`, `supabase/functions/apple-asn-v2/purchase_verify.ts:332`). Missing: for a refunded Google lifetime purchase the route relies on the stored refund (`supabase/functions/google-rtdn/purchase_verify.ts:323`), because Play's `purchases.products.get` may still say "purchased"; once the row is removed nothing stored says "refunded". The change that asks Play's order before a one-time purchase without an owner is bound (L2-181) closes this; until it is in, such a restore could grant the refunded purchase again, more than ten years after the refund.
 
 ## Records without a time limit of their own
 
@@ -39,7 +45,6 @@ Data on the device is not covered here: it stays until the person deletes it or 
 | AI consent, current state | `ai_gateway_private.consents` | as long as the account | the gateway reads it before every request | removed with the account |
 | Consent decisions (history: given, withdrawn, text version) | `ai_gateway_private.consent_decisions` | as long as the account | they prove what the person agreed to while the account processes data on that basis | removed with the account |
 | Synced records, profile, subscription state | `public.encrypted_sync_records`, `public.user_profiles`, `public.subscriptions` and the other tables of the person | as long as the account. A synced record the person deletes leaves a deletion marker (encrypted like every synced record, readable only by the person's devices; id, type, key version, hash, device and times in the clear) until the account is deleted; erasure markers (`tracker_erasure_markers`, ids only) likewise; a household is only marked deleted | they are the service; the marker tells the other devices that the record is gone | removed with the account |
-| Store state of a purchase without an owner | `public.subscriptions` with no account | no limit set | none set yet; the row names no account | not concerned |
 | AI budget per day, money totals, budget notes | `ai_gateway_private.spend_days`, `totals`, `budget_alerts` | no limit | no person in them: sums and times only | not concerned |
 
 ## Kept by a third party

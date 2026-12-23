@@ -25,7 +25,7 @@ Audience: the backend operator. Every step below that touches production is an H
 ## Order
 
 1. Before the first run: take a backup of `ai_gateway_private.requests` and try a restore (K6 condition of LIFE-097).
-2. Dry count, nothing kept: `begin;`, run the file `20261223170000_server_record_retention.sql`, `select * from public.server_records_overdue(interval '0');`, `rollback;` (the schedule rolls back with it).
+2. Dry count, nothing kept: `begin;`, run the file `20261223170000_server_record_retention.sql`, `select * from public.server_records_overdue(interval '0');`, `rollback;` (the schedule rolls back with it). Each kind counts the rows the job will remove; the kinds with a dot count the rows that go with them: `ai_requests.receipts` and `ai_requests.reviews` (the receipt and review rows of the due AI requests), `mcp_tokens.access_log` and `mcp_tokens.snapshots` (the log rows and snapshots of the due tokens). A row with a dot may be due on its own too and is then also in its own kind.
 3. Apply `20261223170000_server_record_retention.sql`. It schedules the job (minute 41 of every hour); the first run takes what is due, 5,000 rows of each kind per hour.
 4. Run it once by hand as `service_role` and read the answer; `server_records_overdue(interval '0')` must then show only what the next runs will take.
 
