@@ -134,11 +134,24 @@ extension _ChatPageView on _ChatPageState {
               children: [
                 Text(m.text!, style: _msgStyle(context)),
                 const SizedBox(height: 8),
-                _pill(context, s.deleteNote, () async {
-                  await ref
-                      .read(chatPendingNotesProvider.notifier)
-                      .remove(m.deleteId!);
-                }, filled: false),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (m.retryId != null)
+                      _pill(
+                        context,
+                        s.sendNoteAgain,
+                        _busy ? null : () => _retryNote(m.retryId!),
+                        filled: true,
+                      ),
+                    _pill(context, s.deleteNote, () async {
+                      await ref
+                          .read(chatPendingNotesProvider.notifier)
+                          .remove(m.deleteId!);
+                    }, filled: false),
+                  ],
+                ),
               ],
             ),
     );
@@ -376,8 +389,20 @@ extension _ChatPageView on _ChatPageState {
             Text(
               c.result!,
               style: LifeType.caption(context).copyWith(
-                color: done ? p.success : p.danger,
+                color: done && !c.undoError ? p.success : p.danger,
                 fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (done && c.undoable(_writes).isNotEmpty) ...[
+            const SizedBox(height: 8),
+            KeyedSubtree(
+              key: const ValueKey('chat-card-undo'),
+              child: _pill(
+                context,
+                s.undo,
+                c.undoing ? null : () => _undoCard(c),
+                filled: false,
               ),
             ),
           ],

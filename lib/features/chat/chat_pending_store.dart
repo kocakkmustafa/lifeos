@@ -17,16 +17,27 @@ class ChatPendingNote {
     required this.id,
     required this.text,
     required this.createdAt,
+    this.startedAt,
   });
 
   final String id;
   final String text;
   final DateTime createdAt;
 
+  /// L2-054: set and stored BEFORE the note's records are written, removed
+  /// with the note when the write finished. A note that still has it after a
+  /// restart may already be saved: it is not written again by itself; the
+  /// person sends it again or deletes it.
+  final DateTime? startedAt;
+
+  ChatPendingNote withStarted(DateTime? at) =>
+      ChatPendingNote(id: id, text: text, createdAt: createdAt, startedAt: at);
+
   Map<String, Object?> toJson() => {
     'id': id,
     'text': text,
     'at': createdAt.toIso8601String(),
+    if (startedAt != null) 'started': startedAt!.toIso8601String(),
   };
 
   static ChatPendingNote? fromJson(Object? raw) {
@@ -37,7 +48,16 @@ class ChatPendingNote {
     if (id is! String || text is! String || at == null || text.isEmpty) {
       return null;
     }
-    return ChatPendingNote(id: id, text: text, createdAt: at);
+    final started = raw['started'];
+    return ChatPendingNote(
+      id: id,
+      text: text,
+      createdAt: at,
+      // A mark that cannot be read counts as set: never a second write.
+      startedAt: started == null
+          ? null
+          : DateTime.tryParse('$started') ?? DateTime(0),
+    );
   }
 }
 
@@ -115,6 +135,21 @@ class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
         : next;
     final ok = await ref.read(chatPendingStoreProvider).save(capped);
     if (ok) state = capped;
+    return ok;
+  }
+
+  /// L2-054: marks note [id] as being written ([on]) or not; true only when
+  /// the store holds the new mark (read back). The write starts only after
+  /// true.
+  Future<bool> markStarted(String id, {bool on = true, DateTime? now}) async {
+    if (!state.any((n) => n.id == id)) return false;
+    final at = now ?? DateTime.now();
+    final next = [
+      for (final n in state)
+        if (n.id == id) n.withStarted(on ? at : null) else n,
+    ];
+    final ok = await ref.read(chatPendingStoreProvider).save(next);
+    if (ok) state = next;
     return ok;
   }
 

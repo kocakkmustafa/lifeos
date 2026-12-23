@@ -136,6 +136,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   bool _busy = false;
   bool _promptShown = false;
 
+  /// L2-054: notes whose write had started, already shown this session.
+  final _toldStarted = <String>{};
+
   /// LIFE-UI-08d: sürmekte olan PSS-10 sohbet akışının yanıtları (null = yok).
   List<int>? _pss;
   String _pssTrigger = '';
@@ -567,6 +570,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         startRevision != BackupLifecycle.revision ||
         startOwner != currentCaptureOwnerRef();
     setState(() => c.state = _CardState.busy);
+    // L2-054: a pending note is marked BEFORE its records are written; after
+    // a cut it is never written again by itself (see _processPending).
+    final note = c.pendingId;
+    if (note != null && !await _markNote(note, on: true)) {
+      if (stale()) return _revoke(c);
+      setState(() {
+        c.state = _CardState.idle;
+        c.result = s.failedBeforeWrite;
+      });
+      return;
+    }
     try {
       final n = await _runFlow(
         () => c.health != null
@@ -577,8 +591,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
-      if (n > 0 && c.pendingId != null) {
-        await ref.read(chatPendingNotesProvider.notifier).remove(c.pendingId!);
+      if (n > 0 && note != null) {
+        await ref.read(chatPendingNotesProvider.notifier).remove(note);
+      } else if (note != null) {
+        // Nothing was written (one transaction): the note is free again.
+        await _markNote(note, on: false);
       }
       if (n > 0 && c.askDay) {
         _openDays.kinds(
@@ -635,6 +652,42 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
   }
 
+  /// L2-054: the visible undo of a done card. Erases exactly the records
+  /// this card wrote, one at a time, with the owner they were written for;
+  /// says what really happened.
+  Future<void> _undoCard(_Card c) async {
+    final ws = c.undoable(_writes);
+    if (c.state != _CardState.done || c.undoing || ws.isEmpty) return;
+    final s = ChatStrings.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    setState(() => c.undoing = true);
+    String? fail;
+    for (final w in ws) {
+      if (w.ownerRef != currentCaptureOwnerRef()) {
+        fail = s.editBlocked;
+        break;
+      }
+      try {
+        await _oneAtATime(w, s, () async {
+          await _eraseRecord(w, s, container);
+          return true;
+        });
+      } on _EraseNotDone catch (e) {
+        fail = e.text;
+        break;
+      } on Object {
+        fail = w.eraseStarted ? s.eraseUnfinished : s.eraseNotStarted;
+        break;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      c.undoing = false;
+      c.result = fail ?? s.undone(ws.length);
+      c.undoError = fail != null;
+    });
+  }
+
   void _revoke(_Card c) {
     if (mounted && c.state == _CardState.busy) {
       setState(() => c.state = _CardState.dismissed);
@@ -653,6 +706,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           c.health!.trackOn?.call(c.recordDay ?? c.day) ?? c.health!.track;
       if (mounted && !_flowStale) {
         if (t != null) _writes.add(t);
+        if (t != null && !c.health!.edit && kRecordKinds.contains(t.kind)) {
+          c.writes = [t];
+        }
         if (!c.health!.edit) _lastWriteKind = t?.kind ?? EditKind.multi;
       }
     }
@@ -1079,7 +1135,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     if (r.written > 0) {
       if (mounted && !_flowStale) {
+        final before = _writes.length;
         final tracked = _trackCommitted(approved, r, c.day, owner);
+        // L2-054: the card's visible undo erases exactly these records.
+        c.writes = _writes.sublist(before);
         _lastWriteKind = tracked.length == 1 ? tracked.single : EditKind.multi;
       }
       invalidateFinanceProviders(container.invalidate);
@@ -1182,14 +1241,49 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
+  Future<bool> _markNote(String id, {required bool on}) async {
+    try {
+      return await ref
+          .read(chatPendingNotesProvider.notifier)
+          .markStarted(id, on: on);
+    } on Object {
+      return false;
+    }
+  }
+
+  /// L2-054: a note whose write had started (the app was cut before it was
+  /// removed) may already be saved: it is shown with "send again" and
+  /// "delete", never written by itself. The next unmarked note is processed.
   Future<void> _processPending() async {
     final notes = ref.read(chatPendingNotesProvider);
     if (notes.isEmpty || _busy) return;
-    await _handle(
-      notes.first.text,
-      pendingId: notes.first.id,
-      refDate: notes.first.createdAt,
-    );
+    final s = ChatStrings.of(context);
+    for (final n in notes) {
+      if (n.startedAt == null || !_toldStarted.add(n.id)) continue;
+      _add(
+        _Msg.text(
+          _Who.assistant,
+          s.pendingMaybeSaved(n.text),
+          deleteId: n.id,
+          retryId: n.id,
+        ),
+      );
+    }
+    final next = notes.where((n) => n.startedAt == null).firstOrNull;
+    if (next == null) return;
+    await _handle(next.text, pendingId: next.id, refDate: next.createdAt);
+  }
+
+  /// The person's word for a note that may already be saved: processed
+  /// again as a new card (nothing is written before its approve).
+  Future<void> _retryNote(String id) async {
+    if (_busy) return;
+    final n = ref
+        .read(chatPendingNotesProvider)
+        .where((x) => x.id == id)
+        .firstOrNull;
+    if (n == null || !await _markNote(id, on: false) || !mounted) return;
+    await _handle(n.text, pendingId: n.id, refDate: n.createdAt);
   }
 
   // ── Ekle (+) ──────────────────────────────────────────────────────
