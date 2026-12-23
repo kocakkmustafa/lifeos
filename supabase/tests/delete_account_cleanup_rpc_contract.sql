@@ -65,7 +65,7 @@ insert into public.household_invitations(household_id, code, invited_by, consume
 -- non-object payload and no detail (must not make the step fail). B1: B's row
 -- (untouched). H1: a row already detached from its owner (user_id NULL) whose
 -- payload still names A, standing in for the history of earlier deletions
--- (untouched: founder-gated). C1: user C, whose id has hex letters, stored in
+-- (untouched: separately gated). C1: user C, whose id has hex letters, stored in
 -- upper case (the redaction is case-insensitive).
 insert into auth.users(id, email) values
   ('92100000-0000-0000-0000-0000000000cd', 'cleanup-c@example.test');

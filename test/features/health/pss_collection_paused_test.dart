@@ -1,4 +1,4 @@
-// LIFE-UI-08d (founder decision 2026-11-18, "a seçelim"): the 2026-10-21 pause
+// LIFE-UI-08d (decision 2026-11-18, "a seçelim"): the 2026-10-21 pause
 // is lifted. Collection happens in chat, not on these screens; the screens stay
 // read-only, show the persisted result and link to chat. These cover them.
 // Actual product providers/screens/routes; synthetic memory records, no Hive or

@@ -6,7 +6,7 @@ import '../../helpers/meta_write_scanner.dart';
 /// parçasıyla yakalanıyor mu (mutasyon gibi: kaçağı yeniden açan değişiklik bu
 /// testlerden birini düşürür). Gerçek `lib/` taraması `app_meta_keys_guard_test.dart`ta.
 ///
-/// Kaçaklar (LifeOS Yönetim, bağımsız ikinci gözden geçirme, 2026-12-03):
+/// Kaçaklar (bağımsız ikinci gözden geçirme, 2026-12-03):
 ///  1. koşullu yayma `if (x) ...{'k': v}` atlanıyordu;
 ///  2. çağrıdan önceki 30 karakterde `void ` varsa gerçek çağrı atlanıyordu
 ///     (`Future<void> f() => writeAppMeta({...})`);

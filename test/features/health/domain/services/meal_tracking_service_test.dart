@@ -1,5 +1,3 @@
-// ignore_for_file: unused_local_variable, unused_element
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/health/domain/models/food_item.dart';
 import 'package:lifeos/features/health/domain/services/meal_tracking_service.dart';
@@ -80,13 +78,11 @@ void main() {
       });
 
       test('logMeal uses today by default', () {
-        final beforeLog = DateTime.now();
         final entry = service.logMeal(
           foodItem: chickenBreast,
           mealType: MealType.lunch,
           portionGrams: 100,
         );
-        final afterLog = DateTime.now();
 
         expect(entry.date.year, equals(DateTime.now().year));
         expect(entry.date.month, equals(DateTime.now().month));
