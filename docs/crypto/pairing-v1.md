@@ -18,8 +18,13 @@ without `=`, 43 characters.
 A phone decides in this order:
 
 1. It holds the key with its marker, or without the marker (the marker was
-   lost): the claim must name this key. No claim yet: it claims the key as
-   `kept`. Another key named: it stops (`root_conflict`) and keeps its key.
+   lost): the claim must name this key. Another key named: it stops
+   (`root_conflict`) and keeps its key. No claim yet: the key must first open
+   one encrypted record of the account (version 1, this account's name in the
+   record). Only then is it claimed as `kept`. Records it cannot open, or a
+   recovery wrapper without any record, mean another key: `root_conflict`, no
+   claim. An account with nothing on the server lets the key be claimed as
+   `kept` directly.
 2. It holds no key, and the server has a claim, an encrypted record or a
    recovery wrapper of the account: it stops (`needs_pairing`) and writes
    nothing. Only pairing or the recovery code helps.
@@ -33,7 +38,11 @@ A phone decides in this order:
    with that error. A lost answer to the claim is no problem: the next start
    reads the claim and goes on with the same pending key.
 
-A key is never overwritten and never made again to "repair" something.
+A key is never overwritten and never made again to "repair" something. Before
+every write to the key store the phone checks that the account it works for is
+still the one signed in; after a sign-out or a switch it writes nothing. A
+refusal of the server leaves the app as its code only (SQLSTATE or HTTP
+status); the text of the server is dropped.
 
 ## 2. Pairing
 
@@ -54,9 +63,15 @@ A key is never overwritten and never made again to "repair" something.
 5. The message is `0x01`, the 12-byte nonce, the 32 closed bytes and the 16-byte
    tag, base64url without `=` (82 characters). Nothing else travels in it; the
    new phone takes every other value from the row and the sign-in.
-6. The new phone opens it, compares the check value of the key with the claim
-   of the account, then uses the request (the server lets that happen once and
-   erases the message). Only then does it store the key.
+6. The new phone opens it and compares the check value of the key with the
+   claim of the account. It keeps the key as "pending", then uses the request
+   (the server lets that happen once and erases the message), then makes the
+   key active. A crash after the use leaves the pending key, and the next start
+   makes it active because it matches the claim. A request the server does not
+   let it use leaves no key: the pending one is removed.
+7. When the server refuses an approval or a use, the phone reads the row again:
+   approved or used means `used`, otherwise the server's clock ended it
+   (`expired`).
 
 Refused, with a fixed word and nothing else: a request that was approved or
 used (`used`), that ended (`expired`), whose row, message or key differs from
@@ -73,5 +88,24 @@ message or id goes into a log, a notice, the clipboard or a crash report.
   does. The key stays closed to them, the new phone sees `used` and starts again.
 - The phone name is a label the new phone chose, no proof.
 - The app cannot promise that keys are wiped from memory.
+- Eight digits are about 27 bits. A server (or someone in its place) that
+  swaps the new phone's public key for its own can try keys until one gives the
+  same eight digits: about 10^8 X25519 keys, within reach in the ten minutes of
+  a request. Against such a server the code is no protection, only against a
+  person with the sign-in who cannot change the server's answers. A comparison
+  that commits to the key before the code is shown, or a longer code, needs a
+  pairing version 2.
+- An account whose only phone is lost, with no recovery code made, stays at
+  `needs_pairing` on every new phone: the data on the server cannot be opened,
+  and no new root is made while it is there. The way out (recovery code, a new
+  generation after a reset of the encrypted data) is the work of L2-124 and the
+  screens of L2-125.
+- The way back (`supabase/rollbacks/20261223234500_sync_root_claim.sql`) drops
+  every claim. Phones that already hold a confirmed key do not ask the server
+  again, so after the migration is applied again they do not claim their key
+  anew. A new phone then still stops while the account has a record or a
+  wrapper, but an account with nothing on the server could get a second root.
+  The way back is meant only while encrypted sync is switched off; going
+  forward again after it was in use needs the claims written back first.
 - A new root after a code was seen (version 2) is the work of the generations
   (L2-124); the server accepts version 1 only until then.
