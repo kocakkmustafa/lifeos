@@ -94,7 +94,9 @@ exit 92
         expect(recordedCalls(), [
           '1|--version --machine',
           '1|pub get --enforce-lockfile',
-          ios ? '1|build ios --release --no-codesign' : '1|build apk --release',
+          ios
+              ? '1|build ios --release --no-codesign --dart-define=BUILD_ENV=smoke'
+              : '1|build apk --release --dart-define=BUILD_ENV=smoke',
         ]);
         expect(
           result.stdout,
@@ -176,7 +178,7 @@ exit 92
         expect(recordedCalls(), [
           '1|--version --machine',
           '1|pub get --enforce-lockfile',
-          '1|build apk --release',
+          '1|build apk --release --dart-define=BUILD_ENV=smoke',
         ]);
         expect(
           result.stdout,

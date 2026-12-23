@@ -50,6 +50,7 @@
       "ai_gateway_mark_uncertain",
       "ai_gateway_policy",
       "ai_gateway_reconcile",
+      "ai_gateway_release",
       "ai_gateway_reserve_consented",
       "ai_gateway_review_status",
       "ai_gateway_settle_usage"

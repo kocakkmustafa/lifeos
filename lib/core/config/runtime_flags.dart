@@ -1,5 +1,13 @@
+import 'package:flutter/foundation.dart';
+
+// Beklenen değerler, geliştirme / kapalı test / mağaza için tek listede:
+// `tool/policy/build_settings.json` (L2-199). Listede olmayan anahtar CI'da düşer.
 const bool kE2E = bool.fromEnvironment('E2E');
 const bool kForceAuthOnStart = kE2E;
+
+/// Hiçbir ekranın bağlanmadığı ekranlar (`/quick-add`, `/health/pss10`): yayın
+/// derlemesinde rotaları yoktur, dışarıdan gelen bağlantı da açamaz.
+const bool kUnlinkedScreens = !kReleaseMode;
 
 /// Bulut eşzamanlama bu sürümde sunulmuyor (gizlilik politikası: "bu sürümde
 /// bulut eşzamanlama sunulmuyor"). Mevcut senkron yolu kayıtları şifresiz
