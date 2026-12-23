@@ -413,6 +413,7 @@ const List<String> _personalMetaParts = [
   'okrMetricLinks',
   'habitLogs',
   'habitStacks',
+  'story_origins',
   'providerCredentialDenied',
   'providerCredentialAccountBinding',
   'hydrationGoalMl',
@@ -1234,6 +1235,12 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     _scope,
   ),
   LegacyKindEntry.protect(_s, 'habitStacks', _plan, _scope),
+  LegacyKindEntry.protect(
+    _s,
+    'story_origins',
+    'the person\'s own sentences behind saved records',
+    _scope,
+  ),
   LegacyKindEntry.exempt(
     _s,
     'providerCredentialDenied',

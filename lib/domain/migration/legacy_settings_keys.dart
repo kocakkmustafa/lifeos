@@ -58,6 +58,7 @@ const Map<String, List<String>> kLegacyPartKeys = {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    'story_origins',
     'providerCredentialDenied',
     'providerCredentialAccountBinding',
     'hydrationGoalMl',

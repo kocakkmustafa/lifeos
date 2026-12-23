@@ -43,6 +43,8 @@ class PersonalMetaBox {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // L2-063: the way back from a saved story record to its words.
+    'story_origins',
     // YENİ-10g: sağlayıcı kimlik bilgisi defteri (hangi sağlayıcı reddedildi,
     // kimlik bilgisinin bağlı olduğu hesap bağı).
     'providerCredentialDenied',
@@ -71,6 +73,8 @@ class PersonalMetaBox {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // L2-063: the way back from a saved story record to its words.
+    'story_origins',
     'hydrationGoalMl',
     'hydrationReminderMin',
     'lastHealthSyncTime',

@@ -94,6 +94,9 @@ void main() {
     'habitLogs': {
       id: {'habitId': 'log-$id'},
     },
+    'story_origins': {
+      'j-$id': {'story': 'sentence-$id'},
+    },
     'habitStacks': {
       id: {'parentHabitId': 'stack-$id'},
     },

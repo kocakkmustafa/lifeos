@@ -220,6 +220,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // L2-063: kaydın geldiği cümle (kişinin kendi sözleri).
+    'story_origins',
     'lastHealthSyncTime',
     'reviewActiveDays',
     'reviewLastPromptAt',
