@@ -177,6 +177,28 @@ void main() {
       }
     });
 
+    test('burned calories are never eaten ones', () {
+      for (final (t, l) in const [
+        ('burned 300 calories and ate a salad', 'en'),
+        ('koşuda 300 kalori yaktım sonra salata yedim', 'tr'),
+      ]) {
+        for (final m in meals(t, lang: l)) {
+          expect(m.kcalValue, isNull, reason: t);
+        }
+      }
+    });
+
+    test('someone else\'s meal is not the person\'s', () {
+      for (final t in const [
+        'my son ate pizza',
+        'She ate a sandwich',
+        'he had lunch',
+        'they ate dinner',
+      ]) {
+        expect(meals(t, lang: 'en'), isEmpty, reason: t);
+      }
+    });
+
     test('no number with a calorie unit is no calorie', () {
       for (final t in const [
         'bir tabak makarna yedim',

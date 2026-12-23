@@ -82,8 +82,14 @@ final _hadMeal = RegExp(
 final _notNow = _words(
   'yiyeceğim|yiyecegim|yiyeceğiz|yemeyi|yemek istiyorum|yemedim|yemedik|'
   'yemeyeceğim|yer misin|yedin mi|yedi mi|will eat|going to eat|'
-  "didn't eat|did not eat|haven't eaten|skipped",
+  "didn't eat|did not eat|haven't eaten|skipped|"
+  // Someone else ate: a subject that is not the person.
+  '(?:he|she|they|my [$_l]+|his [$_l]+|her [$_l]+|our [$_l]+) '
+  '(?:ate|had|has eaten|snacked)',
 );
+
+/// Calories burned, not eaten: no calorie of the meal is read beside them.
+final _burned = _words('yak(?:tım|tık|tı|tıktan|arak)|burn(?:ed|t|ing)?');
 
 /// Words that belong to other kinds; such a segment adds no food words.
 final _otherKinds = _words(
@@ -554,7 +560,9 @@ class MealKind implements StoryKind, KindDuplicates {
         named = (m, hit);
       }
     }
-    final k = _kcal.allMatches(text).toList();
+    final k = _burned.hasMatch(input.text)
+        ? const <RegExpMatch>[]
+        : _kcal.allMatches(text).toList();
     final g = _grams.allMatches(text).toList();
     SourcedField number(String key, String unit, List<RegExpMatch> found) {
       // Two numbers of one unit in one meal: which is meant is not known.
