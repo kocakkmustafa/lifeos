@@ -1,6 +1,6 @@
 # AI gateway: expired request record purge, operator note (LIFE-097, L2-140)
 
-Audience: the backend operator. Every step below that touches production is an H1 (founder-gated) task; this note only describes the path. Nothing here runs by itself.
+Audience: the backend operator. Every step below that touches production is an H1 (founder-gated) task; this note only describes the path. The migration `20261223170000` schedules the hourly job, so applying it is that step.
 
 ## What exists
 
@@ -8,7 +8,7 @@ Audience: the backend operator. Every step below that touches production is an H
 (migrations `20261216200000_ai_gateway_request_purge.sql` and `20261223170000_server_record_retention.sql`, contract tests `supabase/tests/ai_gateway_request_purge_contract.sql` and `supabase/tests/server_record_retention_contract.sql`).
 
 - Deletes at most `p_max_rows` rows of `ai_gateway_private.requests` with `created_at` older than `p_retention` that are no longer open: `succeeded`, `released`, and `uncertain` once closed (`closed_at`), matched with a provider receipt (`terminal_verified_at`) or reviewed (`quarantined_at`). Their `terminal_receipts` and `manual_reviews` rows go with them. Oldest first. Returns how many were deleted.
-- Never deletes an open row: `pending`, or `uncertain` without any of the three time stamps. Open rows close by themselves ten minutes after admission (`20261223120000`). The condition is read again under the row lock. Never changes `totals`.
+- Never deletes an open row: `pending`, or `uncertain` without any of the three time stamps. Open rows are due ten minutes after admission and are closed by the next five-minute run or the next admission (`20261223120000`). The condition is read again under the row lock. Never changes `totals`.
 - `p_retention` has no default and must be at least 8 days (trial window 7 days + 1 day margin); `p_max_rows` must be 1..50000. Anything else fails with SQLSTATE 22023.
 - The 8-day floor is checked twice: on the interval itself and on the real calendar cutoff (an interval like `-1 year 368 days` compares as 8 days but would cut only 2-3 days back; it is refused).
 - Only `service_role` can execute it; `anon` and `authenticated` (app users) get 42501.
@@ -25,8 +25,8 @@ Audience: the backend operator. Every step below that touches production is an H
 ## Order
 
 1. Before the first run: take a backup of `ai_gateway_private.requests` and try a restore (K6 condition of LIFE-097).
-2. Dry count, read only: `select * from public.server_records_overdue(interval '0');`
-3. Apply `20261223170000_server_record_retention.sql`. It schedules the job; the first run takes what is due, 5,000 rows of each kind per hour.
+2. Dry count, nothing kept: `begin;`, run the file `20261223170000_server_record_retention.sql`, `select * from public.server_records_overdue(interval '0');`, `rollback;` (the schedule rolls back with it).
+3. Apply `20261223170000_server_record_retention.sql`. It schedules the job (minute 41 of every hour); the first run takes what is due, 5,000 rows of each kind per hour.
 4. Run it once by hand as `service_role` and read the answer; `server_records_overdue(interval '0')` must then show only what the next runs will take.
 
 ## Rollback

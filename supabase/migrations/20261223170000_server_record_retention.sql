@@ -21,10 +21,12 @@
 -- inserts and updates, never a delete, so the budget of the running day and month and
 -- the money totals do not change. The admission counts look back at most 7 days.
 --
+-- Calendar arithmetic of the job is done in UTC, whatever the session's time zone.
 -- The job runs hourly, at most p_max_rows rows of each kind per run, oldest first.
 -- A run that stops rolls back as a whole and the next one takes the same rows; what one
--- run cannot take, the next one does. A run that fails or does not happen is seen by
--- the alarms: the job by its name, the rows by server_records_overdue().
+-- run cannot take, the next one does. A failing or missing run is seen by its name in
+-- the job alarms where they exist (section 7); server_records_overdue() gives the rows
+-- past their day for an alarm to read.
 
 -- 1. The periods.
 create function public.server_record_periods()
@@ -106,7 +108,7 @@ comment on function public.ai_gateway_purge_expired_requests(interval, integer) 
 -- 3. The job.
 create function public.purge_expired_server_records(p_max_rows integer default 5000)
 returns jsonb
-language plpgsql security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' set timezone = 'UTC' as $$
 declare
   now_at timestamptz := clock_timestamp();
   ai integer;
@@ -133,8 +135,8 @@ begin
 
   with due as (
     select e.id from public.webhook_events e
-     where e.received_at < date_trunc('year', now_at at time zone 'UTC') at time zone 'UTC'
-                           - public.server_record_period('store_events')
+     where e.received_at < (date_trunc('year', now_at at time zone 'UTC')
+                            - public.server_record_period('store_events')) at time zone 'UTC'
      order by e.received_at, e.id
      limit p_max_rows for update skip locked)
   delete from public.webhook_events d using due where d.id = due.id;
@@ -152,7 +154,7 @@ begin
     select s.token_id from mcp_private.snapshots s join mcp_private.tokens t using (token_id)
      where least(t.expires_at, coalesce(t.revoked_at, t.expires_at))
            <= now_at - public.server_record_period('mcp_snapshots')
-     order by s.token_id
+     order by least(t.expires_at, coalesce(t.revoked_at, t.expires_at)), s.token_id
      limit p_max_rows for update of s skip locked)
   delete from mcp_private.snapshots d using due where d.token_id = due.token_id;
   get diagnostics snapshots = row_count;
@@ -177,7 +179,7 @@ grant execute on function public.purge_expired_server_records(integer) to servic
 --    zero everywhere while the job keeps up.
 create function public.server_records_overdue(p_grace interval)
 returns table(kind text, overdue bigint)
-language plpgsql stable security definer set search_path = '' as $$
+language plpgsql stable security definer set search_path = '' set timezone = 'UTC' as $$
 declare
   at_time timestamptz := clock_timestamp() - p_grace;
 begin
@@ -195,8 +197,8 @@ begin
    where coalesce(r.completed_at, r.requested_at) < at_time - public.server_record_period('deletion_receipts')
   union all
   select 'store_events', count(*) from public.webhook_events e
-   where e.received_at < date_trunc('year', at_time at time zone 'UTC') at time zone 'UTC'
-                         - public.server_record_period('store_events')
+   where e.received_at < (date_trunc('year', at_time at time zone 'UTC')
+                          - public.server_record_period('store_events')) at time zone 'UTC'
   union all
   select 'mcp_access_log', count(*) from mcp_private.access_log l
    where l.at < at_time - public.server_record_period('mcp_access_log')

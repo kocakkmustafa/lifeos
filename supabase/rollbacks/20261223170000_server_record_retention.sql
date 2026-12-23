@@ -118,8 +118,6 @@ $$;
 comment on function public.ai_gateway_purge_expired_requests(interval, integer) is
   'LIFE-097: service_role only. Deletes at most p_max_rows succeeded AI request rows older than p_retention (>= 8 days, no default), without receipt/review rows. Returns the count. Not scheduled here.';
 
-comment on function public.ai_gateway_purge_expired_requests(interval, integer) is
-  'LIFE-097: service_role only. Deletes at most p_max_rows succeeded AI request rows older than p_retention (>= 8 days, no default), without receipt/review rows. Returns the count. Not scheduled here.';
 drop function public.server_record_period(text);
 drop function public.server_record_periods();
 commit;

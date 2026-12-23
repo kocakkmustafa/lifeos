@@ -16,6 +16,8 @@
 --       (second reader of L2-114), and leaves out the time the closing wrote.
 \set ON_ERROR_STOP on
 begin;
+-- The job does its calendar in UTC; a session in another zone must not move a limit.
+set local timezone = 'Europe/Istanbul';
 
 -- (a) Periods and rights.
 do $$
@@ -33,7 +35,8 @@ begin
                            'public.server_records_overdue(interval)'::regprocedure,
                            'public.server_record_periods()'::regprocedure,
                            'public.server_record_period(text)'::regprocedure] loop
-    assert (select proconfig from pg_proc where oid = f) = array['search_path=""'], '(a) search_path ' || f;
+    assert (select proconfig from pg_proc where oid = f) in (array['search_path=""'], array['search_path=""', 'TimeZone=UTC']),
+      '(a) search_path ' || f;
     foreach r in array array['public', 'anon', 'authenticated'] loop
       assert not has_function_privilege(r, f, 'execute'), '(a) ' || r || ' may execute ' || f;
     end loop;
@@ -113,8 +116,8 @@ insert into public.account_deletion_receipts(idempotency_key, user_id, requested
 
 -- Kept until the end of the tenth calendar year after the event.
 insert into public.webhook_events(store, event_id, received_at) values
-  ('apple', 'event-old', date_trunc('year', now() at time zone 'UTC') at time zone 'UTC' - interval '10 years' - interval '1 second'),
-  ('google', 'event-new', date_trunc('year', now() at time zone 'UTC') at time zone 'UTC' - interval '10 years' + interval '1 second');
+  ('apple', 'event-old', (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' - interval '1 second'),
+  ('google', 'event-new', (date_trunc('year', now() at time zone 'UTC') - interval '10 years') at time zone 'UTC' + interval '1 second');
 
 -- Tokens: "gone" ended 90 days and ten minutes ago, "ended" ended a day ago, "live"
 -- ends in an hour (as a revocation in the future, which every version of the token
@@ -127,14 +130,22 @@ insert into mcp_private.tokens(token_id, user_id, key_sha256, categories, label,
   (repeat('3', 32), '14000000-0000-4000-8000-000000000001', repeat('c', 64), array['life'], 'ended',
    now() - interval '2 days', now() - interval '1 day', now() - interval '1 day'),
   (repeat('4', 32), '14000000-0000-4000-8000-000000000001', repeat('d', 64), array['life'], 'live',
-   now() - interval '1 day', now() + interval '60 days', now() + interval '1 hour');
+   now() - interval '1 day', now() + interval '60 days', now() + interval '1 hour'),
+  -- revoked long before it would have expired: its end is the revocation
+  (repeat('5', 32), '14000000-0000-4000-8000-000000000001', repeat('e', 64), array['life'], 'early',
+   now() - interval '150 days', now() - interval '60 days', now() - interval '140 days'),
+  -- revoked after it had expired: its end is the expiry
+  (repeat('6', 32), '14000000-0000-4000-8000-000000000001', repeat('f', 64), array['life'], 'late',
+   now() - interval '120 days', now() - interval '100 days', now() - interval '10 days');
 insert into mcp_private.snapshots(token_id, nonce, ciphertext, byte_size) values
   (repeat('3', 32), repeat('n', 16), 'x', 1),
   (repeat('4', 32), repeat('n', 16), 'x', 1);
 insert into mcp_private.access_log(token_id, at, tool, outcome) values
   (repeat('1', 32), now() - interval '100 days', 'read', 'ok'),
   (repeat('2', 32), now() - interval '90 days 10 minutes', 'read', 'ok'),
-  (repeat('2', 32), now() - interval '90 days' + interval '10 minutes', 'read', 'ok');
+  (repeat('2', 32), now() - interval '90 days' + interval '10 minutes', 'read', 'ok'),
+  -- a refused call after the revocation: young, but it goes with its token
+  (repeat('5', 32), now() - interval '30 days', 'read', 'denied');
 
 create temp table _money on commit drop as
   select (select coalesce(sum(used_nano_usd), 0) from ai_gateway_private.spend_days) as used,
@@ -149,25 +160,35 @@ declare
 begin
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind) into got
     from public.server_records_overdue(interval '0') o;
-  assert got = 'ai_requests=5 deletion_receipts=2 mcp_access_log=2 mcp_snapshots=1 mcp_tokens=1 store_events=1',
+  assert got = 'ai_requests=5 deletion_receipts=2 mcp_access_log=2 mcp_snapshots=1 mcp_tokens=3 store_events=1',
     '(c) overdue before: ' || got;
   -- Ten minutes late is not late with a grace of an hour.
   select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind) into got
     from public.server_records_overdue(interval '1 hour') o;
-  assert got = 'ai_requests=0 deletion_receipts=0 mcp_access_log=1 mcp_snapshots=1 mcp_tokens=0 store_events=1',
+  -- (store_events: in the first hour of a year the hour of grace reaches into the year before)
+  assert got = 'ai_requests=0 deletion_receipts=0 mcp_access_log=1 mcp_snapshots=1 mcp_tokens=2 store_events='
+               || (date_trunc('year', (now() - interval '1 hour') at time zone 'UTC')
+                   = date_trunc('year', now() at time zone 'UTC'))::int,
     '(c) overdue with an hour of grace: ' || got;
 end $$;
 
--- (d) A run that stops changes nothing.
+-- (d) A run that stops changes nothing, of any kind.
 do $$
+declare
+  before text;
+  after text;
 begin
+  select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind) into before
+    from public.server_records_overdue(interval '0') o;
   begin
     perform public.purge_expired_server_records();
     raise exception 'stopped';
   exception when raise_exception then null;
   end;
+  select string_agg(o.kind || '=' || o.overdue, ' ' order by o.kind) into after
+    from public.server_records_overdue(interval '0') o;
+  assert before = after, '(d) a stopped run removed rows: ' || after;
   assert (select count(*) from ai_gateway_private.requests) = 10, '(d) a stopped run removed AI rows';
-  assert (select count(*) from public.account_deletion_receipts) = 5, '(d) a stopped run removed receipts';
 end $$;
 
 -- (d) A batch of one per kind: one row of each, the oldest; the rest is left.
@@ -182,6 +203,12 @@ begin
   assert not exists (select 1 from public.account_deletion_receipts where idempotency_key = 'receipt-done-old'),
     '(d) oldest receipt first';
 end $$;
+reset role;
+do $$
+begin
+  assert not exists (select 1 from mcp_private.access_log where at < now() - interval '95 days'), '(d) oldest log row first';
+end $$;
+set local role service_role;
 
 -- (b) The next run takes what is left over the limit, and only that.
 do $$
@@ -189,7 +216,7 @@ declare
   got jsonb;
 begin
   got := public.purge_expired_server_records();
-  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "mcp_access_log": 1, "mcp_snapshots": 0, "mcp_tokens": 0}'::jsonb,
+  assert got = '{"ai_requests": 4, "deletion_receipts": 1, "store_events": 0, "mcp_access_log": 1, "mcp_snapshots": 0, "mcp_tokens": 2}'::jsonb,
     '(b) second run: ' || got::text;
 end $$;
 -- Read as the owner: the job's role cannot read every one of these tables.
