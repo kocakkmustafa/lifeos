@@ -81,6 +81,9 @@ class _MemoryRest {
   // Sunucu kotası (53400 sync_quota_exceeded): şifreli tabloya yazan POST/PATCH
   // reddedilir, okumalar geçer. Sözleşme: docs/CLOUD_SYNC_QUOTA_POLICY.md §2.
   bool quotaExceeded = false;
+
+  /// The server itself refuses the next replacement (PT409).
+  bool refuseNextVersion = false;
   String? commitThenDeleteAndLoseResponseFor;
   Future<void> Function(http.Request request)? beforeRequest;
 
@@ -203,6 +206,13 @@ class _MemoryRest {
       return _reply(request, {
         'message': 'synthetic transport failure',
       }, status: 500);
+    }
+    if (refuseNextVersion && request.method == 'PATCH') {
+      refuseNextVersion = false;
+      return _reply(request, {
+        'code': 'PT409',
+        'message': 'encrypted sync version conflict',
+      }, status: 409);
     }
     if (quotaExceeded &&
         table == kEncryptedSyncTable &&
@@ -1380,6 +1390,29 @@ void main() {
       final last = rest.tables[kEncryptedSyncTable]![_id(431)]!;
       expect(last['revision'], 3, reason: 'written once more, after reading');
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    });
+
+    test('the server refuses a version: the record is read again in the same '
+        'run, the run does not fail', () async {
+      await seedLocal(432);
+      await SyncService.syncNow();
+      await HiveService.writeTrackerEntry(_id(432), {
+        ...HiveService.readEntry(_id(432))!,
+        'note': 'mine',
+        'updatedAtEpochMs': DateTime.now().millisecondsSinceEpoch,
+      });
+      rest
+        ..refuseNextVersion = true
+        ..requests.clear();
+      await SyncService.syncNow();
+      expect(rest.refuseNextVersion, isFalse);
+      expect(
+        places().where((at) => at == 'gt.0'),
+        hasLength(1),
+        reason: 'a conflict is an answer, not a fault that starts a new run',
+      );
+      expect(rest.tables[kEncryptedSyncTable]![_id(432)]!['revision'], 2);
+      expect((await remotePayload(_id(432)))['note'], 'mine');
     });
   });
 
