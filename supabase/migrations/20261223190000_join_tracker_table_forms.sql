@@ -109,8 +109,8 @@ BEGIN
 END $$;
 
 -- ── 4. Defaults and NOT NULL ───────────────────────────────────────────────
--- Only rows without a value are touched, and only with the default both forms
--- give the column (0, false, an empty object). A missing type or time has no
+-- Only rows without a value are touched, and only with the default the older
+-- form gives the column (0, false, an empty object). A missing type or time has no
 -- such default: step 1 refused it.
 UPDATE public.trackers SET
   sort_order = coalesce(sort_order, 0),

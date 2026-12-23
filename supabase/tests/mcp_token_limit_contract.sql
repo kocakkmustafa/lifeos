@@ -111,6 +111,11 @@ begin
   update mcp_private.tokens set created_at = now() - interval '92 days 5 minutes',
          expires_at = now() - interval '92 days' where token_id = pg_temp.token(6);
 
+  -- never revoked, ran out two minutes ago, no approval after it: the purge alone
+  -- removes its copy, the row stays
+  assert pg_temp.authorize('31111111-1111-1111-1111-111111111111', 7) = 'ok', '(c) approval 7';
+  update mcp_private.tokens set created_at = now() - interval '7 minutes',
+         expires_at = now() - interval '2 minutes' where token_id = pg_temp.token(7);
   -- never revoked: a code that ran out 30 seconds ago keeps its copy a little (after the last
   -- approval, which removes copies of ended codes itself)
   update mcp_private.tokens set created_at = now() - interval '330 seconds',
@@ -119,7 +124,9 @@ begin
   assert n = 3, '(c) removed ' || n;
   assert (select array_agg(token_id order by token_id) from mcp_private.tokens
            where user_id = '31111111-1111-1111-1111-111111111111')
-    = array[pg_temp.token(1), pg_temp.token(2), pg_temp.token(5)], '(c) wrong tokens left';
+    = array[pg_temp.token(1), pg_temp.token(2), pg_temp.token(5), pg_temp.token(7)], '(c) wrong tokens left';
+  assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(7)), '(c) copy of 7 kept';
+  assert (select revoked_at from mcp_private.tokens where token_id = pg_temp.token(7)) is null, '(c) 7 was revoked';
   assert not exists (select 1 from mcp_private.snapshots where token_id = pg_temp.token(5)), '(c) copy of 5 kept';
   assert (select count(*) from mcp_private.access_log l join mcp_private.tokens t using (token_id)
            where t.user_id = '31111111-1111-1111-1111-111111111111') = 3, '(c) access log';

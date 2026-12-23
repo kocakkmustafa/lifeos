@@ -150,6 +150,8 @@ class TrackerForms(unittest.TestCase):
                 ("trackers(user_id, title, value_type, created_at) values ('%s', 'x', 'number', null)",
                  "trackers without a time: 1"),
                 ("tracker_entries(user_id, occurred_at) values ('%s', now())", "tracker_entries without tracker_id: 1"),
+                ("tracker_entries(user_id, occurred_at, created_at) values ('%s', now(), null)",
+                 "tracker_entries without a time: 1"),
                 ("user_categories(user_id) values ('%s')", "user_categories rows without content: 1"),
                 ("user_entries(user_id) values ('%s')", "user_entries rows without content: 1")):
             with self.subTest(reason):
