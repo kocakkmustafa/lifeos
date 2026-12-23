@@ -561,10 +561,15 @@ void main() {
     ).readAsStringSync();
     final gate = src.indexOf('unawaited(startWriteGateRuntime(db));');
     final copy = src.indexOf(
-      'unawaited(Future<void>(() => startLegacyCopyRuntime(db)));',
+      'unawaited(Future<void>(() => startLegacyCopyRuntime(db, brain: brain)));',
     );
     expect(gate, greaterThan(0));
     expect(copy, greaterThan(gate));
+    // L2-046: the brain owner of the app is passed (cells and relations).
+    expect(
+      src.indexOf('final brain = ref.read(brainPersistenceOwnerProvider);'),
+      inInclusiveRange(gate, copy),
+    );
     expect('startLegacyCopyRuntime('.allMatches(src).length, 1);
   });
 

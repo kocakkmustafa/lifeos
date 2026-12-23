@@ -28,9 +28,11 @@ final class LegacyCopyValue {
     required this.ownerRef,
     required this.value,
     this.aside = false,
+    this.doubt,
   });
 
-  /// `'hive/<box>/<key>'`, `'drift/<table>/<pk>'`, `'setting/<area>/<key>'`.
+  /// `'hive/<box>/<key>'`, `'drift/<table>/<pk>'`, `'brain/<table>/<id>'`,
+  /// `'setting/<area>/<key>'`.
   final String sourceRef;
   final LegacyKindEntry entry;
 
@@ -41,13 +43,19 @@ final class LegacyCopyValue {
   /// An earlier same-day row kept aside by an owned box.
   final bool aside;
 
+  /// Why the owner of this one value is in doubt (held unclaimed, named in
+  /// the hold's reason); null when its entry's own owner source decided.
+  final String? doubt;
+
   /// A secret-like key: only its name is held.
   bool get sealed => entry.name == kLegacySecretLikeKey;
 
   /// Copied at all? Exempt entries are not (cache, counters, key material).
   bool get copied => entry.outcome != LegacyOutcome.exempt;
 
-  String get reason => aside ? kLegacyAsideReason : entry.note;
+  String get reason => aside
+      ? kLegacyAsideReason
+      : (doubt == null ? entry.note : 'owner in doubt: $doubt');
 }
 
 /// One read step of a source: at most `limit` old entries after a cursor.

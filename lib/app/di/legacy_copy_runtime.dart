@@ -5,10 +5,13 @@ import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/data/repositories/legacy_copy_sources.dart';
 import 'package:lifeos/data/repositories/legacy_copy_store.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
+import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/today/domain/models/daily_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +26,7 @@ Future<LegacyCopyResult?> startLegacyCopyRuntime(
   AppDatabase db, {
   bool enabled = kLegacyCopyEnabled,
   List<LegacyCopySource>? sources,
+  BrainPersistenceOwner? brain,
 }) async {
   if (!enabled) return null;
   try {
@@ -30,7 +34,9 @@ Future<LegacyCopyResult?> startLegacyCopyRuntime(
     final copier = LegacyCopier(db, moneyOf: legacyCopyMoney);
     // An equal run of the last day is not repeated at every start.
     if (await copier.recentEqualRun(const Duration(hours: 24))) return null;
-    return await copier.run(sources ?? await legacyCopySources(db));
+    return await copier.run(
+      sources ?? await legacyCopySources(db, brain: brain),
+    );
   } catch (e) {
     if (kDebugMode) debugPrint('[LegacyCopy] stopped, continues later: $e');
     return null;
@@ -51,8 +57,13 @@ final Map<String, LegacyMoneyOf> legacyCopyMoney = {
 /// open; one that cannot be read is reported, never skipped),
 /// every table of the main database, and the preferences. Not here (named
 /// in the receipt): secure storage (no way to list keys without reading
-/// values), brain cells (L2-046), capture sources (L2-040).
-Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
+/// values) and capture sources (L2-040). The brain (L2-046): its cells and
+/// relations when [brain] holds the encrypted database; a brain that fell
+/// back to memory cannot be read and is a difference of its own.
+Future<List<LegacyCopySource>> legacyCopySources(
+  AppDatabase db, {
+  BrainPersistenceOwner? brain,
+}) async {
   final out = <LegacyCopySource>[];
   final boxes = {
     for (final e in kLegacyKindMap)
@@ -80,6 +91,7 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
     if (entry == null || entry.outcome == LegacyOutcome.exempt) continue;
     out.add(DriftTableCopySource(db, t.actualTableName, entry));
   }
+  if (brain != null) out.addAll(legacyBrainSources(brain));
   final prefs = await SharedPreferences.getInstance();
   out.add(
     SettingsCopySource(
@@ -90,6 +102,28 @@ Future<List<LegacyCopySource>> legacyCopySources(AppDatabase db) async {
     ),
   );
   return out;
+}
+
+/// Cells and relations of the brain. An unreadable brain (memory fallback,
+/// closed store) is a difference of its own for both tables.
+List<LegacyCopySource> legacyBrainSources(BrainPersistenceOwner brain) {
+  const tables = ['cells', 'edges'];
+  BrainDatabase? db;
+  try {
+    if (brain.mode == BrainStorageMode.encrypted) db = brain.database;
+  } on StateError {
+    db = null;
+  }
+  return [
+    for (final t in tables)
+      db != null
+          ? BrainTableCopySource(db, t)
+          : LegacyUnreadableSource(
+              'brain',
+              t,
+              'brain storage not readable at the copy (${brain.mode.name})',
+            ),
+  ];
 }
 
 /// The source of one named box; null when there is no box on disk.

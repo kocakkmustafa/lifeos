@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
 import 'package:lifeos/domain/migration/legacy_copy_codec.dart';
 import 'package:lifeos/domain/migration/legacy_copy_plan.dart';
 import 'package:lifeos/domain/migration/legacy_kind_map.dart';
@@ -537,11 +538,16 @@ class LegacyHoldReader {
         db.legacyHolds,
       )..where((t) => t.id.equals(holdId))).getSingleOrNull();
       if (row == null || row.ownerRef.isNotEmpty) return false;
-      final named = legacyNamedOwner(
-        row.sourceRef,
-        isSealed(row) ? null : legacyDecode(row.payload),
-      );
+      final value = isSealed(row) ? null : legacyDecode(row.payload);
+      final brain = row.sourceRef.startsWith('brain/');
+      final named = brain
+          ? legacyBrainNamedOwner(row.sourceRef, value)
+          : legacyNamedOwner(row.sourceRef, value);
       if (named.isNotEmpty && named != ownerRef) return false;
+      if (row.sourceRef.startsWith('brain/edges/') &&
+          !await _endsHeldBy(value, ownerRef)) {
+        return false;
+      }
       final owned = await db
           .customSelect(
             "SELECT 1 FROM legacy_holds WHERE source_ref = ? AND owner_ref <> ''",
@@ -557,6 +563,33 @@ class LegacyHoldReader {
       );
       return n == 1;
     });
+  }
+
+  /// A relation is claimed only after its ends: every end cell that has a
+  /// hold has it under [ownerRef], and at least one end is [ownerRef]'s
+  /// (held, or a scoped id of theirs). Two ends of different owners, or an
+  /// end still unclaimed, refuse the claim: no relation reaches a person
+  /// whose cells it does not join.
+  Future<bool> _endsHeldBy(Object? edge, String ownerRef) async {
+    if (edge is! Map) return false;
+    var own = false;
+    for (final end in [edge['from_cell_id'], edge['to_cell_id']]) {
+      final owners = [
+        for (final r
+            in await db
+                .customSelect(
+                  'SELECT owner_ref FROM legacy_holds WHERE source_ref = ?',
+                  variables: [Variable.withString('brain/cells/$end')],
+                )
+                .get())
+          r.read<String>('owner_ref'),
+      ];
+      if (owners.any((o) => o != ownerRef)) return false;
+      if (owners.isNotEmpty || legacyBrainScopedOwner('$end') == ownerRef) {
+        own = true;
+      }
+    }
+    return own;
   }
 }
 

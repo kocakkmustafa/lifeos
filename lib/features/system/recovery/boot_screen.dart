@@ -18,6 +18,7 @@ import 'package:lifeos/app/di/private_data_erasure.dart';
 import 'package:lifeos/app/router.dart' as app_router;
 import 'package:lifeos/app/di/legacy_copy_runtime.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/system/recovery/boot_preparation.dart';
 import 'package:lifeos/features/system/recovery/recovery_screen.dart';
 import 'package:lifeos/features/settings/appearance_preferences.dart';
@@ -212,7 +213,8 @@ class _BootScreenState extends ConsumerState<BootScreen>
       unawaited(startWriteGateRuntime(db));
       // L2-045: eski kutuların korunan alana kopyası; anahtar kapalıyken boş.
       // Olay kuyruğuna bırakılır: ilk ekranı beklemez, hatası açılışı düşürmez.
-      unawaited(Future<void>(() => startLegacyCopyRuntime(db)));
+      final brain = ref.read(brainPersistenceOwnerProvider);
+      unawaited(Future<void>(() => startLegacyCopyRuntime(db, brain: brain)));
     }
 
     if (status != DbBootStatus.success) {
