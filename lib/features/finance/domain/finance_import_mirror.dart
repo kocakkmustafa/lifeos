@@ -42,8 +42,7 @@ final class FinanceImportMirror {
     var changed = 0;
     for (final t in stored) {
       if (shown.contains(t.id)) continue;
-      await _repo.addEntry(
-        owner: owner,
+      await _repo.addEntryAs(
         DailyFinanceEntry(
           id: t.id,
           date: day,
@@ -53,6 +52,7 @@ final class FinanceImportMirror {
           note: t.note.isEmpty ? null : t.note,
           createdAt: t.createdAt,
         ),
+        owner,
       );
       owner.check();
       changed++;
@@ -60,7 +60,7 @@ final class FinanceImportMirror {
     for (final id in shown) {
       // Only a movement of a run taken back by undo is removed.
       if (storedIds.contains(id) || !takenBack.contains(id)) continue;
-      await _repo.deleteEntry(id, owner: owner);
+      await _repo.deleteEntryAs(id, owner);
       owner.check();
       changed++;
     }

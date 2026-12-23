@@ -674,12 +674,12 @@ class _CutRepo extends FinanceRepository {
   var added = 0;
 
   @override
-  Future<DailyFinanceEntry> addEntry(
-    DailyFinanceEntry entry, {
-    FinanceOwner? owner,
-  }) {
+  Future<DailyFinanceEntry> addEntryAs(
+    DailyFinanceEntry entry,
+    FinanceOwner owner,
+  ) {
     if (cutOn && added == 1) throw StateError('cut between the stores');
     added++;
-    return super.addEntry(entry, owner: owner);
+    return super.addEntryAs(entry, owner);
   }
 }

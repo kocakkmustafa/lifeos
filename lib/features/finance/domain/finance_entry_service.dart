@@ -233,7 +233,7 @@ class FinanceEntryService {
     for (final e in entries) {
       if (manual != null) {
         // The same owner as the main database rows, captured once.
-        await manual.repository.addEntry(e, owner: owner);
+        await manual.repository.addEntryAs(e, owner);
       } else {
         await _hiveAdd(e);
       }

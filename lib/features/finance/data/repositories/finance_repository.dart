@@ -130,13 +130,21 @@ class FinanceRepository {
     }, owner: bound);
   }
 
-  /// [owner]: the owner captured once by a caller that writes several rows
-  /// (import mirror); a switch in between makes this write fail, never land
-  /// under the next owner.
-  Future<DailyFinanceEntry> addEntry(
-    DailyFinanceEntry entry, {
+  Future<DailyFinanceEntry> addEntry(DailyFinanceEntry entry) =>
+      _addEntry(entry, null);
+
+  /// L2-043: [addEntry] under an owner captured once by a caller that writes
+  /// several rows (import); a switch in between makes the write fail, never
+  /// land under the next owner.
+  Future<DailyFinanceEntry> addEntryAs(
+    DailyFinanceEntry entry,
+    FinanceOwner owner,
+  ) => _addEntry(entry, owner);
+
+  Future<DailyFinanceEntry> _addEntry(
+    DailyFinanceEntry entry,
     FinanceOwner? owner,
-  }) => _entryWrite(entry.id, owner: owner, (token, owner) async {
+  ) => _entryWrite(entry.id, owner: owner, (token, owner) async {
     final previous = _entries.get(entry.id);
     // A known ID of another owner or of the unclaimed archive is never
     // overwritten; the denial does not reveal which of them it was.
@@ -385,10 +393,16 @@ class FinanceRepository {
     return results;
   }
 
-  Future<void> deleteEntry(
-    String id, {
+  Future<void> deleteEntry(String id) => _deleteEntry(id, null);
+
+  /// L2-043: [deleteEntry] under an owner captured once by the caller.
+  Future<void> deleteEntryAs(String id, FinanceOwner owner) =>
+      _deleteEntry(id, owner);
+
+  Future<void> _deleteEntry(
+    String id,
     FinanceOwner? owner,
-  }) => _entryWrite(id, owner: owner, (token, owner) async {
+  ) => _entryWrite(id, owner: owner, (token, owner) async {
     // Missing, legacy and foreign IDs: the same no-op; nothing is deleted.
     // Yarım kalmış bir silme satırı bellekten kaldırmış ama basmamış olabilir.
     if (_ownedOrNull(id, owner) == null) return _entries.flush();
