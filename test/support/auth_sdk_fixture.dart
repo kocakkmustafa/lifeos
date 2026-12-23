@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthUser;
 
+import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/services/auth_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 
@@ -35,6 +36,14 @@ class AuthSdkFixture {
   int verifyStatus = 200;
   Map<String, dynamic> verifyRefusal = const {};
   Future<void> Function()? onVerify;
+
+  /// The server accepts the link but sends no session.
+  bool verifyWithoutSession = false;
+
+  /// The session of the link is over already (this phone's clock runs ahead).
+  bool verifyExpired = false;
+  Future<void> Function()? onRefresh;
+  bool autoRefresh = false;
   GotrueAsyncStorage? pkceStorage;
   int updateStatus = 200;
   int _sessionSequence = 0;
@@ -51,7 +60,7 @@ class AuthSdkFixture {
       publishableKey: publishableKey,
       httpClient: httpClient,
       authOptions: FlutterAuthClientOptions(
-        autoRefreshToken: false,
+        autoRefreshToken: autoRefresh,
         detectSessionInUri: false,
         localStorage: const EmptyLocalStorage(),
         pkceAsyncStorage: pkceStorage,
@@ -59,7 +68,14 @@ class AuthSdkFixture {
       debug: false,
     );
     client = Supabase.instance.client;
-    service = SupabaseAuthService();
+    service = SupabaseAuthService(
+      linkClient: (app) => GoTrueClient(
+        url: '$origin/auth/v1',
+        headers: {...app.auth.headers},
+        autoRefreshToken: false,
+        httpClient: httpClient,
+      ),
+    );
     _eventsSubscription = client.auth.onAuthStateChange.listen(
       (state) => events.add(state.event),
       onError: (Object error, StackTrace _) => streamErrors.add(error),
@@ -79,6 +95,16 @@ class AuthSdkFixture {
       password: password,
     );
     // Drain the SDK's asynchronous BehaviorSubject notification.
+    await Future<void>.value();
+  }
+
+  /// Opens a reset link of [id] in place of whoever is signed in.
+  Future<void> recoverAs(String id) async {
+    verifyUserId = id;
+    await service.openEmailLink(
+      const AuthLink(tokenHash: 'fixture-hash', type: 'recovery'),
+      replacing: service.currentUser?.id,
+    );
     await Future<void>.value();
   }
 
@@ -109,10 +135,14 @@ class AuthSdkFixture {
     'user_metadata': {'fixture_password_response': updated},
   };
 
-  Map<String, dynamic> _session(String id, {String? sessionId}) {
+  Map<String, dynamic> _session(
+    String id, {
+    String? sessionId,
+    bool expired = false,
+  }) {
     String encode(Object value) =>
         base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
-    final expiry = DateTime.now().add(const Duration(hours: 2));
+    final expiry = DateTime.now().add(Duration(hours: expired ? -1 : 2));
     final sequence = ++_sessionSequence;
     final authSession = sessionId ?? 'fixture-$sequence';
     final refreshToken = 'fixture-refresh-$id-$sequence';
@@ -141,6 +171,7 @@ class AuthSdkFixture {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       if (request.url.queryParameters['grant_type'] == 'refresh_token') {
         final token = body['refresh_token'] as String;
+        await onRefresh?.call();
         return _reply(
           request,
           _session(_refreshUsers[token]!, sessionId: _refreshSessions[token]),
@@ -152,7 +183,12 @@ class AuthSdkFixture {
     if (request.method == 'POST' && path == '/auth/v1/verify') {
       await onVerify?.call();
       return verifyStatus == 200
-          ? _reply(request, _session(verifyUserId))
+          ? _reply(
+              request,
+              verifyWithoutSession
+                  ? user(verifyUserId)
+                  : _session(verifyUserId, expired: verifyExpired),
+            )
           : _reply(request, verifyRefusal, status: verifyStatus);
     }
     if (request.method == 'PUT' && path == '/auth/v1/user') {

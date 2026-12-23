@@ -51,7 +51,10 @@ void main() {
     await fixture.dispose();
   });
 
-  Future<void> mount(WidgetTester t, {Locale locale = const Locale('en')}) async {
+  Future<void> mount(
+    WidgetTester t, {
+    Locale locale = const Locale('en'),
+  }) async {
     t.view.physicalSize = const Size(900, 1900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);

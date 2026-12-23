@@ -517,9 +517,37 @@ void main() {
     await open(t, _url('c.d'));
     await t.pumpAndSettle();
     expect(host.resets, 1);
+    // The token of the first challenge is gone with its link.
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(auth.mails, isEmpty);
     post('{"type":"token","token":"new"}');
     await t.pumpAndSettle();
+    await t.tap(byKey('auth_link_send_signup'));
+    await t.pumpAndSettle();
+    expect(auth.mails, ['signup b@example.test new']);
+  });
+
+  testWidgets('an expired link after a damaged one asks for a new captcha', (
+    t,
+  ) async {
+    late void Function(String) post;
+    auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
+    await mount(t, siteKey: 'site-key', onHost: (p) => post = p);
+    await open(t, _url('a.b'));
+    await t.pumpAndSettle();
+    post('{"type":"token","token":"old"}');
+    await t.pumpAndSettle();
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    expect(auth.opened, hasLength(1));
     await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_signup'), warnIfMissed: false);
+    await t.pumpAndSettle();
+    expect(auth.mails, isEmpty);
+    post('{"type":"token","token":"new"}');
+    await t.pumpAndSettle();
     await t.tap(byKey('auth_link_send_signup'));
     await t.pumpAndSettle();
     expect(auth.mails, ['signup b@example.test new']);

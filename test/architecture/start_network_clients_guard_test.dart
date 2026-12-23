@@ -14,6 +14,7 @@ final _clients = RegExp(
   r'|\b(IOClient|HttpClient|WebSocketChannel|WebViewController|Dio|NetworkImage|NetworkAssetBundle)\('
   r'|\b(WebSocket|RawSocket|Socket|SecureSocket|RawDatagramSocket)\s*\.\s*\w+\('
   r'|\bInternetAddress\.lookup\(|\bImage\.network\(|\bGoogleFonts\.'
+  r'|\bGoTrueClient\(|\bSupabaseClient\('
   r'|\bSupabase\.initialize\(|\bSentryFlutter\.init\b|\bInAppPurchase\.instance\b'
   r'|\bInAppReview\.instance\b|\.realtime\b|\bRealtimeChannel\b'
   r'|\bStartGatedHttpClient(\.failing)?\(|\bHttpClient\.new\b|\.send\(\)'

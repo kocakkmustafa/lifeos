@@ -23,12 +23,21 @@ enum _Step { working, askSwitch, confirmed, failed }
 /// built only after BootScreen, so storage is open before a session appears.
 /// Nothing here is logged.
 class AuthLinkScreen extends ConsumerStatefulWidget {
-  const AuthLinkScreen({super.key, required AuthLinkInbox this.inbox});
+  const AuthLinkScreen({super.key, required AuthLinkInbox this.inbox})
+    : expiredRecovery = false;
 
   /// A link that is not ours: no token is read, only the way forward is shown.
-  const AuthLinkScreen.refused({super.key}) : inbox = null;
+  const AuthLinkScreen.refused({super.key})
+    : inbox = null,
+      expiredRecovery = false;
+
+  /// The password form without a session of a reset link: a new mail is offered.
+  const AuthLinkScreen.expiredRecovery({super.key})
+    : inbox = null,
+      expiredRecovery = true;
 
   final AuthLinkInbox? inbox;
+  final bool expiredRecovery;
 
   @override
   ConsumerState<AuthLinkScreen> createState() => _AuthLinkScreenState();
@@ -64,6 +73,10 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     widget.inbox?.addListener(_next);
     if (widget.inbox == null) {
       _step = _Step.failed;
+      if (widget.expiredRecovery) {
+        _failure = AuthFailureKind.recoveryExpired;
+        _type = 'recovery';
+      }
       return;
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -102,8 +115,8 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
     _type = arrival.link?.type;
     _sentTo = null;
     _sendError = null;
-    _captchaToken = null;
-    // Two failed links in a row keep the same challenge on screen.
+    // Two failed links in a row keep the same challenge on screen; this also
+    // takes its token back (`onToken(null)`).
     _turnstile.reset().ignore();
     _arrivals++;
     unawaited(_openLink(arrival.link));

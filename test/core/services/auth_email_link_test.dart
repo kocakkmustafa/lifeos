@@ -58,7 +58,13 @@ void main() {
       await pumpEventQueue();
       expect(user.id, 'user-b');
       expect(fixture.service.currentUser!.id, 'user-b');
-      expect(fixture.events, [event]);
+      // The account is announced first, then what the link was for. The app
+      // hears nothing of the link before its answer was accepted.
+      expect(fixture.events, [AuthChangeEvent.tokenRefreshed, event]);
+      expect(
+        fixture.service.isRecoverySession,
+        event == AuthChangeEvent.passwordRecovery,
+      );
 
       final request = fixture.requests.single;
       final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -158,11 +164,25 @@ void main() {
   for (final link in [_signup, _recovery]) {
     test('${link.type}: an account that signs in meanwhile stays', () async {
       await signOut();
+      final accounts = <String?>[];
       fixture.onVerify = () => fixture.authAs('user-c');
+      final watch = fixture.client.auth.onAuthStateChange.listen(
+        (state) => accounts.add(state.session?.user.id),
+      );
+      await pumpEventQueue();
+      accounts.clear();
+      fixture.events.clear();
       final failure = await refusal(
         fixture.service.openEmailLink(link, replacing: null),
       );
       await pumpEventQueue();
+      await watch.cancel();
+      expect(accounts, ['user-c'], reason: 'the link never showed up');
+      expect(fixture.events, [AuthChangeEvent.signedIn]);
+      expect(fixture.service.isRecoverySession, isFalse);
+      // The session nobody uses is ended at the server.
+      expect(fixture.requests.last.url.path, '/auth/v1/logout');
+      expect(fixture.requests.last.url.query, 'scope=local');
       expect(failure.kind, AuthFailureKind.recoveryExpired);
       expect(fixture.service.currentUser!.id, 'user-c');
       expect(ScopeService.currentUserId(), 'user-c');
@@ -205,5 +225,88 @@ void main() {
     fixture.onVerify = () => BackupLifecycle.wipe(() async {});
     await refusal(fixture.service.openEmailLink(_signup, replacing: null));
     expect(fixture.client.auth.currentSession, isNull);
+  });
+
+  for (final link in [_signup, _recovery]) {
+    test('${link.type}: an answer without a session changes nothing', () async {
+      fixture.verifyWithoutSession = true;
+      final failure = await refusal(
+        fixture.service.openEmailLink(link, replacing: 'user-a'),
+      );
+      await pumpEventQueue();
+      expect(failure.kind, AuthFailureKind.recoveryExpired);
+      expect(fixture.service.currentUser!.id, 'user-a');
+      expect(fixture.events, isEmpty);
+      expect(fixture.requests, hasLength(1));
+    });
+  }
+
+  test('a session that cannot be taken over opens nothing', () async {
+    // This client does not renew, so the takeover of a finished session fails.
+    await signOut();
+    fixture.verifyExpired = true;
+    final failure = await refusal(
+      fixture.service.openEmailLink(_recovery, replacing: null),
+    );
+    await pumpEventQueue();
+    expect(failure.kind, AuthFailureKind.recoveryExpired);
+    expect(fixture.client.auth.currentSession, isNull);
+    expect(fixture.service.isRecoverySession, isFalse);
+    expect(fixture.events, isNot(contains(AuthChangeEvent.passwordRecovery)));
+    expect(fixture.requests.last.url.path, '/auth/v1/logout');
+  });
+
+  test('the same account: the session of the link takes over', () async {
+    fixture.verifyUserId = 'user-a';
+    final before = fixture.client.auth.currentSession!.accessToken;
+    await fixture.service.openEmailLink(_recovery, replacing: 'user-a');
+    await pumpEventQueue();
+    expect(fixture.client.auth.currentSession!.accessToken, isNot(before));
+    expect(fixture.service.isRecoverySession, isTrue);
+    // This event is what stores the new session on the phone.
+    expect(fixture.events, [AuthChangeEvent.passwordRecovery]);
+  });
+
+  group('the clock of the phone runs ahead', () {
+    setUp(() async {
+      await fixture.dispose();
+      fixture = AuthSdkFixture()..autoRefresh = true;
+      await fixture.initialize();
+      await signOut();
+      fixture.verifyExpired = true;
+    });
+
+    test('the session is renewed first, then the link counts', () async {
+      final user = await fixture.service.openEmailLink(
+        _recovery,
+        replacing: null,
+      );
+      await pumpEventQueue();
+      expect(user.id, 'user-b');
+      expect(fixture.client.auth.currentSession!.isExpired, isFalse);
+      expect(fixture.service.isRecoverySession, isTrue);
+      expect(fixture.events, [
+        AuthChangeEvent.tokenRefreshed,
+        AuthChangeEvent.passwordRecovery,
+      ]);
+    });
+
+    test('an account that signs in during the renewal stays', () async {
+      fixture.onRefresh = () => fixture.authAs('user-c');
+      final failure = await refusal(
+        fixture.service.openEmailLink(_recovery, replacing: null),
+      );
+      await pumpEventQueue();
+      expect(failure.kind, AuthFailureKind.recoveryExpired);
+      expect(fixture.service.currentUser!.id, 'user-c');
+      expect(fixture.service.isRecoverySession, isFalse);
+      expect(fixture.events, [AuthChangeEvent.signedIn]);
+    });
+
+    test('a phone erased during the renewal keeps no session', () async {
+      fixture.onRefresh = () => BackupLifecycle.wipe(() async {});
+      await refusal(fixture.service.openEmailLink(_recovery, replacing: null));
+      expect(fixture.client.auth.currentSession, isNull);
+    });
   });
 }
