@@ -10,6 +10,7 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_apply_service.dart';
 import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
@@ -209,5 +210,61 @@ void main() {
     await tester.tap(find.text('Onayla'));
     await tester.pumpAndSettle();
     expect(e.sinks.calls, ['health:hydration_ml:500']);
+  });
+
+  group('L2-062 story strip before the route', () {
+    tearDown(() => StorySurface.debugRouted = null);
+
+    testWidgets('strip takes every record: question still answered, no card', (
+      tester,
+    ) async {
+      final seen = <String>[];
+      StorySurface.debugRouted = (routed, text) async {
+        seen.add(text);
+        return '';
+      };
+      final e = await _pump(tester);
+      await _send(tester, 'dün 300 lira harcadım, bu ay ne kadar oldu?');
+      expect(seen, hasLength(1));
+      expect(find.text(tr.routeQuestionOffline), findsOneWidget);
+      expect(find.text('Onayla'), findsNothing);
+      expect(e.mem.store.load(), isEmpty);
+      expect(e.sinks.calls, isEmpty);
+    });
+
+    testWidgets('strip takes the record: negation and plan still answered', (
+      tester,
+    ) async {
+      StorySurface.debugRouted = (routed, text) async => '';
+      final e = await _pump(tester);
+      await _send(tester, 'su içmedim ama 3 kahve içtim');
+      expect(find.text(tr.routeNegationNotSaved), findsOneWidget);
+      await _send(tester, 'yarın 200 lira harcayacağım');
+      expect(find.text(tr.routePlanNotSaved), findsOneWidget);
+      expect(e.sinks.calls, isEmpty);
+    });
+
+    testWidgets('strip takes some records: the rest goes the old way, the '
+        'question is still answered', (tester) async {
+      StorySurface.debugRouted = (routed, text) async => '500 ml su içtim';
+      final e = await _pump(tester);
+      await _send(tester, 'dün 300 lira harcadım, bu ay ne kadar oldu?');
+      expect(find.text(tr.routeQuestionOffline), findsOneWidget);
+      expect(find.text('Onayla'), findsOneWidget);
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, ['health:hydration_ml:500']);
+    });
+
+    testWidgets('strip takes nothing (null): old path unchanged', (
+      tester,
+    ) async {
+      StorySurface.debugRouted = (routed, text) async => null;
+      final e = await _pump(tester);
+      await _send(tester, '500 ml su içtim');
+      await tester.tap(find.text('Onayla'));
+      await tester.pumpAndSettle();
+      expect(e.sinks.calls, ['health:hydration_ml:500']);
+    });
   });
 }

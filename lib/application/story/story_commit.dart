@@ -3,9 +3,14 @@
 /// the owner key.
 library;
 
+import 'package:lifeos/application/story/story_kind_support.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// Write key of a story item: 'story:<inputId>:<itemId>:<attempt>'.
 String storyWriteKey(StripItem item) =>
@@ -18,12 +23,30 @@ String sourceWriteKey(StripItem item, String ownerRef) {
   return 'src:$ownerRef:${s.sourceId}:${s.externalId}:${item.attempt}';
 }
 
+/// The journal id the gate gives a key ('j-' + key).
+String storyJournalId(String key) => 'j-$key';
+
 class StoryCommit {
-  StoryCommit({required this.kinds, JournaledWriter? Function()? gate})
-    : _gate = gate ?? (() => JournaledWriters.current);
+  StoryCommit({
+    required this.kinds,
+    required String Function() activeOwner,
+    required Future<bool> Function(String journalId) isUndone,
+    JournaledWriter? Function()? gate,
+  }) : _gate = gate ?? (() => JournaledWriters.current),
+       _activeOwner = activeOwner,
+       _isUndone = isUndone;
+
+  /// Reads the journal: an undo row exists for this journal id. A repeated
+  /// key whose row was undone is answered as undone, never as saved.
+  final Future<bool> Function(String journalId) _isUndone;
 
   final StoryKinds kinds;
   final JournaledWriter? Function() _gate;
+
+  /// The signed-in owner now. Read right before the write and the undo, with
+  /// no await in between: an account that signed in meanwhile gets nothing,
+  /// even when the port below does not check the owner.
+  final String Function() _activeOwner;
 
   /// The gate now; null = no gate (the surface keeps the old path).
   JournaledWriter? currentGate() => _gate();
@@ -34,34 +57,245 @@ class StoryCommit {
     StripItem item, {
     required String ownerRefNow,
     DateTime? now,
-  }) => throw UnimplementedError('L2-062: body in the next commit');
+  }) => _write(
+    item,
+    owner: item.input.ownerRef,
+    ownerRefNow: ownerRefNow,
+    key: storyWriteKey(item),
+    source: WriteSource.chat,
+    now: now,
+  );
 
-  /// A source item (requests/L2-151.md section 10 point 5): [ownerRef] is the
-  /// owner taken at the read.
+  /// A source item: [ownerRef] is the owner taken at the read.
   Future<StripItem> chooseSource(
     StripItem item, {
     required String ownerRef,
     required String ownerRefNow,
     DateTime? now,
-  }) => throw UnimplementedError('L2-062: body in the next commit');
+  }) => _write(
+    item,
+    owner: ownerRef,
+    ownerRefNow: ownerRefNow,
+    key: sourceWriteKey(item, ownerRef),
+    source: WriteSource.import,
+    now: now,
+  );
 
-  /// After a restart: saved and undone items found by their keys.
-  Future<List<StripItem>> restore(List<StripItem> items) =>
-      throw UnimplementedError('L2-062: body in the next commit');
+  Future<StripItem> _write(
+    StripItem item, {
+    required String owner,
+    required String ownerRefNow,
+    required String key,
+    required WriteSource source,
+    DateTime? now,
+  }) async {
+    if (item.state != StripItemState.open) return item;
+    if (item.origin == StoryOrigin.example) {
+      return item.copyWith(note: StripNote.rejected);
+    }
+    if (ownerRefNow != owner) {
+      return item.copyWith(note: StripNote.foreignOwner);
+    }
+    if (!item.canChoose) return item.copyWith(note: StripNote.rejected);
+    final kind = kinds.byId(item.proposal.kindId);
+    if (kind == null) return item.copyWith(note: StripNote.rejected);
+    final gate = _gate();
+    if (gate == null) return item.copyWith(note: StripNote.noGate);
+    final replace =
+        item.duplicate.name == 'likely' &&
+        item.conflict == ConflictChoice.replace &&
+        item.existing != null;
+    final writeKey = replace ? '$key:replace' : key;
+    final p = item.proposal;
+    final day = parseStoryDay(_dayOf(p)) ?? item.input.writtenAt;
+    if (_activeOwner() != owner) {
+      return item.copyWith(note: StripNote.foreignOwner);
+    }
+    final r = await kind.writer.write(
+      p,
+      KindWriteContext(
+        ownerRef: owner,
+        key: writeKey,
+        recordId: replace ? item.existing!.recordId : '${p.kindId}:$writeKey',
+        source: source,
+        occurredAt: DateTime(day.year, day.month, day.day, 12),
+        gate: gate,
+        op: replace ? WriteOp.update : WriteOp.create,
+        replaces: replace ? item.existing!.recordId : null,
+      ),
+    );
+    switch (r.status) {
+      case StoryWriteStatus.applied:
+      case StoryWriteStatus.duplicate:
+        final jid = r.journalId ?? storyJournalId(writeKey);
+        if (r.status == StoryWriteStatus.duplicate && await _isUndone(jid)) {
+          return item.copyWith(
+            state: StripItemState.undone,
+            journalId: jid,
+            note: StripNote.duplicate,
+          );
+        }
+        final saved = item.copyWith(
+          state: StripItemState.saved,
+          journalId: jid,
+          note: r.status == StoryWriteStatus.duplicate
+              ? StripNote.duplicate
+              : StripNote.none,
+        );
+        await _settle(kind, owner, p);
+        return saved;
+      case StoryWriteStatus.noGate:
+        return item.copyWith(note: StripNote.noGate);
+      case StoryWriteStatus.foreignOwner:
+        return item.copyWith(note: StripNote.foreignOwner);
+      case StoryWriteStatus.rejected:
+        return item.copyWith(note: StripNote.rejected);
+      case StoryWriteStatus.failed:
+        return item.copyWith(note: StripNote.failed);
+    }
+  }
 
-  /// gate.undo(journalId, ownerRef: ownerRefNow).
-  Future<StripItem> undo(StripItem item, {required String ownerRefNow}) =>
-      throw UnimplementedError('L2-062: body in the next commit');
+  /// Derived rows after a write or an undo; a failure here never changes the
+  /// answer of the write (the next settle or the screen's read repairs it).
+  Future<void> _settle(StoryKind kind, String owner, Proposal p) async {
+    final day = _dayOf(p);
+    if (day == null) return;
+    try {
+      await kind.writer.settle(owner, day);
+    } on Object {
+      // Repaired by the next settle (start, screen read).
+    }
+  }
+
+  /// After a restart: an item whose key (attempt 1, 2, ...) has a journal row
+  /// is saved (applied) or undone (an undo row exists); [isUndone] and
+  /// [isApplied] read the journal of the gate.
+  Future<List<StripItem>> restore(
+    List<StripItem> items, {
+    required Future<bool> Function(String journalId) isApplied,
+    required Future<bool> Function(String journalId) isUndone,
+  }) async {
+    final out = <StripItem>[];
+    for (final item in items) {
+      var it = item;
+      for (var attempt = item.attempt; ; attempt++) {
+        final probe = it.copyWith(attempt: attempt);
+        final jid = storyJournalId(storyWriteKey(probe));
+        if (!await isApplied(jid)) break;
+        if (await isUndone(jid)) {
+          it = probe.copyWith(
+            state: StripItemState.undone,
+            journalId: jid,
+            attempt: attempt,
+          );
+          continue;
+        }
+        it = probe.copyWith(state: StripItemState.saved, journalId: jid);
+        break;
+      }
+      out.add(it);
+    }
+    return out;
+  }
+
+  /// gate.undo(journalId, ownerRef: ownerRefNow). An undone item may be
+  /// chosen again (attempt + 1, a new key).
+  Future<StripItem> undo(StripItem item, {required String ownerRefNow}) async {
+    final jid = item.journalId;
+    if (jid == null) return item;
+    if (item.state == StripItemState.undone) {
+      return item.copyWith(note: StripNote.duplicate);
+    }
+    final gate = _gate();
+    if (gate == null) return item.copyWith(note: StripNote.noGate);
+    if (_activeOwner() != ownerRefNow) {
+      return item.copyWith(note: StripNote.foreignOwner);
+    }
+    final r = await gate.undo(jid, ownerRef: ownerRefNow);
+    switch (r.status) {
+      case UndoStatus.undone:
+      case UndoStatus.duplicate:
+        final kind = kinds.byId(item.proposal.kindId);
+        final done = item.copyWith(
+          state: StripItemState.undone,
+          note: r.status == UndoStatus.duplicate
+              ? StripNote.duplicate
+              : StripNote.none,
+        );
+        if (kind != null) await _settle(kind, ownerRefNow, item.proposal);
+        return done;
+      case UndoStatus.foreignOwner:
+        return item.copyWith(note: StripNote.foreignOwner);
+      case UndoStatus.interfered:
+        return item.copyWith(note: StripNote.interfered);
+      case UndoStatus.expired:
+        return item.copyWith(note: StripNote.expired);
+      case UndoStatus.unknown:
+      case UndoStatus.failed:
+        return item.copyWith(note: StripNote.failed);
+    }
+  }
+
+  /// Opens an undone item again for a new choose (attempt + 1).
+  StripItem reopen(StripItem item) => item.state == StripItemState.undone
+      ? item.copyWith(
+          state: StripItemState.open,
+          attempt: item.attempt + 1,
+          clearJournalId: true,
+          note: StripNote.none,
+        )
+      : item;
 
   /// No write, no journal row.
-  StripItem drop(StripItem item) =>
-      throw UnimplementedError('L2-062: body in the next commit');
+  StripItem drop(StripItem item) => item.state == StripItemState.open
+      ? item.copyWith(state: StripItemState.dropped)
+      : item;
 
   /// Changes one field of the shown proposal; checked and validated again.
-  StripItem fix(StripItem item, String key, Object? value, DateTime now) =>
-      throw UnimplementedError('L2-062: body in the next commit');
+  /// A saved item is not fixed here (a later change is L2-080).
+  StripItem fix(StripItem item, String key, Object? value, DateTime now) {
+    if (item.state != StripItemState.open) return item;
+    final p = item.proposal.withField(key, value);
+    final alts = [...item.alternatives];
+    alts[item.shown] = StripAlternative(p, item.input);
+    return _recheck(item.copyWith(alternatives: alts), now);
+  }
 
   /// Shows another alternative of the item (the item id stays).
-  StripItem switchAlternative(StripItem item, int shown, DateTime now) =>
-      throw UnimplementedError('L2-062: body in the next commit');
+  StripItem switchAlternative(StripItem item, int shown, DateTime now) {
+    if (item.state != StripItemState.open ||
+        shown < 0 ||
+        shown >= item.alternatives.length) {
+      return item;
+    }
+    return _recheck(item.copyWith(shown: shown), now);
+  }
+
+  StripItem _recheck(StripItem item, DateTime now) {
+    final kind = kinds.byId(item.proposal.kindId);
+    if (kind == null) return item;
+    if (item.source != null) {
+      // Source items: no text to check; the kind's validator decides.
+      final ctx = storyContextOf(item.input, now);
+      return item.copyWith(problems: kind.validate(item.proposal, ctx));
+    }
+    final ctx = storyContextOf(item.input, now);
+    final part = item.proposal.partIndex;
+    final verdict = checkProposal(
+      item.proposal,
+      kind,
+      item.input,
+      now: now,
+      languageCode: part >= 0 && part < ctx.parts.length
+          ? ctx.parts[part].language
+          : ctx.routed.language,
+    );
+    return item.copyWith(
+      verdict: verdict,
+      problems: kind.validate(item.proposal, ctx),
+      state: verdict.refused.contains(0) ? StripItemState.refused : null,
+    );
+  }
 }
+
+String? _dayOf(Proposal p) => p.field('day')?.value as String?;
