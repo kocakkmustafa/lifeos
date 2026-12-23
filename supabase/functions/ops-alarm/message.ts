@@ -35,6 +35,7 @@ const KINDS: Record<string, [string, string]> = {
 const SUBJECTS: Record<string, string> = {
   "redrive-failed-subscription-writes": "abonelik yazımlarını yineleme",
   "purge-sync-pairing-sessions": "eski eşleştirme kayıtlarını silme",
+  "ai-gateway-close-open-requests": "açık kalan yapay zekâ isteklerini kapatma",
   "ops-alarm-check": "alarm denetimi",
   "ops-alarm-send": "alarm postası",
   "database": "veritabanı",

@@ -24,7 +24,8 @@ SAMPLE = ROOT / "supabase/functions/ops-alarm/testdata/take.json"
 MARK = "MARKED-PERSON"
 USER = "a1480000-0000-4000-8000-000000000001"
 KEY = "k" * 40
-JOBS = ("redrive-failed-subscription-writes", "purge-sync-pairing-sessions", "ops-alarm-check")
+LATER_JOB = "ai-gateway-close-open-requests"
+JOBS = ("redrive-failed-subscription-writes", "purge-sync-pairing-sessions", "ops-alarm-check", LATER_JOB)
 
 PLATFORM = """
 create schema cron;
@@ -56,6 +57,7 @@ class Alarms(unittest.TestCase):
         db = cls.cluster.__enter__()
         try:
             db.migrate(until=VERSION)
+            db.migrate(after="20261223130000", until="20261223140000")  # the rules of LATER_JOB
             db.sql(PLATFORM)
             for job in JOBS:
                 db.sql(f"select cron.schedule('{job}', '*/5 * * * *', 'select 1')")
@@ -166,6 +168,25 @@ class Alarms(unittest.TestCase):
         old = "delete from cron.job_run_details where status = 'succeeded' and jobid = " \
               f"(select jobid from cron.job where jobname = '{job}')"
         self.once_and_over("job_late", lambda: self.ran(job), still=lambda: self.sql(old))
+
+    def test_the_job_that_came_later_is_watched_and_its_way_back_ends_the_alarm(self):
+        for kind, state in (("late", f"delete from cron.job_run_details where jobid = (select jobid from cron.job"
+                                     f" where jobname = '{LATER_JOB}'); update ops_private.rules set watched_since ="
+                                     " now() - interval '21 minutes' where kind = 'job_late'"),
+                            ("stuck", "insert into cron.job_run_details (jobid, status, start_time) select jobid, 'running',"
+                                      f" now() - interval '11 minutes' from cron.job where jobname = '{LATER_JOB}'")):
+            with self.subTest(kind):
+                self.sql(state)
+                self.check()
+                self.assertIn(f"job_{kind}/{LATER_JOB}", [a.split("=")[0] for a in self.open()])
+        name = "20261223140000_ops_alarm_open_requests_job.sql"
+        self.sql((ROOT / "supabase/rollbacks" / name).read_text(encoding="utf-8"))
+        self.check()
+        self.later(16)
+        self.check()
+        self.assertEqual(self.open(), [])
+        self.sql((replay.MIGRATIONS / name).read_text(encoding="utf-8"))
+        self.assertEqual(self.sql(f"select count(*) from ops_private.rules where active and subject = '{LATER_JOB}'"), "2")
 
     def test_a_job_that_is_gone_or_switched_off_is_late_at_once(self):
         self.sql(f"update cron.job set active = false where jobname = '{JOBS[1]}'")

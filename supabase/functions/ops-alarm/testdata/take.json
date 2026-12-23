@@ -194,6 +194,22 @@
       "openedAt": "2026-01-05T21:14:00.123456+00:00",
       "closedAt": null,
       "count": 49
+    },
+    {
+      "kind": "job_late",
+      "subject": "ai-gateway-close-open-requests",
+      "phase": "start",
+      "openedAt": "2026-01-05T21:20:00.123456+00:00",
+      "closedAt": null,
+      "count": 50
+    },
+    {
+      "kind": "job_stuck",
+      "subject": "ai-gateway-close-open-requests",
+      "phase": "end",
+      "openedAt": "2026-01-05T21:21:00.123456+00:00",
+      "closedAt": "2026-01-05T22:21:00+00:00",
+      "count": 51
     }
   ],
   "open": [

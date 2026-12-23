@@ -12,6 +12,7 @@ Istanbul is UTC+3 all year. "Late" and "stuck" are the limits in
 | Job | UTC | Istanbul | May take | Late after | When two meet |
 |---|---|---|---|---|---|
 | `redrive-failed-subscription-writes`: repeats failed subscription writes | every 5 min (:00, :05, …) | the same minutes | 10 min | 30 min | pg_cron starts a job only once at a time; the next run waits and then repeats what is left, a write that landed is not made twice |
+| `ai-gateway-close-open-requests`: closes AI requests that got no answer within 10 min | every 5 min (:00, :05, …) | the same minutes | 10 min | 20 min | a row that another run or the next admission holds is passed over and closed once |
 | `ops-alarm-check`: looks at every rule below | every 5 min (:00, :05, …) | the same minutes | 10 min | 20 min | the second check leaves at once, the first does the work |
 | `ops-alarm-send`: calls the function that mails (only when switched on) | every 5 min (:02, :07, …) | the same minutes | 10 min; one mail 20 s | 20 min | the first caller holds the notices for 3 min, the second gets nothing |
 | `purge-sync-pairing-sessions`: deletes old pairing rows | hourly at :17 | hourly at :17 | 10 min | 3 h | deleting twice deletes nothing more; no other job runs at :17 but the sending one, and they touch different tables |
@@ -89,7 +90,8 @@ Each step needs the ones before it.
 1. Migration `20261223100000_ops_alarms.sql`. Of the others it needs those up to
    `20261203100000`; the later ones can follow it, each then shows as a changed
    right. `20261223010000` waits for the functions ("Authority table" in
-   `supabase/functions/README.md`).
+   `supabase/functions/README.md`), and `20261223140000` for `20261223120000`, whose
+   job it watches.
 2. The values of `ops-alarm` (same file), then deploy it. The three functions
    that count refused callers are deployed when their own values and migrations
    are in place; until then their doors are not counted, the rest works.

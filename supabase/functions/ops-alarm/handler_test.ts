@@ -177,7 +177,7 @@ Deno.test("every alarm of the database has words, a place, both clocks and a num
   assert(!text.includes(UNKNOWN) && !text.includes("undefined"), text);
   assert(
     subject ===
-      "LifeOS: 12 yeni alarm, 1 alarmda yeni değişiklik, 11 alarm bitti",
+      "LifeOS: 13 yeni alarm, 1 alarmda yeni değişiklik, 12 alarm bitti",
     subject,
   );
   assert(text.includes("YENİDEN: Erişim hakları değişti · veritabanı"), text);
