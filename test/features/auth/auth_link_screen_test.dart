@@ -341,6 +341,30 @@ void main() {
     expect(auth.mails, ['recovery b@example.test null']);
   });
 
+  testWidgets('L2-117: a mail answered "has an account" shows no error', (
+    t,
+  ) async {
+    auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
+    auth.mailFailure = const AuthFailure(
+      AuthFailureKind.emailAlreadyRegistered,
+    );
+    await mount(t);
+    await open(t, _url('x', 'recovery'));
+    await t.pumpAndSettle();
+    await t.enterText(byKey('auth_link_email'), 'b@example.test');
+    await t.tap(byKey('auth_link_send_recovery'));
+    await t.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(auth.mails, ['recovery b@example.test null']);
+    expect(find.text(l.authErrorEmailAlreadyRegistered), findsNothing);
+    expect(find.text(l.authCheckEmailResent), findsNothing);
+    expect(
+      byKey('auth_link_send_recovery'),
+      findsNothing,
+      reason: 'the sent state replaces the form, as after a real mail',
+    );
+  });
+
   testWidgets('damaged: nothing is sent, both mails are offered', (t) async {
     await mount(t);
     await open(t, 'https://links.yulalab.com/lifeos/auth/confirm?type=signup');

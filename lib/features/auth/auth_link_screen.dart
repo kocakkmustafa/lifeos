@@ -301,9 +301,13 @@ class _AuthLinkScreenState extends ConsumerState<AuthLinkScreen> {
       if (mounted && arrivals == _arrivals) setState(() => _sentTo = email);
     } catch (error) {
       if (!mounted || arrivals != _arrivals) return;
-      setState(
-        () => _sendError = authFailureMessage(l10n, classifyAuthFailure(error)),
-      );
+      final kind = classifyAuthFailure(error);
+      // L2-117: "this address has an account" looks exactly like a sent mail.
+      if (kind == AuthFailureKind.emailAlreadyRegistered) {
+        setState(() => _sentTo = email);
+        return;
+      }
+      setState(() => _sendError = authFailureMessage(l10n, kind));
     } finally {
       if (mounted) {
         setState(() => _sending = false);
