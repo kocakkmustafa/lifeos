@@ -1,0 +1,88 @@
+// L2-058 — a weekday said in the past is the last such day; the card shows it
+// before anything is saved. A weekday that can mean the future is asked.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/compute/quick_capture_parser.dart';
+
+/// A Monday.
+final _now = DateTime(2026, 12, 14, 12);
+
+CaptureDay _day(String lang, String text) =>
+    captureDayOf(text, now: _now, languageCode: lang, dayFirst: lang != 'en');
+
+void main() {
+  group('the last such day is filled in', () {
+    for (final (lang, text, day) in [
+      ('tr', 'salı günü 300 lira harcadım', 8),
+      ('tr', 'Cuma günü 45 dk koştum', 11),
+      ('tr', 'pazar günü markete 850 TL verdim', 13),
+      ('tr', 'geçen salı 300 TL fatura ödedim', 8),
+      ('tr', 'geçen pazartesi 20 dk yürüdüm', 7),
+      ('en', r'spent $40 on groceries on Friday', 11),
+      ('en', 'ran 30 minutes last Tuesday', 8),
+      ('en', 'Last Monday I swam 40 minutes', 7),
+      ('de', 'Am Freitag habe ich 45 € ausgegeben', 11),
+      ('de', 'letzten Montag 30 Minuten gelaufen', 7),
+      ('es', 'el viernes gasté 45 €', 11),
+      ('es', 'el martes pasado corrí 30 minutos', 8),
+      ('pt', 'na sexta-feira gastei 45 €', 11),
+      ('fr', "vendredi j'ai payé 45 €", 11),
+      ('fr', 'mardi dernier 45 € au marché', 8),
+      ('it', 'venerdì ho speso 45 €', 11),
+      ('id', 'jumat lalu belanja 45 €', 11),
+      ('pl', 'w piątek wydałem 45 zł', 11),
+      ('hi', 'शुक्रवार को 450 ₹ खर्च किया', 11),
+      ('ar', 'يوم الجمعة دفعت 45 €', 11),
+      ('ja', '金曜日に4500円使った', 11),
+      ('zh', '星期五花了45元', 11),
+      ('ko', '금요일에 45000원 썼어요', 11),
+      // Turkish and English words are read in every language.
+      ('de', 'on Friday I paid 45 €', 11),
+    ]) {
+      test('[$lang] $text', () {
+        final d = _day(lang, text);
+        expect((d.date, d.open), (DateTime(2026, 12, day), false));
+        expect(d.past, isTrue);
+        expect(d.elsewhere, isTrue, reason: 'the card must name the day');
+      });
+    }
+  });
+
+  group('still asked', () {
+    for (final (lang, text) in [
+      ('tr', 'salı günü 300 lira'),
+      ('tr', 'Cuma bileti 200 TL'),
+      ('tr', 'cuma günü 5000 adım'),
+      ('tr', 'pazartesi günü 20 dk koştum'),
+      ('tr', 'salı günü 300 lira ödeyeceğim'),
+      ('tr', 'geçen hafta salı 300 lira harcadım'),
+      ('tr', 'cumaya kadar 300 lira harcadım'),
+      ('tr', 'salı ve perşembe 30 dk koştum'),
+      ('tr', 'her cuma 30 dk koştum'),
+      ('en', r'Friday lunch $12'),
+      ('en', r'paid $40 for the Friday tickets, will go'),
+      ('en', r'I need to pay $40 on Friday'),
+      ('en', 'ran every Friday 30 minutes'),
+      ('en', 'bought it on Black Friday for 40 dollars'),
+      ('en', 'ran 30 minutes this Friday'),
+      ('en', 'last week on Tuesday I ran 30 minutes'),
+      ('en', 'ran 30 minutes on Monday'),
+      ('de', 'Am Freitag 45 € für Karten'),
+      ('es', 'el viernes voy a gastar 45 €'),
+      ('fr', 'vendredi 45 €'),
+      ('id', 'jumat belanja 45 €'),
+      ('ja', '来週の金曜日に4500円'),
+      ('zh', '上周五花了45元'),
+      ('ko', '금요일에 45000원'),
+    ]) {
+      test('[$lang] $text', () {
+        final d = _day(lang, text);
+        expect((d.date, d.open), (null, true));
+      });
+    }
+  });
+
+  test('a date next to its weekday stays the date', () {
+    final d = _day('en', r'spent $40 on Tuesday, December 8');
+    expect(d.date, DateTime(2026, 12, 8));
+  });
+}

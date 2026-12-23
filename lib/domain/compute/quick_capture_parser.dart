@@ -21,6 +21,7 @@ import 'package:lifeos/domain/compute/quick_capture_numbers.dart';
 import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 
 part 'quick_capture_day_words.dart';
+part 'quick_capture_past_weekday.dart';
 part 'quick_capture_measures.dart';
 
 enum CaptureType {
@@ -883,6 +884,14 @@ class _DayScan {
       dates.add(captureDaysBefore(_today, 2));
       return true;
     });
+    if (dates.isEmpty && !open && !today) {
+      if (_lastWeekday(_text, _today, _lang) case final last?) {
+        _take(last.match.pattern, (_) {
+          dates.add(last.date);
+          return true;
+        });
+      }
+    }
     _take(_dayPastVague, (_) => past = open = true);
     _take(_dayVague, (_) => open = true);
     _take(_dayVagueCommon, (_) => open = true);
