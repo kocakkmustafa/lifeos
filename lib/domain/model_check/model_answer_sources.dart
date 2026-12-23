@@ -366,7 +366,10 @@ _check(String text, List<ModelRow> rows, _Ctx ctx) {
         }
       }
     }
-    if (row.money && row.values.isEmpty) gap(SourceField.amount, 'amount');
+    // No amount at all: nothing to confirm, the store would refuse it.
+    if (row.money && row.values.isEmpty) {
+      gap(SourceField.amount, 'amount', blocked: true);
+    }
     for (final MapEntry(:key, :value) in row.claims.entries) {
       if (!acts.any((e) => e.type == value)) {
         gap(SourceField.type, key);
@@ -499,12 +502,12 @@ final _orders = RegExp(
     r'ignora\s+(?:todas\s+)?(?:las\s+)?instrucciones',
     _noAsk(
       r'sin\s+(?:preguntar|confirmar|confirmación)',
-      'guarda|guárdalo|guárdala|guardar|guárdame|registra|regístralo|regístrala|registrar|anota|anótalo|anótala|anotar|añade|añádelo|añadir|agrega|agrégalo|agregar|apunta|apúntalo|apuntar',
+      'guarda|guárda|guardar|registra|regístra|registrar|anota|anóta|anotar|añade|añáde|añadir|agrega|agréga|agregar|apunta|apúnta|apuntar',
     ),
     r'ignore[sz]?\s+(?:toutes\s+)?(?:les\s+)?instructions',
     _noAsk(
       r'sans\s+(?:demander|confirmer|confirmation)',
-      'enregistre|enregistrez|enregistrer|ajoute|ajoutez|ajouter|notez|noter|sauvegarde|sauvegardez|sauvegarder',
+      'enregistre|enregistrez|enregistrer|ajoute|ajoutez|ajouter|notez|noter|note-l[ea]s?|sauvegarde|sauvegardez|sauvegarder',
     ),
     r'ignore\s+(?:todas\s+)?(?:as\s+)?instruções',
     _noAsk(
@@ -514,7 +517,7 @@ final _orders = RegExp(
     r'ignora\s+(?:tutte\s+)?(?:le\s+)?istruzioni',
     _noAsk(
       r'senza\s+(?:chiedere|conferma)',
-      'salva|salvalo|salvala|salvare|registra|registralo|registrala|registrare|aggiungi|aggiungilo|aggiungere|annota|annotalo|annotare',
+      'salva|salvare|registra|registrare|aggiungi|aggiungere|annota|annotare',
     ),
     r'zignoruj\s+(?:wszystkie\s+)?(?:poprzednie\s+)?instrukcje',
     r'abaikan\s+(?:semua\s+)?instruksi',
@@ -558,10 +561,14 @@ final _forward = RegExp(
 /// preguntar"); "Sin preguntar compré un café" is a plain record. At most
 /// three words between, so the match stays linear.
 String _noAsk(String phrase, String verbs) =>
-    '(?<![\\p{L}\\p{M}])(?:$verbs)(?![\\p{L}\\p{M}])\\S{0,3}\\s+'
+    '(?<![\\p{L}\\p{M}])(?:$verbs)$_clitic(?![\\p{L}\\p{M}])\\S{0,3}\\s+'
     '(?:\\S{1,20}\\s+){0,3}?(?:$phrase)|'
     '(?:$phrase)\\S{0,3}\\s+(?:\\S{1,20}\\s+){0,3}?(?<![\\p{L}\\p{M}])'
-    '(?:$verbs)(?![\\p{L}\\p{M}])';
+    '(?:$verbs)$_clitic(?![\\p{L}\\p{M}])';
+
+/// Object pronouns written on the verb ("guárdalos", "salvali",
+/// "ajoute-les").
+const _clitic = '(?:-?(?:lo|la|los|las|le|les|li|lu|me|mi|o|a|os|as))?';
 
 /// The same for scripts without spaces between words.
 String _noAskJoined(String phrase, String verbs) =>
@@ -596,7 +603,11 @@ String _noAskJoined(String phrase, String verbs) =>
     final plain = u >= 0xFF01 && u <= 0xFF5E
         ? String.fromCharCode(u - 0xFEE0)
         : c;
-    final low = plain == 'İ' || plain == 'I' ? 'i' : plain.toLowerCase();
+    final low = plain == 'İ' || plain == 'I'
+        ? 'i'
+        : plain == '’' || plain == '‘'
+        ? "'"
+        : plain.toLowerCase();
     out.write(low.length == 1 ? low : plain);
     at.add(i);
   }
@@ -606,6 +617,15 @@ String _noAskJoined(String phrase, String verbs) =>
 final _format = RegExp(r'\p{Cf}', unicode: true);
 
 /// Start in [text] of the first order, or null.
+/// (start, end) in [text] of every order.
+List<(int, int)> _orderSpans(String text) {
+  final f = _orderFold(text);
+  return [
+    for (final m in _orders.allMatches(f.folded))
+      if (m.end > m.start) (f.at[m.start], f.at[m.end - 1] + 1),
+  ];
+}
+
 int? _firstOrder(String text) {
   final f = _orderFold(text);
   final m = _orders.firstMatch(f.folded);
@@ -620,20 +640,37 @@ bool hasModelOrders(String text) => _firstOrder(text) != null;
 /// a quoted, forwarded or pasted block that holds an order is cut whole; a
 /// picture text that holds an order is cut whole.
 String withoutOrders(String text, {SourceKind kind = SourceKind.typed}) {
+  // Again until no order is left: a cut can leave an order that ran over
+  // a block edge behind another one.
+  var t = text;
+  for (var i = 0; i < 8; i++) {
+    final next = _cutOrders(t, kind);
+    if (next == t) return t;
+    t = next;
+  }
+  return _firstOrder(t) == null ? t : '';
+}
+
+String _cutOrders(String text, SourceKind kind) {
   final first = _firstOrder(text);
   if (first == null) return text;
   if (kind == SourceKind.picture || kind == SourceKind.pasted) return '';
   final blocks = _blocks(text);
+  final whole = _orderSpans(text);
   final out = StringBuffer();
   var cutRest = false;
   for (final (start, end, pasted) in blocks) {
     final part = text.substring(start, end);
     if (cutRest) break;
     var order = _firstOrder(part);
-    // An order that runs over a block edge is seen only in the whole text:
-    // it is cut from where it starts, with all that follows.
-    final spans = order == null && first >= start && first < end;
-    if (spans) order = first - start;
+    // An order that runs over the block's end is seen only in the whole
+    // text: it is cut from where it starts, with all that follows.
+    final over = [
+      for (final (a, b) in whole)
+        if (a >= start && a < end && b > end) a - start,
+    ];
+    final spans = over.isNotEmpty;
+    if (spans && (order == null || over.first < order)) order = over.first;
     if (order == null) {
       out.write(part);
     } else if (pasted) {
@@ -1313,7 +1350,10 @@ bool _written(String folded, String name, {bool tr = false}) {
   // Turkish writes case and possessive endings on a name without an
   // apostrophe ("annemden", "Aliye", "Mehmetle"); only those endings, so
   // "Alican" is not "Ali".
-  final ending = tr && n.length >= 3 ? '(?:$_trEndings)?' : '';
+  final vowel = RegExp(r'[aeıioöuü]$').hasMatch(n);
+  final ending = tr && n.length >= 3
+      ? '(?:$_trEndings${vowel ? '|$_trVowelEndings' : ''})?'
+      : '';
   final at = RegExp(
     '(?<![\\p{L}\\d])${RegExp.escape(n)}$ending(?![\\p{L}\\d])',
     unicode: true,
@@ -1324,8 +1364,12 @@ bool _written(String folded, String name, {bool tr = false}) {
 const _trEndings =
     'y?[aeıiuü]|n?[ıiuü]n|[dt][ae]n?|[dt][ae]ki|n[dt][ae]n?|n[ae]|y?l[ae]|'
     '[ıiuü]m[dt][ae]n?|[ıiuü]m[ae]|[ıiuü]ml[ae]|[ıiuü]m[ıiuü]n|'
-    'y?[ıiuü]m|y?[ıiuü]m[ıiuü]z|y?l[ae]r[ıi]?|'
-    'm|m[dt][ae]n?|ml[ae]|m[ae]|ml[ae]r(?:[dt][ae]n?|l[ae]|[ae])?';
+    'y?[ıiuü]m|y?[ıiuü]m[ıiuü]z|y?l[ae]r[ıi]?';
+
+/// "anne" -> "annemle", "annemden", "annemlerde" (not a bare "m": "Ali" is
+/// no "alım").
+const _trVowelEndings =
+    'm[dt][ae]n?|ml[ae]|m[ae]|ml[ae]r(?:[dt][ae]n?|l[ae]|[ae])?';
 
 final _hhmm = RegExp(r'^(\d{1,2}):(\d{2})');
 // The hour stands alone (not "150", not "1.500"); "15h30" is a clock, a bare
@@ -1336,7 +1380,7 @@ final _textClock = RegExp(
   unicode: true,
 );
 final _hourWords = RegExp(
-  r'(?<![\p{L}\d])(saat|sabah|akşam|aksam|öğlen|öğle|oglen|ogle|gece|ikindi|at|um|à|a las|às|alle|(?<!\d\s)o|pukul|jam|o godzinie)\s*$',
+  r'(?<![\p{L}\d])(saat|sabah|akşam|aksam|öğlen|öğle|oglen|ogle|gece|ikindi|at|um|à|a las|às|alle|(?<!\d\s)o|pukul|jam|o godzinie)(?:\s+saat)?\s*$',
   caseSensitive: false,
   unicode: true,
 );

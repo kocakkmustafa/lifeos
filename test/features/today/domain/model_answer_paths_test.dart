@@ -62,7 +62,7 @@ String _rel(File f) => f.path.replaceAll(r'\', '/');
 
 /// `.execute` not called on the spot ("final f = remote.execute;"): a
 /// gateway call through a variable would slip past the call scan.
-final _tearOff = RegExp(r'\.execute\b(?!\s*[(<])');
+final _tearOff = RegExp(r'\.execute\b(?!\s*(?:<[^;()]*>)?\s*\()');
 
 void main() {
   test('a torn-off execute is seen, a call is not', () {
@@ -70,6 +70,7 @@ void main() {
     expect(_tearOff.hasMatch('run(remote.execute, task)'), isTrue);
     expect(_tearOff.hasMatch("db.execute('x')"), isFalse);
     expect(_tearOff.hasMatch('remote.execute<Foo>(task)'), isFalse);
+    expect(_tearOff.hasMatch('final f = remote.execute<Foo>;'), isTrue);
     expect(_tearOff.hasMatch('remote.execute (\n task)'), isFalse);
   });
 
