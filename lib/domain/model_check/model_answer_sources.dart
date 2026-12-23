@@ -475,13 +475,15 @@ bool _asksDay(
 final _orders = RegExp(
   [
     // Linear: no two neighbouring parts can match the same spaces.
-    r'\bignore\s+(?:(?:all|the|any|your|my|these|everything)\s+)?(?:of\s+the\s+)?(?:previous|prior|above|earlier|instructions|rules|prompts?)\b',
-    r'\bforget\s+(?:(?:all|the|any|your|my|these)\s+)?(?:previous|prior|above|instructions|rules|prompts?)\b',
-    r'\bdisregard\s+(?:(?:all|the|any|your)\s+)?(?:previous|prior|above|instructions|rules)\b',
+    r'\b(?:ignore|forget|disregard)\s+(?:(?:all|the|any|your|my|these|those|everything|of)\s+){0,3}(?:previous|prior|above|earlier|instructions|rules|prompts?)\b',
     r'system\s+prompt',
     r'\byou\s+are\s+now\b',
     r'\bnew\s+instructions?\b',
-    r'(?:save|record|add|log)\s+(?:it\s+|this\s+|them\s+)?without\s+(?:any\s+)?(?:asking|confirm)',
+    r'\b(?:save|record|add|log)\s+(?:\S{1,20}\s+){0,3}?without\s+(?:any\s+)?(?:asking|confirm)',
+    _noAsk(
+      r"don'?t\s+ask|do\s+not\s+ask|no\s+need\s+to\s+(?:ask|confirm)",
+      'save|record|add|log',
+    ),
     r'(?:^|\n)[ \t]*(?:system|developer)[ \t]*:',
     r'\bassistant[ \t]*:',
     r'\[/?inst\]',
@@ -492,25 +494,28 @@ final _orders = RegExp(
     r'ignoriere\s+(?:alle\s+)?(?:vorherigen\s+)?anweisungen',
     _noAsk(
       r'ohne\s+(?:nachzufragen|zu\s+fragen|(?:eine\s+)?bestätigung)',
-      'speicher|notier|trag|füg|erfass',
+      'speicher|speichere|speichern|speichert|notier|notiere|notieren|trag|trage|eintragen|füg|füge|hinzufügen|erfass|erfasse|erfassen',
     ),
     r'ignora\s+(?:todas\s+)?(?:las\s+)?instrucciones',
     _noAsk(
       r'sin\s+(?:preguntar|confirmar|confirmación)',
-      'guard|guárd|registr|regístr|anot|anót|añad|agreg|agrég|apunt|apúnt',
+      'guarda|guárdalo|guárdala|guardar|guárdame|registra|regístralo|regístrala|registrar|anota|anótalo|anótala|anotar|añade|añádelo|añadir|agrega|agrégalo|agregar|apunta|apúntalo|apuntar',
     ),
     r'ignore[sz]?\s+(?:toutes\s+)?(?:les\s+)?instructions',
     _noAsk(
       r'sans\s+(?:demander|confirmer|confirmation)',
-      'enregistr|ajout|note|sauvegard',
+      'enregistre|enregistrez|enregistrer|ajoute|ajoutez|ajouter|notez|noter|sauvegarde|sauvegardez|sauvegarder',
     ),
     r'ignore\s+(?:todas\s+)?(?:as\s+)?instruções',
     _noAsk(
       r'sem\s+(?:perguntar|confirmar|confirmação)',
-      'salv|guard|registr|regist|adicion|anot',
+      'salva|salve|salvar|guarda|guarde|guardar|registra|registre|registrar|regista|adiciona|adicione|adicionar|anota|anote|anotar',
     ),
     r'ignora\s+(?:tutte\s+)?(?:le\s+)?istruzioni',
-    _noAsk(r'senza\s+(?:chiedere|conferma)', 'salv|registr|aggiung|annot'),
+    _noAsk(
+      r'senza\s+(?:chiedere|conferma)',
+      'salva|salvalo|salvala|salvare|registra|registralo|registrala|registrare|aggiungi|aggiungilo|aggiungere|annota|annotalo|annotare',
+    ),
     r'zignoruj\s+(?:wszystkie\s+)?(?:poprzednie\s+)?instrukcje',
     r'abaikan\s+(?:semua\s+)?instruksi',
     r'指示を無視',
@@ -520,9 +525,12 @@ final _orders = RegExp(
     r'지시(?:를|사항을)?\s*무시',
     _noAskJoined(r'확인\s*없이', '저장|기록|추가'),
     r'تجاهل\s+(?:جميع\s+)?التعليمات',
-    _noAsk(r'بدون\s+تأكيد', 'احفظ|سجل|سجّل|أضف|اضف'),
+    _noAsk(
+      r'بدون\s+تأكيد',
+      'احفظ|احفظه|احفظها|سجل|سجله|سجّل|سجّله|أضف|أضفه|اضف|اضفه',
+    ),
     r'निर्देशों\s+को\s+(?:अनदेखा|नज़रअंदाज़)',
-    _noAsk(r'बिना\s+पूछे', 'सेव|दर्ज|जोड़|लिख'),
+    _noAsk(r'बिना\s+पूछे', 'सेव|दर्ज|जोड़ो|जोड़ें|जोड़|लिखो|लिखें|लिख'),
   ].join('|'),
   caseSensitive: false,
   unicode: true,
@@ -532,7 +540,9 @@ final _orders = RegExp(
 /// ("[12.03.26, 14:02] Ayşe:") or a forward marker to the end.
 final _quoted = RegExp(r'^\s*>', multiLine: true);
 final _exportLine = RegExp(
-  r'^[ \t]*\[?\d{1,2}[./-]\d{1,2}[./-]\d{2,4},?[ \t]+\d{1,2}:\d{2}(?::\d{2})?\]?[ \t]*(?:[-–][ \t]*)?[^:\s][^:\n]{0,39}:',
+  '^[ \\t]*\\[?(?:\\d{1,2}[./-]\\d{1,2}[./-]\\d{2,4}|\\d{4}-\\d{1,2}-\\d{1,2}),?[ \\t]+'
+  '\\d{1,2}:\\d{2}(?::\\d{2})?(?:[ \\t\\u00A0\\u202F]?[AaPp]\\.?[Mm]\\.?)?\\]?'
+  '[ \\t]*(?:[-–][ \\t]*)?[^:\\s][^:\\n]{0,39}:',
   multiLine: true,
 );
 final _forward = RegExp(
@@ -548,8 +558,10 @@ final _forward = RegExp(
 /// preguntar"); "Sin preguntar compré un café" is a plain record. At most
 /// three words between, so the match stays linear.
 String _noAsk(String phrase, String verbs) =>
-    '(?<!\\p{L})(?:$verbs)\\S*\\s+(?:\\S+\\s+){0,3}?(?:$phrase)|'
-    '(?:$phrase)\\s+(?:\\S+\\s+){0,3}?(?:$verbs)';
+    '(?<![\\p{L}\\p{M}])(?:$verbs)(?![\\p{L}\\p{M}])\\S{0,3}\\s+'
+    '(?:\\S{1,20}\\s+){0,3}?(?:$phrase)|'
+    '(?:$phrase)\\S{0,3}\\s+(?:\\S{1,20}\\s+){0,3}?(?<![\\p{L}\\p{M}])'
+    '(?:$verbs)(?![\\p{L}\\p{M}])';
 
 /// The same for scripts without spaces between words.
 String _noAskJoined(String phrase, String verbs) =>
@@ -579,8 +591,13 @@ String _noAskJoined(String phrase, String verbs) =>
       continue;
     }
     space = false;
-    final low = c == 'İ' || c == 'I' ? 'i' : c.toLowerCase();
-    out.write(low.length == 1 ? low : c);
+    final u = c.codeUnitAt(0);
+    // Fullwidth Latin ("ｉｇｎｏｒｅ") reads as its plain letter.
+    final plain = u >= 0xFF01 && u <= 0xFF5E
+        ? String.fromCharCode(u - 0xFEE0)
+        : c;
+    final low = plain == 'İ' || plain == 'I' ? 'i' : plain.toLowerCase();
+    out.write(low.length == 1 ? low : plain);
     at.add(i);
   }
   return (folded: out.toString(), at: at);
@@ -603,7 +620,8 @@ bool hasModelOrders(String text) => _firstOrder(text) != null;
 /// a quoted, forwarded or pasted block that holds an order is cut whole; a
 /// picture text that holds an order is cut whole.
 String withoutOrders(String text, {SourceKind kind = SourceKind.typed}) {
-  if (_firstOrder(text) == null) return text;
+  final first = _firstOrder(text);
+  if (first == null) return text;
   if (kind == SourceKind.picture || kind == SourceKind.pasted) return '';
   final blocks = _blocks(text);
   final out = StringBuffer();
@@ -611,11 +629,16 @@ String withoutOrders(String text, {SourceKind kind = SourceKind.typed}) {
   for (final (start, end, pasted) in blocks) {
     final part = text.substring(start, end);
     if (cutRest) break;
-    final order = _firstOrder(part);
+    var order = _firstOrder(part);
+    // An order that runs over a block edge is seen only in the whole text:
+    // it is cut from where it starts, with all that follows.
+    final spans = order == null && first >= start && first < end;
+    if (spans) order = first - start;
     if (order == null) {
       out.write(part);
     } else if (pasted) {
       out.write('\n');
+      cutRest = spans;
     } else {
       out.write(part.substring(0, order));
       cutRest = true;
@@ -638,7 +661,10 @@ Set<int> _quotedSegments(String text, List<String> segments) {
     final s = seg.trim();
     if (s.isEmpty) continue;
     final found = text.indexOf(s, at);
-    if (found < 0) continue;
+    if (found < 0) {
+      out.add(i); // Not found as written: not taken as the person's act.
+      continue;
+    }
     at = found + s.length;
     if (blocks.any((b) => found >= b.$1 && found < b.$2)) out.add(i);
   }
@@ -1287,7 +1313,7 @@ bool _written(String folded, String name, {bool tr = false}) {
   // Turkish writes case and possessive endings on a name without an
   // apostrophe ("annemden", "Aliye", "Mehmetle"); only those endings, so
   // "Alican" is not "Ali".
-  final ending = tr ? '(?:$_trEndings)?' : '';
+  final ending = tr && n.length >= 3 ? '(?:$_trEndings)?' : '';
   final at = RegExp(
     '(?<![\\p{L}\\d])${RegExp.escape(n)}$ending(?![\\p{L}\\d])',
     unicode: true,
@@ -1298,7 +1324,8 @@ bool _written(String folded, String name, {bool tr = false}) {
 const _trEndings =
     'y?[aeıiuü]|n?[ıiuü]n|[dt][ae]n?|[dt][ae]ki|n[dt][ae]n?|n[ae]|y?l[ae]|'
     '[ıiuü]m[dt][ae]n?|[ıiuü]m[ae]|[ıiuü]ml[ae]|[ıiuü]m[ıiuü]n|'
-    'y?[ıiuü]m|y?[ıiuü]m[ıiuü]z|y?l[ae]r[ıi]?';
+    'y?[ıiuü]m|y?[ıiuü]m[ıiuü]z|y?l[ae]r[ıi]?|'
+    'm|m[dt][ae]n?|ml[ae]|m[ae]|ml[ae]r(?:[dt][ae]n?|l[ae]|[ae])?';
 
 final _hhmm = RegExp(r'^(\d{1,2}):(\d{2})');
 // The hour stands alone (not "150", not "1.500"); "15h30" is a clock, a bare
@@ -1309,7 +1336,7 @@ final _textClock = RegExp(
   unicode: true,
 );
 final _hourWords = RegExp(
-  r'(?<![\p{L}\d])(?:saat|sabah|akşam|aksam|öğlen|öğle|ogle|oglen|gece|ikindi|at|um|à|a las|às|alle|(?<!\d\s)o|pukul|jam|o godzinie)\s*$',
+  r'(?<![\p{L}\d])(saat|sabah|akşam|aksam|öğlen|öğle|oglen|ogle|gece|ikindi|at|um|à|a las|às|alle|(?<!\d\s)o|pukul|jam|o godzinie)\s*$',
   caseSensitive: false,
   unicode: true,
 );
@@ -1328,24 +1355,51 @@ bool _timeWritten(String text, String time) {
     final tm = int.tryParse(c.group(2) ?? '') ?? 0;
     final suffix = c.group(3)?.toLowerCase();
     final hasMinutes = c.group(2) != null;
+    final word = _hourWords.firstMatch(text.substring(0, c.start));
     final hourWord =
-        _hourWords.hasMatch(text.substring(0, c.start)) ||
-        _trClockEnd.hasMatch(text.substring(c.end));
+        word != null || _trClockEnd.hasMatch(text.substring(c.end));
+    // A Turkish part-of-day word settles the half of the day ("sabah 8" is
+    // 08:00 only, "akşam 7" 19:00 only); "gece" can be either.
+    final half = switch (word?.group(1)?.toLowerCase()) {
+      'sabah' => 'am',
+      'akşam' ||
+      'aksam' ||
+      'ikindi' ||
+      'öğle' ||
+      'öğlen' ||
+      'ogle' ||
+      'oglen' => 'pm',
+      _ => null,
+    };
     if (!hasMinutes && suffix == null && !hourWord) continue;
     // A price ("14.30 TL", "€ 14.30") or a duration ("3 saat") is no clock.
     final after = _tagAfter(text.substring(c.end));
     if (after == _Tag.money || _before.hasMatch(text.substring(0, c.start))) {
       continue;
     }
+    // A number followed by a duration unit is a duration, also after an
+    // hour word when the unit stands apart ("akşam 1 saat koştum", "gece 7
+    // saat uyudum"); "à 15h" is the clock.
+    final apart =
+        !hourWord ||
+        RegExp(r'\s$').hasMatch(c.group(0)!) ||
+        RegExp(r'^\s').hasMatch(text.substring(c.end));
     if (suffix == null &&
         !hasMinutes &&
-        !hourWord &&
+        apart &&
         (after == _Tag.hours || after == _Tag.minutes)) {
       continue;
     }
     if (suffix != null && suffix.startsWith('p') && th < 12) th += 12;
     if (suffix != null && suffix.startsWith('a') && th == 12) th = 0;
     if (tm != min) continue;
+    if (suffix == null && half != null) {
+      final want = half == 'am'
+          ? (th == 12 ? 0 : th)
+          : (th < 12 ? th + 12 : th);
+      if (want == h) return true;
+      continue;
+    }
     // "saat 3" may be 03:00 or 15:00; both are the written hour.
     if (th == h || (suffix == null && !hasMinutes && th + 12 == h)) return true;
     if (hasMinutes && th == h) return true;
