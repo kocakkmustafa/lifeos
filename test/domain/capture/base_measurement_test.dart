@@ -11,20 +11,22 @@ import '../../support/capture_base_measurement.dart';
 /// Of the records made, the share that has to be right.
 const _goal = 0.98;
 
-/// `fresh4` was written and labelled apart, measured once on frozen rules and
-/// NOT used for a repair before that: the honest number for sentences the rules
-/// were not made with. It is below the goal. Raise the floor, never lower it.
-const _unseen = 'fresh4';
+/// `fresh5` was written and labelled apart, measured once on frozen rules and
+/// NOT used for a repair: the honest number for sentences the rules were not
+/// made with. It is below the goal. Raise the floor, never lower it. A red test
+/// prints its totals only, so that nobody repairs with it by accident.
+const _unseen = 'fresh5';
 
 /// Measured counts: records right (at least), asked about, overlooked and
 /// needless questions (at most). Better is welcome: then write it here.
 const _measured = {
   'first': (right: 66, unclear: 4, missed: 3, needless: 3),
   'later': (right: 27, unclear: 0, missed: 0, needless: 0),
-  'fresh1': (right: 98, unclear: 7, missed: 5, needless: 1),
+  'fresh1': (right: 99, unclear: 7, missed: 4, needless: 1),
   'fresh2': (right: 111, unclear: 13, missed: 5, needless: 4),
-  'fresh3': (right: 164, unclear: 24, missed: 5, needless: 13),
-  'fresh4': (right: 132, unclear: 39, missed: 19, needless: 9),
+  'fresh3': (right: 166, unclear: 22, missed: 5, needless: 12),
+  'fresh4': (right: 143, unclear: 35, missed: 14, needless: 9),
+  'fresh5': (right: 229, unclear: 91, missed: 45, needless: 4),
 };
 
 void main() {
@@ -64,15 +66,16 @@ void main() {
     final r = measureBase(all.where((e) => e.part == _unseen));
     expect(
       r.total.precision,
-      greaterThanOrEqualTo(132 / 137),
-      reason: '${r.total}\n${r.wrong.join('\n')}',
+      greaterThanOrEqualTo(229 / 238),
+      reason: '${r.total}',
     );
   });
 
   for (final MapEntry(key: part, value: m) in _measured.entries) {
     test('[$part] does not ask or overlook more than measured', () {
       final r = measureBase(all.where((e) => e.part == part));
-      final reason = '${r.total} needless ${r.needless}\n${r.open.join('\n')}';
+      final shown = part == _unseen ? '' : '\n${r.open.join('\n')}';
+      final reason = '${r.total} needless ${r.needless}$shown';
       expect(r.total.right, greaterThanOrEqualTo(m.right), reason: reason);
       expect(r.total.unclear, lessThanOrEqualTo(m.unclear), reason: reason);
       expect(r.total.missed, lessThanOrEqualTo(m.missed), reason: reason);

@@ -3,9 +3,10 @@
 What the quick entry makes of a typed sentence with rules alone: offline, no
 AI request, no key, no cost.
 
-**Goal:** at least 98 % of the records made are right. **State: not reached on
-sentences no repair had used when they were measured (96.4 %).** On the
-sentences the rules were repaired with it is 100 %, which says little about new ones.
+**Goal:** at least 98 % of the records made are right. **State: not reached.
+On sentences the rules were not made with it is 96.2 %** (before: 68.6 %). On
+the sentences the rules were repaired with it is 100 %, which says little about
+new ones.
 
 ## Words
 
@@ -17,7 +18,7 @@ sentences the rules were repaired with it is 100 %, which says little about new 
 
 ## Sentences
 
-`test/fixtures/capture/base_measurement.json`, 1,224 sentences, each with the
+`test/fixtures/capture/base_measurement.json`, 1,617 sentences, each with the
 records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 
 | part | sentences | what it is |
@@ -27,7 +28,8 @@ records it holds, `ask` or `none`. Clock: Monday 2026-12-14, 12:00.
 | `fresh1` | 160 | new, unseen until the first repair was frozen |
 | `fresh2` | 195 | new, unseen until the second |
 | `fresh3` | 300 | new, unseen until the third |
-| `fresh4` | 296 | new, unseen until the fourth; **no repair before it was measured used it** |
+| `fresh4` | 296 | new, unseen until the fourth |
+| `fresh5` | 393 | new, unseen until the fifth; **no repair used it** |
 
 Every sentence was labelled twice, without sight of the rules or of the other
 labels. The readers were our own (AI sessions), no outside person took part.
@@ -38,10 +40,8 @@ example was changed after the first run. The fresh parts entered the history
 together, after the repairs: that they were unseen, and in which order, rests
 on this description, not on the history.
 
-"Unseen" is not "unlike": only exact repeats were left out. By the
-estimate of our own (AI) review about 59 sentences of `fresh4` share most of
-their words with an earlier one, six differ only in numbers or punctuation. Without them precision
-could be nearer 95 %.
+"Unseen" is not "unlike": only exact repeats were left out. A part can hold
+sentences much like those of an earlier part.
 
 A third of `first` and `later` (91 sentences) was held back during the first
 repair. Its totals, not its sentences, were seen once before the rules were
@@ -55,11 +55,12 @@ frozen.
 | `first` after | 66 | 66 | 100 % | 5.5 % | 4.1 % |
 | `later` before | 23 | 5 | 21.7 % | 0 % | 48.1 % |
 | `later` after | 27 | 27 | 100 % | 0 % | 0 % |
-| **`fresh4` before** | 128 | 70 | **54.7 %** | 12.0 % | 41.1 % |
-| **`fresh4` after, unseen** | 137 | 132 | **96.4 %** | 20.3 % | 9.9 % |
+| **`fresh5` before** | 226 | 155 | **68.6 %** | 14.0 % | 33.2 % |
+| **`fresh5` after, unseen** | 238 | 229 | **96.2 %** | 24.5 % | 12.1 % |
 
-"Unclear" grew on unseen sentences, from 23 to 39 of 192. Right records grew
-from 70 to 132 and missed ones fell from 79 to 19.
+On unseen sentences right records grew from 155 to 229 of 371, wrong ones fell
+from 71 to 9 and missed ones from 123 to 45. "Unclear" grew from 52 to 91: the
+app asks more often than before.
 
 Each part when it was still unseen, on the rules frozen at that moment:
 
@@ -70,51 +71,47 @@ Each part when it was still unseen, on the rules frozen at that moment:
 | `fresh2` | 105 of 110 | 95.5 % | 10.7 % | 7.6 % |
 | `fresh3` | 136 of 145 | 93.8 % | 17.1 % | 10.9 % |
 | `fresh4` | 134 of 139 | 96.4 % | 20.1 % | 9.8 % |
+| `fresh5` | 229 of 238 | 96.2 % | 24.5 % | 12.1 % |
 
 After each of them its wrong records were used for the next repair, except for
-`fresh4`. Four sentences of `fresh4` and five of `fresh2` repeat an earlier
-text and are left out of the fixture, so its counts differ slightly.
+`fresh5`. Sentences that repeat an earlier text word for word (five in `fresh2`,
+four in `fresh4`, seven in `fresh5`) are left out of the fixture. Five rounds
+stayed between 93.8 and 97.6 %: repairs with new sentences do not lift the next
+unseen part to the goal.
 
-### `fresh4` by language and kind (before → after)
+### `fresh5` by language and kind (before → after)
 
 | group | said | right | precision | unclear | missed |
 |---|---|---|---|---|---|
-| Turkish | 95 | 39 → 70 | 55.7 → 97.2 % | 8 → 17 | 36 → 7 |
-| English | 97 | 31 → 62 | 53.4 → 95.4 % | 15 → 22 | 43 → 12 |
-| expense | 56 | 31 → 36 | 41.3 → 90.0 % | 11 → 15 | 12 → 4 |
-| income | 18 | 2 → 10 | 66.7 → 100 % | 4 → 7 | 2 → 1 |
-| water | 20 | 2 → 15 | 100 → 100 % | 0 → 0 | 18 → 5 |
-| sleep | 18 | 4 → 13 | 100 → 100 % | 1 → 3 | 13 → 2 |
-| caffeine | 19 | 7 → 14 | 58.3 → 93.3 % | 1 → 3 | 6 → 1 |
-| workout | 24 | 0 → 14 | none → 100 % | 0 → 4 | 24 → 6 |
-| steps | 13 | 8 → 9 | 66.7 → 100 % | 3 → 4 | 0 → 0 |
-| mood | 8 | 6 → 8 | 100 → 100 % | 0 → 0 | 2 → 0 |
-| bill | 8 | 4 → 5 | 80.0 → 100 % | 3 → 3 | 0 → 0 |
-| appointment | 8 | 6 → 8 | 66.7 → 100 % | 0 → 0 | 2 → 0 |
+| Turkish | 184 | 77 → 105 | 68.8 → 97.2 % | 29 → 48 | 58 → 29 |
+| English | 187 | 78 → 124 | 68.4 → 95.4 % | 23 → 43 | 65 → 16 |
+| expense | 128 | 88 → 89 | 64.2 → 96.7 % | 21 → 29 | 14 → 9 |
+| income | 33 | 1 → 11 | 50.0 → 100 % | 8 → 19 | 2 → 1 |
+| water | 33 | 8 → 22 | 100 → 100 % | 3 → 3 | 22 → 8 |
+| sleep | 37 | 8 → 27 | 100 → 100 % | 4 → 7 | 25 → 3 |
+| caffeine | 32 | 16 → 16 | 61.5 → 84.2 % | 1 → 9 | 10 → 5 |
+| workout | 39 | 0 → 20 | none → 95.2 % | 2 → 7 | 37 → 11 |
+| steps | 22 | 9 → 15 | 52.9 → 88.2 % | 5 → 6 | 3 → 1 |
+| mood | 13 | 10 → 12 | 100 → 100 % | 0 → 0 | 3 → 1 |
+| bill | 17 | 5 → 6 | 71.4 → 100 % | 8 → 10 | 0 → 1 |
+| appointment | 17 | 10 → 11 | 90.9 → 100 % | 0 → 1 | 7 → 5 |
 
 The groups are small: one sentence moves a kind by several points.
 
-## After the measurement
+## Wrong records the sets do not hold
 
-Our own (AI) review of the rules then found wrong records the sets do not hold:
-"1.250 lira 50 kuruş" read as 1.25, "made a payment of $200" as income, "six or seven
-hours" as seven, "2 hours ago" as a duration, "drove 30 minutes to the gym" as
-a workout; and clear entries that were lost ("içecek 45 TL", "Target $45").
-They are repaired and kept in `test/domain/capture/capture_wrong_record_test.dart`.
-No total above changed by it, `fresh4` included. It shows that the sets do not
-cover everything: the numbers hold for sentences like these, no further.
-
-One of the repaired sentences (an electric bill that "has to be paid") is close
-to one in `fresh4`, and while these repairs were made a failing gate showed some
-`fresh4` sentences to the author; the 96.4 % was measured before that.
-From here on `fresh4` guards against steps back; a new claim about unseen
-sentences needs a new set.
+Between the fourth and the fifth part our own (AI) review of the rules found
+wrong records in no set: "1.250 lira 50 kuruş" read as 1.25, "made a payment of
+$200" as income, "six or seven hours" as seven, "2 hours ago" as a duration,
+"drove 30 minutes to the gym" as a workout; and clear entries that were lost
+("içecek 45 TL", "Target $45"). They are repaired and kept in
+`test/domain/capture/capture_wrong_record_test.dart`. It shows that the sets do
+not cover everything: the numbers hold for sentences like these, no further.
 
 ## What the numbers leave out
 
 - A record in another currency than the profile's counts as right when it is
-  read right; the app does not save it (8 in `fresh4`; without them precision
-  is about 96.1 % at worst).
+  read right; the app does not save it (5 such labels in `fresh5`).
 - A sentence labelled `ask` that the app does not understand at all is counted
   nowhere. It is no wrong record, but no question either.
 - In a sentence with several records a wrong one can stand in for a missed one,
@@ -129,20 +126,20 @@ no measurement of unseen sentences. It was not changed.
 
 ## Open causes
 
-Wrong records in `fresh4`:
+`fresh5` stays unread, so its causes are not listed; its wrong records are three
+expenses, three cups, two step counts and one workout. Known from the other
+parts and the reviews:
 
-1. A price said without a verb, followed by a remark, reads as a purchase.
-2. A plan in a form the list does not hold ("we need to buy … probably").
-3. A vague past ("a while back") is taken as today.
-4. "eight dollars fifty": the cents are lost.
-5. "pazar kahvaltısında": the day hidden in another word is not seen.
-
-Unclear, about half of it: a past weekday ("cumartesi … harcadım", "on Friday
-I paid …") is always asked, by design. Next: a day said
-in one part of the sentence and the amount in another.
-
-Missed: pounds sterling (not a currency of the app yet), two records joined
-without a separator, sports outside the word list.
+1. A past weekday ("cumartesi … harcadım", "on Friday I paid …") is always
+   asked, by design. It is about half of the unclear ones in `fresh4`.
+2. A day said in one part of the sentence and the amount in another is asked,
+   unless the second part is a bare amount or the day stands alone.
+3. A travel or talk word outside the list next to a gym and a duration can
+   still read as a workout.
+4. Pounds sterling is not a currency of the app yet; two records without a
+   separator and sports outside the word list are missed.
+5. A question word of Turkish ("mi") in another language is still taken as a
+   question before these rules are asked.
 
 Each round found new wordings: lists of words approach the goal but do not
 hold it for sentences they have not met.
@@ -150,7 +147,8 @@ hold it for sentences they have not met.
 ## The test that keeps the number
 
 `test/domain/capture/base_measurement_test.dart` is red when precision of the
-known sentences falls below 98 % (per language and per kind), when `fresh4`
+known sentences falls below 98 % (per language and per kind), when `fresh5`
 falls below its measured precision, or when any part has fewer right records,
 more questions or more missed records than measured. With the rules from before
-this work 10 of its 11 tests are red.
+this work 11 of its 12 tests are red. For `fresh5` it prints totals only, so that
+the part stays unread.
