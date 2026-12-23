@@ -33,7 +33,6 @@ GATE-DRIFT	features/education/domain/services/study_log_service.dart	2
 GATE-DRIFT	features/education/domain/services/study_plan_service.dart	2
 GATE-DRIFT	features/education/providers/courses_providers.dart	2
 GATE-DRIFT	features/finance/data/finance_owner_purge.dart	3
-GATE-DRIFT	features/finance/providers/finance_planning_providers.dart	4
 GATE-DRIFT	features/onboarding/domain/onboarding_v2_seeder.dart	1
 GATE-DRIFT	features/today/domain/ai_entry_apply_service.dart	4
 GATE-HIVE	core/health/data_self_check.dart	9

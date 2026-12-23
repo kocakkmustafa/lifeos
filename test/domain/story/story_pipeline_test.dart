@@ -119,24 +119,202 @@ void main() {
     expect(items.single.canChoose, isFalse);
   });
 
-  test('a fixed amount that is not in the words stays a gap', () {
-    final items = proposeStory(story('dün 250 TL harcadım'), kinds, now: now);
+  test(
+    'a fixed amount is the person\'s confirmation; clearing it is a gap',
+    () {
+      final items = proposeStory(story('dün 250 TL harcadım'), kinds, now: now);
+      final c = StoryCommit(
+        kinds: StoryKinds.forTest(kinds),
+        activeOwner: () => 'acct:a',
+        isUndone: (_) async => false,
+      );
+      final fixed = c.fix(
+        items.single,
+        'amount',
+        const Money(99900, 'TRY'),
+        now,
+      );
+      // The person confirmed it: their confirmation is the source.
+      expect(fixed.canChoose, isTrue, reason: '${fixed.verdict.gaps}');
+      final wrong = c.fix(items.single, 'amount', null, now);
+      expect(wrong.canChoose, isFalse);
+    },
+  );
+
+  test('a mood outside 1 to 5 is asked, never saved', () {
+    // The reader gives no record for "mood 7" at all.
+    expect(proposeStory(story('mood 7'), kinds, now: now), isEmpty);
+    final three = proposeStory(story('mood 3'), kinds, now: now).single;
+    expect(three.canChoose, isTrue);
     final c = StoryCommit(
       kinds: StoryKinds.forTest(kinds),
       activeOwner: () => 'acct:a',
       isUndone: (_) async => false,
     );
-    final fixed = c.fix(items.single, 'amount', const Money(99900, 'TRY'), now);
-    // The person confirmed it: their confirmation is the source.
-    expect(fixed.canChoose, isTrue, reason: '${fixed.verdict.gaps}');
-    final wrong = c.fix(items.single, 'amount', null, now);
-    expect(wrong.canChoose, isFalse);
+    final seven = c.fix(three, 'value', const Quantity(7, 'score'), now);
+    expect(seven.canChoose, isFalse);
   });
 
-  test('a mood outside 1 to 5 is asked, never saved', () {
-    final items = proposeStory(story('mood 7'), kinds, now: now);
-    for (final it in items) {
+  test('a fix of the wrong type is asked again, never kept', () {
+    final c = StoryCommit(
+      kinds: StoryKinds.forTest(kinds),
+      activeOwner: () => 'acct:a',
+      isUndone: (_) async => false,
+    );
+    final e = proposeStory(
+      story('dün 250 TL harcadım'),
+      kinds,
+      now: now,
+    ).single;
+    final bad = c.fix(e, 'amount', '250', now);
+    expect((bad.proposal as ExpenseProposal).money, isNull);
+    expect(bad.canChoose, isFalse);
+    final w = proposeStory(
+      story('dün 2 litre su içtim'),
+      kinds,
+      now: now,
+    ).single;
+    final badW = c.fix(w, 'value', const Money(1, 'TRY'), now);
+    expect((badW.proposal as MeasureProposal).quantity, isNull);
+    expect(badW.canChoose, isFalse);
+  });
+
+  test('minor units: three-digit currencies, no amount beyond exact', () {
+    expect(toMinor(1.25, 'KWD'), 1250);
+    expect(toMinor(1.2345, 'KWD'), isNull);
+    expect(toMinor(1500, 'JPY'), 1500);
+    expect(toMinor(12.5, 'TRY'), 1250);
+    expect(toMinor(1e14, 'TRY'), isNull);
+    expect(toMinor(-5, 'TRY'), isNull);
+  });
+
+  group('model rows (AI on)', () {
+    Map<String, Object?> tx(
+      Object? amount, {
+      Object? type = 'expense',
+      Object? currency = 'TRY',
+      String? date,
+    }) => {
+      'type': 'finance_tx',
+      'date': date,
+      'data': {'tx_type': ?type, 'amount': amount, 'currency': ?currency},
+    };
+
+    test(
+      'a health row keeps its number in data: placed, converted, sourced',
+      () {
+        final i = story('dün 2 litre su içtim');
+        final it = proposeStory(
+          i,
+          kinds,
+          now: now,
+          modelRows: [
+            {
+              'type': 'health_log',
+              'data': {'water_ml': 2000},
+            },
+          ],
+        ).single;
+        final m = it.proposal as MeasureProposal;
+        expect(m.partIndex, 0);
+        expect(words(i, m.value.span), '2');
+        expect(m.value.conversion, SourceConversion.litresToMl);
+        expect(m.dayValue, yesterday, reason: 'no model day: the words decide');
+        expect(it.canChoose, isTrue, reason: '${it.verdict.gaps}');
+      },
+    );
+
+    test('a number only in a question part gives no item', () {
+      final items = proposeStory(
+        story('dün 250 TL harcadım, bu ay 300 TL mi harcadım?'),
+        kinds,
+        now: now,
+        modelRows: [tx(300)],
+      );
+      expect(items, isEmpty);
+    });
+
+    test('two rows on the same words are two items, never alternatives', () {
+      final items = proposeStory(
+        story('dün 250 TL harcadım'),
+        kinds,
+        now: now,
+        modelRows: [tx(250), tx(250)],
+      );
+      expect(items, hasLength(2));
+      expect(items.map((i) => i.alternatives.length), [1, 1]);
+      expect(items[0].itemId, isNot(items[1].itemId));
+    });
+
+    test('an amount the words do not hold is asked', () {
+      final it = proposeStory(
+        story('dün 250 TL harcadım'),
+        kinds,
+        now: now,
+        modelRows: [tx(999)],
+      ).single;
+      expect((it.proposal as ExpenseProposal).money, isNull);
       expect(it.canChoose, isFalse);
+    });
+
+    test('a currency that is not a code is asked, never the profile one', () {
+      final it = proposeStory(
+        story('dün 250 TL harcadım'),
+        kinds,
+        now: now,
+        modelRows: [tx(250, currency: 'lira')],
+      ).single;
+      expect((it.proposal as ExpenseProposal).money, isNull);
+      expect(it.canChoose, isFalse);
+    });
+
+    test('a model amount on a separator read two ways is asked', () {
+      final it = proposeStory(
+        story('dün 1.500 TL harcadım'),
+        kinds,
+        now: now,
+        modelRows: [tx(1500)],
+      ).single;
+      expect((it.proposal as ExpenseProposal).money, isNull);
+    });
+
+    test('a row without its direction is not taken', () {
+      expect(
+        proposeStory(
+          story('dün 250 TL harcadım'),
+          kinds,
+          now: now,
+          modelRows: [tx(250, type: null)],
+        ),
+        isEmpty,
+      );
+    });
+  });
+
+  test('a low-confidence reading (a condition) asks every field', () {
+    final items = proposeStory(
+      story('param olsaydı 250 TL harcardım'),
+      kinds,
+      now: now,
+    );
+    for (final it in items) {
+      expect((it.proposal as ExpenseProposal).money, isNull);
+      expect(it.canChoose, isFalse);
+    }
+    expect(items, isNotEmpty);
+  });
+
+  test('"1.500 TL" reads as written; a separator read two ways is asked', () {
+    final i = story('dün 1.500 TL harcadım');
+    final e =
+        proposeStory(i, kinds, now: now).single.proposal as ExpenseProposal;
+    expect(e.money, const Money(150000, 'TRY'));
+    expect(words(i, e.amount.span), '1.500');
+    for (final t in ['dün ¥1,500 harcadım', 'dün ₹1,50,000 harcadım']) {
+      final items = proposeStory(story(t, currency: 'JPY'), kinds, now: now);
+      for (final it in items) {
+        expect(it.canChoose, isFalse, reason: t);
+      }
     }
   });
 
