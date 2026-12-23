@@ -71,6 +71,12 @@ işlemi gerçekten dener; hepsi reddedilmelidir. Aynı iki yerde koşar (yerel s
 karşılaştırılır. Yeni nesne eklerken satırı aynı değişiklikte ekle ve o nesnenin kendi olumsuz testini yaz.
 `supabase/rollbacks/` bir migration'ın geri dönüşünü tutar; CLI bu klasörü okumaz, elle koşulur.
 
+### Aynı anda gelen AI istekleri
+
+`supabase/local/ai_gateway_races.py` (L2-113) kendi geçici kümesinde 15 bağlantıdan aynı anda istek yollar: bir hesabın günlük
+sınırı, bütün hesapların ortak bütçesi ve aynı kimlikle tekrar. Sonra aynı soruları kilidi çıkarılmış fonksiyona sorar; orada
+üçü de aşılmalıdır, yoksa istekler gerçekten karşılaşmamıştır. `ci_local_extra.sh sql` içinde koşar.
+
 ## Ayarlar
 
 - **Portlar (LifeOS 3100–3199):** API 3110 · DB 3111 · shadow 3114 · pooler 3115 (kapalı) · işlev denemesi 3120–3121. Yerel DB: `postgresql://postgres:postgres@127.0.0.1:3111/postgres` (yalnız yerel, atılabilir parola; sır değildir).
