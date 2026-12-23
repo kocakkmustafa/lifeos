@@ -345,7 +345,17 @@ export function createAppleHandler(deps: AppleDependencies) {
     }
 
     // LIFE-170: an unknown/unsupported type must not move subscription state.
-    const status = mapAppleStatus(payload.notificationType, payload.subtype);
+    let status = mapAppleStatus(payload.notificationType, payload.subtype);
+    // A later event about a transaction that Apple took back (auto-renew off, a
+    // declined second request) still carries its revocation date. Only Apple's
+    // own reversal gives the right back.
+    if (
+      status !== null && !RESTRICTIVE.includes(status) &&
+      transactionInfo.revocationDate &&
+      payload.notificationType !== "REFUND_REVERSED"
+    ) {
+      status = "revoked";
+    }
     // A signed renewal info from another environment or another transaction
     // (or, if it names one, another bundle) can never supply the owner token.
     // YENI-76: such a renewal info is treated as absent: it supplies no

@@ -533,6 +533,48 @@ Deno.test("L2-181: a renewal that names a deleted account reaches the present ow
   }
 });
 
+Deno.test("L2-181: a later event about a revoked transaction never grants again", async () => {
+  const revocationDate = Date.parse("2026-12-12T00:00:00Z");
+  for (
+    const type of [
+      "DID_CHANGE_RENEWAL_STATUS",
+      "DID_CHANGE_RENEWAL_PREF",
+      "REFUND_DECLINED",
+      "SUBSCRIBED",
+    ]
+  ) {
+    for (const named of [OTHER, OWNER]) {
+      for (const boundBeforeWrite of [undefined, OWNER]) {
+        const f = fixture({ user_id: OWNER, store_event_at: null }, {
+          boundBeforeWrite,
+          deletedOwners: [OTHER],
+        });
+        const res = await f.send(
+          body({ type, tx: { appAccountToken: named, revocationDate } }),
+        );
+        assert(res.status === 200, `${type}: status ${res.status}`);
+        const row = f.db.get("otid-1")!;
+        assert(f.rows[0].status === "revoked", `${type}: ${f.rows[0].status}`);
+        assert(row.user_id === OWNER, `${type}: owner stays`);
+      }
+    }
+  }
+  // Apple's own reversal gives the right back, an ended one stays ended.
+  for (
+    const [type, want] of [
+      ["REFUND_REVERSED", "active"],
+      ["EXPIRED", "expired"],
+      ["REFUND", "refunded"],
+    ]
+  ) {
+    const f = fixture({ user_id: OWNER, store_event_at: null });
+    await f.send(
+      body({ type, tx: { appAccountToken: OWNER, revocationDate } }),
+    );
+    assert(f.rows[0].status === want, `${type}: ${f.rows[0].status}`);
+  }
+});
+
 Deno.test("L2-181: no clear answer about the named account keeps Apple's retry alive", async () => {
   for (const boundBeforeWrite of [undefined, OWNER]) {
     const f = fixture({ user_id: OWNER, store_event_at: null }, {

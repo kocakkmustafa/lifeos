@@ -427,8 +427,11 @@ export function createGoogleVerifyHandler(deps: GoogleVerifyDependencies) {
       }
       // A notification stores the row of such a purchase WITHOUT an owner, and
       // the database drops our write, owner included, when that row is newer.
-      // The bind is one conditional update: its answer says who owns it.
-      if (byProof || (existing && !existing.user_id)) {
+      // The bind is one conditional update: its answer says who owns it. A
+      // refunded purchase is not bound: the kept row could still grant.
+      if (
+        status !== "refunded" && (byProof || (existing && !existing.user_id))
+      ) {
         try {
           const bound = await deps.bindOwner(purchaseToken, userId);
           if (bound === "owner_conflict") {

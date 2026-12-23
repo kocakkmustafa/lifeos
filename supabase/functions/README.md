@@ -524,6 +524,9 @@ answer 401 otherwise (`unauthorized`, `anonymous_user_not_allowed`, 503
   service account needs "View financial data, orders, and cancellation survey
   responses" and "Manage orders and subscriptions" in Play Console. Nothing
   about a refund is kept after a deletion.
+  A purchase the store took back is never bound to a stored row that still
+  grants, and a later Apple event that still carries `revocationDate` counts as
+  revoked; only `REFUND_REVERSED` gives the right back.
 - Lifetime product (one-time): Apple reads Get Transaction Info (so the body
   needs `signedTransaction`, which names the product), Google reads
   `purchases.products.get`. `expires_at` is null. A refund ends it: Apple through

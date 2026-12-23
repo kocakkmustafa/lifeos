@@ -1151,6 +1151,27 @@ Deno.test("L2-181 refund: Play's order is asked when the stored refund went with
   }
 });
 
+Deno.test("L2-181 refund: a refunded order never binds a stored row that still grants", async () => {
+  const s = setup({
+    product: paidLifetime,
+    gone: [GONE],
+    order: { purchaseToken: TOKEN, state: "REFUNDED" },
+    beforeWrite: (rows) => {
+      rows.set(
+        TOKEN,
+        stored({
+          product_id: LIFETIME,
+          store_event_at: new Date(Date.now() + 60_000).toISOString(),
+        }),
+      );
+    },
+  });
+  const [status, body] = await verify(s, BIND_LIFETIME);
+  assert(status === 200 && body.status === "refunded", `${body.status}`);
+  const row = s.rows.get(TOKEN)!;
+  assert(row.status === "active" && !row.user_id, "stays without an owner");
+});
+
 Deno.test("L2-181 refund: a paid lifetime purchase of a deleted account is bound", async () => {
   for (const state of ["PROCESSED", "PARTIALLY_REFUNDED"]) {
     const s = setup({

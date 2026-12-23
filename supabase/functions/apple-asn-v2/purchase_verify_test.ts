@@ -1132,3 +1132,32 @@ Deno.test("L2-181 refund: Apple's signed answer tells it after the account is go
   const [, again] = await verify(sub.handler, bindBody(goneTx()));
   assert(again.status === "revoked", `${again.status}`);
 });
+
+Deno.test("L2-181 refund: a revoked purchase never binds a stored row that still grants", async () => {
+  const revocationDate = Date.parse("2026-12-12T00:00:00Z");
+  for (const race of [false, true]) {
+    // First a normal purchase, to have the row a notification leaves unowned.
+    const first = setup({ tx: goneTx(), gone: [GONE] });
+    assert((await verify(first.handler, bindBody(goneTx())))[0] === 200);
+    const newer: SubscriptionRow = {
+      ...first.store.rows.get(OTID)!,
+      user_id: null,
+      status: "active",
+      store_event_at: "2099-01-01T00:00:00Z",
+    };
+    const store = makeStore();
+    if (race) {
+      // The newer row lands between the read and the write; ours is dropped.
+      store.writeSubscription = () => {
+        store.rows.set(OTID, newer);
+        return Promise.resolve({ kind: "written" });
+      };
+    } else {
+      store.rows.set(OTID, newer);
+    }
+    const s = setup({ store, tx: goneTx({ revocationDate }), gone: [GONE] });
+    const [status, body] = await verify(s.handler, bindBody(goneTx()));
+    assert(status === 200 && body.status === "revoked", `${body.status}`);
+    assert(store.binds === 0 && !store.rows.get(OTID)!.user_id, `${race}`);
+  }
+});

@@ -416,6 +416,8 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
       // bound to this user, who proved the purchase above, as the Google route
       // does; only the owner changes, the newer stored fields stay.
       if (!existing.user_id) {
+        // Never bind a stored right to a purchase that Apple took back.
+        if (transaction.revocationDate) return jsonResponse(summary, 200);
         let bound: "bound" | "owner_conflict";
         try {
           bound = await deps.bindOwner(
@@ -464,8 +466,9 @@ export function createAppleVerifyHandler(deps: AppleVerifyDependencies) {
     // A notification may have stored a newer, unowned row between the read and
     // the write; the database then keeps its row and drops ours, owner
     // included. The bind is one conditional update, so its answer is the proof
-    // of who owns the purchase.
-    if (byProof) {
+    // of who owns the purchase. A purchase that Apple took back is not bound: the
+    // kept row could still grant.
+    if (byProof && !transaction.revocationDate) {
       try {
         const bound = await deps.bindOwner(
           transaction.originalTransactionId,

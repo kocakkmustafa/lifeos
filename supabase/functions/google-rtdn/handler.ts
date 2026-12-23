@@ -354,7 +354,7 @@ async function handleSubscription(
   // person who paid. Surfaced in public.v_unattributed_purchases.
   if (!row.user_id) {
     console.warn(
-      `google-rtdn: UNATTRIBUTED purchase — no obfuscatedExternalAccountId on otid=${row.original_transaction_id}. The buyer cannot receive this entitlement until it is back-filled.`,
+      `google-rtdn: UNATTRIBUTED purchase — no obfuscatedExternalAccountId. The buyer cannot receive this entitlement until it is back-filled.`,
     );
   }
 
@@ -366,7 +366,7 @@ async function handleSubscription(
   if (error?.kind === "fk_owner_missing") {
     const deletedUserId = row.user_id;
     console.warn(
-      `google-rtdn: owner no longer exists; writing otid=${row.original_transaction_id} unowned`,
+      "google-rtdn: owner no longer exists; writing the purchase unowned",
     );
     row.user_id = null;
     if (deletedUserId) {
@@ -389,7 +389,7 @@ async function handleSubscription(
   if (error?.kind === "owner_conflict") {
     ownerConflict = true;
     console.warn(
-      `google-rtdn: owner conflict on otid=${row.original_transaction_id}`,
+      "google-rtdn: owner conflict; the bound owner stays",
     );
     // The claimed id belongs to another account: it is not written to the
     // bound owner's row (readable by that owner) nor to a redrive payload.
