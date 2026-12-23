@@ -239,8 +239,12 @@ final class EntitySpec extends ChoiceSpec {
 
   /// The candidate or [NoEntity] an option stands for; null when unknown.
   Object? valueOf(Object? option) {
-    if (option is EntityRef || option is NoEntity) return option;
-    if (option == noEntityOption) return const NoEntity();
+    if (option is NoEntity || option == noEntityOption) {
+      return const NoEntity();
+    }
+    if (option is EntityRef) {
+      return candidates.contains(option) ? option : null;
+    }
     for (final c in candidates) {
       if (entityOptionOf(c) == option) return c;
     }
