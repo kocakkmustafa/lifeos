@@ -28,11 +28,11 @@ dart run build_runner build --delete-conflicting-outputs
 
 # 3. Lokal env (gerekiyorsa)
 cp .env.example .env
-# .env dosyasına GEMINI_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY ekle
+# .env dosyasına SUPABASE_URL, SUPABASE_ANON_KEY ekle
 
 # 4. Çalıştır
-flutter run --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY \
-            --dart-define=SUPABASE_URL=$SUPABASE_URL \
+# Ayar adlarının tek listesi: tool/policy/build_settings.json (listede olmayan ad derlemeyi durdurur)
+flutter run --dart-define=SUPABASE_URL=$SUPABASE_URL \
             --dart-define=SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
 ```
 

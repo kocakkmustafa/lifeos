@@ -391,16 +391,12 @@ Without it `checkAvailable()` returns `false` before any network call and every
 AI entry point, paywall/onboarding AI promise stays hidden, whatever the server
 says. With it, visibility follows the server (key + `policy.enabled`).
 
-Store builds must pass it together with the other public defines, for example:
-
-```bash
-flutter build ipa --release --build-name=1.6.1 --build-number=29 \
-  --dart-define-from-file=<public-defines.json> \
-  --dart-define=ENABLE_AI_GATEWAY=true
-```
-
-or add `"ENABLE_AI_GATEWAY": "true"` to the public defines JSON (the file holds
-only public client values; it never contains a provider key). The legacy
+The expected value of each channel stands in `tool/policy/build_settings.json`.
+A release build with another value stops before it compiles, on Android and iOS.
+To open online AI in a release, change the rule there to `on` for that channel in
+its own reviewed change; the settings file of the build (README, "Build") then
+carries `true`. That file holds only public client values, never a provider key.
+The legacy
 `ENABLE_CLOUD_AI` key is read by nothing. Verify before upload, e.g. by checking
 that the AI entry points appear on TestFlight once the server is enabled.
 
