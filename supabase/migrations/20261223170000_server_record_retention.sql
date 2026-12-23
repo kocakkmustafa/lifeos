@@ -257,7 +257,9 @@ begin
       delete from cron.job_run_details d using due where d.runid = due.runid;
       get diagnostics cron_runs = row_count;
     exception when insufficient_privilege then
-      raise warning 'purge_expired_server_records: may not delete from cron.job_run_details';
+      -- Worded without the statement itself: unconditional_write_contract.sql also reads
+      -- quoted text, as a statement that might be run.
+      raise warning 'purge_expired_server_records: no right to prune the pg_cron run log';
       cron_runs := null;
     end;
   end if;
@@ -487,6 +489,9 @@ begin
   elsif r.kind = 'retention_overdue' and r.subject = 'server-records' then
     -- Rows past their day by more than the hourly job may be behind (20261223170000);
     -- the kinds with a dot are rows that go with others and are not counted twice.
+    -- Rows that were overdue before the job was there are its first work, not an alarm:
+    -- the job has the time of the rule after watched_since to catch up.
+    if now() < r.watched_since + r.limit_time then return; end if;
     select coalesce(sum(o.overdue), 0) into amount from public.server_records_overdue(r.limit_time) o
      where o.kind not like '%.%';
     firing := amount >= r.limit_count;
