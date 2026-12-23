@@ -24,8 +24,9 @@ katman kurallarını denetler:
 
 Mevcut ihlaller TABAN dosyasındadır (tool/architecture_baseline.tsv); YENİ ihlal kapıyı kırar. Taban yalnız
 küçülebilir: bir ihlal giderilince satırı silin (`--update-baseline` yeniden yazar; PR farkında görünür, gözden geçirilir).
-Artık gerekmeyen bir katman istisnası (kaynak -> hedef satırı) tabanda kalırsa BASELINE-STALE kapıyı kırar: giderilen
-istisna aynı değişiklikte silinir. Sayı kuralları (SIZE, GATE-*) ve CYCLE için düşüş yalnız "giderildi" notudur.
+Sayı kuralı (SIZE, GATE-*) ve CYCLE olmayan bir taban satırı (katman kuralları, EMPTY-CATCH, GATE-EXEMPT) artık
+karşılık bulmazsa BASELINE-STALE kapıyı kırar: giderilen istisna aynı değişiklikte silinir. Sayı kurallarında düşüş
+yalnız "giderildi" notudur; tabandaki döngünün küçülmesi ya da kaybolması sessizdir.
 Yeni kural eklemek için RULES listesine satır ekleyin (örn. LIFE-101 tek kayıt defteri katmanı). Yeni bir üst
 klasör (lib/<yeni>/) kuralda kullanılacaksa LAYERS kümesine de eklenmeli; yoksa layer() onu "root" sayar.
 Boyut tabanı kendiliğinden sıkılaşmaz: dosya küçülünce "giderildi" notu çıkar, tabandaki sayıyı elle düşürün.

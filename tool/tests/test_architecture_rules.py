@@ -199,6 +199,23 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(rc, 1, out)
             self.assertIn("YENİ mimari ihlal: CYCLE", out)
 
+    def test_shrunk_size_and_gone_cycle_are_not_stale(self):
+        base = {
+            "features/a/x.dart": imp("features/b/y.dart"),
+            "features/b/y.dart": imp("features/a/x.dart"),
+            "core/big.dart": "x\n" * (AR.SIZE_CEILING + 10),
+        }
+        with make_repo(base) as root:
+            run(root, "--update-baseline")
+            with open(os.path.join(root, "lib", "features", "b", "y.dart"), "w", encoding="utf-8") as fh:
+                fh.write("")  # döngü kalktı
+            with open(os.path.join(root, "lib", "core", "big.dart"), "w", encoding="utf-8") as fh:
+                fh.write("x\n" * (AR.SIZE_CEILING + 5))  # dosya küçüldü
+            rc, out = run(root)
+            self.assertEqual(rc, 0, out)
+            self.assertNotIn("BASELINE-STALE", out)
+            self.assertIn("küçüldü", out)
+
     def test_missing_baseline_fails_report_does_not(self):
         with make_repo({"core/a.dart": ""}) as root:
             self.assertEqual(run(root)[0], 1)
