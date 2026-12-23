@@ -5930,8 +5930,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "Das Ergebnis der vorherigen KI-Anfrage ist unbekannt. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung, bevor du weitere KI-Anfragen sendest. Du kannst weiterhin manuell Einträge hinzufügen.",
-  "aiGatewayNotRetryable": "Das vorherige Ergebnis für diesen Text ist unbekannt, daher kann er nicht erneut gesendet werden. Dein Text bleibt erhalten. Kontaktiere den Support zur Prüfung oder erfasse den Eintrag manuell.",
+  "aiGatewayReviewRequired": "Das Ergebnis der vorherigen KI-Anfrage ist unbekannt. Dein Text bleibt erhalten. In etwa zehn Minuten kannst du eine neue KI-Anfrage senden. Du kannst weiterhin manuell Einträge hinzufügen.",
+  "aiGatewayNotRetryable": "Das vorherige Ergebnis für diesen Text ist unbekannt, daher kann er noch nicht erneut gesendet werden. Dein Text bleibt erhalten. Versuche es in etwa zehn Minuten noch einmal oder erfasse den Eintrag manuell.",
   "aiGatewayModelRefused": "Die KI hat diese Anfrage nicht beantwortet. Dein Text bleibt erhalten.",
   "aiGatewayModelOutputInvalid": "Die Antwort der KI war nicht verwendbar. Dein Text bleibt erhalten; du kannst es später erneut versuchen.",
   "supportSummaryTitle": "Support-Zusammenfassung",

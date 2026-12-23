@@ -47,6 +47,8 @@ columns public.sync_recovery_wrappers authenticated=a (generation,key_version,lo
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
 function ai_gateway_private.budget_room(text,timestamp with time zone) owner-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
+function ai_gateway_private.close_open_requests() caller-rights service_role
+function ai_gateway_private.closing_time() caller-rights service_role
 function ai_gateway_private.consent_active(uuid,text) caller-rights
 function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
@@ -488,6 +490,7 @@ BEGIN
   IF to_regclass('cron.job') IS NOT NULL THEN
     INSERT INTO _expected VALUES
       ('job ops-alarm-check as postgres at */5 * * * *: select ops_private.check_alarms();'),
+      ('job ai-gateway-close-open-requests as postgres at */5 * * * *: select ai_gateway_private.close_open_requests();'),
       ('job purge-sync-pairing-sessions as postgres at 17 * * * *: select public.purge_sync_pairing_sessions();'),
       ('job redrive-failed-subscription-writes as postgres at */5 * * * *: select public.redrive_failed_subscription_writes();');
     INSERT INTO _actual

@@ -13611,11 +13611,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Se desconoce el resultado anterior de la IA. Tu texto se conserva. Contacta a soporte para una revisión antes de enviar más solicitudes de IA. Puedes seguir agregando registros manualmente.';
+      'Se desconoce el resultado anterior de la IA. Tu texto se conserva. Podrás enviar una nueva solicitud de IA en unos diez minutos. Puedes seguir agregando registros manualmente.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Se desconoce el resultado anterior de este texto, por lo que no se puede reenviar. Tu texto se conserva. Contacta a soporte para una revisión o agrega el registro manualmente.';
+      'Se desconoce el resultado anterior de este texto, por lo que todavía no se puede reenviar. Tu texto se conserva. Inténtalo de nuevo en unos diez minutos o agrega el registro manualmente.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -14254,6 +14254,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
@@ -30094,11 +30095,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get aiGatewayReviewRequired =>
-      'Se desconoce el resultado anterior de la IA. Tu texto se conserva. Contacta a soporte para una revisión antes de enviar más solicitudes de IA. Puedes seguir agregando registros manualmente.';
+      'Se desconoce el resultado anterior de la IA. Tu texto se conserva. Podrás enviar una nueva solicitud de IA en unos diez minutos. Puedes seguir agregando registros manualmente.';
 
   @override
   String get aiGatewayNotRetryable =>
-      'Se desconoce el resultado anterior de este texto, por lo que no se puede reenviar. Tu texto se conserva. Contacta a soporte para una revisión o agrega el registro manualmente.';
+      'Se desconoce el resultado anterior de este texto, por lo que todavía no se puede reenviar. Tu texto se conserva. Inténtalo de nuevo en unos diez minutos o agrega el registro manualmente.';
 
   @override
   String get aiGatewayModelRefused =>
@@ -30737,6 +30738,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleted =>
       'Archivos de copia de seguridad antiguos eliminados.';
+
   @override
   String get xferLegacyShared =>
       'Estos archivos también pueden contener registros de otras personas que hayan usado la aplicación en este teléfono.';
@@ -30747,7 +30749,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get xferLegacyDeleteFailed =>
       'No se pudieron eliminar los archivos de copia de seguridad antiguos. Inténtelo de nuevo.';
-
 
   @override
   String get xferDeviceBackupNotice =>
