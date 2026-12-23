@@ -16,7 +16,9 @@ import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
 import 'package:lifeos/core/services/auth_failure.dart';
 import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/services/supabase_service.dart';
+import 'package:lifeos/core/services/sync_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 
@@ -130,6 +132,34 @@ void main() {
     expect(seen, contains('stored-user'), reason: 'listeners stay connected');
     expect(identical(SupabaseService.client, client), isTrue);
     expect(network.requests, isEmpty);
+  });
+
+  test('sync that was switched on starts after a good retry', () async {
+    final dir = await Directory.systemTemp.createTemp('lifeos_sync_retry_');
+    SyncService.debugCloudSyncAvailableOverride = true;
+    ScopeService.setCurrentUserId('stored-user');
+    addTearDown(() async {
+      SyncService.stopBackground();
+      SyncService.debugCloudSyncAvailableOverride = null;
+      ScopeService.setCurrentUserId(null);
+      await Hive.deleteFromDisk();
+      await dir.delete(recursive: true);
+    });
+    await HiveService.initForTesting(dir.path);
+    await SyncService.setEnabled(true);
+    String? status() => HiveService.readScopedMeta()['syncStatus'] as String?;
+    final before = status();
+
+    await SyncService.startBackground(); // The app starts, the record is locked.
+    await pumpEventQueue();
+    expect(service.currentUser, isNull);
+    expect(status(), before);
+
+    locked = false;
+    expect(await service.prepareEmailLinks(), isTrue);
+    await pumpEventQueue();
+    expect(SyncService.isEnabled, isTrue);
+    expect(status(), isNot(before));
   });
 
   test('nothing stored: nobody is signed in, and that is known', () async {
