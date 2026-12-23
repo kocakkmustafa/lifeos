@@ -16555,14 +16555,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncNeedsPairing =>
-      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o introduce tu código de recuperación. No se ha cambiado ni enviado nada.';
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.';
 
   @override
   String get syncRootConflict =>
-      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se ha detenido para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se detuvo para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
 
   @override
-  String get pairingCompareTitle => '¿Añadir un teléfono nuevo?';
+  String get pairingCompareTitle => '¿Agregar un teléfono nuevo?';
 
   @override
   String pairingCompareBody(Object code, Object device) {
@@ -16571,15 +16571,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pairingRefusedUsed =>
-      'Esta solicitud ya se ha usado. Empieza de nuevo en el teléfono nuevo.';
+      'Esta solicitud ya se usó. Empieza de nuevo en el teléfono nuevo.';
 
   @override
   String get pairingRefusedExpired =>
-      'Esta solicitud ha caducado. Empieza de nuevo en el teléfono nuevo.';
+      'Esta solicitud venció. Empieza de nuevo en el teléfono nuevo.';
 
   @override
   String get pairingRefusedChanged =>
-      'Algo ha cambiado en esta solicitud, así que no se ha compartido nada. Empieza de nuevo en el teléfono nuevo.';
+      'Algo cambió en esta solicitud, así que no se compartió nada. Empieza de nuevo en el teléfono nuevo.';
 
   @override
   String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
@@ -16590,7 +16590,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pairingRefusedNotConfirmed =>
-      'No se ha compartido nada porque no se confirmaron los códigos.';
+      'No se compartió nada porque no se confirmaron los códigos.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

@@ -16533,42 +16533,42 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get syncNeedsPairing =>
-      'A sua conta já tem dados cifrados. Para os abrir neste telemóvel, aprove-o num telemóvel que já sincroniza ou introduza o seu código de recuperação. Nada foi alterado nem enviado.';
+      'Sua conta já tem dados criptografados. Para abri-los neste celular, aprove este celular em um celular que já sincroniza ou digite seu código de recuperação. Nada foi alterado nem enviado.';
 
   @override
   String get syncRootConflict =>
-      'Este telemóvel tem uma chave diferente da sua conta. A sincronização parou para que nada seja substituído. Os seus dados neste telemóvel mantêm-se.';
+      'Este celular tem uma chave diferente da sua conta. A sincronização parou para que nada seja sobrescrito. Seus dados neste celular continuam aqui.';
 
   @override
-  String get pairingCompareTitle => 'Adicionar um novo telemóvel?';
+  String get pairingCompareTitle => 'Adicionar um novo celular?';
 
   @override
   String pairingCompareBody(Object code, Object device) {
-    return '“$device” pede para abrir os seus dados sincronizados. Diga sim apenas se esse telemóvel mostrar o mesmo código: $code';
+    return '“$device” pede para abrir seus dados sincronizados. Diga sim só se esse celular mostrar o mesmo código: $code';
   }
 
   @override
   String get pairingRefusedUsed =>
-      'Este pedido já foi usado. Comece de novo no novo telemóvel.';
+      'Este pedido já foi usado. Comece de novo no novo celular.';
 
   @override
   String get pairingRefusedExpired =>
-      'Este pedido expirou. Comece de novo no novo telemóvel.';
+      'Este pedido expirou. Comece de novo no novo celular.';
 
   @override
   String get pairingRefusedChanged =>
-      'Algo mudou neste pedido, por isso nada foi partilhado. Comece de novo no novo telemóvel.';
+      'Algo mudou neste pedido, então nada foi compartilhado. Comece de novo no novo celular.';
 
   @override
   String get pairingRefusedForeign => 'Este pedido pertence a outra conta.';
 
   @override
   String get pairingRefusedRepeated =>
-      'Este telemóvel já tem acesso aos seus dados sincronizados.';
+      'Este celular já tem acesso aos seus dados sincronizados.';
 
   @override
   String get pairingRefusedNotConfirmed =>
-      'Nada foi partilhado porque os códigos não foram confirmados.';
+      'Nada foi compartilhado porque os códigos não foram confirmados.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
