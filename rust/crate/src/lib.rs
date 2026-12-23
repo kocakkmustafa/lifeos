@@ -1,4 +1,5 @@
 pub mod api;
+pub mod conflict_rules;
 pub mod human_code;
 pub mod insights;
 pub mod registry;

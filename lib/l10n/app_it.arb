@@ -5938,8 +5938,8 @@
       }
     }
   },
-  "aiGatewayReviewRequired": "L'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Contatta l'assistenza per una verifica prima di inviare altre richieste IA. Puoi ancora aggiungere registrazioni manualmente.",
-  "aiGatewayNotRetryable": "L'esito precedente per questo testo è sconosciuto, quindi non può essere inviato di nuovo. Il testo è conservato. Contatta l'assistenza per una verifica oppure aggiungi la registrazione manualmente.",
+  "aiGatewayReviewRequired": "L'esito della precedente richiesta IA è sconosciuto. Il testo è conservato. Potrai inviare una nuova richiesta IA tra circa dieci minuti. Puoi ancora aggiungere registrazioni manualmente.",
+  "aiGatewayNotRetryable": "L'esito precedente per questo testo è sconosciuto, quindi non può ancora essere inviato di nuovo. Il testo è conservato. Riprova tra circa dieci minuti oppure aggiungi la registrazione manualmente.",
   "aiGatewayModelRefused": "L'IA non ha risposto a questa richiesta. Il testo è stato conservato.",
   "aiGatewayModelOutputInvalid": "La risposta dell'IA non è utilizzabile. Il testo è stato conservato; puoi riprovare più tardi.",
   "supportSummaryTitle": "Riepilogo per l'assistenza",

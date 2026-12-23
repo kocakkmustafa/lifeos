@@ -13177,11 +13177,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiGatewayReviewRequired =>
-      '이전 AI 요청의 결과를 알 수 없습니다. 텍스트는 유지되었습니다. 추가 AI 요청을 보내기 전에 지원팀에 검토를 요청하세요. 수동으로는 계속 기록할 수 있습니다.';
+      '이전 AI 요청의 결과를 알 수 없습니다. 텍스트는 유지되었습니다. 약 10분 후에 새 AI 요청을 보낼 수 있습니다. 수동으로는 계속 기록할 수 있습니다.';
 
   @override
   String get aiGatewayNotRetryable =>
-      '이 텍스트에 대한 이전 결과를 알 수 없어 다시 보낼 수 없습니다. 텍스트는 유지되었습니다. 지원팀에 검토를 요청하거나 직접 기록하세요.';
+      '이 텍스트에 대한 이전 결과를 알 수 없어 아직 다시 보낼 수 없습니다. 텍스트는 유지되었습니다. 약 10분 후에 다시 시도하거나 직접 기록하세요.';
 
   @override
   String get aiGatewayModelRefused => 'AI가 이 요청에 응답하지 않았습니다. 입력한 텍스트는 유지되었습니다.';

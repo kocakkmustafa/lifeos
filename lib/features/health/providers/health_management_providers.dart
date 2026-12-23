@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/features/health/data/models/med_management_model.dart';
 import 'package:lifeos/features/health/data/models/nutrition_plan_model.dart';
@@ -18,21 +19,31 @@ import 'package:lifeos/features/health/domain/state/training_management_state.da
 
 // ─── Repositories ─────────────────────────────────────────────────────────────
 
-final routineManagementRepoProvider = Provider<RoutineManagementRepository>(
-  (ref) => RoutineManagementRepository(),
-);
+final routineManagementRepoProvider = Provider<RoutineManagementRepository>((
+  ref,
+) {
+  ref.watch(ownedRecordsProvider);
+  return RoutineManagementRepository();
+});
 
-final trainingManagementRepoProvider = Provider<TrainingManagementRepository>(
-  (ref) => TrainingManagementRepository(),
-);
+final trainingManagementRepoProvider = Provider<TrainingManagementRepository>((
+  ref,
+) {
+  ref.watch(ownedRecordsProvider);
+  return TrainingManagementRepository();
+});
 
 final nutritionManagementRepoProvider = Provider<NutritionManagementRepository>(
-  (ref) => NutritionManagementRepository(),
+  (ref) {
+    ref.watch(ownedRecordsProvider);
+    return NutritionManagementRepository();
+  },
 );
 
-final medsManagementRepoProvider = Provider<MedsManagementRepository>(
-  (ref) => MedsManagementRepository(),
-);
+final medsManagementRepoProvider = Provider<MedsManagementRepository>((ref) {
+  ref.watch(ownedRecordsProvider);
+  return MedsManagementRepository();
+});
 
 // ─── Routine Management ──────────────────────────────────────────────────────
 
@@ -68,13 +79,14 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
     final newItem = item.id.isEmpty
         ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
-    final list = [...state.routines, newItem];
+    final list = [..._repo.load(), newItem];
     state = state.copyWith(routines: list);
     await _repo.saveAll(list);
   }
 
   Future<void> update(RoutineModel item) async {
-    final list = state.routines
+    final list = _repo
+        .load()
         .map(
           (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
         )
@@ -84,7 +96,7 @@ class RoutineManagementNotifier extends StateNotifier<RoutineManagementState> {
   }
 
   Future<void> delete(String id) async {
-    final list = state.routines.where((e) => e.id != id).toList();
+    final list = _repo.load().where((e) => e.id != id).toList();
     state = state.copyWith(routines: list);
     await _repo.saveAll(list);
   }
@@ -125,13 +137,14 @@ class TrainingManagementNotifier
     final newItem = item.id.isEmpty
         ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
-    final list = [...state.programs, newItem];
+    final list = [..._repo.load(), newItem];
     state = state.copyWith(programs: list);
     await _repo.saveAll(list);
   }
 
   Future<void> update(TrainingProgramModel item) async {
-    final list = state.programs
+    final list = _repo
+        .load()
         .map(
           (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
         )
@@ -141,7 +154,7 @@ class TrainingManagementNotifier
   }
 
   Future<void> delete(String id) async {
-    final list = state.programs.where((e) => e.id != id).toList();
+    final list = _repo.load().where((e) => e.id != id).toList();
     state = state.copyWith(programs: list);
     await _repo.saveAll(list);
   }
@@ -183,13 +196,14 @@ class NutritionManagementNotifier
     final newItem = item.id.isEmpty
         ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
-    final list = [...state.plans, newItem];
+    final list = [..._repo.load(), newItem];
     await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(plans: list);
   }
 
   Future<void> update(NutritionPlanModel item) async {
-    final list = state.plans
+    final list = _repo
+        .load()
         .map(
           (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
         )
@@ -199,7 +213,7 @@ class NutritionManagementNotifier
   }
 
   Future<void> delete(String id) async {
-    final list = state.plans.where((e) => e.id != id).toList();
+    final list = _repo.load().where((e) => e.id != id).toList();
     await _repo.saveAll(list); // yazma önce (meds'teki not)
     state = state.copyWith(plans: list);
   }
@@ -236,7 +250,7 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
     final newItem = item.id.isEmpty
         ? item.copyWith(id: _uuid.v4(), createdAt: now, updatedAt: now)
         : item.copyWith(updatedAt: now);
-    final list = [...state.items, newItem];
+    final list = [..._repo.load(), newItem];
     // v2 B-P0 (denetim 2026-07-29): eskiden state ÖNCE güncellenip sonra
     // yazılıyordu — diske yazma patlarsa bellek "kaydedildi" sanıyor, liste
     // hiç kaydedilmemiş ögeyi gösteriyordu (bellek/disk split-brain).
@@ -246,7 +260,8 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
   }
 
   Future<void> update(MedManagementModel item) async {
-    final list = state.items
+    final list = _repo
+        .load()
         .map(
           (e) => e.id == item.id ? item.copyWith(updatedAt: DateTime.now()) : e,
         )
@@ -256,7 +271,7 @@ class MedsManagementNotifier extends StateNotifier<MedsManagementState> {
   }
 
   Future<void> delete(String id) async {
-    final list = state.items.where((e) => e.id != id).toList();
+    final list = _repo.load().where((e) => e.id != id).toList();
     await _repo.saveAll(list); // yazma önce (yukarıdaki not)
     state = state.copyWith(items: list);
   }

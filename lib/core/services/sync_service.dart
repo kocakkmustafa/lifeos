@@ -150,7 +150,7 @@ class SyncService {
   static Future<void> startBackground() async {
     if (_started || !SupabaseService.isConfigured || kE2E) return;
     _started = true;
-    await SupabaseService.initialize();
+    await SupabaseService.initializeClient();
     _authSub ??= SupabaseService.client.auth.onAuthStateChange.listen((data) {
       if (data.session != null && isEnabled) {
         _timer ??= Timer.periodic(_interval, (_) => syncNow());
@@ -864,13 +864,13 @@ class SyncService {
         case 'tracker':
           await lifetime.local(
             () => _applyRemoteEncryptedTracker(
-              models.Tracker.fromMap(record.payload),
+              models.Tracker.fromMap(_withAuthor(record)),
               record.meta.deviceId,
               lifetime.checkCurrent,
             ),
           );
         case 'entry':
-          final entry = models.TrackerEntry.fromMap(record.payload);
+          final entry = models.TrackerEntry.fromMap(_withAuthor(record));
           await lifetime.local(
             () => _pullEntry(
               entry,
@@ -899,6 +899,12 @@ class SyncService {
     }
     return maxSeen;
   }
+
+  /// Sunucu sırayı satırın cihazıyla kurar; eski kayıtta yazar yazılı değildir.
+  static Map<String, dynamic> _withAuthor(DecryptedSyncRecord record) => {
+    ...record.payload,
+    'deviceId': record.meta.deviceId,
+  };
 
   static Future<void> _applyRemoteEncryptedTracker(
     models.Tracker remote,
@@ -989,15 +995,7 @@ class SyncService {
           localDeviceId: localDeviceId,
           remoteDeleted: false,
         );
-        final merged = result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
-        // Birleşim yeni sürümle aynıysa yazarı da odur; yoksa aynı kopya her
-        // çekişte yeniden yazılır (imleç ilerlemese de).
-        final newer = remoteNewer ? remote : local;
-        if (newer.deviceId != null &&
-            syncContentKey(result.merged) == syncContentKey(newer)) {
-          merged['deviceId'] = newer.deviceId;
-        }
-        return merged;
+        return result.merged.toMap()..['lastSyncedAtEpochMs'] = now;
       },
       then: () async {
         final result = resolution;
@@ -1027,14 +1025,14 @@ class SyncService {
 
     final models.TrackerPlan remote;
     try {
-      remote = models.TrackerPlan.fromMap(record.payload);
+      remote = models.TrackerPlan.fromMap(_withAuthor(record));
     } catch (_) {
       return;
     }
     final remoteUpdated = record.meta.updatedAt.millisecondsSinceEpoch;
     if (remote.id != record.meta.id ||
         remote.updatedAtEpochMs != remoteUpdated ||
-        (remote.deviceId ?? '') != record.meta.deviceId) {
+        (record.payload['deviceId'] ?? remote.deviceId) != remote.deviceId) {
       return;
     }
 
@@ -1544,10 +1542,8 @@ class SyncService {
   /// [localRowDeviceId] must be the device that last wrote the LOCAL ROW, not
   /// the device running this code. Passing the running device made the rule
   /// asymmetric as soon as a third device had touched the record — each side
-  /// kept its own value and no later sync repaired it. Same defect, and same
-  /// fix, as ConflictResolver._chooseSide (independent review, 2026-08-19).
-  /// Callers fall back to the running device only when the local row has never
-  /// carried one.
+  /// kept its own value and no later sync repaired it.
+  /// A row that never carried one counts as ''.
   @foundation.visibleForTesting
   static bool isRemoteNewerForTesting(
     int remoteUpdated,
@@ -1579,7 +1575,7 @@ class SyncService {
     // Everything below compares the two ROWS, never this machine. Falling back
     // to the running device's id makes each side substitute a different value,
     // so the two devices stop asking the same question and each keeps its own
-    // row forever. See syncTiebreak's doc for the measured cases.
+    // row forever.
     final byDevice = (remoteDeviceId ?? '').compareTo(localDeviceId);
     if (byDevice != 0) return byDevice > 0;
 
@@ -1603,7 +1599,7 @@ class SyncService {
   ) {
     if (local.updatedAtEpochMs != remote.updatedAtEpochMs) return true;
     if (local.updatedAtEpochMs > lastSync) return true;
-    return false;
+    return syncContentKey(local) != syncContentKey(remote);
   }
 
   static Future<void> _recordResolution(
@@ -1612,8 +1608,11 @@ class SyncService {
     void Function() checkCurrent,
   ) async {
     if (result.audit != null) {
-      await HiveService.appendConflictAudit(result.audit!.toMap());
+      final added = await HiveService.appendConflictAudit(
+        result.audit!.toMap(),
+      );
       checkCurrent();
+      if (!added) return;
       await HiveService.appendLog({
         'level': 'warn',
         'tag': 'sync',
