@@ -281,7 +281,7 @@ class AppDatabase extends _$AppDatabase {
           );
         }
         final after = await _ownedRowDigests();
-        for (final table in OwnedRows.roots.keys) {
+        for (final table in _rootsOf26) {
           if (before[table] != after[table]) {
             throw FinanceMigrationVerificationFailed(table);
           }
