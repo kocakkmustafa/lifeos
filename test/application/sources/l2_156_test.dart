@@ -29,6 +29,8 @@ import 'package:lifeos/data/repositories/write/finance_import_run_store.dart';
 import 'package:lifeos/data/sources/journal_source_memory.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
+import 'package:lifeos/domain/sources/source_duplicates.dart'
+    show SourceDuplicate;
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
@@ -89,6 +91,35 @@ class _Moods implements TxFamily, MeasureEntryPort {
   @override
   Future<Map<String, num>> total(String o, String d, MeasureType t) async =>
       const {};
+}
+
+/// The measure kind as it will be once it tells a mood already saved that
+/// day (rule 2): same day and same score is the same thing.
+class _MoodKind extends MeasureKind implements KindDuplicates {
+  _MoodKind(this.moods) : super(port: moods);
+  final _Moods moods;
+
+  @override
+  Future<List<ExistingRecord>> existingOn(String ownerRef, String day) async =>
+      [
+        for (final e in moods.rows.entries)
+          if (e.value['owner'] == ownerRef && e.value['day'] == day)
+            ExistingRecord(
+              recordId: e.key,
+              kindId: MeasureKind.kindId,
+              summary: 'mood ${e.value['value']}',
+            ),
+      ];
+
+  @override
+  bool same(Proposal p, ExistingRecord e) =>
+      p is MeasureProposal &&
+      p.type == MeasureType.mood &&
+      moods.rows[e.recordId]?['value'] == p.quantity?.value &&
+      moods.rows[e.recordId]?['day'] == p.dayValue;
+
+  @override
+  bool sameProposal(Proposal a, Proposal b) => false;
 }
 
 class _NoMovements implements ExpenseMovementPort {
@@ -179,7 +210,7 @@ void main() {
     });
     store = MemorySourceStatusStore();
     final kinds = StoryKinds.forTest([
-      MeasureKind(port: moods),
+      _MoodKind(moods),
       ExpenseKind(port: _NoMovements()),
     ]);
     strip = SourceStrip(
@@ -317,6 +348,86 @@ void main() {
       expect([again.items.length, again.status.undoneCount], [0, 1]);
     });
 
+    test('without the kind\'s doubles check a mood is never offered: '
+        'counted with its reason', () async {
+      final read = await DaylioAdapter(keys: keys).read(
+        SourceReadRequest(
+          ownerRef: owner(),
+          types: const {kFileMood},
+          from: DateTime(2026, 12, 1),
+          to: DateTime(2026, 12, 19),
+          file: _file(_daylio),
+        ),
+        SourceCancelFlag(),
+      );
+      final rec = read.records.first;
+      final plain = [MeasureKind(port: moods)];
+      expect(DaylioAdapter(keys: keys).toProposal(rec, plain), isNull);
+      expect(
+        DaylioAdapter(keys: keys).rejectReason(rec),
+        FileRowReject.noDoublesCheck,
+      );
+      expect(
+        DaylioAdapter(keys: keys).toProposal(rec, [_MoodKind(moods)]),
+        isNotNull,
+      );
+    });
+
+    test('a mood saved before for that day (typed in the chat) is one '
+        'conflict; the default writes nothing', () async {
+      moods.rows['typed'] = {
+        'owner': owner(),
+        'type': 'mood',
+        'value': 5.0,
+        'day': '2026-12-05',
+      };
+      final b = await read(kDaylioSourceId, _file(_daylio));
+      final likely = [
+        for (final i in b.items)
+          if (i.duplicate == SourceDuplicate.likely) i,
+      ];
+      expect(likely, hasLength(1));
+      expect(mood(likely.single).quantity!.value, 5.0);
+      final c = await strip.chooseAll(b, ownerRefNow: owner());
+      expect(moods.rows.values.where((r) => r['value'] == 5.0), hasLength(1));
+      expect(
+        c.items.where((i) => i.state == StripItemState.saved),
+        hasLength(2),
+      );
+    });
+
+    test('the same entry exported again with a note or an activity added, '
+        'its activities in another order or the time in 12-hour form is '
+        'known, never new', () async {
+      final f = _file(
+        'full_date,date,weekday,time,mood,activities,note_title,note\n'
+        '2026-12-05,5 Dec,Saturday,21:00,rad,friends | cooking,,\n',
+      );
+      await strip.chooseAll(
+        await read(kDaylioSourceId, f),
+        ownerRefNow: owner(),
+      );
+      final edited = _file(
+        'full_date,date,weekday,time,mood,activities,note_title,note,extra\n'
+        '2026-12-05,5 Dec,Sat,9:00 PM,rad,cooking | friends | walk,Nice,more,\n',
+      );
+      final b = await read(kDaylioSourceId, edited);
+      expect([b.items.length, b.known], [0, 1]);
+      expect(moods.rows, hasLength(1));
+    });
+
+    test('an entry outside the period is counted, never offered', () async {
+      final b = await read(
+        kDaylioSourceId,
+        _file(
+          'full_date,date,weekday,time,mood,activities,note_title,note\n'
+          '2026-12-25,25 Dec,Friday,10:00,good,,,\n',
+        ),
+      );
+      expect(b.items, isEmpty);
+      expect(b.rejects.single.reason, FileRowReject.outsidePeriod);
+    });
+
     test('a file that is not a Daylio export, a PDF, an empty file: the read '
         'says why and changes nothing', () async {
       final wrong = await read(
@@ -367,9 +478,14 @@ void main() {
         reasons.where((r) => r.$1 == FileRowReject.noTarget),
         hasLength(4), // Read done, Read skip, Run done (twice)
       );
+      // Water is measurable (1500): none of its numbers is a check, also
+      // not 0 or 2.
       expect(
         reasons.where((r) => r.$1 == FileRowReject.unknownValue).toList(),
-        [(FileRowReject.unknownValue, 'Water (ml): 1500')],
+        [
+          (FileRowReject.unknownValue, 'Water (ml): 1500'),
+          (FileRowReject.unknownValue, 'Water (ml): 0'),
+        ],
       );
       expect(b.status.newCount, 0);
     });
@@ -385,6 +501,14 @@ void main() {
                 '2026-12-05,NO,\n'
                 'later,YES_MANUAL,\n',
           ),
+        )
+        // Without a header line: its first line is a check, never skipped.
+        ..addFile(
+          ArchiveFile.string(
+            '002 Run/Checkmarks.csv',
+            '2026-12-06,YES_MANUAL,\n'
+                '2026-12-05,SKIP,\n',
+          ),
         );
       final f = SourceFile(
         name: 'Loop.zip',
@@ -393,6 +517,8 @@ void main() {
       final b = await read(kLoopSourceId, f);
       expect([for (final r in b.rejects) r.reason]..sort(), [
         FileRowReject.badDate,
+        FileRowReject.noTarget,
+        FileRowReject.noTarget,
         FileRowReject.noTarget,
       ]);
       final other = Archive()
@@ -417,6 +543,23 @@ void main() {
         [for (final r in b.rejects) r.reason],
         [FileRowReject.noTarget, FileRowReject.noTarget],
       );
+      final fuelOnly = await read(
+        kFuelioSourceId,
+        _file(_fuelio),
+        types: const {kFileFuel},
+      );
+      expect([for (final r in fuelOnly.rejects) r.reason]..sort(), [
+        FileRowReject.noTarget,
+        kRejectTypeNotChosen,
+      ]);
+      final broken = await read(
+        kLoopSourceId,
+        SourceFile(
+          name: 'x.zip',
+          bytes: Uint8List.fromList([0x50, 0x4B, 1, 2]),
+        ),
+      );
+      expect(broken.status.errorCode, FileReadError.unreadable);
       final two = await read(kFuelioSourceId, _file('$_fuelio$_fuelio'));
       expect(two.status.errorCode, FileReadError.severalVehicles);
       final not = await read(kFuelioSourceId, _file(_daylio));

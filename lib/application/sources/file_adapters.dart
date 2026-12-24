@@ -25,6 +25,7 @@ import 'package:lifeos/domain/compute/import_parsers/csv_reader.dart';
 import 'package:lifeos/domain/compute/import_parsers/fuelio_parser.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/import/domain/import_file_guard.dart';
@@ -46,6 +47,7 @@ abstract final class FileReadError {
   static const wrongFormat = 'wrong_format';
   static const empty = 'empty_file';
   static const tooLarge = 'too_large';
+  static const unreadable = 'unreadable';
   static const keyUnavailable = 'key_unavailable';
 
   /// A Fuelio file with more than one vehicle: which one is asked.
@@ -61,6 +63,10 @@ abstract final class FileRowReject {
   static const unknownValue = 'unknown_value';
   static const outsidePeriod = 'outside_period';
   static const noTarget = 'no_target_yet';
+
+  /// A mood is offered only when its kind can tell a mood already saved
+  /// that day (rule 2); until then it is counted, never written twice.
+  static const noDoublesCheck = 'no_doubles_check_yet';
 }
 
 /// The person's answer for a Daylio mood the app does not know:
@@ -130,8 +136,12 @@ abstract class _FileAdapter implements SourceAdapter {
     final _Parsed parsed;
     try {
       parsed = _parse(file);
-    } on ImportFileRejected {
-      return failed(FileReadError.tooLarge);
+    } on ImportFileRejected catch (e) {
+      return failed(
+        e.reason == ImportRejectReason.malformedArchive
+            ? FileReadError.unreadable
+            : FileReadError.tooLarge,
+      );
     }
     if (parsed.error != null) return failed(parsed.error!);
     if (cancel.cancelled) return _cancelled(readAt);
@@ -149,7 +159,7 @@ abstract class _FileAdapter implements SourceAdapter {
     final rejects = [...parsed.rejects];
     for (var i = 0; i < parsed.rows.length; i++) {
       final row = parsed.rows[i];
-      if (!r.types.contains(row.type)) continue;
+      // A type not chosen goes on as a record: the strip counts it.
       if (row.day.compareTo(from) < 0 || row.day.compareTo(to) > 0) {
         rejects.add(SourceReject(row.line, FileRowReject.outsidePeriod));
         continue;
@@ -308,14 +318,10 @@ class DaylioAdapter extends _FileAdapter {
           day: d,
           value: score,
           text: words.isEmpty ? null : words,
-          idParts: [
-            d,
-            cell(c, 'time'),
-            label.toLowerCase(),
-            activities.join('|'),
-            title,
-            note,
-          ],
+          // Only what is written makes the id (day, time, score): a note
+          // or an activity added later at the source, the order of the
+          // activities or a renamed mood never make the entry new.
+          idParts: [d, _clock(cell(c, 'time')), score],
           fields: {
             'time': cell(c, 'time'),
             'label': label,
@@ -333,7 +339,13 @@ class DaylioAdapter extends _FileAdapter {
   Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) {
     final v = rec.value;
     if (rec.type != kFileMood || v is! int || v < 1 || v > 5) return null;
-    if (!kinds.any((k) => k.id == MeasureKind.kindId)) return null;
+    final kind = [
+      for (final k in kinds)
+        if (k.id == MeasureKind.kindId) k,
+    ].firstOrNull;
+    // A mood typed in the chat that day must be met as a conflict, not
+    // written a second time: without the kind's doubles check, no item.
+    if (kind is! KindDuplicates) return null;
     return FileMeasureProposal(
       ref: rec.ref,
       base: MeasureProposal(
@@ -356,6 +368,29 @@ class DaylioAdapter extends _FileAdapter {
       ),
     );
   }
+
+  @override
+  String rejectReason(SourceRecord rec) => rec.type == kFileMood
+      ? FileRowReject.noDoublesCheck
+      : FileRowReject.noTarget;
+}
+
+/// '21:00' for '21:00', '9:00 PM' or '09:00 pm'; the text as it is when it
+/// is no time.
+String _clock(String raw) {
+  final m = RegExp(
+    r'^(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?$',
+    caseSensitive: false,
+  ).firstMatch(raw.trim());
+  if (m == null) return raw.trim();
+  var h = int.parse(m.group(1)!);
+  final pm = m.group(3)?.toLowerCase().startsWith('p');
+  if (pm != null) {
+    if (h < 1 || h > 12) return raw.trim();
+    h = h % 12 + (pm ? 12 : 0);
+  }
+  if (h > 23) return raw.trim();
+  return '${h.toString().padLeft(2, '0')}:${m.group(2)}';
 }
 
 /// A measure proposal from a file row: it names the row and keeps it
@@ -422,6 +457,7 @@ class LoopAdapter extends _FileAdapter {
     }
     final rows = <_Row>[];
     final rejects = <SourceReject>[];
+    final cells = <_LoopCell>[];
     final root = files['Checkmarks.csv'];
     var any = false;
     if (root != null) {
@@ -453,7 +489,7 @@ class LoopAdapter extends _FileAdapter {
             }
             continue;
           }
-          _check(rows, rejects, l.line, d, name, raw, '');
+          cells.add(_LoopCell(l.line, d, name, raw, ''));
         }
       }
     } else {
@@ -468,7 +504,13 @@ class LoopAdapter extends _FileAdapter {
         final lines = readCsvRows(
           e.value,
         ).where((l) => !_blank(l.cells)).toList();
-        for (final l in lines.skip(1)) {
+        // A first line without a day is the header; a first line with a day
+        // is a check (some exports have no header).
+        final body =
+            lines.isNotEmpty && _isoDayOf(lines.first.cells.first) == null
+            ? lines.skip(1)
+            : lines;
+        for (final l in body) {
           if (l.cells.length < 2) {
             rejects.add(SourceReject(l.line, FileRowReject.tooFewColumns));
             continue;
@@ -485,13 +527,48 @@ class LoopAdapter extends _FileAdapter {
             continue;
           }
           final note = l.cells.length > 2 ? l.cells[2].trim() : '';
-          _check(rows, rejects, l.line, d, name, l.cells[1].trim(), note);
+          cells.add(_LoopCell(l.line, d, name, l.cells[1].trim(), note));
         }
       }
     }
     if (!any) return _Parsed(error: FileReadError.wrongFormat);
+    // A habit with a value that is no check is a measurable habit: none of
+    // its numbers is read as a check (a 2 may be two glasses, not "done").
+    final measured = {
+      for (final c in cells)
+        if (!_loopValues.contains(c.raw)) c.habit,
+    };
+    for (final c in cells) {
+      if (measured.contains(c.habit) &&
+          c.raw.isNotEmpty &&
+          c.raw != 'UNKNOWN') {
+        rejects.add(
+          SourceReject(
+            c.line,
+            FileRowReject.unknownValue,
+            detail: '${c.habit}: ${c.raw}',
+          ),
+        );
+        continue;
+      }
+      _check(rows, rejects, c.line, c.day, c.habit, c.raw, c.note);
+    }
     return _Parsed(rows: rows, rejects: rejects);
   }
+
+  static const _loopValues = {
+    'YES_MANUAL',
+    'YES_AUTO',
+    'SKIP',
+    'NO',
+    'UNKNOWN',
+    '0',
+    '1',
+    '2',
+    '3',
+    '-1',
+    '',
+  };
 
   static void _check(
     List<_Row> rows,
@@ -531,6 +608,15 @@ class LoopAdapter extends _FileAdapter {
   /// No kind writes a habit check yet.
   @override
   Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
+}
+
+class _LoopCell {
+  _LoopCell(this.line, this.day, this.habit, this.raw, this.note);
+  final int line;
+  final String day;
+  final String habit;
+  final String raw;
+  final String note;
 }
 
 // ---- Fuelio ----
