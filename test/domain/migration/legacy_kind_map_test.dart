@@ -778,7 +778,8 @@ const Set<String> _healthLocalKeys = {
 };
 
 /// Keys of the main `lifeos` box: `readBox/writeBox(key)` of HiveService.
-/// `JournalStore.key(scope)` stands for the journal family.
+/// `JournalStore.key(scope)` and `PeopleStore.keyOf(scope)` stand for the
+/// journal and the people families.
 Set<String> _lifeosFamilies() {
   final out = <String>{};
   for (final f in _files) {
@@ -795,6 +796,29 @@ Set<String> _lifeosFamilies() {
       } else {
         out.add(_consts.resolve(f.path, id!) ?? '?$id');
       }
+    }
+    // L2-083: a file that opens the main box itself (`boxName = 'lifeos'`,
+    // `PeopleCardKeys.boxName`, `Hive.box(...'lifeos')`) and reads or writes
+    // it by a literal, a key constant or `keyOf(scope)`.
+    if (!f.text.contains("boxName = 'lifeos'") &&
+        !f.text.contains('PeopleCardKeys.boxName') &&
+        !RegExp(r"Hive\.box<[^>]*>\(\s*'lifeos'").hasMatch(f.text)) {
+      continue;
+    }
+    for (final m in RegExp(
+      r"(?:\bbox|\bHive\.box<[^>]*>\([^)]*\))\.(?:get|put|delete)\("
+      r"\s*(?:'([^']+)'|([A-Za-z_]\w*))",
+    ).allMatches(f.text)) {
+      if (m.group(1) != null) {
+        out.add(m.group(1)!);
+        continue;
+      }
+      final id = m.group(2)!;
+      // Locals that hold `keyOf(...)` or a key taken from a list of those.
+      if (id == 'key' || id == 'from') continue;
+      out.add(
+        _consts.resolve(f.path, id == 'keyOf' ? 'legacyKey' : id) ?? '?$id',
+      );
     }
   }
   return out;

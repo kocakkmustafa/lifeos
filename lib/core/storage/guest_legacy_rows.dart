@@ -103,6 +103,18 @@ abstract final class GuestLegacyRows {
     _writeGuest(meta, brain: undecided(_brainKey), facts: undecided(_factsKey));
   }
 
+  /// Owner of the memory written before per-account keys, for a request of
+  /// [scope]: the memory facts and the people cards (L2-083) read this one
+  /// decision. Null: nobody.
+  static String? memoryOwnerOf(String scope) {
+    settleWaiting();
+    return LegacyScopeClaim.resolve(
+      currentScope: scope,
+      metaKey: _factsKey,
+      tokenOf: (s) => s,
+    );
+  }
+
   static bool _undecidedGuestDevice(Map<String, dynamic> meta, String key) {
     if (meta.containsKey(key)) return false;
     final rule = LegacyScopeClaim.decide(

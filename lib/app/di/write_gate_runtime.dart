@@ -21,7 +21,9 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
@@ -152,6 +154,8 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
         ownerRef: RecordErasureHook.currentOwnerRef(),
       );
     };
+    // L2-083: a story names the owner's people (own cards only).
+    EntityDirectories.current = const PeopleEntityDirectory();
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;

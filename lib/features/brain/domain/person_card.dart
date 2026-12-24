@@ -68,15 +68,16 @@ String personDateKey(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-/// Seçilen önerileri kartlara bağlar: aynı ad (büyük/küçük harf duyarsız)
-/// varsa ona anma eklenir, yoksa yeni kart açılır. Aynı gün + metin tekrar
-/// eklenmez. Saf; çağıran saklar.
+/// Seçilen önerileri kartlara bağlar. L2-083: aynı ad kendiliğinden
+/// birleşmez; anma yalnız kişinin seçtiği karta ([into]) eklenir, yoksa yeni
+/// kart açılır. Aynı gün + metin tekrar eklenmez. Saf; çağıran saklar.
 List<PersonCard> linkPeople(
   List<PersonCard> cards,
   Set<PersonSuggestion> chosen, {
   required DateTime date,
   required String text,
   required String Function() newId,
+  Map<String, String> into = const {},
 }) {
   final out = [...cards];
   final day = personDateKey(date);
@@ -86,10 +87,20 @@ List<PersonCard> linkPeople(
   }
   final mention = PersonMention(date: day, snippet: t);
   for (final p in chosen) {
-    final i = out.indexWhere(
-      (c) => c.name.toLowerCase() == p.name.toLowerCase(),
-    );
+    // L2-083: equal names never merge by themselves; only the card the
+    // person picked for this name ([into]) gets the mention.
+    final pick = into[p.name];
+    final i = pick == null ? -1 : out.indexWhere((c) => c.id == pick);
     if (i < 0) {
+      // The same entry linked again is not a new person: a card of this
+      // name that already holds this mention keeps the only copy.
+      if (out.any(
+        (c) =>
+            c.name == p.name &&
+            c.mentions.any((m) => m.date == day && m.snippet == t),
+      )) {
+        continue;
+      }
       out.add(
         PersonCard(
           id: newId(),
