@@ -89,13 +89,17 @@ final _pdfTail = RegExp(
   caseSensitive: false,
 );
 
-/// A line that names the statement's account (`IBAN: ...`, `Hesap No: ...`,
-/// `Card number ...`); the mark needs four digits, so a heading such as
-/// "Account summary" is none.
+/// A line that names the statement's account: `IBAN ...`, or an account,
+/// card or `hesap` word with `No`, `Number` or a colon right after it
+/// (`Hesap No: ...`, `Card number ...`, `Konto: ...`). The mark is letters,
+/// digits, spaces, `*` and `-` only, with four digits at least, so a heading
+/// ("Account summary", "Account Statement 01 Dec 2026", "Kontoauszug 2026")
+/// or a period ("Account: 01.12.2026 - 31.12.2026") is none.
 final _pdfAccount = RegExp(
-  r'^(?:iban|hesap\s*(?:no|numaras[ıi])|account(?:\s*(?:no\.?|number))?|'
-  r'kart\s*(?:no|numaras[ıi])|card\s*(?:no\.?|number)|'
-  r'konto(?:nummer)?)\s*[:#.]?\s*([a-z0-9][a-z0-9 *\-]{3,40})$',
+  r'^(?:iban|(?:hesap|kart|card|account|konto)\s*'
+  r'(?:no\.?|numaras[ıi]|number|nummer)|kontonummer|'
+  r'(?:hesap|kart|card|account|konto)(?=\s*[:#]))(?=[\s:#]|$)'
+  r'\s*[:#]?\s*([a-z0-9][a-z0-9 *\-]{3,40})$',
   caseSensitive: false,
 );
 
@@ -253,21 +257,12 @@ class BankStatementAdapter implements SourceAdapter {
     final key = await keyPort.keyFor(r.ownerRef);
     if (cancel.cancelled) return _cancelled(readAt);
 
-    // Two accounts can hold the same movement on the same day: the account
-    // is part of the id. The file's own mark wins; else the person's choice;
-    // else the read asks, it never takes a row without one.
-    final chosen = file.options[BankOption.account]?.trim();
-    final accounts = <String>[];
-    for (final row in parse.rows) {
-      final a = row.account ?? chosen;
-      if (a == null || normalAccount(a).isEmpty) {
-        return failed(BankReadError.accountNeeded);
-      }
-      accounts.add(normalAccount(a));
-    }
+    final account = parse.rows.isEmpty
+        ? ''
+        : statementAccount(parse.rows, file.options);
+    if (account == null) return failed(BankReadError.accountNeeded);
     final ids = fileRowIds([
-      for (var i = 0; i < parse.rows.length; i++)
-        movementIdParts(parse.rows[i], accounts[i]),
+      for (final row in parse.rows) movementIdParts(row, account),
     ], key: key);
     final from = _dayOf(r.from);
     final to = _dayOf(r.to);
@@ -358,6 +353,20 @@ class BankStatementAdapter implements SourceAdapter {
 
   @override
   String rejectReason(SourceRecord rec) => kRejectNoTarget;
+}
+
+/// The account of a statement for its row ids. Two accounts can hold the
+/// same movement on the same day, so it is part of the id. The person's
+/// choice wins. Without one, the file's own mark is taken only when every
+/// row has it and it is one mark for the whole file: a column whose values
+/// differ (it may name the other side of each movement) or a file with two
+/// accounts asks. Null = ask; a row is never taken without an account.
+String? statementAccount(List<BankRow> rows, Map<String, String> options) {
+  final chosen = normalAccount(options[BankOption.account] ?? '');
+  if (chosen.isNotEmpty) return chosen;
+  final marks = {for (final r in rows) normalAccount(r.account ?? '')};
+  if (marks.length != 1 || marks.single.isEmpty) return null;
+  return marks.single;
 }
 
 /// The parts of a movement that make its keyed id: account, day, amount,

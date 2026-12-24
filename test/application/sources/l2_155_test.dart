@@ -621,64 +621,112 @@ void main() {
       );
     });
 
-    test('the file\'s own account column wins and splits its rows; a file '
-        'that names none and no choice asks and changes nothing', () async {
-      const two =
+    test('the person\'s choice wins; without one a file mark is taken only '
+        'when it is one mark for the whole file; a column whose values '
+        'differ (maybe the other side) or no mark at all asks and changes '
+        'nothing', () async {
+      const noChoice = {
+        BankOption.sign: 'negative_out',
+        BankOption.currency: 'TRY',
+      };
+      // The IBAN column may name the person to whom the money went.
+      const twoSides =
           'Tarih;IBAN;Açıklama;Tutar\n'
-          '05.12.2026;TR11 0001;HESAP ISLETIM;-15,00\n'
-          '05.12.2026;TR22 0002;HESAP ISLETIM;-15,00\n';
-      final f = _csv(two);
-      final c = await run.choose(await read(f), f, ownerRefNow: owner());
-      expect(c.items, hasLength(2));
-      final one = _csv(
-        'Tarih;IBAN;Açıklama;Tutar\n'
-        '05.12.2026;TR22 0002;HESAP ISLETIM;-15,00\n',
-        options: {..._options, BankOption.account: 'other'},
-      );
-      expect((await read(one)).known, 1, reason: 'the file names TR22 0002');
+          '05.12.2026;TR11 0001;KIRA;-100,00\n'
+          '06.12.2026;TR22 0002;KIRA;-100,00\n';
+      final asks = await read(_csv(twoSides, options: noChoice));
+      expect(asks.status.errorCode, BankReadError.accountNeeded);
+      expect(asks.items, isEmpty);
 
-      final none = await read(
-        _csv(
-          _statement,
-          options: const {
-            BankOption.sign: 'negative_out',
-            BankOption.currency: 'TRY',
-          },
-        ),
+      // Two accounts send the same rent to the same IBAN on the same day:
+      // the person's choice keeps them apart.
+      const sameSide =
+          'Tarih;IBAN;Açıklama;Tutar\n'
+          '05.12.2026;TR99 0009;KIRA;-100,00\n';
+      for (final acc in ['A', 'B']) {
+        final f = _csv(
+          sameSide,
+          options: {...noChoice, BankOption.account: acc},
+        );
+        final b = await read(f);
+        expect([b.items.length, b.known], [1, 0], reason: acc);
+        await run.choose(b, f, ownerRefNow: owner());
+      }
+      expect(await _tx(), hasLength(2));
+
+      // One mark for the whole file and no choice: the mark is the account.
+      final marked = _csv(
+        'Tarih;Hesap;Açıklama;Tutar\n'
+        '07.12.2026;TR55 0005;AIDAT;-50,00\n'
+        '08.12.2026;TR55 0005;AIDAT;-50,00\n',
+        options: noChoice,
       );
+      final m = await read(marked);
+      expect(m.items, hasLength(2));
+
+      final none = await read(_csv(_statement, options: noChoice));
       expect(none.status.errorCode, BankReadError.accountNeeded);
       expect(none.items, isEmpty);
       expect(await _tx(), hasLength(2));
     });
 
-    test('a PDF: a line that names the account gives it to the rows below; '
-        'two accounts with the same fee are two rows', () async {
-      final f = SourceFile(
-        name: 'x.pdf',
-        bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 sample')),
-        options: const {
-          BankOption.sign: 'negative_out',
-          BankOption.currency: 'TRY',
-        },
-      );
-      pdf.rows =
-          'Account summary\n'
-          'IBAN: TR11 0001 0002\n'
-          '05.12.2026 HESAP ISLETIM -15,00\n'
-          'Hesap No: 9999-8888\n'
-          '05.12.2026 HESAP ISLETIM -15,00\n';
-      final b = await read(f, id: kBankPdfSourceId);
-      expect(b.items, hasLength(2));
-      final c = await run.choose(b, f, ownerRefNow: owner());
-      expect({for (final i in c.items) i.state}, {StripItemState.saved});
-      pdf.rows = '05.12.2026 HESAP ISLETIM -15,00\n';
-      final unnamed = await read(f, id: kBankPdfSourceId);
-      expect(unnamed.status.errorCode, BankReadError.accountNeeded);
-      expect(
-        statementRowsFromText('Account summary\n05.12.2026 X -1,00\n').csv,
-        endsWith('05.12.2026,X,"-1,00",,,\n'),
-      );
-    });
+    test(
+      'a PDF: a line that names the account marks the rows below it; a '
+      'heading or a period is never a mark; two accounts in one file ask',
+      () async {
+        final f = SourceFile(
+          name: 'x.pdf',
+          bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 sample')),
+          options: const {
+            BankOption.sign: 'negative_out',
+            BankOption.currency: 'TRY',
+          },
+        );
+        String marksOf(String text) => [
+          for (final l in statementRowsFromText(
+            text,
+          ).csv.trim().split('\n').skip(1))
+            l.split(',').last,
+        ].join('|');
+        const row = '05.12.2026 HESAP ISLETIM -15,00\n';
+        for (final heading in [
+          'Account summary',
+          'Account Statement 01 Dec 2026 - 31 Dec 2026',
+          'Kontoauszug 2026 Seite 2',
+          'Account: 01.12.2026 - 31.12.2026',
+          'Accounts 2026 1234',
+          'Card benefits 2026 1234',
+        ]) {
+          expect(
+            marksOf('IBAN: TR11 0001 0002\n$heading\n$row'),
+            'TR11 0001 0002',
+            reason: heading,
+          );
+          expect(marksOf('$heading\n$row'), '', reason: heading);
+        }
+        for (final label in [
+          'IBAN TR11 0001 0002',
+          'Hesap No: 9999-8888',
+          'Hesap Numarası 9999 8888',
+          'Card number 5555 **** **** 1234',
+          'Account No. 12345678',
+          'Kontonummer 1234 5678',
+          'Konto: DE12 3456',
+        ]) {
+          expect(marksOf('$label\n$row'), isNotEmpty, reason: label);
+        }
+
+        pdf.rows = 'Account summary\nIBAN: TR11 0001 0002\n$row$row';
+        final one = await read(f, id: kBankPdfSourceId);
+        expect(one.items, hasLength(2));
+        pdf.rows = 'IBAN: TR11 0001 0002\n${row}Hesap No: 9999-8888\n$row';
+        final two = await read(f, id: kBankPdfSourceId);
+        expect(two.status.errorCode, BankReadError.accountNeeded);
+        pdf.rows = row;
+        final unnamed = await read(f, id: kBankPdfSourceId);
+        expect(unnamed.status.errorCode, BankReadError.accountNeeded);
+      },
+    );
   });
 
   group('doubles with a typed movement', () {
