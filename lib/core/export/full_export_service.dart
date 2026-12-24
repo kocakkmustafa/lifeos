@@ -15,10 +15,10 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
-import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/resync_backup_store.dart';
 import 'package:lifeos/core/storage/today_focus_box.dart';
@@ -561,12 +561,8 @@ class FullExportService {
     if (box != 'ai_memory_facts' || value is! Map || value['id'] != key) {
       return false;
     }
-    return LegacyScopeClaim.resolve(
-          currentScope: accountScope,
-          metaKey: GuestDataClaim.memoryLegacyMetaKey,
-          tokenOf: (s) => s,
-        ) ==
-        accountScope;
+    // One decision with the people cards (L2-083).
+    return GuestLegacyRows.memoryOwnerOf(accountScope) == accountScope;
   }
 
   Future<
@@ -691,8 +687,11 @@ class FullExportService {
       }
       // LIFE-249: ana kutuda günlük anahtarı yalnız geçerli hesabın; başka
       // hesabın ve kapsamsız eski liste dökülmez.
+      // L2-083: the same for the people cards; the bare 1.6.1 key only to
+      // the owner of the old memory.
       if (name == 'lifeos' &&
-          !JournalStore.ownedBy(ScopeService.currentScope(), key)) {
+          (!JournalStore.ownedBy(ScopeService.currentScope(), key) ||
+              !PeopleCardKeys.ownedBy(accountScope, key))) {
         excluded++;
         continue;
       }
@@ -712,7 +711,10 @@ class FullExportService {
       items.add({
         'key': codec.encode(key),
         'value': codec.encode(
-          PersonalMetaBox.exportable(name, box.get(key), accountScope),
+          name == 'lifeos' && key == PeopleCardKeys.legacyKey
+              // L2-083: a card already taken over is exported once.
+              ? PeopleCardKeys.bareNotTakenOver(box, accountScope)
+              : PersonalMetaBox.exportable(name, box.get(key), accountScope),
         ),
       });
     }

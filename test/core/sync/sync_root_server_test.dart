@@ -155,4 +155,101 @@ void main() {
     expect(SyncServerRefused('bad code $_probe').code, '');
     expect(classifySyncError(SyncServerRefused(null)), kSyncErrServer);
   });
+
+  group('L2-124 the newest root and a claim after the first one', () {
+    late List<http.Request> sent;
+    late Object answer;
+
+    SupabaseClient recording() => SupabaseClient(
+      'https://lifeos-root-server.invalid',
+      'synthetic-publishable-key',
+      authOptions: const AuthClientOptions(autoRefreshToken: false),
+      httpClient: MockClient((request) async {
+        sent.add(request);
+        return http.Response(
+          jsonEncode(answer),
+          request.method == 'GET' ? 200 : 201,
+          headers: {'content-type': 'application/json'},
+          request: request,
+        );
+      }),
+    );
+
+    setUp(() {
+      sent = [];
+      answer = [];
+    });
+
+    test('the newest claim is the highest version of the account', () async {
+      answer = [
+        {'key_version': 3, 'key_check_b64': 'C' * 43},
+      ];
+      final claim = await SupabaseSyncRootServer(
+        recording(),
+      ).readCurrentClaim(_user);
+      expect(claim?.version, 3);
+      expect(claim?.check, 'C' * 43);
+      final query = sent.single.url.queryParameters;
+      expect(query['user_id'], 'eq.$_user');
+      expect(query['order'], startsWith('key_version.desc'));
+      expect(query['limit'], '1');
+      answer = [];
+      expect(
+        await SupabaseSyncRootServer(recording()).readCurrentClaim(_user),
+        isNull,
+      );
+    });
+
+    test('half an answer is unclear, never a version', () async {
+      for (final row in [
+        {'key_version': '2', 'key_check_b64': 'C' * 43},
+        {'key_version': 0, 'key_check_b64': 'C' * 43},
+        {'key_version': 2, 'key_check_b64': ''},
+        {'key_version': 2},
+      ]) {
+        answer = [row];
+        await expectLater(
+          SupabaseSyncRootServer(recording()).readCurrentClaim(_user),
+          throwsA(isA<SyncRootAnswerUnclear>()),
+          reason: '$row',
+        );
+      }
+    });
+
+    test('a claim after the first one says next and carries its proof; the '
+        'first one carries only the verifier', () async {
+      final server = SupabaseSyncRootServer(recording());
+      await server.insertClaim(
+        userId: _user,
+        keyVersion: 2,
+        keyCheck: 'D' * 43,
+        newRoot: true,
+        nextVerifier: 'V' * 43,
+        previousProof: 'P' * 43,
+      );
+      await server.insertClaim(
+        userId: _user,
+        keyVersion: 1,
+        keyCheck: 'E' * 43,
+        newRoot: false,
+        nextVerifier: 'W' * 43,
+      );
+      final bodies = [for (final r in sent) jsonDecode(r.body)];
+      expect(bodies.first, {
+        'user_id': _user,
+        'key_version': 2,
+        'key_check_b64': 'D' * 43,
+        'origin': 'next',
+        'next_verifier_b64': 'V' * 43,
+        'prev_proof_b64': 'P' * 43,
+      });
+      expect(bodies.last, {
+        'user_id': _user,
+        'key_version': 1,
+        'key_check_b64': 'E' * 43,
+        'origin': 'kept',
+        'next_verifier_b64': 'W' * 43,
+      });
+    });
+  });
 }

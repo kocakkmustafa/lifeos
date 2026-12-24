@@ -44,7 +44,7 @@ columns public.sync_pairing_sessions authenticated=a (requester_commitment_b64,r
 columns public.sync_pairing_sessions authenticated=w (approved_wrapper_b64,approver_device_id,approver_public_key_b64,consumed_at,requester_key_digest_b64,requester_public_key_b64)
 columns public.sync_pairing_sessions service_role=r (approved_at,consumed_at,expires_at,id)
 columns public.sync_recovery_wrappers authenticated=a (generation,key_version,locator_b64,rotation_proof_b64,rotation_verifier_b64,user_id,wrapper_b64,wrapper_version)
-columns public.sync_root_claims authenticated=a (key_check_b64,key_version,origin,user_id)
+columns public.sync_root_claims authenticated=a (key_check_b64,key_version,next_verifier_b64,origin,prev_proof_b64,prev_root_sealed_b64,user_id)
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
 function ai_gateway_private.budget_room(text,timestamp with time zone) owner-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
@@ -131,6 +131,7 @@ function public.subscriptions_reject_stale_notification() caller-rights anon aut
 function public.sync_end_other_sign_ins() owner-rights authenticated
 function public.sync_open() owner-rights authenticated
 function public.sync_pairing_sessions_guard() caller-rights
+function public.sync_recovery_wrappers_current_root() caller-rights
 function public.sync_recovery_wrappers_guard() caller-rights
 function public.sync_root_claims_guard() caller-rights
 function public.sync_sign_in_ok() owner-rights authenticated
@@ -189,7 +190,7 @@ policy public.sync_pairing_sessions sync_stop ALL RESTRICTIVE authenticated usin
 policy public.sync_recovery_wrappers sync_recovery_wrappers_delete_superseded DELETE public using ((auth.uid()=user_id)AND(EXISTS(SELECT1FROMpublic.sync_recovery_wrappersnWHERE((n.user_id=sync_recovery_wrappers.user_id)AND(n.generation>sync_recovery_wrappers.generation)AND(n.created_at<(now()-'7days'::interval)))))) check -
 policy public.sync_recovery_wrappers sync_recovery_wrappers_insert_own INSERT public using - check own
 policy public.sync_recovery_wrappers sync_recovery_wrappers_select_own SELECT public using own check -
-policy public.sync_recovery_wrappers sync_sign_in ALL RESTRICTIVE authenticated using public.sync_sign_in_ok() check public.sync_sign_in_ok()
+policy public.sync_recovery_wrappers sync_sign_in ALL RESTRICTIVE authenticated using CASEWHEN(auth.uid()=user_id)THENpublic.sync_sign_in_ok()ELSEfalseEND check CASEWHEN(auth.uid()=user_id)THENpublic.sync_sign_in_ok()ELSEfalseEND
 policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
 policy public.sync_root_claims sync_root_claims_insert_own INSERT public using - check own
 policy public.sync_root_claims sync_root_claims_select_own SELECT public using own check -
@@ -303,6 +304,7 @@ trigger trg_encrypted_sync_records_forbid_user_id_change BEFORE UPDATE ON public
 trigger trg_encrypted_sync_records_number_change BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.encrypted_sync_records_number_change()
 trigger trg_mcp_tokens_limit_new BEFORE INSERT ON mcp_private.tokens FOR EACH ROW EXECUTE FUNCTION mcp_private.limit_new_tokens()
 trigger trg_sync_pairing_sessions_guard BEFORE INSERT OR UPDATE ON public.sync_pairing_sessions FOR EACH ROW EXECUTE FUNCTION public.sync_pairing_sessions_guard()
+trigger trg_sync_recovery_wrappers_current_root BEFORE INSERT ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_current_root()
 trigger trg_sync_recovery_wrappers_guard BEFORE INSERT OR UPDATE ON public.sync_recovery_wrappers FOR EACH ROW EXECUTE FUNCTION public.sync_recovery_wrappers_guard()
 trigger trg_sync_root_claims_guard BEFORE INSERT OR UPDATE ON public.sync_root_claims FOR EACH ROW EXECUTE FUNCTION public.sync_root_claims_guard()
 view ai_gateway_private.v_request_counters_by_plan

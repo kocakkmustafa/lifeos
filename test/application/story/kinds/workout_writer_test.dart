@@ -110,6 +110,8 @@ void main() {
     expect(saved['meta'], {
       'category': 'strength',
       'activity': 'ağırlık çalıştım',
+      // L2-154: a said workout is marked as not read from a health source.
+      'fromSource': false,
     });
   });
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 
@@ -21,6 +22,8 @@ class _Box extends Fake implements Box<Map> {
   Future<void> delete(dynamic key) async => data.remove(key);
   @override
   Future<void> put(dynamic key, Map value) async => data[key as String] = value;
+  @override
+  Future<void> flush() async {}
 }
 
 void main() {
@@ -232,6 +235,65 @@ void main() {
           tokenOf: (s) => s,
         ),
         isNull,
+      );
+    });
+  });
+
+  group('L2-099: offers in the guest move', () {
+    Map<String, Object?> row(
+      String id, {
+      bool pending = false,
+      bool deleted = false,
+      String addedAt = '2026-01-01T00:00:00.000',
+    }) => MemoryFact(
+      id: id,
+      content: 'c $id',
+      addedAt: addedAt,
+      derivedKey: id.startsWith('derived:') ? id.substring(8) : null,
+      pending: pending,
+      deleted: deleted,
+      deletedAt: deleted ? addedAt : null,
+    ).toMap();
+
+    test(
+      'an offer takes no room: the guest\'s kept fact still moves',
+      () async {
+        for (var i = 0; i < MemoryFactsService.maxFacts - 1; i++) {
+          box.data['A::own$i'] = row('own$i');
+        }
+        box.data['A::derived:a1'] = row('derived:a1', pending: true);
+        box.data['A::derived:a2'] = row('derived:a2', pending: true);
+        box.data['guest::kept'] = row('kept');
+        for (final k in ['g1', 'g2', 'g3']) {
+          box.data['guest::derived:$k'] = row(
+            'derived:$k',
+            pending: true,
+            addedAt: '2026-12-01T00:00:00.000',
+          );
+        }
+        expect(svc.guestMemoryState('A')!.facts, 1);
+        await svc.beginGuestMove('A');
+        await svc.finishGuestMove('A');
+        expect(box.data.containsKey('A::kept'), isTrue);
+        expect(box.data.containsKey('guest::kept'), isFalse);
+      },
+    );
+
+    test('the guest\'s yes or no replaces the account\'s open offer', () async {
+      box.data['A::derived:x'] = row('derived:x', pending: true);
+      box.data['A::derived:y'] = row('derived:y', pending: true);
+      box.data['guest::derived:x'] = row('derived:x');
+      box.data['guest::derived:y'] = row('derived:y', deleted: true);
+      await svc.beginGuestMove('A');
+      await svc.finishGuestMove('A');
+      final x = MemoryFact.fromMap(box.data['A::derived:x']!);
+      final y = MemoryFact.fromMap(box.data['A::derived:y']!);
+      expect(x.pending, isFalse);
+      expect(x.inUse, isTrue);
+      expect(y.deleted, isTrue);
+      expect(
+        box.data.keys.where((k) => k.startsWith('guest::derived')),
+        isEmpty,
       );
     });
   });

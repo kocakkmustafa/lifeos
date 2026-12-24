@@ -6258,12 +6258,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
 
   @override
   String get memoryAddedUndo => '撤销';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return '保留在记忆中吗？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '保留';
+
+  @override
+  String get memoryProposalNo => '不';
+
+  @override
+  String get memoryFactPending => '已建议，保留之前不在记忆中';
+
+  @override
+  String get memoryFactUnsupported => '数据已不再支持这一点 · 未使用';
+
+  @override
+  String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -8619,7 +8642,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -16289,6 +16312,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '持有资产：$name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => '这是你说出的金额。LifeOS 不会查询任何市场价格。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '你的投资组合以 $currency 记账。请用 $currency 填写金额；不会进行任何换算。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -16443,6 +16510,17 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '历史（$count）';
+  }
+
+  @override
+  String get searchRecordGone => '此记录已无法显示。';
+
+  @override
+  String get searchRecordRelated => '相关记录';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22699,12 +22777,35 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onThisDaySource => '来源：你那天确认过的记录。';
 
   @override
+  String get onThisDayShowFeelings => '显示当天的心情';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '已加入记忆：$sentence';
   }
 
   @override
   String get memoryAddedUndo => '撤销';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return '保留在记忆中吗？$sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '保留';
+
+  @override
+  String get memoryProposalNo => '不';
+
+  @override
+  String get memoryFactPending => '已建议，保留之前不在记忆中';
+
+  @override
+  String get memoryFactUnsupported => '数据已不再支持这一点 · 未使用';
+
+  @override
+  String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
   String get settingsMentorSaveButton => '选择风格';
@@ -25060,7 +25161,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -32730,6 +32831,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storySubscriptionNoDay => '未说明扣费日；在你填写之前保持为空。';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '持有资产：$name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue => '这是你说出的金额。LifeOS 不会查询任何市场价格。';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '你的投资组合以 $currency 记账。请用 $currency 填写金额；不会进行任何换算。';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -32884,4 +33029,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get recordsPdfScriptNote =>
       '部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。';
+
+  @override
+  String searchTabRecords(int count) {
+    return '历史（$count）';
+  }
+
+  @override
+  String get searchRecordGone => '此记录已无法显示。';
+
+  @override
+  String get searchRecordRelated => '相关记录';
 }

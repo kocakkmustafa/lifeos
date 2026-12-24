@@ -27,6 +27,8 @@ import 'package:lifeos/domain/write_gate/write_lock.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
+import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
 
 class _ErrorPurgeStore extends DriftWriteJournalStore {
   _ErrorPurgeStore(super.db);
@@ -79,6 +81,8 @@ void main() {
     expect(r, isNotNull);
     expect(WriteGateRuntime.current, same(rt));
     expect(RecordErasureHook.handler, isNotNull);
+    // L2-083: a story names the owner's people from their own cards.
+    expect(EntityDirectories.current, isA<PeopleEntityDirectory>());
     expect(TrackerEntryGateWriter.executor, same(rt.executor));
     // L2-039: the writers of the main database get their gate at the start.
     expect(JournaledWriters.current, isA<DriftJournaledWriter>());

@@ -6497,12 +6497,38 @@ class AppLocalizationsId extends AppLocalizations {
   String get onThisDaySource => 'Sumber: catatan terkonfirmasi dari hari itu.';
 
   @override
+  String get onThisDayShowFeelings => 'Tampilkan perasaanku hari itu';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Ditambahkan ke memori: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Urungkan';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Simpan di memori? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Simpan';
+
+  @override
+  String get memoryProposalNo => 'Tidak';
+
+  @override
+  String get memoryFactPending =>
+      'Diusulkan, belum di memori sampai kamu menyimpannya';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Angka tidak lagi mendukung ini · tidak dipakai';
+
+  @override
+  String get memoryFactKept =>
+      'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
 
   @override
   String get settingsMentorSaveButton => 'Pilih gaya';
@@ -8955,7 +8981,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
+    return 'Baca langkah, tidur, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
   }
 
   @override
@@ -17047,6 +17073,53 @@ class AppLocalizationsId extends AppLocalizations {
       'Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investasi: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Ini jumlah yang kamu sebutkan. LifeOS tidak mencari harga pasar apa pun.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portofoliomu disimpan dalam $currency. Berikan jumlahnya dalam $currency; tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name sudah ada di portofoliomu. Ganti dengan yang kamu sebutkan atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Barang baru: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garansi $name sampai $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Pengingat untuk $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Barangmu yang mana? Tidak ada yang disimpan sampai kamu memilih satu.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Tidak ada barangmu yang cocok. Tambahkan barangnya dulu; tidak ada yang disimpan.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name sudah punya pengingat ini. Ganti tanggalnya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override
@@ -17214,4 +17287,15 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Sebagian teks memakai aksara yang tidak dapat digambar PDF ini. Ekspor ZIP yang mudah dibaca memuatnya dengan tepat.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Riwayat ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Catatan ini tidak dapat ditampilkan lagi.';
+
+  @override
+  String get searchRecordRelated => 'Catatan terkait';
 }

@@ -240,6 +240,10 @@ python3 -I "$ROOT/tool/tests/test_sync_root_and_pairing.py" || fail=$((fail + 1)
 python3 -I "$ROOT/tool/tests/test_sync_pairing_v2.py" || fail=$((fail + 1))
 # L2-124: an ended sign-in and a record under an earlier root key, refused by the server.
 python3 -I "$ROOT/tool/tests/test_sync_sign_in.py" || fail=$((fail + 1))
+# L2-124: a new root key in one step only one device wins, proven by the root before it.
+python3 -I "$ROOT/tool/tests/test_sync_root_next.py" || fail=$((fail + 1))
+# L2-124: each new root carries the root before it, closed under the new one.
+python3 -I "$ROOT/tool/tests/test_sync_root_chain.py" || fail=$((fail + 1))
 # L2-140: the retention job passes over rows a second session holds and takes them next time.
 python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
 # L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.

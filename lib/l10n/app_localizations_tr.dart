@@ -6459,12 +6459,37 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onThisDaySource => 'Kaynak: o günkü onaylı kayıtların.';
 
   @override
+  String get onThisDayShowFeelings => 'O gün nasıl hissettiğimi göster';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Hafızaya eklendi: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Geri al';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Hafızada kalsın mı? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Kalsın';
+
+  @override
+  String get memoryProposalNo => 'Hayır';
+
+  @override
+  String get memoryFactPending => 'Önerildi, sen tutana kadar hafızada değil';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Sayılar bunu artık taşımıyor · kullanılmıyor';
+
+  @override
+  String get memoryFactKept =>
+      'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
 
   @override
   String get settingsMentorSaveButton => 'Bir stil seç';
@@ -8890,7 +8915,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source üzerinden izin verdiğin adım, uyku, kalp atışı ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
+    return '$source üzerinden izin verdiğin adım, uyku ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
   }
 
   @override
@@ -16921,6 +16946,53 @@ class AppLocalizationsTr extends AppLocalizations {
       'Ödeme günü söylenmedi; sen verene kadar boş kalır.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Varlık: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Bu senin söylediğin tutar. LifeOS piyasa fiyatı aramaz.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Portföyün $currency ile tutuluyor. Tutarı $currency olarak ver; hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name zaten portföyünde. Söylediğinle değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Yeni eşya: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name garantisi $date tarihine kadar';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name için hatırlatma: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Hangi eşyan? Sen seçene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Eşyalarından hiçbiri uymuyor. Önce eşyayı ekle; hiçbir şey kaydedilmedi.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name için bu hatırlatma zaten var. Tarihini değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
@@ -17087,4 +17159,15 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Bazı metinler bu PDF\'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Geçmiş ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Bu kayıt artık gösterilemiyor.';
+
+  @override
+  String get searchRecordRelated => 'İlgili kayıtlar';
 }

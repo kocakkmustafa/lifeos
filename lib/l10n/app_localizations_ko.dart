@@ -6327,12 +6327,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onThisDaySource => '출처: 그날 확인한 기록.';
 
   @override
+  String get onThisDayShowFeelings => '그날의 기분 보기';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '기억에 추가됨: $sentence';
   }
 
   @override
   String get memoryAddedUndo => '실행 취소';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return '기억에 남길까요? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '남기기';
+
+  @override
+  String get memoryProposalNo => '아니요';
+
+  @override
+  String get memoryFactPending => '제안됨, 남기기 전까지는 기억에 없음';
+
+  @override
+  String get memoryFactUnsupported => '숫자가 더 이상 뒷받침하지 않음 · 사용 안 함';
+
+  @override
+  String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
 
   @override
   String get settingsMentorSaveButton => '말투 선택';
@@ -8715,7 +8738,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source에서 허용한 걸음 수, 수면, 심박수 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
+    return '$source에서 허용한 걸음 수, 수면 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
   }
 
   @override
@@ -16542,6 +16565,51 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storySubscriptionNoDay => '결제일을 말하지 않았습니다. 입력할 때까지 비워 둡니다.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return '보유 자산: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      '직접 말한 금액입니다. LifeOS는 시장 가격을 조회하지 않습니다.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return '포트폴리오는 $currency(으)로 관리됩니다. 금액을 $currency(으)로 입력하세요. 아무것도 환산하지 않습니다.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name은(는) 이미 포트폴리오에 있습니다. 말한 내용으로 바꾸거나 유지하세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return '새 물건: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 보증 기간: $date까지';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 알림: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '어느 물건인가요? 하나를 고를 때까지 아무것도 저장되지 않습니다.';
+
+  @override
+  String get storyAssetNoThing => '맞는 물건이 없습니다. 먼저 물건을 추가하세요. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name에 이미 이 알림이 있습니다. 날짜를 바꾸거나 그대로 두세요. 두 번째 알림은 만들어지지 않습니다.';
+  }
+
+  @override
   String get storyStudyTypeCourse => '강좌';
 
   @override
@@ -16697,4 +16765,15 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       '일부 텍스트는 이 PDF가 그릴 수 없는 문자를 사용합니다. 읽기 쉬운 ZIP 내보내기에는 그대로 들어 있습니다.';
+
+  @override
+  String searchTabRecords(int count) {
+    return '기록 ($count)';
+  }
+
+  @override
+  String get searchRecordGone => '이 기록은 더 이상 표시할 수 없습니다.';
+
+  @override
+  String get searchRecordRelated => '관련 기록';
 }

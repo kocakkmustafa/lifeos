@@ -6469,12 +6469,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisDaySource => 'Source: your confirmed records from that day.';
 
   @override
+  String get onThisDayShowFeelings => 'Show how I felt that day';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Added to memory: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Undo';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Keep in memory? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Keep';
+
+  @override
+  String get memoryProposalNo => 'No';
+
+  @override
+  String get memoryFactPending => 'Offered, not in memory until you keep it';
+
+  @override
+  String get memoryFactUnsupported =>
+      'The numbers no longer carry this · not used';
+
+  @override
+  String get memoryFactKept =>
+      'Learned from your records · in memory, you can erase it here';
 
   @override
   String get settingsMentorSaveButton => 'Select a style';
@@ -8919,7 +8944,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Read the steps, sleep, heart rate and workouts you allow from $source. You control access in your device\'s health settings.';
+    return 'Read the steps, sleep and workouts you allow from $source. You control access in your device\'s health settings.';
   }
 
   @override
@@ -16973,6 +16998,53 @@ class AppLocalizationsEn extends AppLocalizations {
       'No charge day was said; it stays empty until you give one.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Holding: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'This is the amount you told. LifeOS looks up no market price.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Your portfolio is kept in $currency. Give the amount in $currency; nothing is converted.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name is already in your portfolio. Replace what you told or keep it; a second one is not made.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'New thing: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Warranty of $name until $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Reminder for $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Which of your things is it? Nothing is saved until you choose one.';
+
+  @override
+  String get storyAssetNoThing =>
+      'None of your things fits. Add the thing first; nothing was saved.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name already has this reminder. Replace its date or keep it; a second one is not made.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Course';
 
   @override
@@ -17140,4 +17212,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'History ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'This record can no longer be shown.';
+
+  @override
+  String get searchRecordRelated => 'Related records';
 }

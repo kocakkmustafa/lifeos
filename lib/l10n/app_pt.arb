@@ -2483,8 +2483,15 @@
   "peopleDeleteBody": "O cartão e seus vínculos são removidos. Suas notas ficam.",
   "onThisDayTitle": "HÁ UM ANO HOJE · {date}",
   "onThisDaySource": "Fonte: seus registros confirmados daquele dia.",
+  "onThisDayShowFeelings": "Mostrar como eu me sentia naquele dia",
   "memoryAddedLine": "Adicionado à memória: {sentence}",
   "memoryAddedUndo": "Desfazer",
+  "memoryProposalLine": "Manter na memória? {sentence}",
+  "memoryProposalKeep": "Manter",
+  "memoryProposalNo": "Não",
+  "memoryFactPending": "Sugerido, fora da memória até você manter",
+  "memoryFactUnsupported": "Os números não sustentam mais isso · não usado",
+  "memoryFactKept": "Aprendido com seus registros · na memória, pode apagar aqui",
   "settingsMentorSaveButton": "Selecione um estilo",
   "settingsMentorSectionLabel": "PERSONA DO MENTOR",
   "settingsMentorIntroQuote": "Escolha um tom. Os exemplos abaixo mostram cada estilo.",
@@ -3595,7 +3602,7 @@
   "twinStateDormant": "Estou aqui, posso esperar. Volte quando estiver pronto.",
   "twinLabel": "SEU GÊMEO",
   "healthConnectTitle": "Conecte seus dados de saúde",
-  "healthConnectBody": "Leia os passos, sono, frequência cardíaca e treinos que você permitir de {source}. Você controla o acesso nas configurações de saúde do dispositivo.",
+  "healthConnectBody": "Leia os passos, sono e treinos que você permitir de {source}. Você controla o acesso nas configurações de saúde do dispositivo.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {
@@ -7015,6 +7022,16 @@
   "storySubscriptionRenewal": "Uma renovação prevista, não um pagamento: nada é contado como gasto.",
   "storySubscriptionExists": "{name} já está salva. Substitua o valor e o dia ou mantenha; uma segunda não é criada.",
   "storySubscriptionNoDay": "O dia da cobrança não foi dito; fica vazio até você informar.",
+  "storyPortfolioTitle": "Investimento: {name} · {quantity}",
+  "storyPortfolioToldValue": "Este é o valor que você informou. O LifeOS não busca nenhum preço de mercado.",
+  "storyPortfolioOtherCurrency": "Sua carteira é mantida em {currency}. Informe o valor em {currency}; nada é convertido.",
+  "storyPortfolioExists": "{name} já está na sua carteira. Substitua o que você informou ou mantenha; um segundo não é criado.",
+  "storyAssetThingTitle": "Novo item: {name}",
+  "storyAssetWarrantyTitle": "Garantia de {name} até {date}",
+  "storyAssetReminderTitle": "Lembrete para {name}: {due}",
+  "storyAssetChooseThing": "Qual dos seus itens é? Nada é salvo até você escolher um.",
+  "storyAssetNoThing": "Nenhum dos seus itens corresponde. Adicione o item primeiro; nada foi salvo.",
+  "storyAssetOneReminder": "{name} já tem este lembrete. Substitua a data ou mantenha-a; um segundo não é criado.",
   "storyStudyTypeCourse": "Curso",
   "storyStudyTypeBook": "Livro",
   "storyStudyNameTooLong": "Este nome é longo demais. Use no máximo 80 caracteres.",
@@ -7062,5 +7079,8 @@
   "recordsPdfIncomplete": "Estes tipos não puderam ser lidos e não estão neste arquivo:",
   "recordsPdfYes": "sim",
   "recordsPdfNo": "não",
-  "recordsPdfScriptNote": "Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente."
+  "recordsPdfScriptNote": "Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.",
+  "searchTabRecords": "Histórico ({count})",
+  "searchRecordGone": "Este registro não pode mais ser exibido.",
+  "searchRecordRelated": "Registros relacionados"
 }

@@ -6499,12 +6499,38 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onThisDaySource => 'Źródło: Twoje potwierdzone wpisy z tego dnia.';
 
   @override
+  String get onThisDayShowFeelings => 'Pokaż moje samopoczucie z tego dnia';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Dodano do pamięci: $sentence';
   }
 
   @override
   String get memoryAddedUndo => 'Cofnij';
+
+  @override
+  String memoryProposalLine(String sentence) {
+    return 'Zachować w pamięci? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Zachowaj';
+
+  @override
+  String get memoryProposalNo => 'Nie';
+
+  @override
+  String get memoryFactPending =>
+      'Zaproponowane, nie w pamięci, dopóki tego nie zachowasz';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Liczby już tego nie potwierdzają · nieużywane';
+
+  @override
+  String get memoryFactKept =>
+      'Wyuczone z Twoich wpisów · w pamięci, możesz to tu usunąć';
 
   @override
   String get settingsMentorSaveButton => 'Wybierz styl';
@@ -8963,7 +8989,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Odczytuj dozwolone przez Ciebie kroki, sen, tętno i treningi z $source. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.';
+    return 'Odczytuj dozwolone przez Ciebie kroki, sen i treningi z $source. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.';
   }
 
   @override
@@ -17129,6 +17155,53 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie podano dnia obciążenia; pozostaje pusty, dopóki go nie podasz.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Inwestycja: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'To kwota, którą podałeś. LifeOS nie sprawdza żadnej ceny rynkowej.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Twój portfel jest prowadzony w $currency. Podaj kwotę w $currency; nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name jest już w twoim portfelu. Zastąp to, co podałeś, albo zachowaj; drugi nie jest tworzony.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Nowa rzecz: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Gwarancja $name do $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Przypomnienie dla $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Która to z twoich rzeczy? Nic nie zostanie zapisane, dopóki jej nie wybierzesz.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Żadna z twoich rzeczy nie pasuje. Najpierw dodaj tę rzecz; nic nie zostało zapisane.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name ma już to przypomnienie. Zmień datę lub ją zachowaj; drugie nie zostanie utworzone.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
@@ -17299,4 +17372,15 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get recordsPdfScriptNote =>
       'Część tekstu używa pisma, którego ten PDF nie potrafi narysować. Czytelny eksport ZIP zawiera go dokładnie.';
+
+  @override
+  String searchTabRecords(int count) {
+    return 'Historia ($count)';
+  }
+
+  @override
+  String get searchRecordGone => 'Tego wpisu nie można już wyświetlić.';
+
+  @override
+  String get searchRecordRelated => 'Powiązane wpisy';
 }

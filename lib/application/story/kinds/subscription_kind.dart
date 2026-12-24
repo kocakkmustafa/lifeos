@@ -295,10 +295,21 @@ String _sentenceOf(StoryPart part, StoryContext ctx) {
 
 // ── The next charge day ──────────────────────────────────────────────────
 
+/// Tomorrow; "la mañana", "esta mañana", "Guten Morgen", "heute Morgen" or
+/// "am Morgen" is a morning, no day.
 final _tomorrow = _re(
-  r'(?<!\p{L})(?<!la\s)(?:yarın|tomorrow|mañana|morgen)(?!\p{L})',
+  r'(?<!\p{L})(?<!la\s)(?<!esta\s)(?<!cada\s)(?<!guten\s)(?<!heute\s)'
+  r'(?<!gestern\s)(?<!am\s)(?<!jeden\s)(?<!diesen\s)(?<!pasado\s)'
+  r'(?<!after\s)'
+  r'(?:yarın|tomorrow|mañana|morgen)(?!\p{L})',
 );
 final _today = _re(r'(?<!\p{L})(?:bugün|today|hoy|heute)(?!\p{L})');
+
+/// A charge day told in the past ("the renewal was today"): no next day.
+final _wasDay = _re(
+  r'(?<!\p{L})(?:was|were|fue|era|war|waren|idi|oldu|happened|passed|'
+  r'geçti|ocurrió)(?!\p{L})',
+);
 
 /// A day of the month: "ayın 5'inde", "on the 5th", "el día 5", "am 5.".
 final _monthDay = _re(
@@ -322,7 +333,8 @@ final _monthDay = _re(
   final today = DateTime(writtenAt.year, writtenAt.month, writtenAt.day);
   // "yarın" or "today" is the charge day only beside a renewal word; else
   // it may be the day of subscribing ("bugün abone oldum").
-  if (renewal) {
+  // A day told in the past is the day of a charge made, never the next one.
+  if (renewal && !_wasDay.hasMatch(text)) {
     for (final m in _tomorrow.allMatches(text)) {
       found.add((storyDay(today.add(const Duration(days: 1))), m.start, m.end));
     }

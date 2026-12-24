@@ -2482,8 +2482,15 @@
   "peopleDeleteBody": "कार्ड और उसके लिंक हटा दिए जाएँगे। आपके नोट रहेंगे।",
   "onThisDayTitle": "एक साल पहले आज · {date}",
   "onThisDaySource": "स्रोत: उस दिन के आपके पुष्टि किए गए रिकॉर्ड।",
+  "onThisDayShowFeelings": "उस दिन की मनोदशा दिखाएँ",
   "memoryAddedLine": "मेमोरी में जोड़ा गया: {sentence}",
   "memoryAddedUndo": "पूर्ववत करें",
+  "memoryProposalLine": "क्या इसे स्मृति में रखें? {sentence}",
+  "memoryProposalKeep": "रखें",
+  "memoryProposalNo": "नहीं",
+  "memoryFactPending": "सुझाया गया, जब तक आप इसे न रखें स्मृति में नहीं",
+  "memoryFactUnsupported": "आँकड़े अब इसका समर्थन नहीं करते · उपयोग नहीं होता",
+  "memoryFactKept": "आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं",
   "settingsMentorSaveButton": "शैली चुनें",
   "settingsMentorSectionLabel": "मार्गदर्शक का व्यक्तित्व",
   "settingsMentorIntroQuote": "लहजा चुनें। नीचे हर शैली के उदाहरण दिए गए हैं।",
@@ -3594,7 +3601,7 @@
   "twinStateDormant": "मैं यहीं हूँ, इंतज़ार करूँगा। तैयार हों तो लौटें।",
   "twinLabel": "आपका डिजिटल साथी",
   "healthConnectTitle": "अपना स्वास्थ्य डेटा जोड़ें",
-  "healthConnectBody": "{source} से केवल वे कदम, नींद, हृदय गति और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।",
+  "healthConnectBody": "{source} से केवल वे कदम, नींद और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।",
   "@healthConnectBody": {
     "placeholders": {
       "source": {
@@ -7015,6 +7022,16 @@
   "storySubscriptionRenewal": "अपेक्षित नवीनीकरण, भुगतान नहीं: इसे खर्च नहीं गिना जाता।",
   "storySubscriptionExists": "{name} पहले से सहेजी गई है। राशि और दिन बदलें या इसे रखें; दूसरी नहीं बनाई जाती।",
   "storySubscriptionNoDay": "शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।",
+  "storyPortfolioTitle": "निवेश: {name} · {quantity}",
+  "storyPortfolioToldValue": "यह वही राशि है जो आपने बताई। LifeOS कोई बाज़ार भाव नहीं खोजता।",
+  "storyPortfolioOtherCurrency": "आपका पोर्टफ़ोलियो {currency} में रखा जाता है। राशि {currency} में दें; कुछ भी बदला नहीं जाता।",
+  "storyPortfolioExists": "{name} पहले से आपके पोर्टफ़ोलियो में है। जो आपने बताया उससे बदलें या इसे रखें; दूसरा नहीं बनाया जाता।",
+  "storyAssetThingTitle": "नई चीज़: {name}",
+  "storyAssetWarrantyTitle": "{name} की वारंटी {date} तक",
+  "storyAssetReminderTitle": "{name} के लिए रिमाइंडर: {due}",
+  "storyAssetChooseThing": "यह आपकी कौन-सी चीज़ है? जब तक आप एक नहीं चुनते, कुछ सहेजा नहीं जाता।",
+  "storyAssetNoThing": "आपकी कोई भी चीज़ मेल नहीं खाती। पहले चीज़ जोड़ें; कुछ सहेजा नहीं गया।",
+  "storyAssetOneReminder": "{name} के लिए यह रिमाइंडर पहले से है। इसकी तारीख बदलें या रखें; दूसरा नहीं बनाया जाता।",
   "storyStudyTypeCourse": "कोर्स",
   "storyStudyTypeBook": "किताब",
   "storyStudyNameTooLong": "यह नाम बहुत लंबा है। अधिकतम 80 अक्षर रखें।",
@@ -7062,5 +7079,8 @@
   "recordsPdfIncomplete": "ये प्रकार पढ़े नहीं जा सके और इस फ़ाइल में नहीं हैं:",
   "recordsPdfYes": "हाँ",
   "recordsPdfNo": "नहीं",
-  "recordsPdfScriptNote": "कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।"
+  "recordsPdfScriptNote": "कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।",
+  "searchTabRecords": "इतिहास ({count})",
+  "searchRecordGone": "यह रिकॉर्ड अब दिखाया नहीं जा सकता।",
+  "searchRecordRelated": "संबंधित रिकॉर्ड"
 }

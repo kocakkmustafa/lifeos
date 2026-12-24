@@ -26,11 +26,13 @@ import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/guest_memory_job.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
 import 'package:lifeos/features/brain/data/guest_pending_erase.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -42,6 +44,7 @@ class GuestMemoryOffer {
     required this.cells,
     required this.facts,
     required this.answered,
+    this.people = 0,
     this.staying = 0,
     this.unfinished = false,
     this.tookGuestRecords,
@@ -52,6 +55,9 @@ class GuestMemoryOffer {
   /// Brain cells and visible facts that would move now.
   final int cells;
   final int facts;
+
+  /// L2-083: the guest's people cards that would move now.
+  final int people;
 
   /// Cells and visible facts that stay in the guest area even after a yes: the
   /// account has the same one already, or no room for more facts.
@@ -66,7 +72,7 @@ class GuestMemoryOffer {
   /// See [GuestDataClaim.tookGuestRecords].
   final bool? tookGuestRecords;
 
-  int get total => cells + facts;
+  int get total => cells + facts + people;
 }
 
 enum GuestMemoryMoveResult {
@@ -97,6 +103,10 @@ class GuestMemoryMove {
   }
 
   MemoryFactsService get _facts => _ref.read(memoryFactsServiceProvider);
+
+  /// The main box of the people cards; null when it is not open.
+  static Box<dynamic>? _peopleBox() =>
+      Hive.isBoxOpen('lifeos') ? Hive.box<dynamic>('lifeos') : null;
 
   static String _owner(String scope) => FinanceOwnerRefs.forScope(scope);
   static String get _guest => _owner(ScopeService.guestScope);
@@ -157,7 +167,10 @@ class GuestMemoryMove {
       final erase = await _pendingErase();
       final state = _facts.guestMemoryState(scope);
       final meta = HiveService.readAppMeta();
-      if (erase == null || state == null || meta == null) return null;
+      final peopleBox = _peopleBox();
+      if (erase == null || state == null || meta == null || peopleBox == null) {
+        return null;
+      }
       if (state.otherUnfinished) return null;
       final plan = await _ref
           .read(brainStoreProvider)
@@ -183,6 +196,7 @@ class GuestMemoryMove {
         scope: scope,
         cells: plan.cells.length,
         facts: state.facts,
+        people: PeopleCardKeys.guestCardsFor(peopleBox, scope).length,
         staying: plan.keptCells + state.staying,
         answered: state.job != null,
         unfinished: state.job?.isMoving ?? false,
@@ -208,7 +222,10 @@ class GuestMemoryMove {
           return GuestMemoryMoveResult.notStarted;
         }
         final erase = await _pendingErase();
-        if (erase == null) return GuestMemoryMoveResult.notStarted;
+        final peopleBox = _peopleBox();
+        if (erase == null || peopleBox == null) {
+          return GuestMemoryMoveResult.notStarted;
+        }
         final plan = await _ref
             .read(brainStoreProvider)
             .previewOwnerMove(
@@ -222,6 +239,7 @@ class GuestMemoryMove {
           cells: plan.cells.map(
             (id, cell) => MapEntry(id, brainCellVersion(cell)),
           ),
+          people: PeopleCardKeys.guestCardsFor(peopleBox, scope).toList(),
         );
         if (job == null) return GuestMemoryMoveResult.notStarted;
         begun = true;
@@ -288,6 +306,13 @@ class GuestMemoryMove {
               pendingErase: erase,
               eligible: resumed ? (cell) => _wasAnswered(job, cell) : null,
             );
+        // L2-083: the cards the answer was about, before the brain part is
+        // noted done; repeated after a cut with the same result.
+        if (job.people case final ids? when ids.isNotEmpty) {
+          final box = _peopleBox();
+          if (box == null) return false;
+          await PeopleCardKeys.moveGuestCards(box, job.scope, ids.toSet());
+        }
       }
       await _facts.finishGuestMove(job.scope);
     } finally {
@@ -312,12 +337,16 @@ class GuestMemoryMove {
 
   Future<void> _releaseLegacyRule(String scope) async {
     final unscoped = _facts.hasUnscopedFacts();
+    // L2-083: the bare 1.6.1 people cards follow the same decision; while the
+    // guest still holds some, the old memory stays the guest's.
+    final box = _peopleBox();
+    final bareCards = box == null || PeopleCardKeys.hasLegacy(box);
     final unstamped = await _ref.read(brainStoreProvider).hasUnstampedCells();
     GuestLegacyRows.handOver(
       scope: scope,
       brainToken: _owner(scope),
       brainEmpty: !unstamped,
-      factsEmpty: unscoped == false,
+      factsEmpty: unscoped == false && !bareCards,
     );
   }
 
@@ -325,6 +354,7 @@ class GuestMemoryMove {
     if (!_ref.mounted) return;
     _ref.invalidate(guestMemoryOfferProvider);
     _ref.invalidate(memoryFactsProvider);
+    _ref.invalidate(personCardsProvider);
     _ref.invalidate(brainSessionProvider);
     _ref.read(appRefreshProvider.notifier).bump();
   }

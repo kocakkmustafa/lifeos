@@ -40,6 +40,7 @@ class SearchDocument {
     required this.day,
     required this.sensitive,
     required this.body,
+    this.entities = const [],
   });
 
   /// The record's id; a hit opens this record.
@@ -53,6 +54,13 @@ class SearchDocument {
   /// [SearchSensitive] bits of the areas the record touches.
   final int sensitive;
   final String body;
+
+  /// What the record points to, as `<type>:<id>`: the people it is about
+  /// (`person:`), the asset (`asset:`), course (`course:`), goal (`goal:`)
+  /// or routine (`routine:`), and the areas its structure names (`area:`).
+  /// Only ids, and only of a document that may come out; a person makes the
+  /// document one of relationships.
+  final List<String> entities;
 
   String get folded => searchFold(body);
 }
@@ -250,6 +258,17 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   }
   if (words.isEmpty) return null;
   if (mask & ~enabledMask != 0) return null;
+  final entities = <String>{
+    if (related is List)
+      for (final id in related)
+        if (id is String && id.isNotEmpty) 'person:$id',
+    for (final (field, type) in _entityFields)
+      if (payload[field] case final String id when id.isNotEmpty) '$type:$id',
+    // The areas the record belongs to by its structure, for a filter; the
+    // free text that makes a document carry every bit does not count here.
+    for (final MapEntry(:key, :value) in SearchAreas.bits.entries)
+      if (((structural ?? 0) | relations) & value != 0) 'area:$key',
+  };
   return SearchDocument(
     ref: record.id,
     kind: record.kind,
@@ -257,5 +276,13 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
     day: day,
     sensitive: mask,
     body: words.join(' '),
+    entities: entities.toList(),
   );
 }
+
+const List<(String, String)> _entityFields = [
+  ('assetId', 'asset'),
+  ('courseId', 'course'),
+  ('goalId', 'goal'),
+  ('routineId', 'routine'),
+];
