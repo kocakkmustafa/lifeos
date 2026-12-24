@@ -263,16 +263,6 @@ void main() {
           null,
           null,
         ),
-        (
-          'I missed my evening walk',
-          'en',
-          'Evening walk',
-          k,
-          'missed',
-          'evening walk',
-          null,
-          null,
-        ),
         ('just did my yoga', 'en', 'Yoga', d, 'did', 'yoga', null, null),
         (
           'I meditated for 2 hours',
@@ -493,13 +483,24 @@ void main() {
     // Two names stand whole in the words: asked, never one of them.
     expect(
       matchRoutine(
+        ['yoga'],
+        const [
+          RoutineRecord(id: 'a', name: 'Yoga'),
+          RoutineRecord(id: 'b', name: 'yoga'),
+        ],
+      ),
+      isNull,
+    );
+    // The name with exactly these words wins over a longer one.
+    expect(
+      matchRoutine(
         ['yoga', 'flow'],
         const [
           RoutineRecord(id: 'a', name: 'Yoga'),
           RoutineRecord(id: 'b', name: 'Yoga flow'),
         ],
-      ),
-      isNull,
+      )?.id,
+      'b',
     );
     // Another owner has no routines here.
     expect(
@@ -531,10 +532,10 @@ void main() {
 
   test('minutes only when said: a duration without digits is asked', () async {
     final s = story('yarım saat meditasyon yaptım', lang: 'tr');
-    final p = proposeAll(kind, s).single as RoutineLogProposal;
+    final p = proposeAll(trKind, s).single as RoutineLogProposal;
     expect(p.field('minutes')!.value, isNull);
-    final ready = await kind.prepare(p, owner);
-    expect(kind.validate(ready, storyContextOf(s, now)), [
+    final ready = await trKind.prepare(p, owner);
+    expect(trKind.validate(ready, storyContextOf(s, now)), [
       const FieldProblem('minutes', 'asked'),
     ]);
     final fixed = ready.withField('minutes', const Quantity(30, 'min'));
@@ -760,7 +761,7 @@ void main() {
     expect(
       kind.sameProposal(
         plan,
-        proposeAll(kind, story('every morning Stretch')).single,
+        proposeAll(kind, story('every morning stretch')).single,
       ),
       isTrue,
     );
@@ -844,6 +845,210 @@ void main() {
       }
     },
   );
+
+  group('review round 1', () {
+    bool reaches(String text, String lang) => storyContextOf(
+      story(text, lang: lang),
+      now,
+    ).parts.any((p) => kindReads(kind, p.route));
+
+    test('R2 a cancel, a delay, forgetting, missing, a wish or an attempt '
+        'is never done', () {
+      const sentences = [
+        ('yürüyüşümü iptal ettim', 'tr'),
+        ('yürüyüşümü erteledim', 'tr'),
+        ('yürüyüşümü kaçırdım', 'tr'),
+        ('yürüyüşümü unuttum', 'tr'),
+        ('yürüyüşümü ihmal ettim', 'tr'),
+        ('yürüyüş yapmadan uyudum', 'tr'),
+        ('yürüyüş yapmak istedim', 'tr'),
+        ('yürüyüş yapmaya çalıştım', 'tr'),
+        ('I cancelled my evening walk', 'en'),
+        ('I postponed my walk', 'en'),
+        ('I forgot my walk', 'en'),
+        ('I missed my walk', 'en'),
+        ('I wanted to meditate', 'en'),
+        ('I tried to meditate', 'en'),
+        ('went to bed without my walk', 'en'),
+        ('olvidé mi meditación', 'es'),
+        ('cancelé mi yoga', 'es'),
+      ];
+      var reached = 0;
+      for (final (text, lang) in sentences) {
+        expect(readRoutineLogs(text), isEmpty, reason: text);
+        expect(
+          proposeAll(kind, story(text, lang: lang)),
+          isEmpty,
+          reason: text,
+        );
+        if (reaches(text, lang)) reached++;
+      }
+      // Most reach the kind on a record route: its own words decide.
+      expect(reached, greaterThanOrEqualTo(8));
+    });
+
+    test('R3 decimal hours are 90 minutes, never 300; a number is never read '
+        'from inside another', () {
+      expect(readRoutineMinutes('I meditated for 1.5 hours')?.minutes, 90);
+      expect(readRoutineMinutes('1,5 saat meditasyon yaptım')?.minutes, 90);
+      expect(readRoutineMinutes('1,25 saat yoga')?.minutes, 75);
+      expect(readRoutineMinutes('meditated 10.5 minutes')?.minutes, isNull);
+      expect(readRoutineMinutes('meditated 1.333 hours')?.minutes, isNull);
+      final s = story('I meditated for 1.5 hours');
+      final p = proposeAll(kind, s).single;
+      expect(p.field('minutes')!.value, const Quantity(90, 'min'));
+      expect(spanText(s, p.field('minutes')), '1.5 hours');
+    });
+
+    test('R4 a negation, a condition, a goal or another person sets up no '
+        'routine', () {
+      const sentences = [
+        ("I won't meditate every morning", 'en'),
+        ('I can’t stretch every evening', 'en'),
+        ('I cannot walk every day', 'en'),
+        ("I shouldn't meditate every day", 'en'),
+        ('every morning I walk without music', 'en'),
+        ('if I have time I will walk every evening', 'en'),
+        ('vaktim olursa her akşam yürüyüş yapacağım', 'tr'),
+        ('my goal is to meditate every day', 'en'),
+        ('hedefim her gün meditasyon yapmak', 'tr'),
+        ('my wife will walk every morning', 'en'),
+        ('she meditates every morning', 'en'),
+        ('Ali walks every morning', 'en'),
+        ('every morning Ali walks', 'en'),
+        ('eşim her sabah yürüyüş yapacak', 'tr'),
+      ];
+      var reached = 0;
+      for (final (text, lang) in sentences) {
+        expect(readRoutinePlan(text), isNull, reason: text);
+        expect(
+          proposeAll(kind, story(text, lang: lang)),
+          isEmpty,
+          reason: text,
+        );
+        if (reaches(text, lang)) reached++;
+      }
+      expect(reached, greaterThanOrEqualTo(6));
+      final clean = readRoutinePlan('every morning at 7am I will stretch')!;
+      expect((clean.name, clean.time), ('stretch', '07:00'));
+    });
+
+    test('R5 a question without "?" gives nothing', () {
+      for (final (text, lang) in const [
+        ('did I do my walk', 'en'),
+        ('did I meditate today', 'en'),
+        ('yürüyüşümü yaptım mı', 'tr'),
+        ('bugün meditasyon yaptım mı', 'tr'),
+        ('Ali yürüyüşünü yaptı mı', 'tr'),
+      ]) {
+        expect(readRoutineLogs(text), isEmpty, reason: text);
+        expect(
+          proposeAll(kind, story(text, lang: lang)),
+          isEmpty,
+          reason: text,
+        );
+      }
+      // Spanish "mi" (my) is no question.
+      expect(readRoutineLogs('medité mi rato'), hasLength(1));
+    });
+
+    test('R6 frequency only from the words; times kept, never in the name', () {
+      final weekend = readRoutinePlan(
+        'Hafta sonları her sabah yürüyüş yapacağım',
+      )!;
+      expect(
+        (weekend.frequency, weekend.name),
+        (RoutineFrequency.days, 'yürüyüş'),
+      );
+      expect(weekend.days, [6, 7]);
+      final except = readRoutinePlan('every morning except Sunday walk')!;
+      expect((except.frequency, except.name), (null, 'walk'));
+      final list = readRoutinePlan('every Monday, Wednesday and Friday yoga')!;
+      expect((list.frequency, list.name), (RoutineFrequency.days, 'yoga'));
+      expect(list.days, [1, 3, 5]);
+      final tr = readRoutinePlan(
+        'her pazartesi, çarşamba ve cuma yoga yapacağım',
+      )!;
+      expect(tr.days, [1, 3, 5]);
+      expect(tr.name, 'yoga');
+      final saat = readRoutinePlan("her sabah saat 7'de yürüyüş yapacağım")!;
+      expect((saat.time, saat.name), ('07:00', 'yürüyüş'));
+      final am = readRoutinePlan('every morning at 7am stretch')!;
+      expect((am.time, am.name), ('07:00', 'stretch'));
+      final pm = readRoutinePlan('every evening at 9 pm stretch')!;
+      expect(pm.time, '21:00');
+      // "at 7": morning or evening? Asked, never dropped.
+      final bare = readRoutinePlan('every evening at 7 stretch')!;
+      expect(
+        (bare.time, bare.timeSpan != null, bare.name),
+        (null, true, 'stretch'),
+      );
+      final s = story('every evening at 7 stretch');
+      final p = proposeAll(kind, s).single;
+      expect(kind.validate(p, storyContextOf(s, now)), [
+        const FieldProblem('time', 'notATime'),
+      ]);
+      final weekendEn =
+          proposeAll(kind, story('every weekend yoga')).single
+              as RoutinePlanProposal;
+      expect(weekendEn.freq, RoutineFrequency.days);
+      expect(weekendEn.dayList, [6, 7]);
+      // A one-off day is no routine.
+      expect(readRoutinePlan('on monday yoga'), isNull);
+    });
+
+    test('R7 a short name never matches a longer other word', () {
+      expect(routineSameWord('kosu', 'kosucu'), isFalse);
+      expect(routineSameWord('spor', 'sporcu'), isFalse);
+      expect(routineSameWord('yuruyusu', 'yuruyusumu'), isTrue);
+      expect(routineSameWord('yoga', 'yogayi'), isTrue);
+      expect(routineSameWord('meditation', 'meditated'), isTrue);
+      final words = readRoutineLogs('koşu bandında yürüdüm').single.words;
+      expect(
+        matchRoutine(words, const [RoutineRecord(id: 'k', name: 'Koşu')]),
+        isNull,
+      );
+      final spor = readRoutineLogs('sporcu antrenmanı yaptım').single.words;
+      expect(
+        matchRoutine(spor, const [RoutineRecord(id: 's', name: 'Spor')]),
+        isNull,
+      );
+    });
+
+    test(
+      'R8 done and skipped in one part: each clause its own state',
+      () async {
+        const mine = [
+          RoutineRecord(id: 'w', name: 'Evening walk'),
+          RoutineRecord(id: 'y', name: 'Yoga'),
+          RoutineRecord(id: 'k', name: 'Koşu'),
+        ];
+        final k2 = RoutineKind(port: _Port(mine));
+        // The router may split it; one routed part holding both clauses is
+        // read clause by clause.
+        final s = story('I skipped my walk and did yoga');
+        final ctx = storyContextOf(s, now);
+        final ps = k2.propose(
+          StoryPart(RoutedPart(s.text, MessageRoute.record, 'en'), 0, 0),
+          ctx,
+        );
+        expect(ps, hasLength(2));
+        final a = await k2.prepare(ps[0], owner) as RoutineLogProposal;
+        final b = await k2.prepare(ps[1], owner) as RoutineLogProposal;
+        expect((a.routineId, a.logState), ('w', RoutineLogState.skipped));
+        expect((b.routineId, b.logState), ('y', RoutineLogState.done));
+        expect(a.span.of(s.text), 'I skipped my walk');
+        expect(b.span.of(s.text), 'did yoga');
+        final tr = readRoutineLogs('Yoga yaptım, koşuyu atladım');
+        expect(
+          [for (final r in tr) '${r.words.join(' ')}:${r.state.name}'],
+          ['yoga:done', 'kosuyu:skipped'],
+        );
+        // Both in one clause: not clear, nothing.
+        expect(readRoutineLogs('yogayı atladım yaptım'), isEmpty);
+      },
+    );
+  });
 }
 
 int? _minutes(SourcedField? f) {

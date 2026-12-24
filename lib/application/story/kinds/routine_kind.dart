@@ -583,18 +583,15 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
   ];
 
   @override
-  List<Proposal> propose(StoryPart part, StoryContext ctx) {
-    final p = _read(part, ctx);
-    return p == null ? const [] : [p];
-  }
+  List<Proposal> propose(StoryPart part, StoryContext ctx) => _read(part, ctx);
 
-  Proposal? _read(StoryPart part, StoryContext ctx) {
-    if (part.start < 0 || !routes.contains(part.route)) return null;
+  /// A new routine, or one log per clause with its own verb.
+  List<Proposal> _read(StoryPart part, StoryContext ctx) {
+    if (part.start < 0 || !routes.contains(part.route)) return const [];
     final plan = readRoutinePlan(part.text);
-    if (plan != null) return _plan(part, plan);
-    if (part.route != MessageRoute.record) return null;
-    final log = readRoutineLog(part.text);
-    return log == null ? null : _log(part, ctx, log);
+    if (plan != null) return [_plan(part, plan)];
+    if (part.route != MessageRoute.record) return const [];
+    return [for (final r in readRoutineLogs(part.text)) _log(part, ctx, r)];
   }
 
   RoutineLogProposal _log(
@@ -607,7 +604,7 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
     final words = SourceSpan(o + r.wordsSpan.$1, o + r.wordsSpan.$2);
     return RoutineLogProposal(
       partIndex: part.index,
-      span: part.span!,
+      span: SourceSpan(o + r.clause.$1, o + r.clause.$2),
       routine: _askedRoutine,
       state: SourcedField(
         key: 'state',
@@ -649,14 +646,16 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
         key: 'frequency',
         spec: _freqSpec,
         value: f?.option,
-        span: f == null ? null : at(r.frequencySpan),
+        span: f == null || r.frequencySpan == null
+            ? null
+            : at(r.frequencySpan!),
       ),
       days: f == RoutineFrequency.days
           ? SourcedField(
               key: 'days',
               spec: const TextSpec(maxLength: 20),
               value: r.days,
-              span: at(r.frequencySpan),
+              span: at(r.frequencySpan!),
             )
           : null,
       minutes: _minutesField(r.minutes, o),
@@ -764,14 +763,15 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
     if (partIndex < 0) {
       final readable = [
         for (final p in ctx.parts)
-          if (_read(p, ctx) != null) p.index,
+          if (_read(p, ctx).isNotEmpty) p.index,
       ];
       if (readable.length != 1) return null;
       partIndex = readable.single;
     }
     if (partIndex >= ctx.parts.length) return null;
-    final p = _read(ctx.parts[partIndex], ctx);
+    final read = _read(ctx.parts[partIndex], ctx);
     if (type == 'routine_new') {
+      final p = read.length == 1 ? read.single : null;
       if (p is! RoutinePlanProposal) return null;
       final name = data['name'];
       return name is String &&
@@ -785,13 +785,18 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
               ),
             );
     }
-    if (p is! RoutineLogProposal) return null;
     final state = switch (data['state']) {
       'done' => RoutineLogState.done,
       'skipped' => RoutineLogState.skipped,
       _ => null,
     };
-    if (state != p.logState) return null;
+    // The one clause of that state; two of it: not placed, nothing.
+    final logs = [
+      for (final x in read)
+        if (x is RoutineLogProposal && x.logState == state) x,
+    ];
+    if (state == null || logs.length != 1) return null;
+    final p = logs.single;
     final m = data['minutes'];
     final said = _wholeMinutes(p.minutes);
     if (m != null && (m is! num || said == null || m != said)) {
@@ -871,12 +876,16 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
   }
 }
 
-/// The ONE routine [words] name: every word of its name stands in the words;
-/// else every naming word stands in its name. None or two: null.
+/// The ONE routine [words] name: its name has exactly these words; else
+/// every naming word stands in its name ("walk" in "Evening walk"). A word
+/// beyond the name ("koşu bandında yürüdüm" for "Koşu") never matches. None
+/// or two: null.
 RoutineRecord? matchRoutine(List<String> words, List<RoutineRecord> all) {
   final strict = [
     for (final r in all)
-      if (routineWordsIn(routineWordsOf(r.name), words)) r,
+      if (routineWordsIn(routineWordsOf(r.name), words) &&
+          routineWordsIn(words, routineWordsOf(r.name)))
+        r,
   ];
   if (strict.length == 1) return strict.single;
   if (strict.length > 1) return null;

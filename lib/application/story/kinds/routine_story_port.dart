@@ -78,8 +78,9 @@ class GateRoutineStoryPort implements RoutineStoryPort {
     int? minutes,
   }) async {
     final owner = _ownerOf(c.ownerRef);
-    if (owner == null)
+    if (owner == null) {
       return RoutineWriteAnswer(_rejected(kRoutineForeignOwner));
+    }
     if (c.op != WriteOp.create || parseStoryDay(day) == null) {
       return RoutineWriteAnswer(_rejected('asked'));
     }
@@ -104,8 +105,9 @@ class GateRoutineStoryPort implements RoutineStoryPort {
     String? time,
   }) async {
     final owner = _ownerOf(c.ownerRef);
-    if (owner == null)
+    if (owner == null) {
       return RoutineWriteAnswer(_rejected(kRoutineForeignOwner));
+    }
     if (c.op != WriteOp.create) return RoutineWriteAnswer(_rejected('asked'));
     final r = await _writes.createRoutine(
       _write(c, owner),

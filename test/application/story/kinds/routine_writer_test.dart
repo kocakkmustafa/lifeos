@@ -15,7 +15,6 @@ import 'package:lifeos/application/story/kinds/routine_story_port.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
-import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
@@ -31,16 +30,6 @@ import 'package:lifeos/domain/write_gate/write_types.dart';
 
 final now = DateTime(2026, 3, 10, 21);
 const today = '2026-03-10';
-
-/// A scheduler whose permission is refused and whose every call fails.
-class _RefusingScheduler implements RoutineNotificationService {
-  int calls = 0;
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    calls++;
-    throw StateError('notification permission refused');
-  }
-}
 
 void main() {
   late AppDatabase db;
@@ -328,7 +317,7 @@ void main() {
       );
 
       final twice = await commit().choose(
-        await item('every morning Stretch', id: 'in-3'),
+        await item('every morning stretch', id: 'in-3'),
         ownerRefNow: owner(),
       );
       expect(twice.note, StripNote.duplicate);
@@ -341,12 +330,10 @@ void main() {
     },
   );
 
-  test('a refused notification permission never blocks the write: the port '
-      'has no scheduler, nothing calls it, the routine and its log are '
-      'written', () async {
-    final scheduler = _RefusingScheduler();
-    expect(() => scheduler.init(), throwsStateError);
-    scheduler.calls = 0;
+  test('a refused notification permission cannot block the write: nothing '
+      'in the write path reaches the notification layer (the source scan of '
+      'routine_kind_test fails if the kind, its port or its writes import '
+      'it); a routine with a reminder time and its log are written', () async {
     final saved = await commit().choose(
       await item('every weekday walk at 7:30'),
       ownerRefNow: owner(),
@@ -360,7 +347,6 @@ void main() {
     );
     expect(log.state, StripItemState.saved);
     expect(await logs(), hasLength(1));
-    expect(scheduler.calls, 0);
   });
 
   test('midnight: a story of 23:59 chosen at 00:01 keeps its day', () async {
