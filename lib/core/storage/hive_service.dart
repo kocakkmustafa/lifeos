@@ -151,20 +151,13 @@ class HiveService {
   /// and other low-volume but potentially sensitive flags.
   static const String _secureSettingsBoxName = 'secure_settings';
 
-  /// Unscoped (pre-UI-09a) key of the chat's pending notes; also the prefix of
-  /// the scoped key. Owned here so account erasure can reach it without
-  /// importing the chat feature.
+  /// Unscoped (pre-UI-09a) chat pending-notes key; erasure owns chat keys.
   static const String chatPendingNotesBaseKey = 'chat_pending_notes_v1';
 
-  /// The chat's pending-notes key for [scope] (`<base>::<scope>`).
+  /// The chat's pending-notes key and (L2-056) raw-drafts key for [scope].
   static String chatPendingNotesKeyFor(String scope) =>
       '$chatPendingNotesBaseKey::$scope';
-
-  /// L2-056: raw drafts of the chat (sent but not yet worked off, the text
-  /// being written, chosen photos) for one scope (`<base>::<scope>`).
-  static const String chatRawDraftsBaseKey = 'chat_raw_drafts_v1';
-  static String chatRawDraftsKeyFor(String scope) =>
-      '$chatRawDraftsBaseKey::$scope';
+  static String chatRawDraftsKeyFor(String s) => 'chat_raw_drafts_v1::$s';
 
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
@@ -2500,11 +2493,8 @@ class HiveService {
       }
       final box = _secureSettingsBox;
       final keys = CaptureEraseIntents.keysOf(box, scope)
-        ..addAll([
-          chatPendingNotesKeyFor(scope),
-          chatPendingNotesBaseKey,
-          chatRawDraftsKeyFor(scope),
-        ]);
+        ..addAll([chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey])
+        ..add(chatRawDraftsKeyFor(scope));
       var removed = 0;
       for (final key in keys) {
         if (!box.containsKey(key)) continue;
