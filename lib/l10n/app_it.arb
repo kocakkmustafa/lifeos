@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Cosa può imparare la memoria",
   "settingsMemoryCategoriesSub": "Impara dalle voci che hai confermato. Disattivare una categoria elimina ciò che ne è stato appreso.",
   "settingsMemoryCategoryRelationships": "Relazioni",
+  "settingsMemoryLearning": "Impara dai miei dati",
+  "settingsMemoryCategoryUnanswered": "Non ancora risposto: non si impara nulla da qui finché non lo attivi.",
   "settingsMemoryReset": "Reimposta memoria",
   "settingsMemoryResetConfirm": "Dimenticare tutto? Gli schemi appresi non torneranno da soli.",
   "settingsMemoryDerivedMeta": "Appreso dalle tue voci · eliminato se quelle voci vengono eliminate",
@@ -7018,5 +7020,10 @@
   "srcErrNoTextPdf": "Questo PDF non contiene testo, sembra una scansione. Non è stato letto nulla.",
   "srcErrTooLarge": "Questo file è troppo grande. Non è stato letto nulla.",
   "srcErrAccount": "Scegli il conto a cui appartiene questo estratto.",
-  "srcErrDateOrder": "Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese."
+  "srcErrDateOrder": "Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese.",
+  "storyTaskStateOpen": "Da fare",
+  "storyTaskStateDone": "Fatto",
+  "storyTaskDayPast": "Questo giorno è precedente a quello in cui l'hai scritto. Scegli quel giorno o uno successivo.",
+  "storyTaskDayWeek": "Questo giorno non è nella settimana indicata. Scegli un giorno di quella settimana.",
+  "storyTaskCloseOnly": "Viene salvato solo se completa una delle tue attività aperte."
 }

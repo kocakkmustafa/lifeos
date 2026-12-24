@@ -2775,6 +2775,14 @@
   "settingsMemoryCategoriesTitle": "What memory may learn",
   "settingsMemoryCategoriesSub": "Learned from your confirmed records. Turning a category off removes what was learned from it.",
   "settingsMemoryCategoryRelationships": "Relationships",
+  "settingsMemoryLearning": "Learn from my records",
+  "@settingsMemoryLearning": {
+    "description": "Switch on the memory screen: off means memory learns nothing new from records; stored facts stay."
+  },
+  "settingsMemoryCategoryUnanswered": "Not answered yet: nothing is learned from it until you turn it on.",
+  "@settingsMemoryCategoryUnanswered": {
+    "description": "Under a sensitive memory category the person has not answered yet."
+  },
   "settingsMemoryReset": "Reset memory",
   "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
   "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",
@@ -8766,5 +8774,15 @@
   "srcErrAccount": "Choose which account this statement belongs to.",
   "@srcErrAccount": {"description": "L2-155: why a statement file was not read, under its source status row: the file names no account and none was chosen."},
   "srcErrDateOrder": "Choose how the dates of this statement are written: day first or month first.",
-  "@srcErrDateOrder": {"description": "L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear."}
+  "@srcErrDateOrder": {"description": "L2-155: why a statement file was not read, under its source status row: the order of day and month in its dates is not clear."},
+  "storyTaskStateOpen": "To do",
+  "@storyTaskStateOpen": {"description": "Chat suggestion strip, task: the task is still to be done (open)."},
+  "storyTaskStateDone": "Done",
+  "@storyTaskStateDone": {"description": "Chat suggestion strip, task: the task is done."},
+  "storyTaskDayPast": "This day is before the day you wrote it. Choose that day or a later one.",
+  "@storyTaskDayPast": {"description": "Chat suggestion strip, task: the due day of a task to do lies before the day the message was written; the person picks that day or a later one."},
+  "storyTaskDayWeek": "This day is not in the week you named. Choose a day of that week.",
+  "@storyTaskDayWeek": {"description": "Chat suggestion strip, task: the chosen day is not in the week the message named; the person picks a day of that week."},
+  "storyTaskCloseOnly": "This is saved only when it finishes one of your open tasks.",
+  "@storyTaskCloseOnly": {"description": "Chat suggestion strip, task: a done sentence with a general verb (like \"I did\", \"I got\") is saved only as the close of a matching open task; none matches, so nothing is saved."}
 }
