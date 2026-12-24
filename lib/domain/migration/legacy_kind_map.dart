@@ -1146,7 +1146,8 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _x,
     'lifeos#people_cards_v1',
     'people cards under one bare key (<scope>::people_cards_v1 per owner '
-        'since L2-083); $_deviceHeld',
+        'since L2-083; the bare key goes once to the owner of the old '
+        'memory); $_deviceHeld',
     _device,
   ),
   LegacyKindEntry.protect(
