@@ -195,14 +195,17 @@ class RunHeldSourceMemory implements SourceMemory {
   RunHeldSourceMemory(
     this._inner,
     this._writer, {
-    required SourceStatusStore status,
-    required UndoneJournals undone,
-  }) : _status = status,
-       _undone = undone;
+    required this.status,
+    required this.undone,
+  });
   final SourceMemory _inner;
   final FinanceImportRunWriter _writer;
-  final SourceStatusStore _status;
-  final UndoneJournals _undone;
+
+  /// Where [BankStatementRun] marks the rows of each run.
+  final SourceStatusStore status;
+
+  /// Which runs the person undid.
+  final UndoneJournals undone;
 
   @override
   Future<Map<SourceRecordRef, SourceTrace>> traces(
@@ -224,22 +227,22 @@ class RunHeldSourceMemory implements SourceMemory {
     for (final r in bank) {
       if (held.contains(statementRowId(r))) continue;
       final runs = bySource[r.sourceId] ??=
-          (await _status.get(ownerRef, r.sourceId))?.runs ?? const {};
+          (await status.get(ownerRef, r.sourceId))?.runs ?? const {};
       final mark = runRowMark(statementRowId(r));
       for (final MapEntry(key: j, value: marks) in runs.entries) {
         if (marks.contains(mark)) (runsOf[r] ??= {}).add(j);
       }
     }
     final asked = {for (final js in runsOf.values) ...js};
-    final undone = asked.isEmpty
+    final undoneRuns = asked.isEmpty
         ? const <String>{}
-        : await _undone(ownerRef, asked);
+        : await undone(ownerRef, asked);
     return {
       ...t,
       for (final r in bank)
         if (held.contains(statementRowId(r)))
           r: SourceTrace(lastAttempt: t[r]?.lastAttempt ?? 1)
-        else if (runsOf[r]?.any(undone.contains) ?? false)
+        else if (runsOf[r]?.any(undoneRuns.contains) ?? false)
           r: SourceTrace(
             lastAttempt: (t[r]?.lastAttempt ?? 0) < 1 ? 1 : t[r]!.lastAttempt,
             undone: true,

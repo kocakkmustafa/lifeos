@@ -23,7 +23,11 @@ import 'package:lifeos/domain/story/story_types.dart';
 
 const kBankCsvSourceId = 'file:bank_csv';
 const kBankPdfSourceId = 'file:bank_pdf';
-const kBankSourceIds = {kBankCsvSourceId, kBankPdfSourceId};
+
+/// L2-156: a general money table of another app (a CSV with a header) is
+/// read like a statement CSV, with the same rules and one run per file.
+const kTableSourceId = 'file:table';
+const kBankSourceIds = {kBankCsvSourceId, kBankPdfSourceId, kTableSourceId};
 
 /// The one type a statement gives.
 const kBankMovement = 'movement';
