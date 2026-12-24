@@ -7,7 +7,6 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/core/health/logging_policy.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
@@ -2464,14 +2463,7 @@ class HiveService {
       () async => deleted += await TodayFocusBox.clearScope(scope),
     );
     await progress.attempt(
-      () async => deleted += await JournalStore.deleteScope(
-        Hive.box<dynamic>(_mainBoxName),
-        scope,
-      ),
-    );
-    // L2-083: the owner's people cards; the bare key of the device stays.
-    await progress.attempt(
-      () async => deleted += await PeopleStore.deleteScope(
+      () async => deleted += await MainBoxOwnerKeys.deleteScope(
         Hive.box<dynamic>(_mainBoxName),
         scope,
       ),

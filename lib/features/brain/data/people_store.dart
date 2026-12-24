@@ -7,6 +7,7 @@ import 'package:hive_ce/hive.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/brain/domain/person_card.dart';
@@ -19,10 +20,10 @@ class PeopleStore {
   const PeopleStore({this.scope});
 
   /// The old bare key of one device: no owner, kept as it was.
-  static const legacyKey = 'people_cards_v1';
+  static const legacyKey = PeopleCardKeys.legacyKey;
 
   /// The cards of [scope] (`'guest'` or the account's scope).
-  static String keyOf(String scope) => '$scope::$legacyKey';
+  static String keyOf(String scope) => PeopleCardKeys.keyOf(scope);
 
   /// Test seam: the active scope (default [ScopeService.currentScope]).
   final String Function()? scope;
@@ -82,15 +83,10 @@ class PeopleStore {
     ]);
   }
 
-  /// Erases the cards of [scope] (account or guest erasure); the bare key
-  /// and other owners' cards stay. Returns how many keys were removed.
-  static Future<int> deleteScope(Box<dynamic> box, String scope) async {
-    final key = keyOf(scope);
-    if (!box.containsKey(key)) return 0;
-    await box.delete(key);
-    if (box.containsKey(key)) throw StateError('people cards survived');
-    return 1;
-  }
+  /// Erases the cards of [scope]; the bare key and other owners' cards
+  /// stay. Returns how many keys were removed.
+  static Future<int> deleteScope(Box<dynamic> box, String scope) =>
+      PeopleCardKeys.deleteScope(box, scope);
 }
 
 /// L2-083: the owner's people as entities of a story (an expense "with
