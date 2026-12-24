@@ -327,6 +327,41 @@ void main() {
     expect(await dayEntries('acct:user-a'), isEmpty);
   });
 
+  test(
+    'a value saved by hand after a change from chat survives the undo of '
+    'the chat change; the undo is refused, newest first goes through',
+    () async {
+      await writes.write(w('k-c', e: entry(30)));
+      final before = snapshot();
+      final chat = await writes.write(
+        w('k-chat', op: WriteOp.update, e: entry(60)),
+      );
+      final hand = await writes.write(
+        w(
+          'k-hand',
+          op: WriteOp.update,
+          e: entry(75, source: 'manual'),
+        ),
+      );
+      final afterHand = snapshot();
+      expect(
+        (await gate.undo(chat.journalId!, ownerRef: 'acct:user-a')).status,
+        UndoStatus.interfered,
+      );
+      expect(snapshot(), afterHand);
+      expect(box().get('user-a::h1')!['value'], 75);
+      expect(
+        (await gate.undo(hand.journalId!, ownerRef: 'acct:user-a')).status,
+        UndoStatus.undone,
+      );
+      expect(
+        (await gate.undo(chat.journalId!, ownerRef: 'acct:user-a')).status,
+        UndoStatus.undone,
+      );
+      expect(snapshot(), before);
+    },
+  );
+
   test('two accounts: a write for A while B is active writes nothing; a '
       'switch in the middle keeps the entry in A', () async {
     ScopeService.setCurrentUserId('user-b');
