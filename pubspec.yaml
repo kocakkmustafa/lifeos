@@ -207,6 +207,9 @@ flutter:
     # ilaç adları + lokalize başlıklar düzgün render olur.
     - assets/fonts/NotoSans-Regular.ttf
     - assets/fonts/NotoSans-Medium.ttf
+    # Time zone data of the timezone package (latest_all), read only while
+    # a file import runs (L2-157); a test holds it equal to the package's.
+    - assets/tz/latest_all.tzf
 
 flutter_launcher_icons:
   android: true

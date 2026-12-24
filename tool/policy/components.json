@@ -155,6 +155,11 @@
       "licence": "OFL-1.1",
       "source": "Noto Sans 2.008; the font file carries the licence text",
       "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+    },
+    "assets/tz/latest_all.tzf": {
+      "licence": "BSD-3-Clause",
+      "source": "timezone 0.11.2, lib/data/latest_all.tzf (IANA tz data 2026e, public domain); held equal to the package by test/data/sources/tz_zone_offsets_test.dart",
+      "sha256": "86a4e2c9b047275d1948a98e5c5023b39bcae3fb2b440b3027cac7a3665fedfe"
     }
   },
   "gradle": {
