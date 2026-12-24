@@ -12,11 +12,16 @@ import 'package:lifeos/features/today/data/models/daily_entry.dart';
 import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 
 class GateHealthStoryPort implements HealthStoryPort {
-  GateHealthStoryPort([HealthEntryWrites? writes, DailyEntryRepository? repo])
-    : _writes = writes ?? HealthEntryWrites(),
-      _repo = repo ?? DailyEntryRepository();
+  GateHealthStoryPort([
+    HealthEntryWrites? writes,
+    DailyEntryRepository Function()? repo,
+  ]) : _writes = writes ?? HealthEntryWrites(),
+       _repo = repo ?? DailyEntryRepository.new;
   final HealthEntryWrites _writes;
-  final DailyEntryRepository _repo;
+
+  /// A new repository per read: one kept for the port's life would stop
+  /// reading after an erasure or a restore until the app starts again.
+  final DailyEntryRepository Function() _repo;
 
   @override
   Future<WriteResult> writeDayEntry(KindWriteContext c, HealthDayEntry e) {
@@ -48,13 +53,17 @@ class GateHealthStoryPort implements HealthStoryPort {
 
   @override
   Future<List<HealthDayEntry>> dayEntries(String ownerRef, String day) async {
-    if (ownerRefForScope(ScopeService.currentScope()) != ownerRef) {
-      return const [];
-    }
-    final d = DateTime.parse(day);
-    await _repo.ensureBoxOpen();
+    final scope = ScopeService.currentScope();
+    if (ownerRefForScope(scope) != ownerRef) return const [];
+    final d = DateTime.tryParse(day);
+    if (d == null) return const [];
+    final repo = _repo();
+    await repo.ensureBoxOpen();
+    // The repository reads the active scope: after the wait it must still
+    // be the owner's, or another account's entries would come back.
+    if (ScopeService.currentScope() != scope) return const [];
     return [
-      for (final x in _repo.listEntriesByDate(d))
+      for (final x in repo.listEntriesByDate(d))
         HealthDayEntry(
           recordId: x.id,
           type: x.trackerType,
