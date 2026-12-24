@@ -15659,6 +15659,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '请约 $minutes 分钟后再试。',
+      one: '请约 $minutes 分钟后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water，$amount 毫升';
   }
@@ -32087,6 +32098,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       locale: localeName,
       other: '请约 $seconds 秒后再试。',
       one: '请约 $seconds 秒后再试。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '请约 $minutes 分钟后再试。',
+      one: '请约 $minutes 分钟后再试。',
     );
     return '$_temp0';
   }

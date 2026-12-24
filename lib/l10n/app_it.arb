@@ -6835,6 +6835,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Riprova tra circa 1 secondo.} other{Riprova tra circa {seconds} secondi.}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{Riprova tra circa 1 minuto.} other{Riprova tra circa {minutes} minuti.}}",
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "smartQuestionTitle": "Una domanda",
   "smartQuestionShift": "Oggi «{metric}» sembra diverso dal solito. In chat si può aggiungere una nota.",

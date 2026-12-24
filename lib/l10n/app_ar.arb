@@ -6835,6 +6835,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, zero{حاول مرة أخرى بعد نحو {seconds} ثانية.} one{حاول مرة أخرى بعد نحو ثانية واحدة.} two{حاول مرة أخرى بعد نحو ثانيتين.} few{حاول مرة أخرى بعد نحو {seconds} ثوانٍ.} many{حاول مرة أخرى بعد نحو {seconds} ثانية.} other{حاول مرة أخرى بعد نحو {seconds} ثانية.}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, zero{حاول مرة أخرى بعد نحو {minutes} دقيقة.} one{حاول مرة أخرى بعد نحو دقيقة واحدة.} two{حاول مرة أخرى بعد نحو دقيقتين.} few{حاول مرة أخرى بعد نحو {minutes} دقائق.} many{حاول مرة أخرى بعد نحو {minutes} دقيقة.} other{حاول مرة أخرى بعد نحو {minutes} دقيقة.}}",
   "onb2WaterCupSemantics": "{water}، {amount} مل",
   "smartQuestionTitle": "سؤال لك",
   "smartQuestionShift": "تبدو قيمة «{metric}» اليوم مختلفة عن المعتاد. يمكنك إضافة ملاحظة في الدردشة.",

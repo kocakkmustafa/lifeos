@@ -6835,6 +6835,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{약 {seconds}초 뒤에 다시 시도해 주세요.} other{약 {seconds}초 뒤에 다시 시도해 주세요.}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{약 {minutes}분 뒤에 다시 시도해 주세요.} other{약 {minutes}분 뒤에 다시 시도해 주세요.}}",
   "onb2WaterCupSemantics": "{water}, {amount}ml",
   "smartQuestionTitle": "질문 하나",
   "smartQuestionShift": "오늘 ‘{metric}’은(는) 평소와 다르게 보입니다. 채팅에서 메모를 남길 수 있습니다.",

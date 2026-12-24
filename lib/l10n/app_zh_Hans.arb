@@ -6835,6 +6835,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{请约 {seconds} 秒后再试。} other{请约 {seconds} 秒后再试。}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{请约 {minutes} 分钟后再试。} other{请约 {minutes} 分钟后再试。}}",
   "onb2WaterCupSemantics": "{water}，{amount} 毫升",
   "smartQuestionTitle": "有个问题",
   "smartQuestionShift": "今天的“{metric}”和平时不太一样。可以在聊天中补充一条备注。",

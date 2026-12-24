@@ -15891,6 +15891,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '약 $minutes분 뒤에 다시 시도해 주세요.',
+      one: '약 $minutes분 뒤에 다시 시도해 주세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, ${amount}ml';
   }

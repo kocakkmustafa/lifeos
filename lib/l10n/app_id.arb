@@ -6835,6 +6835,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{Coba lagi sekitar {seconds} detik lagi.} other{Coba lagi sekitar {seconds} detik lagi.}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{Coba lagi sekitar {minutes} menit lagi.} other{Coba lagi sekitar {minutes} menit lagi.}}",
   "onb2WaterCupSemantics": "{water}, {amount} ml",
   "smartQuestionTitle": "Satu pertanyaan",
   "smartQuestionShift": "\"{metric}\" hari ini tampak berbeda dari biasanya. Catatan bisa ditambahkan di chat.",

@@ -6835,6 +6835,7 @@
     }
   },
   "appFailureRateLimitedActionAfter": "{seconds, plural, one{लगभग 1 सेकंड बाद फिर कोशिश करें।} other{लगभग {seconds} सेकंड बाद फिर कोशिश करें।}}",
+  "appFailureRateLimitedActionAfterMinutes": "{minutes, plural, one{लगभग 1 मिनट बाद फिर कोशिश करें।} other{लगभग {minutes} मिनट बाद फिर कोशिश करें।}}",
   "onb2WaterCupSemantics": "{water}, {amount} मिली",
   "smartQuestionTitle": "आपके लिए एक सवाल",
   "smartQuestionShift": "आज “{metric}” सामान्य से अलग दिख रहा है। चैट में नोट जोड़ा जा सकता है।",

@@ -28629,6 +28629,12 @@ abstract class AppLocalizations {
   /// **'{seconds, plural, one{Try again in about 1 second.} other{Try again in about {seconds} seconds.}}'**
   String appFailureRateLimitedActionAfter(int seconds);
 
+  /// Action line of the 'too many requests' message when the server said to wait two minutes or more (an earlier request of the account is still open; at most ten minutes). Whole minutes, rounded up.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{Try again in about 1 minute.} other{Try again in about {minutes} minutes.}}'**
+  String appFailureRateLimitedActionAfterMinutes(int minutes);
+
   /// Onboarding water step: screen reader label for a cup button. water is the localized word for water, amount is the already-formatted number of millilitres.
   ///
   /// In en, this message translates to:

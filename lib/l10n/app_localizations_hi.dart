@@ -16338,6 +16338,17 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String appFailureRateLimitedActionAfterMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'लगभग $minutes मिनट बाद फिर कोशिश करें।',
+      one: 'लगभग 1 मिनट बाद फिर कोशिश करें।',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String onb2WaterCupSemantics(String water, String amount) {
     return '$water, $amount मिली';
   }
