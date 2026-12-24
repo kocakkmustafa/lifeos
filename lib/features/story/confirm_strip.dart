@@ -8,12 +8,19 @@
 /// error and the same input sent again give one write: the item id holds the
 /// input id, the write key the item id); an item of another owner is never
 /// shown, chosen or undone.
+///
+/// L2-055: with [ConfirmStrip.askFirst] answering false (the confirm switch
+/// is off) a new item that passes [autoSaveStops] is saved right after it
+/// came, with the same key a tap would use, marked as saved without asking
+/// and with its visible undo; every other item waits for a tap.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show currencyDigits;
+import 'package:lifeos/application/story/no_confirm.dart';
+import 'package:lifeos/application/story/story_kind_support.dart' show storyDay;
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
@@ -39,10 +46,40 @@ class ConfirmStrip extends ChangeNotifier {
     required this.kinds,
     StripMerge? merge,
     DateTime Function()? clock,
+    this.askFirst,
+    @visibleForTesting this._autoSaveKinds,
   }) : _merge = merge ?? merge_lib.mergeIncoming,
        _clock = clock ?? DateTime.now;
 
   final StoryCommit commit;
+
+  /// The confirm switch of [ownerRef]: true = ask before every write. Null,
+  /// an error or anything but an answer of false: ask.
+  final Future<bool> Function(String ownerRef)? askFirst;
+
+  final Set<String> _withoutAsking = {};
+  final Map<String, AutoSaveKind>? _autoSaveKinds;
+  int _held = 0;
+
+  /// Counts every start and end of a choose or undo: an add that saw it
+  /// move did its twin check against an old set of saved records.
+  int _writeEvents = 0;
+
+  /// Runs [f] with no save without asking: an input processed again later
+  /// (a pending note, a retry) has no right written day of its own.
+  Future<T> withoutAutoSave<T>(Future<T> Function() f) async {
+    _held++;
+    try {
+      return await f();
+    } finally {
+      _held--;
+    }
+  }
+
+  /// [itemId] was saved by the strip without a tap and is still saved.
+  bool savedWithoutAsking(String itemId) =>
+      _withoutAsking.contains(itemId) &&
+      item(itemId)?.state == StripItemState.saved;
   final StoryKinds kinds;
   final StripMerge _merge;
   final DateTime Function() _clock;
@@ -97,14 +134,108 @@ class ConfirmStrip extends ChangeNotifier {
   /// input processed again after a restart or a retry) is not added again;
   /// the rest are merged with the open items of [ownerRef] (same thing from
   /// two inputs: one item; same as a saved record: a conflict item).
-  Future<void> add(List<StripItem> incoming, {required String ownerRef}) async {
+  /// [reading]: how the items were read; only [StoryReading.words] may be
+  /// saved without asking.
+  Future<void> add(
+    List<StripItem> incoming, {
+    required String ownerRef,
+    StoryReading reading = StoryReading.unknown,
+  }) async {
+    final known = {for (final i in _items) i.itemId};
+    final held = _held > 0;
+    final writes = _writeEvents;
+    final unmerged = await _addOpen(incoming, ownerRef: ownerRef);
+    if (held) return;
+    await _saveWithoutAsking(
+      [
+        for (final i in incoming)
+          if (!known.contains(i.itemId) &&
+              !unmerged.contains(i.itemId) &&
+              _ownerOf(i) == ownerRef)
+            i,
+      ],
+      // Counted over every item of the input, also those kept apart.
+      all: incoming,
+      ownerRef: ownerRef,
+      reading: reading,
+      writes: writes,
+    );
+  }
+
+  /// The new items of one add that the rule lets through are saved, one
+  /// after the other, each exactly as a tap would save it.
+  Future<void> _saveWithoutAsking(
+    List<StripItem> fresh, {
+    required List<StripItem> all,
+    required String ownerRef,
+    required StoryReading reading,
+    required int writes,
+  }) async {
+    final ask = askFirst;
+    if (fresh.isEmpty || ask == null || reading != StoryReading.words) return;
+    bool asking;
+    try {
+      asking = await ask(ownerRef) != false;
+    } on Object {
+      asking = true;
+    }
+    if (asking || _disposed) return;
+    final perInput = <String, int>{};
+    for (final i in all) {
+      perInput.update(i.input.inputId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    var own = 0;
+    final saved = <String>{};
+    for (final f in fresh) {
+      if (_disposed) return;
+      // A choose or undo began or ended since this add began (a tap that
+      // finished while the switch was read): the twin check of the new
+      // items may have missed its record, so every item left asks.
+      if (_writeEvents - writes != own) return;
+      // A day without words is the day the person wrote; processed on
+      // another day than written, it asks.
+      if (storyDay(f.input.writtenAt) != storyDay(_clock())) continue;
+      // Read again: a merge may have joined it with another item, or the
+      // person may have acted on it meanwhile.
+      final it = item(f.itemId);
+      // Another write still running (a tap, or the same words of another
+      // input): its record is not there yet for the twin check, so ask.
+      if (it == null || _busy.isNotEmpty) continue;
+      final stops = autoSaveStops(
+        it,
+        kind: kinds.byId(it.proposal.kindId),
+        reading: reading,
+        itemsOfInput: perInput[f.input.inputId] ?? 0,
+        list: _autoSaveKinds,
+      );
+      if (stops.isNotEmpty) continue;
+      // The same values twice in one add: the second could be a twin of the
+      // first, written after its check ran.
+      if (!saved.add(_valuesOf(it))) continue;
+      final before = _writeEvents;
+      await _choose(it.itemId, ownerRefNow: ownerRef, withoutAsking: true);
+      own += _writeEvents - before;
+    }
+  }
+
+  static String _valuesOf(StripItem i) => [
+    i.proposal.kindId,
+    for (final f in i.proposal.fields) '${f.key}=${f.value}',
+  ].join('|');
+
+  /// Returns the ids kept apart without a merge (never saved without
+  /// asking: no twin or conflict check ran on them).
+  Future<Set<String>> _addOpen(
+    List<StripItem> incoming, {
+    required String ownerRef,
+  }) async {
     for (var attempt = 0; ; attempt++) {
       final known = {for (final i in _items) i.itemId};
       final fresh = [
         for (final i in incoming)
           if (!known.contains(i.itemId) && _ownerOf(i) == ownerRef) i,
       ];
-      if (fresh.isEmpty) return;
+      if (fresh.isEmpty) return const {};
       final before = _items;
       final busyBefore = {..._busy};
       final open = [
@@ -138,7 +269,7 @@ class ConfirmStrip extends ChangeNotifier {
             if (ids.add(f.itemId)) f,
         ]);
         notifyListeners();
-        return;
+        return {for (final f in fresh) f.itemId};
       }
       final byId = {for (final m in merged) m.itemId: m};
       final next = [
@@ -155,7 +286,7 @@ class ConfirmStrip extends ChangeNotifier {
       }
       _items = List.unmodifiable(next);
       notifyListeners();
-      return;
+      return const {};
     }
   }
 
@@ -179,10 +310,18 @@ class ConfirmStrip extends ChangeNotifier {
   /// Saves [itemId]: exactly one write. Ignored while it runs, when the item
   /// cannot be chosen, or when it belongs to another owner than
   /// [ownerRefNow] (then nothing is written and the item says so).
-  Future<void> choose(String itemId, {required String ownerRefNow}) async {
+  Future<void> choose(String itemId, {required String ownerRefNow}) =>
+      _choose(itemId, ownerRefNow: ownerRefNow, withoutAsking: false);
+
+  Future<void> _choose(
+    String itemId, {
+    required String ownerRefNow,
+    required bool withoutAsking,
+  }) async {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId) || !it.canChoose) return;
     _busy.add(itemId);
+    _writeEvents++;
     notifyListeners();
     StripItem out;
     try {
@@ -193,7 +332,12 @@ class ConfirmStrip extends ChangeNotifier {
               ownerRefNow: ownerRefNow,
               now: _clock(),
             )
-          : await commit.choose(it, ownerRefNow: ownerRefNow, now: _clock());
+          : await commit.choose(
+              it,
+              ownerRefNow: ownerRefNow,
+              now: _clock(),
+              withoutAsking: withoutAsking,
+            );
     } on Object {
       // Not known whether it was written: the item stays open with the SAME
       // key, so a second tap finds the first write (duplicate), never a
@@ -201,6 +345,18 @@ class ConfirmStrip extends ChangeNotifier {
       out = it.copyWith(note: StripNote.failed);
     } finally {
       _busy.remove(itemId);
+      _writeEvents++;
+    }
+    // Only a write of this call is marked; a tap's write never is, and a
+    // duplicate answer keeps what the first write was.
+    if (withoutAsking &&
+        out.state == StripItemState.saved &&
+        out.note == StripNote.none) {
+      _withoutAsking.add(itemId);
+    } else if (!withoutAsking &&
+        out.state == StripItemState.saved &&
+        out.note == StripNote.none) {
+      _withoutAsking.remove(itemId);
     }
     _replace(out);
   }
@@ -212,6 +368,7 @@ class ConfirmStrip extends ChangeNotifier {
       return;
     }
     _busy.add(itemId);
+    _writeEvents++;
     notifyListeners();
     StripItem out;
     try {
@@ -220,6 +377,7 @@ class ConfirmStrip extends ChangeNotifier {
       out = it.copyWith(note: StripNote.failed);
     } finally {
       _busy.remove(itemId);
+      _writeEvents++;
     }
     _replace(out);
   }

@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15900,6 +15899,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stripSaved => '已保存';
+
+  @override
+  String get stripSavedWithoutAsking => '已保存，未询问';
 
   @override
   String get stripDropped => '已放弃，未保存任何内容';
@@ -31999,6 +32001,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get stripSaved => '已保存';
+
+  @override
+  String get stripSavedWithoutAsking => '已保存，未询问';
 
   @override
   String get stripDropped => '已放弃，未保存任何内容';

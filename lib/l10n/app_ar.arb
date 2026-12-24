@@ -6905,6 +6905,7 @@
   "stripUndo": "تراجع",
   "stripSaveAgain": "حفظ مرة أخرى",
   "stripSaved": "تم الحفظ",
+  "stripSavedWithoutAsking": "تم الحفظ دون سؤال",
   "stripDropped": "تم التجاهل، لم يُحفظ شيء",
   "stripUndone": "تم التراجع",
   "stripRefused": "لم يُحفظ: هذه القيم جاءت من تعليمات، لا مما قلته.",

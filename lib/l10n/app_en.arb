@@ -8562,6 +8562,8 @@
   "@stripSaveAgain": {"description": "Confirm strip: an item that was undone can be saved again."},
   "stripSaved": "Saved",
   "@stripSaved": {"description": "Confirm strip: state line of a saved item."},
+  "stripSavedWithoutAsking": "Saved without asking",
+  "@stripSavedWithoutAsking": {"description": "Confirm strip: state line of an item the strip saved by itself because the confirm switch is off; the undo button stays."},
   "stripDropped": "Dropped, nothing saved",
   "@stripDropped": {"description": "Confirm strip: state line of a dropped item."},
   "stripUndone": "Undone",

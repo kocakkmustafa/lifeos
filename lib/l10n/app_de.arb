@@ -6905,6 +6905,7 @@
   "stripUndo": "Rückgängig",
   "stripSaveAgain": "Erneut speichern",
   "stripSaved": "Gespeichert",
+  "stripSavedWithoutAsking": "Ohne Nachfrage gespeichert",
   "stripDropped": "Verworfen, nichts gespeichert",
   "stripUndone": "Rückgängig gemacht",
   "stripRefused": "Nicht gespeichert: Diese Werte stammen aus Anweisungen, nicht aus deinen Worten.",

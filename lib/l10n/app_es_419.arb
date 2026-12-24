@@ -6905,6 +6905,7 @@
   "stripUndo": "Deshacer",
   "stripSaveAgain": "Guardar de nuevo",
   "stripSaved": "Guardado",
+  "stripSavedWithoutAsking": "Guardado sin preguntar",
   "stripDropped": "Descartado, no se guardó nada",
   "stripUndone": "Deshecho",
   "stripRefused": "No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.",

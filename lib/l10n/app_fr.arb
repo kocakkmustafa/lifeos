@@ -6905,6 +6905,7 @@
   "stripUndo": "Annuler",
   "stripSaveAgain": "Enregistrer à nouveau",
   "stripSaved": "Enregistré",
+  "stripSavedWithoutAsking": "Enregistré sans demander",
   "stripDropped": "Écarté, rien n'a été enregistré",
   "stripUndone": "Annulé",
   "stripRefused": "Non enregistré : ces valeurs viennent d'instructions, pas de ce que vous avez dit.",

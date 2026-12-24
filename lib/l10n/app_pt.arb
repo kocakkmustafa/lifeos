@@ -6905,6 +6905,7 @@
   "stripUndo": "Desfazer",
   "stripSaveAgain": "Salvar de novo",
   "stripSaved": "Salvo",
+  "stripSavedWithoutAsking": "Salvo sem perguntar",
   "stripDropped": "Descartado, nada foi salvo",
   "stripUndone": "Desfeito",
   "stripRefused": "Não salvo: estes valores vieram de instruções, não do que você disse.",

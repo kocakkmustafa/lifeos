@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16078,6 +16077,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stripSaved => '保存しました';
+
+  @override
+  String get stripSavedWithoutAsking => '確認せずに保存しました';
 
   @override
   String get stripDropped => '破棄しました。何も保存していません';

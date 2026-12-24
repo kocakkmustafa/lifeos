@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16584,6 +16583,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get stripSaved => 'تم الحفظ';
+
+  @override
+  String get stripSavedWithoutAsking => 'تم الحفظ دون سؤال';
 
   @override
   String get stripDropped => 'تم التجاهل، لم يُحفظ شيء';

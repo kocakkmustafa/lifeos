@@ -6905,6 +6905,7 @@
   "stripUndo": "Urungkan",
   "stripSaveAgain": "Simpan lagi",
   "stripSaved": "Tersimpan",
+  "stripSavedWithoutAsking": "Disimpan tanpa bertanya",
   "stripDropped": "Dibuang, tidak ada yang disimpan",
   "stripUndone": "Diurungkan",
   "stripRefused": "Tidak disimpan: nilai ini berasal dari instruksi, bukan dari ucapan Anda.",

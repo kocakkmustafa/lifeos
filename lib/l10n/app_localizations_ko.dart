@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -16137,6 +16136,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stripSaved => '저장됨';
+
+  @override
+  String get stripSavedWithoutAsking => '묻지 않고 저장됨';
 
   @override
   String get stripDropped => '버림, 아무것도 저장하지 않음';

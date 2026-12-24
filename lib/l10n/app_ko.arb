@@ -6905,6 +6905,7 @@
   "stripUndo": "실행 취소",
   "stripSaveAgain": "다시 저장",
   "stripSaved": "저장됨",
+  "stripSavedWithoutAsking": "묻지 않고 저장됨",
   "stripDropped": "버림, 아무것도 저장하지 않음",
   "stripUndone": "취소됨",
   "stripRefused": "저장하지 않음: 이 값은 말씀하신 내용이 아니라 지시에서 나왔습니다.",

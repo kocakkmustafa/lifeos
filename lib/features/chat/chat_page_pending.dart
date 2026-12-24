@@ -139,7 +139,9 @@ extension _ChatPending on _ChatPageState {
     }
     final next = notes.where((n) => n.startedAt == null).firstOrNull;
     if (next == null) return;
-    await _handle(next.text, pendingId: next.id, refDate: next.createdAt);
+    await _later(
+      () => _handle(next.text, pendingId: next.id, refDate: next.createdAt),
+    );
   }
 
   /// The person's word for a note that may already be saved: processed
@@ -154,6 +156,13 @@ extension _ChatPending on _ChatPageState {
     // The mark stays until a card of it writes or nothing was written: a cut
     // in between still shows "may already be saved".
     _retriedNotes.add(id);
-    await _handle(n.text, pendingId: n.id, refDate: n.createdAt);
+    await _later(() => _handle(n.text, pendingId: n.id, refDate: n.createdAt));
+  }
+
+  /// L2-055: a note processed again later is never saved without asking:
+  /// the strip would take the time of now as the time it was written.
+  Future<void> _later(Future<void> Function() run) {
+    final strip = _strip;
+    return strip == null ? run() : strip.withoutAutoSave(run);
   }
 }

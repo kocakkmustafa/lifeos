@@ -6905,6 +6905,7 @@
   "stripUndo": "पूर्ववत करें",
   "stripSaveAgain": "फिर से सहेजें",
   "stripSaved": "सहेजा गया",
+  "stripSavedWithoutAsking": "बिना पूछे सहेजा गया",
   "stripDropped": "छोड़ा गया, कुछ नहीं सहेजा गया",
   "stripUndone": "पूर्ववत किया गया",
   "stripRefused": "नहीं सहेजा गया: ये मान निर्देशों से आए, आपकी कही बात से नहीं।",

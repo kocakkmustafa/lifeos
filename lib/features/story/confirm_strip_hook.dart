@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:lifeos/application/story/no_confirm.dart' show StoryReading;
 import 'package:lifeos/domain/routing/message_router.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
@@ -33,7 +34,8 @@ StoryRoutedHook confirmStripHook({
     now: (clock ?? DateTime.now)(),
   );
   if (items.isEmpty) return null;
-  await strip.add(items, ownerRef: owner);
+  // Read by the rule path from the words alone (no model rows).
+  await strip.add(items, ownerRef: owner, reading: StoryReading.words);
   final taken = {
     for (final i in items)
       if (i.proposal.partIndex >= 0) i.proposal.partIndex,
