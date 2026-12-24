@@ -260,10 +260,21 @@ void main() {
         ]),
       );
       expect(n, 2);
+      // L2-099: the offer nobody kept (steps x mood) goes, it was never
+      // memory; the old fact written without a question (study x mood, as
+      // 1.6.1 wrote it) was kept, so it stays visible, marked and unused.
       expect(svc.all().map((f) => f.derivedKey ?? f.content).toSet(), {
         'sleep__mood',
+        'study__mood',
         'Sleeps better after walks.',
       });
+      final old = svc.all().firstWhere((f) => f.derivedKey == 'study__mood');
+      expect(old.unsupported, isTrue);
+      expect(old.content, 'old ungated fact');
+      expect(
+        (await svc.topForPrompt()).map((f) => f.id),
+        isNot(contains('derived:study__mood')),
+      );
     });
 
     test('mezar taşı, ilişki geçici olarak kapı dışına düşünce silinmez; '
@@ -533,6 +544,126 @@ void main() {
         isNull,
       );
       expect(svc.all().map((f) => f.derivedKey), ['sleep__mood']);
+    });
+  });
+
+  group('L2-099: only kept relations the numbers carry are memory', () {
+    late _Box box;
+    late MemoryFactsService svc;
+    setUp(() {
+      box = _Box();
+      svc = MemoryFactsService.forTesting(() => box, legacyOwner: (s) => s);
+    });
+
+    MemoryFact fact(String key) =>
+        svc.all().firstWhere((f) => f.derivedKey == key);
+
+    test('a new relation is offered: visible, not in the prompt', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(fact('sleep__mood').pending, isTrue);
+      expect(fact('sleep__mood').inUse, isFalse);
+      expect(await svc.topForPrompt(), isEmpty);
+      expect(await svc.promptContextBlock(), isEmpty);
+    });
+
+    test('the yes keeps it; a second yes or a yes to nothing is false', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(await svc.approveDerived('derived:sleep__mood'), isTrue);
+      expect(fact('sleep__mood').pending, isFalse);
+      expect((await svc.topForPrompt()).map((f) => f.id), [
+        'derived:sleep__mood',
+      ]);
+      expect(await svc.approveDerived('derived:sleep__mood'), isFalse);
+      expect(await svc.approveDerived('derived:none'), isFalse);
+      final own = await svc.add(content: 'Own words.');
+      expect(await svc.approveDerived(own.id), isFalse);
+    });
+
+    test('a rejected offer is never kept and never offered again', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(await svc.delete('derived:sleep__mood'), isTrue);
+      expect(await svc.approveDerived('derived:sleep__mood'), isFalse);
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(svc.all(), isEmpty);
+    });
+
+    test('an offer nobody kept goes when the numbers drop it', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      await svc.syncDerived(const []);
+      expect(svc.all(), isEmpty);
+    });
+
+    test('a kept one the numbers drop stays, marked, unused; carried again '
+        'it is in use again and never lapses as an offer', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      await svc.approveDerived('derived:sleep__mood');
+      await svc.syncDerived(const []);
+      expect(fact('sleep__mood').unsupported, isTrue);
+      expect(fact('sleep__mood').pending, isFalse);
+      expect(await svc.topForPrompt(), isEmpty);
+      // A second sync without it changes nothing more.
+      expect(await svc.syncDerived(const []), 0);
+
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(fact('sleep__mood').unsupported, isFalse);
+      expect(fact('sleep__mood').pending, isFalse);
+      expect(fact('sleep__mood').inUse, isTrue);
+      await svc.syncDerived(const []);
+      expect(fact('sleep__mood').unsupported, isTrue);
+    });
+
+    test('a relation stored by 1.6.1 (no flag) stays kept and in use', () async {
+      box.data['derived:sleep__mood'] = MemoryFact(
+        id: 'derived:sleep__mood',
+        content: 'old',
+        category: 'insight',
+        confidence: 0.7,
+        addedAt: _now.toIso8601String(),
+        derivedKey: 'sleep__mood',
+        sourceRefs: const ['sleep', 'mood'],
+      ).toMap();
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(fact('sleep__mood').pending, isFalse);
+      expect((await svc.topForPrompt()).map((f) => f.id), [
+        'derived:sleep__mood',
+      ]);
+    });
+
+    test('an offer that is updated stays an offer', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      await svc.syncDerived(_derive([_ins('sleep', 'mood', r: 0.75)]));
+      expect(fact('sleep__mood').pending, isTrue);
+    });
+
+    test('own words equal to an offer are the person\'s own fact', () async {
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      final offered = fact('sleep__mood').content;
+      final own = await svc.add(content: offered);
+      expect(own.isDerived, isFalse);
+      expect((await svc.topForPrompt()).map((f) => f.id), [own.id]);
+    });
+
+    test('offers never push a kept fact out of memory', () async {
+      for (var i = 0; i < MemoryFactsService.maxFacts - 1; i++) {
+        await svc.add(content: 'own $i');
+      }
+      // Two offers that look most recently used, so an eviction that
+      // counted them would push out kept own facts instead.
+      for (final k in ['sleep__mood', 'steps__mood']) {
+        box.data['derived:$k'] = MemoryFact(
+          id: 'derived:$k',
+          content: k,
+          addedAt: '2999-01-01T00:00:00.000',
+          derivedKey: k,
+          pending: true,
+        ).toMap();
+      }
+      await svc.add(content: 'last own');
+      expect(svc.all().where((f) => f.pending), hasLength(2));
+      expect(
+        svc.all().where((f) => !f.isDerived),
+        hasLength(MemoryFactsService.maxFacts),
+      );
     });
   });
 }
