@@ -80,8 +80,8 @@ end $$;
 --     name, so that a delete takes zero rows instead of failing. The run log belongs to the
 --     platform where pg_cron is real (no trigger or owner change there), so the job and the
 --     count are handed for this case to a role of the test that holds the rights of every other
---     kind but nothing in the run log beyond what PUBLIC holds there (it may read it only where
---     postgres may pass that right on), and handed back. One overdue run carries the user name
+--     kind but in the run log no more than PUBLIC holds there and, where postgres may pass
+--     them on, SELECT and UPDATE, and handed back. One overdue run carries the user name
 --     of that role: a prune of only what the policy shows would take it.
 create role l2140_no_prune nologin;
 grant l2140_no_prune to current_user;
@@ -107,7 +107,9 @@ begin
   perform pg_catalog.set_config('l2140.count_owner', count_owner::text, true);
   begin
     grant usage on schema cron to l2140_no_prune;
-    grant select on cron.job_run_details to l2140_no_prune;
+    -- UPDATE too: the selection of the job locks its rows, so the role could prune if the
+    -- job trusted the rights alone.
+    grant select, update on cron.job_run_details to l2140_no_prune;
   exception when insufficient_privilege then
     null;
   end;

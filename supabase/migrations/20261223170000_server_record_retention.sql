@@ -242,12 +242,15 @@ begin
   -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
   -- function may not delete there, or may not even look into its schema, the other kinds
   -- still go and the answer says null; the count of overdue rows then says null too and the
-  -- alarm opens. The selection locks its rows, which needs UPDATE: the right pg_cron gives
-  -- PUBLIC (SELECT and DELETE under its row policy) is refused here as well, so no prune of
-  -- only the runs that policy shows. The lookup of the table is inside the block: without the
-  -- right on the schema the lookup itself is refused.
+  -- alarm opens. Where the row policy of pg_cron binds the owner (it shows a role that may
+  -- not bypass it only the runs under its own user name), the rights alone would let it prune
+  -- those few and answer a number: refused the same way. The lookup of the table is inside
+  -- the block: without the right on the schema the lookup itself is refused.
   begin
     if pg_catalog.to_regclass('cron.job_run_details') is not null then
+      if pg_catalog.row_security_active('cron.job_run_details') then
+        raise exception 'row security binds the owner' using errcode = '42501';
+      end if;
       with keep as (
         select max(k.runid) as runid from cron.job_run_details k group by k.jobid
         union
