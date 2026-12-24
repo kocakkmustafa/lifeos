@@ -37,18 +37,18 @@ abstract interface class FullExportActions {
 class RealFullExportActions implements FullExportActions {
   RealFullExportActions({
     required this.buildZip,
-    Future<Uint8List> Function(RecordsPdfLabels labels)? buildPdf,
+    this.buildPdf,
     Future<Directory> Function()? tempDir,
     Future<void> Function(File file, Rect? origin)? shareFile,
     DateTime Function()? clock,
-  }) : _buildPdf = buildPdf,
-       _tempDir = tempDir ?? getTemporaryDirectory,
+  }) : _tempDir = tempDir ?? getTemporaryDirectory,
        _shareFile = shareFile ?? _systemShare,
        _clock = clock ?? DateTime.now;
 
   /// Üretimde `FullExportService.buildZip`; [readme] ile çağrılır.
   final Future<Uint8List> Function(String readme) buildZip;
-  final Future<Uint8List> Function(RecordsPdfLabels labels)? _buildPdf;
+  /// Tests only; production draws the PDF from [buildZip].
+  final Future<Uint8List> Function(RecordsPdfLabels labels)? buildPdf;
   final Future<Directory> Function() _tempDir;
   final Future<void> Function(File file, Rect? origin) _shareFile;
   final DateTime Function() _clock;
@@ -73,7 +73,7 @@ class RealFullExportActions implements FullExportActions {
   @override
   Future<File> createPdf({required RecordsPdfLabels labels}) =>
       _write('lifeos-kayitlar', 'pdf', () async {
-        final custom = _buildPdf;
+        final custom = buildPdf;
         if (custom != null) return custom(labels);
         return const RecordsPdfService().build(
           await buildZip(''),

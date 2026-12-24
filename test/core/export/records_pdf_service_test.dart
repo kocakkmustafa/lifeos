@@ -261,4 +261,16 @@ void main() {
     );
     expect(pdf.length, greaterThan(1000));
   });
+
+  test('bytes that are not a readable export are refused, never drawn as '
+      'an empty PDF', () async {
+    expect(
+      () => service.read(Uint8List.fromList([1, 2, 3])),
+      throwsFormatException,
+    );
+    await expectLater(
+      service.build(Uint8List.fromList([1, 2, 3]), theme: () async => null),
+      throwsFormatException,
+    );
+  });
 }

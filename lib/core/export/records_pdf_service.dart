@@ -290,7 +290,12 @@ class RecordsPdfService {
       return jsonDecode(utf8.decode(f.content));
     }
 
-    final manifest = (json('manifest.json') as Map?) ?? const {};
+    // No manifest: not a readable export. Refuse instead of drawing an
+    // empty PDF that would look like "no records".
+    final manifest = json('manifest.json');
+    if (manifest is! Map) {
+      throw const FormatException('not a readable export: no manifest');
+    }
     final files = (manifest['files'] as List?) ?? const [];
     final rowsByKind = <String, List<Map<String, Object?>>>{};
     for (final f in files) {
