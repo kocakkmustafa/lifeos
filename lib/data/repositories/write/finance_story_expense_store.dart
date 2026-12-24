@@ -56,6 +56,7 @@ final class FinanceStoryExpenseStore {
     required String key,
     required FinanceTransaction tx,
     WriteSource source = WriteSource.ui,
+    WriteOrigin origin = WriteOrigin.confirmed,
     required int occurredAt,
   }) {
     if (financeStoryDayOf(tx.id) != tx.date || !tx.amount.isFinite) {
@@ -68,6 +69,7 @@ final class FinanceStoryExpenseStore {
         recordId: tx.id,
         ownerRef: ownerRef,
         source: source,
+        origin: origin,
         occurredAt: occurredAt,
         idempotencyKey: key,
       ),

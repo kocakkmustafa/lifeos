@@ -52,7 +52,7 @@ class MainActivity : FlutterFragmentActivity() {
         dropReplayedLink(savedInstanceState) // Flutter adresi super içinde okur.
         super.onCreate(savedInstanceState)
         pendingSharedText = sharedTextFrom(intent)
-        // YENİ-57: kurucu kararıyla ekran görüntüsü engellenmez; FLAG_SECURE yazılmaz.
+        // YENİ-57 (karar): ekran görüntüsü engellenmez; FLAG_SECURE yazılmaz.
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

@@ -14,7 +14,7 @@ import 'package:lifeos/core/storage/scope_key_move.dart';
 ///    kayıtları sahiplenen gerçek hesap (LIFE-245/246 işaretleri). İkisi de
 ///    yoksa giriş yapan ilk hesap sahip olur; sahiplik taşımadan ÖNCE yazılır
 ///    ki yarıda kalan taşımayı başka bir hesap devralamasın.
-///  * Karar HESAP düzeyinde bir kez verilir (Master koşulu): hesabın kendi
+///  * Karar HESAP düzeyinde bir kez verilir: hesabın kendi
 ///    profil, seri ya da sağlık kaydından HERHANGİ biri varsa hiçbir birim
 ///    taşınmaz (kaydı olan hesaba misafir verisi karıştırılmaz), misafir
 ///    kayıtları misafirde kalır (silme yok). Karar profil adımında, bütün

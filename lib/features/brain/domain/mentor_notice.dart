@@ -1,6 +1,6 @@
 import 'package:lifeos/domain/ai/memory_fact.dart';
 
-/// FK1 / K5 — proaktif mentör bildirimi. Kurucu kararı: varsayılan GÜNLÜK;
+/// FK1 / K5 — proaktif mentör bildirimi. Karar: varsayılan GÜNLÜK;
 /// kullanıcı haftalığa çevirebilir ya da kapatabilir.
 ///
 /// Bildirim yalnız onaylı kayıtlardan türemiş, kaynağı (gün sayısı) belli bir
