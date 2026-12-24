@@ -576,7 +576,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Aún no hay patrones. El análisis necesita al menos 5 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
+      'Aún no hay patrones. El análisis necesita al menos 14 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
 
   @override
   String get brainInsightsEmptyCta => 'Comenzar con una plantilla';
@@ -605,7 +605,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 5 días compartidos. No implican causalidad: son señales que varían juntas.';
+      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 14 días compartidos. No implican causalidad: son señales que varían juntas.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6137,6 +6137,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -6244,7 +6252,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6372,6 +6380,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryLearning => 'Aprender de mis registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Aún sin responder: no se aprende nada de aquí hasta que lo actives.';
 
   @override
   String get settingsMemoryReset => 'Restablecer memoria';
@@ -7094,7 +7109,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Se envió un enlace de restablecimiento a $email';
+    return 'Si una cuenta usa $email, te llegará un enlace de restablecimiento.';
   }
 
   @override
@@ -8384,7 +8399,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+      'Demasiados intentos en poco tiempo. Para proteger las cuentas pausamos los nuevos intentos unos minutos. Revisa la dirección y la contraseña y vuelve a intentarlo; un correo solicitado puede tardar hasta una hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Se pidieron demasiados correos en poco tiempo. Para proteger las cuentas pausamos las nuevas solicitudes un rato. Revisa tu bandeja de entrada y la carpeta de spam; podrás pedir un correo nuevo más tarde, como mucho en una hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8397,6 +8416,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8418,7 +8441,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+    return 'Si $email puede usarse para una cuenta nueva, te llegará un enlace de confirmación. Ábrelo para terminar de configurar tu cuenta. ¿Ya tienes una cuenta con esta dirección? Inicia sesión o restablece tu contraseña.';
   }
 
   @override
@@ -8430,7 +8453,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Correo reenviado.';
+  String get authCheckEmailResent =>
+      'Si esta dirección puede recibir un enlace, ya va en camino.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primero confirma $email: abre el enlace del correo que te enviamos. Si no llegó o ya caducó, pide uno nuevo abajo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
@@ -8636,7 +8665,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onb2SeedInsightT => 'Meta del primer análisis';
 
   @override
-  String get onb2SeedInsightD => 'Tu primer patrón con 5 días de datos';
+  String get onb2SeedInsightD => 'Tu primer patrón con 14 días de datos';
 
   @override
   String get onb2Ready => 'Listo';
@@ -12647,7 +12676,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Solicitar la eliminación de tu cuenta y datos (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
+      '• Solicitar la eliminación de tu cuenta y datos (Configuración → Cuenta → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
 
   @override
   String get legalPrivacyS5P5 => '• Oponerte al procesamiento';
@@ -12748,7 +12777,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente).';
+      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → Cuenta → Eliminar mi cuenta permanentemente).';
 
   @override
   String get legalTermsS8Heading => '8. Ley aplicable';
@@ -13602,6 +13631,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'La IA no está disponible o tu sesión necesita atención. Tu texto se conservó. Puedes usar el registro manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'La IA está en pausa por nuestra parte durante un tiempo. Tu texto se conservó y no se contó nada. Puedes usar la entrada manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -15202,6 +15235,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Recibí tu foto. Leer registros desde imágenes aún no está conectado; dime qué muestra y lo registro.';
 
   @override
+  String get chatPhotoLost =>
+      'No se pudo conservar una foto que elegiste antes de que se cerrara la app. Vuelve a elegirla si aún la necesitas.';
+
+  @override
   String get chatVoiceStart => 'Dictar';
 
   @override
@@ -16554,6 +16591,45 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 
   @override
+  String get syncNeedsPairing =>
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.';
+
+  @override
+  String get syncRootConflict =>
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se detuvo para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+
+  @override
+  String get pairingCompareTitle => '¿Agregar un teléfono nuevo?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” quiere abrir tus datos sincronizados. Di que sí solo si ese teléfono muestra el mismo código: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Esta solicitud ya se usó. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Esta solicitud venció. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Algo cambió en esta solicitud, así que no se compartió nada. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Este teléfono ya tiene acceso a tus datos sincronizados.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'No se compartió nada porque no se confirmaron los códigos.';
+
+  @override
   String get aiSourceFieldAmount => 'Monto';
 
   @override
@@ -16603,6 +16679,613 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Estiramientos';
+
+  @override
+  String get storyWorkoutStrength => 'Fuerza';
+
+  @override
+  String get storyWorkoutOther => 'Otro entrenamiento';
+
+  @override
+  String get storyMealBreakfast => 'Desayuno';
+
+  @override
+  String get storyMealLunch => 'Almuerzo';
+
+  @override
+  String get storyMealDinner => 'Cena';
+
+  @override
+  String get storyMealSnack => 'Refrigerio';
+
+  @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Grasa corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Cadera';
+
+  @override
+  String get storyBodyChest => 'Pecho';
+
+  @override
+  String get storyBodyNeck => 'Cuello';
+
+  @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso en reposo';
+
+  @override
+  String get storyVitalsPressure => 'Presión arterial';
+
+  @override
+  String get srcStateNotConnected => 'No conectado';
+
+  @override
+  String get srcStateReading => 'Leyendo…';
+
+  @override
+  String get srcStateOk => 'Leído';
+
+  @override
+  String get srcStatePartial =>
+      'Leído en parte: algunos tipos no están permitidos';
+
+  @override
+  String get srcStateRefused => 'Acceso rechazado';
+
+  @override
+  String get srcStateRevoked => 'Acceso retirado';
+
+  @override
+  String get srcStateCancelled => 'Cancelado';
+
+  @override
+  String get srcStateError => 'No se pudo leer';
+
+  @override
+  String get srcStatePaused => 'En pausa';
+
+  @override
+  String get srcNeverRead => 'Aún no leído';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Última lectura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nuevos $newCount · Ya guardados $known · Por revisar $conflicts · No leídos $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Deshechos por ti: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Leer ahora';
+
+  @override
+  String get srcPause => 'Pausar';
+
+  @override
+  String get srcForget => 'Olvidar';
+
+  @override
+  String get storyTrackerExists =>
+      'Ya tienes una medición con este nombre. No se agrega nada nuevo.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Tu medición con este nombre usa otra unidad. Revisa la unidad.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'No se pudieron leer tus mediciones ahora, así que esta aún no se puede agregar.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Llegaste al número de mediciones activas. Archiva una para agregar otra.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Ejemplo, no se guarda nada: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Cerrar sugerencia';
+
+  @override
+  String get stripSave => 'Guardar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corregir';
+
+  @override
+  String get stripUndo => 'Deshacer';
+
+  @override
+  String get stripSaveAgain => 'Guardar de nuevo';
+
+  @override
+  String get stripSaved => 'Guardado';
+
+  @override
+  String get stripSavedWithoutAsking => 'Guardado sin preguntar';
+
+  @override
+  String get stripDropped => 'Descartado, no se guardó nada';
+
+  @override
+  String get stripUndone => 'Deshecho';
+
+  @override
+  String get stripRefused =>
+      'No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.';
+
+  @override
+  String get stripFailed =>
+      'Aún no se guardó. Inténtalo de nuevo; no se puede guardar dos veces.';
+
+  @override
+  String get stripAsked => 'no dicho';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Revisa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Otra lectura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Ya guardado: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Conservar el guardado';
+
+  @override
+  String get stripKeepBoth => 'Conservar ambos';
+
+  @override
+  String get stripReplace => 'Reemplazar';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La moneda no está clara, así que no se guardó.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Ya se guardó una vez; no se guardó nada nuevo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ahora hay otra cuenta abierta; no se cambió nada.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Guardar aquí aún no está listo en este teléfono; no se guardó nada.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro cambió después de guardarse; no se deshizo nada.';
+
+  @override
+  String get stripNoteExpired => 'Es demasiado tarde para deshacerlo aquí.';
+
+  @override
+  String get stripNoteRejected => 'Un valor no es válido; no se guardó nada.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'No se entendió; no se guardó nada de eso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripFieldAmount => 'Importe';
+
+  @override
+  String get stripFieldDay => 'Día';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Valor';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moneda';
+
+  @override
+  String get stripInvalid => 'Ese no es un valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Listo';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Deshecho: se quitaron $n registros.',
+      one: 'Deshecho: se quitó 1 registro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Enviar de nuevo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «$text». Revísala y luego envíala de nuevo o bórrala.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Mantener por separado';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regla: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimientos guardados con estas palabras: $matching. Ya en esta categoría: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'En otra categoría, sin cambios para que los revises: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Aún no se guarda: primero mira la vista previa de esta regla.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palabras ya van a otra categoría. Deja primero una sola regla.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Presupuesto: $category · $amount al mes';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de ahorro: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Se guarda en tus metas de dinero, no en tus metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Ya tienes una categoría con este nombre. No se agrega nada nuevo.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'No se pudieron leer tus categorías ahora, así que esta aún no se puede agregar.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Llegaste al número de categorías activas. Archiva una para agregar otra.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.';
+
+  @override
+  String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminación de la cuenta no confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La eliminación en nuestro servidor falló o no se pudo confirmar. Tus registros de este teléfono no se borraron; solo se quitaron las claves que habías introducido tú para servicios de datos externos, así que vuelve a añadirlas si las usas. Lo más probable es que tu cuenta y sus datos en nuestro servidor también sigan ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Inténtalo de nuevo más tarde. Si sigue fallando, escribe a soporte.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
+
+  @override
+  String get guestEraseDialogTitle => 'Borrar datos de este teléfono';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Se borran tus registros de la app en este teléfono y también las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• También pueden borrarse las copias de seguridad propias de la app en este teléfono.';
+
+  @override
+  String get guestEraseButton => 'Borrar';
+
+  @override
+  String get guestErasedSnack => 'Se borraron tus registros de este teléfono.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'El borrado no terminó. Es posible que parte de los datos ya no esté. Inténtalo de nuevo.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Suscripción: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Una renovación prevista, no un pago: no se cuenta como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ya está guardada. Reemplaza su importe y su día o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No se dijo el día de cobro; queda vacío hasta que lo indiques.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nombre es demasiado largo. Usa como máximo 80 caracteres.';
+
+  @override
+  String get srcErrSignRule =>
+      'Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.';
+
+  @override
+  String get srcErrCurrency => 'Elige la moneda de este extracto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este archivo está protegido con contraseña. No se leyó nada.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este archivo no se pudo leer como extracto. No cambió nada.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF no tiene texto, parece un escaneo. No se leyó nada.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Este archivo es demasiado grande. No se leyó nada.';
+
+  @override
+  String get srcErrAccount =>
+      'Elige la cuenta a la que pertenece este extracto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
+
+  @override
+  String get storyTaskStateOpen => 'Por hacer';
+
+  @override
+  String get storyTaskStateDone => 'Hecho';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este día es anterior al día en que lo escribiste. Elige ese día o uno posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este día no está en la semana que indicaste. Elige un día de esa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Solo se guarda si completa una de tus tareas pendientes.';
+
+  @override
+  String get recordsPdfButton => 'Crear PDF legible';
+
+  @override
+  String get recordsPdfHint =>
+      'O descarga todos tus registros en un solo PDF para leer o imprimir: agrupados por tipo y día, gratis y sin cifrar.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF legible de todos mis registros (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Mis registros';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un sitio seguro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Creado el $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Contenido';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Perfil';
+
+  @override
+  String get recordsPdfGroupToday => 'Días, notas y resúmenes';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinas y hábitos';
+
+  @override
+  String get recordsPdfGroupGoals => 'Metas';
+
+  @override
+  String get recordsPdfGroupHealth => 'Salud';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrición';
+
+  @override
+  String get recordsPdfGroupEducation => 'Aprendizaje';
+
+  @override
+  String get recordsPdfGroupFinance => 'Dinero';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Pertenencias y vehículos';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memoria';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registros';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ajustes';
+
+  @override
+  String get recordsPdfGroupHistory => 'Historial y copias guardadas';
+
+  @override
+  String get recordsPdfGroupOther => 'Otros registros';
+
+  @override
+  String get recordsPdfNoDate => 'Sin fecha';
+
+  @override
+  String get recordsPdfDeleted => 'Eliminado';
+
+  @override
+  String get recordsPdfNotInFile => 'no está en este archivo';
+
+  @override
+  String get recordsPdfBinary => 'contenido de archivo (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'no se pudo leer (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Estos tipos aún no tienen lugar; sus registros están en \"Otros registros\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Estos tipos no se pudieron leer y no están en este archivo:';
+
+  @override
+  String get recordsPdfYes => 'sí';
+
+  @override
+  String get recordsPdfNo => 'no';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -17177,7 +17860,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainInsightsEmpty =>
-      'Aún no hay patrones. El análisis necesita al menos 5 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
+      'Aún no hay patrones. El análisis necesita al menos 14 días con datos coincidentes, por ejemplo, ánimo y sueño en los mismos días. Tener suficientes datos tampoco garantiza encontrar un patrón.';
 
   @override
   String get brainInsightsEmptyCta => 'Comenzar con una plantilla';
@@ -17206,7 +17889,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brainCorrelationFootnote =>
-      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 5 días compartidos. No implican causalidad: son señales que varían juntas.';
+      'Los patrones son correlaciones. Fuerza ≥ 0.85: fuerte · 0.60–0.85: posible · al menos 14 días compartidos. No implican causalidad: son señales que varían juntas.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -22738,6 +23421,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -22845,7 +23536,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -22973,6 +23664,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsMemoryCategoryRelationships => 'Relaciones';
+
+  @override
+  String get settingsMemoryLearning => 'Aprender de mis registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Aún sin responder: no se aprende nada de aquí hasta que lo actives.';
 
   @override
   String get settingsMemoryReset => 'Restablecer memoria';
@@ -23695,7 +24393,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Se envió un enlace de restablecimiento a $email';
+    return 'Si una cuenta usa $email, te llegará un enlace de restablecimiento.';
   }
 
   @override
@@ -24985,7 +25683,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get authErrorRateLimited =>
-      'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+      'Demasiados intentos en poco tiempo. Para proteger las cuentas pausamos los nuevos intentos unos minutos. Revisa la dirección y la contraseña y vuelve a intentarlo; un correo solicitado puede tardar hasta una hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Se pidieron demasiados correos en poco tiempo. Para proteger las cuentas pausamos las nuevas solicitudes un rato. Revisa tu bandeja de entrada y la carpeta de spam; podrás pedir un correo nuevo más tarde, como mucho en una hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -24998,6 +25700,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>
@@ -25019,7 +25725,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+    return 'Si $email puede usarse para una cuenta nueva, te llegará un enlace de confirmación. Ábrelo para terminar de configurar tu cuenta. ¿Ya tienes una cuenta con esta dirección? Inicia sesión o restablece tu contraseña.';
   }
 
   @override
@@ -25031,7 +25737,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
-  String get authCheckEmailResent => 'Correo reenviado.';
+  String get authCheckEmailResent =>
+      'Si esta dirección puede recibir un enlace, ya va en camino.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primero confirma $email: abre el enlace del correo que te enviamos. Si no llegó o ya caducó, pide uno nuevo abajo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
@@ -25237,7 +25949,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get onb2SeedInsightT => 'Meta del primer análisis';
 
   @override
-  String get onb2SeedInsightD => 'Tu primer patrón con 5 días de datos';
+  String get onb2SeedInsightD => 'Tu primer patrón con 14 días de datos';
 
   @override
   String get onb2Ready => 'Listo';
@@ -29248,7 +29960,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Solicitar la eliminación de tu cuenta y datos (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
+      '• Solicitar la eliminación de tu cuenta y datos (Configuración → Cuenta → Eliminar mi cuenta permanentemente, o los pasos de eliminación en la web). Un resultado local no demuestra la eliminación remota; espera una confirmación separada. Los comprobantes de eliminación, registros de errores del servicio, registros de seguridad o auditoría y el historial de cobros de la tienda pueden conservarse cuando sea necesario por razones operativas o legales.';
 
   @override
   String get legalPrivacyS5P5 => '• Oponerte al procesamiento';
@@ -29349,7 +30061,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalTermsS7P1 =>
-      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → ACCIONES DE LA CUENTA → Eliminar mi cuenta permanentemente).';
+      'Si incumples estos términos, nos reservamos el derecho de suspender o cerrar tu cuenta. También puedes eliminar tu cuenta cuando quieras (Configuración → Cuenta → Eliminar mi cuenta permanentemente).';
 
   @override
   String get legalTermsS8Heading => '8. Ley aplicable';
@@ -30203,6 +30915,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get aiGatewayUnavailable =>
       'La IA no está disponible o tu sesión necesita atención. Tu texto se conservó. Puedes usar el registro manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'La IA está en pausa por nuestra parte durante un tiempo. Tu texto se conservó y no se contó nada. Puedes usar la entrada manual.';
 
   @override
   String get aiGatewayLimit =>
@@ -31803,6 +32519,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Recibí tu foto. Leer registros desde imágenes aún no está conectado; dime qué muestra y lo registro.';
 
   @override
+  String get chatPhotoLost =>
+      'No se pudo conservar una foto que elegiste antes de que se cerrara la app. Vuelve a elegirla si aún la necesitas.';
+
+  @override
   String get chatVoiceStart => 'Dictar';
 
   @override
@@ -33155,6 +33875,45 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 
   @override
+  String get syncNeedsPairing =>
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.';
+
+  @override
+  String get syncRootConflict =>
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se detuvo para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+
+  @override
+  String get pairingCompareTitle => '¿Agregar un teléfono nuevo?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” quiere abrir tus datos sincronizados. Di que sí solo si ese teléfono muestra el mismo código: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Esta solicitud ya se usó. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Esta solicitud venció. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Algo cambió en esta solicitud, así que no se compartió nada. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Este teléfono ya tiene acceso a tus datos sincronizados.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'No se compartió nada porque no se confirmaron los códigos.';
+
+  @override
   String get aiSourceFieldAmount => 'Monto';
 
   @override
@@ -33204,4 +33963,611 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get routeQuestionOffline =>
       'No puedo responder preguntas mientras la IA está desactivada. No se guardó nada de la pregunta.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Estiramientos';
+
+  @override
+  String get storyWorkoutStrength => 'Fuerza';
+
+  @override
+  String get storyWorkoutOther => 'Otro entrenamiento';
+
+  @override
+  String get storyMealBreakfast => 'Desayuno';
+
+  @override
+  String get storyMealLunch => 'Almuerzo';
+
+  @override
+  String get storyMealDinner => 'Cena';
+
+  @override
+  String get storyMealSnack => 'Refrigerio';
+
+  @override
+  String get storyBodyWeight => 'Peso';
+
+  @override
+  String get storyBodyFat => 'Grasa corporal';
+
+  @override
+  String get storyBodyWaist => 'Cintura';
+
+  @override
+  String get storyBodyHips => 'Cadera';
+
+  @override
+  String get storyBodyChest => 'Pecho';
+
+  @override
+  String get storyBodyNeck => 'Cuello';
+
+  @override
+  String get storyVitalsPulse => 'Pulso';
+
+  @override
+  String get storyVitalsRestingPulse => 'Pulso en reposo';
+
+  @override
+  String get storyVitalsPressure => 'Presión arterial';
+
+  @override
+  String get srcStateNotConnected => 'No conectado';
+
+  @override
+  String get srcStateReading => 'Leyendo…';
+
+  @override
+  String get srcStateOk => 'Leído';
+
+  @override
+  String get srcStatePartial =>
+      'Leído en parte: algunos tipos no están permitidos';
+
+  @override
+  String get srcStateRefused => 'Acceso rechazado';
+
+  @override
+  String get srcStateRevoked => 'Acceso retirado';
+
+  @override
+  String get srcStateCancelled => 'Cancelado';
+
+  @override
+  String get srcStateError => 'No se pudo leer';
+
+  @override
+  String get srcStatePaused => 'En pausa';
+
+  @override
+  String get srcNeverRead => 'Aún no leído';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Última lectura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nuevos $newCount · Ya guardados $known · Por revisar $conflicts · No leídos $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Deshechos por ti: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Leer ahora';
+
+  @override
+  String get srcPause => 'Pausar';
+
+  @override
+  String get srcForget => 'Olvidar';
+
+  @override
+  String get storyTrackerExists =>
+      'Ya tienes una medición con este nombre. No se agrega nada nuevo.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Tu medición con este nombre usa otra unidad. Revisa la unidad.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'No se pudieron leer tus mediciones ahora, así que esta aún no se puede agregar.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Llegaste al número de mediciones activas. Archiva una para agregar otra.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Ejemplo, no se guarda nada: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Cerrar sugerencia';
+
+  @override
+  String get stripSave => 'Guardar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corregir';
+
+  @override
+  String get stripUndo => 'Deshacer';
+
+  @override
+  String get stripSaveAgain => 'Guardar de nuevo';
+
+  @override
+  String get stripSaved => 'Guardado';
+
+  @override
+  String get stripSavedWithoutAsking => 'Guardado sin preguntar';
+
+  @override
+  String get stripDropped => 'Descartado, no se guardó nada';
+
+  @override
+  String get stripUndone => 'Deshecho';
+
+  @override
+  String get stripRefused =>
+      'No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.';
+
+  @override
+  String get stripFailed =>
+      'Aún no se guardó. Inténtalo de nuevo; no se puede guardar dos veces.';
+
+  @override
+  String get stripAsked => 'no dicho';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Revisa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Otra lectura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Ya guardado: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Conservar el guardado';
+
+  @override
+  String get stripKeepBoth => 'Conservar ambos';
+
+  @override
+  String get stripReplace => 'Reemplazar';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La moneda no está clara, así que no se guardó.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Ya se guardó una vez; no se guardó nada nuevo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ahora hay otra cuenta abierta; no se cambió nada.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Guardar aquí aún no está listo en este teléfono; no se guardó nada.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro cambió después de guardarse; no se deshizo nada.';
+
+  @override
+  String get stripNoteExpired => 'Es demasiado tarde para deshacerlo aquí.';
+
+  @override
+  String get stripNoteRejected => 'Un valor no es válido; no se guardó nada.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'No se entendió; no se guardó nada de eso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripFieldAmount => 'Importe';
+
+  @override
+  String get stripFieldDay => 'Día';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Valor';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moneda';
+
+  @override
+  String get stripInvalid => 'Ese no es un valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Listo';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Deshecho: se quitaron $n registros.',
+      one: 'Deshecho: se quitó 1 registro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Enviar de nuevo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «$text». Revísala y luego envíala de nuevo o bórrala.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Mantener por separado';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regla: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimientos guardados con estas palabras: $matching. Ya en esta categoría: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'En otra categoría, sin cambios para que los revises: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Aún no se guarda: primero mira la vista previa de esta regla.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palabras ya van a otra categoría. Deja primero una sola regla.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Presupuesto: $category · $amount al mes';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de ahorro: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Se guarda en tus metas de dinero, no en tus metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Ya tienes una categoría con este nombre. No se agrega nada nuevo.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'No se pudieron leer tus categorías ahora, así que esta aún no se puede agregar.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Llegaste al número de categorías activas. Archiva una para agregar otra.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.';
+
+  @override
+  String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminación de la cuenta no confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La eliminación en nuestro servidor falló o no se pudo confirmar. Tus registros de este teléfono no se borraron; solo se quitaron las claves que habías introducido tú para servicios de datos externos, así que vuelve a añadirlas si las usas. Lo más probable es que tu cuenta y sus datos en nuestro servidor también sigan ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Inténtalo de nuevo más tarde. Si sigue fallando, escribe a soporte.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
+
+  @override
+  String get guestEraseDialogTitle => 'Borrar datos de este teléfono';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'No iniciaste sesión, así que no hay ninguna cuenta que eliminar. Tus registros solo están en este teléfono. Si los borras:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Se borran tus registros de la app en este teléfono y también las claves que ingresaste tú para servicios de datos externos.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• También pueden borrarse las copias de seguridad propias de la app en este teléfono.';
+
+  @override
+  String get guestEraseButton => 'Borrar';
+
+  @override
+  String get guestErasedSnack => 'Se borraron tus registros de este teléfono.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'El borrado no terminó. Es posible que parte de los datos ya no esté. Inténtalo de nuevo.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Suscripción: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Una renovación prevista, no un pago: no se cuenta como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ya está guardada. Reemplaza su importe y su día o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No se dijo el día de cobro; queda vacío hasta que lo indiques.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nombre es demasiado largo. Usa como máximo 80 caracteres.';
+
+  @override
+  String get srcErrSignRule =>
+      'Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.';
+
+  @override
+  String get srcErrCurrency => 'Elige la moneda de este extracto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este archivo está protegido con contraseña. No se leyó nada.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este archivo no se pudo leer como extracto. No cambió nada.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF no tiene texto, parece un escaneo. No se leyó nada.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Este archivo es demasiado grande. No se leyó nada.';
+
+  @override
+  String get srcErrAccount =>
+      'Elige la cuenta a la que pertenece este extracto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
+
+  @override
+  String get storyTaskStateOpen => 'Por hacer';
+
+  @override
+  String get storyTaskStateDone => 'Hecho';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este día es anterior al día en que lo escribiste. Elige ese día o uno posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este día no está en la semana que indicaste. Elige un día de esa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Solo se guarda si completa una de tus tareas pendientes.';
+
+  @override
+  String get recordsPdfButton => 'Crear PDF legible';
+
+  @override
+  String get recordsPdfHint =>
+      'O descarga todos tus registros en un solo PDF para leer o imprimir: agrupados por tipo y día, gratis y sin cifrar.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'PDF legible de todos mis registros (gratis)';
+
+  @override
+  String get recordsPdfTitle => 'Mis registros';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Este archivo contiene tus propios registros de LifeOS. No está cifrado: guárdalo en un sitio seguro.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Creado el $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Contenido';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '$count registro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Perfil';
+
+  @override
+  String get recordsPdfGroupToday => 'Días, notas y resúmenes';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinas y hábitos';
+
+  @override
+  String get recordsPdfGroupGoals => 'Metas';
+
+  @override
+  String get recordsPdfGroupHealth => 'Salud';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Nutrición';
+
+  @override
+  String get recordsPdfGroupEducation => 'Aprendizaje';
+
+  @override
+  String get recordsPdfGroupFinance => 'Dinero';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Pertenencias y vehículos';
+
+  @override
+  String get recordsPdfGroupMemory => 'Memoria';
+
+  @override
+  String get recordsPdfGroupRecords => 'Registros';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ajustes';
+
+  @override
+  String get recordsPdfGroupHistory => 'Historial y copias guardadas';
+
+  @override
+  String get recordsPdfGroupOther => 'Otros registros';
+
+  @override
+  String get recordsPdfNoDate => 'Sin fecha';
+
+  @override
+  String get recordsPdfDeleted => 'Eliminado';
+
+  @override
+  String get recordsPdfNotInFile => 'no está en este archivo';
+
+  @override
+  String get recordsPdfBinary => 'contenido de archivo (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnreadableValue =>
+      'no se pudo leer (en la exportación ZIP)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Estos tipos aún no tienen lugar; sus registros están en \"Otros registros\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Estos tipos no se pudieron leer y no están en este archivo:';
+
+  @override
+  String get recordsPdfYes => 'sí';
+
+  @override
+  String get recordsPdfNo => 'no';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Parte del texto usa una escritura que este PDF no puede dibujar. La exportación ZIP legible la contiene tal cual.';
 }

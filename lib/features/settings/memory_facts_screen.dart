@@ -481,7 +481,9 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-/// F3.2 / K3 — hassas kategoriler varsayılan açık; kategori başına kapatma
+/// F3.2 / K3, L2-096 — memory asks first: a sensitive category not answered
+/// yet is off and says so; one switch stops all learning; kategori başına
+/// kapatma
 /// (kapatınca o kategorinin türetilmiş olguları hemen silinir) ve "hepsini
 /// sıfırla". Türetilmiş olgular kaynak kayıtlar silinince kendiliğinden
 /// silinir; bu metin kullanıcıya bunu söyler.
@@ -492,8 +494,12 @@ class _MemoryControls extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final enabled =
-        ref.watch(memoryCategoryPreferencesProvider).value ??
-        MemoryCategoryPreferences.categories.toSet();
+        ref.watch(memoryCategoryPreferencesProvider).value ?? const <String>{};
+    // L2-096: a category not answered yet is off and says it waits for the
+    // person's answer.
+    final unanswered =
+        ref.watch(memoryUnansweredCategoriesProvider).value ?? const <String>{};
+    final learning = ref.watch(memoryLearningProvider).value ?? true;
     final labels = {
       'health': l10n.settingsDomainHealth,
       'finance': l10n.settingsDomainFinance,
@@ -510,6 +516,11 @@ class _MemoryControls extends ConsumerWidget {
             .removeDerivedWithSensitive(category);
         await ref.read(memoryFactsProvider.notifier).refresh();
       }
+      _rearmMentorNotice(ref);
+    }
+
+    Future<void> setLearning(bool on) async {
+      await ref.read(memoryLearningProvider.notifier).set(on);
       _rearmMentorNotice(ref);
     }
 
@@ -575,13 +586,30 @@ class _MemoryControls extends ConsumerWidget {
             data: Theme.of(context).copyWith(switchTheme: lifeSwitchTheme(p)),
             child: Column(
               children: [
+                SwitchListTile.adaptive(
+                  key: const ValueKey('memory-learning-switch'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.settingsMemoryLearning,
+                    style: LifeType.body(context),
+                  ),
+                  value: learning,
+                  onChanged: setLearning,
+                ),
                 for (final category in MemoryCategoryPreferences.categories)
                   SwitchListTile.adaptive(
+                    key: ValueKey('memory-category-$category'),
                     contentPadding: EdgeInsets.zero,
                     title: Text(
                       labels[category]!,
                       style: LifeType.body(context),
                     ),
+                    subtitle: unanswered.contains(category)
+                        ? Text(
+                            l10n.settingsMemoryCategoryUnanswered,
+                            style: LifeType.caption(context),
+                          )
+                        : null,
                     value: enabled.contains(category),
                     onChanged: (on) => toggle(category, on),
                   ),

@@ -114,6 +114,33 @@ void main() {
     expect(box.keys, ['old-1']);
   });
 
+  test(
+    'L2-056: raw chat drafts of the scope go, another scope keeps its own',
+    () async {
+      await HiveService.writeSecureSetting(
+        HiveService.chatRawDraftsKeyFor('scope-a'),
+        'synthetic-draft-a',
+      );
+      await HiveService.writeSecureSetting(
+        HiveService.chatRawDraftsKeyFor('scope-b'),
+        'synthetic-draft-b',
+      );
+      await HiveService.clearScopeData('scope-a');
+      expect(
+        HiveService.readSecureSetting(
+          HiveService.chatRawDraftsKeyFor('scope-a'),
+        ),
+        isNull,
+      );
+      expect(
+        HiveService.readSecureSetting(
+          HiveService.chatRawDraftsKeyFor('scope-b'),
+        ),
+        'synthetic-draft-b',
+      );
+    },
+  );
+
   // LIFE-DEL-01: secure_settings closed is safe only when no file is on disk.
   test('closed secure_settings with a file on disk fails closed', () async {
     await HiveService.writeSecureSetting(

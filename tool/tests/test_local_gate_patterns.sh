@@ -234,6 +234,22 @@ python3 -I "$ROOT/tool/tests/test_encrypted_sync_owner_key.py" || fail=$((fail +
 python3 -I "$ROOT/tool/tests/test_ops_alarms.py" || fail=$((fail + 1))
 # L2-129: one write per version and the order of the server, side by side.
 python3 -I "$ROOT/tool/tests/test_encrypted_sync_order.py" || fail=$((fail + 1))
+# L2-123: one root key per account and a pairing that is good once, side by side.
+python3 -I "$ROOT/tool/tests/test_sync_root_and_pairing.py" || fail=$((fail + 1))
+# L2-124: pairing version 2, commitment before the key, side by side.
+python3 -I "$ROOT/tool/tests/test_sync_pairing_v2.py" || fail=$((fail + 1))
+# L2-124: an ended sign-in and a record under an earlier root key, refused by the server.
+python3 -I "$ROOT/tool/tests/test_sync_sign_in.py" || fail=$((fail + 1))
+# L2-140: the retention job passes over rows a second session holds and takes them next time.
+python3 -I "$ROOT/tool/tests/test_server_record_retention_locks.py" || fail=$((fail + 1))
+# L2-140: rows past their day open the alarm, the job ends it; its way back ends it too.
+python3 -I "$ROOT/tool/tests/test_server_record_retention_alarm.py" || fail=$((fail + 1))
+# L2-006: an older form of the tracker tables and a fresh build end alike, no row lost.
+python3 -I "$ROOT/tool/tests/test_tracker_forms.py" || fail=$((fail + 1))
+# L2-223: the stop switch in separate sessions, after a restart, and its way back.
+python3 -I "$ROOT/tool/tests/test_service_stop.py" || fail=$((fail + 1))
+# L2-223: the table of rights per function is what the code gives (docs/SERVER_RIGHTS.md).
+python3 -I "$ROOT/tool/tests/test_server_rights.py" || fail=$((fail + 1))
 
 echo "test_local_gate_patterns: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

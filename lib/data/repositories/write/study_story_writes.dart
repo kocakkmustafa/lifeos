@@ -1,0 +1,284 @@
+/// L2-074 — the Drift write of a study session told in a story: ONE journaled
+/// write through the gate the strip hands over, with the story key as
+/// idempotency key, so the strip gets the journal id back and the gate's undo
+/// restores the state before.
+///
+/// A session on a course the owner has is the session alone (kind
+/// `study_log` of L2-042). Without such a course, the course and its first
+/// session are ONE record (kind [kStudyCourseStartKind]: the course with its
+/// sessions), so an undo takes both back and a cut leaves neither.
+library;
+
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/write_families/families_042.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+/// Journal kind of "a course with its sessions" (record id = the course id).
+/// Its family joins the education list of L2-042.
+const kStudyCourseStartKind = 'study_course_start';
+
+/// Record ids made from the story's record id: never random, so a retry
+/// finds the same rows.
+String studyLogIdOf(String storyRecordId) =>
+    const Uuid().v5(Namespace.url.value, 'lifeos:study_log:$storyRecordId');
+String studyCourseIdOf(String storyRecordId) =>
+    const Uuid().v5(Namespace.url.value, 'lifeos:study_course:$storyRecordId');
+
+/// The course a write needs is gone, or one of that name came meanwhile:
+/// nothing was written (the strip may try again).
+final class _Refused implements Exception {
+  const _Refused(this.why);
+  final String why;
+}
+
+/// One story write of the education family.
+class StudyStoryWrite {
+  const StudyStoryWrite({
+    required this.gate,
+    required this.owner,
+    required this.key,
+    required this.storyRecordId,
+    required this.source,
+    required this.occurredAt,
+    this.op = WriteOp.create,
+    this.replaces,
+  });
+  final JournaledWriter gate;
+
+  /// Taken once by the caller; its [OwnerAtWrite.ownerRef] is the journal's.
+  final OwnerAtWrite owner;
+  final String key;
+  final String storyRecordId;
+  final WriteSource source;
+  final DateTime occurredAt;
+  final WriteOp op;
+
+  /// The saved session an update changes.
+  final String? replaces;
+}
+
+class StudyStoryWrites {
+  StudyStoryWrites(this._db);
+  final AppDatabase _db;
+
+  /// The owner's active courses, oldest first.
+  Future<List<CourseData>> activeCourses(OwnerAtWrite owner) =>
+      (selectOf(_db, owner, _db.courses)
+            ..where((t) => t.deletedAt.isNull())
+            ..orderBy([(t) => OrderingTerm(expression: t.createdAt)]))
+          .get();
+
+  /// The owner's active course whose name gives [nameKey] (the oldest when
+  /// two share it).
+  Future<CourseData?> courseNamed(
+    OwnerAtWrite owner,
+    String nameKey,
+    String Function(String) keyOf,
+  ) async {
+    for (final c in await activeCourses(owner)) {
+      if (keyOf(c.name) == nameKey) return c;
+    }
+    return null;
+  }
+
+  /// The owner's sessions of [day] (not deleted).
+  Future<List<StudyDailyLogData>> sessionsOn(OwnerAtWrite owner, String day) =>
+      (selectOf(
+        _db,
+        owner,
+        _db.studyDailyLogs,
+      )..where((t) => t.date.equals(day) & t.deletedAt.isNull())).get();
+
+  /// The minutes of the owner's sessions of [day], as the education screens
+  /// sum them (sessions not deleted), read with the owner taken once.
+  Future<int> minutesOn(OwnerAtWrite owner, String day) async {
+    var n = 0;
+    for (final l in await sessionsOn(owner, day)) {
+      n += l.minutesStudied;
+    }
+    return n;
+  }
+
+  /// The update of a saved session's minutes and day ([w.replaces]).
+  Future<WriteResult> updateSession(
+    StudyStoryWrite w, {
+    required int minutes,
+    required String day,
+    required DateTime now,
+  }) {
+    final id = w.replaces!;
+    return _run(
+      w,
+      kind: Kinds042.studyLog,
+      recordId: id,
+      body: () async {
+        // Only a session of the owner on a course the owner still has: a
+        // session of a deleted course is not brought back by a story.
+        final log =
+            await (selectOf(_db, w.owner, _db.studyDailyLogs)
+                  ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
+                .getSingleOrNull();
+        if (log == null) throw const _Refused('gone');
+        final course =
+            await (selectOf(_db, w.owner, _db.courses)..where(
+                  (t) => t.id.equals(log.courseId) & t.deletedAt.isNull(),
+                ))
+                .getSingleOrNull();
+        if (course == null) throw const _Refused('gone');
+        final n =
+            await (updateOf(
+              _db,
+              w.owner,
+              _db.studyDailyLogs,
+            )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).write(
+              StudyDailyLogsCompanion(
+                date: Value(day),
+                minutesStudied: Value(minutes),
+                updatedAt: Value(now),
+              ),
+            );
+        if (n != 1) throw const _Refused('gone');
+      },
+    );
+  }
+
+  /// A session on the owner's active course of that name, or the course and
+  /// its first session as one record when there is none.
+  Future<WriteResult> writeSession(
+    StudyStoryWrite w, {
+    required String course,
+    required String nameKey,
+    required String Function(String) keyOf,
+    required bool book,
+    required int minutes,
+    required String day,
+    required DateTime now,
+  }) async {
+    final owner = w.owner;
+    final courseId = studyCourseIdOf(w.storyRecordId);
+    final logId = studyLogIdOf(w.storyRecordId);
+    // An earlier try of this item that was applied is answered as itself:
+    // the kind and record follow the session it wrote, never what the
+    // courses look like now (a course of that name made or deleted since).
+    final earlier = await (selectOf(
+      _db,
+      owner,
+      _db.studyDailyLogs,
+    )..where((t) => t.id.equals(logId))).getSingleOrNull();
+    if (earlier != null) {
+      final started = earlier.courseId == courseId;
+      return _run(
+        w,
+        kind: started ? kStudyCourseStartKind : Kinds042.studyLog,
+        recordId: started ? courseId : logId,
+        body: () async => throw const _Refused('exists'),
+      );
+    }
+    final found = await courseNamed(owner, nameKey, keyOf);
+    // The course this item made itself on an earlier try stays the same
+    // record, so the gate answers the same key with the same journal row.
+    if (found != null && found.id != courseId) {
+      return _run(
+        w,
+        kind: Kinds042.studyLog,
+        recordId: logId,
+        body: () async {
+          final still =
+              await (selectOf(
+                    _db,
+                    owner,
+                    _db.courses,
+                  )..where((t) => t.id.equals(found.id) & t.deletedAt.isNull()))
+                  .getSingleOrNull();
+          if (still == null) throw const _Refused('gone');
+          await _db
+              .into(_db.studyDailyLogs)
+              .insert(_log(logId, found.id, day, minutes, now));
+        },
+      );
+    }
+    return _run(
+      w,
+      kind: kStudyCourseStartKind,
+      recordId: courseId,
+      body: () async {
+        // A course of that name made meanwhile (a screen, a sync) is never
+        // doubled: nothing is written, the next try finds it.
+        final other = await courseNamed(owner, nameKey, keyOf);
+        if (other != null && other.id != courseId) {
+          throw const _Refused('exists');
+        }
+        await _db
+            .into(_db.courses)
+            .insert(
+              CoursesCompanion.insert(
+                id: courseId,
+                name: course.trim(),
+                type: book ? 'book' : 'self_study',
+                startDate: day,
+                createdAt: now,
+                updatedAt: now,
+                ownerRef: Value(owner.rowOwner),
+              ),
+            );
+        await _db
+            .into(_db.studyDailyLogs)
+            .insert(_log(logId, courseId, day, minutes, now));
+      },
+    );
+  }
+
+  static StudyDailyLogsCompanion _log(
+    String id,
+    String courseId,
+    String day,
+    int minutes,
+    DateTime now,
+  ) => StudyDailyLogsCompanion.insert(
+    id: id,
+    date: day,
+    courseId: courseId,
+    minutesStudied: minutes,
+    completed: true,
+    createdAt: now,
+    updatedAt: now,
+  );
+
+  Future<WriteResult> _run(
+    StudyStoryWrite w, {
+    required String kind,
+    required String recordId,
+    required Future<void> Function() body,
+  }) async {
+    _Refused? refused;
+    final r = await w.gate.run(
+      TxWrite(
+        kind: kind,
+        op: w.op,
+        recordId: recordId,
+        ownerRef: w.owner.ownerRef,
+        source: w.source,
+        occurredAt: w.occurredAt.toUtc().millisecondsSinceEpoch,
+        idempotencyKey: w.key,
+      ),
+      () async {
+        try {
+          await body();
+        } on _Refused catch (e) {
+          refused = e;
+          rethrow;
+        }
+      },
+    );
+    final why = refused;
+    if (why != null && !r.ok) {
+      return WriteResult(status: WriteStatus.failed, error: why.why);
+    }
+    return r;
+  }
+}

@@ -645,10 +645,17 @@ void main() {
   });
 
   test('a currency nobody can name for sure is not saved', () {
+    // ريال is SAR, QAR, OMR or YER: with a profile outside them nobody can
+    // name it. Main (L2-059/060) lets the profile name it when it is one of
+    // them: the model check reads it the same way.
     final v = _check(
-      _c('ar', 'دفعت 50 ريال للغداء', [_fin(50)], profile: 'SAR'),
+      _c('ar', 'دفعت 50 ريال للغداء', [_fin(50)], profile: 'EUR'),
     );
     expect(v.isBlocked(0), isTrue, reason: _show(v));
+    final sar = _check(
+      _c('ar', 'دفعت 50 ريال للغداء', [_fin(50)], profile: 'SAR'),
+    );
+    expect(sar.isBlocked(0), isFalse, reason: _show(sar));
   });
 
   test('numbers: wrong answers, right answers, languages', () {
@@ -849,6 +856,64 @@ void main() {
       expect(a.days, b.days, reason: t);
       expect(a.open, b.open, reason: t);
     }
+  });
+
+  test('the day reading follows the order of the place as the chat does', () {
+    // Main reads a numeric date by the place (es-US: open, asked); the model
+    // check reads the same text the same way, never the language guess.
+    for (final (t, first, lang, country) in [
+      ('gasté 20 dólares el 3/4/2026', null, 'es', 'US'),
+      ('gasté 20 euros el 3/4/2026', true, 'es', 'ES'),
+      (r'spent $20 on 3/4/2026', false, 'en', 'US'),
+      ('3/4/2026 花了 20 元', null, 'zh', 'SG'),
+    ]) {
+      final a = textDays(
+        t,
+        now: _now,
+        dayFirst: first,
+        languageCode: lang,
+        countryCode: country,
+      );
+      final b = saidDays(
+        t,
+        now: _now,
+        dayFirst: first,
+        languageCode: lang,
+        countryCode: country,
+      );
+      expect(a.days, b.days, reason: t);
+      expect(a.open, b.open, reason: t);
+    }
+    final us = AiAnswerSource(
+      text: 'gasté 20 dólares el 3/4/2026',
+      reference: _now,
+      languageCode: 'es',
+      dayFirst: null,
+      countryCode: 'US',
+    );
+    final es = AiAnswerSource(
+      text: 'gasté 20 dólares el 3/4/2026',
+      reference: _now,
+      languageCode: 'es',
+    );
+    final row = AiParseResult(
+      confidence: .9,
+      actions: [
+        AiAction(
+          type: 'finance_tx',
+          date: '2026-04-03',
+          data: _fin(20, date: '2026-04-03', more: {'currency': 'USD'}),
+        ),
+      ],
+    );
+    Set<SourceField> days(AiAnswerSource src) => {
+      for (final g in src.check(row).gaps)
+        if (g.field == SourceField.day) g.field,
+    };
+    expect(days(es), isEmpty, reason: 'day-first: 3 April is said');
+    expect(days(us), {
+      SourceField.day,
+    }, reason: 'es-US: 3/4 is open, the day is asked');
   });
 
   group('second review round', () {

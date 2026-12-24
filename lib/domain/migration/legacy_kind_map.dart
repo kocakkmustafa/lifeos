@@ -44,6 +44,8 @@ library;
 
 export 'package:lifeos/domain/migration/legacy_settings_keys.dart';
 
+part 'legacy_kind_map_v2.dart';
+
 /// Where the old value lives.
 enum LegacyStore {
   /// `@HiveType` class or enum (name = Dart type name).
@@ -142,9 +144,18 @@ class LegacyKindEntry {
   /// Only for [LegacyOutcome.mapped]: a `kKindRegistry` key.
   final String? kind;
 
+  /// Only for [LegacyOutcome.mapped]: the version of [kind] the values are
+  /// written in (L2-047: version 2 carries the old Drift fields).
+  final int kindVersion;
+
   /// Only for [LegacyOutcome.mapped]: every old field → the kind payload
   /// field or envelope field ([kLegacyEnvelopeFields]) that carries it.
   final Map<String, String> carries;
+
+  /// Only for [LegacyOutcome.mapped]: payload fields the copy sets from the
+  /// SOURCE, the same for every value of it, never read from a value
+  /// (L2-047 6.1.11: asset `assetClass`).
+  final Map<String, String> sets;
 
   /// Only for [LegacyOutcome.split]: names of the part entries, all in
   /// [partStore].
@@ -165,12 +176,29 @@ class LegacyKindEntry {
     this.name,
     String this.kind, {
     required this.carries,
+    this.kindVersion = 1,
+    this.sets = const {},
     this.note = '',
     this.owner,
   }) : outcome = LegacyOutcome.mapped,
        parts = const [],
        partStore = null,
        parent = null;
+
+  /// A child row mapped with the owner of its [parent] row.
+  const LegacyKindEntry.mapsChild(
+    this.store,
+    this.name,
+    String this.kind, {
+    required this.carries,
+    required String this.parent,
+    this.kindVersion = 1,
+    this.sets = const {},
+    this.note = '',
+  }) : outcome = LegacyOutcome.mapped,
+       owner = LegacyOwnerSource.parentRow,
+       parts = const [],
+       partStore = null;
 
   const LegacyKindEntry.protect(
     this.store,
@@ -180,6 +208,8 @@ class LegacyKindEntry {
   ]) : outcome = LegacyOutcome.protectedArea,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        parent = null,
@@ -195,6 +225,8 @@ class LegacyKindEntry {
        owner = LegacyOwnerSource.parentRow,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        note = reason;
@@ -207,6 +239,8 @@ class LegacyKindEntry {
   ]) : outcome = LegacyOutcome.exempt,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        parent = null,
@@ -222,6 +256,8 @@ class LegacyKindEntry {
        owner = LegacyOwnerSource.parentRow,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parts = const [],
        partStore = null,
        note = reason;
@@ -236,6 +272,8 @@ class LegacyKindEntry {
   }) : outcome = LegacyOutcome.split,
        kind = null,
        carries = const {},
+       kindVersion = 1,
+       sets = const {},
        parent = null,
        note = note_;
 
@@ -424,10 +462,61 @@ const List<String> _personalMetaParts = [
   'reviewPromptCount',
   'gemmaDownloadConsentV1',
   'debugPremiumOverride',
+  'source_status',
+  'story_bubbles_closed',
   'app_meta_personal#other',
 ];
 
-const List<LegacyKindEntry> kLegacyKindMap = [
+/// The entries of the plain data [_kLegacyDriftV2]: mapped, kind version 2,
+/// with the owner of their `parent` row when they name one.
+/// A row naming any other field is refused (a mistyped field is never
+/// silently left out).
+List<LegacyKindEntry> _legacyDriftV2(List<Map<String, Object?>> rows) => [
+  for (final r in rows)
+    if (!r.keys.every(_kindsV2RowFields.contains))
+      throw ArgumentError.value(r['name'], 'kinds v2 row', 'unknown field')
+    else if (r['parent'] case final String parent)
+      LegacyKindEntry.mapsChild(
+        _d,
+        r['name']! as String,
+        r['kind']! as String,
+        carries: r['carries']! as Map<String, String>,
+        parent: parent,
+        kindVersion: 2,
+        sets: (r['sets'] as Map<String, String>?) ?? const {},
+        note: _kindsV2Note,
+      )
+    else
+      LegacyKindEntry.mapsTo(
+        _d,
+        r['name']! as String,
+        r['kind']! as String,
+        carries: r['carries']! as Map<String, String>,
+        kindVersion: 2,
+        sets: (r['sets'] as Map<String, String>?) ?? const {},
+        note: _kindsV2Note,
+      ),
+];
+
+const Set<String> _kindsV2RowFields = {
+  'name',
+  'kind',
+  'parent',
+  'sets',
+  'carries',
+};
+
+const String _kindsV2Note = 'kinds v2 (L2-047): held until the handover';
+
+/// Every old source once, in this order: [_kLegacyMapHead], the entries of
+/// [_kLegacyDriftV2], [_kLegacyMapTail]. Unmodifiable; built at first read.
+final List<LegacyKindEntry> kLegacyKindMap = List.unmodifiable([
+  ..._kLegacyMapHead,
+  ..._legacyDriftV2(_kLegacyDriftV2),
+  ..._kLegacyMapTail,
+]);
+
+const List<LegacyKindEntry> _kLegacyMapHead = [
   // ---- Hive types: today/domain/models/daily_models.dart ----
   LegacyKindEntry.protect(
     _h,
@@ -560,11 +649,9 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'plan or stock cannot be told apart',
     _device,
   ),
-  LegacyKindEntry.protect(
-    _d,
-    'HealthDailyLogs',
-    'one row holds many values (food, water, sleep, workout flags)',
-  ),
+];
+
+const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.protect(_d, 'EducationProfiles', _profile, _device),
   LegacyKindEntry.protect(
     _d,
@@ -577,63 +664,10 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     _template,
     parent: 'Courses',
   ),
-  LegacyKindEntry.protectChild(
-    _d,
-    'StudyDailyLogs',
-    'event has no field for course and completed flag',
-    parent: 'Courses',
-  ),
   LegacyKindEntry.protect(
     _d,
     'FinanceProfiles',
     'stated income is a setting, never a movement',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'Assets',
-    'asset has no field for quantity, average price, value override',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'FinanceTransactions',
-    'movement has no field for the note; converters exist (L2-045 decides)',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'PortfolioSnapshots',
-    'value at a date in a real column; measurement would round money',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'FinanceBudgets',
-    'intent has no field for the monthly limit and currency',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'FinanceGoals',
-    'intent has no field for target, current, contribution, date',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'Subscriptions',
-    'a plan; intent has no field for amount, period, next charge',
-  ),
-  LegacyKindEntry.protect(
-    _d,
-    'PhysicalAssets',
-    'asset has no field for dates, warranty, serial, make, model, mileage',
-  ),
-  LegacyKindEntry.protectChild(
-    _d,
-    'AssetMaintenanceRecords',
-    'event has no field for amount, odometer, energy, note, link',
-    parent: 'PhysicalAssets',
-  ),
-  LegacyKindEntry.protectChild(
-    _d,
-    'AssetReminders',
-    'intent has no field for kind, due date, due mileage',
-    parent: 'PhysicalAssets',
   ),
   LegacyKindEntry.protect(
     _d,
@@ -643,38 +677,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   ),
   LegacyKindEntry.protect(
     _d,
-    'LongTermGoals',
-    'intent has no field for horizon, description, date, milestones',
-  ),
-  LegacyKindEntry.protectChild(
-    _d,
-    'GoalProgressLogs',
-    'measurement needs a metric and unit; the row holds a goal link',
-    parent: 'LongTermGoals',
-  ),
-  LegacyKindEntry.protect(
-    _d,
     'DailyAlignmentLogs',
     'own score next to a computed one in one row',
   ),
-  LegacyKindEntry.protect(
-    _d,
-    'Routines',
-    'intent has no field for module, frequency, days, streak, metadata',
-  ),
-  LegacyKindEntry.protectChild(
-    _d,
-    'RoutineLogs',
-    'event has no field for completed, skipped, value, note',
-    parent: 'Routines',
-  ),
   LegacyKindEntry.protect(_d, 'Programs', _template, _device),
   LegacyKindEntry.protect(_d, 'ProgramDays', _template, _device),
-  LegacyKindEntry.protect(
-    _d,
-    'ProgramEnrollments',
-    'intent has no field for program, start date, completed days',
-  ),
   LegacyKindEntry.protect(_d, 'DailyEntries', _mixed),
   LegacyKindEntry.protect(
     _d,
@@ -712,6 +719,12 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     parent: 'Records',
   ),
   LegacyKindEntry.exempt(_d, 'LegacyHolds', _newStore, _column),
+  LegacyKindEntry.exempt(
+    _d,
+    'LegacyCopyRuns',
+    'progress of the copy (schema 28): counts and digests, no content',
+    _column,
+  ),
 
   // ---- Drift: BrainDatabase ----
   LegacyKindEntry.split(
@@ -1271,6 +1284,19 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.exempt(_s, 'debugPremiumOverride', 'developer hook'),
   LegacyKindEntry.protect(
     _s,
+    'source_status',
+    'status rows of the sources per owner (counts, times, access, the '
+        'choice of the person); never a value of a record',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
+    'story_bubbles_closed',
+    'suggestions the person closed or used; a choice of the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
     'app_meta_personal#other',
     '$_otherKey $_deviceHeld',
   ),
@@ -1324,6 +1350,7 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.exempt(_s, 'leftover_source_proven', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_db_active_key_id', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_db_key_<id>', _secret),
+  LegacyKindEntry.exempt(_s, 'lifeos_source_row_key.<owner>', _secret),
   LegacyKindEntry.exempt(_s, 'lifeos_device_id', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_entitlement_check', _marker),
   LegacyKindEntry.exempt(_s, 'lifeos_hive_encryption_key', _secret),
@@ -1341,6 +1368,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     'history of the person\'s sharing grants (no secret); $_deviceHeld',
   ),
   LegacyKindEntry.exempt(_s, 'mcp.key.<tokenId>', _secret),
+  LegacyKindEntry.protect(
+    _s,
+    'memory.learning',
+    'the person\'s choice to let memory learn; $_deviceHeld',
+  ),
   LegacyKindEntry.protect(
     _s,
     'memory.sensitive.<category>',
@@ -1409,6 +1441,18 @@ const List<LegacyKindEntry> kLegacyKindMap = [
     _secret,
   ),
   LegacyKindEntry.exempt(_s, 'lifeos_sync_key_v<n>_<account>', _secret),
+  // L2-123: a received root key kept until the server confirmed it, and the
+  // confirmed check value of the account's root key.
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_pending_v<n>_<account>',
+    _secret,
+  ),
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_confirmed_v<n>_<account>',
+    _secret,
+  ),
 ];
 
 /// Entry for (store, name); null when there is none.

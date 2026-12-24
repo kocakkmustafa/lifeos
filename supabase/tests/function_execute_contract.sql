@@ -21,13 +21,23 @@ DECLARE
 BEGIN
   WITH allowed(role, fn) AS (VALUES
     -- Client RPCs. Each body binds the caller through auth.uid().
-    ('authenticated', 'public.consume_household_invitation(text)'),
     ('authenticated', 'public.erase_tracker_records(uuid[],uuid[],uuid[])'),
     ('authenticated', 'public.consent_record(uuid,jsonb)'),
     ('authenticated', 'public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text)'),
     ('authenticated', 'public.mcp_refresh(text,text[],text,text)'),
     ('authenticated', 'public.mcp_revoke(text)'),
     ('authenticated', 'public.mcp_access_log(text)'),
+    -- L2-223: the policy sync_stop calls it with the rights of the account. It
+    -- reads one switch and answers true or raises; it takes no argument.
+    ('authenticated', 'public.sync_open()'),
+    -- L2-124: the policy sync_sign_in calls it with the rights of the account.
+    -- It reads the asking sign-in, its account and the account's row of
+    -- sync_access, and answers true or raises; no argument.
+    ('authenticated', 'public.sync_sign_in_ok()'),
+    -- L2-124: ends the account's other sign-ins for the encrypted sync; only
+    -- for the caller's own account (auth.uid()) and a sign-in of the last ten
+    -- minutes; no argument.
+    ('authenticated', 'public.sync_end_other_sign_ins()'),
     -- Trigger functions, SECURITY INVOKER: a direct call is refused by
     -- PostgreSQL itself ("can only be called as triggers"). PUBLIC keeps the
     -- built-in EXECUTE, so every role holds it.

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/features/settings/account_deletion_dialog.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
@@ -12,12 +15,22 @@ import 'package:lifeos/shared/design/tokens.dart';
 ///
 /// Tarafsız soru (eşik metinde ima edilmez): doğum yılı + ayı, ön seçili değer
 /// yok. Yalnız SONUÇ saklanır (`adult` | `under18`); yıl/ay saklanmaz.
-/// `under18` → aynı rotada kilit görünümü (veri silinmez, dışa aktarma açık).
+/// `under18` → aynı rotada kilit görünümü (veri silinmez; dışa aktarma ve
+/// hesap silme açık, başka hiçbir yol açılmaz).
 class AgeGateScreen extends StatefulWidget {
-  const AgeGateScreen({super.key, this.now = DateTime.now});
+  const AgeGateScreen({
+    super.key,
+    this.now = DateTime.now,
+    this.openSignInForAccountDeletion,
+  });
 
   /// Test edilebilir saat kaynağı.
   final DateTime Function() now;
+
+  /// Test seam of the account deletion's fresh sign-in (see SettingsScreen).
+  @visibleForTesting
+  final Future<bool> Function(BuildContext context)?
+  openSignInForAccountDeletion;
 
   /// Eşik: tamamlanmış 216 ay (18 yıl).
   static const adultMonths = 216;
@@ -130,6 +143,32 @@ class _AgeGateScreenState extends State<AgeGateScreen> {
             key: const Key('ageGateExport'),
             label: l10n.ageGateExportData,
             onPressed: () => context.push('/settings/export-all'),
+          ),
+          const SizedBox(height: LifeTokens.space4),
+          // Deletion runs here, on the lock screen itself: no route behind
+          // the lock is opened for it (the router allows only this screen
+          // and the export).
+          // A person without an account has no account to delete: the lock
+          // offers to erase the records on this phone instead.
+          Consumer(
+            builder: (context, ref, _) =>
+                ref.read(authServiceProvider).currentUser == null
+                ? LifeButton(
+                    key: const Key('ageGateEraseGuestData'),
+                    label: l10n.ageGateEraseGuestData,
+                    style: LifeButtonStyle.ghost,
+                    onPressed: () => showGuestDataErasure(context, ref),
+                  )
+                : LifeButton(
+                    key: const Key('ageGateDeleteAccount'),
+                    label: l10n.settingsRowDeleteAccountTitle,
+                    style: LifeButtonStyle.ghost,
+                    onPressed: () => showAccountDeletion(
+                      context,
+                      ref,
+                      openSignIn: widget.openSignInForAccountDeletion,
+                    ),
+                  ),
           ),
         ],
       ),

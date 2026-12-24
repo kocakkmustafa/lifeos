@@ -64,10 +64,14 @@ class StoryCommit {
 
   /// Exactly one KindWriter.write. [ownerRefNow] (read when the person taps)
   /// differing from the item's owner gives foreignOwner; nothing is written.
+  /// [withoutAsking]: the confirm switch is off and the rule of L2-055 let
+  /// the item through; the journal row is [WriteOrigin.unconfirmed]. The
+  /// key is the same as for a tap, so a tap after it finds the same write.
   Future<StripItem> choose(
     StripItem item, {
     required String ownerRefNow,
     DateTime? now,
+    bool withoutAsking = false,
   }) => _write(
     item,
     owner: item.input.ownerRef,
@@ -75,6 +79,7 @@ class StoryCommit {
     key: storyWriteKey(item),
     source: WriteSource.chat,
     now: now,
+    origin: withoutAsking ? WriteOrigin.unconfirmed : WriteOrigin.confirmed,
   );
 
   /// A source item: [ownerRef] is the owner taken at the read.
@@ -99,6 +104,7 @@ class StoryCommit {
     required String key,
     required WriteSource source,
     DateTime? now,
+    WriteOrigin origin = WriteOrigin.confirmed,
   }) async {
     if (item.state == StripItemState.saved) {
       return item.copyWith(note: StripNote.duplicate);
@@ -166,6 +172,7 @@ class StoryCommit {
         gate: gate,
         op: replace ? WriteOp.update : WriteOp.create,
         replaces: replace ? item.existing!.recordId : null,
+        origin: origin,
       ),
     );
     switch (r.status) {

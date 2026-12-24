@@ -17,5 +17,6 @@ bash tool/tests/test_ci_local.sh || rc=1
 bash tool/tests/test_ci_local_receipt.sh || rc=1
 bash tool/tests/test_rust_gates.sh || rc=1
 bash tool/tests/test_local_gate_patterns.sh || rc=1
+python3 -I tool/tests/test_secret_scan_rules.py || rc=1
 python3 -I docs/acceptance/capture-set/test_check_capture_set.py || rc=1
 exit "$rc"

@@ -109,6 +109,9 @@ final class MemoryProviderBindingLedger implements ProviderBindingLedger {
   }
 
   @override
+  Future<List<String>> readBindings() async => [?await readCurrentBinding()];
+
+  @override
   Future<void> writeCurrentBinding(String? value) async {
     _guard('writeBinding');
     currentBinding = value;

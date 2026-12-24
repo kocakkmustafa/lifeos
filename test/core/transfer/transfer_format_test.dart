@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -190,6 +191,23 @@ void main() {
         ..writeAsBytesSync(raw.sublist(0, spans.last.$1));
       await expectFails(cut, TransferFailure.truncated);
     });
+
+    test(
+      'a file still being opened does not come back after the clean-up',
+      () async {
+        final pkg = await build();
+        final raw = pkg.readAsBytesSync();
+        final cut = File('${root.path}/cut.lxt')
+          ..writeAsBytesSync(raw.sublist(0, chunkSpans(raw).last.$1));
+        // On a busy phone the file is created only after the failure is known.
+        await IOOverrides.runZoned(
+          () => expectFails(cut, TransferFailure.truncated),
+          createFile: (path) => _LateFile(Zone.root.run(() => File(path))),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 2500));
+        expect(staging.existsSync() ? staging.listSync() : const [], isEmpty);
+      },
+    );
 
     test('dropping everything after the manifest chunk', () async {
       final pkg = await build();
@@ -699,4 +717,45 @@ int _indexOf(List<int> haystack, List<int> needle) {
     return i;
   }
   return -1;
+}
+
+/// A file whose writer opens it late.
+class _LateFile implements File {
+  _LateFile(this._file);
+  final File _file;
+
+  @override
+  String get path => _file.path;
+  @override
+  bool existsSync() => _file.existsSync();
+  @override
+  void deleteSync({bool recursive = false}) =>
+      _file.deleteSync(recursive: recursive);
+  @override
+  IOSink openWrite({
+    FileMode mode = FileMode.write,
+    Encoding encoding = utf8,
+  }) => IOSink(_LateWriter(_file), encoding: encoding);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _LateWriter implements StreamConsumer<List<int>> {
+  _LateWriter(this._file);
+  final File _file;
+
+  @override
+  Future<void> addStream(Stream<List<int>> stream) async {
+    final all = <int>[];
+    final read = stream.forEach(all.addAll);
+    // Opened when the writer is closed, or long after the failure.
+    await Future.any([read, Future<void>.delayed(const Duration(seconds: 2))]);
+    _file.writeAsBytesSync(const []);
+    await read;
+    _file.writeAsBytesSync(all);
+  }
+
+  @override
+  Future<void> close() async {}
 }

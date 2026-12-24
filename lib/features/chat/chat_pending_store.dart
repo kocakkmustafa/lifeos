@@ -17,16 +17,27 @@ class ChatPendingNote {
     required this.id,
     required this.text,
     required this.createdAt,
+    this.startedAt,
   });
 
   final String id;
   final String text;
   final DateTime createdAt;
 
+  /// L2-054: set and stored BEFORE the note's records are written, removed
+  /// with the note when the write finished. A note that still has it after a
+  /// restart may already be saved: it is not written again by itself; the
+  /// person sends it again or deletes it.
+  final DateTime? startedAt;
+
+  ChatPendingNote withStarted(DateTime? at) =>
+      ChatPendingNote(id: id, text: text, createdAt: createdAt, startedAt: at);
+
   Map<String, Object?> toJson() => {
     'id': id,
     'text': text,
     'at': createdAt.toIso8601String(),
+    if (startedAt != null) 'started': startedAt!.toIso8601String(),
   };
 
   static ChatPendingNote? fromJson(Object? raw) {
@@ -37,7 +48,16 @@ class ChatPendingNote {
     if (id is! String || text is! String || at == null || text.isEmpty) {
       return null;
     }
-    return ChatPendingNote(id: id, text: text, createdAt: at);
+    final started = raw['started'];
+    return ChatPendingNote(
+      id: id,
+      text: text,
+      createdAt: at,
+      // A mark that cannot be read counts as set: never a second write.
+      startedAt: started == null
+          ? null
+          : DateTime.tryParse('$started') ?? DateTime(0),
+    );
   }
 }
 
@@ -97,17 +117,39 @@ final chatPendingNotesProvider =
 
 class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
   @override
-  List<ChatPendingNote> build() => ref.read(chatPendingStoreProvider).load();
+  List<ChatPendingNote> build() {
+    // L2-054: another account never sees, nor overwrites, these notes: the
+    // list is read again from the store of the new scope.
+    void reload() => ref.invalidateSelf();
+    ScopeService.changes.addListener(reload);
+    ref.onDispose(() => ScopeService.changes.removeListener(reload));
+    return _stored();
+  }
+
+  /// The notes of the scope of now, as stored (every change starts from
+  /// them, never from a list read for another account).
+  List<ChatPendingNote> _stored() => ref.read(chatPendingStoreProvider).load();
 
   /// true: depoya yazıldı ve geri okundu.
-  Future<bool> add(String text, {DateTime? now}) async {
+  /// L2-056: [id] and [startedAt] move a raw draft that may already be
+  /// saved in with its mark; a note with that id already stored is kept as
+  /// it is (true).
+  Future<bool> add(
+    String text, {
+    DateTime? now,
+    String? id,
+    DateTime? startedAt,
+  }) async {
     final at = now ?? DateTime.now();
+    final cur = _stored();
+    if (id != null && cur.any((n) => n.id == id)) return true;
     final next = [
-      ...state,
+      ...cur,
       ChatPendingNote(
-        id: '${at.microsecondsSinceEpoch}-${state.length}',
+        id: id ?? '${at.microsecondsSinceEpoch}-${cur.length}',
         text: text,
         createdAt: at,
+        startedAt: startedAt,
       ),
     ];
     final capped = next.length > ChatPendingStore.maxNotes
@@ -118,9 +160,34 @@ class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
     return ok;
   }
 
+  /// L2-054: marks note [id] as being written ([on]) or not; true only when
+  /// the store holds the new mark (read back). The write starts only after
+  /// true.
+  /// A note already marked is refused ([on] true) unless [again]: the
+  /// person sent it again after "may already be saved".
+  Future<bool> markStarted(
+    String id, {
+    bool on = true,
+    bool again = false,
+    DateTime? now,
+  }) async {
+    final stored = _stored();
+    final cur = stored.where((n) => n.id == id).firstOrNull;
+    if (cur == null) return false;
+    if (on && cur.startedAt != null && !again) return false;
+    final at = now ?? DateTime.now();
+    final next = [
+      for (final n in stored)
+        if (n.id == id) n.withStarted(on ? at : null) else n,
+    ];
+    final ok = await ref.read(chatPendingStoreProvider).save(next);
+    if (ok) state = next;
+    return ok;
+  }
+
   Future<void> remove(String id) async {
     final next = [
-      for (final n in state)
+      for (final n in _stored())
         if (n.id != id) n,
     ];
     if (await ref.read(chatPendingStoreProvider).save(next)) state = next;

@@ -82,6 +82,7 @@ class BiologyDetailScreen extends ConsumerWidget {
   /// Metrik anahtarı → etiket; tanınmayan anahtarda `null` (satır atlanır).
   String? _label(AppLocalizations l10n, String metricKey) =>
       switch (metricKey) {
+        'heart_rate' => l10n.healthVitalHeartRate,
         'resting_hr' => l10n.healthVitalRestingHr,
         'hrv_rmssd' => l10n.healthConnectMetricHrv,
         'systolic_bp' => l10n.healthVitalSystolic,

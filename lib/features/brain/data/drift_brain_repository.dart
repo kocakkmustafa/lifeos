@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
+import 'package:lifeos/data/repositories/write/brain_rows.dart';
+
 import 'package:lifeos/features/brain/data/brain_database.dart';
 import 'package:lifeos/features/brain/data/brain_id_scope.dart';
 import 'package:lifeos/features/brain/data/brain_owner_move.dart';
@@ -72,54 +74,45 @@ class DriftBrainRepository
 
   // ---- yazma ---------------------------------------------------------------
 
-  @override
-  Future<void> upsertCell(Cell cell) async {
-    await _db
-        .into(_db.cells)
-        .insertOnConflictUpdate(
-          CellsCompanion.insert(
-            id: cell.id,
-            family: cell.family.name,
-            domain: cell.domain.name,
-            kind: cell.kind,
-            label: cell.label,
-            occurredAt: cell.occurredAt.millisecondsSinceEpoch,
-            recordedAt: cell.recordedAt.millisecondsSinceEpoch,
-            provenance: cell.provenance.name,
-            confidence: cell.confidence,
-            dataJson: jsonEncode(cell.data),
-          ),
-        );
-  }
+  /// Columns of [cell] as `BrainRows` writes them (the vector column is not
+  /// the cell's: it keeps its stored value).
+  static Map<String, Object?> cellRow(Cell cell) => {
+    'id': cell.id,
+    'family': cell.family.name,
+    'domain': cell.domain.name,
+    'kind': cell.kind,
+    'label': cell.label,
+    'occurred_at': cell.occurredAt.millisecondsSinceEpoch,
+    'recorded_at': cell.recordedAt.millisecondsSinceEpoch,
+    'provenance': cell.provenance.name,
+    'confidence': cell.confidence,
+    'data_json': jsonEncode(cell.data),
+  };
+
+  static Map<String, Object?> edgeRow(Edge edge) => {
+    'id': edge.id,
+    'from_cell_id': edge.fromCellId,
+    'to_cell_id': edge.toCellId,
+    'type': edge.type.name,
+    'weight': edge.weight,
+    'confidence': edge.confidence,
+    'provenance': edge.provenance.name,
+    'rationale': edge.rationale,
+    'valid_from': edge.validFrom?.millisecondsSinceEpoch,
+    'valid_to': edge.validTo?.millisecondsSinceEpoch,
+  };
+
+  /// The database this repository reads and writes (the gate's brain rows
+  /// are bound to it when the brain store opens).
+  GeneratedDatabase get database => _db;
+
+  BrainRows get _rows => BrainRows(_db);
 
   @override
-  Future<void> upsertEdge(Edge edge) async {
-    await _db
-        .into(_db.edges)
-        .insertOnConflictUpdate(
-          EdgesCompanion.insert(
-            id: edge.id,
-            fromCellId: edge.fromCellId,
-            toCellId: edge.toCellId,
-            type: edge.type.name,
-            weight: edge.weight,
-            confidence: edge.confidence,
-            provenance: edge.provenance.name,
-            rationale: Value(edge.rationale),
-            validFrom: Value(edge.validFrom?.millisecondsSinceEpoch),
-            validTo: Value(edge.validTo?.millisecondsSinceEpoch),
-          ),
-        );
-  }
+  Future<void> upsertCell(Cell cell) => _rows.put('cells', cellRow(cell));
 
-  Future<void> _deleteEdges(Expression<bool> Function($EdgesTable) where) =>
-      (_db.delete(_db.edges)..where(where)).go();
-
-  Future<void> _deleteCells(Expression<bool> Function($CellsTable) where) =>
-      (_db.delete(_db.cells)..where(where)).go();
-
-  Future<void> _deleteVectors(Expression<bool> Function($VectorsTable) where) =>
-      (_db.delete(_db.vectors)..where(where)).go();
+  @override
+  Future<void> upsertEdge(Edge edge) => _rows.put('edges', edgeRow(edge));
 
   /// Vectors live in the same database, so cells, relations and vectors move
   /// in this one transaction. Rows are renamed in place: columns this class
@@ -133,25 +126,21 @@ class DriftBrainRepository
       await queryCells(),
       (await _db.select(_db.edges).get()).map(_edgeFromRow).toList(),
     );
-    for (final id in change.edges.keys) {
-      await _deleteEdges((e) => e.id.equals(id));
-    }
+    await _rows.deleteIn('edges', 'id', change.edges.keys);
     for (final id in change.erasedCells.keys) {
-      await _deleteVectors((v) => v.cellId.equals(id));
+      await _rows.deleteIn('vectors', 'cell_id', [id]);
       await removeCell(id);
     }
     for (final MapEntry(key: old, value: cell) in change.cells.entries) {
-      await (_db.update(_db.cells)..where((c) => c.id.equals(old))).write(
-        CellsCompanion(
-          id: Value(cell.id),
-          dataJson: Value(jsonEncode(cell.data)),
-        ),
+      await _rows.changeId(
+        'cells',
+        old,
+        cell.id,
+        set: {'data_json': jsonEncode(cell.data)},
       );
       // Left over from an earlier cell with this id: nobody's.
-      await _deleteVectors((v) => v.cellId.equals(cell.id));
-      await (_db.update(_db.vectors)..where((v) => v.cellId.equals(old))).write(
-        VectorsCompanion(cellId: Value(cell.id)),
-      );
+      await _rows.deleteIn('vectors', 'cell_id', [cell.id]);
+      await _rows.changeId('vectors', old, cell.id);
     }
     for (final edge in change.edges.values.nonNulls) {
       await upsertEdge(edge);
@@ -181,12 +170,8 @@ class DriftBrainRepository
   }
 
   @override
-  Future<void> removeEdgesWithPrefix(String prefix) => _deleteEdges(
-    (e) =>
-        _hasPrefix(e.id, prefix) |
-        _hasPrefix(e.fromCellId, prefix) |
-        _hasPrefix(e.toCellId, prefix),
-  );
+  Future<void> removeEdgesWithPrefix(String prefix) =>
+      _rows.deleteEdgesInRange(prefix, BrainIdScope.prefixEnd(prefix));
 
   @override
   bool get storesReviewVectors => true;
@@ -225,14 +210,10 @@ class DriftBrainRepository
       checkCurrent?.call();
     }
     for (final entry in batch.vectors.entries) {
-      await _db
-          .into(_db.vectors)
-          .insert(
-            VectorsCompanion.insert(
-              cellId: entry.key,
-              vectorJson: jsonEncode(entry.value),
-            ),
-          );
+      await _rows.insert('vectors', {
+        'cell_id': entry.key,
+        'vector_json': jsonEncode(entry.value),
+      });
       checkCurrent?.call();
     }
     batch.validateUndo(
@@ -262,11 +243,11 @@ class DriftBrainRepository
     final vectors = await _reviewVectors(batch.ids);
     checkCurrent?.call();
     batch.validateUndo(cells, edges, vectors);
-    await _deleteEdges((e) => e.id.isIn(batch.edges.map((e) => e.id)));
+    await _rows.deleteIn('edges', 'id', batch.edges.map((e) => e.id));
     checkCurrent?.call();
-    await _deleteVectors((v) => v.cellId.isIn(batch.ids));
+    await _rows.deleteIn('vectors', 'cell_id', batch.ids);
     checkCurrent?.call();
-    await _deleteCells((c) => c.id.isIn(batch.ids));
+    await _rows.deleteIn('cells', 'id', batch.ids);
     checkCurrent?.call();
     final remainingCells = await (_db.select(
       _db.cells,
@@ -385,10 +366,8 @@ class DriftBrainRepository
   @override
   Future<void> removeCell(String id) async {
     await _db.transaction(() async {
-      await _deleteCells((t) => t.id.equals(id));
-      await _deleteEdges(
-        (t) => t.fromCellId.equals(id) | t.toCellId.equals(id),
-      );
+      await _rows.deleteIn('cells', 'id', [id]);
+      await _rows.deleteEdgesTouching([id]);
     });
   }
 }

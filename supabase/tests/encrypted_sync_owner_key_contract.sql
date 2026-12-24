@@ -3,12 +3,17 @@
 -- ones the clients send. Synthetic rows only, ends in ROLLBACK.
 \set ON_ERROR_STOP on
 BEGIN;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
 
 INSERT INTO auth.users (id, created_at) VALUES
   ('a1280000-0000-4000-8000-000000000001', now()), ('a1280000-0000-4000-8000-000000000002', now());
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 
 CREATE FUNCTION pg_temp.act_as(owner uuid) RETURNS void LANGUAGE sql AS $f$
-  SELECT set_config('request.jwt.claims', json_build_object('sub', owner, 'role', 'authenticated')::text, true),
+  SELECT set_config('request.jwt.claims', json_build_object('sub', owner, 'role', 'authenticated', 'session_id', owner)::text, true),
          set_config('request.jwt.claim.sub', owner::text, true)
 $f$;
 CREATE FUNCTION pg_temp.put(owner uuid, record uuid, content text) RETURNS void LANGUAGE sql AS $f$

@@ -60,7 +60,7 @@ void main() {
   tearDown(() => db.close());
 
   test('schema is v25 and the draft table starts empty', () async {
-    expect(db.schemaVersion, 27);
+    expect(db.schemaVersion, 28);
     final n = await db
         .customSelect('SELECT COUNT(*) AS n FROM pending_capture_drafts')
         .getSingle();
@@ -253,7 +253,7 @@ void main() {
           .getSingle();
       expect(n.read<int>('n'), 0);
       final v = await second.customSelect('PRAGMA user_version').getSingle();
-      expect(v.data.values.single, 27);
+      expect(v.data.values.single, 28);
       // Yükseltmede HİÇBİR mevcut tablo (onaylı adaylar dahil) değişmez.
       expect(await _digest(second), before);
       final integrity = await second

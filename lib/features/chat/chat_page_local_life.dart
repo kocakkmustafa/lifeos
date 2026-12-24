@@ -7,6 +7,7 @@ extension _ChatLocalLife on _ChatPageState {
 
   /// "03/04" gün mü ay mı önce: dil ve yerin tek kuralı (L2-059).
   bool? get _dayFirst => captureDayFirstOf(context);
+  String? get _country => captureCountryOf(context);
 
   /// Arayüz dilinin ay adları ("3 de noviembre"); intl verisi, 12'nin katı.
   List<String> get _monthNames {
@@ -23,6 +24,7 @@ extension _ChatLocalLife on _ChatPageState {
         dayFirst: _dayFirst,
         sleep: sleep,
         languageCode: _language,
+        countryCode: _country,
         monthNames: _monthNames,
       );
 
@@ -165,6 +167,7 @@ extension _ChatLocalLife on _ChatPageState {
       dayFirst: dayFirst,
       // L2-053: kayıt parçası kendi dilinin kurallarıyla okunur.
       languageCode: languageCode ?? _language,
+      countryCode: _country,
       monthNames: _monthNames,
       context: whole,
       openKinds: _openDay.kinds,
@@ -193,12 +196,14 @@ extension _ChatLocalLife on _ChatPageState {
       if (local.leftover.isNotEmpty) {
         final ok = await ref
             .read(chatPendingNotesProvider.notifier)
-            .add(local.leftover.join('; '));
+            .add(local.leftover.join('; '), id: _draftNoteId, now: _draftAt);
         if (mounted && !ok) _add(_Msg.text(_Who.assistant, s.saveFailed));
       }
       return;
     }
-    final ok = await ref.read(chatPendingNotesProvider.notifier).add(text);
+    final ok = await ref
+        .read(chatPendingNotesProvider.notifier)
+        .add(text, id: _draftNoteId, now: _draftAt);
     if (!mounted) return;
     if (ok) {
       _add(_Msg.aiOff());

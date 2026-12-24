@@ -58,7 +58,8 @@
       "ai_gateway_release",
       "ai_gateway_reserve_consented",
       "ai_gateway_review_status",
-      "ai_gateway_settle_usage"
+      "ai_gateway_settle_usage",
+      "service_open"
     ],
     "authAdmin": false
   },
@@ -66,7 +67,13 @@
     "wideKeyReason": "The caller holds an access token of its own, not a session, so nobody is signed in. Four owner-rights RPCs: exchange one code, resolve one token, write one log line, add to the count of refused calls. No table right of its own.",
     "secretKeyName": "mcp",
     "tables": {},
-    "rpc": ["mcp_log", "mcp_redeem", "mcp_resolve", "ops_call_refused"],
+    "rpc": [
+      "mcp_log",
+      "mcp_redeem",
+      "mcp_resolve",
+      "ops_call_refused",
+      "service_open"
+    ],
     "authAdmin": false
   },
   "ops-alarm": {

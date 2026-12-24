@@ -19,7 +19,9 @@
 --   ROTATION - (LIFE-213 D1) verifier format, no UPDATE, the proof is never stored;
 --              (D2) the guard order: proof cleared first, verifier required,
 --              sequence before the cap, cap last, multi-row INSERT.
---   SESSIONS - the pairing state machine in the database: server-decided lifetime,
+--   SESSIONS - the pairing state machine in the database (version 2 since L2-124,
+--              20261224100000: commitment, answer, reveal that fits the commitment,
+--              approve, consume; version 1 refused): server-decided lifetime,
 --              approve once, consume once (payload erased), no approval of an
 --              expired session, a different approving device, the live-session cap,
 --              no client DELETE, cross-user denial.
@@ -51,11 +53,21 @@ GRANT EXECUTE ON FUNCTION _sr_probe.denied(text, text) TO anon, authenticated, s
 -- run with the claims of a user who signed in with a password 5 minutes ago.
 -- The step-up rule itself is measured in sync_recovery_step_up_contract.sql.
 CREATE FUNCTION _sr_probe.signed_in(p_sub uuid) RETURNS text LANGUAGE sql STABLE AS $f$
-  SELECT jsonb_build_object('sub', p_sub, 'role', 'authenticated',
+  SELECT jsonb_build_object('sub', p_sub, 'role', 'authenticated', 'session_id', p_sub,
     'amr', jsonb_build_array(jsonb_build_object('method', 'password',
       'timestamp', floor(extract(epoch FROM now()))::bigint - 300)))::text
 $f$;
 GRANT EXECUTE ON FUNCTION _sr_probe.signed_in(uuid) TO authenticated;
+-- L2-124: the commitment of pairing version 2 and the digest of a key, as the
+-- phones compute them (lib/core/sync/sync_pairing.dart).
+CREATE FUNCTION _sr_probe.commit(p_user uuid, p_key text) RETURNS text LANGUAGE sql IMMUTABLE AS $f$
+  SELECT rtrim(translate(encode(sha256(convert_to('lifeos.pairing.commit.v2', 'UTF8') || '\x00'::bytea
+    || convert_to(p_user::text, 'UTF8') || '\x00'::bytea || convert_to(p_key, 'UTF8')), 'base64'), '+/', '-_'), '=')
+$f$;
+CREATE FUNCTION _sr_probe.digest(p_key text) RETURNS text LANGUAGE sql IMMUTABLE AS $f$
+  SELECT rtrim(translate(encode(sha256(decode(rpad(translate(p_key, '-_', '+/'), 44, '='), 'base64')), 'base64'), '+/', '-_'), '=')
+$f$;
+GRANT EXECUTE ON FUNCTION _sr_probe.commit(uuid, text), _sr_probe.digest(text) TO authenticated;
 
 -- ---------------------------------------------------------------- CATALOG
 DO $catalog$
@@ -65,8 +77,9 @@ DECLARE
   -- are insert-only for the owner (the proof is a write path; it is never stored).
   w_ins text[] := ARRAY['user_id','generation','key_version','wrapper_version','locator_b64','wrapper_b64',
                         'rotation_verifier_b64','rotation_proof_b64'];
-  s_ins text[] := ARRAY['user_id','requester_device_id','requester_public_key_b64','requester_key_digest_b64'];
-  s_upd text[] := ARRAY['approver_device_id','approver_public_key_b64','approved_wrapper_b64','consumed_at'];
+  s_ins text[] := ARRAY['user_id','requester_device_id','requester_commitment_b64'];
+  s_upd text[] := ARRAY['approver_device_id','approver_public_key_b64','approved_wrapper_b64','consumed_at',
+                        'requester_public_key_b64','requester_key_digest_b64'];
   s_svc_sel text[] := ARRAY['id','expires_at','approved_at','consumed_at'];
 BEGIN
   FOREACH t IN ARRAY ARRAY['sync_recovery_wrappers','sync_pairing_sessions'] LOOP
@@ -159,26 +172,36 @@ $catalog$;
 INSERT INTO auth.users(id) VALUES
   ('92100000-0000-0000-0000-000000000001'),
   ('92100000-0000-0000-0000-000000000002');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 -- Already-expired session of user A, and one expired 10 days ago (purge target).
 INSERT INTO public.sync_pairing_sessions
-  (id, user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64, created_at, expires_at)
+  (id, user_id, requester_device_id, requester_commitment_b64, created_at, expires_at)
 VALUES
   ('92100000-0000-0000-0000-0000000000e1', '92100000-0000-0000-0000-000000000001', 'dev-expired',
-   repeat('A', 43), repeat('B', 22), now() - interval '20 minutes', now() - interval '10 minutes'),
+   repeat('K', 43), now() - interval '20 minutes', now() - interval '10 minutes'),
   ('92100000-0000-0000-0000-0000000000e2', '92100000-0000-0000-0000-000000000001', 'dev-old',
-   repeat('A', 43), repeat('B', 22), now() - interval '10 days 10 minutes', now() - interval '10 days');
+   repeat('K', 43), now() - interval '10 days 10 minutes', now() - interval '10 days');
 
 -- An approved, never consumed session whose time ran out: the sealed payload is
 -- still stored. The guard trigger (correctly) refuses to create such a row, so the
 -- fixture is written with triggers bypassed (superuser, rolled back at the end).
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.sync_pairing_sessions
-  (id, user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64,
-   created_at, expires_at, approver_device_id, approver_public_key_b64, approved_wrapper_b64, approved_at)
+  (id, user_id, requester_device_id, requester_commitment_b64, requester_public_key_b64, requester_key_digest_b64,
+   created_at, expires_at, approver_device_id, approver_public_key_b64, answered_at, approved_wrapper_b64, approved_at)
 VALUES
   ('92100000-0000-0000-0000-0000000000e3', '92100000-0000-0000-0000-000000000001', 'dev-unclaimed',
-   repeat('A', 43), repeat('B', 22), now() - interval '30 minutes', now() - interval '20 minutes',
-   'dev-old', repeat('C', 43), 'c2VhbGVk', now() - interval '25 minutes');
+   repeat('K', 43), repeat('A', 43), repeat('B', 22), now() - interval '30 minutes', now() - interval '20 minutes',
+   'dev-old', repeat('C', 43), now() - interval '27 minutes', 'c2VhbGVk', now() - interval '25 minutes');
+-- L2-124: a request of version 1, written before version 2 existed. It ended
+-- (so that it does not count against the live cap below); the version is
+-- refused before the end is looked at.
+INSERT INTO public.sync_pairing_sessions
+  (id, user_id, pairing_version, requester_device_id, requester_public_key_b64, requester_key_digest_b64,
+   created_at, expires_at)
+VALUES
+  ('92100000-0000-0000-0000-0000000000f1', '92100000-0000-0000-0000-000000000001', 1, 'dev-v1',
+   repeat('A', 43), repeat('B', 22), now() - interval '12 minutes', now() - interval '2 minutes');
 SET LOCAL session_replication_role = origin;
 
 -- ------------------------------------------------------ WRAPPERS as user A
@@ -436,7 +459,7 @@ SET LOCAL session_replication_role = origin;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000002"}', true);
 DO $rotation_b$
 DECLARE n integer;
 BEGIN
@@ -456,44 +479,85 @@ RESET ROLE;
 -- ------------------------------------------------------ SESSIONS as user A
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000001"}', true);
 DO $sessions_a$
 DECLARE
   sid uuid; n integer; s record; i integer;
   pk text := repeat('C', 43);
+  rk text := repeat('A', 43);
+  cm text := _sr_probe.commit(auth.uid(), repeat('A', 43));
+  dg text := _sr_probe.digest(repeat('A', 43));
 BEGIN
-  INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64)
-    VALUES (auth.uid(), 'dev-new', repeat('A', 43), repeat('B', 22))
+  -- L2-124: a request of version 2 carries only the commitment to its key.
+  INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_commitment_b64)
+    VALUES (auth.uid(), 'dev-new', cm)
     RETURNING id INTO sid;
   SELECT * INTO s FROM public.sync_pairing_sessions WHERE id = sid;
   IF s.expires_at - s.created_at <> interval '10 minutes' THEN
     RAISE EXCEPTION 'lifetime is not the server default: %', s.expires_at - s.created_at;
   END IF;
-  IF s.approved_at IS NOT NULL OR s.consumed_at IS NOT NULL OR s.approved_wrapper_b64 IS NOT NULL THEN
-    RAISE EXCEPTION 'a new session must start unapproved and unconsumed';
+  IF s.pairing_version <> 2 OR s.requester_public_key_b64 IS NOT NULL OR s.answered_at IS NOT NULL
+     OR s.approved_at IS NOT NULL OR s.consumed_at IS NOT NULL OR s.approved_wrapper_b64 IS NOT NULL THEN
+    RAISE EXCEPTION 'a new session must start with the commitment only';
   END IF;
 
-  -- The client cannot pick the lifetime or pre-fill approval data (column grants, 42501).
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64,expires_at)
-    VALUES (%L,'dev-x',%L,%L,now() + interval '1 day')$q$, auth.uid(), repeat('A', 43), repeat('B', 22)), '42501');
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64,approver_device_id)
-    VALUES (%L,'dev-x',%L,%L,'dev-y')$q$, auth.uid(), repeat('A', 43), repeat('B', 22)), '42501');
+  -- The client cannot pick the lifetime, the version or pre-fill later steps (column grants, 42501).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64,expires_at)
+    VALUES (%L,'dev-x',%L,now() + interval '1 day')$q$, auth.uid(), cm), '42501');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64,approver_device_id)
+    VALUES (%L,'dev-x',%L,'dev-y')$q$, auth.uid(), cm), '42501');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64,pairing_version)
+    VALUES (%L,'dev-x',%L,1)$q$, auth.uid(), cm), '42501');
+  -- Version 1 (the key at once) is refused: the key is no insert column any more.
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
+    VALUES (%L,'dev-x',%L,%L)$q$, auth.uid(), rk, dg), '42501');
+  -- Without a commitment there is no request (LR002, the guard).
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id)
+    VALUES (%L,'dev-x')$q$, auth.uid()), 'LR002');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64)
+    VALUES (%L,'dev-x','short')$q$, auth.uid()), '23514');
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET expires_at = now() + interval '1 day' WHERE id = %L$q$, sid), '42501');
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approved_at = now() WHERE id = %L$q$, sid), '42501');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET answered_at = now() WHERE id = %L$q$, sid), '42501');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET requester_commitment_b64 = %L WHERE id = %L$q$, repeat('K', 43), sid), '42501');
   -- no client DELETE at all
   PERFORM _sr_probe.denied('DELETE FROM public.sync_pairing_sessions', '42501');
   -- Device labels are plain tokens: no spaces, control or invisible characters (23514).
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
-    VALUES (%L,E'dev‮evil',%L,%L)$q$, auth.uid(), repeat('A', 43), repeat('B', 22)), '23514');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64)
+    VALUES (%L,E'dev‮evil',%L)$q$, auth.uid(), cm), '23514');
 
-  -- State machine. Consume before approval: refused (55000).
+  -- State machine. Nothing before the answer: no use, no reveal, no approval (55000).
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET consumed_at = now() WHERE id = %L$q$, sid), '55000');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = %L, requester_key_digest_b64 = %L WHERE id = %L$q$, rk, dg, sid), '55000');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-old', approver_public_key_b64=%L, approved_wrapper_b64='c2VhbGVk' WHERE id = %L$q$, pk, sid), '55000');
   -- Approver must be a different device (23514).
-  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-new', approver_public_key_b64=%L, approved_wrapper_b64='c2VhbGVk' WHERE id = %L$q$, pk, sid), '23514');
-  -- Valid approval: ROW_COUNT 1, approved_at stamped by the server.
-  UPDATE public.sync_pairing_sessions
-     SET approver_device_id = 'dev-old', approver_public_key_b64 = pk, approved_wrapper_b64 = 'c2VhbGVk'
-   WHERE id = sid;
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-new', approver_public_key_b64=%L WHERE id = %L$q$, pk, sid), '23514');
+  -- (a) the answer: ROW_COUNT 1, answered_at stamped by the server.
+  UPDATE public.sync_pairing_sessions SET approver_device_id = 'dev-old', approver_public_key_b64 = pk WHERE id = sid;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'answer failed: %', n; END IF;
+  SELECT * INTO s FROM public.sync_pairing_sessions WHERE id = sid;
+  IF s.answered_at IS NULL OR s.approved_at IS NOT NULL OR s.requester_public_key_b64 IS NOT NULL THEN
+    RAISE EXCEPTION 'answered state is wrong';
+  END IF;
+  -- A second answer, an approval before the reveal: 55000.
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-evil', approver_public_key_b64=%L WHERE id = %L$q$, repeat('E', 43), sid), '55000');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approved_wrapper_b64='c2VhbGVk' WHERE id = %L$q$, sid), '55000');
+  -- (b) the reveal must fit the commitment and its digest (LR003).
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = %L, requester_key_digest_b64 = %L WHERE id = %L$q$,
+    repeat('B', 43), _sr_probe.digest(repeat('B', 43)), sid), 'LR003');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = %L, requester_key_digest_b64 = %L WHERE id = %L$q$,
+    rk, repeat('D', 43), sid), 'LR003');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = %L, requester_key_digest_b64 = %L WHERE id = %L$q$,
+    rk || '=', dg, sid), 'LR003');
+  UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = rk, requester_key_digest_b64 = dg WHERE id = sid;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'reveal failed: %', n; END IF;
+  -- Revealed once: another key is refused (55000).
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = %L, requester_key_digest_b64 = %L WHERE id = %L$q$,
+    repeat('B', 43), _sr_probe.digest(repeat('B', 43)), sid), '55000');
+  -- (c) the approval: approved_at stamped by the server.
+  UPDATE public.sync_pairing_sessions SET approved_wrapper_b64 = 'c2VhbGVk' WHERE id = sid;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'approval failed: %', n; END IF;
   SELECT * INTO s FROM public.sync_pairing_sessions WHERE id = sid;
@@ -501,9 +565,9 @@ BEGIN
     RAISE EXCEPTION 'approved state is wrong';
   END IF;
   -- Approve again / change the sealed payload / tamper while consuming: 55000.
-  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-evil', approver_public_key_b64=%L, approved_wrapper_b64='ZXZpbA==' WHERE id = %L$q$, pk, sid), '55000');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approved_wrapper_b64='ZXZpbA==' WHERE id = %L$q$, sid), '55000');
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET consumed_at = now(), approved_wrapper_b64 = 'b3RoZXI=' WHERE id = %L$q$, sid), '55000');
-  -- Consume: server stamps consumed_at and ERASES the sealed payload.
+  -- (d) Consume: server stamps consumed_at and ERASES the sealed payload.
   UPDATE public.sync_pairing_sessions SET consumed_at = now() WHERE id = sid;
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'consume failed: %', n; END IF;
@@ -513,22 +577,27 @@ BEGIN
   END IF;
   -- Single use: a second consume and a late approval are refused (55000).
   PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET consumed_at = now() WHERE id = %L$q$, sid), '55000');
-  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-old', approver_public_key_b64=%L, approved_wrapper_b64='c2VhbGVk' WHERE id = %L$q$, pk, sid), '55000');
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approved_wrapper_b64='c2VhbGVk' WHERE id = %L$q$, sid), '55000');
 
-  -- Expired session cannot be approved (55000).
-  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-old', approver_public_key_b64=%L, approved_wrapper_b64='c2VhbGVk' WHERE id = '92100000-0000-0000-0000-0000000000e1'$q$, pk), '55000');
+  -- Expired session cannot be answered (55000).
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-old', approver_public_key_b64=%L WHERE id = '92100000-0000-0000-0000-0000000000e1'$q$, pk), '55000');
+  -- A row of version 1 takes no step any more (LR002).
+  PERFORM _sr_probe.denied(format($q$UPDATE public.sync_pairing_sessions SET approver_device_id='dev-old', approver_public_key_b64=%L, approved_wrapper_b64='c2VhbGVk' WHERE id = '92100000-0000-0000-0000-0000000000f1'$q$, pk), 'LR002');
 
   -- Live-session cap: the consumed and expired rows do not count; 5 live ones do.
   FOR i IN 1..5 LOOP
-    INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64)
-      VALUES (auth.uid(), 'dev-live-' || i, repeat('A', 43), repeat('B', 22));
+    INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_commitment_b64)
+      VALUES (auth.uid(), 'dev-live-' || i, cm);
   END LOOP;
-  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
-    VALUES (%L,'dev-live-6',%L,%L)$q$, auth.uid(), repeat('A', 43), repeat('B', 22)), '54000');
+  PERFORM _sr_probe.denied(format($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64)
+    VALUES (%L,'dev-live-6',%L)$q$, auth.uid(), cm), '54000');
   -- A live, approved, unconsumed session (sealed payload present): the target of
   -- user B's blind consume attempts below.
-  UPDATE public.sync_pairing_sessions
-     SET approver_device_id = 'dev-old', approver_public_key_b64 = pk, approved_wrapper_b64 = 'c2VhbGVk'
+  UPDATE public.sync_pairing_sessions SET approver_device_id = 'dev-old', approver_public_key_b64 = pk
+   WHERE requester_device_id = 'dev-live-2';
+  UPDATE public.sync_pairing_sessions SET requester_public_key_b64 = rk, requester_key_digest_b64 = dg
+   WHERE requester_device_id = 'dev-live-2';
+  UPDATE public.sync_pairing_sessions SET approved_wrapper_b64 = 'c2VhbGVk'
    WHERE requester_device_id = 'dev-live-2';
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION 'live approval fixture failed: %', n; END IF;
@@ -540,7 +609,7 @@ RESET ROLE;
 -- ------------------------------------------------------ SESSIONS as user B
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000002"}', true);
 DO $sessions_b$
 DECLARE n integer;
 BEGIN
@@ -552,8 +621,8 @@ BEGIN
    WHERE requester_device_id = 'dev-live-1';
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 0 THEN RAISE EXCEPTION 'cross-user session approval changed % row(s)', n; END IF;
-  PERFORM _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
-    VALUES ('92100000-0000-0000-0000-000000000001','dev-forged',repeat('A',43),repeat('B',22))$q$, '42501');
+  PERFORM _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64)
+    VALUES ('92100000-0000-0000-0000-000000000001','dev-forged',repeat('K',43))$q$, '42501');
   -- BLIND cross-user UPDATEs: the statements name no column in WHERE, so the
   -- SELECT policy cannot mask a loosened UPDATE policy. Only the UPDATE policy
   -- stands between B and A's rows (a broken policy would let the trigger run on
@@ -588,26 +657,27 @@ $untouched$;
 INSERT INTO auth.users(id) VALUES
   ('92100000-0000-0000-0000-000000000003'),
   ('92100000-0000-0000-0000-000000000004');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.sync_pairing_sessions
-  (user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64,
-   created_at, expires_at, approver_device_id, approver_public_key_b64, approved_at, consumed_at)
-SELECT u, 'dev-hist-' || g, repeat('A', 43), repeat('B', 22),
+  (user_id, requester_device_id, requester_commitment_b64, requester_public_key_b64, requester_key_digest_b64,
+   created_at, expires_at, approver_device_id, approver_public_key_b64, answered_at, approved_at, consumed_at)
+SELECT u, 'dev-hist-' || g, repeat('K', 43), repeat('A', 43), repeat('B', 22),
        now() - age, now() - age + interval '10 minutes', 'dev-old', repeat('C', 43),
-       now() - age + interval '2 minutes', now() - age + interval '4 minutes'
+       now() - age + interval '1 minute', now() - age + interval '2 minutes', now() - age + interval '4 minutes'
   FROM (VALUES ('92100000-0000-0000-0000-000000000003'::uuid, interval '1 hour'),
                ('92100000-0000-0000-0000-000000000004'::uuid, interval '2 days')) v(u, age),
        generate_series(1, 50) g;
 SET LOCAL session_replication_role = origin;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000003","role":"authenticated"}', true);
-SELECT _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_public_key_b64,requester_key_digest_b64)
-  VALUES ('92100000-0000-0000-0000-000000000003','dev-51',repeat('A',43),repeat('B',22))$q$, '54000');
+  '{"sub":"92100000-0000-0000-0000-000000000003","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000003"}', true);
+SELECT _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64)
+  VALUES ('92100000-0000-0000-0000-000000000003','dev-51',repeat('K',43))$q$, '54000');
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000004","role":"authenticated"}', true);
-INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_public_key_b64, requester_key_digest_b64)
-  VALUES ('92100000-0000-0000-0000-000000000004', 'dev-after-backlog', repeat('A', 43), repeat('B', 22));
+  '{"sub":"92100000-0000-0000-0000-000000000004","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000004"}', true);
+INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_commitment_b64)
+  VALUES ('92100000-0000-0000-0000-000000000004', 'dev-after-backlog', repeat('K', 43));
 RESET ROLE;
 \echo 'PASS SESSIONS (24 h cap): 50 recent sessions block the next, 50 stale ones do not'
 
@@ -648,7 +718,7 @@ END
 $live_kept$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000001"}', true);
 SELECT _sr_probe.denied('SELECT public.purge_sync_pairing_sessions()', '42501');
 RESET ROLE;
 \echo 'PASS BACKEND: purge deletes old and expired-unconsumed rows only, no payload read, clients cannot purge'

@@ -14,6 +14,10 @@
 
 \set ON_ERROR_STOP on
 BEGIN;
+-- The helpers below live in pg_temp and are called under client roles. New
+-- functions are closed by default (20261223210000): open them for this
+-- transaction only.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres GRANT EXECUTE ON FUNCTIONS TO PUBLIC;
 
 CREATE FUNCTION pg_temp.raises(stmt text, expected text) RETURNS boolean
 LANGUAGE plpgsql AS $$
@@ -55,6 +59,7 @@ $$;
 INSERT INTO auth.users (id) VALUES
   ('aaaaaaaa-0000-0000-0000-00000000000a'),
   ('bbbbbbbb-0000-0000-0000-00000000000b');
+INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
 
 -- ---------------------------------------------------------------------------
 -- 1. Sayaç bakımı: ekle / büyüt / sil; deleted_at güncellemesi sayacı oynatmaz
@@ -150,6 +155,7 @@ DECLARE
   rid uuid;
 BEGIN
   INSERT INTO auth.users (id) VALUES (c);
+  INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
   -- Limit geçici yüksek: 600 baytlık "eski" satır yazılır.
   EXECUTE $f$
     CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
@@ -178,6 +184,7 @@ DECLARE
   r1 uuid; r2 uuid; r3 uuid; u record;
 BEGIN
   INSERT INTO auth.users (id) VALUES (f);
+  INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
   EXECUTE $f$
     CREATE OR REPLACE FUNCTION public.encrypted_sync_quota_limits(
       OUT max_records bigint, OUT max_bytes bigint, OUT max_record_bytes integer
@@ -217,6 +224,8 @@ DECLARE n integer;
 BEGIN
   EXECUTE 'SET LOCAL ROLE authenticated';
   PERFORM set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-00000000000b', true);
+  -- L2-124: the sync tables also ask for a live sign-in (session_id = the account here).
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', 'bbbbbbbb-0000-0000-0000-00000000000b', 'role', 'authenticated', 'session_id', 'bbbbbbbb-0000-0000-0000-00000000000b')::text, true);
   SELECT count(*) INTO n FROM public.encrypted_sync_usage;
   ASSERT n = 1, format('authenticated must see exactly its own usage row, saw %s', n);
   ASSERT pg_temp.raises('INSERT INTO public.encrypted_sync_usage (user_id) VALUES (gen_random_uuid())', '42501'),
@@ -249,8 +258,11 @@ DECLARE
   u record;
 BEGIN
   INSERT INTO auth.users (id) VALUES (d);
+  INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
   EXECUTE 'SET LOCAL ROLE authenticated';
   PERFORM set_config('request.jwt.claim.sub', d::text, true);
+  -- L2-124: the sync tables also ask for a live sign-in (session_id = the account here).
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', d::text, 'role', 'authenticated', 'session_id', d::text)::text, true);
   INSERT INTO public.encrypted_sync_records
     (id, user_id, record_type, schema_version, key_version, nonce_b64,
      ciphertext_b64, content_hash, device_id, updated_at)
@@ -275,6 +287,7 @@ DECLARE
   n bigint; u record;
 BEGIN
   INSERT INTO auth.users (id) VALUES (e);
+  INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
   -- Temizlik YALNIZ record_type='tombstone' satırlarını siler ve yalnız sunucu
   -- damgası 37 günden KESİN eski olanları (30 g istemci eşiği + 7 g pay).
   old1 := pg_temp.ins(e, 50, 'tombstone', now());          -- 38 gün
@@ -343,6 +356,7 @@ DECLARE
   r uuid; s1 timestamptz; s2 timestamptz;
 BEGIN
   INSERT INTO auth.users (id) VALUES (g);
+  INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
   r := pg_temp.ins(g, 10, 'entry', NULL);
   ASSERT (SELECT server_deleted_at FROM public.encrypted_sync_records WHERE id = r) IS NULL, 'live row has no server stamp';
   UPDATE public.encrypted_sync_records SET revision = revision + 1, deleted_at = now() WHERE id = r;
@@ -372,6 +386,7 @@ DECLARE
   r uuid; u record;
 BEGIN
   INSERT INTO auth.users (id) VALUES (h);
+  INSERT INTO auth.sessions (id, user_id) SELECT au.id, au.id FROM auth.users au ON CONFLICT (id) DO NOTHING;
   r := pg_temp.ins(h, 1);                      -- ciphertext 1 bayt, diğer alanlar boş
   SELECT * INTO u FROM pg_temp.usage_of(h);
   ASSERT u.b = 1, format('setup row bytes: %s', u.b);

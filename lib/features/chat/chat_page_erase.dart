@@ -2,6 +2,19 @@ part of 'chat_page.dart';
 
 /// L2-036: sohbette yazılmış kaydın silinmesi. Söylenen söz, olan bitenle aynı.
 extension _ChatErase on _ChatPageState {
+  /// The record a chat write stands for, as the erase looks it up.
+  CaptureRecordSpec _specOf(ChatWrite w) => CaptureRecordSpec(
+    kind: _ChatPageState._eraseToEdit.entries
+        .firstWhere((e) => e.value == w.kind)
+        .key,
+    day: DateTime.parse(w.day),
+    amount: w.amount,
+    raw: w.raw,
+    candidateId: w.candidateId,
+    ownerRef: w.ownerRef,
+    labId: w.kind == EditKind.lab ? w.id : null,
+  );
+
   /// Başlamış (ya da şu an süren) bir silme vazgeçmekle durmaz: "hiçbir şeyi
   /// değiştirmedim" denmez.
   String _cancelText(Iterable<ChatWrite?> of, ChatStrings s) =>

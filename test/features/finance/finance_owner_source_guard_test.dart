@@ -48,6 +48,18 @@ const _ownerAware = {
   // L2-043: the keyed import run; writes and lookups bind the owner.
   'lib/data/repositories/write/finance_import_run_store.dart':
       'financeTransactions.ownerRef.equals(ownerRef)',
+  // L2-044: one new money row; the caller names the owner, the row is written
+  // with it and the gate checks it.
+  'lib/data/repositories/write/day_writes.dart': 'ownerRef: Value(ownerRef)',
+  // L2-062: opens no store; asks the port for the subscriptions of one owner.
+  'lib/application/story/kinds/subscription_kind.dart':
+      'Future<List<SubscriptionRecord>> subscriptions(String ownerRef)',
+  // L2-160: only reads; the query itself is bound to the owner.
+  'lib/data/sources/saved_movements.dart': 'WHERE owner_ref = ? AND',
+  // L2-049: opens no store; only names the group of each kind for the PDF,
+  // which reads the full export (one owner's rows, see above).
+  'lib/core/export/records_pdf_kinds.dart':
+      'Every table and box that [FullExportService] writes',
 };
 
 void main() {
