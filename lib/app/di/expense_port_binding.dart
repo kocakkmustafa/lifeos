@@ -25,11 +25,8 @@ class _Currency {
 }
 
 class _ProfileCurrencyExpensePort extends FinanceExpensePort {
-  _ProfileCurrencyExpensePort(
-    super.expense,
-    super.planning,
-    _Currency cur,
-  ) : _planning = planning,
+  _ProfileCurrencyExpensePort(super.expense, super.planning, _Currency cur)
+    : _planning = planning,
       _cur = cur,
       super(currency: () => cur.code);
 

@@ -12064,7 +12064,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）';
+      '• 健康：你自己记录的睡眠、训练、饮食、药物和生命体征数据。经你许可，LifeOS 只从 Apple Health / Health Connect 读取步数、睡眠和锻炼数据；只有在周期记录中另行允许时，才会读取经期日期。LifeOS 不会向这些应用写入任何内容。';
 
   @override
   String get legalPrivacyS1P5 => '• 财务：交易、预算、目标和订阅记录';
@@ -16632,6 +16632,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return '这些记录的合计：$amount';
   }
+
+  @override
+  String get storyHistoryOpen => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryTitle => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryEmpty => '还没有从你的话中保存任何内容。';
+
+  @override
+  String get storyHistorySaved => '已保存';
+
+  @override
+  String get storyHistoryChanged => '已更正';
+
+  @override
+  String get storyHistoryDeleted => '已删除';
+
+  @override
+  String get storyHistoryCorrect => '更正';
+
+  @override
+  String get storyHistoryDeleteAsk => '删除这条记录？之后可以立即撤销。';
+
+  @override
+  String get storyHistoryDone => '完成';
+
+  @override
+  String get storyHistoryNotDone => '无法更改。未保存任何内容。';
+
+  @override
+  String get storyHistoryUndoLate => '此后它又被更改过。未撤销任何内容。';
+
+  @override
+  String get storyHistoryAmount => '金额';
+
+  @override
+  String get storyHistoryNote => '备注';
+
+  @override
+  String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyTasksOpen => '待办';
+
+  @override
+  String get storyTasksDone => '今天完成';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -28694,7 +28742,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）';
+      '• 健康：你自己记录的睡眠、训练、饮食、药物和生命体征数据。经你许可，LifeOS 只从 Apple Health / Health Connect 读取步数、睡眠和锻炼数据；只有在周期记录中另行允许时，才会读取经期日期。LifeOS 不会向这些应用写入任何内容。';
 
   @override
   String get legalPrivacyS1P5 => '• 财务：交易、预算、目标和订阅记录';
@@ -33262,4 +33310,52 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String searchAnswerTotal(String amount) {
     return '这些记录的合计：$amount';
   }
+
+  @override
+  String get storyHistoryOpen => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryTitle => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryEmpty => '还没有从你的话中保存任何内容。';
+
+  @override
+  String get storyHistorySaved => '已保存';
+
+  @override
+  String get storyHistoryChanged => '已更正';
+
+  @override
+  String get storyHistoryDeleted => '已删除';
+
+  @override
+  String get storyHistoryCorrect => '更正';
+
+  @override
+  String get storyHistoryDeleteAsk => '删除这条记录？之后可以立即撤销。';
+
+  @override
+  String get storyHistoryDone => '完成';
+
+  @override
+  String get storyHistoryNotDone => '无法更改。未保存任何内容。';
+
+  @override
+  String get storyHistoryUndoLate => '此后它又被更改过。未撤销任何内容。';
+
+  @override
+  String get storyHistoryAmount => '金额';
+
+  @override
+  String get storyHistoryNote => '备注';
+
+  @override
+  String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyTasksOpen => '待办';
+
+  @override
+  String get storyTasksDone => '今天完成';
 }

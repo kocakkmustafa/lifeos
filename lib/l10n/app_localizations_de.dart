@@ -12657,7 +12657,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwertaufzeichnungen (einschließlich aus Apple Health / Health Connect gelesener Daten)';
+      '• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwerteinträge, die du selbst erfasst. Mit deiner Erlaubnis liest LifeOS aus Apple Health / Health Connect nur Schritte, Schlaf und Trainings; die Tage der Periode liest es nur, wenn du das in der Zyklusverfolgung gesondert erlaubst. LifeOS schreibt nichts in diese Apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -17504,4 +17504,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return 'Summe dieser Einträge: $amount';
   }
+
+  @override
+  String get storyHistoryOpen => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryTitle => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aus deinen Worten wurde noch nichts gespeichert.';
+
+  @override
+  String get storyHistorySaved => 'Gespeichert';
+
+  @override
+  String get storyHistoryChanged => 'Korrigiert';
+
+  @override
+  String get storyHistoryDeleted => 'Gelöscht';
+
+  @override
+  String get storyHistoryCorrect => 'Korrigieren';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Diesen Eintrag löschen? Du kannst es gleich danach rückgängig machen.';
+
+  @override
+  String get storyHistoryDone => 'Erledigt';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Das ließ sich nicht ändern. Nichts wurde gespeichert.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Es wurde seitdem erneut geändert. Nichts wurde zurückgenommen.';
+
+  @override
+  String get storyHistoryAmount => 'Betrag';
+
+  @override
+  String get storyHistoryNote => 'Notiz';
+
+  @override
+  String get storyHistoryWords => 'Oder schreib die Korrektur';
+
+  @override
+  String get storyTasksOpen => 'Zu erledigen';
+
+  @override
+  String get storyTasksDone => 'Heute erledigt';
 }
