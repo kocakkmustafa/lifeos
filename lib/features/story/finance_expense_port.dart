@@ -18,10 +18,21 @@ import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
 import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
 
 class FinanceExpensePort implements ExpenseMovementPort {
-  FinanceExpensePort(this._expense, this._sums, {required this.currency});
+  FinanceExpensePort(
+    this._expense,
+    this._sums, {
+    required this.currency,
+    this.movements,
+  });
 
   final FinanceStoryExpense _expense;
   final FinancePlanningRepository _sums;
+
+  /// L2-160: the owner's saved movements of a day (the finance store the
+  /// screens read), so the same expense told again is met as a conflict.
+  /// Null: none is read.
+  final Future<List<ExistingRecord>> Function(String ownerRef, String day)?
+  movements;
 
   /// The profile currency the finance store keeps its amounts in.
   final String Function() currency;
@@ -130,8 +141,8 @@ class FinanceExpensePort implements ExpenseMovementPort {
     return sum == 0 || minor == null ? const {} : {code: minor};
   }
 
-  /// Not read from this family yet: no likely duplicate is shown.
+  /// The owner's saved movements of [day] ([movements]); none without it.
   @override
   Future<List<ExistingRecord>> movementsOn(String ownerRef, String day) async =>
-      const [];
+      await movements?.call(ownerRef, day) ?? const [];
 }

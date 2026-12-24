@@ -5,7 +5,10 @@
 library;
 
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/finance_story_words.dart'
+    show activeFinanceOwner;
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/sources/saved_movements.dart';
 import 'package:lifeos/data/repositories/write/finance_story_expense_store.dart';
 import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_totals.dart';
@@ -25,10 +28,14 @@ class _Currency {
 }
 
 class _ProfileCurrencyExpensePort extends FinanceExpensePort {
-  _ProfileCurrencyExpensePort(super.expense, super.planning, _Currency cur)
-    : _planning = planning,
-      _cur = cur,
-      super(currency: () => cur.code);
+  _ProfileCurrencyExpensePort(
+    super.expense,
+    super.planning,
+    _Currency cur, {
+    super.movements,
+  }) : _planning = planning,
+       _cur = cur,
+       super(currency: () => cur.code);
 
   final FinancePlanningRepository _planning;
   final _Currency _cur;
@@ -92,5 +99,13 @@ void bindExpensePort(AppDatabase db, {SpendingBrainCell? brain}) {
     ),
     planning,
     _Currency(),
+    // L2-160: the same expense told again meets the saved one (a conflict,
+    // never a second movement by default); only the signed-in owner's rows.
+    movements: SavedMovementsOn(
+      db,
+      currency: (owner) async => owner == activeFinanceOwner()
+          ? await planning.profileCurrency() ?? 'USD'
+          : null,
+    ).call,
   );
 }

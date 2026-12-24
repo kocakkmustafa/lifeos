@@ -486,6 +486,36 @@ void main() {
       );
     });
 
+    test('a thing of four letters or more takes a Turkish ending (L2-067), '
+        'a person never does', () {
+      const car = EntityRef(kind: EntityKind.thing, id: 't1', label: 'araba');
+      const fridge = EntityRef(
+        kind: EntityKind.thing,
+        id: 't2',
+        label: 'buzdolabı',
+      );
+      const tv = EntityRef(kind: EntityKind.thing, id: 't3', label: 'TV');
+      final m = entityMentionIn('arabaya 40 dolar benzin', [car])!;
+      expect(m.candidates, [car]);
+      expect('arabaya 40 dolar benzin'.substring(m.start, m.end), 'araba');
+      expect(entityMentionIn('buzdolabının tamiri', [fridge])!.candidates, [
+        fridge,
+      ]);
+      expect(entityMentionIn('arabamın lastiği', [car])!.candidates, [car]);
+      expect(entityMentionIn('arabadaki koku', [car])!.candidates, [car]);
+      // Only plural, possessive and case endings: a new word is not it.
+      expect(entityMentionIn('arabacıya ödedim', [car]), isNull);
+      const book = EntityRef(kind: EntityKind.thing, id: 't4', label: 'Kitap');
+      expect(entityMentionIn('kitapçıda 40 dolar', [book]), isNull);
+      expect(entityMentionIn('arabalarımızdakiler', [car]), isNull);
+      expect(entityMentionIn('araba2', [car]), isNull);
+      // A short name takes no ending; a person's name none at all.
+      expect(entityMentionIn('tvye', [tv]), isNull);
+      const ayla = EntityRef(kind: EntityKind.person, id: 'p9', label: 'Ayla');
+      expect(entityMentionIn('Aylanın', [ayla]), isNull);
+      expect(EntityRef.fromJson(car.toJson()), car);
+    });
+
     test('a name inside a longer one counts once with it', () {
       final m = entityMentionIn('Ali Veli ile', [aliPerson, aliVeli])!;
       expect(m.candidates, [aliVeli]);
