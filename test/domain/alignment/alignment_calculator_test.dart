@@ -10,28 +10,27 @@ void main() {
 
   group('AlignmentCalculator - Determinism & Pure Math', () {
     test(
-      'Zero routines and zero self-rating yields 0 overall, 1.0 completeness',
-      () {
-        const input = AlignmentDayInput(
-          dateKey: '2026-02-22',
-          expectedRoutinesCount: 0,
-          plannedDone: 0,
-          plannedPartial: 0,
-          plannedMissed: 0,
-          adHocDone: 0,
-          selfRatingRaw: null,
-          completedNames: [],
-          missedNames: [],
-        );
+        'Zero routines and zero self-rating yields 0 overall, 1.0 completeness',
+        () {
+      const input = AlignmentDayInput(
+        dateKey: '2026-02-22',
+        expectedRoutinesCount: 0,
+        plannedDone: 0,
+        plannedPartial: 0,
+        plannedMissed: 0,
+        adHocDone: 0,
+        selfRatingRaw: null,
+        completedNames: [],
+        missedNames: [],
+      );
 
-        final result = calculator.compute(input);
+      final result = calculator.compute(input);
 
-        expect(result.overallScore, 0);
-        expect(result.routineScore, 0);
-        expect(result.completenessRatio, 1.0);
-        expect(result.reasons.confidence, 'high');
-      },
-    );
+      expect(result.overallScore, 0);
+      expect(result.routineScore, 0);
+      expect(result.completenessRatio, 1.0);
+      expect(result.reasons.confidence, 'high');
+    });
 
     test('Missing rating renormalizes pure routine score to 100% weight', () {
       const input = AlignmentDayInput(

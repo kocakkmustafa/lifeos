@@ -47,40 +47,39 @@ void main() {
     );
 
     test(
-      '1. Same input logs twice -> identical summary with same hash (Idempotent)',
-      () {
-        final summaryA = WeeklySummaryCalculator.compute(
-          weekStartDate: '2023-01-02',
-          healthLogs: [healthLog1, healthLog2],
-          studyLogs: [],
-          routineLogs: [routineLog1, routineLog2],
-          dailyEntries: [],
-          clock: const SystemClock(),
-        );
+        '1. Same input logs twice -> identical summary with same hash (Idempotent)',
+        () {
+      final summaryA = WeeklySummaryCalculator.compute(
+        weekStartDate: '2023-01-02',
+        healthLogs: [healthLog1, healthLog2],
+        studyLogs: [],
+        routineLogs: [routineLog1, routineLog2],
+        dailyEntries: [],
+        clock: const SystemClock(),
+      );
 
-        // Even if order is different
-        final summaryB = WeeklySummaryCalculator.compute(
-          weekStartDate: '2023-01-02',
-          healthLogs: [healthLog2, healthLog1],
-          studyLogs: [],
-          routineLogs: [routineLog2, routineLog1],
-          dailyEntries: [],
-          clock: const SystemClock(),
-        );
+      // Even if order is different
+      final summaryB = WeeklySummaryCalculator.compute(
+        weekStartDate: '2023-01-02',
+        healthLogs: [healthLog2, healthLog1],
+        studyLogs: [],
+        routineLogs: [routineLog2, routineLog1],
+        dailyEntries: [],
+        clock: const SystemClock(),
+      );
 
-        // JSON and logic checks
-        expect(summaryA.metrics['health_water_sum'], 2000); // 1250 + 750 ml
-        expect(summaryA.metrics['health_sleep_avg'], 7.5); // (8 + 7) / 2 hours
-        expect(summaryA.metrics['routines_completed'], 1);
-        expect(summaryA.metrics['routines_skipped'], 1);
-        expect(summaryA.metrics['routines_completion_rate'], 0.5);
+      // JSON and logic checks
+      expect(summaryA.metrics['health_water_sum'], 2000); // 1250 + 750 ml
+      expect(summaryA.metrics['health_sleep_avg'], 7.5); // (8 + 7) / 2 hours
+      expect(summaryA.metrics['routines_completed'], 1);
+      expect(summaryA.metrics['routines_skipped'], 1);
+      expect(summaryA.metrics['routines_completion_rate'], 0.5);
 
-        // Hash strict deterministic equality check
-        expect(summaryA.sourceVersionHash, isNotEmpty);
-        expect(summaryA.sourceVersionHash, equals(summaryB.sourceVersionHash));
-        expect(summaryA.metricsJson, equals(summaryB.metricsJson));
-      },
-    );
+      // Hash strict deterministic equality check
+      expect(summaryA.sourceVersionHash, isNotEmpty);
+      expect(summaryA.sourceVersionHash, equals(summaryB.sourceVersionHash));
+      expect(summaryA.metricsJson, equals(summaryB.metricsJson));
+    });
 
     test('2. Insert then delete -> returns to original state', () {
       final emptySummary = WeeklySummaryCalculator.compute(
@@ -116,9 +115,7 @@ void main() {
       expect(reverted.metrics['health_water_sum'], 0);
       expect(reverted.metricsJson, equals(emptySummary.metricsJson));
       expect(
-        reverted.sourceVersionHash,
-        equals(emptySummary.sourceVersionHash),
-      );
+          reverted.sourceVersionHash, equals(emptySummary.sourceVersionHash));
 
       // Floating division by zero is safely caught
       expect(emptySummary.metrics['health_sleep_avg'], 0.0);

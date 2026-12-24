@@ -23,29 +23,23 @@ void main() {
     await db.close();
   });
 
-  test(
-    'avoid routine persists metadata.type.kind == avoid (no target)',
-    () async {
-      final id = await repo.createCustom(
-        name: 'Alkol yok',
-        moduleType: 'health',
-        frequency: 'Her gün',
-        metadata: {
-          'type': {'kind': 'avoid'},
-        },
-      );
+  test('avoid routine persists metadata.type.kind == avoid (no target)', () async {
+    final id = await repo.createCustom(
+      name: 'Alkol yok',
+      moduleType: 'health',
+      frequency: 'Her gün',
+      metadata: {
+        'type': {'kind': 'avoid'},
+      },
+    );
 
-      final meta = await repo.metadataFor(id);
-      final type = meta['type'] as Map<String, dynamic>?;
-      expect(type, isNotNull);
-      expect(type!['kind'], 'avoid');
-      expect(
-        type.containsKey('target'),
-        isFalse,
-        reason: 'avoid needs no target value',
-      );
-    },
-  );
+    final meta = await repo.metadataFor(id);
+    final type = meta['type'] as Map<String, dynamic>?;
+    expect(type, isNotNull);
+    expect(type!['kind'], 'avoid');
+    expect(type.containsKey('target'), isFalse,
+        reason: 'avoid needs no target value');
+  });
 
   test('avoid completion reuses markCompleted as a "clean day"', () async {
     final id = await repo.createCustom(
@@ -59,10 +53,7 @@ void main() {
 
     await repo.markCompleted(id, DateTime.parse('2026-05-29'));
     final logs = await repo.logsForRoutine(id);
-    expect(
-      logs.where((l) => l.completed).length,
-      1,
-      reason: 'a clean day is logged via the same completion path',
-    );
+    expect(logs.where((l) => l.completed).length, 1,
+        reason: 'a clean day is logged via the same completion path');
   });
 }

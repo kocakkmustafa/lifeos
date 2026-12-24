@@ -67,10 +67,7 @@ void main() {
       expect(report.rows.length, 1);
       final row = report.rows.single;
       expect(row.odometerKm, 50000.0);
-      expect(
-        row.amount,
-        closeTo(40.5 * 1.85, 0.0001),
-      ); // Price boş → Fuel×VolumePrice
+      expect(row.amount, closeTo(40.5 * 1.85, 0.0001)); // Price boş → Fuel×VolumePrice
       expect(row.note, '40.5 L, refuel A');
     });
 
@@ -142,8 +139,7 @@ void main() {
     });
 
     test('mil dosyasında Costs.Odo da km\'ye çevrilir (mühür-öncesi fix)', () {
-      const content =
-          '"## Log"\n'
+      const content = '"## Log"\n'
           '"Data","Odo (mi)","Fuel (us gallons)","Price (optional)",'
           '"VolumePrice","Notes (optional)"\n'
           '"2020-01-01","1000","10","20","",""\n'
@@ -151,9 +147,8 @@ void main() {
           '"CostTitle","Date","Odo","CostTypeID","Notes","Cost","isTemplate"\n'
           '"Oil change","2020-03-01","1000","1","","150","0"';
       final report = parseFuelio(content);
-      final cost = report.rows.singleWhere(
-        (r) => r.kind == ImportRowKind.costRecord,
-      );
+      final cost = report.rows
+          .singleWhere((r) => r.kind == ImportRowKind.costRecord);
       expect(cost.odometerKm, closeTo(1609.34, 0.01));
       expect(cost.note, contains('1000 mi \u2192 km'));
     });

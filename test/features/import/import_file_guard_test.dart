@@ -35,13 +35,8 @@ void main() {
     test('rejects a file over the limit', () {
       expect(
         () => ImportFileGuard.checkFileSize(ImportFileGuard.maxFileBytes + 1),
-        throwsA(
-          isA<ImportFileRejected>().having(
-            (e) => e.reason,
-            'reason',
-            ImportRejectReason.fileTooLarge,
-          ),
-        ),
+        throwsA(isA<ImportFileRejected>().having(
+            (e) => e.reason, 'reason', ImportRejectReason.fileTooLarge)),
       );
     });
   });
@@ -62,20 +57,17 @@ void main() {
     test('rejects a zip bomb before expanding it', () {
       // 80 MB of zeros compresses to a few KB. Without a guard this is
       // decoded into memory in full.
-      final bomb = zipOf({'bomb.csv': Uint8List(80 * 1024 * 1024)});
-      expect(
-        bomb.length,
-        lessThan(ImportFileGuard.maxFileBytes),
-        reason:
-            'the archive must look harmless on disk, otherwise the '
-            'file-size check would catch it and this test would not be '
-            'exercising the expansion guard',
-      );
+      final bomb = zipOf({
+        'bomb.csv': Uint8List(80 * 1024 * 1024),
+      });
+      expect(bomb.length, lessThan(ImportFileGuard.maxFileBytes),
+          reason: 'the archive must look harmless on disk, otherwise the '
+              'file-size check would catch it and this test would not be '
+              'exercising the expansion guard');
 
       expect(
         () => ImportFileGuard.readArchiveTextEntries(bomb),
-        throwsA(
-          isA<ImportFileRejected>().having(
+        throwsA(isA<ImportFileRejected>().having(
             (e) => e.reason,
             'reason',
             // Asserting the DECLARED-size branch specifically. With the
@@ -83,9 +75,7 @@ void main() {
             // check deleted, because the post-expansion fallback caught the
             // bomb after decompressing all 80 MB into memory — which is the
             // thing the guard exists to prevent. R2 finding F5.
-            ImportRejectReason.archiveTooLargeDeclared,
-          ),
-        ),
+            ImportRejectReason.archiveTooLargeDeclared)),
       );
     });
 
@@ -97,13 +87,8 @@ void main() {
 
       expect(
         () => ImportFileGuard.readArchiveTextEntries(zipOf(many)),
-        throwsA(
-          isA<ImportFileRejected>().having(
-            (e) => e.reason,
-            'reason',
-            ImportRejectReason.tooManyArchiveEntries,
-          ),
-        ),
+        throwsA(isA<ImportFileRejected>().having((e) => e.reason, 'reason',
+            ImportRejectReason.tooManyArchiveEntries)),
       );
     });
 
@@ -112,13 +97,8 @@ void main() {
 
       expect(
         () => ImportFileGuard.readArchiveTextEntries(notAZip),
-        throwsA(
-          isA<ImportFileRejected>().having(
-            (e) => e.reason,
-            'reason',
-            ImportRejectReason.malformedArchive,
-          ),
-        ),
+        throwsA(isA<ImportFileRejected>().having(
+            (e) => e.reason, 'reason', ImportRejectReason.malformedArchive)),
       );
     });
 

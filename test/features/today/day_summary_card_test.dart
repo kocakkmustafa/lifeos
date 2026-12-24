@@ -74,9 +74,8 @@ void main() {
     expect(find.textContaining('Bugün'), findsNothing);
   });
 
-  testWidgets('kısmî durumda yalnız >0 olan parçalar listelenir', (
-    tester,
-  ) async {
+  testWidgets('kısmî durumda yalnız >0 olan parçalar listelenir',
+      (tester) async {
     final routineId = await routineRepo.createCustom(
       name: 'Test rutini',
       moduleType: 'education',
@@ -96,7 +95,8 @@ void main() {
     expect(find.textContaining('antrenman'), findsNothing);
   });
 
-  test('countCompletedOn aynı rutine iki markCompleted çağrısında DISTINCT '
+  test(
+      'countCompletedOn aynı rutine iki markCompleted çağrısında DISTINCT '
       'sayar (1, satır sayısı 2 değil)', () async {
     final routineId = await routineRepo.createCustom(
       name: 'Çift dokunuş rutini',
@@ -114,19 +114,17 @@ void main() {
     expect(count, 1);
   });
 
-  testWidgets('tamamlama sonrası invalidate → kart güncel sayıyı gösterir', (
-    tester,
-  ) async {
-    final container = ProviderContainer(
-      overrides: [
-        todayDateProvider.overrideWith((ref) => testDate),
-        educationSummaryProvider(
-          testDate,
-        ).overrideWithValue(const EducationSummary()),
-        routineRepositoryProvider.overrideWithValue(routineRepo),
-        healthRepoV2Provider.overrideWithValue(_FakeHealthRepo(const [])),
-      ],
-    );
+  testWidgets(
+      'tamamlama sonrası invalidate → kart güncel sayıyı gösterir',
+      (tester) async {
+    final container = ProviderContainer(overrides: [
+      todayDateProvider.overrideWith((ref) => testDate),
+      educationSummaryProvider(testDate).overrideWithValue(
+        const EducationSummary(),
+      ),
+      routineRepositoryProvider.overrideWithValue(routineRepo),
+      healthRepoV2Provider.overrideWithValue(_FakeHealthRepo(const [])),
+    ]);
     addTearDown(container.dispose);
 
     await tester.pumpWidget(

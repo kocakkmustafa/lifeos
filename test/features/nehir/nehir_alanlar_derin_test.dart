@@ -221,8 +221,7 @@ List<Routine> _rutinler(int n) => [
 
 List<PhysicalAssetData> _varliklar(int n) => [
   for (var i = 0; i < n; i++)
-    PhysicalAssetData(
-      ownerRef: 'guest',
+    PhysicalAssetData(ownerRef: 'guest', 
       id: 'a$i',
       name: 'Varlık $i',
       kind: 'vehicle',

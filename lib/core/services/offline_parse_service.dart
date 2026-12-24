@@ -12,18 +12,9 @@ class OfflineParseService {
     _matchPattern(
       lower,
       [
-        RegExp(
-          r'(\d+)\s*(?:ml|mililitre)\s*(?:su|water)',
-          caseSensitive: false,
-        ),
-        RegExp(
-          r'(\d+)\s*(?:bardak|glass(?:es)?)\s*(?:su|water)',
-          caseSensitive: false,
-        ),
-        RegExp(
-          r'(?:su|water)\s*(\d+)\s*(?:ml|bardak|glass)',
-          caseSensitive: false,
-        ),
+        RegExp(r'(\d+)\s*(?:ml|mililitre)\s*(?:su|water)', caseSensitive: false),
+        RegExp(r'(\d+)\s*(?:bardak|glass(?:es)?)\s*(?:su|water)', caseSensitive: false),
+        RegExp(r'(?:su|water)\s*(\d+)\s*(?:ml|bardak|glass)', caseSensitive: false),
       ],
       (match) {
         final value = int.parse(match.group(1)!);
@@ -62,10 +53,7 @@ class OfflineParseService {
       lower,
       [
         RegExp(r'(\d+(?:\.\d+)?)\s*km\s*(?:kos|run|jog)', caseSensitive: false),
-        RegExp(
-          r'(?:kos|run|jog|ran)\s*(\d+(?:\.\d+)?)\s*km',
-          caseSensitive: false,
-        ),
+        RegExp(r'(?:kos|run|jog|ran)\s*(\d+(?:\.\d+)?)\s*km', caseSensitive: false),
       ],
       (match) {
         final value = double.parse(match.group(1)!);
@@ -83,14 +71,8 @@ class OfflineParseService {
     _matchPattern(
       lower,
       [
-        RegExp(
-          r'(\d+(?:\.\d+)?)\s*(?:saat|hour|hr)\s*(?:uyku|sleep|uyudum)',
-          caseSensitive: false,
-        ),
-        RegExp(
-          r'(?:uyku|sleep|uyudum|slept)\s*(\d+(?:\.\d+)?)\s*(?:saat|hour|hr)',
-          caseSensitive: false,
-        ),
+        RegExp(r'(\d+(?:\.\d+)?)\s*(?:saat|hour|hr)\s*(?:uyku|sleep|uyudum)', caseSensitive: false),
+        RegExp(r'(?:uyku|sleep|uyudum|slept)\s*(\d+(?:\.\d+)?)\s*(?:saat|hour|hr)', caseSensitive: false),
       ],
       (match) {
         final value = double.parse(match.group(1)!);
@@ -107,7 +89,9 @@ class OfflineParseService {
     // Steps
     _matchPattern(
       lower,
-      [RegExp(r'(\d+)\s*(?:adim|step)', caseSensitive: false)],
+      [
+        RegExp(r'(\d+)\s*(?:adim|step)', caseSensitive: false),
+      ],
       (match) {
         final value = int.parse(match.group(1)!);
         items.add({
@@ -123,7 +107,9 @@ class OfflineParseService {
     // Calories consumed
     _matchPattern(
       lower,
-      [RegExp(r'(\d+)\s*(?:kcal|kalori|calorie)', caseSensitive: false)],
+      [
+        RegExp(r'(\d+)\s*(?:kcal|kalori|calorie)', caseSensitive: false),
+      ],
       (match) {
         final value = int.parse(match.group(1)!);
         items.add({
@@ -159,14 +145,8 @@ class OfflineParseService {
     _matchPattern(
       lower,
       [
-        RegExp(
-          r'(\d+)\s*(?:dakika|min(?:ute)?|dk)\s*(?:calis|study|oku|read)',
-          caseSensitive: false,
-        ),
-        RegExp(
-          r'(?:calis|study|oku|read)\s*(\d+)\s*(?:dakika|min(?:ute)?|dk)',
-          caseSensitive: false,
-        ),
+        RegExp(r'(\d+)\s*(?:dakika|min(?:ute)?|dk)\s*(?:calis|study|oku|read)', caseSensitive: false),
+        RegExp(r'(?:calis|study|oku|read)\s*(\d+)\s*(?:dakika|min(?:ute)?|dk)', caseSensitive: false),
       ],
       (match) {
         final value = int.parse(match.group(1)!);
@@ -183,7 +163,9 @@ class OfflineParseService {
     // Pages read
     _matchPattern(
       lower,
-      [RegExp(r'(\d+)\s*(?:sayfa|page)', caseSensitive: false)],
+      [
+        RegExp(r'(\d+)\s*(?:sayfa|page)', caseSensitive: false),
+      ],
       (match) {
         final value = int.parse(match.group(1)!);
         items.add({
@@ -221,14 +203,8 @@ class OfflineParseService {
     _matchPattern(
       lower,
       [
-        RegExp(
-          r'(\d+)\s*(?:dakika|min(?:ute)?|dk)\s*(?:meditasyon|meditat)',
-          caseSensitive: false,
-        ),
-        RegExp(
-          r'(?:meditasyon|meditat)\s*(\d+)\s*(?:dakika|min(?:ute)?|dk)',
-          caseSensitive: false,
-        ),
+        RegExp(r'(\d+)\s*(?:dakika|min(?:ute)?|dk)\s*(?:meditasyon|meditat)', caseSensitive: false),
+        RegExp(r'(?:meditasyon|meditat)\s*(\d+)\s*(?:dakika|min(?:ute)?|dk)', caseSensitive: false),
       ],
       (match) {
         final value = int.parse(match.group(1)!);
@@ -249,42 +225,14 @@ class OfflineParseService {
   String detectSentiment(String text) {
     final lower = text.toLowerCase();
     final positiveWords = [
-      'harika',
-      'mukemmel',
-      'guzel',
-      'iyi',
-      'mutlu',
-      'great',
-      'amazing',
-      'good',
-      'happy',
-      'wonderful',
-      'excellent',
-      'fantastic',
-      'awesome',
-      'productive',
-      'verimli',
-      'basarili',
-      'successful',
+      'harika', 'mukemmel', 'guzel', 'iyi', 'mutlu', 'great', 'amazing',
+      'good', 'happy', 'wonderful', 'excellent', 'fantastic', 'awesome',
+      'productive', 'verimli', 'basarili', 'successful',
     ];
     final negativeWords = [
-      'kotu',
-      'berbat',
-      'uzgun',
-      'yorgun',
-      'stresli',
-      'bad',
-      'terrible',
-      'sad',
-      'tired',
-      'stressed',
-      'awful',
-      'horrible',
-      'exhausted',
-      'sick',
-      'hasta',
-      'agri',
-      'pain',
+      'kotu', 'berbat', 'uzgun', 'yorgun', 'stresli', 'bad', 'terrible',
+      'sad', 'tired', 'stressed', 'awful', 'horrible', 'exhausted',
+      'sick', 'hasta', 'agri', 'pain',
     ];
 
     int positiveCount = 0;

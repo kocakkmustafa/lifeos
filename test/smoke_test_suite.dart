@@ -3,8 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 // Health Domain
 import 'package:lifeos/features/health/domain/services/bmr_calculator.dart';
-import 'package:lifeos/features/health/domain/services/hrv_norms.dart'
-    as hrv_norms;
+import 'package:lifeos/features/health/domain/services/hrv_norms.dart' as hrv_norms;
 import 'package:lifeos/features/health/domain/services/vo2max_norms.dart';
 import 'package:lifeos/features/health/domain/services/acwr_service.dart';
 
@@ -80,22 +79,10 @@ void main() {
 
       test('Activity factor is retrieved correctly for all levels', () {
         expect(BmrCalculator.getActivityFactor(ActivityLevel.sedentary), 1.2);
-        expect(
-          BmrCalculator.getActivityFactor(ActivityLevel.lightExercise),
-          1.375,
-        );
-        expect(
-          BmrCalculator.getActivityFactor(ActivityLevel.moderateExercise),
-          1.55,
-        );
-        expect(
-          BmrCalculator.getActivityFactor(ActivityLevel.heavyExercise),
-          1.725,
-        );
-        expect(
-          BmrCalculator.getActivityFactor(ActivityLevel.veryHeavyExercise),
-          1.9,
-        );
+        expect(BmrCalculator.getActivityFactor(ActivityLevel.lightExercise), 1.375);
+        expect(BmrCalculator.getActivityFactor(ActivityLevel.moderateExercise), 1.55);
+        expect(BmrCalculator.getActivityFactor(ActivityLevel.heavyExercise), 1.725);
+        expect(BmrCalculator.getActivityFactor(ActivityLevel.veryHeavyExercise), 1.9);
       });
 
       test('Complete BMR and TDEE calculation returns BmrResult', () {
@@ -123,34 +110,29 @@ void main() {
       });
 
       test('HRV norm group matches age correctly', () {
-        final norm = hrv_norms.HrvNormalizationService.getNormGroup(
-          25,
-          hrv_norms.Gender.male,
-        );
+        final norm = hrv_norms.HrvNormalizationService.getNormGroup(25, hrv_norms.Gender.male);
         expect(norm, isNotNull);
         expect(norm!.ageMin, equals(18));
         expect(norm.ageMax, equals(25));
       });
 
       test('RMSSD percentile calculation returns valid value', () {
-        final percentile =
-            hrv_norms.HrvNormalizationService.calculateRmssdPercentile(
-              50.0,
-              30,
-              hrv_norms.Gender.male,
-            );
+        final percentile = hrv_norms.HrvNormalizationService.calculateRmssdPercentile(
+          50.0,
+          30,
+          hrv_norms.Gender.male,
+        );
         expect(percentile, isNotNull);
         expect(percentile!, greaterThanOrEqualTo(0));
         expect(percentile, lessThanOrEqualTo(100));
       });
 
       test('SDNN percentile calculation returns valid value', () {
-        final percentile =
-            hrv_norms.HrvNormalizationService.calculateSdnnPercentile(
-              100.0,
-              30,
-              hrv_norms.Gender.female,
-            );
+        final percentile = hrv_norms.HrvNormalizationService.calculateSdnnPercentile(
+          100.0,
+          30,
+          hrv_norms.Gender.female,
+        );
         expect(percentile, isNotNull);
         expect(percentile!, greaterThanOrEqualTo(0));
         expect(percentile, lessThanOrEqualTo(100));
@@ -168,23 +150,13 @@ void main() {
       });
 
       test('HRV status classification returns valid string', () {
-        final status = hrv_norms.HrvNormalizationService.classifyHrvStatus(
-          75.0,
-        );
-        expect([
-          'Poor',
-          'Below Average',
-          'Above Average',
-          'Excellent',
-        ], contains(status));
+        final status = hrv_norms.HrvNormalizationService.classifyHrvStatus(75.0);
+        expect(['Poor', 'Below Average', 'Above Average', 'Excellent'], contains(status));
       });
 
       test('VO2max norm group retrieves data for multiple age ranges', () {
         final norm20 = VO2maxNormalizationService.getNormGroup(22, Gender.male);
-        final norm40 = VO2maxNormalizationService.getNormGroup(
-          42,
-          Gender.female,
-        );
+        final norm40 = VO2maxNormalizationService.getNormGroup(42, Gender.female);
         expect(norm20, isNotNull);
         expect(norm40, isNotNull);
       });
@@ -195,13 +167,16 @@ void main() {
           30,
           Gender.male,
         );
-        expect([
-          VO2maxClassification.poor,
-          VO2maxClassification.fair,
-          VO2maxClassification.good,
-          VO2maxClassification.excellent,
-          VO2maxClassification.superior,
-        ], contains(classification));
+        expect(
+          [
+            VO2maxClassification.poor,
+            VO2maxClassification.fair,
+            VO2maxClassification.good,
+            VO2maxClassification.excellent,
+            VO2maxClassification.superior,
+          ],
+          contains(classification),
+        );
       });
 
       test('ACWR analysis calculates valid ratio', () {
@@ -227,12 +202,15 @@ void main() {
           last28DaysLoads: last28,
         );
 
-        expect([
-          ACWRRiskZone.undertrained,
-          ACWRRiskZone.optimal,
-          ACWRRiskZone.caution,
-          ACWRRiskZone.danger,
-        ], contains(result.riskZone));
+        expect(
+          [
+            ACWRRiskZone.undertrained,
+            ACWRRiskZone.optimal,
+            ACWRRiskZone.caution,
+            ACWRRiskZone.danger,
+          ],
+          contains(result.riskZone),
+        );
       });
     });
 
@@ -295,13 +273,12 @@ void main() {
         final now = DateTime.now();
 
         final incomes = [
-          DatedAmount(
-            date: now.subtract(const Duration(days: 5)),
-            amount: 2000,
-          ),
+          DatedAmount(date: now.subtract(const Duration(days: 5)), amount: 2000),
         ];
 
-        final expenses = [DatedAmount(date: now, amount: 500)];
+        final expenses = [
+          DatedAmount(date: now, amount: 500),
+        ];
 
         final ageOfMoney = engine.calculateAgeOfMoney(
           incomes: incomes,
@@ -345,7 +322,13 @@ void main() {
     group('Life Domain Smoke Tests', () {
       test('SWLS scoring returns valid range 5-35', () {
         const service = SWLSService();
-        final responses = {'q1': 5, 'q2': 6, 'q3': 5, 'q4': 4, 'q5': 6};
+        final responses = {
+          'q1': 5,
+          'q2': 6,
+          'q3': 5,
+          'q4': 4,
+          'q5': 6,
+        };
 
         final score = service.computeScore(responses);
 
@@ -369,7 +352,10 @@ void main() {
 
       test('PERMA service has all five dimensions defined', () {
         expect(PERMAService.dimensions.length, equals(5));
-        expect(PERMAService.dimensions, contains('positive_emotion'));
+        expect(
+          PERMAService.dimensions,
+          contains('positive_emotion'),
+        );
         expect(PERMAService.dimensions, contains('engagement'));
         expect(PERMAService.dimensions, contains('relationships'));
         expect(PERMAService.dimensions, contains('meaning'));
@@ -413,15 +399,9 @@ void main() {
       test('Habit automaticity target reflects difficulty level', () {
         const service = HabitScienceService();
 
-        final simpleDays = service.getTargetAutomaticityDays(
-          HabitDifficulty.simple,
-        );
-        final mediumDays = service.getTargetAutomaticityDays(
-          HabitDifficulty.medium,
-        );
-        final complexDays = service.getTargetAutomaticityDays(
-          HabitDifficulty.complex,
-        );
+        final simpleDays = service.getTargetAutomaticityDays(HabitDifficulty.simple);
+        final mediumDays = service.getTargetAutomaticityDays(HabitDifficulty.medium);
+        final complexDays = service.getTargetAutomaticityDays(HabitDifficulty.complex);
 
         expect(simpleDays, equals(18));
         expect(mediumDays, equals(66));
@@ -553,14 +533,10 @@ void main() {
 
       test('AppConstants defines all activity factors', () {
         expect(AppConstants.bmrActivityFactorSedentary, greaterThan(0));
-        expect(
-          AppConstants.bmrActivityFactorLightExercise,
-          greaterThan(AppConstants.bmrActivityFactorSedentary),
-        );
-        expect(
-          AppConstants.bmrActivityFactorVeryHeavyExercise,
-          greaterThan(1.5),
-        );
+        expect(AppConstants.bmrActivityFactorLightExercise, greaterThan(
+          AppConstants.bmrActivityFactorSedentary,
+        ));
+        expect(AppConstants.bmrActivityFactorVeryHeavyExercise, greaterThan(1.5));
       });
 
       test('No obvious circular dependencies in service instantiation', () {
@@ -573,12 +549,11 @@ void main() {
         );
         expect(bmrResult, isNotNull);
 
-        final hrvScore =
-            hrv_norms.HrvNormalizationService.normalizeRmssdToScore(
-              40,
-              30,
-              hrv_norms.Gender.male,
-            );
+        final hrvScore = hrv_norms.HrvNormalizationService.normalizeRmssdToScore(
+          40,
+          30,
+          hrv_norms.Gender.male,
+        );
         expect(hrvScore, isNotNull);
 
         const budgetEngine = BudgetEngine();
@@ -599,10 +574,7 @@ void main() {
         expect(lowBmr, greaterThan(0));
 
         // High age for HRV
-        final oldHrv = hrv_norms.HrvNormalizationService.getNormGroup(
-          80,
-          hrv_norms.Gender.male,
-        );
+        final oldHrv = hrv_norms.HrvNormalizationService.getNormGroup(80, hrv_norms.Gender.male);
         expect(oldHrv, isNotNull);
 
         // Empty meal log

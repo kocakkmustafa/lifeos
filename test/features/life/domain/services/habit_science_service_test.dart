@@ -139,15 +139,11 @@ void main() {
           true,
         );
         expect(
-          HabitScienceService.tinyHabitsRecommendationsTr.containsKey(
-            'celebration',
-          ),
+          HabitScienceService.tinyHabitsRecommendationsTr.containsKey('celebration'),
           true,
         );
         expect(
-          HabitScienceService.tinyHabitsRecommendationsTr.containsKey(
-            'progression',
-          ),
+          HabitScienceService.tinyHabitsRecommendationsTr.containsKey('progression'),
           true,
         );
       });
@@ -177,10 +173,7 @@ void main() {
           gracePeriodAvailable: false,
         );
 
-        expect(
-          streak.longestStreak,
-          greaterThanOrEqualTo(streak.currentStreak),
-        );
+        expect(streak.longestStreak, greaterThanOrEqualTo(streak.currentStreak));
       });
 
       test('StreakData: grace period available when not used', () {
@@ -379,10 +372,7 @@ void main() {
 
       test('AutomaticityCurve: theoretical curve generation', () {
         const service = HabitScienceService();
-        final curve = service.getAutomaticityCurve(
-          'habit-1',
-          HabitDifficulty.medium,
-        );
+        final curve = service.getAutomaticityCurve('habit-1', HabitDifficulty.medium);
 
         expect(curve.theoreticalCurve, isNotEmpty);
         expect(curve.theoreticalCurve.length, 67); // 0 to 66 inclusive
@@ -394,30 +384,19 @@ void main() {
     group('Habit Phases', () {
       test('Phase: Initiation (0-20% of target)', () {
         const service = HabitScienceService();
-        final curve = service.getAutomaticityCurve(
-          'habit-1',
-          HabitDifficulty.medium,
-        );
+        final curve = service.getAutomaticityCurve('habit-1', HabitDifficulty.medium);
 
         // Manually check phase at day 10 (15% of 66)
         // Phase should be Initiation
-        final phase = service
-            .getAutomaticityCurve('habit-1', HabitDifficulty.medium)
-            .phase;
+        final phase = service.getAutomaticityCurve('habit-1', HabitDifficulty.medium).phase;
         // Note: phase calculation depends on currentDay which comes from streak
       });
 
       test('translatePhaseTr: all phases translated', () {
         expect(HabitScienceService.translatePhaseTr('Initiation'), 'Başlangıç');
         expect(HabitScienceService.translatePhaseTr('Learning'), 'Öğrenme');
-        expect(
-          HabitScienceService.translatePhaseTr('Consolidation'),
-          'Pekiştirme',
-        );
-        expect(
-          HabitScienceService.translatePhaseTr('Automaticity'),
-          'Otomatikleşme',
-        );
+        expect(HabitScienceService.translatePhaseTr('Consolidation'), 'Pekiştirme');
+        expect(HabitScienceService.translatePhaseTr('Automaticity'), 'Otomatikleşme');
       });
 
       test('translatePhaseTr: unknown phase returns as-is', () {
@@ -463,24 +442,16 @@ void main() {
       });
 
       test('Simple habit faster: 18 days', () {
-        final simple = service.getTargetAutomaticityDays(
-          HabitDifficulty.simple,
-        );
-        final medium = service.getTargetAutomaticityDays(
-          HabitDifficulty.medium,
-        );
+        final simple = service.getTargetAutomaticityDays(HabitDifficulty.simple);
+        final medium = service.getTargetAutomaticityDays(HabitDifficulty.medium);
 
         expect(simple, lessThan(medium));
         expect(simple, 18);
       });
 
       test('Complex habit slower: 91+ days', () {
-        final complex = service.getTargetAutomaticityDays(
-          HabitDifficulty.complex,
-        );
-        final medium = service.getTargetAutomaticityDays(
-          HabitDifficulty.medium,
-        );
+        final complex = service.getTargetAutomaticityDays(HabitDifficulty.complex);
+        final medium = service.getTargetAutomaticityDays(HabitDifficulty.medium);
 
         expect(complex, greaterThan(medium));
         expect(complex, 91);
@@ -498,42 +469,30 @@ void main() {
     group('Difficulty Labels & Descriptions', () {
       test('difficultyLabelsEn: all difficulties labeled', () {
         expect(
-          HabitScienceService.difficultyLabelsEn.containsKey(
-            HabitDifficulty.simple,
-          ),
+          HabitScienceService.difficultyLabelsEn.containsKey(HabitDifficulty.simple),
           true,
         );
         expect(
-          HabitScienceService.difficultyLabelsEn.containsKey(
-            HabitDifficulty.medium,
-          ),
+          HabitScienceService.difficultyLabelsEn.containsKey(HabitDifficulty.medium),
           true,
         );
         expect(
-          HabitScienceService.difficultyLabelsEn.containsKey(
-            HabitDifficulty.complex,
-          ),
+          HabitScienceService.difficultyLabelsEn.containsKey(HabitDifficulty.complex),
           true,
         );
       });
 
       test('difficultyLabelsTr: all difficulties labeled in Turkish', () {
         expect(
-          HabitScienceService.difficultyLabelsTr.containsKey(
-            HabitDifficulty.simple,
-          ),
+          HabitScienceService.difficultyLabelsTr.containsKey(HabitDifficulty.simple),
           true,
         );
         expect(
-          HabitScienceService.difficultyLabelsTr.containsKey(
-            HabitDifficulty.medium,
-          ),
+          HabitScienceService.difficultyLabelsTr.containsKey(HabitDifficulty.medium),
           true,
         );
         expect(
-          HabitScienceService.difficultyLabelsTr.containsKey(
-            HabitDifficulty.complex,
-          ),
+          HabitScienceService.difficultyLabelsTr.containsKey(HabitDifficulty.complex),
           true,
         );
       });
@@ -541,9 +500,7 @@ void main() {
       test('automaticityDays: all difficulties mapped', () {
         expect(HabitScienceService.automaticityDays.length, 3);
         expect(
-          HabitScienceService.automaticityDays.containsKey(
-            HabitDifficulty.simple,
-          ),
+          HabitScienceService.automaticityDays.containsKey(HabitDifficulty.simple),
           true,
         );
       });

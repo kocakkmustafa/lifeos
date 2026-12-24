@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifeos/features/health/domain/services/bmr_calculator.dart'
-    as bmr;
+import 'package:lifeos/features/health/domain/services/bmr_calculator.dart' as bmr;
 
 void main() {
   group('BmrResult', () {
@@ -46,26 +45,24 @@ void main() {
       expect(bmrValue, closeTo(1370, 10));
     });
 
-    test(
-      'calculateMifflinStJeor male BMR is higher than female for similar parameters',
-      () {
-        final maleBmrVal = bmr.BmrCalculator.calculateMifflinStJeor(
-          weightKg: 75,
-          heightCm: 175,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.male,
-        );
+    test('calculateMifflinStJeor male BMR is higher than female for similar parameters',
+        () {
+      final maleBmrVal = bmr.BmrCalculator.calculateMifflinStJeor(
+        weightKg: 75,
+        heightCm: 175,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.male,
+      );
 
-        final femaleBmrVal = bmr.BmrCalculator.calculateMifflinStJeor(
-          weightKg: 75,
-          heightCm: 175,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.female,
-        );
+      final femaleBmrVal = bmr.BmrCalculator.calculateMifflinStJeor(
+        weightKg: 75,
+        heightCm: 175,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.female,
+      );
 
-        expect(maleBmrVal, greaterThan(femaleBmrVal));
-      },
-    );
+      expect(maleBmrVal, greaterThan(femaleBmrVal));
+    });
 
     test('calculateMifflinStJeor increases with weight', () {
       final bmr70 = bmr.BmrCalculator.calculateMifflinStJeor(
@@ -171,22 +168,19 @@ void main() {
       expect(bmrKatch, closeTo(1838.8, 10));
     });
 
-    test(
-      'calculateKatchMcArdle increases with weight at same body fat percentage',
-      () {
-        final bmr70 = bmr.BmrCalculator.calculateKatchMcArdle(
-          weightKg: 70,
-          bodyFatPercent: 15,
-        );
+    test('calculateKatchMcArdle increases with weight at same body fat percentage', () {
+      final bmr70 = bmr.BmrCalculator.calculateKatchMcArdle(
+        weightKg: 70,
+        bodyFatPercent: 15,
+      );
 
-        final bmr90 = bmr.BmrCalculator.calculateKatchMcArdle(
-          weightKg: 90,
-          bodyFatPercent: 15,
-        );
+      final bmr90 = bmr.BmrCalculator.calculateKatchMcArdle(
+        weightKg: 90,
+        bodyFatPercent: 15,
+      );
 
-        expect(bmr90, greaterThan(bmr70));
-      },
-    );
+      expect(bmr90, greaterThan(bmr70));
+    });
 
     test('calculateKatchMcArdle decreases with higher body fat percentage', () {
       final bmr10percent = bmr.BmrCalculator.calculateKatchMcArdle(
@@ -202,31 +196,25 @@ void main() {
       expect(bmr10percent, greaterThan(bmr25percent));
     });
 
-    test(
-      'calculateKatchMcArdle throws error for negative body fat percentage',
-      () {
-        expect(
-          () => bmr.BmrCalculator.calculateKatchMcArdle(
-            weightKg: 80,
-            bodyFatPercent: -5,
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
+    test('calculateKatchMcArdle throws error for negative body fat percentage', () {
+      expect(
+        () => bmr.BmrCalculator.calculateKatchMcArdle(
+          weightKg: 80,
+          bodyFatPercent: -5,
+        ),
+        throwsArgumentError,
+      );
+    });
 
-    test(
-      'calculateKatchMcArdle throws error for body fat percentage > 100',
-      () {
-        expect(
-          () => bmr.BmrCalculator.calculateKatchMcArdle(
-            weightKg: 80,
-            bodyFatPercent: 105,
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
+    test('calculateKatchMcArdle throws error for body fat percentage > 100', () {
+      expect(
+        () => bmr.BmrCalculator.calculateKatchMcArdle(
+          weightKg: 80,
+          bodyFatPercent: 105,
+        ),
+        throwsArgumentError,
+      );
+    });
 
     test('calculateKatchMcArdle handles boundary body fat percentages', () {
       final bmr0 = bmr.BmrCalculator.calculateKatchMcArdle(
@@ -289,26 +277,24 @@ void main() {
       expect(bmrHBFem, closeTo(1420, 10));
     });
 
-    test(
-      'calculateHarrisBenedict male BMR is higher than female for similar parameters',
-      () {
-        final maleBmrHB = bmr.BmrCalculator.calculateHarrisBenedict(
-          weightKg: 75,
-          heightCm: 175,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.male,
-        );
+    test('calculateHarrisBenedict male BMR is higher than female for similar parameters',
+        () {
+      final maleBmrHB = bmr.BmrCalculator.calculateHarrisBenedict(
+        weightKg: 75,
+        heightCm: 175,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.male,
+      );
 
-        final femaleBmrHB = bmr.BmrCalculator.calculateHarrisBenedict(
-          weightKg: 75,
-          heightCm: 175,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.female,
-        );
+      final femaleBmrHB = bmr.BmrCalculator.calculateHarrisBenedict(
+        weightKg: 75,
+        heightCm: 175,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.female,
+      );
 
-        expect(maleBmrHB, greaterThan(femaleBmrHB));
-      },
-    );
+      expect(maleBmrHB, greaterThan(femaleBmrHB));
+    });
 
     test('calculateHarrisBenedict increases with weight', () {
       final bmr70 = bmr.BmrCalculator.calculateHarrisBenedict(
@@ -359,14 +345,20 @@ void main() {
 
     test('calculateTdee throws error for activity factor below 1.0', () {
       expect(
-        () => bmr.BmrCalculator.calculateTdee(bmr: 1700, activityFactor: 0.9),
+        () => bmr.BmrCalculator.calculateTdee(
+          bmr: 1700,
+          activityFactor: 0.9,
+        ),
         throwsArgumentError,
       );
     });
 
     test('calculateTdee throws error for activity factor above 2.5', () {
       expect(
-        () => bmr.BmrCalculator.calculateTdee(bmr: 1700, activityFactor: 2.6),
+        () => bmr.BmrCalculator.calculateTdee(
+          bmr: 1700,
+          activityFactor: 2.6,
+        ),
         throwsArgumentError,
       );
     });
@@ -418,25 +410,19 @@ void main() {
 
     test('getActivityFactor returns correct value for very heavy exercise', () {
       expect(
-        bmr.BmrCalculator.getActivityFactor(
-          bmr.ActivityLevel.veryHeavyExercise,
-        ),
+        bmr.BmrCalculator.getActivityFactor(bmr.ActivityLevel.veryHeavyExercise),
         equals(1.9),
       );
     });
 
     test('getActivityFactorDescription returns appropriate descriptions', () {
       expect(
-        bmr.BmrCalculator.getActivityLevelDescription(
-          bmr.ActivityLevel.sedentary,
-        ),
+        bmr.BmrCalculator.getActivityLevelDescription(bmr.ActivityLevel.sedentary),
         contains('Sedentary'),
       );
 
       expect(
-        bmr.BmrCalculator.getActivityLevelDescription(
-          bmr.ActivityLevel.veryHeavyExercise,
-        ),
+        bmr.BmrCalculator.getActivityLevelDescription(bmr.ActivityLevel.veryHeavyExercise),
         contains('Very heavy'),
       );
     });
@@ -486,28 +472,26 @@ void main() {
       expect(result.activityFactor, equals(1.725));
     });
 
-    test(
-      'calculateWithMifflinStJeor different activity levels produce different TDEE',
-      () {
-        final sedentary = bmr.BmrCalculator.calculateWithMifflinStJeor(
-          weightKg: 80,
-          heightCm: 180,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.male,
-          activityLevel: bmr.ActivityLevel.sedentary,
-        );
+    test('calculateWithMifflinStJeor different activity levels produce different TDEE',
+        () {
+      final sedentary = bmr.BmrCalculator.calculateWithMifflinStJeor(
+        weightKg: 80,
+        heightCm: 180,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.male,
+        activityLevel: bmr.ActivityLevel.sedentary,
+      );
 
-        final veryHeavy = bmr.BmrCalculator.calculateWithMifflinStJeor(
-          weightKg: 80,
-          heightCm: 180,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.male,
-          activityLevel: bmr.ActivityLevel.veryHeavyExercise,
-        );
+      final veryHeavy = bmr.BmrCalculator.calculateWithMifflinStJeor(
+        weightKg: 80,
+        heightCm: 180,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.male,
+        activityLevel: bmr.ActivityLevel.veryHeavyExercise,
+      );
 
-        expect(veryHeavy.tdeeCalories, greaterThan(sedentary.tdeeCalories));
-      },
-    );
+      expect(veryHeavy.tdeeCalories, greaterThan(sedentary.tdeeCalories));
+    });
   });
 
   group('BmrCalculator - Weight Management Goals', () {
@@ -531,31 +515,25 @@ void main() {
       expect(targetCalories, equals(2250.0));
     });
 
-    test(
-      'getTargetCalories returns lower calories for moderate weight loss',
-      () {
-        const tdee = 2500.0;
-        final targetCalories = bmr.BmrCalculator.getTargetCalories(
-          tdee: tdee,
-          goal: bmr.WeightGoal.moderateWeightLoss,
-        );
+    test('getTargetCalories returns lower calories for moderate weight loss', () {
+      const tdee = 2500.0;
+      final targetCalories = bmr.BmrCalculator.getTargetCalories(
+        tdee: tdee,
+        goal: bmr.WeightGoal.moderateWeightLoss,
+      );
 
-        expect(targetCalories, equals(2000.0));
-      },
-    );
+      expect(targetCalories, equals(2000.0));
+    });
 
-    test(
-      'getTargetCalories returns lower calories for aggressive weight loss',
-      () {
-        const tdee = 2500.0;
-        final targetCalories = bmr.BmrCalculator.getTargetCalories(
-          tdee: tdee,
-          goal: bmr.WeightGoal.aggressiveWeightLoss,
-        );
+    test('getTargetCalories returns lower calories for aggressive weight loss', () {
+      const tdee = 2500.0;
+      final targetCalories = bmr.BmrCalculator.getTargetCalories(
+        tdee: tdee,
+        goal: bmr.WeightGoal.aggressiveWeightLoss,
+      );
 
-        expect(targetCalories, equals(1750.0));
-      },
-    );
+      expect(targetCalories, equals(1750.0));
+    });
 
     test('getTargetCalories returns higher calories for mild weight gain', () {
       const tdee = 2500.0;
@@ -567,64 +545,52 @@ void main() {
       expect(targetCalories, equals(2750.0));
     });
 
-    test(
-      'getTargetCalories returns higher calories for moderate weight gain',
-      () {
-        const tdee = 2500.0;
-        final targetCalories = bmr.BmrCalculator.getTargetCalories(
-          tdee: tdee,
-          goal: bmr.WeightGoal.moderateWeightGain,
-        );
+    test('getTargetCalories returns higher calories for moderate weight gain', () {
+      const tdee = 2500.0;
+      final targetCalories = bmr.BmrCalculator.getTargetCalories(
+        tdee: tdee,
+        goal: bmr.WeightGoal.moderateWeightGain,
+      );
 
-        expect(targetCalories, equals(3000.0));
-      },
-    );
+      expect(targetCalories, equals(3000.0));
+    });
 
     test('getWeightGoalDescription returns appropriate descriptions', () {
       expect(
-        bmr.BmrCalculator.getWeightGoalDescription(
-          bmr.WeightGoal.maintainWeight,
-        ),
+        bmr.BmrCalculator.getWeightGoalDescription(bmr.WeightGoal.maintainWeight),
         contains('Maintain'),
       );
 
       expect(
-        bmr.BmrCalculator.getWeightGoalDescription(
-          bmr.WeightGoal.moderateWeightLoss,
-        ),
+        bmr.BmrCalculator.getWeightGoalDescription(bmr.WeightGoal.moderateWeightLoss),
         contains('Moderate weight loss'),
       );
 
       expect(
-        bmr.BmrCalculator.getWeightGoalDescription(
-          bmr.WeightGoal.mildWeightGain,
-        ),
+        bmr.BmrCalculator.getWeightGoalDescription(bmr.WeightGoal.mildWeightGain),
         contains('Mild weight gain'),
       );
     });
   });
 
   group('BmrCalculator - Equation Comparison', () {
-    test(
-      'Mifflin-St Jeor and Harris-Benedict produce similar but different results',
-      () {
-        final mifflin = bmr.BmrCalculator.calculateMifflinStJeor(
-          weightKg: 80,
-          heightCm: 180,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.male,
-        );
+    test('Mifflin-St Jeor and Harris-Benedict produce similar but different results', () {
+      final mifflin = bmr.BmrCalculator.calculateMifflinStJeor(
+        weightKg: 80,
+        heightCm: 180,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.male,
+      );
 
-        final harris = bmr.BmrCalculator.calculateHarrisBenedict(
-          weightKg: 80,
-          heightCm: 180,
-          ageYears: 30,
-          sex: bmr.BiologicalSex.male,
-        );
+      final harris = bmr.BmrCalculator.calculateHarrisBenedict(
+        weightKg: 80,
+        heightCm: 180,
+        ageYears: 30,
+        sex: bmr.BiologicalSex.male,
+      );
 
-        expect((mifflin - harris).abs(), lessThan(100));
-      },
-    );
+      expect((mifflin - harris).abs(), lessThan(100));
+    });
 
     test('Katch-McArdle produces different result than Mifflin-St Jeor', () {
       final mifflin = bmr.BmrCalculator.calculateMifflinStJeor(

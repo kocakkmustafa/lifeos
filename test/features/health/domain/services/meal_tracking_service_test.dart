@@ -92,12 +92,13 @@ void main() {
       test('logMeal multiple entries for same day', () {
         final today = DateTime.now();
 
-        final breakfast = service.logMeal(
-          foodItem: apple,
-          mealType: MealType.breakfast,
-          portionGrams: 100,
-          date: today,
-        );
+        final breakfast =
+            service.logMeal(
+              foodItem: apple,
+              mealType: MealType.breakfast,
+              portionGrams: 100,
+              date: today,
+            );
 
         final lunch = service.logMeal(
           foodItem: chickenBreast,
@@ -384,10 +385,8 @@ void main() {
           'fiber': 25.0,
         };
 
-        final summaries = service.getWeeklySummary(
-          endDate: endDate,
-          goals: goals,
-        );
+        final summaries =
+            service.getWeeklySummary(endDate: endDate, goals: goals);
 
         expect(summaries.every((s) => s.goals == goals), isTrue);
       });

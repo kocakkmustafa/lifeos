@@ -30,31 +30,23 @@ void main() {
     );
   });
 
-  test(
-    'yazma başarısızlığı JournalProvider.state.error alanına ULAŞIR',
-    () async {
-      final provider = JournalProvider();
+  test('yazma başarısızlığı JournalProvider.state.error alanına ULAŞIR',
+      () async {
+    final provider = JournalProvider();
 
-      // Bu testin konusu `state.error`; dönüş ayrı testte sınanıyor.
-      // ignore: unused_result
-      await provider.addEntry(
-        JournalEntry.create(
-          date: DateTime(2026, 7, 27),
-          title: 'Test',
-          content: 'Kaybolmaması gereken metin',
-        ),
-      );
+    // Bu testin konusu `state.error`; dönüş ayrı testte sınanıyor.
+    // ignore: unused_result
+    await provider.addEntry(JournalEntry.create(
+      date: DateTime(2026, 7, 27),
+      title: 'Test',
+      content: 'Kaybolmaması gereken metin',
+    ));
 
-      expect(
-        provider.state.error,
-        isNotNull,
-        reason:
-            'ekran bu alana bakarak başarı mesajı gösterip '
-            'göstermeyeceğine karar veriyor',
-      );
-      provider.dispose();
-    },
-  );
+    expect(provider.state.error, isNotNull,
+        reason: 'ekran bu alana bakarak başarı mesajı gösterip '
+            'göstermeyeceğine karar veriyor');
+    provider.dispose();
+  });
 
   test('L-067 — addEntry YAZMANIN sonucunu döndürür', () async {
     // Ekran eskiden `state.error`'a bakıyordu; yazma BAŞARILI olup liste
@@ -63,19 +55,14 @@ void main() {
     // Hive init edilmediği için burada yazma gerçekten başarısız olur.
     final provider = JournalProvider();
 
-    final saved = await provider.addEntry(
-      JournalEntry.create(
-        date: DateTime(2026, 7, 27),
-        title: 'Test',
-        content: 'Metin',
-      ),
-    );
+    final saved = await provider.addEntry(JournalEntry.create(
+      date: DateTime(2026, 7, 27),
+      title: 'Test',
+      content: 'Metin',
+    ));
 
-    expect(
-      saved,
-      isFalse,
-      reason: 'yazma başarısız → çağıran bunu dönüş değerinden bilmeli',
-    );
+    expect(saved, isFalse,
+        reason: 'yazma başarısız → çağıran bunu dönüş değerinden bilmeli');
     provider.dispose();
   });
 
@@ -99,33 +86,23 @@ void main() {
       await tempDir.delete(recursive: true);
     });
 
-    test(
-      'yazma BAŞARILI olunca addEntry true döner ve kayıt okunabilir',
-      () async {
-        final provider = JournalProvider();
-        addTearDown(provider.dispose);
+    test('yazma BAŞARILI olunca addEntry true döner ve kayıt okunabilir',
+        () async {
+      final provider = JournalProvider();
+      addTearDown(provider.dispose);
 
-        final saved = await provider.addEntry(
-          JournalEntry.create(
-            date: DateTime(2026, 7, 28),
-            title: 'Başarılı kayıt',
-            content: 'Bu metin diske yazılmalı',
-          ),
-        );
+      final saved = await provider.addEntry(JournalEntry.create(
+        date: DateTime(2026, 7, 28),
+        title: 'Başarılı kayıt',
+        content: 'Bu metin diske yazılmalı',
+      ));
 
-        expect(
-          saved,
-          isTrue,
-          reason:
-              'yazma başarılıyken false dönmek kullanıcıya sahte hata '
-              'gösterir ve çift kayda yol açar',
-        );
-        expect(provider.state.error, isNull);
-        expect(
-          provider.state.entries.map((e) => e.title),
-          contains('Başarılı kayıt'),
-        );
-      },
-    );
+      expect(saved, isTrue,
+          reason: 'yazma başarılıyken false dönmek kullanıcıya sahte hata '
+              'gösterir ve çift kayda yol açar');
+      expect(provider.state.error, isNull);
+      expect(provider.state.entries.map((e) => e.title),
+          contains('Başarılı kayıt'));
+    });
   });
 }

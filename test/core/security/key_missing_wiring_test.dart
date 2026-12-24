@@ -94,22 +94,20 @@ void main() {
   File place(Directory dir, String name, List<int> bytes) =>
       File('${dir.path}/$name')..writeAsBytesSync(bytes);
 
-  test(
-    'main DB factory: encrypted file + no key → no key written, file intact',
-    () async {
-      final file = place(documents, 'lifeos_encrypted.sqlite', fakeEncrypted);
-      final db = AppDatabase.forTesting(
-        createAppDatabase(registration: DbInstanceRegistration()),
-      );
-      await expectLater(
-        db.customSelect('SELECT 1').get(),
-        throwsA(isA<LocalDataKeyMissingException>()),
-      );
-      expect(calls, everyElement('read'));
-      expect(data, isEmpty);
-      expect(file.readAsBytesSync(), fakeEncrypted);
-    },
-  );
+  test('main DB factory: encrypted file + no key → no key written, file intact',
+      () async {
+    final file = place(documents, 'lifeos_encrypted.sqlite', fakeEncrypted);
+    final db = AppDatabase.forTesting(
+      createAppDatabase(registration: DbInstanceRegistration()),
+    );
+    await expectLater(
+      db.customSelect('SELECT 1').get(),
+      throwsA(isA<LocalDataKeyMissingException>()),
+    );
+    expect(calls, everyElement('read'));
+    expect(data, isEmpty);
+    expect(file.readAsBytesSync(), fakeEncrypted);
+  });
 
   test('brain factory (runs before the boot screen): no key minted, in-memory '
       'fallback, file intact', () async {
@@ -144,20 +142,18 @@ void main() {
     expect(box.readAsBytesSync(), fakeEncrypted);
   });
 
-  test(
-    'full device reset really removes the marker, so a fresh start mints',
-    () async {
-      place(support, 'hive_encryption_migration.hive', [1, 2, 3, 4]);
-      place(support, 'lifeos.hive', fakeEncrypted);
-      expect(HiveService.encryptedBoxDataPresent(support.path), isTrue);
-      await HiveService.wipeAllDeviceBoxes(supportDir: support);
-      expect(
-        support.listSync().whereType<File>().where(
-          (f) => f.path.endsWith('.hive'),
-        ),
-        isEmpty,
-      );
-      expect(HiveService.encryptedBoxDataPresent(support.path), isFalse);
-    },
-  );
+  test('full device reset really removes the marker, so a fresh start mints',
+      () async {
+    place(support, 'hive_encryption_migration.hive', [1, 2, 3, 4]);
+    place(support, 'lifeos.hive', fakeEncrypted);
+    expect(HiveService.encryptedBoxDataPresent(support.path), isTrue);
+    await HiveService.wipeAllDeviceBoxes(supportDir: support);
+    expect(
+      support.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.hive'),
+      ),
+      isEmpty,
+    );
+    expect(HiveService.encryptedBoxDataPresent(support.path), isFalse);
+  });
 }

@@ -3,7 +3,6 @@
 /// running the engine against an in-memory rule list using a tiny
 /// subclass that overrides the `all()` reader.
 library;
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/core/services/finance_rules_service.dart';
@@ -19,11 +18,12 @@ class _InMemoryEngine extends FinanceRulesService {
     final list = includeDisabled
         ? _rules
         : _rules.where((r) => r.enabled).toList();
-    return List.of(list)..sort((a, b) {
-      final byPriority = a.priority.compareTo(b.priority);
-      if (byPriority != 0) return byPriority;
-      return a.createdAt.compareTo(b.createdAt);
-    });
+    return List.of(list)
+      ..sort((a, b) {
+        final byPriority = a.priority.compareTo(b.priority);
+        if (byPriority != 0) return byPriority;
+        return a.createdAt.compareTo(b.createdAt);
+      });
   }
 }
 
@@ -61,9 +61,9 @@ void main() {
           category: 'cafes',
         ),
       ]);
-      final result = engine.apply(
-        const FinanceTransaction(merchant: 'Starbucks Bogazici 12'),
-      );
+      final result = engine.apply(const FinanceTransaction(
+        merchant: 'Starbucks Bogazici 12',
+      ));
       expect(result.category, 'cafes');
       expect(result.matchedRule?.id, 'r');
     });
@@ -91,15 +91,11 @@ void main() {
         ),
       ]);
       expect(
-        engine
-            .apply(const FinanceTransaction(description: 'IBAN-1234'))
-            .category,
+        engine.apply(const FinanceTransaction(description: 'IBAN-1234')).category,
         'transfers',
       );
       expect(
-        engine
-            .apply(const FinanceTransaction(description: 'PAY IBAN-1234'))
-            .category,
+        engine.apply(const FinanceTransaction(description: 'PAY IBAN-1234')).category,
         isNull,
       );
     });
@@ -159,9 +155,7 @@ void main() {
           priority: 10,
         ),
       ]);
-      final result = engine.apply(
-        const FinanceTransaction(merchant: 'Starbucks'),
-      );
+      final result = engine.apply(const FinanceTransaction(merchant: 'Starbucks'));
       expect(result.category, 'eating_out');
       expect(result.matchedRule?.id, 'high_pri');
     });
@@ -186,9 +180,7 @@ void main() {
           priority: 50,
         ),
       ]);
-      final result = engine.apply(
-        const FinanceTransaction(merchant: 'Starbucks'),
-      );
+      final result = engine.apply(const FinanceTransaction(merchant: 'Starbucks'));
       expect(result.matchedRule?.id, 'on');
     });
 

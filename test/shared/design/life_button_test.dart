@@ -8,23 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/shared/design/atoms.dart';
 
-Widget _frame(Widget child) => MaterialApp(
-  home: Scaffold(body: Center(child: child)),
-);
+Widget _frame(Widget child) =>
+    MaterialApp(home: Scaffold(body: Center(child: child)));
 
 void main() {
-  testWidgets('LifeButton.danger renders its label and fires onPressed', (
-    tester,
-  ) async {
+  testWidgets('LifeButton.danger renders its label and fires onPressed',
+      (tester) async {
     var tapped = false;
-    await tester.pumpWidget(
-      _frame(
-        LifeButton.danger(
-          label: 'Delete account',
-          onPressed: () => tapped = true,
-        ),
-      ),
-    );
+    await tester.pumpWidget(_frame(
+      LifeButton.danger(label: 'Delete account', onPressed: () => tapped = true),
+    ));
     await tester.pump();
 
     expect(find.text('Delete account'), findsOneWidget);
@@ -32,13 +25,12 @@ void main() {
     expect(tapped, isTrue);
   });
 
-  testWidgets('a null onPressed disables the button (dimmed, no tap)', (
-    tester,
-  ) async {
+  testWidgets('a null onPressed disables the button (dimmed, no tap)',
+      (tester) async {
     var tapped = false;
-    await tester.pumpWidget(
-      _frame(LifeButton.danger(label: 'Reset', onPressed: null)),
-    );
+    await tester.pumpWidget(_frame(
+      LifeButton.danger(label: 'Reset', onPressed: null),
+    ));
     await tester.pump();
 
     // Disabled buttons render at 0.5 opacity (see LifeButton.build).
@@ -54,19 +46,17 @@ void main() {
   });
 
   testWidgets('all four variants build without error', (tester) async {
-    await tester.pumpWidget(
-      _frame(
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            LifeButton(label: 'Primary', onPressed: () {}),
-            LifeButton.accent(label: 'Accent', onPressed: () {}),
-            LifeButton.ghost(label: 'Ghost', onPressed: () {}),
-            LifeButton.danger(label: 'Danger', onPressed: () {}),
-          ],
-        ),
+    await tester.pumpWidget(_frame(
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LifeButton(label: 'Primary', onPressed: () {}),
+          LifeButton.accent(label: 'Accent', onPressed: () {}),
+          LifeButton.ghost(label: 'Ghost', onPressed: () {}),
+          LifeButton.danger(label: 'Danger', onPressed: () {}),
+        ],
       ),
-    );
+    ));
     await tester.pump();
 
     expect(find.byType(LifeButton), findsNWidgets(4));

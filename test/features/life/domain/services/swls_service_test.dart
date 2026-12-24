@@ -9,22 +9,46 @@ void main() {
 
     group('Scoring', () {
       test('computeScore: minimum score (5 = all responses 1)', () {
-        final responses = {'q1': 1, 'q2': 1, 'q3': 1, 'q4': 1, 'q5': 1};
+        final responses = {
+          'q1': 1,
+          'q2': 1,
+          'q3': 1,
+          'q4': 1,
+          'q5': 1,
+        };
         expect(service.computeScore(responses), 5);
       });
 
       test('computeScore: maximum score (35 = all responses 7)', () {
-        final responses = {'q1': 7, 'q2': 7, 'q3': 7, 'q4': 7, 'q5': 7};
+        final responses = {
+          'q1': 7,
+          'q2': 7,
+          'q3': 7,
+          'q4': 7,
+          'q5': 7,
+        };
         expect(service.computeScore(responses), 35);
       });
 
       test('computeScore: mid-range score (20 = all responses 4)', () {
-        final responses = {'q1': 4, 'q2': 4, 'q3': 4, 'q4': 4, 'q5': 4};
+        final responses = {
+          'q1': 4,
+          'q2': 4,
+          'q3': 4,
+          'q4': 4,
+          'q5': 4,
+        };
         expect(service.computeScore(responses), 20);
       });
 
       test('computeScore: mixed responses', () {
-        final responses = {'q1': 7, 'q2': 6, 'q3': 5, 'q4': 4, 'q5': 3};
+        final responses = {
+          'q1': 7,
+          'q2': 6,
+          'q3': 5,
+          'q4': 4,
+          'q5': 3,
+        };
         expect(service.computeScore(responses), 25);
       });
 

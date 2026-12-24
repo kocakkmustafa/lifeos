@@ -52,8 +52,9 @@ bool _canSave(WidgetTester tester) =>
 String _fieldText(WidgetTester tester, Finder field) =>
     tester.widget<TextField>(field).controller!.text;
 
-Finder _historyText(String value) =>
-    find.byWidgetPredicate((widget) => widget is Text && widget.data == value);
+Finder _historyText(String value) => find.byWidgetPredicate(
+      (widget) => widget is Text && widget.data == value,
+    );
 
 class _PhoneFixture {
   _PhoneFixture(this.db, this.repo, this.store, this.container, this.today);
@@ -65,7 +66,8 @@ class _PhoneFixture {
   final DateTime today;
   int scrollGestures = 0;
 
-  DateTime get yesterday => DateTime(today.year, today.month, today.day - 1);
+  DateTime get yesterday =>
+      DateTime(today.year, today.month, today.day - 1);
 
   static Future<_PhoneFixture> open() async {
     final now = DateTime.now();
@@ -77,38 +79,28 @@ class _PhoneFixture {
       index: DriftSemanticIndex(db),
       erase: db.eraseAll,
     );
-    final container = ProviderContainer(
-      overrides: [
-        // The fixture owns disposal after unmount; the real store/session and
-        // repository remain production implementations throughout the journey.
-        brainStoreProvider.overrideWithValue(store),
-      ],
-    );
+    final container = ProviderContainer(overrides: [
+      // The fixture owns disposal after unmount; the real store/session and
+      // repository remain production implementations throughout the journey.
+      brainStoreProvider.overrideWithValue(store),
+    ]);
     final fixture = _PhoneFixture(db, repo, store, container, today);
     try {
       final controller = container.read(moodBrainControllerProvider);
-      await controller
-          .submit(
-            MoodEntry(
-              mood: 2,
-              energy: 2,
-              date: fixture.yesterday,
-              note: 'synthetic previous phone journal',
-              gratitude: 'synthetic previous phone gratitude',
-            ),
-          )
-          .timeout(const Duration(seconds: 8));
-      await controller
-          .submit(
-            MoodEntry(
-              mood: 4,
-              energy: 3,
-              date: today,
-              note: 'synthetic original phone journal',
-              gratitude: 'synthetic original phone gratitude',
-            ),
-          )
-          .timeout(const Duration(seconds: 8));
+      await controller.submit(MoodEntry(
+        mood: 2,
+        energy: 2,
+        date: fixture.yesterday,
+        note: 'synthetic previous phone journal',
+        gratitude: 'synthetic previous phone gratitude',
+      )).timeout(const Duration(seconds: 8));
+      await controller.submit(MoodEntry(
+        mood: 4,
+        energy: 3,
+        date: today,
+        note: 'synthetic original phone journal',
+        gratitude: 'synthetic original phone gratitude',
+      )).timeout(const Duration(seconds: 8));
       return fixture;
     } catch (_) {
       container.dispose();
@@ -122,21 +114,21 @@ class _PhoneFixture {
   }
 
   Widget widget(double scale) => UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      locale: const Locale('en'),
-      theme: buildAppTheme(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(scale)),
-        child: child!,
-      ),
-      home: const MoodTrackerScreen(),
-    ),
-  );
+        container: container,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          theme: buildAppTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(scale),
+            ),
+            child: child!,
+          ),
+          home: const MoodTrackerScreen(),
+        ),
+      );
 
   Future<Cell?> mood() => repo.cellById('mood:${_dayKey(today)}');
   Future<Cell?> energy() => repo.cellById('energy:${_dayKey(today)}');
@@ -158,7 +150,10 @@ Future<void> _until(
 ScrollableState _scrollable(WidgetTester tester) {
   // The ListView owns one sliver Viewport. TextFields create nested Scrollables
   // after focus; their internal single-child viewports must not select the route.
-  final viewport = find.descendant(of: _list, matching: find.byType(Viewport));
+  final viewport = find.descendant(
+    of: _list,
+    matching: find.byType(Viewport),
+  );
   expect(viewport, findsOneWidget);
   final widget = tester.widget<Viewport>(viewport);
   expect(widget.axisDirection, AxisDirection.down);
@@ -180,17 +175,10 @@ Future<void> _settleRoute(WidgetTester tester) async {
     }
   }
   final position = _scrollable(tester).position;
-  expect(
-    position.isScrollingNotifier.value,
-    isFalse,
-    reason: 'Actual route scrolling must finish within two seconds',
-  );
-  expect(
-    position.shouldIgnorePointer,
-    isFalse,
-    reason:
-        'Actual route must accept pointer input before controls are checked',
-  );
+  expect(position.isScrollingNotifier.value, isFalse,
+      reason: 'Actual route scrolling must finish within two seconds');
+  expect(position.shouldIgnorePointer, isFalse,
+      reason: 'Actual route must accept pointer input before controls are checked');
 }
 
 Future<void> _dragRoute(
@@ -224,11 +212,8 @@ Future<void> _reveal(
     if (target.evaluate().isNotEmpty) {
       final rect = tester.getRect(target);
       final viewport = tester.getRect(_list);
-      expect(
-        rect.height,
-        lessThanOrEqualTo(viewport.height + 1),
-        reason: 'A control/content block must fit in the real phone viewport',
-      );
+      expect(rect.height, lessThanOrEqualTo(viewport.height + 1),
+          reason: 'A control/content block must fit in the real phone viewport');
       if (rect.top >= viewport.top - 0.5 &&
           rect.bottom <= viewport.bottom + 0.5 &&
           (!interactive || target.hitTestable().evaluate().isNotEmpty)) {
@@ -236,11 +221,8 @@ Future<void> _reveal(
         expect(rect.left, greaterThanOrEqualTo(viewport.left - 0.5));
         expect(rect.right, lessThanOrEqualTo(viewport.right + 0.5));
         if (interactive) {
-          expect(
-            target.hitTestable(),
-            findsOneWidget,
-            reason: 'Ordinary scrolling must expose the actual control/content',
-          );
+          expect(target.hitTestable(), findsOneWidget,
+              reason: 'Ordinary scrolling must expose the actual control/content');
         }
         return;
       }
@@ -252,24 +234,26 @@ Future<void> _reveal(
         final notificationRect = notifications.evaluate().length == 1
             ? tester.getRect(notifications)
             : null;
-        debugPrintSynchronously(
-          'LIFEOS_PHONE_OCCLUSION=${jsonEncode({
-            'target': target.describeMatch(Plurality.many),
-            'width': tester.view.physicalSize.width,
-            'scale': MediaQuery.textScalerOf(tester.element(target)).scale(14) / 14,
-            'inset': tester.view.viewInsets.bottom,
-            'gestures': fixture.scrollGestures,
-            'target_rect': [rect.left, rect.top, rect.right, rect.bottom],
-            'viewport_rect': [viewport.left, viewport.top, viewport.right, viewport.bottom],
-            'snackbar_count': notifications.evaluate().length,
-            'snackbar_rect': notificationRect == null ? null : [notificationRect.left, notificationRect.top, notificationRect.right, notificationRect.bottom],
-            'snackbar_contains_control_center': notificationRect?.contains(rect.center),
-            'save_enabled': _canSave(tester),
-            'route_scrolling': _scrollable(tester).position.isScrollingNotifier.value,
-            'route_ignores_pointer': _scrollable(tester).position.shouldIgnorePointer,
-            'hit_path_types': tester.hitTestOnBinding(rect.center).path.map((entry) => entry.target.runtimeType.toString()).toList(),
-          })}',
-        );
+        debugPrintSynchronously('LIFEOS_PHONE_OCCLUSION=${jsonEncode({
+          'target': target.describeMatch(Plurality.many),
+          'width': tester.view.physicalSize.width,
+          'scale': MediaQuery.textScalerOf(tester.element(target)).scale(14) / 14,
+          'inset': tester.view.viewInsets.bottom,
+          'gestures': fixture.scrollGestures,
+          'target_rect': [rect.left, rect.top, rect.right, rect.bottom],
+          'viewport_rect': [viewport.left, viewport.top, viewport.right, viewport.bottom],
+          'snackbar_count': notifications.evaluate().length,
+          'snackbar_rect': notificationRect == null ? null : [
+            notificationRect.left, notificationRect.top,
+            notificationRect.right, notificationRect.bottom,
+          ],
+          'snackbar_contains_control_center': notificationRect?.contains(rect.center),
+          'save_enabled': _canSave(tester),
+          'route_scrolling': _scrollable(tester).position.isScrollingNotifier.value,
+          'route_ignores_pointer': _scrollable(tester).position.shouldIgnorePointer,
+          'hit_path_types': tester.hitTestOnBinding(rect.center).path
+              .map((entry) => entry.target.runtimeType.toString()).toList(),
+        })}');
       }
       final adjustment = viewport.center.dy - rect.center.dy;
       dragY = adjustment.sign * (adjustment.abs() + 24).clamp(48, 180);
@@ -300,8 +284,7 @@ void _environment(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final profile in _profiles) {
-    final name =
-        'whole MoodTracker phone ${profile.width.toInt()}x'
+    final name = 'whole MoodTracker phone ${profile.width.toInt()}x'
         '${profile.height.toInt()} scale${profile.scale.toInt()} '
         'inset${profile.inset.toInt()}';
     testWidgets(name, (tester) async {
@@ -309,9 +292,13 @@ void main() {
       void mark(String step, String state) {
         // The stage line is the output the run reads to see how far a case got.
         // ignore: avoid_print
-        print(
-          'LIFEOS_PHONE_STAGE=${jsonEncode({'case': name, 'step': step, 'state': state, 'binding_active': tester.binding.inTest, 'scroll_gestures': active?.scrollGestures})}',
-        );
+        print('LIFEOS_PHONE_STAGE=${jsonEncode({
+          'case': name,
+          'step': step,
+          'state': state,
+          'binding_active': tester.binding.inTest,
+          'scroll_gestures': active?.scrollGestures,
+        })}');
       }
 
       ScopeService.setCurrentUserId('synthetic-phone-owner');
@@ -325,11 +312,8 @@ void main() {
         active = await tester.runAsync(_PhoneFixture.open);
         final fixture = active!;
         await tester.pumpWidget(fixture.widget(profile.scale));
-        await _until(
-          tester,
-          () => _trend.evaluate().isNotEmpty,
-          reason: 'Production route binds real SQLite history',
-        );
+        await _until(tester, () => _trend.evaluate().isNotEmpty,
+            reason: 'Production route binds real SQLite history');
         mark('route-mount', 'DONE');
         await _reveal(tester, fixture, _trend);
         _environment(tester, _trend, profile);
@@ -339,10 +323,8 @@ void main() {
           final label = find.byKey(ValueKey('mood-trend-label-$i'));
           expect(bar, findsOneWidget);
           expect(label, findsOneWidget);
-          expect(
-            tester.getSize(bar).height,
-            closeTo(i == 5 ? 22.4 : (i == 6 ? 44.8 : 8), 1e-6),
-          );
+          expect(tester.getSize(bar).height,
+              closeTo(i == 5 ? 22.4 : (i == 6 ? 44.8 : 8), 1e-6));
           for (final child in [bar, label]) {
             final rect = tester.getRect(child);
             expect(rect.left, greaterThanOrEqualTo(chartRect.left - 0.1));
@@ -351,16 +333,9 @@ void main() {
           }
         }
         await _reveal(tester, fixture, _historyText(_dateLabel(fixture.today)));
-        await _reveal(
-          tester,
-          fixture,
-          _historyText(_dateLabel(fixture.yesterday)),
-        );
-        await _reveal(
-          tester,
-          fixture,
-          _historyText('synthetic previous phone journal'),
-        );
+        await _reveal(tester, fixture, _historyText(_dateLabel(fixture.yesterday)));
+        await _reveal(tester, fixture,
+            _historyText('synthetic previous phone journal'));
         mark('initial-history-dates-bars', 'DONE');
 
         final mood = find.byKey(const ValueKey('mood-form-mood-5'));
@@ -388,29 +363,20 @@ void main() {
 
         await _reveal(tester, fixture, _gratitude, interactive: true);
         _environment(tester, _gratitude, profile);
-        expect(
-          _fieldText(tester, _gratitude),
-          'synthetic original phone gratitude',
-        );
+        expect(_fieldText(tester, _gratitude), 'synthetic original phone gratitude');
         await tester.tap(_gratitude);
         await tester.enterText(_gratitude, 'synthetic first phone gratitude');
         await tester.pump();
         await _reveal(tester, fixture, _journal, interactive: true);
         _environment(tester, _journal, profile);
-        expect(
-          _fieldText(tester, _journal),
-          'synthetic original phone journal',
-        );
+        expect(_fieldText(tester, _journal), 'synthetic original phone journal');
         await tester.tap(_journal);
         await tester.enterText(_journal, 'synthetic first phone journal');
         await tester.pump();
         expect(_fieldText(tester, _journal), 'synthetic first phone journal');
         if (profile.inset > 0) {
-          expect(
-            tester.widget<TextField>(_journal).focusNode?.hasFocus ??
-                tester.testTextInput.isVisible,
-            isTrue,
-          );
+          expect(tester.widget<TextField>(_journal).focusNode?.hasFocus ??
+              tester.testTextInput.isVisible, isTrue);
           _environment(tester, _journal, profile);
         }
         mark('focused-fields-and-drafts', 'DONE');
@@ -418,14 +384,9 @@ void main() {
         _environment(tester, _save, profile);
         expect(_canSave(tester), isTrue);
         await tester.tap(_save);
-        await _until(
-          tester,
-          () => find
-              .descendant(of: _save, matching: find.text(l10n.todaySaved))
-              .evaluate()
-              .isNotEmpty,
-          reason: 'Actual first phone save finishes',
-        );
+        await _until(tester, () => find.descendant(
+              of: _save, matching: find.text(l10n.todaySaved))
+            .evaluate().isNotEmpty, reason: 'Actual first phone save finishes');
         expect(_canSave(tester), isFalse);
         final first = (await tester.runAsync(fixture.mood))!;
         final firstEnergy = (await tester.runAsync(fixture.energy))!;
@@ -444,14 +405,9 @@ void main() {
         await _reveal(tester, fixture, _save, interactive: true);
         expect(_canSave(tester), isTrue);
         await tester.tap(_save);
-        await _until(
-          tester,
-          () => find
-              .descendant(of: _save, matching: find.text(l10n.todaySaved))
-              .evaluate()
-              .isNotEmpty,
-          reason: 'Actual corrected phone save finishes',
-        );
+        await _until(tester, () => find.descendant(
+              of: _save, matching: find.text(l10n.todaySaved))
+            .evaluate().isNotEmpty, reason: 'Actual corrected phone save finishes');
         final corrected = (await tester.runAsync(fixture.mood))!;
         expect(corrected.data['value'], 5);
         expect(corrected.data['note'], 'synthetic corrected phone journal');
@@ -459,24 +415,16 @@ void main() {
         expect((await tester.runAsync(fixture.energy))!.data['value'], 5);
         expect(await tester.runAsync(fixture.repo.cellCount), 4);
         mark('second-actual-save', 'DONE');
-        await _reveal(
-          tester,
-          fixture,
-          _historyText('synthetic corrected phone journal'),
-        );
+        await _reveal(tester, fixture,
+            _historyText('synthetic corrected phone journal'));
         await _reveal(tester, fixture, _historyText(_dateLabel(fixture.today)));
         await _reveal(tester, fixture, _trend);
-        expect(
-          tester.getSize(find.byKey(const ValueKey('mood-trend-bar-6'))).height,
-          closeTo(56, 1e-6),
-        );
+        expect(tester.getSize(find.byKey(const ValueKey('mood-trend-bar-6'))).height,
+            closeTo(56, 1e-6));
         expect(fixture.scrollGestures, greaterThan(0));
         final end = DateTime.now();
-        expect(
-          DateTime(end.year, end.month, end.day),
-          fixture.today,
-          reason: 'No cross-midnight fixture attribution',
-        );
+        expect(DateTime(end.year, end.month, end.day), fixture.today,
+            reason: 'No cross-midnight fixture attribution');
         mark('updated-history-and-chart', 'DONE');
       } finally {
         try {
@@ -491,9 +439,7 @@ void main() {
             await tester.runAsync(() async {
               try {
                 try {
-                  await fixture.store.close().timeout(
-                    const Duration(seconds: 8),
-                  );
+                  await fixture.store.close().timeout(const Duration(seconds: 8));
                   mark('store.close', 'DONE');
                 } finally {
                   await fixture.db.close().timeout(const Duration(seconds: 8));

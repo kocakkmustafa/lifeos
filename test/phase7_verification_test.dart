@@ -44,7 +44,10 @@ void main() {
     });
 
     test('Readiness score calculation', () {
-      final log = RecoveryLog(sleepQuality: 80, sorenessMap: ['Knee', 'Elbow']);
+      final log = RecoveryLog(
+        sleepQuality: 80,
+        sorenessMap: ['Knee', 'Elbow'],
+      );
       // readiness = (80 / 100 * 0.6 * 10) + ((10 - 2) * 0.4)
       // = 4.8 + 3.2 = 8.0
       expect(log.readinessScore, closeTo(8.0, 0.1));

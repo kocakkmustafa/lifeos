@@ -93,10 +93,8 @@ void main() {
       });
 
       test('detects negative sentiment', () {
-        expect(
-          service.detectSentiment('cok yorgun ve stresli hissediyorum'),
-          'negative',
-        );
+        expect(service.detectSentiment('cok yorgun ve stresli hissediyorum'),
+            'negative');
       });
 
       test('detects neutral sentiment', () {

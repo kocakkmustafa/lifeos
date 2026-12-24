@@ -72,22 +72,20 @@ void main() {
     expect(await repo.getCourses(), isEmpty);
   });
 
-  test(
-    'certificateUrl ve endDate opsiyonel alanlar doğru kaydedilir',
-    () async {
-      final id = await repo.upsertCourse(
-        name: 'AWS Sertifikası',
-        type: 'online',
-        startDate: '2026-01-01',
-        endDate: '2026-03-01',
-        progressPct: 100,
-        certificateUrl: 'https://example.com/cert/123',
-      );
+  test('certificateUrl ve endDate opsiyonel alanlar doğru kaydedilir',
+      () async {
+    final id = await repo.upsertCourse(
+      name: 'AWS Sertifikası',
+      type: 'online',
+      startDate: '2026-01-01',
+      endDate: '2026-03-01',
+      progressPct: 100,
+      certificateUrl: 'https://example.com/cert/123',
+    );
 
-      final course = await repo.getCourse(id);
-      expect(course!.endDate, '2026-03-01');
-      expect(course.progressPct, 100.0);
-      expect(course.certificateUrl, 'https://example.com/cert/123');
-    },
-  );
+    final course = await repo.getCourse(id);
+    expect(course!.endDate, '2026-03-01');
+    expect(course.progressPct, 100.0);
+    expect(course.certificateUrl, 'https://example.com/cert/123');
+  });
 }

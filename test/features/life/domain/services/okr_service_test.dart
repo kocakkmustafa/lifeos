@@ -134,7 +134,10 @@ void main() {
           score: 0.5,
         );
 
-        final updated = original.copyWith(currentValue: 7.0, score: 0.7);
+        final updated = original.copyWith(
+          currentValue: 7.0,
+          score: 0.7,
+        );
 
         expect(updated.id, original.id);
         expect(updated.currentValue, 7.0);
@@ -248,9 +251,12 @@ void main() {
           lastUpdated: DateTime.now(),
         );
 
-        expect(['on_track', 'at_risk', 'off_track'], contains(check1.status));
-        expect(['on_track', 'at_risk', 'off_track'], contains(check2.status));
-        expect(['on_track', 'at_risk', 'off_track'], contains(check3.status));
+        expect(['on_track', 'at_risk', 'off_track'],
+            contains(check1.status));
+        expect(['on_track', 'at_risk', 'off_track'],
+            contains(check2.status));
+        expect(['on_track', 'at_risk', 'off_track'],
+            contains(check3.status));
       });
     });
 
@@ -298,10 +304,7 @@ void main() {
         };
 
         expect(summary['totalKeyResults'], 3);
-        expect(
-          summary['onTrack']! + summary['atRisk']! + summary['offTrack']!,
-          3,
-        );
+        expect(summary['onTrack']! + summary['atRisk']! + summary['offTrack']!, 3);
       });
     });
 
@@ -355,8 +358,14 @@ void main() {
       });
 
       test('getQuarterDates: invalid quarter throws', () {
-        expect(() => OKRService.getQuarterDates(0), throwsArgumentError);
-        expect(() => OKRService.getQuarterDates(5), throwsArgumentError);
+        expect(
+          () => OKRService.getQuarterDates(0),
+          throwsArgumentError,
+        );
+        expect(
+          () => OKRService.getQuarterDates(5),
+          throwsArgumentError,
+        );
       });
 
       test('translateStatusTr: all status translations', () {

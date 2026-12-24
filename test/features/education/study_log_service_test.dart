@@ -28,43 +28,33 @@ void main() {
   Future<String> addCourse(String name) async {
     final now = DateTime.now().toUtc();
     final id = 'course-${name.toLowerCase()}';
-    await db
-        .into(db.courses)
-        .insert(
-          CoursesCompanion.insert(
-            id: id,
-            name: name,
-            type: 'self_study',
-            startDate: '2026-07-01',
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    await db.into(db.courses).insert(CoursesCompanion.insert(
+          id: id,
+          name: name,
+          type: 'self_study',
+          startDate: '2026-07-01',
+          createdAt: now,
+          updatedAt: now,
+        ));
     return id;
   }
 
-  test(
-    'FK gerçek: var olmayan kursa ham insert REDDEDİLİR (L-040 kökü)',
-    () async {
-      expect(
-        () => db
-            .into(db.studyDailyLogs)
-            .insert(
-              StudyDailyLogsCompanion.insert(
-                id: 'x',
-                date: '2026-07-25',
-                courseId: 'general', // eski kodun yazdığı değer
-                minutesStudied: 60,
-                completed: true,
-                createdAt: DateTime.now(),
-                updatedAt: DateTime.now(),
-              ),
-            ),
-        throwsA(anything),
-        reason: 'eski yol bu yüzden sessizce kayboluyordu',
-      );
-    },
-  );
+  test('FK gerçek: var olmayan kursa ham insert REDDEDİLİR (L-040 kökü)',
+      () async {
+    expect(
+      () => db.into(db.studyDailyLogs).insert(StudyDailyLogsCompanion.insert(
+            id: 'x',
+            date: '2026-07-25',
+            courseId: 'general', // eski kodun yazdığı değer
+            minutesStudied: 60,
+            completed: true,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          )),
+      throwsA(anything),
+      reason: 'eski yol bu yüzden sessizce kayboluyordu',
+    );
+  });
 
   test('kurs ADI id\'ye çözülür (büyük/küçük harf duyarsız)', () async {
     final id = await addCourse('Matematik');
@@ -78,24 +68,19 @@ void main() {
   test('kurs yoksa KULLANICININ kelimeleriyle oluşturulur', () async {
     final id = await svc.resolveCourseId('Osmanlıca', createIfMissing: true);
     expect(id, isNotNull);
-    final course = await (db.select(
-      db.courses,
-    )..where((t) => t.id.equals(id!))).getSingle();
-    expect(
-      course.name,
-      'Osmanlıca',
-      reason: 'çeviri/uydurma isim yok → dil sızıntısı yok',
-    );
+    final course = await (db.select(db.courses)
+          ..where((t) => t.id.equals(id!)))
+        .getSingle();
+    expect(course.name, 'Osmanlıca',
+        reason: 'çeviri/uydurma isim yok → dil sızıntısı yok');
   });
 
   test('logStudy yazar; hedef çözülemezse YAZMAZ ve false döner', () async {
     final id = await addCourse('Tarih');
     expect(await svc.logStudy(minutes: 25, courseId: id), isTrue);
-    expect(
-      await svc.logStudy(minutes: 25, courseName: 'Yok Böyle Bir Şey'),
-      isFalse,
-      reason: 'sessiz yutma yok — çağıran durumu bilmeli',
-    );
+    expect(await svc.logStudy(minutes: 25, courseName: 'Yok Böyle Bir Şey'),
+        isFalse,
+        reason: 'sessiz yutma yok — çağıran durumu bilmeli');
     expect(await svc.logStudy(minutes: 0, courseId: id), isFalse);
 
     final logs = await svc.logsBetween(DateTime.now(), DateTime.now());
@@ -106,10 +91,7 @@ void main() {
   test('geçersiz courseId sessizce kabul edilmez, ada düşülür', () async {
     final id = await addCourse('Kimya');
     final ok = await svc.logStudy(
-      minutes: 30,
-      courseId: 'silinmis-id',
-      courseName: 'Kimya',
-    );
+        minutes: 30, courseId: 'silinmis-id', courseName: 'Kimya');
     expect(ok, isTrue);
     final logs = await svc.logsBetween(DateTime.now(), DateTime.now());
     expect(logs.single.courseId, id);

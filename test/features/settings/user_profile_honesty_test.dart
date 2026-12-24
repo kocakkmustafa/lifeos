@@ -17,9 +17,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   // Yalnız KOD taranır: açıklama yorumları eski mock metinlerini bilerek
   // anıyor (tarihsel kayıt), sözleşme onlara değil koda dair.
-  final src = File(
-    'lib/features/settings/user_profile_screen.dart',
-  ).readAsLinesSync().where((l) => !l.trimLeft().startsWith('//')).join('\n');
+  final src = File('lib/features/settings/user_profile_screen.dart')
+      .readAsLinesSync()
+      .where((l) => !l.trimLeft().startsWith('//'))
+      .join('\n');
 
   test('REGRESYON: mock profil sabitleri render edilmez', () {
     for (final mock in [
@@ -38,16 +39,10 @@ void main() {
     // dosyada daha önce geçiyor ve gövdeyi yanlış kesiyordu.
     final save = src.substring(src.indexOf('Future<void> _handleSave'));
     final body = save.substring(0, save.indexOf('\n  }'));
-    expect(
-      body.contains('HiveService.writeUserProfile'),
-      isTrue,
-      reason: 'kaydet gerçekten yazmalı',
-    );
-    expect(
-      body.contains('Future.delayed'),
-      isFalse,
-      reason: 'sahte gecikme = iş yapılıyor izlenimi',
-    );
+    expect(body.contains('HiveService.writeUserProfile'), isTrue,
+        reason: 'kaydet gerçekten yazmalı');
+    expect(body.contains('Future.delayed'), isFalse,
+        reason: 'sahte gecikme = iş yapılıyor izlenimi');
   });
 
   test('cinsiyet etiketleri lokalize (hardcoded TR değil)', () {

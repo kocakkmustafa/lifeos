@@ -38,14 +38,9 @@ void main() {
         final foods = NutritionDatabase.searchFoods('peynir');
 
         expect(foods, isNotEmpty);
-        expect(
-          foods.every(
-            (f) =>
-                f.name.toLowerCase().contains('peynir') ||
-                f.nameEn.toLowerCase().contains('peynir'),
-          ),
-          isTrue,
-        );
+        expect(foods.every((f) =>
+            f.name.toLowerCase().contains('peynir') ||
+            f.nameEn.toLowerCase().contains('peynir')), isTrue);
       });
 
       test('searchFoods returns empty list for no matches', () {
@@ -85,86 +80,74 @@ void main() {
 
     group('Category filtering', () {
       test('getFoodsByCategory returns correct category', () {
-        final grainFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryGrains,
-        );
+        final grainFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryGrains);
 
         expect(grainFoods, isNotEmpty);
         expect(
-          grainFoods.every(
-            (f) => f.category == NutritionDatabase.categoryGrains,
-          ),
-          isTrue,
-        );
+            grainFoods.every((f) => f.category == NutritionDatabase.categoryGrains),
+            isTrue);
       });
 
       test('getFoodsByCategory for Protein', () {
-        final proteinFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryProtein,
-        );
+        final proteinFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryProtein);
 
         expect(proteinFoods, isNotEmpty);
         expect(proteinFoods.any((f) => f.name.contains('Tavuk')), isTrue);
       });
 
       test('getFoodsByCategory for Dairy', () {
-        final dairyFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryDairy,
-        );
+        final dairyFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryDairy);
 
         expect(dairyFoods, isNotEmpty);
         expect(dairyFoods.any((f) => f.name.contains('Peynir')), isTrue);
       });
 
       test('getFoodsByCategory for Fruits', () {
-        final fruitFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryFruits,
-        );
+        final fruitFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryFruits);
 
         expect(fruitFoods, isNotEmpty);
         expect(fruitFoods.any((f) => f.name.contains('Elma')), isTrue);
       });
 
       test('getFoodsByCategory for Vegetables', () {
-        final vegFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryVegetables,
-        );
+        final vegFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryVegetables);
 
         expect(vegFoods, isNotEmpty);
         expect(vegFoods.any((f) => f.name.contains('Domates')), isTrue);
       });
 
       test('getFoodsByCategory for Fats', () {
-        final fatFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryFats,
-        );
+        final fatFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryFats);
 
         expect(fatFoods, isNotEmpty);
         expect(fatFoods.any((f) => f.name.contains('Zeytinyağı')), isTrue);
       });
 
       test('getFoodsByCategory for Beverages', () {
-        final beverageFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryBeverages,
-        );
+        final beverageFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryBeverages);
 
         expect(beverageFoods, isNotEmpty);
         expect(beverageFoods.any((f) => f.name.contains('Çay')), isTrue);
       });
 
       test('getFoodsByCategory for Desserts', () {
-        final dessertFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categoryDesserts,
-        );
+        final dessertFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categoryDesserts);
 
         expect(dessertFoods, isNotEmpty);
         expect(dessertFoods.any((f) => f.name.contains('Baklava')), isTrue);
       });
 
       test('getFoodsByCategory for Snacks', () {
-        final snackFoods = NutritionDatabase.getFoodsByCategory(
-          NutritionDatabase.categorySnacks,
-        );
+        final snackFoods =
+            NutritionDatabase.getFoodsByCategory(NutritionDatabase.categorySnacks);
 
         expect(snackFoods, isNotEmpty);
         expect(snackFoods.any((f) => f.name.contains('Simit')), isTrue);
@@ -188,18 +171,14 @@ void main() {
         final popularFoods = NutritionDatabase.getPopularFoods();
 
         expect(
-          popularFoods.every((f) => f.id.isNotEmpty && f.name.isNotEmpty),
-          isTrue,
-        );
+            popularFoods.every((f) => f.id.isNotEmpty && f.name.isNotEmpty), isTrue);
       });
 
       test('getPopularFoods includes Tavuk Göğsü', () {
         final popularFoods = NutritionDatabase.getPopularFoods();
 
         expect(
-          popularFoods.any((f) => f.id == 'protein_chicken_breast'),
-          isTrue,
-        );
+            popularFoods.any((f) => f.id == 'protein_chicken_breast'), isTrue);
       });
 
       test('getPopularFoods includes diverse categories', () {
@@ -348,13 +327,15 @@ void main() {
       test('getCategories includes Tahıllar (Grains)', () {
         final categories = NutritionDatabase.getCategories();
 
-        expect(categories.contains(NutritionDatabase.categoryGrains), isTrue);
+        expect(
+            categories.contains(NutritionDatabase.categoryGrains), isTrue);
       });
 
       test('getCategories includes Protein', () {
         final categories = NutritionDatabase.getCategories();
 
-        expect(categories.contains(NutritionDatabase.categoryProtein), isTrue);
+        expect(
+            categories.contains(NutritionDatabase.categoryProtein), isTrue);
       });
 
       test('getCategories includes Süt Ürünleri (Dairy)', () {
@@ -373,9 +354,7 @@ void main() {
         final categories = NutritionDatabase.getCategories();
 
         expect(
-          categories.contains(NutritionDatabase.categoryVegetables),
-          isTrue,
-        );
+            categories.contains(NutritionDatabase.categoryVegetables), isTrue);
       });
 
       test('getCategories includes Yağlar (Fats)', () {
@@ -388,9 +367,7 @@ void main() {
         final categories = NutritionDatabase.getCategories();
 
         expect(
-          categories.contains(NutritionDatabase.categoryBeverages),
-          isTrue,
-        );
+            categories.contains(NutritionDatabase.categoryBeverages), isTrue);
       });
 
       test('getCategories includes Tatlılar (Desserts)', () {
@@ -409,12 +386,10 @@ void main() {
         final categories = NutritionDatabase.getCategories();
 
         for (final category in categories) {
-          final foods = NutritionDatabase.getFoodsByCategory(category);
-          expect(
-            foods,
-            isNotEmpty,
-            reason: 'Category $category should have foods',
-          );
+          final foods =
+              NutritionDatabase.getFoodsByCategory(category);
+          expect(foods, isNotEmpty,
+              reason: 'Category $category should have foods');
         }
       });
 
@@ -461,11 +436,8 @@ void main() {
               .where((f) => f.category == category)
               .map((f) => f.name)
               .toList();
-          expect(
-            categoryFoods.length,
-            equals(categoryFoods.toSet().length),
-            reason: 'Duplicate names in category $category',
-          );
+          expect(categoryFoods.length, equals(categoryFoods.toSet().length),
+              reason: 'Duplicate names in category $category');
         }
       });
     });
@@ -483,11 +455,8 @@ void main() {
 
         for (final dish in turkishDishes) {
           final found = NutritionDatabase.searchFoods(dish);
-          expect(
-            found,
-            isNotEmpty,
-            reason: 'Turkish dish $dish should be in database',
-          );
+          expect(found, isNotEmpty,
+              reason: 'Turkish dish $dish should be in database');
         }
       });
 
@@ -496,11 +465,8 @@ void main() {
 
         for (final cheese in cheeses) {
           final found = NutritionDatabase.searchFoods(cheese);
-          expect(
-            found,
-            isNotEmpty,
-            reason: 'Turkish cheese type $cheese should be in database',
-          );
+          expect(found, isNotEmpty,
+              reason: 'Turkish cheese type $cheese should be in database');
         }
       });
 
@@ -509,20 +475,15 @@ void main() {
 
         for (final beverage in beverages) {
           final found = NutritionDatabase.searchFoods(beverage);
-          expect(
-            found,
-            isNotEmpty,
-            reason: 'Turkish beverage $beverage should be in database',
-          );
+          expect(found, isNotEmpty,
+              reason: 'Turkish beverage $beverage should be in database');
         }
       });
     });
 
     group('Portion calculations', () {
       test('food items support portion calculations', () {
-        final chicken = NutritionDatabase.getFoodById(
-          'protein_chicken_breast',
-        )!;
+        final chicken = NutritionDatabase.getFoodById('protein_chicken_breast')!;
         final portion = chicken.forPortion(200);
 
         expect(portion.calories, equals(330)); // 165 * 2

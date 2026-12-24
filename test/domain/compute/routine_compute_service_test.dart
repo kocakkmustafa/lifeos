@@ -9,18 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/domain/compute/routine_compute_service.dart';
 
 Map<String, dynamic> _log(DateTime d, {bool completed = true}) => {
-  'date':
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
-  'completed': completed,
-};
+      'date':
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}',
+      'completed': completed,
+    };
 
 void main() {
   const svc = RoutineComputeService();
   final today = DateTime(2026, 7, 18); // Cumartesi
 
-  List<Map<String, dynamic>> logsFor(List<int> daysAgo) => [
-    for (final n in daysAgo) _log(today.subtract(Duration(days: n))),
-  ];
+  List<Map<String, dynamic>> logsFor(List<int> daysAgo) =>
+      [for (final n in daysAgo) _log(today.subtract(Duration(days: n)))];
 
   group('strict (daily)', () {
     test('kesintisiz günler sayılır', () {

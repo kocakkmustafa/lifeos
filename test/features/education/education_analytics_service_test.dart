@@ -52,17 +52,15 @@ void main() {
       ];
       final logs = [
         EducationLog(
-          id: '1',
-          date: DateTime(2025, 2, 10),
-          trackerId: 't1',
-          minutesStudied: 30,
-        ),
+            id: '1',
+            date: DateTime(2025, 2, 10),
+            trackerId: 't1',
+            minutesStudied: 30),
         EducationLog(
-          id: '2',
-          date: DateTime(2025, 2, 11),
-          trackerId: 't1',
-          minutesStudied: 45,
-        ),
+            id: '2',
+            date: DateTime(2025, 2, 11),
+            trackerId: 't1',
+            minutesStudied: 45),
       ];
       final result = EducationAnalyticsService.withComputedProgress(
         trackers: trackers,
@@ -123,16 +121,12 @@ void main() {
       final now = DateTime.now();
       expect(
         EducationTaskEntity.riskLevel(
-          now.subtract(const Duration(hours: 1)),
-          EducationTaskStatus.todo,
-        ),
+            now.subtract(const Duration(hours: 1)), EducationTaskStatus.todo),
         TaskRiskLevel.red,
       );
       expect(
         EducationTaskEntity.riskLevel(
-          now.add(const Duration(hours: 12)),
-          EducationTaskStatus.todo,
-        ),
+            now.add(const Duration(hours: 12)), EducationTaskStatus.todo),
         TaskRiskLevel.red,
       );
     });
@@ -140,9 +134,8 @@ void main() {
     test('TaskRiskLevel: green for done or no due date', () {
       expect(
         EducationTaskEntity.riskLevel(
-          DateTime.now().add(const Duration(days: 1)),
-          EducationTaskStatus.done,
-        ),
+            DateTime.now().add(const Duration(days: 1)),
+            EducationTaskStatus.done),
         TaskRiskLevel.green,
       );
       expect(
@@ -189,23 +182,20 @@ void main() {
       final end = DateTime(2025, 2, 16);
       final logs = [
         EducationLog(
-          id: '1',
-          date: DateTime(2025, 2, 10),
-          trackerId: 't1',
-          minutesStudied: 45,
-        ),
+            id: '1',
+            date: DateTime(2025, 2, 10),
+            trackerId: 't1',
+            minutesStudied: 45),
         EducationLog(
-          id: '2',
-          date: DateTime(2025, 2, 11),
-          trackerId: 't1',
-          minutesStudied: 30,
-        ),
+            id: '2',
+            date: DateTime(2025, 2, 11),
+            trackerId: 't1',
+            minutesStudied: 30),
         EducationLog(
-          id: '3',
-          date: DateTime(2025, 2, 12),
-          trackerId: 't1',
-          minutesStudied: 60,
-        ),
+            id: '3',
+            date: DateTime(2025, 2, 12),
+            trackerId: 't1',
+            minutesStudied: 60),
       ];
       final c = EducationAnalyticsService.computeConsistency(
         logsInRange: logs,

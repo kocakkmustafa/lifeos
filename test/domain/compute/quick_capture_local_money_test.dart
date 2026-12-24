@@ -223,7 +223,10 @@ void main() {
         captureExplicitCurrencyCode(r'tacos $120', profileCurrency: 'MXN'),
         'MXN',
       );
-      for (final raw in ['paid 50 dollars for lunch', 'lunch 20 bucks']) {
+      for (final raw in [
+        'paid 50 dollars for lunch',
+        'lunch 20 bucks',
+      ]) {
         expect(
           captureExplicitCurrencyCode(raw, profileCurrency: 'MXN'),
           'USD',
@@ -261,10 +264,7 @@ void main() {
     test('a bill or receipt reads K thousands', () {
       final now = DateTime(2026, 12, 14, 12);
       expect(
-        parseCaptureCandidates(
-          'elektrik faturası 3K TL',
-          now: now,
-        ).single.amount,
+        parseCaptureCandidates('elektrik faturası 3K TL', now: now).single.amount,
         3000,
       );
       expect(

@@ -53,11 +53,8 @@ void main() {
 
       final after = await repo.metadataFor(id);
       expect(after['identityStatement'], 'Maraton koşan biriyim');
-      expect(
-        after['reminderTime'],
-        '07:00',
-        reason: 'sibling metadata keys must survive a full-replace update',
-      );
+      expect(after['reminderTime'], '07:00',
+          reason: 'sibling metadata keys must survive a full-replace update');
     });
 
     test('clearing identity removes the key (read-modify-write)', () async {
@@ -76,18 +73,16 @@ void main() {
       expect(after.containsKey('identityStatement'), isFalse);
     });
 
-    test(
-      'routine created without identity has no identityStatement key',
-      () async {
-        final id = await repo.createCustom(
-          name: 'Esneme',
-          moduleType: 'health',
-          frequency: 'Her gün',
-        );
+    test('routine created without identity has no identityStatement key',
+        () async {
+      final id = await repo.createCustom(
+        name: 'Esneme',
+        moduleType: 'health',
+        frequency: 'Her gün',
+      );
 
-        final meta = await repo.metadataFor(id);
-        expect(meta.containsKey('identityStatement'), isFalse);
-      },
-    );
+      final meta = await repo.metadataFor(id);
+      expect(meta.containsKey('identityStatement'), isFalse);
+    });
   });
 }

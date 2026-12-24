@@ -10,27 +10,10 @@ void main() {
 
     test('calculateUnassigned returns correct amount', () {
       final envelopes = [
-        const EnvelopeState(
-          id: '1',
-          name: 'Rent',
-          allocatedAmount: 3000,
-          spentAmount: 0,
-          rolloverAmount: 0,
-          allowRollover: false,
-        ),
-        const EnvelopeState(
-          id: '2',
-          name: 'Food',
-          allocatedAmount: 1500,
-          spentAmount: 0,
-          rolloverAmount: 0,
-          allowRollover: true,
-        ),
+        const EnvelopeState(id: '1', name: 'Rent', allocatedAmount: 3000, spentAmount: 0, rolloverAmount: 0, allowRollover: false),
+        const EnvelopeState(id: '2', name: 'Food', allocatedAmount: 1500, spentAmount: 0, rolloverAmount: 0, allowRollover: true),
       ];
-      expect(
-        engine.calculateUnassigned(totalIncome: 5000, envelopes: envelopes),
-        500,
-      );
+      expect(engine.calculateUnassigned(totalIncome: 5000, envelopes: envelopes), 500);
     });
 
     test('safeToSpend calculates correctly', () {
@@ -47,11 +30,8 @@ void main() {
 
     test('envelopeRemaining includes rollover', () {
       const envelope = EnvelopeState(
-        id: '1',
-        name: 'Food',
-        allocatedAmount: 1000,
-        spentAmount: 400,
-        rolloverAmount: 200,
+        id: '1', name: 'Food',
+        allocatedAmount: 1000, spentAmount: 400, rolloverAmount: 200,
         allowRollover: true,
       );
       expect(engine.envelopeRemaining(envelope), 800);
@@ -59,22 +39,8 @@ void main() {
 
     test('rolloverPeriod resets spending and keeps leftover', () {
       final envelopes = [
-        const EnvelopeState(
-          id: '1',
-          name: 'Food',
-          allocatedAmount: 1000,
-          spentAmount: 800,
-          rolloverAmount: 0,
-          allowRollover: true,
-        ),
-        const EnvelopeState(
-          id: '2',
-          name: 'Rent',
-          allocatedAmount: 3000,
-          spentAmount: 3000,
-          rolloverAmount: 0,
-          allowRollover: false,
-        ),
+        const EnvelopeState(id: '1', name: 'Food', allocatedAmount: 1000, spentAmount: 800, rolloverAmount: 0, allowRollover: true),
+        const EnvelopeState(id: '2', name: 'Rent', allocatedAmount: 3000, spentAmount: 3000, rolloverAmount: 0, allowRollover: false),
       ];
       final rolled = engine.rolloverPeriod(envelopes);
       expect(rolled[0].rolloverAmount, 200);
@@ -84,29 +50,20 @@ void main() {
 
     test('budgetHealthScore penalizes overspending', () {
       final envelopes = [
-        const EnvelopeState(
-          id: '1',
-          name: 'Food',
-          allocatedAmount: 500,
-          spentAmount: 800,
-          rolloverAmount: 0,
-          allowRollover: true,
-        ),
+        const EnvelopeState(id: '1', name: 'Food', allocatedAmount: 500, spentAmount: 800, rolloverAmount: 0, allowRollover: true),
       ];
-      final score = engine.budgetHealthScore(
-        unassignedAmount: 0,
-        envelopes: envelopes,
-      );
+      final score = engine.budgetHealthScore(unassignedAmount: 0, envelopes: envelopes);
       expect(score, lessThan(100));
     });
 
     test('calculateAgeOfMoney with simple case', () {
-      final incomes = [DatedAmount(date: DateTime(2026, 1, 1), amount: 5000)];
-      final expenses = [DatedAmount(date: DateTime(2026, 1, 15), amount: 1000)];
-      final age = engine.calculateAgeOfMoney(
-        incomes: incomes,
-        expenses: expenses,
-      );
+      final incomes = [
+        DatedAmount(date: DateTime(2026, 1, 1), amount: 5000),
+      ];
+      final expenses = [
+        DatedAmount(date: DateTime(2026, 1, 15), amount: 1000),
+      ];
+      final age = engine.calculateAgeOfMoney(incomes: incomes, expenses: expenses);
       expect(age, 14); // 14 days between income and expense
     });
   });
@@ -143,21 +100,9 @@ void main() {
 
     test('totalMonthlyRecurringCost aggregates correctly', () {
       final rules = [
-        const RecurringRuleSummary(
-          type: 'expense',
-          frequency: 'monthly',
-          amount: 100,
-        ),
-        const RecurringRuleSummary(
-          type: 'expense',
-          frequency: 'yearly',
-          amount: 1200,
-        ),
-        const RecurringRuleSummary(
-          type: 'income',
-          frequency: 'monthly',
-          amount: 5000,
-        ),
+        const RecurringRuleSummary(type: 'expense', frequency: 'monthly', amount: 100),
+        const RecurringRuleSummary(type: 'expense', frequency: 'yearly', amount: 1200),
+        const RecurringRuleSummary(type: 'income', frequency: 'monthly', amount: 5000),
       ];
       final total = engine.totalMonthlyRecurringCost(rules);
       expect(total, 200); // 100 + 1200/12, income excluded
@@ -200,10 +145,7 @@ void main() {
   group('CurrencyService', () {
     test('same currency returns same amount', () {
       final service = CurrencyService();
-      expect(
-        service.convert(amount: 100, fromCurrency: 'TRY', toCurrency: 'TRY'),
-        100,
-      );
+      expect(service.convert(amount: 100, fromCurrency: 'TRY', toCurrency: 'TRY'), 100);
     });
 
     test('symbol returns correct symbols', () {

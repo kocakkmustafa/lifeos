@@ -23,24 +23,13 @@ void main() {
     final t = DateTime(2026, 5, 31);
 
     test('Quote', () {
-      final q = Quote(
-        symbol: 'AAPL',
-        price: 200,
-        currency: 'USD',
-        changePct: 1.2,
-        asOf: t,
-      );
+      final q =
+          Quote(symbol: 'AAPL', price: 200, currency: 'USD', changePct: 1.2, asOf: t);
       expect(q.symbol, 'AAPL');
       expect(q.changePct, 1.2);
     });
     test('NewsItem (sentiment opsiyonel)', () {
-      final n = NewsItem(
-        title: 't',
-        source: 's',
-        url: 'u',
-        publishedAt: t,
-        sentiment: 0.5,
-      );
+      final n = NewsItem(title: 't', source: 's', url: 'u', publishedAt: t, sentiment: 0.5);
       expect(n.sentiment, 0.5);
       final n2 = NewsItem(title: 't', source: 's', url: 'u', publishedAt: t);
       expect(n2.sentiment, isNull);

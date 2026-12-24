@@ -13,11 +13,7 @@ void main() {
       // 80kg, 180cm, 30 years old -> 10(80) + 6.25(180) - 5(30) + 5
       // 800 + 1125 - 150 + 5 = 1780
       final bmr = service.calculateBMR(
-        weightKg: 80,
-        heightCm: 180,
-        age: 30,
-        isMale: true,
-      );
+          weightKg: 80, heightCm: 180, age: 30, isMale: true);
       expect(bmr, 1780.0);
     });
 
@@ -25,11 +21,7 @@ void main() {
       // 65kg, 165cm, 28 years old -> 10(65) + 6.25(165) - 5(28) - 161
       // 650 + 1031.25 - 140 - 161 = 1380.25
       final bmr = service.calculateBMR(
-        weightKg: 65,
-        heightCm: 165,
-        age: 28,
-        isMale: false,
-      );
+          weightKg: 65, heightCm: 165, age: 28, isMale: false);
       expect(bmr, 1380.25);
     });
 

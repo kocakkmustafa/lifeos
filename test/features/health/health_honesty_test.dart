@@ -30,10 +30,7 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
 
   @override
   Future<List<BiometricReading>> getBiometrics(
-    String metricKey,
-    DateTime from,
-    DateTime to,
-  ) async {
+      String metricKey, DateTime from, DateTime to) async {
     return biometrics[metricKey] ?? const [];
   }
 
@@ -50,9 +47,8 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
 
   @override
   Future<List<CardioRecord>> getCardioSessions(
-    DateTime from,
-    DateTime to,
-  ) async => const [];
+          DateTime from, DateTime to) async =>
+      const [];
   @override
   Future<void> saveCardioSession(CardioRecord record) async {}
 
@@ -61,9 +57,8 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
       const [];
   @override
   Future<List<NutritionRecord>> getNutritionRange(
-    DateTime from,
-    DateTime to,
-  ) async => const [];
+          DateTime from, DateTime to) async =>
+      const [];
   @override
   Future<void> saveNutritionRecord(NutritionRecord record) async {}
   @override
@@ -95,17 +90,15 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
       null;
   @override
   Future<List<RoutineCompletionRecord>> getRoutineRange(
-    DateTime from,
-    DateTime to,
-  ) async => const [];
+          DateTime from, DateTime to) async =>
+      const [];
   @override
   Future<void> saveRoutineCompletion(RoutineCompletionRecord record) async {}
 
   @override
   Future<List<BodyMeasurementRecord>> getBodyMeasurements(
-    DateTime from,
-    DateTime to,
-  ) async => const [];
+          DateTime from, DateTime to) async =>
+      const [];
   @override
   Future<void> saveBodyMeasurement(BodyMeasurementRecord record) async {}
 
@@ -117,21 +110,19 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
 
   @override
   Future<List<DailyHealthSnapshot>> getHealthSnapshots(
-    DateTime from,
-    DateTime to,
-  ) async => const [];
+          DateTime from, DateTime to) async =>
+      const [];
   @override
   Future<void> saveHealthSnapshot(DailyHealthSnapshot snapshot) async {}
 }
 
 void main() {
   group('Health honesty regression (FAZ 1.1 de-mock)', () {
-    test('systemStrainProvider returns null with no biometric data', () async {
-      final container = ProviderContainer(
-        overrides: [
-          healthRepoV2Provider.overrideWithValue(_FakeHealthRepositoryV2()),
-        ],
-      );
+    test('systemStrainProvider returns null with no biometric data',
+        () async {
+      final container = ProviderContainer(overrides: [
+        healthRepoV2Provider.overrideWithValue(_FakeHealthRepositoryV2()),
+      ]);
       addTearDown(container.dispose);
 
       final result = await container.read(systemStrainProvider.future);
@@ -139,12 +130,11 @@ void main() {
       expect(result, isNull);
     });
 
-    test('overtrainingRiskProvider fabricates nothing with no data', () async {
-      final container = ProviderContainer(
-        overrides: [
-          healthRepoV2Provider.overrideWithValue(_FakeHealthRepositoryV2()),
-        ],
-      );
+    test('overtrainingRiskProvider fabricates nothing with no data',
+        () async {
+      final container = ProviderContainer(overrides: [
+        healthRepoV2Provider.overrideWithValue(_FakeHealthRepositoryV2()),
+      ]);
       addTearDown(container.dispose);
 
       final result = await container.read(overtrainingRiskProvider.future);
@@ -158,7 +148,8 @@ void main() {
       expect(result.signals, isEmpty);
     });
 
-    test('systemStrainProvider computes from real data when present', () async {
+    test('systemStrainProvider computes from real data when present',
+        () async {
       final now = DateTime.now();
       // systemStrainProvider also reads evidenceBasedHealthScoreProvider
       // (for the stress subscore), which opportunistically reads
@@ -172,45 +163,41 @@ void main() {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       addTearDown(db.close);
 
-      final container = ProviderContainer(
-        overrides: [
-          healthRepoV2Provider.overrideWithValue(
-            _FakeHealthRepositoryV2(
-              biometrics: {
-                'hrv_rmssd': [
-                  BiometricReading(
-                    timestamp: now.subtract(const Duration(days: 2)),
-                    metricKey: 'hrv_rmssd',
-                    value: 58,
-                    unit: 'ms',
-                  ),
-                  BiometricReading(
-                    timestamp: now.subtract(const Duration(days: 1)),
-                    metricKey: 'hrv_rmssd',
-                    value: 60,
-                    unit: 'ms',
-                  ),
-                ],
-                'resting_hr': [
-                  BiometricReading(
-                    timestamp: now.subtract(const Duration(days: 2)),
-                    metricKey: 'resting_hr',
-                    value: 58,
-                    unit: 'bpm',
-                  ),
-                  BiometricReading(
-                    timestamp: now.subtract(const Duration(days: 1)),
-                    metricKey: 'resting_hr',
-                    value: 60,
-                    unit: 'bpm',
-                  ),
-                ],
-              },
-            ),
-          ),
-          appDatabaseProvider.overrideWithValue(db),
-        ],
-      );
+      final container = ProviderContainer(overrides: [
+        healthRepoV2Provider.overrideWithValue(_FakeHealthRepositoryV2(
+          biometrics: {
+            'hrv_rmssd': [
+              BiometricReading(
+                timestamp: now.subtract(const Duration(days: 2)),
+                metricKey: 'hrv_rmssd',
+                value: 58,
+                unit: 'ms',
+              ),
+              BiometricReading(
+                timestamp: now.subtract(const Duration(days: 1)),
+                metricKey: 'hrv_rmssd',
+                value: 60,
+                unit: 'ms',
+              ),
+            ],
+            'resting_hr': [
+              BiometricReading(
+                timestamp: now.subtract(const Duration(days: 2)),
+                metricKey: 'resting_hr',
+                value: 58,
+                unit: 'bpm',
+              ),
+              BiometricReading(
+                timestamp: now.subtract(const Duration(days: 1)),
+                metricKey: 'resting_hr',
+                value: 60,
+                unit: 'bpm',
+              ),
+            ],
+          },
+        )),
+        appDatabaseProvider.overrideWithValue(db),
+      ]);
       addTearDown(container.dispose);
 
       final result = await container.read(systemStrainProvider.future);

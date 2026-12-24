@@ -16,15 +16,16 @@ void main() {
     double? mileageKm,
     DateTime? warrantyUntil,
     DateTime? insuranceRenewal,
-  }) => AssetSnapshot(
-    id: id,
-    name: 'Test Araç',
-    kind: 'vehicle',
-    fuelType: fuelType,
-    mileageKm: mileageKm,
-    warrantyUntil: warrantyUntil,
-    insuranceRenewal: insuranceRenewal,
-  );
+  }) =>
+      AssetSnapshot(
+        id: id,
+        name: 'Test Araç',
+        kind: 'vehicle',
+        fuelType: fuelType,
+        mileageKm: mileageKm,
+        warrantyUntil: warrantyUntil,
+        insuranceRenewal: insuranceRenewal,
+      );
 
   group('tarih-bazlı reminder', () {
     test('dueDate geçmişse/bugünse due', () {
@@ -163,7 +164,9 @@ void main() {
     test('süresi geçmişse üretilmez (spam olmasın)', () {
       final result = computeAssetDue(
         now: now,
-        assets: [vehicle(warrantyUntil: now.subtract(const Duration(days: 1)))],
+        assets: [
+          vehicle(warrantyUntil: now.subtract(const Duration(days: 1)))
+        ],
         reminders: const [],
       );
       expect(result, isEmpty);
@@ -174,7 +177,9 @@ void main() {
     test('kalan gün pencere içinde (>0) → upcoming', () {
       final result = computeAssetDue(
         now: now,
-        assets: [vehicle(insuranceRenewal: now.add(const Duration(days: 20)))],
+        assets: [
+          vehicle(insuranceRenewal: now.add(const Duration(days: 20)))
+        ],
         reminders: const [],
       );
       expect(result, hasLength(1));
@@ -186,7 +191,7 @@ void main() {
       final result = computeAssetDue(
         now: now,
         assets: [
-          vehicle(insuranceRenewal: now.subtract(const Duration(days: 45))),
+          vehicle(insuranceRenewal: now.subtract(const Duration(days: 45)))
         ],
         reminders: const [],
       );
@@ -199,7 +204,7 @@ void main() {
       final result = computeAssetDue(
         now: now,
         assets: [
-          vehicle(insuranceRenewal: now.subtract(const Duration(days: 120))),
+          vehicle(insuranceRenewal: now.subtract(const Duration(days: 120)))
         ],
         reminders: const [],
       );
@@ -229,10 +234,7 @@ void main() {
     test('due önce, sonra upcoming; her grup içinde en aciliyetli başta', () {
       final result = computeAssetDue(
         now: now,
-        assets: [
-          vehicle(id: 'a', mileageKm: 5000),
-          vehicle(id: 'b'),
-        ],
+        assets: [vehicle(id: 'a', mileageKm: 5000), vehicle(id: 'b')],
         reminders: [
           AssetReminderInput(
             id: 'r-upcoming-far',

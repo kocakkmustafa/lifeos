@@ -39,66 +39,55 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  test(
-    'streak kaynağı: günlük girişi yazılınca dateKey listesinde görünür',
-    () async {
-      final provider = JournalProvider();
-      addTearDown(provider.dispose);
+  test('streak kaynağı: günlük girişi yazılınca dateKey listesinde görünür',
+      () async {
+    final provider = JournalProvider();
+    addTearDown(provider.dispose);
 
-      final saved = await provider.addEntry(
-        JournalEntry.create(
-          date: DateTime(2026, 7, 29, 14, 30),
-          title: 'Streak testi',
-          content: 'Bugünün günlük girişi',
-        ),
-      );
-      expect(saved, isTrue);
+    final saved = await provider.addEntry(JournalEntry.create(
+      date: DateTime(2026, 7, 29, 14, 30),
+      title: 'Streak testi',
+      content: 'Bugünün günlük girişi',
+    ));
+    expect(saved, isTrue);
 
-      expect(
-        HiveService.readJournalEntryDateKeys(),
-        contains('2026-07-29'),
-        reason:
-            'streak servisi bu listeden okuyor — legacy kutu döneminde '
-            'günlük streak\'i yapısal olarak hep 0\'dı',
-      );
-    },
-  );
+    expect(
+      HiveService.readJournalEntryDateKeys(),
+      contains('2026-07-29'),
+      reason: 'streak servisi bu listeden okuyor — legacy kutu döneminde '
+          'günlük streak\'i yapısal olarak hep 0\'dı',
+    );
+  });
 
   test('yedek gerçek günlüğü taşır ve geri getirir (roundtrip)', () async {
     final provider = JournalProvider();
     addTearDown(provider.dispose);
     // Dönüş ayrı testte sınanıyor.
     // ignore: unused_result
-    await provider.addEntry(
-      JournalEntry.create(
-        date: DateTime(2026, 7, 28),
-        title: 'Yedeklenecek giriş',
-        content: 'Bu metin yedekte yaşamalı',
-      ),
-    );
+    await provider.addEntry(JournalEntry.create(
+      date: DateTime(2026, 7, 28),
+      title: 'Yedeklenecek giriş',
+      content: 'Bu metin yedekte yaşamalı',
+    ));
 
     final map = await HiveService.exportBackupMap();
     final data = map['data'] as Map;
     expect(data.containsKey('journal'), isTrue);
-    expect(
-      data.containsKey('notes'),
-      isFalse,
-      reason: 'yeni yedek legacy bölüm üretmez',
-    );
+    expect(data.containsKey('notes'), isFalse,
+        reason: 'yeni yedek legacy bölüm üretmez');
     final journal = data['journal'] as List;
     expect(journal, hasLength(1));
 
     // Geri yükleme: günlük aynen döner.
-    await HiveService.restoreBackupFromJson(
-      jsonEncode(map),
-      mode: RestoreMode.replace,
-    );
+    await HiveService.restoreBackupFromJson(jsonEncode(map),
+        mode: RestoreMode.replace);
     final restored = HiveService.readJournalEntriesRaw();
     expect(restored, hasLength(1));
     expect(restored.single['content'], 'Bu metin yedekte yaşamalı');
   });
 
-  test('ESKİ yedeğin notes bölümü journal girdisine çevrilir; '
+  test(
+      'ESKİ yedeğin notes bölümü journal girdisine çevrilir; '
       'iki kez restore çift kayıt üretmez', () async {
     final legacyBackup = jsonEncode({
       'meta': {'schemaVersion': 1, 'exportedAt': '2026-01-20T10:00:00Z'},
@@ -118,26 +107,19 @@ void main() {
       },
     });
 
-    await HiveService.restoreBackupFromJson(
-      legacyBackup,
-      mode: RestoreMode.replace,
-    );
+    await HiveService.restoreBackupFromJson(legacyBackup,
+        mode: RestoreMode.replace);
 
     var entries = HiveService.readJournalEntriesRaw();
     expect(entries, hasLength(1));
     expect(entries.single['content'], 'Eski not ilk satır\nikinci satır');
     expect(entries.single['title'], 'Eski not ilk satır');
-    expect(
-      entries.single['id'],
-      'legacy-note-2026-01-15',
-      reason: 'deterministik id — tekrar restore çift kayıt üretmesin',
-    );
+    expect(entries.single['id'], 'legacy-note-2026-01-15',
+        reason: 'deterministik id — tekrar restore çift kayıt üretmesin');
 
     // Aynı yedeği ikinci kez geri yükle → hâlâ tek kayıt.
-    await HiveService.restoreBackupFromJson(
-      legacyBackup,
-      mode: RestoreMode.replace,
-    );
+    await HiveService.restoreBackupFromJson(legacyBackup,
+        mode: RestoreMode.replace);
     entries = HiveService.readJournalEntriesRaw();
     expect(entries, hasLength(1));
 
@@ -145,26 +127,22 @@ void main() {
     final provider = JournalProvider();
     addTearDown(provider.dispose);
     // Provider init'i senkron _loadEntries koşturuyor.
-    expect(
-      provider.state.entries.map((e) => e.title),
-      contains('Eski not ilk satır'),
-    );
+    expect(provider.state.entries.map((e) => e.title),
+        contains('Eski not ilk satır'));
   });
 
   test('önizleme eski yedeğin notlarını journal sayısına katar', () async {
-    final preview = await HiveService.previewBackupFromJson(
-      jsonEncode({
-        'meta': {'schemaVersion': 1, 'exportedAt': '2026-01-20T10:00:00Z'},
-        'data': {
-          'categories': const [],
-          'entries': const [],
-          'plans': const [],
-          'notes': [
-            {'dateKey': '2026-01-15', 'note': 'not'},
-          ],
-        },
-      }),
-    );
+    final preview = await HiveService.previewBackupFromJson(jsonEncode({
+      'meta': {'schemaVersion': 1, 'exportedAt': '2026-01-20T10:00:00Z'},
+      'data': {
+        'categories': const [],
+        'entries': const [],
+        'plans': const [],
+        'notes': [
+          {'dateKey': '2026-01-15', 'note': 'not'},
+        ],
+      },
+    }));
     expect(preview.journalCount, 1);
   });
 }

@@ -34,10 +34,7 @@ void main() {
       .toList();
 
   String stripComments(String source) {
-    final withoutBlock = source.replaceAll(
-      RegExp(r'/\*.*?\*/', dotAll: true),
-      '',
-    );
+    final withoutBlock = source.replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '');
     return withoutBlock
         .split('\n')
         .map((line) {
@@ -49,10 +46,7 @@ void main() {
 
   /// Every single- and double-quoted literal in [code].
   Iterable<String> stringLiterals(String code) sync* {
-    final pattern = RegExp(
-      r"'(?:\\.|[^'\\])*'"
-      r'|"(?:\\.|[^"\\])*"',
-    );
+    final pattern = RegExp(r"'(?:\\.|[^'\\])*'" r'|"(?:\\.|[^"\\])*"');
     for (final m in pattern.allMatches(code)) {
       yield m.group(0)!;
     }
@@ -62,10 +56,8 @@ void main() {
     // Without this the scan below passes by iterating nothing — the failure
     // mode if the directory is ever moved or renamed.
     expect(paywallFiles, isNotEmpty);
-    expect(
-      paywallFiles.map((f) => f.path.split('/').last),
-      contains('paywall_screen.dart'),
-    );
+    expect(paywallFiles.map((f) => f.path.split('/').last),
+        contains('paywall_screen.dart'));
   });
 
   test('no hard-coded price or currency literal reaches the paywall UI', () {
@@ -88,14 +80,10 @@ void main() {
       }
     }
 
-    expect(
-      offenders,
-      isEmpty,
-      reason:
-          'the paywall must render the store\'s localized price string '
-          '(SubscriptionProduct.price from queryProductDetails), never a '
-          'literal. Offending lines:\n${offenders.join('\n')}',
-    );
+    expect(offenders, isEmpty,
+        reason: 'the paywall must render the store\'s localized price string '
+            '(SubscriptionProduct.price from queryProductDetails), never a '
+            'literal. Offending lines:\n${offenders.join('\n')}');
   });
 
   test('the scan actually detects a hard-coded price (positive control)', () {
@@ -117,10 +105,8 @@ void main() {
       final literals = stringLiterals(stripComments(line)).toList();
       expect(literals, isNotEmpty, reason: 'no literal extracted from: $line');
       expect(
-        literals.any((l) => moneyPatterns.any((p) => p.hasMatch(l))),
-        isTrue,
-        reason: 'the scan would not have caught: $line',
-      );
+          literals.any((l) => moneyPatterns.any((p) => p.hasMatch(l))), isTrue,
+          reason: 'the scan would not have caught: $line');
     }
   });
 

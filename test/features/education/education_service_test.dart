@@ -43,12 +43,11 @@ void main() {
 
       final logs = [
         EducationLog(
-          id: 'l1',
-          date: DateTime.now(),
-          trackerId: 't1',
-          minutesStudied: 50,
-          tasksCompletedCount: 0,
-        ),
+            id: 'l1',
+            date: DateTime.now(),
+            trackerId: 't1',
+            minutesStudied: 50,
+            tasksCompletedCount: 0),
       ];
 
       final container = ProviderContainer(

@@ -42,7 +42,8 @@ void main() {
     expect(state.completedAt, isNotNull);
   });
 
-  test('REGRESYON: complete() sonrası açılış normalize()\'i tamamlanmışlığı '
+  test(
+      'REGRESYON: complete() sonrası açılış normalize()\'i tamamlanmışlığı '
       'GERİ ALMAZ (soğuk açılışta ankete dönüş yok)', () async {
     await repo.complete();
 
@@ -50,13 +51,9 @@ void main() {
     await repo.normalize();
 
     final state = await repo.getState();
-    expect(
-      state.exitMode,
-      OnboardingExitMode.completed,
-      reason:
-          'normalize() Hive önbelleğini Drift\'ten kurar; Drift '
-          '"completed" değilse kullanıcı ankete geri atılır',
-    );
+    expect(state.exitMode, OnboardingExitMode.completed,
+        reason: 'normalize() Hive önbelleğini Drift\'ten kurar; Drift '
+            '"completed" değilse kullanıcı ankete geri atılır');
 
     // Üst üste açılışlar da bozmamalı.
     await repo.normalize();
@@ -64,19 +61,16 @@ void main() {
     expect((await repo.getState()).exitMode, OnboardingExitMode.completed);
   });
 
-  test('ESKİ HATANIN AYNASI: Drift\'e yazılmadan yalnız bayrak konsaydı '
+  test(
+      'ESKİ HATANIN AYNASI: Drift\'e yazılmadan yalnız bayrak konsaydı '
       'normalize() onu none\'a düşürürdü', () async {
     // Hiç complete() çağrılmadı — eski V2 davranışının Drift karşılığı.
     await repo.normalize();
 
     final state = await repo.getState();
-    expect(
-      state.exitMode,
-      OnboardingExitMode.none,
-      reason:
-          'bu satır hatanın mekanizmasını belgeler: Drift boşken '
-          'normalize() Hive bayrağını false\'a senkronlar',
-    );
+    expect(state.exitMode, OnboardingExitMode.none,
+        reason: 'bu satır hatanın mekanizmasını belgeler: Drift boşken '
+            'normalize() Hive bayrağını false\'a senkronlar');
   });
 
   test('finishLater() tamamlanmış saymaz ama ankete zorlamaz', () async {
@@ -95,10 +89,7 @@ void main() {
 
     final state = await repo.getState();
     expect(state.exitMode, OnboardingExitMode.completed);
-    expect(
-      state.lastStep,
-      isNull,
-      reason: 'tamamlanınca yarım-adım izi temizlenir',
-    );
+    expect(state.lastStep, isNull,
+        reason: 'tamamlanınca yarım-adım izi temizlenir');
   });
 }

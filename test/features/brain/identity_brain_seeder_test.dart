@@ -4,31 +4,32 @@ import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/identity_brain_seeder.dart';
 
 UserIdentity _identity() => UserIdentity(
-  biometrics: Biometrics(age: 30, gender: 'Female', height: 165, weight: 60),
-  health: HealthProfile(
-    conditions: ['astım'],
-    medications: ['ventolin'],
-    supplements: ['D vitamini'],
-    allergies: ['polen'],
-  ),
-  fitness: FitnessRoutine(
-    activityLevel: ActivityLevel.moderatelyActive,
-    workoutsPerWeek: 3,
-    workoutDays: const [1, 3, 5],
-    goalType: GoalType.maintain,
-  ),
-  sleep: SleepProfile(
-    targetSleepHours: 8,
-    typicalBedtime: '23:00',
-    typicalWakeTime: '07:00',
-  ),
-  calculatedTargets: NutritionTargets(
-    dailyCalories: 2000,
-    proteinGrams: 120,
-    carbGrams: 200,
-    fatGrams: 60,
-  ),
-);
+      biometrics:
+          Biometrics(age: 30, gender: 'Female', height: 165, weight: 60),
+      health: HealthProfile(
+        conditions: ['astım'],
+        medications: ['ventolin'],
+        supplements: ['D vitamini'],
+        allergies: ['polen'],
+      ),
+      fitness: FitnessRoutine(
+        activityLevel: ActivityLevel.moderatelyActive,
+        workoutsPerWeek: 3,
+        workoutDays: const [1, 3, 5],
+        goalType: GoalType.maintain,
+      ),
+      sleep: SleepProfile(
+        targetSleepHours: 8,
+        typicalBedtime: '23:00',
+        typicalWakeTime: '07:00',
+      ),
+      calculatedTargets: NutritionTargets(
+        dailyCalories: 2000,
+        proteinGrams: 120,
+        carbGrams: 200,
+        fatGrams: 60,
+      ),
+    );
 
 void main() {
   final now = DateTime(2026, 6, 1);
@@ -79,29 +80,12 @@ void main() {
           goalType: GoalType.maintain,
         ),
         sleep: SleepProfile(
-          targetSleepHours: 0,
-          typicalBedtime: '',
-          typicalWakeTime: '',
-        ),
+            targetSleepHours: 0, typicalBedtime: '', typicalWakeTime: ''),
         calculatedTargets: NutritionTargets(
-          dailyCalories: 0,
-          proteinGrams: 0,
-          carbGrams: 0,
-          fatGrams: 0,
-        ),
+            dailyCalories: 0, proteinGrams: 0, carbGrams: 0, fatGrams: 0),
       );
-      final kinds = seedCellsFromIdentity(
-        empty,
-        now: now,
-      ).map((c) => c.kind).toSet();
-      for (final k in [
-        'age',
-        'sex',
-        'height',
-        'weight',
-        'sleep_target',
-        'calorie_target',
-      ]) {
+      final kinds = seedCellsFromIdentity(empty, now: now).map((c) => c.kind).toSet();
+      for (final k in ['age', 'sex', 'height', 'weight', 'sleep_target', 'calorie_target']) {
         expect(kinds.contains(k), isFalse, reason: '$k boşken üretilmemeli');
       }
       // activity_level + fitness_goal her zaman üretilir (enum varsayılanı var).

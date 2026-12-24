@@ -19,12 +19,7 @@ void main() {
           name: 'Meditasyon',
           moduleType: 'life',
           // 3 within the 30-day window (>= 2026-05-01), 1 outside (March)
-          completedDates: [
-            '2026-05-29',
-            '2026-05-28',
-            '2026-05-01',
-            '2026-03-01',
-          ],
+          completedDates: ['2026-05-29', '2026-05-28', '2026-05-01', '2026-03-01'],
         ),
         const RoutineAnalyticsInput(
           name: 'Koşu',

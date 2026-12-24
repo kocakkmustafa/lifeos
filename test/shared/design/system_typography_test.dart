@@ -121,38 +121,42 @@ void main() {
     'Sağlık · Finans · Varlıklar · Eğitim · Yaşam / İı Şş Ğğ Çç Öö Üü',
     'Health · Finance · Assets · Education · Life / Daily records',
   ]) {
-    testWidgets('system typography scales at 320px: $sample', (tester) async {
-      tester.view.physicalSize = const Size(320, 720);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildAppTheme(),
-          home: MediaQuery(
-            data: const MediaQueryData(textScaler: TextScaler.linear(2)),
-            child: Scaffold(
-              body: Builder(
-                builder: (context) {
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(sample, style: LifeType.h1(context)),
-                        Text(sample, style: LifeType.body(context)),
-                        Text('1.450 ml', style: LifeType.numLarge(context)),
-                      ],
-                    ),
-                  );
-                },
+    testWidgets(
+      'system typography scales at 320px: $sample',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 720);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildAppTheme(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: Scaffold(
+                body: Builder(
+                  builder: (context) {
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(sample, style: LifeType.h1(context)),
+                          Text(sample, style: LifeType.body(context)),
+                          Text('1.450 ml', style: LifeType.numLarge(context)),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           ),
-        ),
-      );
-      expect(find.text(sample), findsNWidgets(2));
-      expect(tester.takeException(), isNull);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+        );
+        expect(find.text(sample), findsNWidgets(2));
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
   }
 }

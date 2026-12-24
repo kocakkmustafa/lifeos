@@ -55,9 +55,7 @@ void main() {
           await tester.pumpAndSettle();
 
           final module = locale == 'tr' ? 'Sağlık' : 'Health';
-          final expectedFrequency = locale == 'tr'
-              ? frequency.tr
-              : frequency.en;
+          final expectedFrequency = locale == 'tr' ? frequency.tr : frequency.en;
           expect(find.text('$module · $expectedFrequency'), findsOneWidget);
           expect(find.text(routine.name), findsOneWidget);
           expect(tester.takeException(), isNull);

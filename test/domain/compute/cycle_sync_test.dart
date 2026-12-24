@@ -74,20 +74,18 @@ void main() {
     // Test Türkiye TZ'inde (DST'siz) her iki implementasyonla da geçer —
     // gerçek reprodüksiyon `TZ=Europe/Berlin flutter test` ile doğrulanır
     // (mühür denetiminde canlı kanıtlandı); kilit yine de burada dursun.
-    test(
-      'DST-pencereli blok: geçiş günü bloğu koparmaz (takvim aritmetiği)',
-      () {
-        final List<DateTime> berlin = <DateTime>[
-          for (int d = 27; d <= 31; d++) DateTime(2026, 3, d),
-        ];
-        expect(latestPeriodStart(berlin), DateTime(2026, 3, 27));
+    test('DST-pencereli blok: geçiş günü bloğu koparmaz (takvim aritmetiği)',
+        () {
+      final List<DateTime> berlin = <DateTime>[
+        for (int d = 27; d <= 31; d++) DateTime(2026, 3, d),
+      ];
+      expect(latestPeriodStart(berlin), DateTime(2026, 3, 27));
 
-        final List<DateTime> newYork = <DateTime>[
-          for (int d = 6; d <= 10; d++) DateTime(2026, 3, d),
-        ];
-        expect(latestPeriodStart(newYork), DateTime(2026, 3, 6));
-      },
-    );
+      final List<DateTime> newYork = <DateTime>[
+        for (int d = 6; d <= 10; d++) DateTime(2026, 3, d),
+      ];
+      expect(latestPeriodStart(newYork), DateTime(2026, 3, 6));
+    });
 
     test('ay sınırı üzerinden blok (takvim gün-taşması doğru çözülür)', () {
       final List<DateTime> days = <DateTime>[

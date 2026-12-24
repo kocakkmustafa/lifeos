@@ -80,39 +80,38 @@ class _OfflineSinks implements QuickCaptureSinks {
 void main() {
   final day = DateTime(2026, 12, 3, 9);
 
-  test(
-    'metin → kural ayrıştırıcı → yazım: model ve ağ geçidi olmadan',
-    () async {
-      final brain = BrainService(
-        repo: InMemoryBrainRepository(),
-        index: InMemorySemanticIndex(),
-      );
-      expect(brain.gateway, isNull, reason: 'ağ geçidi yok = çevrimdışı');
-      final sinks = _OfflineSinks(brain);
+  test('metin → kural ayrıştırıcı → yazım: model ve ağ geçidi olmadan', () async {
+    final brain = BrainService(
+      repo: InMemoryBrainRepository(),
+      index: InMemorySemanticIndex(),
+    );
+    expect(brain.gateway, isNull, reason: 'ağ geçidi yok = çevrimdışı');
+    final sinks = _OfflineSinks(brain);
 
-      final entries = parseQuickCapture('kahve 45 tl, 8 saat uyudum, su 500');
-      expect(entries.map((e) => e.type), [
-        CaptureType.expense,
-        CaptureType.sleep,
-        CaptureType.water,
-      ]);
+    final entries = parseQuickCapture('kahve 45 tl, 8 saat uyudum, su 500');
+    expect(
+      entries.map((e) => e.type),
+      [CaptureType.expense, CaptureType.sleep, CaptureType.water],
+    );
 
-      // "tl" açık para birimi: profil para birimi (TRY) ile eşleşince yazılır.
-      final written = await QuickCaptureApplyService(
-        sinks,
-      ).apply(entries, day, currencyCode: 'TRY');
+    // "tl" açık para birimi: profil para birimi (TRY) ile eşleşince yazılır.
+    final written = await QuickCaptureApplyService(
+      sinks,
+    ).apply(entries, day, currencyCode: 'TRY');
 
-      expect(written, 3);
-      expect(sinks.calls.where((c) => c.sink == 'finance').single.amount, 45);
-      expect(
-        sinks.calls.where((c) => c.sink == 'health').map((c) => c.amount),
-        containsAll(<double>[8 * 60, 500]),
-        reason: 'uyku dakikaya çevrilir, su ml',
-      );
-      // Beyin hücreleri YAZILDI; gömme olmadığı için indeks boş kaldı.
-      expect(await brain.repo.cellCount(), 3);
-    },
-  );
+    expect(written, 3);
+    expect(
+      sinks.calls.where((c) => c.sink == 'finance').single.amount,
+      45,
+    );
+    expect(
+      sinks.calls.where((c) => c.sink == 'health').map((c) => c.amount),
+      containsAll(<double>[8 * 60, 500]),
+      reason: 'uyku dakikaya çevrilir, su ml',
+    );
+    // Beyin hücreleri YAZILDI; gömme olmadığı için indeks boş kaldı.
+    expect(await brain.repo.cellCount(), 3);
+  });
 
   test('anlaşılmayan parça uydurulmaz ve yazılmaz', () async {
     final brain = BrainService(

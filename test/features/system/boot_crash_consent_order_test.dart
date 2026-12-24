@@ -415,12 +415,9 @@ void main() {
       expect(CrashReportingRuntime.isRunning, isFalse);
     });
 
-    test(
-      'oturum kapalıyken (hesap yok) taşınan izin geçerli sayılmaz',
-      () async {
-        await boot(owner: null);
-        expect(sentryStarts, 0);
-      },
-    );
+    test('oturum kapalıyken (hesap yok) taşınan izin geçerli sayılmaz', () async {
+      await boot(owner: null);
+      expect(sentryStarts, 0);
+    });
   });
 }

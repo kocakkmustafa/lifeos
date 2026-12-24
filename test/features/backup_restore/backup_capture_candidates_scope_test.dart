@@ -82,56 +82,59 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  test('bilinen sınır: ADR-0002 — adaylar yedeğe dahil değil (yedek '
-      "haritası/JSON'u aday içermez; B'ye restore aday getirmez)", () async {
-    final t0 = DateTime(2026, 11, 8, 10);
-    final candidate = CaptureCandidate(
-      kind: CandidateKind.receipt,
-      raw: _secretRaw,
-      amount: 450,
-      unit: 'tl',
-      date: DateTime(2026, 11, 3),
-      provenance: SourceProvenance(
-        source: CaptureSource.photoOcr,
-        sourceRef: 'sha:p006b',
-        createdAt: t0,
-        confidence: 1,
-      ),
-    ).confirm(t0);
-    final written = await store.write(candidate, ownerRef: ownerA);
-    // Ön koşul: aday gerçekten Drift'te ve A'ya ait.
-    expect(written.outcome, CandidateWriteOutcome.written);
-    expect(await candidateRows(), 1);
-    expect((await store.confirmedFor(ownerA)).single.raw, _secretRaw);
+  test(
+    'bilinen sınır: ADR-0002 — adaylar yedeğe dahil değil (yedek '
+    "haritası/JSON'u aday içermez; B'ye restore aday getirmez)",
+    () async {
+      final t0 = DateTime(2026, 11, 8, 10);
+      final candidate = CaptureCandidate(
+        kind: CandidateKind.receipt,
+        raw: _secretRaw,
+        amount: 450,
+        unit: 'tl',
+        date: DateTime(2026, 11, 3),
+        provenance: SourceProvenance(
+          source: CaptureSource.photoOcr,
+          sourceRef: 'sha:p006b',
+          createdAt: t0,
+          confidence: 1,
+        ),
+      ).confirm(t0);
+      final written = await store.write(candidate, ownerRef: ownerA);
+      // Ön koşul: aday gerçekten Drift'te ve A'ya ait.
+      expect(written.outcome, CandidateWriteOutcome.written);
+      expect(await candidateRows(), 1);
+      expect((await store.confirmedFor(ownerA)).single.raw, _secretRaw);
 
-    // (a) Yedek haritası/JSON'u/dosyası aday içeriğini taşımaz.
-    final map = await HiveService.exportBackupMap();
-    final data = map['data'] as Map;
-    expect(
-      data.keys.toSet(),
-      {'categories', 'entries', 'plans', 'journal', 'tombstones'},
-      reason:
-          'ADR-0002: adaylar yedeğe dahil değil; yedek bölümü eklendiyse '
-          'ADR-0002/0006 güncelle',
-    );
-    expect(data['categories'], hasLength(1), reason: 'yedek boş değil');
-    final json = await HiveService.exportBackupJson();
-    expect(json.contains(_secretRaw), isFalse);
-    // LIFE-230: düz yedek DOSYASI yazımı 1.6.x'te kalktı (LIFE-142 PR3);
-    // dosya içeriği zaten exportBackupJson çıktısıydı, yukarıdaki JSON
-    // doğrulaması aynı içeriği sınar. Taşıma paketi bilerek tüm veri
-    // tabanını taşır; ADR-0002 sınırı JSON yedeği içindir.
+      // (a) Yedek haritası/JSON'u/dosyası aday içeriğini taşımaz.
+      final map = await HiveService.exportBackupMap();
+      final data = map['data'] as Map;
+      expect(
+        data.keys.toSet(),
+        {'categories', 'entries', 'plans', 'journal', 'tombstones'},
+        reason:
+            'ADR-0002: adaylar yedeğe dahil değil; yedek bölümü eklendiyse '
+            'ADR-0002/0006 güncelle',
+      );
+      expect(data['categories'], hasLength(1), reason: 'yedek boş değil');
+      final json = await HiveService.exportBackupJson();
+      expect(json.contains(_secretRaw), isFalse);
+      // LIFE-230: düz yedek DOSYASI yazımı 1.6.x'te kalktı (LIFE-142 PR3);
+      // dosya içeriği zaten exportBackupJson çıktısıydı, yukarıdaki JSON
+      // doğrulaması aynı içeriği sınar. Taşıma paketi bilerek tüm veri
+      // tabanını taşır; ADR-0002 sınırı JSON yedeği içindir.
 
-    // (b) YALNIZ YAPISAL: HiveService bu AppDatabase'e bağlı değil; restore
-    // Drift'e dokunamaz. Gerçek doğrulama (a) bölümündeki assert'lerdir. Bu
-    // kısım yalnız restore'un B'ye tracker getirdiğini ve B'nin aday
-    // deposunun boş kaldığını sabitler.
-    ScopeService.setCurrentUserId(ownerB);
-    expect(HiveService.readTrackers(), isEmpty);
-    await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
-    expect(HiveService.readTrackers().single['id'], 'a-tracker');
-    expect(await store.confirmedFor(ownerB), isEmpty);
-  });
+      // (b) YALNIZ YAPISAL: HiveService bu AppDatabase'e bağlı değil; restore
+      // Drift'e dokunamaz. Gerçek doğrulama (a) bölümündeki assert'lerdir. Bu
+      // kısım yalnız restore'un B'ye tracker getirdiğini ve B'nin aday
+      // deposunun boş kaldığını sabitler.
+      ScopeService.setCurrentUserId(ownerB);
+      expect(HiveService.readTrackers(), isEmpty);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
+      expect(HiveService.readTrackers().single['id'], 'a-tracker');
+      expect(await store.confirmedFor(ownerB), isEmpty);
+    },
+  );
 
   // LIFE-230: 'ardışık iki yedek ayrı dosya olur, ilki ezilmez' testi
   // SİLİNDİ. Amaç: düz yedek dosyalarının üst üste yazılmaması. 1.6.x düz

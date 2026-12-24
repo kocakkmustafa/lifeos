@@ -41,7 +41,10 @@ Routine _routine(String id, String name, {String? reminder}) {
 }
 
 MoodBrainController _moodController() => MoodBrainController(
-  BrainService(repo: InMemoryBrainRepository(), index: InMemorySemanticIndex()),
+  BrainService(
+    repo: InMemoryBrainRepository(),
+    index: InMemorySemanticIndex(),
+  ),
 );
 
 Widget _app({

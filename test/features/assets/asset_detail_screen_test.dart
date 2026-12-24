@@ -21,34 +21,32 @@ void main() {
   tearDown(() async => db.close());
 
   testWidgets(
-    'araç + hatırlatmasız → "Bakım şablonlarını kur" butonu ve boş kayıt '
-    'metni görünür',
-    (tester) async {
-      final id = await repo.upsertAsset(
-        name: 'Honda Civic',
-        kind: 'vehicle',
-        fuelType: 'gasoline',
-      );
+      'araç + hatırlatmasız → "Bakım şablonlarını kur" butonu ve boş kayıt '
+      'metni görünür', (tester) async {
+    final id = await repo.upsertAsset(
+      name: 'Honda Civic',
+      kind: 'vehicle',
+      fuelType: 'gasoline',
+    );
 
-      tester.view.physicalSize = const Size(1170, 3200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(1170, 3200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [assetsRepositoryProvider.overrideWithValue(repo)],
-          child: MaterialApp(
-            locale: const Locale('tr'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: AssetDetailScreen(id: id),
-          ),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [assetsRepositoryProvider.overrideWithValue(repo)],
+        child: MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AssetDetailScreen(id: id),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('Bakım şablonlarını kur'), findsOneWidget);
-      expect(find.text('Henüz kayıt yok.'), findsOneWidget);
-    },
-  );
+    expect(find.text('Bakım şablonlarını kur'), findsOneWidget);
+    expect(find.text('Henüz kayıt yok.'), findsOneWidget);
+  });
 }

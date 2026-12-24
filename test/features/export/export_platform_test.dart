@@ -15,45 +15,30 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final src = File(
-    'lib/features/export/presentation/export_providers.dart',
-  ).readAsLinesSync().where((l) => !l.trimLeft().startsWith('//')).join('\n');
+  final src = File('lib/features/export/presentation/export_providers.dart')
+      .readAsLinesSync()
+      .where((l) => !l.trimLeft().startsWith('//'))
+      .join('\n');
 
   test('REGRESYON: mobilde "desteklenmiyor" diye hata fırlatılmaz', () {
-    expect(
-      src.contains("StateError('Export not supported')"),
-      isFalse,
-      reason:
-          'iOS/Android canlı platformlar — hata fırlatmak yerine '
-          'paylaşım sayfası açılmalı',
-    );
+    expect(src.contains("StateError('Export not supported')"), isFalse,
+        reason: 'iOS/Android canlı platformlar — hata fırlatmak yerine '
+            'paylaşım sayfası açılmalı');
   });
 
   test('mobil yol paylaşım sayfasına bağlı', () {
-    expect(
-      src.contains('Printing.sharePdf'),
-      isTrue,
-      reason:
-          'kullanıcı-görünür dizin olmayan platformlarda dosya '
-          'paylaşım sayfasıyla sunulur',
-    );
+    expect(src.contains('Printing.sharePdf'), isTrue,
+        reason: 'kullanıcı-görünür dizin olmayan platformlarda dosya '
+            'paylaşım sayfasıyla sunulur');
   });
 
   test('REGRESYON: başarı sinyali dosya YOLUNDAN ayrı', () {
-    expect(
-      src.contains('Future<bool> exportToFile('),
-      isTrue,
-      reason:
-          'mobilde yol null olur; yol=null başarısızlık sayılırsa '
-          'kullanıcı başarılı paylaşımdan sonra "başarısız" mesajı görür',
-    );
-    final screen = File(
-      'lib/features/export/export_screen.dart',
-    ).readAsStringSync();
-    expect(
-      screen.contains('if (path == null) {'),
-      isFalse,
-      reason: 'ekran artık yol yerine başarı bayrağına bakmalı',
-    );
+    expect(src.contains('Future<bool> exportToFile('), isTrue,
+        reason: 'mobilde yol null olur; yol=null başarısızlık sayılırsa '
+            'kullanıcı başarılı paylaşımdan sonra "başarısız" mesajı görür');
+    final screen = File('lib/features/export/export_screen.dart')
+        .readAsStringSync();
+    expect(screen.contains('if (path == null) {'), isFalse,
+        reason: 'ekran artık yol yerine başarı bayrağına bakmalı');
   });
 }

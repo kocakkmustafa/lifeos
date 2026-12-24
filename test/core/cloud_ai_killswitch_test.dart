@@ -20,11 +20,8 @@ import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 
 void main() {
   test('varsayılan build bulut AI KAPALI olmalı (store gerçeği)', () {
-    expect(
-      AiConfig.cloudAiEnabled,
-      isFalse,
-      reason: 'store build --dart-define olmadan derlenir',
-    );
+    expect(AiConfig.cloudAiEnabled, isFalse,
+        reason: 'store build --dart-define olmadan derlenir');
     expect(AiConfig.isConfigured, isFalse);
   });
 
@@ -41,13 +38,8 @@ void main() {
 
     await expectLater(
       svc.parse(input),
-      throwsA(
-        isA<AiParseException>().having(
-          (e) => e.isCloudDisabled,
-          'isCloudDisabled',
-          isTrue,
-        ),
-      ),
+      throwsA(isA<AiParseException>()
+          .having((e) => e.isCloudDisabled, 'isCloudDisabled', isTrue)),
     );
   });
 

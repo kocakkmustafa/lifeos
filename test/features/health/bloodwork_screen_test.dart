@@ -15,7 +15,9 @@ import 'package:lifeos/shared/design/atoms.dart';
 
 Widget _harness(List<Map<String, dynamic>> rows) {
   return ProviderScope(
-    overrides: [bloodworkEntriesProvider.overrideWith((ref) async => rows)],
+    overrides: [
+      bloodworkEntriesProvider.overrideWith((ref) async => rows),
+    ],
     child: const MaterialApp(
       locale: Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -35,15 +37,13 @@ void main() {
 
   testWidgets('logged entry -> real catalog marker rendered', (tester) async {
     final marker = kBloodMarkers.first;
-    await tester.pumpWidget(
-      _harness([
-        {
-          'markerId': marker.id,
-          'value': marker.refLow,
-          'date': DateTime(2026, 7, 1).toIso8601String(),
-        },
-      ]),
-    );
+    await tester.pumpWidget(_harness([
+      {
+        'markerId': marker.id,
+        'value': marker.refLow,
+        'date': DateTime(2026, 7, 1).toIso8601String(),
+      },
+    ]));
     await tester.pump();
 
     expect(find.byType(EmptyState), findsNothing);
@@ -51,15 +51,13 @@ void main() {
   });
 
   testWidgets('unknown marker id is skipped, not fabricated', (tester) async {
-    await tester.pumpWidget(
-      _harness([
-        {
-          'markerId': 'not-a-real-marker',
-          'value': 5,
-          'date': DateTime(2026, 7, 1).toIso8601String(),
-        },
-      ]),
-    );
+    await tester.pumpWidget(_harness([
+      {
+        'markerId': 'not-a-real-marker',
+        'value': 5,
+        'date': DateTime(2026, 7, 1).toIso8601String(),
+      },
+    ]));
     await tester.pump();
 
     // Every entry was unresolvable -> falls back to the honest empty state.

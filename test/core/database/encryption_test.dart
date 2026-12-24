@@ -62,28 +62,22 @@ void main() {
       expect(secondCall, equals(key), reason: 'Should return persisted key');
     });
 
-    test(
-      'resetKey clears the storage',
-      () async {
-        final key = await EncryptionKeyManager.getOrGenerateKey();
-        await EncryptionKeyManager.resetKey();
+    test('resetKey clears the storage', () async {
+      final key = await EncryptionKeyManager.getOrGenerateKey();
+      await EncryptionKeyManager.resetKey();
 
-        final newKey = await EncryptionKeyManager.getOrGenerateKey();
-        expect(
-          newKey,
-          isNot(equals(key)),
-          reason: 'Should have generated a new key after reset',
-        );
-      },
-      // macOS dev builds return a fixed dev key (_devMacosKey) because the
-      // macOS keychain is unreliable in dev/CI sandboxes, so resetKey is a
-      // no-op there BY DESIGN. The test is valid on Linux CI / iOS / Android
-      // (real random keys), where it passes. Skip only on macOS to keep the
-      // local suite green without masking real platforms.
-      skip: Platform.isMacOS
-          ? 'macOS dev build uses a fixed dev key; reset is a no-op by design (passes on CI/devices)'
-          : false,
-    );
+      final newKey = await EncryptionKeyManager.getOrGenerateKey();
+      expect(newKey, isNot(equals(key)),
+          reason: 'Should have generated a new key after reset');
+    },
+        // macOS dev builds return a fixed dev key (_devMacosKey) because the
+        // macOS keychain is unreliable in dev/CI sandboxes, so resetKey is a
+        // no-op there BY DESIGN. The test is valid on Linux CI / iOS / Android
+        // (real random keys), where it passes. Skip only on macOS to keep the
+        // local suite green without masking real platforms.
+        skip: Platform.isMacOS
+            ? 'macOS dev build uses a fixed dev key; reset is a no-op by design (passes on CI/devices)'
+            : false);
 
     // These exercise getOrGenerateKeyFromStorage() directly rather than
     // getOrGenerateKey() — the latter's macOS/iOS-simulator dev-fallback
@@ -98,7 +92,8 @@ void main() {
         expect(second, equals(key), reason: 'should return the persisted key');
       });
 
-      test('REGRESSION (DEFTER L-104 / L-143): an active key id whose key '
+      test(
+          'REGRESSION (DEFTER L-104 / L-143): an active key id whose key '
           'material is missing throws — it must NOT silently mint and store '
           'a replacement key, which would orphan every row already '
           'encrypted under the lost one', () async {
@@ -130,9 +125,7 @@ void main() {
       final sourceDb = AppDatabase.forTesting(NativeDatabase(plaintextFile));
 
       // Select a table to test (e.g. appSettings from core_tables)
-      await sourceDb
-          .into(sourceDb.appSettings)
-          .insert(
+      await sourceDb.into(sourceDb.appSettings).insert(
             AppSettingsCompanion.insert(
               themeMode: const Value('dark'),
               onboardingCompleted: const Value(true),
@@ -153,27 +146,22 @@ void main() {
 
       // 3. Verify encrypted DB
       expect(await encryptedFile.exists(), true);
-      expect(
-        await plaintextFile.exists(),
-        false,
-        reason: 'Original should be renamed',
-      );
+      expect(await plaintextFile.exists(), false,
+          reason: 'Original should be renamed');
       expect(await File('${plaintextFile.path}.backup').exists(), true);
 
       // Read back with the SAME cipher config the app uses (sqlite3mc:
       // SQLCipher scheme + legacy v4 BEFORE the key). With the bundled
       // SQLite3MultipleCiphers the migrator now writes a genuinely encrypted
       // file, so the cipher pragmas are required to decrypt it on read-back.
-      final targetDb = AppDatabase.forTesting(
-        NativeDatabase(
-          encryptedFile,
-          setup: (db) {
-            db.execute("PRAGMA cipher = 'sqlcipher'");
-            db.execute('PRAGMA legacy = 4');
-            db.execute("PRAGMA key = '$key'");
-          },
-        ),
-      );
+      final targetDb = AppDatabase.forTesting(NativeDatabase(
+        encryptedFile,
+        setup: (db) {
+          db.execute("PRAGMA cipher = 'sqlcipher'");
+          db.execute('PRAGMA legacy = 4');
+          db.execute("PRAGMA key = '$key'");
+        },
+      ));
 
       final targetRows = await targetDb.select(targetDb.appSettings).get();
       expect(targetRows.length, 1);

@@ -25,8 +25,7 @@ void main() {
   late AppDatabase db;
   late CoursesRepository repo;
   final now = DateTime(2026, 9, 8);
-  final course = CourseData(
-    ownerRef: 'guest',
+  final course = CourseData(ownerRef: 'guest', 
     id: 'planner-course',
     name: 'QA weekly study course with a long visible title',
     type: 'online',

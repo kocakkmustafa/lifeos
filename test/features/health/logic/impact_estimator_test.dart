@@ -94,16 +94,8 @@ void main() {
 
     test('combineDeltas sums weighted component deltas', () {
       final deltas = [
-        const ComponentDelta(
-          componentName: 'sleep',
-          deltaScore: 5,
-          weight: 0.2,
-        ),
-        const ComponentDelta(
-          componentName: 'stress',
-          deltaScore: 2,
-          weight: 0.15,
-        ),
+        const ComponentDelta(componentName: 'sleep', deltaScore: 5, weight: 0.2),
+        const ComponentDelta(componentName: 'stress', deltaScore: 2, weight: 0.15),
       ];
       final total = IndexDeltaSimulator.combineDeltas(deltas);
       expect(total, closeTo(1.3, 0.01));
@@ -271,9 +263,8 @@ void main() {
       final analyses = ImpactEstimatorDataAdapter.buildLeverAnalyses();
       expect(analyses, isNotEmpty);
       expect(
-        analyses.any((a) => a.lever == ActionableLever.increaseSleepDuration),
-        isTrue,
-      );
+          analyses.any((a) => a.lever == ActionableLever.increaseSleepDuration),
+          isTrue);
       expect(analyses.every((a) => a.correlation.abs() >= 0.25), isTrue);
       expect(analyses.every((a) => a.dataPointCount >= 20), isTrue);
     });
@@ -284,8 +275,14 @@ void main() {
   // ═══════════════════════════════════════════════════════════════════════════
   group('ImpactEstimation', () {
     test('disclaimerLabel contains expected text', () {
-      expect(ImpactEstimation.disclaimerLabel, contains('historical'));
-      expect(ImpactEstimation.disclaimerLabel, contains('Not medical advice'));
+      expect(
+        ImpactEstimation.disclaimerLabel,
+        contains('historical'),
+      );
+      expect(
+        ImpactEstimation.disclaimerLabel,
+        contains('Not medical advice'),
+      );
     });
 
     test('confidenceTier categorizes correctly', () {

@@ -22,16 +22,13 @@ void main() {
       expect(report.rows.any((r) => r.habitName == ''), isFalse);
     });
 
-    test(
-      '25 Ocak: Wake up early done (YES_MANUAL), Meditate UNKNOWN → üretilmez',
-      () {
-        final rows = report.rows.where((r) => r.date == DateTime(2015, 1, 25));
-        expect(rows.length, 1);
-        expect(rows.single.habitName, 'Wake up early');
-        expect(rows.single.habitDone, true);
-        expect(rows.single.sourceLine, 2);
-      },
-    );
+    test('25 Ocak: Wake up early done (YES_MANUAL), Meditate UNKNOWN → üretilmez', () {
+      final rows = report.rows.where((r) => r.date == DateTime(2015, 1, 25));
+      expect(rows.length, 1);
+      expect(rows.single.habitName, 'Wake up early');
+      expect(rows.single.habitDone, true);
+      expect(rows.single.sourceLine, 2);
+    });
 
     test('24 Ocak: NO → hiçbir satır üretilmez', () {
       expect(report.rows.any((r) => r.date == DateTime(2015, 1, 24)), isFalse);
@@ -96,9 +93,7 @@ void main() {
     });
 
     test('25 Ocak: done, not yok', () {
-      final row = report.rows.firstWhere(
-        (r) => r.date == DateTime(2015, 1, 25),
-      );
+      final row = report.rows.firstWhere((r) => r.date == DateTime(2015, 1, 25));
       expect(row.habitDone, true);
       expect(row.note, isNull);
       expect(row.sourceLine, 2);
@@ -109,17 +104,13 @@ void main() {
     });
 
     test('23 Ocak: done, gömülü virgüllü not korunur', () {
-      final row = report.rows.firstWhere(
-        (r) => r.date == DateTime(2015, 1, 23),
-      );
+      final row = report.rows.firstWhere((r) => r.date == DateTime(2015, 1, 23));
       expect(row.habitDone, true);
       expect(row.note, 'Forgot to do it, really');
     });
 
     test('19 Ocak: "" kaçışlı tırnak → not içinde tırnak korunur', () {
-      final row = report.rows.firstWhere(
-        (r) => r.date == DateTime(2015, 1, 19),
-      );
+      final row = report.rows.firstWhere((r) => r.date == DateTime(2015, 1, 19));
       expect(row.habitDone, true);
       expect(row.note, '"Vacation"');
     });
@@ -130,16 +121,13 @@ void main() {
   });
 
   group('parseLoop — kenar vakalar', () {
-    test(
-      'kök yoksa alt-klasör long-format bulunur ve iç içe yol desteklenir',
-      () {
-        const content = 'Date,Value,Notes\n2015-02-01,YES_MANUAL,';
-        final report = parseLoop({
-          'Loop Backup/007 Read/Checkmarks.csv': content,
-        });
-        expect(report.rows.single.habitName, 'Read');
-      },
-    );
+    test('kök yoksa alt-klasör long-format bulunur ve iç içe yol desteklenir', () {
+      const content = 'Date,Value,Notes\n2015-02-01,YES_MANUAL,';
+      final report = parseLoop({
+        'Loop Backup/007 Read/Checkmarks.csv': content,
+      });
+      expect(report.rows.single.habitName, 'Read');
+    });
 
     test('long format tooFewColumns hatası', () {
       final report = parseLoop({

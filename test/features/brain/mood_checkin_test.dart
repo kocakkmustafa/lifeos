@@ -32,7 +32,10 @@ void main() {
     (tester) async {
       final repo = InMemoryBrainRepository();
       final controller = MoodBrainController(
-        BrainService(repo: repo, index: InMemorySemanticIndex()),
+        BrainService(
+          repo: repo,
+          index: InMemorySemanticIndex(),
+        ),
       );
       final now = DateTime.now();
       final anxiety = Cell(

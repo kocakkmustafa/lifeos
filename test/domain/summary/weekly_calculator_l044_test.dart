@@ -20,37 +20,27 @@ void main() {
   const clock = SystemClock();
 
   group('L-044 — taslak hesaplayıcının kapatılan delikleri', () {
-    test(
-      'weekEndDate haftanın PAZAR günüdür (eskiden başlangıçla aynıydı)',
-      () {
-        final s = WeeklySummaryCalculator.compute(
-          weekStartDate: '2026-07-20', // Pazartesi
-          healthLogs: [],
-          studyLogs: [],
-          routineLogs: [],
-          dailyEntries: [],
-          clock: clock,
-        );
-        expect(s.weekEndDate, '2026-07-26');
-        expect(s.weekEndDate, isNot(s.weekStartDate));
-      },
-    );
+    test('weekEndDate haftanın PAZAR günüdür (eskiden başlangıçla aynıydı)',
+        () {
+      final s = WeeklySummaryCalculator.compute(
+        weekStartDate: '2026-07-20', // Pazartesi
+        healthLogs: [],
+        studyLogs: [],
+        routineLogs: [],
+        dailyEntries: [],
+        clock: clock,
+      );
+      expect(s.weekEndDate, '2026-07-26');
+      expect(s.weekEndDate, isNot(s.weekStartDate));
+    });
 
     test('çalışma logları artık SAYILIYOR (eskiden tamamen düşüyordu)', () {
       final s = WeeklySummaryCalculator.compute(
         weekStartDate: '2026-07-20',
         healthLogs: [],
         studyLogs: [
-          testStudyDailyLog(
-            date: '2026-07-20',
-            minutesStudied: 90,
-            completed: true,
-          ),
-          testStudyDailyLog(
-            date: '2026-07-21',
-            minutesStudied: 30,
-            completed: false,
-          ),
+          testStudyDailyLog(date: '2026-07-20', minutesStudied: 90, completed: true),
+          testStudyDailyLog(date: '2026-07-21', minutesStudied: 30, completed: false),
         ],
         routineLogs: [],
         dailyEntries: [],
@@ -174,7 +164,8 @@ void main() {
   });
 
   group('L-059 — uydurma sıfır metrikler', () {
-    test('aktif dakika GERÇEK cardioMinutes\'ten gelir (eskiden daima 0)', () {
+    test('aktif dakika GERÇEK cardioMinutes\'ten gelir (eskiden daima 0)',
+        () {
       final s = WeeklySummaryCalculator.compute(
         weekStartDate: '2026-07-20',
         healthLogs: [
@@ -191,15 +182,15 @@ void main() {
 
     test('cardioMinutes değişimi hash\'i geçersizleştirir', () {
       WeeklySummary run(int minutes) => WeeklySummaryCalculator.compute(
-        weekStartDate: '2026-07-20',
-        healthLogs: [
-          testHealthDailyLog(date: '2026-07-20', cardioMinutes: minutes),
-        ],
-        studyLogs: [],
-        routineLogs: [],
-        dailyEntries: [],
-        clock: clock,
-      );
+            weekStartDate: '2026-07-20',
+            healthLogs: [
+              testHealthDailyLog(date: '2026-07-20', cardioMinutes: minutes)
+            ],
+            studyLogs: [],
+            routineLogs: [],
+            dailyEntries: [],
+            clock: clock,
+          );
       expect(run(30).sourceVersionHash, isNot(run(60).sourceVersionHash));
     });
 
@@ -207,7 +198,9 @@ void main() {
       // L-078: aylık hesap haftalık satırlardan değil, ham loglardan.
       final monthly = MonthlySummaryCalculator.computeFromRawLogs(
         month: '2026-07',
-        healthLogs: [testHealthDailyLog(date: '2026-07-20', cardioMinutes: 20)],
+        healthLogs: [
+          testHealthDailyLog(date: '2026-07-20', cardioMinutes: 20)
+        ],
         studyLogs: [],
         routineLogs: [],
         dailyEntries: [testDailyEntry(date: '2026-07-20', hasLifeEntry: true)],
@@ -216,7 +209,8 @@ void main() {
       // Yapısal olarak doldurulamayan alan 0.0 diye YAYINLANMAZ.
       expect(monthly.metrics.containsKey('life_mood_avg'), isFalse);
       // Buna karşılık aktif dakika artık GERÇEK (anahtar haftalıkla ortak).
-      expect(monthly.metrics[WeeklySummaryCalculator.kActiveMinutes], 20);
+      expect(
+          monthly.metrics[WeeklySummaryCalculator.kActiveMinutes], 20);
     });
   });
 
@@ -266,14 +260,14 @@ void main() {
 
     test('alışkanlık değişimi hash\'i geçersizleştirir', () {
       WeeklySummary run(int count) => WeeklySummaryCalculator.compute(
-        weekStartDate: '2026-07-20',
-        healthLogs: [],
-        studyLogs: [],
-        routineLogs: [],
-        dailyEntries: [],
-        habitLogs: [_FakeHabitLog('h1', '2026-07-20', count)],
-        clock: clock,
-      );
+            weekStartDate: '2026-07-20',
+            healthLogs: [],
+            studyLogs: [],
+            routineLogs: [],
+            dailyEntries: [],
+            habitLogs: [_FakeHabitLog('h1', '2026-07-20', count)],
+            clock: clock,
+          );
       expect(run(1).sourceVersionHash, isNot(run(3).sourceVersionHash));
     });
   });

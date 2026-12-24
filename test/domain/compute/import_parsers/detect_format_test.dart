@@ -15,8 +15,7 @@ void main() {
   });
 
   test('daylio header ile daylio algılanır', () {
-    const content =
-        'full_date,date,weekday,time,mood,activities,note_title,note\n2024-01-01,,,,good,,,';
+    const content = 'full_date,date,weekday,time,mood,activities,note_title,note\n2024-01-01,,,,good,,,';
     expect(detectFormat(content), 'daylio');
   });
 
@@ -25,8 +24,7 @@ void main() {
   });
 
   test('Habits.csv başlığı içeren "Date," içeriğiyle loopHabits algılanır', () {
-    const content =
-        'Date,Meditate,\nPosition,Name,Type,Question\n0,Meditate,0,?';
+    const content = 'Date,Meditate,\nPosition,Name,Type,Question\n0,Meditate,0,?';
     expect(detectFormat(content), 'loopHabits');
   });
 
@@ -54,8 +52,7 @@ void main() {
   // tanınmalı (İngilizce-2025 gerçek dosya yalnız ##Service içeriyordu ve
   // eski imza onu generic akışa düşürüyordu).
   test('yalnız ##Service içeren Drivvo dosyası tanınır (P1)', () {
-    const content =
-        '##Service\n'
+    const content = '##Service\n'
         '"Odometer (mi)","Date","Total cost","Type of service",'
         '"Local service","Driver","Payment method","Notes"\n'
         '"64044.0","2025-12-22 13:02:01","40","Replace Tire",'
@@ -64,8 +61,7 @@ void main() {
   });
 
   test('yalnız tek-# #Despesa (PT gider) tanınır', () {
-    const content =
-        '#Despesa\n"Odo","Data","Custo","Tipo","Local","Notas"\n'
+    const content = '#Despesa\n"Odo","Data","Custo","Tipo","Local","Notas"\n'
         '"1000","2024-05-01 10:00:00","50","Seguro","","Nota"';
     expect(detectFormat(content), 'drivvo');
   });
@@ -77,8 +73,7 @@ void main() {
   });
 
   test('Fuelio "## Vehicle" (boşluklu) hâlâ fuelio — drivvo değil', () {
-    const content =
-        '"## Vehicle"\n"Name"\n"Car"\n"## Log"\n'
+    const content = '"## Vehicle"\n"Name"\n"Car"\n"## Log"\n'
         '"Data","Odo (km)"\n"2024-01-01","1000"';
     expect(detectFormat(content), 'fuelio');
   });

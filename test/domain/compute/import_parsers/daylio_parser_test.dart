@@ -25,13 +25,10 @@ void main() {
       expect(report.format, 'daylio');
     });
 
-    test(
-      '"sad " (trim sonrası "sad") varsayılan haritada yok → unknownMood',
-      () {
-        final err = report.errors.firstWhere((e) => e.line == 2);
-        expect(err.reason, 'unknownMood');
-      },
-    );
+    test('"sad " (trim sonrası "sad") varsayılan haritada yok → unknownMood', () {
+      final err = report.errors.firstWhere((e) => e.line == 2);
+      expect(err.reason, 'unknownMood');
+    });
 
     test('"average" varsayılan haritada yok → unknownMood', () {
       final err = report.errors.firstWhere((e) => e.line == 3);
@@ -76,8 +73,7 @@ void main() {
 
   group('parseDaylio — moodOverrides', () {
     test('override önce denenir, sonra varsayılan', () {
-      const content =
-          '$header\n2023-06-05,05.06.2023,Monday,12:00 pm,harika,,,';
+      const content = '$header\n2023-06-05,05.06.2023,Monday,12:00 pm,harika,,,';
       final report = parseDaylio(content, moodOverrides: const {'harika': 5});
       expect(report.errors, isEmpty);
       expect(report.rows.single.mood, 5);
@@ -92,8 +88,7 @@ void main() {
 
   group('parseDaylio — mühür P2 aynı-gün çoklu mood', () {
     test('2 aynı-gün satır → 1 row + multiMoodDayCollapsed uyarısı', () {
-      const content =
-          '$header\n'
+      const content = '$header\n'
           '2023-06-01,01.06.2023,Thursday,08:00 am,good,,,\n'
           '2023-06-01,01.06.2023,Thursday,20:00 pm,bad,,,';
       final report = parseDaylio(content);
@@ -105,8 +100,7 @@ void main() {
     });
 
     test('farklı günler → collapse/uyarı YOK', () {
-      const content =
-          '$header\n'
+      const content = '$header\n'
           '2023-06-01,01.06.2023,Thursday,08:00 am,good,,,\n'
           '2023-06-02,02.06.2023,Friday,20:00 pm,bad,,,';
       final report = parseDaylio(content);

@@ -286,14 +286,16 @@ void main() {
         expect(tester.takeException(), isNull);
         return;
       }
-      final failure = find.text(switch (result) {
-        _UiResult.productionReject =>
-          l10n.settingsAccountOwnerDeletionUnavailable,
-        // The app does not know whether the account is gone: it says what
-        // is known, never "could not delete".
-        _UiResult.markerStuck => l10n.settingsDeleteUnconfirmedSnack,
-        _ => l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
-      });
+      final failure = find.text(
+        switch (result) {
+          _UiResult.productionReject =>
+            l10n.settingsAccountOwnerDeletionUnavailable,
+          // The app does not know whether the account is gone: it says what
+          // is known, never "could not delete".
+          _UiResult.markerStuck => l10n.settingsDeleteUnconfirmedSnack,
+          _ => l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+        },
+      );
       for (
         var frame = 0;
         frame < 20 &&

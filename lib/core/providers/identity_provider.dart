@@ -22,7 +22,12 @@ class IdentityProvider extends Notifier<UserIdentity> {
 
   UserIdentity _defaultIdentity() {
     return UserIdentity(
-      biometrics: Biometrics(age: 25, gender: 'Male', height: 175, weight: 75),
+      biometrics: Biometrics(
+        age: 25,
+        gender: 'Male',
+        height: 175,
+        weight: 75,
+      ),
       health: HealthProfile(),
       fitness: FitnessRoutine(
         activityLevel: ActivityLevel.lightlyActive,
@@ -44,12 +49,8 @@ class IdentityProvider extends Notifier<UserIdentity> {
     );
   }
 
-  void setBiometrics({
-    int? age,
-    String? gender,
-    double? height,
-    double? weight,
-  }) {
+  void setBiometrics(
+      {int? age, String? gender, double? height, double? weight}) {
     final newBio = state.biometrics.copyWith(
       age: age,
       gender: gender,
@@ -60,12 +61,11 @@ class IdentityProvider extends Notifier<UserIdentity> {
     _recalculateTargets();
   }
 
-  void updateHealth({
-    List<String>? conds,
-    List<String>? meds,
-    List<String>? supps,
-    List<String>? alls,
-  }) {
+  void updateHealth(
+      {List<String>? conds,
+      List<String>? meds,
+      List<String>? supps,
+      List<String>? alls}) {
     final newHealth = state.health.copyWith(
       conditions: conds,
       medications: meds,
@@ -75,12 +75,8 @@ class IdentityProvider extends Notifier<UserIdentity> {
     state = state.copyWith(health: newHealth);
   }
 
-  void setFitness({
-    ActivityLevel? level,
-    int? workouts,
-    List<int>? days,
-    GoalType? goal,
-  }) {
+  void setFitness(
+      {ActivityLevel? level, int? workouts, List<int>? days, GoalType? goal}) {
     final newFitness = state.fitness.copyWith(
       activityLevel: level,
       workoutsPerWeek: workouts,
@@ -143,12 +139,10 @@ class IdentityProvider extends Notifier<UserIdentity> {
   // AI Update
   void updateFromAI(Map<String, dynamic> data) {
     int? age = data.containsKey('age') ? (data['age'] as int) : null;
-    double? weight = data.containsKey('weight')
-        ? (data['weight'] as num).toDouble()
-        : null;
-    double? height = data.containsKey('height')
-        ? (data['height'] as num).toDouble()
-        : null;
+    double? weight =
+        data.containsKey('weight') ? (data['weight'] as num).toDouble() : null;
+    double? height =
+        data.containsKey('height') ? (data['height'] as num).toDouble() : null;
 
     if (age != null || weight != null || height != null) {
       setBiometrics(age: age, weight: weight, height: height);

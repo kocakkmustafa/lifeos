@@ -21,23 +21,15 @@ void main() {
     });
 
     test('mind focus swaps to physiological sigh when time is tight', () {
-      final tight = rec.recommend(
-        focus: OnboardingFocus.mind,
-        minutesPerDay: 5,
-      );
+      final tight = rec.recommend(focus: OnboardingFocus.mind, minutesPerDay: 5);
       expect(tight.templateIds, contains('physiological_sigh'));
-      final ample = rec.recommend(
-        focus: OnboardingFocus.mind,
-        minutesPerDay: 15,
-      );
+      final ample = rec.recommend(focus: OnboardingFocus.mind, minutesPerDay: 15);
       expect(ample.templateIds, contains('morning_meditation_10'));
     });
 
     test('prefersStructure=false drops the guided program', () {
       final r = rec.recommend(
-        focus: OnboardingFocus.newHabit,
-        prefersStructure: false,
-      );
+          focus: OnboardingFocus.newHabit, prefersStructure: false);
       expect(r.programId, isNull);
       expect(r.templateIds, contains('tiny_habits'));
     });
@@ -68,18 +60,14 @@ void main() {
 
   group('focusFromOnboarding', () {
     test('no active modules → newHabit', () {
-      expect(
-        focusFromOnboarding(activeModules: const {}),
-        OnboardingFocus.newHabit,
-      );
+      expect(focusFromOnboarding(activeModules: const {}),
+          OnboardingFocus.newHabit);
     });
 
     test('health + sleep deficit → sleep (strongest signal)', () {
       expect(
         focusFromOnboarding(
-          activeModules: const {'health'},
-          sleepHoursPerNight: 5.5,
-        ),
+            activeModules: const {'health'}, sleepHoursPerNight: 5.5),
         OnboardingFocus.sleep,
       );
     });
@@ -128,32 +116,24 @@ void main() {
     });
 
     test('education only → learning', () {
-      expect(
-        focusFromOnboarding(activeModules: const {'education'}),
-        OnboardingFocus.learning,
-      );
+      expect(focusFromOnboarding(activeModules: const {'education'}),
+          OnboardingFocus.learning);
     });
 
     test('life only → mind', () {
-      expect(
-        focusFromOnboarding(activeModules: const {'life'}),
-        OnboardingFocus.mind,
-      );
+      expect(focusFromOnboarding(activeModules: const {'life'}),
+          OnboardingFocus.mind);
     });
 
     test('finance only (no matching focus) → newHabit fallback', () {
-      expect(
-        focusFromOnboarding(activeModules: const {'finance'}),
-        OnboardingFocus.newHabit,
-      );
+      expect(focusFromOnboarding(activeModules: const {'finance'}),
+          OnboardingFocus.newHabit);
     });
 
     test('a derived focus always yields a non-empty recommendation', () {
       const r = OnboardingRecommender();
       final focus = focusFromOnboarding(
-        activeModules: const {'health'},
-        sleepHoursPerNight: 5.0,
-      );
+          activeModules: const {'health'}, sleepHoursPerNight: 5.0);
       expect(r.recommend(focus: focus).templateIds, isNotEmpty);
     });
   });

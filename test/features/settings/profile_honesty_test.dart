@@ -30,8 +30,7 @@ String _stripComments(String src) {
 
 void main() {
   final source = _stripComments(
-    File('lib/features/settings/user_profile_screen.dart').readAsStringSync(),
-  );
+      File('lib/features/settings/user_profile_screen.dart').readAsStringSync());
 
   group('kronik hastalıklar kararlı anahtar olarak saklanır', () {
     test('seçenek listesi Türkçe GÖRÜNEN metin içermez', () {
@@ -45,11 +44,8 @@ void main() {
         "'Diger'",
         "'Diğer'",
       ]) {
-        expect(
-          source.contains(leaked),
-          isFalse,
-          reason: '$leaked depoya yazılan lokalize metin olurdu',
-        );
+        expect(source.contains(leaked), isFalse,
+            reason: '$leaked depoya yazılan lokalize metin olurdu');
       }
     });
 
@@ -75,31 +71,19 @@ void main() {
       // Göç olmasaydı mevcut kullanıcıların kayıtlı hastalıkları hiçbir çiple
       // eşleşmez, ekran boş görünür ve ilk kaydetmede SAĞLIK VERİSİ silinirdi.
       expect(source.contains('_normalizeChronicKey'), isTrue);
-      expect(
-        source.contains("case 'diyabet':"),
-        isTrue,
-        reason: 'Eski Türkçe değerler tanınmalı',
-      );
-      expect(
-        source.contains('_normalizeChronicKey(e.toString())'),
-        isTrue,
-        reason: 'Göç, profili YÜKLERKEN uygulanmalı',
-      );
+      expect(source.contains("case 'diyabet':"), isTrue,
+          reason: 'Eski Türkçe değerler tanınmalı');
+      expect(source.contains('_normalizeChronicKey(e.toString())'), isTrue,
+          reason: 'Göç, profili YÜKLERKEN uygulanmalı');
     });
   });
 
   group('ölü Dil/Tema kontrolleri geri gelmemeli', () {
     test('sabit TR/EN ve Dark/Light/System segmentleri yok', () {
-      expect(
-        source.contains("['TR', 'EN']"),
-        isFalse,
-        reason: 'Dil seçici kaydedilmiyordu ve uygulanabilir de değildi',
-      );
-      expect(
-        source.contains("['Dark', 'Light', 'System']"),
-        isFalse,
-        reason: 'app.dart themeMode: ThemeMode.light olarak SABİT',
-      );
+      expect(source.contains("['TR', 'EN']"), isFalse,
+          reason: 'Dil seçici kaydedilmiyordu ve uygulanabilir de değildi');
+      expect(source.contains("['Dark', 'Light', 'System']"), isFalse,
+          reason: 'app.dart themeMode: ThemeMode.light olarak SABİT');
     });
 
     test('ilgili ölü state alanları kaldırıldı', () {
@@ -128,11 +112,8 @@ void main() {
         "'chronicDiseases'",
         "'allergies'",
       ]) {
-        expect(
-          source.contains(field),
-          isTrue,
-          reason: '$field kaydedilen alanlar arasında olmalı',
-        );
+        expect(source.contains(field), isTrue,
+            reason: '$field kaydedilen alanlar arasında olmalı');
       }
     });
   });
@@ -148,26 +129,17 @@ void main() {
         '_savingsGoalController',
         '_readingGoalController',
       ]) {
-        expect(
-          source.contains(dead),
-          isFalse,
-          reason: '$dead lib içinde okuyucusu olmayan ölü bir hedefti',
-        );
+        expect(source.contains(dead), isFalse,
+            reason: '$dead lib içinde okuyucusu olmayan ölü bir hedefti');
       }
     });
 
     test('kalan su hedefi KANONİK tek-yazar yoluna bağlıdır', () {
       expect(source.contains('_waterGoalController'), isTrue);
-      expect(
-        source.contains('setHydrationGoalMl(ref,'),
-        isTrue,
-        reason: 'Hem diski hem provider state\'ini güncelleyen tek yol budur',
-      );
-      expect(
-        source.contains('HiveService.readHydrationGoalMl()'),
-        isTrue,
-        reason: 'Alan kanonik depodan doldurulmalı, sabit varsayılanla değil',
-      );
+      expect(source.contains('setHydrationGoalMl(ref,'), isTrue,
+          reason: 'Hem diski hem provider state\'ini güncelleyen tek yol budur');
+      expect(source.contains('HiveService.readHydrationGoalMl()'), isTrue,
+          reason: 'Alan kanonik depodan doldurulmalı, sabit varsayılanla değil');
     });
 
     test('geçersiz su hedefi sessizce 0 yazmaz', () {
@@ -184,11 +156,8 @@ void main() {
 
   group('placeholder metni çevrilebilir', () {
     test("sabit 'Sec...' kalmadı", () {
-      expect(
-        source.contains("'Sec...'"),
-        isFalse,
-        reason: "Hem İngilizcede yanlış hem Türkçede diakritiksizdi",
-      );
+      expect(source.contains("'Sec...'"), isFalse,
+          reason: "Hem İngilizcede yanlış hem Türkçede diakritiksizdi");
       expect(source.contains('l10n.profileFieldSelectPlaceholder'), isTrue);
     });
 

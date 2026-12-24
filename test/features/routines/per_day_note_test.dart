@@ -21,28 +21,26 @@ void main() {
     await db.close();
   });
 
-  test(
-    'markCompleted persists a per-day note + value, readable via logs',
-    () async {
-      final id = await repo.createCustom(
-        name: 'Su iç',
-        moduleType: 'health',
-        frequency: 'Her gün',
-      );
+  test('markCompleted persists a per-day note + value, readable via logs',
+      () async {
+    final id = await repo.createCustom(
+      name: 'Su iç',
+      moduleType: 'health',
+      frequency: 'Her gün',
+    );
 
-      await repo.markCompleted(
-        id,
-        DateTime.parse('2026-05-29'),
-        value: 8.0,
-        note: 'Yoğun gün, yarım tamamladım',
-      );
+    await repo.markCompleted(
+      id,
+      DateTime.parse('2026-05-29'),
+      value: 8.0,
+      note: 'Yoğun gün, yarım tamamladım',
+    );
 
-      final logs = await repo.logsForRoutine(id);
-      expect(logs.length, 1);
-      expect(logs.single.note, 'Yoğun gün, yarım tamamladım');
-      expect(logs.single.value, 8.0);
-    },
-  );
+    final logs = await repo.logsForRoutine(id);
+    expect(logs.length, 1);
+    expect(logs.single.note, 'Yoğun gün, yarım tamamladım');
+    expect(logs.single.value, 8.0);
+  });
 
   test('completion without a note leaves note null', () async {
     final id = await repo.createCustom(

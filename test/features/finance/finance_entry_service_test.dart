@@ -23,36 +23,32 @@ void main() {
     );
   });
 
-  test(
-    'kayıt iki yüzeye AYNI id ile düşer; tarih bucket + yyyy-MM-dd',
-    () async {
-      final returnedId = await svc.record(
-        type: FinanceEntryType.expense,
-        amount: 45,
-        note: 'kahve',
-        date: DateTime(2026, 7, 19, 14, 33),
-      );
+  test('kayıt iki yüzeye AYNI id ile düşer; tarih bucket + yyyy-MM-dd',
+      () async {
+    final returnedId = await svc.record(
+      type: FinanceEntryType.expense,
+      amount: 45,
+      note: 'kahve',
+      date: DateTime(2026, 7, 19, 14, 33),
+    );
 
-      expect(hive.single.id, drift.single.id);
-      expect(returnedId, hive.single.id);
-      expect(returnedId, drift.single.id);
-      expect(hive.single.date, DateTime(2026, 7, 19)); // gün bucket
-      expect(drift.single.date, '2026-07-19');
-      expect(drift.single.type, FinanceEntryType.expense);
-      expect(drift.single.amount, 45);
-      expect(drift.single.note, 'kahve');
-    },
-  );
+    expect(hive.single.id, drift.single.id);
+    expect(returnedId, hive.single.id);
+    expect(returnedId, drift.single.id);
+    expect(hive.single.date, DateTime(2026, 7, 19)); // gün bucket
+    expect(drift.single.date, '2026-07-19');
+    expect(drift.single.type, FinanceEntryType.expense);
+    expect(drift.single.amount, 45);
+    expect(drift.single.note, 'kahve');
+  });
 
-  test(
-    'kategori boşsa Drift tarafı general fallback (kolon non-null)',
-    () async {
-      await svc.record(type: FinanceEntryType.income, amount: 1000);
+  test('kategori boşsa Drift tarafı general fallback (kolon non-null)',
+      () async {
+    await svc.record(type: FinanceEntryType.income, amount: 1000);
 
-      expect(hive.single.category, isNull); // Hive nullable — dürüst boş
-      expect(drift.single.category, 'general');
-    },
-  );
+    expect(hive.single.category, isNull); // Hive nullable — dürüst boş
+    expect(drift.single.category, 'general');
+  });
 
   test('kategori ve targetAssetId geçirilir', () async {
     await svc.record(

@@ -63,9 +63,10 @@ void main() {
   });
 
   test('the manifest declares exactly the requested health reads', () {
-    final declared = RegExp(
-      r'android\.permission\.health\.([A-Z_]+)"',
-    ).allMatches(manifest).map((m) => m.group(1)!).toSet();
+    final declared = RegExp(r'android\.permission\.health\.([A-Z_]+)"')
+        .allMatches(manifest)
+        .map((m) => m.group(1)!)
+        .toSet();
     expect(declared, _expected);
     expect(manifest, isNot(contains('android.permission.health.WRITE_')));
   });
@@ -87,10 +88,9 @@ void main() {
 
   test('the store declaration names the same permissions', () {
     final doc = _read('docs/store/health-declarations.md');
-    final rows = RegExp(
-      r'^\| `(READ_[A-Z_]+)` \|(.*)\|$',
-      multiLine: true,
-    ).allMatches(doc).toList();
+    final rows = RegExp(r'^\| `(READ_[A-Z_]+)` \|(.*)\|$', multiLine: true)
+        .allMatches(doc)
+        .toList();
     expect(rows.map((m) => m.group(1)).toSet(), _expected);
     expect(rows, hasLength(_expected.length), reason: 'one row per permission');
     for (final row in rows) {

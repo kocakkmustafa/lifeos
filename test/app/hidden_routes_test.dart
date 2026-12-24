@@ -26,7 +26,10 @@ GoRouter _hepsiAcik() => buildAppRouter(
 );
 
 Set<String> _yollar(List<RouteBase> rotalar) => {
-  for (final r in rotalar) ...[if (r is GoRoute) r.path, ..._yollar(r.routes)],
+  for (final r in rotalar) ...[
+    if (r is GoRoute) r.path,
+    ..._yollar(r.routes),
+  ],
 };
 
 Set<String> _gizliListe() {
