@@ -11,6 +11,7 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
+import 'package:lifeos/app/di/mood_entry_port_binding.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -128,6 +129,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
+  bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.

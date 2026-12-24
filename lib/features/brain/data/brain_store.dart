@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_guard.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 
@@ -41,14 +42,20 @@ final class BrainStore {
     if (repository is DriftBrainRepository) {
       BrainRows.bind(repository.database);
     }
-    return BrainStore._(
+    final store = BrainStore._(
       repository,
       index,
       erase,
       legacyClaimant,
       deletesUnclaimed,
     );
+    // L2-156: the store a source write of a mood reaches (its own session).
+    if (repository is DriftBrainRepository) bound = store;
+    return store;
   }
+
+  /// The open store of the brain database; null when none is open.
+  static BrainStore? bound;
 
   BrainStore._(
     this._repository,
@@ -341,6 +348,7 @@ final class BrainStore {
   /// closing/unlinking. It must not wait for an unrelated AI response.
   Future<void> close() async {
     dispose();
+    if (identical(bound, this)) bound = null;
     if (_repository case final DriftBrainRepository r) {
       BrainRows.unbind(r.database);
     }
@@ -424,6 +432,34 @@ final class BrainSession {
   }
 
   Future<T> _run<T>(Future<T> Function() action) => _store._run(this, action);
+
+  /// The owner every write of this session is stamped with.
+  String get ownerRef => _financeOwnerRef;
+
+  /// L2-156 — [cell] (logical id) as ONE journaled write under
+  /// [idempotencyKey]: a repeated key answers duplicate, never a second
+  /// write. Null when the gate is not bound to this store's database.
+  Future<WriteResult?> upsertCellKeyed(
+    Cell cell, {
+    required String idempotencyKey,
+    WriteSource source = WriteSource.ui,
+  }) => _write(() async {
+    final view = _view();
+    final slot = await view.cellSlot(cell.id);
+    await _dropStaleVector(view, slot);
+    return BrainSessionWrites.cellKeyed(
+      _store._repository,
+      logicalId: cell.id,
+      ownerRef: _financeOwnerRef,
+      stored: cell
+          .withId(slot)
+          .copyWith(
+            data: {...cell.data, BrainCellOwnership.ownerKey: _financeOwnerRef},
+          ),
+      idempotencyKey: idempotencyKey,
+      source: source,
+    );
+  });
 
   BrainOwnerView _view() => BrainOwnerView(
     _store._repository,

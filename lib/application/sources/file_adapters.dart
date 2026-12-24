@@ -67,6 +67,10 @@ abstract final class FileRowReject {
   /// A mood is offered only when its kind can tell a mood already saved
   /// that day (rule 2); until then it is counted, never written twice.
   static const noDoublesCheck = 'no_doubles_check_yet';
+
+  /// A day keeps one mood: the latest entry of the day; an earlier entry of
+  /// that day is counted with this reason (L2-156).
+  static const earlierMoodOfDay = 'earlier_mood_of_day';
 }
 
 /// The person's answer for a Daylio mood the app does not know:
@@ -247,9 +251,12 @@ bool _blank(List<String> cells) => cells.every((c) => c.trim().isEmpty);
 const _daylioMoods = {'awful': 1, 'bad': 2, 'meh': 3, 'good': 4, 'rad': 5};
 
 /// Daylio's CSV (`full_date,date,weekday,time,mood,activities,note_title,
-/// note`; the columns are found by their names). One entry is one mood
-/// record: two entries of one day stay two. Only `full_date` (ISO) is read
-/// as the day: `date` and `weekday` follow the phone's language.
+/// note`; the columns are found by their names). The app keeps one mood
+/// per day: the latest entry of a day (by its time; on equal or unreadable
+/// times the first in the file, as Daylio lists the newest first) is the
+/// record, an earlier one is counted ([FileRowReject.earlierMoodOfDay]).
+/// Only `full_date` (ISO) is read as the day: `date` and `weekday` follow
+/// the phone's language.
 class DaylioAdapter extends _FileAdapter {
   const DaylioAdapter({super.release = KindRelease.off, super.keys});
 
@@ -332,7 +339,32 @@ class DaylioAdapter extends _FileAdapter {
         ),
       );
     }
-    return _Parsed(rows: rows, rejects: rejects);
+    final latest = <String, _Row>{};
+    for (final r in rows) {
+      final kept = latest[r.day];
+      if (kept == null || _later(r, kept)) latest[r.day] = r;
+    }
+    return _Parsed(
+      rows: [
+        for (final r in rows)
+          if (identical(latest[r.day], r)) r,
+      ],
+      rejects: [
+        ...rejects,
+        for (final r in rows)
+          if (!identical(latest[r.day], r))
+            SourceReject(r.line, FileRowReject.earlierMoodOfDay),
+      ],
+    );
+  }
+
+  /// [a] was later in its day than [b]: both times read as 'HH:mm'.
+  static bool _later(_Row a, _Row b) {
+    final ta = _clock('${a.fields['time'] ?? ''}');
+    final tb = _clock('${b.fields['time'] ?? ''}');
+    final clock = RegExp(r'^\d{2}:\d{2}$');
+    if (!clock.hasMatch(ta) || !clock.hasMatch(tb)) return false;
+    return ta.compareTo(tb) > 0;
   }
 
   @override
@@ -351,6 +383,7 @@ class DaylioAdapter extends _FileAdapter {
     }
     return FileMeasureProposal(
       ref: rec.ref,
+      note: rec.text,
       base: MeasureProposal(
         partIndex: -1,
         span: const SourceSpan(0, 0),
@@ -398,18 +431,25 @@ String _clock(String raw) {
 
 /// A measure proposal from a file row: it names the row and keeps it
 /// through a fix.
-class FileMeasureProposal extends MeasureProposal {
-  FileMeasureProposal({required this.ref, required MeasureProposal base})
-    : super(
-        partIndex: base.partIndex,
-        span: base.span,
-        type: base.type,
-        value: base.value,
-        day: base.day,
-        writtenAt: base.writtenAt,
-      );
+class FileMeasureProposal extends MeasureProposal implements NotedProposal {
+  FileMeasureProposal({
+    required this.ref,
+    required MeasureProposal base,
+    this.note,
+  }) : super(
+         partIndex: base.partIndex,
+         span: base.span,
+         type: base.type,
+         value: base.value,
+         day: base.day,
+         writtenAt: base.writtenAt,
+       );
 
   final SourceRecordRef ref;
+
+  /// The entry's title and note, kept with the day's mood.
+  @override
+  final String? note;
 
   @override
   SourceRecordRef? get source => ref;
@@ -417,6 +457,7 @@ class FileMeasureProposal extends MeasureProposal {
   @override
   Proposal withField(String key, Object? value) => FileMeasureProposal(
     ref: ref,
+    note: note,
     base: super.withField(key, value) as MeasureProposal,
   );
 
