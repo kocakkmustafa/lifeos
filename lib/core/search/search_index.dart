@@ -20,6 +20,8 @@ class SearchQuery {
     this.fromDay,
     this.toDay,
     this.limit = 0,
+    this.areas = 0,
+    this.entity,
   });
 
   final String text;
@@ -28,6 +30,41 @@ class SearchQuery {
   final int? fromDay;
   final int? toDay;
   final int limit;
+
+  /// [SearchSensitive] bits of the areas a hit must belong to by its
+  /// structure (not by free text in it), all of them; 0 = any. An area that
+  /// is off has no document, so asking for it finds nothing.
+  final int areas;
+
+  /// One thing the records point to (`person:<id>`, `asset:<id>`, ...);
+  /// only records that name it are hits. See [SearchDocument.entities].
+  final String? entity;
+
+  /// Filters the shared planner does not know; applied on its rows.
+  bool get _filtersAfter => areas != 0 || entity != null;
+}
+
+/// One hit: the record it opens and what of it may be shown, all taken from
+/// the document, which holds only what the areas that are on allow.
+class SearchHit {
+  const SearchHit({
+    required this.ref,
+    required this.kind,
+    required this.day,
+    required this.areas,
+    required this.body,
+  });
+
+  /// Id of the record; a hit opens this record.
+  final String ref;
+  final String kind;
+
+  /// `YYYYMMDD`.
+  final int day;
+
+  /// [SearchSensitive] bits of the record.
+  final int areas;
+  final String body;
 }
 
 /// A search that failed for a reason inside the index; it carries no data.
@@ -120,6 +157,12 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
 /// What comes out is the list of record ids that may be shown, nothing
 /// else: no count of what was left out, no titles of hidden records. It
 /// writes no log.
+/// The things each document points to; Dart only (the shared schema with
+/// Rust stays as it is), in the same in-memory database, so it goes with it.
+const String _entitySchema =
+    'CREATE TABLE search_entities (ref TEXT NOT NULL, entity TEXT NOT NULL, '
+    'PRIMARY KEY (ref, entity)) WITHOUT ROWID';
+
 class SearchIndex implements PrivateDataResource {
   /// [activeOwner] and [storedAreas], when given, are read inside every
   /// search: a search for another owner than the active one returns nothing,
@@ -176,22 +219,34 @@ class SearchIndex implements PrivateDataResource {
     SearchQuery query, {
     required String owner,
     required int enabledMask,
+  }) async => [
+    for (final hit in await find(query, owner: owner, enabledMask: enabledMask))
+      hit.ref,
+  ];
+
+  /// Hits of [owner] that match [query], for the areas in [enabledMask], in
+  /// the order of the search. Completes with a [SearchPlanException] for an
+  /// empty or invalid query.
+  Future<List<SearchHit>> find(
+    SearchQuery query, {
+    required String owner,
+    required int enabledMask,
   }) async {
     if (owner.isEmpty) {
       throw const SearchPlanException(SearchPlanError.emptyOwner);
     }
-    if (_disposed) return const <String>[];
+    if (_disposed) return const <SearchHit>[];
     // Read when the search is asked for, not when its turn comes: a switch
     // while it waits in the queue makes it one of the past.
-    if (BackupLifecycle.isWiping) return const <String>[];
+    if (BackupLifecycle.isWiping) return const <SearchHit>[];
     final lifetime = BackupLifecycle.revision;
     final asked = enabledMask & SearchSensitive.all;
     planSearch(_intent(query, owner, asked));
     return _serial(() async {
-      if (_disposed) return const <String>[];
+      if (_disposed) return const <SearchHit>[];
       if (BackupLifecycle.isWiping) {
         drop();
-        return const <String>[];
+        return const <SearchHit>[];
       }
       var generation = _generation;
       // After every await: a drop, a wipe or another account in between
@@ -202,40 +257,35 @@ class SearchIndex implements PrivateDataResource {
           BackupLifecycle.isWiping ||
           BackupLifecycle.revision != lifetime;
 
-      if (stale()) return const <String>[];
+      if (stale()) return const <SearchHit>[];
       final active = _activeOwner;
-      if (active != null && active() != owner) return const <String>[];
+      if (active != null && active() != owner) return const <SearchHit>[];
       try {
         var mask = asked;
         final stored = _storedAreas;
         if (stored != null) {
           mask &= await stored();
-          if (stale()) return const <String>[];
+          if (stale()) return const <SearchHit>[];
         }
         final plan = planSearch(_intent(query, owner, mask));
         final stamp = await _source.stampOf(owner);
-        if (stale()) return const <String>[];
+        if (stale()) return const <SearchHit>[];
         final key = [owner, mask, stamp, lifetime].join('\u0000');
         if (key != _key || _db == null) {
           drop();
           generation = _generation;
           final records = await _source.recordsOf(owner);
-          if (stale()) return const <String>[];
+          if (stale()) return const <SearchHit>[];
           _db = _build(records, owner, mask);
           _key = key;
         }
         // No await from here on: nothing can drop the index in between.
-        return [
-          for (final row in _db!.select(plan.sql, [
-            for (final p in plan.params) p.value,
-          ]))
-            row['ref'] as String,
-        ];
+        return _hits(_db!, plan, query);
       } on SearchPlanException {
         rethrow;
       } catch (_) {
         // A source closed by an erasure in between: nothing, not an error.
-        if (stale()) return const <String>[];
+        if (stale()) return const <SearchHit>[];
         drop();
         // No statement, parameter or record text leaves in the error.
         throw const SearchIndexFailure();
@@ -252,15 +302,67 @@ class SearchIndex implements PrivateDataResource {
         owner: owner,
         fromDay: query.fromDay,
         toDay: query.toDay,
-        limit: query.limit,
+        // The filters after the planner see every row; the limit is cut
+        // after them.
+        limit: query._filtersAfter ? kSearchMaxLimit : query.limit,
       );
+
+  static List<SearchHit> _hits(
+    sql.Database db,
+    SearchPlan plan,
+    SearchQuery query,
+  ) {
+    final rows = db.select(plan.sql, [for (final p in plan.params) p.value]);
+    final docs = db.prepare(
+      'SELECT kind, day, sensitive, body FROM search_docs WHERE ref = ?',
+    );
+    final named = db.prepare(
+      'SELECT 1 FROM search_entities WHERE ref = ? AND entity = ?',
+    );
+    final limit = query.limit <= 0
+        ? kSearchDefaultLimit
+        : (query.limit > kSearchMaxLimit ? kSearchMaxLimit : query.limit);
+    try {
+      final out = <SearchHit>[];
+      for (final row in rows) {
+        if (out.length >= limit) break;
+        final ref = row['ref'] as String;
+        final doc = docs.select([ref]).first;
+        bool names(String entity) => named.select([ref, entity]).isNotEmpty;
+        final wanted = [
+          for (final MapEntry(:key, :value) in SearchAreas.bits.entries)
+            if (query.areas & value != 0) 'area:$key',
+          ?query.entity,
+        ];
+        if (!wanted.every(names)) continue;
+        final areas = doc['sensitive'] as int;
+        out.add(
+          SearchHit(
+            ref: ref,
+            kind: doc['kind'] as String,
+            day: doc['day'] as int,
+            areas: areas,
+            body: doc['body'] as String,
+          ),
+        );
+      }
+      return out;
+    } finally {
+      docs.close();
+      named.close();
+    }
+  }
 
   sql.Database _build(List<RecordRow> records, String owner, int mask) {
     final db = _open();
     try {
       // Sorting and temporary tables stay in memory, never in a file.
       db.execute(
-        'PRAGMA temp_store=MEMORY; ${kSearchSchemaStatements.join('; ')}',
+        'PRAGMA temp_store=MEMORY; ${kSearchSchemaStatements.join('; ')}; '
+        '$_entitySchema',
+      );
+      final name = db.prepare(
+        'INSERT INTO search_entities (ref, entity) VALUES (?, ?)',
       );
       final insert = db.prepare(
         'INSERT INTO search_docs (ref, kind, sensitive, owner, day, body, '
@@ -283,10 +385,14 @@ class SearchIndex implements PrivateDataResource {
               doc.folded,
             ]),
           );
+          for (final entity in doc.entities) {
+            name.execute([doc.ref, entity]);
+          }
         }
         db.execute('COMMIT');
       } finally {
         insert.close();
+        name.close();
       }
       return db;
     } catch (_) {
