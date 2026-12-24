@@ -119,4 +119,28 @@ void main() {
     expect(port.asked, isEmpty);
     expect(find.byKey(const Key('story_tasks_card')), findsNothing);
   });
+
+  testWidgets('read again while shown; the day of the clock after midnight', (
+    t,
+  ) async {
+    final port = _Port();
+    var now = DateTime(2026, 12, 24, 23, 59);
+    await t.pumpWidget(
+      app(
+        StoryTasksCard(
+          date: DateTime(2026, 12, 24),
+          owner: () => 'acct:a',
+          port: port,
+          kinds: live,
+          clock: () => now,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(port.asked.last, 'done:acct:a:2026-12-24');
+    now = DateTime(2026, 12, 25, 0, 1);
+    await t.pump(const Duration(seconds: 31));
+    await t.pumpAndSettle();
+    expect(port.asked.last, 'done:acct:a:2026-12-25');
+  });
 }

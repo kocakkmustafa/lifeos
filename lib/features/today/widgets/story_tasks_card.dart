@@ -5,6 +5,8 @@
 /// live and the port is bound (the release switch stays off until then).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
@@ -21,9 +23,13 @@ class StoryTasksCard extends StatefulWidget {
     this.owner,
     this.port,
     this.kinds,
+    this.clock = DateTime.now,
   });
 
+  /// The screen's day; the card reads the day of [clock] when it is later
+  /// (the app stayed open past midnight).
   final DateTime date;
+  final DateTime Function() clock;
 
   /// Tests give their own; defaults: the active scope's owner, the bound
   /// port, the live kinds.
@@ -37,8 +43,14 @@ class StoryTasksCard extends StatefulWidget {
 
 typedef _Tasks = ({List<TaskRecord> open, List<TaskRecord> done});
 
-class _StoryTasksCardState extends State<StoryTasksCard> {
+class _StoryTasksCardState extends State<StoryTasksCard>
+    with WidgetsBindingObserver {
   Future<_Tasks>? _tasks;
+  Timer? _tick;
+
+  /// Read again while shown: a task told in the chat (opened above Today)
+  /// appears on return, and the day turns at midnight.
+  static const _every = Duration(seconds: 30);
 
   static String _day(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
@@ -48,7 +60,29 @@ class _StoryTasksCardState extends State<StoryTasksCard> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _tasks = _read();
+    _tick = Timer.periodic(_every, (_) => _refresh());
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  void _refresh() {
+    if (!mounted) return;
+    final next = _read();
+    setState(() {
+      _tasks = next;
+    });
   }
 
   @override
@@ -64,7 +98,8 @@ class _StoryTasksCardState extends State<StoryTasksCard> {
     final owner =
         (widget.owner ??
         () => FinanceOwnerRefs.forScope(ScopeService.currentScope()))();
-    final day = _day(widget.date);
+    final now = widget.clock();
+    final day = _day(now.isAfter(widget.date) ? now : widget.date);
     return _both(port, owner, day);
   }
 

@@ -7,7 +7,9 @@ import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/application/story/kinds/task_kind.dart';
 import 'package:lifeos/application/story/kinds/task_story_port.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
 
 import 'story_binding_harness.dart';
 
@@ -92,19 +94,28 @@ void main() {
   });
 
   test(
-    'another owner than the signed-in one is refused and reads nothing',
+    'another signed-in owner reads nothing of A and cannot undo A',
     () async {
-      final it = await item('bugün raporu yaz');
-      final r = await h
+      final saved = await h
           .commit(kinds)
-          .choose(it, ownerRefNow: 'acct:user-b', now: h.now);
-      expect(r.state, isNot(StripItemState.saved));
-      expect(await tasks(), 0);
-      await h.commit(kinds).choose(it, ownerRefNow: a, now: h.now);
+          .choose(await item('bugün raporu yaz'), ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved);
+      ScopeService.setCurrentUserId('user-b');
+      final port = TaskStoryPorts.current!;
+      // The port reads only for the signed-in owner: neither A's rows
+      // under A's name nor anything under B's.
+      expect(await port.openOn(a, today), isEmpty);
+      expect(await port.openOn('acct:user-b', today), isEmpty);
       expect(
-        await TaskStoryPorts.current!.openOn('acct:user-b', today),
-        isEmpty,
+        (await JournaledWriters.current!.undo(
+          saved.journalId!,
+          ownerRef: 'acct:user-b',
+        )).status,
+        UndoStatus.foreignOwner,
       );
+      ScopeService.setCurrentUserId('user-a');
+      expect(await tasks(), 1);
+      expect(await port.openOn(a, today), hasLength(1));
     },
   );
 }
