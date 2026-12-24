@@ -33,6 +33,23 @@ class _FakeVoice extends VoiceRecordingService {
   Future<void> dispose() async {}
 }
 
+/// L2-064: a voice whose stop waits until the test completes it.
+class _SlowStopVoice extends VoiceRecordingService {
+  final stopped = Completer<String>();
+  int cancels = 0;
+  @override
+  Future<bool> initialize() async => true;
+  @override
+  Future<SpeechListenResult> startListening({required String localeId}) async =>
+      SpeechListenResult.requested;
+  @override
+  Future<String> stopListening() => stopped.future;
+  @override
+  Future<void> cancel() async => cancels++;
+  @override
+  Future<void> dispose() async {}
+}
+
 class _Harness {
   _Harness(this.container, this.voice, this.tickers);
   final ProviderContainer container;
@@ -40,7 +57,11 @@ class _Harness {
   final ValueNotifier<bool> tickers;
 }
 
-Future<_Harness> _pump(WidgetTester tester, {bool unlocked = true}) async {
+Future<_Harness> _pump(
+  WidgetTester tester, {
+  bool unlocked = true,
+  VoiceRecordingService? voiceService,
+}) async {
   Object? mem;
   final store = ChatPendingStore(
     read: (_) => mem,
@@ -72,7 +93,7 @@ Future<_Harness> _pump(WidgetTester tester, {bool unlocked = true}) async {
           valueListenable: tickers,
           builder: (_, on, _) => TickerMode(
             enabled: on,
-            child: ChatPage(createVoiceService: () => voice),
+            child: ChatPage(createVoiceService: () => voiceService ?? voice),
           ),
         ),
       ),
@@ -167,6 +188,25 @@ void main() {
 }
 
 void extraTests() {
+  testWidgets('L2-064: hesap durdurma beklenirken değişirse sözler yeni '
+      'hesabın alanına düşmez', (tester) async {
+    final slow = _SlowStopVoice();
+    await _pump(tester, voiceService: slow);
+    await tester.tap(find.byKey(const ValueKey('chat-voice')));
+    await tester.pump();
+    expect(find.byIcon(Icons.stop_circle_outlined), findsOneWidget);
+    // Stop: the words have not come yet.
+    await tester.tap(find.byKey(const ValueKey('chat-voice')));
+    await tester.pump();
+    ScopeService.setCurrentUserId('user-d');
+    await tester.pump();
+    slow.stopped.complete('A hesabının sözleri');
+    await tester.pumpAndSettle();
+    expect(_field(tester), '');
+    expect(find.byIcon(Icons.stop_circle_outlined), findsNothing);
+    expect(slow.cancels, greaterThanOrEqualTo(1));
+  });
+
   testWidgets('dinleme sürerken gelen anlat isteği düşer, yeniden açmaz', (
     tester,
   ) async {
