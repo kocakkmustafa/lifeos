@@ -250,6 +250,12 @@ void main() {
       await run(StateError('synthetic')),
       AccountDeletionFlowOutcome.failed,
     );
+    // A marker that stays may wipe the device at the next start: never the
+    // screen that says nothing was erased.
+    expect(
+      await run(const AccountWipeMarkerStuck()),
+      AccountDeletionFlowOutcome.failed,
+    );
     expect(
       await run(
         const AccountDeletionReceipt(

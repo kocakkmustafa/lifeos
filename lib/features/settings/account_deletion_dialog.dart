@@ -20,6 +20,8 @@ Future<void> showAccountDeletion(
   Future<bool> Function(BuildContext context)? openSignIn,
 }) async {
   final l10n = AppLocalizations.of(context)!;
+  // The account the person sees while typing the confirmation word.
+  final confirmedFor = ref.read(authServiceProvider).currentUser?.id;
   final confirmWord = l10n.settingsDeleteConfirmWord;
   final confirmCtrl = TextEditingController();
   final confirmed = await showDialog<bool>(
@@ -94,8 +96,9 @@ Future<void> showAccountDeletion(
                     onPressed: () => Navigator.pop(ctx, false),
                     child: Text(
                       l10n.settingsCancelButton,
-                      style: LifeType.body(ctx)
-                          .copyWith(color: LifePalette.of(context).inkTertiary),
+                      style: LifeType.body(
+                        ctx,
+                      ).copyWith(color: LifePalette.of(context).inkTertiary),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -138,9 +141,16 @@ Future<void> showAccountDeletion(
   // confirmed erases nothing on the device: the failure screen says what is
   // still there and offers a new attempt (the confirmation is not asked again).
   // LIFE-181: a stale sign-in asks for ONE fresh sign-in, then retries once.
+  // A new attempt is for the account that was confirmed, never for one that
+  // became current while the failure screen was open.
   for (;;) {
+    final auth = ref.read(authServiceProvider);
+    if (auth.currentUser?.id != confirmedFor) {
+      showMessage(l10n.settingsAccountOwnerDeletionUnavailable);
+      return;
+    }
     final outcome = await runAccountDeletionFlow(
-      auth: ref.read(authServiceProvider),
+      auth: auth,
       delete: ({required afterFreshSignIn}) => ref
           .read(accountDeletionServiceProvider)
           .deleteAccountAndWipe(afterFreshSignIn: afterFreshSignIn),

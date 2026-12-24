@@ -52,8 +52,9 @@ void main() {
 
   Future<(GoRouter, AppLocalizations)> pumpLocked(
     WidgetTester t,
-    _ScriptedDeletion service,
-  ) async {
+    _ScriptedDeletion service, {
+    SafetyTraceAuth? auth,
+  }) async {
     await t.runAsync(() async {
       dir = Directory.systemTemp.createTempSync('age_gate_delete_');
       await HiveService.initForTesting(dir.path);
@@ -85,7 +86,7 @@ void main() {
     await t.pumpWidget(
       ProviderScope(
         overrides: [
-          authServiceProvider.overrideWithValue(SafetyTraceAuth([])),
+          authServiceProvider.overrideWithValue(auth ?? SafetyTraceAuth([])),
           accountDeletionServiceProvider.overrideWithValue(service),
         ],
         child: MaterialApp.router(
@@ -180,6 +181,31 @@ void main() {
     expect(service.calls, 1);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byKey(const Key('ageGateLocked')), findsOneWidget);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/age-gate');
+    expect(HiveService.readAgeDeclaration(), 'under18');
+  });
+
+  testWidgets('a new attempt never deletes an account that was not confirmed', (
+    t,
+  ) async {
+    final auth = SafetyTraceAuth([]);
+    final service = _ScriptedDeletion([
+      const AccountRemoteDeletionFailed(),
+      _confirmed,
+    ]);
+    final (router, l10n) = await pumpLocked(t, service, auth: auth);
+    await confirmDeletion(t, l10n);
+    expect(find.byKey(const Key('accountDeletionNotDone')), findsOneWidget);
+    // Another account became current while the failure screen was open.
+    auth.userId = 'synthetic-safety-B';
+    await t.tap(find.byKey(const Key('accountDeletionTryAgain')));
+    await t.pumpAndSettle();
+    expect(service.calls, 1);
+    expect(
+      find.text(l10n.settingsAccountOwnerDeletionUnavailable),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.settingsAccountDeletedSnack), findsNothing);
     expect(router.routerDelegate.currentConfiguration.uri.path, '/age-gate');
     expect(HiveService.readAgeDeclaration(), 'under18');
   });
