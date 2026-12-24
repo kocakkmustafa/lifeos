@@ -176,7 +176,8 @@ String _buildTable(
     ..writeln(head)
     ..writeln(rule);
   for (final k in kindIds) {
-    if (wordless.contains(k)) {
+    // A wordless kind proposed from words still shows its cells.
+    if (wordless.contains(k) && !cells.keys.any((c) => c.startsWith('$k|'))) {
       b.writeln(
         '| $k | any | no route from words: comes only from imports, '
         'not measured here |${List.filled(_languages.length - 1, '').join('|')}|',
