@@ -1489,6 +1489,9 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     'lifeos_recovery_<mark>_<account>',
     'marks of the recovery code on this device; no secret, never exported',
   ),
+  // L2-124: sync keys of this device set aside after a root conflict; kept,
+  // never deleted, read only for records written under them.
+  LegacyKindEntry.exempt(_s, 'lifeos_sync_key_aside_<account>', _secret),
 ];
 
 /// Entry for (store, name); null when there is none.
