@@ -57,6 +57,9 @@ const _allowed = <String, (int, String)>{
   // L2-074: a study session told in a story, inside the gate's run of the
   // strip's write (one transaction with the journal row).
   'lib/data/repositories/write/study_story_writes.dart': (3, _gate),
+  // L2-156: a habit check of a source as a routine's day log, inside the
+  // gate's run of the strip's write (one transaction with the journal row).
+  'lib/data/repositories/write/routine_check_writes.dart': (2, _gate),
   // Undo of the gate: restore of a record's prior rows (inside the gate's
   // transaction, only after its owner and state checks).
   // The asset restore names its three tables; the other kinds restore

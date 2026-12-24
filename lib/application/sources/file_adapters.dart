@@ -8,8 +8,9 @@
 /// the person chooses. Every row is a record with its keyed id
 /// ([fileRowIds], owner key of the secure store), so a row read again is
 /// known and two equal rows stay two. A row that is no record is counted
-/// with its reason. Rows of a kind that has no writer yet (habit checks,
-/// fuel and costs) are read and counted as `no_target_yet`, never written.
+/// with its reason. Rows of a kind that has no writer yet (fuel and costs)
+/// and habits the person has not matched to a routine are read and counted
+/// as `no_target_yet`, never written.
 library;
 
 import 'dart:convert';
@@ -17,6 +18,7 @@ import 'dart:typed_data';
 
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show BankStatementPorts;
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/domain/capture/capture_candidate_days.dart'
     show ResolvedDay;
@@ -76,6 +78,11 @@ abstract final class FileRowReject {
 /// The person's answer for a Daylio mood the app does not know:
 /// `mood:<label in lower case>` -> '1' to '5'.
 String daylioMoodOption(String label) => 'mood:${label.trim().toLowerCase()}';
+
+/// The person's match of a Loop habit to one of their routines:
+/// `habit:<name in lower case>` -> the routine's id. A habit without it is
+/// counted (`no_target_yet`), never matched by a guess (L2-156).
+String loopHabitOption(String habit) => 'habit:${habit.trim().toLowerCase()}';
 
 /// One row of a file before its keyed id: the parts that make it what it is.
 class _Row {
@@ -595,7 +602,16 @@ class LoopAdapter extends _FileAdapter {
         );
         continue;
       }
-      _check(rows, rejects, c.line, c.day, c.habit, c.raw, c.note);
+      _check(
+        rows,
+        rejects,
+        c.line,
+        c.day,
+        c.habit,
+        c.raw,
+        c.note,
+        file.options[loopHabitOption(c.habit)] ?? '',
+      );
     }
     return _Parsed(rows: rows, rejects: rejects);
   }
@@ -622,6 +638,7 @@ class LoopAdapter extends _FileAdapter {
     String habit,
     String raw,
     String note,
+    String routine,
   ) {
     final state = switch (raw) {
       'YES_MANUAL' || 'YES_AUTO' || '2' || '1' => 'done',
@@ -644,14 +661,33 @@ class LoopAdapter extends _FileAdapter {
         value: state,
         text: note.isEmpty ? habit : '$habit · $note',
         idParts: [habit, day, state, note],
-        fields: {'habit': habit, 'note': note},
+        fields: {'habit': habit, 'note': note, 'routine': routine},
       ),
     );
   }
 
-  /// No kind writes a habit check yet.
+  /// A check of a habit the person matched to a routine is that routine's
+  /// day log (done or skipped); an unmatched habit gives none.
   @override
-  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
+  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) {
+    final routine = rec.fields['routine'];
+    final v = rec.value;
+    if (rec.type != kFileHabitCheck ||
+        routine is! String ||
+        routine.isEmpty ||
+        (v != 'done' && v != 'skipped') ||
+        !kinds.any((k) => k.id == HabitCheckKind.kindId)) {
+      return null;
+    }
+    return HabitCheckProposal(
+      ref: rec.ref,
+      routineId: routine,
+      habit: '${rec.fields['habit'] ?? ''}',
+      day: rec.day,
+      skipped: v == 'skipped',
+      note: '${rec.fields['note'] ?? ''}',
+    );
+  }
 }
 
 class _LoopCell {
