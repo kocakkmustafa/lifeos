@@ -344,7 +344,8 @@ class SyncKeyService {
       marker = null;
     }
     final last = marker != null && marker > upToVersion ? marker : upToVersion;
-    await _storage.delete(key: _activeVersionKey(userId));
+    // The marker goes last: a delete cut in the middle keeps it, so that a
+    // retry still knows how far the versions go.
     for (var version = 1; version <= last + 1; version++) {
       if (version > upToVersion) {
         // Only where they exist, so the delete flow of a device that never
@@ -381,6 +382,7 @@ class SyncKeyService {
         if (present) await _storage.delete(key: name);
       }
     }
+    await _storage.delete(key: _activeVersionKey(userId));
   }
 
   static Future<SecretKey> _createAndActivate(

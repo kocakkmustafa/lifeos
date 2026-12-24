@@ -399,6 +399,21 @@ void main() {
       }
     });
 
+    test('a delete cut in the middle keeps the marker, so a retry removes '
+        'every version', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      await SyncKeyService.promote('user-1', 1, 2, SecretKey(bytes(2)));
+      final failing = _FailOnceDelete(storage, 'lifeos_sync_key_v1_user-1');
+      SyncKeyService.setStorage(failing);
+      await expectLater(
+        SyncKeyService.deleteAllKeys('user-1'),
+        throwsA(isA<StateError>()),
+      );
+      expect(storage.data[active], '2');
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
+    });
+
     test('removing all keys after a new root removes every version and the '
         'pending key of the next', () async {
       await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
@@ -410,4 +425,24 @@ void main() {
       expect(storage.data, {'lifeos_sync_key_v1_user-2': 'other'});
     });
   });
+}
+
+/// Storage whose first delete of [name] fails (a cut in the middle).
+class _FailOnceDelete extends Fake implements FlutterSecureStorage {
+  _FailOnceDelete(this.inner, this.name);
+
+  final FakeSecureStorage inner;
+  final String name;
+  bool failed = false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #delete &&
+        invocation.namedArguments[#key] == name &&
+        !failed) {
+      failed = true;
+      return Future<void>.error(StateError('cut'));
+    }
+    return inner.noSuchMethod(invocation);
+  }
 }
