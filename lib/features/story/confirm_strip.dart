@@ -221,8 +221,11 @@ class ConfirmStrip extends ChangeNotifier {
     return owners;
   }
 
-  void _keepItem(String event, StripItem it, [Map<String, Object?>? data]) =>
-      _keep(event, _ownerOf(it), {'id': it.itemId, ...?data});
+  /// L2-057: nothing of a temporary chat's input enters the log.
+  void _keepItem(String event, StripItem it, [Map<String, Object?>? data]) {
+    if (it.input.temporary) return;
+    _keep(event, _ownerOf(it), {'id': it.itemId, ...?data});
+  }
 
   /// Builds the strip again from a kept [log] after a restart: each input is
   /// read again by the same kinds (same item ids, nothing saved without
@@ -438,6 +441,8 @@ class ConfirmStrip extends ChangeNotifier {
   }) async {
     final ask = askFirst;
     if (fresh.isEmpty || ask == null || reading != StoryReading.words) return;
+    // L2-057: out of a temporary chat only the person's tap saves.
+    if (fresh.any((f) => f.input.temporary)) return;
     bool asking;
     try {
       asking = await ask(ownerRef) != false;
@@ -496,7 +501,10 @@ class ConfirmStrip extends ChangeNotifier {
     };
     for (final i in incoming) {
       final id = i.input.inputId;
-      if (_ownerOf(i) != ownerRef || i.source != null || !kept.add(id)) {
+      if (_ownerOf(i) != ownerRef ||
+          i.source != null ||
+          i.input.temporary ||
+          !kept.add(id)) {
         continue;
       }
       final links = <String>{
@@ -543,7 +551,10 @@ class ConfirmStrip extends ChangeNotifier {
         for (final i in _items)
           if (replay == null && isBusy(i.itemId)) i.itemId,
       };
+      // L2-057: a temporary chat's input is never merged with another kind.
+      final temporary = fresh.first.input.temporary;
       bool mergeable(StripItem i) =>
+          i.input.temporary == temporary &&
           i.state == StripItemState.open &&
           !out.contains(i.itemId) &&
           (replay == null ||
@@ -773,6 +784,17 @@ class ConfirmStrip extends ChangeNotifier {
     if (it.state != StripItemState.open) return;
     _keepItem('conflict', it, {'c': c.name});
     _replace(it.copyWith(conflict: c));
+  }
+
+  /// L2-057: the temporary chat is left: its items leave the strip (open
+  /// ones unsaved, saved ones keep their record). The log never held them.
+  void dropTemporary() {
+    final before = _items.length;
+    _items = List.unmodifiable([
+      for (final i in _items)
+        if (!i.input.temporary || _busy.contains(i.itemId)) i,
+    ]);
+    if (_items.length != before) notifyListeners();
   }
 
   /// Items no longer needed on screen (all settled) are let go; a saved item

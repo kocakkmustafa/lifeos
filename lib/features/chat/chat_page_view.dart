@@ -22,6 +22,7 @@ extension _ChatPageView on _ChatPageState {
           Expanded(child: Text(s.title, style: LifeType.h2(context))),
           if (pending > 0)
             LifeChip(label: s.pending(pending), selected: false, onTap: null),
+          _temporarySwitch(context, s),
         ],
       ),
     );

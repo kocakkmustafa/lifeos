@@ -52,6 +52,14 @@ class ChatStrings {
   String get photoReceived => l.chatPhotoReceived;
   String get photoLost => l.chatPhotoLost;
 
+  // L2-057: the temporary chat.
+  String get temporaryStart => l.chatTemporaryStart;
+  String get temporaryEnd => l.chatTemporaryEnd;
+  String get temporaryBanner => l.chatTemporaryBanner;
+  String get temporaryToPhone => l.chatTemporaryToPhone;
+  String get temporaryToAi => l.chatTemporaryToAi;
+  String get notKept => l.chatTemporaryNotKept;
+
   // Ses
   String get voiceStart => l.chatVoiceStart;
   String get voiceStop => l.chatVoiceStop;

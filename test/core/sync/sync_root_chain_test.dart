@@ -255,6 +255,50 @@ void main() {
 
     expect(sameBytes(paired.keys[1]!, _bytes(5)), isTrue);
   });
+
+  group('before a pull', () {
+    test('a device holding only the confirmed newest root gets the older key '
+        'back, without any write to the server', () async {
+      final old = await holderOfFirst();
+      await gate(old).newRoot(_user);
+      final paired = await holderOnlyOf(old, 2);
+      final before = server.inserts;
+
+      await gate(paired).fillOlderBeforePull(_user);
+
+      expect(sameBytes(paired.keys[1]!, _bytes(1)), isTrue);
+      expect(paired.marker, 2);
+      expect(server.inserts, before, reason: 'it only reads the server');
+    });
+
+    test('a root not yet confirmed here, or not the newest one, is left to '
+        'the push: nothing is stored, nothing is claimed', () async {
+      final old = await holderOfFirst();
+      await gate(old).newRoot(_user);
+      final unconfirmed = await holderOnlyOf(old, 2)
+        ..confirmed.remove(2);
+      final before = server.inserts;
+
+      await gate(unconfirmed).fillOlderBeforePull(_user);
+      expect(unconfirmed.keys[1], isNull);
+
+      // A third root made elsewhere: version 2 is no longer the newest.
+      final stale = await holderOnlyOf(old, 2);
+      await gate(old).newRoot(_user);
+      await gate(stale).fillOlderBeforePull(_user);
+      expect(stale.keys[1], isNull);
+      expect(server.inserts, before + 1, reason: 'only the third root');
+    });
+
+    test('a device on the first root asks the server nothing', () async {
+      final first = await holderOfFirst();
+      final before = server.inserts;
+      await gate(first).fillOlderBeforePull(_user);
+      await gate(VersionedKeyStore()).fillOlderBeforePull(_user);
+      expect(server.inserts, before);
+      expect(first.marker, 1);
+    });
+  });
 }
 
 String _b64(List<int> bytes) => base64Url.encode(bytes).replaceAll('=', '');
