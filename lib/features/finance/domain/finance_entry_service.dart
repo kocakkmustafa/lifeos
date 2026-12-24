@@ -1,4 +1,5 @@
 import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_coordinator.dart';
 import 'package:lifeos/features/finance/domain/manual_finance_intent.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
@@ -26,16 +27,31 @@ import 'package:lifeos/features/finance/domain/providers/finance_today_providers
 typedef HiveEntryAdd = Future<void> Function(DailyFinanceEntry entry);
 typedef DriftTxInsert = Future<void> Function(FinanceTransaction tx);
 
+/// One finance row of an import run (L2-043).
+typedef ImportFinanceRow = ({
+  int index,
+  String type,
+  double amount,
+  String? category,
+  String? note,
+  DateTime date,
+});
+
 class FinanceEntryService {
   const FinanceEntryService(this._hiveAdd, this._driftInsert, [this._rules])
-    : _manual = null;
+    : _manual = null,
+      _importWriter = null;
 
   const FinanceEntryService.withManual(
     this._hiveAdd,
     this._driftInsert, {
     required ManualFinanceCoordinator coordinator,
     this._rules,
+    this._importWriter,
   }) : _manual = coordinator;
+
+  /// L2-043: writes the finance rows of one import run as one unit.
+  final FinanceImportBatchWriter? _importWriter;
 
   final ManualFinanceCoordinator? _manual;
   bool get supportsManualRecovery => _manual != null;
@@ -115,6 +131,122 @@ class FinanceEntryService {
 
   static String _dayStr(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  String? _resolveCategory(String? category, String? note, double amount) {
+    if (category != null &&
+        category.trim().isNotEmpty &&
+        category != 'general') {
+      return category;
+    }
+    final match = _rules?.apply(
+      rules_domain.FinanceTransaction(
+        merchant: note ?? '',
+        description: note ?? '',
+        amount: amount,
+      ),
+    );
+    return match?.category ?? category;
+  }
+
+  /// L2-043 — the finance rows of one import run.
+  ///
+  /// Budget totals read the main database, the movements list reads the
+  /// device store. The run's rows go into the main database FIRST, all of
+  /// them in one unit with one journal row, or none; only then the movements
+  /// list gets the same rows with the same ids. A cut between the two is
+  /// closed by `FinanceImportMirror` at the next reading of the day, so the
+  /// two never show a different set for long, and a cut before the first
+  /// unit leaves both untouched. Ids are fixed by [batchId] and the row's
+  /// place: calling this again for the same run stores nothing twice.
+  ///
+  /// Without a batch writer (tests, injected services) each row is written
+  /// the old way through [record].
+  Future<List<String>> recordImportBatch(
+    String batchId,
+    List<ImportFinanceRow> rows,
+  ) async {
+    final writer = _importWriter;
+    if (writer == null) {
+      return [
+        for (final r in rows)
+          await record(
+            type: r.type,
+            amount: r.amount,
+            category: r.category,
+            note: r.note,
+            date: r.date,
+          ),
+      ];
+    }
+    if (rows.isEmpty) return const [];
+    final revision = BackupLifecycle.revision;
+    void checkOwner() {
+      if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
+        throw const BackupOperationCancelled();
+      }
+    }
+
+    checkOwner();
+    final owner = FinanceOwner.capture();
+    for (final r in rows) {
+      if (!r.amount.isFinite) {
+        throw ArgumentError.value(r.amount, 'amount', 'Amount must be finite.');
+      }
+    }
+    final createdAt = DateTime.now();
+    final entries = <DailyFinanceEntry>[
+      for (var i = 0; i < rows.length; i++)
+        DailyFinanceEntry(
+          id: financeImportTxId(batchId, rows[i].index),
+          date: DateTime(
+            rows[i].date.year,
+            rows[i].date.month,
+            rows[i].date.day,
+          ),
+          type: rows[i].type,
+          amount: rows[i].amount,
+          category: _resolveCategory(
+            rows[i].category,
+            rows[i].note,
+            rows[i].amount,
+          ),
+          note: rows[i].note,
+          createdAt: createdAt,
+        ),
+    ];
+    await writer.insertImportBatch(batchId, [
+      for (final e in entries)
+        FinanceTransaction(
+          id: e.id,
+          date: _dayStr(e.date),
+          type: e.type,
+          amount: e.amount,
+          category: e.category ?? 'general',
+          note: e.note ?? '',
+          createdAt: e.createdAt,
+          updatedAt: e.createdAt,
+        ),
+    ]);
+    checkOwner();
+    owner.check();
+    final manual = _manual;
+    for (final e in entries) {
+      if (manual != null) {
+        // The same owner as the main database rows, captured once.
+        await manual.repository.addEntryAs(e, owner);
+      } else {
+        await _hiveAdd(e);
+      }
+      checkOwner();
+      owner.check();
+    }
+    if (manual != null) {
+      for (final d in {for (final e in entries) e.date}) {
+        manual.onLocalChanged?.call(d);
+      }
+    }
+    return [for (final e in entries) e.id];
+  }
 
   /// Kaydı iki yüzeye birden yazar; yazılan entry id'sini döndürür (v2 L5.4 —
   /// çağıran taraf bu id'yi köprü/mutabakat için tutabilir; dönüşü yok sayan
@@ -215,6 +347,9 @@ final financeEntryServiceProvider = Provider<FinanceEntryService>((ref) {
     },
     (tx) => ref.read(financeWriteRepositoryProvider).insertTransaction(tx),
     rules: rules,
+    importWriter: writer is FinanceImportBatchWriter
+        ? writer as FinanceImportBatchWriter
+        : null,
     coordinator: ManualFinanceCoordinator(
       repository,
       manualWriter,

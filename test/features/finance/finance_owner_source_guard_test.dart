@@ -39,6 +39,15 @@ const _ownerAware = {
   // L2-037: pure inventory, opens no store; names the finance boxes only to
   // hold their values with the owner read from the key and stamp.
   'lib/domain/migration/legacy_kind_map.dart': 'readQualifiedKeyOwner(',
+  // L2-043: the finance families of the write gate read and restore one
+  // record; each read names the owner, so the gate refuses another's.
+  'lib/data/write_families/families_043.dart': 'kTxOwnerField',
+  // L2-043: the expense of a story; every write and read binds its owner.
+  'lib/data/repositories/write/finance_story_expense_store.dart':
+      't.ownerRef.equals(ownerRef)',
+  // L2-043: the keyed import run; writes and lookups bind the owner.
+  'lib/data/repositories/write/finance_import_run_store.dart':
+      'financeTransactions.ownerRef.equals(ownerRef)',
 };
 
 void main() {
