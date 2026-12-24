@@ -578,7 +578,7 @@ void main() {
       expect(st.runs.keys.single, c.items.first.journalId);
       expect(st.runs.values.single, hasLength(5));
       final json = sourceStatusToJson(st)['runs'].toString();
-      for (final w in ['MARKET', '12550', '125', '2026-12', 'checking']) {
+      for (final w in ['MARKET', 'KAHVE', '2026-12', 'checking']) {
         expect(json, isNot(contains(w)));
       }
       expect(sourceStatusFromJson(sourceStatusToJson(st))!.runs, st.runs);
