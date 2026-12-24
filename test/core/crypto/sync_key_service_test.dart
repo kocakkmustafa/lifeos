@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
@@ -526,6 +528,64 @@ void main() {
         isEmpty,
         reason: storage.data.keys.join(', '),
       );
+    });
+
+    test('a record of a set-aside key still opens: the read lookup falls back '
+        'to it, the held key wins, and no write ever takes it', () async {
+      await SyncKeyService.activate(
+        'user-1',
+        2,
+        SecretKey(List<int>.filled(32, 2)),
+      );
+      await SyncKeyService.setAsideKey('user-1', 2);
+
+      expect(
+        await (await SyncKeyService.getReadKeyForVersion(
+          'user-1',
+          2,
+        )).extractBytes(),
+        List<int>.filled(32, 2),
+      );
+      // The write paths never name it.
+      await expectLater(
+        SyncKeyService.getKeyForVersion('user-1', 2),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(
+        await SyncKeyService.getOrCreateActiveKey(
+          'user-1',
+          createIfAbsent: false,
+        ).then((_) => 'key', onError: (_) => 'none'),
+        'none',
+      );
+      await expectLater(
+        SyncKeyService.getReadKeyForVersion('user-1', 3),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      // The account's key of that version, held again, is the one read with.
+      await SyncKeyService.activate(
+        'user-1',
+        2,
+        SecretKey(List<int>.filled(32, 5)),
+      );
+      expect(
+        await (await SyncKeyService.getReadKeyForVersion(
+          'user-1',
+          2,
+        )).extractBytes(),
+        List<int>.filled(32, 5),
+      );
+    });
+
+    test('the pull and the erase read records with the read lookup', () {
+      for (final path in [
+        'lib/core/services/sync_service.dart',
+        'lib/core/services/tracker_erasure_service.dart',
+      ]) {
+        final source = File(path).readAsStringSync();
+        expect(source, contains('SyncKeyService.getReadKeyForVersion('));
+        expect(source, isNot(contains('SyncKeyService.getKeyForVersion(')));
+      }
     });
 
     test('an aside item of another form is never guessed at', () async {

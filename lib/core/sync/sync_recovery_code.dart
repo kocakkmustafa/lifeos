@@ -329,6 +329,18 @@ final class SyncRecoveryCodes {
     return _rootOwingACode(userId, before.version, () => _gate.newRoot(userId));
   }
 
+  /// L2-124: takes the account back after a start over made elsewhere, on a
+  /// device that holds the newest root before it ([SyncRootGate.newRoot]):
+  /// the new root proves and carries that root, and the server ends every
+  /// other sign-in with it. It has no code yet: marked as owed before it is
+  /// made, like [removeOtherDevices]. Another root on this device:
+  /// [SyncRootNeedsPairing].
+  Future<SyncRoot> takeBack(String userId) async {
+    final before = await _gate.newestVersion(userId);
+    if (before == null) throw const SyncRootNeedsPairing();
+    return _rootOwingACode(userId, before, () => _gate.newRoot(userId));
+  }
+
   /// L2-124: the way out for an account whose newest root no device holds and
   /// whose person has no code ([SyncRootGate.startOver]); only after the
   /// person agreed in plain words that the data under the older roots stays

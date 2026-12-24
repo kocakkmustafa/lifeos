@@ -90,11 +90,25 @@ final class SyncRoot {
 }
 
 /// L2-124: the newest claim of an account: its version and check value.
+/// [afterRestart]: the claim is a start over or a next root on top of one, so
+/// a device that holds the newest root before it may take the account back
+/// (migration 20261224800000).
 final class SyncRootClaim {
-  const SyncRootClaim(this.version, this.check);
+  const SyncRootClaim(this.version, this.check, {this.afterRestart = false});
 
   final int version;
   final String check;
+  final bool afterRestart;
+}
+
+/// L2-124: what a claim carries of the root it proves: that root ([version])
+/// closed under the root of the claim ([sealed], [syncRootSealPrevious]). The
+/// version below a next root, the proven one for a take-back.
+final class SyncRootLink {
+  const SyncRootLink(this.sealed, this.version);
+
+  final String sealed;
+  final int version;
 }
 
 /// What the server says about the root key of one account.
@@ -111,10 +125,13 @@ abstract interface class SyncRootServer {
   /// One encrypted record of the account under [keyVersion], or null.
   Future<Map<String, dynamic>?> readOneRecord(String userId, int keyVersion);
 
-  /// L2-124: the root of [keyVersion] - 1 closed under the root of
-  /// [keyVersion] ([syncRootSealPrevious]), as stored with the claim of
-  /// [keyVersion]; null when that claim has none.
-  Future<String?> readPreviousSealed(String userId, int keyVersion);
+  /// L2-124: the root the claim of [keyVersion] carries ([SyncRootLink]);
+  /// null when that claim carries none (a first root, a start over).
+  Future<SyncRootLink?> readPreviousLink(String userId, int keyVersion);
+
+  /// L2-124: when the newest start over above [aboveVersion] was made, or
+  /// null when there is none (migration 20261224800000).
+  Future<DateTime?> readStartedOver(String userId, int aboveVersion);
 
   /// Inserts the one claim of [keyVersion]. Throws [SyncRootClaimTaken] when
   /// that claim exists and [SyncRootStateExists] when a new root is refused.
@@ -125,6 +142,8 @@ abstract interface class SyncRootServer {
   /// 20261224410000; a version above 1 is refused without it).
   /// [startOver] sends a version above 1 as a start over: no proof and no
   /// root before it, a fresh sign-in only (migration 20261224800000).
+  /// [takeBack] sends it as a take-back after a start over: [previousProof]
+  /// and [previousSealed] are of the newest root not from a start over.
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
@@ -134,6 +153,7 @@ abstract interface class SyncRootServer {
     String? previousProof,
     String? previousSealed,
     bool startOver = false,
+    bool takeBack = false,
   });
 }
 
@@ -455,12 +475,24 @@ final class SyncRootGate {
   /// goes on with the same key. Another device that won meanwhile:
   /// [SyncRootNeedsPairing]. The server ends the other sign-ins with it and
   /// wants a sign-in of the last ten minutes (its LS401 comes through).
+  ///
+  /// When the newest claim is from a start over and this device holds the
+  /// newest root before it, the new root takes the account back: it proves
+  /// and carries that root, so the chain leads past the start over. Records
+  /// under the roots of the start over stay on the server. A device whose
+  /// root is not that one: [SyncRootNeedsPairing].
   Future<SyncRoot> newRoot(String userId) =>
       inTurn(_store, userId, () => _next(userId));
 
   /// L2-124: the version of the newest root claim of the account, or null.
   Future<int?> newestVersion(String userId) async =>
       (await _server.readCurrentClaim(userId))?.version;
+
+  /// L2-124: when the account was started over above the root this device
+  /// uses (any start over when it uses none), or null. The screens show it
+  /// before any pairing (L2-125); it only reads the server.
+  Future<DateTime?> startedOverSince(String userId) async => _server
+      .readStartedOver(userId, await _store.readActiveVersion(userId) ?? 0);
 
   /// L2-124: the way out of [SyncRootConflict], called only after the person
   /// agreed that the key of this device is not the account's. Every key of
@@ -650,25 +682,32 @@ final class SyncRootGate {
   /// of its version. A key already held is never replaced and opens the next
   /// one. A link that is missing, changed or names another key stops the walk
   /// and is never stored; the newest root stays usable.
+  /// The links follow the claims: a take-back leads past the roots of the
+  /// start over it took back to the root it proved; a start over carries none
+  /// and ends the walk.
   Future<void> _fillOlder(String userId, SyncRoot root) async {
     var opener = root.key;
-    for (var version = root.version - 1; version >= keyVersion; version--) {
+    var at = root.version;
+    while (at > keyVersion) {
+      final link = await _server.readPreviousLink(userId, at);
+      if (link == null) return;
+      final version = link.version;
+      if (version >= at || version < keyVersion) return;
       final held = await _store.readHeld(userId, version);
       if (held != null) {
         opener = held;
+        at = version;
         continue;
       }
-      final sealed = await _server.readPreviousSealed(userId, version + 1);
-      if (sealed == null) return;
       final claim = await _server.readClaim(userId, version);
       if (claim == null) return;
       final SecretKey key;
       try {
         key = await syncRootOpenPrevious(
           opener,
-          sealed,
+          link.sealed,
           userId: userId,
-          keyVersion: version + 1,
+          keyVersion: at,
         );
       } on SecretBoxAuthenticationError {
         return;
@@ -676,6 +715,7 @@ final class SyncRootGate {
       if (await _check(key, userId, version) != claim) return;
       await _write(() => _store.keepOlder(userId, version, key));
       opener = key;
+      at = version;
     }
   }
 
@@ -779,12 +819,21 @@ final class SyncRootGate {
   Future<SyncRoot> _next(String userId) async {
     await _finishSetAside(userId);
     final before = await _store.readActiveVersion(userId);
-    final root = await _decideAndFill(userId);
+    SyncRoot root;
+    var next = 0;
+    try {
+      root = await _decideAndFill(userId);
+    } on SyncRootNeedsPairing {
+      final back = await _takeBackFrom(userId, before);
+      if (back == null) rethrow;
+      (root, next) = back;
+    }
     // A start after a claim of this device whose answer was lost has just
     // installed that root: it is the new root asked for, not a reason for one
     // more.
-    if (before != null && root.version > before) return root;
-    final next = root.version + 1;
+    if (next == 0 && before != null && root.version > before) return root;
+    final takeBack = next != 0;
+    if (!takeBack) next = root.version + 1;
     final SecretKey key =
         await _store.readPending(userId, next) ??
         await _write<SecretKey>(() => _store.pending(userId, next));
@@ -807,6 +856,7 @@ final class SyncRootGate {
           userId: userId,
           keyVersion: next,
         ),
+        takeBack: takeBack,
       );
     } on SyncRootClaimTaken {
       final claim = await _server.readClaim(userId, next);
@@ -816,9 +866,36 @@ final class SyncRootGate {
         await _write(() => _store.deletePending(userId, next));
         throw const SyncRootNeedsPairing();
       }
+    } on SyncServerRefused catch (refusal) {
+      // A take-back by a root that is not the newest one before the start
+      // over: the server refuses its proof, and this device needs pairing.
+      if (!takeBack || refusal.code != '28000') rethrow;
+      await _write(() => _store.deletePending(userId, next));
+      throw const SyncRootNeedsPairing();
     }
     await _install(userId, key, check, version: next);
     return SyncRoot(key, next);
+  }
+
+  /// The root this device takes the account back with, and the version of
+  /// the take-back: when the newest claim is from a start over above the
+  /// active root, and that root is held and confirmed as its claim. Null
+  /// otherwise. A take-back whose answer was lost is installed here
+  /// ([_decideAndFill] then finds the pending key of the newest version).
+  Future<(SyncRoot, int)?> _takeBackFrom(String userId, int? active) async {
+    if (active == null) return null;
+    final current = await _server.readCurrentClaim(userId);
+    if (current == null || !current.afterRestart || current.version <= active) {
+      return null;
+    }
+    final held = await _store.readHeld(userId, active);
+    if (held == null) return null;
+    final check = await _check(held, userId, active);
+    if (await _store.readConfirmed(userId, active) != check ||
+        await _server.readClaim(userId, active) != check) {
+      return null;
+    }
+    return (SyncRoot(held, active), current.version + 1);
   }
 
   /// A claim exists now: ours (an earlier answer was lost) or another one.
@@ -952,7 +1029,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     final rows = await syncServerCall(
       () => _client
           .from(kSyncRootClaimsTable)
-          .select('key_version, key_check_b64')
+          .select('key_version, key_check_b64, after_restart')
           .eq('user_id', userId)
           .order('key_version', ascending: false)
           .limit(1)
@@ -963,10 +1040,40 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     if (rows.isEmpty) return null;
     final version = rows.single['key_version'];
     final check = rows.single['key_check_b64'];
-    if (version is! int || version < 1 || check is! String || check.isEmpty) {
+    // Absent means no start over: it only lets a take-back be tried, which
+    // the server proves.
+    final afterRestart = rows.single['after_restart'] ?? false;
+    if (version is! int ||
+        version < 1 ||
+        check is! String ||
+        check.isEmpty ||
+        afterRestart is! bool) {
       throw const SyncRootAnswerUnclear();
     }
-    return SyncRootClaim(version, check);
+    return SyncRootClaim(version, check, afterRestart: afterRestart);
+  }
+
+  @override
+  Future<DateTime?> readStartedOver(String userId, int aboveVersion) async {
+    checkCurrent?.call();
+    final rows = await syncServerCall(
+      () => _client
+          .from(kSyncRootClaimsTable)
+          .select('created_at')
+          .eq('user_id', userId)
+          .eq('origin', 'restart')
+          .gt('key_version', aboveVersion)
+          .order('key_version', ascending: false)
+          .limit(1)
+          .timeout(_timeout),
+    );
+    checkCurrent?.call();
+    if (rows.length > 1) throw const SyncRootAnswerUnclear();
+    if (rows.isEmpty) return null;
+    final at = rows.single['created_at'];
+    final parsed = at is String ? DateTime.tryParse(at) : null;
+    if (parsed == null) throw const SyncRootAnswerUnclear();
+    return parsed;
   }
 
   @override
@@ -1008,12 +1115,12 @@ final class SupabaseSyncRootServer implements SyncRootServer {
   }
 
   @override
-  Future<String?> readPreviousSealed(String userId, int keyVersion) async {
+  Future<SyncRootLink?> readPreviousLink(String userId, int keyVersion) async {
     checkCurrent?.call();
     final rows = await syncServerCall(
       () => _client
           .from(kSyncRootClaimsTable)
-          .select('prev_root_sealed_b64')
+          .select('prev_root_sealed_b64, prev_key_version')
           .eq('user_id', userId)
           .eq('key_version', keyVersion)
           .timeout(_timeout),
@@ -1023,10 +1130,17 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     if (rows.isEmpty) return null;
     final sealed = rows.single['prev_root_sealed_b64'];
     if (sealed == null) return null;
-    if (sealed is! String || sealed.isEmpty) {
+    // Absent means the version below (a next root); a wrong one fails the
+    // check against the claim of that version.
+    final version = rows.single['prev_key_version'] ?? keyVersion - 1;
+    if (sealed is! String ||
+        sealed.isEmpty ||
+        version is! int ||
+        version < SyncRootGate.keyVersion ||
+        version >= keyVersion) {
       throw const SyncRootAnswerUnclear();
     }
-    return sealed;
+    return SyncRootLink(sealed, version);
   }
 
   @override
@@ -1039,6 +1153,7 @@ final class SupabaseSyncRootServer implements SyncRootServer {
     String? previousProof,
     String? previousSealed,
     bool startOver = false,
+    bool takeBack = false,
   }) async {
     checkCurrent?.call();
     try {
@@ -1049,7 +1164,11 @@ final class SupabaseSyncRootServer implements SyncRootServer {
             'key_version': keyVersion,
             'key_check_b64': keyCheck,
             'origin': keyVersion > SyncRootGate.keyVersion
-                ? (startOver ? 'restart' : 'next')
+                ? (startOver
+                      ? 'restart'
+                      : takeBack
+                      ? 'back'
+                      : 'next')
                 : newRoot
                 ? 'new'
                 : 'kept',

@@ -160,6 +160,23 @@ class SyncKeyService {
     return SecretKey(bytes);
   }
 
+  /// L2-124: the key to READ records of [version] with: the key held for it,
+  /// else the key of it that [setAsideKey] kept, so that a record written
+  /// under a set-aside key still opens. Never a key to write with: writes take
+  /// [getOrCreateActiveKey] or the root of the gate, which never name a key
+  /// set aside. Throws [SyncKeyUnavailableException] when there is neither.
+  static Future<SecretKey> getReadKeyForVersion(
+    String userId,
+    int version,
+  ) async {
+    if (await _storage.read(key: _keyStorageKey(userId, version)) != null) {
+      return getKeyForVersion(userId, version);
+    }
+    final aside = await readAsideKey(userId, version);
+    if (aside == null) throw const SyncKeyUnavailableException();
+    return aside;
+  }
+
   static String _pendingStorageKey(String userId, int version) =>
       'lifeos_sync_key_pending_v${version}_$userId';
 

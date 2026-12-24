@@ -17,6 +17,18 @@ class VersionedRootServer implements SyncRootServer {
 
   /// The root before each version closed under it (migration 20261224410000).
   final Map<int, String?> sealed = {};
+
+  /// The version of the root each claim proves and carries; a start over
+  /// carries none (L2-124, 20261224800000).
+  final Map<int, int?> proves = {};
+
+  /// The claims of a start over and the next roots on top of one, and when
+  /// each start over was made.
+  final Set<int> afterRestart = {};
+  final Map<int, DateTime> startedOverAt = {};
+
+  /// How many claims took the account back after a start over.
+  int takeBacks = 0;
   bool encryptedState = false;
   int inserts = 0;
 
@@ -43,7 +55,11 @@ class VersionedRootServer implements SyncRootServer {
     await before?.call('readCurrentClaim');
     if (claims.isEmpty) return null;
     final version = claims.keys.reduce((a, b) => a > b ? a : b);
-    final value = SyncRootClaim(version, claims[version]!);
+    final value = SyncRootClaim(
+      version,
+      claims[version]!,
+      afterRestart: afterRestart.contains(version),
+    );
     await after?.call('readCurrentClaim');
     return value;
   }
@@ -61,11 +77,20 @@ class VersionedRootServer implements SyncRootServer {
   ) async => null;
 
   @override
-  Future<String?> readPreviousSealed(String userId, int keyVersion) async {
-    await before?.call('readPreviousSealed');
+  Future<SyncRootLink?> readPreviousLink(String userId, int keyVersion) async {
+    await before?.call('readPreviousLink');
     final value = sealed[keyVersion];
-    await after?.call('readPreviousSealed');
-    return value;
+    final version = proves[keyVersion] ?? keyVersion - 1;
+    await after?.call('readPreviousLink');
+    return value == null ? null : SyncRootLink(value, version);
+  }
+
+  @override
+  Future<DateTime?> readStartedOver(String userId, int aboveVersion) async {
+    await before?.call('readStartedOver');
+    final above = startedOverAt.keys.where((v) => v > aboveVersion).toList()
+      ..sort();
+    return above.isEmpty ? null : startedOverAt[above.last];
   }
 
   @override
@@ -78,6 +103,7 @@ class VersionedRootServer implements SyncRootServer {
     String? previousProof,
     String? previousSealed,
     bool startOver = false,
+    bool takeBack = false,
   }) async {
     await before?.call('insertClaim');
     // Everything that waits comes first: from here on the decision runs
@@ -90,6 +116,19 @@ class VersionedRootServer implements SyncRootServer {
     final current = claims.isEmpty
         ? 0
         : claims.keys.reduce((a, b) => a > b ? a : b);
+    var provenVersion = current;
+    var onRestart = afterRestart.contains(current);
+    if (takeBack) {
+      // Only while the newest claim is from a start over, by the newest root
+      // that is not.
+      if (!afterRestart.contains(current) || nextVerifier == null) {
+        throw SyncServerRefused('22023');
+      }
+      provenVersion = claims.keys
+          .where((v) => !afterRestart.contains(v))
+          .reduce((a, b) => a > b ? a : b);
+      onRestart = false;
+    }
     if (startOver) {
       // Migration 20261224800000: the next version, no proof, nothing
       // carried, a verifier; ends the other sign-ins.
@@ -102,6 +141,9 @@ class VersionedRootServer implements SyncRootServer {
       }
       startOvers++;
       endedOthers++;
+      onRestart = true;
+      provenVersion = 0;
+      startedOverAt[keyVersion] = DateTime.utc(2026, 12, 24, 22, keyVersion);
     } else if (keyVersion == 1) {
       if (previousProof != null) throw SyncServerRefused('22023');
       if (newRoot && encryptedState) throw const SyncRootStateExists();
@@ -111,16 +153,21 @@ class VersionedRootServer implements SyncRootServer {
           !RegExp(r'^[A-Za-z0-9_-]{80}$').hasMatch(previousSealed)) {
         throw SyncServerRefused('22023');
       }
-      final verifier = verifiers[current];
+      final verifier = verifiers[provenVersion];
       if (verifier == null) throw SyncServerRefused('22023');
       if (proven == null || proven != verifier) {
         throw SyncServerRefused('28000');
       }
       endedOthers++;
     }
+    if (takeBack) takeBacks++;
     claims[keyVersion] = keyCheck;
     verifiers[keyVersion] = nextVerifier;
     sealed[keyVersion] = previousSealed;
+    proves[keyVersion] = keyVersion == 1 || provenVersion == 0
+        ? null
+        : provenVersion;
+    if (onRestart) afterRestart.add(keyVersion);
     await after?.call('insertClaim');
   }
 }

@@ -28,17 +28,53 @@
 --    under the older roots stays closed to this device (never by itself), and
 --    marks a new recovery code as owed for it.
 --
+-- The take-back (origin 'back'): a start over by somebody who got hold of a
+-- fresh sign-in would otherwise hold the account, since a next root needs the
+-- proof of the start over. A device that still holds the newest root that is
+-- not from a start over takes the account back with the next version:
+--
+--  * It proves exactly that root (28000 for any other) and carries it closed
+--    under the new one, so the chain leads past the start over to the roots
+--    before it. prev_key_version names the root a claim proves and carries
+--    (version - 1 for a next root, the proven one for a take-back), set by the
+--    guard; after_restart marks the claims of a start over and the next roots
+--    on top of it, also set by the guard.
+--  * Only while the newest claim is from a start over (22023 otherwise), with
+--    a verifier, and it ends every other sign-in of the account like a next
+--    root. It is the newest claim then: there is never more than one current
+--    root, and the primary key lets one claim of a version in, so a take-back
+--    and any other claim of that version at the same moment have one winner.
+--  * Nothing is deleted: records under the roots of the start over stay for
+--    the device that holds them, and a recovery wrapper of such a root is
+--    never removed by a client once the account was taken back. A later start
+--    over needs a fresh sign-in again, like the first.
+--  * The app shows a device that holds an older root that the account was
+--    started over and when, before any pairing, and offers the code first
+--    (open()) before it offers a start over (screens: L2-125).
+--
 -- Way back: supabase/rollbacks/20261224800000_sync_root_restart.sql.
 
 alter table public.sync_root_claims
   drop constraint sync_root_claims_origin_check,
   add constraint sync_root_claims_origin_check
-    check (origin in ('new', 'kept', 'next', 'restart'));
+    check (origin in ('new', 'kept', 'next', 'restart', 'back'));
+
+alter table public.sync_root_claims
+  add column after_restart boolean not null default false,
+  add column prev_key_version integer;
+
+comment on column public.sync_root_claims.after_restart is
+  'True for a start over and every next root on top of it, until a take-back. '
+  'Set by sync_root_claims_guard. L2-124.';
+comment on column public.sync_root_claims.prev_key_version is
+  'The version of the root this claim proves and carries closed '
+  '(prev_root_sealed_b64). Set by sync_root_claims_guard. L2-124.';
 
 comment on column public.sync_root_claims.origin is
   'new: a first root made on an empty account; kept: a first root a device held '
   'before claims existed; next: a root proven by the one before it; restart: a '
-  'start over by a fresh sign-in, with no root before it. L2-124.';
+  'start over by a fresh sign-in, with no root before it; back: a take-back '
+  'after a start over, proven by the newest root not from a start over. L2-124.';
 
 create or replace function public.sync_root_claims_guard()
 returns trigger language plpgsql security invoker set search_path = '' as $$
@@ -46,6 +82,8 @@ declare
   v_proof text;
   v_current integer;
   v_verifier text;
+  v_after_restart boolean;
+  v_proven integer;
 begin
   if tg_op <> 'INSERT' then
     raise exception 'sync_root_claims rows are immutable' using errcode = '55000';
@@ -57,7 +95,9 @@ begin
   v_proof := new.prev_proof_b64;
   new.prev_proof_b64 := null;
   new.created_at := pg_catalog.now();
-  if (new.origin in ('next', 'restart')) is distinct from (new.key_version > 1) then
+  new.after_restart := false;
+  new.prev_key_version := null;
+  if (new.origin in ('next', 'restart', 'back')) is distinct from (new.key_version > 1) then
     raise exception 'only a root after the first one is a next root' using errcode = '22023';
   end if;
   if new.key_version = 1 then
@@ -96,9 +136,30 @@ begin
     if current_user <> 'authenticated' then
       raise exception 'only the person may start over' using errcode = '42501';
     end if;
+    new.after_restart := true;
     perform public.sync_end_other_sign_ins();
     return new;
   end if;
+  select c.after_restart into v_after_restart
+    from public.sync_root_claims c
+   where c.user_id = new.user_id and c.key_version = v_current;
+  if new.origin = 'back' then
+    -- The take-back: only while the newest claim is from a start over, and
+    -- only by the newest root that is not.
+    if v_after_restart is not true then
+      raise exception 'there is no start over to take back' using errcode = '22023';
+    end if;
+    if new.next_verifier_b64 is null then
+      raise exception 'a take-back must let a next root follow it' using errcode = '22023';
+    end if;
+    select max(c.key_version) into v_proven
+      from public.sync_root_claims c
+     where c.user_id = new.user_id and not c.after_restart;
+  else
+    v_proven := v_current;
+    new.after_restart := v_after_restart;
+  end if;
+  new.prev_key_version := v_proven;
   -- L2-124 (20261224410000): the root before travels with the new one, closed
   -- under it, so that a device holding only the newest root reads older records.
   if new.prev_root_sealed_b64 is null then
@@ -106,7 +167,7 @@ begin
   end if;
   select c.next_verifier_b64 into v_verifier
     from public.sync_root_claims c
-   where c.user_id = new.user_id and c.key_version = v_current;
+   where c.user_id = new.user_id and c.key_version = v_proven;
   if v_verifier is null then
     raise exception 'the root before this one cannot be proven' using errcode = '22023';
   end if;
@@ -136,4 +197,15 @@ create policy sync_recovery_wrappers_keep_before_restart on public.sync_recovery
     select 1 from public.sync_root_claims c
      where c.user_id = sync_recovery_wrappers.user_id
        and c.origin = 'restart'
+       and c.key_version > sync_recovery_wrappers.key_version));
+
+-- After a take-back the wrappers of the roots of the start over it passed
+-- are the only way to the records under them: kept the same way (the ones
+-- below the start over are kept by the policy above).
+create policy sync_recovery_wrappers_keep_after_take_back on public.sync_recovery_wrappers
+  as restrictive for delete to authenticated
+  using (not exists (
+    select 1 from public.sync_root_claims c
+     where c.user_id = sync_recovery_wrappers.user_id
+       and c.origin = 'back'
        and c.key_version > sync_recovery_wrappers.key_version));

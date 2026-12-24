@@ -345,6 +345,156 @@ void main() {
     });
   });
 
+  group('take-back after a start over', () {
+    late VersionedKeyStore other;
+
+    /// This device holds root 1; another one starts over (2) and goes on (3).
+    Future<void> startedOverElsewhere() async {
+      store
+        ..keys[1] = _bytes(1)
+        ..marker = 1
+        ..confirmed[1] = server.claims[1]!;
+      other = VersionedKeyStore();
+      final elsewhere = SyncRootGate(server: server, store: other);
+      expect((await elsewhere.startOver(_user)).version, 2);
+      expect((await elsewhere.newRoot(_user)).version, 3);
+    }
+
+    test('the device with the newest root before the start over takes the '
+        'account back; the chain leads past the start over', () async {
+      await startedOverElsewhere();
+      expect(
+        await gate().startedOverSince(_user),
+        DateTime.utc(2026, 12, 24, 22, 2),
+      );
+      await expectLater(
+        gate().root(_user),
+        throwsA(isA<SyncRootNeedsPairing>()),
+      );
+
+      final root = await gate().newRoot(_user);
+
+      expect(root.version, 4);
+      expect(server.takeBacks, 1);
+      expect(server.proves[4], 1);
+      expect(server.afterRestart.contains(4), isFalse);
+      expect(store.marker, 4);
+      expect(store.confirmed[4], server.claims[4]);
+      expect(sameBytes(store.keys[1]!, _bytes(1)), isTrue);
+      expect(store.pendings, isEmpty);
+      expect((await gate().root(_user)).version, 4);
+      expect(await gate().startedOverSince(_user), isNull);
+      // The device of the start over keeps its keys for what it wrote, and
+      // needs pairing for the account's root.
+      expect(other.keys.keys, containsAll([2, 3]));
+      await expectLater(
+        SyncRootGate(server: server, store: other).root(_user),
+        throwsA(isA<SyncRootNeedsPairing>()),
+      );
+      // A device that gets only the new root reads the roots before the
+      // start over, not the ones of it.
+      final third = VersionedKeyStore();
+      expect(
+        await SyncRootGate(
+          server: server,
+          store: third,
+        ).receive(_user, 4, root.key),
+        isTrue,
+      );
+      expect(third.keys.keys.toList()..sort(), [1, 4]);
+      expect(sameBytes(third.keys[1]!, _bytes(1)), isTrue);
+    });
+
+    test('a device whose root is older than the newest before the start over '
+        'needs pairing; nothing is kept', () async {
+      store
+        ..keys[1] = _bytes(1)
+        ..marker = 1
+        ..confirmed[1] = server.claims[1]!;
+      await _claim(server, 2, 2);
+      other = VersionedKeyStore();
+      expect(
+        (await SyncRootGate(
+          server: server,
+          store: other,
+        ).startOver(_user)).version,
+        3,
+      );
+      final inserts = server.inserts;
+
+      await expectLater(
+        gate().newRoot(_user),
+        throwsA(isA<SyncRootNeedsPairing>()),
+      );
+
+      expect(server.inserts, inserts + 1);
+      expect(server.claims.keys, [1, 2, 3]);
+      expect(store.pendings, isEmpty);
+      expect(store.marker, 1);
+    });
+
+    test('without a start over a device with an older root never takes the '
+        'account', () async {
+      store
+        ..keys[1] = _bytes(1)
+        ..marker = 1
+        ..confirmed[1] = server.claims[1]!;
+      await _claim(server, 2, 2);
+      server.sealed[2] = 'S' * 80;
+
+      await expectLater(
+        gate().newRoot(_user),
+        throwsA(isA<SyncRootNeedsPairing>()),
+      );
+
+      expect(server.inserts, 0);
+      expect(store.pendings, isEmpty);
+    });
+
+    test('a take-back whose answer was lost: the retry installs the same '
+        'root, no second claim', () async {
+      await startedOverElsewhere();
+      server.after = (step) async {
+        if (step == 'insertClaim') {
+          server.after = null;
+          throw const _Cut();
+        }
+      };
+      await expectLater(gate().newRoot(_user), throwsA(isA<_Cut>()));
+      expect(store.marker, 1);
+      final inserts = server.inserts;
+
+      final root = await gate().newRoot(_user);
+
+      expect(root.version, 4);
+      expect(server.inserts, inserts);
+      expect(server.takeBacks, 1);
+      expect(sameBytes(await root.key.extractBytes(), store.keys[4]!), isTrue);
+    });
+
+    test('a next root of the start over that comes first wins; the take-back '
+        'leaves nothing', () async {
+      await startedOverElsewhere();
+      server.before = (step) async {
+        if (step == 'insertClaim') {
+          server.before = null;
+          await SyncRootGate(server: server, store: other).newRoot(_user);
+        }
+      };
+
+      await expectLater(
+        gate().newRoot(_user),
+        throwsA(isA<SyncRootNeedsPairing>()),
+      );
+
+      expect(server.takeBacks, 0);
+      expect(server.claims.keys.last, 4);
+      expect(server.afterRestart.contains(4), isTrue);
+      expect(store.pendings, isEmpty);
+      expect(store.marker, 1);
+    });
+  });
+
   group('receive', () {
     test('the root the code brought is installed when the claim names it, '
         'the older ones come from the chain', () async {

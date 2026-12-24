@@ -165,6 +165,143 @@ class Restart(nextroot.NextRoot):
                                 f" where user_id = '{A}'"), "new,restart")
 
 
+PERSON = "a1240000-0000-4000-8000-0000000000d1"
+
+
+def back(owner, version, key, proven, proven_version, **extra):
+    """A take-back as the app sends it: the proof of the root it holds ([proven] of [proven_version]), that root
+    closed under the new one, a verifier."""
+    return chain.claim(owner, version, key, before=nextroot.proof(proven, owner, proven_version), origin="back",
+                       **extra)
+
+
+class TakeBackCases:
+    """Somebody with a fresh sign-in started over; a device of the person that holds the newest root not from a
+    start over takes the account back."""
+
+    def started_over(self, db):
+        # The other one starts over and goes on on top of it, with a record under each of its roots.
+        self.assertEqual(self.does(db, restart(A, 2, root_key(2)), FRESH[0]), "claimed")
+        self.assertEqual(self.does(db, record(A, 2), FRESH[0]), "written")
+        self.assertEqual(self.does(db, chain.claim(A, 3, root_key(3), before=root_key(2)), FRESH[0]), "claimed")
+        self.assertEqual(self.does(db, record(A, 3), FRESH[0]), "written")
+        # The person signs in again on the device that holds root 1.
+        self.sign_in(db, PERSON)
+
+    def sign_in(self, db, session):
+        db.sql(f"insert into auth.sessions (id, user_id, created_at) values ('{session}', '{A}', now())")
+
+    def claims(self, db):
+        return db.sql("select string_agg(key_version || ':' || origin || ':' || after_restart::text || ':'"
+                      " || coalesce(prev_key_version::text, '-'), ',' order by key_version)"
+                      f" from public.sync_root_claims where user_id = '{A}'")
+
+    def test_the_newest_root_before_a_start_over_takes_the_account_back(self):
+        db = self.database()
+        # The guard alone sets which root a claim proves and whether it is from a start over: a client may not
+        # name them, and what a server path names is overwritten.
+        with self.assertRaisesRegex(replay.Failed, "42501"):
+            self.act(db, chain.claim(A, 2, root_key(2), before=root_key(1)).replace(
+                ", prev_root_sealed_b64) values (", ", prev_root_sealed_b64, after_restart) values (").replace(
+                ") returning", ", true) returning"))
+        self.server(db, nextroot.claim(B, 1, root_key(1)).replace(
+            ") values (", ", after_restart, prev_key_version) values (", 1).replace(") returning", ", true, 7) returning"))
+        self.assertEqual(db.sql(f"select after_restart::text || ':' || coalesce(prev_key_version::text, '-')"
+                                f" from public.sync_root_claims where user_id = '{B}'"), "false:-")
+        self.started_over(db)
+        one, four = root_key(1), root_key(4)
+        for text, code in (
+                (back(A, 4, four, root_key(2), 2), "28000"),                  # the root of the start over
+                (back(A, 4, four, root_key(3), 3), "28000"),                  # a next root on top of it
+                (back(A, 4, four, root_key(9), 1), "28000"),                  # a key that is not root 1
+                (back(A, 4, four, one, 1, sealed=None), "22023"),            # root 1 not carried
+                (back(A, 4, four, one, 1).replace(
+                    f"'{nextroot.verifier(four, A, 4)}'", "null"), "22023"),  # no root could follow it
+                (back(A, 5, four, one, 1), "55000"),                          # a version skipped
+                (chain.claim(A, 4, four, before=nextroot.proof(one, A, 1)), "28000")):  # a next root proves 3
+            with self.subTest(text=text[-160:]), self.assertRaisesRegex(replay.Failed, code):
+                self.act(db, text, PERSON)
+        # A sign-in the start over ended cannot take it back.
+        with self.assertRaisesRegex(replay.Failed, "LS401"):
+            self.act(db, back(A, 4, four, one, 1), NEW)
+        self.assertEqual(self.claims(db), "1:new:false:-,2:restart:true:-,3:next:true:2")
+        # The take-back: the newest claim, root 1 carried, the other sign-ins ended.
+        self.assertEqual(self.does(db, back(A, 4, four, one, 1), PERSON), "claimed")
+        self.assertEqual(self.claims(db), "1:new:false:-,2:restart:true:-,3:next:true:2,4:back:false:1")
+        self.assertEqual(db.sql("select prev_root_sealed_b64 is not null from public.sync_root_claims"
+                                f" where user_id = '{A}' and key_version = 4"), "t")
+        self.refused(db, FRESH[0])
+        # One current root: the roots of the start over write nothing more, the new one does.
+        for version in (1, 3):
+            with self.assertRaisesRegex(replay.Failed, "LR004"):
+                self.act(db, record(A, version), PERSON)
+        self.assertEqual(self.does(db, record(A, 4), PERSON), "written")
+        # Nothing is deleted: the records under the roots of the start over stay.
+        self.assertEqual(self.act(db, "select string_agg(key_version::text, ',' order by key_version)"
+                                      " from public.encrypted_sync_records", PERSON), "1,2,3,4")
+        # No second take-back without a start over; a next root goes on from the take-back.
+        with self.assertRaisesRegex(replay.Failed, "22023"):
+            self.act(db, back(A, 5, root_key(5), four, 4), PERSON)
+        self.assertEqual(self.does(db, chain.claim(A, 5, root_key(5), before=four), PERSON), "claimed")
+        # A second start over needs a fresh sign-in again.
+        db.sql(f"update auth.sessions set created_at = now() - interval '1 hour' where id = '{PERSON}'")
+        with self.assertRaisesRegex(replay.Failed, "LS401"):
+            self.act(db, restart(A, 6, root_key(6)), PERSON)
+        self.sign_in(db, FRESH[1].replace("c1", "e1"))
+        self.assertEqual(self.does(db, restart(A, 6, root_key(6)), FRESH[1].replace("c1", "e1")), "claimed")
+        # The way back from it proves the newest root not from a start over: 5, not 4.
+        self.sign_in(db, PERSON.replace("d1", "d2"))
+        with self.assertRaisesRegex(replay.Failed, "28000"):
+            self.act(db, back(A, 7, root_key(7), four, 4), PERSON.replace("d1", "d2"))
+        self.assertEqual(self.does(db, back(A, 7, root_key(7), root_key(5), 5), PERSON.replace("d1", "d2")),
+                         "claimed")
+        self.assertTrue(self.claims(db).endswith(",5:next:false:4,6:restart:true:-,7:back:false:5"), self.claims(db))
+
+    def test_the_wrappers_of_the_roots_a_take_back_passed_are_never_removed(self):
+        db = self.database()
+        old = "set session_replication_role = replica; "
+
+        def wrap(generation, version):
+            db.sql(old + "insert into public.sync_recovery_wrappers (user_id, generation, key_version,"
+                   f" wrapper_version, locator_b64, wrapper_b64, created_at) values ('{A}', {generation},"
+                   f" {version}, 1, '{chr(64 + generation) * 22}', 'W', now() - interval '8 days')")
+
+        def left():
+            return db.sql("select string_agg(generation || ':' || key_version, ',' order by generation)"
+                          " from public.sync_recovery_wrappers")
+
+        db.sql(old + "update public.sync_recovery_wrappers set created_at = now() - interval '9 days'")
+        self.started_over(db)
+        wrap(2, 2)
+        wrap(3, 3)
+        self.does(db, back(A, 4, root_key(4), root_key(1), 1), PERSON)
+        wrap(4, 4)
+        wrap(5, 4)
+        self.act(db, "delete from public.sync_recovery_wrappers where generation < 5 returning 1", PERSON)
+        # The wrappers of the roots of the start over stay, as the one below it; the one of the take-back goes.
+        self.assertEqual(left(), "1:1,2:2,3:3,5:4")
+
+    def test_a_take_back_and_a_next_root_at_the_same_moment_have_one_winner(self):
+        db = self.database()
+        self.started_over(db)
+        texts = [(back(A, 4, root_key(4), root_key(1), 1, check="E"), PERSON),
+                 (chain.claim(A, 4, root_key(5), before=root_key(3), check="F"), FRESH[0])]
+        writers = [self.session(db, t, {"sub": A, "session_id": s}) for t, s in texts]
+        answers = [w.communicate(timeout=60)[0].strip() for w in writers]
+        self.assertEqual(answers.count("claimed"), 1, answers)
+        loser = [a for a in answers if a != "claimed"][0]
+        self.assertRegex(loser, "23505|LS401")
+        self.assertEqual(db.sql(f"select count(*) from public.sync_root_claims where user_id = '{A}'"
+                                " and key_version = 4"), "1")
+        winner, other = (PERSON, FRESH[0]) if answers[0] == "claimed" else (FRESH[0], PERSON)
+        self.assertEqual(self.does(db, record(A, 4), winner), "written")
+        self.refused(db, other)
+
+
+class TakeBack(TakeBackCases, Restart):
+    pass
+
+
 class NextRootOnTheNewestGuard(chain.NextRootOnTheNewestGuard):
     """The rules of a next root once more on the guard this migration writes anew."""
 
@@ -193,16 +330,36 @@ class ChainOnTheNewestGuard(chain.RootChain):
 
 START = "test_a_start_over_needs_a_fresh_sign_in_ends_the_others_and_keeps_the_old_data"
 MUTATIONS = [
-    ("  if (new.origin in ('next', 'restart')) is distinct from (new.key_version > 1) then",
+    ("  if (new.origin in ('next', 'restart', 'back')) is distinct from (new.key_version > 1) then",
      "  if (new.origin = 'next') is distinct from (new.key_version > 1) and new.origin <> 'restart' then", START),
     ("    if v_proof is not null or new.prev_root_sealed_b64 is not null then\n"
      "      raise exception 'a start over", "    if false then\n      raise exception 'a start over", START),
-    ("    if new.next_verifier_b64 is null then", "    if false then", START),
+    ("    if new.next_verifier_b64 is null then\n      raise exception 'a start over",
+     "    if false then\n      raise exception 'a start over", START),
     ("    if current_user <> 'authenticated' then", "    if false then", START),
     ("    perform public.sync_end_other_sign_ins();\n    return new;", "    return new;", START),
-    ("  as restrictive for delete to authenticated", "  as permissive for delete to authenticated",
+    ("keep_before_restart on public.sync_recovery_wrappers\n  as restrictive",
+     "keep_before_restart on public.sync_recovery_wrappers\n  as permissive",
      "test_the_wrappers_of_the_roots_below_a_start_over_are_never_removed"),
-    ("check (origin in ('new', 'kept', 'next', 'restart'))", "check (true)", "test_the_way_back_and_forward_again"),
+    ("check (origin in ('new', 'kept', 'next', 'restart', 'back'))", "check (true)",
+     "test_the_way_back_and_forward_again"),
+]
+TAKE = "test_the_newest_root_before_a_start_over_takes_the_account_back"
+TAKE_MUTATIONS = [
+    ("    if v_after_restart is not true then", "    if false then", TAKE),
+    ("    if new.next_verifier_b64 is null then\n      raise exception 'a take-back",
+     "    if false then\n      raise exception 'a take-back", TAKE),
+    ("     where c.user_id = new.user_id and not c.after_restart;",
+     "     where c.user_id = new.user_id;", TAKE),
+    ("    new.after_restart := true;\n", "", TAKE),
+    ("    new.after_restart := v_after_restart;\n", "", TAKE),
+    ("  new.prev_key_version := v_proven;\n", "", TAKE),
+    ("   where c.user_id = new.user_id and c.key_version = v_proven;",
+     "   where c.user_id = new.user_id and c.key_version = v_current;", TAKE),
+    ("  new.after_restart := false;\n  new.prev_key_version := null;\n", "", TAKE),
+    ("keep_after_take_back on public.sync_recovery_wrappers\n  as restrictive",
+     "keep_after_take_back on public.sync_recovery_wrappers\n  as permissive",
+     "test_the_wrappers_of_the_roots_a_take_back_passed_are_never_removed"),
 ]
 
 
@@ -211,11 +368,11 @@ class EachProtectionCounts(unittest.TestCase):
         if replay.server_tools() is None:
             self.skipTest("no Postgres server tools")
         text = MIGRATION.read_text(encoding="utf-8")
-        for old, new, name in MUTATIONS:
+        for old, new, name in MUTATIONS + TAKE_MUTATIONS:
             with self.subTest(old=old[:60]), tempfile.TemporaryDirectory(prefix="lifeos-l2-124-") as folder:
                 self.assertEqual(text.count(old), 1, old)
                 pathlib.Path(folder, MIGRATION.name).write_text(text.replace(old, new), encoding="utf-8")
-                mutated = type("Mutated", (Restart,), {"migrations": pathlib.Path(folder),
+                mutated = type("Mutated", (TakeBackCases, Restart), {"migrations": pathlib.Path(folder),
                                                        "tools": replay.server_tools()})
                 result = unittest.TestResult()
                 mutated(name).run(result)
@@ -228,6 +385,9 @@ for base in (nextroot.NextRoot, nextroot.signin.SignIn):
     for name in [n for n in dir(base) if n.startswith("test_")]:
         if name not in vars(Restart):
             setattr(Restart, name, None)
+            setattr(TakeBack, name, None)
+for name in [n for n in vars(Restart) if n.startswith("test_")]:
+    setattr(TakeBack, name, None)
 for name in [n for n in dir(nextroot.signin.SignIn) if n.startswith("test_")]:
     if name not in vars(nextroot.NextRoot) and name not in vars(chain.RootChain):
         setattr(ChainOnTheNewestGuard, name, None)

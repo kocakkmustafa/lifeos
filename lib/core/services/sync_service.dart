@@ -799,8 +799,9 @@ class SyncService {
     await for (final page in repo.pages(
       userId: userId,
       after: after,
-      keyResolver: (owner, version) =>
-          lifetime.local(() => SyncKeyService.getKeyForVersion(owner, version)),
+      keyResolver: (owner, version) => lifetime.local(
+        () => SyncKeyService.getReadKeyForVersion(owner, version),
+      ),
     )) {
       lifetime.checkCurrent();
       failedRowIds.addAll(page.failedRowIds);
@@ -1293,7 +1294,7 @@ class SyncService {
         ),
         deviceId: t.deviceId ?? deviceId,
         keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getKeyForVersion(owner, version),
+          () => SyncKeyService.getReadKeyForVersion(owner, version),
         ),
       );
       lifetime.checkCurrent();
@@ -1333,7 +1334,7 @@ class SyncService {
         ),
         deviceId: e.deviceId ?? deviceId,
         keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getKeyForVersion(owner, version),
+          () => SyncKeyService.getReadKeyForVersion(owner, version),
         ),
       );
       lifetime.checkCurrent();
@@ -1375,7 +1376,7 @@ class SyncService {
         ),
         deviceId: plan.deviceId ?? deviceId,
         keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getKeyForVersion(owner, version),
+          () => SyncKeyService.getReadKeyForVersion(owner, version),
         ),
       );
       lifetime.checkCurrent();
@@ -1424,7 +1425,7 @@ class SyncService {
         deviceId: authorDeviceId,
         deletedAt: deletedAtInstant,
         keyResolver: (owner, version) => lifetime.local(
-          () => SyncKeyService.getKeyForVersion(owner, version),
+          () => SyncKeyService.getReadKeyForVersion(owner, version),
         ),
       );
       lifetime.checkCurrent();

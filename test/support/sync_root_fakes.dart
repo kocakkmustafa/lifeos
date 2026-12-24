@@ -56,8 +56,12 @@ class FakeRootServer implements SyncRootServer {
   }
 
   @override
-  Future<String?> readPreviousSealed(String userId, int keyVersion) async =>
+  Future<SyncRootLink?> readPreviousLink(String userId, int keyVersion) async =>
       throw StateError('a first root only');
+
+  @override
+  Future<DateTime?> readStartedOver(String userId, int aboveVersion) async =>
+      null;
 
   @override
   Future<void> insertClaim({
@@ -69,6 +73,7 @@ class FakeRootServer implements SyncRootServer {
     String? previousProof,
     String? previousSealed,
     bool startOver = false,
+    bool takeBack = false,
   }) async {
     await _step('insertClaim');
     inserts++;
