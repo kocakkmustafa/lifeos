@@ -156,7 +156,9 @@ class MeasureProposal extends Proposal {
 /// writer answers noGate.
 abstract interface class MeasureEntryPort {
   /// ONE journaled write with [c.key] as idempotency key into the scope of
-  /// [c.ownerRef]; the result carries the journal id.
+  /// [c.ownerRef]; the result carries the journal id. Refused with error
+  /// [kMeasureForeignOwner] when the active scope is not [c.ownerRef]'s and
+  /// [kMeasureNoGate] when no gate is bound.
   Future<WriteResult> writeEntry(
     KindWriteContext c, {
     required MeasureType type,
@@ -168,6 +170,12 @@ abstract interface class MeasureEntryPort {
   /// the Today health tiles use.
   Future<Map<String, num>> total(String ownerRef, String day, MeasureType t);
 }
+
+/// The error of a write refused because the active scope is not the owner's.
+const kMeasureForeignOwner = 'owner';
+
+/// The error of a write refused because no gate is bound.
+const kMeasureNoGate = 'no_gate';
 
 abstract final class MeasureEntryPorts {
   static MeasureEntryPort? current;
@@ -189,6 +197,14 @@ class MeasureWriter implements KindWriter {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'asked');
     }
     final r = await port.writeEntry(c, type: p.type, value: q, day: day);
+    if (r.status == WriteStatus.rejected) {
+      if (r.error == kMeasureForeignOwner) {
+        return const KindWriteResult(StoryWriteStatus.foreignOwner);
+      }
+      if (r.error == kMeasureNoGate) {
+        return const KindWriteResult(StoryWriteStatus.noGate);
+      }
+    }
     return storyResultOf(r, c.recordId);
   }
 

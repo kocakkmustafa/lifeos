@@ -88,6 +88,13 @@ List<Cell> _cells() => [
   _m('l1', LifeDomain.life, 'reading', DateTime(2026, 12, 15, 20), value: 37),
 ];
 
+/// L2-096: memory asks first; these tests start from a person who said yes
+/// to every sensitive category, and an entry in `prefs` overrides it.
+final Map<String, Object> _answeredYes = {
+  for (final c in MemoryCategoryPreferences.categories)
+    MemoryCategoryPreferences.key(c): true,
+};
+
 Widget _app(
   _SpyRepo repo, {
   Map<String, Object> prefs = const {},
@@ -96,7 +103,7 @@ Widget _app(
   double scale = 1,
   Locale locale = const Locale('tr'),
 }) {
-  SharedPreferences.setMockInitialValues(prefs);
+  SharedPreferences.setMockInitialValues({..._answeredYes, ...prefs});
   return ProviderScope(
     overrides: [
       brainRepositoryProvider.overrideWithValue(repo),

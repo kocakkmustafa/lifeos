@@ -51,11 +51,14 @@ const _allowed = <String, (int, String)>{
   ),
   'lib/data/repositories/write/asset_writes.dart': (9, _gate),
   'lib/data/repositories/write/education_writes.dart': (7, _gate),
+  // L2-074: a study session told in a story, inside the gate's run of the
+  // strip's write (one transaction with the journal row).
+  'lib/data/repositories/write/study_story_writes.dart': (3, _gate),
   // Undo of the gate: restore of a record's prior rows (inside the gate's
   // transaction, only after its owner and state checks).
   // The asset restore names its three tables; the other kinds restore
   // through the family's table handle, which this counter does not see.
-  'lib/data/write_families/families_042.dart': (3, 'restore of an undo'),
+  'lib/data/write_families/families_042.dart': (6, 'restore of an undo'),
   // L2-044 files (cross-module write repository): routine logs of the AI
   // entry path move behind the gate with that row.
   'lib/data/repositories/write/cross_module_write_repository_impl.dart': (

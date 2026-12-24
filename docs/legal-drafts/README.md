@@ -15,7 +15,7 @@ One file per language, 14 languages, the same keys in each. Turkish is the refer
 
 `test/features/legal/subscription_terms_draft_test.dart` fails when a draft is linked, when its text or an unfilled placeholder reaches a published page or the app texts, or when the languages differ in keys, links or placeholders.
 
-## Publishing
+## Publishing (subscription terms)
 
 Check on that day, against the version being released:
 
@@ -28,3 +28,17 @@ Check on that day, against the version being released:
 7. The store links and the paths for cancelling still work.
 
 Then, in one change: move the text into the app texts and the published pages, remove `draft-notice`, and delete the draft folder together with its guard test.
+
+## Privacy policy (`privacy/`)
+
+One file per language, 14 languages, the same keys in each. Turkish is the reference text. Part `privacy` holds the whole policy, deletion included; when published it is the one source for the app texts (`legalPrivacy*`) and the web page, so both say the same.
+
+Sentences that start with `[OPEN] ` are choices that are not decided yet. Before publishing each one is either decided and loses the mark, or removed.
+
+`test/features/legal/privacy_draft_test.dart` fails when the draft is linked or bundled, when its text or an open mark reaches a published page or the app texts, or when the languages differ in keys, numbers, open marks or the names of app screens. Sentences the published deletion page already says are allowed there.
+
+Check on publishing day, against the version being released:
+
+1. Every period in the text is applied that day by the server or by the provider setting it names: `ai-period`, `consent-assistants`, `delete-stays`, `delete-trial`, `crash-period` and `support-period`.
+2. Sync, online AI and outside assistants: `sync-off`, `ai-off` and `assistants-off` still describe the version; if a feature is offered, its line goes and the rest of its section stays. The same holds for `others-public`.
+3. The four consents, the screen names and the paths still match the app.

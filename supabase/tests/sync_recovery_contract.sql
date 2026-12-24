@@ -53,7 +53,7 @@ GRANT EXECUTE ON FUNCTION _sr_probe.denied(text, text) TO anon, authenticated, s
 -- run with the claims of a user who signed in with a password 5 minutes ago.
 -- The step-up rule itself is measured in sync_recovery_step_up_contract.sql.
 CREATE FUNCTION _sr_probe.signed_in(p_sub uuid) RETURNS text LANGUAGE sql STABLE AS $f$
-  SELECT jsonb_build_object('sub', p_sub, 'role', 'authenticated',
+  SELECT jsonb_build_object('sub', p_sub, 'role', 'authenticated', 'session_id', p_sub,
     'amr', jsonb_build_array(jsonb_build_object('method', 'password',
       'timestamp', floor(extract(epoch FROM now()))::bigint - 300)))::text
 $f$;
@@ -172,6 +172,7 @@ $catalog$;
 INSERT INTO auth.users(id) VALUES
   ('92100000-0000-0000-0000-000000000001'),
   ('92100000-0000-0000-0000-000000000002');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 -- Already-expired session of user A, and one expired 10 days ago (purge target).
 INSERT INTO public.sync_pairing_sessions
   (id, user_id, requester_device_id, requester_commitment_b64, created_at, expires_at)
@@ -458,7 +459,7 @@ SET LOCAL session_replication_role = origin;
 RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000002"}', true);
 DO $rotation_b$
 DECLARE n integer;
 BEGIN
@@ -478,7 +479,7 @@ RESET ROLE;
 -- ------------------------------------------------------ SESSIONS as user A
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000001"}', true);
 DO $sessions_a$
 DECLARE
   sid uuid; n integer; s record; i integer;
@@ -608,7 +609,7 @@ RESET ROLE;
 -- ------------------------------------------------------ SESSIONS as user B
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000002","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000002"}', true);
 DO $sessions_b$
 DECLARE n integer;
 BEGIN
@@ -656,6 +657,7 @@ $untouched$;
 INSERT INTO auth.users(id) VALUES
   ('92100000-0000-0000-0000-000000000003'),
   ('92100000-0000-0000-0000-000000000004');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 SET LOCAL session_replication_role = replica;
 INSERT INTO public.sync_pairing_sessions
   (user_id, requester_device_id, requester_commitment_b64, requester_public_key_b64, requester_key_digest_b64,
@@ -669,11 +671,11 @@ SELECT u, 'dev-hist-' || g, repeat('K', 43), repeat('A', 43), repeat('B', 22),
 SET LOCAL session_replication_role = origin;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000003","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000003"}', true);
 SELECT _sr_probe.denied($q$INSERT INTO public.sync_pairing_sessions(user_id,requester_device_id,requester_commitment_b64)
   VALUES ('92100000-0000-0000-0000-000000000003','dev-51',repeat('K',43))$q$, '54000');
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000004","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000004","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000004"}', true);
 INSERT INTO public.sync_pairing_sessions(user_id, requester_device_id, requester_commitment_b64)
   VALUES ('92100000-0000-0000-0000-000000000004', 'dev-after-backlog', repeat('K', 43));
 RESET ROLE;
@@ -716,7 +718,7 @@ END
 $live_kept$;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claims',
-  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+  '{"sub":"92100000-0000-0000-0000-000000000001","role":"authenticated","session_id":"92100000-0000-0000-0000-000000000001"}', true);
 SELECT _sr_probe.denied('SELECT public.purge_sync_pairing_sessions()', '42501');
 RESET ROLE;
 \echo 'PASS BACKEND: purge deletes old and expired-unconsumed rows only, no payload read, clients cannot purge'

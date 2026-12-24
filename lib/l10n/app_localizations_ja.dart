@@ -548,7 +548,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが5日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。';
+      'まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが14日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。';
 
   @override
   String get brainInsightsEmptyCta => 'テンプレートから始める';
@@ -576,7 +576,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'パターンは相関を示します。強さ0.85以上は強い関連、0.60〜0.85は関連の可能性。共通の記録日が5日以上必要です。因果関係を示すものではなく、一緒に変化する傾向です。';
+      'パターンは相関を示します。強さ0.85以上は強い関連、0.60〜0.85は関連の可能性。共通の記録日が14日以上必要です。因果関係を示すものではなく、一緒に変化する傾向です。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6056,7 +6056,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• オンラインのアカウントと同期済み記録の削除をリクエストし、ゲスト領域や他のアカウントを含む、この端末のすべてのデータを消去します。その後、アプリは初期設定から再開します。オンラインでの削除を確認できない場合は、別途警告が表示されます。';
+      '• アプリはまずサーバーにオンラインアカウントと同期済みの記録の削除を依頼します。サーバーが削除を確認した後でのみ、ゲスト領域や他のアカウントを含むこのデバイスのすべてのデータを消去し、セットアップから再起動します。削除に失敗した場合、または確認できなかった場合、このデバイスの記録は何も消去されません（外部データサービス用にご自身で入力したキーは先に削除されます）。何が残っているかが表示され、もう一度試せます。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6175,6 +6175,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => '人間関係';
+
+  @override
+  String get settingsMemoryLearning => '記録から学ぶ';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'まだ回答していません。オンにするまで、ここからは何も学びません。';
 
   @override
   String get settingsMemoryReset => '記憶をリセット';
@@ -8379,7 +8386,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onb2SeedInsightT => '最初の分析目標';
 
   @override
-  String get onb2SeedInsightD => '5日分のデータで最初のパターンを探す';
+  String get onb2SeedInsightD => '14日分のデータで最初のパターンを探す';
 
   @override
   String get onb2Ready => '準備完了';
@@ -12189,7 +12196,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• アカウントとデータの削除請求（「設定」→「アカウント操作」→「アカウントを完全に削除」、またはウェブ上の削除手順）。端末内の結果だけでは、リモートでの削除は証明されません。別途確認をお待ちください。運用上または法律上必要な場合、削除の受領記録、サービスのエラーログ、セキュリティや監査の記録、ストアの請求履歴を保持する場合があります。';
+      '• アカウントとデータの削除請求（「設定」→「アカウント」→「アカウントを完全に削除」、またはウェブ上の削除手順）。端末内の結果だけでは、リモートでの削除は証明されません。別途確認をお待ちください。運用上または法律上必要な場合、削除の受領記録、サービスのエラーログ、セキュリティや監査の記録、ストアの請求履歴を保持する場合があります。';
 
   @override
   String get legalPrivacyS5P5 => '• 処理への異議申し立て';
@@ -12286,7 +12293,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      '本規約に違反した場合、アカウントを停止または閉鎖する権利を留保します。ご自身でもいつでも削除できます（「設定」→「アカウント操作」→「アカウントを完全に削除」）。';
+      '本規約に違反した場合、アカウントを停止または閉鎖する権利を留保します。ご自身でもいつでも削除できます（「設定」→「アカウント」→「アカウントを完全に削除」）。';
 
   @override
   String get legalTermsS8Heading => '8. 準拠法';
@@ -14678,6 +14685,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真を受け取りました。画像からの記録の読み取りはまだ接続されていません。内容を書いてくれれば記録します。';
 
   @override
+  String get chatPhotoLost => 'アプリが閉じる前に選んだ写真を保持できませんでした。必要ならもう一度選んでください。';
+
+  @override
   String get chatVoiceStart => '音声入力';
 
   @override
@@ -16388,4 +16398,111 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'このプランはすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'アカウントの削除を確認できませんでした';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'サーバーでの削除に失敗したか、確認できませんでした。このスマートフォンの記録は消去されていません。外部データサービス用にご自身で入力したキーだけが削除されたので、使用する場合は再度追加してください。サーバー上のアカウントとそのデータも、おそらくまだ残っています。ただし、接続が切れる前、または応答が届く前に、サーバーがすでにその全部または一部を削除していた場合は除きます。しばらくしてからもう一度お試しください。それでも失敗する場合は、サポートまでご連絡ください。';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '削除を確認できませんでした。このスマートフォンのデータは今のところ残っていますが、次にアプリを起動したときに消去される場合があります。もう一度お試しください。外部データサービス用にご自身で入力したキーは、すでに削除されている場合があります。';
+
+  @override
+  String get ageGateEraseGuestData => 'このスマートフォンのデータを消去';
+
+  @override
+  String get guestEraseDialogTitle => 'このスマートフォンのデータを消去';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'サインインしていないため、削除するアカウントはありません。記録はこのスマートフォンにのみあります。消去すると:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• このスマートフォンのアプリ内の記録と、外部データサービス用にご自身で入力したキーが消去されます。';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• このスマートフォン上のアプリ自身のバックアップも消去される場合があります。';
+
+  @override
+  String get guestEraseButton => '消去';
+
+  @override
+  String get guestErasedSnack => 'このスマートフォンの記録を消去しました。';
+
+  @override
+  String get guestEraseFailedSnack =>
+      '消去が完了しませんでした。データの一部はすでに消えている可能性があります。もう一度お試しください。';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      '現在は別のアカウントでサインインしているため、削除は続行されませんでした。';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'サブスクリプション: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '予定されている更新で、支払いではありません。支出には数えません。';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name はすでに保存されています。金額と日付を置き換えるか、そのままにしてください。2件目は作られません。';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '請求日は言われていません。入力するまで空のままです。';
+
+  @override
+  String get storyStudyTypeCourse => '講座';
+
+  @override
+  String get storyStudyTypeBook => '本';
+
+  @override
+  String get storyStudyNameTooLong => '名前が長すぎます。80文字以内にしてください。';
+
+  @override
+  String get srcErrSignRule => 'この明細で出金がどう表されているか選んでください：マイナスかプラスか。';
+
+  @override
+  String get srcErrCurrency => 'この明細の通貨を選んでください。';
+
+  @override
+  String get srcErrEncrypted => 'このファイルはパスワードで保護されています。何も読み込んでいません。';
+
+  @override
+  String get srcErrNotStatement => 'このファイルは明細として読み込めませんでした。何も変わっていません。';
+
+  @override
+  String get srcErrNoTextPdf => 'このPDFにはテキストがなく、スキャン画像のようです。何も読み込んでいません。';
+
+  @override
+  String get srcErrTooLarge => 'このファイルは大きすぎます。何も読み込んでいません。';
+
+  @override
+  String get srcErrAccount => 'この明細がどの口座のものか選んでください。';
+
+  @override
+  String get srcErrDateOrder => 'この明細の日付の書き方を選んでください：日が先か月が先か。';
+
+  @override
+  String get storyTaskStateOpen => 'やること';
+
+  @override
+  String get storyTaskStateDone => '完了';
+
+  @override
+  String get storyTaskDayPast => 'この日は書いた日より前です。その日かそれ以降の日を選んでください。';
+
+  @override
+  String get storyTaskDayWeek => 'この日は指定した週に含まれていません。その週の日を選んでください。';
+
+  @override
+  String get storyTaskCloseOnly => '未完了のタスクのどれかを完了する場合にのみ保存されます。';
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # LIFE-025 — ci_local.sh'in EK kabul adımları (tek kapı). Kullanım: bash tool/ci_local_extra.sh <adım>
-#   adımlar: deno · arch · sql · rust · secrets · osv · license
+#   adımlar: deno · arch · sql · rust · secrets · secrets-history · osv · license
 # (değişen satır kapsaması ayrı: tool/ci_local_diffcov.py)
 #
 # Çıkış sözleşmesi:  0 = PASS · 1 = FAIL · 77 = UNRUN (araç/ortam yok; son satır `UNRUN(<neden>)`) · 78 = SKIP (koşul yok, örn. rust/ yok)
@@ -103,6 +103,14 @@ case "$step" in
     fi
     ;;
 
+  secrets-history)
+    # Whole history of HEAD with the rules of .gitleaks.toml and the answered list .gitleaksignore:
+    # every old finding needs an answer there, so this step stays at zero findings. Values redacted.
+    need gitleaks
+    [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ] || unrun "shallow history"
+    gitleaks git --redact --no-banner --log-opts="--full-history HEAD" --config "$ROOT/.gitleaks.toml" --gitleaks-ignore-path "$ROOT/.gitleaksignore" "$ROOT"
+    ;;
+
   osv)
     # Bağımlılık açığı: pubspec.lock (+ rust varsa Cargo.lock ve rust/pubspec.lock). Ağ gerekir (osv.dev, ücretsiz).
     need osv-scanner
@@ -137,7 +145,7 @@ case "$step" in
     ;;
 
   *)
-    echo "kullanım: bash tool/ci_local_extra.sh deno|arch|sql|rust|secrets|osv|license" >&2
+    echo "kullanım: bash tool/ci_local_extra.sh deno|arch|sql|rust|secrets|secrets-history|osv|license" >&2
     exit 64
     ;;
 esac

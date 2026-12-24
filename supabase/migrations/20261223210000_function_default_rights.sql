@@ -19,8 +19,24 @@
 -- Only without IN SCHEMA can a right of PUBLIC that PostgreSQL gives by itself
 -- be taken away; it holds for new functions of postgres in every schema.
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  REVOKE EXECUTE ON FUNCTIONS FROM anon, authenticated;
+-- A project has such defaults in public and, set by the platform, in other
+-- schemas (storage). Every one of postgres is closed, whatever its schema.
+DO $$
+DECLARE
+  s name;
+BEGIN
+  FOR s IN
+    SELECT DISTINCT n.nspname
+      FROM pg_default_acl d
+      JOIN pg_namespace n ON n.oid = d.defaclnamespace,
+           aclexplode(d.defaclacl) a
+     WHERE d.defaclrole = 'postgres'::regrole AND d.defaclobjtype = 'f'
+       AND a.grantee IN (0, 'anon'::regrole, 'authenticated'::regrole)
+  LOOP
+    EXECUTE format('ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA %I '
+                   'REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated', s);
+  END LOOP;
+END $$;
 
 REVOKE EXECUTE ON FUNCTION public.consume_household_invitation(text) FROM PUBLIC, anon, authenticated;
 

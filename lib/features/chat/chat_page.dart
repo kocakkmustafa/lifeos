@@ -9,6 +9,8 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/application/story/voice_story.dart';
+import 'package:lifeos/features/story/voice_recorder_binding.dart';
 import 'package:lifeos/features/today/domain/providers/ai_sleep_provider.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
@@ -37,6 +39,7 @@ import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/shared/capture_day_order.dart';
 import 'package:lifeos/shared/widgets/ai_safety.dart';
 import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/chat_raw_drafts.dart';
 import 'package:lifeos/features/chat/chat_session_writes.dart';
 import 'package:lifeos/features/today/domain/capture_record_eraser.dart';
 import 'package:lifeos/domain/capture/capture_candidate_store.dart'
@@ -110,6 +113,7 @@ import 'package:lifeos/shared/widgets/consent_required_card.dart';
 part 'chat_page_erase.dart';
 part 'chat_page_local_life.dart';
 part 'chat_page_models.dart';
+part 'chat_page_drafts.dart';
 part 'chat_page_pending.dart';
 part 'chat_page_route.dart';
 part 'chat_page_view.dart';
@@ -142,6 +146,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _scroll = ScrollController();
   final _msgs = <_Msg>[];
   VoiceRecordingService? _voice;
+
+  /// L2-064: one voice turn at a time over [_voice].
+  VoiceStory? _voiceTurns;
   bool _listening = false;
   bool _voiceStarting = false;
   bool _busy = false;
@@ -152,6 +159,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _toldStarted = <String>{};
   final _writingNotes = <String>{};
   final _retriedNotes = <String>{};
+  final _drafts = _Drafts();
 
   /// LIFE-UI-08d: sürmekte olan PSS-10 sohbet akışının yanıtları (null = yok).
   List<int>? _pss;
@@ -183,12 +191,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     }
     _ctrl.addListener(() {
-      ref.read(chatDraftProvider.notifier).set(_ctrl.text);
+      _fieldChanged();
       setState(() {});
     });
     _ownerRevision = BackupLifecycle.revision;
     BackupLifecycle.changes.addListener(_ownerChanged);
     chatPageOpenCount.value++;
+    _initDrafts();
   }
 
   /// LIFE-UI-09c: hesap/kapsam değişince giriş alanındaki (paylaşılan olabilir)
@@ -201,9 +210,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _ownerRevision = revision;
     _epoch++;
     _busy = false;
-    _ctrl.clear();
-    _openDays.clear();
     _deletePhotos();
+    _forgetDrafts();
+    _openDays.clear();
     // LIFE-UI-12: önceki hesabın açık onay kartları sonraki hesaba yazamaz.
     // Konuşma, yarım PSS-10, bekleyen düzenleme ve oturum yazım günlüğü de
     // sıfırlanır: yeni hesap öncekinin konuşmasını görmez.
@@ -223,10 +232,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       _promptShown = false;
     });
     // Sürmekte olan dikte de kapanır; metni yeni hesaba yazılmaz.
-    if (_listening) {
-      setState(() => _listening = false);
-      unawaited(_voice?.stopListening());
-    }
+    // L2-064: always, also while a stop still waits for its words.
+    if (_listening) setState(() => _listening = false);
+    unawaited(_voiceTurns?.cancel());
   }
 
   /// LIFE-UI-09c: paylaşım menüsü metni + "anlat" isteği. Yalnız sayfa görünür
@@ -273,7 +281,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     BackupLifecycle.changes.removeListener(_ownerChanged);
     final v = _voice;
     if (v != null) unawaited(v.dispose());
-    _deletePhotos();
+    _closeDrafts();
     _ctrl.dispose();
     _strip?.dispose();
     _scroll.dispose();
@@ -284,10 +292,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   /// sürümü ve owner'ı zone değeri olarak taşır; uyuşmazsa sonuçları atılır.
   int _epoch = 0;
 
-  Future<T> _runFlow<T>(Future<T> Function() body) => runZoned(
-    body,
-    zoneValues: {#chatEpoch: _epoch, #chatOwner: currentCaptureOwnerRef()},
-  );
+  Future<T> _runFlow<T>(Future<T> Function() body, {String? draftId}) =>
+      runZoned(body, zoneValues: _flowZone(draftId));
 
   /// Çalışan akış, başladığı hesaptan farklı bir hesapta mı (ya da silme)?
   bool get _flowStale {
@@ -306,7 +312,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _add(_Msg m) {
     if (!mounted || _flowStale) return;
-    m.card?.turn = _turn;
+    _tagCard(m.card);
     setState(() => _msgs.add(m));
     final spoken = m.text;
     // Uygulama kilitliyken (AppLockGate: Offstage + TickerMode kapalı +
@@ -348,8 +354,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _send() async {
     final text = _ctrl.text.trim();
     if (text.isEmpty || _busy) return;
-    _ctrl.clear();
-    await _handle(text);
+    _setFieldQuietly('');
+    await _sendDraft(text);
   }
 
   Future<void> _handle(String text, {String? pendingId, DateTime? refDate}) =>
@@ -430,6 +436,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         profileCurrency: ref.read(currencyCodeProvider).asData?.value,
         // The card, its live check and the write check read one clock.
         now: day,
+        // The day order of the place, as the chat reads its own days.
+        dayFirst: () => dayFirst,
+        countryCode: _country,
       );
       final verdict = source.check(result);
       _add(
@@ -587,7 +596,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     setState(() => c.state = _CardState.busy);
     // L2-054: a pending note is marked BEFORE its records are written.
     final note = c.pendingId;
-    if (note != null && !await _lockNote(c, note, stale)) return;
+    if (!await _lockCard(c, note, stale)) return;
     try {
       final n = await _runFlow(
         () => c.health != null
@@ -598,12 +607,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
+      if (n > 0) _cardWrote(c);
       if (n > 0 && note != null) {
         await ref.read(chatPendingNotesProvider.notifier).remove(note);
         _retriedNotes.remove(note);
-      } else if (note != null) {
+      } else if (n == 0) {
         // Nothing was written (one transaction): the note is free again.
-        await _markNote(note, on: false);
+        await _freeMarks(c, note);
       }
       if (n > 0 && c.askDay) {
         _openDays.kinds(
@@ -622,7 +632,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } on MoodReplaceNeeded catch (e) {
       // Hiçbir şey yazılmadı: geçmiş ruh hâli yalnız ayrı onayla değişir.
       if (stale()) return _revoke(c);
-      if (note != null) await _markNote(note, on: false);
+      await _freeMarks(c, note);
       setState(() {
         c.applyStarted = false;
         c.moodSwap = e;
@@ -630,6 +640,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on _EraseNotDone catch (e) {
       if (stale()) return _revoke(c);
+      _cardWrote(c);
       final w = c.health?.edits;
       setState(() {
         // Kayıt bittiyse kart da biter; vazgeçilecek bir şey kalmadı.
@@ -640,7 +651,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on CaptureCurrencyChanged {
       if (stale()) return _revoke(c);
-      if (note != null) await _markNote(note, on: false);
+      await _freeMarks(c, note);
       final profile = ref.read(currencyCodeProvider).asData?.value;
       setState(() {
         c.state = _CardState.idle;
@@ -652,6 +663,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       setState(() {
         if (c.applyStarted) {
           // Bazı kayıtlar yazılmış olabilir: kart kapanır, yeniden onay yok.
+          _cardWrote(c);
           c.state = _CardState.dismissed;
           c.result = AppLocalizations.of(context)!.todayCaptureUncertain;
         } else {
@@ -662,6 +674,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       // A note's mark stays: its write may have begun (shown after a cut).
     } finally {
       if (note != null) _writingNotes.remove(note);
+      _cardDone(c);
     }
   }
 
@@ -1189,16 +1202,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   static String _ymd(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  CaptureRecordSpec _specOf(ChatWrite w) => CaptureRecordSpec(
-    kind: _eraseToEdit.entries.firstWhere((e) => e.value == w.kind).key,
-    day: DateTime.parse(w.day),
-    amount: w.amount,
-    raw: w.raw,
-    candidateId: w.candidateId,
-    ownerRef: w.ownerRef,
-    labId: w.kind == EditKind.lab ? w.id : null,
-  );
-
   Future<void> _fix(_Card c) async {
     if (c.state != _CardState.idle) return;
     final s = ChatStrings.of(context);
@@ -1269,31 +1272,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   /// Bu konuşmada gösterilen fotoğraf kopyaları; sohbet kapanınca silinir.
   final _photos = <String>[];
-
-  void _deletePhotos() {
-    for (final path in _photos) {
-      unawaited(AppTempFiles.deleteAfterUse(path));
-    }
-    _photos.clear();
-  }
-
-  Future<void> _pickPhoto({required bool gallery}) async {
-    final svc = ref.read(photoCaptureServiceProvider);
-    final epoch = _epoch;
-    final owner = currentCaptureOwnerRef();
-    final path = gallery ? await svc.pickFromGallery() : await svc.takePhoto();
-    if (path == null) return;
-    // Seçici açıkken hesap değiştiyse fotoğraf yeni hesabın sohbetine girmez.
-    if (!mounted ||
-        epoch != _epoch ||
-        owner != currentCaptureOwnerRef() ||
-        BackupLifecycle.isWiping) {
-      return AppTempFiles.deleteAfterUse(path);
-    }
-    _photos.add(path);
-    _add(_Msg.image(path));
-    _add(_Msg.text(_Who.assistant, ChatStrings.of(context).photoReceived));
-  }
 
   Future<void> _scanReceipt() async {
     if (_busy || BackupLifecycle.isWiping) return;
@@ -1384,12 +1362,29 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _toggleVoice() async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
+    final voice = _voiceTurns ??= VoiceStory(
+      recorder: PlatformVoiceRecorder(
+        _voice ??= (widget.createVoiceService ?? VoiceRecordingService.new)(),
+      ),
+      activeOwner: _voiceOwner,
+    );
     if (_listening) {
-      final t = (await _voice?.stopListening() ?? '').trim();
+      // A tap while the stop waits, or while an ended turn still closes the
+      // microphone, does nothing.
+      if (voice.state != VoiceState.listening) return;
+      // L2-064: the words go back to the text box only for the owner who
+      // started; a refusal, a failure, a late result or another account
+      // that signed in meanwhile adds nothing.
+      final r = await voice.stop(ownerRefNow: _voiceOwner());
       if (!mounted) return;
+      // A cancelled stop belongs to an older turn: the screen state is the
+      // newer turn's, so it is left as it is.
+      if (r.end == VoiceEnd.cancelled) return;
       setState(() => _listening = false);
-      if (t.isNotEmpty) {
+      final t = r.text;
+      if (r.end == VoiceEnd.text && t != null && r.ownerRef == _voiceOwner()) {
         final cur = _ctrl.text.trim();
+        _drafts.voice = true;
         _ctrl.text = cur.isEmpty ? t : '$cur $t';
         _ctrl.selection = TextSelection.collapsed(offset: _ctrl.text.length);
       }
@@ -1397,21 +1392,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     }
     if (_voiceStarting || _busy) return;
     setState(() => _voiceStarting = true);
-    final startRevision = BackupLifecycle.revision;
     try {
-      final v = _voice ??=
-          (widget.createVoiceService ?? VoiceRecordingService.new)();
       final tag = Localizations.localeOf(context).toLanguageTag();
-      final ok =
-          await v.initialize() &&
-          await v.startListening(localeId: tag) == SpeechListenResult.requested;
+      final started = await voice.start(tag);
       if (!mounted) return;
-      if (ok && startRevision != BackupLifecycle.revision) {
-        // Başlarken hesap değişti: dikte kapatılır, yeni hesapta açık kalmaz.
-        unawaited(v.stopListening());
-      } else if (ok) {
+      if (started == VoiceStart.listening) {
         setState(() => _listening = true);
-      } else {
+      } else if (started == VoiceStart.refused) {
         messenger.showSnackBar(
           SnackBar(content: Text(l10n.todayCaptureVoiceUnavailable)),
         );
@@ -1420,6 +1407,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (mounted) setState(() => _voiceStarting = false);
     }
   }
+
+  /// The owner of a voice turn: the account revision (a change of account or
+  /// guest makes the next one).
+  String _voiceOwner() => 'rev:${BackupLifecycle.revision}';
 
   // ── Görünüm ───────────────────────────────────────────────────────
   @override
@@ -1430,6 +1421,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     ref.watch(voiceCaptureRequestProvider);
     _consumeLaunchRequests();
     final pending = ref.watch(chatPendingNotesProvider);
+    _settleSoon();
     final aiAsync = ref.watch(aiAvailableProvider);
     final aiOn = aiAsync.asData?.value ?? false;
     if (aiOn && pending.isNotEmpty && !_promptShown) {

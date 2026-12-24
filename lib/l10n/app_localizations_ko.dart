@@ -549,7 +549,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 5일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.';
+      '아직 패턴이 없습니다. 분석하려면 같은 날의 기분과 수면처럼 최소 14일간 겹치는 데이터가 필요합니다. 데이터가 충분해도 패턴이 반드시 발견되는 것은 아닙니다.';
 
   @override
   String get brainInsightsEmptyCta => '템플릿으로 시작하기';
@@ -577,7 +577,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      '패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 5일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.';
+      '패턴은 상관관계입니다. 강도 ≥ 0.85: 강함 · 0.60–0.85: 가능성 있음 · 공통 기록 최소 14일. 인과관계를 뜻하지 않으며, 함께 움직이는 신호입니다.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6064,7 +6064,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱이 온라인 계정과 동기화된 기록의 삭제를 요청하고, 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지웁니다. 이후 앱은 초기 설정부터 다시 시작합니다. 온라인 삭제가 확인되지 않으면 별도의 경고가 표시됩니다.';
+      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 후에만 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지우고 설정부터 다시 시작합니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6184,6 +6184,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => '관계';
+
+  @override
+  String get settingsMemoryLearning => '내 기록에서 배우기';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      '아직 답하지 않았어요. 켜기 전까지 여기서는 아무것도 배우지 않아요.';
 
   @override
   String get settingsMemoryReset => '기억 초기화';
@@ -8392,7 +8399,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onb2SeedInsightT => '첫 분석 목표';
 
   @override
-  String get onb2SeedInsightD => '5일간의 데이터로 첫 패턴 찾기';
+  String get onb2SeedInsightD => '14일간의 데이터로 첫 패턴 찾기';
 
   @override
   String get onb2Ready => '준비됨';
@@ -12226,7 +12233,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• 계정 및 데이터 삭제 요청(설정 → 계정 작업 → 내 계정 영구 삭제 또는 웹 삭제 절차). 기기 내 결과만으로 원격 삭제가 입증되지는 않으므로 별도의 확인을 기다리세요. 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록 및 스토어 결제 내역은 운영상 또는 법적 필요에 따라 보관될 수 있습니다.';
+      '• 계정 및 데이터 삭제 요청(설정 → 계정 → 내 계정 영구 삭제 또는 웹 삭제 절차). 기기 내 결과만으로 원격 삭제가 입증되지는 않으므로 별도의 확인을 기다리세요. 삭제 확인 기록, 서비스 오류 로그, 보안·감사 기록 및 스토어 결제 내역은 운영상 또는 법적 필요에 따라 보관될 수 있습니다.';
 
   @override
   String get legalPrivacyS5P5 => '• 처리에 대한 이의 제기';
@@ -12323,7 +12330,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      '이 약관을 위반하면 계정을 정지하거나 폐쇄할 권리가 있습니다. 언제든 계정을 직접 삭제할 수도 있습니다(설정 → 계정 작업 → 내 계정 영구 삭제).';
+      '이 약관을 위반하면 계정을 정지하거나 폐쇄할 권리가 있습니다. 언제든 계정을 직접 삭제할 수도 있습니다(설정 → 계정 → 내 계정 영구 삭제).';
 
   @override
   String get legalTermsS8Heading => '8. 준거법';
@@ -14728,6 +14735,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '사진을 받았습니다. 이미지에서 기록을 읽는 기능은 아직 연결되지 않았습니다. 무엇인지 알려 주시면 기록하겠습니다.';
 
   @override
+  String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했어요. 아직 필요하면 다시 골라 주세요.';
+
+  @override
   String get chatVoiceStart => '음성 입력';
 
   @override
@@ -16451,4 +16461,111 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '계정 삭제가 확인되지 않았습니다';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '서버에서 삭제하지 못했거나 삭제를 확인할 수 없습니다. 이 휴대폰의 기록은 지워지지 않았습니다. 외부 데이터 서비스용으로 직접 입력한 키만 삭제되었으니, 사용 중이라면 다시 추가하세요. 서버의 계정과 데이터도 아마 그대로 있을 것입니다. 단, 연결이 끊기거나 응답이 도착하기 전에 서버가 이미 전부 또는 일부를 삭제한 경우는 예외입니다. 나중에 다시 시도하세요. 계속 실패하면 지원팀에 문의하세요.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 아직 남아 있지만, 다음에 앱을 시작할 때 지워질 수 있습니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
+
+  @override
+  String get ageGateEraseGuestData => '이 휴대폰의 내 데이터 지우기';
+
+  @override
+  String get guestEraseDialogTitle => '이 휴대폰의 데이터 지우기';
+
+  @override
+  String get guestEraseDialogIntro =>
+      '로그인하지 않았으므로 삭제할 계정이 없습니다. 기록은 이 휴대폰에만 있습니다. 지우면:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• 이 휴대폰의 앱 기록과 외부 데이터 서비스를 위해 직접 입력한 키가 지워집니다.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• 이 휴대폰에 있는 앱 자체 백업도 지워질 수 있습니다.';
+
+  @override
+  String get guestEraseButton => '지우기';
+
+  @override
+  String get guestErasedSnack => '이 휴대폰의 기록을 지웠습니다.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      '지우기가 완료되지 않았습니다. 데이터 일부가 이미 지워졌을 수 있습니다. 다시 시도하세요.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      '지금 다른 계정으로 로그인되어 있어 삭제가 계속되지 않았습니다.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '구독: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '예정된 갱신이며 결제가 아닙니다. 지출로 계산하지 않습니다.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name은(는) 이미 저장되어 있습니다. 금액과 날짜를 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '결제일을 말하지 않았습니다. 입력할 때까지 비워 둡니다.';
+
+  @override
+  String get storyStudyTypeCourse => '강좌';
+
+  @override
+  String get storyStudyTypeBook => '책';
+
+  @override
+  String get storyStudyNameTooLong => '이름이 너무 깁니다. 80자 이하로 입력하세요.';
+
+  @override
+  String get srcErrSignRule => '이 명세서가 나가는 돈을 어떻게 표시하는지 선택하세요: 마이너스 또는 플러스.';
+
+  @override
+  String get srcErrCurrency => '이 명세서의 통화를 선택하세요.';
+
+  @override
+  String get srcErrEncrypted => '이 파일은 비밀번호로 보호되어 있습니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrNotStatement => '이 파일을 명세서로 읽을 수 없습니다. 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get srcErrNoTextPdf => '이 PDF에는 텍스트가 없으며 스캔본으로 보입니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrTooLarge => '이 파일은 너무 큽니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrAccount => '이 명세서가 어느 계좌의 것인지 선택하세요.';
+
+  @override
+  String get srcErrDateOrder => '이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저.';
+
+  @override
+  String get storyTaskStateOpen => '할 일';
+
+  @override
+  String get storyTaskStateDone => '완료';
+
+  @override
+  String get storyTaskDayPast => '이 날짜는 작성한 날보다 이전입니다. 그날이나 그 이후 날짜를 선택하세요.';
+
+  @override
+  String get storyTaskDayWeek => '이 날짜는 말한 주에 속하지 않습니다. 그 주의 날짜를 선택하세요.';
+
+  @override
+  String get storyTaskCloseOnly => '열려 있는 할 일 중 하나를 끝내는 경우에만 저장됩니다.';
 }

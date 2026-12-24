@@ -162,6 +162,10 @@ class BodyRecordHiveExecutor implements StoreExecutor {
        _write = write ?? _storeWrite;
 
   final StoreExecutor _others;
+
+  /// The next executor of the gate's chain (read by its composition test).
+  StoreExecutor get others => _others;
+
   final BodyListRead _read;
   final BodyListWrite _write;
 

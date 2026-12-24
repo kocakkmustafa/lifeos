@@ -4,8 +4,9 @@ BEGIN;
 INSERT INTO auth.users(id) VALUES
  ('11111111-1111-1111-1111-111111111111'),
  ('22222222-2222-2222-2222-222222222222') ON CONFLICT (id) DO NOTHING;
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","session_id":"11111111-1111-1111-1111-111111111111"}', true);
 INSERT INTO public.trackers(id, title) VALUES
  ('10000000-0000-0000-0000-000000000001', 'synthetic erased tracker'),
  ('10000000-0000-0000-0000-000000000002', 'synthetic retained tracker');
@@ -24,7 +25,7 @@ DO $$ BEGIN
 END $$;
 
 -- Another authenticated user may erase their own IDs, not another account.
-SELECT set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated","session_id":"22222222-2222-2222-2222-222222222222"}', true);
 SELECT public.erase_tracker_records(ARRAY['10000000-0000-0000-0000-000000000001']::uuid[]);
 DO $$ BEGIN
  IF EXISTS (SELECT 1 FROM public.trackers) OR
@@ -37,7 +38,7 @@ DO $$ BEGIN
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
 
-SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","session_id":"11111111-1111-1111-1111-111111111111"}', true);
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.trackers) <> 2 OR
     (SELECT count(*) FROM public.tracker_entries) <> 2 OR
@@ -122,7 +123,7 @@ ROLLBACK;
 -- An old MVCC snapshot must fail closed, not bypass the post-lock lookup.
 BEGIN ISOLATION LEVEL REPEATABLE READ;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","session_id":"11111111-1111-1111-1111-111111111111"}', true);
 DO $$ BEGIN
  BEGIN
   PERFORM public.erase_tracker_records('{}');
@@ -139,6 +140,7 @@ ROLLBACK;
 -- content changes, not leave a partial server-side erasure acknowledged.
 BEGIN;
 INSERT INTO auth.users(id) VALUES ('11111111-1111-1111-1111-111111111111') ON CONFLICT (id) DO NOTHING;
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 CREATE FUNCTION public.lifeos_erasure_fixture_fail_delete() RETURNS trigger
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
 BEGIN RAISE EXCEPTION 'Synthetic delete failure'; END;
@@ -146,7 +148,7 @@ $$;
 CREATE TRIGGER lifeos_erasure_fixture_failure BEFORE DELETE ON public.tracker_entries
  FOR EACH ROW EXECUTE FUNCTION public.lifeos_erasure_fixture_fail_delete();
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated","session_id":"11111111-1111-1111-1111-111111111111"}', true);
 INSERT INTO public.trackers(id,title) VALUES ('70000000-0000-0000-0000-000000000001','synthetic rollback');
 INSERT INTO public.tracker_entries(id,tracker_id,occurred_at,note) VALUES
  ('71000000-0000-0000-0000-000000000001','70000000-0000-0000-0000-000000000001',now(),'synthetic rollback');

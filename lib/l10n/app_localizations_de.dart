@@ -577,7 +577,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Noch keine Muster. Die Analyse benötigt mindestens 5 Tage mit überlappenden Daten, zum Beispiel Stimmung und Schlaf an denselben Tagen. Auch bei ausreichenden Daten ist ein Muster nicht garantiert.';
+      'Noch keine Muster. Die Analyse benötigt mindestens 14 Tage mit überlappenden Daten, zum Beispiel Stimmung und Schlaf an denselben Tagen. Auch bei ausreichenden Daten ist ein Muster nicht garantiert.';
 
   @override
   String get brainInsightsEmptyCta => 'Mit einer Vorlage beginnen';
@@ -605,7 +605,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Muster sind Korrelationen. Stärke ≥ 0,85 stark · 0,60–0,85 möglich · mindestens 5 gemeinsame Tage. Sie belegen keine Ursache — es sind Signale, die sich gemeinsam verändern.';
+      'Muster sind Korrelationen. Stärke ≥ 0,85 stark · 0,60–0,85 möglich · mindestens 14 gemeinsame Tage. Sie belegen keine Ursache — es sind Signale, die sich gemeinsam verändern.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6248,7 +6248,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und löscht alle Daten auf diesem Gerät, einschließlich Gastbereich und weiterer Konten. Danach startet die App neu mit der Einrichtung. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.';
+      '• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das Löschen bestätigt, löscht sie alle Daten auf diesem Gerät, einschließlich des Gastbereichs und anderer Konten, und startet neu mit der Einrichtung. Schlägt das Löschen fehl oder kann es nicht bestätigt werden, wird kein Eintrag auf diesem Gerät gelöscht (Schlüssel, die du selbst für externe Datendienste eingegeben hast, werden zuerst entfernt); du siehst, was noch da ist, und kannst es erneut versuchen.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6375,6 +6375,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'Beziehungen';
+
+  @override
+  String get settingsMemoryLearning => 'Aus meinen Einträgen lernen';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Noch nicht beantwortet: Bis du es einschaltest, wird daraus nichts gelernt.';
 
   @override
   String get settingsMemoryReset => 'Gedächtnis zurücksetzen';
@@ -8653,7 +8660,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onb2SeedInsightT => 'Erstes Erkenntnisziel';
 
   @override
-  String get onb2SeedInsightD => 'Dein erstes Muster mit 5 Tagen Daten';
+  String get onb2SeedInsightD => 'Dein erstes Muster mit 14 Tagen Daten';
 
   @override
   String get onb2Ready => 'Bereit';
@@ -12662,7 +12669,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Die Löschung deines Kontos und deiner Daten anfordern (Einstellungen → KONTOAKTIONEN → Mein Konto dauerhaft löschen oder über die Web-Löschanleitung). Ein lokales Ergebnis beweist keine entfernte Löschung; warte auf eine gesonderte Bestätigung. Löschbelege, Dienstfehlerprotokolle, Sicherheits- oder Prüfaufzeichnungen und der Abrechnungsverlauf der Stores können aufbewahrt werden, soweit dies betrieblich oder rechtlich erforderlich ist.';
+      '• Die Löschung deines Kontos und deiner Daten anfordern (Einstellungen → Konto → Mein Konto dauerhaft löschen oder über die Web-Löschanleitung). Ein lokales Ergebnis beweist keine entfernte Löschung; warte auf eine gesonderte Bestätigung. Löschbelege, Dienstfehlerprotokolle, Sicherheits- oder Prüfaufzeichnungen und der Abrechnungsverlauf der Stores können aufbewahrt werden, soweit dies betrieblich oder rechtlich erforderlich ist.';
 
   @override
   String get legalPrivacyS5P5 => '• Der Verarbeitung widersprechen';
@@ -12764,7 +12771,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Bei einem Verstoß gegen diese Bedingungen behalten wir uns vor, dein Konto zu sperren oder zu schließen. Du kannst dein Konto auch jederzeit selbst löschen (Einstellungen → KONTOAKTIONEN → Mein Konto dauerhaft löschen).';
+      'Bei einem Verstoß gegen diese Bedingungen behalten wir uns vor, dein Konto zu sperren oder zu schließen. Du kannst dein Konto auch jederzeit selbst löschen (Einstellungen → Konto → Mein Konto dauerhaft löschen).';
 
   @override
   String get legalTermsS8Heading => '8. Anwendbares Recht';
@@ -15227,6 +15234,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Foto erhalten. Einträge aus Bildern zu lesen ist noch nicht angebunden; schreib mir, was darauf zu sehen ist, dann speichere ich es.';
 
   @override
+  String get chatPhotoLost =>
+      'Ein Foto, das du vor dem Schließen der App gewählt hast, konnte nicht behalten werden. Wähle es erneut, wenn du es noch brauchst.';
+
+  @override
   String get chatVoiceStart => 'Diktieren';
 
   @override
@@ -17037,4 +17048,123 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Kontolöschung nicht bestätigt';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Das Löschen auf unserem Server ist fehlgeschlagen oder konnte nicht bestätigt werden. Deine Einträge auf diesem Telefon wurden nicht gelöscht; entfernt wurden nur Schlüssel, die du selbst für externe Datendienste eingegeben hattest. Füge sie wieder hinzu, wenn du sie nutzt. Dein Konto und seine Daten auf unserem Server sind höchstwahrscheinlich ebenfalls noch da, außer der Server hatte sie ganz oder teilweise gelöscht, bevor die Verbindung abbrach oder seine Antwort ankam. Versuche es später erneut. Klappt es weiterhin nicht, schreib an den Support.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Die Löschung konnte nicht bestätigt werden. Deine Daten auf diesem Telefon sind vorerst noch da, können aber beim nächsten Start der App gelöscht werden. Versuche es erneut. Schlüssel, die du selbst für externe Datendienste eingegeben hast, sind möglicherweise schon entfernt.';
+
+  @override
+  String get ageGateEraseGuestData => 'Meine Daten auf diesem Telefon löschen';
+
+  @override
+  String get guestEraseDialogTitle => 'Daten auf diesem Telefon löschen';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Du bist nicht angemeldet, daher gibt es kein Konto zum Löschen. Deine Einträge sind nur auf diesem Telefon. Wenn du sie löschst:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Deine Einträge in der App auf diesem Telefon werden gelöscht, ebenso Schlüssel, die du selbst für externe Datendienste eingegeben hast.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Auch die eigenen Sicherungen der App auf diesem Telefon können gelöscht werden.';
+
+  @override
+  String get guestEraseButton => 'Löschen';
+
+  @override
+  String get guestErasedSnack =>
+      'Deine Einträge auf diesem Telefon wurden gelöscht.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Das Löschen wurde nicht abgeschlossen. Ein Teil der Daten ist möglicherweise schon weg. Versuche es erneut.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Jetzt ist ein anderes Konto angemeldet, deshalb wurde das Löschen nicht fortgesetzt.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Abo: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Eine erwartete Verlängerung, keine Zahlung: Es wird nichts als ausgegeben gezählt.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ist schon gespeichert. Ersetze Betrag und Tag oder behalte es; ein zweites wird nicht angelegt.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Kein Abbuchungstag genannt; er bleibt leer, bis du ihn angibst.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kurs';
+
+  @override
+  String get storyStudyTypeBook => 'Buch';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Dieser Name ist zu lang. Verwende höchstens 80 Zeichen.';
+
+  @override
+  String get srcErrSignRule =>
+      'Wähle, wie dieser Auszug ausgehendes Geld zeigt: mit Minus oder mit Plus.';
+
+  @override
+  String get srcErrCurrency => 'Wähle die Währung dieses Auszugs.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Diese Datei ist mit einem Passwort geschützt. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Diese Datei konnte nicht als Auszug gelesen werden. Nichts wurde geändert.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrTooLarge => 'Diese Datei ist zu groß. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrAccount => 'Wähle das Konto, zu dem dieser Auszug gehört.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst.';
+
+  @override
+  String get storyTaskStateOpen => 'Zu erledigen';
+
+  @override
+  String get storyTaskStateDone => 'Erledigt';
+
+  @override
+  String get storyTaskDayPast =>
+      'Dieser Tag liegt vor dem Tag, an dem du es geschrieben hast. Wähle diesen Tag oder einen späteren.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Dieser Tag liegt nicht in der genannten Woche. Wähle einen Tag dieser Woche.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Das wird nur gespeichert, wenn es eine deiner offenen Aufgaben erledigt.';
 }

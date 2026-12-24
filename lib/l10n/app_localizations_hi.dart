@@ -573,7 +573,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 5 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।';
+      'अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 14 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।';
 
   @override
   String get brainInsightsEmptyCta => 'किसी टेम्पलेट से शुरू करें';
@@ -602,7 +602,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'पैटर्न सहसंबंध हैं। मज़बूती ≥ 0.85: मज़बूत · 0.60–0.85: संभावित · कम से कम 5 साझा दिन। इनसे कारण और परिणाम साबित नहीं होते — ये साथ बदलने वाले संकेत हैं।';
+      'पैटर्न सहसंबंध हैं। मज़बूती ≥ 0.85: मज़बूत · 0.60–0.85: संभावित · कम से कम 14 साझा दिन। इनसे कारण और परिणाम साबित नहीं होते — ये साथ बदलने वाले संकेत हैं।';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6214,7 +6214,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• ऐप आपके ऑनलाइन खाते और सिंक किए रिकॉर्ड मिटाने का अनुरोध भेजता है और इस डिवाइस का सारा डेटा मिटा देता है, इसमें अतिथि क्षेत्र और अन्य खाते भी शामिल हैं। इसके बाद ऐप शुरुआती सेटअप से दोबारा शुरू होता है। ऑनलाइन मिटाने की पुष्टि न होने पर आपको अलग चेतावनी दिखेगी।';
+      '• ऐप हमारे सर्वर से आपका ऑनलाइन खाता और सिंक किए गए रिकॉर्ड हटाने को कहता है। सर्वर के हटाने की पुष्टि करने के बाद ही वह इस डिवाइस का सारा डेटा, अतिथि क्षेत्र और अन्य खातों सहित, मिटाता है और सेटअप से फिर शुरू होता है। अगर हटाना विफल हो या उसकी पुष्टि न हो सके, तो इस डिवाइस का कोई रिकॉर्ड नहीं मिटता (बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ पहले हटा दी जाती हैं); आप देखेंगे कि क्या बचा है और फिर से कोशिश कर सकेंगे।';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6341,6 +6341,13 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'रिश्ते';
+
+  @override
+  String get settingsMemoryLearning => 'मेरे रिकॉर्ड से सीखें';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'अभी जवाब नहीं दिया: जब तक आप इसे चालू नहीं करते, इससे कुछ नहीं सीखा जाता।';
 
   @override
   String get settingsMemoryReset => 'मेमोरी रीसेट करें';
@@ -8603,7 +8610,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onb2SeedInsightT => 'पहले विश्लेषण का लक्ष्य';
 
   @override
-  String get onb2SeedInsightD => '5 दिनों के डेटा से आपका पहला पैटर्न';
+  String get onb2SeedInsightD => '14 दिनों के डेटा से आपका पहला पैटर्न';
 
   @override
   String get onb2Ready => 'तैयार';
@@ -12584,7 +12591,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• अपना खाता और डेटा मिटाने का अनुरोध करें (सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ या वेब पर दिए मिटाने के चरण)। स्थानीय नतीजा दूरस्थ रूप से मिटाने का प्रमाण नहीं है; अलग पुष्टि का इंतज़ार करें। संचालन या कानून की ज़रूरत के अनुसार मिटाने की रसीदें, सेवा त्रुटि लॉग, सुरक्षा या ऑडिट रिकॉर्ड और स्टोर बिलिंग इतिहास रखा जा सकता है।';
+      '• अपना खाता और डेटा मिटाने का अनुरोध करें (सेटिंग → खाता → मेरा खाता हमेशा के लिए मिटाएँ या वेब पर दिए मिटाने के चरण)। स्थानीय नतीजा दूरस्थ रूप से मिटाने का प्रमाण नहीं है; अलग पुष्टि का इंतज़ार करें। संचालन या कानून की ज़रूरत के अनुसार मिटाने की रसीदें, सेवा त्रुटि लॉग, सुरक्षा या ऑडिट रिकॉर्ड और स्टोर बिलिंग इतिहास रखा जा सकता है।';
 
   @override
   String get legalPrivacyS5P5 => '• प्रोसेसिंग पर आपत्ति करें';
@@ -12684,7 +12691,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'इन शर्तों का उल्लंघन करने पर हम आपका खाता निलंबित या बंद करने का अधिकार रखते हैं। आप भी कभी भी अपना खाता मिटा सकते हैं (सेटिंग → खाते से जुड़ी कार्रवाइयाँ → मेरा खाता हमेशा के लिए मिटाएँ)।';
+      'इन शर्तों का उल्लंघन करने पर हम आपका खाता निलंबित या बंद करने का अधिकार रखते हैं। आप भी कभी भी अपना खाता मिटा सकते हैं (सेटिंग → खाता → मेरा खाता हमेशा के लिए मिटाएँ)।';
 
   @override
   String get legalTermsS8Heading => '8. लागू कानून';
@@ -15133,6 +15140,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी फ़ोटो मिल गई। तस्वीर से रिकॉर्ड पढ़ना अभी जुड़ा नहीं है; बताइए उसमें क्या है, मैं दर्ज कर लूँगा।';
 
   @override
+  String get chatPhotoLost =>
+      'ऐप बंद होने से पहले चुनी गई एक फ़ोटो रखी नहीं जा सकी। ज़रूरत हो तो उसे फिर से चुनें।';
+
+  @override
   String get chatVoiceStart => 'बोलकर लिखें';
 
   @override
@@ -16928,4 +16939,122 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'यह योजना आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'खाता हटाने की पुष्टि नहीं हुई';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'हमारे सर्वर पर हटाना विफल रहा या इसकी पुष्टि नहीं हो सकी। इस फ़ोन पर आपके रिकॉर्ड नहीं मिटाए गए; केवल वे कुंजियाँ हटाई गईं जो आपने बाहरी डेटा सेवाओं के लिए खुद डाली थीं, इसलिए अगर आप उनका उपयोग करते हैं तो उन्हें फिर से जोड़ें। हमारे सर्वर पर आपका खाता और उसका डेटा भी बहुत संभव है कि अभी मौजूद हो, जब तक कि कनेक्शन टूटने या उसका जवाब आने से पहले सर्वर ने उन्हें पूरी तरह या आंशिक रूप से हटा न दिया हो। थोड़ी देर बाद फिर से कोशिश करें। अगर फिर भी न हो, तो सहायता को लिखें।';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'हटाने की पुष्टि नहीं हो सकी। इस फ़ोन पर आपका डेटा अभी मौजूद है, लेकिन ऐप के अगली बार शुरू होने पर मिटाया जा सकता है। फिर से कोशिश करें। बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ शायद पहले ही हटा दी गई हैं।';
+
+  @override
+  String get ageGateEraseGuestData => 'इस फ़ोन पर मेरा डेटा मिटाएँ';
+
+  @override
+  String get guestEraseDialogTitle => 'इस फ़ोन का डेटा मिटाएँ';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'आपने साइन इन नहीं किया है, इसलिए हटाने के लिए कोई खाता नहीं है। आपके रिकॉर्ड केवल इस फ़ोन पर हैं। अगर आप उन्हें मिटाते हैं:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• इस फ़ोन पर ऐप में आपके रिकॉर्ड मिटा दिए जाते हैं, और बाहरी डेटा सेवाओं के लिए आपकी खुद डाली गई कुंजियाँ भी।';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• इस फ़ोन पर ऐप के अपने बैकअप भी मिटाए जा सकते हैं।';
+
+  @override
+  String get guestEraseButton => 'मिटाएँ';
+
+  @override
+  String get guestErasedSnack => 'इस फ़ोन पर आपके रिकॉर्ड मिटा दिए गए।';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'मिटाना पूरा नहीं हुआ। डेटा का कुछ हिस्सा शायद पहले ही हट चुका है। फिर से कोशिश करें।';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'अब किसी दूसरे खाते से साइन इन है, इसलिए हटाना जारी नहीं रहा।';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'सदस्यता: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'अपेक्षित नवीनीकरण, भुगतान नहीं: इसे खर्च नहीं गिना जाता।';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name पहले से सहेजी गई है। राशि और दिन बदलें या इसे रखें; दूसरी नहीं बनाई जाती।';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
+
+  @override
+  String get storyStudyTypeCourse => 'कोर्स';
+
+  @override
+  String get storyStudyTypeBook => 'किताब';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'यह नाम बहुत लंबा है। अधिकतम 80 अक्षर रखें।';
+
+  @override
+  String get srcErrSignRule =>
+      'चुनें कि यह स्टेटमेंट बाहर जाने वाला पैसा कैसे दिखाता है: माइनस से या प्लस से।';
+
+  @override
+  String get srcErrCurrency => 'इस स्टेटमेंट की मुद्रा चुनें।';
+
+  @override
+  String get srcErrEncrypted =>
+      'यह फ़ाइल पासवर्ड से सुरक्षित है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrNotStatement =>
+      'यह फ़ाइल स्टेटमेंट के रूप में नहीं पढ़ी जा सकी। कुछ नहीं बदला।';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'इस PDF में कोई टेक्स्ट नहीं है, यह स्कैन जैसी लगती है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrTooLarge => 'यह फ़ाइल बहुत बड़ी है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrAccount => 'चुनें कि यह स्टेटमेंट किस खाते का है।';
+
+  @override
+  String get srcErrDateOrder =>
+      'चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।';
+
+  @override
+  String get storyTaskStateOpen => 'करना है';
+
+  @override
+  String get storyTaskStateDone => 'हो गया';
+
+  @override
+  String get storyTaskDayPast =>
+      'यह दिन लिखने के दिन से पहले का है। वही दिन या उसके बाद का दिन चुनें।';
+
+  @override
+  String get storyTaskDayWeek =>
+      'यह दिन बताए गए हफ़्ते में नहीं है। उसी हफ़्ते का कोई दिन चुनें।';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'यह तभी सहेजा जाता है जब यह आपके किसी खुले काम को पूरा करे।';
 }
