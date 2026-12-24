@@ -6,11 +6,11 @@
 
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 
 import 'package:lifeos/app/di/image_text_reader_binding.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
@@ -35,6 +35,13 @@ class _Photos implements PhotoCaptureService {
 
 const _channel = MethodChannel('lifeos.image.text');
 
+class _Paths extends PathProviderPlatform {
+  _Paths(this.cache);
+  final Directory cache;
+  @override
+  Future<String?> getTemporaryPath() async => cache.path;
+}
+
 // A 4x2 PNG, so the crop area has a real size.
 final _png = <int>[
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, //
@@ -50,10 +57,14 @@ void main() {
   late Directory dir;
   late File photo;
   late List<MethodCall> calls;
+  late PathProviderPlatform previous;
 
   setUp(() {
     dir = Directory.systemTemp.createTempSync('l2_065_screen_');
+    // The picker's copy in the app's temporary root (an own copy).
     photo = File('${dir.path}/image_picker_1.png')..writeAsBytesSync(_png);
+    previous = PathProviderPlatform.instance;
+    PathProviderPlatform.instance = _Paths(dir);
     calls = [];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
@@ -66,6 +77,7 @@ void main() {
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, null);
+    PathProviderPlatform.instance = previous;
     dir.deleteSync(recursive: true);
   });
 
@@ -172,9 +184,41 @@ void main() {
     expect(find.text('Text from a photo'), findsNothing);
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, 'Milk 12,50\nThank you');
-    // Leaving the screen let the photo go (it lies outside the app's temp
-    // roots here, so it is the person's file and must stay untouched).
-    expect(photo.existsSync(), isTrue);
+    // Leaving the screen let the photo go: nothing of it is kept.
+    await tester.runAsync(() async {
+      for (var i = 0; i < 50 && photo.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(photo.existsSync(), isFalse);
+  });
+
+  testWidgets('back without using: the field stays empty, the photo goes', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      photos: _Photos(photo.path),
+      platform: TargetPlatform.iOS,
+    );
+    await tester.tap(find.byKey(const Key('aiJournal.readPhoto')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('imageText.gallery')));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Milk 12,58'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, isEmpty);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 50 && photo.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(photo.existsSync(), isFalse);
   });
 
   testWidgets('Android: says it cannot read, asks for no photo', (

@@ -36,13 +36,16 @@ final imageTextEntryProvider = Provider<bool>(
   (ref) => ref.watch(imageTextReaderProvider) is! NoImageTextReader,
 );
 
-/// One reading per open screen; the photo is let go when the screen goes.
-final imageTextSessionProvider = Provider.autoDispose<ImageTextSession>((ref) {
-  final session = ImageTextSession(
-    photos: ref.watch(photoCaptureServiceProvider),
-    reader: ref.watch(imageTextReaderProvider),
-    owner: currentCaptureOwnerRef,
-  );
-  ref.onDispose(session.release);
-  return session;
-});
+/// Makes the reading of one open screen. The screen owns it and lets its
+/// photo go when it closes ([ImageTextSession.release]).
+final imageTextSessionFactoryProvider = Provider<ImageTextSession Function()>(
+  (ref) => () {
+    final photos = ref.read(photoCaptureServiceProvider);
+    return ImageTextSession(
+      photos: ({required gallery}) =>
+          gallery ? photos.pickFromGallery() : photos.takePhoto(),
+      reader: ref.read(imageTextReaderProvider),
+      owner: currentCaptureOwnerRef,
+    );
+  },
+);

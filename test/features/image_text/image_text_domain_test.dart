@@ -3,26 +3,21 @@
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 import 'package:lifeos/features/image_text/domain/image_text_session.dart';
 
-class _Photos implements PhotoCaptureService {
+class _Photos {
   _Photos(this.next);
   String? next;
   int asked = 0;
   Future<void> Function()? during;
-  @override
-  Future<bool> isAvailable() async => true;
-  @override
-  Future<String?> pickFromGallery() async {
+  final gallery = <bool>[];
+  Future<String?> call({required bool gallery}) async {
     asked++;
+    this.gallery.add(gallery);
     await during?.call();
     return next;
   }
-
-  @override
-  Future<String?> takePhoto() => pickFromGallery();
 }
 
 class _Reader implements ImageTextReader {
@@ -83,7 +78,7 @@ void main() {
     late String owner;
     late bool wiping;
     ImageTextSession make(_Photos photos, _Reader reader) => ImageTextSession(
-      photos: photos,
+      photos: photos.call,
       reader: reader,
       owner: () => owner,
       release: (p) async => released.add(p),
@@ -126,6 +121,7 @@ void main() {
       await s.pick(gallery: true);
       photos.next = '/t/two.jpg';
       await s.pick(gallery: false);
+      expect(photos.gallery, [true, false]);
       expect(released, ['/t/one.jpg']);
       expect(s.photoPath, '/t/two.jpg');
     });

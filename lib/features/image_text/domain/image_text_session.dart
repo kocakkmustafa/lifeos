@@ -20,14 +20,18 @@ library;
 
 import 'package:lifeos/core/storage/app_temp_files.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
-import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
 
 enum ImageTextPick { picked, cancelled, unavailable, dropped }
 
+/// Opens the photo library ([gallery]) or the camera; the path of the
+/// picked photo, or null (cancelled, no permission).
+typedef ImageTextPhotoPicker =
+    Future<String?> Function({required bool gallery});
+
 class ImageTextSession {
   ImageTextSession({
-    required PhotoCaptureService photos,
+    required ImageTextPhotoPicker photos,
     required ImageTextReader reader,
     required String Function() owner,
     Future<void> Function(String path)? release,
@@ -38,7 +42,7 @@ class ImageTextSession {
        _release = release ?? AppTempFiles.deleteAfterUse,
        _wiping = wiping ?? (() => BackupLifecycle.isWiping);
 
-  final PhotoCaptureService _photos;
+  final ImageTextPhotoPicker _photos;
   final ImageTextReader _reader;
   final String Function() _owner;
   final Future<void> Function(String path) _release;
@@ -64,9 +68,7 @@ class ImageTextSession {
     final owner = _owner();
     final String? path;
     try {
-      path = gallery
-          ? await _photos.pickFromGallery()
-          : await _photos.takePhoto();
+      path = await _photos(gallery: gallery);
     } catch (_) {
       return ImageTextPick.cancelled;
     }

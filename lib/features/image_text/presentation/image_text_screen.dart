@@ -34,7 +34,9 @@ class ImageTextScreen extends ConsumerStatefulWidget {
 enum _Phase { idle, picking, reading, read, nothing, failed, unavailable }
 
 class _ImageTextScreenState extends ConsumerState<ImageTextScreen> {
-  late final ImageTextSession _session = ref.read(imageTextSessionProvider);
+  late final ImageTextSession _session = ref.read(
+    imageTextSessionFactoryProvider,
+  )();
   _Phase _phase = _Phase.idle;
   final List<TextEditingController> _lines = [];
   Size? _imageSize;

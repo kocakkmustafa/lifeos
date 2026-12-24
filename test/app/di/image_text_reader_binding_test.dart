@@ -5,7 +5,6 @@
 
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,14 +85,14 @@ void main() {
     addTearDown(c.dispose);
     expect(c.read(imageTextReaderProvider), isA<NoImageTextReader>());
     expect(c.read(imageTextEntryProvider), isFalse);
-    final s = c.read(imageTextSessionProvider);
+    final s = c.read(imageTextSessionFactoryProvider)();
     expect(await s.pick(gallery: true), ImageTextPick.unavailable);
     expect(photos.asked, 0);
     expect(calls, isEmpty);
   });
 
-  test('on, iPhone: read on the device with the crop; closing deletes the '
-      'photo', () async {
+  test('on, iPhone: read on the device with the crop; letting go deletes '
+      'the photo', () async {
     final photos = _Photos(photo.path);
     final c = make(
       photos,
@@ -101,8 +100,7 @@ void main() {
     );
     expect(c.read(imageTextReaderProvider), isA<PlatformImageTextReader>());
     expect(c.read(imageTextEntryProvider), isTrue);
-    final sub = c.listen(imageTextSessionProvider, (_, _) {});
-    final s = sub.read();
+    final s = c.read(imageTextSessionFactoryProvider)();
     expect(await s.pick(gallery: true), ImageTextPick.picked);
     final whole = await s.read();
     expect((whole! as ImageTextRead).lines, ['Milk 12,50', 'Total 20,00']);
@@ -114,10 +112,7 @@ void main() {
       'crop': {'left': 0.1, 'top': 0.5, 'width': 0.8, 'height': 0.25},
     });
     expect(photo.existsSync(), isTrue, reason: 'held while the screen reads');
-    sub.close();
-    c.dispose();
-    await Future<void>.delayed(Duration.zero);
-    await pumpEventQueue();
+    await s.release();
     expect(photo.existsSync(), isFalse, reason: 'nothing of the photo kept');
   });
 
@@ -131,7 +126,7 @@ void main() {
       );
       addTearDown(c.dispose);
       expect(c.read(imageTextEntryProvider), isTrue);
-      final s = c.read(imageTextSessionProvider);
+      final s = c.read(imageTextSessionFactoryProvider)();
       expect(s.available, isFalse);
       expect(await s.pick(gallery: true), ImageTextPick.unavailable);
       expect(
