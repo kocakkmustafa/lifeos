@@ -264,6 +264,11 @@ void main() {
           HealthDataType.SLEEP_DEEP,
           NumericHealthValue(numericValue: 60),
         ),
+        _point(
+          'w',
+          HealthDataType.SLEEP_AWAKE,
+          NumericHealthValue(numericValue: 5),
+        ),
       ];
       final s = await hc.samples(
         HealthReadType.sleep,
@@ -271,7 +276,12 @@ void main() {
         DateTime(2026, 12, 19),
         owner: 'acct:a',
       );
-      expect(s.map((x) => (x.id, x.session)), [('s', true), ('d', false)]);
+      expect(s.map((x) => (x.id, x.session, x.asleep)), [
+        ('s', true, true),
+        ('d', false, true),
+        ('w', false, false),
+      ]);
+      expect(h.askedTypes, contains(HealthDataType.SLEEP_AWAKE));
     },
   );
 

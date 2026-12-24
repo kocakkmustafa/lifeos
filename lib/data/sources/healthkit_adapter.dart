@@ -309,17 +309,20 @@ const _nightGap = Duration(hours: 4);
 Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
   final stages = [
     for (final x in s)
-      if (!x.session && x.to.isAfter(x.from)) x,
+      if (!x.session && x.asleep && x.to.isAfter(x.from)) x,
   ];
-  // A session counts whole only when none of the read stages lies inside
-  // it (a session without stages); else its stages count, never both.
-  bool hasStages(HealthSample session) => stages.any(
-    (x) => x.from.isBefore(session.to) && x.to.isAfter(session.from),
-  );
+  // Health Connect gives a stage the id of its session: a session counts
+  // whole only when it has no stage of its own (of any kind, also awake);
+  // else its asleep stages count, never both. Another app's session beside
+  // a device's stages counts; the overlap is joined below.
+  final withStages = {
+    for (final x in s)
+      if (!x.session) x.id,
+  };
   final list = [
     ...stages,
     for (final x in s)
-      if (x.session && x.to.isAfter(x.from) && !hasStages(x)) x,
+      if (x.session && x.to.isAfter(x.from) && !withStages.contains(x.id)) x,
   ]..sort((a, b) => a.from.compareTo(b.from));
   final out = <String, int>{};
   final held = <String>{};

@@ -25,6 +25,7 @@ class HealthSample {
     this.value,
     this.origin,
     this.session = false,
+    this.asleep = true,
   });
 
   /// The platform's record id (stable over reads).
@@ -40,8 +41,12 @@ class HealthSample {
   final String? origin;
 
   /// A whole sleep session (Health Connect), not one of its stages: it
-  /// counts only when no asleep stage lies inside it.
+  /// counts only when it has no stage of its own (its stages carry its id).
   final bool session;
+
+  /// False for a stage that is not sleep (awake, out of bed, unknown): it
+  /// only tells that its session has stages, and never counts.
+  final bool asleep;
 }
 
 /// [owner] in every call: the owner the data is read for (`ownerRef`); its
@@ -98,10 +103,22 @@ Map<HealthReadType, List<HealthDataType>> healthPlatformTypes(
     HealthDataType.SLEEP_LIGHT,
     HealthDataType.SLEEP_DEEP,
     HealthDataType.SLEEP_REM,
-    if (platform == HealthPlatform.healthConnect) HealthDataType.SLEEP_SESSION,
+    if (platform == HealthPlatform.healthConnect) ...[
+      HealthDataType.SLEEP_SESSION,
+      ..._notAsleep,
+    ],
   ],
   HealthReadType.workout: const [HealthDataType.WORKOUT],
 };
+
+/// Health Connect stages that are not sleep: read only so that their session
+/// is known to have stages (it then never counts whole).
+const _notAsleep = [
+  HealthDataType.SLEEP_AWAKE,
+  HealthDataType.SLEEP_AWAKE_IN_BED,
+  HealthDataType.SLEEP_OUT_OF_BED,
+  HealthDataType.SLEEP_UNKNOWN,
+];
 
 /// The port over the `health` package.
 class PackageHealthReadPort implements HealthReadPort {
@@ -215,6 +232,7 @@ class PackageHealthReadPort implements HealthReadPort {
               : null,
           origin: p.sourceName.isEmpty ? null : p.sourceName,
           session: p.type == HealthDataType.SLEEP_SESSION,
+          asleep: !_notAsleep.contains(p.type),
         ),
     ];
   }

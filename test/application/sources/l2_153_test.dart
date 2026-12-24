@@ -123,12 +123,14 @@ HealthSample _sleep(
   DateTime from,
   DateTime to, {
   bool session = false,
+  bool asleep = true,
 }) => HealthSample(
   id: id,
   type: HealthReadType.sleep,
   from: from,
   to: to,
   session: session,
+  asleep: asleep,
 );
 
 class _NoKeys implements SourceRowKeys {
@@ -272,25 +274,67 @@ void main() {
     );
   });
 
-  test('sleep: a session without stages counts whole; a session with stages '
-      'counts by its stages, never twice', () async {
+  test('sleep: a session without stages counts whole; a session with its '
+      'own stages counts by its asleep stages, never twice; another app\'s '
+      'session beside a device\'s stages is joined; a session with only '
+      'awake stages is no sleep', () async {
     port.sleep.addAll([
-      // Night to the 18th: a session only (a sleep app without stages).
+      // Night to the 17th: a session only (a sleep app without stages).
       _sleep(
         's1',
-        DateTime(2026, 12, 17, 23),
+        DateTime(2026, 12, 16, 23),
+        DateTime(2026, 12, 17, 6),
+        session: true,
+      ),
+      // Night to the 18th: a session of 8 h with 6 h of its own asleep
+      // stages (they carry its id) and one awake stage.
+      _sleep(
+        's2',
+        DateTime(2026, 12, 17, 22),
         DateTime(2026, 12, 18, 6),
         session: true,
       ),
-      // Night to the 19th: a session of 8 h with 6 h of asleep stages.
+      _sleep('s2', DateTime(2026, 12, 17, 23), DateTime(2026, 12, 18, 2)),
       _sleep(
         's2',
+        DateTime(2026, 12, 18, 2),
+        DateTime(2026, 12, 18, 2, 30),
+        asleep: false,
+      ),
+      _sleep(
+        's2',
+        DateTime(2026, 12, 18, 2, 30),
+        DateTime(2026, 12, 18, 5, 30),
+      ),
+      // Night to the 19th: the phone app's session 22:00-07:00 without
+      // stages, a device's own session with stages only 05:00-07:00.
+      _sleep(
+        'phone',
         DateTime(2026, 12, 18, 22),
-        DateTime(2026, 12, 19, 6),
+        DateTime(2026, 12, 19, 7),
         session: true,
       ),
-      _sleep('a', DateTime(2026, 12, 18, 23), DateTime(2026, 12, 19, 2)),
-      _sleep('b', DateTime(2026, 12, 19, 2, 30), DateTime(2026, 12, 19, 5, 30)),
+      _sleep(
+        'ring',
+        DateTime(2026, 12, 19, 5),
+        DateTime(2026, 12, 19, 7),
+        session: true,
+      ),
+      _sleep('ring', DateTime(2026, 12, 19, 5), DateTime(2026, 12, 19, 7)),
+      // Night to the 20th would be today: left out. One more night of a
+      // session with only awake stages is no sleep at all.
+      _sleep(
+        'awake',
+        DateTime(2026, 12, 16, 13),
+        DateTime(2026, 12, 16, 15),
+        session: true,
+      ),
+      _sleep(
+        'awake',
+        DateTime(2026, 12, 16, 13),
+        DateTime(2026, 12, 16, 15),
+        asleep: false,
+      ),
     ]);
     port.grants
       ..[HealthReadType.steps] = TypeAccess.refused
@@ -301,8 +345,9 @@ void main() {
         i.itemId: (i.proposal.toJson()['value']! as Map)['value'],
     };
     expect(v, {
-      'src:health_connect:sleep:2026-12-18': 7.0,
-      'src:health_connect:sleep:2026-12-19': 6.0,
+      'src:health_connect:sleep:2026-12-17': 7.0,
+      'src:health_connect:sleep:2026-12-18': 6.0,
+      'src:health_connect:sleep:2026-12-19': 9.0,
     });
   });
 
@@ -317,6 +362,10 @@ void main() {
       HealthDataType.SLEEP_DEEP: 'READ_SLEEP',
       HealthDataType.SLEEP_REM: 'READ_SLEEP',
       HealthDataType.SLEEP_SESSION: 'READ_SLEEP',
+      HealthDataType.SLEEP_AWAKE: 'READ_SLEEP',
+      HealthDataType.SLEEP_AWAKE_IN_BED: 'READ_SLEEP',
+      HealthDataType.SLEEP_OUT_OF_BED: 'READ_SLEEP',
+      HealthDataType.SLEEP_UNKNOWN: 'READ_SLEEP',
       HealthDataType.WORKOUT: 'READ_EXERCISE',
     };
     final asked = healthPlatformTypes(
