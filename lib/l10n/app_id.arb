@@ -208,7 +208,7 @@
   "brainAskThinking": "Otak sedang berpikir…",
   "brainAskButton": "Tanya otak",
   "brainDisclaimerShort": "Saran hanya untuk informasi; bukan saran diagnosis atau investasi.",
-  "brainInsightsEmpty": "Belum ada pola. Analisis memerlukan setidaknya 5 hari dengan data yang beririsan, misalnya suasana hati dan tidur pada hari yang sama. Pola tidak dijamin akan ditemukan, meskipun datanya cukup.",
+  "brainInsightsEmpty": "Belum ada pola. Analisis memerlukan setidaknya 14 hari dengan data yang beririsan, misalnya suasana hati dan tidur pada hari yang sama. Pola tidak dijamin akan ditemukan, meskipun datanya cukup.",
   "brainInsightsEmptyCta": "Mulai dengan templat",
   "brainInsightActionCta": "Jadikan ini rutinitas",
   "brainInsightsSummary": "Saya menemukan {total} hubungan — {strong} sinyal kuat. Mana yang ingin Anda lihat?",
@@ -231,7 +231,7 @@
     }
   },
   "brainNoStrongInFilter": "Tidak ada pola kuat dalam filter ini.",
-  "brainCorrelationFootnote": "Pola adalah korelasi. Kekuatan ≥ 0,85 kuat · 0,60–0,85 mungkin · minimal 5 hari yang sama. Ini tidak menyiratkan sebab akibat — hanya sinyal yang bergerak bersama.",
+  "brainCorrelationFootnote": "Pola adalah korelasi. Kekuatan ≥ 0,85 kuat · 0,60–0,85 mungkin · minimal 14 hari yang sama. Ini tidak menyiratkan sebab akibat — hanya sinyal yang bergerak bersama.",
   "brainInsightSentencePositive": "Saat \"{a}\" meningkat, \"{b}\" cenderung ikut meningkat.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3490,7 +3490,7 @@
   "onb2SeedTrackingT": "Pelacakan siap",
   "onb2SeedTrackingD": "Tambah cepat dan entri manual",
   "onb2SeedInsightT": "Target wawasan pertama",
-  "onb2SeedInsightD": "Pola pertama Anda dengan data 5 hari",
+  "onb2SeedInsightD": "Pola pertama Anda dengan data 14 hari",
   "onb2Ready": "Siap",
   "onb2RoutineSleep": "Rutinitas tenang menjelang tidur",
   "onb2RoutineEnergy": "Rutinitas energi pagi",

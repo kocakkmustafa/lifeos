@@ -577,7 +577,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Aucune tendance pour le moment. L’analyse nécessite au moins 5 jours de données communes, par exemple l’humeur et le sommeil aux mêmes dates. Même avec suffisamment de données, aucune tendance n’est garantie.';
+      'Aucune tendance pour le moment. L’analyse nécessite au moins 14 jours de données communes, par exemple l’humeur et le sommeil aux mêmes dates. Même avec suffisamment de données, aucune tendance n’est garantie.';
 
   @override
   String get brainInsightsEmptyCta => 'Commencer avec un modèle';
@@ -605,7 +605,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Les tendances sont des corrélations. Intensité ≥ 0,85 : forte · 0,60–0,85 : possible · au moins 5 jours communs. Elles n’impliquent pas de causalité : ce sont des signaux qui évoluent ensemble.';
+      'Les tendances sont des corrélations. Intensité ≥ 0,85 : forte · 0,60–0,85 : possible · au moins 14 jours communs. Elles n’impliquent pas de causalité : ce sont des signaux qui évoluent ensemble.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8664,7 +8664,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onb2SeedInsightD =>
-      'Votre première tendance avec 5 jours de données';
+      'Votre première tendance avec 14 jours de données';
 
   @override
   String get onb2Ready => 'Prêt';

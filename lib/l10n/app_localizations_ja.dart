@@ -548,7 +548,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが5日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。';
+      'まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが14日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。';
 
   @override
   String get brainInsightsEmptyCta => 'テンプレートから始める';
@@ -576,7 +576,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'パターンは相関を示します。強さ0.85以上は強い関連、0.60〜0.85は関連の可能性。共通の記録日が5日以上必要です。因果関係を示すものではなく、一緒に変化する傾向です。';
+      'パターンは相関を示します。強さ0.85以上は強い関連、0.60〜0.85は関連の可能性。共通の記録日が14日以上必要です。因果関係を示すものではなく、一緒に変化する傾向です。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8358,7 +8358,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get onb2SeedInsightT => '最初の分析目標';
 
   @override
-  String get onb2SeedInsightD => '5日分のデータで最初のパターンを探す';
+  String get onb2SeedInsightD => '14日分のデータで最初のパターンを探す';
 
   @override
   String get onb2Ready => '準備完了';

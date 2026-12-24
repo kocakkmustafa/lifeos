@@ -573,7 +573,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Belum ada pola. Analisis memerlukan setidaknya 5 hari dengan data yang beririsan, misalnya suasana hati dan tidur pada hari yang sama. Pola tidak dijamin akan ditemukan, meskipun datanya cukup.';
+      'Belum ada pola. Analisis memerlukan setidaknya 14 hari dengan data yang beririsan, misalnya suasana hati dan tidur pada hari yang sama. Pola tidak dijamin akan ditemukan, meskipun datanya cukup.';
 
   @override
   String get brainInsightsEmptyCta => 'Mulai dengan templat';
@@ -601,7 +601,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Pola adalah korelasi. Kekuatan ≥ 0,85 kuat · 0,60–0,85 mungkin · minimal 5 hari yang sama. Ini tidak menyiratkan sebab akibat — hanya sinyal yang bergerak bersama.';
+      'Pola adalah korelasi. Kekuatan ≥ 0,85 kuat · 0,60–0,85 mungkin · minimal 14 hari yang sama. Ini tidak menyiratkan sebab akibat — hanya sinyal yang bergerak bersama.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8590,7 +8590,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get onb2SeedInsightT => 'Target wawasan pertama';
 
   @override
-  String get onb2SeedInsightD => 'Pola pertama Anda dengan data 5 hari';
+  String get onb2SeedInsightD => 'Pola pertama Anda dengan data 14 hari';
 
   @override
   String get onb2Ready => 'Siap';

@@ -238,10 +238,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    // Faz 1.4: boş durum eşiği görünür kılar (engine gerçeği: minN=5
-    // ortak gün) ve şablon kütüphanesine CTA verir.
+    // Faz 1.4: boş durum eşiği görünür kılar ve şablon kütüphanesine CTA
+    // verir. L2-098: the number shown is the engine's real floor.
     expect(
-      find.textContaining('en az 5 günlük ortak veri gerekir'),
+      find.textContaining(
+        'en az $kMinConfidenceDays günlük ortak veri gerekir',
+      ),
       findsOneWidget,
     );
     expect(find.text('Şablonla başla'), findsOneWidget);

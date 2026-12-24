@@ -576,7 +576,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Ancora nessuno schema. L\'analisi richiede almeno 5 giorni di dati sovrapposti, ad esempio umore e sonno negli stessi giorni. Anche con dati sufficienti, non è garantito che emerga uno schema.';
+      'Ancora nessuno schema. L\'analisi richiede almeno 14 giorni di dati sovrapposti, ad esempio umore e sonno negli stessi giorni. Anche con dati sufficienti, non è garantito che emerga uno schema.';
 
   @override
   String get brainInsightsEmptyCta => 'Inizia da un modello';
@@ -604,7 +604,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Gli schemi sono correlazioni. Intensità ≥ 0,85: forte · 0,60–0,85: possibile · almeno 5 giorni in comune. Non implicano un rapporto di causa ed effetto: sono segnali che variano insieme.';
+      'Gli schemi sono correlazioni. Intensità ≥ 0,85: forte · 0,60–0,85: possibile · almeno 14 giorni in comune. Non implicano un rapporto di causa ed effetto: sono segnali che variano insieme.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8648,7 +8648,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onb2SeedInsightT => 'Obiettivo della prima analisi';
 
   @override
-  String get onb2SeedInsightD => 'Il primo schema con 5 giorni di dati';
+  String get onb2SeedInsightD => 'Il primo schema con 14 giorni di dati';
 
   @override
   String get onb2Ready => 'Pronto';

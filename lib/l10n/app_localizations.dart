@@ -1122,7 +1122,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainInsightsEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.'**
+  /// **'No patterns yet. Analysis needs at least 14 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.'**
   String get brainInsightsEmpty;
 
   /// No description provided for @brainInsightsEmptyCta.
@@ -1164,7 +1164,7 @@ abstract class AppLocalizations {
   /// No description provided for @brainCorrelationFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.'**
+  /// **'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 14 shared days. They don\'t imply causation — they\'re signals that move together.'**
   String get brainCorrelationFootnote;
 
   /// No description provided for @brainInsightSentencePositive.
@@ -15424,7 +15424,7 @@ abstract class AppLocalizations {
   /// No description provided for @onb2SeedInsightD.
   ///
   /// In en, this message translates to:
-  /// **'Your first pattern with 5 days of data'**
+  /// **'Your first pattern with 14 days of data'**
   String get onb2SeedInsightD;
 
   /// No description provided for @onb2Ready.

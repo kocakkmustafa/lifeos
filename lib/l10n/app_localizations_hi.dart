@@ -573,7 +573,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 5 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।';
+      'अभी कोई पैटर्न नहीं है। विश्लेषण के लिए कम से कम 14 दिनों का एक-दूसरे से जुड़ा डेटा चाहिए, जैसे उन्हीं दिनों की मनोदशा और नींद। पर्याप्त डेटा होने पर भी पैटर्न मिलना तय नहीं है।';
 
   @override
   String get brainInsightsEmptyCta => 'किसी टेम्पलेट से शुरू करें';
@@ -602,7 +602,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'पैटर्न सहसंबंध हैं। मज़बूती ≥ 0.85: मज़बूत · 0.60–0.85: संभावित · कम से कम 5 साझा दिन। इनसे कारण और परिणाम साबित नहीं होते — ये साथ बदलने वाले संकेत हैं।';
+      'पैटर्न सहसंबंध हैं। मज़बूती ≥ 0.85: मज़बूत · 0.60–0.85: संभावित · कम से कम 14 साझा दिन। इनसे कारण और परिणाम साबित नहीं होते — ये साथ बदलने वाले संकेत हैं।';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8581,7 +8581,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get onb2SeedInsightT => 'पहले विश्लेषण का लक्ष्य';
 
   @override
-  String get onb2SeedInsightD => '5 दिनों के डेटा से आपका पहला पैटर्न';
+  String get onb2SeedInsightD => '14 दिनों के डेटा से आपका पहला पैटर्न';
 
   @override
   String get onb2Ready => 'तैयार';

@@ -576,7 +576,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Ainda não há padrões. A análise precisa de pelo menos 5 dias com dados sobrepostos, como humor e sono nos mesmos dias. Um padrão não é garantido, mesmo quando há dados suficientes.';
+      'Ainda não há padrões. A análise precisa de pelo menos 14 dias com dados sobrepostos, como humor e sono nos mesmos dias. Um padrão não é garantido, mesmo quando há dados suficientes.';
 
   @override
   String get brainInsightsEmptyCta => 'Começar com um modelo';
@@ -604,7 +604,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
+      'Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 14 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8621,7 +8621,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get onb2SeedInsightT => 'Meta da primeira análise';
 
   @override
-  String get onb2SeedInsightD => 'Seu primeiro padrão com 5 dias de dados';
+  String get onb2SeedInsightD => 'Seu primeiro padrão com 14 dias de dados';
 
   @override
   String get onb2Ready => 'Pronto';
@@ -17104,7 +17104,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainInsightsEmpty =>
-      'Ainda não há padrões. A análise precisa de pelo menos 5 dias com dados sobrepostos, como humor e sono nos mesmos dias. Um padrão não é garantido, mesmo quando há dados suficientes.';
+      'Ainda não há padrões. A análise precisa de pelo menos 14 dias com dados sobrepostos, como humor e sono nos mesmos dias. Um padrão não é garantido, mesmo quando há dados suficientes.';
 
   @override
   String get brainInsightsEmptyCta => 'Começar com um modelo';
@@ -17132,7 +17132,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get brainCorrelationFootnote =>
-      'Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
+      'Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 14 dias em comum. Não implicam causalidade — são sinais que variam juntos.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -25149,7 +25149,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get onb2SeedInsightT => 'Meta da primeira análise';
 
   @override
-  String get onb2SeedInsightD => 'Seu primeiro padrão com 5 dias de dados';
+  String get onb2SeedInsightD => 'Seu primeiro padrão com 14 dias de dados';
 
   @override
   String get onb2Ready => 'Pronto';

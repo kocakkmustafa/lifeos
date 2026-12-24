@@ -572,7 +572,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Nie ma jeszcze wzorców. Analiza wymaga danych z co najmniej 5 wspólnych dni, np. nastroju i snu z tych samych dni. Wykrycie wzorca nie jest gwarantowane nawet przy wystarczającej ilości danych.';
+      'Nie ma jeszcze wzorców. Analiza wymaga danych z co najmniej 14 wspólnych dni, np. nastroju i snu z tych samych dni. Wykrycie wzorca nie jest gwarantowane nawet przy wystarczającej ilości danych.';
 
   @override
   String get brainInsightsEmptyCta => 'Zacznij od szablonu';
@@ -600,7 +600,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Wzorce to korelacje. Siła ≥ 0,85: silna · 0,60–0,85: możliwa · co najmniej 5 wspólnych dni. Nie wskazują przyczynowości — to sygnały zmieniające się razem.';
+      'Wzorce to korelacje. Siła ≥ 0,85: silna · 0,60–0,85: możliwa · co najmniej 14 wspólnych dni. Nie wskazują przyczynowości — to sygnały zmieniające się razem.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8600,7 +8600,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get onb2SeedInsightT => 'Cel: pierwsze spostrzeżenie';
 
   @override
-  String get onb2SeedInsightD => 'Pierwszy wzorzec po zebraniu danych z 5 dni';
+  String get onb2SeedInsightD => 'Pierwszy wzorzec po zebraniu danych z 14 dni';
 
   @override
   String get onb2Ready => 'Gotowe';
