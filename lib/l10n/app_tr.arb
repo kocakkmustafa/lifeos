@@ -6286,6 +6286,7 @@
   "chatReceipt": "Fiş",
   "chatGallery": "Galeri",
   "chatPhotoReceived": "Fotoğrafı aldım. Görselden kayıt çıkarma henüz bağlı değil; ne olduğunu yazarsan kaydederim.",
+  "chatPhotoLost": "Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.",
   "chatVoiceStart": "Sesle yaz",
   "chatVoiceStop": "Dinlemeyi durdur",
   "chatSend": "Gönder",

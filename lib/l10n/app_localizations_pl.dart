@@ -15224,6 +15224,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Mam Twoje zdjęcie. Odczytywanie zapisów ze zdjęć nie jest jeszcze podłączone; napisz, co przedstawia, a zapiszę to.';
 
   @override
+  String get chatPhotoLost =>
+      'Nie udało się zachować zdjęcia wybranego przed zamknięciem aplikacji. Wybierz je ponownie, jeśli nadal go potrzebujesz.';
+
+  @override
   String get chatVoiceStart => 'Dyktuj';
 
   @override

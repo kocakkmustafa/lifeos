@@ -15039,6 +15039,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fotoğrafı aldım. Görselden kayıt çıkarma henüz bağlı değil; ne olduğunu yazarsan kaydederim.';
 
   @override
+  String get chatPhotoLost =>
+      'Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.';
+
+  @override
   String get chatVoiceStart => 'Sesle yaz';
 
   @override

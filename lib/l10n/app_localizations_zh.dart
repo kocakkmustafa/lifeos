@@ -14517,6 +14517,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatPhotoReceived => '已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。';
 
   @override
+  String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
+
+  @override
   String get chatVoiceStart => '语音输入';
 
   @override
@@ -30698,6 +30701,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatPhotoReceived => '已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。';
+
+  @override
+  String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
 
   @override
   String get chatVoiceStart => '语音输入';

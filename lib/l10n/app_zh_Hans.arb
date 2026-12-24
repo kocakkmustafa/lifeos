@@ -6418,6 +6418,7 @@
   "chatReceipt": "收据",
   "chatGallery": "相册",
   "chatPhotoReceived": "已收到你的照片。目前还不能从图片中读取记录；告诉我图片内容，我来记录。",
+  "chatPhotoLost": "应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。",
   "chatVoiceStart": "语音输入",
   "chatVoiceStop": "停止聆听",
   "chatSend": "发送",

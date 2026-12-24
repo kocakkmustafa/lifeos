@@ -15208,6 +15208,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Recebi sua foto. A leitura de registros a partir de imagens ainda não está conectada; diga o que ela mostra e eu registro.';
 
   @override
+  String get chatPhotoLost =>
+      'Não foi possível guardar uma foto que escolheste antes de a app fechar. Escolhe-a de novo se ainda precisares.';
+
+  @override
   String get chatVoiceStart => 'Ditar';
 
   @override
@@ -32195,6 +32199,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get chatPhotoReceived =>
       'Recebi sua foto. A leitura de registros a partir de imagens ainda não está conectada; diga o que ela mostra e eu registro.';
+
+  @override
+  String get chatPhotoLost =>
+      'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
 
   @override
   String get chatVoiceStart => 'Ditar';

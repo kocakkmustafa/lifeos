@@ -14728,6 +14728,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '사진을 받았습니다. 이미지에서 기록을 읽는 기능은 아직 연결되지 않았습니다. 무엇인지 알려 주시면 기록하겠습니다.';
 
   @override
+  String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했어요. 아직 필요하면 다시 골라 주세요.';
+
+  @override
   String get chatVoiceStart => '음성 입력';
 
   @override

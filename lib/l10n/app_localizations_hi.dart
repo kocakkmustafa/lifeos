@@ -15133,6 +15133,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी फ़ोटो मिल गई। तस्वीर से रिकॉर्ड पढ़ना अभी जुड़ा नहीं है; बताइए उसमें क्या है, मैं दर्ज कर लूँगा।';
 
   @override
+  String get chatPhotoLost =>
+      'ऐप बंद होने से पहले चुनी गई एक फ़ोटो रखी नहीं जा सकी। ज़रूरत हो तो उसे फिर से चुनें।';
+
+  @override
   String get chatVoiceStart => 'बोलकर लिखें';
 
   @override

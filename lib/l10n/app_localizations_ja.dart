@@ -14678,6 +14678,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真を受け取りました。画像からの記録の読み取りはまだ接続されていません。内容を書いてくれれば記録します。';
 
   @override
+  String get chatPhotoLost => 'アプリが閉じる前に選んだ写真を保持できませんでした。必要ならもう一度選んでください。';
+
+  @override
   String get chatVoiceStart => '音声入力';
 
   @override

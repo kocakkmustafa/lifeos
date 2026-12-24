@@ -6418,6 +6418,7 @@
   "chatReceipt": "Scontrino",
   "chatGallery": "Galleria",
   "chatPhotoReceived": "Ho ricevuto la foto. La lettura dei registri dalle immagini non è ancora collegata; scrivimi cosa mostra e la registro.",
+  "chatPhotoLost": "Non è stato possibile conservare una foto scelta prima che l'app si chiudesse. Sceglila di nuovo se ti serve ancora.",
   "chatVoiceStart": "Detta",
   "chatVoiceStop": "Interrompi l’ascolto",
   "chatSend": "Invia",
