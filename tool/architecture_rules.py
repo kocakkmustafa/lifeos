@@ -18,6 +18,8 @@ katman kurallarını denetler:
   SIZE         dosya boyutu tavanı (SIZE_CEILING satır; üretilmiş kod hariç)
   GATE-HIVE    (LIFE-099 M1) kayıt yazan HiveService API'sine yazma kapısı dışından çağrı; dosya başına SAYI
   GATE-DRIFT   (LIFE-099 M1) kayıt tablosuna doğrudan Drift into/update/delete; dosya başına SAYI
+  GATE-LIST    (L2-048) tabandaki her GATE-* satırı ve kapı dışı her `records` yazıcısı tool/gate_writers.tsv'de
+               gerekçe + satır/takip ile durur; listede karşılığı olmayan satır da kırar (tabana yazılamaz)
                M1 yalnız lib/domain/write_gate/**, lib/data/** (yürütücü/repository) ve hive_service.dart'ın
                kendisine izin verir. Sayı kuralları (SIZE gibi): taban sayısı aşılırsa ya da tabanda olmayan
                dosyada çıkarsa YENİ ihlal; sayı düşünce "giderildi" notu, taban elle küçültülür.
@@ -202,6 +204,84 @@ def gate_counts(text):
             if m.group("s") not in GATE_DRIFT_EXEMPT_TABLES:
                 drift += 1
     return hive, drift
+
+# L2-048 — kapı dışı yazıcılar listesi (tool/gate_writers.tsv). Tabandaki HER GATE-HIVE/GATE-DRIFT satırı listede
+# gerekçesi ve satırıyla (L2-nnn, LIFE-…) ya da adlı takibiyle (follow-up) durur; listede tabanı olmayan satır da
+# kırar. `records` tablosuna (yeni depo) lib/domain/write_gate/ dışından yazan her dosya RECORDS satırıdır.
+# Sayım kurallarının göremediği yazıcı UNCOUNTED satırıdır ve dosyası var olmalıdır. Liste yoksa boş sayılır.
+GATE_LIST_FILE = os.path.join("tool", "gate_writers.tsv")
+GATE_LIST_KINDS = ("GATE-HIVE", "GATE-DRIFT", "RECORDS", "UNCOUNTED")
+GATE_LIST_REF_RE = re.compile(r"\b(?:L2-\d{3}|LIFE-[0-9A-Za-z-]+)\b|\bfollow-up\b")
+RECORDS_WRITE_RE = re.compile(
+    r"\b(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)\s+[\"`]?records[\"`]?(?!\w)"
+    r"|\.\s*(?:into|update|updateOwn|delete|deleteWhere|insert\w*|replace\w*)\s*\(\s*(?:\w+\s*\.\s*)?records\s*,?\s*[,)]",
+    re.I,
+)
+
+
+def read_gate_list(root):
+    """{(tür, dosya): gerekçe} ve biçim sorunları."""
+    out, problems = {}, []
+    path = os.path.join(root, GATE_LIST_FILE)
+    if not os.path.exists(path):
+        return out, problems
+    with open(path, encoding="utf-8") as fh:
+        for n, raw in enumerate(fh, 1):
+            raw = raw.rstrip("\n")
+            if not raw.strip() or raw.startswith("#"):
+                continue
+            parts = raw.split("\t")
+            if len(parts) != 3 or parts[0] not in GATE_LIST_KINDS or not parts[1].strip():
+                problems.append("GATE-LIST\t%s:%d\tsatır okunamadı" % (GATE_LIST_FILE, n))
+                continue
+            kind, src, why = parts
+            if (kind, src) in out:
+                problems.append("GATE-LIST\t%s\t%s iki kez" % (src, kind))
+            elif not GATE_LIST_REF_RE.search(why):
+                problems.append("GATE-LIST\t%s\t%s gerekçesi satır ya da takip adı taşımıyor" % (src, kind))
+            out[(kind, src)] = why
+    return out, problems
+
+
+def records_writers(root):
+    """lib/ içinde `records` tablosuna yazan dosyalar (dize içi SQL dahil, yorumlar hariç), kapının kendisi hariç."""
+    lib_dir = os.path.join(root, "lib")
+    out = set()
+    for dirpath, _dirs, names in os.walk(lib_dir):
+        for name in names:
+            rel = os.path.relpath(os.path.join(dirpath, name), lib_dir).replace(os.sep, "/")
+            if not name.endswith(".dart") or is_generated(rel) or rel.startswith("domain/write_gate/"):
+                continue
+            with open(os.path.join(lib_dir, rel), encoding="utf-8", errors="replace") as fh:
+                if RECORDS_WRITE_RE.search(COMMENT_RE.sub("", fh.read())):
+                    out.add(rel)
+    return out
+
+
+def gate_list_problems(root, baseline):
+    """L2-048: kapı dışı yazıcılar listesinin tabanla, `records` yazıcılarıyla ve dosyalarla uyuşmazlıkları."""
+    listed, problems = read_gate_list(root)
+    gate_rows = set()
+    for ln in baseline or ():
+        parts = ln.split("\t")
+        if parts[0] in ("GATE-HIVE", "GATE-DRIFT"):
+            gate_rows.add((parts[0], parts[1]))
+    for kind, src in sorted(gate_rows):
+        if (kind, src) not in listed:
+            problems.append("GATE-LIST\t%s\t%s tabanda, listede izni yok" % (src, kind))
+    writers = records_writers(root)
+    for src in sorted(writers):
+        if ("RECORDS", src) not in listed:
+            problems.append("GATE-LIST\t%s\tRECORDS kapı dışında records yazıyor, listede izni yok" % src)
+    for kind, src in sorted(listed):
+        if kind in ("GATE-HIVE", "GATE-DRIFT") and (kind, src) not in gate_rows:
+            problems.append("GATE-LIST\t%s\t%s listede, tabanda yok (listeden silin)" % (src, kind))
+        elif kind == "RECORDS" and src not in writers:
+            problems.append("GATE-LIST\t%s\tRECORDS listede, records yazmıyor (listeden silin)" % src)
+        elif kind == "UNCOUNTED" and not os.path.exists(os.path.join(root, "lib", src)):
+            problems.append("GATE-LIST\t%s\tUNCOUNTED dosya yok (listeden silin)" % src)
+    return problems
+
 
 # LIFE-177: boş catch yasağı YALNIZ yeni lib/core/error/ dosyalarında. Var olan 69 boş catch tabana yazılmaz;
 # kapsam dilim 5'te bütün lib/'e açılır. Var olan core/error dosyaları kapsam dışıdır (içlerinde boş catch yok,
@@ -468,6 +548,9 @@ def main(argv=None):
         print("❌ Taban dosyası yok: %s (python3 tool/architecture_rules.py --update-baseline)" % baseline_path)
         return 1
     new, fixed, stale = evaluate(current, baseline)
+    listed = gate_list_problems(args.root, baseline)
+    for ln in listed:
+        print("❌ GATE-LIST (kapı dışı yazıcı listesi, tool/gate_writers.tsv): %s" % ln.split("\t", 1)[1].replace("\t", "  "))
     for ln in fixed:
         print("↓ giderildi (tabandan silinebilir): %s" % ln.replace("\t", "  "))
     for ln in stale:
@@ -475,7 +558,7 @@ def main(argv=None):
     if new:
         for ln in new:
             print("❌ YENİ mimari ihlal: %s" % ln.replace("\t", "  "))
-    if new or stale:
+    if new or stale or listed:
         print("")
         print("🚫 ARCHITECTURE RULES VIOLATION. Yeni ihlal ekleme; mevcut olanlar tabanda (tool/architecture_baseline.tsv);"
               " giderilen katman istisnası tabandan aynı değişiklikte silinir.")

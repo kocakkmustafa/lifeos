@@ -1,0 +1,15 @@
+# L2-048 — every writer past the write gate, with its permission. Read by tool/architecture_rules.py (GATE-LIST).
+# Format: KIND<TAB>file (relative to lib/)<TAB>reason · row (L2-nnn or LIFE-…) or a named follow-up
+#   GATE-HIVE / GATE-DRIFT  a row of tool/architecture_baseline.tsv; every such row stands here, and every line here
+#                           has its row in the baseline (a writer that is gone leaves this list in the same change)
+#   RECORDS                 a file outside lib/domain/write_gate/ that writes the `records` table of the new store
+#   UNCOUNTED               a writer the count rules cannot see (its own box, no HiveService call); the file exists
+GATE-DRIFT	features/finance/data/finance_owner_purge.dart	account deletion: every finance row, capture candidate and draft of ONE owner removed in one transaction and checked empty; erasure, no record written · LIFE-P0-03, LIFE-UX-05d
+GATE-HIVE	core/health/data_self_check.dart	named exemption "repair" and "self check": broken rows without an id, under the record lock · LIFE-099c2f1
+GATE-HIVE	core/migrations/migration_runner.dart	named exemption "migration": schema steps of the old boxes, under the record lock · LIFE-099c2f1
+GATE-HIVE	core/sync/resync_backup_restore.dart	named exemption "restore from backup", under the record lock · LIFE-099c2f1
+GATE-HIVE	core/services/sync_service.dart	sync receipt: the sent tracker entry written back unchanged except its sync flags, after a revision check · follow-up: moves behind the gate with the sync of L2-131
+GATE-HIVE	features/brain/data/people_store.dart	people cards in one device key; one key per owner, then the gate · L2-083 (named by L2-044)
+GATE-HIVE	features/health/integrations/health_platform_service_impl.dart	old platform health sync writes the day's values into the owner's health box; the new reads go through the source strip · follow-up: retired or gated when L2-152 and L2-153 are switched on
+RECORDS	data/repositories/legacy_handover.dart	records fill of the handover (L2-047): one owner's copies of old rows, in one transaction with the double read, undone when one value differs; switched off (LIFEOS_LEGACY_HANDOVER) · L2-047
+UNCOUNTED	core/storage/bloodwork_entry_store.dart	bloodwork rows put straight into their owned box by the health write repository; no gate kind for bloodwork yet · follow-up: a bloodwork gate kind (named by L2-044)
