@@ -6396,6 +6396,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relazioni';
 
   @override
+  String get settingsMemoryLearning => 'Impara dai miei dati';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Non ancora risposto: non si impara nulla da qui finché non lo attivi.';
+
+  @override
   String get settingsMemoryReset => 'Reimposta memoria';
 
   @override
@@ -17163,4 +17170,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Scegli come sono scritte le date di questo estratto: prima il giorno o prima il mese.';
+
+  @override
+  String get storyTaskStateOpen => 'Da fare';
+
+  @override
+  String get storyTaskStateDone => 'Fatto';
+
+  @override
+  String get storyTaskDayPast =>
+      'Questo giorno è precedente a quello in cui l\'hai scritto. Scegli quel giorno o uno successivo.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Questo giorno non è nella settimana indicata. Scegli un giorno di quella settimana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Viene salvato solo se completa una delle tue attività aperte.';
 }

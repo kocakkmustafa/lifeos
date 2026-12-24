@@ -69,6 +69,13 @@ class _Ledger {
       (by[scope] ??= []).add(q);
 }
 
+/// L2-096: memory asks first; these tests start from a person who said yes
+/// to every sensitive category, and an entry in `prefs` overrides it.
+final Map<String, Object> _answeredYes = {
+  for (final c in MemoryCategoryPreferences.categories)
+    MemoryCategoryPreferences.key(c): true,
+};
+
 Widget _app(
   BrainInsightsView view,
   _Ledger ledger, {
@@ -79,7 +86,7 @@ Widget _app(
   VoidCallback? onAnswer,
   Object? key,
 }) {
-  SharedPreferences.setMockInitialValues(prefs);
+  SharedPreferences.setMockInitialValues({..._answeredYes, ...prefs});
   return ProviderScope(
     key: ValueKey(key ?? 'scope'),
     overrides: [
@@ -509,7 +516,7 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.resetPhysicalSize);
       addTearDown(t.view.resetDevicePixelRatio);
-      SharedPreferences.setMockInitialValues(prefs);
+      SharedPreferences.setMockInitialValues({..._answeredYes, ...prefs});
       final ledger = _Ledger();
       await t.pumpWidget(
         ProviderScope(

@@ -6322,6 +6322,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relationships';
 
   @override
+  String get settingsMemoryLearning => 'Learn from my records';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Not answered yet: nothing is learned from it until you turn it on.';
+
+  @override
   String get settingsMemoryReset => 'Reset memory';
 
   @override
@@ -16983,4 +16990,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Choose how the dates of this statement are written: day first or month first.';
+
+  @override
+  String get storyTaskStateOpen => 'To do';
+
+  @override
+  String get storyTaskStateDone => 'Done';
+
+  @override
+  String get storyTaskDayPast =>
+      'This day is before the day you wrote it. Choose that day or a later one.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'This day is not in the week you named. Choose a day of that week.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'This is saved only when it finishes one of your open tasks.';
 }

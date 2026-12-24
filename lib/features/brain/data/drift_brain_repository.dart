@@ -132,7 +132,7 @@ class DriftBrainRepository
       await removeCell(id);
     }
     for (final MapEntry(key: old, value: cell) in change.cells.entries) {
-      await _rows.rename(
+      await _rows.changeId(
         'cells',
         old,
         cell.id,
@@ -140,7 +140,7 @@ class DriftBrainRepository
       );
       // Left over from an earlier cell with this id: nobody's.
       await _rows.deleteIn('vectors', 'cell_id', [cell.id]);
-      await _rows.rename('vectors', old, cell.id);
+      await _rows.changeId('vectors', old, cell.id);
     }
     for (final edge in change.edges.values.nonNulls) {
       await upsertEdge(edge);

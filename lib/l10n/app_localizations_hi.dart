@@ -6343,6 +6343,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'रिश्ते';
 
   @override
+  String get settingsMemoryLearning => 'मेरे रिकॉर्ड से सीखें';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'अभी जवाब नहीं दिया: जब तक आप इसे चालू नहीं करते, इससे कुछ नहीं सीखा जाता।';
+
+  @override
   String get settingsMemoryReset => 'मेमोरी रीसेट करें';
 
   @override
@@ -17032,4 +17039,22 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।';
+
+  @override
+  String get storyTaskStateOpen => 'करना है';
+
+  @override
+  String get storyTaskStateDone => 'हो गया';
+
+  @override
+  String get storyTaskDayPast =>
+      'यह दिन लिखने के दिन से पहले का है। वही दिन या उसके बाद का दिन चुनें।';
+
+  @override
+  String get storyTaskDayWeek =>
+      'यह दिन बताए गए हफ़्ते में नहीं है। उसी हफ़्ते का कोई दिन चुनें।';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'यह तभी सहेजा जाता है जब यह आपके किसी खुले काम को पूरा करे।';
 }

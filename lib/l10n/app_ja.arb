@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "記憶が学べること",
   "settingsMemoryCategoriesSub": "確認済みの記録から学びます。カテゴリをオフにすると、そこから学んだ内容は削除されます。",
   "settingsMemoryCategoryRelationships": "人間関係",
+  "settingsMemoryLearning": "記録から学ぶ",
+  "settingsMemoryCategoryUnanswered": "まだ回答していません。オンにするまで、ここからは何も学びません。",
   "settingsMemoryReset": "記憶をリセット",
   "settingsMemoryResetConfirm": "記憶をすべて消去しますか？学んだパターンが自動で戻ることはありません。",
   "settingsMemoryDerivedMeta": "記録から学習 · その記録を削除すると削除されます",
@@ -7019,5 +7021,10 @@
   "srcErrNoTextPdf": "このPDFにはテキストがなく、スキャン画像のようです。何も読み込んでいません。",
   "srcErrTooLarge": "このファイルは大きすぎます。何も読み込んでいません。",
   "srcErrAccount": "この明細がどの口座のものか選んでください。",
-  "srcErrDateOrder": "この明細の日付の書き方を選んでください：日が先か月が先か。"
+  "srcErrDateOrder": "この明細の日付の書き方を選んでください：日が先か月が先か。",
+  "storyTaskStateOpen": "やること",
+  "storyTaskStateDone": "完了",
+  "storyTaskDayPast": "この日は書いた日より前です。その日かそれ以降の日を選んでください。",
+  "storyTaskDayWeek": "この日は指定した週に含まれていません。その週の日を選んでください。",
+  "storyTaskCloseOnly": "未完了のタスクのどれかを完了する場合にのみ保存されます。"
 }

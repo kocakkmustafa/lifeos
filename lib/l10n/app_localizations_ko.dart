@@ -6186,6 +6186,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => '관계';
 
   @override
+  String get settingsMemoryLearning => '내 기록에서 배우기';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      '아직 답하지 않았어요. 켜기 전까지 여기서는 아무것도 배우지 않아요.';
+
+  @override
   String get settingsMemoryReset => '기억 초기화';
 
   @override
@@ -16546,4 +16553,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get srcErrDateOrder => '이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저.';
+
+  @override
+  String get storyTaskStateOpen => '할 일';
+
+  @override
+  String get storyTaskStateDone => '완료';
+
+  @override
+  String get storyTaskDayPast => '이 날짜는 작성한 날보다 이전입니다. 그날이나 그 이후 날짜를 선택하세요.';
+
+  @override
+  String get storyTaskDayWeek => '이 날짜는 말한 주에 속하지 않습니다. 그 주의 날짜를 선택하세요.';
+
+  @override
+  String get storyTaskCloseOnly => '열려 있는 할 일 중 하나를 끝내는 경우에만 저장됩니다.';
 }

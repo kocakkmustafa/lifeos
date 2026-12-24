@@ -6382,6 +6382,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relaciones';
 
   @override
+  String get settingsMemoryLearning => 'Aprender de mis registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Aún sin responder: no se aprende nada de aquí hasta que lo actives.';
+
+  @override
   String get settingsMemoryReset => 'Restablecer memoria';
 
   @override
@@ -17139,6 +17146,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
+
+  @override
+  String get storyTaskStateOpen => 'Por hacer';
+
+  @override
+  String get storyTaskStateDone => 'Hecho';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este día es anterior al día en que lo escribiste. Elige ese día o uno posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este día no está en la semana que indicaste. Elige un día de esa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Solo se guarda si completa una de tus tareas pendientes.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -23519,6 +23544,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsMemoryCategoryRelationships => 'Relaciones';
 
   @override
+  String get settingsMemoryLearning => 'Aprender de mis registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Aún sin responder: no se aprende nada de aquí hasta que lo actives.';
+
+  @override
   String get settingsMemoryReset => 'Restablecer memoria';
 
   @override
@@ -34276,4 +34308,22 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get srcErrDateOrder =>
       'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
+
+  @override
+  String get storyTaskStateOpen => 'Por hacer';
+
+  @override
+  String get storyTaskStateDone => 'Hecho';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este día es anterior al día en que lo escribiste. Elige ese día o uno posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este día no está en la semana que indicaste. Elige un día de esa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Solo se guarda si completa una de tus tareas pendientes.';
 }

@@ -2447,6 +2447,8 @@
   "settingsMemoryCategoriesTitle": "मेमोरी क्या सीख सकती है",
   "settingsMemoryCategoriesSub": "आपकी पुष्टि की गई प्रविष्टियों से सीखती है। कोई श्रेणी बंद करने पर उससे सीखा गया हट जाता है।",
   "settingsMemoryCategoryRelationships": "रिश्ते",
+  "settingsMemoryLearning": "मेरे रिकॉर्ड से सीखें",
+  "settingsMemoryCategoryUnanswered": "अभी जवाब नहीं दिया: जब तक आप इसे चालू नहीं करते, इससे कुछ नहीं सीखा जाता।",
   "settingsMemoryReset": "मेमोरी रीसेट करें",
   "settingsMemoryResetConfirm": "मेमोरी में सब कुछ भूल जाएँ? सीखे गए पैटर्न अपने-आप वापस नहीं आएँगे।",
   "settingsMemoryDerivedMeta": "आपकी प्रविष्टियों से सीखा गया · वे प्रविष्टियाँ हटने पर हट जाएगा",
@@ -7019,5 +7021,10 @@
   "srcErrNoTextPdf": "इस PDF में कोई टेक्स्ट नहीं है, यह स्कैन जैसी लगती है। कुछ भी नहीं पढ़ा गया।",
   "srcErrTooLarge": "यह फ़ाइल बहुत बड़ी है। कुछ भी नहीं पढ़ा गया।",
   "srcErrAccount": "चुनें कि यह स्टेटमेंट किस खाते का है।",
-  "srcErrDateOrder": "चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।"
+  "srcErrDateOrder": "चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।",
+  "storyTaskStateOpen": "करना है",
+  "storyTaskStateDone": "हो गया",
+  "storyTaskDayPast": "यह दिन लिखने के दिन से पहले का है। वही दिन या उसके बाद का दिन चुनें।",
+  "storyTaskDayWeek": "यह दिन बताए गए हफ़्ते में नहीं है। उसी हफ़्ते का कोई दिन चुनें।",
+  "storyTaskCloseOnly": "यह तभी सहेजा जाता है जब यह आपके किसी खुले काम को पूरा करे।"
 }

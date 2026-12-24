@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "ما يمكن للذاكرة أن تتعلّمه",
   "settingsMemoryCategoriesSub": "تتعلّم من السجلات التي أكّدتها. إيقاف فئة يحذف ما تعلّمته منها.",
   "settingsMemoryCategoryRelationships": "العلاقات",
+  "settingsMemoryLearning": "التعلّم من سجلاتي",
+  "settingsMemoryCategoryUnanswered": "لم تُجب بعد: لا يُتعلَّم منها شيء حتى تشغّلها.",
   "settingsMemoryReset": "إعادة ضبط الذاكرة",
   "settingsMemoryResetConfirm": "هل تريد نسيان كل ما في الذاكرة؟ لن تعود الأنماط المتعلَّمة من تلقاء نفسها.",
   "settingsMemoryDerivedMeta": "تعلّمته من سجلاتك · يُحذف إذا حُذفت تلك السجلات",
@@ -7019,5 +7021,10 @@
   "srcErrNoTextPdf": "لا يحتوي ملف PDF هذا على نص، يبدو أنه صورة ممسوحة. لم تتم قراءة أي شيء.",
   "srcErrTooLarge": "هذا الملف كبير جدًا. لم تتم قراءة أي شيء.",
   "srcErrAccount": "اختر الحساب الذي يخصه هذا الكشف.",
-  "srcErrDateOrder": "اختر كيف كُتبت تواريخ هذا الكشف: اليوم أولاً أم الشهر أولاً."
+  "srcErrDateOrder": "اختر كيف كُتبت تواريخ هذا الكشف: اليوم أولاً أم الشهر أولاً.",
+  "storyTaskStateOpen": "للقيام به",
+  "storyTaskStateDone": "تم",
+  "storyTaskDayPast": "هذا اليوم قبل اليوم الذي كتبته فيه. اختر ذلك اليوم أو يومًا بعده.",
+  "storyTaskDayWeek": "هذا اليوم ليس في الأسبوع الذي ذكرته. اختر يومًا من ذلك الأسبوع.",
+  "storyTaskCloseOnly": "لا يُحفظ هذا إلا إذا أنهى إحدى مهامك المفتوحة."
 }

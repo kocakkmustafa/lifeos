@@ -6351,6 +6351,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Hubungan';
 
   @override
+  String get settingsMemoryLearning => 'Belajar dari catatanku';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Belum dijawab: tidak ada yang dipelajari dari sini sampai kamu menyalakannya.';
+
+  @override
   String get settingsMemoryReset => 'Atur ulang memori';
 
   @override
@@ -17057,4 +17064,22 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Pilih cara tanggal di laporan ini ditulis: hari dulu atau bulan dulu.';
+
+  @override
+  String get storyTaskStateOpen => 'Akan dikerjakan';
+
+  @override
+  String get storyTaskStateDone => 'Selesai';
+
+  @override
+  String get storyTaskDayPast =>
+      'Hari ini sebelum hari kamu menulisnya. Pilih hari itu atau hari sesudahnya.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Hari ini tidak ada di minggu yang kamu sebut. Pilih hari dalam minggu itu.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Ini hanya disimpan jika menyelesaikan salah satu tugasmu yang masih terbuka.';
 }

@@ -95,10 +95,6 @@ const Map<String, String> _dynamicBoxes = {
       'loop over registered box names; each is scanned at its declaration',
   'data/repositories/hive_data_executor.dart:name':
       'loop over registered box names; each is scanned at its declaration',
-  'data/write_families/families_044.dart:String':
-      'parameter list of the box opener declaration',
-  'data/write_families/families_044.dart:name':
-      'generic opener; its callers name the box',
   'data/repositories/write/health_entry_writes.dart:n':
       'generic opener; its callers name the box',
 };
@@ -256,8 +252,6 @@ const Map<String, int> _unresolvedCounts = {
   'core/export/full_export_service.dart:ad': 3,
   'core/services/account_deletion_service.dart:name': 2,
   'core/services/account_deletion_service.dart:\'\${name}__enc\'': 1,
-  'data/write_families/families_044.dart:String': 1,
-  'data/write_families/families_044.dart:name': 3,
   'data/repositories/write/health_entry_writes.dart:n': 2,
   'features/finance/data/finance_owner_purge.dart:name': 6,
   'data/repositories/hive_data_executor.dart:n': 2,
@@ -277,7 +271,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/storage/private_preferences_erasure.dart:key': 1,
   'core/storage/gratitude_journal_store.dart:key': 6,
   'core/integrity/failure_journal.dart:key': 8,
-  'core/services/memory_category_preferences.dart:key': 2,
+  'core/services/memory_category_preferences.dart:key': 3,
   'core/services/provider_credential_store.dart:key': 3,
   'features/settings/domain/mcp_connect_service.dart:_key': 3,
   'core/privacy/consent_store.dart:key': 2,
@@ -442,9 +436,9 @@ Set<String> _scan(RegExp re) {
 
 Set<String> _cellFamilies() {
   final src = File('lib/features/brain/domain/cell.dart').readAsStringSync();
-  final body = RegExp(r'enum CellFamily \{([^}]*)\}')
-      .firstMatch(src)!
-      .group(1)!;
+  final body = RegExp(
+    r'enum CellFamily \{([^}]*)\}',
+  ).firstMatch(src)!.group(1)!;
   return RegExp(r'^\s*(\w+),', multiLine: true)
       .allMatches(body.replaceAll(RegExp(r'///[^\n]*'), ''))
       .map((m) => m.group(1)!)
@@ -1942,10 +1936,9 @@ void main() {
         'secure_settings#other',
       );
       // A token or key value: a long run of letters with several digits.
-      bool valueLike(String t) =>
-          RegExp(r'[A-Za-z0-9+/=]{20,}')
-              .allMatches(t)
-              .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
+      bool valueLike(String t) => RegExp(r'[A-Za-z0-9+/=]{20,}')
+          .allMatches(t)
+          .any((m) => RegExp(r'\d').allMatches(m.group(0)!).length >= 3);
       expect(valueLike('sb-${'k3Fq9xZ2' * 3}-auth-token'), isTrue);
       for (final e in kLegacyKindMap) {
         expect(valueLike(e.name), isFalse, reason: e.name);

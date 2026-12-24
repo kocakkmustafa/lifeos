@@ -3862,6 +3862,8 @@
   "settingsMemoryCategoriesTitle": "记忆可以学习的内容",
   "settingsMemoryCategoriesSub": "从你确认过的记录中学习。关闭某个类别会删除从中学到的内容。",
   "settingsMemoryCategoryRelationships": "人际关系",
+  "settingsMemoryLearning": "从我的记录中学习",
+  "settingsMemoryCategoryUnanswered": "尚未回答：在你开启之前，不会从中学习任何内容。",
   "settingsMemoryReset": "重置记忆",
   "settingsMemoryResetConfirm": "要忘记记忆中的所有内容吗？已学到的规律不会自行恢复。",
   "settingsMemoryDerivedMeta": "从你的记录中学到 · 这些记录被删除时一并删除",
@@ -7019,5 +7021,10 @@
   "srcErrNoTextPdf": "此 PDF 没有文字，看起来是扫描件。未读取任何内容。",
   "srcErrTooLarge": "此文件太大。未读取任何内容。",
   "srcErrAccount": "选择此对账单属于哪个账户。",
-  "srcErrDateOrder": "选择此对账单的日期写法：先日还是先月。"
+  "srcErrDateOrder": "选择此对账单的日期写法：先日还是先月。",
+  "storyTaskStateOpen": "待办",
+  "storyTaskStateDone": "已完成",
+  "storyTaskDayPast": "这一天早于你写下它的日期。请选择那一天或之后的日期。",
+  "storyTaskDayWeek": "这一天不在你说的那一周。请选择那一周中的某一天。",
+  "storyTaskCloseOnly": "只有在它完成你的某个待办任务时才会保存。"
 }
