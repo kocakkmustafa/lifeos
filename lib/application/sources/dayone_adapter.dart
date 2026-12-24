@@ -168,7 +168,7 @@ class DayOneAdapter implements SourceAdapter {
             if (!e.allDay)
               'time': '${two(dated.local.hour)}:${two(dated.local.minute)}',
             if (e.zone.isNotEmpty) 'zone': e.zone,
-            if (e.tags.isNotEmpty) 'tags': e.tags.join(', '),
+            if (e.tags.isNotEmpty) 'tags': List<String>.unmodifiable(e.tags),
             for (final a in e.attachments.entries)
               'attached_${a.key}': '${a.value}',
             if (e.file.isNotEmpty) 'file': e.file,
@@ -204,7 +204,7 @@ class DayOneAdapter implements SourceAdapter {
       day: rec.day,
       text: text,
       time: time is String ? time : null,
-      tags: tags is String && tags.isNotEmpty ? tags.split(', ') : const [],
+      tags: tags is List ? [for (final t in tags) '$t'] : const [],
     );
   }
 

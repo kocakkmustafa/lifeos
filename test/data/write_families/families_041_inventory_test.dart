@@ -102,10 +102,9 @@ const _allowed = <String, (int, int, String)>{
   ),
   // 1 old way + 1 gate fallback + 1 permanent erasure of one entry (hard
   // delete: the prior value must not stay in the journal; record lock and
-  // the record's journal trace emptied) + 1 gate fallback of a source's
-  // keyed entry (L2-156; only with a gate bound).
+  // the record's journal trace emptied).
   'lib/data/repositories/journal_gate_writer.dart': (
-    4,
+    3,
     0,
     'old way; permanent erasure of an entry under the record lock',
   ),

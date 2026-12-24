@@ -72,13 +72,21 @@ class GateJournalEntryPort implements JournalEntryPort {
       'createdAt': now,
       'updatedAt': now,
     };
-    final r = await JournalGateWriter.addKeyed(
-      scope,
-      entry,
-      idempotencyKey: c.key,
-      source: c.source,
-      occurredAt: c.occurredAt.millisecondsSinceEpoch,
-    );
+    final WriteResult r;
+    try {
+      r = await JournalGateWriter.addKeyed(
+        scope,
+        entry,
+        idempotencyKey: c.key,
+        source: c.source,
+        occurredAt: c.occurredAt.millisecondsSinceEpoch,
+      );
+    } on Exception catch (e) {
+      return WriteResult(
+        status: WriteStatus.failed,
+        error: e.runtimeType.toString(),
+      );
+    }
     if (r.status == WriteStatus.rejected && r.error == 'no_gate') {
       return const WriteResult(
         status: WriteStatus.rejected,
@@ -105,6 +113,9 @@ class GateJournalEntryPort implements JournalEntryPort {
 }
 
 /// Binds the port; the journal entry kind then reads and writes.
+/// The undo of an entry takes out that entry alone (the journal is one
+/// list record): a later entry never blocks it.
 void bindJournalEntryPort() {
   JournalEntryPorts.current = GateJournalEntryPort();
+  // ItemListUndo.kinds.add(JournalGateWriter.kind);
 }

@@ -14,6 +14,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/journal_entry_port_binding.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart' show recordEraseLocker;
+import 'package:lifeos/application/sources/import_run_undo.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/storage/record_erasure_hook.dart';
+import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart' as gate_journal;
+import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_lock.dart' show WriteGateBarrier;
 import 'package:lifeos/application/sources/dayone_adapter.dart';
 import 'package:lifeos/application/sources/file_adapters.dart'
     show FileRowReject;
@@ -59,6 +67,33 @@ class _Zones implements ZoneOffsets, ZoneTable {
   Duration? offsetAt(String zone, DateTime utc) => Duration.zero;
 }
 
+/// A gate whose journal cannot be written.
+class _FailingJournal implements StoreExecutor {
+  _FailingJournal(this.inner);
+  final StoreExecutor inner;
+  @override
+  Future<void> putJournal(gate_journal.JournalEntry e) async =>
+      throw Exception('journal down');
+  @override
+  Future<void> write(StoreKind s, String t, Map<String, Object?> p) =>
+      inner.write(s, t, p);
+  @override
+  Future<void> delete(StoreKind s, String t) => inner.delete(s, t);
+  @override
+  Future<Map<String, Object?>?> read(StoreKind s, String t) => inner.read(s, t);
+  @override
+  Future<gate_journal.JournalEntry?> getJournal(String id) =>
+      inner.getJournal(id);
+  @override
+  Future<List<gate_journal.JournalEntry>> journalByStatus(
+    gate_journal.JournalStatus s,
+  ) => inner.journalByStatus(s);
+  @override
+  Future<bool> isStepDone(String k, int n) => inner.isStepDone(k, n);
+  @override
+  Future<void> markStepDone(String k, int n) => inner.markStepDone(k, n);
+}
+
 String _file(List<(String, String)> entries) => jsonEncode({
   'metadata': {'version': '1.0'},
   'entries': [
@@ -85,6 +120,7 @@ void main() {
   late AppDatabase db;
   late DriftJournaledWriter gate;
   late SourceStrip strip;
+  late StoryKinds kinds;
   final keys = _Keys();
 
   String owner() => ownerRefForScope(ScopeService.currentScope());
@@ -134,10 +170,14 @@ void main() {
       ),
     );
     TrackerEntryGateWriter.executor = exec;
+    // As production binds them (write_gate_runtime.dart).
+    RecordErasureHook.locker = recordEraseLocker;
+    RecordWriteLock.locker = recordEraseLocker;
+    WriteGateBarrier.hold = AccountSwitchBarrier.hold;
     gate = DriftJournaledWriter(db, families: const {}, planned: exec);
     JournaledWriters.current = gate;
     bindJournalEntryPort();
-    final kinds = StoryKinds.forTest([JournalEntryKind()]);
+    kinds = StoryKinds.forTest([JournalEntryKind()]);
     strip = SourceStrip(
       sources: Sources.forTest([DayOneAdapter(keys: keys, zones: _Zones())]),
       kinds: kinds,
@@ -161,6 +201,9 @@ void main() {
   });
 
   tearDown(() async {
+    RecordErasureHook.locker = null;
+    RecordWriteLock.locker = null;
+    WriteGateBarrier.hold = null;
     JournalEntryPorts.current = null;
     TrackerEntryGateWriter.executor = null;
     JournaledWriters.current = null;
@@ -201,16 +244,72 @@ void main() {
     final again = await read(_two);
     expect([again.items.length, again.known], [0, 2]);
 
-    // The journal is one list record: the last write is undone first.
-    for (final i in c.items.reversed) {
-      expect(
-        (await strip.commit.undo(i, ownerRefNow: owner())).state,
-        StripItemState.undone,
-      );
-    }
+    // Front to back, as the strip undoes a run: each entry on its own.
+    final undone = await strip.undoAll(c, ownerRefNow: owner());
+    expect({for (final i in undone.items) i.state}, {StripItemState.undone});
     expect(journal(), isEmpty);
     final after = await read(_two);
     expect([after.items.length, after.status.undoneCount], [0, 2]);
+  });
+
+  test('the person\'s own entry written after the import never blocks the '
+      'undo of the run (ImportRunUndo): only the imported entries go', () async {
+    final c = await strip.chooseAll(await read(_two), ownerRefNow: owner());
+    await JournalGateWriter.save(
+      ScopeService.currentScope(),
+      (now) => [
+        ...now,
+        {
+          'id': 'own-1',
+          'date': '2026-12-06T10:00:00.000',
+          'title': '',
+          'content': 'My own words.',
+          'sentiment': 'neutral',
+        },
+      ],
+    );
+    final report = await ImportRunUndo(
+      kinds: kinds,
+      store: MemoryRunUndoStore(),
+      activeOwner: owner,
+      gate: () => gate,
+    ).undoBatch(c, ownerRefNow: owner());
+    expect(report?.undone, 2);
+    expect(journal(), [('2026-12-06', 'My own words.')]);
+  });
+
+  test('an imported entry the person changed since is not taken away', () async {
+    final c = await strip.chooseAll(await read(_two), ownerRefNow: owner());
+    final id = c.items.first.journalId;
+    expect(id, isNotNull);
+    await JournalGateWriter.save(
+      ScopeService.currentScope(),
+      (now) => [
+        for (final e in now)
+          e['content'] == 'A quiet evening, a long walk.'
+              ? {...e, 'content': 'Changed by hand.'}
+              : e,
+      ],
+    );
+    final undone = await strip.undoAll(c, ownerRefNow: owner());
+    expect(undone.items.first.state, isNot(StripItemState.undone));
+    expect(journal(), [('2026-12-05', 'Changed by hand.')]);
+  });
+
+  test('a gate that fails writes nothing the old way', () async {
+    TrackerEntryGateWriter.executor = _FailingJournal(
+      TrackerEntryGateWriter.executor!,
+    );
+    final c = await strip.chooseAll(await read(_two), ownerRefNow: owner());
+    expect(c.items.any((i) => i.state == StripItemState.saved), isFalse);
+    expect(journal(), isEmpty);
+  });
+
+  test('without the binding nothing is written', () async {
+    JournalEntryPorts.current = null;
+    final c = await strip.chooseAll(await read(_two), ownerRefNow: owner());
+    expect(c.items.any((i) => i.state == StripItemState.saved), isFalse);
+    expect(journal(), isEmpty);
   });
 
   test('the same words already on that day are a conflict: the default '
