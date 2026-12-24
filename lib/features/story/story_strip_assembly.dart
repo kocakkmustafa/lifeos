@@ -8,6 +8,7 @@ library;
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart' show StripItem;
 import 'package:lifeos/features/story/confirm_strip.dart';
 
 /// What the app gives the strip at start; null = not bound.
@@ -18,9 +19,15 @@ abstract final class StoryStripSources {
   /// The stored "ask before every write" switch of an owner.
   static Future<bool> Function(String ownerRef)? askFirst;
 
+  /// L2-154: the items of the daily health suggestion of an owner (empty
+  /// when there is nothing to offer, after the first ask of a day, or while
+  /// the source strip is switched off).
+  static Future<List<StripItem>> Function(String ownerRef)? dailyHealth;
+
   static void clear() {
     isUndone = null;
     askFirst = null;
+    dailyHealth = null;
   }
 }
 
