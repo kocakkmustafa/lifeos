@@ -5,6 +5,8 @@
 -- trigger stays and its function keeps nothing any more (it only returns).
 begin;
 drop trigger keep_trial_on_use on ai_gateway_private.requests;
+drop trigger drop_trial_on_release on ai_gateway_private.requests;
+drop function ai_gateway_private.drop_trial_on_release();
 create or replace function ai_gateway_private.keep_trial_on_address() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -21,6 +23,16 @@ end
 $$;
 
 -- The bodies of 20261224300000.
+create or replace function ai_gateway_private.trial_address(p_email text) returns text
+language sql immutable set search_path = '' as $$
+  select case when x.domain in ('gmail.com', 'googlemail.com')
+              then pg_catalog.replace(x.name, '.', '') || '@gmail.com'
+              else x.name || '@' || x.domain end
+    from (select pg_catalog.split_part(pg_catalog.split_part(a.address, '@', 1), '+', 1) as name,
+                 pg_catalog.split_part(a.address, '@', 2) as domain
+            from (select pg_catalog.lower(pg_catalog.btrim(p_email)) as address) a) x
+$$;
+
 create or replace function ai_gateway_private.trial_used_before(p_user uuid, p_at timestamptz) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from ai_gateway_private.used_trials u

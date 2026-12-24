@@ -1,7 +1,7 @@
--- L2-117: the keys of a used trial are kept from its first use on, not only at the removal of
--- the account. So a second living account of the same person (the same mailbox written with a
--- "+" part, or with dots at gmail.com) gets no free trial either, and an address change carries
--- the keys along. Additive; way back: supabase/rollbacks/20261224500000_ai_trial_used_keys.sql
+-- L2-117: the keys of a used trial are kept from its first use on, while the account lives.
+-- So a second living account of the same person (the same mailbox written with a "+" part, or
+-- with dots at gmail.com) gets no free trial either, and an address change carries the keys
+-- along. Additive; way back: supabase/rollbacks/20261224500000_ai_trial_used_keys.sql
 --
 -- A kept row is still one keyed SHA-256 of a sign-in (20261224300000) and a time. New is
 --   owner_key  while the account lives: SHA-256 of the same secret key and its id, so that the
@@ -13,12 +13,16 @@
 --   * an AI request of an account is admitted under the trial: every key of the account;
 --   * a living account whose trial is kept changes its address: the keys of the new address
 --     are added, the old ones stay;
+--   * every trial request of an account is put back: its own rows go, nothing was used;
 --   * the account is removed: when it used its trial (a request that was not put back), its
 --     rows lose the owner and get the time of the removal, and its keys of that moment are
 --     added; when it did not, its rows are removed.
--- A row of another living account is never taken over or changed while its 12 months run. The admission of a request,
--- an address change and the removal of an account never fail because of this step: an error
--- here is logged as a warning and nothing is kept.
+-- A row of another living account, or a row without an owner, is never taken by a living
+-- account while its 12 months run. An account that holds a row of its own inside its period
+-- keeps its trial, whatever its keys meet (an honest address change, a newly linked sign-in):
+-- only a new trial is refused. The admission of a request, putting it back, an address change
+-- and the removal of an account never fail because of this step: an error here is logged as
+-- a warning and nothing is kept.
 
 -- 1. The owner of a row.
 alter table ai_gateway_private.used_trials
@@ -47,7 +51,9 @@ returns void language sql security definer set search_path = '' as $$
   on conflict (key_hash) do update
     set gone_at = greatest(ai_gateway_private.used_trials.gone_at, excluded.gone_at),
         owner_key = excluded.owner_key
-    where ai_gateway_private.used_trials.owner_key is null
+    -- A row without an owner gets a newer time only from a removal; a living account does not
+    -- take it, so putting its requests back can never drop the keys of a removed account.
+    where (ai_gateway_private.used_trials.owner_key is null and excluded.owner_key is null)
        or ai_gateway_private.used_trials.owner_key = excluded.owner_key
        -- Past its period a row blocks nobody, so it may go to the account that uses it now.
        or ai_gateway_private.used_trials.gone_at < excluded.gone_at - public.server_record_period('used_trials')
@@ -55,12 +61,17 @@ $$;
 revoke all on function ai_gateway_private.keep_trial_keys(uuid, boolean, timestamptz)
   from public, anon, authenticated, service_role;
 
--- 3. The check of the gateway: a row of the last 12 months that is not the account's own.
+-- 3. The check of the gateway: a row of the last 12 months that is not the account's own, and
+--    no row of its own inside its period (then its trial runs, or ran, here already).
 create or replace function ai_gateway_private.trial_used_before(p_user uuid, p_at timestamptz) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from ai_gateway_private.used_trials u
+  with me(owner) as (select ai_gateway_private.trial_owner(p_user))
+  select not exists (select 1 from ai_gateway_private.used_trials u, me
+                      where u.owner_key = me.owner
+                        and u.gone_at >= p_at - public.server_record_period('used_trials'))
+     and exists (select 1 from ai_gateway_private.used_trials u, me
                   where u.key_hash = any(ai_gateway_private.trial_keys(p_user))
-                    and u.owner_key is distinct from ai_gateway_private.trial_owner(p_user)
+                    and u.owner_key is distinct from me.owner
                     and u.gone_at >= p_at - public.server_record_period('used_trials'))
 $$;
 
@@ -81,6 +92,28 @@ $$;
 revoke all on function ai_gateway_private.keep_trial_on_use() from public, anon, authenticated, service_role;
 create trigger keep_trial_on_use after insert on ai_gateway_private.requests
   for each row when (new.plan = 'trial') execute function ai_gateway_private.keep_trial_on_use();
+
+-- 4b. When a trial request is put back and the account has no other trial request left that
+--     was not put back, nothing was used: its own rows go.
+create function ai_gateway_private.drop_trial_on_release() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  begin
+    if not exists (select 1 from ai_gateway_private.requests r
+                    where r.user_id = new.user_id and r.plan = 'trial' and r.state <> 'released') then
+      delete from ai_gateway_private.used_trials u
+       where u.owner_key = ai_gateway_private.trial_owner(new.user_id);
+    end if;
+  exception when others then
+    raise warning 'drop_trial_on_release: nothing dropped (%)', sqlstate;
+  end;
+  return null;
+end;
+$$;
+revoke all on function ai_gateway_private.drop_trial_on_release() from public, anon, authenticated, service_role;
+create trigger drop_trial_on_release after update of state on ai_gateway_private.requests
+  for each row when (new.plan = 'trial' and new.state = 'released' and old.state is distinct from 'released')
+  execute function ai_gateway_private.drop_trial_on_release();
 
 -- 5. At an address change of a living account whose trial is kept.
 create or replace function ai_gateway_private.keep_trial_on_address() returns trigger
@@ -164,6 +197,21 @@ begin
                   or (r.plan is null and r.created_at < u.created_at + pg_catalog.make_interval(hours => coalesce(hours, 24))))
            group by r.user_id) x;
 end
+$$;
+
+-- 7b. A name that begins with "+" has no part before it: the whole name is the mailbox, so
+--     such addresses at one domain do not all meet in one key (body of 20261224300000).
+create or replace function ai_gateway_private.trial_address(p_email text) returns text
+language sql immutable set search_path = '' as $$
+  select case when x.domain in ('gmail.com', 'googlemail.com')
+              then pg_catalog.replace(x.name, '.', '') || '@gmail.com'
+              else x.name || '@' || x.domain end
+    from (select case when pg_catalog.split_part(y.local, '+', 1) = '' then y.local
+                      else pg_catalog.split_part(y.local, '+', 1) end as name,
+                 y.domain
+            from (select pg_catalog.split_part(a.address, '@', 1) as local,
+                         pg_catalog.split_part(a.address, '@', 2) as domain
+                    from (select pg_catalog.lower(pg_catalog.btrim(p_email)) as address) a) y) x
 $$;
 
 -- 8. The retention table says from when the 12 months count (body of 20261224300000).

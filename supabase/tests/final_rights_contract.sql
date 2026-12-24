@@ -54,6 +54,7 @@ function ai_gateway_private.consent_active(uuid,text) caller-rights
 function ai_gateway_private.consent_is_current(text,text,integer) caller-rights
 function ai_gateway_private.consent_lock(uuid) caller-rights
 function ai_gateway_private.count_spend() owner-rights
+function ai_gateway_private.drop_trial_on_release() owner-rights
 function ai_gateway_private.estimated_reserve(jsonb,integer) caller-rights service_role
 function ai_gateway_private.keep_trial_keys(uuid,boolean,timestamp with time zone) owner-rights
 function ai_gateway_private.keep_trial_on_address() owner-rights
@@ -294,6 +295,7 @@ table public.user_entries authenticated=rawd
 table public.user_profiles
 table public.webhook_events
 table public.weekly_insights
+trigger drop_trial_on_release AFTER UPDATE OF state ON ai_gateway_private.requests FOR EACH ROW WHEN (((new.plan = 'trial'::text) AND (new.state = 'released'::text) AND (old.state IS DISTINCT FROM 'released'::text))) EXECUTE FUNCTION ai_gateway_private.drop_trial_on_release()
 trigger keep_trial_on_address AFTER UPDATE OF email ON auth.users FOR EACH ROW EXECUTE FUNCTION ai_gateway_private.keep_trial_on_address()
 trigger keep_trial_on_use AFTER INSERT ON ai_gateway_private.requests FOR EACH ROW WHEN ((new.plan = 'trial'::text)) EXECUTE FUNCTION ai_gateway_private.keep_trial_on_use()
 trigger lifeos_erasure_guard BEFORE INSERT OR UPDATE ON public.encrypted_sync_records FOR EACH ROW EXECUTE FUNCTION public.lifeos_guard_erased_tracker_record()

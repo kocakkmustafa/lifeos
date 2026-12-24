@@ -1,5 +1,5 @@
--- L2-117: the keys of a used trial are kept from its first use, also against living accounts,
--- and an address change carries them along. Synthetic fixtures only; run on a disposable
+-- L2-117: the keys of a used trial are kept from its first use, compared with living accounts
+-- too, and an address change carries them along. Synthetic fixtures only; run on a disposable
 -- LOCAL database. Everything is rolled back. Needs 20261224500000.
 \set ON_ERROR_STOP on
 \o /dev/null
@@ -36,6 +36,26 @@ end $$;
 create function pg_temp.owned(p_n integer) returns bigint language sql as $$
   select count(*) from ai_gateway_private.used_trials u
    where u.owner_key = ai_gateway_private.trial_owner(pg_temp.who(p_n)) $$;
+
+create function pg_temp.reserve(p_n integer) returns jsonb language plpgsql as $$
+declare answer jsonb; person uuid := pg_temp.who(p_n); sitting uuid := pg_temp.who(p_n + 500);
+        req uuid := gen_random_uuid();
+begin
+  set local role service_role;
+  answer := public.ai_gateway_reserve(person, sitting, req,
+    md5(random()::text) || md5(random()::text), (public.ai_gateway_policy() ->> 'version')::uuid, 'ask');
+  reset role;
+  return answer || jsonb_build_object('request_id', req);
+end $$;
+create function pg_temp.put_back(p_n integer, p_answer jsonb) returns boolean language plpgsql as $$
+declare done boolean; person uuid := pg_temp.who(p_n);
+        req uuid := (p_answer ->> 'request_id')::uuid; lease uuid := (p_answer ->> 'lease')::uuid;
+begin
+  set local role service_role;
+  done := public.ai_gateway_release(person, req, lease);
+  reset role;
+  return done;
+end $$;
 
 -- (b) Several living accounts of one mailbox: only the first gets the trial, and keeps it.
 do $$
@@ -88,24 +108,28 @@ begin
   perform pg_temp.is(pg_temp.ask(1), 'reserved', '(c) and its trial stays');
 end $$;
 
--- (d) A removal: put back only leaves nothing; a used trial leaves rows without an owner.
+-- (d) Putting back: the account's rows go at once; a removal after it leaves nothing either.
 do $$
-declare req uuid; answer jsonb; person uuid := pg_temp.who(21); sitting uuid := pg_temp.who(521);
+declare answer jsonb;
 begin
   perform pg_temp.open(21, 'putback@example.test');
-  req := gen_random_uuid();
-  set local role service_role;
-  answer := public.ai_gateway_reserve(person, sitting, req, repeat('d', 64),
-    (public.ai_gateway_policy() ->> 'version')::uuid, 'ask');
-  assert public.ai_gateway_release(person, req, (answer ->> 'lease')::uuid), '(d) put back';
-  reset role;
+  answer := pg_temp.reserve(21);
+  perform pg_temp.is(answer ->> 'outcome', 'reserved', '(d) trial');
   assert pg_temp.owned(21) = 1, '(d) kept at the admission';
+  assert pg_temp.put_back(21, answer), '(d) put back';
+  assert pg_temp.owned(21) = 0, '(d) nothing used, nothing kept: ' || pg_temp.owned(21);
   delete from auth.users where id = pg_temp.who(21);
   assert not exists (select 1 from ai_gateway_private.used_trials u
                       where u.key_hash = any(array(select pg_catalog.sha256(k.secret || convert_to('address:putback@example.test', 'UTF8'))
                                                      from ai_gateway_private.trial_key_secret k))), '(d) nothing left';
   perform pg_temp.open(22, 'putback@example.test');
   perform pg_temp.is(pg_temp.ask(22), 'reserved', '(d) comes back, gets the trial');
+  -- Two requests, one put back: the other one still holds the keys.
+  perform pg_temp.open(24, 'twice@example.test');
+  answer := pg_temp.reserve(24);
+  perform pg_temp.is(pg_temp.ask(24), 'reserved', '(d) second request');
+  assert pg_temp.put_back(24, answer), '(d) one put back';
+  assert pg_temp.owned(24) = 1, '(d) the other request keeps the keys';
   -- A guest keeps nothing at the admission either.
   insert into auth.users(id, email, is_anonymous, created_at) values (pg_temp.who(23), 'guest@example.test', true, now());
   insert into ai_gateway_private.requests(user_id, session_id, request_id, digest, policy_version, task,
@@ -113,6 +137,52 @@ begin
     select pg_temp.who(23), gen_random_uuid(), gen_random_uuid(), repeat('e', 64), p.version, 'ask', '{}'::jsonb, 1000, 'trial'
       from ai_gateway_private.policy p;
   assert pg_temp.owned(23) = 0, '(d) guest';
+end $$;
+
+-- (g) An honest address change onto a key another living account holds: both keep their
+--     trial, and the row stays with the one who holds it.
+do $$
+begin
+  perform pg_temp.open(51, 'mover@example.test');
+  perform pg_temp.open(52, 'holder@example.test');
+  perform pg_temp.is(pg_temp.ask(51), 'reserved', '(g) mover, trial');
+  perform pg_temp.is(pg_temp.ask(52), 'reserved', '(g) holder, trial');
+  update auth.users set email = 'holder+mover@example.test' where id = pg_temp.who(51);
+  perform pg_temp.is(pg_temp.ask(51), 'reserved', '(g) the mover keeps its running trial');
+  perform pg_temp.is(pg_temp.ask(52), 'reserved', '(g) the holder keeps its trial');
+  assert pg_temp.owned(52) = 1, '(g) the row stays with the holder: ' || pg_temp.owned(52);
+  assert pg_temp.owned(51) = 1, '(g) the mover holds only its own: ' || pg_temp.owned(51);
+  -- A new account at either address still gets no trial.
+  perform pg_temp.open(53, 'holder+new@example.test');
+  perform pg_temp.is(pg_temp.ask(53), 'entitlement_required', '(g) a new account at that mailbox');
+end $$;
+
+-- (h) An address change onto the key of a removed account: the trial runs on, the row keeps
+--     no owner, and putting every request back does not drop it.
+do $$
+declare answer jsonb;
+begin
+  perform pg_temp.open(61, 'before-move@example.test');
+  answer := pg_temp.reserve(61);
+  perform pg_temp.is(answer ->> 'outcome', 'reserved', '(h) trial');
+  update auth.users set email = 'first@example.test' where id = pg_temp.who(61);
+  perform pg_temp.is(pg_temp.ask(61), 'reserved', '(h) the running trial stays');
+  assert pg_temp.owned(61) = 1, '(h) the ownerless row is not taken: ' || pg_temp.owned(61);
+  -- As the closing of open requests puts them back.
+  update ai_gateway_private.requests
+     set state = 'released', cost_nano_usd = 0, settled_at = clock_timestamp(), closed_at = clock_timestamp()
+   where user_id = pg_temp.who(61) and state <> 'released';
+  assert pg_temp.owned(61) = 0, '(h) all put back';
+  perform pg_temp.open(62, 'first+later@example.test');
+  perform pg_temp.is(pg_temp.ask(62), 'entitlement_required', '(h) the removed account is still remembered');
+end $$;
+
+-- (i) A name that begins with "+" is kept whole.
+do $$
+begin
+  assert ai_gateway_private.trial_address('+one@example.test') = '+one@example.test', '(i) whole name';
+  assert ai_gateway_private.trial_address('+one@example.test') <> ai_gateway_private.trial_address('+two@example.test'), '(i) apart';
+  assert ai_gateway_private.trial_address('One+two@example.test') = 'one@example.test', '(i) tag still cut';
 end $$;
 
 -- (e) Twelve months from the last trial request of a living account, then a trial again.
@@ -146,6 +216,7 @@ begin
     assert not has_function_privilege(r, 'ai_gateway_private.keep_trial_keys(uuid, boolean, timestamptz)', 'execute'), '(a) keep: ' || r;
     assert not has_function_privilege(r, 'ai_gateway_private.keep_trial_on_use()', 'execute'), '(a) use: ' || r;
     assert not has_function_privilege(r, 'ai_gateway_private.keep_trial_on_address()', 'execute'), '(a) address: ' || r;
+    assert not has_function_privilege(r, 'ai_gateway_private.drop_trial_on_release()', 'execute'), '(a) put back: ' || r;
     assert not has_table_privilege(r, 'ai_gateway_private.used_trials', 'select,insert,update,delete'), '(a) rows: ' || r;
   end loop;
   assert (select array_agg(attname::text order by attnum) from pg_attribute
