@@ -152,6 +152,7 @@ void main() {
       ('Sağlık için yeni kategori ekle', 'tr', 'Sağlık'),
       ('ben de dans kategorisi ekle', 'tr', 'dans'),
       ('yeni kategori: açık hava', 'tr', 'açık hava'),
+      ('yeni kategori açık hava', 'tr', 'açık hava'),
     ];
     for (final (s, lang, name) in cases) {
       test('$lang: "$s" gives "$name", from its own words', () {
@@ -174,6 +175,10 @@ void main() {
         'new categories: reading',
         'yeni kategoriler: yoga',
         'yeni kategori ekle',
+        'yeni kategori ekledim',
+        'kategori ekleyelim',
+        'yeni kategori açtım',
+        'yeni kategori eklemek istiyorum',
         'track my weight in kg',
         'bugün kategori yok',
       ]) {
@@ -402,6 +407,22 @@ void main() {
           isNull,
         );
         expect(one('Eva için haftalık plan: ara', 'tr').categoryValue, isNull);
+        final rl = PlanKind(port: _Port([reading, readingList]));
+        expect(
+          (proposeAll(
+                    rl,
+                    story('weekly plan for reading list and reading: x'),
+                  ).single
+                  as PlanProposal)
+              .categoryValue,
+          isNull,
+        );
+        expect(
+          (proposeAll(rl, story('weekly plan for my reading list: x')).single
+                  as PlanProposal)
+              .categoryValue,
+          'reading list',
+        );
         expect(
           one('ev için haftalık plan: temizlik', 'tr').categoryValue,
           'Ev',

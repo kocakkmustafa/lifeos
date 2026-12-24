@@ -117,24 +117,30 @@ RegExp _nameIn(String title, {required bool turkish}) {
   List<KnownTracker> known, {
   required bool turkish,
 }) {
-  final found = <(KnownTracker, int, int)>[];
+  // Every place each name of the owner stands in [head].
+  final found = <(KnownTracker, List<RegExpMatch>)>[];
   for (final k in known) {
     if (k.archived || k.title.trim().isEmpty) continue;
-    final m = _nameIn(k.title, turkish: turkish).firstMatch(head);
-    if (m != null) found.add((k, m.start, m.end));
+    final ms = _nameIn(k.title, turkish: turkish).allMatches(head).toList();
+    if (ms.isNotEmpty) found.add((k, ms));
   }
-  // A name inside a longer one ("reading" in "reading list") is that one;
-  // two separate names are not chosen between.
+  bool covered(RegExpMatch m, int self) => found.indexed.any(
+    (e) =>
+        e.$1 != self &&
+        e.$2.$2.any(
+          (g) =>
+              g.start <= m.start &&
+              g.end >= m.end &&
+              (g.end - g.start) > (m.end - m.start),
+        ),
+  );
+  // A name counts as a longer one only where EVERY place of it is inside
+  // that one ("reading" in "reading list"); two separate names are not
+  // chosen between.
   final outer = [
     for (final (i, f) in found.indexed)
-      if (!found.indexed.any(
-        (e) =>
-            e.$1 != i &&
-            e.$2.$2 <= f.$2 &&
-            e.$2.$3 >= f.$3 &&
-            (e.$2.$3 - e.$2.$2) > (f.$3 - f.$2),
-      ))
-        f,
+      if (!f.$2.every((m) => covered(m, i)))
+        (f.$1, f.$2.first.start, f.$2.first.end),
   ];
   final names = {for (final f in outer) trackerNameKey(f.$1.title)};
   if (outer.isEmpty) return (hit: null, start: -1, end: -1, twoWays: false);

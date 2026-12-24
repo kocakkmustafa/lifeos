@@ -43,6 +43,11 @@ const _name = r"[\p{L}][\p{L}\s'\-]{0,40}?";
 /// Where a name said after the start words ends.
 const _end = r'(?=\s*(?:[,.;!:?]|(?<![\p{L}])(?:and|ve)(?![\p{L}])|$))';
 
+/// "ekle", "eklemek istiyorum", "oluşturmak", "aç": the verb as one word.
+const _verb =
+    r'(?:ekle(?:mek)?|oluştur(?:mak)?|aç(?:mak)?)(?![\p{L}])'
+    r'(?:\s+(?:istiyorum|isterim)(?![\p{L}]))?';
+
 /// Words that start a category, per language. Group 'name' is the category.
 final _starts = <RegExp>[
   // en: "new category: meditation", "add a category called reading"
@@ -55,10 +60,13 @@ final _starts = <RegExp>[
   ),
   // tr: "yeni kategori: meditasyon", "kategori ekle: okuma"
   RegExp(
-    r'(?<![\p{L}])(?:yeni\s+(?:bir\s+)?kategori(?![\p{L}])(?:\s+(?:ekle|oluştur|aç)\p{L}*(?:\s+istiyorum)?)?'
-    r'|kategori(?![\p{L}])\s+(?:ekle|oluştur|aç)\p{L}*(?:\s+istiyorum)?)'
-    // never the verb alone as the name
-    r'\s*:?\s*(?!(?:ekle|oluştur|aç)(?![\p{L}]))(?<name>'
+    r'(?<![\p{L}])(?:yeni\s+(?:bir\s+)?kategori(?![\p{L}])(?:\s+'
+    '$_verb)?'
+    r'|kategori(?![\p{L}])\s+'
+    '$_verb)'
+    // never a verb form or a wish alone as the name
+    r'(?:\s*:\s*|\s+)(?!(?:ekle|oluştur|aç)\p{L}*(?:\s+(?:istiyorum|isterim))?\s*(?:[,.;!:?]|$))'
+    r'(?!(?:istiyorum|isterim)(?![\p{L}]))(?<name>'
     '$_name)$_end',
     caseSensitive: false,
     unicode: true,
@@ -211,6 +219,7 @@ class CategoryKind implements StoryKind {
   int get version => 1;
   @override
   final KindRelease release;
+
   /// "yeni kategori eklemek istiyorum: yoga" routes as plan (a wish): the
   /// kind reads both; the person still chooses.
   @override
