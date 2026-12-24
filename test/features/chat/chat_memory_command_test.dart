@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
@@ -84,6 +85,7 @@ class _Env {
   final List<Object?> pending;
   final notices = _Notices();
   var scope = 'A';
+  final owners = ValueNotifier<int>(0);
   var network = false;
 
   Map? row(String scope, String id) => box.data['$scope::$id'];
@@ -150,7 +152,11 @@ Future<_Env> _pump(
   );
   addTearDown(container.dispose);
   // The REAL binding, with its switch given on (it is off in release).
-  bindMemoryChatCommands(on: bind, ownerNow: () => env.scope);
+  bindMemoryChatCommands(
+    on: bind,
+    ownerNow: () => env.scope,
+    ownerChanges: env.owners,
+  );
   addTearDown(() => StorySurface.onCommand = null);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -313,6 +319,57 @@ void main() {
     await _send(tester, 'unut: kahve sevmiyorum');
     expect(find.byKey(const ValueKey('memory-confirm-yes')), findsNothing);
     expect(e.gone('A', 'a1'), isFalse);
+  });
+
+  testWidgets('the dialog closes by itself when the account changes', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    await _send(tester, 'unut: kahve sevmiyorum');
+    expect(find.byKey(const ValueKey('memory-confirm-yes')), findsOne);
+    e.scope = 'B';
+    e.owners.value++;
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('memory-confirm-yes')), findsNothing);
+    expect(find.text(tr.memoryChatUnchanged), findsNothing);
+    e.scope = 'A';
+    expect(e.gone('A', 'a1'), isFalse);
+  });
+
+  testWidgets('a fact changed while the dialog was open is not written', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    await _send(tester, 'düzelt: Kahve -> Çay');
+    e.box.data['A::a1'] = _fact('a1', 'Kahve sevmiyorum artık');
+    await _tap(tester, 'memory-confirm-yes');
+    expect(e.row('A', 'a1')?['content'], 'Kahve sevmiyorum artık');
+    expect(find.text(tr.memoryChatNotFound), findsOne);
+  });
+
+  testWidgets('a correction no fact fits stays the chat\'s own (a record '
+      'correction), no memory answer', (tester) async {
+    await _pump(tester);
+    await _send(tester, 'düzelt: su 3 -> 2');
+    expect(find.byKey(const ValueKey('memory-confirm-yes')), findsNothing);
+    expect(find.text(tr.memoryChatNotFound), findsNothing);
+  });
+
+  testWidgets('"hafızayı kapat" switches all learning off', (tester) async {
+    await _pump(tester);
+    await _send(tester, 'hafızayı kapat');
+    expect(find.text(tr.memoryChatDone), findsOne);
+    final prefs = await SharedPreferences.getInstance();
+    expect(MemoryLearningPreference.isOn(prefs), isFalse);
+  });
+
+  testWidgets('an owner without facts hears that nothing is known', (
+    tester,
+  ) async {
+    final e = await _pump(tester);
+    e.scope = 'C';
+    await _send(tester, 'benim hakkımda ne biliyorsun?');
+    expect(find.text(tr.memoryChatKnowsNothing), findsOne);
   });
 
   test('the switch is off in release: the binding hands nothing over', () {

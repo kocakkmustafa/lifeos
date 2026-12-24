@@ -70,10 +70,12 @@ class MemoryChatControl {
   /// The first answer to [command]. [confirmedId] is the id of the fact the
   /// person said yes to (after a [MemoryReplyKind.confirm] or picked after a
   /// [MemoryReplyKind.choose]); without it a forget or a correction writes
-  /// nothing.
+  /// nothing. [shownContent] is the fact's words the person saw: when the
+  /// fact changed since, nothing is written ([MemoryReplyKind.notFound]).
   Future<MemoryReply> handle(
     MemoryCommand command, {
     String? confirmedId,
+    String? shownContent,
   }) async {
     switch (command) {
       case ShowMemory():
@@ -88,7 +90,7 @@ class MemoryChatControl {
         }
         return const MemoryReply(MemoryReplyKind.done);
       case ForgetMemory(:final target):
-        final pick = await _pick(target, confirmedId);
+        final pick = await _pick(target, confirmedId, shownContent);
         if (pick.$2 != null) return pick.$2!;
         final fact = pick.$1!;
         if (confirmedId == null) {
@@ -96,7 +98,7 @@ class MemoryChatControl {
         }
         return _done(await _port.forget(fact.id));
       case CorrectMemory(:final target, :final replacement):
-        final pick = await _pick(target, confirmedId);
+        final pick = await _pick(target, confirmedId, shownContent);
         if (pick.$2 != null) return pick.$2!;
         final fact = pick.$1!;
         final next = replaceWords(fact.content, target, replacement);
@@ -157,14 +159,18 @@ class MemoryChatControl {
   /// words is not taken).
   Future<(MemoryFact?, MemoryReply?)> _pick(
     String target,
-    String? confirmedId,
-  ) async {
+    String? confirmedId, [
+    String? shownContent,
+  ]) async {
     final hits = factsNamedBy(target, await _port.active());
     if (hits.isEmpty) {
       return (null, const MemoryReply(MemoryReplyKind.notFound));
     }
     if (confirmedId != null) {
-      final chosen = hits.where((f) => f.id == confirmedId).firstOrNull;
+      final chosen = hits
+          .where((f) => f.id == confirmedId)
+          .where((f) => shownContent == null || f.content == shownContent)
+          .firstOrNull;
       return chosen == null
           ? (null, const MemoryReply(MemoryReplyKind.notFound))
           : (chosen, null);

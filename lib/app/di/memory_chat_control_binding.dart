@@ -9,7 +9,6 @@ import 'package:lifeos/application/memory/memory_chat_control.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
-import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/memory/memory_chat_switch.dart';
 import 'package:lifeos/features/settings/memory_chat_turn.dart';
 import 'package:lifeos/features/story/story_surface.dart';
@@ -44,11 +43,13 @@ final memoryChatControlProvider = Provider<MemoryChatControl>((ref) {
 void bindMemoryChatCommands({
   bool on = kMemoryChatCommands,
   @visibleForTesting String Function()? ownerNow,
+  @visibleForTesting Listenable? ownerChanges,
 }) {
   StorySurface.onCommand = on
       ? MemoryChatTurn(
           controlOf: memoryControlFromScope(memoryChatControlProvider),
-          ownerNow: ownerNow ?? ScopeService.currentScope,
+          ownerNow: ownerNow,
+          ownerChanges: ownerChanges,
         ).hook
       : null;
 }

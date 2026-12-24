@@ -30,7 +30,9 @@ typedef SurfaceCommandRun =
 
 /// A sent sentence a surface hands over before it routes it: null = not a
 /// command (the sentence goes on as before), else the run that answers it.
-typedef SurfaceCommandHook = SurfaceCommandRun? Function(String text);
+/// Reading whether it is one may look at local stores, never the network.
+typedef SurfaceCommandHook =
+    Future<SurfaceCommandRun?> Function(BuildContext context, String text);
 
 abstract final class StorySurface {
   /// Set once at start (L2-096 memory commands, with their switch); null =
