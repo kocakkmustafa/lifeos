@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lifeos/core/services/programs_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/features/programs/program_detail_screen.dart';
@@ -14,7 +13,6 @@ import 'package:lifeos/l10n/app_localizations.dart';
 // bağlantısı yalnız "Sohbette sor", emoji yok.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  GoogleFonts.config.allowRuntimeFetching = false;
   for (final locale in ['tr', 'en']) {
     for (final detail in [false, true]) {
       testWidgets('$locale ${detail ? 'detail' : 'list'} 2x text', (
