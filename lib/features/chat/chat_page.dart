@@ -1363,8 +1363,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       activeOwner: _voiceOwner,
     );
     if (_listening) {
-      // A second tap while the stop waits does nothing.
-      if (voice.state == VoiceState.stopping) return;
+      // A tap while the stop waits, or while an ended turn still closes the
+      // microphone, does nothing.
+      if (voice.state != VoiceState.listening) return;
       // L2-064: the words go back to the text box only for the owner who
       // started; a refusal, a failure, a late result or another account
       // that signed in meanwhile adds nothing.
