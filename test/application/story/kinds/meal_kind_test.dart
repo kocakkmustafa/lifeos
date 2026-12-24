@@ -256,7 +256,109 @@ void main() {
     });
 
     test('languages without rules give nothing', () {
-      expect(meals('j\'ai mangé une pomme', lang: 'fr'), isEmpty);
+      for (final (t, l) in const [
+        ('j\'ai mangé une pomme', 'fr'),
+        ('ich habe zum Abendessen 600 kcal Nudeln gegessen', 'de'),
+        ('comí pollo con arroz en el almuerzo', 'es'),
+      ]) {
+        expect(meals(t, lang: l), isEmpty, reason: t);
+      }
+    });
+  });
+
+  group('contract 6.1: ten sentences in each language', () {
+    // (text, meal, kcal, grams): every value has words that cover it.
+    const tr = <(String, MealTime?, double?, double?)>[
+      ('kahvaltıda peynir ve zeytin yedim', MealTime.breakfast, null, null),
+      (
+        'öğle yemeğinde mercimek çorbası ve pilav yedim',
+        MealTime.lunch,
+        null,
+        null,
+      ),
+      ('akşam yemeğinde 600 kcal makarna yedim', MealTime.dinner, 600, null),
+      ('ara öğünde 150 gr yoğurt yedim', MealTime.snack, null, 150),
+      ('tavuk ve pilav yedim', null, null, null),
+      ('dün akşam yemeğinde balık yedim', MealTime.dinner, null, null),
+      ('kahvaltıda 2 yumurta yedim, 350 kalori', MealTime.breakfast, 350, null),
+      ('öğle yemeği yaptım 200 gr tavuk', MealTime.lunch, null, 200),
+      ('bir elma atıştırdım', MealTime.snack, null, null),
+      (
+        'akşam yemeğinde 300 gram köfte yedim, 500 kcal',
+        MealTime.dinner,
+        500,
+        300,
+      ),
+    ];
+    const en = <(String, MealTime?, double?, double?)>[
+      ('ate a burger for dinner, 800 calories', MealTime.dinner, 800, null),
+      ('had a snack', MealTime.snack, null, null),
+      ('ate oatmeal for breakfast', MealTime.breakfast, null, null),
+      ('ate a salad for lunch, 350 kcal', MealTime.lunch, 350, null),
+      ('ate 200 g of chicken and rice', null, null, 200),
+      ('yesterday i ate pasta for dinner', MealTime.dinner, null, null),
+      ('i ate two eggs', null, null, null),
+      ('snacked on an apple', MealTime.snack, null, null),
+      (
+        'ate a sandwich for lunch, 450 calories, 250 g',
+        MealTime.lunch,
+        450,
+        250,
+      ),
+      ('ate soup and bread for supper', MealTime.dinner, null, null),
+    ];
+
+    void check(
+      String t,
+      String l,
+      MealTime? meal,
+      double? kcal,
+      double? grams,
+    ) {
+      final m = only(t, lang: l);
+      expect(m.mealValue, meal, reason: t);
+      expect(m.kcalValue?.value, kcal, reason: t);
+      expect(m.gramsValue?.value, grams, reason: t);
+      expect(m.foodsValue, isNotNull, reason: t);
+      for (final f in m.fields) {
+        if (f.value == null) continue;
+        final s = f.span;
+        if (s == null) {
+          // No words: only a named conversion (the day nobody said is today).
+          expect(
+            f.conversion,
+            isNot(SourceConversion.asWritten),
+            reason: '$t ${f.key}',
+          );
+          continue;
+        }
+        expect(
+          s.start >= 0 && s.end <= t.length && s.end > s.start,
+          isTrue,
+          reason: '$t ${f.key}',
+        );
+      }
+      if (kcal != null) {
+        expect(words(t, m, 'kcal'), contains('${kcal.toInt()}'), reason: t);
+      }
+      if (grams != null) {
+        expect(words(t, m, 'grams'), contains('${grams.toInt()}'), reason: t);
+      }
+      if (meal != null) expect(words(t, m, 'meal'), isNotNull, reason: t);
+    }
+
+    test('ten Turkish sentences', () {
+      expect(tr, hasLength(10));
+      for (final (t, meal, kcal, grams) in tr) {
+        check(t, 'tr', meal, kcal, grams);
+      }
+    });
+
+    test('ten English sentences', () {
+      expect(en, hasLength(10));
+      for (final (t, meal, kcal, grams) in en) {
+        check(t, 'en', meal, kcal, grams);
+      }
     });
   });
 
