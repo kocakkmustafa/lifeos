@@ -123,6 +123,7 @@ class MemoryChatTurn {
           command,
           confirmedId: chosen.id,
           shownContent: chosen.content,
+          owner: owner,
         );
       });
       if (written == null || !context.mounted || !same()) return;
@@ -136,12 +137,14 @@ class MemoryChatTurn {
     MemoryCommand command, {
     String? confirmedId,
     String? shownContent,
+    String? owner,
   }) async {
     try {
       return await control.handle(
         command,
         confirmedId: confirmedId,
         shownContent: shownContent,
+        owner: owner,
       );
     } on Object {
       return const MemoryReply(MemoryReplyKind.failed);

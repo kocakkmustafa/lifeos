@@ -18,13 +18,14 @@ abstract interface class MemoryControlPort {
 
   /// Forgets [id] with a mark that keeps it from coming back; true when
   /// written.
-  Future<bool> forget(String id);
+  /// [owner]: written only while that owner is signed in.
+  Future<bool> forget(String id, {String? owner});
 
   /// The person's own fact gets [content]; true when written.
-  Future<bool> edit(String id, String content);
+  Future<bool> edit(String id, String content, {String? owner});
 
   /// A new fact in the person's words.
-  Future<MemoryFact> addOwn(String content, {String? category});
+  Future<MemoryFact> addOwn(String content, {String? category, String? owner});
 
   /// A sensitive category ('health', 'finance', 'relationships') on or off.
   Future<void> setCategory(String category, bool on);
@@ -72,10 +73,12 @@ class MemoryChatControl {
   /// [MemoryReplyKind.choose]); without it a forget or a correction writes
   /// nothing. [shownContent] is the fact's words the person saw: when the
   /// fact changed since, nothing is written ([MemoryReplyKind.notFound]).
+  /// [owner]: every write lands in that owner's memory or nowhere.
   Future<MemoryReply> handle(
     MemoryCommand command, {
     String? confirmedId,
     String? shownContent,
+    String? owner,
   }) async {
     switch (command) {
       case ShowMemory():
@@ -96,7 +99,7 @@ class MemoryChatControl {
         if (confirmedId == null) {
           return MemoryReply(MemoryReplyKind.confirm, facts: [fact]);
         }
-        return _done(await _port.forget(fact.id));
+        return _done(await _port.forget(fact.id, owner: owner));
       case CorrectMemory(:final target, :final replacement):
         final pick = await _pick(target, confirmedId, shownContent);
         if (pick.$2 != null) return pick.$2!;
@@ -115,7 +118,9 @@ class MemoryChatControl {
             preview: next,
           );
         }
-        if (!fact.isDerived) return _done(await _port.edit(fact.id, next));
+        if (!fact.isDerived) {
+          return _done(await _port.edit(fact.id, next, owner: owner));
+        }
         // A derived fact is made again from the records with its old words:
         // the person's words are written first as their own fact, then the
         // derived one is forgotten. When the forget fails the own fact is
@@ -125,7 +130,7 @@ class MemoryChatControl {
         final before = {for (final f in await _port.active()) f.id};
         final MemoryFact own;
         try {
-          own = await _port.addOwn(next, category: fact.category);
+          own = await _port.addOwn(next, category: fact.category, owner: owner);
         } on Object {
           return const MemoryReply(MemoryReplyKind.failed);
         }
@@ -133,14 +138,14 @@ class MemoryChatControl {
         final madeNew = !before.contains(own.id);
         var forgotten = false;
         try {
-          forgotten = await _port.forget(fact.id);
+          forgotten = await _port.forget(fact.id, owner: owner);
         } on Object {
           forgotten = false;
         }
         if (!forgotten) {
           if (madeNew) {
             try {
-              await _port.forget(own.id);
+              await _port.forget(own.id, owner: owner);
             } on Object {
               // The own fact stays visible on the memory screen.
             }
