@@ -23,6 +23,7 @@ import 'package:lifeos/domain/compute/quick_capture_spelled.dart';
 part 'quick_capture_day_words.dart';
 part 'quick_capture_past_weekday.dart';
 part 'quick_capture_measures.dart';
+part 'quick_capture_regional.dart';
 
 enum CaptureType {
   expense,
@@ -291,17 +292,27 @@ DateTime captureDaysBefore(DateTime day, int days) =>
 /// [segment] hangi günü söylüyor? [now]'ın YEREL takvim gününe göre. [sleep]:
 /// "dün gece uyudum" uyanılan güne, yani bugüne yazılır (ekranların "dün
 /// gece"si). [monthNames]: arayüz dilinin ay adları (intl; 12'nin katı) — TR/EN
-/// adları her zaman okunur.
+/// adları her zaman okunur. [countryCode]: Çincede gün sırasını yer seçer
+/// (Hong Kong ve Makao gün önce, [captureDayFirst]); yoksa ay önce.
 CaptureDay captureDayOf(
   String segment, {
   required DateTime now,
-  bool dayFirst = true,
+  bool? dayFirst = true,
   bool sleep = false,
   String? languageCode,
+  String? countryCode,
   List<String> monthNames = const [],
 }) {
   final today = captureDaysBefore(now, 0);
-  final scan = _DayScan(segment, today, dayFirst, languageCode, monthNames);
+  final first = switch (languageCode) {
+    'ja' || 'ko' || 'zh' when countryCode == null => false,
+    'ja' || 'ko' || 'zh' => captureDayFirst(
+      languageCode: languageCode,
+      countryCode: countryCode,
+    ),
+    _ => dayFirst,
+  };
+  final scan = _DayScan(segment, today, first, languageCode, monthNames);
   if (scan.marks.isEmpty) return const CaptureDay._();
   final rest = _blank(segment, scan.marks, ' ');
   final dateOnly = !RegExp(r'[\p{L}\d]', unicode: true).hasMatch(rest);
@@ -552,7 +563,7 @@ List<({int start, int end, String number})> _moneySpans(String s) {
   final tokens = _amountToken.allMatches(s).toList();
   final used = <int>{};
   final out = <({int start, int end, String number})>[];
-  for (final re in [_currency, _rupiah, _unsupportedCurrency]) {
+  for (final re in [_currency, _rupiah, _localSign, _unsupportedCurrency]) {
     for (final c in re.allMatches(s)) {
       if (_twoReadings(s, c, tokens) case final both?) {
         for (final t in both) {
@@ -588,14 +599,16 @@ List<({int start, int end, String number})> _moneySpans(String s) {
 
 /// Bir parçadaki gün ifadelerini konumlarıyla toplar.
 class _DayScan {
-  _DayScan(this._raw, this._today, bool dayFirst, this._lang, this._monthNames)
-    : _dayFirst = dayFirst && !const {'ja', 'zh', 'ko'}.contains(_lang) {
+  _DayScan(this._raw, this._today, bool? dayFirst, this._lang, this._monthNames)
+    : _dayFirst = dayFirst {
     _run();
   }
 
   final String _raw;
   final DateTime _today;
-  final bool _dayFirst;
+
+  /// null: yerin gün sırası bilinmiyor; iki okuması da olan tarih sorulur.
+  final bool? _dayFirst;
   final String? _lang;
   final List<String> _monthNames;
   String _text = '';
@@ -696,7 +709,9 @@ class _DayScan {
     if (a < 1 || b < 1 || a > 31 || b > 31 || (a > 12 && b > 12)) return false;
     // 12.11.26: yüzyıl belirsiz, sorulur.
     if (year?.length == 2) return open = true;
-    final (d, mo) = _dayFirst ? (a, b) : (b, a);
+    // L2-059: "03/04" yeri bilinmeden 3 Nisan da 4 Mart da olabilir.
+    if (_dayFirst == null && a <= 12 && b <= 12 && a != b) return open = true;
+    final (d, mo) = (_dayFirst ?? a > 12) ? (a, b) : (b, a);
     if (mo > 12) return open = true;
     return _named(year, mo, d);
   }
@@ -936,69 +951,47 @@ RegExp _kw(String alts) =>
 // harfe duyarlıdır (aşağıda [_rupiah]).
 final _currency = RegExp(
   '(?<![$_ltr])(tl|lira(?:l[ıi]k|ya|y[ıi]|dan|yd[ıi])?|try|usd|eur|dolar[$_ltr]*|dollars?|bucks|euro[$_ltr]*|avro[$_ltr]*|'
-  'jpy|krw|inr|brl|idr|pln|cny)(?![$_ltr])|'
-  r'(?<![a-zA-Z])R\$|'
+  'jpy|krw|inr|brl|idr|pln|cny|$_listedCodePattern|sterlin[$_ltr]*|quid)(?![$_ltr])|'
+  // L2-059: "pound" ağırlık da olabilir; yalnız sayıdan hemen sonra ve
+  // "of" gelmiyorsa para sayılır; ağırlık sözü varsa para değildir ([_poundOnly]).
+  r'(?<=\d\s?)pounds?(?![a-zA-Z])(?!\s+of(?![a-zA-Z]))|'
+  // Harf önekli dolarlar: yalnız bu liste tanınır, gerisi [_unsupportedCurrency].
+  r'(?<![a-zA-Z])(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$|'
   '(?<![$_ltr])zł(?![$_ltr])|'
   // 元 "元気", "单元", "元素", "公元" gibi sözcüklerde de geçer: yalnız sayıya
   // bitişikse ve öbür yanında CJK/kana harfi yoksa ("120 元", "120元",
   // "元120"; "单元 3", "3 元素", "公元2026" değil).
   r'(?<=\d)\s*元(?![぀-ヿ㐀-鿿])|'
   r'(?<![぀-ヿ㐀-鿿])元(?=\d)|'
-  '[₺\$€¥￥₩₹]',
+  '[₺€¥￥₩₹£]|'
+  // Çıplak "\$" önünde harf yoksa: "CL\$", "AR\$" ABD doları DEĞİLDİR.
+  r'(?<![a-zA-Z])\$',
   caseSensitive: false,
 );
 // "Rp" yalnız bir sayıya bitişik ya da boşlukla ayrılmışsa para birimidir
 // ("Rp 50000", "50000 Rp", "Rp50.000"); metin içindeki başka "Rp" sayılmaz.
 final _rupiah = RegExp(r'(?<![a-zA-Z])Rp\.?\s*(?=\d)|(?<=\d)\s*Rp(?![a-zA-Z])');
 bool _hasCurrency(String raw) =>
-    _currency.hasMatch(raw) || _rupiah.hasMatch(raw);
+    _currency.hasMatch(raw) ||
+    _rupiah.hasMatch(raw) ||
+    _localSign.hasMatch(raw);
 
 // Known currency markers outside the parser's vocabulary must not fall
 // through to a bare amount or a caffeine count.
 final _unsupportedCurrency = RegExp(
-  '(?<![$_ltr])(gbp|chf|cad|aud|sek|nok|dkk|czk|huf|ron|'
-  'mxn|zar|sgd|hkd|nzd|aed|sar|rub)(?![$_ltr])|[£]|'
-  // Harf önekli dolarlar USD değildir ("BR$" de: "R$" ancak önünde harf
-  // yoksa BRL).
-  r'(?<![a-zA-Z])(C|A|NZ|HK|SG|S|BR|MX|CA|AU|NT)\$',
+  '(?<![$_ltr])(rub|ars|clp|twd|uyu)(?![$_ltr])|'
+  // L2-060: "lei" leu da İtalyanca zamir de olabilir. Okunan tek biçim
+  // "<sayı> de lei"dir; öbür her "lei" (çıplak, bitişik, başka boşlukla)
+  // sorulur, tutar ne ilk sayı ne profilin birimi diye yazılır.
+  '(?<![$_ltr])(?<!\\d\\s+de\\s+)lei(?![$_ltr])|'
+  // Listede olmayan harf önekli her dolar ("AR\$", "CL\$", "NT\$", "BR\$")
+  // tanınmaz: USD sayılmaz, kaydedilmez.
+  r'(?<![a-zA-Z])(?!(?:US|CA|C|AU|A|NZ|HK|SG|S|MX|R)\$)[a-zA-Z]{1,3}\$',
   caseSensitive: false,
 );
 
-// ¥ hem JPY hem CNY için kullanılır: profil bu ikisinden biriyse o alınır,
-// değilse eşleşmez (YENİ-70 tasarım notu §4).
-const _yenOrYuan = 'JPY|CNY';
-
-// Sıfır ondalıklı birimler: ayraçlı sayı ("¥1,500", "₩15.000") binlik mi
-// ondalık mı bilinemez; tutar uydurulmaz, parça anlaşılmadı kalır.
-const _zeroDecimalCodes = {'JPY', 'KRW', 'IDR', _yenOrYuan};
-// Yeni birimlerde binlik görünümlü sayı ("R$ 1.234", "₹1,500") de belirsizdir.
-const _newCodes = {'JPY', 'KRW', 'INR', 'BRL', 'IDR', 'PLN', 'CNY', _yenOrYuan};
 final _anySeparatedNumber = RegExp(r'\d[.,]\d');
 final _groupedNumber = RegExp(r'\d[.,]\d{3}(?!\d)');
-
-// Explicit currency is still present in raw text until persistence. Validate
-// its identity rather than interpreting every marker as the profile currency.
-Set<String> _explicitCurrencyCodes(String raw) => {
-  for (final match in _currency.allMatches(raw))
-    switch (match.group(0)!.trim().toLowerCase()) {
-      'tl' || 'try' || '₺' => 'TRY',
-      'usd' || 'dollar' || 'dollars' || 'bucks' || r'$' => 'USD',
-      'eur' || '€' => 'EUR',
-      'jpy' => 'JPY',
-      'krw' || '₩' => 'KRW',
-      'inr' || '₹' => 'INR',
-      'brl' || r'r$' => 'BRL',
-      'idr' => 'IDR',
-      'pln' || 'zł' => 'PLN',
-      'cny' || '元' => 'CNY',
-      '¥' || '￥' => _yenOrYuan,
-      final w when w.startsWith('lira') => 'TRY',
-      final w when w.startsWith('dolar') => 'USD',
-      final w when w.startsWith('euro') || w.startsWith('avro') => 'EUR',
-      _ => throw StateError('Unrecognized currency regex match'),
-    },
-  if (_rupiah.hasMatch(raw)) 'IDR',
-};
 
 /// Metinde TEK ve desteklenen bir açık para birimi varsa ISO kodu, yoksa
 /// (işaret yok, çelişen çoklu işaret ya da desteklenmeyen birim) null.
@@ -1008,13 +1001,7 @@ String? captureExplicitCurrencyCode(String raw, {String? profileCurrency}) {
   if (_unsupportedCurrency.hasMatch(raw)) return null;
   final codes = _explicitCurrencyCodes(raw);
   if (codes.length != 1) return null;
-  return _resolveYen(codes.single, profileCurrency);
-}
-
-String? _resolveYen(String code, String? profileCurrency) {
-  if (code != _yenOrYuan) return code;
-  final profile = profileCurrency?.toUpperCase();
-  return profile == 'JPY' || profile == 'CNY' ? profile : null;
+  return _resolveSign(codes.single, profileCurrency, raw);
 }
 
 bool captureNeedsCurrencyContext(CapturedEntry entry) =>
@@ -1028,7 +1015,8 @@ bool captureCurrencyMatches(CapturedEntry entry, String? currencyCode) {
   if (_unsupportedCurrency.hasMatch(entry.raw)) return false;
   final codes = _explicitCurrencyCodes(entry.raw);
   if (codes.length != 1 || currencyCode == null) return false;
-  return _resolveYen(codes.single, currencyCode) == currencyCode.toUpperCase();
+  return _resolveSign(codes.single, currencyCode, entry.raw) ==
+      currencyCode.toUpperCase();
 }
 
 /// Metindeki tek açık birim YENİ-70a birimlerinden biriyse ve tutar ayraç
@@ -1143,7 +1131,8 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
     null,
     const [],
   );
-  final text = _blank(plain, scan.strip, ' ').replaceAll(_timeAgo, ' ').trim();
+  final blanked = _blank(plain, scan.strip, ' ').replaceAll(_timeAgo, ' ');
+  final text = _thousandSuffix(blanked).trim();
   final e = _judged(
     _parseGrouped(text, languageCode),
     source,
@@ -1156,11 +1145,18 @@ CapturedEntry _parseSegment(String source, [String? languageCode]) {
   final lost =
       spelled.unclear ||
       (scan.conflict && _numbers.allMatches(text).length > 1);
+  final money = e.type == CaptureType.expense || e.type == CaptureType.income;
+  // "lost 2 pounds": ağırlıktır, para değil.
+  if (money && _poundOnly(text) && _weightWords.hasMatch(text)) {
+    return CapturedEntry(type: CaptureType.unknown, raw: source);
+  }
   return CapturedEntry(
     type: e.type,
     raw: source,
     amount: lost ? null : e.amount,
     unit: e.unit,
+    // L2-059: ağırlık sözü yoksa "45 pounds" sterlindir (yukarıda ağırlık
+    // sözü olan metin para sayılmadı).
     confident: e.confident,
   );
 }
