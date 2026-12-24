@@ -220,3 +220,9 @@ revoke insert (requester_public_key_b64, requester_key_digest_b64)
 grant insert (requester_commitment_b64) on public.sync_pairing_sessions to authenticated;
 grant update (requester_public_key_b64, requester_key_digest_b64)
   on public.sync_pairing_sessions to authenticated;
+
+-- The stop switch of 20261224000000 on the root claims of 20261223234500 (an account reads and
+-- writes its claim there). No policy of that table reads the table itself, so the sub-select
+-- form: the database asks once per statement.
+create policy sync_stop on public.sync_root_claims as restrictive for all to authenticated
+  using ((select public.sync_open())) with check ((select public.sync_open()));

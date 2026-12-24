@@ -180,6 +180,7 @@ policy public.sync_recovery_wrappers sync_recovery_wrappers_select_own SELECT pu
 policy public.sync_recovery_wrappers sync_stop ALL RESTRICTIVE authenticated using public.sync_open() check public.sync_open()
 policy public.sync_root_claims sync_root_claims_insert_own INSERT public using - check own
 policy public.sync_root_claims sync_root_claims_select_own SELECT public using own check -
+policy public.sync_root_claims sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries sync_stop ALL RESTRICTIVE authenticated using (SELECTpublic.sync_open()ASsync_open) check (SELECTpublic.sync_open()ASsync_open)
 policy public.tracker_entries tracker_entries_delete_own DELETE public using own check -
 policy public.tracker_entries tracker_entries_insert_own INSERT public using - check own

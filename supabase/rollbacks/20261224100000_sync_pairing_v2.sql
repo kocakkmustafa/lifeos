@@ -19,6 +19,8 @@ end
 $$;
 delete from public.sync_pairing_sessions where pairing_version = 2;
 
+drop policy if exists sync_stop on public.sync_root_claims;
+
 revoke update (requester_public_key_b64, requester_key_digest_b64)
   on public.sync_pairing_sessions from authenticated;
 revoke insert (requester_commitment_b64) on public.sync_pairing_sessions from authenticated;
