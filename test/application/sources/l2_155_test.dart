@@ -8,6 +8,7 @@ import 'dart:typed_data';
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/bank_statement_binding.dart';
 import 'package:lifeos/application/sources/adapters/adapters_155.dart';
 import 'package:lifeos/application/sources/bank_statement_adapter.dart';
 import 'package:lifeos/application/sources/bank_statement_run.dart';
@@ -39,6 +40,21 @@ import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
+import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
+
+class _Reader implements PdfPageTextReader {
+  _Reader({this.pages = const [], this.fails});
+  final List<String> pages;
+  final PdfExtractFailure? fails;
+  @override
+  Future<List<String>> readPages(
+    Uint8List bytes, {
+    required int maxPages,
+  }) async {
+    if (fails != null) throw PdfTextExtractionFailure(fails!, 'x');
+    return pages;
+  }
+}
 
 class _Keys implements SourceRowKeys {
   final asked = <String>[];
@@ -585,6 +601,58 @@ void main() {
         statementBatchId(f.bytes, await keys.keyFor('acct:x')),
         isNot(statementBatchId(f.bytes, await keys.keyFor('acct:y'))),
       );
+    });
+  });
+
+  group('binding of the PDF port', () {
+    tearDown(() {
+      BankStatementPorts.pdf = null;
+      BankStatementPorts.keys = null;
+    });
+
+    test('the text of the pages becomes the statement rows; each failure of '
+        'the reader has its code', () async {
+      final port = PdfStatementTextPort(
+        PdfTextExtractionService(
+          _Reader(pages: ['01.12.2026 MARKET -125,50 874,50']),
+        ),
+      );
+      final rows = await port.pdfRows(Uint8List.fromList([1, 2, 3]));
+      expect(rows, startsWith(PdfStatementCandidates.header));
+      expect(rows, contains('MARKET'));
+      final codes = <String>[];
+      for (final f in PdfExtractFailure.values) {
+        try {
+          await PdfStatementTextPort(
+            PdfTextExtractionService(_Reader(fails: f)),
+          ).pdfRows(Uint8List.fromList([1]));
+        } on StatementTextFailure catch (e) {
+          codes.add(e.code);
+        }
+      }
+      expect(codes, hasLength(PdfExtractFailure.values.length));
+      expect(codes, contains(BankFileError.encrypted));
+      expect(codes, contains(BankFileError.noTextInPdf));
+    });
+
+    test('unbound ports: a PDF answers pdf_unavailable, a CSV '
+        'key_unavailable; the binding fills both', () async {
+      final r = req(_csv(_statement));
+      final csv = await const BankStatementAdapter(
+        sourceId: kBankCsvSourceId,
+      ).read(r, SourceCancelFlag());
+      expect(csv.error, BankFileError.keyUnavailable);
+      final f = SourceFile(
+        name: 'x.pdf',
+        bytes: Uint8List.fromList(utf8.encode('%PDF-1.7')),
+      );
+      final p = await const BankStatementAdapter(
+        sourceId: kBankPdfSourceId,
+      ).read(req(f), SourceCancelFlag());
+      expect(p.error, BankFileError.pdfUnavailable);
+      bindBankStatementPorts(keys: keys, pdf: pdf);
+      expect(BankStatementPorts.keys, same(keys));
+      expect(BankStatementPorts.pdf, same(pdf));
     });
   });
 
