@@ -56,6 +56,7 @@ final class FinanceStoryExpense {
     String? category,
     String? note,
     WriteSource source = WriteSource.ui,
+    WriteOrigin origin = WriteOrigin.confirmed,
     DateTime? occurredAt,
   }) async {
     final owner = _ownerOf(ownerRef);
@@ -66,6 +67,7 @@ final class FinanceStoryExpense {
       ownerRef: owner.ref,
       key: key,
       source: source,
+      origin: origin,
       occurredAt: (occurredAt ?? now).toUtc().millisecondsSinceEpoch,
       tx: FinanceTransaction(
         id: txId(d, key),

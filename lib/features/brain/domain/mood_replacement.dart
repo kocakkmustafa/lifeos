@@ -18,6 +18,17 @@ Map<String, Object?> moodDataReplacing(Cell? old, Map<String, Object?> data) =>
         },
       };
 
+/// L2-040 — the capture key a quick-capture mood was written with.
+const kMoodCaptureKey = 'capture_key';
+
+/// True when [c] or a mood it replaced was written by the capture [key].
+bool moodCarriesCapture(Cell c, String key) {
+  for (Cell? m = c; m != null; m = replacedMood(m)) {
+    if (m.data[kMoodCaptureKey] == key) return true;
+  }
+  return false;
+}
+
 /// [c]'den önceki ruh hâli; yoksa (ya da okunamıyorsa) null.
 Cell? replacedMood(Cell c) {
   final r = c.data[kReplacedMood];

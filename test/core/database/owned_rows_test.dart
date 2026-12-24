@@ -175,7 +175,11 @@ void main() {
             !otherwise.contains(t.actualTableName))
           t.actualTableName,
     ], isEmpty);
-    expect(OwnedRows.roots.keys, unorderedEquals(tables));
+    // Schema 28 (L2-045): progress of the copy per owner, counts only.
+    expect(
+      OwnedRows.roots.keys,
+      unorderedEquals([...tables, 'legacy_copy_runs']),
+    );
     expect(OwnedRows.children.keys, unorderedEquals(childTables));
   });
 
@@ -630,8 +634,17 @@ void main() {
         if (f is File &&
             f.path.endsWith('.dart') &&
             !f.path.endsWith('.g.dart') &&
-            direct.hasMatch(f.readAsStringSync()))
+            direct.hasMatch(f.readAsStringSync()) &&
+            !_explicitOwner.contains(f.path.replaceAll(r'\', '/')))
           f.path,
     ], isEmpty);
   });
 }
+
+/// Files that read a table by an owner key they are given, never by the
+/// active account, with the reason.
+const _explicitOwner = {
+  // L2-045: the protected area is read by the owner key the caller names
+  // (forOwner refuses ''), the unclaimed list only on the device.
+  'lib/data/repositories/legacy_copy_store.dart',
+};
