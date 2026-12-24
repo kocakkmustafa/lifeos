@@ -1,6 +1,9 @@
 // L2-093: the search finds the kept memory facts, read from the memory's own
 // store (read only). A forgotten, corrected or not yet kept fact is never
 // found, nor one of another owner, nor one while an area is off.
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -83,7 +86,7 @@ void main() {
     );
     index = SearchIndex(
       DatabaseSearchRecordSource(db),
-      memory: MemoryFactsSearchSource(memory, scope: () => scope),
+      memory: MemoryFactsSearchSource(() => memory, scope: () => scope),
     );
   });
 
@@ -255,7 +258,7 @@ void main() {
     final closed = SearchIndex(
       DatabaseSearchRecordSource(db),
       memory: MemoryFactsSearchSource(
-        MemoryFactsService.forTesting(() => null, scope: () => 'a'),
+        () => MemoryFactsService.forTesting(() => null, scope: () => 'a'),
         scope: () => 'a',
       ),
     );
@@ -270,11 +273,120 @@ void main() {
     );
   });
 
+  test(
+    'a day filter keeps or leaves out a fact by the day it was kept',
+    () async {
+      {
+        final fact = await memory.add(content: 'Pilav sever');
+        final now = DateTime.now();
+        final today = now.year * 10000 + now.month * 100 + now.day;
+        Future<List<String>> within(int from, int to) async => [
+          for (final hit in await searchRecords(
+            index,
+            raw: 'pilav',
+            now: now,
+            owner: 'acct:a',
+            enabledMask: _all,
+            filters: RecordSearchFilters(fromDay: from, toDay: to),
+          ))
+            hit.ref,
+        ];
+        expect(await within(today, today), ['$kMemoryRefPrefix${fact.id}']);
+        expect(await within(today + 1, 99991231), isEmpty);
+        expect(await within(19000101, today - 1), isEmpty);
+      }
+    },
+  );
+
+  test('records and facts are found by one query; records as before', () async {
+    await db
+        .into(db.records)
+        .insert(
+          RecordsCompanion.insert(
+            id: 'walk',
+            ownerRef: const Value('acct:a'),
+            sourceRef: 'new/walk',
+            kind: 'event',
+            kindVersion: 2,
+            occurredAt: 0,
+            recordedAt: 1,
+            localDay: '2026-12-20',
+            utcOffsetMinutes: 180,
+            source: 'test',
+            payload: jsonEncode({'title': 'Deniz kenarı yürüyüş'}),
+          ),
+        );
+    final fact = await memory.add(content: 'Deniz kenarını sever');
+    expect((await find('deniz')).toSet(), {
+      'walk',
+      '$kMemoryRefPrefix${fact.id}',
+    });
+    final opened = await index.open('walk', owner: 'acct:a', enabledMask: _all);
+    expect(opened?.kind, 'event');
+  });
+
+  test('a row moved to its owner while its old row stays is one hit', () async {
+    final raw = const MemoryFact(
+      id: 'old1',
+      content: 'Erken kalkar',
+      addedAt: '2026-12-20T10:00:00',
+    ).toMap();
+    box.data['old1'] = raw;
+    box.data['a::old1'] = Map.of(raw);
+    final legacy = MemoryFactsService.forTesting(
+      () => box,
+      scope: () => scope,
+      legacyOwner: (s) => s == 'a' ? 'a' : null,
+    );
+    final both = SearchIndex(
+      DatabaseSearchRecordSource(db),
+      memory: MemoryFactsSearchSource(() => legacy, scope: () => scope),
+    );
+    addTearDown(both.dispose);
+    Future<List<String>> look(String owner) => both.search(
+      const SearchQuery(text: 'erken'),
+      owner: owner,
+      enabledMask: _all,
+    );
+    expect(await look('acct:a'), ['${kMemoryRefPrefix}old1']);
+    // The old row without an owner is not another account's.
+    box.data.remove('a::old1');
+    scope = 'b';
+    expect(await look('acct:b'), isEmpty);
+    scope = 'a';
+    expect(await look('acct:a'), ['${kMemoryRefPrefix}old1']);
+  });
+
+  test('a broken memory row hides the memory, not the records', () async {
+    await db
+        .into(db.records)
+        .insert(
+          RecordsCompanion.insert(
+            id: 'walk',
+            ownerRef: const Value('acct:a'),
+            sourceRef: 'new/walk',
+            kind: 'event',
+            kindVersion: 2,
+            occurredAt: 0,
+            recordedAt: 1,
+            localDay: '2026-12-20',
+            utcOffsetMinutes: 180,
+            source: 'test',
+            payload: jsonEncode({'title': 'Deniz kenarı yürüyüş'}),
+          ),
+        );
+    await memory.add(content: 'Deniz kenarını sever');
+    expect(await find('deniz'), hasLength(2));
+    box.data['a::bad'] = {'id': 'bad', 'content': 7, 'addedAt': 1};
+    expect(await find('deniz'), ['walk']);
+    expectNoWord('kenarını');
+  });
+
   group('document of a fact', () {
     const kept = MemoryFact(
       id: 'f1',
       content: 'Sabah koşar',
-      addedAt: '2026-12-20T10:00:00Z',
+      addedAt: '2026-12-20T10:00:00',
     );
 
     test('a kept fact with every area on', () {

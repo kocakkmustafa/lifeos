@@ -66,6 +66,12 @@ void main() {
     expect(await find('ışıl'), isEmpty);
   });
 
+  test('after an erasure the facts kept since are found', () async {
+    await BackupLifecycle.wipe(() async {});
+    final fact = await MemoryFactsService().add(content: 'Işıl ile salı yüzer');
+    expect(await find('ışıl'), ['$kMemoryRefPrefix${fact.id}']);
+  });
+
   test('a fact of another account is not found', () async {
     await MemoryFactsService().add(content: 'Işıl ile salı yüzer');
     ScopeService.setCurrentUserId('b');

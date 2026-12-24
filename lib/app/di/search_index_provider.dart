@@ -25,7 +25,7 @@ final searchIndexProvider = Provider<SearchIndex>((ref) {
     activeOwner: RecordErasureHook.currentOwnerRef,
     storedAreas: () async =>
         SearchAreas.enabledMask(await SharedPreferences.getInstance()),
-    memory: MemoryFactsSearchSource(MemoryFactsService()),
+    memory: MemoryFactsSearchSource(MemoryFactsService.new),
   );
   PrivateDataResources.register(index);
   ref.listen(memoryCategoryPreferencesProvider, (_, _) => index.drop());

@@ -13,10 +13,12 @@ import 'package:lifeos/domain/ai/memory_fact.dart';
 /// and the read happen without an await in between, so an account switch
 /// cannot fall between them.
 class MemoryFactsSearchSource implements SearchMemorySource {
+  /// [facts] gives a new reader for every read: a reader made before an
+  /// erasure reads nothing after it.
   MemoryFactsSearchSource(this._facts, {String Function()? scope})
     : _scope = scope ?? ScopeService.currentScope;
 
-  final MemoryFactsService _facts;
+  final MemoryFactsService Function() _facts;
   final String Function() _scope;
 
   @override
@@ -24,6 +26,6 @@ class MemoryFactsSearchSource implements SearchMemorySource {
     if (owner.isEmpty) return const [];
     if (RecordErasureHook.ownerRefOfScope(_scope()) != owner) return const [];
     // Null: the store is not open; nothing, never an error.
-    return _facts.snapshotIfAvailable() ?? const [];
+    return _facts().snapshotIfAvailable() ?? const [];
   }
 }

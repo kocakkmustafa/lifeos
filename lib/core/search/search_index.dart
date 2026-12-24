@@ -294,10 +294,7 @@ class SearchIndex implements PrivateDataResource {
         if (stale()) return const <SearchHit>[];
         // Read at every search, with no await after it: a fact forgotten,
         // corrected or kept since the last search changes the key.
-        final memory = [
-          for (final fact in _memory?.factsOf(owner) ?? const <MemoryFact>[])
-            ?buildMemoryDocument(fact, owner, mask),
-        ];
+        final memory = _memoryDocs(owner, mask);
         final key = [
           owner,
           mask,
@@ -310,10 +307,7 @@ class SearchIndex implements PrivateDataResource {
           generation = _generation;
           final records = await _source.recordsOf(owner);
           if (stale()) return const <SearchHit>[];
-          final now = [
-            for (final fact in _memory?.factsOf(owner) ?? const <MemoryFact>[])
-              ?buildMemoryDocument(fact, owner, mask),
-          ];
+          final now = _memoryDocs(owner, mask);
           // The facts changed while the records were read: build from what
           // is there now, under the key of now.
           final nowStamp = _memoryStamp(now);
@@ -435,6 +429,26 @@ class SearchIndex implements PrivateDataResource {
       docs.close();
       named.close();
     }
+  }
+
+  /// The documents of the kept facts of [owner], one per fact id, in the
+  /// order of their refs. The memory's store failing to read gives none: the
+  /// records are still searched, and no fact of before is kept.
+  List<SearchDocument> _memoryDocs(String owner, int mask) {
+    final List<MemoryFact> facts;
+    try {
+      facts = _memory?.factsOf(owner) ?? const <MemoryFact>[];
+    } catch (_) {
+      return const <SearchDocument>[];
+    }
+    // A fact moved to its owner's key while its old row is still there is
+    // one fact; both rows are the same.
+    final byRef = <String, SearchDocument>{};
+    for (final fact in facts) {
+      final doc = buildMemoryDocument(fact, owner, mask);
+      if (doc != null) byRef.putIfAbsent(doc.ref, () => doc);
+    }
+    return [for (final ref in byRef.keys.toList()..sort()) byRef[ref]!];
   }
 
   /// Digest of every field a memory document is built from.
