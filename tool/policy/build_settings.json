@@ -84,7 +84,7 @@
       "why": "Cash flow forecast."
     },
     "ENABLE_MCP": {
-      "type": "switch", "read_as": "McpConfig.enabled", "file": "lib/features/settings/domain/mcp_connect_service.dart", "routes": ["/settings/mcp"],
+      "type": "switch", "read_as": "McpConfig.enabled", "file": "lib/features/settings/domain/mcp_connect_service.dart", "routes": ["/settings/mcp", "/settings/mcp/authorize"],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
       "why": "Access for an outside assistant."
     },

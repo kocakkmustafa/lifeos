@@ -41,9 +41,70 @@ McpCategory? mcpCategoryOfDomain(LifeDomain? domain) => switch (domain) {
   null => null,
 };
 
-const List<int> kMcpDurationDays = [7, 30, 90];
+/// L2-167: the period of data the person chooses on the approval screen.
+/// The access itself always ends [kMcpAccessMinutes] after the client fetched
+/// its token; there is no long-lived key any more.
+const List<int> kMcpPeriodDays = [7, 30, 90];
 const int kMcpSnapshotDays = 90;
+const int kMcpAccessMinutes = 15;
+
+/// What the app keeps of a grant at most: five minutes for the code, fifteen
+/// for the token (the server refuses anything longer).
+const Duration kMcpGrantLifetime = Duration(minutes: 20);
 const String kMcpTokenPrefix = 'lmcp_';
+
+/// L2-167: kinds that only a health platform (Apple Health, Health Connect)
+/// gives; never in a summary, whatever their cells say.
+const Set<String> kMcpPlatformOnlyKinds = {
+  'steps',
+  'heart_rate',
+  'resting_heart_rate',
+  'hrv',
+  'blood_oxygen',
+  'active_energy',
+};
+
+/// The ids a health platform source has in this app.
+const Set<String> kMcpHealthPlatformSources = {
+  'healthkit',
+  'health_connect',
+  'apple_health',
+};
+
+bool _fromHealthPlatform(Object? v) =>
+    v is String && kMcpHealthPlatformSources.contains(v);
+
+/// L2-167: the kinds whose source chain holds a health platform, so they give
+/// no output at all. A cell counts when it names a platform source itself, or
+/// when it was written by a routine that a platform completes. A routine that
+/// cannot be read any more counts too: what cannot be shown to come from the
+/// person stays out. [routineFromHealth] answers true, false or null
+/// (unknown).
+Future<Set<String>> mcpPlatformHealthKinds(
+  Iterable<Cell> cells,
+  Future<bool?> Function(String routineId) routineFromHealth,
+) async {
+  final out = <String>{...kMcpPlatformOnlyKinds};
+  final routines = <String, bool>{};
+  for (final c in cells) {
+    if (out.contains(c.kind)) continue;
+    final d = c.data;
+    if (d['healthSource'] != null ||
+        _fromHealthPlatform(d['source']) ||
+        _fromHealthPlatform(d['sourceId']) ||
+        kMcpHealthPlatformSources.any((s) => c.id.startsWith('src:$s:'))) {
+      out.add(c.kind);
+      continue;
+    }
+    final routineId = d['routineId'];
+    if (routineId is String) {
+      final platform = routines[routineId] ??=
+          await routineFromHealth(routineId) ?? true;
+      if (platform) out.add(c.kind);
+    }
+  }
+  return out;
+}
 
 /// Token sırrı: 128-bit kimlik (hex) + 256-bit anahtar. Uygulama anahtarı
 /// yalnız özet yenilemek için güvenli depoda tutar; token metnini saklamaz.
@@ -92,7 +153,12 @@ class McpTokenRecord {
     required this.createdAt,
     required this.expiresAt,
     this.revokedAt,
+    this.ownerId,
   });
+
+  /// L2-167: the account that approved it; a record of another account is
+  /// neither listed nor ended from this account.
+  final String? ownerId;
 
   final String tokenId;
   final String label;
@@ -110,6 +176,7 @@ class McpTokenRecord {
     createdAt: createdAt,
     expiresAt: expiresAt,
     revokedAt: at,
+    ownerId: ownerId,
   );
 
   /// K3'te kapatılan kategori açık tokenlardan o an düşer (tasarım §11).
@@ -123,6 +190,7 @@ class McpTokenRecord {
     'createdAt': createdAt.toUtc().toIso8601String(),
     'expiresAt': expiresAt.toUtc().toIso8601String(),
     'revokedAt': revokedAt?.toUtc().toIso8601String(),
+    if (ownerId != null) 'ownerId': ownerId,
   };
 
   static McpTokenRecord fromJson(Map<String, Object?> j) => McpTokenRecord(
@@ -137,6 +205,7 @@ class McpTokenRecord {
     revokedAt: j['revokedAt'] == null
         ? null
         : DateTime.parse(j['revokedAt']! as String),
+    ownerId: j['ownerId'] as String?,
   );
 }
 
@@ -150,9 +219,14 @@ Map<String, Object?> buildMcpSnapshot({
   required Map<String, String> labels,
   required List<CrossMetricInsight> insights,
   required DateTime now,
+  int periodDays = kMcpSnapshotDays,
+  Set<String> excludedKinds = const {},
 }) {
+  if (!kMcpPeriodDays.contains(periodDays)) {
+    throw ArgumentError.value(periodDays, 'periodDays');
+  }
   final today = DateTime(now.year, now.month, now.day);
-  final first = today.subtract(const Duration(days: kMcpSnapshotDays - 1));
+  final first = today.subtract(Duration(days: periodDays - 1));
   String key(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-'
       '${d.month.toString().padLeft(2, '0')}-'
@@ -166,6 +240,10 @@ Map<String, Object?> buildMcpSnapshot({
     final category = mcpCategoryOfDomain(domains[kind]);
     if (category == null || !categories.contains(category)) continue;
     if (kMcpNeverShared.contains(kind)) continue;
+    // L2-167: a health platform in the source chain: no output, in any area.
+    if (excludedKinds.contains(kind) || kMcpPlatformOnlyKinds.contains(kind)) {
+      continue;
+    }
     final days = <String, double>{
       for (final e in byKindDay[kind]!.entries)
         if (e.key.compareTo(from) >= 0 && e.key.compareTo(to) <= 0)
