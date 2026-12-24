@@ -1196,16 +1196,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   static String _ymd(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  CaptureRecordSpec _specOf(ChatWrite w) => CaptureRecordSpec(
-    kind: _eraseToEdit.entries.firstWhere((e) => e.value == w.kind).key,
-    day: DateTime.parse(w.day),
-    amount: w.amount,
-    raw: w.raw,
-    candidateId: w.candidateId,
-    ownerRef: w.ownerRef,
-    labId: w.kind == EditKind.lab ? w.id : null,
-  );
-
   Future<void> _fix(_Card c) async {
     if (c.state != _CardState.idle) return;
     final s = ChatStrings.of(context);
