@@ -2,7 +2,8 @@
 -- after 30 days, but never the newest run nor the newest successful run of a job: the job
 -- alarms read both (20261223100000). Synthetic rows of job ids no real job has, disposable
 -- LOCAL database; everything is ROLLED BACK. Where pg_cron is missing, a stand-in table with
--- the columns the job reads is created inside the transaction.
+-- the columns the job reads and the rights and row policy of pg_cron is created inside the
+-- transaction.
 -- tool/ci_local_extra.sh finds supabase/tests/*.sql itself.
 --
 -- Measured:
@@ -27,6 +28,11 @@ begin
     create table cron.job_run_details (
       jobid bigint, runid bigserial primary key, command text, status text,
       start_time timestamptz, end_time timestamptz, username text);
+    -- with the rights and the row policy pg_cron gives its own table
+    grant select, delete on cron.job_run_details to public;
+    alter table cron.job_run_details enable row level security;
+    create policy cron_job_run_details_policy on cron.job_run_details
+      using (username operator(pg_catalog.=) current_user);
   end if;
 end $$;
 -- Only the rows of this file count (rolled back with the rest).

@@ -241,8 +241,8 @@ begin
 
   -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
   -- function may not delete there, or may not even look into its schema, the other kinds
-  -- still go and the answer says null; the count of overdue rows then says null too and the
-  -- alarm opens. Where the row policy of pg_cron binds the owner (it shows a role that may
+  -- still go and the answer says null; the rows stay, so the count of overdue rows shows them
+  -- to the alarm, or says null where it cannot see all of them, and the alarm opens. Where the row policy of pg_cron binds the owner (it shows a role that may
   -- not bypass it only the runs under its own user name), the rights alone would let it prune
   -- those few and answer a number: refused the same way. The lookup of the table is inside
   -- the block: without the right on the schema the lookup itself is refused.
