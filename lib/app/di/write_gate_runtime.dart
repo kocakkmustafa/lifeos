@@ -22,6 +22,7 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
@@ -88,6 +89,7 @@ class WriteGateRuntime {
     StoryHistoryIndexes.current = null;
     unbindStoryHistory();
     TaskStoryPorts.current = null;
+    unbindAssetStory();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -155,6 +157,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   MeasureEntryPorts.current = null;
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
+  unbindAssetStory();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -190,6 +193,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     };
     // L2-083: a story names the owner's people (own cards only).
     EntityDirectories.current = const PeopleEntityDirectory();
+    bindAssetStory(db); // L2-067: things and their costs, after the people
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;

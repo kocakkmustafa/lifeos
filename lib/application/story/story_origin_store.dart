@@ -65,7 +65,7 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
       final at = low.indexOf(name, from);
       if (at < 0) break;
       final end = at + name.length;
-      if (_edge(low, at - 1) && _edge(low, end)) {
+      if (_edge(low, at - 1) && (_edge(low, end) || _thingTail(e, low, end))) {
         hits.add((at, end, e));
         break;
       }
@@ -88,6 +88,16 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
       if (seen.add(h.$3)) h.$3,
   ]);
 }
+
+/// L2-067: a thing's name of four letters or more takes a Turkish ending
+/// ("arabaya", "buzdolabının"), as the asset kind reads it; a person's,
+/// an account's or a place's name does not ("Aliye" is not "Ali").
+bool _thingTail(EntityRef e, String low, int end) =>
+    e.kind == EntityKind.thing &&
+    e.label.trim().length >= 4 &&
+    _tail.hasMatch(low.substring(end));
+
+final _tail = RegExp(r'^\p{L}{1,7}(?![\p{L}\p{N}])', unicode: true);
 
 bool _edge(String s, int i) =>
     i < 0 ||

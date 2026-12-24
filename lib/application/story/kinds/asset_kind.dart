@@ -941,27 +941,25 @@ class AssetCountTotal implements KindTotal {
 // ── Entity link of the cost (L2-063) ─────────────────────────────────────
 
 /// The owner's people and accounts ([inner]) and their things, so the ONE
-/// expense of a thing's cost carries the thing as its entity. A thing is an
-/// entity of the kind named 'thing'; while [EntityKind] has no such value
-/// (requests/L2-062.md, owner L2-062), no thing is offered: switched off.
-/// [kind] is for tests only; the app passes none.
+/// expense of a thing's cost carries the thing as its entity
+/// ([EntityKind.thing]). Bound at start by `bindAssetStory` around the
+/// directory bound before it. [kind] is for tests only; the app passes none.
 class AssetEntityDirectory implements EntityDirectory {
   AssetEntityDirectory(this._inner, {this._port, EntityKind? kind})
-    : _kind = kind ?? EntityKind.values.asNameMap()['thing'];
+    : _kind = kind ?? EntityKind.thing;
   final EntityDirectory? _inner;
   final AssetStoryPort? _port;
-  final EntityKind? _kind;
+  final EntityKind _kind;
 
   @override
   Future<List<EntityRef>> entitiesOf(String ownerRef) async {
     final inner = await _inner?.entitiesOf(ownerRef) ?? const <EntityRef>[];
     final port = _port ?? AssetStoryPorts.current;
-    final kind = _kind;
-    if (port == null || kind == null) return inner;
+    if (port == null) return inner;
     return [
       ...inner,
       for (final t in await port.things(ownerRef))
-        EntityRef(kind: kind, id: t.id, label: t.name),
+        EntityRef(kind: _kind, id: t.id, label: t.name),
     ];
   }
 }
