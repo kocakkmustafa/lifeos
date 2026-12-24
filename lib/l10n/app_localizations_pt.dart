@@ -16625,7 +16625,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stripSaved => 'Salvo';
 
   @override
-  String get stripSavedWithoutAsking => 'Guardado sem perguntar';
+  String get stripSavedWithoutAsking => 'Salvo sem perguntar';
 
   @override
   String get stripDropped => 'Descartado, nada foi salvo';
