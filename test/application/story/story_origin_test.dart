@@ -501,7 +501,12 @@ void main() {
       expect(entityMentionIn('buzdolabının tamiri', [fridge])!.candidates, [
         fridge,
       ]);
-      // An ending is letters only, at most seven, then the word ends.
+      expect(entityMentionIn('arabamın lastiği', [car])!.candidates, [car]);
+      expect(entityMentionIn('arabadaki koku', [car])!.candidates, [car]);
+      // Only plural, possessive and case endings: a new word is not it.
+      expect(entityMentionIn('arabacıya ödedim', [car]), isNull);
+      const book = EntityRef(kind: EntityKind.thing, id: 't4', label: 'Kitap');
+      expect(entityMentionIn('kitapçıda 40 dolar', [book]), isNull);
       expect(entityMentionIn('arabalarımızdakiler', [car]), isNull);
       expect(entityMentionIn('araba2', [car]), isNull);
       // A short name takes no ending; a person's name none at all.

@@ -951,6 +951,10 @@ class AssetEntityDirectory implements EntityDirectory {
   final AssetStoryPort? _port;
   final EntityKind _kind;
 
+  /// True when it wraps another asset directory (a start that wrapped
+  /// twice); tests only.
+  bool get wrapsAsset => _inner is AssetEntityDirectory;
+
   @override
   Future<List<EntityRef>> entitiesOf(String ownerRef) async {
     final inner = await _inner?.entitiesOf(ownerRef) ?? const <EntityRef>[];

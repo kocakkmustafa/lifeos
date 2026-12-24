@@ -3,6 +3,7 @@
 // takes it away, another owner is refused; and a fuel or repair cost told
 // later is ONE expense that carries the thing as its entity. Invented values
 // only; the test profile's currency is USD (the expense port writes only it).
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/write_gate_runtime.dart';
 import 'package:lifeos/application/story/kinds/asset_kind.dart';
@@ -11,6 +12,7 @@ import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 
@@ -76,7 +78,27 @@ void main() {
         .commit(kinds)
         .choose(item, ownerRefNow: 'acct:user-b', now: h.now);
     expect(r.state, isNot(StripItemState.saved));
+    expect(r.note, StripNote.foreignOwner);
     expect(await things(), isEmpty);
+    // The same item for the signed-in owner is saved: the refusal was the
+    // owner's, not a missing port.
+    final ok = await h.commit(kinds).choose(item, ownerRefNow: a, now: h.now);
+    expect(ok.state, StripItemState.saved, reason: '${ok.note}');
+  });
+
+  test('a second start on a new database binds the port anew and wraps '
+      'the people once', () async {
+    await newCar();
+    final first = AssetStoryPorts.current;
+    final db2 = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db2.close);
+    await startWriteGateRuntime(db2, diag: (_) {});
+    expect(AssetStoryPorts.current, isA<GateAssetStoryPort>());
+    expect(identical(AssetStoryPorts.current, first), isFalse);
+    // The car of the first database is no thing of the second.
+    expect(await AssetStoryPorts.current!.things(a), isEmpty);
+    final dir = EntityDirectories.current! as AssetEntityDirectory;
+    expect(dir.wrapsAsset, isFalse);
   });
 
   test('a fuel cost told in chat stands at the car, once', () async {

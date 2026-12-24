@@ -90,14 +90,23 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
 }
 
 /// L2-067: a thing's name of four letters or more takes a Turkish ending
-/// ("arabaya", "buzdolabının"), as the asset kind reads it; a person's,
-/// an account's or a place's name does not ("Aliye" is not "Ali").
+/// ("arabaya", "buzdolabının", "arabamın"): plural, possessive and case
+/// endings only, so "kitapçıda" or "arabacıya" are not the thing; a person's,
+/// an account's or a place's name takes none ("Aliye" is not "Ali").
 bool _thingTail(EntityRef e, String low, int end) =>
     e.kind == EntityKind.thing &&
     e.label.trim().length >= 4 &&
     _tail.hasMatch(low.substring(end));
 
-final _tail = RegExp(r'^\p{L}{1,7}(?![\p{L}\p{N}])', unicode: true);
+const _v = '[ıiuü]', _a = '[ae]';
+final _tail = RegExp(
+  '^(?:l${_a}r)?'
+  '(?:$_v?m$_v?z?|$_v?n$_v?z|$_v?n|s?$_v)?'
+  '(?:y?$_a|y?$_v|n?${_v}n|n?[dt]$_a|n?[dt]${_a}n|yl$_a|n$_a)?'
+  '(?:ki)?'
+  r'(?![\p{L}\p{N}])',
+  unicode: true,
+);
 
 bool _edge(String s, int i) =>
     i < 0 ||
