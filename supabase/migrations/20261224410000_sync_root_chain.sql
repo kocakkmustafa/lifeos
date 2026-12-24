@@ -15,6 +15,11 @@
 --  * A claim of a version above 1 without it is refused (22023), in the same
 --    guard and under the same claim lock as its proof; a first root has none.
 --  * Rows stay immutable, as before.
+--  * A claim of a version above 1 made under 20261224400000 alone carries no
+--    such value: the keys below it cannot come back from the chain. That state
+--    exists only where 20261224400000 ran without this one (the two go out
+--    together); the app then stops the walk there and goes on with the newest
+--    root.
 --
 -- Way back: supabase/rollbacks/20261224410000_sync_root_chain.sql.
 

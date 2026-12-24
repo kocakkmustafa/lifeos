@@ -433,7 +433,17 @@ final class SyncRootGate {
 
   Future<SyncRoot> _decideAndFill(String userId) async {
     final root = await _decide(userId);
-    if (root.version > keyVersion) await _fillOlder(userId, root);
+    if (root.version > keyVersion) {
+      try {
+        await _fillOlder(userId, root);
+      } on SyncKeyUnavailableException {
+        // An older key item that cannot be read: the walk stops there.
+      } on SyncRootAnswerUnclear {
+        // A link of a form the app does not know: never stored.
+      } on SyncServerRefused {
+        // Asked again at the next start; new data goes on under the root.
+      }
+    }
     return root;
   }
 

@@ -174,9 +174,14 @@ class VersionedKeyStore implements SyncRootKeyStore {
     marker = toVersion;
   }
 
+  /// Versions whose stored key cannot be read (a broken item).
+  final Set<int> unreadable = {};
+
   @override
-  Future<SecretKey?> readHeld(String userId, int version) async =>
-      keys[version] == null ? null : SecretKey(keys[version]!);
+  Future<SecretKey?> readHeld(String userId, int version) async {
+    if (unreadable.contains(version)) throw const SyncKeyUnavailableException();
+    return keys[version] == null ? null : SecretKey(keys[version]!);
+  }
 
   @override
   Future<SecretKey?> readPending(String userId, int version) async =>

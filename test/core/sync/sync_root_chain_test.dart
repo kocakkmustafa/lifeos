@@ -213,6 +213,37 @@ void main() {
     },
   );
 
+  test(
+    'an older key item that cannot be read, a server that refuses or '
+    'answers unclearly: the walk stops, the newest root still works',
+    () async {
+      final old = await holderOfFirst();
+      await gate(old).newRoot(_user);
+      await gate(old).newRoot(_user);
+
+      final broken = await holderOnlyOf(old, 3)
+        ..unreadable.add(2);
+      expect((await gate(broken).root(_user)).version, 3);
+      expect(broken.keys.keys, [3]);
+
+      for (final error in <Object>[
+        SyncServerRefused('42703'),
+        const SyncRootAnswerUnclear(),
+      ]) {
+        final paired = await holderOnlyOf(old, 3);
+        server.before = (step) async {
+          if (step == 'readPreviousSealed') throw error;
+        };
+        expect((await gate(paired).root(_user)).version, 3, reason: '$error');
+        expect(paired.keys.keys, [3]);
+        server.before = null;
+        // The next start finishes it.
+        await gate(paired).root(_user);
+        expect(paired.keys.keys.toList()..sort(), [1, 2, 3]);
+      }
+    },
+  );
+
   test('a key this device already holds under an older version is never '
       'replaced', () async {
     final old = await holderOfFirst();

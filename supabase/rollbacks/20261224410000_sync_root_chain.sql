@@ -5,6 +5,8 @@
 -- claim is touched.
 begin;
 set local lock_timeout = '10s';
+-- No claim can come in between the check and the drop of its column.
+lock table public.sync_root_claims in share row exclusive mode;
 
 do $$
 begin

@@ -332,6 +332,43 @@ void main() {
     List<int> bytes(int n) => List<int>.filled(32, n);
     const active = 'lifeos_sync_key_active_version_user-1';
 
+    test('an older key from the chain is stored below the active one only, '
+        'never over another key, and the marker stays', () async {
+      await SyncKeyService.activate('user-1', 3, SecretKey(bytes(3)));
+      await SyncKeyService.keepOlderKey('user-1', 1, SecretKey(bytes(1)));
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(1)));
+      expect(storage.data[active], '3');
+      // The same key again is no change; another one is refused.
+      await SyncKeyService.keepOlderKey('user-1', 1, SecretKey(bytes(1)));
+      await expectLater(
+        SyncKeyService.keepOlderKey('user-1', 1, SecretKey(bytes(9))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(1)));
+      for (final version in [3, 4, 0]) {
+        await expectLater(
+          SyncKeyService.keepOlderKey('user-1', version, SecretKey(bytes(5))),
+          throwsA(isA<SyncKeyUnavailableException>()),
+          reason: 'v$version',
+        );
+      }
+      expect(storage.data['lifeos_sync_key_v3_user-1'], base64Encode(bytes(3)));
+      expect(storage.data.containsKey('lifeos_sync_key_v4_user-1'), isFalse);
+      await expectLater(
+        SyncKeyService.keepOlderKey('user-1', 2, SecretKey(List.filled(16, 2))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      // Without an active key nothing is stored.
+      await expectLater(
+        SyncKeyService.keepOlderKey('user-2', 1, SecretKey(bytes(1))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(storage.data.containsKey('lifeos_sync_key_v1_user-2'), isFalse);
+      // A key from the chain goes with all the others.
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
+    });
+
     test('promote stores the key first, then moves the marker; the old key '
         'stays', () async {
       await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
