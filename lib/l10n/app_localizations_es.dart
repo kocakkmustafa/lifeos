@@ -16844,6 +16844,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Ya tienes una categoría con este nombre. No se agrega nada nuevo.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'No se pudieron leer tus categorías ahora, así que esta aún no se puede agregar.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Llegaste al número de categorías activas. Archiva una para agregar otra.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.';
+
+  @override
+  String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33686,4 +33709,27 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String storyFinanceGoalExists(String name) {
     return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Ya tienes una categoría con este nombre. No se agrega nada nuevo.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'No se pudieron leer tus categorías ahora, así que esta aún no se puede agregar.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Llegaste al número de categorías activas. Archiva una para agregar otra.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.';
+
+  @override
+  String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
 }

@@ -16271,4 +16271,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
   }
+
+  @override
+  String get storyCategoryExists => '이 이름의 카테고리가 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get storyCategoryUnchecked => '지금은 카테고리를 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyCategoryLimit =>
+      '활성 카테고리 수에 도달했습니다. 다른 카테고리를 추가하려면 하나를 보관하세요.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      '이 이름의 카테고리가 없습니다. 계획은 이미 있는 카테고리에만 추가됩니다.';
+
+  @override
+  String get storyPlanUnchecked => '지금은 카테고리와 계획을 읽을 수 없어 이 계획을 아직 추가할 수 없습니다.';
+
+  @override
+  String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
 }

@@ -16640,4 +16640,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Bu adda bir kategorin zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorilerin şu an okunamadı, bu yüzden bu kategori henüz eklenemiyor.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Etkin kategori sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Bu adda bir kategorin yok. Plan yalnızca var olan bir kategoriye eklenir.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.';
+
+  @override
+  String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
 }

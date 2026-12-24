@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "储蓄目标：{name} · {amount}",
   "storyFinanceGoalApart": "保存到你的理财目标，而不是人生目标。",
   "storyFinanceGoalCurrencyKept": "此目标以 {currency} 记录。不会用其他货币修改，也不会换算。",
-  "storyFinanceGoalExists": "{name} 已有储蓄目标。替换或保留它；不会再建第二个。"
+  "storyFinanceGoalExists": "{name} 已有储蓄目标。替换或保留它；不会再建第二个。",
+  "storyCategoryExists": "你已有一个同名的类别。不会添加新内容。",
+  "storyCategoryUnchecked": "暂时无法读取你的类别，因此还不能添加这一项。",
+  "storyCategoryLimit": "你的有效类别已达到上限。归档一个即可添加新的。",
+  "storyPlanCategoryNotFound": "你没有这个名称的类别。计划只能添加到已有的类别中。",
+  "storyPlanUnchecked": "暂时无法读取你的类别和计划，因此还不能添加这个计划。",
+  "storyPlanExists": "你已有这个计划。不会添加新内容。"
 }

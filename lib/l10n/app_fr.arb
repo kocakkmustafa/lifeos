@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "Objectif d'épargne : {name} · {amount}",
   "storyFinanceGoalApart": "Enregistré dans tes objectifs financiers, pas dans tes objectifs de vie.",
   "storyFinanceGoalCurrencyKept": "Cet objectif est tenu en {currency}. Une modification dans une autre devise n'est pas faite, rien n'est converti.",
-  "storyFinanceGoalExists": "{name} a déjà un objectif d'épargne. Remplace-le ou garde-le ; un second n'est pas créé."
+  "storyFinanceGoalExists": "{name} a déjà un objectif d'épargne. Remplace-le ou garde-le ; un second n'est pas créé.",
+  "storyCategoryExists": "Vous avez déjà une catégorie portant ce nom. Rien de nouveau n'est ajouté.",
+  "storyCategoryUnchecked": "Vos catégories n'ont pas pu être lues pour le moment, celle-ci ne peut donc pas encore être ajoutée.",
+  "storyCategoryLimit": "Vous avez atteint le nombre de catégories actives. Archivez-en une pour en ajouter une autre.",
+  "storyPlanCategoryNotFound": "Vous n'avez aucune catégorie portant ce nom. Un plan n'est ajouté qu'à une catégorie existante.",
+  "storyPlanUnchecked": "Vos catégories et vos plans n'ont pas pu être lus pour le moment, ce plan ne peut donc pas encore être ajouté.",
+  "storyPlanExists": "Vous avez déjà ce plan. Rien de nouveau n'est ajouté."
 }

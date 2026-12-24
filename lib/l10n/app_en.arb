@@ -8629,5 +8629,17 @@
   "storyFinanceGoalCurrencyKept": "This goal is kept in {currency}. A change in another currency is not made, and nothing is converted.",
   "@storyFinanceGoalCurrencyKept": {"description": "L2-072: the saved goal is kept in its own currency; a change told in another currency is not made and nothing is converted.", "placeholders": {"currency": {"type": "String"}}},
   "storyFinanceGoalExists": "{name} already has a savings goal. Replace it or keep it; a second one is not made.",
-  "@storyFinanceGoalExists": {"description": "L2-072: a goal of this name already exists; the person replaces its target or keeps it. A second goal of the same name is not made.", "placeholders": {"name": {"type": "String"}}}
+  "@storyFinanceGoalExists": {"description": "L2-072: a goal of this name already exists; the person replaces its target or keeps it. A second goal of the same name is not made.", "placeholders": {"name": {"type": "String"}}},
+  "storyCategoryExists": "You already have a category with this name. Nothing new is added.",
+  "@storyCategoryExists": {"description": "Chat suggestion strip: a category or measurement with the same name already exists, so the suggested new category cannot be added."},
+  "storyCategoryUnchecked": "Your categories could not be read just now, so this one cannot be added yet.",
+  "@storyCategoryUnchecked": {"description": "Chat suggestion strip: the person's categories could not be read now, so a new one cannot be added yet."},
+  "storyCategoryLimit": "You have reached the number of active categories. Archive one to add another.",
+  "@storyCategoryLimit": {"description": "Chat suggestion strip: the person has as many active categories and measurements as allowed; archiving one frees a place."},
+  "storyPlanCategoryNotFound": "You have no category with this name. A plan is added only to a category you already have.",
+  "@storyPlanCategoryNotFound": {"description": "Chat suggestion strip: the category named for a plan is not one of the person's categories; a plan is only added to an existing category."},
+  "storyPlanUnchecked": "Your categories and plans could not be read just now, so this plan cannot be added yet.",
+  "@storyPlanUnchecked": {"description": "Chat suggestion strip: the person's categories and plans could not be read now, so the plan cannot be added yet."},
+  "storyPlanExists": "You already have this plan. Nothing new is added.",
+  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."}
 }

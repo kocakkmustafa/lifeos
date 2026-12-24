@@ -16739,4 +16739,28 @@ class AppLocalizationsHi extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name के लिए पहले से एक बचत लक्ष्य है। इसे बदलें या रखें; दूसरा नहीं बनाया जाता।';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'इस नाम की श्रेणी आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'आपकी श्रेणियाँ अभी पढ़ी नहीं जा सकीं, इसलिए यह अभी नहीं जोड़ी जा सकती।';
+
+  @override
+  String get storyCategoryLimit =>
+      'आप सक्रिय श्रेणियों की संख्या तक पहुँच गए हैं। दूसरी जोड़ने के लिए एक को संग्रहित करें।';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'इस नाम की कोई श्रेणी आपके पास नहीं है। योजना केवल पहले से मौजूद श्रेणी में जोड़ी जाती है।';
+
+  @override
+  String get storyPlanUnchecked =>
+      'आपकी श्रेणियाँ और योजनाएँ अभी पढ़ी नहीं जा सकीं, इसलिए यह योजना अभी नहीं जोड़ी जा सकती।';
+
+  @override
+  String get storyPlanExists =>
+      'यह योजना आपके पास पहले से है। कुछ नया नहीं जोड़ा गया।';
 }

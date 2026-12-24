@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "Obiettivo di risparmio: {name} · {amount}",
   "storyFinanceGoalApart": "Salvato tra i tuoi obiettivi economici, non tra i tuoi obiettivi di vita.",
   "storyFinanceGoalCurrencyKept": "Questo obiettivo è tenuto in {currency}. Una modifica in un'altra valuta non viene fatta e nulla viene convertito.",
-  "storyFinanceGoalExists": "{name} ha già un obiettivo di risparmio. Sostituiscilo o tienilo; non ne viene creato un secondo."
+  "storyFinanceGoalExists": "{name} ha già un obiettivo di risparmio. Sostituiscilo o tienilo; non ne viene creato un secondo.",
+  "storyCategoryExists": "Hai già una categoria con questo nome. Non viene aggiunto nulla di nuovo.",
+  "storyCategoryUnchecked": "Non è stato possibile leggere le tue categorie ora, quindi questa non può ancora essere aggiunta.",
+  "storyCategoryLimit": "Hai raggiunto il numero di categorie attive. Archiviane una per aggiungerne un'altra.",
+  "storyPlanCategoryNotFound": "Non hai nessuna categoria con questo nome. Un piano viene aggiunto solo a una categoria che hai già.",
+  "storyPlanUnchecked": "Non è stato possibile leggere le tue categorie e i tuoi piani ora, quindi questo piano non può ancora essere aggiunto.",
+  "storyPlanExists": "Hai già questo piano. Non viene aggiunto nulla di nuovo."
 }

@@ -16029,6 +16029,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
   }
+
+  @override
+  String get storyCategoryExists => '你已有一个同名的类别。不会添加新内容。';
+
+  @override
+  String get storyCategoryUnchecked => '暂时无法读取你的类别，因此还不能添加这一项。';
+
+  @override
+  String get storyCategoryLimit => '你的有效类别已达到上限。归档一个即可添加新的。';
+
+  @override
+  String get storyPlanCategoryNotFound => '你没有这个名称的类别。计划只能添加到已有的类别中。';
+
+  @override
+  String get storyPlanUnchecked => '暂时无法读取你的类别和计划，因此还不能添加这个计划。';
+
+  @override
+  String get storyPlanExists => '你已有这个计划。不会添加新内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32056,4 +32074,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String storyFinanceGoalExists(String name) {
     return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
   }
+
+  @override
+  String get storyCategoryExists => '你已有一个同名的类别。不会添加新内容。';
+
+  @override
+  String get storyCategoryUnchecked => '暂时无法读取你的类别，因此还不能添加这一项。';
+
+  @override
+  String get storyCategoryLimit => '你的有效类别已达到上限。归档一个即可添加新的。';
+
+  @override
+  String get storyPlanCategoryNotFound => '你没有这个名称的类别。计划只能添加到已有的类别中。';
+
+  @override
+  String get storyPlanUnchecked => '暂时无法读取你的类别和计划，因此还不能添加这个计划。';
+
+  @override
+  String get storyPlanExists => '你已有这个计划。不会添加新内容。';
 }

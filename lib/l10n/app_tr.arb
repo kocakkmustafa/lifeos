@@ -6806,5 +6806,11 @@
   "storyFinanceGoalTitle": "Birikim hedefi: {name} · {amount}",
   "storyFinanceGoalApart": "Yaşam hedeflerine değil, para hedeflerine kaydedilir.",
   "storyFinanceGoalCurrencyKept": "Bu hedef {currency} olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.",
-  "storyFinanceGoalExists": "{name} için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz."
+  "storyFinanceGoalExists": "{name} için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.",
+  "storyCategoryExists": "Bu adda bir kategorin zaten var. Yeni bir şey eklenmez.",
+  "storyCategoryUnchecked": "Kategorilerin şu an okunamadı, bu yüzden bu kategori henüz eklenemiyor.",
+  "storyCategoryLimit": "Etkin kategori sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.",
+  "storyPlanCategoryNotFound": "Bu adda bir kategorin yok. Plan yalnızca var olan bir kategoriye eklenir.",
+  "storyPlanUnchecked": "Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.",
+  "storyPlanExists": "Bu plan zaten var. Yeni bir şey eklenmez."
 }

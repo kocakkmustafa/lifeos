@@ -16847,4 +16847,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return 'Für $name gibt es schon ein Sparziel. Ersetze es oder behalte es; ein zweites wird nicht angelegt.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Du hast bereits eine Kategorie mit diesem Namen. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Deine Kategorien konnten gerade nicht gelesen werden, daher kann diese noch nicht hinzugefügt werden.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Du hast die Anzahl aktiver Kategorien erreicht. Archiviere eine, um eine weitere hinzuzufügen.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Du hast keine Kategorie mit diesem Namen. Ein Plan wird nur zu einer vorhandenen Kategorie hinzugefügt.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Deine Kategorien und Pläne konnten gerade nicht gelesen werden, daher kann dieser Plan noch nicht hinzugefügt werden.';
+
+  @override
+  String get storyPlanExists =>
+      'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
 }

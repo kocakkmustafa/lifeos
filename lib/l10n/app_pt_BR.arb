@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "Meta de economia: {name} · {amount}",
   "storyFinanceGoalApart": "Salvo nas suas metas de dinheiro, não nas suas metas de vida.",
   "storyFinanceGoalCurrencyKept": "Esta meta é mantida em {currency}. Uma mudança em outra moeda não é feita e nada é convertido.",
-  "storyFinanceGoalExists": "{name} já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada."
+  "storyFinanceGoalExists": "{name} já tem uma meta de economia. Substitua ou mantenha; uma segunda não é criada.",
+  "storyCategoryExists": "Você já tem uma categoria com este nome. Nada novo é adicionado.",
+  "storyCategoryUnchecked": "Não foi possível ler suas categorias agora, então esta ainda não pode ser adicionada.",
+  "storyCategoryLimit": "Você atingiu o número de categorias ativas. Arquive uma para adicionar outra.",
+  "storyPlanCategoryNotFound": "Você não tem nenhuma categoria com este nome. Um plano só é adicionado a uma categoria que você já tem.",
+  "storyPlanUnchecked": "Não foi possível ler suas categorias e planos agora, então este plano ainda não pode ser adicionado.",
+  "storyPlanExists": "Você já tem este plano. Nada novo é adicionado."
 }

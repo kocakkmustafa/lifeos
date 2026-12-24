@@ -16726,4 +16726,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return 'لدى $name هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'لديك بالفعل فئة بهذا الاسم. لن تتم إضافة شيء جديد.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'تعذّرت قراءة فئاتك الآن، لذا لا يمكن إضافة هذه الفئة بعد.';
+
+  @override
+  String get storyCategoryLimit =>
+      'وصلت إلى عدد الفئات النشطة. أرشِف واحدة لإضافة أخرى.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'ليست لديك فئة بهذا الاسم. تُضاف الخطة فقط إلى فئة موجودة لديك.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'تعذّرت قراءة فئاتك وخططك الآن، لذا لا يمكن إضافة هذه الخطة بعد.';
+
+  @override
+  String get storyPlanExists => 'لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد.';
 }

@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "هدف الادخار: {name} · {amount}",
   "storyFinanceGoalApart": "يُحفظ في أهدافك المالية، لا في أهداف حياتك.",
   "storyFinanceGoalCurrencyKept": "يُحتفظ بهذا الهدف بعملة {currency}. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.",
-  "storyFinanceGoalExists": "لدى {name} هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ."
+  "storyFinanceGoalExists": "لدى {name} هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ.",
+  "storyCategoryExists": "لديك بالفعل فئة بهذا الاسم. لن تتم إضافة شيء جديد.",
+  "storyCategoryUnchecked": "تعذّرت قراءة فئاتك الآن، لذا لا يمكن إضافة هذه الفئة بعد.",
+  "storyCategoryLimit": "وصلت إلى عدد الفئات النشطة. أرشِف واحدة لإضافة أخرى.",
+  "storyPlanCategoryNotFound": "ليست لديك فئة بهذا الاسم. تُضاف الخطة فقط إلى فئة موجودة لديك.",
+  "storyPlanUnchecked": "تعذّرت قراءة فئاتك وخططك الآن، لذا لا يمكن إضافة هذه الخطة بعد.",
+  "storyPlanExists": "لديك هذه الخطة بالفعل. لن تتم إضافة شيء جديد."
 }

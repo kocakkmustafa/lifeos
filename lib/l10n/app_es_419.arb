@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "Meta de ahorro: {name} · {amount}",
   "storyFinanceGoalApart": "Se guarda en tus metas de dinero, no en tus metas de vida.",
   "storyFinanceGoalCurrencyKept": "Esta meta se lleva en {currency}. Un cambio en otra moneda no se hace y no se convierte nada.",
-  "storyFinanceGoalExists": "{name} ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda."
+  "storyFinanceGoalExists": "{name} ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.",
+  "storyCategoryExists": "Ya tienes una categoría con este nombre. No se agrega nada nuevo.",
+  "storyCategoryUnchecked": "No se pudieron leer tus categorías ahora, así que esta aún no se puede agregar.",
+  "storyCategoryLimit": "Llegaste al número de categorías activas. Archiva una para agregar otra.",
+  "storyPlanCategoryNotFound": "No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.",
+  "storyPlanUnchecked": "No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.",
+  "storyPlanExists": "Ya tienes este plan. No se agrega nada nuevo."
 }

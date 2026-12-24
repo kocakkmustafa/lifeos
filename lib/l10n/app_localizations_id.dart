@@ -16763,4 +16763,28 @@ class AppLocalizationsId extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Kamu sudah punya kategori dengan nama ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorimu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Kamu sudah mencapai jumlah kategori aktif. Arsipkan satu untuk menambah yang lain.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Kamu tidak punya kategori dengan nama ini. Rencana hanya ditambahkan ke kategori yang sudah ada.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategori dan rencanamu tidak dapat dibaca saat ini, jadi rencana ini belum bisa ditambahkan.';
+
+  @override
+  String get storyPlanExists =>
+      'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
 }

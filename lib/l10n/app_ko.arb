@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "저축 목표: {name} · {amount}",
   "storyFinanceGoalApart": "인생 목표가 아니라 돈 목표에 저장됩니다.",
   "storyFinanceGoalCurrencyKept": "이 목표는 {currency}(으)로 관리됩니다. 다른 통화로는 바꾸지 않으며 아무것도 환산하지 않습니다.",
-  "storyFinanceGoalExists": "{name}에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다."
+  "storyFinanceGoalExists": "{name}에는 이미 저축 목표가 있습니다. 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.",
+  "storyCategoryExists": "이 이름의 카테고리가 이미 있습니다. 새로 추가되는 것은 없습니다.",
+  "storyCategoryUnchecked": "지금은 카테고리를 읽을 수 없어 이 항목을 아직 추가할 수 없습니다.",
+  "storyCategoryLimit": "활성 카테고리 수에 도달했습니다. 다른 카테고리를 추가하려면 하나를 보관하세요.",
+  "storyPlanCategoryNotFound": "이 이름의 카테고리가 없습니다. 계획은 이미 있는 카테고리에만 추가됩니다.",
+  "storyPlanUnchecked": "지금은 카테고리와 계획을 읽을 수 없어 이 계획을 아직 추가할 수 없습니다.",
+  "storyPlanExists": "이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다."
 }

@@ -29252,6 +29252,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} already has a savings goal. Replace it or keep it; a second one is not made.'**
   String storyFinanceGoalExists(String name);
+
+  /// Chat suggestion strip: a category or measurement with the same name already exists, so the suggested new category cannot be added.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a category with this name. Nothing new is added.'**
+  String get storyCategoryExists;
+
+  /// Chat suggestion strip: the person's categories could not be read now, so a new one cannot be added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your categories could not be read just now, so this one cannot be added yet.'**
+  String get storyCategoryUnchecked;
+
+  /// Chat suggestion strip: the person has as many active categories and measurements as allowed; archiving one frees a place.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the number of active categories. Archive one to add another.'**
+  String get storyCategoryLimit;
+
+  /// Chat suggestion strip: the category named for a plan is not one of the person's categories; a plan is only added to an existing category.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no category with this name. A plan is added only to a category you already have.'**
+  String get storyPlanCategoryNotFound;
+
+  /// Chat suggestion strip: the person's categories and plans could not be read now, so the plan cannot be added yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your categories and plans could not be read just now, so this plan cannot be added yet.'**
+  String get storyPlanUnchecked;
+
+  /// Chat suggestion strip: the same plan (same category, how often and words) already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have this plan. Nothing new is added.'**
+  String get storyPlanExists;
 }
 
 class _AppLocalizationsDelegate

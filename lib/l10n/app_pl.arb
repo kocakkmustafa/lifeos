@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "Cel oszczędnościowy: {name} · {amount}",
   "storyFinanceGoalApart": "Zapisywany w celach finansowych, nie w celach życiowych.",
   "storyFinanceGoalCurrencyKept": "Ten cel jest prowadzony w {currency}. Zmiana w innej walucie nie jest wprowadzana, nic nie jest przeliczane.",
-  "storyFinanceGoalExists": "{name} ma już cel oszczędnościowy. Zastąp go albo zachowaj; drugi nie zostanie utworzony."
+  "storyFinanceGoalExists": "{name} ma już cel oszczędnościowy. Zastąp go albo zachowaj; drugi nie zostanie utworzony.",
+  "storyCategoryExists": "Masz już kategorię o tej nazwie. Nic nowego nie zostanie dodane.",
+  "storyCategoryUnchecked": "Nie udało się teraz odczytać Twoich kategorii, więc tej nie można jeszcze dodać.",
+  "storyCategoryLimit": "Osiągnięto liczbę aktywnych kategorii. Zarchiwizuj jedną, aby dodać kolejną.",
+  "storyPlanCategoryNotFound": "Nie masz kategorii o tej nazwie. Plan można dodać tylko do istniejącej kategorii.",
+  "storyPlanUnchecked": "Nie udało się teraz odczytać Twoich kategorii i planów, więc tego planu nie można jeszcze dodać.",
+  "storyPlanExists": "Masz już ten plan. Nic nowego nie zostanie dodane."
 }

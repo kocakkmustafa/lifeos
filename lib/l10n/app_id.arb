@@ -6938,5 +6938,11 @@
   "storyFinanceGoalTitle": "Target tabungan: {name} · {amount}",
   "storyFinanceGoalApart": "Disimpan di target uangmu, bukan di target hidupmu.",
   "storyFinanceGoalCurrencyKept": "Target ini disimpan dalam {currency}. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.",
-  "storyFinanceGoalExists": "{name} sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat."
+  "storyFinanceGoalExists": "{name} sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat.",
+  "storyCategoryExists": "Kamu sudah punya kategori dengan nama ini. Tidak ada yang baru ditambahkan.",
+  "storyCategoryUnchecked": "Kategorimu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.",
+  "storyCategoryLimit": "Kamu sudah mencapai jumlah kategori aktif. Arsipkan satu untuk menambah yang lain.",
+  "storyPlanCategoryNotFound": "Kamu tidak punya kategori dengan nama ini. Rencana hanya ditambahkan ke kategori yang sudah ada.",
+  "storyPlanUnchecked": "Kategori dan rencanamu tidak dapat dibaca saat ini, jadi rencana ini belum bisa ditambahkan.",
+  "storyPlanExists": "Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan."
 }
