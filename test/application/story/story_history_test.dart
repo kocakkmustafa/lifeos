@@ -52,6 +52,12 @@ class EntryPort implements MeasureEntryPort {
   EntryPort(this.family);
   final EntryFamily family;
 
+  /// Called at each write before the gate (to look at the stores then).
+  void Function(KindWriteContext c)? onWrite;
+
+  /// The next write answers rejected without touching the gate.
+  bool rejectNext = false;
+
   @override
   Future<WriteResult> writeEntry(
     KindWriteContext c, {
@@ -59,6 +65,13 @@ class EntryPort implements MeasureEntryPort {
     required Quantity value,
     required String day,
   }) {
+    onWrite?.call(c);
+    if (rejectNext) {
+      rejectNext = false;
+      return Future.value(
+        const WriteResult(status: WriteStatus.rejected, error: 'test'),
+      );
+    }
     if (activeOwnerRef() != c.ownerRef) {
       return Future.value(
         const WriteResult(status: WriteStatus.rejected, error: 'owner'),
@@ -103,6 +116,9 @@ class EntryReader implements StoryRecordReader {
   final templates = <String, Proposal>{};
 
   @override
+  Set<WriteOp> ops = {WriteOp.update, WriteOp.delete};
+
+  @override
   Future<Proposal?> current(String ownerRef, String recordId) async {
     final row = family.rows[recordId], t = templates[recordId];
     if (row == null || t == null || row[kTxOwnerField] != ownerRef) {
@@ -126,6 +142,7 @@ void main() {
   late String ownerA;
   late String ownerB;
   late String active;
+  late EntryPort port;
 
   JournaledWriter gate() =>
       DriftJournaledWriter(db, families: {'health_entry': family});
@@ -196,7 +213,8 @@ void main() {
     family = EntryFamily();
     reader = EntryReader(family);
     origins = FakeOriginStore();
-    kinds = StoryKinds.forTest([MeasureKind(port: EntryPort(family))]);
+    port = EntryPort(family);
+    kinds = StoryKinds.forTest([MeasureKind(port: port)]);
     signIn('synthetic-b');
     ownerB = active;
     signIn('synthetic-a');
@@ -582,6 +600,135 @@ void main() {
       originRefOf(item, recordId: 'measure:none'),
     );
     expect(await history().list(ownerA), isEmpty);
+  });
+
+  test(
+    'the change\'s entry stands before the write; no entry, no write',
+    () async {
+      final id = await save('dün 2 litre su içtim');
+      final h = history();
+      final r = (await h.list(ownerA)).single;
+      var seen = false;
+      port.onWrite = (c) =>
+          seen = origins.refs[ownerA]!.containsKey('j-${c.key}');
+      final c = await h.correct(
+        r,
+        {'value': const Quantity(3000, 'ml')},
+        ownerRefNow: ownerA,
+        actionId: 'k1',
+        now: now,
+      );
+      expect(c.status, HistoryStatus.applied);
+      expect(seen, isTrue, reason: 'a cut after the write still finds it');
+      port.onWrite = null;
+
+      // A refused write takes its entry back.
+      final count = origins.count;
+      port.rejectNext = true;
+      final no = await h.correct(
+        r,
+        {'value': const Quantity(4000, 'ml')},
+        ownerRefNow: ownerA,
+        actionId: 'k2',
+        now: now,
+      );
+      expect(no.status, HistoryStatus.rejected);
+      expect(origins.count, count);
+
+      // The entry cannot be kept: nothing is written.
+      final rows = (await journal()).length;
+      origins.broken = true;
+      final broken = await h.delete(
+        r,
+        confirmed: true,
+        ownerRefNow: ownerA,
+        actionId: 'k3',
+        now: now,
+      );
+      origins.broken = false;
+      expect(broken.status, HistoryStatus.failed);
+      expect(await journal(), hasLength(rows));
+      expect(valueOf(id), 3000);
+    },
+  );
+
+  test('a correction starts from what the record holds now', () async {
+    final id = await save('dün 2 litre su içtim');
+    final h = history();
+    final stale = (await h.list(ownerA)).single;
+    await h.correct(
+      stale,
+      {'value': const Quantity(3000, 'ml')},
+      ownerRefNow: ownerA,
+      actionId: 's1',
+      now: now,
+    );
+    final c = await h.correct(
+      stale,
+      {'day': '2026-03-08'},
+      ownerRefNow: ownerA,
+      actionId: 's2',
+      now: now,
+    );
+    expect(c.status, HistoryStatus.applied);
+    expect(valueOf(id), 3000, reason: 'the earlier correction stays');
+    expect(family.rows[id]!['day'], '2026-03-08');
+  });
+
+  test('only the changes the kind honours are offered', () async {
+    await save('dün 2 litre su içtim');
+    reader.ops = {WriteOp.update};
+    final h = history();
+    final r = (await h.list(ownerA)).single;
+    expect(r.canCorrect, isTrue);
+    expect(r.canDelete, isFalse);
+    expect(
+      (await h.delete(
+        r,
+        confirmed: true,
+        ownerRefNow: ownerA,
+        actionId: 'o1',
+        now: now,
+      )).status,
+      HistoryStatus.notOffered,
+    );
+    reader.ops = {};
+    expect((await h.list(ownerA)).single.canChange, isFalse);
+  });
+
+  test('the same tap after its undo is not shown as standing', () async {
+    final id = await save('dün 2 litre su içtim');
+    final h = history();
+    final r = (await h.list(ownerA)).single;
+    final c = await h.correct(
+      r,
+      {'value': const Quantity(3000, 'ml')},
+      ownerRefNow: ownerA,
+      actionId: 'u1',
+      now: now,
+    );
+    await h.undo(r, c.journalId!, ownerRefNow: ownerA);
+    final again = await h.correct(
+      r,
+      {'value': const Quantity(3000, 'ml')},
+      ownerRefNow: ownerA,
+      actionId: 'u1',
+      now: now,
+    );
+    expect(again.status, HistoryStatus.undone);
+    expect(again.written, isFalse);
+    expect(valueOf(id), 2000);
+    expect(origins.refs[ownerA]!.containsKey(c.journalId), isFalse);
+  });
+
+  test('two values of the kind in the words: nothing is taken', () async {
+    await save('dün 2 litre su içtim');
+    final h = history();
+    final r = (await h.list(ownerA)).single;
+    expect(
+      h.fieldsFromWords(r, '3 litre su içtim, 4 litre su içtim', now: now),
+      isEmpty,
+    );
   });
 }
 

@@ -56,6 +56,12 @@ abstract interface class StoryRecordReader {
   /// The record [recordId] of [ownerRef]; null when it is gone or belongs to
   /// another owner.
   Future<Proposal?> current(String ownerRef, String recordId);
+
+  /// The changes the kind's writer carries out as asked ([WriteOp.update]
+  /// in place under the record id, [WriteOp.delete] removing it). The
+  /// history offers only these; a kind whose writer does not honour an op
+  /// leaves it out.
+  Set<WriteOp> get ops;
 }
 
 /// Readers by kind id, bound at start next to the kinds' ports.
@@ -76,6 +82,7 @@ class HistoryRecord {
     required this.state,
     required this.at,
     this.proposal,
+    this.ops = const {},
   });
 
   final String ownerRef;
@@ -94,10 +101,18 @@ class HistoryRecord {
   /// The values the record holds now; null when deleted or no reader.
   final Proposal? proposal;
 
+  /// The changes the kind offers ([StoryRecordReader.ops]).
+  final Set<WriteOp> ops;
+
   String get kindId => origin.kindId;
 
   /// A correction or a deletion is offered.
-  bool get canChange => state != HistoryState.deleted && proposal != null;
+  bool get canChange =>
+      state != HistoryState.deleted && proposal != null && ops.isNotEmpty;
+
+  bool get canCorrect => canChange && ops.contains(WriteOp.update);
+
+  bool get canDelete => canChange && ops.contains(WriteOp.delete);
 }
 
 /// Answer of a correction, a deletion or an undo from the history.
@@ -123,6 +138,10 @@ enum HistoryStatus {
 
   /// Undo: the prior value is gone; nothing was written.
   expired,
+
+  /// The same tap again after its change was undone: nothing written, the
+  /// change is not shown as standing.
+  undone,
 }
 
 class HistoryResult {
@@ -189,7 +208,17 @@ class StoryHistory {
     }
     final out = <HistoryRecord>[];
     for (final MapEntry(key: recordId, value: writes) in byRecord.entries) {
-      writes.sort((a, b) => a.$3.ts.compareTo(b.$3.ts));
+      // Same millisecond: the create first, then the order the store kept
+      // (the gate's own check guards every undo anyway).
+      final order = {for (var i = 0; i < writes.length; i++) writes[i].$1: i};
+      writes.sort((a, b) {
+        final t = a.$3.ts.compareTo(b.$3.ts);
+        if (t != 0) return t;
+        final c = (a.$3.op == WriteOp.create ? 0 : 1).compareTo(
+          b.$3.op == WriteOp.create ? 0 : 1,
+        );
+        return c != 0 ? c : order[a.$1]!.compareTo(order[b.$1]!);
+      });
       final first = writes.first, last = writes.last;
       final state = switch (last.$3.op) {
         WriteOp.delete => HistoryState.deleted,
@@ -214,6 +243,7 @@ class StoryHistory {
           state: state,
           at: last.$3.ts,
           proposal: now,
+          ops: reader?.ops ?? const {},
         ),
       );
     }
@@ -241,16 +271,19 @@ class StoryHistory {
       appLanguage: appLanguage,
       profileCurrency: profileCurrency,
     );
-    final items = proposeStory(input, [kind], now: now);
-    for (final item in items) {
-      final p = item.proposal;
-      if (p.kindId != record.kindId) continue;
-      return {
-        for (final f in p.fields)
-          if (f.value != null && f.span != null) f.key: f.value,
-      };
-    }
-    return const {};
+    final items = [
+      for (final i in proposeStory(input, [kind], now: now))
+        if (i.proposal.kindId == record.kindId &&
+            i.state != StripItemState.refused)
+          i,
+    ];
+    // Two values of the kind in the words ("3 litre değil 2 litre", water
+    // and sleep in one sentence): which one is meant is not guessed.
+    if (items.length != 1) return const {};
+    return {
+      for (final f in items.single.proposal.fields)
+        if (f.value != null && f.span != null) f.key: f.value,
+    };
   }
 
   /// A correction said in the chat: [fieldsFromWords], then [correct].
@@ -289,11 +322,17 @@ class StoryHistory {
     required String actionId,
     required DateTime now,
   }) async {
-    final base = record.proposal;
     final kind = kinds.byId(record.kindId);
-    if (!record.canChange || base == null || kind == null || fields.isEmpty) {
+    if (!record.canCorrect || kind == null || fields.isEmpty) {
       return const HistoryResult(HistoryStatus.notOffered);
     }
+    if (ownerRefNow != record.ownerRef || _activeOwner() != record.ownerRef) {
+      return const HistoryResult(HistoryStatus.foreignOwner);
+    }
+    // The values the record holds NOW: only the named fields change, a
+    // change made since the list was read stays.
+    final base = await _current(record);
+    if (base == null) return const HistoryResult(HistoryStatus.notOffered);
     var p = base;
     var changed = false;
     for (final e in fields.entries) {
@@ -303,7 +342,16 @@ class StoryHistory {
       p = p.withField(e.key, e.value);
       changed = true;
     }
-    if (!changed) return const HistoryResult(HistoryStatus.notOffered);
+    if (!changed) {
+      // The same tap again after its write stood: answered as that write.
+      final jid = 'j-${historyEditKey(record.recordId, actionId)}';
+      final fact = await journal(jid);
+      if (fact == null) return const HistoryResult(HistoryStatus.notOffered);
+      return HistoryResult(
+        fact.undone ? HistoryStatus.undone : HistoryStatus.duplicate,
+        journalId: jid,
+      );
+    }
     final ctx = storyContextOf(_inputOf(record, now), now);
     final problems = kind.validate(p, ctx);
     if (problems.isNotEmpty) {
@@ -329,12 +377,16 @@ class StoryHistory {
     required String actionId,
     required DateTime now,
   }) async {
-    final p = record.proposal;
     final kind = kinds.byId(record.kindId);
-    if (!record.canChange || p == null || kind == null) {
+    if (!record.canDelete || kind == null) {
       return const HistoryResult(HistoryStatus.notOffered);
     }
     if (!confirmed) return const HistoryResult(HistoryStatus.needsConfirm);
+    if (ownerRefNow != record.ownerRef || _activeOwner() != record.ownerRef) {
+      return const HistoryResult(HistoryStatus.foreignOwner);
+    }
+    final p = await _current(record);
+    if (p == null) return const HistoryResult(HistoryStatus.notOffered);
     return _write(
       record,
       kind,
@@ -362,8 +414,20 @@ class StoryHistory {
     final gate = _gate();
     if (gate == null) return const HistoryResult(HistoryStatus.noGate);
     final day = parseStoryDay(p.field('day')?.value as String?) ?? now;
+    // The change's entry is kept BEFORE the write under the journal id the
+    // gate gives the key: a change that stands is always in the history
+    // (so it can be undone there), also after a cut right after the write.
+    // An entry that cannot be kept means no write.
+    final planned = 'j-$key';
+    final kept = await _keep(owner, planned, record.origin);
+    if (kept == null) return const HistoryResult(HistoryStatus.failed);
+    Future<void> takeBack() async {
+      if (kept) await _forget(owner, planned);
+    }
+
     // Read right before the write, with no await in between.
     if (_activeOwner() != owner) {
+      await takeBack();
       return const HistoryResult(HistoryStatus.foreignOwner);
     }
     final KindWriteResult r;
@@ -382,14 +446,29 @@ class StoryHistory {
         ),
       );
     } on Object {
+      await takeBack();
       return const HistoryResult(HistoryStatus.failed);
     }
     switch (r.status) {
       case StoryWriteStatus.applied:
       case StoryWriteStatus.duplicate:
-        final jid = r.journalId ?? 'j-$key';
-        await _keep(owner, jid, record.origin);
+        final jid = r.journalId ?? planned;
+        if (jid != planned) {
+          // A gate with its own journal ids: the entry moves to that id.
+          if (await _keep(owner, jid, record.origin) == null) {
+            return HistoryResult(HistoryStatus.failed, journalId: jid);
+          }
+          await takeBack();
+        }
+        if (r.status == StoryWriteStatus.duplicate &&
+            ((await journal(jid))?.undone ?? false)) {
+          // The same tap after its change was undone: not standing.
+          await _forget(owner, jid);
+          return HistoryResult(HistoryStatus.undone, journalId: jid);
+        }
         await _settle(kind, owner, p);
+        final before = record.proposal;
+        if (before != null) await _settle(kind, owner, before);
         return HistoryResult(
           r.status == StoryWriteStatus.applied
               ? HistoryStatus.applied
@@ -397,13 +476,30 @@ class StoryHistory {
           journalId: jid,
         );
       case StoryWriteStatus.foreignOwner:
+        await takeBack();
         return const HistoryResult(HistoryStatus.foreignOwner);
       case StoryWriteStatus.noGate:
+        await takeBack();
         return const HistoryResult(HistoryStatus.noGate);
       case StoryWriteStatus.rejected:
+        await takeBack();
         return const HistoryResult(HistoryStatus.rejected);
       case StoryWriteStatus.failed:
+        await takeBack();
         return const HistoryResult(HistoryStatus.failed);
+    }
+  }
+
+  /// The record as its reader gives it now; null when gone, unreadable or
+  /// the signed-in owner is another.
+  Future<Proposal?> _current(HistoryRecord record) async {
+    if (_activeOwner() != record.ownerRef) return null;
+    final reader = _readers()[record.kindId];
+    if (reader == null) return null;
+    try {
+      return await reader.current(record.ownerRef, record.recordId);
+    } on Object {
+      return null;
     }
   }
 
@@ -462,15 +558,19 @@ class StoryHistory {
     writtenAt: now,
   );
 
-  /// The change's entry points at the same words and record, so the list
-  /// finds it after a restart. Missing, never wrong: a failure here never
-  /// changes the answer of the write.
-  Future<void> _keep(String owner, String jid, StoryOriginRef origin) async {
-    if (_activeOwner() != owner) return;
+  /// Keeps the change's entry (same words, same record) so the list finds
+  /// it after a restart. True when added, false when it was there, null when
+  /// it could not be kept (no store, another owner signed in, a failure).
+  Future<bool?> _keep(String owner, String jid, StoryOriginRef origin) async {
+    final store = _origins();
+    if (store == null || _activeOwner() != owner) return null;
     try {
-      await _origins()?.put(owner, jid, origin);
+      if (await store.of(owner, jid) != null) return false;
+      if (_activeOwner() != owner) return null;
+      await store.put(owner, jid, origin);
+      return true;
     } on Object {
-      // The change stands; only its line in the history is missing.
+      return null;
     }
   }
 
