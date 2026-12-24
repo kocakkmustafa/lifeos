@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
@@ -120,6 +121,8 @@ class _AiConfirmationSheetState extends State<AiConfirmationSheet> {
               ),
             ],
           ),
+          // L2-177: what the online AI made says so.
+          const Align(alignment: Alignment.centerLeft, child: AiMadeTag()),
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerLeft,

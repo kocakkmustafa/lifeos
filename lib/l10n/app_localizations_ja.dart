@@ -13583,6 +13583,44 @@ class AppLocalizationsJa extends AppLocalizations {
       '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのアカウント、ID、ログインセッション、時刻、種類、プラン、料金表、トークン数での長さ、費用、完了したかどうかだけを記録します。';
 
   @override
+  String dataGoesTo(String places) {
+    return '送信先：$places。';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'この電話';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOSのサーバー（Supabase）';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return 'オンラインAIの提供元である$provider';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'LifeOSのサーバー経由でオンラインAIへ（毎回あなたが承認したテキストのみ）';
+
+  @override
+  String get dataPlaceCrashService => 'クラッシュレポートサービスのSentry';
+
+  @override
+  String get dataPlaceExternalTool => 'あなたが接続する外部AIツール';
+
+  @override
+  String get aiMadeTag => 'AIが作成';
+
+  @override
+  String get dataPlaceSpeechService => '電話の音声認識サービス（音声がオンラインで処理されることがあります）';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => 'オンラインAIの提供元（送信のたびに事前に表示）';
+
+  @override
+  String get mcpConsentNeeded => '外部AIアクセスがオフのため、何も送信されていません。先に「権限」でオンにしてください。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'このチャットの直近 $count 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
   }

@@ -120,6 +120,9 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
 
   /// Son işleme sonucu (null = henüz işlenmedi).
   ZReportResult? _result;
+
+  /// L2-177: the shown result was made by the online AI.
+  bool _resultAi = false;
   final Set<String> _selected = {};
   ZReportCommit? _saved;
   BrainService? _reviewOwner;
@@ -453,6 +456,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     });
 
     ZReportResult? result;
+    var fromAi = false;
     try {
       final now = DateTime.now();
       final day = DateTime(now.year, now.month, now.day);
@@ -479,6 +483,8 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             day: day,
             sharing: sharing,
           );
+          // Marked only when the AI's result came back (not on an error).
+          fromAi = true;
         } else {
           result = await service.ingestZReport(transcript, day: day);
         }
@@ -512,6 +518,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
     setState(() {
       _ingesting = false;
       _result = result;
+      _resultAi = fromAi;
       _selected.addAll(
         result?.cells
                 .where(
@@ -560,6 +567,13 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
           const SizedBox(height: LifeTokens.space3),
           Text(
             AppLocalizations.of(context)!.legalPrivacyS4P2,
+            style: LifeType.caption(context),
+          ),
+          // L2-177: where the voice goes, from the one table, before it is
+          // recorded.
+          Text(
+            dataFlowLine(AppLocalizations.of(context)!, DataFlow.voice),
+            key: const ValueKey('z-report-voice-destination'),
             style: LifeType.caption(context),
           ),
           const SizedBox(height: LifeTokens.space3),
@@ -707,6 +721,7 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             const SizedBox(height: LifeTokens.space4),
             _ResultView(
               result: _result!,
+              aiMade: _resultAi,
               selected: _selected,
               busy: _ingesting || _recording || _transcribing,
               onToggle: (id) => setState(() {
@@ -996,6 +1011,7 @@ class _PhotoThumb extends StatelessWidget {
 class _ResultView extends StatelessWidget {
   const _ResultView({
     required this.result,
+    this.aiMade = false,
     required this.selected,
     required this.busy,
     required this.onToggle,
@@ -1003,6 +1019,9 @@ class _ResultView extends StatelessWidget {
     required this.onDiscard,
   });
   final ZReportResult result;
+
+  /// L2-177: made by the online AI, so marked as such.
+  final bool aiMade;
   final Set<String> selected;
   final bool busy;
   final ValueChanged<String> onToggle;
@@ -1023,6 +1042,13 @@ class _ResultView extends StatelessWidget {
         Text(l10n.brainZReportPreviewTitle, style: LifeType.h2(context)),
         Text(l10n.brainZReportPreviewBody),
         for (final cell in result.cells) ...[
+          // L2-177: the mark sits on each value the AI made, never over the
+          // values already saved that are listed below a cell.
+          if (aiMade)
+            KeyedSubtree(
+              key: ValueKey('z-report-ai-made-${cell.id}'),
+              child: const AiMadeTag(),
+            ),
           Material(
             color: Colors.transparent,
             child: CheckboxListTile(

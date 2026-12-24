@@ -308,6 +308,26 @@ void main() {
     expect(d.state.drafts, isEmpty, reason: 'it became a pending note');
   });
 
+  testWidgets('L2-177: a card the online AI made is marked as such; a card '
+      'read on the phone is not', (t) async {
+    final d = _Device();
+    await _pump(t, d);
+    await _send(t, '500 ml su içtim');
+    expect(find.text('Onayla'), findsOne);
+    expect(find.byKey(const ValueKey('ai-made-tag')), findsOne);
+    expect(find.text('Yapay zekâ yaptı'), findsOne);
+  });
+
+  testWidgets('L2-177: a card read on the phone (AI off) has no AI mark', (
+    t,
+  ) async {
+    final d = _Device();
+    await _pump(t, d, ai: false);
+    await _send(t, '500 ml su içtim');
+    expect(find.text('Onayla'), findsOne);
+    expect(find.byKey(const ValueKey('ai-made-tag')), findsNothing);
+  });
+
   testWidgets('R1: sent drafts of the normal chat are not lost '
       'by a temporary chat: they come back when it ends', (t) async {
     final d = _Device();

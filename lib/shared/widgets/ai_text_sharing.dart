@@ -7,8 +7,16 @@ import 'package:lifeos/core/config/legal_urls.dart';
 import 'package:lifeos/core/error/app_failure_message.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 import 'package:lifeos/core/services/ai_gateway_failure.dart';
+import 'package:lifeos/domain/consent/data_destinations.dart';
+import 'package:lifeos/shared/widgets/data_destination_text.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+// L2-177: every AI entry point also marks its answers and says where a
+// voice or a text goes, from the one table.
+export 'package:lifeos/domain/consent/data_destinations.dart' show DataFlow;
+export 'package:lifeos/shared/widgets/data_destination_text.dart'
+    show AiMadeTag, dataFlowLine;
 
 /// Legal display name for the server-reported provider id. The raw id
 /// (`anthropic`) never reaches the consent copy; unknown ids are shown as is.
@@ -71,6 +79,17 @@ Future<AiTextGrant?> requestAiTextSharing(
                               d.model,
                               d.dailyLimit,
                             ),
+                          ),
+                          // L2-177: where the text really goes, from the
+                          // one table of places, before it is sent.
+                          const SizedBox(height: 12),
+                          Text(
+                            dataFlowLine(
+                              l10n,
+                              DataFlow.aiText,
+                              provider: aiProviderDisplayName(l10n, d.provider),
+                            ),
+                            key: const ValueKey('ai-share-destination'),
                           ),
                           // L2-057: what the server keeps of a request
                           // from a temporary chat, said before it is sent.

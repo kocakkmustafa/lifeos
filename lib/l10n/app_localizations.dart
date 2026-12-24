@@ -24789,6 +24789,72 @@ abstract class AppLocalizations {
   /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
   String get aiShareTemporaryNote;
 
+  /// L2-177: one line naming where shared data really goes; {places} is a list of the places below, joined by '; '.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes: {places}.'**
+  String dataGoesTo(String places);
+
+  /// L2-177: place: data stays on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'this phone'**
+  String get dataPlaceThisPhone;
+
+  /// L2-177: place: the LifeOS server, the person's own account.
+  ///
+  /// In en, this message translates to:
+  /// **'the LifeOS server (Supabase)'**
+  String get dataPlaceLifeosServer;
+
+  /// L2-177: place: the online AI provider; {provider} is its display name.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider}, the online AI provider'**
+  String dataPlaceAiProvider(String provider);
+
+  /// L2-177: place: the online AI, only inside a text approved each time.
+  ///
+  /// In en, this message translates to:
+  /// **'through the LifeOS server to the online AI, only in a text you approve each time'**
+  String get dataPlaceApprovedAiText;
+
+  /// L2-177: place: the crash report service.
+  ///
+  /// In en, this message translates to:
+  /// **'Sentry, the crash report service'**
+  String get dataPlaceCrashService;
+
+  /// L2-177: place: the external AI tool the person connects.
+  ///
+  /// In en, this message translates to:
+  /// **'the external AI tool you connect'**
+  String get dataPlaceExternalTool;
+
+  /// L2-177: visible mark on every answer made by the online AI.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by AI'**
+  String get aiMadeTag;
+
+  /// L2-177: place: the phone's own speech recognition; it may work online.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone\'s speech recognition service, which may process your voice online'**
+  String get dataPlaceSpeechService;
+
+  /// L2-177: place: the online AI provider when no name is known yet (consent card).
+  ///
+  /// In en, this message translates to:
+  /// **'the online AI provider, named before each sending'**
+  String get dataPlaceAiProviderUnnamed;
+
+  /// L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'External AI access is off, so nothing was sent. Turn it on in Permissions first.'**
+  String get mcpConsentNeeded;
+
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:

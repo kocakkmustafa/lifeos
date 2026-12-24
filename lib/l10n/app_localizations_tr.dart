@@ -13925,6 +13925,47 @@ class AppLocalizationsTr extends AppLocalizations {
       'Geçici sohbet: LifeOS sunucusu bu metni de onun parmak izini de tutmaz. Günlük yapay zekâ sınırın için bu isteğin yalnız hesabını, kimliğini, oturumunu, zamanını, türünü, planını, fiyat listesini, token cinsinden uzunluğunu, maliyetini ve bitip bitmediğini tutar.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Nereye gider: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'bu telefon';
+
+  @override
+  String get dataPlaceLifeosServer => 'LifeOS sunucusu (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, çevrimiçi yapay zekâ sağlayıcısı';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'LifeOS sunucusu üzerinden çevrimiçi yapay zekâya, yalnız her seferinde onayladığın bir metinde';
+
+  @override
+  String get dataPlaceCrashService => 'Sentry, çökme raporu hizmeti';
+
+  @override
+  String get dataPlaceExternalTool => 'bağladığın dış yapay zekâ aracı';
+
+  @override
+  String get aiMadeTag => 'Yapay zekâ yaptı';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'telefonun konuşma tanıma hizmeti, sesini çevrimiçi işleyebilir';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'her gönderimden önce adı söylenen çevrimiçi yapay zekâ sağlayıcısı';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Dış yapay zekâ erişimi kapalı, hiçbir şey gönderilmedi. Önce İzinler\'den aç.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.';
   }
