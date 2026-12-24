@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:lifeos/core/database/database_provider.dart';
+import 'package:lifeos/core/search/meaning/meaning_switch.dart';
+import 'package:lifeos/core/search/meaning/meaning_vectors.dart';
 import 'package:lifeos/core/search/memory_search_source.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
@@ -9,6 +11,12 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
+
+/// The meaning part of the search index: vectors made on the phone while
+/// [kMeaningSearch] is on, none while it is off (the words only).
+final meaningEmbedderProvider = Provider<MeaningEmbedder?>(
+  (ref) => kMeaningSearch ? const LocalGramEmbedder() : null,
+);
 
 /// The one search index of the app. It is a private data resource: an
 /// erasure, a restore or an invalidation throws it away first. A change of
@@ -26,6 +34,7 @@ final searchIndexProvider = Provider<SearchIndex>((ref) {
     storedAreas: () async =>
         SearchAreas.enabledMask(await SharedPreferences.getInstance()),
     memory: MemoryFactsSearchSource(MemoryFactsService.new),
+    meaning: ref.watch(meaningEmbedderProvider),
   );
   PrivateDataResources.register(index);
   ref.listen(memoryCategoryPreferencesProvider, (_, _) => index.drop());

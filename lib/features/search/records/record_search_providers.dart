@@ -128,6 +128,8 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
       fromDay: from,
       toDay: to,
     ),
+    // Only when a meaning part is bound (kMeaningSearch); else the words.
+    meaning: true,
   );
 });
 
