@@ -208,7 +208,7 @@
   "brainAskThinking": "O Brain está pensando…",
   "brainAskButton": "Perguntar ao Brain",
   "brainDisclaimerShort": "As sugestões são apenas informativas; não constituem diagnóstico nem orientação de investimentos.",
-  "brainInsightsEmpty": "Ainda não há padrões. A análise precisa de pelo menos 5 dias com dados sobrepostos, como humor e sono nos mesmos dias. Um padrão não é garantido, mesmo quando há dados suficientes.",
+  "brainInsightsEmpty": "Ainda não há padrões. A análise precisa de pelo menos 14 dias com dados sobrepostos, como humor e sono nos mesmos dias. Um padrão não é garantido, mesmo quando há dados suficientes.",
   "brainInsightsEmptyCta": "Começar com um modelo",
   "brainInsightActionCta": "Transformar em rotina",
   "brainInsightsSummary": "Encontrei {total} relações — {strong} sinais fortes. Qual você quer explorar?",
@@ -231,7 +231,7 @@
     }
   },
   "brainNoStrongInFilter": "Nenhum padrão forte neste filtro.",
-  "brainCorrelationFootnote": "Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 5 dias em comum. Não implicam causalidade — são sinais que variam juntos.",
+  "brainCorrelationFootnote": "Os padrões são correlações. Força ≥ 0,85: forte · 0,60–0,85: possível · pelo menos 14 dias em comum. Não implicam causalidade — são sinais que variam juntos.",
   "brainInsightSentencePositive": "Quando \"{a}\" aumenta, \"{b}\" também tende a aumentar.",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3492,7 +3492,7 @@
   "onb2SeedTrackingT": "Acompanhamento pronto",
   "onb2SeedTrackingD": "Adição rápida e registros manuais",
   "onb2SeedInsightT": "Meta da primeira análise",
-  "onb2SeedInsightD": "Seu primeiro padrão com 5 dias de dados",
+  "onb2SeedInsightD": "Seu primeiro padrão com 14 dias de dados",
   "onb2Ready": "Pronto",
   "onb2RoutineSleep": "Desacelerar à noite",
   "onb2RoutineEnergy": "Rotina de energia matinal",

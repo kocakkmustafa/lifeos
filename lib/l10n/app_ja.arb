@@ -208,7 +208,7 @@
   "brainAskThinking": "Brainが考えています…",
   "brainAskButton": "Brainに質問する",
   "brainDisclaimerShort": "提案は情報提供のみを目的とし、診断や投資助言ではありません。",
-  "brainInsightsEmpty": "まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが5日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。",
+  "brainInsightsEmpty": "まだパターンがありません。分析には、同じ日の気分と睡眠など、重なり合うデータが14日分以上必要です。十分なデータがあっても、パターンが見つかるとは限りません。",
   "brainInsightsEmptyCta": "テンプレートから始める",
   "brainInsightActionCta": "これを習慣にする",
   "brainInsightsSummary": "{total}件の関連が見つかりました。うち{strong}件は強い関連です。どれを見てみますか？",
@@ -231,7 +231,7 @@
     }
   },
   "brainNoStrongInFilter": "この条件では、強い関連のあるパターンはありません。",
-  "brainCorrelationFootnote": "パターンは相関を示します。強さ0.85以上は強い関連、0.60〜0.85は関連の可能性。共通の記録日が5日以上必要です。因果関係を示すものではなく、一緒に変化する傾向です。",
+  "brainCorrelationFootnote": "パターンは相関を示します。強さ0.85以上は強い関連、0.60〜0.85は関連の可能性。共通の記録日が14日以上必要です。因果関係を示すものではなく、一緒に変化する傾向です。",
   "brainInsightSentencePositive": "「{a}」が増えると、「{b}」も増える傾向があります。",
   "@brainInsightSentencePositive": {
     "placeholders": {
@@ -3492,7 +3492,7 @@
   "onb2SeedTrackingT": "記録する準備ができました",
   "onb2SeedTrackingD": "クイック追加と手動の記録",
   "onb2SeedInsightT": "最初の分析目標",
-  "onb2SeedInsightD": "5日分のデータで最初のパターンを探す",
+  "onb2SeedInsightD": "14日分のデータで最初のパターンを探す",
   "onb2Ready": "準備完了",
   "onb2RoutineSleep": "夜のリラックス",
   "onb2RoutineEnergy": "朝の活力ルーティン",

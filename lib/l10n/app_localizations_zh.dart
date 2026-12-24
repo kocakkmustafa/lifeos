@@ -542,7 +542,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+      '尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
 
   @override
   String get brainInsightsEmptyCta => '从模板开始';
@@ -570,7 +570,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 14 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8295,7 +8295,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onb2SeedInsightT => '首个洞察目标';
 
   @override
-  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+  String get onb2SeedInsightD => '用 14 天的数据发现首个模式';
 
   @override
   String get onb2Ready => '就绪';
@@ -16311,7 +16311,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainInsightsEmpty =>
-      '尚未发现模式。分析至少需要 5 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
+      '尚未发现模式。分析至少需要 14 天有重叠记录的数据，例如同一天的心情和睡眠。即使数据充足，也不保证一定能发现模式。';
 
   @override
   String get brainInsightsEmptyCta => '从模板开始';
@@ -16339,7 +16339,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get brainCorrelationFootnote =>
-      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 5 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
+      '模式表示相关性。强度 ≥ 0.85 为强信号，0.60–0.85 为可能相关；至少需要 14 个共同记录日。这不意味着因果关系，只表示变化趋势相伴。';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -24064,7 +24064,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get onb2SeedInsightT => '首个洞察目标';
 
   @override
-  String get onb2SeedInsightD => '用 5 天的数据发现首个模式';
+  String get onb2SeedInsightD => '用 14 天的数据发现首个模式';
 
   @override
   String get onb2Ready => '就绪';

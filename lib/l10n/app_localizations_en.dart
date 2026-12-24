@@ -573,7 +573,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'No patterns yet. Analysis needs at least 5 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.';
+      'No patterns yet. Analysis needs at least 14 days of overlapping data, for example mood and sleep on the same days. A pattern is not guaranteed, even when there is enough data.';
 
   @override
   String get brainInsightsEmptyCta => 'Start with a template';
@@ -601,7 +601,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 5 shared days. They don\'t imply causation — they\'re signals that move together.';
+      'Patterns are correlations. Strength ≥ 0.85 strong · 0.60–0.85 possible · at least 14 shared days. They don\'t imply causation — they\'re signals that move together.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -8567,7 +8567,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onb2SeedInsightT => 'First insight goal';
 
   @override
-  String get onb2SeedInsightD => 'Your first pattern with 5 days of data';
+  String get onb2SeedInsightD => 'Your first pattern with 14 days of data';
 
   @override
   String get onb2Ready => 'Ready';
