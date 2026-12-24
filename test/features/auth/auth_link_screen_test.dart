@@ -314,7 +314,13 @@ void main() {
     auth.mailFailure = const AuthFailure(AuthFailureKind.rateLimited);
     await t.tap(byKey('auth_link_send_signup'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Too many attempts'), findsOneWidget);
+    expect(
+      find.text(
+        lookupAppLocalizations(const Locale('en')).authErrorRateLimitedMail,
+      ),
+      findsOneWidget,
+      reason: 'a held mail request reads the mail text',
+    );
     auth.mailFailure = null;
     await t.tap(byKey('auth_link_send_signup'));
     await t.pumpAndSettle();
@@ -339,6 +345,42 @@ void main() {
     await t.tap(byKey('auth_link_send_recovery'));
     await t.pumpAndSettle();
     expect(auth.mails, ['recovery b@example.test null']);
+  });
+
+  for (final type in ['recovery', 'signup']) {
+    testWidgets('L2-117: a $type mail answered "has an account" looks sent', (
+      t,
+    ) async {
+      auth.answers.add(const AuthFailure(AuthFailureKind.recoveryExpired));
+      auth.mailFailure = const AuthFailure(
+        AuthFailureKind.emailAlreadyRegistered,
+      );
+      await mount(t);
+      await open(t, _url('x', type));
+      await t.pumpAndSettle();
+      await t.enterText(byKey('auth_link_email'), 'b@example.test');
+      await t.tap(byKey('auth_link_send_$type'));
+      await t.pumpAndSettle();
+      final l = lookupAppLocalizations(const Locale('en'));
+      expect(auth.mails, ['$type b@example.test null']);
+      expect(find.text(l.authErrorEmailAlreadyRegistered), findsNothing);
+      expect(find.text(l.authLinkSent('b@example.test')), findsOneWidget);
+      expect(
+        byKey('auth_link_send_$type'),
+        findsNothing,
+        reason: 'the sent state replaces the form, as after a real mail',
+      );
+    });
+  }
+
+  testWidgets('L2-117: opening a link never says an account exists', (t) async {
+    auth.answers.add(const AuthFailure(AuthFailureKind.emailAlreadyRegistered));
+    await mount(t);
+    await open(t, _url('x'));
+    await t.pumpAndSettle();
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(find.text(l.authErrorEmailAlreadyRegistered), findsNothing);
+    expect(find.text(l.authLinkExpired), findsOneWidget);
   });
 
   testWidgets('damaged: nothing is sent, both mails are offered', (t) async {
