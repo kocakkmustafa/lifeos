@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/guest_data_claim.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/drift_capture_candidate_store.dart';
@@ -71,6 +72,11 @@ void main() {
   // bare cards of the device and the other account's stay.
   test('clears only the target scope people cards', () async {
     final box = Hive.box<dynamic>('lifeos');
+    // The old memory (and the bare 1.6.1 cards) belongs to another account.
+    await HiveService.writeAppMeta({
+      ...?HiveService.readAppMeta(),
+      GuestDataClaim.memoryLegacyMetaKey: {'owner': 'scope-b'},
+    });
     await box.put(PeopleStore.keyOf('scope-a'), ['a']);
     await box.put(PeopleStore.keyOf('scope-b'), ['b']);
     await box.put(PeopleStore.legacyKey, ['bare']);
@@ -78,6 +84,20 @@ void main() {
     expect(box.containsKey(PeopleStore.keyOf('scope-a')), isFalse);
     expect(box.get(PeopleStore.keyOf('scope-b')), ['b']);
     expect(box.get(PeopleStore.legacyKey), ['bare']);
+  });
+
+  // L2-083: the bare 1.6.1 cards are erased with the account that owns them.
+  test('clears the bare people cards of the owner of the old memory', () async {
+    final box = Hive.box<dynamic>('lifeos');
+    await HiveService.writeAppMeta({
+      ...?HiveService.readAppMeta(),
+      GuestDataClaim.memoryLegacyMetaKey: {'owner': 'scope-a'},
+    });
+    await box.put(PeopleStore.legacyKey, ['bare']);
+    await box.put(PeopleStore.keyOf('scope-b'), ['b']);
+    await HiveService.clearScopeData('scope-a');
+    expect(box.containsKey(PeopleStore.legacyKey), isFalse);
+    expect(box.get(PeopleStore.keyOf('scope-b')), ['b']);
   });
 
   // YENI-80a: account deletion removes only that account's memory facts.

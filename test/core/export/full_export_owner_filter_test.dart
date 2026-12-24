@@ -189,6 +189,7 @@ void main() {
         await main.delete(k);
       }
     });
+    // No readable decision about the old memory: the bare cards go to nobody.
     ScopeService.setCurrentUserId(_a);
     final zip = _unzip(await service().buildZip());
     expect(zip['boxes/lifeos.json'], contains('PEOPLE-OWN'));

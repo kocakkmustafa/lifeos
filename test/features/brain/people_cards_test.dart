@@ -152,8 +152,8 @@ void main() {
       expect(store.list().map((c) => c.name), ['annem']);
     });
 
-    test('L2-083: one key per owner; the bare card of the device is kept '
-        'and shown to nobody', () async {
+    test('L2-083: one key per owner; the bare 1.6.1 card goes to the owner of '
+        'the old memory only, taken over at its first change', () async {
       final box = Hive.box<dynamic>('lifeos');
       final old = [
         {
@@ -166,18 +166,25 @@ void main() {
       ];
       await box.put(PeopleStore.legacyKey, old);
       var who = 'u1';
-      final store = PeopleStore(scope: () => who);
-      expect(store.list(), isEmpty, reason: 'the bare card has no owner');
+      // The old memory belongs to u1 (decided as for the memory facts).
+      final store = PeopleStore(
+        scope: () => who,
+        legacyOwner: (_) => 'u1',
+      );
+      expect(store.list().map((c) => c.name), ['Eski']);
       await store.link({_ayse}, date: DateTime(2026, 11, 2), text: 'Ayşe');
+      expect(box.containsKey(PeopleStore.legacyKey), isFalse);
+      expect(store.list().map((c) => c.name), ['Eski', 'Ayşe']);
       who = 'u2';
       expect(store.list(), isEmpty, reason: 'u1\'s card is not u2\'s');
       await store.link({_annem}, date: DateTime(2026, 11, 2), text: 'annem');
       expect(store.list().map((c) => c.name), ['annem']);
-      expect(store.list(scope: 'u1').map((c) => c.name), ['Ayşe']);
+      expect(store.list(scope: 'u1').map((c) => c.name), ['Eski', 'Ayşe']);
 
       // The directory of a story: only the owner's own cards.
       const dir = PeopleEntityDirectory(PeopleStore());
       expect((await dir.entitiesOf('acct:u1')).map((e) => (e.kind, e.label)), [
+        (EntityKind.person, 'Eski'),
         (EntityKind.person, 'Ayşe'),
       ]);
       expect(await dir.entitiesOf('acct:nobody'), isEmpty);
@@ -189,18 +196,50 @@ void main() {
         text: 'başka bir Ayşe',
       );
       final both = await dir.entitiesOf('acct:u1');
-      expect(both.map((e) => e.label), ['Ayşe', 'Ayşe']);
-      expect(both.map((e) => e.id).toSet(), hasLength(2));
+      expect(both.map((e) => e.label), ['Eski', 'Ayşe', 'Ayşe']);
+      expect(both.map((e) => e.id).toSet(), hasLength(3));
       expect(entityMentionIn('Ayşe ile kahve', both)!.candidates, hasLength(2));
       who = 'u2';
       expect(await dir.entitiesOf('someone'), isEmpty);
 
-      // Erasing u1 removes u1's cards only; the bare key stays as it was.
+      // Erasing u1 removes u1's cards, the taken-over one with them.
       expect(await PeopleStore.deleteScope(box, 'u1'), 1);
       expect(store.list(scope: 'u1'), isEmpty);
       expect(store.list(scope: 'u2').map((c) => c.name), ['annem']);
-      expect(box.get(PeopleStore.legacyKey), old);
       expect(await PeopleStore.deleteScope(box, 'u1'), 0);
+    });
+
+    test('L2-083: the 1.6.1 cards of a guest phone are edited in place by the '
+        'guest and never shown to an account without the move', () async {
+      final box = Hive.box<dynamic>('lifeos');
+      await box.put(PeopleStore.legacyKey, [
+        {
+          'id': 'bare2',
+          'name': 'Eski',
+          'isRole': false,
+          'createdAt': '2026-10-01T00:00:00.000Z',
+          'mentions': <Object>[],
+        },
+      ]);
+      addTearDown(() => box.delete(PeopleStore.legacyKey));
+      var who = 'guest';
+      final store = PeopleStore(scope: () => who, legacyOwner: (_) => 'guest');
+      await store.link(
+        {const PersonSuggestion(name: 'Eski', isRole: false)},
+        date: DateTime(2026, 11, 4),
+        text: 'Eski ile yürüdük',
+        into: const {'Eski': 'bare2'},
+      );
+      expect(
+        store.list().firstWhere((c) => c.id == 'bare2').mentions,
+        hasLength(1),
+      );
+      expect((box.get(PeopleStore.legacyKey) as List).single['mentions'],
+          hasLength(1));
+      who = 'acct-x';
+      expect(store.list(), isEmpty);
+      await store.link({_ayse}, date: DateTime(2026, 11, 4), text: 'Ayşe');
+      expect(box.get(PeopleStore.legacyKey), hasLength(1));
     });
 
     test(
