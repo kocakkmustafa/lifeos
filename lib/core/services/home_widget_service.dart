@@ -45,9 +45,13 @@ class HomeWidgetService {
   /// yeniden kurulsa da uçuştaki güncelleme eski nesli taşır.
   static int _generation = 0;
 
-  /// L2-162: owner tags written so far (a start check that read before a
-  /// write does not clear what that write put there).
-  static int _tagWrites = 0;
+  /// L2-162: updates started so far. A start check that saw one start while
+  /// it read leaves the store to that update (it writes the signed-in
+  /// owner's tag, or a later account change clears).
+  static int _updatesStarted = 0;
+
+  /// L2-162: updates still running (begun before the check, not yet done).
+  static int _updatesRunning = 0;
   static final _log = Logger('HomeWidgetService');
 
   /// `android/app/src/main/kotlin/.../TodayWidgetProvider.kt` sınıf adıyla
@@ -75,6 +79,8 @@ class HomeWidgetService {
   /// gecikmiş güncelleme yazmadan çekilir (silinmiş/başka hesabın verisi
   /// ortak depoya sızmaz).
   Future<void> updateToday() async {
+    _updatesStarted++;
+    _updatesRunning++;
     try {
       final generation = _generation;
       final owner = ScopeService.currentUserId();
@@ -106,7 +112,6 @@ class HomeWidgetService {
       await HomeWidget.saveWidgetData<String>('date', dateLabel);
       if (stale()) return;
       await HomeWidget.saveWidgetData<String>(ownerKey, widgetOwnerTag(owner));
-      _tagWrites++;
       if (stale()) return;
       await HomeWidget.updateWidget(
         androidName: _androidWidgetName,
@@ -118,6 +123,8 @@ class HomeWidgetService {
       // eklemediyse veya platform kanalı yoksa (test ortamı) sessiz no-op.
       _log.fine('updateToday failed (ignoring): $e');
       if (kDebugMode) debugPrint('[HomeWidget] updateToday FAILED: $e');
+    } finally {
+      _updatesRunning--;
     }
   }
 
@@ -147,7 +154,7 @@ class HomeWidgetService {
     bool Function()? stillCurrent,
   }) async {
     final want = widgetOwnerTag(userId);
-    final writes = _tagWrites;
+    final started = _updatesStarted;
     try {
       await HomeWidget.setAppGroupId(_appGroupId);
       final tag = await HomeWidget.getWidgetData<String>(ownerKey);
@@ -157,8 +164,8 @@ class HomeWidgetService {
     } catch (e) {
       _log.fine('settleOwner read failed (clearing): $e');
     }
-    // An update that wrote meanwhile wrote the signed-in owner's tag.
-    if (writes != _tagWrites) return false;
+    // An update that started meanwhile writes the signed-in owner's tag.
+    if (started != _updatesStarted || _updatesRunning > 0) return false;
     if (stillCurrent != null && !stillCurrent()) return false;
     await clearStored();
     return true;

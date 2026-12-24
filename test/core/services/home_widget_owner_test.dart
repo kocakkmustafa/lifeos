@@ -1,6 +1,7 @@
 // L2-162 — the widget's shared store carries the owner's tag; at start a
 // summary of another owner (or one without a tag) is cleared, so the widget
 // never keeps showing the account signed in before.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -209,6 +210,41 @@ void main() {
       expect(await sync.settleAtStart(), isFalse);
       expect(store['summary'], 'Today 2/3');
       expect(redrawn(), isFalse);
+    });
+
+    test('a sign-out during the check is left to the sign-out', () async {
+      storeOf('user-a');
+      ScopeService.setCurrentUserId('user-b');
+      final sync = WidgetAccountSync(
+        HomeWidgetService(repo),
+        initialUserId: 'user-b',
+      );
+      var clears = 0;
+      var reads = 0;
+      beforeRead = () async {
+        if (++reads < 2) return; // after the tag read saw A's tag
+        beforeRead = null;
+        ScopeService.setCurrentUserId(null);
+        await sync.onUserChanged(null); // clears, starts no update
+        clears = calls.where((c) => c.method == 'updateWidget').length;
+      };
+      expect(await sync.settleAtStart(), isFalse);
+      expect(store, isEmpty);
+      // No second clear of its own.
+      expect(calls.where((c) => c.method == 'updateWidget'), hasLength(clears));
+    });
+
+    test('an update in flight while the check reads is not cut', () async {
+      store['summary'] = 'Today 1/1'; // no tag: would be cleared
+      ScopeService.setCurrentUserId('user-b');
+      final gate = Completer<void>();
+      final service = HomeWidgetService(repo, afterRead: () => gate.future);
+      final pending = service.updateToday(); // reading the database
+      expect(await HomeWidgetService.settleOwner('user-b'), isFalse);
+      gate.complete();
+      await pending;
+      expect(store[HomeWidgetService.ownerKey], widgetOwnerTag('user-b'));
+      expect(store['summary'], isNot('Today 1/1'));
     });
 
     test('an account change during the check keeps the new account\'s '
