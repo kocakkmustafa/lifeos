@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "ما يمكن للذاكرة أن تتعلّمه",
   "settingsMemoryCategoriesSub": "تتعلّم من السجلات التي أكّدتها. إيقاف فئة يحذف ما تعلّمته منها.",
   "settingsMemoryCategoryRelationships": "العلاقات",
+  "settingsMemoryLearning": "التعلّم من سجلاتي",
+  "settingsMemoryCategoryUnanswered": "لم تُجب بعد: لا يُتعلَّم منها شيء حتى تشغّلها.",
   "settingsMemoryReset": "إعادة ضبط الذاكرة",
   "settingsMemoryResetConfirm": "هل تريد نسيان كل ما في الذاكرة؟ لن تعود الأنماط المتعلَّمة من تلقاء نفسها.",
   "settingsMemoryDerivedMeta": "تعلّمته من سجلاتك · يُحذف إذا حُذفت تلك السجلات",

@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Was das Gedächtnis lernen darf",
   "settingsMemoryCategoriesSub": "Aus deinen bestätigten Einträgen gelernt. Schaltest du eine Kategorie aus, wird das daraus Gelernte gelöscht.",
   "settingsMemoryCategoryRelationships": "Beziehungen",
+  "settingsMemoryLearning": "Aus meinen Einträgen lernen",
+  "settingsMemoryCategoryUnanswered": "Noch nicht beantwortet: Bis du es einschaltest, wird daraus nichts gelernt.",
   "settingsMemoryReset": "Gedächtnis zurücksetzen",
   "settingsMemoryResetConfirm": "Alles im Gedächtnis vergessen? Gelernte Muster kommen nicht von selbst zurück.",
   "settingsMemoryDerivedMeta": "Aus deinen Einträgen gelernt · wird gelöscht, wenn diese Einträge gelöscht werden",

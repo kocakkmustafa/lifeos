@@ -6396,6 +6396,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relazioni';
 
   @override
+  String get settingsMemoryLearning => 'Impara dai miei dati';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Non ancora risposto: non si impara nulla da qui finché non lo attivi.';
+
+  @override
   String get settingsMemoryReset => 'Reimposta memoria';
 
   @override

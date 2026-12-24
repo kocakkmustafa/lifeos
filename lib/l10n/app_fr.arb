@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Ce que la mémoire peut apprendre",
   "settingsMemoryCategoriesSub": "Appris à partir de vos entrées confirmées. Désactiver une catégorie supprime ce qui en a été appris.",
   "settingsMemoryCategoryRelationships": "Relations",
+  "settingsMemoryLearning": "Apprendre de mes entrées",
+  "settingsMemoryCategoryUnanswered": "Pas encore répondu : rien n'en est appris tant que vous ne l'activez pas.",
   "settingsMemoryReset": "Réinitialiser la mémoire",
   "settingsMemoryResetConfirm": "Tout oublier ? Les tendances apprises ne reviendront pas d’elles-mêmes.",
   "settingsMemoryDerivedMeta": "Appris de vos entrées · supprimé si ces entrées sont supprimées",

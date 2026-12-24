@@ -6313,6 +6313,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'İlişkiler';
 
   @override
+  String get settingsMemoryLearning => 'Kayıtlarımdan öğren';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Henüz cevap vermedin: açana kadar buradan bir şey öğrenilmez.';
+
+  @override
   String get settingsMemoryReset => 'Hafızayı sıfırla';
 
   @override

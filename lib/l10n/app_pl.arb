@@ -3863,6 +3863,8 @@
   "settingsMemoryCategoriesTitle": "Czego może się uczyć pamięć",
   "settingsMemoryCategoriesSub": "Uczy się z potwierdzonych wpisów. Wyłączenie kategorii usuwa to, czego się z niej nauczyła.",
   "settingsMemoryCategoryRelationships": "Relacje",
+  "settingsMemoryLearning": "Ucz się z moich wpisów",
+  "settingsMemoryCategoryUnanswered": "Bez odpowiedzi: nic się stąd nie uczy, dopóki tego nie włączysz.",
   "settingsMemoryReset": "Resetuj pamięć",
   "settingsMemoryResetConfirm": "Zapomnieć wszystko? Wyuczone wzorce nie wrócą same.",
   "settingsMemoryDerivedMeta": "Wyuczone z Twoich wpisów · usuwane, gdy te wpisy zostaną usunięte",

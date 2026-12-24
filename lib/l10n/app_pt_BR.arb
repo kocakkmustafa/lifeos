@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "O que a memória pode aprender",
   "settingsMemoryCategoriesSub": "Aprende com os registros que você confirmou. Desativar uma categoria apaga o que foi aprendido dela.",
   "settingsMemoryCategoryRelationships": "Relacionamentos",
+  "settingsMemoryLearning": "Aprender com meus registros",
+  "settingsMemoryCategoryUnanswered": "Ainda sem resposta: nada é aprendido daqui até você ativar.",
   "settingsMemoryReset": "Redefinir memória",
   "settingsMemoryResetConfirm": "Esquecer tudo? Os padrões aprendidos não voltarão sozinhos.",
   "settingsMemoryDerivedMeta": "Aprendido com seus registros · apagado se esses registros forem apagados",

@@ -2775,6 +2775,14 @@
   "settingsMemoryCategoriesTitle": "What memory may learn",
   "settingsMemoryCategoriesSub": "Learned from your confirmed records. Turning a category off removes what was learned from it.",
   "settingsMemoryCategoryRelationships": "Relationships",
+  "settingsMemoryLearning": "Learn from my records",
+  "@settingsMemoryLearning": {
+    "description": "Switch on the memory screen: off means memory learns nothing new from records; stored facts stay."
+  },
+  "settingsMemoryCategoryUnanswered": "Not answered yet: nothing is learned from it until you turn it on.",
+  "@settingsMemoryCategoryUnanswered": {
+    "description": "Under a sensitive memory category the person has not answered yet."
+  },
   "settingsMemoryReset": "Reset memory",
   "settingsMemoryResetConfirm": "Forget everything memory has stored? Learned patterns won't come back on their own.",
   "settingsMemoryDerivedMeta": "Learned from your records · removed if those records are deleted",

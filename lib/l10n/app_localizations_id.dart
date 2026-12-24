@@ -6351,6 +6351,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Hubungan';
 
   @override
+  String get settingsMemoryLearning => 'Belajar dari catatanku';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Belum dijawab: tidak ada yang dipelajari dari sini sampai kamu menyalakannya.';
+
+  @override
   String get settingsMemoryReset => 'Atur ulang memori';
 
   @override

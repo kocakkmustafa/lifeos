@@ -6399,6 +6399,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relations';
 
   @override
+  String get settingsMemoryLearning => 'Apprendre de mes entrées';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Pas encore répondu : rien n\'en est appris tant que vous ne l\'activez pas.';
+
+  @override
   String get settingsMemoryReset => 'Réinitialiser la mémoire';
 
   @override

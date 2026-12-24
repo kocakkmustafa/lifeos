@@ -6369,6 +6369,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relacionamentos';
 
   @override
+  String get settingsMemoryLearning => 'Aprender com meus registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Ainda sem resposta: nada é aprendido daqui até você ativar.';
+
+  @override
   String get settingsMemoryReset => 'Redefinir memória';
 
   @override
@@ -23413,6 +23420,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsMemoryCategoryRelationships => 'Relacionamentos';
+
+  @override
+  String get settingsMemoryLearning => 'Aprender com meus registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Ainda sem resposta: nada é aprendido daqui até você ativar.';
 
   @override
   String get settingsMemoryReset => 'Redefinir memória';

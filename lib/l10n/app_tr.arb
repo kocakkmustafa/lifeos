@@ -2443,6 +2443,8 @@
   "settingsMemoryCategoriesTitle": "Hafızanın öğrenebilecekleri",
   "settingsMemoryCategoriesSub": "Onayladığın kayıtlardan öğrenilir. Bir kategoriyi kapatınca ondan öğrenilenler silinir.",
   "settingsMemoryCategoryRelationships": "İlişkiler",
+  "settingsMemoryLearning": "Kayıtlarımdan öğren",
+  "settingsMemoryCategoryUnanswered": "Henüz cevap vermedin: açana kadar buradan bir şey öğrenilmez.",
   "settingsMemoryReset": "Hafızayı sıfırla",
   "settingsMemoryResetConfirm": "Hafızadaki her şey unutulsun mu? Öğrenilmiş örüntüler kendiliğinden geri gelmez.",
   "settingsMemoryDerivedMeta": "Kayıtlarından öğrenildi · o kayıtlar silinirse silinir",
