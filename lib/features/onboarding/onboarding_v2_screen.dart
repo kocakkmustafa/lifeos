@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logging/logging.dart';
 
 import 'package:lifeos/app/di/onboarding_providers.dart';
 import 'package:lifeos/core/services/app_refresh.dart';
@@ -70,6 +71,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
   bool _savingReminder = false;
   final _reminderLifetime = PrivateDataLifetime();
   static const _steps = 7;
+  static final _log = Logger('OnboardingV2');
   bool get _savingChoice => _savingReminder || _savingWater;
 
   @override
@@ -229,7 +231,11 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         });
       }
       if (mounted && _reminderLifetime.isCurrent) await _go(6);
-    } catch (_) {
+    } catch (e) {
+      // The reason without any content: the type, or our own fixed sentence.
+      _log.warning(
+        'reminder step failed: ${e is StateError ? e.message : e.runtimeType}',
+      );
       if (mounted && _reminderLifetime.isCurrent) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(AppLocalizations.of(context)!.genericError)),
