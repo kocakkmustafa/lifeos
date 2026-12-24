@@ -42,10 +42,8 @@ void main() {
     // Passing the cipher is what makes this harness mirror production:
     // init() only registers the sensitive set when a cipher exists, and
     // without one the boxes are written in the clear.
-    await HiveService.initForTesting(
-      tempDir.path,
-      cipher: HiveAesCipher(testKey),
-    );
+    await HiveService.initForTesting(tempDir.path,
+        cipher: HiveAesCipher(testKey));
     ScopeService.setCurrentUserId('user-a');
   });
 
@@ -76,22 +74,18 @@ void main() {
     'streak_user_status',
   ];
 
-  Future<Box<Map>> boxOf(String name) async => Hive.isBoxOpen(name)
-      ? Hive.box<Map>(name)
-      : await Hive.openBox<Map>(name);
+  Future<Box<Map>> boxOf(String name) async =>
+      Hive.isBoxOpen(name) ? Hive.box<Map>(name) : await Hive.openBox<Map>(name);
 
-  test(
-    'initForTesting registers the sensitive set, like init() does',
-    () async {
-      expect(
-        await EncryptedBoxOpener.registeredBoxNames(),
-        isNotEmpty,
-        reason:
-            'an empty registry here means the harness no longer mirrors '
-            'production and every registry-driven wipe assertion is vacuous',
-      );
-    },
-  );
+  test('initForTesting registers the sensitive set, like init() does',
+      () async {
+    expect(
+      await EncryptedBoxOpener.registeredBoxNames(),
+      isNotEmpty,
+      reason: 'an empty registry here means the harness no longer mirrors '
+          'production and every registry-driven wipe assertion is vacuous',
+    );
+  });
 
   test('wipe reaches boxes no code path ever registers', () async {
     for (final name in unregisterableBoxNames) {
@@ -103,30 +97,20 @@ void main() {
 
     final registry = await EncryptedBoxOpener.registeredBoxNames();
     for (final name in [...unregisterableBoxNames, ...v2BoxNames]) {
-      expect(
-        registry,
-        isNot(contains(name)),
-        reason:
-            'precondition: this box must be unreachable via the '
-            'registry, otherwise the test is not exercising the disk scan',
-      );
+      expect(registry, isNot(contains(name)),
+          reason: 'precondition: this box must be unreachable via the '
+              'registry, otherwise the test is not exercising the disk scan');
     }
 
     await HiveService.clearAllUserData();
 
     for (final name in unregisterableBoxNames) {
-      expect(
-        (await boxOf(name)).get('row-1'),
-        isNull,
-        reason: '"delete my data" left user data in "$name"',
-      );
+      expect((await boxOf(name)).get('row-1'), isNull,
+          reason: '"delete my data" left user data in "$name"');
     }
     for (final name in v2BoxNames) {
-      expect(
-        Hive.box<String>(name).get('row-1'),
-        isNull,
-        reason: '"delete my data" left user data in "$name"',
-      );
+      expect(Hive.box<String>(name).get('row-1'), isNull,
+          reason: '"delete my data" left user data in "$name"');
     }
   });
 
@@ -138,35 +122,30 @@ void main() {
     await HiveService.clearAllUserData();
 
     for (final name in registeredBoxNames) {
-      expect(
-        (await boxOf(name)).get('row-1'),
-        isNull,
-        reason: '"delete my data" left user data in "$name"',
-      );
+      expect((await boxOf(name)).get('row-1'), isNull,
+          reason: '"delete my data" left user data in "$name"');
     }
   });
 
   test('app is still usable after a wipe', () async {
-    // Deleting a box from disk closes it, and init() returns early once
-    // _initialized is true, so nothing reopens them. Before the reopen pass
-    // this sequence threw "HiveError: Box not found" — the real-world path
-    // is: delete account, land on onboarding, write anything, crash.
-    await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
+      // Deleting a box from disk closes it, and init() returns early once
+      // _initialized is true, so nothing reopens them. Before the reopen pass
+      // this sequence threw "HiveError: Box not found" — the real-world path
+      // is: delete account, land on onboarding, write anything, crash.
+      await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
 
-    await HiveService.clearAllUserData();
+      await HiveService.clearAllUserData();
 
-    await HiveService.writeJournalEntries(<Map<String, dynamic>>[]);
-    await HiveService.writeTracker('t-after-wipe', {
-      'id': 't-after-wipe',
-      'title': 'Yeni başlangıç',
+      await HiveService.writeJournalEntries(<Map<String, dynamic>>[]);
+      await HiveService.writeTracker('t-after-wipe', {
+        'id': 't-after-wipe',
+        'title': 'Yeni başlangıç',
+      });
+      expect(HiveService.readTrackers().map((t) => t['id']),
+          contains('t-after-wipe'));
     });
-    expect(
-      HiveService.readTrackers().map((t) => t['id']),
-      contains('t-after-wipe'),
-    );
-  });
 
-  test('wipe keeps other scopes in app_meta but drops this one', () async {
+    test('wipe keeps other scopes in app_meta but drops this one', () async {
     ScopeService.setCurrentUserId('user-b');
     await HiveService.writeScopedMeta({'keep': 'diğer kullanıcı'});
 
@@ -175,20 +154,13 @@ void main() {
     await HiveService.clearAllUserData();
 
     ScopeService.setCurrentUserId('user-b');
-    expect(
-      HiveService.readScopedMeta()['keep'],
-      'diğer kullanıcı',
-      reason:
-          'app_meta is shared across scopes; the wholesale disk pass '
-          'must not delete the file',
-    );
+    expect(HiveService.readScopedMeta()['keep'], 'diğer kullanıcı',
+        reason: 'app_meta is shared across scopes; the wholesale disk pass '
+            'must not delete the file');
 
     ScopeService.setCurrentUserId('user-a');
-    expect(
-      HiveService.readScopedMeta(),
-      isEmpty,
-      reason: 'the wiped scope\'s own slice must be gone',
-    );
+    expect(HiveService.readScopedMeta(), isEmpty,
+        reason: 'the wiped scope\'s own slice must be gone');
   });
 
   test('wipe leaves other scopes\' identity intact (F7)', () async {
@@ -201,17 +173,11 @@ void main() {
     await HiveService.saveUserIdentity({'name': 'Silinecek'});
     await HiveService.clearAllUserData();
 
-    expect(
-      HiveService.readUserIdentity(),
-      isNull,
-      reason: 'the wiped scope\'s identity must be gone',
-    );
+    expect(HiveService.readUserIdentity(), isNull,
+        reason: 'the wiped scope\'s identity must be gone');
     ScopeService.setCurrentUserId('user-b');
-    expect(
-      HiveService.readUserIdentity()?['name'],
-      'Diğer kullanıcı',
-      reason: 'wiping one account destroyed another account\'s identity',
-    );
+    expect(HiveService.readUserIdentity()?['name'], 'Diğer kullanıcı',
+        reason: 'wiping one account destroyed another account\'s identity');
   });
 
   test('wipe reopens the V2 boxes too, not just _openAllBoxes (F9)', () async {
@@ -220,56 +186,44 @@ void main() {
     await HiveService.clearAllUserData();
 
     for (final name in ['lifeos_events', 'lifeos_snapshots']) {
-      expect(
-        Hive.isBoxOpen(name),
-        isTrue,
-        reason:
-            '"$name" is deleted by the disk scan and reopened only by '
-            '_openV2Boxes(); leaving it closed is the very bug the '
-            'post-wipe reopen was added to fix',
-      );
+      expect(Hive.isBoxOpen(name), isTrue,
+          reason: '"$name" is deleted by the disk scan and reopened only by '
+              '_openV2Boxes(); leaving it closed is the very bug the '
+              'post-wipe reopen was added to fix');
     }
   });
 
-  test(
-    'a stale .hivec sidecar cannot resurrect wiped data (R2 finding R1)',
-    () async {
-      // Hive.deleteBoxFromDisk branches on whether the box is OPEN. During a
-      // wipe every box is open, so it takes the VM path that deletes only the
-      // .hive and orphans the .hivec compaction sidecar. On the next open
-      // BackendManager sees no .hive but a .hivec, logs "Restoring compacted
-      // file." and RENAMES the sidecar into place — and the post-wipe reopen
-      // fires that inside the same wipe. The deleted data comes back LIVE
-      // through the normal API, not merely as residue on disk.
-      //
-      // A .hivec exists whenever a compaction was interrupted — and this wipe
-      // now runs ~10 compactions, so it opens that window itself.
-      final box = await boxOf('vehicles_data');
-      await box.put('v1', {'plaka': 'RESURRECT_PROBE_34ABC'});
-      await box.flush();
+  test('a stale .hivec sidecar cannot resurrect wiped data (R2 finding R1)',
+      () async {
+    // Hive.deleteBoxFromDisk branches on whether the box is OPEN. During a
+    // wipe every box is open, so it takes the VM path that deletes only the
+    // .hive and orphans the .hivec compaction sidecar. On the next open
+    // BackendManager sees no .hive but a .hivec, logs "Restoring compacted
+    // file." and RENAMES the sidecar into place — and the post-wipe reopen
+    // fires that inside the same wipe. The deleted data comes back LIVE
+    // through the normal API, not merely as residue on disk.
+    //
+    // A .hivec exists whenever a compaction was interrupted — and this wipe
+    // now runs ~10 compactions, so it opens that window itself.
+    final box = await boxOf('vehicles_data');
+    await box.put('v1', {'plaka': 'RESURRECT_PROBE_34ABC'});
+    await box.flush();
 
-      // Simulate the interrupted compaction: a byte-exact sidecar alongside it.
-      final live = File('${tempDir.path}/vehicles_data.hive');
-      await live.copy('${tempDir.path}/vehicles_data.hivec');
+    // Simulate the interrupted compaction: a byte-exact sidecar alongside it.
+    final live = File('${tempDir.path}/vehicles_data.hive');
+    await live.copy('${tempDir.path}/vehicles_data.hivec');
 
-      await HiveService.clearAllUserData();
+    await HiveService.clearAllUserData();
 
-      expect(
-        File('${tempDir.path}/vehicles_data.hivec').existsSync(),
-        isFalse,
-        reason: 'the orphaned sidecar is what Hive restores from',
-      );
-      expect(
-        (await boxOf('vehicles_data')).get('v1'),
-        isNull,
-        reason:
-            'deleted vehicle record came back through the normal API '
-            'after "delete my data"',
-      );
-    },
-  );
+    expect(File('${tempDir.path}/vehicles_data.hivec').existsSync(), isFalse,
+        reason: 'the orphaned sidecar is what Hive restores from');
+    expect((await boxOf('vehicles_data')).get('v1'), isNull,
+        reason: 'deleted vehicle record came back through the normal API '
+            'after "delete my data"');
+  });
 
-  test('a row with no scope prefix is not immortal (R2 finding R3)', () async {
+  test('a row with no scope prefix is not immortal (R2 finding R3)',
+      () async {
     // Per-key deletion only reaches '<scope>::' keys. F7 moved user_identity
     // from wholesale-file-delete to per-key delete, so anything written
     // without a prefix would now survive every wipe forever.
@@ -278,16 +232,13 @@ void main() {
 
     await HiveService.clearAllUserData();
 
-    expect(
-      box.get('current'),
-      isNull,
-      reason:
-          'an unprefixed row survives every wipe, and nothing enforces '
-          'that one cannot be written',
-    );
+    expect(box.get('current'), isNull,
+        reason: 'an unprefixed row survives every wipe, and nothing enforces '
+            'that one cannot be written');
   });
 
-  test('a corrupt app_meta does not abort the wipe (R2 finding R2)', () async {
+  test('a corrupt app_meta does not abort the wipe (R2 finding R2)',
+      () async {
     // Nothing writes a non-Map under 'scopes' today, which is exactly why an
     // unguarded cast here would only ever fail in the field — and it would
     // escape AFTER the boxes are deleted but BEFORE the caller's key resets,
@@ -298,62 +249,42 @@ void main() {
       'userProfile': {'bloodType': 'A_RH_PROBE'},
     });
 
-    await expectLater(
-      HiveService.clearAllUserData(),
-      completes,
-      reason: 'a corrupt app_meta must not abort account deletion partway',
-    );
-    expect(
-      (await boxOf('vehicles_data')).get('row-1'),
-      isNull,
-      reason: 'the rest of the wipe still has to happen',
-    );
+    await expectLater(HiveService.clearAllUserData(), completes,
+        reason: 'a corrupt app_meta must not abort account deletion partway');
+    expect((await boxOf('vehicles_data')).get('row-1'), isNull,
+        reason: 'the rest of the wipe still has to happen');
     // The outer try/catch alone is not enough: if the cast throws, the
     // exception escapes BEFORE writeAppMeta and the profile is never wiped —
     // the wipe merely LOOKS like it completed.
-    expect(
-      HiveService.readUserProfile(),
-      isNull,
-      reason:
-          'a corrupt scopes value must not leave the medical profile '
-          'on the device',
-    );
+    expect(HiveService.readUserProfile(), isNull,
+        reason: 'a corrupt scopes value must not leave the medical profile '
+            'on the device');
   });
 
-  test(
-    'wipe preserves bookkeeping whose loss is destructive (F2/F8)',
-    () async {
-      // Neither is user data. Deleting the migration marker re-arms
-      // _migrateUnencryptedBoxes, which opens all 23 sensitive boxes on the
-      // next cold start; deleting the cipher registry makes the next plain open
-      // of a surviving encrypted box destroy it.
-      await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
-      // initForTesting does not run the encryption migration, so create the
-      // marker the way production does before checking it survives.
-      await (await Hive.openBox<String>(
-        'hive_encryption_migration',
-      )).put('migrated', 'v1');
-      for (final name in ['hive_encryption_migration', 'box_cipher_registry']) {
-        expect(
-          File('${tempDir.path}/$name.hive').existsSync(),
-          isTrue,
-          reason: 'fixture precondition: "$name" must exist before the wipe',
-        );
-      }
+  test('wipe preserves bookkeeping whose loss is destructive (F2/F8)',
+      () async {
+    // Neither is user data. Deleting the migration marker re-arms
+    // _migrateUnencryptedBoxes, which opens all 23 sensitive boxes on the
+    // next cold start; deleting the cipher registry makes the next plain open
+    // of a surviving encrypted box destroy it.
+    await (await boxOf('vehicles_data')).put('row-1', {'v': 'x'});
+    // initForTesting does not run the encryption migration, so create the
+    // marker the way production does before checking it survives.
+    await (await Hive.openBox<String>('hive_encryption_migration'))
+        .put('migrated', 'v1');
+    for (final name in ['hive_encryption_migration', 'box_cipher_registry']) {
+      expect(File('${tempDir.path}/$name.hive').existsSync(), isTrue,
+          reason: 'fixture precondition: "$name" must exist before the wipe');
+    }
 
-      await HiveService.clearAllUserData();
+    await HiveService.clearAllUserData();
 
-      for (final name in ['hive_encryption_migration', 'box_cipher_registry']) {
-        expect(
-          File('${tempDir.path}/$name.hive').existsSync(),
-          isTrue,
-          reason:
-              '"$name" is bookkeeping, not user data; deleting it arms a '
-              'later silent data loss',
-        );
-      }
-    },
-  );
+    for (final name in ['hive_encryption_migration', 'box_cipher_registry']) {
+      expect(File('${tempDir.path}/$name.hive').existsSync(), isTrue,
+          reason: '"$name" is bookkeeping, not user data; deleting it arms a '
+              'later silent data loss');
+    }
+  });
 
   group('app_meta holds UNSCOPED user data (R2 finding F1)', () {
     // writeScopedMeta({}) only ever cleared meta['scopes'][scope]. Every
@@ -375,27 +306,17 @@ void main() {
 
     test('wipe clears the medical profile and personal settings', () async {
       await seedProfile();
-      expect(
-        HiveService.readUserProfile(),
-        isNotNull,
-        reason: 'fixture precondition',
-      );
+      expect(HiveService.readUserProfile(), isNotNull,
+          reason: 'fixture precondition');
 
       await HiveService.clearAllUserData();
 
-      expect(
-        HiveService.readUserProfile(),
-        isNull,
-        reason:
-            'the user asked to delete their data and their blood type '
-            'and chronic conditions are still on the device',
-      );
+      expect(HiveService.readUserProfile(), isNull,
+          reason: 'the user asked to delete their data and their blood type '
+              'and chronic conditions are still on the device');
       expect(HiveService.readHydrationGoalMl(), isNot(3100));
-      expect(
-        HiveService.readOnboardingCompleted(),
-        isFalse,
-        reason: 'the delete flow claims the user lands back on onboarding',
-      );
+      expect(HiveService.readOnboardingCompleted(), isFalse,
+          reason: 'the delete flow claims the user lands back on onboarding');
     });
 
     test('wiped profile is not recoverable from the raw box file', () async {
@@ -411,43 +332,32 @@ void main() {
       final bytes = await file.readAsBytes();
       final asText = String.fromCharCodes(bytes.where((b) => b < 128));
 
-      expect(
-        asText,
-        isNot(contains(bloodProbe)),
-        reason: 'the blood type is still readable in app_meta.hive',
-      );
-      expect(
-        asText,
-        isNot(contains(conditionProbe)),
-        reason: 'the chronic condition is still readable in app_meta.hive',
-      );
+      expect(asText, isNot(contains(bloodProbe)),
+          reason: 'the blood type is still readable in app_meta.hive');
+      expect(asText, isNot(contains(conditionProbe)),
+          reason: 'the chronic condition is still readable in app_meta.hive');
     });
 
     test('scoped box files keep no residue of wiped rows', () async {
       const noteProbe = 'GUNLUK_NOT_PROBE_XYZ';
-      await HiveService.writeTracker('t-1', {'id': 't-1', 'title': noteProbe});
+      await HiveService.writeTracker('t-1', {
+        'id': 't-1',
+        'title': noteProbe,
+      });
 
       await HiveService.clearAllUserData();
 
       // Asserted unconditionally: wrapping this in `if (file.existsSync())`
       // made the test silently vacuous the day the file stopped existing.
       final file = File('${tempDir.path}/lifeos_categories.hive');
-      expect(
-        file.existsSync(),
-        isTrue,
-        reason:
-            'scoped boxes are cleared per key, not deleted, so the '
-            'file must still be here for this assertion to mean anything',
-      );
+      expect(file.existsSync(), isTrue,
+          reason: 'scoped boxes are cleared per key, not deleted, so the '
+              'file must still be here for this assertion to mean anything');
       final bytes = await file.readAsBytes();
       final asText = String.fromCharCodes(bytes.where((b) => b < 128));
-      expect(
-        asText,
-        isNot(contains(noteProbe)),
-        reason:
-            'per-key deletion leaves the old value in the '
-            'append-only file until the box is compacted',
-      );
+      expect(asText, isNot(contains(noteProbe)),
+          reason: 'per-key deletion leaves the old value in the '
+              'append-only file until the box is compacted');
     });
   });
 }

@@ -478,12 +478,13 @@ class _ZReportScreenState extends ConsumerState<_ZReportBody>
             setState(() => _ingesting = false);
             return;
           }
-          fromAi = true;
           result = await service.ingestZReportApproved(
             transcript,
             day: day,
             sharing: sharing,
           );
+          // Marked only when the AI's result came back (not on an error).
+          fromAi = true;
         } else {
           result = await service.ingestZReport(transcript, day: day);
         }
