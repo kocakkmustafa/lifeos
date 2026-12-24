@@ -369,6 +369,7 @@ class SourceStrip {
       choice: now?.choice,
       clearChoice: now?.choice == null,
       kept: now?.kept ?? const {},
+      runs: now?.runs ?? const {},
     ),
   );
 
@@ -455,6 +456,7 @@ class SourceStrip {
         errorCode: s.errorCode,
         choice: s.choice,
         kept: {...s.kept, ...answered},
+        runs: s.runs,
       );
     });
     return SourceBatch(
@@ -509,6 +511,7 @@ SourceStatus _copy(
   SourceChoice? choice,
   bool clearChoice = false,
   Map<String, String>? kept,
+  Map<String, List<String>>? runs,
 }) => SourceStatus(
   sourceId: s.sourceId,
   state: s.state,
@@ -522,6 +525,7 @@ SourceStatus _copy(
   errorCode: s.errorCode,
   choice: clearChoice ? null : (choice ?? s.choice),
   kept: kept ?? s.kept,
+  runs: runs ?? s.runs,
 );
 
 /// The journal's traces plus records a saved record already names by its

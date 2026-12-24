@@ -162,6 +162,7 @@ class SourceStatus {
     this.errorCode,
     this.choice,
     this.kept = const {},
+    this.runs = const {},
   });
 
   final SourceId sourceId;
@@ -172,6 +173,29 @@ class SourceStatus {
   /// both with the owner's own key. Never a value in the clear. The same
   /// value is not offered again; another value is asked again.
   final Map<String, String> kept;
+
+  /// Import runs of a file source: journal id of the run -> marks of the
+  /// keyed row ids it wrote (`runRowMark`). Never a value. A row of a run
+  /// the person undid stays known and is counted as undone, also after the
+  /// run's rows are gone (requests/L2-151.md section 10 point 2).
+  final Map<String, List<String>> runs;
+
+  /// This row with [runs] instead of its own.
+  SourceStatus withRuns(Map<String, List<String>> runs) => SourceStatus(
+    sourceId: sourceId,
+    state: state,
+    lastReadAt: lastReadAt,
+    access: access,
+    newCount: newCount,
+    knownCount: knownCount,
+    undoneCount: undoneCount,
+    conflictCount: conflictCount,
+    rejectCount: rejectCount,
+    errorCode: errorCode,
+    choice: choice,
+    kept: kept,
+    runs: runs,
+  );
 
   /// Time of the last read that finished (not cancelled, no error).
   final DateTime? lastReadAt;
@@ -261,6 +285,7 @@ SourceStatus statusAfter(
     errorCode: read.error,
     choice: before?.choice,
     kept: before?.kept ?? const {},
+    runs: before?.runs ?? const {},
   );
 }
 

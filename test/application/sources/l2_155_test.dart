@@ -98,7 +98,11 @@ class _Pdf implements StatementTextPort {
   }
 }
 
-const _options = {BankOption.sign: 'negative_out', BankOption.currency: 'TRY'};
+const _options = {
+  BankOption.sign: 'negative_out',
+  BankOption.currency: 'TRY',
+  BankOption.account: 'checking',
+};
 
 /// An account statement: five movements (two equal coffees), five rows that
 /// are no movement, each with its own reason.
@@ -192,13 +196,19 @@ void main() {
                     .get())
                 .isNotEmpty,
       ),
-      memory: RunHeldSourceMemory(JournalSourceMemory(db), runs),
+      memory: RunHeldSourceMemory(
+        JournalSourceMemory(db),
+        runs,
+        status: store,
+        undone: (o, ids) => undoneJournalIds(db, o, ids),
+      ),
       keys: keys,
     );
     run = BankStatementRun(
       writer: runs,
       keys: keys,
       profileCurrency: (_) async => profile,
+      status: store,
       clock: () => DateTime.utc(2026, 12, 20, 9),
     );
   });
@@ -286,6 +296,7 @@ void main() {
             options: const {
               BankOption.sign: 'positive_out',
               BankOption.currency: 'EUR',
+              BankOption.account: 'card',
             },
           ),
         );
@@ -416,6 +427,7 @@ void main() {
       options: const {
         BankOption.sign: 'positive_out',
         BankOption.currency: 'TRY',
+        BankOption.account: 'card',
       },
     );
     pdf.rows =
@@ -514,14 +526,65 @@ void main() {
     });
 
     test('undo of the run takes back every movement as one; the next read '
-        'offers them again', () async {
+        'knows the rows as undone and counts them; asked, they come back '
+        'and are written again once', () async {
       final f = _csv(_statement);
       final c = await run.choose(await read(f), f, ownerRefNow: owner());
       final u = await strip.undoAll(c, ownerRefNow: owner());
       expect({for (final i in u.items) i.state}, {StripItemState.undone});
       expect(await _tx(), isEmpty);
       final again = await read(f);
-      expect(again.items, hasLength(5));
+      expect(again.items, isEmpty);
+      expect(again.known, 5);
+      expect([again.status.knownCount, again.status.undoneCount], [5, 5]);
+
+      final asked = await strip.read(
+        kBankCsvSourceId,
+        req(f),
+        SourceCancelFlag(),
+        offerUndone: true,
+      );
+      expect(asked.items, hasLength(5));
+      final w = await run.choose(asked, f, ownerRefNow: owner());
+      expect({for (final i in w.items) i.state}, {StripItemState.saved});
+      expect(await _tx(), hasLength(5));
+      final after = await read(f);
+      expect(
+        [after.items.length, after.known, after.status.undoneCount],
+        [0, 5, 0],
+      );
+    });
+
+    test('a newer statement that holds rows of an undone run: those rows '
+        'are known as undone, only its own row is new', () async {
+      final f = _csv(_statement);
+      final c = await run.choose(await read(f), f, ownerRefNow: owner());
+      await strip.undoAll(c, ownerRefNow: owner());
+      final newer = _csv(
+        'Tarih;Açıklama;Tutar;Bakiye\n'
+        '02.12.2026;MAAS;15.000,00;15.874,50\n'
+        '07.12.2026;ECZANE;-80,00;15.730,00\n',
+      );
+      final b = await read(newer);
+      expect([b.items.length, b.known, b.status.undoneCount], [1, 1, 1]);
+      expect(prop(b.items.single).note.value, 'ECZANE');
+    });
+
+    test('the run marks hold no value: only keyed marks per journal id, kept '
+        'in the status row of the owner', () async {
+      final f = _csv(_statement);
+      final c = await run.choose(await read(f), f, ownerRefNow: owner());
+      final st = (await store.get(owner(), kBankCsvSourceId))!;
+      expect(st.runs.keys.single, c.items.first.journalId);
+      expect(st.runs.values.single, hasLength(5));
+      final json = sourceStatusToJson(st)['runs'].toString();
+      for (final w in ['MARKET', '12550', '125', '2026-12', 'checking']) {
+        expect(json, isNot(contains(w)));
+      }
+      expect(sourceStatusFromJson(sourceStatusToJson(st))!.runs, st.runs);
+      // A later read keeps the marks.
+      await read(f);
+      expect((await store.get(owner(), kBankCsvSourceId))!.runs, st.runs);
     });
 
     test(
@@ -535,6 +598,87 @@ void main() {
         expect(await _journal(), isEmpty);
       },
     );
+  });
+
+  group('accounts', () {
+    test('the same fee on the same day in two accounts is two movements: '
+        'the second account is never taken for a double', () async {
+      const fee = 'Tarih;Açıklama;Tutar\n05.12.2026;HESAP ISLETIM;-15,00\n';
+      final a = _csv(fee, options: {..._options, BankOption.account: 'A'});
+      final ca = await run.choose(await read(a), a, ownerRefNow: owner());
+      expect(ca.items.single.state, StripItemState.saved);
+      final b = _csv(fee, options: {..._options, BankOption.account: 'B'});
+      final rb = await read(b);
+      expect([rb.items.length, rb.known], [1, 0]);
+      final cb = await run.choose(rb, b, ownerRefNow: owner());
+      expect(cb.items.single.state, StripItemState.saved);
+      expect(await _tx(), hasLength(2));
+      // The same account again is known, written once.
+      final again = _csv(fee, options: {..._options, BankOption.account: 'a'});
+      expect(
+        [(await read(again)).items.length, (await read(again)).known],
+        [0, 1],
+      );
+    });
+
+    test('the file\'s own account column wins and splits its rows; a file '
+        'that names none and no choice asks and changes nothing', () async {
+      const two =
+          'Tarih;IBAN;Açıklama;Tutar\n'
+          '05.12.2026;TR11 0001;HESAP ISLETIM;-15,00\n'
+          '05.12.2026;TR22 0002;HESAP ISLETIM;-15,00\n';
+      final f = _csv(two);
+      final c = await run.choose(await read(f), f, ownerRefNow: owner());
+      expect(c.items, hasLength(2));
+      final one = _csv(
+        'Tarih;IBAN;Açıklama;Tutar\n'
+        '05.12.2026;TR22 0002;HESAP ISLETIM;-15,00\n',
+        options: {..._options, BankOption.account: 'other'},
+      );
+      expect((await read(one)).known, 1, reason: 'the file names TR22 0002');
+
+      final none = await read(
+        _csv(
+          _statement,
+          options: const {
+            BankOption.sign: 'negative_out',
+            BankOption.currency: 'TRY',
+          },
+        ),
+      );
+      expect(none.status.errorCode, BankReadError.accountNeeded);
+      expect(none.items, isEmpty);
+      expect(await _tx(), hasLength(2));
+    });
+
+    test('a PDF: a line that names the account gives it to the rows below; '
+        'two accounts with the same fee are two rows', () async {
+      final f = SourceFile(
+        name: 'x.pdf',
+        bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 sample')),
+        options: const {
+          BankOption.sign: 'negative_out',
+          BankOption.currency: 'TRY',
+        },
+      );
+      pdf.rows =
+          'Account summary\n'
+          'IBAN: TR11 0001 0002\n'
+          '05.12.2026 HESAP ISLETIM -15,00\n'
+          'Hesap No: 9999-8888\n'
+          '05.12.2026 HESAP ISLETIM -15,00\n';
+      final b = await read(f, id: kBankPdfSourceId);
+      expect(b.items, hasLength(2));
+      final c = await run.choose(b, f, ownerRefNow: owner());
+      expect({for (final i in c.items) i.state}, {StripItemState.saved});
+      pdf.rows = '05.12.2026 HESAP ISLETIM -15,00\n';
+      final unnamed = await read(f, id: kBankPdfSourceId);
+      expect(unnamed.status.errorCode, BankReadError.accountNeeded);
+      expect(
+        statementRowsFromText('Account summary\n05.12.2026 X -1,00\n').csv,
+        endsWith('05.12.2026,X,"-1,00",,,\n'),
+      );
+    });
   });
 
   group('doubles with a typed movement', () {

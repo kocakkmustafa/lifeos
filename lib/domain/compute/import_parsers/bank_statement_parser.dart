@@ -57,6 +57,10 @@ abstract final class BankReadError {
   static const empty = 'empty_file';
   static const dateOrderNeeded = 'date_order_needed';
   static const directionUnknown = 'direction_unknown';
+
+  /// The file names no account for a row and the person chose none: two
+  /// accounts could hold the same movement, so the read asks.
+  static const accountNeeded = 'account_needed';
 }
 
 /// Reasons of one row that is not taken.
@@ -84,6 +88,7 @@ class BankRow {
     required this.note,
     required this.refund,
     required this.cells,
+    this.account,
   });
 
   /// Line in the file (or in the PDF's rows), shown to the person.
@@ -103,6 +108,10 @@ class BankRow {
 
   /// Every column of the row by its header: no field is dropped.
   final Map<String, String> cells;
+
+  /// The account the file names for this row (its account, IBAN or card
+  /// column), or null when the file names none.
+  final String? account;
 }
 
 class BankRowRejected {
@@ -299,6 +308,12 @@ BankStatementParse parseBankStatement(
             ? ''
             : c[cols.note!].trim(),
         refund: refund,
+        account:
+            cols.account == null ||
+                cols.account! >= c.length ||
+                c[cols.account!].trim().isEmpty
+            ? null
+            : c[cols.account!].trim(),
         cells: {
           for (var i = 0; i < header.cells.length && i < c.length; i++)
             _headerKey(header.cells[i], i): c[i],
@@ -338,9 +353,10 @@ class _Columns {
     this.type,
     this.note,
     this.currency,
+    this.account,
   });
   final int date;
-  final int? amount, debit, credit, type, note, currency;
+  final int? amount, debit, credit, type, note, currency, account;
   int get last => [
     date,
     amount,
@@ -400,6 +416,41 @@ const _noteWords = [
   'narrative',
   'extra',
 ];
+const _accountWords = [
+  'account',
+  'iban',
+  'hesap',
+  'konto',
+  'kontonummer',
+  'compte',
+  'cuenta',
+  'conto',
+  'card',
+  'kart',
+];
+
+/// A column of the other side of a movement, or about the account rather
+/// than naming it, is never the statement's own account.
+const _otherSideWords = [
+  'counterparty',
+  'beneficiary',
+  'payee',
+  'recipient',
+  'sender',
+  'karsi',
+  'alici',
+  'gonderen',
+  'gegenkonto',
+  'empfanger',
+  'auftraggeber',
+  'beneficiaire',
+  'beneficiario',
+  'name',
+  'adi',
+  'type',
+  'tur',
+];
+
 const _currencyWords = [
   'currency',
   'doviz',
@@ -444,6 +495,16 @@ _Columns? _columns(List<String> header) {
   final type = pair ? null : find(_typeWords, not: taken);
   if (type != null) taken.add(type);
   final note = find(_noteWords, not: taken);
+  if (note != null) taken.add(note);
+  int? account;
+  for (var i = 0; i < header.length && account == null; i++) {
+    final h = _fold(header[i]);
+    if (!taken.contains(i) &&
+        _isWord(h, _accountWords) &&
+        !_isWord(h, _otherSideWords)) {
+      account = i;
+    }
+  }
   return _Columns(
     date: date,
     amount: amount,
@@ -452,6 +513,7 @@ _Columns? _columns(List<String> header) {
     type: type,
     note: note,
     currency: currency,
+    account: account,
   );
 }
 

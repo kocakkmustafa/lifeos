@@ -34,7 +34,15 @@ abstract final class BankOption {
   static const currency = 'currency'; // ISO code
   static const decimal = 'decimal'; // 'dot' | 'comma'
   static const monthFirst = 'month_first'; // 'true'
+
+  /// The account the person chose for a file that names none (its own label
+  /// or the finance account's id). The file's own mark wins where it has one.
+  static const account = 'account';
 }
+
+/// An account mark as one form: case, spaces and dashes do not count.
+String normalAccount(String a) =>
+    a.toUpperCase().replaceAll(RegExp(r'[\s\-]'), '');
 
 /// Error codes of a statement read besides [BankReadError].
 abstract final class BankFileError {
@@ -81,12 +89,25 @@ final _pdfTail = RegExp(
   caseSensitive: false,
 );
 
+/// A line that names the statement's account (`IBAN: ...`, `Hesap No: ...`,
+/// `Card number ...`); the mark needs four digits, so a heading such as
+/// "Account summary" is none.
+final _pdfAccount = RegExp(
+  r'^(?:iban|hesap\s*(?:no|numaras[ıi])|account(?:\s*(?:no\.?|number))?|'
+  r'kart\s*(?:no|numaras[ıi])|card\s*(?:no\.?|number)|'
+  r'konto(?:nummer)?)\s*[:#.]?\s*([a-z0-9][a-z0-9 *\-]{3,40})$',
+  caseSensitive: false,
+);
+
 /// The lines of a PDF statement as CSV rows
-/// (`date,description,amount,currency,extra`) with the currency beside each
-/// amount kept; a line with a day that is no movement is a reject with its
-/// line, a line without a day (a heading, a page number) is no row.
+/// (`date,description,amount,currency,extra,account`) with the currency
+/// beside each amount kept; a line with a day that is no movement is a
+/// reject with its line, a line without a day (a heading, a page number) is
+/// no row. A line that names the account gives that account to the rows
+/// below it, up to the next such line.
 ({String csv, List<SourceReject> rejects}) statementRowsFromText(String text) {
-  final out = StringBuffer('date,description,amount,currency,extra\n');
+  final out = StringBuffer('date,description,amount,currency,extra,account\n');
+  String? account;
   final rejects = <SourceReject>[];
   // A thin or no-break space between digit groups is a thousands mark; a
   // plain space never is (it would glue a number of the words to the amount).
@@ -102,7 +123,11 @@ final _pdfTail = RegExp(
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i].trim().replaceAll(RegExp(r'[ \t]+'), ' ');
     final d = _pdfDate.firstMatch(line);
-    if (d == null) continue;
+    if (d == null) {
+      final a = _pdfAccount.firstMatch(line)?.group(1)?.trim();
+      if (a != null && RegExp(r'\d').allMatches(a).length >= 4) account = a;
+      continue;
+    }
     final t = _pdfTail.firstMatch(d.group(2)!);
     if (t == null) {
       rejects.add(SourceReject(i + 1, kRejectUnreadableLine));
@@ -121,6 +146,7 @@ final _pdfTail = RegExp(
         t.group(2)!,
         c1 ?? '',
         t.group(4) ?? '',
+        account ?? '',
       ].map(q).join(','),
     );
   }
@@ -227,8 +253,21 @@ class BankStatementAdapter implements SourceAdapter {
     final key = await keyPort.keyFor(r.ownerRef);
     if (cancel.cancelled) return _cancelled(readAt);
 
+    // Two accounts can hold the same movement on the same day: the account
+    // is part of the id. The file's own mark wins; else the person's choice;
+    // else the read asks, it never takes a row without one.
+    final chosen = file.options[BankOption.account]?.trim();
+    final accounts = <String>[];
+    for (final row in parse.rows) {
+      final a = row.account ?? chosen;
+      if (a == null || normalAccount(a).isEmpty) {
+        return failed(BankReadError.accountNeeded);
+      }
+      accounts.add(normalAccount(a));
+    }
     final ids = fileRowIds([
-      for (final row in parse.rows) movementIdParts(row),
+      for (var i = 0; i < parse.rows.length; i++)
+        movementIdParts(parse.rows[i], accounts[i]),
     ], key: key);
     final from = _dayOf(r.from);
     final to = _dayOf(r.to);
@@ -321,9 +360,11 @@ class BankStatementAdapter implements SourceAdapter {
   String rejectReason(SourceRecord rec) => kRejectNoTarget;
 }
 
-/// The parts of a movement that make its keyed id: day, amount, currency,
-/// direction and words. A changed row is a new id (rule 2 catches it).
-List<Object?> movementIdParts(BankRow row) => [
+/// The parts of a movement that make its keyed id: account, day, amount,
+/// currency, direction and words. A changed row is a new id (rule 2 catches
+/// it); the same fee of two accounts on one day is two ids.
+List<Object?> movementIdParts(BankRow row, String account) => [
+  account,
   row.day,
   row.minor,
   row.currency,
@@ -352,11 +393,15 @@ BankStatementOptions optionsOf(Map<String, String> o) => BankStatementOptions(
 );
 
 /// Keyed id of one statement file for [ownerRef]'s key: the batch id of its
-/// finance import run (letters and digits). The same bytes give the same id.
-String statementBatchId(Uint8List bytes, List<int> key) => Hmac(
-  sha256,
-  key,
-).convert([...utf8.encode('bank-run\u001f'), ...bytes]).toString();
+/// finance import run (letters and digits). The same bytes with the same
+/// chosen [account] give the same id; equal bytes of two accounts do not.
+String statementBatchId(Uint8List bytes, List<int> key, {String? account}) =>
+    Hmac(sha256, key).convert([
+      ...utf8.encode('bank-run\u001f'),
+      if (account != null && normalAccount(account).isNotEmpty)
+        ...utf8.encode('account\u001f${normalAccount(account)}\u001f'),
+      ...bytes,
+    ]).toString();
 
 /// Row id of a record inside its run (letters and digits only).
 String statementRowId(SourceRecordRef ref) =>
