@@ -8,6 +8,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +34,7 @@ import 'package:lifeos/domain/sources/source_adapter.dart';
 import 'package:lifeos/domain/sources/source_duplicates.dart'
     show SourceDuplicate;
 import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart' show ConflictChoice;
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
@@ -217,6 +219,83 @@ void main() {
     expect(tried.items.any((i) => i.state == StripItemState.saved), isFalse);
     ScopeService.setCurrentUserId('user-a');
     expect(await logs(), hasLength(2));
+  });
+
+  test('without the binding nothing is written', () async {
+    HabitCheckPorts.current = null;
+    final c = await strip.chooseAll(await read(), ownerRefNow: owner());
+    expect(c.items.any((i) => i.state == StripItemState.saved), isFalse);
+    expect(await logs(), isEmpty);
+  });
+
+  test('a day logged after the read is checked inside the write: no second '
+      'log; two habit folders of one name matched to one routine write one '
+      'log a day', () async {
+    final b = await read();
+    await RoutineRepository(db).markCompleted('r-read', DateTime(2026, 12, 6));
+    final c = await strip.chooseAll(b, ownerRefNow: owner());
+    expect(c.items.where((i) => i.state == StripItemState.saved), hasLength(1));
+    expect(await logs(), [
+      ('2026-12-05', false, true),
+      ('2026-12-06', true, false),
+    ]);
+
+    final zip = Archive()
+      ..addFile(
+        ArchiveFile.string(
+          '001 Read/Checkmarks.csv',
+          'Date,Value,Notes\n2026-12-03,YES_MANUAL,\n',
+        ),
+      )
+      ..addFile(
+        ArchiveFile.string(
+          '002 Read/Checkmarks.csv',
+          'Date,Value,Notes\n2026-12-03,YES_MANUAL,\n',
+        ),
+      );
+    final twice = await strip.read(
+      kLoopSourceId,
+      SourceReadRequest(
+        ownerRef: owner(),
+        types: const {kFileHabitCheck},
+        from: DateTime(2026, 12, 1),
+        to: DateTime(2026, 12, 19),
+        file: SourceFile(
+          name: 'Loop.zip',
+          bytes: Uint8List.fromList(ZipEncoder().encode(zip)),
+          options: {loopHabitOption('Read'): 'r-read'},
+        ),
+      ),
+      SourceCancelFlag(),
+    );
+    expect(twice.items, hasLength(2));
+    await strip.chooseAll(twice, ownerRefNow: owner());
+    expect((await logs()).where((l) => l.$1 == '2026-12-03'), hasLength(1));
+  });
+
+  test('replace keeps the person\'s note when the row has none; undo puts '
+      'the previous log back exactly', () async {
+    await RoutineRepository(
+      db,
+    ).markCompleted('r-read', DateTime(2026, 12, 5), note: 'own words');
+    Future<RoutineLogData> log5() => (db.select(
+      db.routineLogs,
+    )..where((l) => l.date.equals('2026-12-05'))).getSingle();
+    final before = await log5();
+    final b = await read();
+    final conflict = b.items.singleWhere(
+      (i) => i.duplicate == SourceDuplicate.likely,
+    );
+    final replaced = await strip.commit.chooseSource(
+      conflict.copyWith(conflict: ConflictChoice.replace),
+      ownerRef: owner(),
+      ownerRefNow: owner(),
+    );
+    expect(replaced.state, StripItemState.saved);
+    final now = await log5();
+    expect((now.completed, now.skipped, now.note), (false, true, 'own words'));
+    await strip.commit.undo(replaced, ownerRefNow: owner());
+    expect((await log5()).toJson(), before.toJson());
   });
 
   test(

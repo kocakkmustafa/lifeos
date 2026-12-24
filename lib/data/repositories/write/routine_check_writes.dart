@@ -19,6 +19,10 @@ const kRoutineCheckNoGate = 'no_gate';
 /// Refused: the routine (or the log to change) is not the owner's.
 const kRoutineCheckNotOwned = 'not_owned';
 
+/// Refused: the routine has a log that day already (a create never adds a
+/// second one; checked inside the write's transaction).
+const kRoutineCheckDayTaken = 'day_taken';
+
 class RoutineCheckWrites {
   RoutineCheckWrites(this._db);
   final AppDatabase _db;
@@ -50,7 +54,12 @@ class RoutineCheckWrites {
       status: WriteStatus.rejected,
       error: kRoutineCheckNotOwned,
     );
+    const dayTaken = WriteResult(
+      status: WriteStatus.rejected,
+      error: kRoutineCheckDayTaken,
+    );
     var notOwned = false;
+    var taken = false;
     Never notMine() {
       notOwned = true;
       throw const NotOwnedRecord();
@@ -80,6 +89,21 @@ class RoutineCheckWrites {
                   .getSingleOrNull();
           if (parent == null) notMine();
           if (op == WriteOp.create) {
+            final logged =
+                await (selectOf(_db, owner, _db.routineLogs)
+                      ..where(
+                        (l) =>
+                            l.routineId.equals(routineId) &
+                            l.date.equals(day) &
+                            l.deletedAt.isNull() &
+                            owner.owns(_db.routineLogs),
+                      )
+                      ..limit(1))
+                    .getSingleOrNull();
+            if (logged != null) {
+              taken = true;
+              throw const NotOwnedRecord();
+            }
             // A plain insert: an id that exists is never replaced.
             await _db
                 .into(_db.routineLogs)
@@ -97,15 +121,16 @@ class RoutineCheckWrites {
                 );
             return;
           }
+          // The person's note stays when the source row has none.
           final n =
-              await (_db.update(_db.routineLogs)..where(
+              await (updateOf(_db, owner, _db.routineLogs)..where(
                     (l) => l.id.equals(logId) & l.routineId.equals(routineId),
                   ))
                   .write(
                     RoutineLogsCompanion(
                       completed: Value(!skipped),
                       skipped: Value(skipped),
-                      note: Value(note.isEmpty ? null : note),
+                      note: note.isEmpty ? const Value.absent() : Value(note),
                       updatedAt: Value(now),
                     ),
                   );
@@ -113,9 +138,10 @@ class RoutineCheckWrites {
         },
       );
       // The gate rolls the transaction back and answers failed: refused.
+      if (taken) return dayTaken;
       return notOwned ? refused : r;
     } on NotOwnedRecord {
-      return refused;
+      return taken ? dayTaken : refused;
     }
   }
 
