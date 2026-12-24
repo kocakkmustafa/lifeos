@@ -286,6 +286,60 @@ void main() {
     );
   });
 
+  test('writes at the same time on one list lose nothing: two new readings, '
+      'two fields of one record (review round 2)', () async {
+    await Future.wait([
+      writes.write(w('k-1', id: 'b1', value: 72)),
+      writes.write(w('k-2', id: 'b2', value: 73)),
+    ]);
+    expect(list(kBodyWeightList).map((e) => e['id']).toSet(), {'b1', 'b2'});
+    await HealthRepositoryV2Impl().saveBodyMeasurement(
+      BodyMeasurementRecord(
+        id: 'm1',
+        date: DateTime(2026, 12, 24, 7),
+        waistCm: 86,
+        hipsCm: 98,
+      ),
+    );
+    await Future.wait([
+      writes.write(
+        w('k-3', id: 'm1', metric: 'waist', op: WriteOp.update, value: 84),
+      ),
+      writes.write(
+        w('k-4', id: 'm1', metric: 'hips', op: WriteOp.update, value: 96),
+      ),
+    ]);
+    final m = list(kBodyMeasureList).single;
+    expect((m['waistCm'], m['hipsCm']), (84, 96));
+  });
+
+  test('a replace of a reading keeps its other fields and its time; the value '
+      "is the person's (review round 2)", () async {
+    await HealthRecordsStore.store.put('user-a', kBodyWeightList, {
+      'list': [
+        {
+          'id': 'hk',
+          'timestamp': DateTime(2026, 12, 24, 6).toIso8601String(),
+          'metricKey': 'weight',
+          'value': 72.1,
+          'unit': 'kg',
+          'source': 2,
+          'device': 'scale',
+        },
+      ],
+    });
+    await writes.write(w('k-u', id: 'hk', op: WriteOp.update, value: 72));
+    expect(list(kBodyWeightList).single, {
+      'id': 'hk',
+      'timestamp': DateTime(2026, 12, 24, 6).toIso8601String(),
+      'metricKey': 'weight',
+      'value': 72.0,
+      'unit': 'kg',
+      'source': 0,
+      'device': 'scale',
+    });
+  });
+
   test(
     'the same key twice writes once and answers the same journal id',
     () async {

@@ -126,6 +126,19 @@ Object? _plainValue(Object? v) => switch (v) {
   _ => v,
 };
 
+/// Runs [body] after every earlier body of the same [key] (one list of one
+/// scope): a read-modify-write of a list never meets another one.
+final _tails = <String, Future<void>>{};
+Future<T> _serial<T>(String key, Future<T> Function() body) {
+  final next = (_tails[key] ?? Future<void>.value()).then((_) => body());
+  final tail = next.then<void>((_) {}, onError: (Object _) {});
+  _tails[key] = tail;
+  tail.whenComplete(() {
+    if (identical(_tails[key], tail)) _tails.remove(key);
+  });
+  return next;
+}
+
 class BodyRecordHiveExecutor implements StoreExecutor {
   BodyRecordHiveExecutor({
     required StoreExecutor others,
@@ -191,15 +204,17 @@ class BodyRecordHiveExecutor implements StoreExecutor {
     final r = route(store, target);
     if (r == null) return _others.write(store, target, payload);
     final (scope, list, id) = r;
-    final all = bodyListOf(await _read(scope, list), list);
-    final element = <String, Object?>{...payload, 'id': id};
-    final i = all.indexWhere((e) => e['id'] == id);
-    if (i >= 0) {
-      all[i] = element;
-    } else {
-      all.add(element);
-    }
-    await _write(scope, list, {'list': _unwrap(all)});
+    await _serial('x/$scope/$list', () async {
+      final all = bodyListOf(await _read(scope, list), list);
+      final element = <String, Object?>{...payload, 'id': id};
+      final i = all.indexWhere((e) => e['id'] == id);
+      if (i >= 0) {
+        all[i] = element;
+      } else {
+        all.add(element);
+      }
+      await _write(scope, list, {'list': _unwrap(all)});
+    });
   }
 
   @override
@@ -207,12 +222,14 @@ class BodyRecordHiveExecutor implements StoreExecutor {
     final r = route(store, target);
     if (r == null) return _others.delete(store, target);
     final (scope, list, id) = r;
-    final raw = await _read(scope, list);
-    if (raw == null) return;
-    final all = bodyListOf(raw, list);
-    final kept = all.where((e) => e['id'] != id).toList();
-    if (kept.length == all.length) return;
-    await _write(scope, list, {'list': _unwrap(kept)});
+    await _serial('x/$scope/$list', () async {
+      final raw = await _read(scope, list);
+      if (raw == null) return;
+      final all = bodyListOf(raw, list);
+      final kept = all.where((e) => e['id'] != id).toList();
+      if (kept.length == all.length) return;
+      await _write(scope, list, {'list': _unwrap(kept)});
+    });
   }
 
   /// An element that was not a map goes back as it was.
@@ -318,6 +335,14 @@ class BodyRecordWrites {
   /// ONE journaled write of [w] (see the file head). The scope is taken once,
   /// here; the target carries it.
   Future<WriteResult> write(BodyRecordWrite w) async {
+    final place = bodyPlaceOf(w.metric);
+    // The saved element is read and the write committed one after the other
+    // per list, so a payload is never built from a value another write of
+    // the family has changed meanwhile.
+    return _serial('w/${_scope()}/${place?.$1}', () => _write(w));
+  }
+
+  Future<WriteResult> _write(BodyRecordWrite w) async {
     final ex = _executor();
     if (ex == null || JournaledWriters.current == null) {
       return const WriteResult(status: _rejected, error: kBodyRecordNoGate);
@@ -360,7 +385,11 @@ class BodyRecordWrites {
       if (when == null) {
         return const WriteResult(status: _rejected, error: 'day');
       }
-      if (field == null) {
+      if (field == null && saved != null) {
+        // A replace keeps the reading's other fields and its time; the value
+        // is now the person's own.
+        payload = {...saved, 'value': v, 'unit': unit, 'source': 0};
+      } else if (field == null) {
         payload = {
           'id': w.recordId,
           'timestamp': when.toIso8601String(),
