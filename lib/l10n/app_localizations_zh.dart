@@ -6289,6 +6289,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -13401,6 +13438,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -14547,6 +14588,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
+
+  @override
+  String get chatTemporaryStart => '开始临时聊天';
+
+  @override
+  String get chatTemporaryEnd => '结束临时聊天';
+
+  @override
+  String get chatTemporaryBanner =>
+      '临时聊天：离开后，这部手机上不会留下任何内容。你自己保存的内容会保留，但不含这些话。';
+
+  @override
+  String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
+
+  @override
+  String get chatTemporaryToAi =>
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
+  String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
 
   @override
   String get chatVoiceStart => '语音输入';
@@ -22853,6 +22914,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -29965,6 +30063,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹。为你的每日 AI 限额，只记录本次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -31111,6 +31213,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
+
+  @override
+  String get chatTemporaryStart => '开始临时聊天';
+
+  @override
+  String get chatTemporaryEnd => '结束临时聊天';
+
+  @override
+  String get chatTemporaryBanner =>
+      '临时聊天：离开后，这部手机上不会留下任何内容。你自己保存的内容会保留，但不含这些话。';
+
+  @override
+  String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
+
+  @override
+  String get chatTemporaryToAi =>
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器既不保存文字，也不保存它的指纹；为你的每日限额，只记录每次请求的账户、ID、登录会话、时间、类型、套餐、价目表、以 token 计的长度、费用以及是否完成。';
+
+  @override
+  String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
 
   @override
   String get chatVoiceStart => '语音输入';

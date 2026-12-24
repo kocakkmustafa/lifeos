@@ -6531,6 +6531,46 @@ class AppLocalizationsId extends AppLocalizations {
       'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Saya belum mempelajari apa pun tentang kamu.';
+
+  @override
+  String get memoryChatKnows => 'Ini yang saya ketahui tentang kamu:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Lupakan ini? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Ubah “$fact” menjadi “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Beberapa hal cocok. Yang mana maksudmu?';
+
+  @override
+  String get memoryChatDone => 'Selesai. Perubahannya tampil di layar memori.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Tidak ada yang saya ketahui yang cocok dengan kata-kata ini. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatFailed =>
+      'Tidak dapat disimpan. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatUnchanged => 'Baik, tidak ada yang berubah.';
+
+  @override
+  String get memoryChatForget => 'Lupakan';
+
+  @override
+  String get memoryChatChange => 'Ubah';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override
@@ -13991,6 +14031,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya. Untuk batas AI harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai permintaan ini.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '$count pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
   }
@@ -15189,6 +15233,28 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Foto yang kamu pilih sebelum aplikasi tertutup tidak dapat disimpan. Pilih lagi jika masih diperlukan.';
+
+  @override
+  String get chatTemporaryStart => 'Mulai obrolan sementara';
+
+  @override
+  String get chatTemporaryEnd => 'Akhiri obrolan sementara';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Obrolan sementara: saat kamu keluar, tidak ada yang tersisa di ponsel ini. Yang kamu simpan sendiri tetap ada, tanpa kata-kata ini.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Kata-katamu tidak dikirim ke siapa pun: hanya dibaca di ponsel ini.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Kata-katamu dikirim ke AI online hanya jika kamu setuju untuk setiap pesan. Server LifeOS tidak menyimpan teks maupun sidik jarinya; untuk batas harianmu, server hanya menyimpan akun, ID, sesi masuk, waktu, jenis, paket, daftar harga, panjang dalam token, biaya, dan status selesai setiap permintaan.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Tidak disimpan: obrolan sementara tidak menyimpan apa pun untuk nanti. Ucapkan lagi di obrolan biasa jika ingin menyimpannya.';
 
   @override
   String get chatVoiceStart => 'Dikte';

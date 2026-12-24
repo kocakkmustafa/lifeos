@@ -2926,6 +2926,28 @@
   "memoryFactPending": "Offered, not in memory until you keep it",
   "memoryFactUnsupported": "The numbers no longer carry this · not used",
   "memoryFactKept": "Learned from your records · in memory, you can erase it here",
+  "memoryChatKnowsNothing": "I have not learned anything about you yet.",
+  "@memoryChatKnowsNothing": {"description": "Chat answer to 'what do you know about me' when memory holds nothing."},
+  "memoryChatKnows": "What I know about you:",
+  "@memoryChatKnows": {"description": "Chat answer heading before the list of facts memory holds."},
+  "memoryChatForgetAsk": "Forget this? “{fact}”",
+  "@memoryChatForgetAsk": {"description": "Dialog before one memory fact is forgotten from the chat.", "placeholders": {"fact": {"type": "String"}}},
+  "memoryChatCorrectAsk": "Change “{fact}” to “{words}”?",
+  "@memoryChatCorrectAsk": {"description": "Dialog before one memory fact gets new words from the chat.", "placeholders": {"fact": {"type": "String"}, "words": {"type": "String"}}},
+  "memoryChatChoose": "Several things fit. Which one do you mean?",
+  "@memoryChatChoose": {"description": "Dialog title: several memory facts fit the words of the chat."},
+  "memoryChatDone": "Done. The memory screen shows the change.",
+  "@memoryChatDone": {"description": "Chat answer after a memory change was written."},
+  "memoryChatNotFound": "Nothing I know fits these words. Nothing changed.",
+  "@memoryChatNotFound": {"description": "Chat answer: no memory fact fits the words."},
+  "memoryChatFailed": "That could not be saved. Nothing changed.",
+  "@memoryChatFailed": {"description": "Chat answer: the memory change was not written."},
+  "memoryChatUnchanged": "All right, nothing changed.",
+  "@memoryChatUnchanged": {"description": "Chat answer after the person said no or closed the dialog."},
+  "memoryChatForget": "Forget",
+  "@memoryChatForget": {"description": "Button: forget the memory fact."},
+  "memoryChatChange": "Change",
+  "@memoryChatChange": {"description": "Button: change the memory fact."},
   "settingsMentorSaveButton": "Select a style",
   "settingsMentorSectionLabel": "MENTOR PERSONA",
   "settingsMentorIntroQuote": "Choose a tone. The examples below show each style.",
@@ -6849,6 +6871,10 @@
       }
     }
   },
+  "aiShareTemporaryNote": "Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
+  "@aiShareTemporaryNote": {
+    "description": "AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057)."
+  },
   "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
   "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",
   "brainChatNew": "New chat",
@@ -7571,6 +7597,30 @@
   "chatPhotoLost": "A photo you chose before the app closed could not be kept. Choose it again if you still need it.",
   "@chatPhotoLost": {
     "description": "Chat: a photo chosen before the app was cut is no longer there (L2-056)."
+  },
+  "chatTemporaryStart": "Start a temporary chat",
+  "@chatTemporaryStart": {
+    "description": "Chat header: tooltip of the switch that starts a temporary chat (L2-057)."
+  },
+  "chatTemporaryEnd": "End the temporary chat",
+  "@chatTemporaryEnd": {
+    "description": "Chat header: tooltip of the switch that ends the temporary chat (L2-057)."
+  },
+  "chatTemporaryBanner": "Temporary chat: when you leave it, nothing of it stays on this phone. What you save yourself stays, without these words.",
+  "@chatTemporaryBanner": {
+    "description": "Chat: line under the header while a temporary chat is on (L2-057)."
+  },
+  "chatTemporaryToPhone": "Your words go to no one: they are read on this phone only.",
+  "@chatTemporaryToPhone": {
+    "description": "Chat: who receives the words of a temporary chat when online AI is off (L2-057)."
+  },
+  "chatTemporaryToAi": "Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request's account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.",
+  "@chatTemporaryToAi": {
+    "description": "Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057)."
+  },
+  "chatTemporaryNotKept": "Not kept: a temporary chat keeps nothing for later. Say it again in a normal chat if you want it saved.",
+  "@chatTemporaryNotKept": {
+    "description": "Chat: a temporary chat does not keep a note for later (L2-057)."
   },
   "chatVoiceStart": "Dictate",
   "chatVoiceStop": "Stop listening",

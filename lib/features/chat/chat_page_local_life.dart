@@ -194,6 +194,8 @@ extension _ChatLocalLife on _ChatPageState {
         _add(_Msg.text(_Who.assistant, s.askAmount(local.needAmount)));
       }
       if (local.leftover.isNotEmpty) {
+        // L2-057: a temporary chat leaves no note for later.
+        if (_flowTemporary) return _add(_Msg.text(_Who.assistant, s.notKept));
         final ok = await ref
             .read(chatPendingNotesProvider.notifier)
             .add(local.leftover.join('; '), id: _draftNoteId, now: _draftAt);
@@ -201,6 +203,7 @@ extension _ChatLocalLife on _ChatPageState {
       }
       return;
     }
+    if (_flowTemporary) return _add(_Msg.text(_Who.assistant, s.notKept));
     final ok = await ref
         .read(chatPendingNotesProvider.notifier)
         .add(text, id: _draftNoteId, now: _draftAt);

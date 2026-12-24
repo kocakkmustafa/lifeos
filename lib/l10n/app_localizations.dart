@@ -11767,6 +11767,72 @@ abstract class AppLocalizations {
   /// **'Learned from your records · in memory, you can erase it here'**
   String get memoryFactKept;
 
+  /// Chat answer to 'what do you know about me' when memory holds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'I have not learned anything about you yet.'**
+  String get memoryChatKnowsNothing;
+
+  /// Chat answer heading before the list of facts memory holds.
+  ///
+  /// In en, this message translates to:
+  /// **'What I know about you:'**
+  String get memoryChatKnows;
+
+  /// Dialog before one memory fact is forgotten from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this? “{fact}”'**
+  String memoryChatForgetAsk(String fact);
+
+  /// Dialog before one memory fact gets new words from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Change “{fact}” to “{words}”?'**
+  String memoryChatCorrectAsk(String fact, String words);
+
+  /// Dialog title: several memory facts fit the words of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Several things fit. Which one do you mean?'**
+  String get memoryChatChoose;
+
+  /// Chat answer after a memory change was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. The memory screen shows the change.'**
+  String get memoryChatDone;
+
+  /// Chat answer: no memory fact fits the words.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing I know fits these words. Nothing changed.'**
+  String get memoryChatNotFound;
+
+  /// Chat answer: the memory change was not written.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Nothing changed.'**
+  String get memoryChatFailed;
+
+  /// Chat answer after the person said no or closed the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'All right, nothing changed.'**
+  String get memoryChatUnchanged;
+
+  /// Button: forget the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get memoryChatForget;
+
+  /// Button: change the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get memoryChatChange;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:
@@ -24717,6 +24783,12 @@ abstract class AppLocalizations {
   /// **'No consistent link between {a} and {b} in your records yet.'**
   String mentorAnswerNoLink(String a, String b);
 
+  /// AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it. For your daily AI limit it keeps only this request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
+  String get aiShareTemporaryNote;
+
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:
@@ -26678,6 +26750,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
   String get chatPhotoLost;
+
+  /// Chat header: tooltip of the switch that starts a temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Start a temporary chat'**
+  String get chatTemporaryStart;
+
+  /// Chat header: tooltip of the switch that ends the temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'End the temporary chat'**
+  String get chatTemporaryEnd;
+
+  /// Chat: line under the header while a temporary chat is on (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat: when you leave it, nothing of it stays on this phone. What you save yourself stays, without these words.'**
+  String get chatTemporaryBanner;
+
+  /// Chat: who receives the words of a temporary chat when online AI is off (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Your words go to no one: they are read on this phone only.'**
+  String get chatTemporaryToPhone;
+
+  /// Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text and no fingerprint of it; for your daily limit it keeps only each request\'s account, id, sign-in session, time, kind, plan, price list, length in tokens, cost and whether it finished.'**
+  String get chatTemporaryToAi;
+
+  /// Chat: a temporary chat does not keep a note for later (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Not kept: a temporary chat keeps nothing for later. Say it again in a normal chat if you want it saved.'**
+  String get chatTemporaryNotKept;
 
   /// No description provided for @chatVoiceStart.
   ///

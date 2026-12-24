@@ -68,10 +68,11 @@ class _Service extends MemoryFactsService {
     required String content,
     String? category,
     double confidence = 1,
+    String? onlyScope,
   }) => onAdd!();
 
   @override
-  Future<bool> delete(String id) => onDelete!(id);
+  Future<bool> delete(String id, {String? onlyScope}) => onDelete!(id);
 }
 
 void main() {

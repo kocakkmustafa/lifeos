@@ -34,6 +34,7 @@ Future<AiTextGrant?> requestAiTextSharing(
   String text, {
   VoidCallback? beforeDialog,
   List<AiChatExchange> conversation = const [],
+  bool temporary = false,
 }) async {
   // F4: kendine zarar sinyali taşıyan metin hiçbir AI görevine gitmez;
   // yerine yardım kaynağı gösterilir (iptal gibi null döner).
@@ -51,6 +52,7 @@ Future<AiTextGrant?> requestAiTextSharing(
           task,
           text,
           conversation: conversation,
+          temporary: temporary,
           approve: (d) async {
             if (!context.mounted) return false;
             beforeDialog?.call();
@@ -70,6 +72,15 @@ Future<AiTextGrant?> requestAiTextSharing(
                               d.dailyLimit,
                             ),
                           ),
+                          // L2-057: what the server keeps of a request
+                          // from a temporary chat, said before it is sent.
+                          if (d.temporary) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.aiShareTemporaryNote,
+                              key: const ValueKey('ai-share-temporary-note'),
+                            ),
+                          ],
                           const SizedBox(height: 12),
                           SelectableText(d.text),
                           // Multi-turn: say plainly that earlier turns of

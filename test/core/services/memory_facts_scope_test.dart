@@ -57,6 +57,25 @@ void main() {
     expect(box.data.keys.single, 'A::${a.id}');
   });
 
+  test(
+    'L2-096: a write meant for A while B is signed in lands nowhere',
+    () async {
+      final a = await svc.add(content: 'A likes tea');
+      scope = 'B';
+      final before = Map.of(box.data);
+      expect(await svc.delete(a.id, onlyScope: 'A'), isFalse);
+      expect(await svc.edit(a.id, 'A likes coffee', onlyScope: 'A'), isFalse);
+      await expectLater(
+        svc.add(content: 'A likes coffee', onlyScope: 'A'),
+        throwsStateError,
+      );
+      expect(box.data, before, reason: 'nothing written for B or A');
+      scope = 'A';
+      expect(await svc.edit(a.id, 'A likes coffee', onlyScope: 'A'), isTrue);
+      expect(await svc.delete(a.id, onlyScope: 'A'), isTrue);
+    },
+  );
+
   test('guest scope is isolated the same way', () async {
     scope = 'guest';
     final g = await svc.add(content: 'guest fact');

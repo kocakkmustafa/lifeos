@@ -6549,6 +6549,45 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aprendido com seus registros · na memória, pode apagar aqui';
 
   @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -14042,6 +14081,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
   }
@@ -15242,6 +15285,28 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
+
+  @override
+  String get chatTemporaryStart => 'Iniciar um chat temporário';
+
+  @override
+  String get chatTemporaryEnd => 'Encerrar o chat temporário';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporário: quando você sai, nada dele fica neste telefone. O que você mesmo salva fica, sem estas palavras.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Suas palavras não vão para ninguém: são lidas só neste telefone.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Suas palavras vão para a IA on-line só quando você concorda para cada mensagem. O servidor do LifeOS não guarda texto nem uma impressão digital dele; para o seu limite diário guarda só, de cada solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Não guardado: um chat temporário não guarda nada para depois. Diga de novo em um chat normal se quiser salvar.';
 
   @override
   String get chatVoiceStart => 'Ditar';
@@ -23949,6 +24014,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Aprendido com seus registros · na memória, pode apagar aqui';
 
   @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -31442,6 +31546,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
   }
@@ -32642,6 +32750,28 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get chatPhotoLost =>
       'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
+
+  @override
+  String get chatTemporaryStart => 'Iniciar um chat temporário';
+
+  @override
+  String get chatTemporaryEnd => 'Encerrar o chat temporário';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporário: quando você sai, nada dele fica neste telefone. O que você mesmo salva fica, sem estas palavras.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Suas palavras não vão para ninguém: são lidas só neste telefone.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Suas palavras vão para a IA on-line só quando você concorda para cada mensagem. O servidor do LifeOS não guarda texto nem uma impressão digital dele; para o seu limite diário guarda só, de cada solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Não guardado: um chat temporário não guarda nada para depois. Diga de novo em um chat normal se quiser salvar.';
 
   @override
   String get chatVoiceStart => 'Ditar';

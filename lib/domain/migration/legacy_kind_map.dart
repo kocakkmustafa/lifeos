@@ -1460,15 +1460,18 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'lifeos_sync_key_v<n>_<account>', _secret),
   // L2-123: a received root key kept until the server confirmed it, and the
   // confirmed check value of the account's root key.
-  LegacyKindEntry.exempt(
-    _s,
-    'lifeos_sync_key_pending_v<n>_<account>',
-    _secret,
-  ),
+  LegacyKindEntry.exempt(_s, 'lifeos_sync_key_pending_v<n>_<account>', _secret),
   LegacyKindEntry.exempt(
     _s,
     'lifeos_sync_key_confirmed_v<n>_<account>',
     _secret,
+  ),
+  // L2-124: marks of the recovery code of this device (the wrapper it wrote
+  // last, a root still owed a code); no secret, the code is never kept.
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_recovery_<mark>_<account>',
+    'marks of the recovery code on this device; no secret, never exported',
   ),
 ];
 
