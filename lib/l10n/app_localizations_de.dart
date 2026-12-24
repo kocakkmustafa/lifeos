@@ -17176,4 +17176,116 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyTaskCloseOnly =>
       'Das wird nur gespeichert, wenn es eine deiner offenen Aufgaben erledigt.';
+
+  @override
+  String get recordsPdfButton => 'Lesbares PDF erstellen';
+
+  @override
+  String get recordsPdfHint =>
+      'Oder hol dir alle deine Einträge als ein PDF zum Lesen oder Drucken: nach Art und Tag geordnet, kostenlos und unverschlüsselt.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'Lesbares PDF aller meiner Einträge (kostenlos)';
+
+  @override
+  String get recordsPdfTitle => 'Meine Einträge';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Diese Datei enthält deine eigenen Einträge aus LifeOS. Sie ist nicht verschlüsselt: Bewahre sie sicher auf.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Erstellt am $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'Inhalt';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '$count Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Tage, Notizen und Zusammenfassungen';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Routinen und Gewohnheiten';
+
+  @override
+  String get recordsPdfGroupGoals => 'Ziele';
+
+  @override
+  String get recordsPdfGroupHealth => 'Gesundheit';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Ernährung';
+
+  @override
+  String get recordsPdfGroupEducation => 'Lernen';
+
+  @override
+  String get recordsPdfGroupFinance => 'Geld';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Besitz und Fahrzeuge';
+
+  @override
+  String get recordsPdfGroupMemory => 'Gedächtnis';
+
+  @override
+  String get recordsPdfGroupRecords => 'Einträge';
+
+  @override
+  String get recordsPdfGroupSettings => 'Einstellungen';
+
+  @override
+  String get recordsPdfGroupHistory => 'Verlauf und aufbewahrte Kopien';
+
+  @override
+  String get recordsPdfGroupOther => 'Weitere Einträge';
+
+  @override
+  String get recordsPdfNoDate => 'Kein Datum';
+
+  @override
+  String get recordsPdfDeleted => 'Gelöscht';
+
+  @override
+  String get recordsPdfNotInFile => 'nicht in dieser Datei';
+
+  @override
+  String get recordsPdfBinary => 'Dateiinhalt (im ZIP-Export)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'nicht lesbar (im ZIP-Export)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Diese Arten haben noch keinen Platz; ihre Einträge stehen unter \"Weitere Einträge\":';
+
+  @override
+  String get recordsPdfIncomplete =>
+      'Diese Arten konnten nicht gelesen werden und fehlen in dieser Datei:';
+
+  @override
+  String get recordsPdfYes => 'ja';
+
+  @override
+  String get recordsPdfNo => 'nein';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau.';
 }

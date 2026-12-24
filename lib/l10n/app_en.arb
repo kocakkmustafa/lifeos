@@ -8794,5 +8794,51 @@
   "storyTaskDayWeek": "This day is not in the week you named. Choose a day of that week.",
   "@storyTaskDayWeek": {"description": "Chat suggestion strip, task: the chosen day is not in the week the message named; the person picks a day of that week."},
   "storyTaskCloseOnly": "This is saved only when it finishes one of your open tasks.",
-  "@storyTaskCloseOnly": {"description": "Chat suggestion strip, task: a done sentence with a general verb (like \"I did\", \"I got\") is saved only as the close of a matching open task; none matches, so nothing is saved."}
+  "@storyTaskCloseOnly": {"description": "Chat suggestion strip, task: a done sentence with a general verb (like \"I did\", \"I got\") is saved only as the close of a matching open task; none matches, so nothing is saved."},
+  "recordsPdfButton": "Create readable PDF",
+  "recordsPdfHint": "Or get all your records as one PDF to read or print: grouped by kind and day, free and not encrypted.",
+  "recordsPdfExportRow": "Readable PDF of all my records (free)",
+  "recordsPdfTitle": "My records",
+  "recordsPdfFileIntro": "This file holds your own records from LifeOS. It is not encrypted: keep it somewhere safe.",
+  "recordsPdfCreatedOn": "Created {date}",
+  "@recordsPdfCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recordsPdfContents": "Contents",
+  "recordsPdfRecordCount": "{count, plural, one{{count} record} other{{count} records}}",
+  "@recordsPdfRecordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordsPdfGroupProfile": "Profile",
+  "recordsPdfGroupToday": "Days, notes and summaries",
+  "recordsPdfGroupRoutines": "Routines and habits",
+  "recordsPdfGroupGoals": "Goals",
+  "recordsPdfGroupHealth": "Health",
+  "recordsPdfGroupNutrition": "Nutrition",
+  "recordsPdfGroupEducation": "Learning",
+  "recordsPdfGroupFinance": "Money",
+  "recordsPdfGroupBelongings": "Belongings and vehicles",
+  "recordsPdfGroupMemory": "Memory",
+  "recordsPdfGroupRecords": "Records",
+  "recordsPdfGroupSettings": "Settings",
+  "recordsPdfGroupHistory": "History and kept copies",
+  "recordsPdfGroupOther": "Other records",
+  "recordsPdfNoDate": "No date",
+  "recordsPdfDeleted": "Deleted",
+  "recordsPdfNotInFile": "not in this file",
+  "recordsPdfBinary": "file content (in the ZIP export)",
+  "recordsPdfUnreadableValue": "could not be read (in the ZIP export)",
+  "recordsPdfUnmapped": "These kinds have no place yet; their records are under \"Other records\":",
+  "recordsPdfIncomplete": "These kinds could not be read and are not in this file:",
+  "recordsPdfYes": "yes",
+  "recordsPdfNo": "no",
+  "recordsPdfScriptNote": "Some text uses a script this PDF cannot draw. The readable ZIP export holds it exactly."
 }
