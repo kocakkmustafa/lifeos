@@ -11,13 +11,6 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA storage
 
 GRANT EXECUTE ON FUNCTION public.consume_household_invitation(text) TO authenticated;
 
-DO $$
-DECLARE
-  s text;
-BEGIN
-  FOREACH s IN ARRAY ARRAY['graphql', 'graphql_public'] LOOP
-    IF to_regnamespace(s) IS NOT NULL THEN
-      EXECUTE format('GRANT USAGE ON SCHEMA %I TO anon, authenticated', s);
-    END IF;
-  END LOOP;
-END $$;
+-- GraphQL back on; the platform's own trigger gives the API roles their rights
+-- again. Skip it on a database that never had the extension.
+CREATE EXTENSION IF NOT EXISTS pg_graphql;
