@@ -793,21 +793,29 @@ Set<String> _lifeosFamilies() {
         continue; // the declaration
       } else if (id == 'JournalStore.key') {
         out.add(_consts.resolve(f.path, 'JournalStore.baseKey')!);
-      } else if (id == 'keyOf' && f.path.endsWith('people_store.dart')) {
-        // L2-083: `PeopleStore.keyOf(scope)` stands for the people family.
-        out.add(_consts.resolve(f.path, 'legacyKey')!);
       } else {
         out.add(_consts.resolve(f.path, id!) ?? '?$id');
       }
     }
-    // L2-083: a file that names the main box itself (`boxName = 'lifeos'`)
-    // and reads or writes it by a key constant or `keyOf(scope)`.
-    if (!f.text.contains("boxName = 'lifeos'")) continue;
+    // L2-083: a file that opens the main box itself (`boxName = 'lifeos'`,
+    // `PeopleCardKeys.boxName`, `Hive.box(...'lifeos')`) and reads or writes
+    // it by a literal, a key constant or `keyOf(scope)`.
+    if (!f.text.contains("boxName = 'lifeos'") &&
+        !f.text.contains('PeopleCardKeys.boxName') &&
+        !RegExp(r"Hive\.box<[^>]*>\(\s*'lifeos'").hasMatch(f.text)) {
+      continue;
+    }
     for (final m in RegExp(
-      r"\b(?:get|put|delete)\(\s*([A-Za-z_]\w*)",
+      r"(?:\bbox|\bHive\.box<[^>]*>\([^)]*\))\.(?:get|put|delete)\("
+      r"\s*(?:'([^']+)'|([A-Za-z_]\w*))",
     ).allMatches(f.text)) {
-      final id = m.group(1)!;
-      if (id == 'key' || id == 'from') continue; // locals holding keyOf(...)
+      if (m.group(1) != null) {
+        out.add(m.group(1)!);
+        continue;
+      }
+      final id = m.group(2)!;
+      // Locals that hold `keyOf(...)` or a key taken from a list of those.
+      if (id == 'key' || id == 'from') continue;
       out.add(
         _consts.resolve(f.path, id == 'keyOf' ? 'legacyKey' : id) ?? '?$id',
       );

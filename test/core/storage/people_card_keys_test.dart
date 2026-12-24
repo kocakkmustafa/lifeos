@@ -199,8 +199,31 @@ void main() {
         await PeopleCardKeys.adoptLegacy(box, 'a', owner: ownerA),
         isFalse,
       );
-      expect(box.get(PeopleCardKeys.legacyKey), hasLength(2));
+      // The card is taken over; only the entry that is no card stays.
+      expect(box.get(PeopleCardKeys.legacyKey), ['not a card']);
+      expect(ids(List.from(box.get(PeopleCardKeys.keyOf('a')) as List)), [
+        'c1',
+      ]);
       expect(ids(PeopleCardKeys.read(box, 'a', owner: ownerA)), ['c1']);
+    });
+
+    test('after a take-over that keeps an unreadable entry, a card the owner '
+        'removes stays removed and is exported once', () async {
+      await box.put(PeopleCardKeys.legacyKey, [
+        _v161('c1', 'Ayşe'),
+        _v161('c2', 'Mert'),
+        'not a card',
+      ]);
+      await PeopleCardKeys.adoptLegacy(box, 'a', owner: ownerA);
+      expect(box.get(PeopleCardKeys.legacyKey), ['not a card']);
+      expect(PeopleCardKeys.hasLegacy(box), isFalse);
+      final cards = PeopleCardKeys.read(box, 'a', owner: ownerA);
+      await PeopleCardKeys.write(box, 'a', [
+        for (final c in cards)
+          if (c['id'] != 'c1') c,
+      ], owner: ownerA);
+      await PeopleCardKeys.adoptLegacy(box, 'a', owner: ownerA);
+      expect(ids(PeopleCardKeys.read(box, 'a', owner: ownerA)), ['c2']);
     });
 
     test('export and erasure follow the owner', () async {
@@ -302,6 +325,18 @@ void main() {
       expect(ids(List.from(box.get(PeopleCardKeys.keyOf('b')) as List)), [
         'g1',
       ]);
+      expect(box.get(PeopleCardKeys.legacyKey), [_v161('c1', 'Eski')]);
+    });
+
+    test('while the old memory decision cannot be read, a promised bare card '
+        'keeps the move open', () async {
+      await box.put(PeopleCardKeys.keyOf('guest'), [_v161('g1', 'Ayşe')]);
+      await box.put(PeopleCardKeys.legacyKey, [_v161('c1', 'Eski')]);
+      await expectLater(
+        PeopleCardKeys.moveGuestCards(box, 'a', {'g1', 'c1'}, owner: nobody),
+        throwsStateError,
+      );
+      expect(box.containsKey(PeopleCardKeys.keyOf('a')), isFalse);
       expect(box.get(PeopleCardKeys.legacyKey), [_v161('c1', 'Eski')]);
     });
 

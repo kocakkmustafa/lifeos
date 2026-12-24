@@ -143,12 +143,21 @@ abstract final class PeopleCardKeys {
     }
     final back = {for (final c in _cards(box.get(key))) c['id']};
     final raw = box.get(legacyKey);
-    final complete =
-        raw is List &&
-        raw.every(
-          (m) => m is Map && m['id'] is String && back.contains(m['id']),
-        );
-    if (!complete) return false;
+    if (raw is! List) return false;
+    bool taken(Object? m) =>
+        m is Map && m['id'] is String && back.contains(m['id']);
+    if (!raw.every(taken)) {
+      // Entries that are not readable cards keep the bare key; the cards
+      // taken over leave it, so a card the owner removes stays removed.
+      if (raw.any(taken)) {
+        await box.put(legacyKey, [
+          for (final m in raw)
+            if (!taken(m)) m,
+        ]);
+        await box.flush();
+      }
+      return false;
+    }
     await box.delete(legacyKey);
     return true;
   }
@@ -164,10 +173,24 @@ abstract final class PeopleCardKeys {
     String to,
     Set<String> ids, {
     String? Function(String scope) owner = legacyOwner,
-  }) async {
+  }) => serial(() => _moveGuestCards(box, to, ids, owner));
+
+  static Future<int> _moveGuestCards(
+    Box<dynamic> box,
+    String to,
+    Set<String> ids,
+    String? Function(String scope) owner,
+  ) async {
     const guest = ScopeService.guestScope;
     if (to == guest || ids.isEmpty) return 0;
-    final bareIsGuests = box.containsKey(legacyKey) && owner(guest) == guest;
+    final bareOwner = box.containsKey(legacyKey) ? owner(guest) : '';
+    if (bareOwner == null &&
+        _cards(box.get(legacyKey)).any((c) => ids.contains(c['id']))) {
+      // The decision cannot be read now: the move stays open, nothing of
+      // the answer is skipped.
+      throw StateError('People cards: the old memory owner is not readable.');
+    }
+    final bareIsGuests = bareOwner == guest;
     final key = keyOf(to);
     final theirs = {for (final c in _cards(box.get(key))) c['id']: c};
     final source = [
@@ -221,9 +244,19 @@ abstract final class PeopleCardKeys {
   }
 
   /// Does the bare key still hold anything?
-  static bool hasLegacy(Box<dynamic> box) {
-    final raw = box.get(legacyKey);
-    return raw is List && raw.isNotEmpty;
+  /// Does the bare key still hold a readable card? An entry that is not one
+  /// shows nowhere and holds no decision back.
+  static bool hasLegacy(Box<dynamic> box) =>
+      _cards(box.get(legacyKey)).isNotEmpty;
+
+  static Future<void> _tail = Future<void>.value();
+
+  /// One change of the people cards at a time ([PeopleStore] and the guest
+  /// move): no write is built on a list another one is replacing.
+  static Future<T> serial<T>(Future<T> Function() change) {
+    final result = _tail.then((_) => change());
+    _tail = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
   }
 
   /// Erases the cards of [scope] and the bare cards when [scope] owns them;

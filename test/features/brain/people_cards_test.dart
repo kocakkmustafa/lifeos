@@ -116,6 +116,35 @@ void main() {
       );
     });
 
+    test('L2-083: the same entry linked again without a pick opens no '
+        'second card', () {
+      final ids = _ids();
+      var cards = linkPeople(
+        const [],
+        {_ayse},
+        date: DateTime(2026, 11, 1),
+        text: 'Ayşe ile kahve',
+        newId: ids,
+      );
+      cards = linkPeople(
+        cards,
+        {_ayse},
+        date: DateTime(2026, 11, 1),
+        text: 'Ayşe ile kahve',
+        newId: ids,
+      );
+      expect(cards, hasLength(1));
+      // Another entry of the same name, nobody said it is her: a new card.
+      cards = linkPeople(
+        cards,
+        {_ayse},
+        date: DateTime(2026, 11, 2),
+        text: 'Ayşe ile yürüdük',
+        newId: ids,
+      );
+      expect(cards, hasLength(2));
+    });
+
     test('JSON gidiş-dönüşü kayıpsız', () {
       final card = linkPeople(
         const [],

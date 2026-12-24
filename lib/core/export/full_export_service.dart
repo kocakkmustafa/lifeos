@@ -15,9 +15,8 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/owned_boxes.dart';
 import 'package:lifeos/core/storage/capture_erase_intents.dart';
-import 'package:lifeos/core/storage/guest_data_claim.dart';
+import 'package:lifeos/core/storage/guest_legacy_rows.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
-import 'package:lifeos/core/storage/legacy_scope_claim.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
 import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
@@ -562,12 +561,8 @@ class FullExportService {
     if (box != 'ai_memory_facts' || value is! Map || value['id'] != key) {
       return false;
     }
-    return LegacyScopeClaim.resolve(
-          currentScope: accountScope,
-          metaKey: GuestDataClaim.memoryLegacyMetaKey,
-          tokenOf: (s) => s,
-        ) ==
-        accountScope;
+    // One decision with the people cards (L2-083).
+    return GuestLegacyRows.memoryOwnerOf(accountScope) == accountScope;
   }
 
   Future<

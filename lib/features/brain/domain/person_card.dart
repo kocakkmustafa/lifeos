@@ -92,6 +92,15 @@ List<PersonCard> linkPeople(
     final pick = into[p.name];
     final i = pick == null ? -1 : out.indexWhere((c) => c.id == pick);
     if (i < 0) {
+      // The same entry linked again is not a new person: a card of this
+      // name that already holds this mention keeps the only copy.
+      if (out.any(
+        (c) =>
+            c.name == p.name &&
+            c.mentions.any((m) => m.date == day && m.snippet == t),
+      )) {
+        continue;
+      }
       out.add(
         PersonCard(
           id: newId(),

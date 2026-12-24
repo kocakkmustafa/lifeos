@@ -54,10 +54,16 @@ class PeopleStore {
 
   /// Runs [change] on the cards of the owner of the moment of the call; an
   /// account first takes its bare cards over (once).
-  Future<void> _change(
+  Future<void> _change(List<PersonCard> Function(List<PersonCard>) change) {
+    // The owner is the one of the moment of the call, also after the queue.
+    final scope = _now();
+    return PeopleCardKeys.serial(() => _changeNow(scope, change));
+  }
+
+  Future<void> _changeNow(
+    String scope,
     List<PersonCard> Function(List<PersonCard>) change,
   ) async {
-    final scope = _now();
     final box = _box();
     if (box == null) {
       throw StateError('People cards: storage is not open, nothing written.');

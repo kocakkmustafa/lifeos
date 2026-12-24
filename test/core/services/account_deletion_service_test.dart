@@ -39,6 +39,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/account_erasure_ui.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/journal_store.dart';
+import 'package:lifeos/core/storage/people_card_keys.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/core/storage/user_profile_store.dart';
 import 'package:lifeos/core/transfer/set_aside_folders.dart';
@@ -699,6 +700,12 @@ void main() {
         )).put('permaScores', {'v': 1});
       case 'personal_meta-closed':
         await Hive.openBox<dynamic>(PersonalMetaBox.boxName);
+      case 'people':
+        // L2-083: the guest's people cards are another owner's data.
+        await (Hive.isBoxOpen('lifeos')
+                ? Hive.box<dynamic>('lifeos')
+                : await Hive.openBox<dynamic>('lifeos'))
+            .put(PeopleCardKeys.keyOf('guest'), ['card']);
       case 'closed':
         await (await Hive.openBox<dynamic>(
           'lifeos',
@@ -1182,6 +1189,7 @@ void main() {
       'app_meta-unreadable',
       'sql',
       'closed',
+      'people',
     ]) {
       test('one trace of another account ($trace) is enough to keep the old '
           'backups', () async {
