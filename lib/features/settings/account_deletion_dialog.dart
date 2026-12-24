@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:lifeos/core/services/account_deletion_service.dart';
+import 'package:lifeos/core/services/auth_service.dart';
+import 'package:lifeos/features/settings/account_deletion_flow.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/tokens.dart';
+
+/// Account deletion as the person sees it: the confirmation dialog, the
+/// deletion itself, its outcome and, when the server part fails, the failure
+/// screen with a new attempt. Opened from Settings and from the age lock.
+///
+/// [openSignIn] replaces opening the existing sign-in screen (`/auth`) in
+/// tests; it resolves true when the person signed in.
+Future<void> showAccountDeletion(
+  BuildContext context,
+  WidgetRef ref, {
+  Future<bool> Function(BuildContext context)? openSignIn,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final confirmWord = l10n.settingsDeleteConfirmWord;
+  final confirmCtrl = TextEditingController();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: LifePalette.of(context).bgPrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      title: Row(
+        children: [
+          Icon(
+            Icons.warning_amber_rounded,
+            color: LifePalette.of(context).danger,
+            size: 22,
+          ),
+          const SizedBox(width: 8),
+          Text(l10n.settingsDeleteDialogTitle, style: LifeType.h2(ctx)),
+        ],
+      ),
+      content: StatefulBuilder(
+        builder: (ctx, setState) {
+          final canDelete =
+              confirmCtrl.text.trim().toUpperCase() ==
+              confirmWord.toUpperCase();
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.settingsDeleteDialogIntro,
+                style: LifeType.body(ctx).copyWith(fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.settingsDeleteDialogBulletData,
+                style: LifeType.caption(ctx).copyWith(fontSize: 12),
+              ),
+              Text(
+                l10n.settingsDeleteDialogBulletSubscription,
+                style: LifeType.caption(ctx).copyWith(fontSize: 12),
+              ),
+              Text(
+                l10n.settingsDeleteDialogBulletIrreversible,
+                style: LifeType.caption(
+                  ctx,
+                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.settingsDeleteConfirmPrompt,
+                style: LifeType.caption(ctx).copyWith(fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: confirmCtrl,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  hintText: confirmWord,
+                  filled: true,
+                  fillColor: LifePalette.of(context).bgInset,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(
+                      l10n.settingsCancelButton,
+                      style: LifeType.body(ctx)
+                          .copyWith(color: LifePalette.of(context).inkTertiary),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: canDelete
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
+                      foregroundColor: LifePalette.of(context).bgPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: canDelete
+                        ? () => Navigator.pop(ctx, true)
+                        : null,
+                    child: Text(l10n.settingsDeleteAccountButton),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  if (confirmed != true) return;
+  void showMessage(String text) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Semantics(liveRegion: true, child: Text(text))),
+    );
+  }
+
+  // LIFE-DEL-02: remote deletion first, then ALL local data of this device
+  // (guest area and other accounts included; single-user device). The app
+  // restarts from onboarding. A remote deletion that fails or cannot be
+  // confirmed erases nothing on the device: the failure screen says what is
+  // still there and offers a new attempt (the confirmation is not asked again).
+  // LIFE-181: a stale sign-in asks for ONE fresh sign-in, then retries once.
+  for (;;) {
+    final outcome = await runAccountDeletionFlow(
+      auth: ref.read(authServiceProvider),
+      delete: ({required afterFreshSignIn}) => ref
+          .read(accountDeletionServiceProvider)
+          .deleteAccountAndWipe(afterFreshSignIn: afterFreshSignIn),
+      reauthenticate: () => _reauthenticateForDeletion(context, openSignIn),
+    );
+    if (!context.mounted) return;
+    switch (outcome) {
+      case AccountDeletionFlowOutcome.deleted:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsAccountDeletedSnack)),
+        );
+        await Future.delayed(const Duration(seconds: 1));
+        if (context.mounted) context.go('/');
+        return;
+      case AccountDeletionFlowOutcome.ownerUnavailable:
+        // Preflight guarantees that no remote/local deletion was started. Only
+        // this typed rejection may promise that the account/records were
+        // retained.
+        showMessage(l10n.settingsAccountOwnerDeletionUnavailable);
+        return;
+      case AccountDeletionFlowOutcome.reauthenticationCancelled:
+        showMessage(l10n.settingsReauthCancelled);
+        return;
+      case AccountDeletionFlowOutcome.reauthenticatedAsOtherAccount:
+        showMessage(l10n.settingsReauthOtherAccount);
+        return;
+      case AccountDeletionFlowOutcome.reauthenticationStillRequired:
+        showMessage(l10n.settingsReauthStillRequired);
+        return;
+      case AccountDeletionFlowOutcome.remoteFailed:
+        // The service stopped before or at the remote call and erased no
+        // record on this device (only the person's own provider keys may
+        // already be gone). Say so, and offer a new attempt.
+        if (!await _showDeletionNotDone(context)) return;
+        if (!context.mounted) return;
+      case AccountDeletionFlowOutcome.failed:
+        // Not a typed remote failure: claim nothing about what remains.
+        showMessage(l10n.settingsAccountDeleteFailedSnack(l10n.genericError));
+        return;
+    }
+  }
+}
+
+/// The failure screen of a deletion whose server part failed or could not be
+/// confirmed. True when the person asks for a new attempt.
+Future<bool> _showDeletionNotDone(BuildContext context) async {
+  final l10n = AppLocalizations.of(context)!;
+  final palette = LifePalette.of(context);
+  final again = await showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (ctx) => AlertDialog(
+      key: const Key('accountDeletionNotDone'),
+      backgroundColor: palette.bgPrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      title: Semantics(
+        header: true,
+        child: Text(l10n.settingsDeleteNotDoneTitle, style: LifeType.h2(ctx)),
+      ),
+      content: SingleChildScrollView(
+        child: Semantics(
+          liveRegion: true,
+          child: Text(
+            l10n.settingsDeleteNotDoneBody,
+            style: LifeType.body(ctx).copyWith(fontSize: 14),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(
+            l10n.close,
+            style: LifeType.body(ctx).copyWith(color: palette.inkTertiary),
+          ),
+        ),
+        ElevatedButton(
+          key: const Key('accountDeletionTryAgain'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: palette.danger,
+            foregroundColor: palette.bgPrimary,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l10n.retry),
+        ),
+      ],
+    ),
+  );
+  return again == true;
+}
+
+/// LIFE-181: explains why, then opens the EXISTING sign-in screen. True
+/// only when the user went through it and signed in.
+Future<bool> _reauthenticateForDeletion(
+  BuildContext context,
+  Future<bool> Function(BuildContext context)? openSignIn,
+) async {
+  if (!context.mounted) return false;
+  final l10n = AppLocalizations.of(context)!;
+  final palette = LifePalette.of(context);
+  final proceed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: palette.bgPrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      title: Semantics(
+        header: true,
+        child: Text(l10n.settingsReauthTitle, style: LifeType.h2(ctx)),
+      ),
+      content: Text(
+        l10n.settingsReauthBody,
+        style: LifeType.body(ctx).copyWith(fontSize: 14),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(
+            l10n.settingsCancelButton,
+            style: LifeType.body(ctx).copyWith(color: palette.inkTertiary),
+          ),
+        ),
+        Semantics(
+          button: true,
+          label: l10n.settingsReauthButtonSemantics,
+          excludeSemantics: true,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: palette.accent,
+              foregroundColor: palette.bgPrimary,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.settingsReauthButton),
+          ),
+        ),
+      ],
+    ),
+  );
+  if (proceed != true || !context.mounted) return false;
+  final open = openSignIn;
+  if (open != null) return open(context);
+  return await context.push<bool>('/auth') == true;
+}

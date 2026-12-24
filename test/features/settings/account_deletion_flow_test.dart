@@ -240,9 +240,11 @@ void main() {
       await run(const AccountOwnerPurgeUnavailable()),
       AccountDeletionFlowOutcome.ownerUnavailable,
     );
+    // A typed server failure has its own outcome: the failure screen says
+    // what is still there; any other error promises nothing.
     expect(
       await run(const AccountRemoteDeletionFailed()),
-      AccountDeletionFlowOutcome.failed,
+      AccountDeletionFlowOutcome.remoteFailed,
     );
     expect(
       await run(StateError('synthetic')),
