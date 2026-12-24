@@ -458,6 +458,96 @@ void main() {
     });
   });
 
+  group('review round 1', () {
+    test('a purchase date before the warranty word is no warranty date', () {
+      final a = all("15.12.2026'da buzdolabı aldım, 2 yıl garantili");
+      expect(a.single.warrantyUntil, isNot('2026-12-15'));
+      final b = one(
+        'I bought a laptop on March 3, 2026 with a two-year warranty',
+      );
+      expect(b.warrantyUntil, isNot('2026-03-03'));
+      // A time ago is no warranty and no purchase today.
+      final c = one('2 yıl önce buzdolabı aldım, 3 yıl garantili');
+      expect(c.purchaseDay, isNot('2026-12-23'));
+      expect(c.warrantyUntil, isNot('2028-12-23'));
+    });
+
+    test("someone else's thing, also with an ending", () {
+      for (final t in [
+        "Babamın arabasının muayenesi 15 Ocak'ta",
+        'Eşime yeni telefon aldım',
+        'annemin buzdolabının garantisi 2028-01-01 kadar',
+        'I bought a phone for my mom',
+        'die Garantie vom Auto meiner Frau läuft bis 2028-01-01',
+      ]) {
+        expect(all(t), isEmpty, reason: t);
+      }
+    });
+
+    test('more forms of done work', () {
+      for (final t in [
+        "Yağ değişimini 45.000 km'de yaptırttım",
+        'Bugün arabanın bakımını yaptırdık',
+        'arabanın muayenesi geçti 2027-01-01',
+        'Auto Wartung erledigt 2027-01-01',
+      ]) {
+        expect(all(t), isEmpty, reason: t);
+      }
+    });
+
+    test('a distance from now is no odometer reading', () {
+      for (final t in [
+        'Yağ değişimi 10.000 km sonra',
+        'oil change in 5,000 km',
+        'her 10.000 km de yağ değişimi',
+      ]) {
+        final p = one(t);
+        expect(p.dueKm, isNull, reason: t);
+        expect(problems(p), contains(const FieldProblem('due', 'asked')));
+      }
+    });
+
+    test('bought FOR a thing, taken back, or not bought: no new thing', () {
+      for (final t in [
+        'arabamı servisten aldım',
+        'I bought new tyres for my car',
+        'Buzdolabım için ek garanti aldım',
+        "I haven't bought a phone",
+        'no compré un coche',
+      ]) {
+        expect(
+          all(t).where((p) => p.act == AssetAct.thing),
+          isEmpty,
+          reason: t,
+        );
+      }
+    });
+
+    test('Turkish months with the dotless i', () {
+      expect(one('Arabanın muayenesi 15 Aralık 2027').dueDay, '2027-12-15');
+      expect(
+        one("buzdolabının garantisi 10 Mayıs 2028'e kadar").warrantyUntil,
+        '2028-05-10',
+      );
+      expect(one('arabanın bakımı 3 Kasım 2027').dueDay, '2027-11-03');
+    });
+
+    test('a warranty date is journaled as a change of the thing', () async {
+      final fridge = await seed('Buzdolabı', 'appliance');
+      final r = await write(
+        await ready('buzdolabının garantisi 2028-03-01 kadar'),
+      );
+      expect(r.recordId, fridge);
+      final j = await journalOf(db);
+      expect(j.last['op'], WriteOp.update.name);
+    });
+
+    test('"am Morgen" is no tomorrow', () {
+      final p = one('Erinnerung: Auto Wartung am Morgen');
+      expect(p.dueDay, isNull);
+    });
+  });
+
   group('owners and the gate', () {
     test('another active owner writes nothing', () async {
       final p = one('yeni araba aldım');

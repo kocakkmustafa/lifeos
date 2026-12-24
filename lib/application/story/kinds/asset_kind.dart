@@ -117,19 +117,36 @@ final _bought = _re(
   r'gekauft|compré|compramos)(?!\p{L})',
 );
 
-/// A wish, a plan or a sale: nothing is bought.
+/// A wish, a plan, a sale, a negation, something bought FOR a thing or
+/// taken back from a service: no new thing.
 final _notBought = _re(
-  r'(?<!\p{L})(?:almak|alaca[ğk]|alsam|istiyorum|d[üu]ş[üu]n[üu]yorum|'
-  r'sattım|want|wanna|will|going to|plan|planning|sold|selling|'
-  r'm[öo]chte|will|werde|verkauft|quiero|voy a|vend[íi])(?!\p{L})',
+  r'(?<!\p{L})(?:almak|alaca[ğk]|alsam|almadım|almadık|istiyorum|'
+  r'd[üu]ş[üu]n[üu]yorum|sattım|için|servisten|tamirden|randevu|'
+  r'want|wanna|will|going to|plan|planning|sold|selling|not|never|no|'
+  r"haven't|didn't|for (?:my|the|our)|from (?:the )?(?:service|repair|shop)|"
+  r'm[öo]chte|werde|verkauft|nicht|kein\p{L}*|f[üu]r (?:mein|das|den|die)\p{L}*|'
+  r'quiero|voy a|vend[íi]|nunca|para (?:mi|el|la))(?!\p{L})',
+);
+
+/// A time ago ("3 yıl önce", "two years ago", "vor 3 Jahren"): the day of
+/// a purchase is asked, and these years are no warranty.
+final _ago = _re(
+  r'(?<!\p{L})(?:(?:\d{1,2}|bir|iki|üç|one|two|three|a)\s*'
+  r'(?:yıl|sene|ay|hafta|gün|years?|months?|weeks?|days?)\s*'
+  r'(?:önce|evvel|ago)|vor\s+\S+\s+(?:jahren?|monaten?|wochen?|tagen?)|'
+  r'hace\s+\S+\s+(?:años?|meses?|semanas?|días?))(?!\p{L})',
 );
 
 /// Someone else's thing.
 final _otherPerson = _re(
-  r'(?<!\p{L})(?:annem|babam|eşim|kardeşim|arkadaşım|oğlum|kızım|'
-  r'my (?:mom|mum|dad|wife|husband|brother|sister|friend|son|daughter)|'
-  r'meine? (?:mutter|vater|frau|mann|bruder|schwester|freund(?:in)?)|'
-  r'mi (?:madre|padre|esposa|esposo|hermano|hermana|amig[oa]))(?!\p{L})',
+  r'(?<!\p{L})(?:(?:annem|babam|eşim|kardeşim|arkadaşım|oğlum|kızım|'
+  r'komşum|patronum)\p{L}*|'
+  r'(?:my|our) (?:mom|mum|mother|dad|father|wife|husband|brother|sister|'
+  r'friend|son|daughter|neighbou?r|boss)|for (?:him|her|them)|'
+  r'mein(?:e|er|es|em|en)? (?:mutter|vater|frau|mann|bruder|schwester|'
+  r'freund(?:in)?|sohn|tochter|nachbar\p{L}*)|'
+  r'mis? (?:madre|padre|esposa|esposo|marido|mujer|hermano|hermana|'
+  r'amig[oa]|hij[oa]|vecin[oa]))(?!\p{L})',
 );
 
 final _warrantyWord = _re(
@@ -140,10 +157,12 @@ final _warrantyWord = _re(
 /// Work already done or sent somewhere: a cost or a repair, not a date of
 /// the thing.
 final _done = _re(
-  r'(?<!\p{L})(?:yaptırdım|yaptım|yapıldı|yaptırıldı|değiştirdim|'
-  r'değiştirildi|değişti|gönderdim|verdim|götürdüm|did|done|had|changed|'
-  r'replaced|sent|took|serviced|gemacht|gewechselt|geschickt|hice|'
-  r'cambié|envié|llevé)(?!\p{L})',
+  r'(?<!\p{L})(?:(?:yap|yaptır|yaptırt|değiştir|değiştirt|gönder|ver|'
+  r'götür|tak|taktır|geçir|bırak|ödet|öde)(?:d|t)[ıiuü](?:m|k|n|nız|niz|'
+  r'lar|ler)?|yapıldı|yaptırıldı|değiştirildi|değişti|geçti|bitti|'
+  r'did|done|had|has been|have been|was|were|changed|replaced|sent|took|'
+  r'serviced|paid|gemacht|machen lassen|gewechselt|geschickt|erledigt|'
+  r'bezahlt|hice|hicimos|cambié|cambiamos|envié|llevé|pagué)(?!\p{L})',
 );
 
 final _remindWord = _re(
@@ -216,7 +235,7 @@ const _yearWords = {
 
 /// Tomorrow, not a greeting or a part of the day.
 final _tomorrow = _re(
-  r'(?<!guten\s|gute\s|la\s|esta\s|\p{L})(?:yarın|tomorrow|morgen|mañana)'
+  r'(?<!guten\s|gute\s|am\s|la\s|esta\s|\p{L})(?:yarın|tomorrow|morgen|mañana)'
   r'(?!\p{L})',
 );
 
@@ -237,6 +256,7 @@ const _months = <String, int>{
   'julio': 7, 'agosto': 8, 'septiembre': 9, 'setiembre': 9, 'octubre': 10,
   'noviembre': 11, 'diciembre': 12,
 };
+final _monthOf = {for (final e in _months.entries) _fold(e.key): e.value};
 final _monthAlt =
     (_months.keys.toList()..sort((a, b) => b.length.compareTo(a.length))).join(
       '|',
@@ -297,7 +317,7 @@ final _yearOnly = RegExp(r'(?<![\d.,/-])(20\d{2})(?![\d./-])');
   final m = dmy ?? mdy;
   if (m != null) {
     final dayPart = dmy != null ? dmy.group(1)! : mdy!.group(2)!;
-    final month = _months[_fold(dmy != null ? dmy.group(2)! : mdy!.group(1)!)];
+    final month = _monthOf[_fold(dmy != null ? dmy.group(2)! : mdy!.group(1)!)];
     final yearPart = m.group(3);
     final day = int.parse(dayPart);
     if (month == null) return (null, m.start, m.end);
@@ -359,24 +379,21 @@ bool _letter(String c) => RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(c);
 /// Bounds of the sentence of [part] in the story.
 (int, int) _sentenceSpan(StoryPart part, StoryContext ctx) {
   final text = ctx.input.text;
+  final digit = RegExp(r'\d');
+  // A dot between two digits ("01.03.2027", "15.000") ends no sentence.
+  bool ends(int i) =>
+      '.!?\n'.contains(text[i]) &&
+      !(text[i] == '.' &&
+          i > 0 &&
+          i + 1 < text.length &&
+          digit.hasMatch(text[i - 1]) &&
+          digit.hasMatch(text[i + 1]));
   var s = part.start, e = part.start + part.text.length;
-  while (s > 0 && !'.!?\n'.contains(text[s - 1])) {
+  while (s > 0 && !ends(s - 1)) {
     s--;
   }
-  while (e < text.length && !'.!?\n'.contains(text[e])) {
+  while (e < text.length && !ends(e)) {
     e++;
-  }
-  // A dot inside a date ("01.03.2027") is no end of a sentence.
-  while (e < text.length &&
-      text[e] == '.' &&
-      e + 1 < text.length &&
-      RegExp(r'\d').hasMatch(text[e + 1]) &&
-      e > 0 &&
-      RegExp(r'\d').hasMatch(text[e - 1])) {
-    e++;
-    while (e < text.length && !'.!?\n'.contains(text[e])) {
-      e++;
-    }
   }
   return (s, e);
 }
@@ -696,18 +713,22 @@ class AssetWriter implements KindWriter {
     error: why,
   );
 
-  static KindWriteContext _at(KindWriteContext c, String recordId) =>
-      KindWriteContext(
-        ownerRef: c.ownerRef,
-        key: c.key,
-        recordId: recordId,
-        source: c.source,
-        occurredAt: c.occurredAt,
-        gate: c.gate,
-        op: c.op,
-        replaces: c.replaces,
-        origin: c.origin,
-      );
+  /// [c] for the record [recordId]; [op] for a change of a saved thing.
+  static KindWriteContext _at(
+    KindWriteContext c,
+    String recordId, [
+    WriteOp? op,
+  ]) => KindWriteContext(
+    ownerRef: c.ownerRef,
+    key: c.key,
+    recordId: recordId,
+    source: c.source,
+    occurredAt: c.occurredAt,
+    gate: c.gate,
+    op: op ?? c.op,
+    replaces: c.replaces,
+    origin: c.origin,
+  );
 
   @override
   Future<KindWriteResult> write(Proposal p, KindWriteContext c) async {
@@ -743,8 +764,10 @@ class AssetWriter implements KindWriter {
         if (update) return _refused(c, 'replaces');
         final id = p.thingId!;
         if (!things.any((t) => t.id == id)) return _refused(c, 'thing');
+        // A change of the saved thing, journaled as one (its undo puts the
+        // thing back whole).
         return gatedStoryWrite(
-          _at(c, id),
+          _at(c, id, WriteOp.update),
           kind: assetJournalKind,
           activeOwner: _activeOwner,
           apply: () async {
@@ -880,6 +903,7 @@ class AssetCountTotal implements KindTotal {
 /// expense of a thing's cost carries the thing as its entity. A thing is an
 /// entity of the kind named 'thing'; while [EntityKind] has no such value
 /// (requests/L2-062.md, owner L2-062), no thing is offered: switched off.
+/// [kind] is for tests only; the app passes none.
 class AssetEntityDirectory implements EntityDirectory {
   AssetEntityDirectory(this._inner, {this._port, EntityKind? kind})
     : _kind = kind ?? EntityKind.values.asNameMap()['thing'];
@@ -1031,7 +1055,10 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
             : sentence,
       );
       // A day it cannot read, or one after today: asked.
-      final DateTime? buy = said.open || said.elsewhere && said.date == null
+      final DateTime? buy =
+          said.open ||
+              said.elsewhere && said.date == null ||
+              _ago.hasMatch(sentence) && said.date == null
           ? null
           : said.date == null
           ? today
@@ -1047,7 +1074,7 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
         ),
       );
       if (warranty != null) {
-        fields.add(_warrantyField(sentence, sFrom, today, ctx, buy));
+        fields.add(_warrantyField(sentence, sFrom, warranty, today, ctx, buy));
       }
       return [make(AssetAct.thing, fields)];
     }
@@ -1062,7 +1089,7 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
       return [
         make(AssetAct.warranty, [
           thingAsked,
-          _warrantyField(sentence, sFrom, today, ctx, null),
+          _warrantyField(sentence, sFrom, warranty, today, ctx, null),
         ]),
       ];
     }
@@ -1117,7 +1144,9 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
       due = SourcedField(
         key: 'due',
         spec: const DaySpec(),
-        value: tm == null ? null : storyDay(today.add(const Duration(days: 1))),
+        value: tm == null
+            ? null
+            : storyDay(DateTime(today.year, today.month, today.day + 1)),
         span: tm == null ? null : at(tm.start, tm.end),
         conversion: tm == null
             ? SourceConversion.asWritten
@@ -1127,7 +1156,22 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
     }
     final km = _km.firstMatch(sentence);
     double? kmValue;
-    if (km != null) {
+    // A distance from now ("10.000 km sonra", "in 5,000 km", "every
+    // 10,000 km") is no reading of the odometer: the due is asked.
+    final relative =
+        km != null &&
+        (RegExp(
+              r"^\S*\s*(?:sonra|later|from now|more|mehr|später|después|más)",
+              caseSensitive: false,
+              unicode: true,
+            ).hasMatch(sentence.substring(km.end)) ||
+            RegExp(
+              r'(?:\bin|every|each|her|alle|in|cada|dentro de)\s+$',
+              caseSensitive: false,
+              unicode: true,
+            ).hasMatch(sentence.substring(0, km.start)));
+    if (relative) dayTold = true;
+    if (km != null && !relative) {
       final digits = km.group(1)!.replaceAll(RegExp(r'[.,]'), '');
       final thousand = RegExp(
         r'bin',
@@ -1174,16 +1218,21 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
   SourcedField _warrantyField(
     String sentence,
     int sFrom,
+    RegExpMatch word,
     DateTime today,
     StoryContext ctx,
     DateTime? bought,
   ) {
-    final d = _dateIn(
-      sentence,
+    // Only the words after the warranty word: a purchase date before it is
+    // no warranty date.
+    final after = sentence.substring(word.end);
+    final d0 = _dateIn(
+      after,
       today,
       needYear: true,
       dayFirst: ctx.input.dayFirst,
     );
+    final d = d0 == null ? null : (d0.$1, word.end + d0.$2, word.end + d0.$3);
     if (d != null) {
       return SourcedField(
         key: 'warranty',
@@ -1193,7 +1242,20 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
         checkFields: const {SourceField.day},
       );
     }
-    final y = _years.firstMatch(sentence);
+    // Years right beside the warranty word ("2 yıl garantili", "garantisi
+    // 2 yıl", "two-year warranty"), never a time ago.
+    final y = _years.allMatches(sentence).where((m) {
+      final gap = m.end <= word.start
+          ? sentence.substring(m.end, word.start)
+          : m.start >= word.end
+          ? sentence.substring(word.end, m.start)
+          : 'x';
+      return RegExp(r'^[\s-]*$').hasMatch(gap) &&
+          !RegExp(
+            r'^\s*(?:önce|evvel|ago)',
+            caseSensitive: false,
+          ).hasMatch(sentence.substring(m.end));
+    }).firstOrNull;
     if (y != null && bought != null) {
       final w = _fold(y.group(1)!);
       final n = int.tryParse(w) ?? _yearWords[w];
@@ -1264,6 +1326,8 @@ class AssetKind implements StoryKind, KindDuplicates, KindPrepare {
     final port = _bound;
     if (port == null) return const [];
     final things = await port.things(ownerRef);
+    // Only what this owner has now; nothing of an earlier read stays.
+    _known.clear();
     final names = {for (final t in things) t.id: t.name};
     final out = <ExistingRecord>[];
     for (final t in things) {
