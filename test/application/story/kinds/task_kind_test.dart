@@ -983,5 +983,28 @@ void main() {
       // A bare weekday on its own day is that day.
       expect(one('pazartesi dişçiye git', at: monday)?.dayValue, '2026-12-21');
     });
+
+    test('R2-10 another person\'s action after "dass" and an order under a '
+        'condition in an earlier part are no task', () {
+      for (final (text, lang) in [
+        ('Ich habe gehört, dass Anna morgen den Bericht schreiben muss', 'de'),
+        ('Ich habe gehört dass Anna den Bericht erledigt hat', 'de'),
+        ('Ich habe gehört, dass der Bericht erledigt ist', 'de'),
+        ('If it rains tomorrow, call mom', 'en'),
+        ('Call mom, if it rains', 'en'),
+        ('Wenn es morgen regnet, Mama anrufen', 'de'),
+        ('Si llueve mañana, llamar a mamá', 'es'),
+      ]) {
+        final ctx = storyContextOf(story(text, lang: lang), now);
+        expect(ctx.parts, isNotEmpty, reason: text);
+        expect(one(text, lang: lang), isNull, reason: text);
+      }
+      // A condition in another sentence keeps an order of its own.
+      final all = proposeAll(
+        kind,
+        story('Buy milk tomorrow. If it rains, take the umbrella.'),
+      );
+      expect([for (final p in all) p.titleValue], ['Buy milk']);
+    });
   });
 }

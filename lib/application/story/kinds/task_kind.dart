@@ -430,6 +430,7 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
   /// amount; for a done task anything another kind records: a run, water).
   TaskReading? _read(StoryPart part, StoryContext ctx) {
     if (part.start < 0 || !routes.contains(part.route)) return null;
+    if (_underCondition(part, ctx)) return null;
     final input = ctx.input;
     final w = input.writtenAt;
     final r = readTask(
@@ -455,6 +456,25 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       return null;
     }
     return r;
+  }
+
+  static final _sentenceEnd = RegExp(r'[.!?;\n]');
+
+  /// A part next to a condition of the same sentence ("If it rains
+  /// tomorrow, | call mom"; "Call mom, | if it rains") is no order of the
+  /// person's own.
+  static bool _underCondition(StoryPart part, StoryContext ctx) {
+    final text = ctx.input.text;
+    for (final other in ctx.parts) {
+      if ((other.index - part.index).abs() != 1 || other.start < 0) continue;
+      final (a, b) = other.index < part.index ? (other, part) : (part, other);
+      // The words between the two parts, with the end of the first.
+      final gapFrom = a.start + a.text.trimRight().length - 1;
+      if (gapFrom < a.start || gapFrom > b.start) continue;
+      if (_sentenceEnd.hasMatch(text.substring(gapFrom, b.start))) continue;
+      if (taskCondition(other.text, other.language)) return true;
+    }
+    return false;
   }
 
   @override

@@ -376,6 +376,23 @@ bool _past(String low, String language) {
   };
 }
 
+/// German: another person's action in a "dass" clause ("Ich habe gehört,
+/// dass ...").
+final _deThat = _re('dass');
+
+/// A condition word: a part holding one makes an order next to it in the
+/// same sentence conditional ("If it rains tomorrow, | call mom").
+final _ifWord = _re('if|unless|in case|eğer|eger|wenn|falls|sofern');
+final _esIf = _re('si');
+
+/// Does [text] (one part, in [language]) hold a condition?
+bool taskCondition(String text, String language) {
+  final low = taskLower(text, tr: language == 'tr');
+  return _ifWord.hasMatch(low) ||
+      (language == 'es' && _esIf.hasMatch(low)) ||
+      (language == 'tr' && _trIf.hasMatch(low));
+}
+
 /// A Turkish condition: "yağarsa", "gelirse", "olursa", "yağmazsa",
 /// "yattıysa", "geldiyse".
 final _trIf = _re(
@@ -694,6 +711,7 @@ TaskReading? readTask(
   final low = taskLower(text, tr: language == 'tr');
   if (_notMine.hasMatch(low)) return null;
   if (language == 'tr' && _trIf.hasMatch(low)) return null;
+  if (language == 'de' && _deThat.hasMatch(low)) return null;
   if (_negated(low, language) || _stateOnly(low, language)) return null;
   final day = readTaskDay(low, today, carried: carriedWeek);
   final phrase = <(int, int)>[];
