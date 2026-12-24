@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "Nel frattempo è stato modificato di nuovo. Non è stato annullato nulla.",
   "storyHistoryAmount": "Importo",
   "storyHistoryNote": "Nota",
-  "storyHistoryWords": "Oppure scrivi la correzione"
+  "storyHistoryWords": "Oppure scrivi la correzione",
+  "storyTasksOpen": "Da fare",
+  "storyTasksDone": "Fatto oggi"
 }

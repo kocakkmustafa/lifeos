@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.",
   "storyHistoryAmount": "المبلغ",
   "storyHistoryNote": "ملاحظة",
-  "storyHistoryWords": "أو اكتب التصحيح"
+  "storyHistoryWords": "أو اكتب التصحيح",
+  "storyTasksOpen": "للإنجاز",
+  "storyTasksDone": "أُنجز اليوم"
 }

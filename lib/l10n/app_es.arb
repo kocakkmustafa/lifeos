@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "Cambió de nuevo desde entonces. No se deshizo nada.",
   "storyHistoryAmount": "Importe",
   "storyHistoryNote": "Nota",
-  "storyHistoryWords": "O escribe la corrección"
+  "storyHistoryWords": "O escribe la corrección",
+  "storyTasksOpen": "Por hacer",
+  "storyTasksDone": "Hecho hoy"
 }

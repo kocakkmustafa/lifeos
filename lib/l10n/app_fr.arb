@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "Il a été modifié depuis. Rien n’a été annulé.",
   "storyHistoryAmount": "Montant",
   "storyHistoryNote": "Note",
-  "storyHistoryWords": "Ou écrivez la correction"
+  "storyHistoryWords": "Ou écrivez la correction",
+  "storyTasksOpen": "À faire",
+  "storyTasksDone": "Fait aujourd’hui"
 }

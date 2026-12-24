@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "此后它又被更改过。未撤销任何内容。",
   "storyHistoryAmount": "金额",
   "storyHistoryNote": "备注",
-  "storyHistoryWords": "或写下更正"
+  "storyHistoryWords": "或写下更正",
+  "storyTasksOpen": "待办",
+  "storyTasksDone": "今天完成"
 }

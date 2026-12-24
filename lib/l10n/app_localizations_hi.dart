@@ -17402,4 +17402,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'या सुधार लिखें';
+
+  @override
+  String get storyTasksOpen => 'करना है';
+
+  @override
+  String get storyTasksDone => 'आज पूरे हुए';
 }

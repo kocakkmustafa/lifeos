@@ -16642,6 +16642,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyTasksOpen => '待办';
+
+  @override
+  String get storyTasksDone => '今天完成';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33282,4 +33288,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyTasksOpen => '待办';
+
+  @override
+  String get storyTasksDone => '今天完成';
 }

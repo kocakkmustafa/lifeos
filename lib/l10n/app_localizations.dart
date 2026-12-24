@@ -30344,6 +30344,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Or write the correction'**
   String get storyHistoryWords;
+
+  /// Today screen: heading of tasks told in the chat that are still open.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get storyTasksOpen;
+
+  /// Today screen: heading of tasks told in the chat that were done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get storyTasksDone;
 }
 
 class _AppLocalizationsDelegate

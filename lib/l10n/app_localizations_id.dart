@@ -17427,4 +17427,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Atau tulis koreksinya';
+
+  @override
+  String get storyTasksOpen => 'Akan dikerjakan';
+
+  @override
+  String get storyTasksDone => 'Selesai hari ini';
 }

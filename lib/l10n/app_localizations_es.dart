@@ -17510,6 +17510,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'O escribe la corrección';
+
+  @override
+  String get storyTasksOpen => 'Por hacer';
+
+  @override
+  String get storyTasksDone => 'Hecho hoy';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35018,4 +35024,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyHistoryWords => 'O escribe la corrección';
+
+  @override
+  String get storyTasksOpen => 'Por hacer';
+
+  @override
+  String get storyTasksDone => 'Hecho hoy';
 }

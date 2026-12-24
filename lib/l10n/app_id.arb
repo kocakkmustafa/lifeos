@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "Sudah diubah lagi sejak itu. Tidak ada yang dibatalkan.",
   "storyHistoryAmount": "Jumlah",
   "storyHistoryNote": "Catatan",
-  "storyHistoryWords": "Atau tulis koreksinya"
+  "storyHistoryWords": "Atau tulis koreksinya",
+  "storyTasksOpen": "Akan dikerjakan",
+  "storyTasksDone": "Selesai hari ini"
 }

@@ -17483,6 +17483,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyTasksOpen => 'A fazer';
+
+  @override
+  String get storyTasksDone => 'Feito hoje';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34964,4 +34970,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyTasksOpen => 'A fazer';
+
+  @override
+  String get storyTasksDone => 'Feito hoje';
 }

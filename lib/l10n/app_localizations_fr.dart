@@ -17576,4 +17576,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Ou écrivez la correction';
+
+  @override
+  String get storyTasksOpen => 'À faire';
+
+  @override
+  String get storyTasksDone => 'Fait aujourd’hui';
 }

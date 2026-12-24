@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "その後また変更されています。何も元に戻していません。",
   "storyHistoryAmount": "金額",
   "storyHistoryNote": "メモ",
-  "storyHistoryWords": "または修正内容を書く"
+  "storyHistoryWords": "または修正内容を書く",
+  "storyTasksOpen": "やること",
+  "storyTasksDone": "今日やったこと"
 }

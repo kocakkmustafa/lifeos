@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "तब से इसे फिर बदला गया है। कुछ भी वापस नहीं लिया गया।",
   "storyHistoryAmount": "राशि",
   "storyHistoryNote": "नोट",
-  "storyHistoryWords": "या सुधार लिखें"
+  "storyHistoryWords": "या सुधार लिखें",
+  "storyTasksOpen": "करना है",
+  "storyTasksDone": "आज पूरे हुए"
 }

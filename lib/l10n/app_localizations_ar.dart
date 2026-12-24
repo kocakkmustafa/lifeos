@@ -17388,4 +17388,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'أو اكتب التصحيح';
+
+  @override
+  String get storyTasksOpen => 'للإنجاز';
+
+  @override
+  String get storyTasksDone => 'أُنجز اليوم';
 }

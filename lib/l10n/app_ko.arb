@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "그 사이 다시 변경되었습니다. 아무것도 되돌리지 않았습니다.",
   "storyHistoryAmount": "금액",
   "storyHistoryNote": "메모",
-  "storyHistoryWords": "또는 수정 내용을 쓰세요"
+  "storyHistoryWords": "또는 수정 내용을 쓰세요",
+  "storyTasksOpen": "할 일",
+  "storyTasksDone": "오늘 한 일"
 }

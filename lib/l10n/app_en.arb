@@ -8983,5 +8983,9 @@
   "storyHistoryNote": "Note",
   "@storyHistoryNote": {"description": "Label of the note field in the correction form."},
   "storyHistoryWords": "Or write the correction",
-  "@storyHistoryWords": {"description": "Label of the field where the correction can be written in words."}
+  "@storyHistoryWords": {"description": "Label of the field where the correction can be written in words."},
+  "storyTasksOpen": "To do",
+  "@storyTasksOpen": {"description": "Today screen: heading of tasks told in the chat that are still open."},
+  "storyTasksDone": "Done today",
+  "@storyTasksDone": {"description": "Today screen: heading of tasks told in the chat that were done today."}
 }

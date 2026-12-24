@@ -6988,5 +6988,7 @@
   "storyHistoryUndoLate": "O zamandan beri yeniden değişti. Hiçbir şey geri alınmadı.",
   "storyHistoryAmount": "Tutar",
   "storyHistoryNote": "Not",
-  "storyHistoryWords": "Ya da düzeltmeyi yaz"
+  "storyHistoryWords": "Ya da düzeltmeyi yaz",
+  "storyTasksOpen": "Yapılacak",
+  "storyTasksDone": "Bugün yapılanlar"
 }

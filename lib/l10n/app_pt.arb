@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "Ele foi alterado de novo desde então. Nada foi desfeito.",
   "storyHistoryAmount": "Valor",
   "storyHistoryNote": "Nota",
-  "storyHistoryWords": "Ou escreva a correção"
+  "storyHistoryWords": "Ou escreva a correção",
+  "storyTasksOpen": "A fazer",
+  "storyTasksDone": "Feito hoje"
 }

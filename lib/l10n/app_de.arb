@@ -7120,5 +7120,7 @@
   "storyHistoryUndoLate": "Es wurde seitdem erneut geändert. Nichts wurde zurückgenommen.",
   "storyHistoryAmount": "Betrag",
   "storyHistoryNote": "Notiz",
-  "storyHistoryWords": "Oder schreib die Korrektur"
+  "storyHistoryWords": "Oder schreib die Korrektur",
+  "storyTasksOpen": "Zu erledigen",
+  "storyTasksDone": "Heute erledigt"
 }

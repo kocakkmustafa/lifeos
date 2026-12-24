@@ -17512,4 +17512,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyHistoryWords => 'Albo napisz poprawkę';
+
+  @override
+  String get storyTasksOpen => 'Do zrobienia';
+
+  @override
+  String get storyTasksDone => 'Zrobione dziś';
 }

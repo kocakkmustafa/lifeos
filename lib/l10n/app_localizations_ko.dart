@@ -16898,4 +16898,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyHistoryWords => '또는 수정 내용을 쓰세요';
+
+  @override
+  String get storyTasksOpen => '할 일';
+
+  @override
+  String get storyTasksDone => '오늘 한 일';
 }
