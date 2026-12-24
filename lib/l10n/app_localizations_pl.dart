@@ -16565,6 +16565,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get smartQuestionDismiss => 'Nie teraz';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric dzisiaj';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'Przenieść pamięć z obszaru gościa na Twoje konto?';
 

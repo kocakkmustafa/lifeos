@@ -6866,6 +6866,7 @@
   "smartQuestionGap": "Rien de noté aujourd'hui pour « {metric} », contrairement à la plupart des jours. Cela peut s'ajouter dans le chat.",
   "smartQuestionAnswer": "Ouvrir le chat",
   "smartQuestionDismiss": "Pas maintenant",
+  "smartQuestionDraft": "{metric} aujourd’hui",
   "guestMemoryTitle": "Déplacer la mémoire de l’espace invité vers votre compte ?",
   "guestMemoryWhat": "Pendant que vous utilisiez ce téléphone sans vous connecter, LifeOS a constitué une mémoire dans l’espace invité : des notes issues de vos saisies, les liens entre elles, ainsi que des informations et des observations sur vous.",
   "guestMemoryCount": "Éléments pouvant être déplacés : {count}",

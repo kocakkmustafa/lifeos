@@ -6866,6 +6866,7 @@
   "smartQuestionGap": "「{metric}」はほとんどの日に記録していますが、今日はまだ記録がありません。チャットで追加できます。",
   "smartQuestionAnswer": "チャットを開く",
   "smartQuestionDismiss": "今はしない",
+  "smartQuestionDraft": "今日の{metric}",
   "guestMemoryTitle": "ゲスト領域のメモリーをアカウントに移しますか？",
   "guestMemoryWhat": "ログインせずにこの端末を使っていた間に、LifeOSはゲスト領域にメモリーを作りました。記録から作られたメモ、そのつながり、あなたについての情報や分析です。",
   "guestMemoryCount": "移せる項目：{count}件",

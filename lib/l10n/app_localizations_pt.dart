@@ -16541,6 +16541,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get smartQuestionDismiss => 'Agora não';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hoje';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'Mover a memória da área de convidado para sua conta?';
 
@@ -33956,6 +33961,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get smartQuestionDismiss => 'Agora não';
+
+  @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hoje';
+  }
 
   @override
   String get guestMemoryTitle =>

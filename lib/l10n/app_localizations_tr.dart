@@ -16360,6 +16360,11 @@ class AppLocalizationsTr extends AppLocalizations {
   String get smartQuestionDismiss => 'Şimdi değil';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric bugün';
+  }
+
+  @override
   String get guestMemoryTitle => 'Misafir hafızası hesabına taşınsın mı?';
 
   @override

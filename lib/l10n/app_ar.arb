@@ -6866,6 +6866,7 @@
   "smartQuestionGap": "لم يُسجَّل «{metric}» اليوم بعد، رغم تسجيله في معظم الأيام. يمكن إضافته في الدردشة.",
   "smartQuestionAnswer": "افتح الدردشة",
   "smartQuestionDismiss": "ليس الآن",
+  "smartQuestionDraft": "{metric} اليوم",
   "guestMemoryTitle": "هل تريد نقل ذاكرة منطقة الضيف إلى حسابك؟",
   "guestMemoryWhat": "أثناء استخدامك هذا الهاتف دون تسجيل الدخول، أنشأ LifeOS ذاكرة في منطقة الضيف: ملاحظات من سجلاتك، والروابط بينها، ومعلومات ورؤى عنك.",
   "guestMemoryCount": "عدد العناصر التي يمكن نقلها: {count}",

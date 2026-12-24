@@ -16412,6 +16412,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartQuestionDismiss => 'Not now';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric today';
+  }
+
+  @override
   String get guestMemoryTitle => 'Move the guest memory to your account?';
 
   @override

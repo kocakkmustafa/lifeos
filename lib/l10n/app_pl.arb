@@ -6866,6 +6866,7 @@
   "smartQuestionGap": "Dziś nie ma jeszcze wpisu dla „{metric}”, a w większość dni jest. Na czacie można go dodać.",
   "smartQuestionAnswer": "Otwórz czat",
   "smartQuestionDismiss": "Nie teraz",
+  "smartQuestionDraft": "{metric} dzisiaj",
   "guestMemoryTitle": "Przenieść pamięć z obszaru gościa na Twoje konto?",
   "guestMemoryWhat": "Gdy używano tego telefonu bez logowania, LifeOS utworzył pamięć w obszarze gościa: notatki z Twoich wpisów, powiązania między nimi oraz informacje i spostrzeżenia o Tobie.",
   "guestMemoryCount": "Elementy, które można przenieść: {count}",

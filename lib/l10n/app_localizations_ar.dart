@@ -16454,6 +16454,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get smartQuestionDismiss => 'ليس الآن';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric اليوم';
+  }
+
+  @override
   String get guestMemoryTitle => 'هل تريد نقل ذاكرة منطقة الضيف إلى حسابك؟';
 
   @override

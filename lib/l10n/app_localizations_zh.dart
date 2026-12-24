@@ -15775,6 +15775,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get smartQuestionDismiss => '暂时不用';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '今天的$metric';
+  }
+
+  @override
   String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';
 
   @override
@@ -32353,6 +32358,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get smartQuestionDismiss => '暂时不用';
+
+  @override
+  String smartQuestionDraft(String metric) {
+    return '今天的$metric';
+  }
 
   @override
   String get guestMemoryTitle => '要把访客区域的记忆移到你的账户吗？';

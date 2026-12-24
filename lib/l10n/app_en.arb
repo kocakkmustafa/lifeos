@@ -8523,6 +8523,8 @@
   "@smartQuestionAnswer": {"description": "Smart question: button that opens the chat to answer."},
   "smartQuestionDismiss": "Not now",
   "@smartQuestionDismiss": {"description": "Smart question: button that dismisses the question."},
+  "smartQuestionDraft": "{metric} today",
+  "@smartQuestionDraft": {"description": "Smart question: the line the answer leaves in the chat input, followed by the value the person types. Short, no colon. {metric} is the metric's name.", "placeholders": {"metric": {"type": "String"}}},
   "guestMemoryTitle": "Move the guest memory to your account?",
   "@guestMemoryTitle": {"description": "Title of the question after sign-in when the guest area has a memory."},
   "guestMemoryWhat": "While you used this phone without signing in, LifeOS built a memory in the guest area: notes from your entries, the links between them, and facts and insights about you.",
