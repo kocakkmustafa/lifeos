@@ -395,7 +395,9 @@ class MemoryFactsService {
     // toward 1.0 instead of duplicating.
     for (final raw in _mine(box, scope).values) {
       final existing = MemoryFact.fromMap(raw);
-      if (!existing.deleted && existing.content == trimmed) {
+      // L2-099: the person's own words never join an offer or a relation
+      // the numbers no longer carry: those are not in use.
+      if (existing.inUse && existing.content == trimmed) {
         final merged = existing.copyWith(
           confidence: (existing.confidence + confidence)
               .clamp(0.0, 1.0)
@@ -591,13 +593,14 @@ class MemoryFactsService {
       if (raw != null) {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
-        // L2-099: a kept relation the numbers carry again is offered again;
-        // otherwise its state (offered or kept) stays as it was.
-        final pending = existing.pending || existing.unsupported;
+        // L2-099: an offer stays an offer and a kept relation stays kept;
+        // a kept one the numbers carry again is in use again (the person's
+        // yes stands, it is never turned back into an offer that could
+        // lapse).
+        final pending = existing.pending;
         if (existing.content == fact.content &&
             existing.sensitive == fact.sensitive &&
             existing.confidence == fact.confidence &&
-            existing.pending == pending &&
             !existing.unsupported) {
           continue;
         }
@@ -709,7 +712,11 @@ class MemoryFactsService {
     String scope, {
     required String keepId,
   }) async {
-    final active = _activeFacts(box, scope);
+    // L2-099: offers are not memory; they never push a kept fact out.
+    final active = [
+      for (final f in _activeFacts(box, scope))
+        if (!f.pending) f,
+    ];
     final excess = active.length - maxFacts;
     if (excess <= 0) return;
     // A prior failed eviction may have left overflow. Keep this confirmed
