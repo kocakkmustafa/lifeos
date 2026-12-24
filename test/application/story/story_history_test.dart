@@ -508,6 +508,15 @@ void main() {
     expect(valueOf(id), 2000);
   });
 
+  test('an entry naming another owner\'s journal row is not shown', () async {
+    signIn('synthetic-b');
+    await save('dün 2 litre su içtim');
+    final bEntries = {...origins.refs[ownerB]!};
+    signIn('synthetic-a');
+    origins.refs[ownerA] = bEntries;
+    expect(await history().list(ownerA), isEmpty);
+  });
+
   test('without a reader or a gate nothing is changed', () async {
     await save('dün 2 litre su içtim');
     final bare = history(readers: const {});
@@ -561,7 +570,11 @@ void main() {
     );
     final item = proposeStory(input, kinds.all, now: now).first;
     final saved = await commit().choose(item, ownerRefNow: ownerA, now: now);
+    // The undo's forget fails: the entry stays, the journal says undone.
+    origins.broken = true;
     await commit().undo(saved, ownerRefNow: ownerA);
+    origins.broken = false;
+    expect(origins.count, 1);
     // An entry kept before a write that never stood.
     await origins.put(
       ownerA,
