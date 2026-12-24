@@ -17119,6 +17119,25 @@ class AppLocalizationsPl extends AppLocalizations {
       'Nie podano dnia obciążenia; pozostaje pusty, dopóki go nie podasz.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Inwestycja: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'To kwota, którą podałeś. LifeOS nie sprawdza żadnej ceny rynkowej.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Twój portfel jest prowadzony w $currency. Podaj kwotę w $currency; nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name jest już w twoim portfelu. Zastąp to, co podałeś, albo zachowaj; drugi nie jest tworzony.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override

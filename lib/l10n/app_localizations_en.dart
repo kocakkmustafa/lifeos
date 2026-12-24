@@ -16965,6 +16965,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'No charge day was said; it stays empty until you give one.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Holding: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'This is the amount you told. LifeOS looks up no market price.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Your portfolio is kept in $currency. Give the amount in $currency; nothing is converted.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name is already in your portfolio. Replace what you told or keep it; a second one is not made.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Course';
 
   @override

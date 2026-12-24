@@ -17095,6 +17095,25 @@ class AppLocalizationsPt extends AppLocalizations {
       'O dia da cobrança não foi dito; fica vazio até você informar.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investimento: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Este é o valor que você informou. O LifeOS não busca nenhum preço de mercado.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Sua carteira é mantida em $currency. Informe o valor em $currency; nada é convertido.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name já está na sua carteira. Substitua o que você informou ou mantenha; um segundo não é criado.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -34354,6 +34373,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storySubscriptionNoDay =>
       'O dia da cobrança não foi dito; fica vazio até você informar.';
+
+  @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Investimento: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Este é o valor que você informou. O LifeOS não busca nenhum preço de mercado.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Sua carteira é mantida em $currency. Informe o valor em $currency; nada é convertido.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name já está na sua carteira. Substitua o que você informou ou mantenha; um segundo não é criado.';
+  }
 
   @override
   String get storyStudyTypeCourse => 'Curso';

@@ -17124,6 +17124,25 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Abbuchungstag genannt; er bleibt leer, bis du ihn angibst.';
 
   @override
+  String storyPortfolioTitle(String name, String quantity) {
+    return 'Anlage: $name · $quantity';
+  }
+
+  @override
+  String get storyPortfolioToldValue =>
+      'Das ist der Betrag, den du genannt hast. LifeOS sucht keinen Marktpreis.';
+
+  @override
+  String storyPortfolioOtherCurrency(String currency) {
+    return 'Dein Portfolio wird in $currency geführt. Gib den Betrag in $currency an; nichts wird umgerechnet.';
+  }
+
+  @override
+  String storyPortfolioExists(String name) {
+    return '$name ist schon in deinem Portfolio. Ersetze deine Angaben oder behalte sie; eine zweite wird nicht angelegt.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
