@@ -103,38 +103,44 @@ RegExp _nameIn(String title, {required bool turkish}) {
       .map((w) => w.runes.map(String.fromCharCode).map(_letterClass).join())
       .join(r'\s+');
   return RegExp(
-    '(?<![\\p{L}])$body${turkish ? _trEndings : "(?:'s)?"}(?![\\p{L}])',
+    '(?<![\\p{L}])$body${turkish && title.trim().runes.length >= 3 ? _trEndings : "(?:'s)?"}(?![\\p{L}])',
     caseSensitive: false,
     unicode: true,
   );
 }
 
-/// The category of the owner named in [head]: the longest name found wins;
-/// two different ones of the same length are not chosen.
+/// The category of the owner named in [head]: a name inside a longer one
+/// found there counts as the longer one; two separate names are not chosen
+/// between ([twoWays]).
 ({KnownTracker? hit, int start, int end, bool twoWays}) _categoryIn(
   String head,
   List<KnownTracker> known, {
   required bool turkish,
 }) {
-  KnownTracker? best;
-  var start = -1, end = -1, twoWays = false;
+  final found = <(KnownTracker, int, int)>[];
   for (final k in known) {
     if (k.archived || k.title.trim().isEmpty) continue;
     final m = _nameIn(k.title, turkish: turkish).firstMatch(head);
-    if (m == null) continue;
-    final len = k.title.trim().length;
-    final bestLen = best?.title.trim().length ?? -1;
-    if (len > bestLen) {
-      best = k;
-      start = m.start;
-      end = m.end;
-      twoWays = false;
-    } else if (len == bestLen &&
-        trackerNameKey(k.title) != trackerNameKey(best!.title)) {
-      twoWays = true;
-    }
+    if (m != null) found.add((k, m.start, m.end));
   }
-  return (hit: best, start: start, end: end, twoWays: twoWays);
+  // A name inside a longer one ("reading" in "reading list") is that one;
+  // two separate names are not chosen between.
+  final outer = [
+    for (final (i, f) in found.indexed)
+      if (!found.indexed.any(
+        (e) =>
+            e.$1 != i &&
+            e.$2.$2 <= f.$2 &&
+            e.$2.$3 >= f.$3 &&
+            (e.$2.$3 - e.$2.$2) > (f.$3 - f.$2),
+      ))
+        f,
+  ];
+  final names = {for (final f in outer) trackerNameKey(f.$1.title)};
+  if (outer.isEmpty) return (hit: null, start: -1, end: -1, twoWays: false);
+  final best = outer.first;
+  final twoWays = names.length > 1;
+  return (hit: best.$1, start: best.$2, end: best.$3, twoWays: twoWays);
 }
 
 class PlanProposal extends Proposal {

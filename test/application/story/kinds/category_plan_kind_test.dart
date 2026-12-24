@@ -146,6 +146,12 @@ void main() {
       ('yeni kategori aç: spor', 'tr', 'spor'),
       ('şimdi yürüyüş kategorisi ekle', 'tr', 'yürüyüş'),
       ('I want a new category for drawing', 'en', 'drawing'),
+      ('yeni bir kategori eklemek istiyorum: yüzme', 'tr', 'yüzme'),
+      ('yeni kategori açmak istiyorum: spor', 'tr', 'spor'),
+      ('yeni kategori: güve', 'tr', 'güve'),
+      ('Sağlık için yeni kategori ekle', 'tr', 'Sağlık'),
+      ('ben de dans kategorisi ekle', 'tr', 'dans'),
+      ('yeni kategori: açık hava', 'tr', 'açık hava'),
     ];
     for (final (s, lang, name) in cases) {
       test('$lang: "$s" gives "$name", from its own words', () {
@@ -165,6 +171,9 @@ void main() {
       for (final s in const [
         'I read 20 pages',
         'category theory is hard',
+        'new categories: reading',
+        'yeni kategoriler: yoga',
+        'yeni kategori ekle',
         'track my weight in kg',
         'bugün kategori yok',
       ]) {
@@ -368,6 +377,58 @@ void main() {
       });
     }
 
+    test(
+      'two separate names of different length are asked; short names take no endings',
+      () {
+        final w = _Port([
+          const KnownTracker(id: 'y', title: 'Yoga', unit: ''),
+          const KnownTracker(id: 'r', title: 'Running', unit: ''),
+          const KnownTracker(id: 'o', title: 'Okuma', unit: ''),
+          const KnownTracker(id: 'w', title: 'Yürüyüş', unit: ''),
+          const KnownTracker(id: 'e', title: 'Ev', unit: ''),
+        ]);
+        final k = PlanKind(port: w);
+        PlanProposal one(String s, [String lang = 'en']) =>
+            proposeAll(k, story(s, lang: lang)).single as PlanProposal;
+        expect(
+          one('weekly plan for yoga after running: stretch').categoryValue,
+          isNull,
+        );
+        expect(
+          one(
+            'yürüyüşten sonra okuma için günlük plan: 10 sayfa',
+            'tr',
+          ).categoryValue,
+          isNull,
+        );
+        expect(one('Eva için haftalık plan: ara', 'tr').categoryValue, isNull);
+        expect(
+          one('ev için haftalık plan: temizlik', 'tr').categoryValue,
+          'Ev',
+        );
+        expect(
+          one('okumaya haftalık plan: iki kitap', 'tr').categoryValue,
+          'Okuma',
+        );
+      },
+    );
+
+    test('a record kept only as deleted in an old field is no category', () {
+      // Read through the port: see the writer test; here the dictionary.
+      final w = _Port([
+        const KnownTracker(id: 'x', title: 'Chess', unit: '', archived: true),
+      ]);
+      expect(
+        (proposeAll(
+                  PlanKind(port: w),
+                  story('weekly plan for chess: a game'),
+                ).single
+                as PlanProposal)
+            .categoryValue,
+        isNull,
+      );
+    });
+
     test('a cadence word inside the category name is the name', () {
       final w = _Port([
         const KnownTracker(id: 'g', title: 'Günlük', unit: '', yesNo: true),
@@ -558,11 +619,11 @@ void main() {
     });
   });
 
-  test('the list holds both kinds, off; plan reads record and plan', () {
+  test('the list holds both kinds, off; both read record and plan', () {
     final ks = kinds069();
     expect(ks.map((k) => k.id), ['category', 'tracker_plan']);
     expect(ks.every((k) => k.release == KindRelease.off), isTrue);
-    expect(ks[0].routes, {MessageRoute.record});
+    expect(ks[0].routes, {MessageRoute.record, MessageRoute.plan});
     expect(ks[1].routes, {MessageRoute.record, MessageRoute.plan});
   });
 }

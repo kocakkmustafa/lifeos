@@ -78,7 +78,7 @@ class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
             id: raw['id'] as String,
             title: raw['title']?.toString() ?? '',
             unit: raw['unit']?.toString() ?? '',
-            archived: raw['isArchived'] == true,
+            archived: (raw['isArchived'] ?? raw['isDeleted']) == true,
             yesNo: raw['valueType'] == TrackerValueType.boolean.name,
           ),
     ];

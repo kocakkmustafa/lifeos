@@ -251,6 +251,21 @@ void main() {
     },
   );
 
+  test('a category kept as deleted in the old field takes no plan', () async {
+    await reading();
+    final cat = HiveService.readTrackers().single;
+    final legacy = Map<String, dynamic>.from(cat)
+      ..remove('isArchived')
+      ..['isDeleted'] = true;
+    await HiveService.writeTracker(cat['id'] as String, legacy);
+    final it = item('weekly plan for reading: finish one book');
+    expect(it.canChoose, isFalse);
+    final r = await commit().choose(it, ownerRefNow: a, now: now);
+    expect(r.state, isNot(StripItemState.saved));
+    expect(HiveService.readTrackerPlans(), isEmpty);
+    expect(await total('categories.active', a), 0);
+  });
+
   test('a plan for a name the owner lacks: nothing is created', () async {
     final it = item('weekly plan for chess: one game');
     expect(it.canChoose, isFalse);

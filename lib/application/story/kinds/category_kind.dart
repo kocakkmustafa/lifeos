@@ -41,13 +41,13 @@ abstract final class CategoryStoryPorts {
 const _name = r"[\p{L}][\p{L}\s'\-]{0,40}?";
 
 /// Where a name said after the start words ends.
-const _end = r'(?=\s*(?:[,.;!:?]|\band\b|\bve\b|$))';
+const _end = r'(?=\s*(?:[,.;!:?]|(?<![\p{L}])(?:and|ve)(?![\p{L}])|$))';
 
 /// Words that start a category, per language. Group 'name' is the category.
 final _starts = <RegExp>[
   // en: "new category: meditation", "add a category called reading"
   RegExp(
-    r'\b(?:new|add(?:\s+a)?(?:\s+new)?|create(?:\s+a)?(?:\s+new)?)\s+category'
+    r'\b(?:new|add(?:\s+a)?(?:\s+new)?|create(?:\s+a)?(?:\s+new)?)\s+category(?![\p{L}])'
     r'\s*(?::|\b(?:called|named|for)\b)?\s*(?<name>'
     '$_name)$_end',
     caseSensitive: false,
@@ -55,8 +55,10 @@ final _starts = <RegExp>[
   ),
   // tr: "yeni kategori: meditasyon", "kategori ekle: okuma"
   RegExp(
-    r'(?<![\p{L}])(?:yeni\s+(?:bir\s+)?kategori(?:\s+(?:ekle|oluştur|aç))?|kategori\s+(?:ekle|oluştur|aç))'
-    r'\s*:?\s*(?<name>'
+    r'(?<![\p{L}])(?:yeni\s+(?:bir\s+)?kategori(?![\p{L}])(?:\s+(?:ekle|oluştur|aç)\p{L}*(?:\s+istiyorum)?)?'
+    r'|kategori(?![\p{L}])\s+(?:ekle|oluştur|aç)\p{L}*(?:\s+istiyorum)?)'
+    // never the verb alone as the name
+    r'\s*:?\s*(?!(?:ekle|oluştur|aç)(?![\p{L}]))(?<name>'
     '$_name)$_end',
     caseSensitive: false,
     unicode: true,
@@ -73,7 +75,7 @@ final _starts = <RegExp>[
 
 /// Words before a Turkish start that say when or how, not what.
 final _leadFiller = RegExp(
-  r'^(?:(?:lütfen|bir|yeni|benim|bana|şimdi|bugün|hemen|ayrıca|de|da|please|a|new|my)\s+)+',
+  r'^(?:(?:lütfen|bir|yeni|benim|bana|ben|kendime|şimdi|bugün|hemen|ayrıca|de|da|please|a|new|my)(?:\s+|$))+',
   caseSensitive: false,
   unicode: true,
 );
@@ -209,8 +211,13 @@ class CategoryKind implements StoryKind {
   int get version => 1;
   @override
   final KindRelease release;
+  /// "yeni kategori eklemek istiyorum: yoga" routes as plan (a wish): the
+  /// kind reads both; the person still chooses.
   @override
-  Set<MessageRoute> get routes => const {MessageRoute.record};
+  Set<MessageRoute> get routes => const {
+    MessageRoute.record,
+    MessageRoute.plan,
+  };
   @override
   Set<String> get replaces => const {};
 
@@ -231,6 +238,10 @@ class CategoryKind implements StoryKind {
           .trim()
           .replaceFirst(_leadFiller, '')
           .replaceAll(RegExp(r"[\s'\-]+$"), '')
+          .replaceFirst(
+            RegExp(r'\s+(?:için|adında|adlı|isimli)$', unicode: true),
+            '',
+          )
           .trim();
       if (name.isEmpty) continue;
       final whole = m.group(0)!;
