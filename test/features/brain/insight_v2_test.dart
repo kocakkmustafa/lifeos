@@ -1,5 +1,6 @@
 // F2.1–F2.3 — ilişki motoru v2 sözleşmesi (docs/design/anlati-alan-mentor.md §5).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/correlation_candidate.dart';
@@ -28,6 +29,12 @@ Future<void> _addMetric(
     );
   }
 }
+
+// L2-098: a card needs at least [kMinConfidenceDays] matched days and a
+// passing corrected level at every lag, so the scans below use 16 days. The
+// values jump from day to day, so the series is not related to itself a few
+// days later and only the relation each test builds passes the gate.
+const List<double> _base = [6, 9, 4, 8, 3, 7, 10, 5, 2, 9, 6, 4, 8, 3, 7, 5];
 
 void main() {
   group('fisherInterval95', () {
@@ -74,8 +81,12 @@ void main() {
     test(
       'aynı-gün güçlü örüntü: aralık, medyan bölmesi, kaynak penceresi',
       () async {
-        await _addMetric(repo, 'sleep', {1: 6, 2: 7, 3: 8, 4: 5, 5: 9, 6: 7});
-        await _addMetric(repo, 'mood', {1: 3, 2: 4, 3: 5, 4: 2, 5: 6, 6: 4});
+        await _addMetric(repo, 'sleep', {
+          for (var i = 0; i < _base.length; i++) i + 1: _base[i],
+        });
+        await _addMetric(repo, 'mood', {
+          for (var i = 0; i < _base.length; i++) i + 1: _base[i] - 3,
+        });
 
         final out = await svc.scanV2(['sleep', 'mood']);
         final same = out.insights.firstWhere((i) => i.lagDays == 0);
@@ -85,7 +96,8 @@ void main() {
         expect(same.highDays! + same.lowDays!, same.n);
         expect(same.meanBWhenAHigh, greaterThan(same.meanBWhenALow!));
         expect(same.firstDay, DateTime(2026, 5, 1));
-        expect(same.lastDay, DateTime(2026, 5, 6));
+        expect(same.lastDay, DateTime(2026, 5, 16));
+        expect(same.n, 16);
         expect(same.key, '${same.metricA}__${same.metricB}');
       },
     );
@@ -93,14 +105,7 @@ void main() {
     test('gecikmeli örüntü: dünkü A bugünkü B ile hizalanır', () async {
       // caffeine(d) = 10 - sleep(d+1): dünkü kafein ↔ bugünkü uyku ters yönde.
       final sleep = <int, double>{
-        2: 8,
-        3: 5,
-        4: 7,
-        5: 4,
-        6: 8,
-        7: 6,
-        8: 5,
-        9: 7,
+        for (var i = 0; i < _base.length; i++) i + 2: _base[i],
       };
       final caffeine = <int, double>{
         for (final e in sleep.entries) e.key - 1: 10 - e.value,
@@ -118,12 +123,12 @@ void main() {
       expect(lagged, hasLength(1));
       final ins = lagged.single;
       expect(ins.r, closeTo(-1, 1e-9));
-      expect(ins.n, 8);
+      expect(ins.n, 16);
       expect(ins.ciHigh, lessThan(0));
       expect(ins.key, 'caffeine__sleep__lag1');
-      // B'nin günleri pencereyi belirler (2..9).
+      // B'nin günleri pencereyi belirler (2..17).
       expect(ins.firstDay, DateTime(2026, 5, 2));
-      expect(ins.lastDay, DateTime(2026, 5, 9));
+      expect(ins.lastDay, DateTime(2026, 5, 17));
     });
 
     test('ay sınırında gecikme takvim gününe göre kayar', () async {
@@ -140,8 +145,9 @@ void main() {
           data: {'value': v},
         ),
       );
-      final start = DateTime(2026, 4, 27, 21);
-      final a = <double>[1, 2, 3, 4, 5, 6, 7];
+      // 2026-04-20 … 2026-05-05: the window crosses the month end.
+      final start = DateTime(2026, 4, 20, 21);
+      final a = _base;
       for (var i = 0; i < a.length; i++) {
         await add('x', start.add(Duration(days: i)), a[i]);
         await add('y', start.add(Duration(days: i + 1)), a[i] * 2);
@@ -150,7 +156,7 @@ void main() {
       final lagged = out.insights.singleWhere(
         (i) => i.lagDays == 1 && i.metricA == 'x',
       );
-      expect(lagged.n, 7);
+      expect(lagged.n, 16);
       expect(lagged.r, closeTo(1, 1e-9));
     });
 
@@ -171,7 +177,8 @@ void main() {
       expect(out.insights, isEmpty);
       expect(out.pending, hasLength(1));
       expect(out.pending.single.n, 2);
-      expect(out.pending.single.daysNeeded, 3);
+      // L2-098: minN: 5 does not lower the floor of 14 matched days.
+      expect(out.pending.single.daysNeeded, kMinConfidenceDays - 2);
     });
 
     test('tek ortak gün bekleyen sayılmaz', () async {
@@ -184,10 +191,30 @@ void main() {
     test(
       'finans × sağlık çifti daha güçlü sağlık çiftinin önüne geçer',
       () async {
-        final days = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        final sleep = <double>[6, 7, 8, 5, 9, 7, 6, 8, 5, 9];
+        final days = [for (var d = 1; d <= _base.length; d++) d];
+        final sleep = _base;
         // mood = sleep (r=1); spending sleep ile ters ama tam değil.
-        final spend = <double>[300, 190, 120, 420, 60, 220, 260, 150, 380, 100];
+        const noise = [
+          20,
+          -30,
+          10,
+          -15,
+          25,
+          -5,
+          30,
+          -20,
+          15,
+          -10,
+          5,
+          -25,
+          10,
+          -5,
+          20,
+          -15,
+        ];
+        final spend = <double>[
+          for (var i = 0; i < sleep.length; i++) 600 - 50 * sleep[i] + noise[i],
+        ];
         await _addMetric(repo, 'sleep', {
           for (var i = 0; i < days.length; i++) days[i]: sleep[i],
         });

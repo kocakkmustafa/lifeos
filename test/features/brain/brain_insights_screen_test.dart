@@ -315,7 +315,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.textContaining('gereken ek gün: 2'), findsOneWidget);
+    // L2-098: the floor is 14 matched days (was minN 5 → "2 more days").
+    expect(find.textContaining('gereken ek gün: 11'), findsOneWidget);
     expect(find.text('UYKU × RUH HALI'), findsNothing);
   });
 
@@ -341,8 +342,10 @@ void main() {
     },
   );
 
+  // L2-098: under 14 days no card at all (was: a card marked "insufficient
+  // (6 days)"); only the pending note says how many days are missing.
   testWidgets(
-    'LIFE-106: n<14 → "yetersiz veri (n gün)", güçlü ilişki iddiası yok',
+    'LIFE-106 + L2-098: n<14 → kart yok, eksik gün söylenir, iddia yok',
     (tester) async {
       _useTallView(tester);
       final (repo, index) = await _populated(days: 6); // r=1 ama yalnız 6 gün
@@ -352,7 +355,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.textContaining('Yetersiz veri (6 gün)'), findsOneWidget);
+      expect(find.text('UYKU × RUH HALI'), findsNothing);
+      expect(find.textContaining('gereken ek gün: 8'), findsOneWidget);
+      expect(find.byKey(const ValueKey('insight-confidence')), findsNothing);
       // İlişki cümlesi, "güçlü/olası" hükmü, güçlü sayacı ve güven düzeyi YOK.
       expect(find.textContaining('yükselme eğiliminde'), findsNothing);
       expect(find.text('güçlü'), findsNothing);
@@ -361,15 +366,17 @@ void main() {
       expect(find.textContaining('güven ·'), findsNothing);
       expect(find.textContaining('Orta güven'), findsNothing);
       expect(find.textContaining('Yüksek güven'), findsNothing);
-      // Dürüstlük ibaresi yine görünür.
-      expect(find.text('İlişki, neden değil'), findsOneWidget);
+      // No card, so no card footer either: nothing about a relation is said.
+      expect(find.textContaining('İlişki, neden değil'), findsNothing);
     },
   );
 
   // Pearson r ≈ 1 (14. günde iki seride de aşırı değer) ama Spearman zayıf:
   // 13 günlük sıralar arasında ilişki yok → q ≥ 0.10 → güven "belirsiz".
+  // L2-098: an uncertain level shows no card at all (was: a card with the
+  // "uncertain" badge that does not say "strong").
   testWidgets(
-    'LIFE-106: belirsiz güvende kart "güçlü" demez (rozet ve sayaç)',
+    'LIFE-106 + L2-098: belirsiz güvende kart yok, "güçlü"/"olası" yok',
     (tester) async {
       _useTallView(tester);
       final (repo, index) = await _populatedSeries(
@@ -382,20 +389,19 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      final line = find.byKey(const ValueKey('insight-confidence'));
-      expect(line, findsOneWidget);
-      expect(tester.widget<Text>(line).data!, contains('Belirsiz'));
-      expect(find.text('olası'), findsOneWidget);
+      expect(find.text('UYKU × RUH HALI'), findsNothing);
+      expect(find.byKey(const ValueKey('insight-confidence')), findsNothing);
+      expect(find.text('olası'), findsNothing);
       expect(find.text('güçlü'), findsNothing);
       expect(find.textContaining('Güçlü · 1'), findsNothing);
-      expect(find.text('İlişki, neden değil'), findsNothing);
-      expect(find.textContaining('İlişki, neden değil'), findsWidgets);
+      expect(find.textContaining('yükselme eğiliminde'), findsNothing);
     },
   );
 
   // Pearson + (aşırı değer), Spearman − → işaret uyuşmazlığı: q < 0.05 olsa da
-  // güven en çok "belirsiz"; kart "güçlü" demez.
-  testWidgets('LIFE-106: Pearson/Spearman zıt işaret → güven belirsiz', (
+  // güven en çok "belirsiz". L2-098: so no card (was: a card that only did not
+  // say "strong").
+  testWidgets('LIFE-106 + L2-098: Pearson/Spearman zıt işaret → kart yok', (
     tester,
   ) async {
     _useTallView(tester);
@@ -409,11 +415,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    final line = find.byKey(const ValueKey('insight-confidence'));
-    expect(line, findsOneWidget);
-    expect(tester.widget<Text>(line).data!, contains('Belirsiz'));
+    expect(find.text('UYKU × RUH HALI'), findsNothing);
+    expect(find.byKey(const ValueKey('insight-confidence')), findsNothing);
     expect(find.textContaining('Orta güven'), findsNothing);
     expect(find.text('güçlü'), findsNothing);
+    expect(find.text('olası'), findsNothing);
     expect(find.textContaining('Güçlü · 1'), findsNothing);
   });
 }
