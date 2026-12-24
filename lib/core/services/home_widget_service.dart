@@ -1,5 +1,8 @@
 import 'package:lifeos/core/localization/stored_locale.dart';
+import 'dart:convert' show utf8;
 import 'dart:ui' show PlatformDispatcher;
+
+import 'package:crypto/crypto.dart' show sha256;
 
 import 'package:flutter/foundation.dart'
     show debugPrint, kDebugMode, visibleForTesting;
@@ -41,6 +44,10 @@ class HomeWidgetService {
   /// Silme/çıkış temizliği her çağrıda artırır. Statik: servis örneği
   /// yeniden kurulsa da uçuştaki güncelleme eski nesli taşır.
   static int _generation = 0;
+
+  /// L2-162: owner tags written so far (a start check that read before a
+  /// write does not clear what that write put there).
+  static int _tagWrites = 0;
   static final _log = Logger('HomeWidgetService');
 
   /// `android/app/src/main/kotlin/.../TodayWidgetProvider.kt` sınıf adıyla
@@ -98,6 +105,9 @@ class HomeWidgetService {
       if (stale()) return;
       await HomeWidget.saveWidgetData<String>('date', dateLabel);
       if (stale()) return;
+      await HomeWidget.saveWidgetData<String>(ownerKey, widgetOwnerTag(owner));
+      _tagWrites++;
+      if (stale()) return;
       await HomeWidget.updateWidget(
         androidName: _androidWidgetName,
         iOSName: _iosWidgetKind,
@@ -118,6 +128,34 @@ class HomeWidgetService {
   /// must never be the reason the wipe flow fails.
   Future<void> clear() => clearStored();
 
+  /// L2-162: key of the owner tag written beside the summary. The widget
+  /// shows a summary only with a tag (`LifeOSTodayWidget.swift`); the app
+  /// clears a summary whose tag is not the signed-in owner's at start.
+  static const ownerKey = 'owner';
+
+  /// L2-162: at start, before any update, a stored summary of another owner
+  /// (or one without a tag, written before tags existed) is cleared, so the
+  /// widget never keeps showing the account that was signed in before (a
+  /// sign-out or an account change while the app was not running). Returns
+  /// true when it cleared. Never throws.
+  static Future<bool> settleOwner(String? userId) async {
+    final want = widgetOwnerTag(userId);
+    final writes = _tagWrites;
+    try {
+      await HomeWidget.setAppGroupId(_appGroupId);
+      final tag = await HomeWidget.getWidgetData<String>(ownerKey);
+      if (tag == want) return false;
+      final summary = await HomeWidget.getWidgetData<String>('summary');
+      if (tag == null && summary == null) return false;
+    } catch (e) {
+      _log.fine('settleOwner read failed (clearing): $e');
+    }
+    // An update that wrote meanwhile wrote the signed-in owner's tag.
+    if (writes != _tagWrites) return false;
+    await clearStored();
+    return true;
+  }
+
   /// [clear] without a service instance: the full wipe (L2-013) runs while the
   /// providers are closed.
   static Future<void> clearStored() async {
@@ -127,6 +165,7 @@ class HomeWidgetService {
       await HomeWidget.setAppGroupId(_appGroupId);
       await HomeWidget.saveWidgetData<String>('summary', null);
       await HomeWidget.saveWidgetData<String>('date', null);
+      await HomeWidget.saveWidgetData<String>(ownerKey, null);
       await HomeWidget.updateWidget(
         androidName: _androidWidgetName,
         iOSName: _iosWidgetKind,
@@ -138,6 +177,13 @@ class HomeWidgetService {
     }
   }
 }
+
+/// L2-162: the tag of an owner in the widget's shared store. Opaque (a hash,
+/// never the account id itself); the guest has its own tag.
+String widgetOwnerTag(String? userId) => sha256
+    .convert(utf8.encode('lifeos.widget.owner/${userId ?? ''}'))
+    .toString()
+    .substring(0, 16);
 
 /// YENİ-32: kimlik değişimini widget'a bağlar. Kullanıcı kimliği DEĞİŞİRSE
 /// (A→B, A→null çıkış, null→A) önce [HomeWidgetService.clear] (nesli artırır,
@@ -151,6 +197,14 @@ class WidgetAccountSync {
 
   final HomeWidgetService _service;
   String? _lastUserId;
+
+  /// L2-162: called once at start (`app.dart`): clears a stored summary of
+  /// another owner, then writes the signed-in owner's.
+  Future<void> settleAtStart() async {
+    final owner = _lastUserId;
+    final cleared = await HomeWidgetService.settleOwner(owner);
+    if (cleared && owner == _lastUserId) await _service.updateToday();
+  }
 
   Future<void> onUserChanged(String? userId) async {
     if (userId == _lastUserId) return;

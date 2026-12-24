@@ -360,11 +360,8 @@ void _listenSharedCapture(ProviderContainer container) {
 /// (`lifeos://capture?voice=1`): sohbet açılır, mikrofon başlar; kendiliğinden
 /// kayıt yok.
 void _listenQuickCapture(ProviderContainer container) {
-  void handle(Uri? uri) {
-    if (!isVoiceCaptureUri(uri)) return;
-    container.read(voiceCaptureRequestProvider.notifier).request();
-    _openChat();
-  }
+  void handle(Uri? uri) =>
+      handleQuickCaptureLink(container, uri, openChat: _openChat);
 
   try {
     unawaited(
