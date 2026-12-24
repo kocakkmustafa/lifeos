@@ -4,6 +4,7 @@
 // anyone else the row is neither read nor touched. Synthetic values only.
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -231,5 +232,31 @@ void main() {
       await db.customSelect('SELECT * FROM write_journals').get(),
       hasLength(journal.length),
     );
+  });
+
+  test('the health row of a day without an owner: a write leaves it as it '
+      'is and adds the owner\'s own row; undo removes only that', () async {
+    final t = _at.millisecondsSinceEpoch ~/ 1000;
+    await db.customStatement(
+      'INSERT INTO health_daily_logs (owner_ref, id, date, calories_consumed, '
+      'protein, carbs, fats, water_ml, sleep_hours, workout_completed, '
+      'cardio_minutes, stretch_completed, created_at, updated_at) VALUES '
+      "('', 'bare-h', '$_day', 0, 0, 0, 0, 300, 0, 0, 0, 0, $t, $t)",
+    );
+    final before = await _rows('health_daily_logs');
+    final o = OwnerAtWrite.now();
+    await DayWrites(db).upsertHealthDay(
+      o,
+      _day,
+      (s) => s!.toCompanion(true).copyWith(waterMl: const Value(900)),
+    );
+    final after = await _rows('health_daily_logs');
+    expect(after.firstWhere((r) => r['id'] == 'bare-h'), before.single);
+    expect(after.where((r) => r['id'] != 'bare-h').single['water_ml'], 900);
+    expect(
+      (await gate.undo(await _last(), ownerRef: o.ownerRef)).status,
+      UndoStatus.undone,
+    );
+    expect(await _rows('health_daily_logs'), before);
   });
 }

@@ -1,4 +1,3 @@
-
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/data/repositories/write/day_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -15,9 +14,14 @@ class DayClosureService {
 
   Future<void> closeDay(DateTime date) async {
     final dateStr = _formatDate(date);
+    // L2-044: the owner is taken once, before the first read; the reads and
+    // both writes use it.
+    final owner = OwnerAtWrite.now();
 
-    final allRoutines = await _db.selectOwn(_db.routines).get();
-    final dayLogs = await (_db.selectOwn(
+    final allRoutines = await selectOf(_db, owner, _db.routines).get();
+    final dayLogs = await (selectOf(
+      _db,
+      owner,
       _db.routineLogs,
     )..where((l) => l.date.equals(dateStr))).get();
 
@@ -56,8 +60,6 @@ class DayClosureService {
       criticalCompleted: criticalCompleted,
     );
 
-    // L2-044: the owner is taken once; both rows go through the gate.
-    final owner = OwnerAtWrite.now();
     final now = DateTime.now();
     final writes = DayWrites(_db);
     await writes.closeDay(owner, dateStr, dayAligned, now);

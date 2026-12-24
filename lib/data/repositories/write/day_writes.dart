@@ -68,7 +68,13 @@ class DayWrites {
           (r) => r.ownerRef,
           owner.rowOwner,
         );
-        final row = build(saved).copyWith(ownerRef: Value(owner.rowOwner));
+        // A row without an owner is never changed in place (its family
+        // sees only the owner's rows, so undo could not put it back): the
+        // change becomes the owner's own row of the day, shown first; the
+        // old row stays as it is.
+        final bare = saved != null && saved.ownerRef != owner.rowOwner;
+        var row = build(saved).copyWith(ownerRef: Value(owner.rowOwner));
+        if (bare) row = row.copyWith(id: Value(_uuid.v4()));
         await _db.into(_db.healthDailyLogs).insertOnConflictUpdate(row);
       },
     );
