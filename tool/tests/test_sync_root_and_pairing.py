@@ -226,7 +226,7 @@ MUTATIONS = [
     ("\n       or exists (select 1 from public.sync_recovery_wrappers w where w.user_id = new.user_id)", "",
      "test_a_new_root_is_refused_while_a_wrapper_exists"),
     ("  perform pg_catalog.pg_advisory_xact_lock(\n    pg_catalog.hashtextextended('sync_root_claims:'"
-     " || new.user_id::text, 0));\n", "", "test_a_record_that_commits_first_stops_a_waiting_claim"),
+     " || new.user_id::text, 0));\n", "", "test_a_record_waits_for_a_claim_under_way_and_then_stops_a_new_root"),
     ("  for select using (auth.uid() = user_id);", "  for select using (true);",
      "test_a_claim_is_private_and_never_changes"),
     ("check (key_version = 1)", "check (key_version >= 1)", "test_only_version_one_and_a_check_of_the_right_form"),
