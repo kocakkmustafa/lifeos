@@ -943,17 +943,13 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
     if (row['type'] != 'task') return null;
     final data = row['data'];
     if (data is! Map) return null;
+    // A task row has no number to place it by: the part is the one whose
+    // words hold its title, or the only part that reads as a task.
+    if (partIndex < 0) partIndex = _partOfTitle(data['title'], ctx);
     if (partIndex < 0 || partIndex >= ctx.parts.length) return null;
     final part = ctx.parts[partIndex];
     if (part.start < 0) return null;
-    final w = ctx.input.writtenAt;
-    final r = readTask(
-      part.text,
-      part.route,
-      DateTime(w.year, w.month, w.day),
-      pastPhrase: ctx.dayOf(part.text).phrase,
-      carriedWeek: _weekBefore(ctx, partIndex),
-    );
+    final r = _read(part, ctx);
     if (r == null) return null;
     final state = switch (data['state']) {
       'open' => TaskState.open,
@@ -1000,6 +996,32 @@ class TaskKind implements StoryKind, KindDuplicates, KindPrepare {
       dayPhrase: base.dayPhrase,
       storyText: base.storyText,
     );
+  }
+
+  TaskReading? _read(StoryPart part, StoryContext ctx) {
+    if (!routes.contains(part.route)) return null;
+    final w = ctx.input.writtenAt;
+    return readTask(
+      part.text,
+      part.route,
+      DateTime(w.year, w.month, w.day),
+      pastPhrase: ctx.dayOf(part.text).phrase,
+      carriedWeek: _weekBefore(ctx, part.index),
+    );
+  }
+
+  int _partOfTitle(Object? title, StoryContext ctx) {
+    final readable = [
+      for (final p in ctx.parts)
+        if (p.start >= 0 && _read(p, ctx) != null) p,
+    ];
+    if (title is String && title.trim().isNotEmpty) {
+      final t = _lower(title.trim());
+      for (final p in readable) {
+        if (_lower(p.text).contains(t)) return p.index;
+      }
+    }
+    return readable.length == 1 ? readable.single.index : -1;
   }
 
   // --- the open task a done one closes ---
