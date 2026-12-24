@@ -243,13 +243,14 @@ void main() {
     final answer = find.byKey(const ValueKey('smart-question-answer'));
     final dismiss = find.byKey(const ValueKey('smart-question-dismiss'));
     final line = '${_tr.smartQuestionDraft(_water)} ';
+    final gapWater = _view({'water': _gap()}, {'water': LifeDomain.life});
 
     testWidgets('slice on: the answer leaves ONE draft line naming the '
         'metric, never sent', (t) async {
       final ledger = _Ledger();
       var opened = 0;
       await t.pumpWidget(
-        _app(shiftWater, ledger, onAnswer: () => opened++, draftOn: true),
+        _app(gapWater, ledger, onAnswer: () => opened++, draftOn: true),
       );
       await _settle(t);
       final c = box(t);
@@ -267,7 +268,7 @@ void main() {
       final ledger = _Ledger();
       var opened = 0;
       await t.pumpWidget(
-        _app(shiftWater, ledger, onAnswer: () => opened++, draftOn: true),
+        _app(gapWater, ledger, onAnswer: () => opened++, draftOn: true),
       );
       await _settle(t);
       final c = box(t);
@@ -277,6 +278,56 @@ void main() {
       expect(c.read(chatDraftProvider), line);
       expect(opened, 1);
       expect(ledger.items, hasLength(1));
+    });
+
+    testWidgets('a shift question has its value already: its answer leaves '
+        'no draft', (t) async {
+      final ledger = _Ledger();
+      var opened = 0;
+      await t.pumpWidget(
+        _app(shiftWater, ledger, onAnswer: () => opened++, draftOn: true),
+      );
+      await _settle(t);
+      final c = box(t);
+      await t.tap(answer);
+      await _settle(t);
+      expect(c.read(chatDraftProvider), '');
+      expect(opened, 1);
+      expect(ledger.items, hasLength(1));
+    });
+
+    testWidgets('closed stays closed in the session when the ledger could '
+        'not keep it and a value changed meanwhile', (t) async {
+      var view = shiftWater;
+      final lost = _Ledger();
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            brainCrossMetricInsightsProvider.overrideWith((_) async => view),
+            smartQuestionNowProvider.overrideWithValue(() => _now),
+            smartQuestionAskedLoaderProvider.overrideWithValue(lost.load),
+            smartQuestionAskedRecorderProvider.overrideWithValue(
+              (_, _) async {},
+            ),
+          ],
+          child: const MaterialApp(
+            locale: Locale('tr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(body: SmartQuestionCard()),
+          ),
+        ),
+      );
+      await _settle(t);
+      final c = box(t);
+      await t.tap(dismiss);
+      await _settle(t);
+      expect(_card, findsNothing);
+      view = _view({'water': _shift(45)}, {'water': LifeDomain.life});
+      c.invalidate(brainCrossMetricInsightsProvider);
+      await _settle(t);
+      expect(c.read(smartQuestionProvider).asData?.value, isNotNull);
+      expect(_card, findsNothing);
     });
 
     testWidgets('a double tap on dismiss records it once', (t) async {

@@ -8,8 +8,8 @@
 /// bir soru için hesap başına kalıcı kayıt). Günlüğe hiçbir değer yazılmaz.
 ///
 /// L2-100: the answer is ONE record. With the story slice on, "Open chat"
-/// leaves one draft line naming the metric in the chat's input (never sent
-/// by itself); the sentence the person finishes goes through the confirm
+/// on a gap question (no value today yet) leaves one draft line naming the
+/// metric in the chat's input (never sent by itself); the sentence the person finishes goes through the confirm
 /// strip and the write gate like any other, so it becomes one record with
 /// its undo. A question closed or answered is gone at once and does not come
 /// again: a second tap does nothing, and the ledger keeps it away on the next
@@ -107,14 +107,21 @@ class SmartQuestionCard extends ConsumerStatefulWidget {
 
 class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
   /// Bu oturumda kapatılanlar, hesap kapsamıyla (kalıcı kayıt yazılamazsa da
-  /// gizli kalır; başka hesabın kapatması bu hesabı etkilemez).
-  final Set<(String, SmartQuestion)> _closed = <(String, SmartQuestion)>{};
+  /// gizli kalır; başka hesabın kapatması bu hesabı etkilemez). L2-100: by
+  /// metric and kind, not by the values, so a value saved meanwhile does not
+  /// bring a closed question back.
+  final Set<(String, String, SmartQuestionKind)> _closed = {};
+
+  static (String, String, SmartQuestionKind) _id(
+    String scope,
+    SmartQuestion q,
+  ) => (scope, q.metricKey, q.kind);
 
   /// False when [q] was closed already: a second tap before the card is
   /// gone does nothing (one draft, one chat page, one ledger entry).
   bool _close(String scope, SmartQuestion q) {
-    if (_closed.contains((scope, q))) return false;
-    setState(() => _closed.add((scope, q)));
+    if (_closed.contains(_id(scope, q))) return false;
+    setState(() => _closed.add(_id(scope, q)));
     return true;
   }
 
@@ -130,7 +137,7 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
   Widget build(BuildContext context) {
     final q = ref.watch(smartQuestionProvider).asData?.value;
     final scope = ref.watch(accountScopeProvider).id;
-    if (q == null || _closed.contains((scope, q))) {
+    if (q == null || _closed.contains(_id(scope, q))) {
       return const SizedBox.shrink();
     }
     final l = AppLocalizations.of(context)!;
@@ -161,9 +168,14 @@ class _SmartQuestionCardState extends ConsumerState<SmartQuestionCard> {
                 label: l.smartQuestionAnswer,
                 onTap: () {
                   if (!_close(scope, q)) return;
-                  ref
-                      .read(smartQuestionDraftSinkProvider)
-                      ?.call(l.smartQuestionDraft(metric));
+                  // Only a gap asks for a value: today has none yet, so the
+                  // finished line is the day's one record. A shift has its
+                  // value already; a second one is not asked for.
+                  if (q is GapQuestion) {
+                    ref
+                        .read(smartQuestionDraftSinkProvider)
+                        ?.call(l.smartQuestionDraft(metric));
+                  }
                   _markAsked(scope, q);
                   (widget.onAnswer ?? () => context.push('/chat'))();
                 },
