@@ -209,6 +209,14 @@ void main() {
             today,
           ),
           ('kalp hızım 90', 'tr', VitalsMetric.pulse, [90], ['90'], today),
+          (
+            'bp 118 / 76',
+            'en',
+            VitalsMetric.pressure,
+            [118, 76],
+            ['118', '76'],
+            today,
+          ),
         ];
     for (final (i, s) in said.indexed) {
       test('sentence ${i + 1} (${s.$2}) gives one reading with its words', () {
