@@ -1,5 +1,6 @@
 import { createMcpHandler } from "./handler.ts";
 import { createTokenHandler, isTokenPath } from "./token.ts";
+import { discoveryResponse } from "./discovery.ts";
 import { refusalReport, serviceOpen, supabasePorts } from "./transport.ts";
 import { closedWhenIncomplete } from "../_shared/required_env.ts";
 import { countingRefusals } from "../_shared/refused_calls.ts";
@@ -17,7 +18,10 @@ try {
   const token = createTokenHandler(ports);
   handler = countingRefusals(
     "mcp",
-    (req) => isTokenPath(req) ? token(req) : read(req),
+    // L2-167: the discovery data first; it reads nothing and is the same for all.
+    async (req) =>
+      discoveryResponse(req, ports.resource) ??
+        await (isTokenPath(req) ? token(req) : read(req)),
     refusalReport(url, key),
   );
 } catch { /* closed */ }

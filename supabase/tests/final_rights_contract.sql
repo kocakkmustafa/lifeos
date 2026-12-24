@@ -110,6 +110,7 @@ function public.erase_tracker_records(uuid[],uuid[],uuid[]) caller-rights authen
 function public.lifeos_guard_erased_tracker_record() caller-rights authenticated service_role
 function public.mcp_access_log(text) owner-rights authenticated
 function public.mcp_authorize(text,text,text,text[],text,text,text,text,text,text,text,text) owner-rights authenticated
+function public.mcp_client_lookup(text,text) owner-rights authenticated
 function public.mcp_log(text,text,text,integer,text) owner-rights service_role
 function public.mcp_redeem(text,text,text,text,text) owner-rights service_role
 function public.mcp_refresh(text,text[],text,text) owner-rights authenticated
