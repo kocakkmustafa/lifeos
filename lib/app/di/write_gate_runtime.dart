@@ -25,7 +25,12 @@ import 'package:lifeos/data/repositories/write_gate_startup.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/domain/write_gate/item_list_undo.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -66,6 +71,13 @@ class WriteGateRuntime {
     RecordErasureHook.locker = null;
     RecordWriteLock.locker = null;
     WriteGateBarrier.hold = null;
+    MoodEntryPorts.current = null;
+    HabitCheckPorts.current = null;
+    JournalEntryPorts.current = null;
+    ItemListUndo.reset();
+    // The open brain store is bound by the brain's own opening (before the
+    // gate in the app): only a test clears it.
+    BrainStore.bound = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -127,6 +139,11 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   RecordErasureHook.pendingFilter = null;
   RecordErasureHook.locker = null;
   RecordWriteLock.locker = null;
+  // L2-156: the source ports of the old instance (bound again below).
+  MoodEntryPorts.current = null;
+  HabitCheckPorts.current = null;
+  JournalEntryPorts.current = null;
+  ItemListUndo.reset();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
