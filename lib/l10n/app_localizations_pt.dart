@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -17679,6 +17680,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
   }
+
+  @override
+  String get imageTextEntry => 'Ler texto de uma foto';
+
+  @override
+  String get imageTextTitle => 'Texto de uma foto';
+
+  @override
+  String get imageTextIntro =>
+      'A foto é lida neste celular. Ela não é enviada para lugar nenhum e é apagada quando você sai desta tela. Nada é salvo até você mesmo enviar o texto.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Este celular ainda não consegue ler o texto de uma foto. Você pode digitar o texto.';
+
+  @override
+  String get imageTextFromGallery => 'Escolher uma foto';
+
+  @override
+  String get imageTextFromCamera => 'Tirar uma foto';
+
+  @override
+  String get imageTextCropHint => 'Arraste sobre a foto para ler só uma parte.';
+
+  @override
+  String get imageTextReadPart => 'Ler esta parte';
+
+  @override
+  String get imageTextWholePhoto => 'Foto inteira';
+
+  @override
+  String get imageTextNothingFound =>
+      'Nenhum texto encontrado aqui. Tente outra parte ou outra foto.';
+
+  @override
+  String get imageTextFailed => 'Não foi possível ler esta foto. Tente outra.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Confira as linhas marcadas: os erros de leitura costumam estar nos números. Você pode corrigir cada linha.';
+
+  @override
+  String get imageTextUse => 'Usar este texto';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35356,4 +35400,47 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String crisisLinesCountry(String country) {
     return 'Estes números são do país configurado neste telefone ($country). Se você estiver em outro lugar, ligue para o número de emergência local.';
   }
+
+  @override
+  String get imageTextEntry => 'Ler texto de uma foto';
+
+  @override
+  String get imageTextTitle => 'Texto de uma foto';
+
+  @override
+  String get imageTextIntro =>
+      'A foto é lida neste celular. Ela não é enviada para lugar nenhum e é apagada quando você sai desta tela. Nada é salvo até você mesmo enviar o texto.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Este celular ainda não consegue ler o texto de uma foto. Você pode digitar o texto.';
+
+  @override
+  String get imageTextFromGallery => 'Escolher uma foto';
+
+  @override
+  String get imageTextFromCamera => 'Tirar uma foto';
+
+  @override
+  String get imageTextCropHint => 'Arraste sobre a foto para ler só uma parte.';
+
+  @override
+  String get imageTextReadPart => 'Ler esta parte';
+
+  @override
+  String get imageTextWholePhoto => 'Foto inteira';
+
+  @override
+  String get imageTextNothingFound =>
+      'Nenhum texto encontrado aqui. Tente outra parte ou outra foto.';
+
+  @override
+  String get imageTextFailed => 'Não foi possível ler esta foto. Tente outra.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Confira as linhas marcadas: os erros de leitura costumam estar nos números. Você pode corrigir cada linha.';
+
+  @override
+  String get imageTextUse => 'Usar este texto';
 }
