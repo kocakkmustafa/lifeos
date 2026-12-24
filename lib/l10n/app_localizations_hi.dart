@@ -13949,6 +13949,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'अस्थायी चैट: LifeOS सर्वर न यह टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट; आपकी दैनिक AI सीमा के लिए केवल इस अनुरोध की ID, समय, प्रकार और लागत रखता है।';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
   }
@@ -15145,6 +15149,28 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'ऐप बंद होने से पहले चुनी गई एक फ़ोटो रखी नहीं जा सकी। ज़रूरत हो तो उसे फिर से चुनें।';
+
+  @override
+  String get chatTemporaryStart => 'अस्थायी चैट शुरू करें';
+
+  @override
+  String get chatTemporaryEnd => 'अस्थायी चैट खत्म करें';
+
+  @override
+  String get chatTemporaryBanner =>
+      'अस्थायी चैट: इसे छोड़ने पर इस फ़ोन पर इसका कुछ भी नहीं रहता। जो आप खुद सहेजते हैं वह रहता है, इन शब्दों के बिना।';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'आपके शब्द किसी के पास नहीं जाते: वे केवल इसी फ़ोन पर पढ़े जाते हैं।';
+
+  @override
+  String get chatTemporaryToAi =>
+      'आपके शब्द ऑनलाइन AI को तभी जाते हैं जब आप हर संदेश के लिए सहमति देते हैं। LifeOS सर्वर कोई टेक्स्ट नहीं रखता, आपकी दैनिक सीमा के लिए केवल हर अनुरोध का समय और लागत रखता है।';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'सहेजा नहीं गया: अस्थायी चैट बाद के लिए कुछ नहीं रखती। सहेजना हो तो सामान्य चैट में फिर से कहें।';
 
   @override
   String get chatVoiceStart => 'बोलकर लिखें';

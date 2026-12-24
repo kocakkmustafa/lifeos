@@ -14036,6 +14036,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Temporärer Chat: Der LifeOS-Server speichert weder diesen Text noch einen Fingerabdruck davon, nur ID, Zeit, Art und Kosten dieser Anfrage für dein tägliches KI-Limit.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Die letzten $count Nachrichten dieses Chats (deine Fragen und die KI-Antworten) werden als Kontext mitgesendet. LifeOS speichert sie nicht auf seinem Server.';
   }
@@ -15239,6 +15243,28 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Ein Foto, das du vor dem Schließen der App gewählt hast, konnte nicht behalten werden. Wähle es erneut, wenn du es noch brauchst.';
+
+  @override
+  String get chatTemporaryStart => 'Temporären Chat starten';
+
+  @override
+  String get chatTemporaryEnd => 'Temporären Chat beenden';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Temporärer Chat: Wenn du ihn verlässt, bleibt nichts davon auf diesem Telefon. Was du selbst speicherst, bleibt, ohne diese Worte.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Deine Worte gehen an niemanden: Sie werden nur auf diesem Telefon gelesen.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Deine Worte gehen nur an die Online-KI, wenn du für jede Nachricht zustimmst. Der LifeOS-Server speichert keinen Text, nur Zeit und Kosten jeder Anfrage für dein Tageslimit.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Nicht gespeichert: Ein temporärer Chat hebt nichts für später auf. Sag es in einem normalen Chat noch einmal, wenn es gespeichert werden soll.';
 
   @override
   String get chatVoiceStart => 'Diktieren';

@@ -13522,6 +13522,10 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '一時チャット：LifeOSのサーバーはこのテキストもその指紋も保存しません。1日のAI上限のために、このリクエストのID、時刻、種類、費用だけを記録します。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'このチャットの直近 $count 件のメッセージ（あなたの質問と AI の回答）も文脈として送信されます。LifeOS はこれらをサーバーに保存しません。';
   }
@@ -14689,6 +14693,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get chatPhotoLost => 'アプリが閉じる前に選んだ写真を保持できませんでした。必要ならもう一度選んでください。';
+
+  @override
+  String get chatTemporaryStart => '一時チャットを始める';
+
+  @override
+  String get chatTemporaryEnd => '一時チャットを終了';
+
+  @override
+  String get chatTemporaryBanner =>
+      '一時チャット：終了すると、この電話には何も残りません。自分で保存したものは残りますが、この言葉は残りません。';
+
+  @override
+  String get chatTemporaryToPhone => 'あなたの言葉はどこにも送られません：この電話の中だけで読まれます。';
+
+  @override
+  String get chatTemporaryToAi =>
+      'あなたの言葉は、メッセージごとに同意したときだけオンラインAIに送られます。LifeOSのサーバーはテキストを保存せず、1日の上限のために各リクエストの時刻と費用だけを記録します。';
+
+  @override
+  String get chatTemporaryNotKept =>
+      '保存されていません：一時チャットは後のために何も残しません。保存したい場合は通常のチャットでもう一度伝えてください。';
 
   @override
   String get chatVoiceStart => '音声入力';

@@ -14087,6 +14087,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Discussion temporaire : le serveur LifeOS ne garde ni ce texte ni son empreinte, seulement l\'identifiant, l\'heure, le type et le coût de cette requête, pour votre limite quotidienne d\'IA.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Les $count derniers messages de cette conversation (vos questions et les réponses de l’IA) sont aussi envoyés comme contexte. LifeOS ne les conserve pas sur son serveur.';
   }
@@ -15295,6 +15299,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Une photo choisie avant la fermeture de l\'app n\'a pas pu être gardée. Choisis-la à nouveau si tu en as encore besoin.';
+
+  @override
+  String get chatTemporaryStart => 'Démarrer une discussion temporaire';
+
+  @override
+  String get chatTemporaryEnd => 'Terminer la discussion temporaire';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Discussion temporaire : quand vous la quittez, rien n\'en reste sur ce téléphone. Ce que vous enregistrez vous-même reste, sans ces mots.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Vos mots ne vont à personne : ils sont lus sur ce téléphone uniquement.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Vos mots vont à l\'IA en ligne seulement quand vous l\'acceptez pour chaque message. Le serveur LifeOS ne garde aucun texte, seulement l\'heure et le coût de chaque requête, pour votre limite quotidienne.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Non conservé : une discussion temporaire ne garde rien pour plus tard. Redites-le dans une discussion normale si vous voulez l\'enregistrer.';
 
   @override
   String get chatVoiceStart => 'Dicter';

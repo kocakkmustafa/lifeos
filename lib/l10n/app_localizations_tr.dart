@@ -13860,6 +13860,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Geçici sohbet: LifeOS sunucusu bu metni de onun parmak izini de tutmaz; günlük yapay zekâ sınırın için yalnız bu isteğin kimliğini, zamanını, türünü ve maliyetini tutar.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.';
   }
@@ -15051,6 +15055,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.';
+
+  @override
+  String get chatTemporaryStart => 'Geçici sohbet başlat';
+
+  @override
+  String get chatTemporaryEnd => 'Geçici sohbeti bitir';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Geçici sohbet: çıktığında bu telefonda ondan hiçbir şey kalmaz. Kendin kaydettiğin kalır, bu sözler olmadan.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Sözlerin kimseye gitmez: yalnız bu telefonda okunur.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Sözlerin çevrimiçi yapay zekâya yalnız her mesaj için onay verdiğinde gider. LifeOS sunucusu metin tutmaz, günlük sınırın için yalnız her isteğin zamanını ve maliyetini tutar.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Saklanmadı: geçici sohbet sonrası için hiçbir şey tutmaz. Kaydedilmesini istersen normal sohbette yeniden söyle.';
 
   @override
   String get chatVoiceStart => 'Sesle yaz';

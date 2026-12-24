@@ -14061,6 +14061,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporanea: il server di LifeOS non conserva né questo testo né una sua impronta, solo l\'identificativo, l\'ora, il tipo e il costo di questa richiesta, per il tuo limite giornaliero di IA.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Anche gli ultimi $count messaggi di questa chat (le tue domande e le risposte dell’IA) vengono inviati come contesto. LifeOS non li conserva sul suo server.';
   }
@@ -15261,6 +15265,28 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Non è stato possibile conservare una foto scelta prima che l\'app si chiudesse. Sceglila di nuovo se ti serve ancora.';
+
+  @override
+  String get chatTemporaryStart => 'Avvia una chat temporanea';
+
+  @override
+  String get chatTemporaryEnd => 'Termina la chat temporanea';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporanea: quando la lasci, non ne resta nulla su questo telefono. Ciò che salvi tu resta, senza queste parole.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Le tue parole non vanno a nessuno: vengono lette solo su questo telefono.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Le tue parole vanno all\'IA online solo quando accetti per ogni messaggio. Il server di LifeOS non conserva testo, solo l\'ora e il costo di ogni richiesta, per il tuo limite giornaliero.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Non conservato: una chat temporanea non tiene nulla per dopo. Ripetilo in una chat normale se vuoi salvarlo.';
 
   @override
   String get chatVoiceStart => 'Detta';

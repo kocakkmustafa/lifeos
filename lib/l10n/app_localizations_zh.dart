@@ -13381,6 +13381,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹，只为你的每日 AI 限额记录本次请求的 ID、时间、类型和费用。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -14527,6 +14531,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
+
+  @override
+  String get chatTemporaryStart => '开始临时聊天';
+
+  @override
+  String get chatTemporaryEnd => '结束临时聊天';
+
+  @override
+  String get chatTemporaryBanner =>
+      '临时聊天：离开后，这部手机上不会留下任何内容。你自己保存的内容会保留，但不含这些话。';
+
+  @override
+  String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
+
+  @override
+  String get chatTemporaryToAi =>
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器不保存文字，只为你的每日限额记录每次请求的时间和费用。';
+
+  @override
+  String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
 
   @override
   String get chatVoiceStart => '语音输入';
@@ -29843,6 +29867,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '临时聊天：LifeOS 服务器既不保存这段文字，也不保存它的指纹，只为你的每日 AI 限额记录本次请求的 ID、时间、类型和费用。';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '本次对话最近的 $count 条消息（你的问题和 AI 回复）也会作为上下文一并发送。LifeOS 不会在服务器上保存这些内容。';
   }
@@ -30989,6 +31017,26 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get chatPhotoLost => '应用关闭前你选择的一张照片未能保留。如仍需要，请重新选择。';
+
+  @override
+  String get chatTemporaryStart => '开始临时聊天';
+
+  @override
+  String get chatTemporaryEnd => '结束临时聊天';
+
+  @override
+  String get chatTemporaryBanner =>
+      '临时聊天：离开后，这部手机上不会留下任何内容。你自己保存的内容会保留，但不含这些话。';
+
+  @override
+  String get chatTemporaryToPhone => '你的话不会发给任何人：只在这部手机上读取。';
+
+  @override
+  String get chatTemporaryToAi =>
+      '只有在你对每条消息同意时，你的话才会发给在线 AI。LifeOS 服务器不保存文字，只为你的每日限额记录每次请求的时间和费用。';
+
+  @override
+  String get chatTemporaryNotKept => '未保存：临时聊天不会为以后保留任何内容。如需保存，请在普通聊天中再说一遍。';
 
   @override
   String get chatVoiceStart => '语音输入';

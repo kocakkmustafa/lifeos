@@ -13968,6 +13968,10 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Obrolan sementara: server LifeOS tidak menyimpan teks ini maupun sidik jarinya, hanya ID, waktu, jenis, dan biaya permintaan ini, untuk batas AI harianmu.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '$count pesan terakhir dalam obrolan ini (pertanyaan Anda dan balasan AI) juga dikirim sebagai konteks. LifeOS tidak menyimpannya di servernya.';
   }
@@ -15166,6 +15170,28 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Foto yang kamu pilih sebelum aplikasi tertutup tidak dapat disimpan. Pilih lagi jika masih diperlukan.';
+
+  @override
+  String get chatTemporaryStart => 'Mulai obrolan sementara';
+
+  @override
+  String get chatTemporaryEnd => 'Akhiri obrolan sementara';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Obrolan sementara: saat kamu keluar, tidak ada yang tersisa di ponsel ini. Yang kamu simpan sendiri tetap ada, tanpa kata-kata ini.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Kata-katamu tidak dikirim ke siapa pun: hanya dibaca di ponsel ini.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Kata-katamu dikirim ke AI online hanya jika kamu setuju untuk setiap pesan. Server LifeOS tidak menyimpan teks, hanya waktu dan biaya setiap permintaan, untuk batas harianmu.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Tidak disimpan: obrolan sementara tidak menyimpan apa pun untuk nanti. Ucapkan lagi di obrolan biasa jika ingin menyimpannya.';
 
   @override
   String get chatVoiceStart => 'Dikte';

@@ -14015,6 +14015,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Czat tymczasowy: serwer LifeOS nie przechowuje ani tego tekstu, ani jego odcisku, tylko identyfikator, czas, rodzaj i koszt tego zapytania na potrzeby dziennego limitu AI.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Ostatnie wiadomości z tej rozmowy ($count: Twoje pytania i odpowiedzi AI) są również wysyłane jako kontekst. LifeOS nie przechowuje ich na swoim serwerze.';
   }
@@ -15236,6 +15240,28 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Nie udało się zachować zdjęcia wybranego przed zamknięciem aplikacji. Wybierz je ponownie, jeśli nadal go potrzebujesz.';
+
+  @override
+  String get chatTemporaryStart => 'Rozpocznij czat tymczasowy';
+
+  @override
+  String get chatTemporaryEnd => 'Zakończ czat tymczasowy';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Czat tymczasowy: gdy go opuścisz, nic z niego nie zostanie na tym telefonie. To, co sam zapiszesz, zostaje, bez tych słów.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Twoje słowa nie trafiają do nikogo: są czytane tylko na tym telefonie.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Twoje słowa trafiają do AI online tylko wtedy, gdy zgodzisz się na każdą wiadomość. Serwer LifeOS nie przechowuje tekstu, tylko czas i koszt każdego zapytania na potrzeby dziennego limitu.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Nie zachowano: czat tymczasowy nie przechowuje niczego na później. Powiedz to ponownie w zwykłym czacie, jeśli chcesz to zapisać.';
 
   @override
   String get chatVoiceStart => 'Dyktuj';

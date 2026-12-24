@@ -24681,6 +24681,12 @@ abstract class AppLocalizations {
   /// **'No consistent link between {a} and {b} in your records yet.'**
   String mentorAnswerNoLink(String a, String b);
 
+  /// AI sharing dialog: what the server keeps of a request from a temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat: the LifeOS server keeps neither this text nor a fingerprint of it, only this request\'s id, time, kind and cost, for your daily AI limit.'**
+  String get aiShareTemporaryNote;
+
   /// No description provided for @aiShareHistoryNote.
   ///
   /// In en, this message translates to:
@@ -26642,6 +26648,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
   String get chatPhotoLost;
+
+  /// Chat header: tooltip of the switch that starts a temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Start a temporary chat'**
+  String get chatTemporaryStart;
+
+  /// Chat header: tooltip of the switch that ends the temporary chat (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'End the temporary chat'**
+  String get chatTemporaryEnd;
+
+  /// Chat: line under the header while a temporary chat is on (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary chat: when you leave it, nothing of it stays on this phone. What you save yourself stays, without these words.'**
+  String get chatTemporaryBanner;
+
+  /// Chat: who receives the words of a temporary chat when online AI is off (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Your words go to no one: they are read on this phone only.'**
+  String get chatTemporaryToPhone;
+
+  /// Chat: who receives the words of a temporary chat when online AI is on, and what the server keeps (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Your words go to the online AI only when you agree for each message. The LifeOS server keeps no text, only each request\'s time and cost, for your daily limit.'**
+  String get chatTemporaryToAi;
+
+  /// Chat: a temporary chat does not keep a note for later (L2-057).
+  ///
+  /// In en, this message translates to:
+  /// **'Not kept: a temporary chat keeps nothing for later. Say it again in a normal chat if you want it saved.'**
+  String get chatTemporaryNotKept;
 
   /// No description provided for @chatVoiceStart.
   ///
