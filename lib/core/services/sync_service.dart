@@ -384,6 +384,7 @@ class SyncService {
       await _persistResyncBackup(lifetime, runId, backup, byId);
 
       // 2) Tam çekim; sunucu otorite.
+      await _rootBeforePull(lifetime, userId);
       final observed = _PlainSyncSnapshot();
       await _pullRemoteEncrypted(
         lifetime,
@@ -552,6 +553,7 @@ class SyncService {
     final userId = lifetime.userId;
     final lastSync = _getLastSyncForUser(userId);
 
+    await _rootBeforePull(lifetime, userId);
     final stats = SyncConflictStats();
     final observed = _PlainSyncSnapshot();
     final pullMax = await _pullRemote(
@@ -698,6 +700,30 @@ class SyncService {
       // burada kalkar (başarısız deneme onu korur, bkz. [isQuotaBlocked]).
       if (status == 'success') ...kSyncBlockStampsCleared,
     });
+  }
+
+  static SyncRootGate _gate(_SyncLifetime lifetime) => SyncRootGate(
+    server: SupabaseSyncRootServer(
+      lifetime.client,
+      checkCurrent: lifetime.checkCurrent,
+    ),
+    runWrite: lifetime.local,
+  );
+
+  /// L2-124: before the pull, a device that holds only the newest root (paired
+  /// after a new root) gets the older keys back from the chain of the claims,
+  /// so the records under them are read at this pull instead of being
+  /// skipped. It only reads the server; an error here stops nothing: the pull
+  /// goes on and the push decides the root ([SyncRootGate.root]).
+  static Future<void> _rootBeforePull(
+    _SyncLifetime lifetime,
+    String userId,
+  ) async {
+    try {
+      await _gate(lifetime).fillOlderBeforePull(userId);
+    } on Exception {
+      lifetime.checkCurrent();
+    }
   }
 
   static Future<int> _pullRemote(
@@ -1262,13 +1288,7 @@ class SyncService {
     // hesabın kökünü, kaydını ya da sarmalını bilip cihazda o anahtar yoksa
     // `SyncRootNeedsPairing`: hiçbir şey yazılmaz, yeni kök üretilmez.
     // L2-124: records are written under the version of the newest root.
-    final root = await SyncRootGate(
-      server: SupabaseSyncRootServer(
-        lifetime.client,
-        checkCurrent: lifetime.checkCurrent,
-      ),
-      runWrite: lifetime.local,
-    ).root(userId);
+    final root = await _gate(lifetime).root(userId);
     final key = root.key;
     lifetime.checkCurrent();
     var cursor = EncryptedPushCursorState(maxAcceptedAtEpochMs: lastSync);
