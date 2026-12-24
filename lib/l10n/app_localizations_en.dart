@@ -12538,7 +12538,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)';
+      '• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16759,6 +16759,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyBubbleClose => 'Close suggestion';
 
   @override
+  String get storyOriginTitle => 'From your words';
+
+  @override
+  String get storyOriginSaid => 'In your words';
+
+  @override
+  String get storyOriginFromSource => 'From a connected source';
+
+  @override
+  String get storyOriginInferred => 'Some values filled in by the app';
+
+  @override
+  String get storyOriginComputed => 'Made by the app from other records';
+
+  @override
+  String get storyOriginUnconfirmed => 'Saved without asking';
+
+  @override
   String get stripSave => 'Save';
 
   @override
@@ -17288,4 +17306,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Related records';
+
+  @override
+  String get storyHistoryOpen => 'Saved from your words';
+
+  @override
+  String get storyHistoryTitle => 'Saved from your words';
+
+  @override
+  String get storyHistoryEmpty => 'Nothing has been saved from your words yet.';
+
+  @override
+  String get storyHistorySaved => 'Saved';
+
+  @override
+  String get storyHistoryChanged => 'Corrected';
+
+  @override
+  String get storyHistoryDeleted => 'Deleted';
+
+  @override
+  String get storyHistoryCorrect => 'Correct';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Delete this record? You can undo it right after.';
+
+  @override
+  String get storyHistoryDone => 'Done';
+
+  @override
+  String get storyHistoryNotDone =>
+      'This could not be changed. Nothing was saved.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'It was changed again since. Nothing was taken back.';
+
+  @override
+  String get storyHistoryAmount => 'Amount';
+
+  @override
+  String get storyHistoryNote => 'Note';
+
+  @override
+  String get storyHistoryWords => 'Or write the correction';
+
+  @override
+  String get storyTasksOpen => 'To do';
+
+  @override
+  String get storyTasksDone => 'Done today';
 }

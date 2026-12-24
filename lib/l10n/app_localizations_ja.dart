@@ -12182,7 +12182,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、運動、栄養、薬、バイタルの記録（Appleヘルスケア／Health Connectから読み取るデータを含む）';
+      '• 健康：ご自身で入力した睡眠、運動、栄養、薬、バイタルの記録。許可された場合、LifeOSはAppleヘルスケア／Health Connectから歩数、睡眠、運動のデータのみを読み取ります。月経日のデータは、周期の記録で別に許可した場合にのみ読み取ります。LifeOSはこれらのアプリに何も書き込みません。';
 
   @override
   String get legalPrivacyS1P5 => '• 家計：取引、予算、目標、サブスクリプションの記録';
@@ -16278,6 +16278,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBubbleClose => '提案を閉じる';
 
   @override
+  String get storyOriginTitle => 'あなたの言葉から';
+
+  @override
+  String get storyOriginSaid => 'あなたの言葉のまま';
+
+  @override
+  String get storyOriginFromSource => '連携したソースから';
+
+  @override
+  String get storyOriginInferred => '一部の値はアプリが補いました';
+
+  @override
+  String get storyOriginComputed => 'アプリが他の記録から作成しました';
+
+  @override
+  String get storyOriginUnconfirmed => '確認なしで保存されました';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -16774,4 +16792,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '関連する記録';
+
+  @override
+  String get storyHistoryOpen => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryTitle => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryEmpty => 'あなたの言葉から保存したものはまだありません。';
+
+  @override
+  String get storyHistorySaved => '保存済み';
+
+  @override
+  String get storyHistoryChanged => '修正済み';
+
+  @override
+  String get storyHistoryDeleted => '削除済み';
+
+  @override
+  String get storyHistoryCorrect => '修正';
+
+  @override
+  String get storyHistoryDeleteAsk => 'この記録を削除しますか？直後なら元に戻せます。';
+
+  @override
+  String get storyHistoryDone => '完了';
+
+  @override
+  String get storyHistoryNotDone => '変更できませんでした。何も保存されていません。';
+
+  @override
+  String get storyHistoryUndoLate => 'その後また変更されています。何も元に戻していません。';
+
+  @override
+  String get storyHistoryAmount => '金額';
+
+  @override
+  String get storyHistoryNote => 'メモ';
+
+  @override
+  String get storyHistoryWords => 'または修正内容を書く';
+
+  @override
+  String get storyTasksOpen => 'やること';
+
+  @override
+  String get storyTasksDone => '今日やったこと';
 }

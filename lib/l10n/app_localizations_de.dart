@@ -12657,7 +12657,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwertaufzeichnungen (einschließlich aus Apple Health / Health Connect gelesener Daten)';
+      '• Gesundheit: Schlaf-, Trainings-, Ernährungs-, Medikamenten- und Vitalwerteinträge, die du selbst erfasst. Mit deiner Erlaubnis liest LifeOS aus Apple Health / Health Connect nur Schritte, Schlaf und Trainings; die Tage der Periode liest es nur, wenn du das in der Zyklusverfolgung gesondert erlaubst. LifeOS schreibt nichts in diese Apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16919,6 +16919,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyBubbleClose => 'Vorschlag schließen';
 
   @override
+  String get storyOriginTitle => 'Aus deinen Worten';
+
+  @override
+  String get storyOriginSaid => 'In deinen Worten';
+
+  @override
+  String get storyOriginFromSource => 'Aus einer verbundenen Quelle';
+
+  @override
+  String get storyOriginInferred => 'Einige Werte hat die App ergänzt';
+
+  @override
+  String get storyOriginComputed =>
+      'Von der App aus anderen Einträgen erstellt';
+
+  @override
+  String get storyOriginUnconfirmed => 'Ohne Nachfrage gespeichert';
+
+  @override
   String get stripSave => 'Speichern';
 
   @override
@@ -17451,4 +17470,56 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Verwandte Einträge';
+
+  @override
+  String get storyHistoryOpen => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryTitle => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aus deinen Worten wurde noch nichts gespeichert.';
+
+  @override
+  String get storyHistorySaved => 'Gespeichert';
+
+  @override
+  String get storyHistoryChanged => 'Korrigiert';
+
+  @override
+  String get storyHistoryDeleted => 'Gelöscht';
+
+  @override
+  String get storyHistoryCorrect => 'Korrigieren';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Diesen Eintrag löschen? Du kannst es gleich danach rückgängig machen.';
+
+  @override
+  String get storyHistoryDone => 'Erledigt';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Das ließ sich nicht ändern. Nichts wurde gespeichert.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Es wurde seitdem erneut geändert. Nichts wurde zurückgenommen.';
+
+  @override
+  String get storyHistoryAmount => 'Betrag';
+
+  @override
+  String get storyHistoryNote => 'Notiz';
+
+  @override
+  String get storyHistoryWords => 'Oder schreib die Korrektur';
+
+  @override
+  String get storyTasksOpen => 'Zu erledigen';
+
+  @override
+  String get storyTasksDone => 'Heute erledigt';
 }

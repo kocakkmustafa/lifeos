@@ -12627,7 +12627,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Zdrowie: zapisy snu, treningów, odżywiania, leków i parametrów życiowych (w tym dane odczytane z Apple Health / Health Connect)';
+      '• Zdrowie: zapisy snu, treningów, odżywiania, leków i parametrów życiowych, które wprowadzasz samodzielnie. Za Twoją zgodą LifeOS odczytuje z Apple Health / Health Connect tylko kroki, sen i treningi; dni miesiączki odczytuje tylko wtedy, gdy osobno na to pozwolisz w śledzeniu cyklu. LifeOS niczego nie zapisuje w tych aplikacjach.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16914,6 +16914,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyBubbleClose => 'Zamknij sugestię';
 
   @override
+  String get storyOriginTitle => 'Z twoich słów';
+
+  @override
+  String get storyOriginSaid => 'Twoimi słowami';
+
+  @override
+  String get storyOriginFromSource => 'Z połączonego źródła';
+
+  @override
+  String get storyOriginInferred => 'Część wartości uzupełniła aplikacja';
+
+  @override
+  String get storyOriginComputed => 'Utworzone przez aplikację z innych wpisów';
+
+  @override
+  String get storyOriginUnconfirmed => 'Zapisane bez pytania';
+
+  @override
   String get stripSave => 'Zapisz';
 
   @override
@@ -17449,4 +17467,55 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Powiązane wpisy';
+
+  @override
+  String get storyHistoryOpen => 'Zapisane z Twoich słów';
+
+  @override
+  String get storyHistoryTitle => 'Zapisane z Twoich słów';
+
+  @override
+  String get storyHistoryEmpty => 'Z Twoich słów nie zapisano jeszcze niczego.';
+
+  @override
+  String get storyHistorySaved => 'Zapisano';
+
+  @override
+  String get storyHistoryChanged => 'Poprawiono';
+
+  @override
+  String get storyHistoryDeleted => 'Usunięto';
+
+  @override
+  String get storyHistoryCorrect => 'Popraw';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Usunąć ten wpis? Możesz to cofnąć zaraz potem.';
+
+  @override
+  String get storyHistoryDone => 'Gotowe';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Nie udało się tego zmienić. Nic nie zapisano.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Od tego czasu zmieniono go ponownie. Niczego nie cofnięto.';
+
+  @override
+  String get storyHistoryAmount => 'Kwota';
+
+  @override
+  String get storyHistoryNote => 'Notatka';
+
+  @override
+  String get storyHistoryWords => 'Albo napisz poprawkę';
+
+  @override
+  String get storyTasksOpen => 'Do zrobienia';
+
+  @override
+  String get storyTasksDone => 'Zrobione dziś';
 }

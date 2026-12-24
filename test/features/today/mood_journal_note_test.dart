@@ -31,7 +31,8 @@ void main() {
     // Test yüzeyi varsayılanı (800×600) bu uzun ekranı dikeyde, test
     // fontunun (Ahem — her glif kare) emoji satırını yatayda taşırıyor.
     // İkisi de ürün hatası değil, ölçüm ortamı artefaktı; yüzeyi büyütüyoruz.
-    final view = TestWidgetsFlutterBinding.ensureInitialized().platformDispatcher
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
         .implicitView!;
     view.physicalSize = const Size(1000, 2400);
     view.devicePixelRatio = 1.0;
@@ -41,28 +42,25 @@ void main() {
     });
 
     repo = InMemoryBrainRepository();
-    controller = MoodBrainController(BrainService(
-      repo: repo,
-      index: InMemorySemanticIndex(),
-    ));
+    controller = MoodBrainController(
+      BrainService(repo: repo, index: InMemorySemanticIndex()),
+    );
   });
 
   Widget harness() => ProviderScope(
-        overrides: [
-          moodBrainControllerProvider.overrideWithValue(controller),
-        ],
-        child: MaterialApp(
-          locale: const Locale('tr'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          // Test fontu (Ahem) gerçek fonttan belirgin geniş/uzun ölçülür ve
-          // 7-günlük grafiğin sabit yükseklikli bar sütununu taşırır. Ölçek
-          // kısılarak ölçüm artefaktı elenir; ürün kodu değişmez.
-          builder: (context, child) =>
-              MediaQuery.withClampedTextScaling(maxScaleFactor: 0.7, child: child!),
-          home: const MoodTrackerScreen(),
-        ),
-      );
+    overrides: [moodBrainControllerProvider.overrideWithValue(controller)],
+    child: MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      // Test fontu (Ahem) gerçek fonttan belirgin geniş/uzun ölçülür ve
+      // 7-günlük grafiğin sabit yükseklikli bar sütununu taşırır. Ölçek
+      // kısılarak ölçüm artefaktı elenir; ürün kodu değişmez.
+      builder: (context, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 0.7, child: child!),
+      home: const MoodTrackerScreen(),
+    ),
+  );
 
   Future<String?> noteOf(DateTime day) async {
     final key =
@@ -71,8 +69,9 @@ void main() {
     return cell?.data['note'] as String?;
   }
 
-  testWidgets('yazılan günlük notu GERÇEKTEN kaydedilir (L-039)',
-      (tester) async {
+  testWidgets('yazılan günlük notu GERÇEKTEN kaydedilir (L-039)', (
+    tester,
+  ) async {
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();
 
@@ -85,14 +84,21 @@ void main() {
     await tester.pumpAndSettle();
 
     final saved = await noteOf(DateTime.now());
-    expect(saved, 'uzun ama iyi bir gündü',
-        reason: '"Kaydedildi" diyen ekran gerçekten yazmalı');
+    expect(
+      saved,
+      'uzun ama iyi bir gündü',
+      reason: '"Kaydedildi" diyen ekran gerçekten yazmalı',
+    );
   });
 
-  testWidgets('kaydedilen not ekranda GÖRÜNÜR (yazım tek başına yetmez)',
-      (tester) async {
-    await controller.submitMoodOnly(4, DateTime.now(),
-        note: 'Daylio günlüğümden gelen satır');
+  testWidgets('kaydedilen not ekranda GÖRÜNÜR (yazım tek başına yetmez)', (
+    tester,
+  ) async {
+    await controller.submitMoodOnly(
+      4,
+      DateTime.now(),
+      note: 'Daylio günlüğümden gelen satır',
+    );
 
     await tester.pumpWidget(harness());
     await tester.pumpAndSettle();

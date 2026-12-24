@@ -12522,7 +12522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)';
+      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية التي تدخلها بنفسك. بإذنك، لا يقرأ LifeOS من Apple Health / Health Connect إلا الخطوات والنوم والتمارين، ولا يقرأ أيام الدورة الشهرية إلا إذا سمحت بذلك على حدة في تتبع الدورة. لا يكتب LifeOS شيئًا في هذه التطبيقات.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16796,6 +16796,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBubbleClose => 'إغلاق الاقتراح';
 
   @override
+  String get storyOriginTitle => 'من كلماتك';
+
+  @override
+  String get storyOriginSaid => 'بكلماتك';
+
+  @override
+  String get storyOriginFromSource => 'من مصدر متصل';
+
+  @override
+  String get storyOriginInferred => 'أكمل التطبيق بعض القيم';
+
+  @override
+  String get storyOriginComputed => 'أنشأه التطبيق من سجلات أخرى';
+
+  @override
+  String get storyOriginUnconfirmed => 'حُفظ دون سؤال';
+
+  @override
   String get stripSave => 'حفظ';
 
   @override
@@ -17326,4 +17344,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'سجلات ذات صلة';
+
+  @override
+  String get storyHistoryOpen => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryTitle => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryEmpty => 'لم يُحفظ شيء من كلماتك بعد.';
+
+  @override
+  String get storyHistorySaved => 'محفوظ';
+
+  @override
+  String get storyHistoryChanged => 'مُصحَّح';
+
+  @override
+  String get storyHistoryDeleted => 'محذوف';
+
+  @override
+  String get storyHistoryCorrect => 'تصحيح';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'هل تريد حذف هذا السجل؟ يمكنك التراجع مباشرة بعد ذلك.';
+
+  @override
+  String get storyHistoryDone => 'تم';
+
+  @override
+  String get storyHistoryNotDone => 'تعذّر التغيير. لم يُحفظ شيء.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.';
+
+  @override
+  String get storyHistoryAmount => 'المبلغ';
+
+  @override
+  String get storyHistoryNote => 'ملاحظة';
+
+  @override
+  String get storyHistoryWords => 'أو اكتب التصحيح';
+
+  @override
+  String get storyTasksOpen => 'للإنجاز';
+
+  @override
+  String get storyTasksDone => 'أُنجز اليوم';
 }
