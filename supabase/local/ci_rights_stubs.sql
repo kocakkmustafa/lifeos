@@ -100,6 +100,11 @@ ALTER TABLE cron.job_run_details ENABLE ROW LEVEL SECURITY;
 CREATE POLICY cron_job_run_details_policy ON cron.job_run_details
   USING (username OPERATOR(pg_catalog.=) current_user);
 GRANT SELECT ON SEQUENCE cron.runid_seq TO public;
+-- On the stack table and sequence are members of the extension pg_cron (contracts that list
+-- rights tell the extension's own grants to PUBLIC apart by that). This cluster has no pg_cron,
+-- so they join the one extension every cluster has; only the membership is read.
+ALTER EXTENSION plpgsql ADD SEQUENCE cron.runid_seq;
+ALTER EXTENSION plpgsql ADD TABLE cron.job_run_details;
 -- the stack's after-create script of pg_cron:
 GRANT USAGE ON SCHEMA cron TO postgres WITH GRANT OPTION;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres WITH GRANT OPTION;

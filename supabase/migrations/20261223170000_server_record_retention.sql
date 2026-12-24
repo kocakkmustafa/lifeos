@@ -241,9 +241,11 @@ begin
 
   -- The run log of pg_cron. Without pg_cron there is none (0). Where the owner of this
   -- function may not delete there, or may not even look into its schema, the other kinds
-  -- still go and the answer says null. Where it may still read the log, the count of overdue
-  -- rows keeps showing those rows to the alarm. The lookup of the table is inside the block:
-  -- without the right on the schema the lookup itself is refused.
+  -- still go and the answer says null; the count of overdue rows then says null too and the
+  -- alarm opens. The selection locks its rows, which needs UPDATE: the right pg_cron gives
+  -- PUBLIC (SELECT and DELETE under its row policy) is refused here as well, so no prune of
+  -- only the runs that policy shows. The lookup of the table is inside the block: without the
+  -- right on the schema the lookup itself is refused.
   begin
     if pg_catalog.to_regclass('cron.job_run_details') is not null then
       with keep as (
@@ -286,6 +288,7 @@ returns table(kind text, overdue bigint)
 language plpgsql stable security definer set search_path = '' set timezone = 'UTC' as $$
 declare
   at_time timestamptz := clock_timestamp() - p_grace;
+  cron_overdue bigint := 0;
 begin
   if p_grace is null or p_grace < interval '0' then
     raise exception 'p_grace must not be negative' using errcode = '22023';
@@ -352,17 +355,27 @@ begin
          < at_time - public.server_record_period('mcp_tokens')
      and not exists (select 1 from mcp_private.access_log l
                       where l.token_id = t.token_id and l.at >= at_time - public.server_record_period('mcp_tokens'));
-  if pg_catalog.to_regclass('cron.job_run_details') is not null then
-    return query
-    select 'cron_run_details'::text, count(*) from cron.job_run_details d
-     where coalesce(d.end_time, d.start_time) < at_time - public.server_record_period('cron_run_details')
-       and d.runid not in (select max(k.runid) from cron.job_run_details k group by k.jobid
-                           union
-                           select max(k.runid) from cron.job_run_details k where k.status = 'succeeded'
-                            group by k.jobid);
-  else
-    return query select 'cron_run_details'::text, 0::bigint;
-  end if;
+  -- The run log of pg_cron: 0 without pg_cron. Null where the owner of this function cannot
+  -- see every row of it: no right on its schema or table, or the row policy of pg_cron, which
+  -- shows a role that may not bypass it only the runs under its own user name (a count would
+  -- then look clean). The alarm reads null as not clean.
+  begin
+    if pg_catalog.to_regclass('cron.job_run_details') is null then
+      cron_overdue := 0;
+    elsif pg_catalog.row_security_active('cron.job_run_details') then
+      cron_overdue := null;
+    else
+      select count(*) into cron_overdue from cron.job_run_details d
+       where coalesce(d.end_time, d.start_time) < at_time - public.server_record_period('cron_run_details')
+         and d.runid not in (select max(k.runid) from cron.job_run_details k group by k.jobid
+                             union
+                             select max(k.runid) from cron.job_run_details k where k.status = 'succeeded'
+                              group by k.jobid);
+    end if;
+  exception when insufficient_privilege then
+    cron_overdue := null;
+  end;
+  return query select 'cron_run_details'::text, cron_overdue;
 end;
 $$;
 revoke all on function public.server_records_overdue(interval) from public, anon, authenticated;
@@ -447,6 +460,7 @@ declare
   since timestamptz;
   begun timestamptz;
   known boolean;
+  unknown boolean;
 begin
   firing := false;
   amount := 0;
@@ -493,10 +507,12 @@ begin
     -- the kinds with a dot are rows that go with others and are not counted twice.
     -- Rows that were overdue before the job was there are its first work, not an alarm:
     -- the job has the time of the rule after watched_since to catch up.
+    -- A kind its count cannot see (null) is not clean: the alarm opens.
     if now() < r.watched_since + r.limit_time then return; end if;
-    select coalesce(sum(o.overdue), 0) into amount from public.server_records_overdue(r.limit_time) o
+    select coalesce(sum(o.overdue), 0), coalesce(bool_or(o.overdue is null), false) into amount, unknown
+      from public.server_records_overdue(r.limit_time) o
      where o.kind not like '%.%';
-    firing := amount >= r.limit_count;
+    firing := amount >= r.limit_count or unknown;
 
   elsif r.kind = 'access_refused' then
     select coalesce(sum(c.calls), 0) into amount from ops_private.refused_calls c
