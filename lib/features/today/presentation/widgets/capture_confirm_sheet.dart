@@ -8,6 +8,7 @@ import 'package:lifeos/features/brain/domain/people_suggest.dart';
 import 'package:lifeos/features/today/domain/capture_commit_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/atoms.dart';
+import 'package:lifeos/shared/design/life_units.dart';
 import 'package:lifeos/shared/design/tokens.dart';
 
 /// v2 L3 + LIFE-P0-03 — ZORUNLU onay-önizleme sheet'i ("bunu mu demek istedin?").
@@ -192,15 +193,9 @@ class _CaptureConfirmSheetState extends State<CaptureConfirmSheet> {
       if (finance) {
         parts.add('${widget.currencySymbol}$n');
       } else {
-        final u = switch (c.unit) {
-          'saat' => 'h',
-          'dk' => 'min',
-          'adet' => '×',
-          'adım' => null, // satırdaki tip etiketi zaten "Adım/Steps" diyor
-          null => null,
-          final other => other, // ml, kcal, km, kg… zaten evrensel
-        };
-        parts.add(u == null ? n : '$n $u');
+        parts.add(
+          lifeAmountWithUnit(AppLocalizations.of(context)!, c.amount!, c.unit),
+        );
       }
     }
     if (c.date != null) {

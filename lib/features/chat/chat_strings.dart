@@ -14,6 +14,7 @@ import 'package:lifeos/features/chat/local_health_intent.dart';
 import 'package:lifeos/features/chat/local_life_intent.dart';
 import 'package:lifeos/features/chat/local_lifestyle_intent.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:lifeos/shared/design/life_units.dart';
 
 class ChatStrings {
   const ChatStrings(this.l);
@@ -30,6 +31,10 @@ class ChatStrings {
   String get guide => l.chatGuide;
 
   String get hint => l.chatHint;
+
+  /// Kayıt satırındaki miktar + birim, gösterim anındaki dille (`7 h`,
+  /// `7 sa`, `2,500 ml`, `2.500 ml`); saklanan birim kodu çevrilir.
+  String amount(double v, String? unit) => lifeAmountWithUnit(l, v, unit);
   String get hintAiOff => l.chatHintAiOff;
 
   // Yapay zekâ kapalı (D2)
