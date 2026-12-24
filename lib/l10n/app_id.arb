@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Yang boleh dipelajari memori",
   "settingsMemoryCategoriesSub": "Dipelajari dari catatan yang kamu konfirmasi. Mematikan kategori menghapus yang dipelajari darinya.",
   "settingsMemoryCategoryRelationships": "Hubungan",
+  "settingsMemoryLearning": "Belajar dari catatanku",
+  "settingsMemoryCategoryUnanswered": "Belum dijawab: tidak ada yang dipelajari dari sini sampai kamu menyalakannya.",
   "settingsMemoryReset": "Atur ulang memori",
   "settingsMemoryResetConfirm": "Lupakan semua isi memori? Pola yang dipelajari tidak akan kembali sendiri.",
   "settingsMemoryDerivedMeta": "Dipelajari dari catatanmu · dihapus jika catatan itu dihapus",
@@ -7018,5 +7020,10 @@
   "srcErrNoTextPdf": "PDF ini tidak berisi teks, tampaknya hasil pindaian. Tidak ada yang dibaca.",
   "srcErrTooLarge": "File ini terlalu besar. Tidak ada yang dibaca.",
   "srcErrAccount": "Pilih rekening pemilik laporan ini.",
-  "srcErrDateOrder": "Pilih cara tanggal di laporan ini ditulis: hari dulu atau bulan dulu."
+  "srcErrDateOrder": "Pilih cara tanggal di laporan ini ditulis: hari dulu atau bulan dulu.",
+  "storyTaskStateOpen": "Akan dikerjakan",
+  "storyTaskStateDone": "Selesai",
+  "storyTaskDayPast": "Hari ini sebelum hari kamu menulisnya. Pilih hari itu atau hari sesudahnya.",
+  "storyTaskDayWeek": "Hari ini tidak ada di minggu yang kamu sebut. Pilih hari dalam minggu itu.",
+  "storyTaskCloseOnly": "Ini hanya disimpan jika menyelesaikan salah satu tugasmu yang masih terbuka."
 }

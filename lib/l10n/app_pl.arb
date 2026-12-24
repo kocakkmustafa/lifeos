@@ -3863,6 +3863,8 @@
   "settingsMemoryCategoriesTitle": "Czego może się uczyć pamięć",
   "settingsMemoryCategoriesSub": "Uczy się z potwierdzonych wpisów. Wyłączenie kategorii usuwa to, czego się z niej nauczyła.",
   "settingsMemoryCategoryRelationships": "Relacje",
+  "settingsMemoryLearning": "Ucz się z moich wpisów",
+  "settingsMemoryCategoryUnanswered": "Bez odpowiedzi: nic się stąd nie uczy, dopóki tego nie włączysz.",
   "settingsMemoryReset": "Resetuj pamięć",
   "settingsMemoryResetConfirm": "Zapomnieć wszystko? Wyuczone wzorce nie wrócą same.",
   "settingsMemoryDerivedMeta": "Wyuczone z Twoich wpisów · usuwane, gdy te wpisy zostaną usunięte",
@@ -7018,5 +7020,10 @@
   "srcErrNoTextPdf": "Ten PDF nie zawiera tekstu, wygląda na skan. Nic nie zostało odczytane.",
   "srcErrTooLarge": "Ten plik jest za duży. Nic nie zostało odczytane.",
   "srcErrAccount": "Wybierz konto, do którego należy ten wyciąg.",
-  "srcErrDateOrder": "Wybierz, jak zapisane są daty tego wyciągu: najpierw dzień czy najpierw miesiąc."
+  "srcErrDateOrder": "Wybierz, jak zapisane są daty tego wyciągu: najpierw dzień czy najpierw miesiąc.",
+  "storyTaskStateOpen": "Do zrobienia",
+  "storyTaskStateDone": "Zrobione",
+  "storyTaskDayPast": "Ten dzień jest wcześniejszy niż dzień, w którym to napisano. Wybierz ten dzień lub późniejszy.",
+  "storyTaskDayWeek": "Ten dzień nie należy do podanego tygodnia. Wybierz dzień z tego tygodnia.",
+  "storyTaskCloseOnly": "Zostanie zapisane tylko wtedy, gdy kończy jedno z twoich otwartych zadań."
 }

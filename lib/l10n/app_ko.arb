@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "기억이 배울 수 있는 것",
   "settingsMemoryCategoriesSub": "확인한 기록에서 배웁니다. 카테고리를 끄면 그 카테고리에서 배운 내용이 삭제됩니다.",
   "settingsMemoryCategoryRelationships": "관계",
+  "settingsMemoryLearning": "내 기록에서 배우기",
+  "settingsMemoryCategoryUnanswered": "아직 답하지 않았어요. 켜기 전까지 여기서는 아무것도 배우지 않아요.",
   "settingsMemoryReset": "기억 초기화",
   "settingsMemoryResetConfirm": "기억에 저장된 모든 것을 지울까요? 학습된 패턴은 저절로 돌아오지 않습니다.",
   "settingsMemoryDerivedMeta": "기록에서 학습됨 · 해당 기록이 삭제되면 함께 삭제됨",
@@ -7018,5 +7020,10 @@
   "srcErrNoTextPdf": "이 PDF에는 텍스트가 없으며 스캔본으로 보입니다. 아무것도 읽지 않았습니다.",
   "srcErrTooLarge": "이 파일은 너무 큽니다. 아무것도 읽지 않았습니다.",
   "srcErrAccount": "이 명세서가 어느 계좌의 것인지 선택하세요.",
-  "srcErrDateOrder": "이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저."
+  "srcErrDateOrder": "이 명세서의 날짜가 어떻게 쓰였는지 선택하세요: 일 먼저 또는 월 먼저.",
+  "storyTaskStateOpen": "할 일",
+  "storyTaskStateDone": "완료",
+  "storyTaskDayPast": "이 날짜는 작성한 날보다 이전입니다. 그날이나 그 이후 날짜를 선택하세요.",
+  "storyTaskDayWeek": "이 날짜는 말한 주에 속하지 않습니다. 그 주의 날짜를 선택하세요.",
+  "storyTaskCloseOnly": "열려 있는 할 일 중 하나를 끝내는 경우에만 저장됩니다."
 }
