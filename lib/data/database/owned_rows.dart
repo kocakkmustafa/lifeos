@@ -33,12 +33,17 @@ abstract final class OwnedRows {
     'monthly_summaries': 'month',
     'records': 'source_ref',
     'legacy_holds': 'source_ref',
+    'legacy_copy_runs': null,
   };
 
   /// Roots of schema 27 where `''` means unclaimed, not "bare": such a row
   /// is never adopted by the first account, never shown to an account, never
   /// part of an account's export or deletion. Writers name the owner.
-  static const unclaimedStays = <String>{'records', 'legacy_holds'};
+  static const unclaimedStays = <String>{
+    'records',
+    'legacy_holds',
+    'legacy_copy_runs',
+  };
 
   /// Child table → its parent's id column and the parent table.
   static const children = <String, ({String key, String parent})>{

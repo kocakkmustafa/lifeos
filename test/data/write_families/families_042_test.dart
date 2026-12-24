@@ -980,6 +980,7 @@ abstract final class Kinds042Probe {
     Kinds042.course,
     Kinds042.studyLog,
     Kinds042.studyProgram,
+    Kinds042.studyCourseStart,
     Kinds042.studyWeekPlan,
     Kinds042.educationProfile,
     Kinds042.asset,

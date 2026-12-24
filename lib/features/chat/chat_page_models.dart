@@ -14,7 +14,7 @@ class _PendingEdit {
 }
 
 class _Msg {
-  _Msg.text(this.who, this.text, {this.deleteId})
+  _Msg.text(this.who, this.text, {this.deleteId, this.retryId})
     : image = null,
       card = null,
       pendingCount = 0;
@@ -22,17 +22,20 @@ class _Msg {
     : who = _Who.user,
       text = null,
       deleteId = null,
+      retryId = null,
       card = null,
       pendingCount = 0;
   _Msg.card(this.card)
     : who = _Who.assistant,
       deleteId = null,
+      retryId = null,
       text = null,
       image = null,
       pendingCount = 0;
   _Msg.aiOff()
     : who = _Who.assistant,
       deleteId = null,
+      retryId = null,
       text = null,
       image = null,
       card = null,
@@ -40,6 +43,7 @@ class _Msg {
   _Msg.pendingPrompt(this.pendingCount)
     : who = _Who.assistant,
       deleteId = null,
+      retryId = null,
       text = null,
       image = null,
       card = null;
@@ -53,6 +57,11 @@ class _Msg {
   /// Doluysa mesajda "Notu sil" düğmesi çıkar; kullanıcı seçmedikçe bekleyen
   /// not silinmez.
   final String? deleteId;
+
+  /// L2-054: a note that may already be saved; "Send again" processes it
+  /// once more as a new card (the person's word, nothing written before
+  /// approve).
+  final String? retryId;
 }
 
 /// LIFE-UI-08b: sağlık kartı satırı; yazma YALNIZ onayda çağrılır.
@@ -215,6 +224,22 @@ class _Card {
   /// Yazım başladı: sonrasında hata olursa kısmi yazım olabilir; aynı kart
   /// bir daha onaylanmaz (çift kayıt olmasın).
   bool applyStarted = false;
+
+  /// L2-054: records this card wrote (record kinds only); its undo erases
+  /// exactly these.
+  List<ChatWrite> writes = const [];
+
+  /// Its undo runs; the undo button is off.
+  bool undoing = false;
+
+  /// The last undo did not finish; its words are shown as an error.
+  bool undoError = false;
+
+  /// The card's records still on record in this session.
+  List<ChatWrite> undoable(List<ChatWrite> live) => [
+    for (final w in writes)
+      if (live.contains(w)) w,
+  ];
 
   int get count => health != null
       ? 1

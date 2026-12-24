@@ -93,8 +93,8 @@ void main() {
         statusCode: '429',
         code: 'over_request_rate_limit',
       ),
-      'Too many attempts. Wait a moment and try again.',
-      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.',
+      'Too many attempts in a short time. To protect accounts we pause new tries for a few minutes. Check the address and password, then try again; a mail that was asked for may take up to an hour.',
+      'Kısa sürede çok fazla deneme oldu. Hesapları korumak için yeni denemeleri birkaç dakika durduruyoruz. Adresi ve şifreyi kontrol et, sonra yeniden dene; istenen bir e-postanın gelmesi bir saati bulabilir.',
     ),
     // email_not_confirmed no longer shows an inline message: it opens
     // CheckEmailScreen (covered by check_email_screen_test.dart).
