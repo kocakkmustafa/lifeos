@@ -7,7 +7,7 @@
 // your_data ekranının "kilitlenme yok, verini dışa aktar" anlatısı CTA'yı
 // bu kırık ekrana veriyordu.
 //
-// Kurucu kararı: iOS/Android'de gerçekten çalıştır → dosya sistem paylaşım
+// Karar: iOS/Android'de gerçekten çalıştır → dosya sistem paylaşım
 // sayfasıyla sunulur (`Printing.sharePdf`, doktor raporunda zaten kullanılan
 // ve "cihazdan hiçbir şey çıkmaz" diye onaylanmış desen).
 import 'dart:io';

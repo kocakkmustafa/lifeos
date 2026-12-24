@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/life_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/domain/today/entities/domain_event_bus.dart';
@@ -33,15 +34,17 @@ class LifeWriteRepositoryImpl implements LifeWriteRepository {
     final now = DateTime.now().toUtc();
     final companion = log.toCompanion();
     
+    final owner = OwnedRows.forWrite();
     String? existingId;
     if (companion.date.present) {
-      final existing = await (db.select(db.dailyAlignmentLogs)
+      final existing = await (db.selectOwn(db.dailyAlignmentLogs)
             ..where((t) => t.date.equals(companion.date.value)))
           .getSingleOrNull();
       existingId = existing?.id;
     }
 
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: companion.id.present ? companion.id : Value(existingId ?? _uuid.v4()),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),

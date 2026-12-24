@@ -97,7 +97,7 @@ class OwnedBox<E> {
   OwnedView<E> view(String scope) => OwnedView(this, scope);
 
   /// The staging file counts too: the opener goes on from there.
-  Future<bool> _exists() async =>
+  Future<bool> exists() async =>
       Hive.isBoxOpen(name) ||
       await Hive.boxExists(name) ||
       await Hive.boxExists('${name}__enc');
@@ -193,8 +193,9 @@ class OwnedBox<E> {
   }
 
   /// Runs at every start and account change. Does nothing while the device
-  /// has no first account. Never throws; the next start goes on.
-  Future<void> adopt(bool ready, void Function() notify) async {
+  /// has no first account. Never throws; the next start goes on. [onDisk]:
+  /// what [exists] answered just before; a box opened since then counts.
+  Future<void> adopt(bool ready, void Function() notify, {bool? onDisk}) async {
     if (!ready) return;
     try {
       Future<void> claimGuestRecords(List<Box<E>> boxes) async {
@@ -221,7 +222,9 @@ class OwnedBox<E> {
 
       // Without a box the claim is settled too: guest records made from now
       // on stay with the guest.
-      if (!await _exists()) return await claimGuestRecords(const []);
+      if (!Hive.isBoxOpen(name) && !(onDisk ?? await exists())) {
+        return await claimGuestRecords(const []);
+      }
       final box = await open();
       await serial(box, () async {
         final before = box.keys.toList();
@@ -250,7 +253,7 @@ class OwnedBox<E> {
   /// removed; throws when one is left or the ownership record cannot be read.
   /// Without a record there is no first account: bare keys are the guest's.
   Future<int> deleteScope(String scope) async {
-    if (!await _exists()) return 0;
+    if (!await exists()) return 0;
     final box = await open();
     return serial(box, () async {
       final own = await ScopeKeyMove.deleteScope(box, scope);

@@ -2712,7 +2712,7 @@
   "todayLifestyleNotesHint": "오늘 특별히 기억할 일...",
   "todayLifestyleSave": "일기 저장",
   "todayLifestyleSavedSnack": "라이프스타일 일기를 저장했습니다",
-  "authResetLinkSent": "{email}(으)로 재설정 링크를 보냈습니다",
+  "authResetLinkSent": "{email}을(를) 쓰는 계정이 있다면 재설정 링크가 곧 도착해요.",
   "@authResetLinkSent": {
     "placeholders": {
       "email": {}
@@ -3416,7 +3416,8 @@
   "resetPasswordSuccess": "비밀번호를 업데이트했습니다.",
   "resetPasswordFailed": "비밀번호를 업데이트하지 못했습니다. 다시 시도하세요.",
   "authErrorOffline": "오프라인 상태입니다. 연결을 확인하고 다시 시도하세요.",
-  "authErrorRateLimited": "시도 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.",
+  "authErrorRateLimited": "짧은 시간에 시도가 너무 많았어요. 계정을 보호하기 위해 몇 분 동안 새 시도를 멈춥니다. 주소와 비밀번호를 확인한 뒤 다시 시도하세요. 요청한 메일은 도착까지 최대 1시간이 걸릴 수 있어요.",
+  "authErrorRateLimitedMail": "짧은 시간에 메일 요청이 너무 많았어요. 계정을 보호하기 위해 잠시 새 요청을 멈춥니다. 받은편지함과 스팸함을 확인하세요. 새 메일은 조금 뒤에, 늦어도 1시간 안에 다시 요청할 수 있어요.",
   "authErrorEmailUnconfirmed": "로그인하기 전에 이메일을 인증하세요.",
   "authErrorRecoveryExpired": "이 재설정 링크는 만료되었거나 이미 사용되었습니다. 새 링크를 요청하세요.",
   "authErrorSessionExpired": "세션이 만료되었습니다. 다시 로그인하세요.",
@@ -3425,10 +3426,11 @@
   "authErrorCaptchaFailed": "보안 확인을 통과하지 못했습니다. 다시 시도하세요.",
   "authCaptchaLabel": "보안 확인",
   "authCheckEmailTitle": "이메일을 확인하세요",
-  "authCheckEmailBody": "{email}(으)로 확인 링크를 보냈어요. 링크를 열어 계정 설정을 마치세요.",
+  "authCheckEmailBody": "{email}(으)로 새 계정을 만들 수 있다면 확인 링크가 곧 도착해요. 링크를 열어 계정 설정을 마치세요. 이 주소로 이미 계정이 있나요? 로그인하거나 비밀번호를 재설정하세요.",
   "authCheckEmailResend": "이메일 다시 보내기",
   "authCheckEmailResendIn": "{seconds}초 후 다시 보내기",
-  "authCheckEmailResent": "이메일을 다시 보냈어요.",
+  "authCheckEmailResent": "이 주소로 링크를 받을 수 있다면 곧 도착해요.",
+  "authCheckEmailUnconfirmedBody": "먼저 {email}을(를) 확인하세요. 보내 드린 메일의 링크를 여세요. 메일이 오지 않았거나 만료되었다면 아래에서 새 링크를 요청하세요.",
   "authCheckEmailChange": "다른 주소 사용",
   "authLinkWorking": "링크를 여는 중…",
   "authLinkSwitchTitle": "계정을 바꿀까요?",

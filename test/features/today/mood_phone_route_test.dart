@@ -290,6 +290,7 @@ void main() {
     testWidgets(name, (tester) async {
       _PhoneFixture? active;
       void mark(String step, String state) {
+        // The stage line is the output the run reads to see how far a case got.
         // ignore: avoid_print
         print('LIFEOS_PHONE_STAGE=${jsonEncode({
           'case': name,

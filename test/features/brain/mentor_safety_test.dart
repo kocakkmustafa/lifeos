@@ -110,7 +110,7 @@ void main() {
   });
 
   group(
-    'rapor e-postası (kurucu kararı: kullanıcı görür ve kendisi gönderir)',
+    'rapor e-postası (karar: kullanıcı görür ve kendisi gönderir)',
     () {
       test('adres, konu, neden ve not; yanıt metni yalnız işaretlenirse', () {
         final without = aiReportMailUri(

@@ -7,11 +7,17 @@
 /// `AssetReminders` olarak adlandırıldı.
 library;
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:drift/drift.dart';
 
 /// Tek bir fiziksel varlık (araç, beyaz eşya, elektronik...).
 @DataClassName('PhysicalAssetData')
 class PhysicalAssets extends Table {
+  /// Whose row it is; see [OwnedRows].
+  TextColumn get ownerRef => text()
+      .withDefault(const Constant(''))
+      .clientDefault(OwnedRows.forWrite)();
+
   TextColumn get id => text()();
   TextColumn get name => text()();
 

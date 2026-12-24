@@ -189,6 +189,7 @@ void main() {
     locked = false;
     final auth = SupabaseService.client.auth;
     final restored = <String?>[];
+    // The synchronous stream is SDK-internal; it shows the events in their order.
     // ignore: invalid_use_of_internal_member
     final sub = auth.onAuthStateChangeSync.listen((state) {
       if (state.event == AuthChangeEvent.signedOut) {

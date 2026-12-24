@@ -1,3 +1,4 @@
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/domain/repositories/write/education_write_repository.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:drift/drift.dart';
@@ -41,10 +42,12 @@ class EducationWriteRepositoryImpl implements EducationWriteRepository {
     // absent kolonları SQL default'a (NULL/0.0) sıfırlar → var olan satırda
     // bu alanlar doluysa latent veri kaybı olurdu. Var olan satırı önce
     // çekip üç alanı korur (yeni id'de `existing` null → davranış aynı).
-    final existing = await (db.select(db.courses)
+    final owner = OwnedRows.forWrite();
+    final existing = await (db.selectOwn(db.courses)
           ..where((t) => t.id.equals(resolvedId)))
         .getSingleOrNull();
     final prepared = companion.copyWith(
+      ownerRef: Value(owner),
       id: Value(resolvedId),
       createdAt: companion.createdAt.present ? companion.createdAt : Value(now),
       updatedAt: Value(now),

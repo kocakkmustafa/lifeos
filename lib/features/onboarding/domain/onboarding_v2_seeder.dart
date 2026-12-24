@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/routine_repository.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
@@ -158,13 +159,13 @@ class OnboardingV2Seeder {
                   waterMl: old.waterMl + Variable(ml),
                   updatedAt: Variable(now),
                 ),
-                target: [_db.healthDailyLogs.date],
+                target: [_db.healthDailyLogs.ownerRef, _db.healthDailyLogs.date],
                 // An archived day is not permission to restore private data.
                 where: (old) => old.deletedAt.isNull(),
               ),
             );
         _lifetime.checkCurrent();
-        final actual = await (_db.select(
+        final actual = await (_db.selectOwn(
           _db.healthDailyLogs,
         )..where((row) => row.date.equals(dateStr))).getSingleOrNull();
         if (actual != saved) throw StateError('Water record was not saved');

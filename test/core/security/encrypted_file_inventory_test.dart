@@ -56,6 +56,8 @@ const Set<String> _encryptedBoxes = {
   'lifeos_daily',
   'lifeos_lifestyle',
   'lifeos_tombstones',
+  'nutrition_daily_goals',
+  'nutrition_meal_entries',
   'onboarding_flags',
   'quarterly_plans',
   'restore_intent_v1',
@@ -506,13 +508,13 @@ void main() {
       final problems = _problems(
         edited(
           'lib/core/storage/hive_service.dart',
-          '    _vehiclesDataBoxName,\n  };',
-          '  };',
+          '    _financeRulesBoxName,\n    _healthBaselinesRollingBoxName,',
+          '    _healthBaselinesRollingBoxName,',
         ),
       );
       expect(
         problems,
-        contains('şifreli listede ama şifreli açan yok: vehicles_data'),
+        contains('şifreli listede ama şifreli açan yok: finance_rules'),
       );
       expect(problems, contains(contains('düz açılan kutu istisna değil')));
     });

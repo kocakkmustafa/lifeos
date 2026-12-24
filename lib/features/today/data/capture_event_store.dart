@@ -1,5 +1,5 @@
-import 'package:hive_ce/hive.dart';
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/owned_archive_stores.dart';
 
 /// v2 L3 — correction-rate YEREL sayacı (append-only olay defteri).
 ///
@@ -8,7 +8,7 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 /// int sayaç tutulmaz. Cihazdan HİÇBİR ŞEY çıkmaz; amaç, parser'ın hangi
 /// tiplerde zayıf kaldığını gelecekte cihaz-içi görebilmek. Best-effort:
 /// asla throw etmez.
-const String captureEventsBoxName = 'l3_capture_events';
+const String captureEventsBoxName = OwnedArchiveStores.captureEventsBox;
 
 Future<void> logCaptureEvent({
   required int parsed,
@@ -18,11 +18,13 @@ Future<void> logCaptureEvent({
   required int written,
 }) async {
   try {
-    final box = Hive.isBoxOpen(captureEventsBoxName)
-        ? Hive.box(captureEventsBoxName)
-        : await EncryptedBoxOpener.open(captureEventsBoxName);
-    await box.add(<String, dynamic>{
-      'ts': DateTime.now().toIso8601String(),
+    final now = DateTime.now();
+    final store = OwnedArchiveStores.captureEvents;
+    final view = store.view(ScopeService.currentScope());
+    await view.open();
+    final id = '${now.microsecondsSinceEpoch}_${store.openKeys.length}';
+    await view.put(id, <String, dynamic>{
+      'ts': now.toIso8601String(),
       'parsed': parsed,
       'unknown': unknownCount,
       'lowConfidence': lowConfidence,
