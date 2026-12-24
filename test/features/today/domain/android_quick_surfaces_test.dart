@@ -27,8 +27,11 @@ void main() {
     ]) {
       test('$info is a home screen widget only', () {
         final xml = _read('$_res/xml/$info.xml');
-        expect(_attr(xml, 'android:widgetCategory'), 'home_screen');
-        expect(xml, isNot(contains('keyguard')));
+        expect(
+          _attr(xml, 'android:widgetCategory'),
+          'home_screen|not_keyguard',
+        );
+        expect(RegExp(r'[^_]keyguard').hasMatch(xml), isFalse);
       });
     }
   });
@@ -62,18 +65,33 @@ void main() {
     final kt = _read('$_kt/TellTileService.kt');
     final click = kt.substring(kt.indexOf('override fun onClick()'));
     final body = click.substring(0, click.indexOf('\n    }\n'));
-    expect(body, contains('if (isLocked) {'));
-    expect(body, contains('unlockAndRun { open() }'));
-    // The only way to the activity is open(), behind the lock check.
-    expect('startActivityAndCollapse('.allMatches(body), isEmpty);
-    expect(kt, contains('private fun open()'));
+    expect(
+      body,
+      'override fun onClick() {\n'
+      '        super.onClick()\n'
+      '        // L2-163: on the lock screen the phone is unlocked first; the app never\n'
+      '        // opens over the lock screen.\n'
+      '        if (isLocked) {\n'
+      '            unlockAndRun { open() }\n'
+      '        } else {\n'
+      '            open()\n'
+      '        }',
+    );
+    // open() is called only from onClick, and only open() starts the app.
+    expect('open()'.allMatches(kt), hasLength(3)); // two calls + the definition
+    final start = kt.indexOf('private fun open()');
+    expect(start, greaterThan(0));
+    expect(kt.lastIndexOf('startActivity'), greaterThan(start));
+    expect(kt.indexOf('startActivity'), greaterThan(start));
+    expect(kt, isNot(contains('ShowWhenLocked')));
+    expect(kt, isNot(contains('requestDismissKeyguard')));
   });
 
   group('app icon shortcut', () {
     final xml = _read('$_res/xml/lifeos_shortcuts.xml');
 
     test('one shortcut, the Tell link, to the app itself', () {
-      expect('<shortcut\n'.allMatches(xml), hasLength(1));
+      expect(RegExp(r'<shortcut\b').allMatches(xml), hasLength(1));
       expect(_attr(xml, 'android:data'), kQuickCaptureUri);
       expect(
         _attr(xml, 'android:action'),
@@ -122,7 +140,7 @@ void main() {
         _attr(xml, 'android:enabled'),
         '@bool/lifeos_tell_shortcut_enabled',
       );
-      final bools = Directory(_res)
+      final bools = Directory('android/app/src')
           .listSync(recursive: true)
           .whereType<File>()
           .where((f) => f.path.endsWith('.xml'))
