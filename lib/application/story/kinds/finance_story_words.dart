@@ -335,6 +335,7 @@ Future<KindWriteResult> gatedStoryWrite(
         recordId: c.recordId,
         ownerRef: c.ownerRef,
         source: c.source,
+        origin: c.origin,
         occurredAt: c.occurredAt.toUtc().millisecondsSinceEpoch,
         idempotencyKey: c.key,
       ),
