@@ -125,10 +125,11 @@ DateTime? _date(int y, int m, int d) {
   return value.month == m ? value : null;
 }
 
-/// "ocakta" is also "on the stove", "pazarda" "at the market": with an
+/// "ocakta" is also "on the stove", "pazarda" "at the market", "nisanda"
+/// (folded) also "at the engagement": with an
 /// ending alone they are dates only when written as a name ("Ocak'ta");
 /// "pazar günü" stays a date.
-const Set<String> _alsoNouns = {'ocak', 'pazar'};
+const Set<String> _alsoNouns = {'ocak', 'pazar', 'nisan'};
 
 bool _needsApostrophe(String? word, String matched) =>
     word != null &&
@@ -222,8 +223,8 @@ final List<_Rule> _rules = [
     final d = _minus(today, 2);
     return _Range(d, d);
   }),
-  _Rule(r'bugun|today', (_, today) => _Range(today, today)),
-  _Rule(r'dun|yesterday', (_, today) {
+  _Rule(r'bugun(?:ku|den)?|today', (_, today) => _Range(today, today)),
+  _Rule(r'dun(?:ku|kun|den)?|yesterday', (_, today) {
     final d = _minus(today, 1);
     return _Range(d, d);
   }),
@@ -274,7 +275,11 @@ final List<_Rule> _rules = [
 SearchWords readSearchWords(String raw, {required DateTime now}) {
   final today = _day(now);
   // The search works on folded text anyway, so the rest is kept folded.
-  var text = searchFold(raw);
+  // A phone writes a curly apostrophe; each of these is one code unit, so
+  // places stay the same.
+  var text = searchFold(
+    raw,
+  ).replaceAll(RegExp('[\u2019\u2018\u02bc\u00b4`]'), "'");
   // Places a rule found not to be a date ("31 şubat 2026", "ocakta"): no
   // later rule may take a part of them. Taken dates become spaces of the
   // same length, so places stay where they are.

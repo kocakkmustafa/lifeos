@@ -31,19 +31,30 @@ class RecordFilters {
 /// Owner key of the active account; rebuilt at once on every account switch,
 /// erasure or restore (the data lifetime), so nothing chosen or found under
 /// one account stays on the screen of the next.
-final searchOwnerProvider = Provider.autoDispose<String>((ref) {
-  void changed() => ref.invalidateSelf();
-  BackupLifecycle.changes.addListener(changed);
-  ref.onDispose(() => BackupLifecycle.changes.removeListener(changed));
-  return RecordErasureHook.currentOwnerRef();
-});
+///
+/// It carries the data lifetime too: an erasure or a restore under the same
+/// owner is a new value, so the hits, the opened record and the filters are
+/// built again (empty while the wipe runs).
+final searchOwnerProvider =
+    Provider.autoDispose<({String owner, int lifetime})>((ref) {
+      void changed() => ref.invalidateSelf();
+      BackupLifecycle.changes.addListener(changed);
+      ref.onDispose(() => BackupLifecycle.changes.removeListener(changed));
+      return (
+        owner: RecordErasureHook.currentOwnerRef(),
+        lifetime: BackupLifecycle.revision,
+      );
+    });
 
 class RecordFiltersNotifier extends Notifier<RecordFilters> {
   /// Empty again for every owner: a filter chosen under one account is never
   /// shown to the next.
+  /// Empty again too when the areas change: an entity of an area just turned
+  /// off is not kept.
   @override
   RecordFilters build() {
     ref.watch(searchOwnerProvider);
+    ref.watch(searchAreasOnProvider);
     return const RecordFilters();
   }
 
@@ -97,7 +108,7 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
   final dates = ref.watch(searchFiltersProvider);
   final chosen = ref.watch(recordFiltersProvider);
   final mask = await ref.watch(searchAreasOnProvider.future);
-  final owner = ref.watch(searchOwnerProvider);
+  final owner = ref.watch(searchOwnerProvider).owner;
   final now = DateTime.now();
   final (from, to) = searchChipDays(dates, now);
   return searchRecords(
@@ -123,7 +134,7 @@ final recordHitsProvider = FutureProvider.autoDispose<List<SearchHit>>((
 final openedRecordProvider = FutureProvider.autoDispose
     .family<SearchHit?, String>((ref, id) async {
       ref.watch(appRefreshProvider);
-      final owner = ref.watch(searchOwnerProvider);
+      final owner = ref.watch(searchOwnerProvider).owner;
       final mask = await ref.watch(searchAreasOnProvider.future);
       return ref
           .watch(searchIndexProvider)

@@ -90,7 +90,7 @@ void main() {
     ScopeService.setCurrentUserId('b');
     await Future<void>.delayed(Duration.zero);
     expect(container.read(recordFiltersProvider).entity, isNull);
-    expect(container.read(searchOwnerProvider), 'acct:b');
+    expect(container.read(searchOwnerProvider).owner, 'acct:b');
     expect(await hits(), ['b-walk']);
   });
 
@@ -164,5 +164,36 @@ void main() {
       ),
       throwsA(isA<SearchPlanException>()),
     );
+  });
+
+  test('an erasure under the same owner builds the hits again', () async {
+    container.read(searchQueryProvider.notifier).setQuery('ışıl');
+    container.read(recordFiltersProvider.notifier).setEntity('person:p-isil');
+    expect(await hits(), ['a-walk']);
+    final opened = container.listen(openedRecordProvider('a-walk'), (_, _) {});
+    expect(
+      (await container.read(openedRecordProvider('a-walk').future))?.ref,
+      'a-walk',
+    );
+
+    await BackupLifecycle.wipe(() async {
+      await db.customStatement('DELETE FROM records');
+    });
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(recordFiltersProvider).entity, isNull);
+    expect(await hits(), isEmpty);
+    expect(await container.read(openedRecordProvider('a-walk').future), isNull);
+    opened.close();
+  });
+
+  test('turning an area off empties the chosen entity', () async {
+    container.read(recordFiltersProvider.notifier).setEntity('person:p-isil');
+    await container.read(searchAreasOnProvider.future);
+    await container
+        .read(memoryCategoryPreferencesProvider.notifier)
+        .setEnabled('relationships', false);
+    await container.read(searchAreasOnProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(recordFiltersProvider).entity, isNull);
   });
 }

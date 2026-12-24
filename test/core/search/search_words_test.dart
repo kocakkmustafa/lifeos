@@ -110,7 +110,6 @@ void main() {
       expectWords('may be', 'may be', null, null);
       expectWords('mart', 'mart', null, null);
       expectWords('dünya', 'dunya', null, null);
-      expectWords('bugünkü', 'bugunku', null, null);
     });
 
     test('the name with an apostrophe or "günü" is a date again', () {
@@ -174,6 +173,27 @@ void main() {
       expectWords('pazartesiye', '', 20261221, 20261221);
       expectWords('cuma günü', '', 20261218, 20261218);
       expectWords('geçen pazartesi', '', 20261221, 20261221);
+    });
+  });
+
+  group('round 2 repairs', () {
+    test('a curly apostrophe from a phone is an apostrophe', () {
+      expectWords('12 Mart\u2019ta ilaç', 'ilac', 20260312, 20260312);
+      expectWords('Ocak\u2019ta', '', 20260101, 20260131);
+      expectWords('yesterday\u2019s run', 'run', 20261223, 20261223);
+    });
+
+    test('bugünkü, dünkü, dünden are dates', () {
+      expectWords('bugünkü toplantı', 'toplanti', 20261224, 20261224);
+      expectWords('dünkü koşu', 'kosu', 20261223, 20261223);
+      expectWords('dünden', '', 20261223, 20261223);
+      expectWords('dünya', 'dunya', null, null);
+    });
+
+    test('nişanda is an engagement, Nisan\'da a month', () {
+      expectWords('nişanda fotoğraf', 'nisanda fotograf', null, null);
+      expectWords("Nisan'da", '', 20260401, 20260430);
+      expectWords('nisan 2026', '', 20260401, 20260430);
     });
   });
 }
