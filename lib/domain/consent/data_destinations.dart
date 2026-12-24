@@ -23,7 +23,8 @@ enum DataPlace {
   /// The external AI tool the person connects.
   externalTool,
 
-  /// The phone's own speech recognition (Apple or Google). The app asks for
+  /// The phone's own speech recognition service (the platform's or the
+  /// phone maker's default; no name is said, it cannot be known). The app asks for
   /// on-device recognition nowhere, and Android falls back to its network
   /// recognizer where none is on the device: audio may be processed online.
   speechService,

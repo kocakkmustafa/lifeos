@@ -77,6 +77,18 @@ class _Voice extends VoiceRecordingService {
   Future<void> dispose() async => disposed = true;
 }
 
+/// The microphone question is still open until [gate] completes.
+class _HeldVoice extends _Voice {
+  _HeldVoice(this.gate);
+  final Completer<bool> gate;
+  bool asked = false;
+  @override
+  Future<bool> initialize() {
+    asked = true;
+    return gate.future;
+  }
+}
+
 class _Source implements ReceiptImageSource {
   int captures = 0;
   @override
@@ -389,6 +401,26 @@ void main() {
       );
       await tester.tap(button);
       await tester.pump();
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('L2-177: the voice line shows while the microphone is still '
+        'being asked for', (tester) async {
+      final gate = Completer<bool>();
+      final v = _HeldVoice(gate);
+      await _pump(tester, voice: v);
+      await tester.tap(find.byKey(const ValueKey('chat-voice')));
+      await tester.pump();
+      expect(v.asked, isTrue);
+      expect(
+        find.byKey(const ValueKey('chat-voice-destination')),
+        findsOneWidget,
+      );
+      gate.complete(false);
+      await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('chat-voice-destination')),
         findsNothing,

@@ -38,8 +38,8 @@ void main() {
     final l = lookupAppLocalizations(const Locale('en'));
     expect(
       dataFlowLine(l, DataFlow.voice),
-      "Where it goes: the phone's speech service (Apple or Google), which "
-      'may process your voice online.',
+      "Where it goes: the phone's speech recognition service, which may "
+      'process your voice online.',
     );
     expect(
       dataFlowLine(l, DataFlow.health),
@@ -56,6 +56,24 @@ void main() {
     for (final locale in AppLocalizations.supportedLocales) {
       final l = lookupAppLocalizations(locale);
       expect(l.dataPlaceApprovedAiText, contains('LifeOS'), reason: '$locale');
+      // The default speech service can be the phone maker's own: the text
+      // names no company it cannot know.
+      for (final brand in ['Apple', 'Google', 'Samsung']) {
+        expect(
+          l.dataPlaceSpeechService,
+          isNot(contains(brand)),
+          reason: '$locale',
+        );
+      }
+      // Places are joined by '; ': a place of its own words never holds one,
+      // or one place reads as two.
+      for (final p in DataPlace.values) {
+        expect(
+          dataPlaceText(l, p),
+          isNot(matches(RegExp('[;；]'))),
+          reason: '$locale $p',
+        );
+      }
       final copy = ConsentCopy.fromL10n(l);
       for (final p in ConsentPurpose.values) {
         expect(
