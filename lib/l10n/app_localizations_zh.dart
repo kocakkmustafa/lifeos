@@ -16297,6 +16297,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
+
+  @override
+  String get storyTaskStateOpen => '待办';
+
+  @override
+  String get storyTaskStateDone => '已完成';
+
+  @override
+  String get storyTaskDayPast => '这一天早于你写下它的日期。请选择那一天或之后的日期。';
+
+  @override
+  String get storyTaskDayWeek => '这一天不在你说的那一周。请选择那一周中的某一天。';
+
+  @override
+  String get storyTaskCloseOnly => '只有在它完成你的某个待办任务时才会保存。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32592,4 +32607,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get srcErrDateOrder => '选择此对账单的日期写法：先日还是先月。';
+
+  @override
+  String get storyTaskStateOpen => '待办';
+
+  @override
+  String get storyTaskStateDone => '已完成';
+
+  @override
+  String get storyTaskDayPast => '这一天早于你写下它的日期。请选择那一天或之后的日期。';
+
+  @override
+  String get storyTaskDayWeek => '这一天不在你说的那一周。请选择那一周中的某一天。';
+
+  @override
+  String get storyTaskCloseOnly => '只有在它完成你的某个待办任务时才会保存。';
 }

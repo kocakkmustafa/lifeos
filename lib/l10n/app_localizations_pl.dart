@@ -17141,4 +17141,22 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Wybierz, jak zapisane są daty tego wyciągu: najpierw dzień czy najpierw miesiąc.';
+
+  @override
+  String get storyTaskStateOpen => 'Do zrobienia';
+
+  @override
+  String get storyTaskStateDone => 'Zrobione';
+
+  @override
+  String get storyTaskDayPast =>
+      'Ten dzień jest wcześniejszy niż dzień, w którym to napisano. Wybierz ten dzień lub późniejszy.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Ten dzień nie należy do podanego tygodnia. Wybierz dzień z tego tygodnia.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Zostanie zapisane tylko wtedy, gdy kończy jedno z twoich otwartych zadań.';
 }

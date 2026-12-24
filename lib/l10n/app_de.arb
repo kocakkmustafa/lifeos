@@ -7020,5 +7020,10 @@
   "srcErrNoTextPdf": "Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.",
   "srcErrTooLarge": "Diese Datei ist zu groß. Nichts wurde gelesen.",
   "srcErrAccount": "Wähle das Konto, zu dem dieser Auszug gehört.",
-  "srcErrDateOrder": "Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst."
+  "srcErrDateOrder": "Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst.",
+  "storyTaskStateOpen": "Zu erledigen",
+  "storyTaskStateDone": "Erledigt",
+  "storyTaskDayPast": "Dieser Tag liegt vor dem Tag, an dem du es geschrieben hast. Wähle diesen Tag oder einen späteren.",
+  "storyTaskDayWeek": "Dieser Tag liegt nicht in der genannten Woche. Wähle einen Tag dieser Woche.",
+  "storyTaskCloseOnly": "Das wird nur gespeichert, wenn es eine deiner offenen Aufgaben erledigt."
 }

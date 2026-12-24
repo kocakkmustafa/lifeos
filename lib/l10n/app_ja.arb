@@ -7020,5 +7020,10 @@
   "srcErrNoTextPdf": "このPDFにはテキストがなく、スキャン画像のようです。何も読み込んでいません。",
   "srcErrTooLarge": "このファイルは大きすぎます。何も読み込んでいません。",
   "srcErrAccount": "この明細がどの口座のものか選んでください。",
-  "srcErrDateOrder": "この明細の日付の書き方を選んでください：日が先か月が先か。"
+  "srcErrDateOrder": "この明細の日付の書き方を選んでください：日が先か月が先か。",
+  "storyTaskStateOpen": "やること",
+  "storyTaskStateDone": "完了",
+  "storyTaskDayPast": "この日は書いた日より前です。その日かそれ以降の日を選んでください。",
+  "storyTaskDayWeek": "この日は指定した週に含まれていません。その週の日を選んでください。",
+  "storyTaskCloseOnly": "未完了のタスクのどれかを完了する場合にのみ保存されます。"
 }

@@ -7020,5 +7020,10 @@
   "srcErrNoTextPdf": "Ce PDF ne contient pas de texte, il ressemble à un scan. Rien n'a été lu.",
   "srcErrTooLarge": "Ce fichier est trop volumineux. Rien n'a été lu.",
   "srcErrAccount": "Choisis le compte auquel appartient ce relevé.",
-  "srcErrDateOrder": "Choisis comment les dates de ce relevé sont écrites : le jour d'abord ou le mois d'abord."
+  "srcErrDateOrder": "Choisis comment les dates de ce relevé sont écrites : le jour d'abord ou le mois d'abord.",
+  "storyTaskStateOpen": "À faire",
+  "storyTaskStateDone": "Fait",
+  "storyTaskDayPast": "Ce jour est antérieur au jour où tu l'as écrit. Choisis ce jour ou un jour suivant.",
+  "storyTaskDayWeek": "Ce jour n'est pas dans la semaine indiquée. Choisis un jour de cette semaine.",
+  "storyTaskCloseOnly": "Ceci n'est enregistré que s'il termine une de tes tâches ouvertes."
 }

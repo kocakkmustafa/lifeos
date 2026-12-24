@@ -6888,5 +6888,10 @@
   "srcErrNoTextPdf": "Bu PDF'te metin yok, taranmış gibi görünüyor. Hiçbir şey okunmadı.",
   "srcErrTooLarge": "Bu dosya çok büyük. Hiçbir şey okunmadı.",
   "srcErrAccount": "Bu ekstrenin hangi hesaba ait olduğunu seç.",
-  "srcErrDateOrder": "Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı."
+  "srcErrDateOrder": "Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı.",
+  "storyTaskStateOpen": "Yapılacak",
+  "storyTaskStateDone": "Yapıldı",
+  "storyTaskDayPast": "Bu gün, yazdığın günden önce. O günü ya da daha sonraki bir günü seç.",
+  "storyTaskDayWeek": "Bu gün, söylediğin haftada değil. O haftadan bir gün seç.",
+  "storyTaskCloseOnly": "Bu, yalnız açık görevlerinden birini bitiriyorsa kaydedilir."
 }

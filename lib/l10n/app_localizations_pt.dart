@@ -17116,6 +17116,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
+
+  @override
+  String get storyTaskStateOpen => 'A fazer';
+
+  @override
+  String get storyTaskStateDone => 'Feito';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este dia é anterior ao dia em que você escreveu. Escolha esse dia ou um posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este dia não está na semana indicada. Escolha um dia dessa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Só é salvo se concluir uma das suas tarefas em aberto.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34230,4 +34248,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get srcErrDateOrder =>
       'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
+
+  @override
+  String get storyTaskStateOpen => 'A fazer';
+
+  @override
+  String get storyTaskStateDone => 'Feito';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este dia é anterior ao dia em que você escreveu. Escolha esse dia ou um posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este dia não está na semana indicada. Escolha um dia dessa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Só é salvo se concluir uma das suas tarefas em aberto.';
 }
