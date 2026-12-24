@@ -566,18 +566,21 @@ void main() {
       expect(await svc.promptContextBlock(), isEmpty);
     });
 
-    test('the yes keeps it; a second yes or a yes to nothing is false', () async {
-      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
-      expect(await svc.approveDerived('derived:sleep__mood'), isTrue);
-      expect(fact('sleep__mood').pending, isFalse);
-      expect((await svc.topForPrompt()).map((f) => f.id), [
-        'derived:sleep__mood',
-      ]);
-      expect(await svc.approveDerived('derived:sleep__mood'), isFalse);
-      expect(await svc.approveDerived('derived:none'), isFalse);
-      final own = await svc.add(content: 'Own words.');
-      expect(await svc.approveDerived(own.id), isFalse);
-    });
+    test(
+      'the yes keeps it; a second yes or a yes to nothing is false',
+      () async {
+        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+        expect(await svc.approveDerived('derived:sleep__mood'), isTrue);
+        expect(fact('sleep__mood').pending, isFalse);
+        expect((await svc.topForPrompt()).map((f) => f.id), [
+          'derived:sleep__mood',
+        ]);
+        expect(await svc.approveDerived('derived:sleep__mood'), isFalse);
+        expect(await svc.approveDerived('derived:none'), isFalse);
+        final own = await svc.add(content: 'Own words.');
+        expect(await svc.approveDerived(own.id), isFalse);
+      },
+    );
 
     test('a rejected offer is never kept and never offered again', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
@@ -612,22 +615,25 @@ void main() {
       expect(fact('sleep__mood').unsupported, isTrue);
     });
 
-    test('a relation stored by 1.6.1 (no flag) stays kept and in use', () async {
-      box.data['derived:sleep__mood'] = MemoryFact(
-        id: 'derived:sleep__mood',
-        content: 'old',
-        category: 'insight',
-        confidence: 0.7,
-        addedAt: _now.toIso8601String(),
-        derivedKey: 'sleep__mood',
-        sourceRefs: const ['sleep', 'mood'],
-      ).toMap();
-      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
-      expect(fact('sleep__mood').pending, isFalse);
-      expect((await svc.topForPrompt()).map((f) => f.id), [
-        'derived:sleep__mood',
-      ]);
-    });
+    test(
+      'a relation stored by 1.6.1 (no flag) stays kept and in use',
+      () async {
+        box.data['derived:sleep__mood'] = MemoryFact(
+          id: 'derived:sleep__mood',
+          content: 'old',
+          category: 'insight',
+          confidence: 0.7,
+          addedAt: _now.toIso8601String(),
+          derivedKey: 'sleep__mood',
+          sourceRefs: const ['sleep', 'mood'],
+        ).toMap();
+        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+        expect(fact('sleep__mood').pending, isFalse);
+        expect((await svc.topForPrompt()).map((f) => f.id), [
+          'derived:sleep__mood',
+        ]);
+      },
+    );
 
     test('an offer that is updated stays an offer', () async {
       await svc.syncDerived(_derive([_ins('sleep', 'mood')]));

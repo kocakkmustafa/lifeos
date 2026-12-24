@@ -596,7 +596,9 @@ class _MemoryAddedLine extends ConsumerWidget {
             key: ValueKey('memory-proposal-keep-${fact.id}'),
             onPressed: () async {
               ref.read(recentlyDerivedFactsProvider.notifier).dismiss(fact.id);
-              await ref.read(memoryFactsServiceProvider).approveDerived(fact.id);
+              await ref
+                  .read(memoryFactsServiceProvider)
+                  .approveDerived(fact.id);
               await ref.read(memoryFactsProvider.notifier).refresh();
             },
             child: Text(l10n.memoryProposalKeep),
