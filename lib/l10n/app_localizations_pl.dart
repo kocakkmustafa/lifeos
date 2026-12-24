@@ -17449,4 +17449,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Powiązane wpisy';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Suma tych wpisów: $amount';
+  }
 }

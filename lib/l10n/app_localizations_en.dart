@@ -17288,4 +17288,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Related records';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'Total of these records: $amount';
+  }
 }

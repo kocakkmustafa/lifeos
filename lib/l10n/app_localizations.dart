@@ -30224,6 +30224,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Related records'**
   String get searchRecordRelated;
+
+  /// Sum of the found records, computed again from them; amount is a formatted money value.
+  ///
+  /// In en, this message translates to:
+  /// **'Total of these records: {amount}'**
+  String searchAnswerTotal(String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -16838,4 +16838,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '관련 기록';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return '이 기록의 합계: $amount';
+  }
 }

@@ -8943,5 +8943,14 @@
     }
   },
   "searchRecordGone": "This record can no longer be shown.",
-  "searchRecordRelated": "Related records"
+  "searchRecordRelated": "Related records",
+  "searchAnswerTotal": "Total of these records: {amount}",
+  "@searchAnswerTotal": {
+    "description": "Sum of the found records, computed again from them; amount is a formatted money value.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

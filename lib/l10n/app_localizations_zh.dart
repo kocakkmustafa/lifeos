@@ -16582,6 +16582,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return '这些记录的合计：$amount';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33162,4 +33167,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return '这些记录的合计：$amount';
+  }
 }

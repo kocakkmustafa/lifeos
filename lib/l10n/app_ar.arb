@@ -7100,5 +7100,6 @@
   "recordsPdfScriptNote": "بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.",
   "searchTabRecords": "السجل ({count})",
   "searchRecordGone": "لم يعد بالإمكان عرض هذا السجل.",
-  "searchRecordRelated": "سجلات ذات صلة"
+  "searchRecordRelated": "سجلات ذات صلة",
+  "searchAnswerTotal": "مجموع هذه السجلات: {amount}"
 }

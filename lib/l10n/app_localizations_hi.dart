@@ -17338,4 +17338,9 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'संबंधित रिकॉर्ड';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'इन रिकॉर्ड का कुल: $amount';
+  }
 }

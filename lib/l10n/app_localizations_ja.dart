@@ -16774,4 +16774,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '関連する記録';
+
+  @override
+  String searchAnswerTotal(String amount) {
+    return 'これらの記録の合計：$amount';
+  }
 }
