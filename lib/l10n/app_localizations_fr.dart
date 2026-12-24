@@ -16986,4 +16986,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Vous avez déjà ce plan. Rien de nouveau n\'est ajouté.';
+
+  @override
+  String get srcErrSignRule =>
+      'Choisis comment ce relevé montre l\'argent sortant : avec un moins ou avec un plus.';
+
+  @override
+  String get srcErrCurrency => 'Choisis la devise de ce relevé.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Ce fichier est protégé par un mot de passe. Rien n\'a été lu.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Ce fichier n\'a pas pu être lu comme relevé. Rien n\'a changé.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Ce PDF ne contient pas de texte, il ressemble à un scan. Rien n\'a été lu.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Ce fichier est trop volumineux. Rien n\'a été lu.';
 }

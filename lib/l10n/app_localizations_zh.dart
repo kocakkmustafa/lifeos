@@ -16104,6 +16104,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get srcErrSignRule => '选择此对账单如何表示支出：用负号还是正号。';
+
+  @override
+  String get srcErrCurrency => '选择此对账单的币种。';
+
+  @override
+  String get srcErrEncrypted => '此文件受密码保护。未读取任何内容。';
+
+  @override
+  String get srcErrNotStatement => '无法将此文件作为对账单读取。没有任何更改。';
+
+  @override
+  String get srcErrNoTextPdf => '此 PDF 没有文字，看起来是扫描件。未读取任何内容。';
+
+  @override
+  String get srcErrTooLarge => '此文件太大。未读取任何内容。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -32206,4 +32224,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get srcErrSignRule => '选择此对账单如何表示支出：用负号还是正号。';
+
+  @override
+  String get srcErrCurrency => '选择此对账单的币种。';
+
+  @override
+  String get srcErrEncrypted => '此文件受密码保护。未读取任何内容。';
+
+  @override
+  String get srcErrNotStatement => '无法将此文件作为对账单读取。没有任何更改。';
+
+  @override
+  String get srcErrNoTextPdf => '此 PDF 没有文字，看起来是扫描件。未读取任何内容。';
+
+  @override
+  String get srcErrTooLarge => '此文件太大。未读取任何内容。';
 }

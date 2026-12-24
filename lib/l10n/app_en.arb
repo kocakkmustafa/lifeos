@@ -8675,5 +8675,17 @@
   "storyPlanUnchecked": "Your categories and plans could not be read just now, so this plan cannot be added yet.",
   "@storyPlanUnchecked": {"description": "Chat suggestion strip: the person's categories and plans could not be read now, so the plan cannot be added yet."},
   "storyPlanExists": "You already have this plan. Nothing new is added.",
-  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."}
+  "@storyPlanExists": {"description": "Chat suggestion strip: the same plan (same category, how often and words) already exists."},
+  "srcErrSignRule": "Choose how this statement shows money out: with a minus or with a plus.",
+  "@srcErrSignRule": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrCurrency": "Choose the currency of this statement.",
+  "@srcErrCurrency": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrEncrypted": "This file is protected with a password. Nothing was read.",
+  "@srcErrEncrypted": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrNotStatement": "This file could not be read as a statement. Nothing changed.",
+  "@srcErrNotStatement": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrNoTextPdf": "This PDF has no text, it looks like a scan. Nothing was read.",
+  "@srcErrNoTextPdf": {"description": "L2-155: why a statement file was not read, under its source status row."},
+  "srcErrTooLarge": "This file is too large. Nothing was read.",
+  "@srcErrTooLarge": {"description": "L2-155: why a statement file was not read, under its source status row."}
 }

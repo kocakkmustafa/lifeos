@@ -16771,4 +16771,26 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'You already have this plan. Nothing new is added.';
+
+  @override
+  String get srcErrSignRule =>
+      'Choose how this statement shows money out: with a minus or with a plus.';
+
+  @override
+  String get srcErrCurrency => 'Choose the currency of this statement.';
+
+  @override
+  String get srcErrEncrypted =>
+      'This file is protected with a password. Nothing was read.';
+
+  @override
+  String get srcErrNotStatement =>
+      'This file could not be read as a statement. Nothing changed.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'This PDF has no text, it looks like a scan. Nothing was read.';
+
+  @override
+  String get srcErrTooLarge => 'This file is too large. Nothing was read.';
 }

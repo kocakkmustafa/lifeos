@@ -6961,5 +6961,11 @@
   "storyCategoryLimit": "Hai raggiunto il numero di categorie attive. Archiviane una per aggiungerne un'altra.",
   "storyPlanCategoryNotFound": "Non hai nessuna categoria con questo nome. Un piano viene aggiunto solo a una categoria che hai già.",
   "storyPlanUnchecked": "Non è stato possibile leggere le tue categorie e i tuoi piani ora, quindi questo piano non può ancora essere aggiunto.",
-  "storyPlanExists": "Hai già questo piano. Non viene aggiunto nulla di nuovo."
+  "storyPlanExists": "Hai già questo piano. Non viene aggiunto nulla di nuovo.",
+  "srcErrSignRule": "Scegli come questo estratto mostra il denaro in uscita: con un meno o con un più.",
+  "srcErrCurrency": "Scegli la valuta di questo estratto.",
+  "srcErrEncrypted": "Questo file è protetto da password. Non è stato letto nulla.",
+  "srcErrNotStatement": "Questo file non può essere letto come estratto. Non è cambiato nulla.",
+  "srcErrNoTextPdf": "Questo PDF non contiene testo, sembra una scansione. Non è stato letto nulla.",
+  "srcErrTooLarge": "Questo file è troppo grande. Non è stato letto nulla."
 }

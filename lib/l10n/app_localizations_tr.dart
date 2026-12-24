@@ -16720,4 +16720,26 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get srcErrSignRule =>
+      'Bu ekstrenin çıkan parayı nasıl gösterdiğini seç: eksiyle mi artıyla mı.';
+
+  @override
+  String get srcErrCurrency => 'Bu ekstrenin para birimini seç.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Bu dosya parolayla korunuyor. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Bu dosya ekstre olarak okunamadı. Hiçbir şey değişmedi.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Bu PDF\'te metin yok, taranmış gibi görünüyor. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrTooLarge => 'Bu dosya çok büyük. Hiçbir şey okunmadı.';
 }

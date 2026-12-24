@@ -16929,4 +16929,26 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get srcErrSignRule =>
+      'Wähle, wie dieser Auszug ausgehendes Geld zeigt: mit Minus oder mit Plus.';
+
+  @override
+  String get srcErrCurrency => 'Wähle die Währung dieses Auszugs.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Diese Datei ist mit einem Passwort geschützt. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Diese Datei konnte nicht als Auszug gelesen werden. Nichts wurde geändert.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.';
+
+  @override
+  String get srcErrTooLarge => 'Diese Datei ist zu groß. Nichts wurde gelesen.';
 }

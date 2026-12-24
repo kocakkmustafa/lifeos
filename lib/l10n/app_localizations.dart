@@ -29390,6 +29390,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have this plan. Nothing new is added.'**
   String get storyPlanExists;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how this statement shows money out: with a minus or with a plus.'**
+  String get srcErrSignRule;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the currency of this statement.'**
+  String get srcErrCurrency;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is protected with a password. Nothing was read.'**
+  String get srcErrEncrypted;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a statement. Nothing changed.'**
+  String get srcErrNotStatement;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This PDF has no text, it looks like a scan. Nothing was read.'**
+  String get srcErrNoTextPdf;
+
+  /// L2-155: why a statement file was not read, under its source status row.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too large. Nothing was read.'**
+  String get srcErrTooLarge;
 }
 
 class _AppLocalizationsDelegate

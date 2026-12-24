@@ -16348,4 +16348,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get srcErrSignRule => '이 명세서가 나가는 돈을 어떻게 표시하는지 선택하세요: 마이너스 또는 플러스.';
+
+  @override
+  String get srcErrCurrency => '이 명세서의 통화를 선택하세요.';
+
+  @override
+  String get srcErrEncrypted => '이 파일은 비밀번호로 보호되어 있습니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrNotStatement => '이 파일을 명세서로 읽을 수 없습니다. 아무것도 바뀌지 않았습니다.';
+
+  @override
+  String get srcErrNoTextPdf => '이 PDF에는 텍스트가 없으며 스캔본으로 보입니다. 아무것도 읽지 않았습니다.';
+
+  @override
+  String get srcErrTooLarge => '이 파일은 너무 큽니다. 아무것도 읽지 않았습니다.';
 }

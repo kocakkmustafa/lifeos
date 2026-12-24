@@ -16845,4 +16845,26 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get srcErrSignRule =>
+      'Pilih cara laporan ini menunjukkan uang keluar: dengan minus atau dengan plus.';
+
+  @override
+  String get srcErrCurrency => 'Pilih mata uang laporan ini.';
+
+  @override
+  String get srcErrEncrypted =>
+      'File ini dilindungi kata sandi. Tidak ada yang dibaca.';
+
+  @override
+  String get srcErrNotStatement =>
+      'File ini tidak dapat dibaca sebagai laporan rekening. Tidak ada yang berubah.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'PDF ini tidak berisi teks, tampaknya hasil pindaian. Tidak ada yang dibaca.';
+
+  @override
+  String get srcErrTooLarge => 'File ini terlalu besar. Tidak ada yang dibaca.';
 }

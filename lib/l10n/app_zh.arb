@@ -6961,5 +6961,11 @@
   "storyCategoryLimit": "你的有效类别已达到上限。归档一个即可添加新的。",
   "storyPlanCategoryNotFound": "你没有这个名称的类别。计划只能添加到已有的类别中。",
   "storyPlanUnchecked": "暂时无法读取你的类别和计划，因此还不能添加这个计划。",
-  "storyPlanExists": "你已有这个计划。不会添加新内容。"
+  "storyPlanExists": "你已有这个计划。不会添加新内容。",
+  "srcErrSignRule": "选择此对账单如何表示支出：用负号还是正号。",
+  "srcErrCurrency": "选择此对账单的币种。",
+  "srcErrEncrypted": "此文件受密码保护。未读取任何内容。",
+  "srcErrNotStatement": "无法将此文件作为对账单读取。没有任何更改。",
+  "srcErrNoTextPdf": "此 PDF 没有文字，看起来是扫描件。未读取任何内容。",
+  "srcErrTooLarge": "此文件太大。未读取任何内容。"
 }

@@ -5,6 +5,8 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:lifeos/application/sources/bank_statement_adapter.dart';
+import 'package:lifeos/domain/compute/import_parsers/bank_statement_parser.dart';
 
 import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -36,6 +38,25 @@ class SourceStatusView extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Why a read did not finish, in words the person can act on; null when the
+/// state's own words say enough.
+String? sourceErrorText(AppLocalizations l, SourceStatus s) {
+  if (s.state != SourceState.error) return null;
+  return switch (s.errorCode) {
+    BankReadError.signRuleNeeded => l.srcErrSignRule,
+    BankReadError.currencyNeeded => l.srcErrCurrency,
+    BankFileError.encrypted => l.srcErrEncrypted,
+    BankFileError.noTextInPdf => l.srcErrNoTextPdf,
+    BankFileError.tooLarge => l.srcErrTooLarge,
+    BankReadError.wrongFormat ||
+    BankReadError.empty ||
+    BankFileError.notText ||
+    BankFileError.notPdf ||
+    BankFileError.unreadable => l.srcErrNotStatement,
+    _ => null,
+  };
 }
 
 /// The words for a state; paused wins over the state of the last read.
@@ -86,6 +107,8 @@ class _Row extends StatelessWidget {
               style: theme.textTheme.titleSmall,
             ),
             Text(sourceStateText(l, s)),
+            if (sourceErrorText(l, s) case final why?)
+              Text(why, key: ValueKey('source-error-${s.sourceId}')),
             Text(
               at == null
                   ? l.srcNeverRead

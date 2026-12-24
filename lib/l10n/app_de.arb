@@ -6961,5 +6961,11 @@
   "storyCategoryLimit": "Du hast die Anzahl aktiver Kategorien erreicht. Archiviere eine, um eine weitere hinzuzufügen.",
   "storyPlanCategoryNotFound": "Du hast keine Kategorie mit diesem Namen. Ein Plan wird nur zu einer vorhandenen Kategorie hinzugefügt.",
   "storyPlanUnchecked": "Deine Kategorien und Pläne konnten gerade nicht gelesen werden, daher kann dieser Plan noch nicht hinzugefügt werden.",
-  "storyPlanExists": "Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt."
+  "storyPlanExists": "Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.",
+  "srcErrSignRule": "Wähle, wie dieser Auszug ausgehendes Geld zeigt: mit Minus oder mit Plus.",
+  "srcErrCurrency": "Wähle die Währung dieses Auszugs.",
+  "srcErrEncrypted": "Diese Datei ist mit einem Passwort geschützt. Nichts wurde gelesen.",
+  "srcErrNotStatement": "Diese Datei konnte nicht als Auszug gelesen werden. Nichts wurde geändert.",
+  "srcErrNoTextPdf": "Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.",
+  "srcErrTooLarge": "Diese Datei ist zu groß. Nichts wurde gelesen."
 }

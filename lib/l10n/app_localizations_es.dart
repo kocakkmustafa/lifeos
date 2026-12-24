@@ -16925,6 +16925,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get srcErrSignRule =>
+      'Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.';
+
+  @override
+  String get srcErrCurrency => 'Elige la moneda de este extracto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este archivo está protegido con contraseña. No se leyó nada.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este archivo no se pudo leer como extracto. No cambió nada.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF no tiene texto, parece un escaneo. No se leyó nada.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Este archivo es demasiado grande. No se leyó nada.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33848,4 +33871,27 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get srcErrSignRule =>
+      'Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.';
+
+  @override
+  String get srcErrCurrency => 'Elige la moneda de este extracto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este archivo está protegido con contraseña. No se leyó nada.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este archivo no se pudo leer como extracto. No cambió nada.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF no tiene texto, parece un escaneo. No se leyó nada.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Este archivo es demasiado grande. No se leyó nada.';
 }
