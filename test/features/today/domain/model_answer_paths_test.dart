@@ -6,26 +6,40 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
 
-/// Gateway task -> (file that calls it, where its answer goes, the marker of
-/// the check in the file that writes it).
-const _paths = <String, ({String caller, String writer, String check})>{
-  'journal_extract': (
-    caller: 'lib/features/today/domain/ai_parse_service.dart',
-    // The only bridge from a journal answer to the database.
-    writer: 'lib/features/today/domain/ai_entry_apply_service.dart',
-    check: 'source.check(result)',
-  ),
-  'metrics_extract': (
-    caller: 'lib/features/brain/brain_service.dart',
-    writer: 'lib/features/brain/domain/z_report_pipeline.dart',
-    check: 'checkModelRows(transcript',
-  ),
-  'ask': (
-    caller: 'lib/features/brain/brain_service.dart',
-    // An answer text that is shown, never a record (BrainAnswer).
-    writer: 'lib/features/brain/brain_service.dart',
-    check: 'BrainAnswer(text: text, usedCells: const [], grounded: false)',
-  ),
+/// Gateway task -> each way it is called: (file that calls it, where its
+/// answer goes, the marker of the check in the file that writes it).
+const _paths = <String, List<({String caller, String writer, String check})>>{
+  'journal_extract': [
+    (
+      caller: 'lib/features/today/domain/ai_parse_service.dart',
+      // The only bridge from a journal answer to the database.
+      writer: 'lib/features/today/domain/ai_entry_apply_service.dart',
+      check: 'source.check(result)',
+    ),
+  ],
+  'metrics_extract': [
+    (
+      caller: 'lib/features/brain/brain_service.dart',
+      writer: 'lib/features/brain/domain/z_report_pipeline.dart',
+      check: 'checkModelRows(transcript',
+    ),
+  ],
+  'ask': [
+    (
+      caller: 'lib/features/brain/brain_service.dart',
+      // An answer text that is shown, never a record (BrainAnswer).
+      writer: 'lib/features/brain/brain_service.dart',
+      check: 'BrainAnswer(text: text, usedCells: const [], grounded: false)',
+    ),
+    (
+      // L2-101: the period summary's picks; the answer is read only as ids
+      // of the menu and every picked number is proved again from the
+      // records. Never a record, never shown as text.
+      caller: 'lib/app/di/period_narrator_binding.dart',
+      writer: 'lib/core/search/period_answer.dart',
+      check: 'if (decoded is! Map || decoded.length != 1) return null;',
+    ),
+  ],
 };
 
 /// Tasks no code calls; calling one needs a row in [_paths].
@@ -50,6 +64,7 @@ const _consentAsks = {
     'lib/features/today/presentation/screens/ai_journal_entry_screen.dart',
   },
   'metrics_extract': {'lib/features/brain/presentation/z_report_screen.dart'},
+  'ask': {'lib/features/brain/presentation/period_ai_summary.dart'},
 };
 
 List<File> _dart() => Directory('lib')
@@ -121,7 +136,7 @@ void main() {
     for (final MapEntry(:key, :value) in found.entries) {
       expect(_unused.contains(key), isFalse, reason: '$key is called now');
       expect(_paths[key], isNotNull, reason: '$key: not listed');
-      expect(value, {_paths[key]!.caller}, reason: key);
+      expect(value, {for (final w in _paths[key]!) w.caller}, reason: key);
     }
     expect(found.keys.toSet(), _paths.keys.toSet());
   });
@@ -134,7 +149,10 @@ void main() {
       for (final m in use.allMatches(f.readAsStringSync())) {
         if (!names.contains(m.group(1))) continue; // `AiTextTask.wire` in docs
         final wire = AiTextTask.values.byName(m.group(1)!).wire;
-        final allowed = {?_paths[wire]?.caller, ...?_consentAsks[wire]};
+        final allowed = {
+          for (final w in _paths[wire] ?? const []) w.caller,
+          ...?_consentAsks[wire],
+        };
         expect(allowed, contains(_rel(f)), reason: '$wire in ${_rel(f)}');
       }
     }
@@ -146,7 +164,7 @@ void main() {
       for (final MapEntry(:key, :value) in _readers.entries) {
         if (!s.contains(key)) continue;
         final allowed = {
-          _paths[value]!.caller,
+          for (final w in _paths[value]!) w.caller,
           // Where the reader itself is defined.
           'lib/features/today/domain/models/ai_entry_models.dart',
           'lib/features/brain/brain_service.dart',
@@ -159,11 +177,13 @@ void main() {
 
   test('each writer runs its check', () {
     for (final MapEntry(:key, :value) in _paths.entries) {
-      expect(
-        File(value.writer).readAsStringSync(),
-        contains(value.check),
-        reason: key,
-      );
+      for (final way in value) {
+        expect(
+          File(way.writer).readAsStringSync(),
+          contains(way.check),
+          reason: '$key in ${way.writer}',
+        );
+      }
     }
   });
 

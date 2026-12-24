@@ -673,10 +673,12 @@ void main() {
   });
 
   group('the cost carries the thing (entity link of L2-063)', () {
-    test('switched off while the entity kinds have no thing', () async {
-      await seed('Corolla', 'vehicle');
+    test('the directory offers the things as entities of kind thing', () async {
+      final car = await seed('Corolla', 'vehicle');
       final d = AssetEntityDirectory(_People(), port: port);
-      expect((await d.entitiesOf(ownerA)).map((e) => e.id), ['p1']);
+      final all = await d.entitiesOf(ownerA);
+      expect(all.map((e) => e.id), ['p1', car]);
+      expect(all.last.kind, EntityKind.thing);
     });
 
     test('with a thing kind the expense links the right thing', () async {

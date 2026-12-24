@@ -65,7 +65,7 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
       final at = low.indexOf(name, from);
       if (at < 0) break;
       final end = at + name.length;
-      if (_edge(low, at - 1) && _edge(low, end)) {
+      if (_edge(low, at - 1) && (_edge(low, end) || _thingTail(e, low, end))) {
         hits.add((at, end, e));
         break;
       }
@@ -88,6 +88,25 @@ EntityMention? entityMentionIn(String words, List<EntityRef> entities) {
       if (seen.add(h.$3)) h.$3,
   ]);
 }
+
+/// L2-067: a thing's name of four letters or more takes a Turkish ending
+/// ("arabaya", "buzdolabının", "arabamın"): plural, possessive and case
+/// endings only, so "kitapçıda" or "arabacıya" are not the thing; a person's,
+/// an account's or a place's name takes none ("Aliye" is not "Ali").
+bool _thingTail(EntityRef e, String low, int end) =>
+    e.kind == EntityKind.thing &&
+    e.label.trim().length >= 4 &&
+    _tail.hasMatch(low.substring(end));
+
+const _v = '[ıiuü]', _a = '[ae]';
+final _tail = RegExp(
+  '^(?:l${_a}r)?'
+  '(?:$_v?m$_v?z?|$_v?n$_v?z|$_v?n|s?$_v)?'
+  '(?:y?$_a|y?$_v|n?${_v}n|n?[dt]$_a|n?[dt]${_a}n|yl$_a|n$_a)?'
+  '(?:ki)?'
+  r'(?![\p{L}\p{N}])',
+  unicode: true,
+);
 
 bool _edge(String s, int i) =>
     i < 0 ||

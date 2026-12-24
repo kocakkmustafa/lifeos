@@ -17432,4 +17432,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Done today';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri can save';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Words you say to Siri go into the chat box. Nothing is saved without your yes.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri can ask your memory';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.';
+
+  @override
+  String get periodAiAsk => 'Let AI pick the highlights';
+
+  @override
+  String get periodAiLabel =>
+      'Picked by AI · every number computed from your records';
+
+  @override
+  String get periodAiNothing => 'Nothing here can be shown with its proof.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, number of records: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value in total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value on average';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: lowest $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: highest $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '1 record',
+    );
+    return 'Sources: $_temp0';
+  }
 }

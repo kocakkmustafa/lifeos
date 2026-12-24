@@ -26,7 +26,13 @@ import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/data/write_families/families_077.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/app/di/daily_health_binding.dart';
+import 'package:lifeos/app/di/asset_story_binding.dart';
 import 'package:lifeos/app/di/expense_port_binding.dart';
+import 'package:lifeos/app/di/finance_budget_binding.dart';
+import 'package:lifeos/app/di/finance_goal_binding.dart';
+import 'package:lifeos/app/di/finance_portfolio_binding.dart';
+import 'package:lifeos/app/di/finance_rule_binding.dart';
+import 'package:lifeos/app/di/finance_subscription_binding.dart';
 import 'package:lifeos/app/di/measure_port_binding.dart';
 import 'package:lifeos/app/di/routine_story_port_binding.dart';
 import 'package:lifeos/app/di/story_history_binding.dart';
@@ -103,6 +109,12 @@ class WriteGateRuntime {
     // The open brain store is bound by the brain's own opening (before the
     // gate in the app): only a test clears it.
     BrainStore.bound = null;
+    unbindAssetStory();
+    unbindFinanceRules();
+    unbindFinanceBudget();
+    unbindFinanceGoal();
+    unbindFinanceSubscription();
+    unbindFinancePortfolio();
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -175,6 +187,12 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   HabitCheckPorts.current = null;
   JournalEntryPorts.current = null;
   ItemListUndo.reset();
+  unbindAssetStory();
+  unbindFinanceRules();
+  unbindFinanceBudget();
+  unbindFinanceGoal();
+  unbindFinanceSubscription();
+  unbindFinancePortfolio();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
@@ -196,7 +214,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     // their journal row. A kind registered twice throws here: no gate.
     JournaledWriters.current = DriftJournaledWriter(
       db,
-      families: writeFamilies(db),
+      families: writeFamilies(db, extra: financeRuleFamilies()),
       cipher: inverseCipherOf(rt.executor),
       planned: rt.executor,
       clock: clock,
@@ -213,6 +231,12 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
     };
     // L2-083: a story names the owner's people (own cards only).
     EntityDirectories.current = const PeopleEntityDirectory();
+    bindAssetStory(db); // L2-067: things and their costs, after the people
+    bindFinanceRules(db); // L2-070: rules told in chat, with their preview
+    bindFinanceBudget(db); // L2-071: budgets told in chat
+    bindFinanceGoal(db); // L2-072: finance goals told in chat
+    bindFinanceSubscription(db); // L2-073: subscriptions told in chat
+    bindFinancePortfolio(db); // L2-079: holdings told in chat
     RecordErasureHook.pendingFilter = rt.journal.recordIdsInJournal;
     RecordErasureHook.locker = recordEraseLocker;
     RecordWriteLock.locker = recordEraseLocker;

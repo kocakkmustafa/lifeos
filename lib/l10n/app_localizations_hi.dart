@@ -17483,4 +17483,63 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'आज पूरे हुए';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri सहेज सकता है';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri से कही बातें चैट बॉक्स में आती हैं। आपकी हाँ के बिना कुछ नहीं सहेजा जाता।';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri आपकी मेमोरी से पूछ सकता है';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'आपके सवाल के साथ ऐप खोलता है। जवाब सिर्फ़ आपके अपने रिकॉर्ड से, स्रोतों के साथ आते हैं, और फ़ोन लॉक होने पर कभी नहीं।';
+
+  @override
+  String get periodAiAsk => 'AI को मुख्य बातें चुनने दें';
+
+  @override
+  String get periodAiLabel => 'AI ने चुना · हर संख्या आपके रिकॉर्ड से गिनी गई';
+
+  @override
+  String get periodAiNothing => 'यहाँ प्रमाण के साथ दिखाने लायक कुछ नहीं है।';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, रिकॉर्ड की संख्या: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: कुल $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: औसत $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: सबसे कम $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: सबसे ज़्यादा $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '1 रिकॉर्ड',
+    );
+    return 'स्रोत: $_temp0';
+  }
 }

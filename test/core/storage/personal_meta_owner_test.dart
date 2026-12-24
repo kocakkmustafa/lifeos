@@ -108,6 +108,8 @@ void main() {
     },
     'story_bubbles_closed': ['bubble-$id'],
     'story_ask_first': id.length.isEven,
+    'assistant_save_allowed': id.length.isOdd,
+    'assistant_memory_allowed': id.length.isEven,
     'import_undo': {
       'run:$id': {'run': 'run:$id', 'owner': 'o', 'source': 's', 'entries': []},
     },

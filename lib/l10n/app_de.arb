@@ -7143,5 +7143,18 @@
   "storyHistoryNote": "Notiz",
   "storyHistoryWords": "Oder schreib die Korrektur",
   "storyTasksOpen": "Zu erledigen",
-  "storyTasksDone": "Heute erledigt"
+  "storyTasksDone": "Heute erledigt",
+  "assistantSaveSettingTitle": "Siri darf speichern",
+  "assistantSaveSettingSub": "Was du Siri sagst, landet im Chatfeld. Ohne dein Ja wird nichts gespeichert.",
+  "assistantMemorySettingTitle": "Siri darf dein Gedächtnis fragen",
+  "assistantMemorySettingSub": "Öffnet die App mit deiner Frage. Antworten kommen nur aus deinen eigenen Einträgen, mit Quellen, und nie bei gesperrtem Telefon.",
+  "periodAiAsk": "Höhepunkte von KI auswählen lassen",
+  "periodAiLabel": "Von KI ausgewählt · jede Zahl aus deinen Einträgen berechnet",
+  "periodAiNothing": "Hier lässt sich nichts mit Nachweis zeigen.",
+  "periodAiCount": "{label}, Anzahl der Einträge: {value}",
+  "periodAiSum": "{label}: insgesamt {value}",
+  "periodAiAverage": "{label}: im Schnitt {value}",
+  "periodAiMin": "{label}: niedrigster Wert {value}",
+  "periodAiMax": "{label}: höchster Wert {value}",
+  "periodAiSources": "Quellen: {count, plural, =1{1 Eintrag} other{{count} Einträge}}"
 }

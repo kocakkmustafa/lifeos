@@ -8,3 +8,11 @@
 "TellIntentTitle" = "Tell LifeOS";
 "TellIntentDescription" = "Opens LifeOS with the microphone to tell your day.";
 "TellIntentShortTitle" = "Tell";
+"SaveIntentTitle" = "Save to LifeOS";
+"SaveIntentDescription" = "Puts your words into the LifeOS chat box. Nothing is saved without your yes.";
+"SaveIntentText" = "Words";
+"SaveIntentShortTitle" = "Save";
+"AskIntentTitle" = "Ask LifeOS";
+"AskIntentDescription" = "Opens LifeOS with your question. It answers only from your own records, with sources.";
+"AskIntentQuestion" = "Question";
+"AskIntentShortTitle" = "Ask";

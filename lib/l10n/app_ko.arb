@@ -7143,5 +7143,18 @@
   "storyHistoryNote": "메모",
   "storyHistoryWords": "또는 수정 내용을 쓰세요",
   "storyTasksOpen": "할 일",
-  "storyTasksDone": "오늘 한 일"
+  "storyTasksDone": "오늘 한 일",
+  "assistantSaveSettingTitle": "Siri로 저장",
+  "assistantSaveSettingSub": "Siri에게 말한 내용은 채팅 입력란에 들어갑니다. 내 확인 없이는 아무것도 저장되지 않습니다.",
+  "assistantMemorySettingTitle": "Siri로 기억에 질문",
+  "assistantMemorySettingSub": "질문과 함께 앱을 엽니다. 답은 내 기록에서만 출처와 함께 나오며, 휴대폰이 잠겨 있을 때는 나오지 않습니다.",
+  "periodAiAsk": "AI가 주요 내용을 고르게 하기",
+  "periodAiLabel": "AI가 선택 · 모든 숫자는 기록에서 계산",
+  "periodAiNothing": "근거와 함께 보여 줄 수 있는 내용이 없습니다.",
+  "periodAiCount": "{label}, 기록 수: {value}",
+  "periodAiSum": "{label}: 합계 {value}",
+  "periodAiAverage": "{label}: 평균 {value}",
+  "periodAiMin": "{label}: 최저 {value}",
+  "periodAiMax": "{label}: 최고 {value}",
+  "periodAiSources": "출처: {count, plural, =1{기록 1개} other{기록 {count}개}}"
 }

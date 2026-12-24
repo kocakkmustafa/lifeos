@@ -30482,6 +30482,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Done today'**
   String get storyTasksDone;
+
+  /// Settings, privacy: switch title, whether Siri may hand over words to save.
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can save'**
+  String get assistantSaveSettingTitle;
+
+  /// Settings: subtitle of the Siri save switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Words you say to Siri go into the chat box. Nothing is saved without your yes.'**
+  String get assistantSaveSettingSub;
+
+  /// Settings, privacy: switch title, whether Siri may hand over a question about the person's own records.
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can ask your memory'**
+  String get assistantMemorySettingTitle;
+
+  /// Settings: subtitle of the Siri memory question switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens the app with your question. Answers come only from your own records, with their sources, and never while the phone is locked.'**
+  String get assistantMemorySettingSub;
+
+  /// Period summary: button that sends the menu of figures (no values) to AI so it picks the highlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Let AI pick the highlights'**
+  String get periodAiAsk;
+
+  /// Period summary: label over the lines picked by AI; numbers are computed on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked by AI · every number computed from your records'**
+  String get periodAiLabel;
+
+  /// Period summary: the AI part says nothing because nothing could be proved.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here can be shown with its proof.'**
+  String get periodAiNothing;
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, number of records: {value}'**
+  String periodAiCount(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} in total'**
+  String periodAiSum(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} on average'**
+  String periodAiAverage(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: lowest {value}'**
+  String periodAiMin(String label, String value);
+
+  /// Period summary AI line: what is counted (label) and the computed number (value); the app fills both.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: highest {value}'**
+  String periodAiMax(String label, String value);
+
+  /// Period summary AI line: number of records the figure is computed from.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
+  String periodAiSources(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -7143,5 +7143,18 @@
   "storyHistoryNote": "备注",
   "storyHistoryWords": "或写下更正",
   "storyTasksOpen": "待办",
-  "storyTasksDone": "今天完成"
+  "storyTasksDone": "今天完成",
+  "assistantSaveSettingTitle": "允许 Siri 保存",
+  "assistantSaveSettingSub": "你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。",
+  "assistantMemorySettingTitle": "允许 Siri 查询你的记忆",
+  "assistantMemorySettingSub": "带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。",
+  "periodAiAsk": "让 AI 挑选重点",
+  "periodAiLabel": "由 AI 挑选 · 每个数字都由你的记录计算",
+  "periodAiNothing": "这里没有能附带依据显示的内容。",
+  "periodAiCount": "{label}，记录数：{value}",
+  "periodAiSum": "{label}：合计 {value}",
+  "periodAiAverage": "{label}：平均 {value}",
+  "periodAiMin": "{label}：最低 {value}",
+  "periodAiMax": "{label}：最高 {value}",
+  "periodAiSources": "来源：{count, plural, =1{1 条记录} other{{count} 条记录}}"
 }

@@ -42,6 +42,23 @@ enum QuickIntentResult {
 
   /// No usable id or words.
   invalid,
+
+  /// L2-164: the owner has not allowed this kind of assistant intent, or
+  /// what it needs is off in this build. Final; nothing kept.
+  notAllowed,
+
+  /// L2-164: a memory question while the phone is locked. Final; nothing
+  /// kept or answered.
+  locked,
+}
+
+/// L2-164: what an intent asks. A watch only saves.
+enum QuickIntentKind {
+  /// Words for the chat's text box.
+  save,
+
+  /// A question about the owner's own records and memory.
+  memory,
 }
 
 class QuickIntent {
@@ -49,6 +66,7 @@ class QuickIntent {
     required this.id,
     required this.ownerTag,
     required this.text,
+    this.kind = QuickIntentKind.save,
   });
 
   /// The sender's id, the same for every retry of one tap.
@@ -60,10 +78,13 @@ class QuickIntent {
   /// Cleaned words.
   final String text;
 
+  final QuickIntentKind kind;
+
   static final _id = RegExp(r'^[A-Za-z0-9._-]{8,64}$');
 
-  /// Reads a message of a sender (`{'id', 'text', 'owner'}`); null when the
-  /// id or the words are not usable.
+  /// Reads a message of a sender (`{'id', 'text', 'owner'}`, and `kind`
+  /// `save` or `memory` from the assistant); null when the id, the words or
+  /// the kind are not usable. No kind is a save.
   static QuickIntent? fromMessage(Object? message) {
     if (message is! Map) return null;
     final id = message['id'];
@@ -73,10 +94,18 @@ class QuickIntent {
     if (raw is! String) return null;
     final text = normalizeSharedText(raw);
     if (text == null || text.length > kQuickIntentMaxChars) return null;
+    final rawKind = message['kind'];
+    final kind = switch (rawKind) {
+      null || 'save' => QuickIntentKind.save,
+      'memory' => QuickIntentKind.memory,
+      _ => null,
+    };
+    if (kind == null) return null;
     return QuickIntent(
       id: id,
       ownerTag: owner is String && owner.isNotEmpty ? owner : null,
       text: text,
+      kind: kind,
     );
   }
 }
@@ -101,7 +130,7 @@ class QuickIntentGate {
     if (intent.ownerTag != owner) return QuickIntentResult.refused;
     final now = _now();
     _seen.removeWhere((_, at) => now.difference(at) >= kQuickIntentWindow);
-    final key = '$owner/${intent.id}';
+    final key = '$owner/${intent.kind.name}/${intent.id}';
     if (_seen.containsKey(key)) return QuickIntentResult.duplicate;
     if (!put(intent.text)) return QuickIntentResult.invalid;
     _seen[key] = now;

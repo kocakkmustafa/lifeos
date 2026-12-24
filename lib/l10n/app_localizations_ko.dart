@@ -16974,4 +16974,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyTasksDone => '오늘 한 일';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri로 저장';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri에게 말한 내용은 채팅 입력란에 들어갑니다. 내 확인 없이는 아무것도 저장되지 않습니다.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri로 기억에 질문';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '질문과 함께 앱을 엽니다. 답은 내 기록에서만 출처와 함께 나오며, 휴대폰이 잠겨 있을 때는 나오지 않습니다.';
+
+  @override
+  String get periodAiAsk => 'AI가 주요 내용을 고르게 하기';
+
+  @override
+  String get periodAiLabel => 'AI가 선택 · 모든 숫자는 기록에서 계산';
+
+  @override
+  String get periodAiNothing => '근거와 함께 보여 줄 수 있는 내용이 없습니다.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, 기록 수: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: 합계 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: 평균 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: 최저 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: 최고 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록 $count개',
+      one: '기록 1개',
+    );
+    return '출처: $_temp0';
+  }
 }

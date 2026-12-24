@@ -65,14 +65,26 @@ void main() {
   ) async {
     var builds = 0;
     var opens = 0;
-    Future<void> settle() async {
-      for (var i = 0; i < 100; i++) {
+    // First waits for [until] (a busy machine needs longer than the fixed
+    // rounds); the rounds after it stay, so one build or opening too many is
+    // still seen.
+    Future<void> settle(bool Function() until) async {
+      Future<void> round() async {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 10)),
         );
         await tester.pump(const Duration(milliseconds: 16));
       }
+
+      for (var i = 0; !until() && i < 3000; i++) {
+        await round();
+      }
+      for (var i = 0; i < 100; i++) {
+        await round();
+      }
     }
+
+    bool shown() => find.byType(RecoveryScreen).evaluate().isNotEmpty;
 
     await tester.runAsync(
       () => tester.pumpWidget(
@@ -102,13 +114,13 @@ void main() {
         ),
       ),
     );
-    await settle();
+    await settle(shown);
     expect(find.byType(RecoveryScreen), findsOneWidget);
     expect(builds, 1);
     expect(opens, 1);
 
     await tester.tap(find.text('Try again'));
-    await settle();
+    await settle(() => opens >= 2 && shown());
 
     expect(builds, 2, reason: 'sağlayıcı tazelenmeden eski hatalı örnek kalır');
     expect(opens, 2, reason: 'taze örnek yeniden açılmayı dener');

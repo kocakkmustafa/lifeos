@@ -7143,5 +7143,18 @@
   "storyHistoryNote": "Notatka",
   "storyHistoryWords": "Albo napisz poprawkę",
   "storyTasksOpen": "Do zrobienia",
-  "storyTasksDone": "Zrobione dziś"
+  "storyTasksDone": "Zrobione dziś",
+  "assistantSaveSettingTitle": "Siri może zapisywać",
+  "assistantSaveSettingSub": "To, co mówisz Siri, trafia do pola czatu. Nic nie zostanie zapisane bez twojej zgody.",
+  "assistantMemorySettingTitle": "Siri może pytać twoją pamięć",
+  "assistantMemorySettingSub": "Otwiera aplikację z twoim pytaniem. Odpowiedzi pochodzą tylko z twoich zapisów, ze źródłami, i nigdy przy zablokowanym telefonie.",
+  "periodAiAsk": "Niech AI wybierze najważniejsze",
+  "periodAiLabel": "Wybrane przez AI · każda liczba obliczona z Twoich wpisów",
+  "periodAiNothing": "Nie ma tu nic, co da się pokazać z dowodem.",
+  "periodAiCount": "{label}, liczba wpisów: {value}",
+  "periodAiSum": "{label}: łącznie {value}",
+  "periodAiAverage": "{label}: średnio {value}",
+  "periodAiMin": "{label}: najniżej {value}",
+  "periodAiMax": "{label}: najwyżej {value}",
+  "periodAiSources": "Źródła: {count, plural, =1{1 wpis} few{{count} wpisy} many{{count} wpisów} other{{count} wpisu}}"
 }

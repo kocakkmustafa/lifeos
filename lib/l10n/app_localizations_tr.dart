@@ -17379,4 +17379,65 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'Bugün yapılanlar';
+
+  @override
+  String get assistantSaveSettingTitle => 'Siri kaydedebilir';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'Siri\'ye söylediklerin sohbet kutusuna gelir. Senin onayın olmadan hiçbir şey kaydedilmez.';
+
+  @override
+  String get assistantMemorySettingTitle => 'Siri hafızana sorabilir';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'Uygulamayı sorunla açar. Yanıt yalnız kendi kayıtlarından, kaynaklarıyla gelir; telefon kilitliyken hiç gelmez.';
+
+  @override
+  String get periodAiAsk => 'Öne çıkanları yapay zekâ seçsin';
+
+  @override
+  String get periodAiLabel =>
+      'Yapay zekâ seçti · her sayı kayıtlarından hesaplandı';
+
+  @override
+  String get periodAiNothing =>
+      'Burada kanıtıyla gösterilebilecek bir şey yok.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, kayıt sayısı: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: toplam $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: ortalama $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: en düşük $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: en yüksek $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return 'Kaynaklar: $_temp0';
+  }
 }

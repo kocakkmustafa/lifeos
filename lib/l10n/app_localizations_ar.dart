@@ -17470,4 +17470,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyTasksDone => 'أُنجز اليوم';
+
+  @override
+  String get assistantSaveSettingTitle => 'يمكن لـ Siri الحفظ';
+
+  @override
+  String get assistantSaveSettingSub =>
+      'ما تقوله لـ Siri يذهب إلى مربع الدردشة. لا يُحفظ شيء دون موافقتك.';
+
+  @override
+  String get assistantMemorySettingTitle => 'يمكن لـ Siri سؤال ذاكرتك';
+
+  @override
+  String get assistantMemorySettingSub =>
+      'يفتح التطبيق بسؤالك. تأتي الإجابات من سجلاتك فقط مع مصادرها، ولا تأتي أبدًا والهاتف مقفل.';
+
+  @override
+  String get periodAiAsk => 'دع الذكاء الاصطناعي يختار الأبرز';
+
+  @override
+  String get periodAiLabel =>
+      'اختاره الذكاء الاصطناعي · كل رقم محسوب من سجلاتك';
+
+  @override
+  String get periodAiNothing => 'لا يوجد هنا ما يمكن عرضه مع دليله.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label، عدد السجلات: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: الإجمالي $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: المتوسط $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: الأدنى $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: الأعلى $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سجلات',
+      one: 'سجل واحد',
+    );
+    return 'المصادر: $_temp0';
+  }
 }

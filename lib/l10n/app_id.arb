@@ -7143,5 +7143,18 @@
   "storyHistoryNote": "Catatan",
   "storyHistoryWords": "Atau tulis koreksinya",
   "storyTasksOpen": "Akan dikerjakan",
-  "storyTasksDone": "Selesai hari ini"
+  "storyTasksDone": "Selesai hari ini",
+  "assistantSaveSettingTitle": "Siri boleh menyimpan",
+  "assistantSaveSettingSub": "Kata-kata yang kamu ucapkan ke Siri masuk ke kotak obrolan. Tidak ada yang disimpan tanpa persetujuanmu.",
+  "assistantMemorySettingTitle": "Siri boleh bertanya ke memorimu",
+  "assistantMemorySettingSub": "Membuka aplikasi dengan pertanyaanmu. Jawaban hanya dari catatanmu sendiri, dengan sumbernya, dan tidak pernah saat ponsel terkunci.",
+  "periodAiAsk": "Biarkan AI memilih sorotan",
+  "periodAiLabel": "Dipilih AI · setiap angka dihitung dari catatanmu",
+  "periodAiNothing": "Tidak ada yang bisa ditampilkan dengan buktinya.",
+  "periodAiCount": "{label}, jumlah catatan: {value}",
+  "periodAiSum": "{label}: total {value}",
+  "periodAiAverage": "{label}: rata-rata {value}",
+  "periodAiMin": "{label}: terendah {value}",
+  "periodAiMax": "{label}: tertinggi {value}",
+  "periodAiSources": "Sumber: {count, plural, =1{1 catatan} other{{count} catatan}}"
 }

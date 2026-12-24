@@ -7143,5 +7143,18 @@
   "storyHistoryNote": "ملاحظة",
   "storyHistoryWords": "أو اكتب التصحيح",
   "storyTasksOpen": "للإنجاز",
-  "storyTasksDone": "أُنجز اليوم"
+  "storyTasksDone": "أُنجز اليوم",
+  "assistantSaveSettingTitle": "يمكن لـ Siri الحفظ",
+  "assistantSaveSettingSub": "ما تقوله لـ Siri يذهب إلى مربع الدردشة. لا يُحفظ شيء دون موافقتك.",
+  "assistantMemorySettingTitle": "يمكن لـ Siri سؤال ذاكرتك",
+  "assistantMemorySettingSub": "يفتح التطبيق بسؤالك. تأتي الإجابات من سجلاتك فقط مع مصادرها، ولا تأتي أبدًا والهاتف مقفل.",
+  "periodAiAsk": "دع الذكاء الاصطناعي يختار الأبرز",
+  "periodAiLabel": "اختاره الذكاء الاصطناعي · كل رقم محسوب من سجلاتك",
+  "periodAiNothing": "لا يوجد هنا ما يمكن عرضه مع دليله.",
+  "periodAiCount": "{label}، عدد السجلات: {value}",
+  "periodAiSum": "{label}: الإجمالي {value}",
+  "periodAiAverage": "{label}: المتوسط {value}",
+  "periodAiMin": "{label}: الأدنى {value}",
+  "periodAiMax": "{label}: الأعلى {value}",
+  "periodAiSources": "المصادر: {count, plural, =1{سجل واحد} other{{count} سجلات}}"
 }

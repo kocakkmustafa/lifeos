@@ -16717,6 +16717,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get assistantSaveSettingTitle => '允许 Siri 保存';
+
+  @override
+  String get assistantSaveSettingSub => '你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。';
+
+  @override
+  String get assistantMemorySettingTitle => '允许 Siri 查询你的记忆';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。';
+
+  @override
+  String get periodAiAsk => '让 AI 挑选重点';
+
+  @override
+  String get periodAiLabel => '由 AI 挑选 · 每个数字都由你的记录计算';
+
+  @override
+  String get periodAiNothing => '这里没有能附带依据显示的内容。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label，记录数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合计 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '来源：$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33432,4 +33490,62 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyTasksDone => '今天完成';
+
+  @override
+  String get assistantSaveSettingTitle => '允许 Siri 保存';
+
+  @override
+  String get assistantSaveSettingSub => '你对 Siri 说的话会进入聊天输入框。未经你确认，不会保存任何内容。';
+
+  @override
+  String get assistantMemorySettingTitle => '允许 Siri 查询你的记忆';
+
+  @override
+  String get assistantMemorySettingSub =>
+      '带着你的问题打开应用。答案只来自你自己的记录并附来源，手机锁定时绝不显示。';
+
+  @override
+  String get periodAiAsk => '让 AI 挑选重点';
+
+  @override
+  String get periodAiLabel => '由 AI 挑选 · 每个数字都由你的记录计算';
+
+  @override
+  String get periodAiNothing => '这里没有能附带依据显示的内容。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label，记录数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合计 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '来源：$_temp0';
+  }
 }

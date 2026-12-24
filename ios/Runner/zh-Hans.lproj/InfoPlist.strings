@@ -8,3 +8,11 @@
 "TellIntentTitle" = "告诉 LifeOS";
 "TellIntentDescription" = "打开 LifeOS 并启用麦克风，讲讲你的一天。";
 "TellIntentShortTitle" = "讲述";
+"SaveIntentTitle" = "保存到 LifeOS";
+"SaveIntentDescription" = "把你的话放进 LifeOS 聊天输入框。未经你确认，不会保存任何内容。";
+"SaveIntentText" = "内容";
+"SaveIntentShortTitle" = "保存";
+"AskIntentTitle" = "问 LifeOS";
+"AskIntentDescription" = "带着你的问题打开 LifeOS。只根据你自己的记录回答，并附来源。";
+"AskIntentQuestion" = "问题";
+"AskIntentShortTitle" = "提问";
