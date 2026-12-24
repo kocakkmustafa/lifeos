@@ -56,6 +56,10 @@ class FakeRootServer implements SyncRootServer {
   }
 
   @override
+  Future<String?> readPreviousSealed(String userId, int keyVersion) async =>
+      throw StateError('a first root only');
+
+  @override
   Future<void> insertClaim({
     required String userId,
     required int keyVersion,
@@ -63,6 +67,7 @@ class FakeRootServer implements SyncRootServer {
     required bool newRoot,
     String? nextVerifier,
     String? previousProof,
+    String? previousSealed,
   }) async {
     await _step('insertClaim');
     inserts++;
@@ -70,7 +75,7 @@ class FakeRootServer implements SyncRootServer {
     if (newRoot && (encryptedState || record != null)) {
       throw const SyncRootStateExists();
     }
-    if (keyVersion != 1 || previousProof != null) {
+    if (keyVersion != 1 || previousProof != null || previousSealed != null) {
       throw StateError('a first root only');
     }
     claim = keyCheck;
@@ -129,6 +134,10 @@ class MemoryKeyStore implements SyncRootKeyStore {
   @override
   Future<void> keepPending(String userId, int version, SecretKey key) async =>
       pendingBytes = await key.extractBytes();
+
+  @override
+  Future<void> keepOlder(String userId, int version, SecretKey key) async =>
+      throw StateError('a first root only');
 
   @override
   Future<void> deletePending(String userId, int version) async =>

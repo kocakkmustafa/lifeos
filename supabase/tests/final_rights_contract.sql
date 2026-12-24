@@ -44,7 +44,7 @@ columns public.sync_pairing_sessions authenticated=a (requester_commitment_b64,r
 columns public.sync_pairing_sessions authenticated=w (approved_wrapper_b64,approver_device_id,approver_public_key_b64,consumed_at,requester_key_digest_b64,requester_public_key_b64)
 columns public.sync_pairing_sessions service_role=r (approved_at,consumed_at,expires_at,id)
 columns public.sync_recovery_wrappers authenticated=a (generation,key_version,locator_b64,rotation_proof_b64,rotation_verifier_b64,user_id,wrapper_b64,wrapper_version)
-columns public.sync_root_claims authenticated=a (key_check_b64,key_version,next_verifier_b64,origin,prev_proof_b64,user_id)
+columns public.sync_root_claims authenticated=a (key_check_b64,key_version,next_verifier_b64,origin,prev_proof_b64,prev_root_sealed_b64,user_id)
 function ai_gateway_private.actual_usage_cost(jsonb,integer,integer) caller-rights service_role
 function ai_gateway_private.budget_room(text,timestamp with time zone) owner-rights service_role
 function ai_gateway_private.bump_policy_version() caller-rights
