@@ -1,3 +1,4 @@
+import 'package:lifeos/data/repositories/write/day_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_044.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
@@ -28,13 +29,32 @@ class CrossModuleWriteRepositoryImpl implements CrossModuleWriteRepository {
     // journaled write (kind daily_entry) when the gate is bound.
     final owner = OwnerAtWrite.now();
     Future<void> write() async {
+      // An id read earlier under another account never replaces that
+      // account's row (the insert replaces by id).
+      if (companion.id.present) {
+        final byId = await (_db.select(
+          _db.dailyEntries,
+        )..where((t) => t.id.equals(companion.id.value))).getSingleOrNull();
+        if (byId != null &&
+            !(await (selectOf(
+              _db,
+              owner,
+              _db.dailyEntries,
+            )..where((t) => t.id.equals(byId.id))).get()).isNotEmpty) {
+          throw const NotOwnedRecord();
+        }
+      }
       String? existingId;
       if (companion.date.present) {
-        final existing = await (selectOf(
-          _db,
-          owner,
-          _db.dailyEntries,
-        )..where((t) => t.date.equals(companion.date.value))).getSingleOrNull();
+        final existing = DayWrites.shown(
+          await (selectOf(
+            _db,
+            owner,
+            _db.dailyEntries,
+          )..where((t) => t.date.equals(companion.date.value))).get(),
+          (r) => r.ownerRef,
+          owner.rowOwner,
+        );
         existingId = existing?.id;
       }
       final prepared = companion.copyWith(

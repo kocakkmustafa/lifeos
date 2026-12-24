@@ -240,6 +240,16 @@ class BrainRows {
 
 /// The gate's executor of brain targets `<table>/<physical id>`; any other
 /// target goes to the next executor of the chain.
+/// The brain database is not open (not yet bound at start, or closed while
+/// a write ran). An [Exception], not an Error: the gate then fails the write
+/// cleanly (nothing half written) and Recovery leaves the row for the next
+/// run instead of skipping it.
+final class BrainRowsClosed implements Exception {
+  const BrainRowsClosed();
+  @override
+  String toString() => 'brain database is not open';
+}
+
 class BrainRowsExecutor implements StoreExecutor {
   BrainRowsExecutor({
     required StoreExecutor others,
@@ -262,8 +272,7 @@ class BrainRowsExecutor implements StoreExecutor {
   }
 
   /// Not open: an Error, so Recovery leaves the row for the next start.
-  BrainRows _open() =>
-      _rows() ?? (throw StateError('brain database is not open'));
+  BrainRows _open() => _rows() ?? (throw const BrainRowsClosed());
 
   @override
   Future<Map<String, Object?>?> read(StoreKind store, String target) {

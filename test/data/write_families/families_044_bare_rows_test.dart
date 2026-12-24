@@ -147,4 +147,89 @@ void main() {
     );
     expect(await _rows('daily_alignment_logs'), before['daily_alignment_logs']);
   });
+
+  test('own row and bare row on the same day: writes take the own row, '
+      'nothing throws, undo restores both exactly', () async {
+    final o = OwnerAtWrite.now();
+    final t = _at.millisecondsSinceEpoch ~/ 1000;
+    await db.customStatement(
+      'INSERT INTO daily_alignment_logs (owner_ref, id, date, '
+      "alignment_score, created_at, updated_at) VALUES ('${o.rowOwner}', "
+      "'own-al', '$_day', 10, $t, $t)",
+    );
+    await db.customStatement(
+      'INSERT INTO daily_entries (owner_ref, id, date, has_health_entry, '
+      'has_finance_entry, has_education_entry, has_life_entry, created_at, '
+      "updated_at) VALUES ('${o.rowOwner}', 'own-de', '$_day', 0, 0, 0, 1, "
+      '$t, $t)',
+    );
+    final before = await _rows('daily_alignment_logs');
+    final w = DayWrites(db);
+    await w.upsertAlignment(o, _day, 55, _at);
+    final al = await _rows('daily_alignment_logs');
+    expect(al.firstWhere((r) => r['id'] == 'own-al')['alignment_score'], 55);
+    expect(al.firstWhere((r) => r['id'] == 'bare-al')['alignment_score'], 40);
+    expect(
+      (await gate.undo(await _last(), ownerRef: o.ownerRef)).status,
+      UndoStatus.undone,
+    );
+    expect(await _rows('daily_alignment_logs'), before);
+
+    final journal = await db.customSelect('SELECT * FROM write_journals').get();
+    expect(await w.ensureDailyEntry(o, _day, _at, health: true), isFalse);
+    // A write that writes nothing leaves no journal row.
+    expect(
+      await db.customSelect('SELECT * FROM write_journals').get(),
+      hasLength(journal.length),
+    );
+    final entries = await _rows('daily_entries');
+    await CrossModuleWriteRepositoryImpl(db).insertDailyEntry(
+      DailyEntry(
+        id: 'own-de',
+        date: _day,
+        hasHealthEntry: true,
+        hasEducationEntry: false,
+        hasFinanceEntry: false,
+        hasLifeEntry: true,
+        createdAt: _at,
+        updatedAt: _at,
+      ),
+    );
+    expect(
+      (await _rows('daily_entries')).firstWhere((r) => r['id'] == 'bare-de'),
+      entries.firstWhere((r) => r['id'] == 'bare-de'),
+    );
+  });
+
+  test('an id of another account\'s row is refused; that row stays', () async {
+    final t = _at.millisecondsSinceEpoch ~/ 1000;
+    await db.customStatement(
+      'INSERT INTO daily_entries (owner_ref, id, date, has_health_entry, '
+      'has_finance_entry, has_education_entry, has_life_entry, created_at, '
+      "updated_at) VALUES ('acct:synthetic-b', 'b-de', '2026-12-20', 1, 0, "
+      '0, 0, $t, $t)',
+    );
+    final before = await _rows('daily_entries');
+    final journal = await db.customSelect('SELECT * FROM write_journals').get();
+    await expectLater(
+      CrossModuleWriteRepositoryImpl(db).insertDailyEntry(
+        DailyEntry(
+          id: 'b-de',
+          date: '2026-12-20',
+          hasHealthEntry: false,
+          hasEducationEntry: false,
+          hasFinanceEntry: false,
+          hasLifeEntry: true,
+          createdAt: _at,
+          updatedAt: _at,
+        ),
+      ),
+      throwsA(isA<NotOwnedRecord>()),
+    );
+    expect(await _rows('daily_entries'), before);
+    expect(
+      await db.customSelect('SELECT * FROM write_journals').get(),
+      hasLength(journal.length),
+    );
+  });
 }

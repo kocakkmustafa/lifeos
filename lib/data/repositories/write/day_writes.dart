@@ -33,6 +33,17 @@ class DayWrites {
 
   static const _uuid = Uuid();
 
+  /// The row of [owner] and [date] as the screens show it: the owner's own
+  /// row first; a row without an owner (the owner's on this device) only
+  /// when there is no own row. Both may stand on one day (unique key is
+  /// owner and date), so a single-row read would throw.
+  static R? shown<R>(List<R> rows, String Function(R) ownerOf, String own) {
+    for (final r in rows) {
+      if (ownerOf(r) == own) return r;
+    }
+    return rows.isEmpty ? null : rows.first;
+  }
+
   /// Writes the health row of [date] of [owner]: [build] gets the saved row
   /// (or null) inside the write and returns the row to store (a throw there
   /// rolls all of it back).
@@ -48,11 +59,15 @@ class DayWrites {
       recordId: Kinds042.healthDayId(owner.scope, date),
       owner: owner,
       body: () async {
-        final saved = await (selectOf(
-          _db,
-          owner,
-          _db.healthDailyLogs,
-        )..where((t) => t.date.equals(date))).getSingleOrNull();
+        final saved = shown(
+          await (selectOf(
+            _db,
+            owner,
+            _db.healthDailyLogs,
+          )..where((t) => t.date.equals(date))).get(),
+          (r) => r.ownerRef,
+          owner.rowOwner,
+        );
         final row = build(saved).copyWith(ownerRef: Value(owner.rowOwner));
         await _db.into(_db.healthDailyLogs).insertOnConflictUpdate(row);
       },
@@ -96,11 +111,15 @@ class DayWrites {
       recordId: Kinds044.dailyAlignmentId(owner.scope, date),
       owner: owner,
       body: () async {
-        final saved = await (selectOf(
-          _db,
-          owner,
-          _db.dailyAlignmentLogs,
-        )..where((t) => t.date.equals(date))).getSingleOrNull();
+        final saved = shown(
+          await (selectOf(
+            _db,
+            owner,
+            _db.dailyAlignmentLogs,
+          )..where((t) => t.date.equals(date))).get(),
+          (r) => r.ownerRef,
+          owner.rowOwner,
+        );
         await _db
             .into(_db.dailyAlignmentLogs)
             .insertOnConflictUpdate(
@@ -129,6 +148,14 @@ class DayWrites {
     bool life = false,
   }) async {
     var wrote = false;
+    // Most calls find the day's row (every start, every closure): no gate
+    // run and no journal row for a write that writes nothing.
+    final before = await (selectOf(
+      _db,
+      owner,
+      _db.dailyEntries,
+    )..where((t) => t.date.equals(date))).get();
+    if (before.isNotEmpty) return false;
     await ownedGateWrite<void>(
       _db,
       kind: Kinds044.dailyEntry,
@@ -140,8 +167,8 @@ class DayWrites {
           _db,
           owner,
           _db.dailyEntries,
-        )..where((t) => t.date.equals(date))).getSingleOrNull();
-        if (saved != null) return;
+        )..where((t) => t.date.equals(date))).get();
+        if (saved.isNotEmpty) return;
         await _db
             .into(_db.dailyEntries)
             .insert(

@@ -321,11 +321,12 @@ void main() {
     await store.session.repository.upsertCell(_cell('mood:c'));
     expect(await rows(), isEmpty);
     expect((await brain.customSelect('SELECT id FROM cells').get()).length, 3);
-    // The executor answers with an Error while no brain database is open:
-    // Recovery leaves such a row for the next start.
+    // The executor answers with BrainRowsClosed (an Exception) while no
+    // brain database is open: the gate reads it as a passing read failure,
+    // so a write fails whole and Recovery leaves the row for the next run.
     expect(
       () => wrapExecutor044(FakeExecutor()).read(StoreKind.brain, 'cells/x'),
-      throwsStateError,
+      throwsA(isA<BrainRowsClosed>()),
     );
     store = open();
   });
