@@ -15,7 +15,6 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
 import 'package:lifeos/core/storage/personal_meta_box.dart';
 import 'package:lifeos/data/database/app_database.dart';
-import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
