@@ -49,11 +49,19 @@ def verifier(key, owner, version):
     return b64(hashlib.sha256(b"lifeos.sync-root.next-verifier.v1\0" + secret).digest())
 
 
+# Set by test_sync_root_chain.py, which runs these tests on the newest guard: a claim above version 1 then carries
+# the root before it, as the app sends it (20261224410000).
+SEALED = None
+
+
 def claim(owner, version, key, before=None, origin=None, check="D"):
     """A claim of [version] for the root [key]; [before] is the root of the version before it."""
     origin = origin or ("next" if version > 1 else "new")
     columns = "user_id, key_version, key_check_b64, origin, next_verifier_b64"
     values = f"'{owner}', {version}, '{check * 43}', '{origin}', '{verifier(key, owner, version)}'"
+    if SEALED is not None and version > 1:
+        columns += ", prev_root_sealed_b64"
+        values += f", '{SEALED}'"
     if before is not None:
         columns += ", prev_proof_b64"
         values += f", '{before if isinstance(before, str) else proof(before, owner, version - 1)}'"
@@ -73,7 +81,8 @@ class NextRoot(signin.SignIn):
         db.__enter__()
         self.addCleanup(db.__exit__)
         if self.migrations is None:
-            db.migrate()
+            # The state of this migration; 20261224410000 (test_sync_root_chain.py) adds the root before.
+            db.migrate(until=KEY)
         else:
             db.migrate(until=BEFORE)
             db.migrate(self.migrations, after=BEFORE)
