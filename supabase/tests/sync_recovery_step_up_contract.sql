@@ -335,11 +335,13 @@ BEGIN
   -- L2-223: besides them only the restrictive stop switch of sync, which can only
   -- narrow (service_stop_contract.sql checks its expression); L2-124: and the
   -- restrictive sign-in rule (final_rights_contract.sql lists its expression),
-  -- and the restrictive delete rule that keeps the wrappers below a start over.
+  -- and the restrictive delete rules that keep the wrappers below a start over
+  -- and, after a take-back, the ones of the roots of the start over.
   IF (SELECT array_agg(polname || ' ' || polcmd::text ORDER BY polname) FROM pg_policy
        WHERE polrelid = 'public.sync_recovery_wrappers'::regclass AND NOT polpermissive)
-     IS DISTINCT FROM ARRAY['sync_recovery_wrappers_keep_before_restart d', 'sync_sign_in *', 'sync_stop *'] THEN
-    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_sign_in, sync_stop and the keep rule';
+     IS DISTINCT FROM ARRAY['sync_recovery_wrappers_keep_after_take_back d',
+                         'sync_recovery_wrappers_keep_before_restart d', 'sync_sign_in *', 'sync_stop *'] THEN
+    RAISE EXCEPTION 'sync_recovery_wrappers must have no restrictive policy but sync_sign_in, sync_stop and the keep rules';
   END IF;
 END
 $catalog$;
