@@ -510,9 +510,13 @@ void main() {
       final second = await storeSnapshot();
       expect(second[heldKeyName()], first[heldKeyName()]);
       expect(claims, hasLength(1));
+      // L2-124: one look at the newest root, so that a root made on another
+      // device is never written past; no claim is sent again.
       expect(
-        requests.where((r) => r.url.pathSegments.last == 'sync_root_claims'),
-        isEmpty,
+        requests
+            .where((r) => r.url.pathSegments.last == 'sync_root_claims')
+            .map((r) => r.method),
+        ['GET'],
         reason: 'a confirmed key needs no new answer of the server',
       );
       expect(HiveService.readScopedMeta()['syncStatus'], 'success');
