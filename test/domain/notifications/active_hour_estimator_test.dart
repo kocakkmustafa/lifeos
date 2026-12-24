@@ -11,10 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:lifeos/domain/notifications/active_hour_estimator.dart';
 
-List<DateTime> at(int hour, int count) => List.generate(
-      count,
-      (i) => DateTime(2026, 7, 1 + (i % 28), hour, i % 60),
-    );
+List<DateTime> at(int hour, int count) =>
+    List.generate(count, (i) => DateTime(2026, 7, 1 + (i % 28), hour, i % 60));
 
 void main() {
   test('yetersiz veriden ÖNERİ ÜRETİLMEZ', () {
@@ -38,8 +36,11 @@ void main() {
 
   test('GECE YARISI sarması doğru (23-00-01 tek band sayılır)', () {
     final samples = [...at(23, 8), ...at(0, 8), ...at(1, 6)];
-    expect(ActiveHourEstimator.estimateHour(samples), 0,
-        reason: 'dairesel pencere gece yarısını bölmemeli');
+    expect(
+      ActiveHourEstimator.estimateHour(samples),
+      0,
+      reason: 'dairesel pencere gece yarısını bölmemeli',
+    );
   });
 
   test('DAĞINIK veride öneri ÜRETİLMEZ — uydurma saat yok', () {
@@ -48,8 +49,11 @@ void main() {
     for (var h = 0; h < 24; h++) {
       samples.addAll(at(h, 2));
     }
-    expect(ActiveHourEstimator.estimateHour(samples), isNull,
-        reason: 'belirgin bandı olmayan kullanıcıya saat DAYATILMAZ');
+    expect(
+      ActiveHourEstimator.estimateHour(samples),
+      isNull,
+      reason: 'belirgin bandı olmayan kullanıcıya saat DAYATILMAZ',
+    );
   });
 
   test('sınırda: baskınlık eşiğinin hemen altı reddedilir', () {

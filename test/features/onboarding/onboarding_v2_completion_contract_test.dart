@@ -27,8 +27,7 @@ class _FakeSeeder implements OnboardingV2Seeder {
   Future<String> seedRoutine({
     required OnboardingIntent intent,
     required String localizedName,
-  }) async =>
-      'fake-routine-id';
+  }) async => 'fake-routine-id';
 
   @override
   Future<void> logFirstWater({required int cups}) async {}
@@ -78,8 +77,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  testWidgets(
-      'REGRESYON: "Şimdilik geç" ile bitirmek Drift\'e completed yazar '
+  testWidgets('REGRESYON: "Şimdilik geç" ile bitirmek Drift\'e completed yazar '
       '(soğuk açılışta ankete dönüş yok)', (tester) async {
     tester.view.physicalSize = const Size(900, 1900);
     tester.view.devicePixelRatio = 1.0;
@@ -103,11 +101,12 @@ void main() {
     // PageView komşu sayfaları mount tuttuğu için hit-test kaprisli;
     // mevcut V2 testiyle aynı teknik: butonun callback'i doğrudan invoke
     // edilir (en son mount edilen = ileri gidilen sayfa).
-    expect(find.text('Şu an en çok neyi düzeltmek istiyorsun?'),
-        findsOneWidget);
+    expect(
+      find.text('Şu an en çok neyi düzeltmek istiyorsun?'),
+      findsOneWidget,
+    );
     tester
-        .widgetList<TextButton>(
-            find.widgetWithText(TextButton, 'Şimdilik geç'))
+        .widgetList<TextButton>(find.widgetWithText(TextButton, 'Şimdilik geç'))
         .last
         .onPressed!();
     await tester.pump(const Duration(milliseconds: 300));
@@ -117,9 +116,13 @@ void main() {
     expect(find.text('HOME-STUB'), findsOneWidget);
 
     final state = await repo.getState();
-    expect(state.exitMode, OnboardingExitMode.completed,
-        reason: 'bitiş Drift\'e yazılmazsa boot normalize() Hive bayrağını '
-            'false\'a çeker ve kullanıcı ankete geri atılır');
+    expect(
+      state.exitMode,
+      OnboardingExitMode.completed,
+      reason:
+          'bitiş Drift\'e yazılmazsa boot normalize() Hive bayrağını '
+          'false\'a çeker ve kullanıcı ankete geri atılır',
+    );
     expect(state.completedAt, isNotNull);
 
     // Soğuk açılış simülasyonu: normalize() geri almamalı.

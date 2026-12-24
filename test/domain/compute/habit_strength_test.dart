@@ -9,17 +9,20 @@ String _k(DateTime d) =>
 void main() {
   final today = DateTime(2026, 7, 18);
 
-  Set<String> daysAgo(Iterable<int> ns) =>
-      {for (final n in ns) _k(today.subtract(Duration(days: n)))};
+  Set<String> daysAgo(Iterable<int> ns) => {
+    for (final n in ns) _k(today.subtract(Duration(days: n))),
+  };
 
-  double strength(Set<String> done,
-          {String freq = 'daily', String json = '[]'}) =>
-      computeHabitStrength(
-        completedDayKeys: done,
-        today: today,
-        frequencyType: freq,
-        specificDaysJson: json,
-      );
+  double strength(
+    Set<String> done, {
+    String freq = 'daily',
+    String json = '[]',
+  }) => computeHabitStrength(
+    completedDayKeys: done,
+    today: today,
+    frequencyType: freq,
+    specificDaysJson: json,
+  );
 
   test('tam pencere → 100', () {
     expect(strength(daysAgo(List.generate(28, (i) => i))), closeTo(100, 0.01));
@@ -30,8 +33,10 @@ void main() {
   });
 
   test('bugün bekliyorken dünden geriye tam → yine 100 (pending cezasız)', () {
-    expect(strength(daysAgo(List.generate(28, (i) => i + 1))),
-        closeTo(100, 0.01));
+    expect(
+      strength(daysAgo(List.generate(28, (i) => i + 1))),
+      closeTo(100, 0.01),
+    );
   });
 
   test('tek kaçırma azaltır ama sıfırlamaz', () {
@@ -55,7 +60,9 @@ void main() {
       final d = today.subtract(Duration(days: i));
       if ([1, 3, 5].contains(d.weekday)) done.add(_k(d));
     }
-    expect(strength(done, freq: 'weekly_specific_days', json: '[1,3,5]'),
-        closeTo(100, 0.01));
+    expect(
+      strength(done, freq: 'weekly_specific_days', json: '[1,3,5]'),
+      closeTo(100, 0.01),
+    );
   });
 }

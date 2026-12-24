@@ -57,36 +57,37 @@ UHIv2Result _result({
 }
 
 Widget _harness(UHIv2Result result) => ProviderScope(
-      overrides: [
-        uhiV2Provider.overrideWith((ref) async => result),
-      ],
-      child: const MaterialApp(
-        locale: Locale('tr'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: HealthScoreDetailScreen(),
-      ),
-    );
+  overrides: [uhiV2Provider.overrideWith((ref) async => result)],
+  child: const MaterialApp(
+    locale: Locale('tr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: HealthScoreDetailScreen(),
+  ),
+);
 
 void main() {
-  testWidgets('fresh install: no active dimension → honest EmptyState, no score',
-      (tester) async {
-    final empty = _result(
-      total: 70, // motorun nötr değeri bile olsa GÖSTERİLMEMELİ
-      subScores: const {},
-      adjusted: const {},
-      weights: const {},
-      activeDims: 0,
-    );
-    await tester.pumpWidget(_harness(empty));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'fresh install: no active dimension → honest EmptyState, no score',
+    (tester) async {
+      final empty = _result(
+        total: 70, // motorun nötr değeri bile olsa GÖSTERİLMEMELİ
+        subScores: const {},
+        adjusted: const {},
+        weights: const {},
+        activeDims: 0,
+      );
+      await tester.pumpWidget(_harness(empty));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(HealthNote), findsOneWidget);
-    expect(find.text('70'), findsNothing); // skor uydurulmadı
-  });
+      expect(find.byType(HealthNote), findsOneWidget);
+      expect(find.text('70'), findsNothing); // skor uydurulmadı
+    },
+  );
 
-  testWidgets('with real data: score + window + how-it-is-calculated section',
-      (tester) async {
+  testWidgets('with real data: score + window + how-it-is-calculated section', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 4000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -113,10 +114,15 @@ void main() {
     expect(find.text('78'), findsWidgets); // gerçek toplam skor
     expect(find.text('SKOR NASIL HESAPLANIYOR'), findsOneWidget);
     expect(find.text('AASM 2015'), findsOneWidget); // bilimsel referans
-    expect(find.textContaining('SON 7 GÜN'), findsOneWidget); // pencere (kahraman etiketi büyük harf)
+    expect(
+      find.textContaining('SON 7 GÜN'),
+      findsOneWidget,
+    ); // pencere (kahraman etiketi büyük harf)
     expect(find.textContaining('Sistem yükü düzeltmesi'), findsOneWidget);
-    expect(find.textContaining('Beslenme: dahil edilmedi'),
-        findsOneWidget); // hariç tutulan dürüstçe listelenir
+    expect(
+      find.textContaining('Beslenme: dahil edilmedi'),
+      findsOneWidget,
+    ); // hariç tutulan dürüstçe listelenir
     expect(find.textContaining('Uyku'), findsWidgets); // alan kartı
   });
 }

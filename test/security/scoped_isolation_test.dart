@@ -39,8 +39,10 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('lifeos_p0_04_scope_');
     EncryptedBoxOpener.debugCipherProvider = () async => HiveAesCipher(testKey);
-    await HiveService.initForTesting(tempDir.path,
-        cipher: HiveAesCipher(testKey));
+    await HiveService.initForTesting(
+      tempDir.path,
+      cipher: HiveAesCipher(testKey),
+    );
   });
 
   tearDown(() async {
@@ -75,38 +77,51 @@ void main() {
     return leaked;
   }
 
-  test('signing in as another account exposes none of the first one\'s rows',
-      () async {
-    ScopeService.setCurrentUserId(userA);
-    await seedEveryScopedBox('A');
+  test(
+    'signing in as another account exposes none of the first one\'s rows',
+    () async {
+      ScopeService.setCurrentUserId(userA);
+      await seedEveryScopedBox('A');
 
-    ScopeService.setCurrentUserId(userB);
+      ScopeService.setCurrentUserId(userB);
 
-    expect(boxesLeaking('A'), isEmpty,
-        reason: 'user B is reading user A\'s rows on the same device');
-    for (final name in HiveService.scopedBoxNamesForTesting) {
-      expect(Hive.box<Map>(name).get('$userB::row'), isNull,
-          reason: '"$name" served A\'s row to B under B\'s own key');
-    }
-  });
+      expect(
+        boxesLeaking('A'),
+        isEmpty,
+        reason: 'user B is reading user A\'s rows on the same device',
+      );
+      for (final name in HiveService.scopedBoxNamesForTesting) {
+        expect(
+          Hive.box<Map>(name).get('$userB::row'),
+          isNull,
+          reason: '"$name" served A\'s row to B under B\'s own key',
+        );
+      }
+    },
+  );
 
-  test('switching back shows the first account its own rows (positive control)',
-      () async {
-    ScopeService.setCurrentUserId(userA);
-    await seedEveryScopedBox('A');
-    ScopeService.setCurrentUserId(userB);
-    await seedEveryScopedBox('B');
+  test(
+    'switching back shows the first account its own rows (positive control)',
+    () async {
+      ScopeService.setCurrentUserId(userA);
+      await seedEveryScopedBox('A');
+      ScopeService.setCurrentUserId(userB);
+      await seedEveryScopedBox('B');
 
-    ScopeService.setCurrentUserId(userA);
+      ScopeService.setCurrentUserId(userA);
 
-    // Without this the isolation assertions above would also pass on a build
-    // where the boxes are simply empty or unreadable.
-    for (final name in HiveService.scopedBoxNamesForTesting) {
-      expect(Hive.box<Map>(name).get('$userA::row')?['owner'], 'A',
-          reason: '"$name" lost user A\'s own row across an account switch');
-    }
-    expect(boxesLeaking('B'), isEmpty);
-  });
+      // Without this the isolation assertions above would also pass on a build
+      // where the boxes are simply empty or unreadable.
+      for (final name in HiveService.scopedBoxNamesForTesting) {
+        expect(
+          Hive.box<Map>(name).get('$userA::row')?['owner'],
+          'A',
+          reason: '"$name" lost user A\'s own row across an account switch',
+        );
+      }
+      expect(boxesLeaking('B'), isEmpty);
+    },
+  );
 
   // LIFEOS-P0-05 — the paid entitlement is not in a scoped BOX at all.
   //
@@ -140,8 +155,11 @@ void main() {
       ScopeService.setCurrentUserId(userB);
 
       const premium = PremiumService();
-      expect(premium.isPremium, isFalse,
-          reason: 'user B reads user A\'s paid entitlement on this device');
+      expect(
+        premium.isPremium,
+        isFalse,
+        reason: 'user B reads user A\'s paid entitlement on this device',
+      );
       expect(premium.currentTier, PremiumTier.free);
       expect(premium.isEntitlementVerified, isFalse);
     });
@@ -153,35 +171,47 @@ void main() {
       ScopeService.setCurrentUserId(userA);
 
       const premium = PremiumService();
-      expect(premium.isPremium, isTrue,
-          reason: 'scoping the entitlement must not cost the owner their own '
-              'access — that would be worse than the leak it fixes');
+      expect(
+        premium.isPremium,
+        isTrue,
+        reason:
+            'scoping the entitlement must not cost the owner their own '
+            'access — that would be worse than the leak it fixes',
+      );
       expect(premium.currentTier, PremiumTier.pro);
     });
 
-    test('signing out does not hand the account\'s premium to guest',
-        () async {
+    test('signing out does not hand the account\'s premium to guest', () async {
       await grantTo(userA);
 
       ScopeService.setCurrentUserId(null);
 
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'after sign-out the device still grants the paid tier');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason: 'after sign-out the device still grants the paid tier',
+      );
     });
 
-    test('deactivating one account does not revoke the other\'s premium',
-        () async {
-      await grantTo(userA);
-      await grantTo(userB);
+    test(
+      'deactivating one account does not revoke the other\'s premium',
+      () async {
+        await grantTo(userA);
+        await grantTo(userB);
 
-      ScopeService.setCurrentUserId(userA);
-      await const PremiumService().deactivatePremium();
+        ScopeService.setCurrentUserId(userA);
+        await const PremiumService().deactivatePremium();
 
-      ScopeService.setCurrentUserId(userB);
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'a cancellation on one account cleared the other\'s '
-              'entitlement — the same shared-blob bug, in the write direction');
-    });
+        ScopeService.setCurrentUserId(userB);
+        expect(
+          const PremiumService().isPremium,
+          isTrue,
+          reason:
+              'a cancellation on one account cleared the other\'s '
+              'entitlement — the same shared-blob bug, in the write direction',
+        );
+      },
+    );
 
     test('device-wide app_meta keys stay device-wide', () async {
       // The fix must not over-correct. deviceId and schemaVersion identify the
@@ -217,38 +247,52 @@ void main() {
       await HiveService.clearAllUserData();
 
       ScopeService.setCurrentUserId(userB);
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'deleting account A took account B\'s paid entitlement with '
-              'it');
+      expect(
+        const PremiumService().isPremium,
+        isTrue,
+        reason:
+            'deleting account A took account B\'s paid entitlement with '
+            'it',
+      );
 
       ScopeService.setCurrentUserId(userA);
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'the wiped account kept its entitlement (positive control)');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason: 'the wiped account kept its entitlement (positive control)',
+      );
     });
 
-    test('a legacy top-level entitlement grants nothing until it is adopted',
-        () async {
-      // Pins the absence of a FALLBACK read, which is the tempting way to keep
-      // old installs working and is the device-wide leak restored verbatim:
-      // every scope would fall back to the same flat map. The adopt-once test
-      // below cannot pin this, because adoption REMOVES the legacy keys — it
-      // proves the removal, not that a scope ignores them while they exist.
-      await HiveService.writeAppMeta({
-        ...?HiveService.readAppMeta(),
-        'isPremium': true,
-        'subscriptionTier': 'pro',
-        'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
-      });
+    test(
+      'a legacy top-level entitlement grants nothing until it is adopted',
+      () async {
+        // Pins the absence of a FALLBACK read, which is the tempting way to keep
+        // old installs working and is the device-wide leak restored verbatim:
+        // every scope would fall back to the same flat map. The adopt-once test
+        // below cannot pin this, because adoption REMOVES the legacy keys — it
+        // proves the removal, not that a scope ignores them while they exist.
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'isPremium': true,
+          'subscriptionTier': 'pro',
+          'premiumVerified': true,
+          'premiumExpiresAt': DateTime.now()
+              .add(const Duration(days: 30))
+              .toIso8601String(),
+        });
 
-      ScopeService.setCurrentUserId(userA);
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'the entitlement is being read out of the flat app_meta map '
-              'again — every account on this device now shares it');
-      expect(const PremiumService().currentTier, PremiumTier.free);
-      expect(const PremiumService().isEntitlementVerified, isFalse);
-    });
+        ScopeService.setCurrentUserId(userA);
+        expect(
+          const PremiumService().isPremium,
+          isFalse,
+          reason:
+              'the entitlement is being read out of the flat app_meta map '
+              'again — every account on this device now shares it',
+        );
+        expect(const PremiumService().currentTier, PremiumTier.free);
+        expect(const PremiumService().isEntitlementVerified, isFalse);
+      },
+    );
 
     test('an entitlement written before this change is adopted once, by the '
         'scope that is active when the app upgrades', () async {
@@ -261,62 +305,79 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'plus',
         'premiumTransactionId': 'legacy-txn',
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 30))
+            .toIso8601String(),
         'premiumVerified': true,
       });
 
       ScopeService.setCurrentUserId(userA);
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'the upgrading subscriber lost the premium they paid for');
+      expect(
+        const PremiumService().isPremium,
+        isTrue,
+        reason: 'the upgrading subscriber lost the premium they paid for',
+      );
       expect(const PremiumService().currentTier, PremiumTier.plus);
 
       ScopeService.setCurrentUserId(userB);
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'adoption ran a second time and handed the legacy '
-              'entitlement to another account as well');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason:
+            'adoption ran a second time and handed the legacy '
+            'entitlement to another account as well',
+      );
     });
-    test('adoption leaves no legacy entitlement behind in the flat map',
-        () async {
-      // Adoption has two independent guards — the one-shot flag and removing
-      // the legacy keys — and each alone is enough for the happy path, so
-      // neither was pinned until this test and the next one separated them.
-      // A stale `isPremium: true` sitting in the device-wide map is exactly
-      // the artefact the next reader reintroduces a fallback read for.
-      await HiveService.writeAppMeta({
-        ...?HiveService.readAppMeta(),
-        'isPremium': true,
-        'subscriptionTier': 'pro',
-        'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
-      });
+    test(
+      'adoption leaves no legacy entitlement behind in the flat map',
+      () async {
+        // Adoption has two independent guards — the one-shot flag and removing
+        // the legacy keys — and each alone is enough for the happy path, so
+        // neither was pinned until this test and the next one separated them.
+        // A stale `isPremium: true` sitting in the device-wide map is exactly
+        // the artefact the next reader reintroduces a fallback read for.
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'isPremium': true,
+          'subscriptionTier': 'pro',
+          'premiumVerified': true,
+          'premiumExpiresAt': DateTime.now()
+              .add(const Duration(days: 30))
+              .toIso8601String(),
+        });
 
-      ScopeService.setCurrentUserId(userA);
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+        ScopeService.setCurrentUserId(userA);
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      final meta = HiveService.readAppMeta() ?? {};
-      for (final key in const [
-        'isPremium',
-        'subscriptionTier',
-        'subscriptionProductId',
-        'premiumTransactionId',
-        'premiumExpiresAt',
-        'premiumVerified',
-      ]) {
-        expect(meta.containsKey(key), isFalse,
-            reason: 'adoption copied "$key" instead of moving it — the '
-                'device-wide entitlement is still sitting in app_meta');
-      }
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'positive control: the adopter still holds the entitlement');
-    });
+        final meta = HiveService.readAppMeta() ?? {};
+        for (final key in const [
+          'isPremium',
+          'subscriptionTier',
+          'subscriptionProductId',
+          'premiumTransactionId',
+          'premiumExpiresAt',
+          'premiumVerified',
+        ]) {
+          expect(
+            meta.containsKey(key),
+            isFalse,
+            reason:
+                'adoption copied "$key" instead of moving it — the '
+                'device-wide entitlement is still sitting in app_meta',
+          );
+        }
+        expect(
+          const PremiumService().isPremium,
+          isTrue,
+          reason: 'positive control: the adopter still holds the entitlement',
+        );
+      },
+    );
 
-    test('a concurrent deviceId write does not revert the entitlement',
-        () async {
+    test('a concurrent deviceId write does not revert the entitlement', () async {
       // R2 round-2, the FOURTH stale-read of this task and the only one that
       // is live-reachable: device_id_service reads app_meta, awaits a keychain
       // round-trip, then writes back {...meta}. Anything stored during that
@@ -345,12 +406,19 @@ void main() {
 
       await DeviceIdService.getOrCreateDeviceId();
 
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'a deviceId write reverted the entitlement stored while it '
-              'was waiting on the keychain — on first launch that is every '
-              'account on the device losing what they paid for');
-      expect(HiveService.readAppMeta()?['deviceId'], isNotNull,
-          reason: 'positive control: the deviceId itself must still persist');
+      expect(
+        const PremiumService().isPremium,
+        isTrue,
+        reason:
+            'a deviceId write reverted the entitlement stored while it '
+            'was waiting on the keychain — on first launch that is every '
+            'account on the device losing what they paid for',
+      );
+      expect(
+        HiveService.readAppMeta()?['deviceId'],
+        isNotNull,
+        reason: 'positive control: the deviceId itself must still persist',
+      );
     });
 
     test('a guest-scope adoption is provisional and the real account claims '
@@ -365,30 +433,43 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'pro',
         'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 300))
+            .toIso8601String(),
       });
 
       ScopeService.setCurrentUserId(null); // session not restored yet
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'guest must still hold it — a purchase made signed out is '
-              'genuinely device-local');
+      expect(
+        const PremiumService().isPremium,
+        isTrue,
+        reason:
+            'guest must still hold it — a purchase made signed out is '
+            'genuinely device-local',
+      );
 
       ScopeService.setSessionRestoredOnly(true);
       ScopeService.setCurrentUserId(userA); // session arrives a moment later
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'the subscriber signed in and their 300 remaining days were '
-              'left behind on the guest scope, unreachable forever');
+      expect(
+        const PremiumService().isPremium,
+        isTrue,
+        reason:
+            'the subscriber signed in and their 300 remaining days were '
+            'left behind on the guest scope, unreachable forever',
+      );
       expect(const PremiumService().currentTier, PremiumTier.pro);
 
       // Claimed, not copied: guest must not keep a second live entitlement.
       ScopeService.setCurrentUserId(null);
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'the entitlement was duplicated onto two scopes instead of '
-              'moved');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason:
+            'the entitlement was duplicated onto two scopes instead of '
+            'moved',
+      );
     });
 
     test('only initialSession counts as a restore', () {
@@ -398,10 +479,13 @@ void main() {
       // have been caught by neither guard — the same duplication drift
       // scopedBoxNamesForTesting exists in this codebase to prevent.
       for (final e in AuthChangeEvent.values) {
-        expect(ScopeService.isRestoreEvent(e),
-            e == AuthChangeEvent.initialSession,
-            reason: '$e is classified wrongly; if it counts as a restore, an '
-                'account arriving through it can claim the legacy entitlement');
+        expect(
+          ScopeService.isRestoreEvent(e),
+          e == AuthChangeEvent.initialSession,
+          reason:
+              '$e is classified wrongly; if it counts as a restore, an '
+              'account arriving through it can claim the legacy entitlement',
+        );
       }
       expect(AuthChangeEvent.values, isNotEmpty);
     });
@@ -414,84 +498,111 @@ void main() {
       final svc = SupabaseAuthService();
 
       svc.classifyAndMap(const AuthState(AuthChangeEvent.initialSession, null));
-      expect(ScopeService.isRestoredSession, isTrue,
-          reason: 'a restored session is not being recognised as one, so the '
-              'subscriber whose session restores late cannot recover');
+      expect(
+        ScopeService.isRestoredSession,
+        isTrue,
+        reason:
+            'a restored session is not being recognised as one, so the '
+            'subscriber whose session restores late cannot recover',
+      );
 
       svc.classifyAndMap(const AuthState(AuthChangeEvent.signedIn, null));
-      expect(ScopeService.isRestoredSession, isFalse,
-          reason: 'a sign-in is being treated as a restore — on a shared '
-              'device that hands the payer\'s tier to whoever signs in');
+      expect(
+        ScopeService.isRestoredSession,
+        isFalse,
+        reason:
+            'a sign-in is being treated as a restore — on a shared '
+            'device that hands the payer\'s tier to whoever signs in',
+      );
 
       // Order matters: the flag must reflect THIS event, not stay latched from
       // an earlier one.
       svc.classifyAndMap(const AuthState(AuthChangeEvent.initialSession, null));
       expect(ScopeService.isRestoredSession, isTrue);
       svc.classifyAndMap(
-          const AuthState(AuthChangeEvent.passwordRecovery, null));
-      expect(ScopeService.isRestoredSession, isFalse,
-          reason: 'the flag latched — password recovery inherited the previous '
-              'event\'s answer');
+        const AuthState(AuthChangeEvent.passwordRecovery, null),
+      );
+      expect(
+        ScopeService.isRestoredSession,
+        isFalse,
+        reason:
+            'the flag latched — password recovery inherited the previous '
+            'event\'s answer',
+      );
     });
 
-    test('a stranger signing in during the SAME session cannot claim either',
-        () async {
-      // The reviewer's R3-a attack, which failed against the session-only
-      // narrowing. "Same run" is not "same person": if the payer's session
-      // never restores and somebody else signs in, they were still handed the
-      // tier. The claim now additionally requires that no one AUTHENTICATED —
-      // a restored session never calls signInWithPassword/signUp.
-      await HiveService.writeAppMeta({
-        ...?HiveService.readAppMeta(),
-        'isPremium': true,
-        'subscriptionTier': 'pro',
-        'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
-      });
+    test(
+      'a stranger signing in during the SAME session cannot claim either',
+      () async {
+        // The reviewer's R3-a attack, which failed against the session-only
+        // narrowing. "Same run" is not "same person": if the payer's session
+        // never restores and somebody else signs in, they were still handed the
+        // tier. The claim now additionally requires that no one AUTHENTICATED —
+        // a restored session never calls signInWithPassword/signUp.
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'isPremium': true,
+          'subscriptionTier': 'pro',
+          'premiumVerified': true,
+          'premiumExpiresAt': DateTime.now()
+              .add(const Duration(days: 300))
+              .toIso8601String(),
+        });
 
-      ScopeService.setCurrentUserId(null);
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+        ScopeService.setCurrentUserId(null);
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      // Same app run — but this account arrived by AUTHENTICATING, not by a
-      // session restore. Anything that is not AuthChangeEvent.initialSession
-      // leaves this false.
-      ScopeService.setSessionRestoredOnly(false);
-      ScopeService.setCurrentUserId(userB);
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+        // Same app run — but this account arrived by AUTHENTICATING, not by a
+        // session restore. Anything that is not AuthChangeEvent.initialSession
+        // leaves this false.
+        ScopeService.setSessionRestoredOnly(false);
+        ScopeService.setCurrentUserId(userB);
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'a non-paying account signed in and took the payer\'s tier '
-              'within the same session');
-    });
+        expect(
+          const PremiumService().isPremium,
+          isFalse,
+          reason:
+              'a non-paying account signed in and took the payer\'s tier '
+              'within the same session',
+        );
+      },
+    );
 
-    test('a session that merely RESTORES still claims (positive control)',
-        () async {
-      // The whole reason the claim exists. If this ever goes red the guard has
-      // stopped distinguishing and started just refusing.
-      await HiveService.writeAppMeta({
-        ...?HiveService.readAppMeta(),
-        'isPremium': true,
-        'subscriptionTier': 'pro',
-        'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
-      });
+    test(
+      'a session that merely RESTORES still claims (positive control)',
+      () async {
+        // The whole reason the claim exists. If this ever goes red the guard has
+        // stopped distinguishing and started just refusing.
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'isPremium': true,
+          'subscriptionTier': 'pro',
+          'premiumVerified': true,
+          'premiumExpiresAt': DateTime.now()
+              .add(const Duration(days: 300))
+              .toIso8601String(),
+        });
 
-      ScopeService.setCurrentUserId(null);
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+        ScopeService.setCurrentUserId(null);
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      // AuthChangeEvent.initialSession: Supabase finished restoring the
-      // session that was already there.
-      ScopeService.setSessionRestoredOnly(true);
-      ScopeService.setCurrentUserId(userA);
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
+        // AuthChangeEvent.initialSession: Supabase finished restoring the
+        // session that was already there.
+        ScopeService.setSessionRestoredOnly(true);
+        ScopeService.setCurrentUserId(userA);
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'the subscriber whose session restored late lost their own '
-              'entitlement — this guard is now refusing rather than choosing');
-      expect(const PremiumService().currentTier, PremiumTier.pro);
-    });
+        expect(
+          const PremiumService().isPremium,
+          isTrue,
+          reason:
+              'the subscriber whose session restored late lost their own '
+              'entitlement — this guard is now refusing rather than choosing',
+        );
+        expect(const PremiumService().currentTier, PremiumTier.pro);
+      },
+    );
 
     test('a housemate signing in on a later launch cannot claim the payer\'s '
         'tier', () async {
@@ -510,8 +621,9 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'pro',
         'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 300))
+            .toIso8601String(),
       });
 
       ScopeService.setCurrentUserId(null);
@@ -527,48 +639,59 @@ void main() {
       ScopeService.setCurrentUserId(userB); // the housemate
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'a different account on a later launch walked off with the '
-              'entitlement someone else paid for');
-    });
-
-    test('the claim never overwrites an entitlement the account already holds',
-        () async {
-      // R2 round-2 flagged this as latent — the claim was an unconditional
-      // whole-map replace, so a current subscriber could be overwritten by a
-      // stale guest record. No reachable production sequence was found, which
-      // is exactly the moment to guard it rather than argue about it.
-      ScopeService.setCurrentUserId(null);
-      await HiveService.writeEntitlement({
-        'isPremium': true,
-        'subscriptionTier': 'plus',
-        'premiumExpiresAt':
-            DateTime.now().subtract(const Duration(days: 400)).toIso8601String(),
-      });
-      await HiveService.writeAppMeta({
-        ...?HiveService.readAppMeta(),
-        'entitlementScopeAdopted': true,
-        'entitlementAdoptedBy': 'guest',
-      });
-
-      ScopeService.setCurrentUserId(userA);
-      await const PremiumService().activatePremium(
-        transactionId: 'tx-live',
-        expiresAt: DateTime.now().add(const Duration(days: 340)),
-        verified: true,
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason:
+            'a different account on a later launch walked off with the '
+            'entitlement someone else paid for',
       );
-      await HiveService.writeEntitlement({
-        ...?HiveService.readEntitlement(),
-        'subscriptionTier': 'pro',
-      });
-
-      await PremiumService.adoptLegacyEntitlementForCurrentScope();
-
-      expect(const PremiumService().isPremium, isTrue,
-          reason: 'a live Pro subscriber was overwritten by an expired guest '
-              'record the claim replaced their entitlement with');
-      expect(const PremiumService().currentTier, PremiumTier.pro);
     });
+
+    test(
+      'the claim never overwrites an entitlement the account already holds',
+      () async {
+        // R2 round-2 flagged this as latent — the claim was an unconditional
+        // whole-map replace, so a current subscriber could be overwritten by a
+        // stale guest record. No reachable production sequence was found, which
+        // is exactly the moment to guard it rather than argue about it.
+        ScopeService.setCurrentUserId(null);
+        await HiveService.writeEntitlement({
+          'isPremium': true,
+          'subscriptionTier': 'plus',
+          'premiumExpiresAt': DateTime.now()
+              .subtract(const Duration(days: 400))
+              .toIso8601String(),
+        });
+        await HiveService.writeAppMeta({
+          ...?HiveService.readAppMeta(),
+          'entitlementScopeAdopted': true,
+          'entitlementAdoptedBy': 'guest',
+        });
+
+        ScopeService.setCurrentUserId(userA);
+        await const PremiumService().activatePremium(
+          transactionId: 'tx-live',
+          expiresAt: DateTime.now().add(const Duration(days: 340)),
+          verified: true,
+        );
+        await HiveService.writeEntitlement({
+          ...?HiveService.readEntitlement(),
+          'subscriptionTier': 'pro',
+        });
+
+        await PremiumService.adoptLegacyEntitlementForCurrentScope();
+
+        expect(
+          const PremiumService().isPremium,
+          isTrue,
+          reason:
+              'a live Pro subscriber was overwritten by an expired guest '
+              'record the claim replaced their entitlement with',
+        );
+        expect(const PremiumService().currentTier, PremiumTier.pro);
+      },
+    );
 
     test('a real account\'s adoption is final — a later account claims '
         'nothing', () async {
@@ -577,8 +700,9 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'pro',
         'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 300)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 300))
+            .toIso8601String(),
       });
 
       ScopeService.setCurrentUserId(userA);
@@ -586,10 +710,14 @@ void main() {
       ScopeService.setCurrentUserId(userB);
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'provisional-claim logic let a second real account take the '
-              'first one\'s entitlement — the leak, reintroduced through the '
-              'migration path');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason:
+            'provisional-claim logic let a second real account take the '
+            'first one\'s entitlement — the leak, reintroduced through the '
+            'migration path',
+      );
     });
 
     test('the adoption marker survives an account wipe', () async {
@@ -606,16 +734,21 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'pro',
         'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 30))
+            .toIso8601String(),
       });
 
       ScopeService.setCurrentUserId(userB);
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'the wipe reset the one-shot marker, so a restored legacy '
-              'record was adopted by the next account to sign in');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason:
+            'the wipe reset the one-shot marker, so a restored legacy '
+            'record was adopted by the next account to sign in',
+      );
     });
 
     test('legacy keys written again after adoption are never adopted a second '
@@ -632,29 +765,39 @@ void main() {
         'isPremium': true,
         'subscriptionTier': 'pro',
         'premiumVerified': true,
-        'premiumExpiresAt':
-            DateTime.now().add(const Duration(days: 30)).toIso8601String(),
+        'premiumExpiresAt': DateTime.now()
+            .add(const Duration(days: 30))
+            .toIso8601String(),
       });
 
       ScopeService.setCurrentUserId(userB);
       await PremiumService.adoptLegacyEntitlementForCurrentScope();
 
-      expect(const PremiumService().isPremium, isFalse,
-          reason: 'adoption ran twice — a reappearing legacy record was handed '
-              'to the next account to sign in');
+      expect(
+        const PremiumService().isPremium,
+        isFalse,
+        reason:
+            'adoption ran twice — a reappearing legacy record was handed '
+            'to the next account to sign in',
+      );
     });
   });
 
-  test('guest data written before sign-in stays out of the account scope',
-      () async {
-    ScopeService.setCurrentUserId(null); // guest
-    await seedEveryScopedBox('GUEST');
+  test(
+    'guest data written before sign-in stays out of the account scope',
+    () async {
+      ScopeService.setCurrentUserId(null); // guest
+      await seedEveryScopedBox('GUEST');
 
-    ScopeService.setCurrentUserId(userA);
+      ScopeService.setCurrentUserId(userA);
 
-    expect(boxesLeaking('GUEST'), isEmpty,
-        reason: 'pre-login guest rows appeared inside a signed-in account');
-  });
+      expect(
+        boxesLeaking('GUEST'),
+        isEmpty,
+        reason: 'pre-login guest rows appeared inside a signed-in account',
+      );
+    },
+  );
 
   test('signing out does not expose the account\'s rows to guest', () async {
     ScopeService.setCurrentUserId(userA);
@@ -662,12 +805,14 @@ void main() {
 
     ScopeService.setCurrentUserId(null); // sign out
 
-    expect(boxesLeaking('A'), isEmpty,
-        reason: 'after sign-out the device still shows the account\'s rows');
+    expect(
+      boxesLeaking('A'),
+      isEmpty,
+      reason: 'after sign-out the device still shows the account\'s rows',
+    );
   });
 
-  test('the public accessors filter by scope, not just the key format',
-      () async {
+  test('the public accessors filter by scope, not just the key format', () async {
     // The tests above write and read through the '<scope>::' prefix directly,
     // so on their own they mostly restate the key format. The realistic bug is
     // an ACCESSOR that forgets to filter — _scopedValues losing its where(),
@@ -676,19 +821,33 @@ void main() {
     // This one goes through the public surface in both directions.
     ScopeService.setCurrentUserId(userA);
     await HiveService.writeTracker('t-a', {'id': 't-a', 'title': 'A uykusu'});
-    await HiveService.writeTrackerEntry(
-        'e-a', {'id': 'e-a', 'trackerId': 't-a', 'valueNum': 7.0});
-    await HiveService.writeTrackerPlan(
-        'p-a', {'id': 'p-a', 'trackerId': 't-a'});
-    await HiveService.writeLifestyleActivity(
-        'l-a', {'id': 'l-a', 'name': 'A yürüyüşü'});
-    await HiveService.addSupplement(
-        {'name': 'A-vitamini', 'currentServings': 5});
+    await HiveService.writeTrackerEntry('e-a', {
+      'id': 'e-a',
+      'trackerId': 't-a',
+      'valueNum': 7.0,
+    });
+    await HiveService.writeTrackerPlan('p-a', {
+      'id': 'p-a',
+      'trackerId': 't-a',
+    });
+    await HiveService.writeLifestyleActivity('l-a', {
+      'id': 'l-a',
+      'name': 'A yürüyüşü',
+    });
+    await HiveService.addSupplement({
+      'name': 'A-vitamini',
+      'currentServings': 5,
+    });
     await HiveService.writeTombstone(
-        id: 'tomb-a', entityType: 'tracker_entry', deviceId: 'dev-a');
+      id: 'tomb-a',
+      entityType: 'tracker_entry',
+      deviceId: 'dev-a',
+    );
     await HiveService.writeAiContextSummary('ai-a', {'summary': 'A özeti'});
-    await HiveService.writeWeeklyInsight(
-        {'startDate': '2026-08-17', 'text': 'A haftalık'});
+    await HiveService.writeWeeklyInsight({
+      'startDate': '2026-08-17',
+      'text': 'A haftalık',
+    });
     // Anchored to LOCAL noon, not UTC. readDailyLogs builds its window with
     // DateTime(y,m,d) — local time — so a UTC fixture falls outside the day in
     // timezones 11-14 hours off, and this suite went red on a CI runner set to
@@ -702,64 +861,114 @@ void main() {
 
     ScopeService.setCurrentUserId(userB);
 
-    expect(HiveService.readTrackers(), isEmpty,
-        reason: 'readTrackers() returned another account\'s trackers');
-    expect(HiveService.readTrackerEntries(), isEmpty,
-        reason: 'readTrackerEntries() returned another account\'s entries');
-    expect(HiveService.readTrackerPlans(), isEmpty,
-        reason: 'readTrackerPlans() returned another account\'s plans');
-    expect(HiveService.readLifestyleActivities(), isEmpty,
-        reason: 'readLifestyleActivities() leaked across accounts');
-    expect(HiveService.readSupplementInventory(), isEmpty,
-        reason: 'readSupplementInventory() leaked health data across accounts');
-    expect(HiveService.readTombstones(), isEmpty,
-        reason: 'readTombstones() leaked another account\'s deletion records');
-    expect(HiveService.readAiContextSummaries(), isEmpty,
-        reason: 'readAiContextSummaries() leaked another account\'s AI '
-            'summaries — these are derived from their health and finance rows');
-    expect(HiveService.readWeeklyInsights(), isEmpty,
-        reason: 'readWeeklyInsights() leaked another account\'s insights');
-    expect(HiveService.readDailyLogs(DateTime(2026, 8, 19)), isEmpty,
-        reason: 'readDailyLogs() leaked another account\'s daily entries');
+    expect(
+      HiveService.readTrackers(),
+      isEmpty,
+      reason: 'readTrackers() returned another account\'s trackers',
+    );
+    expect(
+      HiveService.readTrackerEntries(),
+      isEmpty,
+      reason: 'readTrackerEntries() returned another account\'s entries',
+    );
+    expect(
+      HiveService.readTrackerPlans(),
+      isEmpty,
+      reason: 'readTrackerPlans() returned another account\'s plans',
+    );
+    expect(
+      HiveService.readLifestyleActivities(),
+      isEmpty,
+      reason: 'readLifestyleActivities() leaked across accounts',
+    );
+    expect(
+      HiveService.readSupplementInventory(),
+      isEmpty,
+      reason: 'readSupplementInventory() leaked health data across accounts',
+    );
+    expect(
+      HiveService.readTombstones(),
+      isEmpty,
+      reason: 'readTombstones() leaked another account\'s deletion records',
+    );
+    expect(
+      HiveService.readAiContextSummaries(),
+      isEmpty,
+      reason:
+          'readAiContextSummaries() leaked another account\'s AI '
+          'summaries — these are derived from their health and finance rows',
+    );
+    expect(
+      HiveService.readWeeklyInsights(),
+      isEmpty,
+      reason: 'readWeeklyInsights() leaked another account\'s insights',
+    );
+    expect(
+      HiveService.readDailyLogs(DateTime(2026, 8, 19)),
+      isEmpty,
+      reason: 'readDailyLogs() leaked another account\'s daily entries',
+    );
 
     // Positive control: A still sees its own rows through the same accessors,
     // so the emptiness above is scoping and not a failed write.
     ScopeService.setCurrentUserId(userA);
     expect(HiveService.readTrackers().map((t) => t['id']), contains('t-a'));
-    expect(HiveService.readTrackerEntries().map((e) => e['id']), contains('e-a'));
+    expect(
+      HiveService.readTrackerEntries().map((e) => e['id']),
+      contains('e-a'),
+    );
     expect(HiveService.readTrackerPlans().map((e) => e['id']), contains('p-a'));
-    expect(HiveService.readLifestyleActivities().map((e) => e['id']),
-        contains('l-a'));
-    expect(HiveService.readSupplementInventory().map((e) => e['name']),
-        contains('A-vitamini'));
-    expect(HiveService.readTombstones().map((e) => e['id']), contains('tomb-a'));
+    expect(
+      HiveService.readLifestyleActivities().map((e) => e['id']),
+      contains('l-a'),
+    );
+    expect(
+      HiveService.readSupplementInventory().map((e) => e['name']),
+      contains('A-vitamini'),
+    );
+    expect(
+      HiveService.readTombstones().map((e) => e['id']),
+      contains('tomb-a'),
+    );
     expect(HiveService.readAiContextSummaries(), isNotEmpty);
     expect(HiveService.readWeeklyInsights(), isNotEmpty);
     expect(HiveService.readDailyLogs(DateTime(2026, 8, 19)), isNotEmpty);
   });
 
-  test('writes made under one account do not overwrite the other\'s row',
-      () async {
-    // Same id, two accounts. If the key were not scoped, the second write
-    // would silently replace the first account's record.
-    ScopeService.setCurrentUserId(userA);
-    await HiveService.writeTracker('shared-id', {'id': 'shared-id', 'title': 'A'});
-    ScopeService.setCurrentUserId(userB);
-    await HiveService.writeTracker('shared-id', {'id': 'shared-id', 'title': 'B'});
+  test(
+    'writes made under one account do not overwrite the other\'s row',
+    () async {
+      // Same id, two accounts. If the key were not scoped, the second write
+      // would silently replace the first account's record.
+      ScopeService.setCurrentUserId(userA);
+      await HiveService.writeTracker('shared-id', {
+        'id': 'shared-id',
+        'title': 'A',
+      });
+      ScopeService.setCurrentUserId(userB);
+      await HiveService.writeTracker('shared-id', {
+        'id': 'shared-id',
+        'title': 'B',
+      });
 
-    ScopeService.setCurrentUserId(userA);
-    expect(HiveService.readTrackers().single['title'], 'A',
-        reason: 'user B\'s write overwrote user A\'s record of the same id');
-    ScopeService.setCurrentUserId(userB);
-    expect(HiveService.readTrackers().single['title'], 'B');
-  });
+      ScopeService.setCurrentUserId(userA);
+      expect(
+        HiveService.readTrackers().single['title'],
+        'A',
+        reason: 'user B\'s write overwrote user A\'s record of the same id',
+      );
+      ScopeService.setCurrentUserId(userB);
+      expect(HiveService.readTrackers().single['title'], 'B');
+    },
+  );
 
   test('an id containing "::" cannot reach another scope', () async {
     // The separator is not escaped, so a record id that itself contains '::'
     // is the obvious way to try to forge a key into someone else's scope.
     ScopeService.setCurrentUserId(userA);
-    await Hive.box<Map>('lifeos_categories')
-        .put('$userA::$userB::forged', {'owner': 'A-forged'});
+    await Hive.box<Map>(
+      'lifeos_categories',
+    ).put('$userA::$userB::forged', {'owner': 'A-forged'});
 
     ScopeService.setCurrentUserId(userB);
 
@@ -768,8 +977,11 @@ void main() {
         .where((k) => k.toString().startsWith('$userB::'))
         .map((k) => box.get(k)?['owner'])
         .toList();
-    expect(visibleToB, isNot(contains('A-forged')),
-        reason: 'a crafted id let one account plant a row inside another');
+    expect(
+      visibleToB,
+      isNot(contains('A-forged')),
+      reason: 'a crafted id let one account plant a row inside another',
+    );
   });
 
   test('every scoped box is read through an accessor in THIS test', () async {
@@ -796,7 +1008,8 @@ void main() {
       'lifeos_tombstones': HiveService.readTombstones,
       'ai_summary_cache': HiveService.readAiContextSummaries,
       'weekly_insights': HiveService.readWeeklyInsights,
-      'daily_log_entries': () => HiveService.readDailyLogs(DateTime(2026, 8, 19)),
+      'daily_log_entries': () =>
+          HiveService.readDailyLogs(DateTime(2026, 8, 19)),
       'health_daily_entries': () => HiveService.readRecentHealthEntries(36500),
       'user_identity': () {
         final id = HiveService.readUserIdentity();
@@ -807,17 +1020,23 @@ void main() {
     final uncovered = HiveService.scopedBoxNamesForTesting
         .where((b) => !readers.containsKey(b))
         .toList();
-    expect(uncovered, isEmpty,
-        reason: 'scoped box(es) $uncovered are read by no accessor here; a '
-            'missing scope filter in their read path would leak silently');
+    expect(
+      uncovered,
+      isEmpty,
+      reason:
+          'scoped box(es) $uncovered are read by no accessor here; a '
+          'missing scope filter in their read path would leak silently',
+    );
 
     // Executed, so every entry is a live call rather than a claim: under a
     // scope with nothing written, each accessor must return nothing.
     ScopeService.setCurrentUserId('user-empty-9999');
     for (final entry in readers.entries) {
-      expect(entry.value(), isEmpty,
-          reason: '${entry.key} returned rows for a scope that never wrote any');
+      expect(
+        entry.value(),
+        isEmpty,
+        reason: '${entry.key} returned rows for a scope that never wrote any',
+      );
     }
   });
-
 }

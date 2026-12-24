@@ -192,8 +192,9 @@ void main() {
         subs: [_sub('a', next: '2026-06-10')],
         entries: [_entry(DateTime(2026, 5, 31), 90)],
       );
-      final p = (await c.read(cashflowScenario30Provider.future)).scenario
-          .forCurrency('TRY')!;
+      final p = (await c.read(
+        cashflowScenario30Provider.future,
+      )).scenario.forCurrency('TRY')!;
       expect(p.subscriptionLoad, 100);
       expect(p.variableSpend, 30); // 90 / 90 gün * 30
     });
@@ -223,8 +224,9 @@ void main() {
           _entry(DateTime(2026, 5, 31), 90, note: 'Spor', category: 'cat'),
         ],
       );
-      final p = (await c.read(cashflowScenario30Provider.future)).scenario
-          .forCurrency('TRY')!;
+      final p = (await c.read(
+        cashflowScenario30Provider.future,
+      )).scenario.forCurrency('TRY')!;
       expect(p.variableSpend, 0);
     });
 
@@ -250,8 +252,9 @@ void main() {
         final subs = [_sub('a', next: '2026-06-10')];
         final early = _container(subs: subs, now: DateTime(2026, 6, 1));
         final late = _container(subs: subs, now: DateTime(2026, 6, 11));
-        final e = (await early.read(cashflowScenario30Provider.future))
-            .scenario;
+        final e = (await early.read(
+          cashflowScenario30Provider.future,
+        )).scenario;
         final l = (await late.read(cashflowScenario30Provider.future)).scenario;
         expect(e.startDate, DateTime.utc(2026, 6, 1));
         expect(l.startDate, DateTime.utc(2026, 6, 11));

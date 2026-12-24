@@ -399,7 +399,9 @@ void main() {
             expect(l10n.localeName, language);
             await tester.runAsync(() async {
               if (path == 'trackers') {
-                await tester.tap(find.text(LifeStrings(language == 'tr').trkArchived));
+                await tester.tap(
+                  find.text(LifeStrings(language == 'tr').trkArchived),
+                );
                 await tester.pumpAndSettle();
                 await tester.tap(find.byKey(Key('tracker_menu_t$active')));
                 await tester.pumpAndSettle();

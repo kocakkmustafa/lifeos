@@ -13,8 +13,36 @@ void main() {
         trainingRecommendation: 'Continue training',
         trainingRecommendationTurkish: 'Antrenmanı devam et',
         last7DaysLoad: [50.0, 45.0, 55.0, 40.0, 50.0, 60.0, 50.0],
-        last28DaysLoad: [45, 50, 48, 55, 50, 45, 60, 50, 45, 48, 55, 50, 45, 60,
-          50, 45, 48, 55, 50, 45, 60, 50, 45, 48, 55, 50, 45, 60],
+        last28DaysLoad: [
+          45,
+          50,
+          48,
+          55,
+          50,
+          45,
+          60,
+          50,
+          45,
+          48,
+          55,
+          50,
+          45,
+          60,
+          50,
+          45,
+          48,
+          55,
+          50,
+          45,
+          60,
+          50,
+          45,
+          48,
+          55,
+          50,
+          45,
+          60,
+        ],
         baniesterModel: {
           'fitness': 100.0,
           'fatigue': 90.0,
@@ -33,7 +61,10 @@ void main() {
   group('ACWRService - Basic ACWR Calculation', () {
     test('analyzeWorkloadRatio calculates correct ACWR for valid data', () {
       final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0]; // Total: 350
-      final last28 = List.filled(28, 50.0); // 28 * 50 = 1400, avg per week = 350
+      final last28 = List.filled(
+        28,
+        50.0,
+      ); // 28 * 50 = 1400, avg per week = 350
 
       final result = ACWRService.analyzeWorkloadRatio(
         last7DaysLoads: last7,
@@ -45,29 +76,38 @@ void main() {
       expect(result.acwrRatio, closeTo(1.0, 0.01));
     });
 
-    test('analyzeWorkloadRatio calculates acute load as sum of last 7 days', () {
-      final last7 = [40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0]; // Total: 490
-      final last28 = List.filled(28, 50.0);
+    test(
+      'analyzeWorkloadRatio calculates acute load as sum of last 7 days',
+      () {
+        final last7 = [40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0]; // Total: 490
+        final last28 = List.filled(28, 50.0);
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      expect(result.acuteLoad, equals(490.0));
-    });
+        expect(result.acuteLoad, equals(490.0));
+      },
+    );
 
-    test('analyzeWorkloadRatio calculates chronic load as 28-day average per week', () {
-      final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
-      final last28 = List.filled(28, 100.0); // 28 * 100 = 2800, divided by 4 = 700
+    test(
+      'analyzeWorkloadRatio calculates chronic load as 28-day average per week',
+      () {
+        final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
+        final last28 = List.filled(
+          28,
+          100.0,
+        ); // 28 * 100 = 2800, divided by 4 = 700
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      expect(result.chronicLoad, equals(700.0));
-    });
+        expect(result.chronicLoad, equals(700.0));
+      },
+    );
 
     test('analyzeWorkloadRatio handles empty input gracefully', () {
       final result = ACWRService.analyzeWorkloadRatio(
@@ -165,7 +205,10 @@ void main() {
 
     test('analyzeWorkloadRatio boundary case ACWR exactly 0.8', () {
       final last7 = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]; // 700
-      final last28 = List.filled(28, 175.0); // 1225 per week = acwr 700/1225 ≈ 0.57
+      final last28 = List.filled(
+        28,
+        175.0,
+      ); // 1225 per week = acwr 700/1225 ≈ 0.57
 
       final result = ACWRService.analyzeWorkloadRatio(
         last7DaysLoads: last7,
@@ -178,55 +221,67 @@ void main() {
   });
 
   group('ACWRService - Training Recommendations', () {
-    test('analyzeWorkloadRatio provides undertrained recommendation for low ACWR', () {
-      final last7 = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0];
-      final last28 = List.filled(28, 250.0);
+    test(
+      'analyzeWorkloadRatio provides undertrained recommendation for low ACWR',
+      () {
+        final last7 = [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0];
+        final last28 = List.filled(28, 250.0);
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      expect(result.trainingRecommendation, contains('gradually increasing'));
-    });
+        expect(result.trainingRecommendation, contains('gradually increasing'));
+      },
+    );
 
-    test('analyzeWorkloadRatio provides optimal recommendation for optimal ACWR', () {
-      final last7 = [55.0, 55.0, 55.0, 55.0, 55.0, 55.0, 55.0]; // ACWR 1.1
-      final last28 = List.filled(28, 50.0);
+    test(
+      'analyzeWorkloadRatio provides optimal recommendation for optimal ACWR',
+      () {
+        final last7 = [55.0, 55.0, 55.0, 55.0, 55.0, 55.0, 55.0]; // ACWR 1.1
+        final last28 = List.filled(28, 50.0);
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      expect(result.trainingRecommendation, contains('optimal zone'));
-    });
+        expect(result.trainingRecommendation, contains('optimal zone'));
+      },
+    );
 
-    test('analyzeWorkloadRatio provides caution recommendation for high ACWR', () {
-      final last7 = [84.0, 84.0, 84.0, 84.0, 84.0, 84.0, 84.0]; // ACWR 1.4
-      final last28 = List.filled(28, 60.0);
+    test(
+      'analyzeWorkloadRatio provides caution recommendation for high ACWR',
+      () {
+        final last7 = [84.0, 84.0, 84.0, 84.0, 84.0, 84.0, 84.0]; // ACWR 1.4
+        final last28 = List.filled(28, 60.0);
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      // Caution guidance tells the athlete to pull back load / add recovery.
-      expect(result.trainingRecommendation, contains('Reduce'));
-    });
+        // Caution guidance tells the athlete to pull back load / add recovery.
+        expect(result.trainingRecommendation, contains('Reduce'));
+      },
+    );
 
-    test('analyzeWorkloadRatio provides danger recommendation for very high ACWR', () {
-      final last7 = [150.0, 150.0, 150.0, 150.0, 150.0, 150.0, 150.0];
-      final last28 = List.filled(28, 50.0);
+    test(
+      'analyzeWorkloadRatio provides danger recommendation for very high ACWR',
+      () {
+        final last7 = [150.0, 150.0, 150.0, 150.0, 150.0, 150.0, 150.0];
+        final last28 = List.filled(28, 50.0);
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      expect(result.trainingRecommendation, contains('ALERT'));
-      expect(result.trainingRecommendation, contains('immediately'));
-    });
+        expect(result.trainingRecommendation, contains('ALERT'));
+        expect(result.trainingRecommendation, contains('immediately'));
+      },
+    );
 
     test('analyzeWorkloadRatio provides Turkish recommendations', () {
       final last7 = [70.0, 70.0, 70.0, 70.0, 70.0, 70.0, 70.0];
@@ -265,16 +320,19 @@ void main() {
       expect(trimp, equals(0));
     });
 
-    test('calculateTRIMP returns zero for average HR at or below resting HR', () {
-      final trimp = ACWRService.calculateTRIMP(
-        durationMinutes: 60,
-        averageHeartRate: 60,
-        restingHeartRate: 60,
-        maxHeartRate: 200,
-      );
+    test(
+      'calculateTRIMP returns zero for average HR at or below resting HR',
+      () {
+        final trimp = ACWRService.calculateTRIMP(
+          durationMinutes: 60,
+          averageHeartRate: 60,
+          restingHeartRate: 60,
+          maxHeartRate: 200,
+        );
 
-      expect(trimp, equals(0));
-    });
+        expect(trimp, equals(0));
+      },
+    );
 
     test('calculateTRIMP calculates TRIMP for moderate intensity exercise', () {
       // 60 min, avg HR 130, resting 60, max 200
@@ -351,17 +409,20 @@ void main() {
       expect(trimp, greaterThan(500));
     });
 
-    test('calculateTRIMP applies exponential weighting for very high intensity', () {
-      // Very high intensity (> 85% of HR reserve) should get extra weighting
-      final highTrimp = ACWRService.calculateTRIMP(
-        durationMinutes: 30,
-        averageHeartRate: 195,
-        restingHeartRate: 60,
-        maxHeartRate: 200,
-      );
+    test(
+      'calculateTRIMP applies exponential weighting for very high intensity',
+      () {
+        // Very high intensity (> 85% of HR reserve) should get extra weighting
+        final highTrimp = ACWRService.calculateTRIMP(
+          durationMinutes: 30,
+          averageHeartRate: 195,
+          restingHeartRate: 60,
+          maxHeartRate: 200,
+        );
 
-      expect(highTrimp, greaterThan(0));
-    });
+        expect(highTrimp, greaterThan(0));
+      },
+    );
   });
 
   group('ACWRService - Banister Model Calculation', () {
@@ -381,24 +442,29 @@ void main() {
       expect(result.baniesterModel.containsKey('readinessScore'), isTrue);
     });
 
-    test('analyzeWorkloadRatio Banister model fitness increases with recent loads', () {
-      final lowLoad = List.filled(28, 30.0);
-      final highLoad = List.filled(28, 100.0);
-      final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
+    test(
+      'analyzeWorkloadRatio Banister model fitness increases with recent loads',
+      () {
+        final lowLoad = List.filled(28, 30.0);
+        final highLoad = List.filled(28, 100.0);
+        final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
 
-      final resultLow = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: lowLoad,
-      );
+        final resultLow = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: lowLoad,
+        );
 
-      final resultHigh = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: highLoad,
-      );
+        final resultHigh = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: highLoad,
+        );
 
-      expect(resultHigh.baniesterModel['fitness'],
-          greaterThan(resultLow.baniesterModel['fitness'] ?? 0));
-    });
+        expect(
+          resultHigh.baniesterModel['fitness'],
+          greaterThan(resultLow.baniesterModel['fitness'] ?? 0),
+        );
+      },
+    );
 
     test('analyzeWorkloadRatio readinessScore is between 0 and 100', () {
       final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
@@ -414,21 +480,24 @@ void main() {
       expect(readinessScore, lessThanOrEqualTo(100));
     });
 
-    test('analyzeWorkloadRatio netPerformance reflects fitness minus fatigue', () {
-      final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
-      final last28 = List.filled(28, 50.0);
+    test(
+      'analyzeWorkloadRatio netPerformance reflects fitness minus fatigue',
+      () {
+        final last7 = [50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0];
+        final last28 = List.filled(28, 50.0);
 
-      final result = ACWRService.analyzeWorkloadRatio(
-        last7DaysLoads: last7,
-        last28DaysLoads: last28,
-      );
+        final result = ACWRService.analyzeWorkloadRatio(
+          last7DaysLoads: last7,
+          last28DaysLoads: last28,
+        );
 
-      final fitness = result.baniesterModel['fitness'] ?? 0;
-      final fatigue = result.baniesterModel['fatigue'] ?? 0;
-      final netPerformance = result.baniesterModel['netPerformance'] ?? 0;
+        final fitness = result.baniesterModel['fitness'] ?? 0;
+        final fatigue = result.baniesterModel['fatigue'] ?? 0;
+        final netPerformance = result.baniesterModel['netPerformance'] ?? 0;
 
-      expect(netPerformance, closeTo(fitness - fatigue, 0.1));
-    });
+        expect(netPerformance, closeTo(fitness - fatigue, 0.1));
+      },
+    );
   });
 
   group('ACWRService - Realistic Training Scenarios', () {
@@ -457,7 +526,10 @@ void main() {
       );
 
       expect(result.acwrRatio, greaterThan(1.3));
-      expect(result.riskZone, isIn([ACWRRiskZone.caution, ACWRRiskZone.danger]));
+      expect(
+        result.riskZone,
+        isIn([ACWRRiskZone.caution, ACWRRiskZone.danger]),
+      );
     });
 
     test('analyzeWorkloadRatio detects detraining', () {

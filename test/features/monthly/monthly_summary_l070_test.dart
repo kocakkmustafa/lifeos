@@ -19,9 +19,15 @@ void main() {
   setUp(() => db = AppDatabase.forTesting(NativeDatabase.memory()));
   tearDown(() async => db.close());
 
-  Future<void> seedHealth(String date,
-      {int waterMl = 0, double sleep = 0, int cardio = 0}) {
-    return db.into(db.healthDailyLogs).insert(
+  Future<void> seedHealth(
+    String date, {
+    int waterMl = 0,
+    double sleep = 0,
+    int cardio = 0,
+  }) {
+    return db
+        .into(db.healthDailyLogs)
+        .insert(
           HealthDailyLogsCompanion.insert(
             id: 'h-$date',
             date: date,
@@ -56,14 +62,18 @@ void main() {
       expect(m.weekday, DateTime.monday, reason: 'her giriş Pazartesi olmalı');
     }
     // Ayın ilk gününü içeren hafta da kapsanmalı.
-    expect(mondays.first.isAfter(DateTime(2026, 10, 1)), isFalse,
-        reason: 'ayın başındaki günler haftasız kalmamalı');
+    expect(
+      mondays.first.isAfter(DateTime(2026, 10, 1)),
+      isFalse,
+      reason: 'ayın başındaki günler haftasız kalmamalı',
+    );
   });
 
   test('veri yokken aylık özet YOK — sıfır kart uydurulmaz', () async {
     final container = makeContainer();
-    final summary =
-        await container.read(monthlySummaryProvider('2026-07').future);
+    final summary = await container.read(
+      monthlySummaryProvider('2026-07').future,
+    );
     expect(monthlySummaryHasData(summary), isFalse);
   });
 
@@ -72,11 +82,15 @@ void main() {
     await seedHealth('2026-07-21', waterMl: 1000, sleep: 7.0, cardio: 15);
 
     final container = makeContainer();
-    final summary =
-        await container.read(monthlySummaryProvider('2026-07').future);
+    final summary = await container.read(
+      monthlySummaryProvider('2026-07').future,
+    );
 
-    expect(summary, isNotNull,
-        reason: 'tablo yazılıyordu ama kimse okumuyordu — artık okunuyor');
+    expect(
+      summary,
+      isNotNull,
+      reason: 'tablo yazılıyordu ama kimse okumuyordu — artık okunuyor',
+    );
     expect(monthlySummaryHasData(summary), isTrue);
     expect(summary!.metrics['health_water_sum'], 3000);
     // L-059: eskiden `activeSum` hiç artırılmadığı için DAİMA 0 idi.
@@ -96,18 +110,24 @@ void main() {
 
     final container = makeContainer();
 
-    final july =
-        await container.read(monthlySummaryProvider('2026-07').future);
+    final july = await container.read(monthlySummaryProvider('2026-07').future);
     expect(july, isNotNull);
-    expect(july!.metrics['health_water_sum'], 700,
-        reason: '1 Ağustos kaydı Temmuz özetine SIZMAMALI');
+    expect(
+      july!.metrics['health_water_sum'],
+      700,
+      reason: '1 Ağustos kaydı Temmuz özetine SIZMAMALI',
+    );
     expect(july.metrics['health_active_minutes'], 0);
 
-    final august =
-        await container.read(monthlySummaryProvider('2026-08').future);
+    final august = await container.read(
+      monthlySummaryProvider('2026-08').future,
+    );
     expect(august, isNotNull);
-    expect(august!.metrics['health_water_sum'], 800,
-        reason: '31 Temmuz kaydı Ağustos özetine SIZMAMALI');
+    expect(
+      august!.metrics['health_water_sum'],
+      800,
+      reason: '31 Temmuz kaydı Ağustos özetine SIZMAMALI',
+    );
     expect(august.metrics['health_active_minutes'], 20);
   });
 }

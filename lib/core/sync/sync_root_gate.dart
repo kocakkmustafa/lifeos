@@ -171,6 +171,10 @@ abstract interface class SyncRootKeyStore {
   /// L2-124: takes the key of [version] out of use and keeps it aside (see
   /// [SyncKeyService.setAsideKey]); nothing else is touched.
   Future<void> setAside(String userId, int version);
+
+  /// L2-124: the versions of the keys set aside, so that a set aside cut in
+  /// the middle is finished ([SyncRootGate.setAsideConflict]).
+  Future<List<int>> asideVersions(String userId);
 }
 
 final class SecureSyncRootKeyStore implements SyncRootKeyStore {
@@ -233,6 +237,10 @@ final class SecureSyncRootKeyStore implements SyncRootKeyStore {
   @override
   Future<void> setAside(String userId, int version) =>
       SyncKeyService.setAsideKey(userId, version);
+
+  @override
+  Future<List<int>> asideVersions(String userId) =>
+      SyncKeyService.asideVersions(userId);
 }
 
 /// The check value of a root key: HMAC-SHA256 under the key itself over the
@@ -463,18 +471,32 @@ final class SyncRootGate {
   /// when there is no conflict (nothing is touched).
   Future<bool> setAsideConflict(String userId) =>
       inTurn(_store, userId, () async {
+        // A set aside that a cut stopped after the copy is finished first.
+        final finished = await _finishSetAside(userId);
         try {
           await _decideAndFill(userId);
-          return false;
+          return finished;
+        } on SyncRootNeedsPairing {
+          // No key left to conflict: pairing or the code comes next.
+          return finished;
         } on SyncRootConflict {
           // Below: which keys the server does not know.
         }
         final current = await _server.readCurrentClaim(userId);
         final version = current?.version ?? keyVersion;
         final active = await _store.readActiveVersion(userId);
-        if (active != null) {
+        if (active != null && active > version) {
           for (var above = active; above > version; above--) {
             await _write(() => _store.setAside(userId, above));
+          }
+          // The key under the claim's version may be the account's own.
+          try {
+            await _decideAndFill(userId);
+            return true;
+          } on SyncRootNeedsPairing {
+            return true;
+          } on SyncRootConflict {
+            // That one is foreign too.
           }
         }
         final held = await _store.readHeld(userId, version);
@@ -485,6 +507,18 @@ final class SyncRootGate {
         }
         return true;
       });
+
+  /// Every version that has a copy aside and still its key item: the set
+  /// aside of it was cut after the copy, and is finished. True when any was.
+  Future<bool> _finishSetAside(String userId) async {
+    var any = false;
+    for (final version in await _store.asideVersions(userId)) {
+      if (await _store.readHeld(userId, version) == null) continue;
+      await _write(() => _store.setAside(userId, version));
+      any = true;
+    }
+    return any;
+  }
 
   /// L2-124: the way out for an account whose newest root no device holds and
   /// whose person has no recovery code, called only after the person agreed
@@ -499,6 +533,7 @@ final class SyncRootGate {
   /// nor while this device holds a conflicting key ([SyncRootConflict]); a
   /// device that won the version first: [SyncRootNeedsPairing].
   Future<SyncRoot> startOver(String userId) => inTurn(_store, userId, () async {
+    await _finishSetAside(userId);
     final before = await _store.readActiveVersion(userId);
     try {
       final root = await _decideAndFill(userId);
@@ -742,6 +777,7 @@ final class SyncRootGate {
   }
 
   Future<SyncRoot> _next(String userId) async {
+    await _finishSetAside(userId);
     final before = await _store.readActiveVersion(userId);
     final root = await _decideAndFill(userId);
     // A start after a claim of this device whose answer was lost has just

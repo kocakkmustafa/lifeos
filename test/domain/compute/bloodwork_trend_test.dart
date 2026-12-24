@@ -9,13 +9,12 @@ Map<String, dynamic> _entry(
   double value,
   DateTime date, {
   DateTime? savedAt,
-}) =>
-    {
-      'markerId': markerId,
-      'value': value,
-      'date': date.toIso8601String(),
-      if (savedAt != null) 'savedAt': savedAt.toIso8601String(),
-    };
+}) => {
+  'markerId': markerId,
+  'value': value,
+  'date': date.toIso8601String(),
+  if (savedAt != null) 'savedAt': savedAt.toIso8601String(),
+};
 
 void main() {
   group('markerSeries', () {
@@ -43,10 +42,7 @@ void main() {
 
     test('aynı gün + savedAt yok → listede SONRA gelen kazanır', () {
       final day = DateTime(2026, 6, 1);
-      final rows = [
-        _entry('glucose', 90, day),
-        _entry('glucose', 105, day),
-      ];
+      final rows = [_entry('glucose', 90, day), _entry('glucose', 105, day)];
       final series = markerSeries(rows, markerId: 'glucose');
       expect(series.length, 1);
       expect(series.single.value, 105);
@@ -65,7 +61,11 @@ void main() {
 
     test('eksik/geçersiz alanlar sessizce atlanır (uydurma veri YOK)', () {
       final rows = [
-        {'markerId': 'glucose', 'value': 'not-a-number', 'date': DateTime(2026, 1, 1).toIso8601String()},
+        {
+          'markerId': 'glucose',
+          'value': 'not-a-number',
+          'date': DateTime(2026, 1, 1).toIso8601String(),
+        },
         {'markerId': 'glucose', 'value': 95, 'date': 'not-a-date'},
         {'value': 95, 'date': DateTime(2026, 1, 1).toIso8601String()},
         _entry('glucose', 95, DateTime(2026, 1, 1)),
@@ -136,17 +136,19 @@ void main() {
       );
     });
 
-    test('son iki test AYNI YÖNDE (ikisi de yüksek) → persistentOutOfRange',
-        () {
-      final series = [
-        MarkerPoint(date: DateTime(2026, 1, 1), value: 105),
-        MarkerPoint(date: DateTime(2026, 2, 1), value: 108),
-      ];
-      expect(
-        consultFlag(series: series, refLow: 70, refHigh: 100),
-        ConsultFlag.persistentOutOfRange,
-      );
-    });
+    test(
+      'son iki test AYNI YÖNDE (ikisi de yüksek) → persistentOutOfRange',
+      () {
+        final series = [
+          MarkerPoint(date: DateTime(2026, 1, 1), value: 105),
+          MarkerPoint(date: DateTime(2026, 2, 1), value: 108),
+        ];
+        expect(
+          consultFlag(series: series, refLow: 70, refHigh: 100),
+          ConsultFlag.persistentOutOfRange,
+        );
+      },
+    );
 
     test('yüksek → normale döndü (son değer içeride) → none', () {
       final series = [

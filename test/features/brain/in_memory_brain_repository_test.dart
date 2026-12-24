@@ -2,32 +2,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/features/brain/data/in_memory_brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 
-Cell _cell(String id, {
+Cell _cell(
+  String id, {
   CellFamily family = CellFamily.event,
   LifeDomain domain = LifeDomain.health,
   String kind = 'generic',
   DateTime? at,
-}) =>
-    Cell(
-      id: id,
-      family: family,
-      domain: domain,
-      kind: kind,
-      label: id,
-      occurredAt: at ?? DateTime(2026, 5, 31, 12),
-      recordedAt: at ?? DateTime(2026, 5, 31, 12),
-      provenance: Provenance.userStated,
-    );
+}) => Cell(
+  id: id,
+  family: family,
+  domain: domain,
+  kind: kind,
+  label: id,
+  occurredAt: at ?? DateTime(2026, 5, 31, 12),
+  recordedAt: at ?? DateTime(2026, 5, 31, 12),
+  provenance: Provenance.userStated,
+);
 
-Edge _edge(String id, String from, String to,
-        {EdgeType type = EdgeType.semantic}) =>
-    Edge(
-      id: id,
-      fromCellId: from,
-      toCellId: to,
-      type: type,
-      provenance: Provenance.deterministic,
-    );
+Edge _edge(
+  String id,
+  String from,
+  String to, {
+  EdgeType type = EdgeType.semantic,
+}) => Edge(
+  id: id,
+  fromCellId: from,
+  toCellId: to,
+  type: type,
+  provenance: Provenance.deterministic,
+);
 
 void main() {
   late InMemoryBrainRepository repo;
@@ -42,10 +45,20 @@ void main() {
   });
 
   test('queryCells filtreler (domain/family/kind/zaman penceresi)', () async {
-    await repo.upsertCell(_cell('h1', domain: LifeDomain.health, kind: 'water'));
-    await repo.upsertCell(_cell('f1', domain: LifeDomain.finance, family: CellFamily.measurement));
-    await repo.upsertCell(_cell('h2',
-        domain: LifeDomain.health, kind: 'water', at: DateTime(2026, 4, 1)));
+    await repo.upsertCell(
+      _cell('h1', domain: LifeDomain.health, kind: 'water'),
+    );
+    await repo.upsertCell(
+      _cell('f1', domain: LifeDomain.finance, family: CellFamily.measurement),
+    );
+    await repo.upsertCell(
+      _cell(
+        'h2',
+        domain: LifeDomain.health,
+        kind: 'water',
+        at: DateTime(2026, 4, 1),
+      ),
+    );
 
     expect((await repo.queryCells(domain: LifeDomain.health)).length, 2);
     expect((await repo.queryCells(domain: LifeDomain.finance)).length, 1);
@@ -53,7 +66,9 @@ void main() {
     expect((await repo.queryCells(family: CellFamily.measurement)).length, 1);
     // zaman penceresi: yalnız Mayıs
     final may = await repo.queryCells(
-        since: DateTime(2026, 5, 1), until: DateTime(2026, 6, 1));
+      since: DateTime(2026, 5, 1),
+      until: DateTime(2026, 6, 1),
+    );
     expect(may.map((c) => c.id), contains('h1'));
     expect(may.map((c) => c.id), isNot(contains('h2')));
   });

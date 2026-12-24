@@ -19,21 +19,23 @@ void main() {
     HealthAggregates? health,
     FinanceSummary? finance,
     int lifeCenterEntries = 0,
-  }) =>
-      AlignmentComputeService.computeAlignment(
-        date: date,
-        eduSummary: edu ?? const EducationSummary(),
-        health: health ?? const HealthAggregates(),
-        finSummary: finance ?? const FinanceSummary(),
-        lifeCenterEntriesCount: lifeCenterEntries,
-      );
+  }) => AlignmentComputeService.computeAlignment(
+    date: date,
+    eduSummary: edu ?? const EducationSummary(),
+    health: health ?? const HealthAggregates(),
+    finSummary: finance ?? const FinanceSummary(),
+    lifeCenterEntriesCount: lifeCenterEntries,
+  );
 
   group('veri yokken skor ÜRETİLMEZ', () {
     test('hiçbir alanda sinyal yoksa skor null ve UI "—" gösterir', () {
       final r = compute();
 
-      expect(r.score, isNull,
-          reason: 'Sıfır veriyle sayısal bir hüküm üretilmemeli');
+      expect(
+        r.score,
+        isNull,
+        reason: 'Sıfır veriyle sayısal bir hüküm üretilmemeli',
+      );
       expect(r.hasData, isFalse);
       expect(r.countedDomains, 0);
       expect(r.scoreOutOfTenText, '—');
@@ -57,8 +59,11 @@ void main() {
 
       // Artık yalnız GERÇEKTEN loglanan tek alan sayılır: hidrasyon 750/2500.
       expect(r.countedDomains, 1);
-      expect(r.score, 30,
-          reason: 'Skor yalnız kullanıcının gerçekten girdiği sudan gelmeli');
+      expect(
+        r.score,
+        30,
+        reason: 'Skor yalnız kullanıcının gerçekten girdiği sudan gelmeli',
+      );
       expect(r.score, isNot(13), reason: 'Eski uydurma değer geri gelmemeli');
     });
   });
@@ -86,20 +91,22 @@ void main() {
   });
 
   group('sağlık alt-sinyalleri de yalnız VARSA sayılır', () {
-    test('yalnız su girildiyse, girilmeyen diyet/ilaç/antrenman cezalandırmaz',
-        () {
-      final r = compute(
-        health: const HealthAggregates(
-          hydrationMl: 2500,
-          hydrationTargetMl: 2500,
-        ),
-      );
+    test(
+      'yalnız su girildiyse, girilmeyen diyet/ilaç/antrenman cezalandırmaz',
+      () {
+        final r = compute(
+          health: const HealthAggregates(
+            hydrationMl: 2500,
+            hydrationTargetMl: 2500,
+          ),
+        );
 
-      // Hedefi tam tutturmuş: sağlık 1.0 olmalı. Eski formülde diyet(0.3)+
-      // ilaç(0.2)+antrenman(0.3) sıfır sayıldığı için 0.2'de kalırdı.
-      expect(r.healthScore, 1.0);
-      expect(r.score, 100);
-    });
+        // Hedefi tam tutturmuş: sağlık 1.0 olmalı. Eski formülde diyet(0.3)+
+        // ilaç(0.2)+antrenman(0.3) sıfır sayıldığı için 0.2'de kalırdı.
+        expect(r.healthScore, 1.0);
+        expect(r.score, 100);
+      },
+    );
 
     test('birden çok alt-sinyal varsa aralarında yeniden normalize edilir', () {
       final r = compute(
@@ -139,7 +146,10 @@ void main() {
           sleepSePct: 100,
         ),
         finance: const FinanceSummary(
-            dailyIncome: 500, dailyNet: 300, dailySavings: 100),
+          dailyIncome: 500,
+          dailyNet: 300,
+          dailySavings: 100,
+        ),
         lifeCenterEntries: 3,
       );
 

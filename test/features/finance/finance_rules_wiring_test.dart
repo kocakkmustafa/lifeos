@@ -31,9 +31,7 @@ void main() {
     //  * kategori BOŞ / 'general' → kurallar çalışır
     //  * kullanıcı kategori SEÇTİYSE → kurala bakılmaz
     bool shouldApplyRules(String? category) =>
-        category == null ||
-        category.trim().isEmpty ||
-        category == 'general';
+        category == null || category.trim().isEmpty || category == 'general';
 
     test('boş kategori → kural çalışır', () {
       expect(shouldApplyRules(null), isTrue);
@@ -44,8 +42,11 @@ void main() {
 
     test('kullanıcının seçtiği kategoriye DOKUNULMAZ', () {
       expect(shouldApplyRules('grocery'), isFalse);
-      expect(shouldApplyRules('rent'), isFalse,
-          reason: 'kural kullanıcının kararını ezemez');
+      expect(
+        shouldApplyRules('rent'),
+        isFalse,
+        reason: 'kural kullanıcının kararını ezemez',
+      );
     });
   });
 }

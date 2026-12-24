@@ -106,8 +106,14 @@ class _ControlledSessionController extends BrainSessionController {
 }
 
 class _Fixture {
-  _Fixture(this.db, this.repo, this.store, this.container, this.day,
-      this.fault);
+  _Fixture(
+    this.db,
+    this.repo,
+    this.store,
+    this.container,
+    this.day,
+    this.fault,
+  );
 
   final BrainDatabase db;
   final _ControlledRepository repo;
@@ -143,7 +149,9 @@ class _Fixture {
       ],
     );
     final fixture = _Fixture(db, repo, store, container, day, fault);
-    await container.read(moodBrainControllerProvider).submit(
+    await container
+        .read(moodBrainControllerProvider)
+        .submit(
           MoodEntry(
             mood: 4,
             energy: 3,
@@ -151,25 +159,26 @@ class _Fixture {
             note: note,
             gratitude: gratitude,
           ),
-        ).timeout(const Duration(seconds: 8));
+        )
+        .timeout(const Duration(seconds: 8));
     return fixture;
   }
 
   Widget widget() => UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: const Locale('en'),
-          theme: buildAppTheme(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const MoodTrackerScreen(),
-        ),
-      );
+    container: container,
+    child: MaterialApp(
+      locale: const Locale('en'),
+      theme: buildAppTheme(),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: const MoodTrackerScreen(),
+    ),
+  );
 
   Future<Cell?> mood() => repo.cellById(
-        'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}',
-      );
+    'mood:${day.year}-${day.month.toString().padLeft(2, '0')}-'
+    '${day.day.toString().padLeft(2, '0')}',
+  );
 
   Future<void> close() async {
     repo.releaseAll();
@@ -224,7 +233,8 @@ Future<void> _waitSaved(WidgetTester tester) async {
   final l10n = AppLocalizations.of(tester.element(_save))!;
   await _until(
     tester,
-    () => find.descendant(of: _save, matching: find.text(l10n.todaySaved))
+    () => find
+        .descendant(of: _save, matching: find.text(l10n.todaySaved))
         .evaluate()
         .isNotEmpty,
     reason: 'Real controller save must complete before checking stored data',
@@ -272,60 +282,85 @@ void main() {
           // The first actual route subscription must read the failing build.
           fixture.container.invalidate(brainSessionProvider);
           await tester.pumpWidget(fixture.widget());
-          await _until(tester, () => _routeError.evaluate().isNotEmpty,
-              reason: 'Initial session read failure exposes owned error UI');
+          await _until(
+            tester,
+            () => _routeError.evaluate().isNotEmpty,
+            reason: 'Initial session read failure exposes owned error UI',
+          );
           expect(fixture.fault.failuresThrown, 1);
           expect(_journal, findsNothing);
           expect(_save, findsNothing);
           expect(fixture.repo.moodWrites, 1);
-          expect(fixture.fault.cancellations, greaterThan(cancellationsBefore),
-              reason: 'Partially bound session subscription must be closed');
+          expect(
+            fixture.fault.cancellations,
+            greaterThan(cancellationsBefore),
+            reason: 'Partially bound session subscription must be closed',
+          );
           expect(tester.takeException(), isNull);
 
           await tester.tap(_routeRetry);
           await tester.pump();
-          await _until(tester, () =>
-              fixture.fault.failuresThrown == 2 &&
-              _routeError.evaluate().isNotEmpty,
-              reason: 'Failed retry remains explicit and does not mount a form');
+          await _until(
+            tester,
+            () =>
+                fixture.fault.failuresThrown == 2 &&
+                _routeError.evaluate().isNotEmpty,
+            reason: 'Failed retry remains explicit and does not mount a form',
+          );
           expect(_journal, findsNothing);
           expect(fixture.repo.moodWrites, 1);
           expect(tester.takeException(), isNull);
 
           await tester.tap(_routeRetry);
           await tester.pump();
-          await _until(tester, () => _canSave(tester),
-              reason: 'Retry rebinds a healthy real session and native data');
+          await _until(
+            tester,
+            () => _canSave(tester),
+            reason: 'Retry rebinds a healthy real session and native data',
+          );
           expect(_routeError, findsNothing);
           expect(_text(tester, _journal), 'synthetic original journal');
           expect(_text(tester, _gratitude), 'synthetic original gratitude');
-          expect(fixture.store.session.isCurrent, isTrue,
-              reason: 'Retry must retain the healthy store lifetime');
+          expect(
+            fixture.store.session.isCurrent,
+            isTrue,
+            reason: 'Retry must retain the healthy store lifetime',
+          );
           expect(fixture.repo.moodWrites, 1);
           await _enter(tester, _journal, 'synthetic retry consented draft');
           await _tapSave(tester);
           await _waitSaved(tester);
-          expect((await tester.runAsync(fixture.mood))!.data['note'],
-              'synthetic retry consented draft');
+          expect(
+            (await tester.runAsync(fixture.mood))!.data['note'],
+            'synthetic retry consented draft',
+          );
           expect(fixture.repo.moodWrites, 2);
         } else {
           final gate = fixture.repo.delayNextMoodRead();
           gate.failAfterRelease = true;
           await tester.pumpWidget(fixture.widget());
-          await _until(tester, () =>
-              gate.entered.isCompleted && _journal.evaluate().isNotEmpty,
-              reason: 'Scheduler drain mounts form while actual data is pending');
+          await _until(
+            tester,
+            () => gate.entered.isCompleted && _journal.evaluate().isNotEmpty,
+            reason: 'Scheduler drain mounts form while actual data is pending',
+          );
           expect(gate.release.isCompleted, isFalse);
           expect(_canSave(tester), isFalse);
-          expect(find.byKey(const ValueKey('mood-form-loading')), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('mood-form-loading')),
+            findsOneWidget,
+          );
           expect(_routeError, findsNothing);
           expect(fixture.repo.moodWrites, 1);
           await _enter(tester, _journal, 'synthetic pending failure draft');
 
           if (mode == 'scheduler-drain-with-pending-data-error-and-retry') {
             gate.release.complete();
-            await _until(tester, () => _formError.evaluate().isNotEmpty,
-                reason: 'Real IO error uses the existing form error/retry state');
+            await _until(
+              tester,
+              () => _formError.evaluate().isNotEmpty,
+              reason: 'Real IO error uses the existing form error/retry state',
+            );
             expect(_routeError, findsNothing);
             expect(_canSave(tester), isFalse);
             expect(_text(tester, _journal), 'synthetic pending failure draft');
@@ -333,51 +368,78 @@ void main() {
             expect(tester.takeException(), isNull);
             await tester.tap(_formRetry);
             await tester.pump();
-            await _until(tester, () => _canSave(tester),
-                reason: 'Explicit data retry performs a real native read');
+            await _until(
+              tester,
+              () => _canSave(tester),
+              reason: 'Explicit data retry performs a real native read',
+            );
             expect(_text(tester, _journal), 'synthetic pending failure draft');
             expect(_text(tester, _gratitude), 'synthetic original gratitude');
-            expect((await tester.runAsync(fixture.mood))!.data['note'],
-                'synthetic original journal');
+            expect(
+              (await tester.runAsync(fixture.mood))!.data['note'],
+              'synthetic original journal',
+            );
             expect(fixture.repo.moodWrites, 1);
             await _tapSave(tester);
             await _waitSaved(tester);
-            expect((await tester.runAsync(fixture.mood))!.data['note'],
-                'synthetic pending failure draft');
+            expect(
+              (await tester.runAsync(fixture.mood))!.data['note'],
+              'synthetic pending failure draft',
+            );
             expect(fixture.repo.moodWrites, 2);
           } else if (mode == 'disposed-route-survives-pending-data-error') {
             await tester.pumpWidget(const SizedBox.shrink());
-            expect(fixture.fault.cancellations, greaterThan(cancellationsBefore));
+            expect(
+              fixture.fault.cancellations,
+              greaterThan(cancellationsBefore),
+            );
             gate.release.complete();
-            await _until(tester, () => gate.completed.isCompleted,
-                reason: 'Disposed route allows its actual pending IO to finish');
+            await _until(
+              tester,
+              () => gate.completed.isCompleted,
+              reason: 'Disposed route allows its actual pending IO to finish',
+            );
             await _eventFrame(tester);
             expect(_routeError, findsNothing);
             expect(_journal, findsNothing);
             expect(_save, findsNothing);
             expect(fixture.repo.moodWrites, 1);
-            expect((await tester.runAsync(fixture.mood))!.data['note'],
-                'synthetic original journal');
+            expect(
+              (await tester.runAsync(fixture.mood))!.data['note'],
+              'synthetic original journal',
+            );
           } else {
             if (mode == 'session-rebind-failure-and-new-store-retry') {
               fixture.fault.remainingFailures = 1;
               await tester.runAsync(() async {
                 fixture.container.invalidate(brainSessionProvider);
               });
-              await _until(tester, () => _routeError.evaluate().isNotEmpty,
-                  reason: 'Session rebuild error closes its existing data lease');
+              await _until(
+                tester,
+                () => _routeError.evaluate().isNotEmpty,
+                reason: 'Session rebuild error closes its existing data lease',
+              );
               expect(fixture.fault.failuresThrown, 1);
-              expect(find.byKey(const ValueKey('mood-form-journal'),
-                  skipOffstage: false), findsNothing);
-              expect(fixture.fault.cancellations,
-                  greaterThan(cancellationsBefore));
+              expect(
+                find.byKey(
+                  const ValueKey('mood-form-journal'),
+                  skipOffstage: false,
+                ),
+                findsNothing,
+              );
+              expect(
+                fixture.fault.cancellations,
+                greaterThan(cancellationsBefore),
+              );
               expect(gate.release.isCompleted, isFalse);
               expect(tester.takeException(), isNull);
             }
-            replacement = await tester.runAsync(() => _Fixture.open(
-              note: 'synthetic new owner journal',
-              gratitude: 'synthetic new owner gratitude',
-            ));
+            replacement = await tester.runAsync(
+              () => _Fixture.open(
+                note: 'synthetic new owner journal',
+                gratitude: 'synthetic new owner gratitude',
+              ),
+            );
             final fresh = replacement!;
             if (mode == 'session-rebind-failure-and-new-store-retry') {
               fixture.container.updateOverrides([
@@ -393,30 +455,46 @@ void main() {
               // didChangeDependencies ownership replacement, not a new route.
               await tester.pumpWidget(fresh.widget());
             }
-            await _until(tester, () => _canSave(tester),
-                reason: 'New owner binds its actual native data');
+            await _until(
+              tester,
+              () => _canSave(tester),
+              reason: 'New owner binds its actual native data',
+            );
             expect(_routeError, findsNothing);
             expect(_text(tester, _journal), 'synthetic new owner journal');
             await _enter(tester, _journal, 'synthetic live new owner draft');
             gate.release.complete();
-            await _until(tester, () => gate.completed.isCompleted,
-                reason: 'Old generation error completes after new draft exists');
+            await _until(
+              tester,
+              () => gate.completed.isCompleted,
+              reason: 'Old generation error completes after new draft exists',
+            );
             await _eventFrame(tester);
-            expect(_routeError, findsNothing,
-                reason: 'Old failure cannot publish an error into new owner');
-            expect(_text(tester, _journal), 'synthetic live new owner draft',
-                reason: 'Old cleanup cannot clear the new form');
+            expect(
+              _routeError,
+              findsNothing,
+              reason: 'Old failure cannot publish an error into new owner',
+            );
+            expect(
+              _text(tester, _journal),
+              'synthetic live new owner draft',
+              reason: 'Old cleanup cannot clear the new form',
+            );
             expect(_text(tester, _gratitude), 'synthetic new owner gratitude');
             expect(_canSave(tester), isTrue);
             expect(fresh.store.session.isCurrent, isTrue);
             expect(fixture.repo.moodWrites, 1);
             expect(fresh.repo.moodWrites, 1);
-            expect((await tester.runAsync(fresh.mood))!.data['note'],
-                'synthetic new owner journal');
+            expect(
+              (await tester.runAsync(fresh.mood))!.data['note'],
+              'synthetic new owner journal',
+            );
             await _tapSave(tester);
             await _waitSaved(tester);
-            expect((await tester.runAsync(fresh.mood))!.data['note'],
-                'synthetic live new owner draft');
+            expect(
+              (await tester.runAsync(fresh.mood))!.data['note'],
+              'synthetic live new owner draft',
+            );
             expect(fresh.repo.moodWrites, 2);
             expect(fixture.repo.moodWrites, 1);
           }

@@ -168,6 +168,10 @@ class MemoryKeyStore implements SyncRootKeyStore {
   List<int>? aside;
 
   @override
+  Future<List<int>> asideVersions(String userId) async =>
+      aside == null ? [] : [1];
+
+  @override
   Future<void> setAside(String userId, int version) async {
     final key = held;
     if (key == null) return;

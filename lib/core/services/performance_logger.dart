@@ -33,7 +33,7 @@ class PerformanceLogger extends StateNotifier<List<PerformanceMetric>> {
           name: name,
           durationMs: duration,
           timestamp: DateTime.now(),
-        )
+        ),
       ];
       if (kDebugMode) {
         debugPrint('[PERF] $name: ${duration}ms');
@@ -48,7 +48,7 @@ class PerformanceLogger extends StateNotifier<List<PerformanceMetric>> {
         name: name,
         durationMs: durationMs,
         timestamp: DateTime.now(),
-      )
+      ),
     ];
     if (kDebugMode) {
       debugPrint('[PERF] $name: ${durationMs}ms');
@@ -58,5 +58,5 @@ class PerformanceLogger extends StateNotifier<List<PerformanceMetric>> {
 
 final performanceLoggerProvider =
     StateNotifierProvider<PerformanceLogger, List<PerformanceMetric>>((ref) {
-  return PerformanceLogger();
-});
+      return PerformanceLogger();
+    });

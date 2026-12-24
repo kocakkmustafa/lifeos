@@ -124,10 +124,7 @@ void main() {
         );
         // L2-059: a bare "\$" is the dollar of a dollar profile; GBP never.
         expect(captureCurrencyMatches(entry, 'GBP'), isFalse);
-        expect(
-          captureCurrencyMatches(entry, 'CAD'),
-          sample.key.contains(r'$'),
-        );
+        expect(captureCurrencyMatches(entry, 'CAD'), sample.key.contains(r'$'));
         expect(captureCurrencyMatches(entry, null), isFalse);
       }
       for (final raw in [

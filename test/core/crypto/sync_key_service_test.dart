@@ -502,6 +502,32 @@ void main() {
       );
     });
 
+    test('the erase reaches keys above a marker that went with a set aside, '
+        'and a pending key past them', () async {
+      await SyncKeyService.activate(
+        'user-1',
+        1,
+        SecretKey(List<int>.filled(32, 1)),
+      );
+      await SyncKeyService.promote(
+        'user-1',
+        1,
+        3,
+        SecretKey(List<int>.filled(32, 3)),
+      );
+      await SyncKeyService.setAsideKey('user-1', 3);
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      await SyncKeyService.pendingKey('user-1', 6);
+
+      await SyncKeyService.deleteAllKeys('user-1');
+
+      expect(
+        storage.data.keys.where((k) => k.endsWith('user-1')),
+        isEmpty,
+        reason: storage.data.keys.join(', '),
+      );
+    });
+
     test('an aside item of another form is never guessed at', () async {
       await SyncKeyService.activate(
         'user-1',

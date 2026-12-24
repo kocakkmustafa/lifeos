@@ -45,8 +45,10 @@ void main() {
 
       expect(snapshot.health.sleep.manual['duration'], 8.0);
       expect(snapshot.health.sleep.auto['duration'], 6.5); // Auto still exists
-      expect(snapshot.health.sleep.effective['duration'],
-          8.0); // Effective is manual
+      expect(
+        snapshot.health.sleep.effective['duration'],
+        8.0,
+      ); // Effective is manual
       expect(snapshot.health.sleep.effective['source'], 'manual');
     });
 
@@ -89,33 +91,35 @@ void main() {
     test('Water increment logic adds to source bucket', () {
       // 1. Set initial water manually
       var snapshot = SnapshotReducer.apply(
-          initialSnapshot,
-          DayEvent(
-            id: '1',
-            dayId: dayId,
-            module: LifeosModule.health,
-            entity: LifeosEntity.water,
-            action: LifeosAction.set,
-            payload: {'ml': 500},
-            source: ValueSource.manual,
-            clientTs: DateTime.now(),
-          ));
+        initialSnapshot,
+        DayEvent(
+          id: '1',
+          dayId: dayId,
+          module: LifeosModule.health,
+          entity: LifeosEntity.water,
+          action: LifeosAction.set,
+          payload: {'ml': 500},
+          source: ValueSource.manual,
+          clientTs: DateTime.now(),
+        ),
+      );
 
       expect(snapshot.health.water.effective['ml'], 500);
 
       // 2. Add 250ml manually
       snapshot = SnapshotReducer.apply(
-          snapshot,
-          DayEvent(
-            id: '2',
-            dayId: dayId,
-            module: LifeosModule.health,
-            entity: LifeosEntity.water,
-            action: LifeosAction.add,
-            payload: {'mode': 'add', 'ml': 250},
-            source: ValueSource.manual,
-            clientTs: DateTime.now(),
-          ));
+        snapshot,
+        DayEvent(
+          id: '2',
+          dayId: dayId,
+          module: LifeosModule.health,
+          entity: LifeosEntity.water,
+          action: LifeosAction.add,
+          payload: {'mode': 'add', 'ml': 250},
+          source: ValueSource.manual,
+          clientTs: DateTime.now(),
+        ),
+      );
 
       expect(snapshot.health.water.manual['ml'], 750); // 500 + 250
       expect(snapshot.health.water.effective['ml'], 750);
@@ -124,33 +128,35 @@ void main() {
     test('Delete clears source bucket', () {
       // 1. Set manual data
       var snapshot = SnapshotReducer.apply(
-          initialSnapshot,
-          DayEvent(
-            id: '1',
-            dayId: dayId,
-            module: LifeosModule.health,
-            entity: LifeosEntity.stress,
-            action: LifeosAction.set,
-            payload: {'score': 5},
-            source: ValueSource.manual,
-            clientTs: DateTime.now(),
-          ));
+        initialSnapshot,
+        DayEvent(
+          id: '1',
+          dayId: dayId,
+          module: LifeosModule.health,
+          entity: LifeosEntity.stress,
+          action: LifeosAction.set,
+          payload: {'score': 5},
+          source: ValueSource.manual,
+          clientTs: DateTime.now(),
+        ),
+      );
 
       expect(snapshot.health.stress.effective['score'], 5);
 
       // 2. Delete manual source
       snapshot = SnapshotReducer.apply(
-          snapshot,
-          DayEvent(
-            id: '2',
-            dayId: dayId,
-            module: LifeosModule.health,
-            entity: LifeosEntity.stress,
-            action: LifeosAction.delete,
-            payload: {'sourceToClear': 'manual'},
-            source: ValueSource.manual,
-            clientTs: DateTime.now(),
-          ));
+        snapshot,
+        DayEvent(
+          id: '2',
+          dayId: dayId,
+          module: LifeosModule.health,
+          entity: LifeosEntity.stress,
+          action: LifeosAction.delete,
+          payload: {'sourceToClear': 'manual'},
+          source: ValueSource.manual,
+          clientTs: DateTime.now(),
+        ),
+      );
 
       expect(snapshot.health.stress.manual, isEmpty);
       expect(snapshot.health.stress.effective['source'], 'none');

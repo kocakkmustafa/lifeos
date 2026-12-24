@@ -46,27 +46,29 @@ void main() {
     expect(second.createdAt, first!.createdAt);
   });
 
-  test('softDeleteAsset kaydı ve bağlı records/reminders kaskad siler',
-      () async {
-    final id = await repo.upsertAsset(name: 'Araba', kind: 'vehicle');
-    await repo.insertRecord(
-      assetId: id,
-      type: 'service',
-      date: DateTime(2026, 1, 1),
-    );
-    await repo.upsertReminder(
-      assetId: id,
-      kind: 'oil_change',
-      dueDate: '2026-06-01',
-    );
+  test(
+    'softDeleteAsset kaydı ve bağlı records/reminders kaskad siler',
+    () async {
+      final id = await repo.upsertAsset(name: 'Araba', kind: 'vehicle');
+      await repo.insertRecord(
+        assetId: id,
+        type: 'service',
+        date: DateTime(2026, 1, 1),
+      );
+      await repo.upsertReminder(
+        assetId: id,
+        kind: 'oil_change',
+        dueDate: '2026-06-01',
+      );
 
-    await repo.softDeleteAsset(id);
+      await repo.softDeleteAsset(id);
 
-    expect(await repo.getAsset(id), isNull);
-    expect(await repo.getRecords(id), isEmpty);
-    expect(await repo.getReminders(id), isEmpty);
-    expect(await repo.getAssets(), isEmpty);
-  });
+      expect(await repo.getAsset(id), isNull);
+      expect(await repo.getRecords(id), isEmpty);
+      expect(await repo.getReminders(id), isEmpty);
+      expect(await repo.getAssets(), isEmpty);
+    },
+  );
 
   test('softDeleteRecord silinen satırın financeTxId'
       "'sini döndürür", () async {
@@ -100,8 +102,11 @@ void main() {
   });
 
   test('updateMileage mileageKm\'i günceller', () async {
-    final id =
-        await repo.upsertAsset(name: 'Araba', kind: 'vehicle', mileageKm: 0);
+    final id = await repo.upsertAsset(
+      name: 'Araba',
+      kind: 'vehicle',
+      mileageKm: 0,
+    );
 
     await repo.updateMileage(id, 12345);
 

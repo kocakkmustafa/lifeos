@@ -83,7 +83,8 @@ void main() {
           decision: ImportRowDecision.apply,
         ),
       ]);
-      final vehicle = PhysicalAssetData(ownerRef: 'guest', 
+      final vehicle = PhysicalAssetData(
+        ownerRef: 'guest',
         id: 'asset-1',
         name: 'Honda Civic',
         kind: 'vehicle',

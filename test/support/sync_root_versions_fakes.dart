@@ -271,6 +271,10 @@ class VersionedKeyStore implements SyncRootKeyStore {
   final Map<int, List<int>> aside = {};
 
   @override
+  Future<List<int>> asideVersions(String userId) async =>
+      aside.keys.toList()..sort();
+
+  @override
   Future<void> setAside(String userId, int version) async {
     final key = keys[version];
     if (key == null) return;

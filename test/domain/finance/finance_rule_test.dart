@@ -4,30 +4,48 @@ import 'package:lifeos/domain/finance/finance_rule.dart';
 void main() {
   group('FinanceRuleOpCodec.acceptsField', () {
     test('numeric operators require the amount field', () {
-      expect(FinanceRuleOp.greaterThan.acceptsField(FinanceRuleField.amount),
-          isTrue);
-      expect(FinanceRuleOp.lessThan.acceptsField(FinanceRuleField.amount),
-          isTrue);
-      expect(FinanceRuleOp.greaterThan.acceptsField(FinanceRuleField.merchant),
-          isFalse);
+      expect(
+        FinanceRuleOp.greaterThan.acceptsField(FinanceRuleField.amount),
+        isTrue,
+      );
+      expect(
+        FinanceRuleOp.lessThan.acceptsField(FinanceRuleField.amount),
+        isTrue,
+      );
+      expect(
+        FinanceRuleOp.greaterThan.acceptsField(FinanceRuleField.merchant),
+        isFalse,
+      );
     });
 
     test('text operators reject the amount field', () {
-      expect(FinanceRuleOp.contains.acceptsField(FinanceRuleField.amount),
-          isFalse);
-      expect(FinanceRuleOp.startsWith.acceptsField(FinanceRuleField.amount),
-          isFalse);
-      expect(FinanceRuleOp.equals.acceptsField(FinanceRuleField.amount),
-          isFalse);
+      expect(
+        FinanceRuleOp.contains.acceptsField(FinanceRuleField.amount),
+        isFalse,
+      );
+      expect(
+        FinanceRuleOp.startsWith.acceptsField(FinanceRuleField.amount),
+        isFalse,
+      );
+      expect(
+        FinanceRuleOp.equals.acceptsField(FinanceRuleField.amount),
+        isFalse,
+      );
     });
 
     test('text operators accept string fields', () {
-      expect(FinanceRuleOp.contains.acceptsField(FinanceRuleField.merchant),
-          isTrue);
-      expect(FinanceRuleOp.equals.acceptsField(FinanceRuleField.description),
-          isTrue);
-      expect(FinanceRuleOp.startsWith.acceptsField(FinanceRuleField.account),
-          isTrue);
+      expect(
+        FinanceRuleOp.contains.acceptsField(FinanceRuleField.merchant),
+        isTrue,
+      );
+      expect(
+        FinanceRuleOp.equals.acceptsField(FinanceRuleField.description),
+        isTrue,
+      );
+      expect(
+        FinanceRuleOp.startsWith.acceptsField(FinanceRuleField.account),
+        isTrue,
+      );
     });
   });
 

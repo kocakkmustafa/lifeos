@@ -25,35 +25,53 @@ void main() {
 
   group('frequency (L-031b)', () {
     test('kanonik anahtar her dilde doğru etikete çevrilir', () {
-      expect(RoutineFrequency.label(tr, RoutineFrequency.daily),
-          tr.routinesFreqDailySegment);
-      expect(RoutineFrequency.label(en, RoutineFrequency.daily),
-          en.routinesFreqDailySegment);
-      expect(RoutineFrequency.label(en, RoutineFrequency.daily),
-          isNot(RoutineFrequency.label(tr, RoutineFrequency.daily)),
-          reason: 'iki dil aynı metni vermemeli — çeviri gerçekten çalışmalı');
+      expect(
+        RoutineFrequency.label(tr, RoutineFrequency.daily),
+        tr.routinesFreqDailySegment,
+      );
+      expect(
+        RoutineFrequency.label(en, RoutineFrequency.daily),
+        en.routinesFreqDailySegment,
+      );
+      expect(
+        RoutineFrequency.label(en, RoutineFrequency.daily),
+        isNot(RoutineFrequency.label(tr, RoutineFrequency.daily)),
+        reason: 'iki dil aynı metni vermemeli — çeviri gerçekten çalışmalı',
+      );
     });
 
     test('ESKİ Türkçe satırlar da lokalize görünür (geriye dönük)', () {
       // Mevcut kullanıcıların DB'sinde 'Her gün' yazıyor; veri düzeltilmez,
       // okuma tarafında normalize edilir.
-      expect(RoutineFrequency.label(en, 'Her gün'), en.routinesFreqDailySegment);
-      expect(RoutineFrequency.label(en, 'HER GÜN'), en.routinesFreqDailySegment);
-      expect(RoutineFrequency.label(tr, 'specific_days'),
-          tr.routinesFreqSpecificDaysSegment);
+      expect(
+        RoutineFrequency.label(en, 'Her gün'),
+        en.routinesFreqDailySegment,
+      );
+      expect(
+        RoutineFrequency.label(en, 'HER GÜN'),
+        en.routinesFreqDailySegment,
+      );
+      expect(
+        RoutineFrequency.label(tr, 'specific_days'),
+        tr.routinesFreqSpecificDaysSegment,
+      );
     });
 
     test('kullanıcının kendi metni KORUNUR (uydurma çeviri yok)', () {
-      expect(RoutineFrequency.label(tr, 'ayda bir cumartesi'),
-          'ayda bir cumartesi');
+      expect(
+        RoutineFrequency.label(tr, 'ayda bir cumartesi'),
+        'ayda bir cumartesi',
+      );
       expect(RoutineFrequency.label(tr, '  '), '');
       expect(RoutineFrequency.label(tr, null), '');
     });
 
     test('yazılacak kanonik değer frequencyType ile tutarlı', () {
       expect(RoutineFrequency.canonicalFor('daily'), RoutineFrequency.daily);
-      expect(RoutineFrequency.canonicalFor('specific'),
-          RoutineFrequency.specificDays);
+      expect(
+        RoutineFrequency.canonicalFor('specific'),
+        RoutineFrequency.specificDays,
+      );
     });
   });
 

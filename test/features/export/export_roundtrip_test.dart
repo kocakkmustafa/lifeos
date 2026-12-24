@@ -83,21 +83,20 @@ void main() {
   }
 
   group('restore must not destroy what the backup cannot restore', () {
-    test('feature boxes outside the backup format survive a restore',
-        () async {
+    test('feature boxes outside the backup format survive a restore', () async {
       await seedBackedUpData();
       await seedUnrelatedFeatureData();
 
       final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       for (final name in registryBoxNames) {
         final box = await EncryptedBoxOpener.open<Map>(name);
         expect(
           box.get('row-1'),
           isNotNull,
-          reason: 'restoring a backup deleted "$name", which the backup '
+          reason:
+              'restoring a backup deleted "$name", which the backup '
               'format never carried — the data is unrecoverable because the '
               'pre-restore safety export does not contain it either',
         );
@@ -105,8 +104,7 @@ void main() {
       }
     });
 
-    test('scoped boxes outside the backup format survive a restore',
-        () async {
+    test('scoped boxes outside the backup format survive a restore', () async {
       await seedBackedUpData();
       await HiveService.addSupplement({
         'name': 'D vitamini',
@@ -114,13 +112,13 @@ void main() {
       });
 
       final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       expect(
         HiveService.readSupplementInventory().map((e) => e['name']),
         contains('D vitamini'),
-        reason: 'health_inventory is scoped user data that the backup '
+        reason:
+            'health_inventory is scoped user data that the backup '
             'format does not carry; restore cleared it anyway',
       );
     });
@@ -136,13 +134,13 @@ void main() {
       });
 
       final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       expect(
         HiveService.readLifestyleActivities().map((a) => a['id']),
         contains('act-1'),
-        reason: 'lifestyle is user data the backup does not carry; restore '
+        reason:
+            'lifestyle is user data the backup does not carry; restore '
             'must not clear it',
       );
     });
@@ -157,14 +155,14 @@ void main() {
       ScopeService.setCurrentUserId('user-a');
       await seedBackedUpData();
       final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       ScopeService.setCurrentUserId('user-b');
       expect(
         HiveService.readTrackers().map((t) => t['id']),
         contains('tracker-b'),
-        reason: 'restore ran in user-a\'s scope; user-b\'s trackers are not '
+        reason:
+            'restore ran in user-a\'s scope; user-b\'s trackers are not '
             'in that backup and must be untouched',
       );
     });
@@ -182,9 +180,13 @@ void main() {
         mode: RestoreMode.replace,
       );
 
-      expect(HiveService.readTrackerEntries(), isNotEmpty,
-          reason: 'a malformed entries section restored nothing, so it must '
-              'not have deleted the entries that were there');
+      expect(
+        HiveService.readTrackerEntries(),
+        isNotEmpty,
+        reason:
+            'a malformed entries section restored nothing, so it must '
+            'not have deleted the entries that were there',
+      );
     });
 
     test('a garbage journal section leaves the journal alone', () async {
@@ -198,9 +200,13 @@ void main() {
         mode: RestoreMode.replace,
       );
 
-      expect(HiveService.readJournalEntriesRaw(), hasLength(1),
-          reason: 'containsKey is type-blind; a string journal section wiped '
-              'the real journal');
+      expect(
+        HiveService.readJournalEntriesRaw(),
+        hasLength(1),
+        reason:
+            'containsKey is type-blind; a string journal section wiped '
+            'the real journal',
+      );
     });
 
     test('an empty data object touches nothing', () async {
@@ -238,28 +244,40 @@ void main() {
       // the backup FILE carries. Restoring a backup onto a new device (or
       // after a wipe) is the scenario that matters.
       await HiveService.clearAllUserData();
-      expect(HiveService.readTombstones(), isEmpty,
-          reason: 'fresh-device precondition');
+      expect(
+        HiveService.readTombstones(),
+        isEmpty,
+        reason: 'fresh-device precondition',
+      );
 
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       final after = HiveService.readTombstones();
-      expect(after, hasLength(1),
-          reason: 'the backup did not carry the tombstone, so restoring onto '
-              'a new device resurrects every deleted record on the next sync');
+      expect(
+        after,
+        hasLength(1),
+        reason:
+            'the backup did not carry the tombstone, so restoring onto '
+            'a new device resurrects every deleted record on the next sync',
+      );
       expect(after.single['id'], 'entry-deleted-1');
       expect(after.single['entityType'], 'tracker_entry');
-      expect(after.single['deviceId'], 'device-a',
-          reason: 'source metadata must survive the round-trip');
-      expect(after.single['deletedAtEpochMs'], before.single['deletedAtEpochMs'],
-          reason: 'the ORIGINAL deletion time must survive; re-stamping it '
-              'with now() would make the tombstone lose its ordering against '
-              'concurrent edits from other devices');
+      expect(
+        after.single['deviceId'],
+        'device-a',
+        reason: 'source metadata must survive the round-trip',
+      );
+      expect(
+        after.single['deletedAtEpochMs'],
+        before.single['deletedAtEpochMs'],
+        reason:
+            'the ORIGINAL deletion time must survive; re-stamping it '
+            'with now() would make the tombstone lose its ordering against '
+            'concurrent edits from other devices',
+      );
     });
 
-    test('a crafted tombstone cannot smuggle fields through restore',
-        () async {
+    test('a crafted tombstone cannot smuggle fields through restore', () async {
       await seedBackedUpData();
       await HiveService.clearAllUserData();
 
@@ -274,12 +292,20 @@ void main() {
       );
 
       final rows = HiveService.readTombstones();
-      expect(rows.map((t) => t['id']), ['ok-1'],
-          reason: 'rows missing entityType or with a non-int timestamp are '
-              'not tombstones and must not be restored');
-      expect(rows.single.containsKey('evil'), isFalse,
-          reason: 'only the fields a tombstone is defined by cross the '
-              'boundary from an untrusted backup file');
+      expect(
+        rows.map((t) => t['id']),
+        ['ok-1'],
+        reason:
+            'rows missing entityType or with a non-int timestamp are '
+            'not tombstones and must not be restored',
+      );
+      expect(
+        rows.single.containsKey('evil'),
+        isFalse,
+        reason:
+            'only the fields a tombstone is defined by cross the '
+            'boundary from an untrusted backup file',
+      );
     });
 
     test('unicode survives the round-trip through a real file', () async {
@@ -315,15 +341,18 @@ void main() {
       final file = File('${tempDir.path}/lifeos_backup_20260101_000000.json');
       await file.writeAsString(await HiveService.exportBackupJson());
       final restoredJson = await file.readAsString();
-      await HiveService.restoreBackupFromJson(restoredJson,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(
+        restoredJson,
+        mode: RestoreMode.replace,
+      );
 
-      final byId = {
-        for (final t in HiveService.readTrackers()) t['id']: t,
-      };
+      final byId = {for (final t in HiveService.readTrackers()) t['id']: t};
       for (final entry in samples.entries) {
-        expect(byId['t-${entry.key}']?['title'], entry.value,
-            reason: '${entry.key} title did not survive the file round-trip');
+        expect(
+          byId['t-${entry.key}']?['title'],
+          entry.value,
+          reason: '${entry.key} title did not survive the file round-trip',
+        );
       }
     });
 
@@ -341,25 +370,33 @@ void main() {
           'trackerId': 't-finance',
           'valueNum': amounts[i],
           'deviceId': 'device-a',
-          'meta': {'currency': 'TRY', 'nested': {'source': 'manual'}},
+          'meta': {
+            'currency': 'TRY',
+            'nested': {'source': 'manual'},
+          },
         });
       }
 
       final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       final byId = {
         for (final e in HiveService.readTrackerEntries()) e['id']: e,
       };
       for (var i = 0; i < amounts.length; i++) {
-        expect(byId['e-$i']?['valueNum'], amounts[i],
-            reason: 'decimal ${amounts[i]} lost precision in the round-trip');
-        expect(byId['e-$i']?['deviceId'], 'device-a',
-            reason: 'source metadata must survive');
-        expect((byId['e-$i']?['meta'] as Map?)?['nested'],
-            {'source': 'manual'},
-            reason: 'nested meta must survive');
+        expect(
+          byId['e-$i']?['valueNum'],
+          amounts[i],
+          reason: 'decimal ${amounts[i]} lost precision in the round-trip',
+        );
+        expect(
+          byId['e-$i']?['deviceId'],
+          'device-a',
+          reason: 'source metadata must survive',
+        );
+        expect((byId['e-$i']?['meta'] as Map?)?['nested'], {
+          'source': 'manual',
+        }, reason: 'nested meta must survive');
       }
       expect(
         HiveService.readTrackers().single['unit'],
@@ -368,28 +405,38 @@ void main() {
       );
     });
 
-    test('timestamps are absolute, so DST and timezone cannot shift them',
-        () async {
-      // Türkiye is UTC+3 year-round now, but backups move between devices;
-      // a value stored as wall-clock text would shift across a DST boundary.
-      final dstBoundary = DateTime.utc(2026, 3, 29, 1, 0).millisecondsSinceEpoch;
-      await HiveService.writeTracker('t-tz', {'id': 't-tz', 'title': 'Uyku'});
-      await HiveService.writeTrackerEntry('e-tz', {
-        'id': 'e-tz',
-        'trackerId': 't-tz',
-        'occurredAtEpochMs': dstBoundary,
-        'entryDateEpochMs': dstBoundary,
-        'valueNum': 7.5,
-      });
+    test(
+      'timestamps are absolute, so DST and timezone cannot shift them',
+      () async {
+        // Türkiye is UTC+3 year-round now, but backups move between devices;
+        // a value stored as wall-clock text would shift across a DST boundary.
+        final dstBoundary = DateTime.utc(
+          2026,
+          3,
+          29,
+          1,
+          0,
+        ).millisecondsSinceEpoch;
+        await HiveService.writeTracker('t-tz', {'id': 't-tz', 'title': 'Uyku'});
+        await HiveService.writeTrackerEntry('e-tz', {
+          'id': 'e-tz',
+          'trackerId': 't-tz',
+          'occurredAtEpochMs': dstBoundary,
+          'entryDateEpochMs': dstBoundary,
+          'valueNum': 7.5,
+        });
 
-      final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+        final json = await HiveService.exportBackupJson();
+        await HiveService.restoreBackupFromJson(
+          json,
+          mode: RestoreMode.replace,
+        );
 
-      final restored = HiveService.readTrackerEntries().single;
-      expect(restored['occurredAtEpochMs'], dstBoundary);
-      expect(restored['entryDateEpochMs'], dstBoundary);
-    });
+        final restored = HiveService.readTrackerEntries().single;
+        expect(restored['occurredAtEpochMs'], dstBoundary);
+        expect(restored['entryDateEpochMs'], dstBoundary);
+      },
+    );
 
     test('soft-deleted entries keep their isDeleted flag', () async {
       await HiveService.writeTracker('t-1', {'id': 't-1', 'title': 'Uyku'});
@@ -406,40 +453,47 @@ void main() {
       });
 
       final json = await HiveService.exportBackupJson();
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+      await HiveService.restoreBackupFromJson(json, mode: RestoreMode.replace);
 
       final byId = {
         for (final e in HiveService.readTrackerEntries()) e['id']: e,
       };
-      expect(byId['e-gone']?['isDeleted'], isTrue,
-          reason: 'a soft-deleted entry that comes back as live is a '
-              'resurrection bug');
+      expect(
+        byId['e-gone']?['isDeleted'],
+        isTrue,
+        reason:
+            'a soft-deleted entry that comes back as live is a '
+            'resurrection bug',
+      );
       expect(byId['e-live']?['isDeleted'], anyOf(isNull, isFalse));
     });
   });
 
   group('restore still replaces what the backup DOES carry', () {
-    test('trackers/entries present before restore are replaced, not merged',
-        () async {
-      await seedBackedUpData();
-      final json = await HiveService.exportBackupJson();
+    test(
+      'trackers/entries present before restore are replaced, not merged',
+      () async {
+        await seedBackedUpData();
+        final json = await HiveService.exportBackupJson();
 
-      await HiveService.writeTracker('tracker-later', {
-        'id': 'tracker-later',
-        'name': 'Yedekten sonra eklendi',
-      });
+        await HiveService.writeTracker('tracker-later', {
+          'id': 'tracker-later',
+          'name': 'Yedekten sonra eklendi',
+        });
 
-      await HiveService.restoreBackupFromJson(json,
-          mode: RestoreMode.replace);
+        await HiveService.restoreBackupFromJson(
+          json,
+          mode: RestoreMode.replace,
+        );
 
-      final ids = HiveService.readTrackers().map((t) => t['id']).toSet();
-      expect(ids, contains('tracker-1'));
-      expect(
-        ids,
-        isNot(contains('tracker-later')),
-        reason: 'replace mode must not leave rows the backup does not have',
-      );
-    });
+        final ids = HiveService.readTrackers().map((t) => t['id']).toSet();
+        expect(ids, contains('tracker-1'));
+        expect(
+          ids,
+          isNot(contains('tracker-later')),
+          reason: 'replace mode must not leave rows the backup does not have',
+        );
+      },
+    );
   });
 }

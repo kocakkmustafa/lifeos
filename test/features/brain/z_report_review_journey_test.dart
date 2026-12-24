@@ -203,11 +203,7 @@ void main() {
         expect(await f.repo.cellCount(), 1);
         expect(await f.index.size(), 1);
         expect(find.text('2000 ml'), findsOneWidget);
-        await enterTextWithFocus(
-          tester,
-          find.byType(TextField),
-          _edited,
-        );
+        await enterTextWithFocus(tester, find.byType(TextField), _edited);
         await tester.pump();
         expect(find.text(l10n.brainZReportConfirmSelected), findsNothing);
         expect(await f.repo.cellCount(), 1);

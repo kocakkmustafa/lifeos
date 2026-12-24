@@ -14,18 +14,17 @@ SubscriptionView _sub({
   String? due,
   String txType = 'expense',
   double amount = 100,
-}) =>
-    SubscriptionView(
-      id: 's1',
-      title: 'Kira',
-      amount: amount,
-      period: period,
-      category: 'konut',
-      currency: 'TRY',
-      nextChargeDate: due,
-      kind: 'rent',
-      txType: txType,
-    );
+}) => SubscriptionView(
+  id: 's1',
+  title: 'Kira',
+  amount: amount,
+  period: period,
+  category: 'konut',
+  currency: 'TRY',
+  nextChargeDate: due,
+  kind: 'rent',
+  txType: txType,
+);
 
 void main() {
   late List<Map<String, Object?>> records;
@@ -38,20 +37,18 @@ void main() {
     svc = RecurringService(
       ({required type, required amount, category, note, date}) async =>
           records.add({
-        'type': type,
-        'amount': amount,
-        'category': category,
-        'note': note,
-        'date': date,
-      }),
+            'type': type,
+            'amount': amount,
+            'category': category,
+            'note': note,
+            'date': date,
+          }),
       (id, next) async => advances.add((id, next)),
     );
   });
 
-  test('onayla: vade tarihiyle tek kayıt + aylık vade ileri sarılır',
-      () async {
-    await svc.confirm(_sub(due: '2026-07-15'),
-        now: DateTime(2026, 7, 19));
+  test('onayla: vade tarihiyle tek kayıt + aylık vade ileri sarılır', () async {
+    await svc.confirm(_sub(due: '2026-07-15'), now: DateTime(2026, 7, 19));
 
     expect(records.single['type'], 'expense');
     expect(records.single['amount'], 100);
@@ -67,28 +64,33 @@ void main() {
     expect(advances.single, ('s1', '2026-08-19'));
   });
 
-  test('çok gecikmiş vade: bir sonraki GELECEK tarihe sarılır (tek karar)',
-      () async {
-    // 3 ay önce vadesi geçmiş aylık kira — onay tek kayıt üretir, vade
-    // geçmişte kalan tekrarlara takılmadan geleceğe sarılır.
-    await svc.confirm(_sub(due: '2026-04-10'),
-        now: DateTime(2026, 7, 19));
+  test(
+    'çok gecikmiş vade: bir sonraki GELECEK tarihe sarılır (tek karar)',
+    () async {
+      // 3 ay önce vadesi geçmiş aylık kira — onay tek kayıt üretir, vade
+      // geçmişte kalan tekrarlara takılmadan geleceğe sarılır.
+      await svc.confirm(_sub(due: '2026-04-10'), now: DateTime(2026, 7, 19));
 
-    expect(records.length, 1);
-    expect(advances.single.$2, '2026-08-10');
-  });
+      expect(records.length, 1);
+      expect(advances.single.$2, '2026-08-10');
+    },
+  );
 
   test('maaş (income) akışı gelir olarak kaydedilir', () async {
-    await svc.confirm(_sub(txType: 'income', due: '2026-07-01', amount: 5000),
-        now: DateTime(2026, 7, 19));
+    await svc.confirm(
+      _sub(txType: 'income', due: '2026-07-01', amount: 5000),
+      now: DateTime(2026, 7, 19),
+    );
 
     expect(records.single['type'], 'income');
     expect(advances.single.$2, '2026-08-01');
   });
 
-  test('ay-sonu clamp motordan gelir (31 → Şubat sonu değil taşma yok)',
-      () async {
-    await svc.skip(_sub(due: '2026-01-31'), now: DateTime(2026, 2, 1));
-    expect(advances.single.$2, '2026-02-28');
-  });
+  test(
+    'ay-sonu clamp motordan gelir (31 → Şubat sonu değil taşma yok)',
+    () async {
+      await svc.skip(_sub(due: '2026-01-31'), now: DateTime(2026, 2, 1));
+      expect(advances.single.$2, '2026-02-28');
+    },
+  );
 }

@@ -106,6 +106,29 @@ class Restart(nextroot.NextRoot):
             self.act(db, chain.claim(A, 3, root_key(3), before=root_key(1)))
         self.assertEqual(self.does(db, chain.claim(A, 3, root_key(3), before=two)), "claimed")
 
+    def test_the_wrappers_of_the_roots_below_a_start_over_are_never_removed(self):
+        db = self.database()
+        self.now = db.sql("select extract(epoch from now())")
+        old = "set session_replication_role = replica; "
+        db.sql(old + "update public.sync_recovery_wrappers set created_at = now() - interval '9 days'")
+        db.sql(old + "insert into public.sync_recovery_wrappers (user_id, generation, key_version, wrapper_version,"
+               f" locator_b64, wrapper_b64, created_at) values ('{A}', 2, 1, 1, '{'N' * 22}', 'W',"
+               " now() - interval '8 days')")
+        self.does(db, restart(A, 2, root_key(2)))
+        db.sql(old + "insert into public.sync_recovery_wrappers (user_id, generation, key_version, wrapper_version,"
+               f" locator_b64, wrapper_b64, created_at) values ('{A}', 3, 2, 1, '{'P' * 22}', 'W',"
+               " now() - interval '8 days')")
+        self.act(db, "delete from public.sync_recovery_wrappers where generation < 3 returning 1")
+        self.assertEqual(db.sql("select string_agg(generation || ':' || key_version, ',' order by generation)"
+                                " from public.sync_recovery_wrappers"), "1:1,2:1,3:2")
+        # A wrapper of the root the start over made goes as before, once a newer one is seven days old.
+        db.sql(old + "insert into public.sync_recovery_wrappers (user_id, generation, key_version, wrapper_version,"
+               f" locator_b64, wrapper_b64, created_at) values ('{A}', 4, 2, 1, '{'Q' * 22}', 'W',"
+               " now() - interval '8 days')")
+        self.act(db, "delete from public.sync_recovery_wrappers where generation < 4 returning 1")
+        self.assertEqual(db.sql("select string_agg(generation || ':' || key_version, ',' order by generation)"
+                                " from public.sync_recovery_wrappers"), "1:1,2:1,4:2")
+
     def test_a_start_over_and_a_next_root_at_the_same_moment_have_one_winner(self):
         db = self.database()
         texts = [restart(A, 2, root_key(2), check="E"), chain.claim(A, 2, root_key(3), before=root_key(1), check="F"),
@@ -177,6 +200,8 @@ MUTATIONS = [
     ("    if new.next_verifier_b64 is null then", "    if false then", START),
     ("    if current_user <> 'authenticated' then", "    if false then", START),
     ("    perform public.sync_end_other_sign_ins();\n    return new;", "    return new;", START),
+    ("  as restrictive for delete to authenticated", "  as permissive for delete to authenticated",
+     "test_the_wrappers_of_the_roots_below_a_start_over_are_never_removed"),
     ("check (origin in ('new', 'kept', 'next', 'restart'))", "check (true)", "test_the_way_back_and_forward_again"),
 ]
 

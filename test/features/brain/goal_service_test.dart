@@ -13,14 +13,14 @@ void main() {
   });
 
   Future<void> book() => svc.createTimedGoal(
-        id: 'g1',
-        title: '200 sayfa kitap',
-        domain: LifeDomain.education,
-        target: 200,
-        start: DateTime(2026, 6, 1),
-        deadline: DateTime(2026, 6, 11),
-        unit: 'sayfa',
-      );
+    id: 'g1',
+    title: '200 sayfa kitap',
+    domain: LifeDomain.education,
+    target: 200,
+    start: DateTime(2026, 6, 1),
+    deadline: DateTime(2026, 6, 11),
+    unit: 'sayfa',
+  );
 
   test('createTimedGoal → goal hücresi oluşur', () async {
     await book();

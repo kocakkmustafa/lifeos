@@ -21,6 +21,9 @@
 --    a version in, a next root and a start over at the same moment have one
 --    winner, and the claim lock orders it with every write of a record or a
 --    wrapper (LR004 for the old root afterwards).
+--  * A recovery wrapper of a root below a start over is never removed by a
+--    client (restrictive delete policy): no chain leads past a start over, so
+--    the code of such a wrapper is the only way left to the records under it.
 --  * The app asks it only after the person said in plain words that the data
 --    under the older roots stays closed to this device (never by itself), and
 --    marks a new recovery code as owed for it.
@@ -126,3 +129,11 @@ $$;
 
 revoke all on function public.sync_root_claims_guard()
   from public, anon, authenticated, service_role;
+
+create policy sync_recovery_wrappers_keep_before_restart on public.sync_recovery_wrappers
+  as restrictive for delete to authenticated
+  using (not exists (
+    select 1 from public.sync_root_claims c
+     where c.user_id = sync_recovery_wrappers.user_id
+       and c.origin = 'restart'
+       and c.key_version > sync_recovery_wrappers.key_version));

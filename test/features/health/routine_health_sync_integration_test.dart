@@ -29,8 +29,9 @@ class _FakeHealth implements HealthPlatformService {
   Future<int> fetchSteps(DateTime from, DateTime to) async => steps;
 
   @override
-  Future<Map<String, int>> fetchSleepStages(DateTime date) async =>
-      {'asleep': sleepMinutes};
+  Future<Map<String, int>> fetchSleepStages(DateTime date) async => {
+    'asleep': sleepMinutes,
+  };
 
   @override
   Future<List<WorkoutRecord>> fetchWorkouts(DateTime from, DateTime to) async =>
@@ -41,37 +42,33 @@ class _FakeHealth implements HealthPlatformService {
     required HealthDataType type,
     required DateTime from,
     required DateTime to,
-  }) async =>
-      const [];
+  }) async => const [];
 
   @override
   Future<Map<HealthDataType, HealthPermissionStatus>> requestPermissions(
     List<HealthDataType> types,
-  ) async =>
-      {for (final t in types) t: HealthPermissionStatus.authorized};
+  ) async => {for (final t in types) t: HealthPermissionStatus.authorized};
 
   @override
   Future<Map<HealthDataType, HealthPermissionStatus>> checkPermissions(
     List<HealthDataType> types,
-  ) async =>
-      {for (final t in types) t: HealthPermissionStatus.authorized};
+  ) async => {for (final t in types) t: HealthPermissionStatus.authorized};
 
   @override
   Future<List<DateTime>> fetchMenstruationDays(
     DateTime from,
     DateTime to,
-  ) async =>
-      const [];
+  ) async => const [];
 
   @override
   Future<bool> requestMenstruationPermission() async => false;
 }
 
 WorkoutRecord _oneWorkout() => WorkoutRecord(
-      date: DateTime(2026, 5, 30),
-      type: WorkoutType.cardio,
-      durationMinutes: 30,
-    );
+  date: DateTime(2026, 5, 30),
+  type: WorkoutType.cardio,
+  durationMinutes: 30,
+);
 
 void main() {
   late AppDatabase db;

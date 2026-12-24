@@ -31,11 +31,11 @@ class JournalEntry {
   }) : timestamp = timestamp ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'state': state.name,
-        if (tableName != null) 'table': tableName,
-        if (error != null) 'error': error,
-        'ts': timestamp.toIso8601String(),
-      };
+    'state': state.name,
+    if (tableName != null) 'table': tableName,
+    if (error != null) 'error': error,
+    'ts': timestamp.toIso8601String(),
+  };
 
   factory JournalEntry.fromJson(Map<String, dynamic> json) {
     return JournalEntry(
@@ -146,10 +146,7 @@ class MigrationJournal {
 
   /// Record an error in the journal.
   Future<void> writeError(MigrationState state, String error) async {
-    final entry = JournalEntry(
-      state: state,
-      error: error,
-    );
+    final entry = JournalEntry(state: state, error: error);
     _entries.add(entry);
     await _append(entry);
     if (kDebugMode) {

@@ -4,12 +4,7 @@ import 'package:lifeos/features/brain/domain/additive_ramp_goal.dart';
 void main() {
   group('additive ramp goal — nextTarget', () {
     test('başarı + cap-altı → advance, step kadar artar', () {
-      final d = nextTarget(
-        current: 100,
-        achieved: true,
-        cap: 200,
-        step: 20,
-      );
+      final d = nextTarget(current: 100, achieved: true, cap: 200, step: 20);
       expect(d.action, RampAction.advance);
       expect(d.target, 120);
       expect(d.note, isNotEmpty);
@@ -17,23 +12,13 @@ void main() {
 
     test('başarı + cap-üstü → cap değerinde sabitlenir (advance)', () {
       // current + step = 195, cap = 180 → cap'e kırpılır.
-      final d = nextTarget(
-        current: 175,
-        achieved: true,
-        cap: 180,
-        step: 20,
-      );
+      final d = nextTarget(current: 175, achieved: true, cap: 180, step: 20);
       expect(d.action, RampAction.advance);
       expect(d.target, 180);
     });
 
     test('başarı tam cap sınırına denk gelirse cap döner', () {
-      final d = nextTarget(
-        current: 160,
-        achieved: true,
-        cap: 180,
-        step: 20,
-      );
+      final d = nextTarget(current: 160, achieved: true, cap: 180, step: 20);
       expect(d.action, RampAction.advance);
       expect(d.target, 180);
     });
@@ -87,11 +72,7 @@ void main() {
     });
 
     test('kaçır + recent boş → hold, hedef olduğu yerde kalır', () {
-      final d = nextTarget(
-        current: 100,
-        achieved: false,
-        cap: 200,
-      );
+      final d = nextTarget(current: 100, achieved: false, cap: 200);
       expect(d.action, RampAction.hold);
       expect(d.target, 100);
     });

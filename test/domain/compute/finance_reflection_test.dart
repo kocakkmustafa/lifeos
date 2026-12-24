@@ -24,13 +24,17 @@ void main() {
   group('financeDueFireTime', () {
     test('gelecek vade → vade sabahı 09:00', () {
       final at = financeDueFireTime(
-          now: DateTime(2026, 7, 19, 12), dueDate: DateTime(2026, 7, 25));
+        now: DateTime(2026, 7, 19, 12),
+        dueDate: DateTime(2026, 7, 25),
+      );
       expect(at, DateTime(2026, 7, 25, 9));
     });
 
     test('geçmiş/bugün-geçmiş vade → ertesi sabah 09:00', () {
       final at = financeDueFireTime(
-          now: DateTime(2026, 7, 19, 12), dueDate: DateTime(2026, 7, 19));
+        now: DateTime(2026, 7, 19, 12),
+        dueDate: DateTime(2026, 7, 19),
+      );
       expect(at, DateTime(2026, 7, 20, 9));
     });
   });

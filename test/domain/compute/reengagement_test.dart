@@ -23,10 +23,7 @@ void main() {
   });
 
   test('hiç log yok: now+7g', () {
-    expect(
-      reengagementFireTime(now: now),
-      now.add(const Duration(days: 7)),
-    );
+    expect(reengagementFireTime(now: now), now.add(const Duration(days: 7)));
   });
 
   group('earlyWindowTouchTime (L2.6)', () {

@@ -59,12 +59,12 @@ void main() {
       await tester.enterText(valueField, '1');
       await tester.pumpAndSettle();
 
-      final secondController =
-          tester.widget<TextField>(valueField).controller;
+      final secondController = tester.widget<TextField>(valueField).controller;
       expect(
         identical(firstController, secondController),
         isTrue,
-        reason: 'onChanged sonrası provider state değişip ekran rebuild '
+        reason:
+            'onChanged sonrası provider state değişip ekran rebuild '
             'olduğunda aynı satır için controller AYNI örnek kalmalı; '
             'aksi halde her karakterde sızan bir controller yaratılıyor '
             'demektir.',

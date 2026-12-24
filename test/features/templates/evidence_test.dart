@@ -12,14 +12,16 @@ import 'package:lifeos/features/templates/models/preset_template.dart';
 /// the library is pure in-memory Dart.
 void main() {
   group('EvidenceCard model', () {
-    test('EvidenceLevel exposes 6 levels with non-empty label + description',
-        () {
-      expect(EvidenceLevel.values.length, 6);
-      for (final level in EvidenceLevel.values) {
-        expect(level.label.trim(), isNotEmpty);
-        expect(level.description.trim(), isNotEmpty);
-      }
-    });
+    test(
+      'EvidenceLevel exposes 6 levels with non-empty label + description',
+      () {
+        expect(EvidenceLevel.values.length, 6);
+        for (final level in EvidenceLevel.values) {
+          expect(level.label.trim(), isNotEmpty);
+          expect(level.description.trim(), isNotEmpty);
+        }
+      },
+    );
 
     test('Citation & EvidenceCard are const-constructible', () {
       const card = EvidenceCard(
@@ -42,8 +44,9 @@ void main() {
   });
 
   group('Seeded template evidence (data integrity)', () {
-    final seeded =
-        TemplateRegistry.all.where((t) => t.evidence != null).toList();
+    final seeded = TemplateRegistry.all
+        .where((t) => t.evidence != null)
+        .toList();
 
     test('at least 20 templates carry structured evidence', () {
       expect(seeded.length, greaterThanOrEqualTo(20));
@@ -51,11 +54,17 @@ void main() {
 
     test('every evidence card has >=1 citation with a non-empty source', () {
       for (final t in seeded) {
-        expect(t.evidence!.citations, isNotEmpty,
-            reason: '${t.id} has evidence but no citations');
+        expect(
+          t.evidence!.citations,
+          isNotEmpty,
+          reason: '${t.id} has evidence but no citations',
+        );
         for (final c in t.evidence!.citations) {
-          expect(c.source.trim(), isNotEmpty,
-              reason: '${t.id} has a citation with an empty source');
+          expect(
+            c.source.trim(),
+            isNotEmpty,
+            reason: '${t.id} has a citation with an empty source',
+          );
         }
       }
     });
@@ -76,8 +85,11 @@ void main() {
       for (final id in const ['wim_hof', '75_hard']) {
         final t = TemplateRegistry.byId(id);
         expect(t, isNotNull, reason: 'template "$id" not found');
-        expect(t!.evidence?.safety, isNotNull,
-            reason: '"$id" must carry a safety warning');
+        expect(
+          t!.evidence?.safety,
+          isNotNull,
+          reason: '"$id" must carry a safety warning',
+        );
         expect(t.evidence!.safety!.trim(), isNotEmpty);
       }
     });
@@ -85,16 +97,22 @@ void main() {
     test('honest calibration: box & 4-7-8 breathing graded "preliminary"', () {
       for (final id in const ['box_breathing', '4_7_8_breathing']) {
         final t = TemplateRegistry.byId(id)!;
-        expect(t.evidence!.level, EvidenceLevel.preliminary,
-            reason: '"$id" lacks a direct RCT and must be graded preliminary');
+        expect(
+          t.evidence!.level,
+          EvidenceLevel.preliminary,
+          reason: '"$id" lacks a direct RCT and must be graded preliminary',
+        );
       }
     });
 
     test('digital_detox caveat corrects the reversed Ward-2017 claim', () {
       final t = TemplateRegistry.byId('digital_detox')!;
       expect(t.evidence!.caveat, isNotNull);
-      expect(t.evidence!.caveat!.toLowerCase(), contains('ward'),
-          reason: 'the overclaim correction must reference Ward (2017)');
+      expect(
+        t.evidence!.caveat!.toLowerCase(),
+        contains('ward'),
+        reason: 'the overclaim correction must reference Ward (2017)',
+      );
     });
   });
 }

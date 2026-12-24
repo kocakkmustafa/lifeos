@@ -28,23 +28,26 @@ class ManualMockOrchestrator extends Fake implements SummaryRecomputeRunner {
 
 void main() {
   group('Performance & Consistency Smoke Tests', () {
-    test('SummaryEventAggregator debounces multiple rapid calls into one', () async {
-      final mockOrch = ManualMockOrchestrator();
-      final aggregator = SummaryEventAggregator(mockOrch);
+    test(
+      'SummaryEventAggregator debounces multiple rapid calls into one',
+      () async {
+        final mockOrch = ManualMockOrchestrator();
+        final aggregator = SummaryEventAggregator(mockOrch);
 
-      final date = DateTime(2024, 1, 1);
-      
-      aggregator.enqueue(date);
-      aggregator.enqueue(date);
-      aggregator.enqueue(date.add(const Duration(days: 1)));
+        final date = DateTime(2024, 1, 1);
 
-      aggregator.flush();
+        aggregator.enqueue(date);
+        aggregator.enqueue(date);
+        aggregator.enqueue(date.add(const Duration(days: 1)));
 
-      expect(mockOrch.callCount, 1);
-      expect(mockOrch.lastDates?.length, 2);
-      
-      aggregator.dispose();
-    });
+        aggregator.flush();
+
+        expect(mockOrch.callCount, 1);
+        expect(mockOrch.lastDates?.length, 2);
+
+        aggregator.dispose();
+      },
+    );
 
     // v2 L-063 — SÖZLEŞME DEĞİŞTİ ve test onu takip ediyor.
     //
@@ -53,42 +56,53 @@ void main() {
     // satırı okuyor, henüz yazılmamış oluyor ve ekran veri VARKEN "veri yok"
     // çiziyordu. Yeni davranış: ikinci çağrı gereksiz İŞ yapmaz ama uçuştaki
     // hesabı BEKLER — döndüğünde satır garanti yazılmıştır.
-    test('SummaryOrchestrator eşzamanlı isteği tekrarlamaz ama BEKLETİR',
-        () async {
-      final orch = GuardTestOrchestrator();
-      _activeOrchestrator = orch;
-      final dates = {DateTime(2024, 1, 1)};
+    test(
+      'SummaryOrchestrator eşzamanlı isteği tekrarlamaz ama BEKLETİR',
+      () async {
+        final orch = GuardTestOrchestrator();
+        _activeOrchestrator = orch;
+        final dates = {DateTime(2024, 1, 1)};
 
-      final future1 = orch.recomputeForDates(dates);
-      await Future.delayed(const Duration(milliseconds: 100));
-      expect(orch.workCount, 1, reason: 'ilk hesap sürüyor olmalı');
+        final future1 = orch.recomputeForDates(dates);
+        await Future.delayed(const Duration(milliseconds: 100));
+        expect(orch.workCount, 1, reason: 'ilk hesap sürüyor olmalı');
 
-      // Aynı hafta için ikinci çağrı — İŞ TEKRARLANMAMALI.
-      final future2 = orch.recomputeForDates(dates);
-      await Future.delayed(const Duration(milliseconds: 100));
-      expect(orch.workCount, 1,
-          reason: 'ikinci çağrı gereksiz iş üretmemeli');
+        // Aynı hafta için ikinci çağrı — İŞ TEKRARLANMAMALI.
+        final future2 = orch.recomputeForDates(dates);
+        await Future.delayed(const Duration(milliseconds: 100));
+        expect(
+          orch.workCount,
+          1,
+          reason: 'ikinci çağrı gereksiz iş üretmemeli',
+        );
 
-      // ...ve HENÜZ TAMAMLANMAMIŞ olmalı (eskiden hemen dönüyordu).
-      var future2Done = false;
-      unawaited(future2.then((_) => future2Done = true));
-      await Future.delayed(const Duration(milliseconds: 50));
-      expect(future2Done, isFalse,
-          reason: 'ikinci çağrı uçuştaki hesabı beklemeli, hemen dönmemeli');
+        // ...ve HENÜZ TAMAMLANMAMIŞ olmalı (eskiden hemen dönüyordu).
+        var future2Done = false;
+        unawaited(future2.then((_) => future2Done = true));
+        await Future.delayed(const Duration(milliseconds: 50));
+        expect(
+          future2Done,
+          isFalse,
+          reason: 'ikinci çağrı uçuştaki hesabı beklemeli, hemen dönmemeli',
+        );
 
-      orch.completeWork();
-      await Future.wait([future1, future2]);
-      expect(orch.workCount, 1);
+        orch.completeWork();
+        await Future.wait([future1, future2]);
+        expect(orch.workCount, 1);
 
-      // Tamamlandıktan sonraki çağrı YENİ iş üretir.
-      orch.resetWork();
-      await orch.recomputeForDates(dates);
-      await Future.delayed(const Duration(milliseconds: 50));
-      expect(orch.workCount, 1,
-          reason: 'tamamlanma sonrası çağrı yeni iş tetiklemeli');
+        // Tamamlandıktan sonraki çağrı YENİ iş üretir.
+        orch.resetWork();
+        await orch.recomputeForDates(dates);
+        await Future.delayed(const Duration(milliseconds: 50));
+        expect(
+          orch.workCount,
+          1,
+          reason: 'tamamlanma sonrası çağrı yeni iş tetiklemeli',
+        );
 
-      _activeOrchestrator = null;
-    });
+        _activeOrchestrator = null;
+      },
+    );
   });
 }
 
@@ -96,7 +110,8 @@ class GuardTestOrchestrator extends SummaryOrchestrator {
   int workCount = 0;
   Completer<void> _completer = Completer<void>();
 
-  GuardTestOrchestrator() : super(_DummyDb(), _DummyRepo(), const SystemClock());
+  GuardTestOrchestrator()
+    : super(_DummyDb(), _DummyRepo(), const SystemClock());
 
   void completeWork() {
     if (!_completer.isCompleted) _completer.complete();
@@ -111,8 +126,11 @@ class GuardTestOrchestrator extends SummaryOrchestrator {
 
 class _DummyDb extends Fake implements AppDatabase {
   @override
-  SimpleSelectStatement<T, R> select<T extends HasResultSet, R>(ResultSetImplementation<T, R> table, {bool distinct = false}) {
-     return _MockSelectStatement<T, R>();
+  SimpleSelectStatement<T, R> select<T extends HasResultSet, R>(
+    ResultSetImplementation<T, R> table, {
+    bool distinct = false,
+  }) {
+    return _MockSelectStatement<T, R>();
   }
 
   @override
@@ -128,7 +146,8 @@ class _DummyDb extends Fake implements AppDatabase {
   $AlignmentDaysTable get alignmentDays => $AlignmentDaysTable(this);
 }
 
-class _MockSelectStatement<T extends HasResultSet, R> extends Fake implements SimpleSelectStatement<T, R> {
+class _MockSelectStatement<T extends HasResultSet, R> extends Fake
+    implements SimpleSelectStatement<T, R> {
   @override
   void where(Expression<bool> Function(T tbl) filter) {}
 
@@ -153,7 +172,7 @@ class _DummyRepo extends Fake implements SummaryRepository {
         createdAt: DateTime(2024, 1, 1),
         updatedAt: DateTime(2024, 1, 1),
       );
-  
+
   @override
   Future<void> upsertWeeklySummary(domain.WeeklySummary summary) async {
     final orch = _activeOrchestrator;
@@ -162,13 +181,15 @@ class _DummyRepo extends Fake implements SummaryRepository {
       await orch._completer.future;
     }
   }
-  
+
   @override
-  Future<List<domain.WeeklySummary>> getWeeklySummariesForMonth(String month) async => [];
-  
+  Future<List<domain.WeeklySummary>> getWeeklySummariesForMonth(
+    String month,
+  ) async => [];
+
   @override
   Future<domain.MonthlySummary?> getMonthlySummary(String month) async => null;
-  
+
   @override
   Future<void> upsertMonthlySummary(domain.MonthlySummary summary) async {}
 }

@@ -15,7 +15,10 @@ class _User extends QueryExecutorUser {
   @override
   int get schemaVersion => 1;
   @override
-  Future<void> beforeOpen(QueryExecutor executor, OpeningDetails details) async {}
+  Future<void> beforeOpen(
+    QueryExecutor executor,
+    OpeningDetails details,
+  ) async {}
 }
 
 /// Açılabilen ama kapanırken hata veren yürütücü (açılmış DB'nin kapatma hatası).
@@ -29,25 +32,35 @@ class _CloseThrowsExecutor extends Fake implements QueryExecutor {
 }
 
 void main() {
-  test('açılışı anahtar yokluğuyla başarısız olan örnek: kapatma düşmez', () async {
-    final db = OpenFailureTolerantLazyDatabase(
-      () async => throw const LocalDataKeyMissingException('sqlcipher'),
-    );
-    await expectLater(
-      db.ensureOpen(_User()),
-      throwsA(isA<LocalDataKeyMissingException>()),
-    );
-    await expectLater(db.close(), completes);
-    await expectLater(db.close(), completes, reason: 'tekrar kapatma da sessiz');
-  });
+  test(
+    'açılışı anahtar yokluğuyla başarısız olan örnek: kapatma düşmez',
+    () async {
+      final db = OpenFailureTolerantLazyDatabase(
+        () async => throw const LocalDataKeyMissingException('sqlcipher'),
+      );
+      await expectLater(
+        db.ensureOpen(_User()),
+        throwsA(isA<LocalDataKeyMissingException>()),
+      );
+      await expectLater(db.close(), completes);
+      await expectLater(
+        db.close(),
+        completes,
+        reason: 'tekrar kapatma da sessiz',
+      );
+    },
+  );
 
-  test('açılışı geçici depo hatasıyla başarısız olan örnek: kapatma düşmez', () async {
-    final db = OpenFailureTolerantLazyDatabase(
-      () async => throw StateError('depo okunamadı'),
-    );
-    await expectLater(db.ensureOpen(_User()), throwsA(isA<StateError>()));
-    await expectLater(db.close(), completes);
-  });
+  test(
+    'açılışı geçici depo hatasıyla başarısız olan örnek: kapatma düşmez',
+    () async {
+      final db = OpenFailureTolerantLazyDatabase(
+        () async => throw StateError('depo okunamadı'),
+      );
+      await expectLater(db.ensureOpen(_User()), throwsA(isA<StateError>()));
+      await expectLater(db.close(), completes);
+    },
+  );
 
   test('hiç açılmaya çalışılmamış örnek: kapatma düşmez', () async {
     final db = OpenFailureTolerantLazyDatabase(

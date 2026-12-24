@@ -573,6 +573,57 @@ void main() {
       },
     );
 
+    test('a root that still owes its code keeps its mark through a refused '
+        'or a cut removal', () async {
+      await codes.removeOtherDevices(_user);
+      expect(marks.owed, 2);
+      roots.before = (step) async {
+        if (step == 'insertClaim') {
+          roots.before = null;
+          throw SyncServerRefused('LS401');
+        }
+      };
+      await expectLater(
+        codes.removeOtherDevices(_user),
+        throwsA(isA<SyncServerRefused>()),
+      );
+      expect(marks.owed, 2);
+      expect(await codes.owedRoot(_user), 2);
+
+      // A successful one: a code for the newest root pays both.
+      await codes.removeOtherDevices(_user);
+      expect(roots.claims.keys, [1, 2, 3]);
+      expect(marks.owed, 2);
+      await codes.write(_user, codes.make()..confirmSeen());
+      expect(await codes.owedRoot(_user), isNull);
+    });
+
+    test('a code that names a wrapper that does not open is refused, '
+        'nothing kept', () async {
+      final code = codes.make()..confirmSeen();
+      await codes.write(_user, code);
+      final row = server.rows.single;
+      server.rows[0] = SyncRecoveryWrapperRow(
+        userId: row.userId,
+        generation: row.generation,
+        keyVersion: row.keyVersion,
+        locator: row.locator,
+        wrapper: 'broken',
+        rotationVerifier: row.rotationVerifier,
+      );
+      final phone = VersionedKeyStore();
+      await expectLater(
+        SyncRecoveryCodes(
+          gate: SyncRootGate(server: roots, store: phone),
+          server: server,
+          deviceId: 'new-phone',
+          marks: _Marks(),
+        ).open(_user, code.text),
+        throwsA(isA<SyncRecoveryRejected>()),
+      );
+      expect(phone.pendings, isEmpty);
+    });
+
     test('a start over owes a code for its root', () async {
       store
         ..keys.clear()

@@ -29,8 +29,9 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
 
   @override
   Future<List<BodyMeasurementRecord>> getBodyMeasurements(
-          DateTime from, DateTime to) async =>
-      bodyMeasurements;
+    DateTime from,
+    DateTime to,
+  ) async => bodyMeasurements;
   @override
   Future<void> saveBodyMeasurement(BodyMeasurementRecord record) async {}
 
@@ -51,8 +52,9 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
 
   @override
   Future<List<CardioRecord>> getCardioSessions(
-          DateTime from, DateTime to) async =>
-      const [];
+    DateTime from,
+    DateTime to,
+  ) async => const [];
   @override
   Future<void> saveCardioSession(CardioRecord record) async {}
 
@@ -61,8 +63,9 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
       const [];
   @override
   Future<List<NutritionRecord>> getNutritionRange(
-          DateTime from, DateTime to) async =>
-      const [];
+    DateTime from,
+    DateTime to,
+  ) async => const [];
   @override
   Future<void> saveNutritionRecord(NutritionRecord record) async {}
   @override
@@ -87,8 +90,9 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
       null;
   @override
   Future<List<RoutineCompletionRecord>> getRoutineRange(
-          DateTime from, DateTime to) async =>
-      const [];
+    DateTime from,
+    DateTime to,
+  ) async => const [];
   @override
   Future<void> saveRoutineCompletion(RoutineCompletionRecord record) async {}
 
@@ -100,15 +104,18 @@ class _FakeHealthRepositoryV2 implements HealthRepositoryV2 {
 
   @override
   Future<List<BiometricReading>> getBiometrics(
-          String metricKey, DateTime from, DateTime to) async =>
-      const [];
+    String metricKey,
+    DateTime from,
+    DateTime to,
+  ) async => const [];
   @override
   Future<void> saveBiometric(BiometricReading reading) async {}
 
   @override
   Future<List<DailyHealthSnapshot>> getHealthSnapshots(
-          DateTime from, DateTime to) async =>
-      const [];
+    DateTime from,
+    DateTime to,
+  ) async => const [];
   @override
   Future<void> saveHealthSnapshot(DailyHealthSnapshot snapshot) async {}
 }
@@ -157,13 +164,15 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          medsManagementRepoProvider
-              .overrideWithValue(_FakeMedsManagementRepository(meds)),
-          healthRepoV2Provider.overrideWithValue(_FakeHealthRepositoryV2(
-            bodyMeasurements: bodyMeasurements,
-          )),
-          bloodworkEntriesProvider
-              .overrideWith((ref) async => bloodworkEntries),
+          medsManagementRepoProvider.overrideWithValue(
+            _FakeMedsManagementRepository(meds),
+          ),
+          healthRepoV2Provider.overrideWithValue(
+            _FakeHealthRepositoryV2(bodyMeasurements: bodyMeasurements),
+          ),
+          bloodworkEntriesProvider.overrideWith(
+            (ref) async => bloodworkEntries,
+          ),
         ],
         child: const MaterialApp(
           locale: Locale('tr'),
@@ -177,30 +186,35 @@ void main() {
   }
 
   testWidgets(
-      'boş veride 4 kart başlığı + dürüst boş metinler görünür (uydurma sayı yok)',
-      (tester) async {
-    await pumpScreen(tester, meds: const []);
-    final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
+    'boş veride 4 kart başlığı + dürüst boş metinler görünür (uydurma sayı yok)',
+    (tester) async {
+      await pumpScreen(tester, meds: const []);
+      final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
 
-    // 4 gerçek-veri kartının başlığı.
-    expect(find.text(l10n.healthMedsSupplementMenu), findsOneWidget);
-    expect(find.text(l10n.healthBodyMenu), findsOneWidget);
-    expect(find.text(l10n.healthBloodworkMenu), findsOneWidget);
-    expect(find.text(l10n.healthTimelineMenu), findsOneWidget);
+      // 4 gerçek-veri kartının başlığı.
+      expect(find.text(l10n.healthMedsSupplementMenu), findsOneWidget);
+      expect(find.text(l10n.healthBodyMenu), findsOneWidget);
+      expect(find.text(l10n.healthBloodworkMenu), findsOneWidget);
+      expect(find.text(l10n.healthTimelineMenu), findsOneWidget);
 
-    // Dürüst boş-durum metinleri — uydurma "0 ilaç" gibi sayı yok.
-    expect(find.text(l10n.chronicEmptyMeds), findsOneWidget);
-    expect(find.text(l10n.chronicEmptyMeasurements), findsOneWidget);
-    expect(find.text(l10n.chronicEmptyBloodwork), findsOneWidget);
-  });
+      // Dürüst boş-durum metinleri — uydurma "0 ilaç" gibi sayı yok.
+      expect(find.text(l10n.chronicEmptyMeds), findsOneWidget);
+      expect(find.text(l10n.chronicEmptyMeasurements), findsOneWidget);
+      expect(find.text(l10n.chronicEmptyBloodwork), findsOneWidget);
+    },
+  );
 
-  testWidgets('gerçek veri varken gerçek aktif ilaç sayısı görünür',
-      (tester) async {
-    await pumpScreen(tester, meds: [
-      _med('m1', isActive: true),
-      _med('m2', isActive: true),
-      _med('m3', isActive: false), // pasif — sayıma girmemeli
-    ]);
+  testWidgets('gerçek veri varken gerçek aktif ilaç sayısı görünür', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      meds: [
+        _med('m1', isActive: true),
+        _med('m2', isActive: true),
+        _med('m3', isActive: false), // pasif — sayıma girmemeli
+      ],
+    );
     final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
 
     expect(find.text(l10n.chronicMedsCount('2')), findsOneWidget);
@@ -210,33 +224,42 @@ void main() {
   testWidgets('gerçek veri varken son ölçüm tarihi görünür', (tester) async {
     final older = DateTime(2026, 1, 5);
     final newer = DateTime(2026, 3, 20);
-    await pumpScreen(tester, meds: const [], bodyMeasurements: [
-      BodyMeasurementRecord(id: 'b1', date: older, waistCm: 80),
-      BodyMeasurementRecord(id: 'b2', date: newer, waistCm: 78),
-    ]);
+    await pumpScreen(
+      tester,
+      meds: const [],
+      bodyMeasurements: [
+        BodyMeasurementRecord(id: 'b1', date: older, waistCm: 80),
+        BodyMeasurementRecord(id: 'b2', date: newer, waistCm: 78),
+      ],
+    );
     final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
 
     expect(
-      find.text(
-          l10n.chronicMeasurementsLast(DateFormat.yMMMd().format(newer))),
+      find.text(l10n.chronicMeasurementsLast(DateFormat.yMMMd().format(newer))),
       findsOneWidget,
     );
     expect(find.text(l10n.chronicEmptyMeasurements), findsNothing);
   });
 
-  testWidgets('gerçek veri varken tahlil sayısı + son tarih görünür',
-      (tester) async {
+  testWidgets('gerçek veri varken tahlil sayısı + son tarih görünür', (
+    tester,
+  ) async {
     final older = DateTime(2025, 11, 1);
     final newer = DateTime(2026, 2, 14);
-    await pumpScreen(tester, meds: const [], bloodworkEntries: [
-      {'markerId': 'glucose', 'value': 92.0, 'date': older.toIso8601String()},
-      {'markerId': 'ldl', 'value': 110.0, 'date': newer.toIso8601String()},
-    ]);
+    await pumpScreen(
+      tester,
+      meds: const [],
+      bloodworkEntries: [
+        {'markerId': 'glucose', 'value': 92.0, 'date': older.toIso8601String()},
+        {'markerId': 'ldl', 'value': 110.0, 'date': newer.toIso8601String()},
+      ],
+    );
     final l10n = await AppLocalizations.delegate.load(const Locale('tr'));
 
     expect(
-      find.text(l10n.chronicBloodworkSummary(
-          '2', DateFormat.yMMMd().format(newer))),
+      find.text(
+        l10n.chronicBloodworkSummary('2', DateFormat.yMMMd().format(newer)),
+      ),
       findsOneWidget,
     );
     expect(find.text(l10n.chronicEmptyBloodwork), findsNothing);

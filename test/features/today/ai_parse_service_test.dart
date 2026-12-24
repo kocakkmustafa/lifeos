@@ -89,31 +89,40 @@ void main() {
     );
   });
 
-  test('onaylı parseApproved yalnız onaylanan metni gönderir ve sonucu çözer', () async {
-    final posts = <Map<String, dynamic>>[];
-    final gateway = syntheticAiGateway(result: (_) => extracted, posts: posts);
-    final service = AiParseService(gateway: gateway);
-    final grant = await approve(gateway);
+  test(
+    'onaylı parseApproved yalnız onaylanan metni gönderir ve sonucu çözer',
+    () async {
+      final posts = <Map<String, dynamic>>[];
+      final gateway = syntheticAiGateway(
+        result: (_) => extracted,
+        posts: posts,
+      );
+      final service = AiParseService(gateway: gateway);
+      final grant = await approve(gateway);
 
-    service.checkApproved(input, grant);
-    final result = await service.parseApproved(input, grant);
+      service.checkApproved(input, grant);
+      final result = await service.parseApproved(input, grant);
 
-    expect(result.confidence, 0.9);
-    expect(result.actions, hasLength(1));
-    expect(result.actions.single.type, 'education_log');
-    expect(result.actions.single.minutesStudied, 120);
-    expect(posts, hasLength(1));
-    expect(posts.single.toString(), contains('2 saat matematik çalıştım'));
-  });
+      expect(result.confidence, 0.9);
+      expect(result.actions, hasLength(1));
+      expect(result.actions.single.type, 'education_log');
+      expect(result.actions.single.minutesStudied, 120);
+      expect(posts, hasLength(1));
+      expect(posts.single.toString(), contains('2 saat matematik çalıştım'));
+    },
+  );
 
-  test('ağ geçidi harita olmayan sonuç dönerse parseApproved "unavailable" fırlatır', () async {
-    final gateway = syntheticAiGateway(result: (_) => 'not-a-map');
-    final service = AiParseService(gateway: gateway);
-    final grant = await approve(gateway);
+  test(
+    'ağ geçidi harita olmayan sonuç dönerse parseApproved "unavailable" fırlatır',
+    () async {
+      final gateway = syntheticAiGateway(result: (_) => 'not-a-map');
+      final service = AiParseService(gateway: gateway);
+      final grant = await approve(gateway);
 
-    await expectLater(
-      service.parseApproved(input, grant),
-      throwsA(_gatewayError('unavailable')),
-    );
-  });
+      await expectLater(
+        service.parseApproved(input, grant),
+        throwsA(_gatewayError('unavailable')),
+      );
+    },
+  );
 }

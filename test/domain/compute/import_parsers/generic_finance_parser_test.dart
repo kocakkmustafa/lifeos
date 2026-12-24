@@ -98,7 +98,11 @@ void main() {
       final report = parseGenericFinance(
         content,
         const GenericFinanceMapping(
-            dateCol: 0, amountCol: 1, hasHeader: true, decimalSeparator: 'dot'),
+          dateCol: 0,
+          amountCol: 1,
+          hasHeader: true,
+          decimalSeparator: 'dot',
+        ),
       );
       expect(report.errors, isEmpty);
       expect(report.rows.single.amount, 1500.0);
@@ -109,10 +113,11 @@ void main() {
       final report = parseGenericFinance(
         content,
         const GenericFinanceMapping(
-            dateCol: 0,
-            amountCol: 1,
-            hasHeader: true,
-            decimalSeparator: 'comma'),
+          dateCol: 0,
+          amountCol: 1,
+          hasHeader: true,
+          decimalSeparator: 'comma',
+        ),
       );
       expect(report.errors, isEmpty);
       expect(report.rows.single.amount, 1.5);
@@ -132,7 +137,11 @@ void main() {
       final report = parseGenericFinance(
         content,
         const GenericFinanceMapping(
-            dateCol: 0, amountCol: 1, hasHeader: true, decimalSeparator: 'dot'),
+          dateCol: 0,
+          amountCol: 1,
+          hasHeader: true,
+          decimalSeparator: 'dot',
+        ),
       );
       expect(report.errors, isEmpty);
       expect(report.rows.single.amount, 1.5);
@@ -143,25 +152,32 @@ void main() {
       final report = parseGenericFinance(
         content,
         const GenericFinanceMapping(
-            dateCol: 0,
-            amountCol: 1,
-            hasHeader: true,
-            decimalSeparator: 'comma'),
+          dateCol: 0,
+          amountCol: 1,
+          hasHeader: true,
+          decimalSeparator: 'comma',
+        ),
       );
       expect(report.errors, isEmpty);
       expect(report.rows.single.amount, 1500.0);
     });
 
-    test('4+ haneli tek-ayraçlı sayılar auto\'da belirsiz SAYILMAZ (binlik)',
-        () {
-      const content = 'Date,Amount\n2024-01-01,"12,3456"';
-      final report = parseGenericFinance(
-        content,
-        const GenericFinanceMapping(dateCol: 0, amountCol: 1, hasHeader: true),
-      );
-      expect(report.errors, isEmpty);
-      expect(report.rows.single.amount, closeTo(12.3456, 0.0001));
-    });
+    test(
+      '4+ haneli tek-ayraçlı sayılar auto\'da belirsiz SAYILMAZ (binlik)',
+      () {
+        const content = 'Date,Amount\n2024-01-01,"12,3456"';
+        final report = parseGenericFinance(
+          content,
+          const GenericFinanceMapping(
+            dateCol: 0,
+            amountCol: 1,
+            hasHeader: true,
+          ),
+        );
+        expect(report.errors, isEmpty);
+        expect(report.rows.single.amount, closeTo(12.3456, 0.0001));
+      },
+    );
   });
 
   group('parseGenericFinance — tür (income/expense) kuralları', () {
@@ -262,11 +278,7 @@ void main() {
       const content = '2024-01-01,100';
       final report = parseGenericFinance(
         content,
-        const GenericFinanceMapping(
-          dateCol: 0,
-          amountCol: 1,
-          hasHeader: false,
-        ),
+        const GenericFinanceMapping(dateCol: 0, amountCol: 1, hasHeader: false),
       );
       expect(report.rows.length, 1);
     });

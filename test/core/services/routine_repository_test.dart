@@ -21,21 +21,23 @@ void main() {
   tearDown(() async => db.close());
 
   group('countCompletedOn', () {
-    test('aynı rutine aynı günde İKİ markCompleted → DISTINCT sayılır (1)',
-        () async {
-      final repo = RoutineRepository(db);
-      final id = await repo.createCustom(
-        name: 'Meditasyon',
-        moduleType: 'life',
-        frequency: 'Her gün',
-      );
-      final day = DateTime(2026, 7, 24);
+    test(
+      'aynı rutine aynı günde İKİ markCompleted → DISTINCT sayılır (1)',
+      () async {
+        final repo = RoutineRepository(db);
+        final id = await repo.createCustom(
+          name: 'Meditasyon',
+          moduleType: 'life',
+          frequency: 'Her gün',
+        );
+        final day = DateTime(2026, 7, 24);
 
-      await repo.markCompleted(id, day);
-      await repo.markCompleted(id, day); // ikinci çağrı — YENİ satır ekler
+        await repo.markCompleted(id, day);
+        await repo.markCompleted(id, day); // ikinci çağrı — YENİ satır ekler
 
-      expect(await repo.countCompletedOn(day), 1);
-    });
+        expect(await repo.countCompletedOn(day), 1);
+      },
+    );
 
     test('markSkipped satırı tamamlanan sayısına girmez', () async {
       final repo = RoutineRepository(db);
@@ -54,9 +56,15 @@ void main() {
     test('iki farklı rutin aynı gün tamamlarsa 2 sayılır', () async {
       final repo = RoutineRepository(db);
       final a = await repo.createCustom(
-          name: 'A', moduleType: 'life', frequency: 'Her gün');
+        name: 'A',
+        moduleType: 'life',
+        frequency: 'Her gün',
+      );
       final b = await repo.createCustom(
-          name: 'B', moduleType: 'life', frequency: 'Her gün');
+        name: 'B',
+        moduleType: 'life',
+        frequency: 'Her gün',
+      );
       final day = DateTime(2026, 7, 24);
 
       await repo.markCompleted(a, day);
@@ -71,7 +79,10 @@ void main() {
       var calls = 0;
       final repo = RoutineRepository(db, onMutated: () => calls++);
       final id = await repo.createCustom(
-          name: 'Meditasyon', moduleType: 'life', frequency: 'Her gün');
+        name: 'Meditasyon',
+        moduleType: 'life',
+        frequency: 'Her gün',
+      );
       final afterCreate = calls; // createCustom da tetikler
 
       await repo.markCompleted(id, DateTime.now());
@@ -84,7 +95,10 @@ void main() {
       var calls = 0;
       final repo = RoutineRepository(db, onMutated: () => calls++);
       final id = await repo.createCustom(
-          name: 'Koşu', moduleType: 'health', frequency: 'Her gün');
+        name: 'Koşu',
+        moduleType: 'health',
+        frequency: 'Her gün',
+      );
       final afterCreate = calls;
 
       await repo.markSkipped(id, DateTime.now());
@@ -96,7 +110,10 @@ void main() {
       var calls = 0;
       final repo = RoutineRepository(db, onMutated: () => calls++);
       final id = await repo.createCustom(
-          name: 'Yoga', moduleType: 'life', frequency: 'Her gün');
+        name: 'Yoga',
+        moduleType: 'life',
+        frequency: 'Her gün',
+      );
       final afterCreate = calls;
 
       await repo.softDelete(id);
@@ -104,11 +121,13 @@ void main() {
       expect(calls, greaterThan(afterCreate));
     });
 
-    test('onMutated verilmediğinde (null) hiçbir mutasyon patlamaz',
-        () async {
+    test('onMutated verilmediğinde (null) hiçbir mutasyon patlamaz', () async {
       final repo = RoutineRepository(db); // onMutated yok
       final id = await repo.createCustom(
-          name: 'X', moduleType: 'life', frequency: 'Her gün');
+        name: 'X',
+        moduleType: 'life',
+        frequency: 'Her gün',
+      );
       await repo.markCompleted(id, DateTime.now());
       await repo.markSkipped(id, DateTime.now());
       await repo.softDelete(id);

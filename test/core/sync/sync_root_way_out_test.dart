@@ -159,6 +159,43 @@ void main() {
     }
   });
 
+  test('a set aside of a key above the claim cut after its marker is '
+      'finished by the next try, and a new root then goes in', () async {
+    await _claim(server, 1, 1);
+    store
+      ..keys[1] = _bytes(1)
+      ..keys[2] = _bytes(8)
+      ..marker = 2
+      ..confirmed[1] = server.claims[1]!;
+    store.before = (step) async {
+      if (step == 'setAside.key') {
+        store.before = null;
+        throw const _Cut();
+      }
+    };
+    await expectLater(gate().setAsideConflict(_user), throwsA(isA<_Cut>()));
+    expect(store.keys.keys, containsAll([1, 2]));
+    expect(store.marker, isNull);
+
+    expect(await gate().setAsideConflict(_user), isTrue);
+
+    expect(store.keys.keys, [1]);
+    expect(sameBytes(store.aside[2]!, _bytes(8)), isTrue);
+    expect((await gate().newRoot(_user)).version, 2);
+  });
+
+  test('a new root finishes a set aside that a cut stopped', () async {
+    store
+      ..keys[1] = _bytes(1)
+      ..keys[2] = _bytes(8)
+      ..marker = 1
+      ..confirmed[1] = server.claims[1]!
+      ..aside[2] = _bytes(8);
+
+    expect((await gate().newRoot(_user)).version, 2);
+    expect(sameBytes(store.aside[2]!, _bytes(8)), isTrue);
+  });
+
   group('startOver', () {
     test('a device without the root starts over with the next version: no '
         'proof, nothing carried, the older records left as they are', () async {

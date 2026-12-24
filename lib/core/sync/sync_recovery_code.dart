@@ -362,18 +362,24 @@ final class SyncRecoveryCodes {
         generation: row.generation,
       );
       if (_b64(material.locator) != row.locator) continue;
-      final wrapper = SyncRecoveryWrapperBlob.decode(
-        row.wrapper,
-        userId: userId,
-        generation: row.generation,
-        keyVersion: row.keyVersion,
-      );
-      final key = await _protocol.unwrapRootKey(
-        wrapper: wrapper,
-        proof: SyncRecoveryProof.offlineKit(kit),
-        expectedContext: wrapper.context,
-        now: _now(),
-      );
+      final SecretKey key;
+      try {
+        final wrapper = SyncRecoveryWrapperBlob.decode(
+          row.wrapper,
+          userId: userId,
+          generation: row.generation,
+          keyVersion: row.keyVersion,
+        );
+        key = await _protocol.unwrapRootKey(
+          wrapper: wrapper,
+          proof: SyncRecoveryProof.offlineKit(kit),
+          expectedContext: wrapper.context,
+          now: _now(),
+        );
+      } catch (_) {
+        // Any wrapper that does not open with this code: one answer.
+        throw const SyncRecoveryRejected();
+      }
       if (!await _gate.receive(userId, row.keyVersion, key)) {
         throw const SyncRecoveryRejected();
       }
@@ -383,30 +389,34 @@ final class SyncRecoveryCodes {
   }
 
   /// A new root of the version after [before] by [make], marked as owing a
-  /// code before it is made. A refused one leaves the old root with its code
-  /// and nothing owed; one whose answer was lost was made and stays owed.
+  /// code before it is made. A root up to [before] that still owes its code
+  /// keeps its mark (a code for a later root pays it too, through the chain).
+  /// A refused one leaves the mark as it was; one whose answer was lost was
+  /// made and stays owed.
   Future<SyncRoot> _rootOwingACode(
     String userId,
     int before,
     Future<SyncRoot> Function() make,
   ) async {
-    await _marks.writeOwed(userId, before + 1);
+    final earlier = await _marks.readOwed(userId);
+    final kept = earlier != null && earlier <= before ? earlier : null;
+    await _marks.writeOwed(userId, kept ?? before + 1);
     final SyncRoot root;
     try {
       root = await make();
     } catch (_) {
       try {
         final now = await _gate.root(userId);
-        if (now.version <= before) await _marks.writeOwed(userId, null);
+        if (now.version <= before) await _marks.writeOwed(userId, kept);
       } on SyncRootNeedsPairing {
-        // This device holds no newer root: nothing it owes.
-        await _marks.writeOwed(userId, null);
+        // This device holds no newer root: nothing more it owes.
+        await _marks.writeOwed(userId, kept);
       } on Exception {
         // Unknown: the owed mark stays and decides at the next try.
       }
       rethrow;
     }
-    if (root.version != before + 1) {
+    if (kept == null && root.version != before + 1) {
       await _marks.writeOwed(userId, root.version);
     }
     return root;

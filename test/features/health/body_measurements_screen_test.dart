@@ -17,9 +17,7 @@ import 'package:lifeos/shared/design/life_kit.dart';
 
 Widget _harness(List<BodyMeasurementRecord> records) {
   return ProviderScope(
-    overrides: [
-      bodyMeasurementsProvider.overrideWith((ref) async => records),
-    ],
+    overrides: [bodyMeasurementsProvider.overrideWith((ref) async => records)],
     child: const MaterialApp(
       locale: Locale('tr'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -30,8 +28,9 @@ Widget _harness(List<BodyMeasurementRecord> records) {
 }
 
 void main() {
-  testWidgets('no measurements -> honest empty state, no fabricated rows',
-      (tester) async {
+  testWidgets('no measurements -> honest empty state, no fabricated rows', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness(const []));
     await tester.pump(); // resolve the FutureProvider
 
@@ -42,11 +41,14 @@ void main() {
     expect(find.byType(TextField), findsNothing);
   });
 
-  testWidgets('logged measurement -> real value rendered, no empty state',
-      (tester) async {
-    await tester.pumpWidget(_harness([
-      BodyMeasurementRecord(date: DateTime(2026, 7, 1), waistCm: 82),
-    ]));
+  testWidgets('logged measurement -> real value rendered, no empty state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness([
+        BodyMeasurementRecord(date: DateTime(2026, 7, 1), waistCm: 82),
+      ]),
+    );
     await tester.pump();
 
     expect(find.byType(HealthNote), findsNothing);

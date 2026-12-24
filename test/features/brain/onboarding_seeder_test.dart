@@ -25,7 +25,10 @@ void main() {
     expect(cells.every((c) => c.domain == LifeDomain.health), isTrue);
     expect(cells.every((c) => c.provenance == Provenance.userStated), isTrue);
     final kinds = cells.map((c) => c.kind).toList();
-    expect(kinds, containsAll(['disease', 'allergy', 'medication', 'supplement']));
+    expect(
+      kinds,
+      containsAll(['disease', 'allergy', 'medication', 'supplement']),
+    );
     expect(cells.firstWhere((c) => c.kind == 'disease').label, 'Astım');
   });
 
@@ -37,15 +40,25 @@ void main() {
       ),
       now: now,
     );
-    final concepts = cells.where((c) => c.family == CellFamily.concept).toList();
+    final concepts = cells
+        .where((c) => c.family == CellFamily.concept)
+        .toList();
     expect(concepts.length, 2);
-    expect(concepts.firstWhere((c) => c.kind == 'current_self').label, 'Yorgun ve dağınık');
-    expect(concepts.firstWhere((c) => c.kind == 'dream_self').label, 'Disiplinli ve enerjik');
+    expect(
+      concepts.firstWhere((c) => c.kind == 'current_self').label,
+      'Yorgun ve dağınık',
+    );
+    expect(
+      concepts.firstWhere((c) => c.kind == 'dream_self').label,
+      'Disiplinli ve enerjik',
+    );
   });
 
   test('hedefler → goal hücreleri (somut+soyut)', () {
     final cells = seedFromOnboarding(
-      const OnboardingAnswers(goals: ['Maraton koşmak', 'Yalan söylemeyi bırakmak']),
+      const OnboardingAnswers(
+        goals: ['Maraton koşmak', 'Yalan söylemeyi bırakmak'],
+      ),
       now: now,
     );
     final goals = cells.where((c) => c.family == CellFamily.goal).toList();

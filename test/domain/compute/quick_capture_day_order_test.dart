@@ -37,10 +37,7 @@ void main() {
       ('pt', 'BR', true),
     ]) {
       test('$lang-$country → $want', () {
-        expect(
-          captureDayFirst(languageCode: lang, countryCode: country),
-          want,
-        );
+        expect(captureDayFirst(languageCode: lang, countryCode: country), want);
       });
     }
 
@@ -144,11 +141,7 @@ void main() {
   });
 
   group('captureDayFirstOf: arayüz dili, yoksa cihazın ülkesi', () {
-    Future<bool?> read(
-      WidgetTester tester,
-      Locale app,
-      Locale device,
-    ) async {
+    Future<bool?> read(WidgetTester tester, Locale app, Locale device) async {
       tester.platformDispatcher.localeTestValue = device;
       addTearDown(tester.platformDispatcher.clearLocaleTestValue);
       bool? got;
@@ -180,7 +173,10 @@ void main() {
       );
     });
     testWidgets('uygulama en, cihaz ülkesiz → sorulur', (tester) async {
-      expect(await read(tester, const Locale('en'), const Locale('en')), isNull);
+      expect(
+        await read(tester, const Locale('en'), const Locale('en')),
+        isNull,
+      );
     });
     testWidgets('uygulama en, cihaz en-CA → sorulur', (tester) async {
       expect(

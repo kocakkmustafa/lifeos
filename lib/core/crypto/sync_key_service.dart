@@ -381,6 +381,10 @@ class SyncKeyService {
     }
   }
 
+  /// L2-124: the versions of the keys [setAsideKey] kept.
+  static Future<List<int>> asideVersions(String userId) async =>
+      (await _readAside(userId)).keys.toList()..sort();
+
   /// L2-124: the key of [version] that [setAsideKey] kept, or null.
   static Future<SecretKey?> readAsideKey(String userId, int version) async {
     final stored = (await _readAside(userId))[version];
@@ -446,11 +450,24 @@ class SyncKeyService {
     } catch (_) {
       marker = null;
     }
-    final last = marker != null && marker > upToVersion ? marker : upToVersion;
+    var last = marker != null && marker > upToVersion ? marker : upToVersion;
+    // L2-124: a key set aside took the marker with it; the versions aside
+    // tell how far the keys went.
+    try {
+      for (final version in (await _readAside(userId)).keys) {
+        if (version > last) last = version;
+      }
+    } catch (_) {
+      // An aside item of another form is removed below all the same.
+    }
     // The marker goes last: a delete cut in the middle keeps it, so that a
     // retry still knows how far the versions go.
-    for (var version = 1; version <= last + 1; version++) {
+    // Past that, versions are looked at until three in a row hold nothing (a
+    // pending key of a new root or a start over cut before its claim).
+    var empty = 0;
+    for (var version = 1; version <= last + 1 || empty < 3; version++) {
       if (version > upToVersion) {
+        var found = false;
         // Only where they exist, so the delete flow of a device that never
         // had a later root is unchanged.
         for (final name in [
@@ -464,8 +481,12 @@ class SyncKeyService {
           } catch (_) {
             present = true;
           }
-          if (present) await _storage.delete(key: name);
+          if (present) {
+            found = true;
+            await _storage.delete(key: name);
+          }
         }
+        empty = found || version <= last + 1 ? 0 : empty + 1;
         continue;
       }
       await _storage.delete(key: _keyStorageKey(userId, version));

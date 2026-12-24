@@ -101,7 +101,9 @@ void main() {
 
     test('measurementDensity helper', () {
       expect(
-          ConfidenceCalculator.measurementDensity(5, 7), closeTo(0.714, 0.01));
+        ConfidenceCalculator.measurementDensity(5, 7),
+        closeTo(0.714, 0.01),
+      );
       expect(ConfidenceCalculator.measurementDensity(7, 7), 1.0);
       expect(ConfidenceCalculator.measurementDensity(0, 7), 0);
     });
@@ -111,11 +113,15 @@ void main() {
       expect(autoOnly, closeTo(0.85, 0.01));
 
       final manualConsistent = ConfidenceCalculator.sourceQuality(
-          autoFraction: 0, isConsistent: true);
+        autoFraction: 0,
+        isConsistent: true,
+      );
       expect(manualConsistent, closeTo(0.80, 0.01));
 
       final manualInconsistent = ConfidenceCalculator.sourceQuality(
-          autoFraction: 0, isConsistent: false);
+        autoFraction: 0,
+        isConsistent: false,
+      );
       expect(manualInconsistent, closeTo(0.70, 0.01));
     });
   });
@@ -197,17 +203,16 @@ void main() {
       });
 
       test('baseline of 0 returns 0 modifier', () {
-        final mod = ScoreNormalizer.baselineDeviation(
-          current: 50,
-          baseline: 0,
-        );
+        final mod = ScoreNormalizer.baselineDeviation(current: 50, baseline: 0);
         expect(mod, 0);
       });
     });
 
     test('computeBaseline returns median', () {
       expect(
-          ScoreNormalizer.computeBaseline([3, 1, 4, 1, 5]), closeTo(3, 0.01));
+        ScoreNormalizer.computeBaseline([3, 1, 4, 1, 5]),
+        closeTo(3, 0.01),
+      );
       expect(ScoreNormalizer.computeBaseline([2, 4, 6, 8]), closeTo(5, 0.01));
       expect(ScoreNormalizer.computeBaseline([]), 0);
     });
@@ -220,9 +225,7 @@ void main() {
     test('all dimensions active: weights sum to 1.0', () {
       final result = WeightRedistributor.redistribute(
         profile: HealthGoalProfile.balanced,
-        componentConfidences: {
-          for (final d in HealthDimension.values) d: 0.8,
-        },
+        componentConfidences: {for (final d in HealthDimension.values) d: 0.8},
       );
       final sum = result.activeWeights.values.fold(0.0, (a, b) => a + b);
       expect(sum, closeTo(1.0, 0.001));
@@ -230,9 +233,7 @@ void main() {
     });
 
     test('missing one dimension: remaining weights sum to 1.0', () {
-      final confs = {
-        for (final d in HealthDimension.values) d: 0.8,
-      };
+      final confs = {for (final d in HealthDimension.values) d: 0.8};
       confs[HealthDimension.cardiometabolic] = 0.0; // No data
 
       final result = WeightRedistributor.redistribute(
@@ -242,18 +243,18 @@ void main() {
 
       final sum = result.activeWeights.values.fold(0.0, (a, b) => a + b);
       expect(sum, closeTo(1.0, 0.001));
-      expect(result.activeWeights.containsKey(HealthDimension.cardiometabolic),
-          false);
       expect(
-          result.excludedComponents
-              .containsKey(HealthDimension.cardiometabolic),
-          true);
+        result.activeWeights.containsKey(HealthDimension.cardiometabolic),
+        false,
+      );
+      expect(
+        result.excludedComponents.containsKey(HealthDimension.cardiometabolic),
+        true,
+      );
     });
 
     test('low confidence below threshold excludes component', () {
-      final confs = {
-        for (final d in HealthDimension.values) d: 0.8,
-      };
+      final confs = {for (final d in HealthDimension.values) d: 0.8};
       confs[HealthDimension.stress] = 0.10; // Below 0.15 threshold
 
       final result = WeightRedistributor.redistribute(
@@ -263,7 +264,9 @@ void main() {
 
       expect(result.activeWeights.containsKey(HealthDimension.stress), false);
       expect(
-          result.excludedComponents.containsKey(HealthDimension.stress), true);
+        result.excludedComponents.containsKey(HealthDimension.stress),
+        true,
+      );
     });
 
     test('goal profiles affect weight distribution', () {
@@ -300,14 +303,16 @@ void main() {
   group('UnifiedHealthIndexEngine', () {
     List<SubScore> fullScores({double value = 80, double conf = 0.9}) {
       return HealthDimension.values
-          .map((d) => SubScore(
-                dimension: d,
-                value: value,
-                confidence: conf,
-                explain: ['Test: score is $value'],
-                sourcesUsed: ['test_source'],
-                guidelineRef: 'Test guideline',
-              ))
+          .map(
+            (d) => SubScore(
+              dimension: d,
+              value: value,
+              confidence: conf,
+              explain: ['Test: score is $value'],
+              sourcesUsed: ['test_source'],
+              guidelineRef: 'Test guideline',
+            ),
+          )
           .toList();
     }
 
@@ -354,8 +359,10 @@ void main() {
       );
 
       // Low confidence should be closer to 70 than high confidence
-      expect((lowConf.totalScore - 70).abs(),
-          lessThan((highConf.totalScore - 70).abs()));
+      expect(
+        (lowConf.totalScore - 70).abs(),
+        lessThan((highConf.totalScore - 70).abs()),
+      );
     });
 
     test('system strain modifier reduces score when elevated', () {
@@ -520,15 +527,17 @@ void main() {
 
       // Fitness (95) should be a positive contributor
       expect(
-        explain.positiveContributors
-            .any((c) => c.dimension == HealthDimension.fitness),
+        explain.positiveContributors.any(
+          (c) => c.dimension == HealthDimension.fitness,
+        ),
         true,
       );
 
       // Sleep (40) should be a negative contributor
       expect(
-        explain.negativeContributors
-            .any((c) => c.dimension == HealthDimension.sleep),
+        explain.negativeContributors.any(
+          (c) => c.dimension == HealthDimension.sleep,
+        ),
         true,
       );
     });
@@ -556,8 +565,9 @@ void main() {
 
       expect(result.explanation.actionSuggestions, isNotEmpty);
       expect(
-        result.explanation.actionSuggestions
-            .any((a) => a.contains('150') || a.contains('WHO')),
+        result.explanation.actionSuggestions.any(
+          (a) => a.contains('150') || a.contains('WHO'),
+        ),
         true,
       );
     });

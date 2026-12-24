@@ -309,7 +309,10 @@ void main() {
       addTearDown(db.close);
       addTearDown(container.dispose);
       await container.read(brainRepositoryProvider).upsertCell(_cell());
-      await container.read(semanticIndexProvider).put('synthetic-private-cell', [1, 0]);
+      await container.read(semanticIndexProvider).put(
+        'synthetic-private-cell',
+        [1, 0],
+      );
       await db.customStatement(
         "INSERT INTO edges (id,from_cell_id,to_cell_id,type,weight,confidence,provenance) VALUES ('edge','a','b','temporal',1,1,'userStated')",
       );
@@ -490,7 +493,10 @@ void main() {
     );
     addTearDown(container.dispose);
     await container.read(brainRepositoryProvider).upsertCell(_cell());
-    await container.read(semanticIndexProvider).put('synthetic-private-cell', [1, 0]);
+    await container.read(semanticIndexProvider).put('synthetic-private-cell', [
+      1,
+      0,
+    ]);
     await db.customStatement(
       'CREATE TRIGGER ignore_delete BEFORE DELETE ON cells BEGIN SELECT RAISE(IGNORE); END;',
     );

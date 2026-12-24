@@ -38,8 +38,7 @@ void main() {
     await expectLater(service.cancelAll(), completes);
   });
 
-  test(
-      'AwesomeRoutineNotificationService.cancelAll — invokes the '
+  test('AwesomeRoutineNotificationService.cancelAll — invokes the '
       'awesome_notifications plugin\'s cancelAllNotifications method, not '
       'just a per-routine cancel', () async {
     // The plugin's platform-interface singleton only routes to the real
@@ -56,9 +55,9 @@ void main() {
     final recorded = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      recorded.add(call);
-      return true;
-    });
+          recorded.add(call);
+          return true;
+        });
 
     final service = AwesomeRoutineNotificationService(db);
     await service.cancelAll();
@@ -72,9 +71,9 @@ void main() {
     final recorded = <MethodCall>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      recorded.add(call);
-      return true;
-    });
+          recorded.add(call);
+          return true;
+        });
 
     await AwesomeRoutineNotificationService(db).rehydrateAll();
 
@@ -86,8 +85,7 @@ void main() {
     );
   });
 
-  test(
-      'AwesomeRoutineNotificationService.cancelAll — platform kanalı hiç '
+  test('AwesomeRoutineNotificationService.cancelAll — platform kanalı hiç '
       'bağlı değilken sessizce yutulur, hata fırlatmaz', () async {
     final service = AwesomeRoutineNotificationService(db);
     await expectLater(service.cancelAll(), completes);

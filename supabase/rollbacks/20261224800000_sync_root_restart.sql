@@ -95,4 +95,6 @@ alter table public.sync_root_claims
 
 comment on column public.sync_root_claims.origin is null;
 
+drop policy sync_recovery_wrappers_keep_before_restart on public.sync_recovery_wrappers;
+
 commit;

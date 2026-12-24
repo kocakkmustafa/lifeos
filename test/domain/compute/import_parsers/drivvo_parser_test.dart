@@ -34,30 +34,42 @@ void main() {
       expect(report.format, 'drivvo');
     });
 
-    test('hata yok, 3 bölümden toplam 5 satır (1 fuel + 2 expense + 2 service)', () {
-      expect(report.errors, isEmpty);
-      expect(report.rows.length, 5);
-    });
+    test(
+      'hata yok, 3 bölümden toplam 5 satır (1 fuel + 2 expense + 2 service)',
+      () {
+        expect(report.errors, isEmpty);
+        expect(report.rows.length, 5);
+      },
+    );
 
-    test('Refuelling → fuelRecord: km birimi (çevrimsiz), Total, kaynak satırı', () {
-      final fuel = report.rows.firstWhere((r) => r.kind == ImportRowKind.fuelRecord);
-      expect(fuel.recordType, 'fuel');
-      expect(fuel.date, DateTime(2026, 6, 22));
-      expect(fuel.sourceLine, 3);
-      expect(fuel.amount, 21.15);
-      expect(fuel.odometerKm, 123100.0); // (km) başlığı → çevrimsiz
-      expect(fuel.note, 'Metano, 14.1 L');
-    });
+    test(
+      'Refuelling → fuelRecord: km birimi (çevrimsiz), Total, kaynak satırı',
+      () {
+        final fuel = report.rows.firstWhere(
+          (r) => r.kind == ImportRowKind.fuelRecord,
+        );
+        expect(fuel.recordType, 'fuel');
+        expect(fuel.date, DateTime(2026, 6, 22));
+        expect(fuel.sourceLine, 3);
+        expect(fuel.amount, 21.15);
+        expect(fuel.odometerKm, 123100.0); // (km) başlığı → çevrimsiz
+        expect(fuel.note, 'Metano, 14.1 L');
+      },
+    );
 
-    test('Expense "Assicurazione" → insurance, kaynak satırı, Notes korunur', () {
-      final ins = report.rows.singleWhere(
-        (r) => r.kind == ImportRowKind.costRecord && r.recordType == 'insurance',
-      );
-      expect(ins.sourceLine, 6);
-      expect(ins.amount, 437.85);
-      expect(ins.odometerKm, 119100.0);
-      expect(ins.note, 'Assicurazione, Prima assicurazioni');
-    });
+    test(
+      'Expense "Assicurazione" → insurance, kaynak satırı, Notes korunur',
+      () {
+        final ins = report.rows.singleWhere(
+          (r) =>
+              r.kind == ImportRowKind.costRecord && r.recordType == 'insurance',
+        );
+        expect(ins.sourceLine, 6);
+        expect(ins.amount, 437.85);
+        expect(ins.odometerKm, 119100.0);
+        expect(ins.note, 'Assicurazione, Prima assicurazioni');
+      },
+    );
 
     test('Expense "Bollo" → tax, kaynak satırı', () {
       final tax = report.rows.singleWhere(
@@ -70,7 +82,10 @@ void main() {
 
     test('Service: aynı odo+tarihli 2 satır AYRI costRecord (gruplanmaz)', () {
       final serviceRows = report.rows
-          .where((r) => r.kind == ImportRowKind.costRecord && r.recordType == 'service')
+          .where(
+            (r) =>
+                r.kind == ImportRowKind.costRecord && r.recordType == 'service',
+          )
           .toList();
       expect(serviceRows.length, 2);
       expect(serviceRows.every((r) => r.odometerKm == 125000.0), isTrue);
@@ -78,8 +93,17 @@ void main() {
       final amounts = serviceRows.map((r) => r.amount).toList();
       expect(amounts, containsAll(<double>[48.0, 10.0]));
       final notes = serviceRows.map((r) => r.note).toList();
-      expect(notes, containsAll(<String>['Cambio olio, Meccanico', 'Filtro abitacolo, Meccanico']));
-      expect(serviceRows.map((r) => r.sourceLine).toList(), containsAll(<int>[10, 11]));
+      expect(
+        notes,
+        containsAll(<String>[
+          'Cambio olio, Meccanico',
+          'Filtro abitacolo, Meccanico',
+        ]),
+      );
+      expect(
+        serviceRows.map((r) => r.sourceLine).toList(),
+        containsAll(<int>[10, 11]),
+      );
     });
   });
 
@@ -100,7 +124,10 @@ void main() {
     test('mi→km çevrimi + çok-satırlı Notes korunur + varsayılan service', () {
       final row = report.rows.single;
       expect(row.kind, ImportRowKind.costRecord);
-      expect(row.recordType, 'service'); // "Replace Tire" bilinen anahtar değil → bölüm varsayılanı
+      expect(
+        row.recordType,
+        'service',
+      ); // "Replace Tire" bilinen anahtar değil → bölüm varsayılanı
       expect(row.date, DateTime(2025, 12, 22));
       expect(row.sourceLine, 3);
       expect(row.amount, 40.0);
@@ -157,17 +184,20 @@ void main() {
       expect(report.errors.single.line, 3);
     });
 
-    test('Expense/Service: dolu ama sayısal olmayan Cost → badNumber, satır atlanır', () {
-      const content =
-          '"##Expense"\n'
-          '"Odometer (km)","Date","Cost","Type","Location","Notes"\n'
-          '"10000","2022-01-01","abc","Repair","Shop","note"';
-      final report = parseDrivvo(content);
-      expect(report.rows, isEmpty);
-      expect(report.errors.length, 1);
-      expect(report.errors.single.reason, 'badNumber');
-      expect(report.errors.single.line, 3);
-    });
+    test(
+      'Expense/Service: dolu ama sayısal olmayan Cost → badNumber, satır atlanır',
+      () {
+        const content =
+            '"##Expense"\n'
+            '"Odometer (km)","Date","Cost","Type","Location","Notes"\n'
+            '"10000","2022-01-01","abc","Repair","Shop","note"';
+        final report = parseDrivvo(content);
+        expect(report.rows, isEmpty);
+        expect(report.errors.length, 1);
+        expect(report.errors.single.reason, 'badNumber');
+        expect(report.errors.single.line, 3);
+      },
+    );
 
     test('tek-# İspanyolca bölüm başlığı (#Reabastecimiento) tanınır', () {
       const content =
@@ -181,46 +211,57 @@ void main() {
       expect(report.rows.single.amount, 30.0);
     });
 
-    test('bilinmeyen bölüm (##Vehicle) → drivvoUnknownSection uyarısı, atlanır, diğer bölüm okunur', () {
-      const content =
-          '"##Vehicle"\n'
-          '"Name"\n'
-          '"Car"\n'
-          '"##Refuelling"\n'
-          '"Odometer (km)","Date","FuelType","Price","Total","Volume","Notes"\n'
-          '"30000","2022-05-05","Gasoline","1.5","30","20","note"';
-      final report = parseDrivvo(content);
-      expect(report.warnings, contains('drivvoUnknownSection'));
-      expect(report.errors, isEmpty);
-      expect(report.rows.length, 1);
-    });
+    test(
+      'bilinmeyen bölüm (##Vehicle) → drivvoUnknownSection uyarısı, atlanır, diğer bölüm okunur',
+      () {
+        const content =
+            '"##Vehicle"\n'
+            '"Name"\n'
+            '"Car"\n'
+            '"##Refuelling"\n'
+            '"Odometer (km)","Date","FuelType","Price","Total","Volume","Notes"\n'
+            '"30000","2022-05-05","Gasoline","1.5","30","20","note"';
+        final report = parseDrivvo(content);
+        expect(report.warnings, contains('drivvoUnknownSection'));
+        expect(report.errors, isEmpty);
+        expect(report.rows.length, 1);
+      },
+    );
 
-    test('tutarsız varyant (kolon sayısı<5) → tooFewColumns hatası + drivvoUnverifiedVariant', () {
-      const content =
-          '"##Refuelling"\n'
-          '"Odo","Date","Total"\n'
-          '"1000","2022-01-01","50"';
-      final report = parseDrivvo(content);
-      expect(report.rows, isEmpty);
-      expect(report.errors.length, 1);
-      expect(report.errors.single.reason, 'tooFewColumns');
-      expect(report.warnings, contains('drivvoUnverifiedVariant'));
-    });
+    test(
+      'tutarsız varyant (kolon sayısı<5) → tooFewColumns hatası + drivvoUnverifiedVariant',
+      () {
+        const content =
+            '"##Refuelling"\n'
+            '"Odo","Date","Total"\n'
+            '"1000","2022-01-01","50"';
+        final report = parseDrivvo(content);
+        expect(report.rows, isEmpty);
+        expect(report.errors.length, 1);
+        expect(report.errors.single.reason, 'tooFewColumns');
+        expect(report.warnings, contains('drivvoUnverifiedVariant'));
+      },
+    );
 
-    test('hiç bölüm işaretleyicisi yok → drivvoUnverifiedVariant, dosya reddedilmez', () {
-      const content = '"just","some","random","csv","content"\n"1","2","3","4","5"';
-      final report = parseDrivvo(content);
-      expect(report.format, 'drivvo');
-      expect(report.rows, isEmpty);
-      expect(report.errors, isEmpty);
-      expect(report.warnings, ['drivvoUnverifiedVariant']);
-    });
+    test(
+      'hiç bölüm işaretleyicisi yok → drivvoUnverifiedVariant, dosya reddedilmez',
+      () {
+        const content =
+            '"just","some","random","csv","content"\n"1","2","3","4","5"';
+        final report = parseDrivvo(content);
+        expect(report.format, 'drivvo');
+        expect(report.rows, isEmpty);
+        expect(report.errors, isEmpty);
+        expect(report.warnings, ['drivvoUnverifiedVariant']);
+      },
+    );
 
     // Mühür P2-2: Refuelling'de dolu-ama-parse-edilemez Total, fallback da
     // üretilemiyorsa SESSİZCE amount=null geçmez — badNumber verir
     // (Expense/Service simetrisi).
     test('Refuelling: virgül-ondalıklı Total + fallback yok → badNumber', () {
-      const content = '##Refuelling\n'
+      const content =
+          '##Refuelling\n'
           '"Odometer (km)","Date","Fuel","Price","Total cost","Volume",'
           '"Full","Notes"\n'
           '"1000","2024-05-01 10:00:00","Diesel","","21,15","","Yes",""';
