@@ -564,6 +564,55 @@ void main() {
     }
   });
 
+  group('follow-ups S1 and S4: no next day from a morning or a past day', () {
+    for (final (t, cur) in [
+      (
+        'Guten Morgen, mein Netflix-Abo verlängert sich, 13 Euro im Monat',
+        'EUR',
+      ),
+      (
+        'jeden Morgen denke ich daran: mein Netflix-Abo verlängert sich, 13 Euro im Monat',
+        'EUR',
+      ),
+      (
+        'esta mañana vi que mi suscripción de Netflix se renueva, 13 euros al mes',
+        'EUR',
+      ),
+      ('my Netflix subscription renewal was today, \$15 a month', 'USD'),
+      (
+        'the renewal of my Spotify subscription was tomorrow, \$10 a month',
+        'USD',
+      ),
+      (
+        'la renovación de mi suscripción de Netflix fue hoy, 13 euros al mes',
+        'EUR',
+      ),
+      (
+        'die Verlängerung meines Netflix-Abos war heute, 13 Euro im Monat',
+        'EUR',
+      ),
+    ]) {
+      test(t, () => expect(one(t, profile: cur).nextDate, isNull));
+    }
+
+    test('tomorrow and today beside a renewal still give the day', () {
+      expect(
+        one(
+          'mein Netflix-Abo verlängert sich morgen, 13 Euro im Monat',
+          profile: 'EUR',
+        ).nextDate,
+        '2026-12-24',
+      );
+      expect(
+        one(
+          'my Netflix subscription renews today, \$15 a month',
+          profile: 'USD',
+        ).nextDate,
+        '2026-12-23',
+      );
+    });
+  });
+
   group('asked, never guessed', () {
     test('no period: asked', () {
       final p = one('Netflix aboneliğim 229 TL');
