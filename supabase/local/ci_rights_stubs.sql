@@ -59,7 +59,16 @@ CREATE TABLE auth.sessions (
   not_after timestamptz,
   aal text
 );
-GRANT ALL ON auth.users, auth.sessions TO postgres WITH GRANT OPTION;
+CREATE TABLE auth.identities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider_id text NOT NULL,
+  user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  identity_data jsonb NOT NULL,
+  provider text NOT NULL,
+  created_at timestamptz DEFAULT now(),
+  UNIQUE (provider_id, provider)
+);
+GRANT ALL ON auth.users, auth.sessions, auth.identities TO postgres WITH GRANT OPTION;
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
   $$ SELECT nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS
@@ -75,6 +84,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
 
 CREATE SCHEMA storage;
 GRANT USAGE ON SCHEMA storage TO postgres, anon, authenticated, service_role;
+-- The platform opens new functions of postgres in storage as well, not only in public.
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA storage
+  GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, service_role;
 CREATE TABLE storage.buckets (id text PRIMARY KEY, name text NOT NULL UNIQUE, public boolean DEFAULT false);
 CREATE TABLE storage.objects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -109,3 +121,44 @@ ALTER EXTENSION plpgsql ADD TABLE cron.job_run_details;
 GRANT USAGE ON SCHEMA cron TO postgres WITH GRANT OPTION;
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA cron TO postgres WITH GRANT OPTION;
 REVOKE TRIGGER ON cron.job_run_details FROM postgres CASCADE;
+
+-- GraphQL as the stack has it (image migrations 20220317095840_pg_graphql and
+-- 20260421000001_rescope_pg_graphql_access_trigger, run by the platform role): graphql_public
+-- belongs to the platform, which gives the API roles USAGE; the extension's objects belong to the
+-- platform too, and its event trigger gives the API roles USAGE on graphql and EXECUTE on the
+-- resolver. postgres holds none of these grants, so a REVOKE by postgres takes nothing away.
+-- postgres may drop the extension (the stack lets it manage it); then the platform's placeholder
+-- takes the place of the entry point. The extension itself is a stand-in
+-- (supabase/local/platform_extensions/extension), found through extension_control_path (PostgreSQL 18 on);
+-- an older server has no stand-in, and the run prints that.
+CREATE SCHEMA graphql_public;
+GRANT USAGE ON SCHEMA graphql_public TO postgres, anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA graphql_public GRANT ALL ON FUNCTIONS TO postgres, anon, authenticated, service_role;
+CREATE SCHEMA extensions;
+-- Owner's rights here stand for the stack, where the platform's extension manager runs the drop
+-- with its own role; postgres itself may not create in graphql_public.
+CREATE FUNCTION extensions.set_graphql_placeholder() RETURNS event_trigger
+  LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $f$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_event_trigger_dropped_objects() WHERE schema_name = 'graphql_public') THEN
+    CREATE OR REPLACE FUNCTION graphql_public.graphql("operationName" text DEFAULT NULL, query text DEFAULT NULL,
+                                                      variables jsonb DEFAULT NULL, extensions jsonb DEFAULT NULL)
+      RETURNS jsonb LANGUAGE plpgsql AS
+      $p$ BEGIN RETURN jsonb_build_object('errors', jsonb_build_array(jsonb_build_object('message', 'pg_graphql extension is not enabled.'))); END $p$;
+  END IF;
+END $f$;
+CREATE EVENT TRIGGER issue_graphql_placeholder ON sql_drop WHEN TAG IN ('DROP EXTENSION')
+  EXECUTE FUNCTION extensions.set_graphql_placeholder();
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg_graphql') THEN
+    SET LOCAL ROLE postgres;
+    CREATE EXTENSION pg_graphql;
+    RESET ROLE;
+    GRANT USAGE ON SCHEMA graphql TO postgres, anon, authenticated, service_role;
+    GRANT EXECUTE ON FUNCTION graphql.resolve(text, jsonb, text, jsonb) TO postgres, anon, authenticated, service_role;
+    GRANT USAGE ON SCHEMA graphql, graphql_public TO postgres WITH GRANT OPTION;
+  ELSE
+    RAISE WARNING 'no GraphQL stand-in on this server (needs extension_control_path, PostgreSQL 18): the GraphQL rights are asserted only in CI';
+  END IF;
+END $$;

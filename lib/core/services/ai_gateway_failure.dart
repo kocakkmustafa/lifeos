@@ -44,6 +44,8 @@ extension AiGatewayExceptionFailure on AiGatewayException {
       'owner_changed' ||
       'model_refused' ||
       'model_output_invalid' ||
+      // L2-223: stopped on the server; its own quiet copy, the text is kept.
+      'service_paused' ||
       // AI switched off on this device, or a non-transport 5xx: the text is
       // kept; the old "AI unavailable, your text was kept" copy is the right
       // one (not "unexpected problem, restart the app").

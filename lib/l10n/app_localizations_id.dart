@@ -6110,6 +6110,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Penyimpanan cloud penuh — sinkronisasi dijeda';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Sinkronisasi sedang dijeda dari pihak kami. Datamu aman di perangkat ini';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Sinkronisasi sedang dijeda dari pihak kami untuk sementara. Datamu aman di perangkat ini dan tidak ada yang hilang. Nanti akan berlanjut dengan sendirinya.';
+
+  @override
   String get settingsRowExportTitle => 'Ekspor';
 
   @override
@@ -8356,6 +8364,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'Sesi Anda kedaluwarsa. Masuk lagi.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.';
 
   @override
   String get authErrorSessionChanged =>
@@ -13543,6 +13555,10 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI tidak tersedia atau sesi Anda perlu diperiksa. Teks Anda dipertahankan. Anda dapat menggunakan entri manual.';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI sedang dijeda dari pihak kami untuk sementara. Teksmu disimpan dan tidak ada yang dihitung. Kamu bisa memakai entri manual.';
 
   @override
   String get aiGatewayLimit =>
