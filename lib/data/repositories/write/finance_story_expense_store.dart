@@ -35,6 +35,16 @@ String? financeStoryDayOf(String id) {
   return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(day) ? day : null;
 }
 
+/// L2-080: the story key of the expense record id [recordId]
+/// (`expense:<key>`), or null for another record id.
+String? storyKeyOfRecord(String recordId) {
+  const prefix = 'expense:';
+  if (!recordId.startsWith(prefix) || recordId.length == prefix.length) {
+    return null;
+  }
+  return recordId.substring(prefix.length);
+}
+
 /// The movement already exists under another owner or with other values:
 /// nothing was written.
 final class FinanceStoryConflict implements Exception {
@@ -83,6 +93,132 @@ final class FinanceStoryExpenseStore {
             .insert(tx.toCompanion().copyWith(ownerRef: Value(ownerRef)));
       },
     );
+  }
+
+  /// L2-080 — corrects the amount and the note of the standing story
+  /// movement [txId] of [ownerRef] in place, as ONE journaled write
+  /// ([WriteOp.update]) through [gate] keyed by [key]. The id and the day
+  /// stay; a movement of another owner, a deleted or a missing one is
+  /// refused inside the gate's transaction and nothing is written.
+  Future<WriteResult> change(
+    JournaledWriter gate, {
+    required String ownerRef,
+    required String key,
+    required String txId,
+    required double amount,
+    required String note,
+    WriteSource source = WriteSource.ui,
+    required int occurredAt,
+  }) {
+    if (financeStoryDayOf(txId) == null || !amount.isFinite || amount <= 0) {
+      throw ArgumentError.value(txId, 'txId', 'not a story movement');
+    }
+    return gate.run(
+      TxWrite(
+        kind: FinanceKinds.transaction,
+        op: WriteOp.update,
+        recordId: txId,
+        ownerRef: ownerRef,
+        source: source,
+        origin: WriteOrigin.confirmed,
+        occurredAt: occurredAt,
+        idempotencyKey: key,
+      ),
+      () async {
+        final n = await _standing(ownerRef, txId).write(
+          FinanceTransactionsCompanion(
+            amount: Value(amount),
+            note: Value(note),
+            updatedAt: Value(DateTime.now()),
+          ),
+        );
+        if (n != 1) throw const FinanceStoryConflict();
+      },
+    );
+  }
+
+  /// L2-080 — deletes the standing story movement [txId] of [ownerRef] as
+  /// ONE journaled write ([WriteOp.delete]) keyed by [key]: the row is
+  /// marked deleted (kept for the undo and for sync), never erased here.
+  Future<WriteResult> remove(
+    JournaledWriter gate, {
+    required String ownerRef,
+    required String key,
+    required String txId,
+    WriteSource source = WriteSource.ui,
+    required int occurredAt,
+  }) {
+    if (financeStoryDayOf(txId) == null) {
+      throw ArgumentError.value(txId, 'txId', 'not a story movement');
+    }
+    return gate.run(
+      TxWrite(
+        kind: FinanceKinds.transaction,
+        op: WriteOp.delete,
+        recordId: txId,
+        ownerRef: ownerRef,
+        source: source,
+        origin: WriteOrigin.confirmed,
+        occurredAt: occurredAt,
+        idempotencyKey: key,
+      ),
+      () async {
+        final now = DateTime.now();
+        final n = await _standing(ownerRef, txId).write(
+          FinanceTransactionsCompanion(
+            deletedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+        if (n != 1) throw const FinanceStoryConflict();
+      },
+    );
+  }
+
+  UpdateStatement<$FinanceTransactionsTable, FinanceTransactionData> _standing(
+    String ownerRef,
+    String txId,
+  ) => _db.update(_db.financeTransactions)
+    ..where(
+      (t) =>
+          t.id.equals(txId) &
+          t.ownerRef.equals(ownerRef) &
+          t.deletedAt.isNull(),
+    );
+
+  /// L2-080 — the standing story movement of [ownerRef] saved under the
+  /// story key [key] (id `stx-<day>:<key>`), or null (gone, deleted, another
+  /// owner's).
+  Future<FinanceTransaction?> byKey(String ownerRef, String key) async {
+    final rows =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(ownerRef))
+              ..where((t) => t.deletedAt.isNull())
+              ..where((t) => t.id.like('$financeStoryIdPrefix%'))
+              // 'stx-' + 'yyyy-mm-dd' + ':' = 15 characters before the key.
+              ..where((t) => t.id.substr(16).equals(key)))
+            .get();
+    for (final r in rows) {
+      final day = financeStoryDayOf(r.id);
+      if (day != null && r.id == financeStoryTxId(day, key)) {
+        return FinanceTransactionMapper.fromData(r);
+      }
+    }
+    return null;
+  }
+
+  /// Story movements of [ownerRef] on [day] marked deleted (L2-080).
+  Future<Set<String>> deletedOn(String ownerRef, String day) async {
+    final rows =
+        await (_db.select(_db.financeTransactions)
+              ..where((t) => t.ownerRef.equals(ownerRef))
+              ..where((t) => t.deletedAt.isNotNull())
+              ..where((t) => t.id.like('$financeStoryIdPrefix$day:%')))
+            .get();
+    return {
+      for (final r in rows)
+        if (financeStoryDayOf(r.id) == day) r.id,
+    };
   }
 
   /// Story movements of [ownerRef] on [day] that stand (not deleted).

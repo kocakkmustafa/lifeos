@@ -42,7 +42,10 @@ class CardioProgramVM {
   });
 }
 
-final cardioProgramVMProvider = Provider.family<CardioProgramVM, DateTime>((ref, date) {
+final cardioProgramVMProvider = Provider.family<CardioProgramVM, DateTime>((
+  ref,
+  date,
+) {
   final plan = ref.watch(cardioPlanProvider);
   final entries = ref.watch(healthEntriesProvider(date));
 
@@ -71,7 +74,6 @@ final cardioProgramVMProvider = Provider.family<CardioProgramVM, DateTime>((ref,
     sessions: sessions,
   );
 });
-
 
 // ─── STRETCH VIEW MODEL ─────────────────────────────────────────
 
@@ -109,7 +111,10 @@ class StretchProgramVM {
   });
 }
 
-final stretchProgramVMProvider = Provider.family<StretchProgramVM, DateTime>((ref, date) {
+final stretchProgramVMProvider = Provider.family<StretchProgramVM, DateTime>((
+  ref,
+  date,
+) {
   final plan = ref.watch(stretchPlanProvider);
   final entries = ref.watch(healthEntriesProvider(date));
 
@@ -138,7 +143,6 @@ final stretchProgramVMProvider = Provider.family<StretchProgramVM, DateTime>((re
     sessions: sessions,
   );
 });
-
 
 // ─── DIET VIEW MODEL ────────────────────────────────────────────
 
@@ -192,37 +196,43 @@ final dietFrontVMProvider = Provider.family<DietFrontVM, DateTime>((ref, date) {
   final plan = ref.watch(dietPlanProvider);
   final entries = ref.watch(healthEntriesProvider(date));
 
-  final result = TodayComputeService.computeDiet(
-    plan: plan,
-    entries: entries,
-  );
+  final result = TodayComputeService.computeDiet(plan: plan, entries: entries);
 
-  final mealGroups = plan.mealOrder.toSet().map((mealName) {
-    final mealItems = plan.items.where((i) => i.mealName == mealName).toList();
-    
-    final groupTotalKcal = mealItems.fold<int>(0, (sum, item) => sum + item.kcal);
-    final groupEatenKcal = mealItems
-        .where((item) => result.eatenIds.contains(item.id))
-        .fold<int>(0, (sum, item) => sum + item.kcal);
+  final mealGroups = plan.mealOrder
+      .toSet()
+      .map((mealName) {
+        final mealItems = plan.items
+            .where((i) => i.mealName == mealName)
+            .toList();
 
-    final itemVMs = mealItems.map((item) {
-      final isEaten = result.eatenIds.contains(item.id);
-      return DietMealItemVM(
-        id: item.id,
-        foodName: item.foodName,
-        mealName: item.mealName,
-        kcal: item.kcal,
-        isEaten: isEaten,
-      );
-    }).toList();
+        final groupTotalKcal = mealItems.fold<int>(
+          0,
+          (sum, item) => sum + item.kcal,
+        );
+        final groupEatenKcal = mealItems
+            .where((item) => result.eatenIds.contains(item.id))
+            .fold<int>(0, (sum, item) => sum + item.kcal);
 
-    return DietMealGroupVM(
-      mealName: mealName,
-      totalKcal: groupTotalKcal,
-      eatenKcal: groupEatenKcal,
-      items: itemVMs,
-    );
-  }).where((group) => group.items.isNotEmpty).toList();
+        final itemVMs = mealItems.map((item) {
+          final isEaten = result.eatenIds.contains(item.id);
+          return DietMealItemVM(
+            id: item.id,
+            foodName: item.foodName,
+            mealName: item.mealName,
+            kcal: item.kcal,
+            isEaten: isEaten,
+          );
+        }).toList();
+
+        return DietMealGroupVM(
+          mealName: mealName,
+          totalKcal: groupTotalKcal,
+          eatenKcal: groupEatenKcal,
+          items: itemVMs,
+        );
+      })
+      .where((group) => group.items.isNotEmpty)
+      .toList();
 
   return DietFrontVM(
     consumedKcal: result.consumed,
@@ -232,7 +242,6 @@ final dietFrontVMProvider = Provider.family<DietFrontVM, DateTime>((ref, date) {
     mealGroups: mealGroups,
   );
 });
-
 
 // ─── HYDRATION VIEW MODEL ───────────────────────────────────────
 
@@ -250,7 +259,10 @@ class HydrationFrontVM {
   });
 }
 
-final hydrationFrontVMProvider = Provider.family<HydrationFrontVM, DateTime>((ref, date) {
+final hydrationFrontVMProvider = Provider.family<HydrationFrontVM, DateTime>((
+  ref,
+  date,
+) {
   final entries = ref.watch(healthEntriesProvider(date));
 
   // Hedef kullanıcı ayarından gelir (DEFTER L-019) — eskiden

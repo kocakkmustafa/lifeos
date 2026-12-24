@@ -233,6 +233,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'source_status',
     // L2-066: kapatılan öneri balonları (kişinin seçimi).
     'story_bubbles_closed',
+    // L2-055: kişinin "her yazımdan önce sor" seçimi.
+    'story_ask_first',
     // L2-161: içe aktarma geri alma planları (kişinin kararı).
     'import_undo',
     'e2eAuthUser',
@@ -974,6 +976,9 @@ class TransferRestoreService {
       // c. Anahtarlar EN SON: önce eski/üretilmiş olanı yedek adla sakla.
       final stamp = marker.yana.substring('lifeos_yana_'.length);
       for (final name in keys.values.keys) {
+        // Journal lines never overwrite a line here (see _placeJournalLine):
+        // no copy of the person's text under a key backup name.
+        if (TransferKeys.isJournalName(name)) continue;
         final old = await keyStore.read(name);
         if (old == null || old == keys.values[name]) continue;
         var n = 0;
@@ -987,6 +992,11 @@ class TransferRestoreService {
           }
           n++;
         }
+      }
+      // The journal lines are data: written before the keys, like the files,
+      // so that a cut before the first key leaves a restore that resumes.
+      for (final line in keys.journalLines.entries) {
+        await _placeJournalLine(line.key, line.value);
       }
       final ordered = [
         ...keys.values.keys.where(
@@ -1018,6 +1028,39 @@ class TransferRestoreService {
       yanaDocuments: yanaDocuments.existsSync() ? yanaDocuments : null,
       yanaSupport: yanaSupport.existsSync() ? yanaSupport : null,
     );
+  }
+
+  /// L2-050: one gratitude journal line of the package. A line of this phone
+  /// is never written over: when the phone holds another text under the same
+  /// name (a line left by an earlier install or written before the restore),
+  /// it stays, and the package's line is kept beside it under a free set-aside
+  /// name of the journal (`gratitude_aside<k>_<day>_l<n>`), so no text is lost
+  /// and a wipe erases both. Running it again (resume) writes nothing new.
+  Future<void> _placeJournalLine(String name, String value) async {
+    final local = await keyStore.read(name);
+    if (local == value) return;
+    // An empty line holds no text (the journal saves all three lines of a day
+    // together): the package's line takes its place.
+    if (local == null || local.trim().isEmpty) {
+      await keyStore.write(name, value);
+      return;
+    }
+    final rest = name.substring(TransferKeys.journalPrefix.length);
+    for (var k = 1; ; k++) {
+      final aside = '${TransferKeys.journalPrefix}aside${k}_$rest';
+      if (!TransferKeys.isJournalName(aside)) {
+        // The day part is too long for one more mark: no free name exists.
+        throw const TransferRestoreException(
+          TransferRestoreFailure.placementFailed,
+        );
+      }
+      final existing = await keyStore.read(aside);
+      if (existing == value) return;
+      if (existing == null) {
+        await keyStore.write(aside, value);
+        return;
+      }
+    }
   }
 
   /// `done` aşaması: bekleyen anahtar kaydı, hazırlık dizini, işaret — bu sırayla.

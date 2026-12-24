@@ -6358,6 +6358,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
 
   @override
+  String get memoryChatKnowsNothing => '아직 당신에 대해 배운 것이 없어요.';
+
+  @override
+  String get memoryChatKnows => '당신에 대해 아는 것:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '이것을 잊을까요? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”을(를) “$words”(으)로 바꿀까요?';
+  }
+
+  @override
+  String get memoryChatChoose => '여러 항목이 해당돼요. 어느 것을 말씀하시나요?';
+
+  @override
+  String get memoryChatDone => '완료했어요. 변경 사항은 메모리 화면에 표시돼요.';
+
+  @override
+  String get memoryChatNotFound => '아는 것 중 이 말에 해당하는 것이 없어요. 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatFailed => '저장할 수 없었어요. 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatUnchanged => '알겠어요, 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatForget => '잊기';
+
+  @override
+  String get memoryChatChange => '바꾸기';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override
@@ -8738,7 +8775,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source에서 허용한 걸음 수, 수면, 심박수 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
+    return '$source에서 허용한 걸음 수, 수면 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
   }
 
   @override
@@ -12181,7 +12218,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 건강: 수면, 운동, 영양, 복약 및 활력 징후 기록(Apple Health / Health Connect에서 읽은 데이터 포함)';
+      '• 건강: 직접 입력한 수면, 운동, 영양, 복약 및 활력 징후 기록. 허용한 경우 LifeOS는 Apple Health / Health Connect에서 걸음 수, 수면, 운동 데이터만 읽습니다. 월경일 데이터는 주기 기록에서 따로 허용한 경우에만 읽습니다. LifeOS는 이 앱들에 아무것도 쓰지 않습니다.';
 
   @override
   String get legalPrivacyS1P5 => '• 재정: 거래, 예산, 목표 및 구독 기록';
@@ -16329,6 +16366,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyBubbleClose => '제안 닫기';
 
   @override
+  String get storyOriginTitle => '내가 쓴 말에서';
+
+  @override
+  String get storyOriginSaid => '내가 쓴 말 그대로';
+
+  @override
+  String get storyOriginFromSource => '연결된 소스에서';
+
+  @override
+  String get storyOriginInferred => '일부 값은 앱이 채웠어요';
+
+  @override
+  String get storyOriginComputed => '앱이 다른 기록으로 만들었어요';
+
+  @override
+  String get storyOriginUnconfirmed => '묻지 않고 저장됨';
+
+  @override
   String get stripSave => '저장';
 
   @override
@@ -16637,6 +16692,32 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '새 물건: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 보증 기간: $date까지';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 알림: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '어느 물건인가요? 하나를 고를 때까지 아무것도 저장되지 않습니다.';
+
+  @override
+  String get storyAssetNoThing => '맞는 물건이 없습니다. 먼저 물건을 추가하세요. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name에 이미 이 알림이 있습니다. 날짜를 바꾸거나 그대로 두세요. 두 번째 알림은 만들어지지 않습니다.';
+  }
+
+  @override
   String get storyStudyTypeCourse => '강좌';
 
   @override
@@ -16803,4 +16884,52 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '관련 기록';
+
+  @override
+  String get storyHistoryOpen => '내 말에서 저장된 기록';
+
+  @override
+  String get storyHistoryTitle => '내 말에서 저장된 기록';
+
+  @override
+  String get storyHistoryEmpty => '아직 내 말에서 저장된 기록이 없습니다.';
+
+  @override
+  String get storyHistorySaved => '저장됨';
+
+  @override
+  String get storyHistoryChanged => '수정됨';
+
+  @override
+  String get storyHistoryDeleted => '삭제됨';
+
+  @override
+  String get storyHistoryCorrect => '수정';
+
+  @override
+  String get storyHistoryDeleteAsk => '이 기록을 삭제할까요? 바로 실행 취소할 수 있습니다.';
+
+  @override
+  String get storyHistoryDone => '완료';
+
+  @override
+  String get storyHistoryNotDone => '변경할 수 없었습니다. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String get storyHistoryUndoLate => '그 사이 다시 변경되었습니다. 아무것도 되돌리지 않았습니다.';
+
+  @override
+  String get storyHistoryAmount => '금액';
+
+  @override
+  String get storyHistoryNote => '메모';
+
+  @override
+  String get storyHistoryWords => '또는 수정 내용을 쓰세요';
+
+  @override
+  String get storyTasksOpen => '할 일';
+
+  @override
+  String get storyTasksDone => '오늘 한 일';
 }

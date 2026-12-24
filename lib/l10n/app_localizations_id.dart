@@ -6531,6 +6531,46 @@ class AppLocalizationsId extends AppLocalizations {
       'Dipelajari dari catatanmu · ada di memori, bisa dihapus di sini';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Saya belum mempelajari apa pun tentang kamu.';
+
+  @override
+  String get memoryChatKnows => 'Ini yang saya ketahui tentang kamu:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Lupakan ini? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Ubah “$fact” menjadi “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Beberapa hal cocok. Yang mana maksudmu?';
+
+  @override
+  String get memoryChatDone => 'Selesai. Perubahannya tampil di layar memori.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Tidak ada yang saya ketahui yang cocok dengan kata-kata ini. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatFailed =>
+      'Tidak dapat disimpan. Tidak ada yang berubah.';
+
+  @override
+  String get memoryChatUnchanged => 'Baik, tidak ada yang berubah.';
+
+  @override
+  String get memoryChatForget => 'Lupakan';
+
+  @override
+  String get memoryChatChange => 'Ubah';
+
+  @override
   String get settingsMentorSaveButton => 'Pilih gaya';
 
   @override
@@ -8981,7 +9021,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
+    return 'Baca langkah, tidur, dan latihan yang Anda izinkan dari $source. Anda mengendalikan akses di pengaturan kesehatan perangkat.';
   }
 
   @override
@@ -12555,7 +12595,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital (termasuk data yang dibaca dari Apple Health / Health Connect)';
+      '• Kesehatan: catatan tidur, latihan, nutrisi, obat, dan tanda vital yang Anda masukkan sendiri. Dengan izin Anda, LifeOS hanya membaca langkah, tidur, dan latihan dari Apple Health / Health Connect; hari menstruasi hanya dibaca jika Anda mengizinkannya secara terpisah di pelacakan siklus. LifeOS tidak menulis apa pun ke aplikasi tersebut.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16821,6 +16861,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyBubbleClose => 'Tutup saran';
 
   @override
+  String get storyOriginTitle => 'Dari kata-katamu';
+
+  @override
+  String get storyOriginSaid => 'Dengan kata-katamu';
+
+  @override
+  String get storyOriginFromSource => 'Dari sumber yang terhubung';
+
+  @override
+  String get storyOriginInferred => 'Beberapa nilai diisi oleh aplikasi';
+
+  @override
+  String get storyOriginComputed => 'Dibuat aplikasi dari catatan lain';
+
+  @override
+  String get storyOriginUnconfirmed => 'Disimpan tanpa bertanya';
+
+  @override
   String get stripSave => 'Simpan';
 
   @override
@@ -17147,6 +17205,34 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Barang baru: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garansi $name sampai $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Pengingat untuk $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Barangmu yang mana? Tidak ada yang disimpan sampai kamu memilih satu.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Tidak ada barangmu yang cocok. Tambahkan barangnya dulu; tidak ada yang disimpan.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name sudah punya pengingat ini. Ganti tanggalnya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kursus';
 
   @override
@@ -17325,4 +17411,55 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Catatan terkait';
+
+  @override
+  String get storyHistoryOpen => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryTitle => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryEmpty => 'Belum ada yang disimpan dari kata-katamu.';
+
+  @override
+  String get storyHistorySaved => 'Disimpan';
+
+  @override
+  String get storyHistoryChanged => 'Dikoreksi';
+
+  @override
+  String get storyHistoryDeleted => 'Dihapus';
+
+  @override
+  String get storyHistoryCorrect => 'Koreksi';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Hapus catatan ini? Kamu bisa membatalkannya tepat setelahnya.';
+
+  @override
+  String get storyHistoryDone => 'Selesai';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Ini tidak dapat diubah. Tidak ada yang disimpan.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Sudah diubah lagi sejak itu. Tidak ada yang dibatalkan.';
+
+  @override
+  String get storyHistoryAmount => 'Jumlah';
+
+  @override
+  String get storyHistoryNote => 'Catatan';
+
+  @override
+  String get storyHistoryWords => 'Atau tulis koreksinya';
+
+  @override
+  String get storyTasksOpen => 'Akan dikerjakan';
+
+  @override
+  String get storyTasksDone => 'Selesai hari ini';
 }

@@ -1,11 +1,8 @@
 // Widget tests for the LifeButton atom, including the new `danger` variant
 // (FAZ 4.6/D7 — the design system now has a destructive button style).
 //
-// NB: full-screen / typography golden tests were attempted but are blocked in
-// this sandbox — the app uses runtime-fetched GoogleFonts (Inter/Fraunces, not
-// bundled), and google_fonts THROWS on the network fetch during a golden
-// raster (no network in the test env). These behavioural widget tests use
-// find/tap (no raster), so they run cleanly and guard the button contract.
+// These behavioural widget tests use find/tap (no raster) and guard the
+// button contract.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

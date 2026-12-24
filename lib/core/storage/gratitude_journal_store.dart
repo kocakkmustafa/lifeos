@@ -8,10 +8,13 @@ import 'package:lifeos/core/storage/backup_lifecycle.dart';
 /// Owns the existing device-local journal namespace in both storage formats.
 /// No account attribution or key migration is inferred for these legacy rows.
 class GratitudeJournalStore {
-  const GratitudeJournalStore({this._secure = _defaultSecure});
+  const GratitudeJournalStore({this._secure = secureStorage});
 
   static const _prefix = 'gratitude_';
-  static const _defaultSecure = FlutterSecureStorage(
+
+  /// The key store options of the journal lines; the transfer package reads
+  /// and writes them with the same options (L2-050).
+  static const secureStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(resetOnError: false),
     iOptions: IOSOptions(
       accessibility: KeychainAccessibility.first_unlock_this_device,

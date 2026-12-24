@@ -6523,6 +6523,45 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'मैंने अभी तक आपके बारे में कुछ नहीं सीखा है।';
+
+  @override
+  String get memoryChatKnows => 'मैं आपके बारे में यह जानता हूँ:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'इसे भूल जाऊँ? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact” को “$words” में बदलूँ?';
+  }
+
+  @override
+  String get memoryChatChoose => 'कई चीज़ें मेल खाती हैं। आपका मतलब किससे है?';
+
+  @override
+  String get memoryChatDone => 'हो गया। बदलाव मेमोरी स्क्रीन पर दिखता है।';
+
+  @override
+  String get memoryChatNotFound =>
+      'मेरी जानकारी में कुछ भी इन शब्दों से मेल नहीं खाता। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatFailed => 'सहेजा नहीं जा सका। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatUnchanged => 'ठीक है, कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatForget => 'भूल जाएँ';
+
+  @override
+  String get memoryChatChange => 'बदलें';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override
@@ -8971,7 +9010,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source से केवल वे कदम, नींद, हृदय गति और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
+    return '$source से केवल वे कदम, नींद और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
   }
 
   @override
@@ -12539,7 +12578,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के रिकॉर्ड (Apple Health / Health Connect से पढ़ा गया डेटा भी)';
+      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के वे रिकॉर्ड जो आप खुद दर्ज करते हैं। आपकी अनुमति से LifeOS, Apple Health / Health Connect से केवल कदम, नींद और व्यायाम का डेटा पढ़ता है; मासिक धर्म के दिन केवल तभी पढ़े जाते हैं जब आप चक्र ट्रैकिंग में अलग से अनुमति दें। LifeOS इन ऐप्स में कुछ नहीं लिखता।';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16800,6 +16839,24 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyBubbleClose => 'सुझाव बंद करें';
 
   @override
+  String get storyOriginTitle => 'आपके शब्दों से';
+
+  @override
+  String get storyOriginSaid => 'आपके अपने शब्दों में';
+
+  @override
+  String get storyOriginFromSource => 'जुड़े स्रोत से';
+
+  @override
+  String get storyOriginInferred => 'कुछ मान ऐप ने भरे हैं';
+
+  @override
+  String get storyOriginComputed => 'ऐप ने अन्य रिकॉर्ड से बनाया';
+
+  @override
+  String get storyOriginUnconfirmed => 'बिना पूछे सहेजा गया';
+
+  @override
   String get stripSave => 'सहेजें';
 
   @override
@@ -17122,6 +17179,34 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'नई चीज़: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name की वारंटी $date तक';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name के लिए रिमाइंडर: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'यह आपकी कौन-सी चीज़ है? जब तक आप एक नहीं चुनते, कुछ सहेजा नहीं जाता।';
+
+  @override
+  String get storyAssetNoThing =>
+      'आपकी कोई भी चीज़ मेल नहीं खाती। पहले चीज़ जोड़ें; कुछ सहेजा नहीं गया।';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name के लिए यह रिमाइंडर पहले से है। इसकी तारीख बदलें या रखें; दूसरा नहीं बनाया जाता।';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'कोर्स';
 
   @override
@@ -17300,4 +17385,56 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'संबंधित रिकॉर्ड';
+
+  @override
+  String get storyHistoryOpen => 'आपके शब्दों से सहेजा गया';
+
+  @override
+  String get storyHistoryTitle => 'आपके शब्दों से सहेजा गया';
+
+  @override
+  String get storyHistoryEmpty =>
+      'आपके शब्दों से अभी तक कुछ सहेजा नहीं गया है।';
+
+  @override
+  String get storyHistorySaved => 'सहेजा गया';
+
+  @override
+  String get storyHistoryChanged => 'सुधारा गया';
+
+  @override
+  String get storyHistoryDeleted => 'हटाया गया';
+
+  @override
+  String get storyHistoryCorrect => 'सुधारें';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'यह रिकॉर्ड हटाएँ? आप तुरंत बाद इसे पूर्ववत कर सकते हैं।';
+
+  @override
+  String get storyHistoryDone => 'हो गया';
+
+  @override
+  String get storyHistoryNotDone =>
+      'इसे बदला नहीं जा सका। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'तब से इसे फिर बदला गया है। कुछ भी वापस नहीं लिया गया।';
+
+  @override
+  String get storyHistoryAmount => 'राशि';
+
+  @override
+  String get storyHistoryNote => 'नोट';
+
+  @override
+  String get storyHistoryWords => 'या सुधार लिखें';
+
+  @override
+  String get storyTasksOpen => 'करना है';
+
+  @override
+  String get storyTasksDone => 'आज पूरे हुए';
 }

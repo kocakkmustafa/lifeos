@@ -11767,6 +11767,72 @@ abstract class AppLocalizations {
   /// **'Learned from your records · in memory, you can erase it here'**
   String get memoryFactKept;
 
+  /// Chat answer to 'what do you know about me' when memory holds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'I have not learned anything about you yet.'**
+  String get memoryChatKnowsNothing;
+
+  /// Chat answer heading before the list of facts memory holds.
+  ///
+  /// In en, this message translates to:
+  /// **'What I know about you:'**
+  String get memoryChatKnows;
+
+  /// Dialog before one memory fact is forgotten from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this? “{fact}”'**
+  String memoryChatForgetAsk(String fact);
+
+  /// Dialog before one memory fact gets new words from the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Change “{fact}” to “{words}”?'**
+  String memoryChatCorrectAsk(String fact, String words);
+
+  /// Dialog title: several memory facts fit the words of the chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Several things fit. Which one do you mean?'**
+  String get memoryChatChoose;
+
+  /// Chat answer after a memory change was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Done. The memory screen shows the change.'**
+  String get memoryChatDone;
+
+  /// Chat answer: no memory fact fits the words.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing I know fits these words. Nothing changed.'**
+  String get memoryChatNotFound;
+
+  /// Chat answer: the memory change was not written.
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Nothing changed.'**
+  String get memoryChatFailed;
+
+  /// Chat answer after the person said no or closed the dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'All right, nothing changed.'**
+  String get memoryChatUnchanged;
+
+  /// Button: forget the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get memoryChatForget;
+
+  /// Button: change the memory fact.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get memoryChatChange;
+
   /// No description provided for @settingsMentorSaveButton.
   ///
   /// In en, this message translates to:
@@ -16096,7 +16162,7 @@ abstract class AppLocalizations {
   /// No description provided for @healthConnectBody.
   ///
   /// In en, this message translates to:
-  /// **'Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device\'s health settings.'**
+  /// **'Read the steps, sleep and workouts you allow from {source}. You control access in your device\'s health settings.'**
   String healthConnectBody(String source);
 
   /// No description provided for @healthConnectCta.
@@ -22306,7 +22372,7 @@ abstract class AppLocalizations {
   /// No description provided for @legalPrivacyS1P4.
   ///
   /// In en, this message translates to:
-  /// **'• Health: sleep, workout, nutrition, medication, and vital records (including data read from Apple Health / Health Connect)'**
+  /// **'• Health: sleep, workout, nutrition, medication and vital-sign records you enter yourself. With your permission, LifeOS reads only steps, sleep and workouts from Apple Health / Health Connect; it reads period days only if you allow that separately in cycle tracking. LifeOS writes nothing to these apps.'**
   String get legalPrivacyS1P4;
 
   /// No description provided for @legalPrivacyS1P5.
@@ -29367,6 +29433,42 @@ abstract class AppLocalizations {
   /// **'Close suggestion'**
   String get storyBubbleClose;
 
+  /// Origin line of a record saved from the story: storyOriginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From your words'**
+  String get storyOriginTitle;
+
+  /// Origin line of a record saved from the story: storyOriginSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'In your words'**
+  String get storyOriginSaid;
+
+  /// Origin line of a record saved from the story: storyOriginFromSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From a connected source'**
+  String get storyOriginFromSource;
+
+  /// Origin line of a record saved from the story: storyOriginInferred.
+  ///
+  /// In en, this message translates to:
+  /// **'Some values filled in by the app'**
+  String get storyOriginInferred;
+
+  /// Origin line of a record saved from the story: storyOriginComputed.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by the app from other records'**
+  String get storyOriginComputed;
+
+  /// Origin line of a record saved from the story: storyOriginUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved without asking'**
+  String get storyOriginUnconfirmed;
+
   /// Confirm strip: button that saves exactly this one item.
   ///
   /// In en, this message translates to:
@@ -29865,6 +29967,42 @@ abstract class AppLocalizations {
   /// **'{name} is already in your portfolio. Replace what you told or keep it; a second one is not made.'**
   String storyPortfolioExists(String name);
 
+  /// L2-067: confirm strip item of a thing bought now (a vehicle, an appliance, electronics), with the name from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'New thing: {name}'**
+  String storyAssetThingTitle(String name);
+
+  /// L2-067: confirm strip item of a warranty end date of a saved thing; the date is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty of {name} until {date}'**
+  String storyAssetWarrantyTitle(String name, String date);
+
+  /// L2-067: confirm strip item of a maintenance reminder of a saved thing; due is the formatted day or distance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder for {name}: {due}'**
+  String storyAssetReminderTitle(String name, String due);
+
+  /// L2-067: the words name two or more of the person's things (or none by name); the person chooses which one. Nothing is saved before.
+  ///
+  /// In en, this message translates to:
+  /// **'Which of your things is it? Nothing is saved until you choose one.'**
+  String get storyAssetChooseThing;
+
+  /// L2-067: the person has no saved thing a warranty date or reminder could go to; nothing was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your things fits. Add the thing first; nothing was saved.'**
+  String get storyAssetNoThing;
+
+  /// L2-067: the thing already has an open reminder of this kind; replace its date or keep it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has this reminder. Replace its date or keep it; a second one is not made.'**
+  String storyAssetOneReminder(String name);
+
   /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
   ///
   /// In en, this message translates to:
@@ -30170,6 +30308,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Related records'**
   String get searchRecordRelated;
+
+  /// Button on a saved record that opens the list of what the story saved from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved from your words'**
+  String get storyHistoryOpen;
+
+  /// Title of the screen listing records saved from the person's words.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved from your words'**
+  String get storyHistoryTitle;
+
+  /// Empty state of that screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been saved from your words yet.'**
+  String get storyHistoryEmpty;
+
+  /// State of a record: saved as said.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get storyHistorySaved;
+
+  /// State of a record: corrected later.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrected'**
+  String get storyHistoryChanged;
+
+  /// State of a record: deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get storyHistoryDeleted;
+
+  /// Button and dialog title: correct a saved record.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get storyHistoryCorrect;
+
+  /// Question before a saved record is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this record? You can undo it right after.'**
+  String get storyHistoryDeleteAsk;
+
+  /// Short note after a correction or deletion was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyHistoryDone;
+
+  /// Note when a correction or deletion could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be changed. Nothing was saved.'**
+  String get storyHistoryNotDone;
+
+  /// Note when an undo was refused because the record changed again.
+  ///
+  /// In en, this message translates to:
+  /// **'It was changed again since. Nothing was taken back.'**
+  String get storyHistoryUndoLate;
+
+  /// Label of the amount field in the correction form.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get storyHistoryAmount;
+
+  /// Label of the note field in the correction form.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get storyHistoryNote;
+
+  /// Label of the field where the correction can be written in words.
+  ///
+  /// In en, this message translates to:
+  /// **'Or write the correction'**
+  String get storyHistoryWords;
+
+  /// Today screen: heading of tasks told in the chat that are still open.
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get storyTasksOpen;
+
+  /// Today screen: heading of tasks told in the chat that were done today.
+  ///
+  /// In en, this message translates to:
+  /// **'Done today'**
+  String get storyTasksDone;
 }
 
 class _AppLocalizationsDelegate

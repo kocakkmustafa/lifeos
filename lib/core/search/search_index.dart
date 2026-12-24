@@ -439,7 +439,7 @@ class SearchIndex implements PrivateDataResource {
             ]),
           );
           for (final entity in doc.entities) {
-            name.execute([doc.ref, entity]);
+            name.executeWith(sql.StatementParameters([doc.ref, entity]));
           }
         }
         db.execute('COMMIT');

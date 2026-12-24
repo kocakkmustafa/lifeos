@@ -6583,6 +6583,46 @@ class AppLocalizationsFr extends AppLocalizations {
       'Appris de vos entrées · en mémoire, vous pouvez l’effacer ici';
 
   @override
+  String get memoryChatKnowsNothing => 'Je n\'ai encore rien appris sur toi.';
+
+  @override
+  String get memoryChatKnows => 'Voici ce que je sais de toi :';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Oublier ceci ? « $fact »';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Remplacer « $fact » par « $words » ?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Plusieurs éléments correspondent. Lequel veux-tu dire ?';
+
+  @override
+  String get memoryChatDone =>
+      'C\'est fait. La modification apparaît dans l\'écran de mémoire.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Rien de ce que je sais ne correspond à ces mots. Rien n\'a changé.';
+
+  @override
+  String get memoryChatFailed => 'Impossible d\'enregistrer. Rien n\'a changé.';
+
+  @override
+  String get memoryChatUnchanged => 'D\'accord, rien n\'a changé.';
+
+  @override
+  String get memoryChatForget => 'Oublier';
+
+  @override
+  String get memoryChatChange => 'Modifier';
+
+  @override
   String get settingsMentorSaveButton => 'Choisir un style';
 
   @override
@@ -9055,7 +9095,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lire les pas, le sommeil, la fréquence cardiaque et les entraînements autorisés depuis $source. Vous gérez les accès dans les réglages de santé de l’appareil.';
+    return 'Lire les pas, le sommeil et les entraînements autorisés depuis $source. Vous gérez les accès dans les réglages de santé de l’appareil.';
   }
 
   @override
@@ -12665,7 +12705,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Santé : sommeil, entraînement, nutrition, médicaments et constantes (y compris les données lues depuis Apple Health / Health Connect)';
+      '• Santé : les données de sommeil, d\'entraînement, de nutrition, de médicaments et de constantes que vous saisissez vous-même. Avec votre autorisation, LifeOS lit dans Apple Health / Health Connect uniquement les pas, le sommeil et les entraînements ; il ne lit les jours de règles que si vous l\'autorisez séparément dans le suivi du cycle. LifeOS n\'écrit rien dans ces apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16966,6 +17006,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get storyBubbleClose => 'Fermer la suggestion';
 
   @override
+  String get storyOriginTitle => 'D\'après tes mots';
+
+  @override
+  String get storyOriginSaid => 'Dans tes mots';
+
+  @override
+  String get storyOriginFromSource => 'D\'une source connectée';
+
+  @override
+  String get storyOriginInferred =>
+      'Certaines valeurs ont été complétées par l\'app';
+
+  @override
+  String get storyOriginComputed =>
+      'Créé par l\'app à partir d\'autres entrées';
+
+  @override
+  String get storyOriginUnconfirmed => 'Enregistré sans demander';
+
+  @override
   String get stripSave => 'Enregistrer';
 
   @override
@@ -17293,6 +17353,34 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Nouvel objet : $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantie de $name jusqu\'au $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Rappel pour $name : $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Lequel de tes objets est-ce ? Rien n\'est enregistré tant que tu n\'en choisis pas un.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Aucun de tes objets ne correspond. Ajoute d\'abord l\'objet ; rien n\'a été enregistré.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name a déjà ce rappel. Remplace sa date ou garde-la ; un second n\'est pas créé.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Cours';
 
   @override
@@ -17473,4 +17561,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Enregistrements liés';
+
+  @override
+  String get storyHistoryOpen => 'Enregistré à partir de vos mots';
+
+  @override
+  String get storyHistoryTitle => 'Enregistré à partir de vos mots';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Rien n’a encore été enregistré à partir de vos mots.';
+
+  @override
+  String get storyHistorySaved => 'Enregistré';
+
+  @override
+  String get storyHistoryChanged => 'Corrigé';
+
+  @override
+  String get storyHistoryDeleted => 'Supprimé';
+
+  @override
+  String get storyHistoryCorrect => 'Corriger';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Supprimer cet enregistrement ? Vous pourrez l’annuler juste après.';
+
+  @override
+  String get storyHistoryDone => 'Fait';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Impossible de modifier. Rien n’a été enregistré.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Il a été modifié depuis. Rien n’a été annulé.';
+
+  @override
+  String get storyHistoryAmount => 'Montant';
+
+  @override
+  String get storyHistoryNote => 'Note';
+
+  @override
+  String get storyHistoryWords => 'Ou écrivez la correction';
+
+  @override
+  String get storyTasksOpen => 'À faire';
+
+  @override
+  String get storyTasksDone => 'Fait aujourd’hui';
 }

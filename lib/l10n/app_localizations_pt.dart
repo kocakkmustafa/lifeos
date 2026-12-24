@@ -6549,6 +6549,45 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aprendido com seus registros · na memória, pode apagar aqui';
 
   @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -9010,7 +9049,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Leia os passos, sono, frequência cardíaca e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
+    return 'Leia os passos, sono e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
   }
 
   @override
@@ -12604,7 +12643,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais (incluindo dados lidos do Apple Health / Health Connect)';
+      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais que você mesmo insere. Com sua permissão, o LifeOS lê do Apple Health / Health Connect apenas passos, sono e treinos; os dias de menstruação só são lidos se você permitir isso separadamente no acompanhamento do ciclo. O LifeOS não grava nada nesses apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16882,6 +16921,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyBubbleClose => 'Fechar sugestão';
 
   @override
+  String get storyOriginTitle => 'Das tuas palavras';
+
+  @override
+  String get storyOriginSaid => 'Nas tuas palavras';
+
+  @override
+  String get storyOriginFromSource => 'De uma fonte conectada';
+
+  @override
+  String get storyOriginInferred => 'O app preencheu alguns valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Criado pelo app a partir de outros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Salvo sem perguntar';
+
+  @override
   String get stripSave => 'Salvar';
 
   @override
@@ -17204,6 +17262,34 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Novo item: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantia de $name até $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Lembrete para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Qual dos seus itens é? Nada é salvo até você escolher um.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Nenhum dos seus itens corresponde. Adicione o item primeiro; nada foi salvo.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name já tem este lembrete. Substitua a data ou mantenha-a; um segundo não é criado.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -17383,6 +17469,57 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String get storyHistoryOpen => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryTitle => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Nada foi salvo a partir das suas palavras ainda.';
+
+  @override
+  String get storyHistorySaved => 'Salvo';
+
+  @override
+  String get storyHistoryChanged => 'Corrigido';
+
+  @override
+  String get storyHistoryDeleted => 'Excluído';
+
+  @override
+  String get storyHistoryCorrect => 'Corrigir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Excluir este registro? Você pode desfazer logo depois.';
+
+  @override
+  String get storyHistoryDone => 'Pronto';
+
+  @override
+  String get storyHistoryNotDone => 'Não foi possível alterar. Nada foi salvo.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Ele foi alterado de novo desde então. Nada foi desfeito.';
+
+  @override
+  String get storyHistoryAmount => 'Valor';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyTasksOpen => 'A fazer';
+
+  @override
+  String get storyTasksDone => 'Feito hoje';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -23930,6 +24067,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Aprendido com seus registros · na memória, pode apagar aqui';
 
   @override
+  String get memoryChatKnowsNothing => 'Ainda não aprendi nada sobre você.';
+
+  @override
+  String get memoryChatKnows => 'Isto é o que sei sobre você:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Esquecer isto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'Mudar “$fact” para “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose =>
+      'Várias coisas correspondem. Qual você quer dizer?';
+
+  @override
+  String get memoryChatDone => 'Pronto. A mudança aparece na tela de memória.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada do que sei corresponde a essas palavras. Nada mudou.';
+
+  @override
+  String get memoryChatFailed => 'Não foi possível salvar. Nada mudou.';
+
+  @override
+  String get memoryChatUnchanged => 'Tudo bem, nada mudou.';
+
+  @override
+  String get memoryChatForget => 'Esquecer';
+
+  @override
+  String get memoryChatChange => 'Mudar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecione um estilo';
 
   @override
@@ -26391,7 +26567,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String healthConnectBody(String source) {
-    return 'Leia os passos, sono, frequência cardíaca e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
+    return 'Leia os passos, sono e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
   }
 
   @override
@@ -29985,7 +30161,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais (incluindo dados lidos do Apple Health / Health Connect)';
+      '• Saúde: registros de sono, treino, nutrição, medicamentos e sinais vitais que você mesmo insere. Com sua permissão, o LifeOS lê do Apple Health / Health Connect apenas passos, sono e treinos; os dias de menstruação só são lidos se você permitir isso separadamente no acompanhamento do ciclo. O LifeOS não grava nada nesses apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -34263,6 +34439,25 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get storyBubbleClose => 'Fechar sugestão';
 
   @override
+  String get storyOriginTitle => 'Das tuas palavras';
+
+  @override
+  String get storyOriginSaid => 'Nas tuas palavras';
+
+  @override
+  String get storyOriginFromSource => 'De uma fonte conectada';
+
+  @override
+  String get storyOriginInferred => 'O app preencheu alguns valores';
+
+  @override
+  String get storyOriginComputed =>
+      'Criado pelo app a partir de outros registros';
+
+  @override
+  String get storyOriginUnconfirmed => 'Salvo sem perguntar';
+
+  @override
   String get stripSave => 'Salvar';
 
   @override
@@ -34585,6 +34780,34 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Novo item: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantia de $name até $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Lembrete para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Qual dos seus itens é? Nada é salvo até você escolher um.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Nenhum dos seus itens corresponde. Adicione o item primeiro; nada foi salvo.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name já tem este lembrete. Substitua a data ou mantenha-a; um segundo não é criado.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -34764,4 +34987,55 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String get storyHistoryOpen => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryTitle => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Nada foi salvo a partir das suas palavras ainda.';
+
+  @override
+  String get storyHistorySaved => 'Salvo';
+
+  @override
+  String get storyHistoryChanged => 'Corrigido';
+
+  @override
+  String get storyHistoryDeleted => 'Excluído';
+
+  @override
+  String get storyHistoryCorrect => 'Corrigir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Excluir este registro? Você pode desfazer logo depois.';
+
+  @override
+  String get storyHistoryDone => 'Pronto';
+
+  @override
+  String get storyHistoryNotDone => 'Não foi possível alterar. Nada foi salvo.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Ele foi alterado de novo desde então. Nada foi desfeito.';
+
+  @override
+  String get storyHistoryAmount => 'Valor';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Ou escreva a correção';
+
+  @override
+  String get storyTasksOpen => 'A fazer';
+
+  @override
+  String get storyTasksDone => 'Feito hoje';
 }

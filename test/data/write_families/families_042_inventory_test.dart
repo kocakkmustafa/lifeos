@@ -50,6 +50,9 @@ const _allowed = <String, (int, String)>{
         'catalogue (no owner column, not a person\'s record)',
   ),
   'lib/data/repositories/write/asset_writes.dart': (9, _gate),
+  // L2-067: a thing, its warranty and its reminder told in a story; every
+  // call stands in the apply step of the kind's gatedStoryWrite.
+  'lib/data/repositories/write/asset_story_writes.dart': (4, _gate),
   'lib/data/repositories/write/education_writes.dart': (7, _gate),
   // L2-074: a study session told in a story, inside the gate's run of the
   // strip's write (one transaction with the journal row).

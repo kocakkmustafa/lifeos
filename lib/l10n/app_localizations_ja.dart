@@ -6349,6 +6349,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String get memoryFactKept => 'あなたの記録から学習 · 記憶にあります。ここで削除できます';
 
   @override
+  String get memoryChatKnowsNothing => 'まだあなたについて何も学んでいません。';
+
+  @override
+  String get memoryChatKnows => 'あなたについて知っていること:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'これを忘れますか?「$fact」';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '「$fact」を「$words」に変更しますか?';
+  }
+
+  @override
+  String get memoryChatChoose => '当てはまるものが複数あります。どれのことですか?';
+
+  @override
+  String get memoryChatDone => '完了しました。変更はメモリ画面に表示されます。';
+
+  @override
+  String get memoryChatNotFound => 'この言葉に当てはまるものはありません。何も変わっていません。';
+
+  @override
+  String get memoryChatFailed => '保存できませんでした。何も変わっていません。';
+
+  @override
+  String get memoryChatUnchanged => 'わかりました。何も変わっていません。';
+
+  @override
+  String get memoryChatForget => '忘れる';
+
+  @override
+  String get memoryChatChange => '変更';
+
+  @override
   String get settingsMentorSaveButton => '話し方を選択';
 
   @override
@@ -8723,7 +8760,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$sourceから、許可した歩数、睡眠、心拍数、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。';
+    return '$sourceから、許可した歩数、睡眠、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。';
   }
 
   @override
@@ -12145,7 +12182,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、運動、栄養、薬、バイタルの記録（Appleヘルスケア／Health Connectから読み取るデータを含む）';
+      '• 健康：ご自身で入力した睡眠、運動、栄養、薬、バイタルの記録。許可された場合、LifeOSはAppleヘルスケア／Health Connectから歩数、睡眠、運動のデータのみを読み取ります。月経日のデータは、周期の記録で別に許可した場合にのみ読み取ります。LifeOSはこれらのアプリに何も書き込みません。';
 
   @override
   String get legalPrivacyS1P5 => '• 家計：取引、予算、目標、サブスクリプションの記録';
@@ -16269,6 +16306,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyBubbleClose => '提案を閉じる';
 
   @override
+  String get storyOriginTitle => 'あなたの言葉から';
+
+  @override
+  String get storyOriginSaid => 'あなたの言葉のまま';
+
+  @override
+  String get storyOriginFromSource => '連携したソースから';
+
+  @override
+  String get storyOriginInferred => '一部の値はアプリが補いました';
+
+  @override
+  String get storyOriginComputed => 'アプリが他の記録から作成しました';
+
+  @override
+  String get storyOriginUnconfirmed => '確認なしで保存されました';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -16573,6 +16628,32 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '新しい持ち物: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name の保証は $date まで';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name のリマインダー: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing => 'どの持ち物ですか?選ぶまで何も保存されません。';
+
+  @override
+  String get storyAssetNoThing => '合う持ち物がありません。先に持ち物を追加してください。何も保存されていません。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name にはこのリマインダーがすでにあります。日付を置き換えるか、そのままにしてください。2つ目は作成されません。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '講座';
 
   @override
@@ -16739,4 +16820,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '関連する記録';
+
+  @override
+  String get storyHistoryOpen => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryTitle => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryEmpty => 'あなたの言葉から保存したものはまだありません。';
+
+  @override
+  String get storyHistorySaved => '保存済み';
+
+  @override
+  String get storyHistoryChanged => '修正済み';
+
+  @override
+  String get storyHistoryDeleted => '削除済み';
+
+  @override
+  String get storyHistoryCorrect => '修正';
+
+  @override
+  String get storyHistoryDeleteAsk => 'この記録を削除しますか？直後なら元に戻せます。';
+
+  @override
+  String get storyHistoryDone => '完了';
+
+  @override
+  String get storyHistoryNotDone => '変更できませんでした。何も保存されていません。';
+
+  @override
+  String get storyHistoryUndoLate => 'その後また変更されています。何も元に戻していません。';
+
+  @override
+  String get storyHistoryAmount => '金額';
+
+  @override
+  String get storyHistoryNote => 'メモ';
+
+  @override
+  String get storyHistoryWords => 'または修正内容を書く';
+
+  @override
+  String get storyTasksOpen => 'やること';
+
+  @override
+  String get storyTasksDone => '今日やったこと';
 }

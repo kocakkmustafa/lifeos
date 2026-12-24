@@ -7,7 +7,8 @@
 ///   a day without steps gives no record, never 0.
 /// - Sleep: the asleep periods of a night joined (overlaps of two devices
 ///   counted once), the night belongs to the day it ends.
-/// - Workout: one record per platform workout (its id), minutes.
+/// - Workout: one record per platform workout (its id), minutes, with its
+///   times: workouts whose times overlap are one thing (L2-154, measure kind).
 /// - Today is open: it is left out and counted nowhere.
 /// - A day total's id is '<type>:<day>' (one record per day and type): a
 ///   later total of a finished day is known, never a second record.
@@ -268,6 +269,8 @@ class HealthSourceAdapter implements SourceAdapter {
     if (!kinds.any((k) => k.id == MeasureKind.kindId)) return null;
     return SourceMeasureProposal(
       ref: rec.ref,
+      start: type == MeasureType.workout ? rec.start : null,
+      end: type == MeasureType.workout ? rec.end : null,
       base: MeasureProposal(
         partIndex: -1,
         span: const SourceSpan(0, 0),
@@ -358,18 +361,27 @@ Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
 
 /// A measure proposal that came from a source record: it names the record
 /// (requests/L2-151.md 3.5) and keeps it through a fix.
-class SourceMeasureProposal extends MeasureProposal {
-  SourceMeasureProposal({required this.ref, required MeasureProposal base})
-    : super(
-        partIndex: base.partIndex,
-        span: base.span,
-        type: base.type,
-        value: base.value,
-        day: base.day,
-        writtenAt: base.writtenAt,
-      );
+class SourceMeasureProposal extends MeasureProposal implements TimedProposal {
+  SourceMeasureProposal({
+    required this.ref,
+    required MeasureProposal base,
+    this.start,
+    this.end,
+  }) : super(
+         partIndex: base.partIndex,
+         span: base.span,
+         type: base.type,
+         value: base.value,
+         day: base.day,
+         writtenAt: base.writtenAt,
+       );
 
   final SourceRecordRef ref;
+
+  @override
+  final DateTime? start;
+  @override
+  final DateTime? end;
 
   @override
   SourceRecordRef? get source => ref;
@@ -377,6 +389,8 @@ class SourceMeasureProposal extends MeasureProposal {
   @override
   Proposal withField(String key, Object? value) => SourceMeasureProposal(
     ref: ref,
+    start: start,
+    end: end,
     base: super.withField(key, value) as MeasureProposal,
   );
 

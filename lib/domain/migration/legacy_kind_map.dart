@@ -464,6 +464,7 @@ const List<String> _personalMetaParts = [
   'debugPremiumOverride',
   'source_status',
   'story_bubbles_closed',
+  'story_ask_first',
   'import_undo',
   'app_meta_personal#other',
 ];
@@ -1299,6 +1300,13 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   ),
   LegacyKindEntry.protect(
     _s,
+    'story_ask_first',
+    'whether the person is asked before every story write; a choice of '
+        'the person',
+    _scope,
+  ),
+  LegacyKindEntry.protect(
+    _s,
     'import_undo',
     'undo plans of import runs (journal ids, kinds, days); a decision of '
         'the person',
@@ -1452,15 +1460,18 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
   LegacyKindEntry.exempt(_s, 'lifeos_sync_key_v<n>_<account>', _secret),
   // L2-123: a received root key kept until the server confirmed it, and the
   // confirmed check value of the account's root key.
-  LegacyKindEntry.exempt(
-    _s,
-    'lifeos_sync_key_pending_v<n>_<account>',
-    _secret,
-  ),
+  LegacyKindEntry.exempt(_s, 'lifeos_sync_key_pending_v<n>_<account>', _secret),
   LegacyKindEntry.exempt(
     _s,
     'lifeos_sync_key_confirmed_v<n>_<account>',
     _secret,
+  ),
+  // L2-124: marks of the recovery code of this device (the wrapper it wrote
+  // last, a root still owed a code); no secret, the code is never kept.
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_recovery_<mark>_<account>',
+    'marks of the recovery code on this device; no secret, never exported',
   ),
 ];
 

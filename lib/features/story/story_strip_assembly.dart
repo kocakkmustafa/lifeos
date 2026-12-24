@@ -1,0 +1,51 @@
+/// L2-151 — the confirm strip of a surface, complete: its commit reads the
+/// real write journal for "was this undone", its origins are the bound
+/// origin store, its confirm switch is the stored one. The sources are set
+/// at start by `lib/app/di/story_strip_binding.dart`; this file knows no
+/// data class.
+library;
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/features/story/confirm_strip.dart';
+
+/// What the app gives the strip at start; null = not bound.
+abstract final class StoryStripSources {
+  /// An undo row exists for the journal id (the real journal).
+  static Future<bool> Function(String journalId)? isUndone;
+
+  /// The stored "ask before every write" switch of an owner.
+  static Future<bool> Function(String ownerRef)? askFirst;
+
+  static void clear() {
+    isUndone = null;
+    askFirst = null;
+  }
+}
+
+/// Builds the strip of a surface. Without a bound journal [isUndone] throws,
+/// so a repeated key is never answered "saved". [kinds], [isUndone] and
+/// [askFirst] are injectable for tests.
+ConfirmStrip buildStoryStrip({
+  required String Function() activeOwner,
+  @visibleForTesting StoryKinds? kinds,
+  @visibleForTesting Future<bool> Function(String journalId)? isUndone,
+  @visibleForTesting Future<bool> Function(String ownerRef)? askFirst,
+}) {
+  final k = kinds ?? StoryKinds.live();
+  return ConfirmStrip(
+    commit: StoryCommit(
+      kinds: k,
+      activeOwner: activeOwner,
+      isUndone: (journalId) {
+        final read = isUndone ?? StoryStripSources.isUndone;
+        if (read == null) throw UnsupportedError('journal reader');
+        return read(journalId);
+      },
+    ),
+    kinds: k,
+    askFirst: (owner) async =>
+        await (askFirst ?? StoryStripSources.askFirst)?.call(owner) ?? true,
+  );
+}

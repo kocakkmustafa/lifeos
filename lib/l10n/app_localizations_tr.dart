@@ -6492,6 +6492,45 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Henüz senin hakkında bir şey öğrenmedim.';
+
+  @override
+  String get memoryChatKnows => 'Senin hakkında bildiklerim:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Bunu unutayım mı? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”, “$words” olarak değişsin mi?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Birkaç şey uyuyor. Hangisini kastediyorsun?';
+
+  @override
+  String get memoryChatDone => 'Tamam. Değişiklik hafıza ekranında görünüyor.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Bildiklerimden hiçbiri bu sözlere uymuyor. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatFailed => 'Kaydedilemedi. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatUnchanged => 'Peki, hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatForget => 'Unut';
+
+  @override
+  String get memoryChatChange => 'Değiştir';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
@@ -8915,7 +8954,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source üzerinden izin verdiğin adım, uyku, kalp atışı ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
+    return '$source üzerinden izin verdiğin adım, uyku ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
   }
 
   @override
@@ -12458,7 +12497,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect\'ten okuduğun veriler dahil)';
+      '• Sağlık: kendin girdiğin uyku, antrenman, beslenme, ilaç ve vital kayıtları. LifeOS, izin verirsen Apple Health / Health Connect\'ten yalnızca adım, uyku ve antrenman verilerini okur; adet günlerini yalnızca döngü takibinde ayrıca izin verirsen okur. LifeOS bu uygulamalara hiçbir şey yazmaz.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16696,6 +16735,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyBubbleClose => 'Öneriyi kapat';
 
   @override
+  String get storyOriginTitle => 'Senin sözlerinden';
+
+  @override
+  String get storyOriginSaid => 'Senin sözlerinle';
+
+  @override
+  String get storyOriginFromSource => 'Bağlı bir kaynaktan';
+
+  @override
+  String get storyOriginInferred => 'Bazı değerleri uygulama doldurdu';
+
+  @override
+  String get storyOriginComputed => 'Uygulama diğer kayıtlardan oluşturdu';
+
+  @override
+  String get storyOriginUnconfirmed => 'Sorulmadan kaydedildi';
+
+  @override
   String get stripSave => 'Kaydet';
 
   @override
@@ -17020,6 +17077,34 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Yeni eşya: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name garantisi $date tarihine kadar';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name için hatırlatma: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Hangi eşyan? Sen seçene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Eşyalarından hiçbiri uymuyor. Önce eşyayı ekle; hiçbir şey kaydedilmedi.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name için bu hatırlatma zaten var. Tarihini değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override
@@ -17197,4 +17282,55 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'İlgili kayıtlar';
+
+  @override
+  String get storyHistoryOpen => 'Sözlerinden kaydedilenler';
+
+  @override
+  String get storyHistoryTitle => 'Sözlerinden kaydedilenler';
+
+  @override
+  String get storyHistoryEmpty => 'Sözlerinden henüz bir şey kaydedilmedi.';
+
+  @override
+  String get storyHistorySaved => 'Kaydedildi';
+
+  @override
+  String get storyHistoryChanged => 'Düzeltildi';
+
+  @override
+  String get storyHistoryDeleted => 'Silindi';
+
+  @override
+  String get storyHistoryCorrect => 'Düzelt';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Bu kayıt silinsin mi? Hemen ardından geri alabilirsin.';
+
+  @override
+  String get storyHistoryDone => 'Tamam';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Bu değiştirilemedi. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'O zamandan beri yeniden değişti. Hiçbir şey geri alınmadı.';
+
+  @override
+  String get storyHistoryAmount => 'Tutar';
+
+  @override
+  String get storyHistoryNote => 'Not';
+
+  @override
+  String get storyHistoryWords => 'Ya da düzeltmeyi yaz';
+
+  @override
+  String get storyTasksOpen => 'Yapılacak';
+
+  @override
+  String get storyTasksDone => 'Bugün yapılanlar';
 }

@@ -193,7 +193,11 @@ void main() {
                   );
                   expect(result, isTrue);
                   await tester.pumpAndSettle();
-                  expect(native.requests.single, hasLength(6));
+                  expect(native.requests.single, [
+                    HealthDataType.steps,
+                    HealthDataType.sleepAnalysis,
+                    HealthDataType.workout,
+                  ]);
                   expect(
                     native.requests.single,
                     isNot(contains(HealthDataType.heartRateVariability)),

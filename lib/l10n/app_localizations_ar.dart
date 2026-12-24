@@ -6484,6 +6484,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryFactKept => 'مستفاد من سجلاتك · في الذاكرة، ويمكنك حذفه هنا';
 
   @override
+  String get memoryChatKnowsNothing => 'لم أتعلم عنك شيئًا بعد.';
+
+  @override
+  String get memoryChatKnows => 'هذا ما أعرفه عنك:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'هل أنسى هذا؟ «$fact»';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'هل أغيّر «$fact» إلى «$words»؟';
+  }
+
+  @override
+  String get memoryChatChoose => 'هناك عدة أشياء مطابقة. أيها تقصد؟';
+
+  @override
+  String get memoryChatDone => 'تم. يظهر التغيير في شاشة الذاكرة.';
+
+  @override
+  String get memoryChatNotFound =>
+      'لا شيء مما أعرفه يطابق هذه الكلمات. لم يتغير شيء.';
+
+  @override
+  String get memoryChatFailed => 'تعذّر الحفظ. لم يتغير شيء.';
+
+  @override
+  String get memoryChatUnchanged => 'حسنًا، لم يتغير شيء.';
+
+  @override
+  String get memoryChatForget => 'انسَ';
+
+  @override
+  String get memoryChatChange => 'غيّر';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override
@@ -8922,7 +8960,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والنبض والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
+    return 'اقرأ ما تسمح به من بيانات الخطوات والنوم والتمارين من $source. تتحكّم في الوصول من إعدادات الصحة على جهازك.';
   }
 
   @override
@@ -12484,7 +12522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)';
+      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية التي تدخلها بنفسك. بإذنك، لا يقرأ LifeOS من Apple Health / Health Connect إلا الخطوات والنوم والتمارين، ولا يقرأ أيام الدورة الشهرية إلا إذا سمحت بذلك على حدة في تتبع الدورة. لا يكتب LifeOS شيئًا في هذه التطبيقات.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -16788,6 +16826,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyBubbleClose => 'إغلاق الاقتراح';
 
   @override
+  String get storyOriginTitle => 'من كلماتك';
+
+  @override
+  String get storyOriginSaid => 'بكلماتك';
+
+  @override
+  String get storyOriginFromSource => 'من مصدر متصل';
+
+  @override
+  String get storyOriginInferred => 'أكمل التطبيق بعض القيم';
+
+  @override
+  String get storyOriginComputed => 'أنشأه التطبيق من سجلات أخرى';
+
+  @override
+  String get storyOriginUnconfirmed => 'حُفظ دون سؤال';
+
+  @override
   String get stripSave => 'حفظ';
 
   @override
@@ -17109,6 +17165,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'غرض جديد: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'ضمان $name حتى $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'تذكير لـ $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'أي غرض من أغراضك هو؟ لا يُحفظ شيء حتى تختار واحدًا.';
+
+  @override
+  String get storyAssetNoThing =>
+      'لا يناسب أي من أغراضك. أضف الغرض أولًا؛ لم يُحفظ شيء.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return 'لدى $name هذا التذكير بالفعل. استبدل تاريخه أو احتفظ به؛ لا يُنشأ تذكير ثانٍ.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'دورة';
 
   @override
@@ -17290,4 +17374,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'سجلات ذات صلة';
+
+  @override
+  String get storyHistoryOpen => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryTitle => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryEmpty => 'لم يُحفظ شيء من كلماتك بعد.';
+
+  @override
+  String get storyHistorySaved => 'محفوظ';
+
+  @override
+  String get storyHistoryChanged => 'مُصحَّح';
+
+  @override
+  String get storyHistoryDeleted => 'محذوف';
+
+  @override
+  String get storyHistoryCorrect => 'تصحيح';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'هل تريد حذف هذا السجل؟ يمكنك التراجع مباشرة بعد ذلك.';
+
+  @override
+  String get storyHistoryDone => 'تم';
+
+  @override
+  String get storyHistoryNotDone => 'تعذّر التغيير. لم يُحفظ شيء.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.';
+
+  @override
+  String get storyHistoryAmount => 'المبلغ';
+
+  @override
+  String get storyHistoryNote => 'ملاحظة';
+
+  @override
+  String get storyHistoryWords => 'أو اكتب التصحيح';
+
+  @override
+  String get storyTasksOpen => 'للإنجاز';
+
+  @override
+  String get storyTasksDone => 'أُنجز اليوم';
 }

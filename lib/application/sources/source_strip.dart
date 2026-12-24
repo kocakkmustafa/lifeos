@@ -5,6 +5,7 @@ library;
 
 import 'package:lifeos/application/sources/source_status_store.dart';
 import 'package:lifeos/application/sources/sources.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/model_check/model_answer_sources.dart';
@@ -41,6 +42,7 @@ class SourceBatch {
     this.items = const [],
     this.known = 0,
     this.rejects = const [],
+    this.knownTypeDays = const {},
   });
 
   /// The owner taken at the read; a choose by another owner writes nothing.
@@ -56,12 +58,16 @@ class SourceBatch {
   /// Shown with their reasons.
   final List<SourceReject> rejects;
 
+  /// (type, day) of the known records: the source had them (L2-154).
+  final Set<(String, String)> knownTypeDays;
+
   SourceBatch withItems(List<StripItem> items) => SourceBatch(
     ownerRef: ownerRef,
     status: status,
     items: items,
     known: known,
     rejects: rejects,
+    knownTypeDays: knownTypeDays,
   );
 }
 
@@ -191,6 +197,8 @@ class SourceStrip {
     // In a file, one saved record answers at most one row (N equal rows, M
     // saved: N-M are new); two equal rows of a statement are two movements.
     // A platform's two records of one thing (Watch, phone) stay one thing.
+    // So is a said workout: it answers one workout of a health source, the
+    // second workout of that day is its own (L2-154).
     final oneToOne = id.startsWith('file:');
     final matched = <String>{};
     for (final rec in mapped) {
@@ -212,7 +220,8 @@ class SourceStrip {
           break;
         }
         if (!likelyOf.containsKey(rec.ref) &&
-            !(oneToOne && matched.contains(e.recordId)) &&
+            !((oneToOne || p.kindId == MeasureKind.kindId) &&
+                matched.contains(e.recordId)) &&
             d.same(p, e)) {
           likelyOf[rec.ref] = e;
         }
@@ -335,6 +344,28 @@ class SourceStrip {
     for (final rec in likely) {
       items.add(item(rec, e: likelyOf[rec.ref]));
     }
+    // A new record that is the same thing as a conflict (the phone's twin
+    // of a Watch workout a said one answers) goes with that conflict: one
+    // item, written at most once (L2-154).
+    if (!oneToOne) {
+      for (var i = items.length - 1; i >= 0; i--) {
+        final it = items[i];
+        if (it.duplicate != SourceDuplicate.none) continue;
+        final kind = kinds.byId(it.proposal.kindId);
+        if (kind is! KindDuplicates) continue;
+        final at = items.indexWhere(
+          (c) =>
+              c.duplicate == SourceDuplicate.likely &&
+              c.proposal.kindId == it.proposal.kindId &&
+              (kind as KindDuplicates).sameProposal(c.proposal, it.proposal),
+        );
+        if (at < 0) continue;
+        items[at] = items[at].copyWith(
+          alternatives: [...items[at].alternatives, ...it.alternatives],
+        );
+        items.removeAt(i);
+      }
+    }
     final st = statusAfter(
       kept,
       before: before,
@@ -352,6 +383,7 @@ class SourceStrip {
       items: items,
       known: known.length,
       rejects: rejects,
+      knownTypeDays: {for (final rec in known) (rec.type, rec.day)},
     );
   }
 

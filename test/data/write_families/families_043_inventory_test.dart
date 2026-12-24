@@ -52,10 +52,13 @@ const _allowed = <String, (int, int, String)>{
   ),
   // The expense of a story: the insert is the body of `gate.run` itself (one
   // TxWrite with owner, origin and idempotency key), not of financeGateWrite.
+  // L2-080: the correction and the deletion from the history share one
+  // update (`_standing`), run only inside their own `gate.run`.
   'lib/data/repositories/write/finance_story_expense_store.dart': (
-    1,
+    2,
     0,
-    'gate: one journaled movement of a story, inside gate.run',
+    'gate: one journaled movement of a story, its correction and deletion, '
+        'each inside gate.run',
   ),
   'lib/data/repositories/write/finance_import_run_store.dart': (
     1,

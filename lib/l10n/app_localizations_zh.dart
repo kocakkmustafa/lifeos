@@ -6289,6 +6289,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -8642,7 +8679,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -12027,7 +12064,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）';
+      '• 健康：你自己记录的睡眠、训练、饮食、药物和生命体征数据。经你许可，LifeOS 只从 Apple Health / Health Connect 读取步数、睡眠和锻炼数据；只有在周期记录中另行允许时，才会读取经期日期。LifeOS 不会向这些应用写入任何内容。';
 
   @override
   String get legalPrivacyS1P5 => '• 财务：交易、预算、目标和订阅记录';
@@ -16086,6 +16123,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyBubbleClose => '关闭建议';
 
   @override
+  String get storyOriginTitle => '来自你的话';
+
+  @override
+  String get storyOriginSaid => '按你的原话';
+
+  @override
+  String get storyOriginFromSource => '来自已连接的来源';
+
+  @override
+  String get storyOriginInferred => '部分数值由应用补全';
+
+  @override
+  String get storyOriginComputed => '由应用根据其他记录生成';
+
+  @override
+  String get storyOriginUnconfirmed => '未经询问直接保存';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -16382,6 +16437,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -16547,6 +16628,54 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String get storyHistoryOpen => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryTitle => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryEmpty => '还没有从你的话中保存任何内容。';
+
+  @override
+  String get storyHistorySaved => '已保存';
+
+  @override
+  String get storyHistoryChanged => '已更正';
+
+  @override
+  String get storyHistoryDeleted => '已删除';
+
+  @override
+  String get storyHistoryCorrect => '更正';
+
+  @override
+  String get storyHistoryDeleteAsk => '删除这条记录？之后可以立即撤销。';
+
+  @override
+  String get storyHistoryDone => '完成';
+
+  @override
+  String get storyHistoryNotDone => '无法更改。未保存任何内容。';
+
+  @override
+  String get storyHistoryUndoLate => '此后它又被更改过。未撤销任何内容。';
+
+  @override
+  String get storyHistoryAmount => '金额';
+
+  @override
+  String get storyHistoryNote => '备注';
+
+  @override
+  String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyTasksOpen => '待办';
+
+  @override
+  String get storyTasksDone => '今天完成';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22834,6 +22963,43 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get memoryFactKept => '从你的记录中学到 · 已在记忆中，可在此删除';
 
   @override
+  String get memoryChatKnowsNothing => '我还没有了解到关于你的任何信息。';
+
+  @override
+  String get memoryChatKnows => '我所知道的关于你的信息:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '要忘记这条吗?“$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '要把“$fact”改为“$words”吗?';
+  }
+
+  @override
+  String get memoryChatChoose => '有多条符合。你指的是哪一条?';
+
+  @override
+  String get memoryChatDone => '已完成。更改会显示在记忆页面中。';
+
+  @override
+  String get memoryChatNotFound => '我所知道的内容中没有符合这些词的。没有任何更改。';
+
+  @override
+  String get memoryChatFailed => '无法保存。没有任何更改。';
+
+  @override
+  String get memoryChatUnchanged => '好的,没有任何更改。';
+
+  @override
+  String get memoryChatForget => '忘记';
+
+  @override
+  String get memoryChatChange => '更改';
+
+  @override
   String get settingsMentorSaveButton => '选择风格';
 
   @override
@@ -25187,7 +25353,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String healthConnectBody(String source) {
-    return '从 $source 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。';
+    return '从 $source 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。';
   }
 
   @override
@@ -28572,7 +28738,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 健康：睡眠、训练、饮食、药物和生命体征记录（包括从 Apple Health / Health Connect 读取的数据）';
+      '• 健康：你自己记录的睡眠、训练、饮食、药物和生命体征数据。经你许可，LifeOS 只从 Apple Health / Health Connect 读取步数、睡眠和锻炼数据；只有在周期记录中另行允许时，才会读取经期日期。LifeOS 不会向这些应用写入任何内容。';
 
   @override
   String get legalPrivacyS1P5 => '• 财务：交易、预算、目标和订阅记录';
@@ -32631,6 +32797,24 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get storyBubbleClose => '关闭建议';
 
   @override
+  String get storyOriginTitle => '来自你的话';
+
+  @override
+  String get storyOriginSaid => '按你的原话';
+
+  @override
+  String get storyOriginFromSource => '来自已连接的来源';
+
+  @override
+  String get storyOriginInferred => '部分数值由应用补全';
+
+  @override
+  String get storyOriginComputed => '由应用根据其他记录生成';
+
+  @override
+  String get storyOriginUnconfirmed => '未经询问直接保存';
+
+  @override
   String get stripSave => '保存';
 
   @override
@@ -32927,6 +33111,32 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -33092,4 +33302,52 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String get storyHistoryOpen => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryTitle => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryEmpty => '还没有从你的话中保存任何内容。';
+
+  @override
+  String get storyHistorySaved => '已保存';
+
+  @override
+  String get storyHistoryChanged => '已更正';
+
+  @override
+  String get storyHistoryDeleted => '已删除';
+
+  @override
+  String get storyHistoryCorrect => '更正';
+
+  @override
+  String get storyHistoryDeleteAsk => '删除这条记录？之后可以立即撤销。';
+
+  @override
+  String get storyHistoryDone => '完成';
+
+  @override
+  String get storyHistoryNotDone => '无法更改。未保存任何内容。';
+
+  @override
+  String get storyHistoryUndoLate => '此后它又被更改过。未撤销任何内容。';
+
+  @override
+  String get storyHistoryAmount => '金额';
+
+  @override
+  String get storyHistoryNote => '备注';
+
+  @override
+  String get storyHistoryWords => '或写下更正';
+
+  @override
+  String get storyTasksOpen => '待办';
+
+  @override
+  String get storyTasksDone => '今天完成';
 }

@@ -9,6 +9,7 @@ import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/brain_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/data/repositories/write/task_story_writes.dart';
 import 'package:lifeos/data/repositories/write/health_entry_writes.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
@@ -57,6 +58,8 @@ abstract final class Kinds044 {
 }
 
 List<TxFamily> families044(AppDatabase db) => [
+  // L2-081: tasks told in a story (the record store's task rows).
+  TaskRecordFamily(db),
   _DayRowsFamily<$DailyEntriesTable, DailyEntryData>(
     Kinds044.dailyEntry,
     db,

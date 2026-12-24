@@ -345,7 +345,10 @@ class DaylioAdapter extends _FileAdapter {
     ].firstOrNull;
     // A mood typed in the chat that day must be met as a conflict, not
     // written a second time: without the kind's doubles check, no item.
-    if (kind is! KindDuplicates) return null;
+    if (kind is! KindDuplicates ||
+        (kind is MeasureKind && !kind.checksDoubles(MeasureType.mood))) {
+      return null;
+    }
     return FileMeasureProposal(
       ref: rec.ref,
       base: MeasureProposal(

@@ -19,16 +19,27 @@ class DailyHealthSync {
   final int steps;
   final Map<String, int> sleepStages;
   final List<WorkoutRecord> workouts;
-  final List<BiometricReading> biometrics;
 
   const DailyHealthSync({
     required this.date,
     required this.steps,
     required this.sleepStages,
     required this.workouts,
-    required this.biometrics,
   });
 }
+
+// ─── What a connection asks for ─────────────────────────────────────────────
+
+/// The only types a connection asks to read: the ones [HealthSyncNotifier.syncNow]
+/// and the routines use. A type here must be shown or used somewhere; a type
+/// read and thrown away is a permission prompt the person should never see.
+/// The store declarations, the Android manifest and the Apple usage text name
+/// exactly these (test/platform/health_declaration_parity_test.dart).
+const healthSyncTypes = [
+  HealthDataType.steps,
+  HealthDataType.sleepAnalysis,
+  HealthDataType.workout,
+];
 
 // ─── HealthSyncState ────────────────────────────────────────────────────────
 
@@ -111,14 +122,7 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
   /// "connected" at launch and auto-hide the Connect card, recreating Apple's
   /// 2.5.1 "HealthKit isn't a real/primary feature" rejection.
   static const String _connectedKey = 'health_connected';
-  static const _syncTypes = [
-    HealthDataType.steps,
-    HealthDataType.heartRate,
-    HealthDataType.sleepAnalysis,
-    HealthDataType.workout,
-    HealthDataType.weight,
-    HealthDataType.bloodOxygen,
-  ];
+  static const _syncTypes = healthSyncTypes;
 
   HealthSyncNotifier(this._healthService, {required this._healthConsented})
     : super(HealthSyncState(connected: false, syncInProgress: false)) {
@@ -278,29 +282,11 @@ class HealthSyncNotifier extends StateNotifier<HealthSyncState> {
           ? await _healthService.fetchWorkouts(startOfDay, endOfDay)
           : <WorkoutRecord>[];
       if (!_current) return;
-      final biometrics = <BiometricReading>[];
-      for (final type in const [
-        HealthDataType.heartRate,
-        HealthDataType.weight,
-        HealthDataType.bloodOxygen,
-      ]) {
-        if (!canRead(type)) continue;
-        biometrics.addAll(
-          await _healthService.fetchBiometrics(
-            type: type,
-            from: startOfDay,
-            to: endOfDay,
-          ),
-        );
-        if (!_current) return;
-      }
-
       final dailyData = DailyHealthSync(
         date: startOfDay,
         steps: steps,
         sleepStages: sleepStages,
         workouts: workouts,
-        biometrics: biometrics,
       );
 
       state = state.copyWith(
