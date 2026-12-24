@@ -4,7 +4,7 @@
 // Hive directory, in-memory brain; synthetic values only.
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Variable;
+import 'package:drift/drift.dart' show OrderingTerm, Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -253,6 +253,24 @@ void main() {
     expect(mark, greaterThan(0));
     await expense.settlePending(owner());
     expect(await journal.settleMark(FinanceOwner.capture()), mark);
+  });
+
+  test('the journal row carries the origin of the write (confirmed when '
+      'not named, unconfirmed when saved without asking)', () async {
+    await save('story:o1:0:0:1', 10);
+    await expense.record(
+      gate,
+      ownerRef: owner(),
+      key: 'story:o2:0:0:1',
+      amount: 20,
+      day: day,
+      note: 'n',
+      origin: WriteOrigin.unconfirmed,
+    );
+    final rows = await (db.select(
+      db.writeJournals,
+    )..orderBy([(t) => OrderingTerm(expression: t.ts)])).get();
+    expect(rows.map((r) => r.origin), ['confirmed', 'unconfirmed']);
   });
 
   test('a movement id names its day; other ids are not story movements', () {
