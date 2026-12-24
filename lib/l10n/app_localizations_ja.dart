@@ -15993,4 +15993,208 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyBubbleClose => '提案を閉じる';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '破棄';
+
+  @override
+  String get stripFix => '修正';
+
+  @override
+  String get stripUndo => '元に戻す';
+
+  @override
+  String get stripSaveAgain => 'もう一度保存';
+
+  @override
+  String get stripSaved => '保存しました';
+
+  @override
+  String get stripDropped => '破棄しました。何も保存していません';
+
+  @override
+  String get stripUndone => '元に戻しました';
+
+  @override
+  String get stripRefused => '保存していません：これらの値はあなたの言葉ではなく指示から来ています。';
+
+  @override
+  String get stripFailed => 'まだ保存されていません。もう一度お試しください。二重に保存されることはありません。';
+
+  @override
+  String get stripAsked => '未入力';
+
+  @override
+  String stripCheckField(String field) {
+    return '$fieldを確認してください';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '別の読み方（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '保存済み：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保存済みを残す';
+
+  @override
+  String get stripKeepBoth => '両方残す';
+
+  @override
+  String get stripReplace => '置き換える';
+
+  @override
+  String get stripCurrencyUnclear => '通貨がはっきりしないため、保存していません。';
+
+  @override
+  String stripFromSource(String source) {
+    return '$sourceから';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'すでに一度保存済みです。新たには保存していません。';
+
+  @override
+  String get stripNoteForeignOwner => '別のアカウントが開いています。何も変更していません。';
+
+  @override
+  String get stripNoteNoGate => 'この端末ではここからの保存はまだ準備できていません。何も保存していません。';
+
+  @override
+  String get stripNoteInterfered => '保存後にこの記録が変更されました。元に戻していません。';
+
+  @override
+  String get stripNoteExpired => 'ここで元に戻すには遅すぎます。';
+
+  @override
+  String get stripNoteRejected => '無効な値があります。何も保存していません。';
+
+  @override
+  String get stripNoteNotUnderstood => '理解できませんでした。何も保存していません。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '測定';
+
+  @override
+  String get stripFieldAmount => '金額';
+
+  @override
+  String get stripFieldDay => '日付';
+
+  @override
+  String get stripFieldTime => '時刻';
+
+  @override
+  String get stripFieldValue => '値';
+
+  @override
+  String get stripFieldNote => 'メモ';
+
+  @override
+  String get stripCurrency => '通貨';
+
+  @override
+  String get stripInvalid => '有効な値ではありません。';
+
+  @override
+  String get stripFixCancel => 'キャンセル';
+
+  @override
+  String get stripFixDone => '完了';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '元に戻しました：$n件の記録を取り消しました。',
+      one: '元に戻しました：1件の記録を取り消しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'もう一度送る';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'このメモは保存済みかもしれません（保存中にアプリが閉じました）：「$text」。確認してから、もう一度送るか削除してください。';
+  }
+
+  @override
+  String get stripKeepSeparately => '別々に残す';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'ルール：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'この語を含む保存済みの取引：$matching件。すでにこのカテゴリ：$already件。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '別のカテゴリにあり、確認のためそのままのもの：$count件';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => 'このカテゴリは新しい取引だけに付きます。保存済みのものは変わりません。';
+
+  @override
+  String get storyFinanceRuleNoPreview => 'まだ保存されていません。先にこのルールのプレビューを見てください。';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'この語はすでに別のカテゴリに振り分けられています。先にルールを一つにしてください。';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      '店名かメモの語を指定してください。すべての取引に当てはまるルールは作りません。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '予算：$category · 月$amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '保存されるのは上限だけです。支出はあなたの記録から数えます。';
+
+  @override
+  String get storyBudgetMonthOnly => '予算は月ごとです。月の金額を入力してください。自動で換算はしません。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$categoryにはすでに予算があります。置き換えるか、そのままにしてください。2つ目は作りません。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '貯金目標：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '人生の目標ではなく、お金の目標に保存されます。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'この目標は$currencyで管理されています。別の通貨での変更は行われず、換算もされません。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$nameにはすでに貯金目標があります。置き換えるか、そのままにしてください。2つ目は作られません。';
+  }
 }

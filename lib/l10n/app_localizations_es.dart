@@ -16611,6 +16611,223 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyBubbleClose => 'Cerrar sugerencia';
+
+  @override
+  String get stripSave => 'Guardar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corregir';
+
+  @override
+  String get stripUndo => 'Deshacer';
+
+  @override
+  String get stripSaveAgain => 'Guardar de nuevo';
+
+  @override
+  String get stripSaved => 'Guardado';
+
+  @override
+  String get stripDropped => 'Descartado, no se guardó nada';
+
+  @override
+  String get stripUndone => 'Deshecho';
+
+  @override
+  String get stripRefused =>
+      'No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.';
+
+  @override
+  String get stripFailed =>
+      'Aún no se guardó. Inténtalo de nuevo; no se puede guardar dos veces.';
+
+  @override
+  String get stripAsked => 'no dicho';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Revisa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Otra lectura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Ya guardado: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Conservar el guardado';
+
+  @override
+  String get stripKeepBoth => 'Conservar ambos';
+
+  @override
+  String get stripReplace => 'Reemplazar';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La moneda no está clara, así que no se guardó.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Ya se guardó una vez; no se guardó nada nuevo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ahora hay otra cuenta abierta; no se cambió nada.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Guardar aquí aún no está listo en este teléfono; no se guardó nada.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro cambió después de guardarse; no se deshizo nada.';
+
+  @override
+  String get stripNoteExpired => 'Es demasiado tarde para deshacerlo aquí.';
+
+  @override
+  String get stripNoteRejected => 'Un valor no es válido; no se guardó nada.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'No se entendió; no se guardó nada de eso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripFieldAmount => 'Importe';
+
+  @override
+  String get stripFieldDay => 'Día';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Valor';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moneda';
+
+  @override
+  String get stripInvalid => 'Ese no es un valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Listo';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Deshecho: se quitaron $n registros.',
+      one: 'Deshecho: se quitó 1 registro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Enviar de nuevo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «$text». Revísala y luego envíala de nuevo o bórrala.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Mantener por separado';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regla: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimientos guardados con estas palabras: $matching. Ya en esta categoría: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'En otra categoría, sin cambios para que los revises: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Aún no se guarda: primero mira la vista previa de esta regla.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palabras ya van a otra categoría. Deja primero una sola regla.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Presupuesto: $category · $amount al mes';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de ahorro: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Se guarda en tus metas de dinero, no en tus metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -33220,4 +33437,221 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyBubbleClose => 'Cerrar sugerencia';
+
+  @override
+  String get stripSave => 'Guardar';
+
+  @override
+  String get stripDrop => 'Descartar';
+
+  @override
+  String get stripFix => 'Corregir';
+
+  @override
+  String get stripUndo => 'Deshacer';
+
+  @override
+  String get stripSaveAgain => 'Guardar de nuevo';
+
+  @override
+  String get stripSaved => 'Guardado';
+
+  @override
+  String get stripDropped => 'Descartado, no se guardó nada';
+
+  @override
+  String get stripUndone => 'Deshecho';
+
+  @override
+  String get stripRefused =>
+      'No se guardó: estos valores vienen de instrucciones, no de lo que dijiste.';
+
+  @override
+  String get stripFailed =>
+      'Aún no se guardó. Inténtalo de nuevo; no se puede guardar dos veces.';
+
+  @override
+  String get stripAsked => 'no dicho';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Revisa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Otra lectura ($n de $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Ya guardado: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Conservar el guardado';
+
+  @override
+  String get stripKeepBoth => 'Conservar ambos';
+
+  @override
+  String get stripReplace => 'Reemplazar';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'La moneda no está clara, así que no se guardó.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'De $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Ya se guardó una vez; no se guardó nada nuevo.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Ahora hay otra cuenta abierta; no se cambió nada.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Guardar aquí aún no está listo en este teléfono; no se guardó nada.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Este registro cambió después de guardarse; no se deshizo nada.';
+
+  @override
+  String get stripNoteExpired => 'Es demasiado tarde para deshacerlo aquí.';
+
+  @override
+  String get stripNoteRejected => 'Un valor no es válido; no se guardó nada.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'No se entendió; no se guardó nada de eso.';
+
+  @override
+  String get stripKindExpense => 'Gasto';
+
+  @override
+  String get stripKindMeasure => 'Medición';
+
+  @override
+  String get stripFieldAmount => 'Importe';
+
+  @override
+  String get stripFieldDay => 'Día';
+
+  @override
+  String get stripFieldTime => 'Hora';
+
+  @override
+  String get stripFieldValue => 'Valor';
+
+  @override
+  String get stripFieldNote => 'Nota';
+
+  @override
+  String get stripCurrency => 'Moneda';
+
+  @override
+  String get stripInvalid => 'Ese no es un valor válido.';
+
+  @override
+  String get stripFixCancel => 'Cancelar';
+
+  @override
+  String get stripFixDone => 'Listo';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Deshecho: se quitaron $n registros.',
+      one: 'Deshecho: se quitó 1 registro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Enviar de nuevo';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Puede que esta nota ya esté guardada (la app se cerró mientras se guardaba): «$text». Revísala y luego envíala de nuevo o bórrala.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Mantener por separado';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Regla: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Movimientos guardados con estas palabras: $matching. Ya en esta categoría: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'En otra categoría, sin cambios para que los revises: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Solo los movimientos nuevos reciben esta categoría; los guardados no cambian.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Aún no se guarda: primero mira la vista previa de esta regla.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Estas palabras ya van a otra categoría. Deja primero una sola regla.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Indica una tienda o una palabra de la nota; no se crea una regla para todos los movimientos.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Presupuesto: $category · $amount al mes';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Solo se guarda el límite; tus gastos se cuentan a partir de tus movimientos.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Los presupuestos son mensuales. Indica el monto del mes; no se convierte nada por ti.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ya tiene un presupuesto. Reemplázalo o consérvalo; no se crea un segundo.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Meta de ahorro: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Se guarda en tus metas de dinero, no en tus metas de vida.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Esta meta se lleva en $currency. Un cambio en otra moneda no se hace y no se convierte nada.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ya tiene una meta de ahorro. Reemplázala o consérvala; no se crea una segunda.';
+  }
 }

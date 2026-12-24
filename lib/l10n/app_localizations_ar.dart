@@ -16495,4 +16495,219 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get storyBubbleClose => 'إغلاق الاقتراح';
+
+  @override
+  String get stripSave => 'حفظ';
+
+  @override
+  String get stripDrop => 'تجاهل';
+
+  @override
+  String get stripFix => 'تصحيح';
+
+  @override
+  String get stripUndo => 'تراجع';
+
+  @override
+  String get stripSaveAgain => 'حفظ مرة أخرى';
+
+  @override
+  String get stripSaved => 'تم الحفظ';
+
+  @override
+  String get stripDropped => 'تم التجاهل، لم يُحفظ شيء';
+
+  @override
+  String get stripUndone => 'تم التراجع';
+
+  @override
+  String get stripRefused =>
+      'لم يُحفظ: هذه القيم جاءت من تعليمات، لا مما قلته.';
+
+  @override
+  String get stripFailed => 'لم يُحفظ بعد. حاول مرة أخرى؛ لا يمكن حفظه مرتين.';
+
+  @override
+  String get stripAsked => 'غير مذكور';
+
+  @override
+  String stripCheckField(String field) {
+    return 'تحقق من $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'قراءة أخرى ($n من $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'محفوظ مسبقًا: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'الإبقاء على المحفوظ';
+
+  @override
+  String get stripKeepBoth => 'الإبقاء على الاثنين';
+
+  @override
+  String get stripReplace => 'استبدال';
+
+  @override
+  String get stripCurrencyUnclear => 'العملة غير واضحة، لذلك لم يُحفظ.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'من $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'حُفظ مرة من قبل؛ لم يُحفظ شيء جديد.';
+
+  @override
+  String get stripNoteForeignOwner => 'حساب آخر مفتوح الآن؛ لم يتغير شيء.';
+
+  @override
+  String get stripNoteNoGate =>
+      'الحفظ من هنا غير جاهز بعد على هذا الهاتف؛ لم يُحفظ شيء.';
+
+  @override
+  String get stripNoteInterfered =>
+      'تغيّر هذا السجل بعد حفظه؛ لم يتم التراجع عن شيء.';
+
+  @override
+  String get stripNoteExpired => 'فات أوان التراجع هنا.';
+
+  @override
+  String get stripNoteRejected => 'قيمة غير صالحة؛ لم يُحفظ شيء.';
+
+  @override
+  String get stripNoteNotUnderstood => 'لم يُفهم؛ لم يُحفظ منه شيء.';
+
+  @override
+  String get stripKindExpense => 'مصروف';
+
+  @override
+  String get stripKindMeasure => 'قياس';
+
+  @override
+  String get stripFieldAmount => 'المبلغ';
+
+  @override
+  String get stripFieldDay => 'اليوم';
+
+  @override
+  String get stripFieldTime => 'الوقت';
+
+  @override
+  String get stripFieldValue => 'القيمة';
+
+  @override
+  String get stripFieldNote => 'ملاحظة';
+
+  @override
+  String get stripCurrency => 'العملة';
+
+  @override
+  String get stripInvalid => 'هذه ليست قيمة صالحة.';
+
+  @override
+  String get stripFixCancel => 'إلغاء';
+
+  @override
+  String get stripFixDone => 'تم';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تم التراجع: أزيل $n سجل.',
+      many: 'تم التراجع: أزيل $n سجلًا.',
+      few: 'تم التراجع: أزيلت $n سجلات.',
+      two: 'تم التراجع: أزيل سجلان.',
+      one: 'تم التراجع: أزيل سجل واحد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'إرسال مرة أخرى';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'ربما حُفظت هذه الملاحظة بالفعل (أُغلق التطبيق أثناء حفظها): \"$text\". تحقّق منها، ثم أرسلها مرة أخرى أو احذفها.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'الاحتفاظ بشكل منفصل';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'قاعدة: $pattern ← $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'الحركات المحفوظة التي تحتوي هذه الكلمات: $matching. الموجودة في هذه الفئة أصلًا: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'في فئة أخرى، تُركت كما هي لتراجعها: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'تحصل الحركات الجديدة فقط على هذه الفئة؛ المحفوظة لا تتغير.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'لم تُحفظ بعد: انظر أولًا إلى معاينة هذه القاعدة.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'هذه الكلمات تذهب أصلًا إلى فئة أخرى. أبقِ قاعدة واحدة أولًا.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'اذكر متجرًا أو كلمة من الملاحظة؛ لا تُنشأ قاعدة لكل الحركات.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'الميزانية: $category · $amount شهريًا';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'يُحفظ الحد فقط؛ ويُحسب إنفاقك من معاملاتك.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'تُحفظ الميزانيات شهريًا. اكتب المبلغ الشهري؛ لا يُحوَّل شيء نيابةً عنك.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return 'لـ$category ميزانية بالفعل. استبدلها أو احتفظ بها؛ لا تُنشأ ميزانية ثانية.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'هدف الادخار: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'يُحفظ في أهدافك المالية، لا في أهداف حياتك.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'يُحتفظ بهذا الهدف بعملة $currency. لا يُجرى تغيير بعملة أخرى ولا يُحوَّل شيء.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return 'لدى $name هدف ادخار بالفعل. استبدله أو احتفظ به؛ لا يُنشأ هدف ثانٍ.';
+  }
 }

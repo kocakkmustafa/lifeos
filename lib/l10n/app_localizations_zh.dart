@@ -15815,6 +15815,208 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyBubbleClose => '关闭建议';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '放弃';
+
+  @override
+  String get stripFix => '更正';
+
+  @override
+  String get stripUndo => '撤销';
+
+  @override
+  String get stripSaveAgain => '再次保存';
+
+  @override
+  String get stripSaved => '已保存';
+
+  @override
+  String get stripDropped => '已放弃，未保存任何内容';
+
+  @override
+  String get stripUndone => '已撤销';
+
+  @override
+  String get stripRefused => '未保存：这些数值来自指令，而不是你说的话。';
+
+  @override
+  String get stripFailed => '尚未保存。请重试；不会重复保存。';
+
+  @override
+  String get stripAsked => '未说明';
+
+  @override
+  String stripCheckField(String field) {
+    return '请检查$field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '另一种理解（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '已保存：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保留已保存的';
+
+  @override
+  String get stripKeepBoth => '两者都保留';
+
+  @override
+  String get stripReplace => '替换';
+
+  @override
+  String get stripCurrencyUnclear => '货币不明确，因此未保存。';
+
+  @override
+  String stripFromSource(String source) {
+    return '来自$source';
+  }
+
+  @override
+  String get stripNoteDuplicate => '已经保存过一次；没有保存新内容。';
+
+  @override
+  String get stripNoteForeignOwner => '当前打开的是另一个账户；没有任何更改。';
+
+  @override
+  String get stripNoteNoGate => '此手机上暂不能从这里保存；未保存任何内容。';
+
+  @override
+  String get stripNoteInterfered => '该记录在保存后被更改；未撤销任何内容。';
+
+  @override
+  String get stripNoteExpired => '现在在这里撤销已经太晚了。';
+
+  @override
+  String get stripNoteRejected => '有数值无效；未保存任何内容。';
+
+  @override
+  String get stripNoteNotUnderstood => '未能理解；没有保存其中任何内容。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '测量';
+
+  @override
+  String get stripFieldAmount => '金额';
+
+  @override
+  String get stripFieldDay => '日期';
+
+  @override
+  String get stripFieldTime => '时间';
+
+  @override
+  String get stripFieldValue => '数值';
+
+  @override
+  String get stripFieldNote => '备注';
+
+  @override
+  String get stripCurrency => '货币';
+
+  @override
+  String get stripInvalid => '这不是有效的数值。';
+
+  @override
+  String get stripFixCancel => '取消';
+
+  @override
+  String get stripFixDone => '完成';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已撤销：撤回了 $n 条记录。',
+      one: '已撤销：撤回了 1 条记录。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => '再次发送';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
+  }
+
+  @override
+  String get stripKeepSeparately => '分开保留';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '规则：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '含这些词的已保存流水：$matching 笔。已在此分类：$already 笔。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '在其他分类、保持原样供你查看的：$count 笔';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '只有新的流水会得到这个分类；已保存的不会改变。';
+
+  @override
+  String get storyFinanceRuleNoPreview => '尚未保存：请先查看这条规则的预览。';
+
+  @override
+  String get storyFinanceRuleConflict => '这些词已经归到另一个分类。请先只保留一条规则。';
+
+  @override
+  String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '预算：$category · 每月 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '只保存上限；你的支出按你的收支记录计算。';
+
+  @override
+  String get storyBudgetMonthOnly => '预算按月保存。请填写每月金额；不会替你换算。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '储蓄目标：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '保存到你的理财目标，而不是人生目标。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '此目标以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -31628,4 +31830,206 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyBubbleClose => '关闭建议';
+
+  @override
+  String get stripSave => '保存';
+
+  @override
+  String get stripDrop => '放弃';
+
+  @override
+  String get stripFix => '更正';
+
+  @override
+  String get stripUndo => '撤销';
+
+  @override
+  String get stripSaveAgain => '再次保存';
+
+  @override
+  String get stripSaved => '已保存';
+
+  @override
+  String get stripDropped => '已放弃，未保存任何内容';
+
+  @override
+  String get stripUndone => '已撤销';
+
+  @override
+  String get stripRefused => '未保存：这些数值来自指令，而不是你说的话。';
+
+  @override
+  String get stripFailed => '尚未保存。请重试；不会重复保存。';
+
+  @override
+  String get stripAsked => '未说明';
+
+  @override
+  String stripCheckField(String field) {
+    return '请检查$field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return '另一种理解（$n/$m）';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return '已保存：$summary';
+  }
+
+  @override
+  String get stripKeepExisting => '保留已保存的';
+
+  @override
+  String get stripKeepBoth => '两者都保留';
+
+  @override
+  String get stripReplace => '替换';
+
+  @override
+  String get stripCurrencyUnclear => '货币不明确，因此未保存。';
+
+  @override
+  String stripFromSource(String source) {
+    return '来自$source';
+  }
+
+  @override
+  String get stripNoteDuplicate => '已经保存过一次；没有保存新内容。';
+
+  @override
+  String get stripNoteForeignOwner => '当前打开的是另一个账户；没有任何更改。';
+
+  @override
+  String get stripNoteNoGate => '此手机上暂不能从这里保存；未保存任何内容。';
+
+  @override
+  String get stripNoteInterfered => '该记录在保存后被更改；未撤销任何内容。';
+
+  @override
+  String get stripNoteExpired => '现在在这里撤销已经太晚了。';
+
+  @override
+  String get stripNoteRejected => '有数值无效；未保存任何内容。';
+
+  @override
+  String get stripNoteNotUnderstood => '未能理解；没有保存其中任何内容。';
+
+  @override
+  String get stripKindExpense => '支出';
+
+  @override
+  String get stripKindMeasure => '测量';
+
+  @override
+  String get stripFieldAmount => '金额';
+
+  @override
+  String get stripFieldDay => '日期';
+
+  @override
+  String get stripFieldTime => '时间';
+
+  @override
+  String get stripFieldValue => '数值';
+
+  @override
+  String get stripFieldNote => '备注';
+
+  @override
+  String get stripCurrency => '货币';
+
+  @override
+  String get stripInvalid => '这不是有效的数值。';
+
+  @override
+  String get stripFixCancel => '取消';
+
+  @override
+  String get stripFixDone => '完成';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '已撤销：撤回了 $n 条记录。',
+      one: '已撤销：撤回了 1 条记录。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => '再次发送';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return '这条笔记可能已经保存（保存时应用关闭了）：“$text”。请先检查，然后再次发送或删除。';
+  }
+
+  @override
+  String get stripKeepSeparately => '分开保留';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return '规则：$pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return '含这些词的已保存流水：$matching 笔。已在此分类：$already 笔。';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return '在其他分类、保持原样供你查看的：$count 笔';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly => '只有新的流水会得到这个分类；已保存的不会改变。';
+
+  @override
+  String get storyFinanceRuleNoPreview => '尚未保存：请先查看这条规则的预览。';
+
+  @override
+  String get storyFinanceRuleConflict => '这些词已经归到另一个分类。请先只保留一条规则。';
+
+  @override
+  String get storyFinanceRuleTooGeneral => '请写出商家或备注里的词；不会创建适用于所有流水的规则。';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return '预算：$category · 每月 $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly => '只保存上限；你的支出按你的收支记录计算。';
+
+  @override
+  String get storyBudgetMonthOnly => '预算按月保存。请填写每月金额；不会替你换算。';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category已有预算。请替换或保留；不会再建第二个。';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return '储蓄目标：$name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart => '保存到你的理财目标，而不是人生目标。';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return '此目标以 $currency 记录。不会用其他货币修改，也不会换算。';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name 已有储蓄目标。替换或保留它；不会再建第二个。';
+  }
 }

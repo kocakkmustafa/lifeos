@@ -16609,4 +16609,222 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get storyBubbleClose => 'Zamknij sugestię';
+
+  @override
+  String get stripSave => 'Zapisz';
+
+  @override
+  String get stripDrop => 'Odrzuć';
+
+  @override
+  String get stripFix => 'Popraw';
+
+  @override
+  String get stripUndo => 'Cofnij';
+
+  @override
+  String get stripSaveAgain => 'Zapisz ponownie';
+
+  @override
+  String get stripSaved => 'Zapisano';
+
+  @override
+  String get stripDropped => 'Odrzucono, nic nie zapisano';
+
+  @override
+  String get stripUndone => 'Cofnięto';
+
+  @override
+  String get stripRefused =>
+      'Nie zapisano: te wartości pochodzą z poleceń, nie z tego, co powiedziałeś.';
+
+  @override
+  String get stripFailed =>
+      'Jeszcze nie zapisano. Spróbuj ponownie; nie da się zapisać dwa razy.';
+
+  @override
+  String get stripAsked => 'nie podano';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Sprawdź: $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Inne odczytanie ($n z $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Już zapisane: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Zostaw zapisane';
+
+  @override
+  String get stripKeepBoth => 'Zostaw oba';
+
+  @override
+  String get stripReplace => 'Zastąp';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Waluta jest niejasna, więc nic nie zapisano.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Z: $source';
+  }
+
+  @override
+  String get stripNoteDuplicate => 'Już raz zapisano; nic nowego nie zapisano.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Teraz otwarte jest inne konto; nic nie zmieniono.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Zapisywanie tutaj nie jest jeszcze gotowe na tym telefonie; nic nie zapisano.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Ten wpis zmienił się po zapisaniu; nic nie cofnięto.';
+
+  @override
+  String get stripNoteExpired => 'Za późno, by cofnąć to tutaj.';
+
+  @override
+  String get stripNoteRejected =>
+      'Jedna wartość jest nieprawidłowa; nic nie zapisano.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Nie zrozumiano; nic z tego nie zapisano.';
+
+  @override
+  String get stripKindExpense => 'Wydatek';
+
+  @override
+  String get stripKindMeasure => 'Pomiar';
+
+  @override
+  String get stripFieldAmount => 'Kwota';
+
+  @override
+  String get stripFieldDay => 'Dzień';
+
+  @override
+  String get stripFieldTime => 'Godzina';
+
+  @override
+  String get stripFieldValue => 'Wartość';
+
+  @override
+  String get stripFieldNote => 'Notatka';
+
+  @override
+  String get stripCurrency => 'Waluta';
+
+  @override
+  String get stripInvalid => 'To nie jest prawidłowa wartość.';
+
+  @override
+  String get stripFixCancel => 'Anuluj';
+
+  @override
+  String get stripFixDone => 'Gotowe';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Cofnięto: usunięto $n wpisów.',
+      few: 'Cofnięto: usunięto $n wpisy.',
+      one: 'Cofnięto: usunięto 1 wpis.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Wyślij ponownie';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Ta notatka może być już zapisana (aplikacja zamknęła się podczas zapisu): „$text”. Sprawdź ją, a potem wyślij ponownie lub usuń.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Zachowaj osobno';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Reguła: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Zapisane ruchy z tymi słowami: $matching. Już w tej kategorii: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'W innej kategorii, bez zmian do przejrzenia: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Tylko nowe ruchy dostaną tę kategorię; zapisane się nie zmienią.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Jeszcze nie zapisano: najpierw zobacz podgląd tej reguły.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Te słowa trafiają już do innej kategorii. Najpierw zostaw jedną regułę.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Podaj sklep albo słowo z notatki; reguła dla każdego ruchu nie powstanie.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Budżet: $category · $amount miesięcznie';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Zapisywany jest tylko limit; wydatki liczone są z twoich operacji.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Budżety są miesięczne. Podaj kwotę na miesiąc; nic nie jest przeliczane za ciebie.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category ma już budżet. Zastąp go lub zachowaj; drugi nie zostanie utworzony.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Cel oszczędnościowy: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Zapisywany w celach finansowych, nie w celach życiowych.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Ten cel jest prowadzony w $currency. Zmiana w innej walucie nie jest wprowadzana, nic nie jest przeliczane.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name ma już cel oszczędnościowy. Zastąp go albo zachowaj; drugi nie zostanie utworzony.';
+  }
 }

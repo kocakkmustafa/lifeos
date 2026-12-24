@@ -16406,4 +16406,222 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyBubbleClose => 'Öneriyi kapat';
+
+  @override
+  String get stripSave => 'Kaydet';
+
+  @override
+  String get stripDrop => 'Vazgeç';
+
+  @override
+  String get stripFix => 'Düzelt';
+
+  @override
+  String get stripUndo => 'Geri al';
+
+  @override
+  String get stripSaveAgain => 'Yeniden kaydet';
+
+  @override
+  String get stripSaved => 'Kaydedildi';
+
+  @override
+  String get stripDropped => 'Vazgeçildi, hiçbir şey kaydedilmedi';
+
+  @override
+  String get stripUndone => 'Geri alındı';
+
+  @override
+  String get stripRefused =>
+      'Kaydedilmedi: bu değerler senin söylediğinden değil, talimatlardan geldi.';
+
+  @override
+  String get stripFailed =>
+      'Henüz kaydedilmedi. Yeniden dene; iki kez kaydedilemez.';
+
+  @override
+  String get stripAsked => 'söylenmedi';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field alanını kontrol et';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Başka okuma ($n/$m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Zaten kayıtlı: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Kayıtlı olan kalsın';
+
+  @override
+  String get stripKeepBoth => 'İkisi de kalsın';
+
+  @override
+  String get stripReplace => 'Yerine koy';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Para birimi belli değil, bu yüzden kaydedilmedi.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Bu zaten bir kez kaydedildi; yeni bir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Şu an başka bir hesap açık; hiçbir şey değişmedi.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Buradan kaydetme bu telefonda henüz hazır değil; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Bu kayıt kaydedildikten sonra değişti; geri alınmadı.';
+
+  @override
+  String get stripNoteExpired => 'Bunu burada geri almak için geç.';
+
+  @override
+  String get stripNoteRejected =>
+      'Bir değer geçerli değil; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Anlaşılmadı; bundan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripKindExpense => 'Harcama';
+
+  @override
+  String get stripKindMeasure => 'Ölçüm';
+
+  @override
+  String get stripFieldAmount => 'Tutar';
+
+  @override
+  String get stripFieldDay => 'Gün';
+
+  @override
+  String get stripFieldTime => 'Saat';
+
+  @override
+  String get stripFieldValue => 'Değer';
+
+  @override
+  String get stripFieldNote => 'Not';
+
+  @override
+  String get stripCurrency => 'Para birimi';
+
+  @override
+  String get stripInvalid => 'Bu geçerli bir değer değil.';
+
+  @override
+  String get stripFixCancel => 'İptal';
+
+  @override
+  String get stripFixDone => 'Tamam';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Geri alındı: $n kayıt kaldırıldı.',
+      one: 'Geri alındı: 1 kayıt kaldırıldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Yeniden gönder';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"$text\". Kontrol et, sonra yeniden gönder ya da sil.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Ayrı tut';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Kural: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Bu sözcükleri içeren kayıtlı hareket: $matching. Zaten bu kategoride olan: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Başka kategoride, incelemen için olduğu gibi bırakılan: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Bütçe: $category · ayda $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Birikim hedefi: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Yaşam hedeflerine değil, para hedeflerine kaydedilir.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Bu hedef $currency olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
 }
