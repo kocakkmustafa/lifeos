@@ -413,7 +413,9 @@ void main() {
         expect(auth.calls, 1, reason: 'istem döngüsü yok');
         expect(find.text('LifeOS kilitli'), findsOneWidget);
 
-        // Sonuç resumed'dan SONRA gelse de ikinci istem açılmaz.
+        // Ters sıra: sonuç resumed'dan SONRA gelir. Burada döngüyü
+        // `_tryUnlock`'ın uçuş koruması da önler; bu yarı sıranın kendisini
+        // sabitler, inactive korumasını yukarıdaki yarı kanıtlar.
         await tester.tap(find.text('Kilidi aç'));
         await tester.pump();
         expect(auth.calls, 2);
