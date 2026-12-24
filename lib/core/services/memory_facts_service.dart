@@ -613,10 +613,18 @@ class MemoryFactsService {
         // L2-099: the person kept one direction. When the numbers now point
         // the other way, the kept sentence is not rewritten into a claim
         // nobody approved: it stays as it was, marked, and is not used.
+        // A row from before the direction was stored says it in its sentence.
+        final kept =
+            existing.positive ??
+            (existing.content.contains('tends to be lower')
+                ? false
+                : existing.content.contains('tends to be higher')
+                ? true
+                : null);
         if (!existing.pending &&
-            existing.positive != null &&
+            kept != null &&
             fact.positive != null &&
-            existing.positive != fact.positive) {
+            kept != fact.positive) {
           if (!existing.unsupported) {
             await box.put(
               _rowKey(box, scope, fact.id),

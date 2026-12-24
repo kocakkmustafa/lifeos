@@ -691,6 +691,18 @@ void main() {
       },
     );
 
+    test('an old kept row without a stored direction is read from its '
+        'sentence: a turned direction is not written over it', () async {
+      box.data['derived:sleep__mood'] = {
+        ..._derive([_ins('sleep', 'mood')]).single.toMap(),
+      }..remove('positive');
+      final kept = MemoryFact.fromMap(box.data['derived:sleep__mood']!);
+      expect(kept.positive, isNull);
+      await svc.syncDerived(_derive([_ins('sleep', 'mood', r: -0.9)]));
+      expect(fact('sleep__mood').content, kept.content);
+      expect(fact('sleep__mood').unsupported, isTrue);
+    });
+
     test('keeping an offer respects the cap like any other fact', () async {
       for (var i = 0; i < MemoryFactsService.maxFacts; i++) {
         await svc.add(content: 'own $i');
