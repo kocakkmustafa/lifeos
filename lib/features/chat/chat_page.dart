@@ -626,14 +626,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       );
       // Hesap/kapsam değişti ya da silme başladı: eski sonuç UI'ya sızmaz.
       if (stale()) return _revoke(c);
-      if (n > 0 && note != null) {
-        await ref.read(chatPendingNotesProvider.notifier).remove(note);
-        _retriedNotes.remove(note);
+      // L2-056: a draft a card of which wrote keeps its mark until it goes.
+      if (n > 0 && c.draftId != null) _drafts.wrote.add(c.draftId!);
+      if (n > 0) {
+        if (note != null) {
+          await ref.read(chatPendingNotesProvider.notifier).remove(note);
+          _retriedNotes.remove(note);
+        }
       } else {
         // Nothing was written (one transaction): the note is free again.
         await _freeMarks(c, note);
       }
-      if (n > 0 && c.draftId != null) _drafts.wrote.add(c.draftId!);
       if (n > 0 && c.askDay) {
         _openDays.kinds(
           answered: {
@@ -659,6 +662,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } on _EraseNotDone catch (e) {
       if (stale()) return _revoke(c);
+      if (c.draftId != null) _drafts.wrote.add(c.draftId!);
       final w = c.health?.edits;
       setState(() {
         // Kayıt bittiyse kart da biter; vazgeçilecek bir şey kalmadı.
@@ -678,6 +682,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       });
     } catch (_) {
       if (stale()) return _revoke(c);
+      // L2-056: some records may be written: the draft keeps its mark.
+      if (c.applyStarted && c.draftId != null) _drafts.wrote.add(c.draftId!);
       setState(() {
         if (c.applyStarted) {
           // Bazı kayıtlar yazılmış olabilir: kart kapanır, yeniden onay yok.
