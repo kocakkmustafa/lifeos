@@ -16943,6 +16943,34 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Yeni eşya: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name garantisi $date tarihine kadar';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name için hatırlatma: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'Hangi eşyan? Sen seçene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Eşyalarından hiçbiri uymuyor. Önce eşyayı ekle; hiçbir şey kaydedilmedi.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name için bu hatırlatma zaten var. Tarihini değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Kurs';
 
   @override

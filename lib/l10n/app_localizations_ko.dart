@@ -16564,6 +16564,32 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '새 물건: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 보증 기간: $date까지';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 알림: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '어느 물건인가요? 하나를 고를 때까지 아무것도 저장되지 않습니다.';
+
+  @override
+  String get storyAssetNoThing => '맞는 물건이 없습니다. 먼저 물건을 추가하세요. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name에 이미 이 알림이 있습니다. 날짜를 바꾸거나 그대로 두세요. 두 번째 알림은 만들어지지 않습니다.';
+  }
+
+  @override
   String get storyStudyTypeCourse => '강좌';
 
   @override

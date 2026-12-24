@@ -16310,6 +16310,32 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
+  }
+
+  @override
   String get storyStudyTypeCourse => '课程';
 
   @override
@@ -32769,6 +32795,32 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String storyPortfolioExists(String name) {
     return '$name 已在你的投资组合中。用你说的内容替换或保留它；不会再创建第二个。';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return '新物品:$name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return '$name 的保修期至 $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return '$name 的提醒:$due';
+  }
+
+  @override
+  String get storyAssetChooseThing => '是你的哪件物品?在你选择之前不会保存任何内容。';
+
+  @override
+  String get storyAssetNoThing => '没有匹配的物品。请先添加该物品;未保存任何内容。';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name 已有此提醒。替换其日期或保留;不会创建第二个。';
   }
 
   @override

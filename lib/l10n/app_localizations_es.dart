@@ -17149,6 +17149,34 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'Cosa nueva: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantía de $name hasta $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Recordatorio para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      '¿Cuál de tus cosas es? No se guarda nada hasta que elijas una.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Ninguna de tus cosas encaja. Añade primero la cosa; no se guardó nada.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name ya tiene este recordatorio. Cambia su fecha o consérvala; no se crea un segundo.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'Curso';
 
   @override
@@ -34463,6 +34491,34 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String storyPortfolioExists(String name) {
     return '$name ya está en tu cartera. Reemplaza lo que dijiste o consérvalo; no se crea otra.';
+  }
+
+  @override
+  String storyAssetThingTitle(String name) {
+    return 'Cosa nueva: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'Garantía de $name hasta $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'Recordatorio para $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      '¿Cuál de tus cosas es? No se guarda nada hasta que elijas una.';
+
+  @override
+  String get storyAssetNoThing =>
+      'Ninguna de tus cosas encaja. Añade primero la cosa; no se guardó nada.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return '$name ya tiene este recordatorio. Cambia su fecha o consérvala; no se crea un segundo.';
   }
 
   @override

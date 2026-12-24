@@ -17033,6 +17033,34 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String storyAssetThingTitle(String name) {
+    return 'غرض جديد: $name';
+  }
+
+  @override
+  String storyAssetWarrantyTitle(String name, String date) {
+    return 'ضمان $name حتى $date';
+  }
+
+  @override
+  String storyAssetReminderTitle(String name, String due) {
+    return 'تذكير لـ $name: $due';
+  }
+
+  @override
+  String get storyAssetChooseThing =>
+      'أي غرض من أغراضك هو؟ لا يُحفظ شيء حتى تختار واحدًا.';
+
+  @override
+  String get storyAssetNoThing =>
+      'لا يناسب أي من أغراضك. أضف الغرض أولًا؛ لم يُحفظ شيء.';
+
+  @override
+  String storyAssetOneReminder(String name) {
+    return 'لدى $name هذا التذكير بالفعل. استبدل تاريخه أو احتفظ به؛ لا يُنشأ تذكير ثانٍ.';
+  }
+
+  @override
   String get storyStudyTypeCourse => 'دورة';
 
   @override
