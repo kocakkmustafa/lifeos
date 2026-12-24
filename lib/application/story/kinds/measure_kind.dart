@@ -194,6 +194,12 @@ const kWorkoutEntryTypes = {
   'workout_minutes',
 };
 
+/// A proposal of a source record with its times (a platform workout).
+abstract interface class TimedProposal {
+  DateTime? get start;
+  DateTime? get end;
+}
+
 /// A saved workout day entry, as the measure kind compares a workout read
 /// from a health source with it.
 class SavedWorkoutRecord extends ExistingRecord {
@@ -574,9 +580,30 @@ class MeasureKind implements StoryKind, KindDuplicates {
         closeWorkoutMinutes(q.value, v);
   }
 
-  /// Measures of two inputs are never merged here (unchanged story path).
+  /// Two workouts of a source whose times overlap (the Watch and a phone
+  /// app that both recorded one run) are one workout: one item, and one
+  /// synced later is known with the written one. Touching is not
+  /// overlapping. Measures said in the chat carry no times: never merged
+  /// here (unchanged story path).
   @override
-  bool sameProposal(Proposal a, Proposal b) => false;
+  bool sameProposal(Proposal a, Proposal b) {
+    if (a is! MeasureProposal ||
+        b is! MeasureProposal ||
+        a.type != MeasureType.workout ||
+        b.type != MeasureType.workout ||
+        a is! TimedProposal ||
+        b is! TimedProposal) {
+      return false;
+    }
+    final ta = a as TimedProposal, tb = b as TimedProposal;
+    final (s1, e1, s2, e2) = (ta.start, ta.end, tb.start, tb.end);
+    return s1 != null &&
+        e1 != null &&
+        s2 != null &&
+        e2 != null &&
+        s1.isBefore(e2) &&
+        s2.isBefore(e1);
+  }
 }
 
 /// The number as the person would write it when the kept unit differs

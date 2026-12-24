@@ -78,6 +78,11 @@ class HealthMeasurePort implements MeasureEntryPort {
     if (value.unit != type.unit) {
       return const WriteResult(status: WriteStatus.rejected, error: 'unit');
     }
+    // A workout left open on the platform is not a day of training.
+    if (fromSource &&
+        !(value.value.isFinite && value.value > 0 && value.value <= 24 * 60)) {
+      return const WriteResult(status: WriteStatus.rejected, error: 'value');
+    }
     return _writes.write(
       HealthEntryWrite(
         ownerRef: c.ownerRef,

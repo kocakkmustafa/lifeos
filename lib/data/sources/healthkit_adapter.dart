@@ -7,8 +7,8 @@
 ///   a day without steps gives no record, never 0.
 /// - Sleep: the asleep periods of a night joined (overlaps of two devices
 ///   counted once), the night belongs to the day it ends.
-/// - Workout: one record per platform workout (its id), minutes; workouts
-///   whose times overlap are one record (L2-154).
+/// - Workout: one record per platform workout (its id), minutes, with its
+///   times: workouts whose times overlap are one thing (L2-154, measure kind).
 /// - Today is open: it is left out and counted nowhere.
 /// - A day total's id is '<type>:<day>' (one record per day and type): a
 ///   later total of a finished day is known, never a second record.
@@ -194,35 +194,24 @@ class HealthSourceAdapter implements SourceAdapter {
           owner: owner,
         );
         final out = <SourceRecord>[];
-        final kept = [
-          for (final w in s)
-            if (closed(w.from.toLocal()) &&
-                !w.from.toLocal().isBefore(from) &&
-                w.from.toLocal().isBefore(end) &&
-                w.to.isAfter(w.from))
-              w,
-        ];
-        // L2-154: workouts whose times overlap (the Watch and a phone app
-        // that both recorded one run) are one workout, counted once: the
-        // minutes of their joined time, under the id of the first.
-        for (final g in joinOverlappingWorkouts(kept)) {
-          final first = g.first;
-          final start = first.from.toLocal();
-          final minutes = (joinedSeconds(g) / 60).round();
-          if (minutes <= 0) continue;
-          var stop = first.to;
-          for (final w in g) {
-            if (w.to.isAfter(stop)) stop = w.to;
+        for (final w in s) {
+          final start = w.from.toLocal();
+          final minutes = (w.to.difference(w.from).inSeconds / 60).round();
+          if (!closed(start) ||
+              start.isBefore(from) ||
+              !start.isBefore(end) ||
+              minutes <= 0) {
+            continue;
           }
           out.add(
             rec(
               'workout',
-              first.id,
+              w.id,
               _day(start),
               minutes,
-              start: first.from,
-              stop: stop,
-              origin: first.origin,
+              start: w.from,
+              stop: w.to,
+              origin: w.origin,
             ),
           );
         }
@@ -280,6 +269,8 @@ class HealthSourceAdapter implements SourceAdapter {
     if (!kinds.any((k) => k.id == MeasureKind.kindId)) return null;
     return SourceMeasureProposal(
       ref: rec.ref,
+      start: type == MeasureType.workout ? rec.start : null,
+      end: type == MeasureType.workout ? rec.end : null,
       base: MeasureProposal(
         partIndex: -1,
         span: const SourceSpan(0, 0),
@@ -303,50 +294,6 @@ class HealthSourceAdapter implements SourceAdapter {
 
   @override
   String rejectReason(SourceRecord rec) => 'no_target_yet';
-}
-
-/// L2-154 — groups of workouts whose times overlap, each group in the order
-/// of its start (the first: earliest start, then the longer, then the
-/// smaller id, so a re-read names the group by the same workout). Two
-/// workouts that only touch (one ends when the other starts) are two.
-List<List<HealthSample>> joinOverlappingWorkouts(List<HealthSample> s) {
-  final sorted = [...s]
-    ..sort((a, b) {
-      final c = a.from.compareTo(b.from);
-      if (c != 0) return c;
-      final d = b.to.compareTo(a.to);
-      return d != 0 ? d : a.id.compareTo(b.id);
-    });
-  final groups = <List<HealthSample>>[];
-  DateTime? groupEnd;
-  for (final w in sorted) {
-    if (groupEnd != null && w.from.isBefore(groupEnd)) {
-      groups.last.add(w);
-      if (w.to.isAfter(groupEnd)) groupEnd = w.to;
-    } else {
-      groups.add([w]);
-      groupEnd = w.to;
-    }
-  }
-  return groups;
-}
-
-/// Seconds covered by the workouts of one group ([joinOverlappingWorkouts]),
-/// a time two of them share counted once.
-int joinedSeconds(List<HealthSample> group) {
-  var total = 0;
-  DateTime? from, to;
-  for (final w in group) {
-    if (to == null || !w.from.isBefore(to)) {
-      if (from != null) total += to!.difference(from).inSeconds;
-      from = w.from;
-      to = w.to;
-    } else if (w.to.isAfter(to)) {
-      to = w.to;
-    }
-  }
-  if (from != null) total += to!.difference(from).inSeconds;
-  return total;
 }
 
 /// The next local day (summer time safe).
@@ -414,18 +361,27 @@ Map<String, int> _nights(List<HealthSample> s, {required DateTime readAt}) {
 
 /// A measure proposal that came from a source record: it names the record
 /// (requests/L2-151.md 3.5) and keeps it through a fix.
-class SourceMeasureProposal extends MeasureProposal {
-  SourceMeasureProposal({required this.ref, required MeasureProposal base})
-    : super(
-        partIndex: base.partIndex,
-        span: base.span,
-        type: base.type,
-        value: base.value,
-        day: base.day,
-        writtenAt: base.writtenAt,
-      );
+class SourceMeasureProposal extends MeasureProposal implements TimedProposal {
+  SourceMeasureProposal({
+    required this.ref,
+    required MeasureProposal base,
+    this.start,
+    this.end,
+  }) : super(
+         partIndex: base.partIndex,
+         span: base.span,
+         type: base.type,
+         value: base.value,
+         day: base.day,
+         writtenAt: base.writtenAt,
+       );
 
   final SourceRecordRef ref;
+
+  @override
+  final DateTime? start;
+  @override
+  final DateTime? end;
 
   @override
   SourceRecordRef? get source => ref;
@@ -433,6 +389,8 @@ class SourceMeasureProposal extends MeasureProposal {
   @override
   Proposal withField(String key, Object? value) => SourceMeasureProposal(
     ref: ref,
+    start: start,
+    end: end,
     base: super.withField(key, value) as MeasureProposal,
   );
 

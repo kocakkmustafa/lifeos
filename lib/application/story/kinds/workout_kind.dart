@@ -417,7 +417,13 @@ class WorkoutWriter implements KindWriter {
         value: q.value,
         unit: WorkoutKind.unit,
         day: day,
-        meta: {'category': cat.name, 'activity': ?p.activityValue},
+        // The family merges an update's meta: a said workout that replaces
+        // one of a source is no longer marked as from it (L2-154).
+        meta: {
+          'category': cat.name,
+          'activity': ?p.activityValue,
+          kHealthEntryFromSource: false,
+        },
       ),
     );
     return healthResultOf(r, c.recordId);
