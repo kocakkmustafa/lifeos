@@ -96,6 +96,9 @@ const Map<String, Decision> _mainTables = {
   'Records': _viaTransfer,
   'RecordOutbox': _viaTransfer,
   'LegacyHolds': _viaTransfer,
+  // L2-045: progress of the copy (counts and digests, no value of a person);
+  // local only, like the journal.
+  'LegacyCopyRuns': _viaTransfer,
 };
 
 /// Yalnız yerel günlük tabloları: dışa aktarım/eşitleme dışı olmak ZORUNDA.
@@ -103,6 +106,7 @@ const Set<String> _localOnlyTables = {
   'write_journals',
   'write_journal_steps',
   'record_outbox',
+  'legacy_copy_runs',
 };
 
 /// BrainDatabase (brain.sqlite) tabloları.
@@ -229,6 +233,10 @@ const Map<String, BoxClass> _boxes = {
 const Map<String, String> _notBoxKeys = {
   'journal_entries':
       "ana kutu 'lifeos' anahtarı; JSON yedeğe 'journal' bölümüyle girer",
+  'journal':
+      'L2-041: yazma kapısının Hive planında günlük listesinin mantıksal '
+      "adı (TrackerHiveExecutor.journalBox); veri ana kutu 'lifeos' içinde "
+      "'<kapsam>::journal_entries' anahtarında",
 };
 
 /// JSON yedeğin (HiveService.exportBackupMap) taşıdığı kutular.
@@ -383,6 +391,13 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
         'reads a box that is already open, the store itself opens it by '
         'constant',
   ),
+  'lib/app/di/legacy_copy_runtime.dart::name': (
+    count: 4,
+    reason:
+        'L2-045 copy: loop over the box names of the kind map (all in _boxes); '
+        'reads a box that is already open with each value type it may have '
+        '(dynamic, Map, String, DailySummary); opens none',
+  ),
   'lib/core/export/full_export_service.dart::name': (
     count: 2,
     reason:
@@ -428,6 +443,28 @@ const Map<String, ({int count, String reason})> _dynamicBoxExceptions = {
   'lib/features/finance/data/finance_owner_purge.dart::name': (
     count: 7,
     reason: 'silme yardımcısı: ad çağıran sabitlerden gelir (finans kutuları)',
+  ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._mainBoxName': (
+    count: 3,
+    reason:
+        "L2-041: günlük listesi ana kutu 'lifeos' içinde okunur, yazılır ve "
+        'silinir; ad HiveService\'in sabiti (kendi dosyasında sınıflı); part '
+        'dosyası sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
+  ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._streakUserStatusBoxName':
+      (
+        count: 1,
+        reason:
+            'L2-041: türetilmiş güncel seri durumu kapsamla yazılır; ad '
+            'HiveService\'in sabiti (kendi dosyasında sınıflı); part dosyası '
+            'sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
+      ),
+  'lib/core/storage/hive_service_tracker_scoped.dart::HiveService._streakDayStatusesBoxName': (
+    count: 1,
+    reason:
+        'L2-041: izci kapsamlı yazıcının seri gün kutusu; ad HiveService\'in '
+        'sabiti (streak_day_statuses, kendi dosyasında sınıflı); part '
+        'dosyası sabiti çözemediği için dinamik görünür, yeni kutu açmaz',
   ),
 };
 

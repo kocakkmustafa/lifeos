@@ -36,6 +36,13 @@ def run(root, *extra):
     return rc, out.getvalue()
 
 
+def allow(root, *rows):
+    """L2-048: tool/gate_writers.tsv of a fake repo; rows = (kind, file)."""
+    with open(os.path.join(root, "tool", "gate_writers.tsv"), "w", encoding="utf-8") as fh:
+        for kind, src in rows:
+            fh.write("%s\t%s\ttest permission · L2-048\n" % (kind, src))
+
+
 def imp(path):
     return "import 'package:lifeos/%s';\n" % path
 
@@ -302,6 +309,7 @@ class WriteGateTests(unittest.TestCase):
     def test_baselined_passes_growth_fails(self):
         with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
             run(root, "--update-baseline")
+            allow(root, ("GATE-HIVE", "features/f/a.dart"))
             self.assertEqual(run(root)[0], 0)
             with open(os.path.join(root, "lib", "features", "f", "a.dart"), "a", encoding="utf-8") as fh:
                 fh.write(HIVE_CALL)
@@ -321,6 +329,7 @@ class WriteGateTests(unittest.TestCase):
     def test_reduction_reports_shrink_baseline(self):
         with make_repo({"features/f/a.dart": HIVE_CALL + HIVE_CALL}) as root:
             run(root, "--update-baseline")
+            allow(root, ("GATE-HIVE", "features/f/a.dart"))
             with open(os.path.join(root, "lib", "features", "f", "a.dart"), "w", encoding="utf-8") as fh:
                 fh.write(HIVE_CALL)
             rc, out = run(root)
@@ -373,6 +382,112 @@ class GateExemptNamedTests(unittest.TestCase):
             self.assertIn(("GATE-EXEMPT", "-", "liste 5 > 4"), got)
         finally:
             AR.GATE_EXEMPT_NAMED = saved
+
+
+class GateListTests(unittest.TestCase):
+    """L2-048: every writer past the gate stands in tool/gate_writers.tsv with its permission."""
+
+    REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+    RECORDS_SQL = "await db.customStatement('INSERT INTO records (id) VALUES (?)', [id]);\n"
+
+    def problems(self, files, rows=(), baseline=True):
+        with make_repo(files) as root:
+            if baseline:
+                run(root, "--update-baseline")
+            allow(root, *rows)
+            rc, out = run(root)
+            return rc, out, AR.gate_list_problems(root, AR.read_baseline(
+                os.path.join(root, "tool", "architecture_baseline.tsv")))
+
+    def test_the_real_list_covers_every_writer(self):
+        base = AR.read_baseline(os.path.join(self.REPO, "tool", "architecture_baseline.tsv"))
+        self.assertEqual(AR.gate_list_problems(self.REPO, base), [])
+        listed, _p = AR.read_gate_list(self.REPO)
+        self.assertIn(("RECORDS", "data/repositories/legacy_handover.dart"), listed)
+        self.assertIn("L2-083", listed[("GATE-HIVE", "features/brain/data/people_store.dart")])
+        self.assertIn("follow-up", listed[("UNCOUNTED", "core/storage/bloodwork_entry_store.dart")])
+        gate_rows = {tuple(ln.split("\t")[:2]) for ln in base if ln.split("\t")[0] in ("GATE-HIVE", "GATE-DRIFT")}
+        self.assertEqual({k for k in listed if k[0] in ("GATE-HIVE", "GATE-DRIFT")}, gate_rows)
+
+    def test_a_baselined_writer_without_permission_breaks_the_gate(self):
+        rc, out, got = self.problems({"features/f/a.dart": HIVE_CALL})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GATE-LIST", out)
+        self.assertEqual(got, ["GATE-LIST\tfeatures/f/a.dart\tGATE-HIVE tabanda, listede izni yok"])
+        rc, out, got = self.problems({"features/f/a.dart": DRIFT_CALL})
+        self.assertEqual(rc, 1, out)
+        rc, out, got = self.problems({"features/f/a.dart": HIVE_CALL}, [("GATE-HIVE", "features/f/a.dart")])
+        self.assertEqual((rc, got), (0, []), out)
+
+    def test_a_permission_without_its_baseline_row_breaks_the_gate(self):
+        rc, out, got = self.problems({"features/f/a.dart": "x;\n"}, [("GATE-DRIFT", "features/f/a.dart")])
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(got, ["GATE-LIST\tfeatures/f/a.dart\tGATE-DRIFT listede, tabanda yok (listeden silin)"])
+
+    def test_a_records_writer_past_the_gate_needs_its_line(self):
+        forms = {
+            "sql": self.RECORDS_SQL,
+            "sql update": "await db.customUpdate('UPDATE records SET deleted = 1');\n",
+            "sql delete quoted": "await db.customUpdate('DELETE FROM \"records\" WHERE id = ?');\n",
+            "drift api": "await db.into(db.records).insert(r);\n",
+            "drift delete": "await (db.delete(records)..where((r) => x)).go();\n",
+            "no receiver": "class D extends DatabaseAccessor<A> {\n  f() => into(records).insert(r);\n}\n",
+            "no receiver delete": "Future<void> f() => delete(records).go();\n",
+            "table extension": "await db.records.insertOne(r);\n",
+            "table extension upsert": "await db.records.insertOnConflictUpdate(r);\n",
+            "manager": "await db.managers.records.create((o) => o(id: x));\n",
+            "lowercase sql": "await db.customInsert('insert into records (id) values (?)');\n",
+            "adjacent strings": "await db.customStatement('INSERT INTO ' 'records (id) VALUES (?)');\n",
+            "batch": "b.insertAll(records, rows);\n",
+            "table by name": "const roots = {'records': 'owner_ref'};\n"
+                             "f(t) => db.customUpdate('DELETE FROM \"$t\" WHERE owner_ref = ?');\n",
+        }
+        for name, text in forms.items():
+            rc, out, got = self.problems({"data/repositories/x.dart": text})
+            self.assertEqual(rc, 1, name + out)
+            self.assertIn("GATE-LIST\tdata/repositories/x.dart\tRECORDS kapı dışında records yazıyor, listede izni yok",
+                          got, name)
+            rc, out, got = self.problems({"data/repositories/x.dart": text}, [("RECORDS", "data/repositories/x.dart")])
+            self.assertEqual((rc, got), (0, []), name + out)
+
+    def test_the_gate_itself_reads_and_comments_are_no_records_writers(self):
+        rc, out, got = self.problems({
+            "domain/write_gate/exec.dart": self.RECORDS_SQL,
+            "data/r.dart": "// INSERT INTO records\nawait db.customSelect('SELECT * FROM records');\n"
+                           "final recordsCount = 1; await db.into(db.recordsArchive).insert(r);\n",
+            "features/f/ui.dart": "final a = 'Update records of the day'; final b = 'Delete from records';\n"
+                                  "final json = {'records': []}; await db.customSelect('SELECT * FROM \"$t\"');\n",
+        })
+        self.assertEqual((rc, got), (0, []), out)
+
+    def test_stale_records_and_uncounted_lines_break_the_gate(self):
+        rc, out, got = self.problems({"data/r.dart": "x;\n"}, [("RECORDS", "data/r.dart"), ("UNCOUNTED", "core/gone.dart")])
+        self.assertEqual(rc, 1, out)
+        self.assertCountEqual(got, [
+            "GATE-LIST\tcore/gone.dart\tUNCOUNTED dosya yok (listeden silin)",
+            "GATE-LIST\tdata/r.dart\tRECORDS listede, records yazmıyor (listeden silin)",
+        ])
+
+    def test_a_line_without_row_or_follow_up_and_a_broken_line_fail(self):
+        with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
+            run(root, "--update-baseline")
+            with open(os.path.join(root, "tool", "gate_writers.tsv"), "w", encoding="utf-8") as fh:
+                fh.write("# comment\nGATE-HIVE\tfeatures/f/a.dart\tbecause\nRECORDS data/x.dart reason L2-001\n")
+            got = AR.gate_list_problems(root, AR.read_baseline(os.path.join(root, "tool", "architecture_baseline.tsv")))
+            self.assertCountEqual(got, [
+                "GATE-LIST\ttool/gate_writers.tsv:3\tsatır okunamadı",
+                "GATE-LIST\tfeatures/f/a.dart\tGATE-HIVE gerekçesi satır ya da takip adı taşımıyor",
+            ])
+            self.assertEqual(run(root)[0], 1)
+
+    def test_the_list_cannot_be_baselined(self):
+        with make_repo({"features/f/a.dart": HIVE_CALL}) as root:
+            run(root, "--update-baseline")
+            run(root, "--update-baseline")
+            rc, out = run(root)
+            self.assertEqual(rc, 1, out)
+            with open(os.path.join(root, "tool", "architecture_baseline.tsv"), encoding="utf-8") as fh:
+                self.assertNotIn("GATE-LIST", fh.read())
 
 
 if __name__ == "__main__":

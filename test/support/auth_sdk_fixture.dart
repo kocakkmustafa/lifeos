@@ -43,6 +43,9 @@ class AuthSdkFixture {
   /// The session of the link is over already (this phone's clock runs ahead).
   bool verifyExpired = false;
   Future<void> Function()? onRefresh;
+
+  /// The server ended the session: it no longer knows the refresh token.
+  bool sessionEnded = false;
   bool autoRefresh = false;
   GotrueAsyncStorage? pkceStorage;
   int updateStatus = 200;
@@ -172,6 +175,13 @@ class AuthSdkFixture {
       if (request.url.queryParameters['grant_type'] == 'refresh_token') {
         final token = body['refresh_token'] as String;
         await onRefresh?.call();
+        if (sessionEnded) {
+          return _reply(request, {
+            'code': 400,
+            'error_code': 'refresh_token_not_found',
+            'msg': 'Invalid Refresh Token: Refresh Token Not Found',
+          }, status: 400);
+        }
         return _reply(
           request,
           _session(_refreshUsers[token]!, sessionId: _refreshSessions[token]),

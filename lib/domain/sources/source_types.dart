@@ -9,6 +9,10 @@
 /// - a row that cannot be read is counted with its reason, never dropped.
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 /// 'healthkit', 'health_connect', 'file:fuelio', 'file:daylio', ...
 typedef SourceId = String;
 
@@ -152,20 +156,55 @@ class SourceStatus {
     this.access = const {},
     this.newCount = 0,
     this.knownCount = 0,
+    this.undoneCount = 0,
     this.conflictCount = 0,
     this.rejectCount = 0,
     this.errorCode,
     this.choice,
+    this.kept = const {},
+    this.runs = const {},
   });
 
   final SourceId sourceId;
   final SourceState state;
+
+  /// Conflicts the person answered with "keep existing": keyed id of the
+  /// record -> keyed hash of the refused value ([keptRefId], [keptValue]),
+  /// both with the owner's own key. Never a value in the clear. The same
+  /// value is not offered again; another value is asked again.
+  final Map<String, String> kept;
+
+  /// Import runs of a file source: journal id of the run -> marks of the
+  /// keyed row ids it wrote (`runRowMark`). Never a value. A row of a run
+  /// the person undid stays known and is counted as undone, also after the
+  /// run's rows are gone (requests/L2-151.md section 10 point 2).
+  final Map<String, List<String>> runs;
+
+  /// This row with [runs] instead of its own.
+  SourceStatus withRuns(Map<String, List<String>> runs) => SourceStatus(
+    sourceId: sourceId,
+    state: state,
+    lastReadAt: lastReadAt,
+    access: access,
+    newCount: newCount,
+    knownCount: knownCount,
+    undoneCount: undoneCount,
+    conflictCount: conflictCount,
+    rejectCount: rejectCount,
+    errorCode: errorCode,
+    choice: choice,
+    kept: kept,
+    runs: runs,
+  );
 
   /// Time of the last read that finished (not cancelled, no error).
   final DateTime? lastReadAt;
   final Map<String, TypeAccess> access;
   final int newCount;
   final int knownCount;
+
+  /// Of [knownCount]: records the person had undone (offered again on ask).
+  final int undoneCount;
   final int conflictCount;
   final int rejectCount;
   final String? errorCode;
@@ -187,6 +226,31 @@ SourceState stateOf(SourceRead read) {
   return SourceState.ok;
 }
 
+/// [read] with a type that is refused now but was granted (or revoked)
+/// at the last finished read shown as revoked: the person took the access
+/// back between two reads. Its records are never offered either way.
+SourceRead withRevoked(SourceRead read, SourceStatus? before) {
+  final was = before?.access ?? const <String, TypeAccess>{};
+  if (!read.access.values.contains(TypeAccess.refused)) return read;
+  return SourceRead(
+    sourceId: read.sourceId,
+    readAt: read.readAt,
+    records: read.records,
+    rejects: read.rejects,
+    cancelled: read.cancelled,
+    error: read.error,
+    access: {
+      for (final e in read.access.entries)
+        e.key:
+            e.value == TypeAccess.refused &&
+                (was[e.key] == TypeAccess.granted ||
+                    was[e.key] == TypeAccess.revoked)
+            ? TypeAccess.revoked
+            : e.value,
+    },
+  );
+}
+
 /// The status after [read]. [known], [conflicts] come from the doubles rules
 /// (`source_duplicates.dart`); new = usable records that are neither
 /// ([usableCount]: the usable records after removing repeats of one ref). A
@@ -197,12 +261,16 @@ SourceStatus statusAfter(
   int known = 0,
   int conflicts = 0,
   int? usableCount,
+  int undone = 0,
 }) {
   final state = stateOf(read);
   final finished = state != SourceState.cancelled && state != SourceState.error;
   final usable = usableCount ?? read.usable.length;
   if (known < 0 || conflicts < 0 || known + conflicts > usable) {
     throw ArgumentError('known $known + conflicts $conflicts > usable $usable');
+  }
+  if (undone < 0 || undone > known) {
+    throw ArgumentError('undone $undone > known $known');
   }
   return SourceStatus(
     sourceId: read.sourceId,
@@ -211,24 +279,71 @@ SourceStatus statusAfter(
     access: finished ? read.access : (before?.access ?? const {}),
     newCount: finished ? usable - known - conflicts : 0,
     knownCount: finished ? known : 0,
+    undoneCount: finished ? undone : 0,
     conflictCount: finished ? conflicts : 0,
     rejectCount: finished ? read.rejects.length : 0,
     errorCode: read.error,
     choice: before?.choice,
+    kept: before?.kept ?? const {},
+    runs: before?.runs ?? const {},
   );
 }
 
-/// Stable ids of file rows: a hash of the row's normalised content plus its
+/// Keyed id of a source record for [SourceStatus.kept] (owner's key).
+String keptRefId(SourceRecordRef ref, {required List<int> key}) =>
+    _mac(key, ['kept-ref', ref.sourceId, ref.externalId]);
+
+/// Keyed hash of the value a source brought for [SourceStatus.kept]: the
+/// proposal's JSON with its keys in order.
+String keptValue(Map<String, Object?> proposalJson, {required List<int> key}) =>
+    _mac(key, [
+      'kept-value',
+      jsonEncode(_sorted(proposalJson), toEncodable: (o) => '$o'),
+    ]);
+
+Object? _sorted(Object? v) => switch (v) {
+  final Map<Object?, Object?> m => {
+    for (final e
+        in m.entries.toList()..sort((a, b) => '${a.key}'.compareTo('${b.key}')))
+      '${e.key}': _sorted(e.value),
+  },
+  final List<Object?> l => [for (final e in l) _sorted(e)],
+  final DateTime d => d.toUtc().toIso8601String(),
+  final double d when d.isFinite && d == d.roundToDouble() => d.toInt(),
+  _ => v,
+};
+
+String _mac(List<int> key, List<String> parts) {
+  if (key.length < 16) {
+    throw ArgumentError('a source key has at least 16 bytes');
+  }
+  return Hmac(
+    sha256,
+    key,
+  ).convert(utf8.encode(parts.join('\u001f'))).toString().substring(0, 32);
+}
+
+/// Stable ids of file rows: a keyed hash (HMAC-SHA-256 with the owner's own
+/// random key, `SourceRowKeys`) of the row's normalised content plus its
 /// occurrence number among equal rows, so two equal coffees of one day stay
 /// two records and a newer export with the same old rows gives the same ids.
+/// The id stays in the journal after a record is erased for good; without the
+/// owner's key it cannot be guessed back from a short row (day and amount).
 /// [rows]: each row's fields that make it what it is (day, amount, text...),
 /// in a fixed order. Line numbers are never part of it.
-List<String> fileRowIds(List<List<Object?>> rows) {
+List<String> fileRowIds(List<List<Object?>> rows, {required List<int> key}) {
+  if (key.length < 16) {
+    throw ArgumentError('a file row key has at least 16 bytes');
+  }
+  final mac = Hmac(sha256, key);
   final seen = <String, int>{};
   return [
     for (final r in rows)
       () {
-        final h = _fnv(r.map(_norm).join('\u001f'));
+        final h = mac
+            .convert(utf8.encode(r.map(_norm).join('\u001f')))
+            .toString()
+            .substring(0, 32);
         final n = (seen[h] ?? 0) + 1;
         seen[h] = n;
         return '$h#$n';
@@ -238,18 +353,16 @@ List<String> fileRowIds(List<List<Object?>> rows) {
 
 String _norm(Object? v) => switch (v) {
   null => '',
-  final double d => d == d.roundToDouble() ? d.toInt().toString() : '$d',
+  final double d =>
+    d.isFinite && d == d.roundToDouble() ? d.toInt().toString() : '$d',
   final String s => s.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase(),
   _ => '$v',
 };
 
-/// 64-bit FNV-1a over the UTF-16 code units, as 16 hex digits.
-String _fnv(String s) {
-  var h = 0xcbf29ce484222325;
-  const p = 0x100000001b3;
-  for (final c in s.codeUnits) {
-    h ^= c;
-    h = (h * p) & 0xFFFFFFFFFFFFFFFF;
-  }
-  return h.toUnsigned(64).toRadixString(16).padLeft(16, '0');
+/// The owner's random key of [fileRowIds], kept in the secure store of the
+/// device, erased with the account, never in a log, a backup or an export.
+/// When it is lost, old file rows are no longer known and the doubles rule
+/// "likely" decides; nothing is written without the person's choice.
+abstract interface class SourceRowKeys {
+  Future<List<int>> keyFor(String ownerRef);
 }

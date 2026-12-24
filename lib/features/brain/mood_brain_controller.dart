@@ -140,14 +140,35 @@ class MoodBrainController {
   /// v2 L-034 — [note] Daylio içe aktarımının günlük metnini taşır (hızlı
   /// kayıt yolunda null). Not verilmezse o günün mevcut metni KORUNUR.
   /// Günün eski ruh hâli hücrede saklanır; geri alma onu geri getirir.
-  Future<void> submitMoodOnly(int mood, DateTime date, {String? note}) =>
-      _moodLocked(_dayKey(date), () => _writeMoodOnly(mood, date, note));
+  ///
+  /// [captureKey] (L2-040): the capture that sets the value. When the day's
+  /// cell already carries it (on top or under a later mood), nothing is
+  /// written: a retry of the same capture does not stack it over itself.
+  Future<void> submitMoodOnly(
+    int mood,
+    DateTime date, {
+    String? note,
+    String? captureKey,
+  }) => _moodLocked(
+    _dayKey(date),
+    () => _writeMoodOnly(mood, date, note, captureKey: captureKey),
+  );
 
   /// Kilit çağıranda.
-  Future<void> _writeMoodOnly(int mood, DateTime date, String? note) async {
+  Future<void> _writeMoodOnly(
+    int mood,
+    DateTime date,
+    String? note, {
+    String? captureKey,
+  }) async {
     final occurredAt = DateTime(date.year, date.month, date.day);
     final day = _dayKey(date);
     final existing = await _brain.repo.cellById('mood:$day');
+    if (captureKey != null &&
+        existing != null &&
+        moodCarriesCapture(existing, captureKey)) {
+      return;
+    }
     final keptNote = _keep(note, existing?.data['note']);
     final keptGratitude = _keep(null, existing?.data['gratitude']);
     // Hızlı kayıt yalnız DEĞERİ beyan eder; check-in'de girilmiş faktörleri
@@ -170,6 +191,7 @@ class MoodBrainController {
         if (keptFactors is List && keptFactors.isNotEmpty)
           'factors': keptFactors,
         'source': 'quick_capture',
+        kMoodCaptureKey: ?captureKey,
       }),
     );
     await _brain.repo.upsertCell(cell);

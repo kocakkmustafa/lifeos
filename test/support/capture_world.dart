@@ -44,6 +44,7 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   final candidates = InMemoryCaptureCandidateStore();
   late final bridge = CaptureBrainBridge(brain, (_) async {});
   int _n = 0;
+  int _tellings = 0;
 
   Future<int> get brainCount => brain.cellCount();
 
@@ -189,10 +190,14 @@ class CaptureWorld implements QuickCaptureSinks, CaptureEraseStores {
   Future<void> deleteBloodworkEntry(String id) async => labs.remove(id);
 
   /// Metni gerçek onay→yazım yoluyla yazar; her yazılan adayın silme belirtimi.
+  ///
+  /// Each call is its own telling, one second after the one before (L2-040:
+  /// the same draft confirmed twice is one capture; two tellings are two).
   Future<List<CaptureRecordSpec>> write(String text) async {
+    final at = captureNow.add(Duration(seconds: _tellings++));
     final cands = [
-      for (final c in parseCaptureCandidates(text, now: captureNow))
-        c.canPersist ? c : c.confirm(captureNow),
+      for (final c in parseCaptureCandidates(text, now: at))
+        c.canPersist ? c : c.confirm(at),
     ];
     final r = await CaptureCommitService(
       store: candidates,

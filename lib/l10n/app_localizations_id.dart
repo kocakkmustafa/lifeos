@@ -6110,6 +6110,14 @@ class AppLocalizationsId extends AppLocalizations {
       'Penyimpanan cloud penuh — sinkronisasi dijeda';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Sinkronisasi sedang dijeda dari pihak kami. Datamu aman di perangkat ini';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Sinkronisasi sedang dijeda dari pihak kami untuk sementara. Datamu aman di perangkat ini dan tidak ada yang hilang. Nanti akan berlanjut dengan sendirinya.';
+
+  @override
   String get settingsRowExportTitle => 'Ekspor';
 
   @override
@@ -7060,7 +7068,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Tautan reset dikirim ke $email';
+    return 'Jika ada akun yang memakai $email, tautan reset sedang dikirim.';
   }
 
   @override
@@ -8340,7 +8348,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Terlalu banyak percobaan. Tunggu sebentar dan coba lagi.';
+      'Terlalu banyak percobaan dalam waktu singkat. Untuk melindungi akun, kami menjeda percobaan baru selama beberapa menit. Periksa alamat dan kata sandi, lalu coba lagi; email yang diminta bisa butuh hingga satu jam.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Terlalu banyak email diminta dalam waktu singkat. Untuk melindungi akun, kami menjeda permintaan baru sebentar. Periksa kotak masuk dan folder spam; Anda bisa meminta email baru nanti, paling lambat dalam satu jam.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8352,6 +8364,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'Sesi Anda kedaluwarsa. Masuk lagi.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Anda telah dikeluarkan. Catatan Anda masih ada di ponsel ini. Masuk ke akun yang sama untuk melihatnya.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8372,7 +8388,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Kami mengirim tautan konfirmasi ke $email. Buka tautan itu untuk menyelesaikan pembuatan akun Anda.';
+    return 'Jika $email bisa dipakai untuk akun baru, tautan konfirmasi sedang dikirim. Buka tautan itu untuk menyelesaikan pembuatan akun Anda. Sudah punya akun dengan alamat ini? Masuk atau atur ulang kata sandi Anda.';
   }
 
   @override
@@ -8384,7 +8400,13 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Email dikirim ulang.';
+  String get authCheckEmailResent =>
+      'Jika alamat ini bisa menerima tautan, tautannya sedang dikirim.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Konfirmasi $email dulu: buka tautan di email yang kami kirim. Jika belum datang atau sudah kedaluwarsa, minta yang baru di bawah.';
+  }
 
   @override
   String get authCheckEmailChange => 'Gunakan alamat lain';
@@ -13535,6 +13557,10 @@ class AppLocalizationsId extends AppLocalizations {
       'AI tidak tersedia atau sesi Anda perlu diperiksa. Teks Anda dipertahankan. Anda dapat menggunakan entri manual.';
 
   @override
+  String get aiGatewayPaused =>
+      'AI sedang dijeda dari pihak kami untuk sementara. Teksmu disimpan dan tidak ada yang dihitung. Kamu bisa memakai entri manual.';
+
+  @override
   String get aiGatewayLimit =>
       'Batas penggunaan AI tercapai. Teks Anda dipertahankan. Entri manual tetap tersedia.';
 
@@ -16472,6 +16498,45 @@ class AppLocalizationsId extends AppLocalizations {
       'Kode ini dibuat oleh versi LifeOS yang lebih baru. Perbarui aplikasi di ponsel ini lalu coba lagi.';
 
   @override
+  String get syncNeedsPairing =>
+      'Akun Anda sudah memiliki data terenkripsi. Untuk membukanya di ponsel ini, setujui ponsel ini dari ponsel yang sudah menyinkronkan, atau masukkan kode pemulihan Anda. Tidak ada yang diubah atau dikirim.';
+
+  @override
+  String get syncRootConflict =>
+      'Ponsel ini menyimpan kunci yang berbeda dari akun Anda. Sinkronisasi dihentikan agar tidak ada yang tertimpa. Data Anda di ponsel ini tetap ada.';
+
+  @override
+  String get pairingCompareTitle => 'Tambahkan ponsel baru?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” meminta untuk membuka data Anda yang tersinkron. Jawab ya hanya jika ponsel itu menampilkan kode yang sama: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Permintaan ini sudah digunakan. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Permintaan ini sudah kedaluwarsa. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Ada yang berubah pada permintaan ini, jadi tidak ada yang dibagikan. Mulai lagi di ponsel baru.';
+
+  @override
+  String get pairingRefusedForeign => 'Permintaan ini milik akun lain.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Ponsel ini sudah memiliki akses ke data Anda yang tersinkron.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Tidak ada yang dibagikan karena kodenya tidak dikonfirmasi.';
+
+  @override
   String get aiSourceFieldAmount => 'Jumlah';
 
   @override
@@ -16521,4 +16586,409 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Aku tidak bisa menjawab pertanyaan saat AI mati. Tidak ada yang disimpan dari pertanyaan itu.';
+
+  @override
+  String get storyWorkoutCardio => 'Kardio';
+
+  @override
+  String get storyWorkoutStretch => 'Peregangan';
+
+  @override
+  String get storyWorkoutStrength => 'Kekuatan';
+
+  @override
+  String get storyWorkoutOther => 'Latihan lain';
+
+  @override
+  String get storyMealBreakfast => 'Sarapan';
+
+  @override
+  String get storyMealLunch => 'Makan siang';
+
+  @override
+  String get storyMealDinner => 'Makan malam';
+
+  @override
+  String get storyMealSnack => 'Camilan';
+
+  @override
+  String get srcStateNotConnected => 'Tidak terhubung';
+
+  @override
+  String get srcStateReading => 'Membaca…';
+
+  @override
+  String get srcStateOk => 'Sudah dibaca';
+
+  @override
+  String get srcStatePartial =>
+      'Dibaca sebagian: beberapa jenis tidak diizinkan';
+
+  @override
+  String get srcStateRefused => 'Akses ditolak';
+
+  @override
+  String get srcStateRevoked => 'Akses dicabut';
+
+  @override
+  String get srcStateCancelled => 'Dibatalkan';
+
+  @override
+  String get srcStateError => 'Tidak dapat dibaca';
+
+  @override
+  String get srcStatePaused => 'Dijeda';
+
+  @override
+  String get srcNeverRead => 'Belum dibaca';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Terakhir dibaca: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Baru $newCount · Sudah disimpan $known · Perlu dicek $conflicts · Tidak terbaca $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Kamu batalkan: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Baca sekarang';
+
+  @override
+  String get srcPause => 'Jeda';
+
+  @override
+  String get srcForget => 'Lupakan';
+
+  @override
+  String get storyTrackerExists =>
+      'Kamu sudah punya pengukuran dengan nama ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Pengukuranmu dengan nama ini memakai satuan lain. Periksa satuannya.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Pengukuranmu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Kamu sudah mencapai jumlah pengukuran aktif. Arsipkan satu untuk menambah yang lain.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Contoh, tidak ada yang disimpan: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Tutup saran';
+
+  @override
+  String get stripSave => 'Simpan';
+
+  @override
+  String get stripDrop => 'Buang';
+
+  @override
+  String get stripFix => 'Perbaiki';
+
+  @override
+  String get stripUndo => 'Urungkan';
+
+  @override
+  String get stripSaveAgain => 'Simpan lagi';
+
+  @override
+  String get stripSaved => 'Tersimpan';
+
+  @override
+  String get stripSavedWithoutAsking => 'Disimpan tanpa bertanya';
+
+  @override
+  String get stripDropped => 'Dibuang, tidak ada yang disimpan';
+
+  @override
+  String get stripUndone => 'Diurungkan';
+
+  @override
+  String get stripRefused =>
+      'Tidak disimpan: nilai ini berasal dari instruksi, bukan dari ucapan Anda.';
+
+  @override
+  String get stripFailed =>
+      'Belum tersimpan. Coba lagi; tidak bisa tersimpan dua kali.';
+
+  @override
+  String get stripAsked => 'tidak disebut';
+
+  @override
+  String stripCheckField(String field) {
+    return 'Periksa $field';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Pembacaan lain ($n dari $m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Sudah tersimpan: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Simpan yang lama';
+
+  @override
+  String get stripKeepBoth => 'Simpan keduanya';
+
+  @override
+  String get stripReplace => 'Ganti';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Mata uangnya tidak jelas, jadi tidak disimpan.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Dari $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Sudah pernah disimpan; tidak ada yang baru disimpan.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Akun lain sedang terbuka; tidak ada yang diubah.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Menyimpan di sini belum siap di ponsel ini; tidak ada yang disimpan.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Catatan ini berubah setelah disimpan; tidak ada yang diurungkan.';
+
+  @override
+  String get stripNoteExpired => 'Sudah terlambat untuk mengurungkan di sini.';
+
+  @override
+  String get stripNoteRejected =>
+      'Ada nilai yang tidak valid; tidak ada yang disimpan.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Tidak dipahami; tidak ada yang disimpan darinya.';
+
+  @override
+  String get stripKindExpense => 'Pengeluaran';
+
+  @override
+  String get stripKindMeasure => 'Pengukuran';
+
+  @override
+  String get stripFieldAmount => 'Jumlah';
+
+  @override
+  String get stripFieldDay => 'Hari';
+
+  @override
+  String get stripFieldTime => 'Waktu';
+
+  @override
+  String get stripFieldValue => 'Nilai';
+
+  @override
+  String get stripFieldNote => 'Catatan';
+
+  @override
+  String get stripCurrency => 'Mata uang';
+
+  @override
+  String get stripInvalid => 'Itu bukan nilai yang valid.';
+
+  @override
+  String get stripFixCancel => 'Batal';
+
+  @override
+  String get stripFixDone => 'Selesai';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Diurungkan: $n catatan dihapus.',
+      one: 'Diurungkan: 1 catatan dihapus.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Kirim lagi';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Catatan ini mungkin sudah tersimpan (aplikasi tertutup saat menyimpannya): \"$text\". Periksa dulu, lalu kirim lagi atau hapus.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Simpan terpisah';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Aturan: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Transaksi tersimpan dengan kata ini: $matching. Sudah di kategori ini: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Di kategori lain, dibiarkan apa adanya untuk kamu tinjau: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Hanya transaksi baru yang mendapat kategori ini; yang tersimpan tidak berubah.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Belum disimpan: lihat dulu pratinjau aturan ini.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Kata ini sudah masuk ke kategori lain. Sisakan satu aturan dulu.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Sebut toko atau kata dari catatan; aturan untuk semua transaksi tidak dibuat.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Anggaran: $category · $amount per bulan';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Hanya batasnya yang disimpan; pengeluaranmu dihitung dari transaksimu.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Anggaran disimpan per bulan. Tulis jumlah bulanan; tidak ada yang dikonversi untukmu.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category sudah punya anggaran. Ganti atau simpan; anggaran kedua tidak dibuat.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Target tabungan: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Disimpan di target uangmu, bukan di target hidupmu.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Target ini disimpan dalam $currency. Perubahan dalam mata uang lain tidak dibuat dan tidak ada yang dikonversi.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name sudah punya target tabungan. Ganti atau simpan; target kedua tidak dibuat.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Kamu sudah punya kategori dengan nama ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorimu tidak dapat dibaca saat ini, jadi yang ini belum bisa ditambahkan.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Kamu sudah mencapai jumlah kategori aktif. Arsipkan satu untuk menambah yang lain.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Kamu tidak punya kategori dengan nama ini. Rencana hanya ditambahkan ke kategori yang sudah ada.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategori dan rencanamu tidak dapat dibaca saat ini, jadi rencana ini belum bisa ditambahkan.';
+
+  @override
+  String get storyPlanExists =>
+      'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Langganan: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Perpanjangan yang diperkirakan, bukan pembayaran: tidak dihitung sebagai pengeluaran.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name sudah tersimpan. Ganti jumlah dan harinya atau simpan; yang kedua tidak dibuat.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Hari penagihan tidak disebut; tetap kosong sampai kamu mengisinya.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kursus';
+
+  @override
+  String get storyStudyTypeBook => 'Buku';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Nama ini terlalu panjang. Gunakan paling banyak 80 karakter.';
+
+  @override
+  String get srcErrSignRule =>
+      'Pilih cara laporan ini menunjukkan uang keluar: dengan minus atau dengan plus.';
+
+  @override
+  String get srcErrCurrency => 'Pilih mata uang laporan ini.';
+
+  @override
+  String get srcErrEncrypted =>
+      'File ini dilindungi kata sandi. Tidak ada yang dibaca.';
+
+  @override
+  String get srcErrNotStatement =>
+      'File ini tidak dapat dibaca sebagai laporan rekening. Tidak ada yang berubah.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'PDF ini tidak berisi teks, tampaknya hasil pindaian. Tidak ada yang dibaca.';
+
+  @override
+  String get srcErrTooLarge => 'File ini terlalu besar. Tidak ada yang dibaca.';
+
+  @override
+  String get srcErrAccount => 'Pilih rekening pemilik laporan ini.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Pilih cara tanggal di laporan ini ditulis: hari dulu atau bulan dulu.';
 }

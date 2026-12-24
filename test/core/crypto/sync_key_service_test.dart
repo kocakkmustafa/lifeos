@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,8 +13,15 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 class FakeSecureStorage extends Fake implements FlutterSecureStorage {
   final Map<String, String> data = {};
 
+  /// Items whose read fails (a lost keystore key on Android).
+  final Set<String> unreadable = {};
+
   @override
   dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName == #read &&
+        unreadable.contains(invocation.namedArguments[#key])) {
+      return Future<String?>.error(StateError('unreadable item'));
+    }
     if (invocation.memberName == #read) {
       return Future.value(data[invocation.namedArguments[#key]]);
     }
@@ -252,6 +262,69 @@ void main() {
         await stillThere.extractBytes(),
         equals(await other.extractBytes()),
       );
+    });
+  });
+
+  group('L2-123 root key store', () {
+    List<int> bytes(int seed) =>
+        List<int>.generate(32, (i) => (i * 3 + seed) % 256);
+
+    test('activate never overwrites another stored key', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      final before = Map.of(storage.data);
+      await expectLater(
+        SyncKeyService.activate('user-1', 1, SecretKey(bytes(2))),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(storage.data, before);
+    });
+
+    test('activate gives a kept key its lost marker back', () async {
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      storage.data.remove('lifeos_sync_key_active_version_user-1');
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(1)));
+      expect(await SyncKeyService.hasActiveKey('user-1'), isTrue);
+      final key = await SyncKeyService.getKeyForVersion('user-1', 1);
+      expect(await key.extractBytes(), bytes(1));
+    });
+
+    test('a key without its marker is never replaced by a new one', () async {
+      storage.data['lifeos_sync_key_v1_user-1'] = base64Encode(bytes(4));
+      await expectLater(
+        SyncKeyService.getOrCreateActiveKey('user-1'),
+        throwsA(isA<SyncKeyUnavailableException>()),
+      );
+      expect(storage.data['lifeos_sync_key_v1_user-1'], base64Encode(bytes(4)));
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+    });
+
+    test('the pending key is made once and kept until it is removed', () async {
+      final first = await SyncKeyService.pendingKey('user-1', 1);
+      final again = await SyncKeyService.pendingKey('user-1', 1);
+      expect(await again.extractBytes(), await first.extractBytes());
+      expect(await SyncKeyService.hasActiveKey('user-1'), isFalse);
+      expect(await SyncKeyService.readHeldKey('user-1', 1), isNull);
+      await SyncKeyService.deletePendingKey('user-1', 1);
+      expect(await SyncKeyService.readPendingKey('user-1', 1), isNull);
+    });
+
+    test('removing all keys also removes items that cannot be read', () async {
+      await SyncKeyService.pendingKey('user-1', 1);
+      await SyncKeyService.writeConfirmedCheck('user-1', 1, 'check');
+      storage.unreadable.addAll({
+        'lifeos_sync_key_pending_v1_user-1',
+        'lifeos_sync_key_confirmed_v1_user-1',
+      });
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
+    });
+
+    test('removing all keys also removes pending and confirmed', () async {
+      await SyncKeyService.pendingKey('user-1', 1);
+      await SyncKeyService.writeConfirmedCheck('user-1', 1, 'check');
+      await SyncKeyService.activate('user-1', 1, SecretKey(bytes(5)));
+      await SyncKeyService.deleteAllKeys('user-1');
+      expect(storage.data, isEmpty);
     });
   });
 }
