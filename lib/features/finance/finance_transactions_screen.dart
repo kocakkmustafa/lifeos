@@ -9,7 +9,7 @@ import 'package:lifeos/data/database/app_database.dart'
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
 import 'package:lifeos/features/finance/domain/finance_story_expense.dart';
-import 'package:lifeos/features/story/story_origin_line.dart';
+import 'package:lifeos/shared/widgets/story_origin_line.dart';
 import 'package:lifeos/features/finance/finance_a_parts.dart';
 import 'package:lifeos/features/finance/finance_display.dart';
 import 'package:lifeos/features/finance/providers/finance_a_providers.dart';
