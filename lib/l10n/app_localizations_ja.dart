@@ -8723,7 +8723,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$sourceから、許可した歩数、睡眠、心拍数、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。';
+    return '$sourceから、許可した歩数、睡眠、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。';
   }
 
   @override

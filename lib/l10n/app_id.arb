@@ -3602,7 +3602,7 @@
   "twinStateDormant": "Saya di sini, saya akan menunggu. Kembalilah saat Anda siap.",
   "twinLabel": "KEMBARAN DIGITAL ANDA",
   "healthConnectTitle": "Hubungkan data kesehatan Anda",
-  "healthConnectBody": "Baca langkah, tidur, detak jantung, dan latihan yang Anda izinkan dari {source}. Anda mengendalikan akses di pengaturan kesehatan perangkat.",
+  "healthConnectBody": "Baca langkah, tidur, dan latihan yang Anda izinkan dari {source}. Anda mengendalikan akses di pengaturan kesehatan perangkat.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

@@ -8989,7 +8989,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Odczytuj dozwolone przez Ciebie kroki, sen, tętno i treningi z $source. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.';
+    return 'Odczytuj dozwolone przez Ciebie kroki, sen i treningi z $source. Kontrolujesz dostęp w ustawieniach zdrowia na urządzeniu.';
   }
 
   @override

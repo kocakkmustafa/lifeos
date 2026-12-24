@@ -3602,7 +3602,7 @@
   "twinStateDormant": "ここで待っています。準備ができたら、いつでも戻ってきてください。",
   "twinLabel": "あなたの分身",
   "healthConnectTitle": "ヘルスデータと連携",
-  "healthConnectBody": "{source}から、許可した歩数、睡眠、心拍数、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。",
+  "healthConnectBody": "{source}から、許可した歩数、睡眠、運動のデータを読み取ります。アクセス権は端末のヘルスケア設定で管理できます。",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

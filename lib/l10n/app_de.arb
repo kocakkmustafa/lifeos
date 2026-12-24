@@ -3602,7 +3602,7 @@
   "twinStateDormant": "Ich bin hier und warte. Komm zurück, wenn du bereit bist.",
   "twinLabel": "DEIN ZWILLING",
   "healthConnectTitle": "Gesundheitsdaten verbinden",
-  "healthConnectBody": "Lies die von dir freigegebenen Schritte, Schlaf-, Herzfrequenz- und Trainingsdaten aus {source}. Du steuerst den Zugriff in den Gesundheitseinstellungen deines Geräts.",
+  "healthConnectBody": "Lies die von dir freigegebenen Schritte, Schlaf- und Trainingsdaten aus {source}. Du steuerst den Zugriff in den Gesundheitseinstellungen deines Geräts.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

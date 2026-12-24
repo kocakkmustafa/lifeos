@@ -8915,7 +8915,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source üzerinden izin verdiğin adım, uyku, kalp atışı ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
+    return '$source üzerinden izin verdiğin adım, uyku ve antrenman verilerini oku. Erişimi cihazının sağlık ayarlarından yönetebilirsin.';
   }
 
   @override

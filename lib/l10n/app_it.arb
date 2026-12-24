@@ -3602,7 +3602,7 @@
   "twinStateDormant": "Sono qui, ti aspetto. Torna quando vuoi.",
   "twinLabel": "IL TUO GEMELLO DIGITALE",
   "healthConnectTitle": "Collega i tuoi dati sanitari",
-  "healthConnectBody": "Leggi da {source} i passi, il sonno, la frequenza cardiaca e gli allenamenti che autorizzi. Controlli l'accesso nelle impostazioni sanitarie del dispositivo.",
+  "healthConnectBody": "Leggi da {source} i passi, il sonno e gli allenamenti che autorizzi. Controlli l'accesso nelle impostazioni sanitarie del dispositivo.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

@@ -9025,7 +9025,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lee de $source los datos de pasos, sueño, frecuencia cardíaca y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
+    return 'Lee de $source los datos de pasos, sueño y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
   }
 
   @override
@@ -26404,7 +26404,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lee de $source los datos de pasos, sueño, frecuencia cardíaca y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
+    return 'Lee de $source los datos de pasos, sueño y entrenamientos que autorices. Tú controlas el acceso en la configuración de salud del dispositivo.';
   }
 
   @override

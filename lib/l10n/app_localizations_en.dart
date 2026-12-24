@@ -8944,7 +8944,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Read the steps, sleep, heart rate and workouts you allow from $source. You control access in your device\'s health settings.';
+    return 'Read the steps, sleep and workouts you allow from $source. You control access in your device\'s health settings.';
   }
 
   @override

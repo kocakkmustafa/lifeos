@@ -8971,7 +8971,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source से केवल वे कदम, नींद, हृदय गति और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
+    return '$source से केवल वे कदम, नींद और व्यायाम पढ़ें जिनकी आप अनुमति दें। पहुँच आप डिवाइस की स्वास्थ्य सेटिंग में नियंत्रित करते हैं।';
   }
 
   @override

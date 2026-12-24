@@ -4626,7 +4626,7 @@
   "twinStateDormant": "我在这里等你，准备好了再回来。",
   "twinLabel": "你的数字分身",
   "healthConnectTitle": "连接健康数据",
-  "healthConnectBody": "从 {source} 读取你允许的步数、睡眠、心率和训练数据。可在设备健康设置中控制访问权限。",
+  "healthConnectBody": "从 {source} 读取你允许的步数、睡眠和训练数据。可在设备健康设置中控制访问权限。",
   "healthConnectCta": "连接",
   "healthConnectConnected": "已连接",
   "healthConnectAppleRequestCompleted": "访问请求已完成",

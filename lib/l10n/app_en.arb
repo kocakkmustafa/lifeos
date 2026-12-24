@@ -4088,7 +4088,7 @@
   "twinStateDormant": "I'm here, I'll wait. Come back when you're ready.",
   "twinLabel": "YOUR TWIN",
   "healthConnectTitle": "Connect your health data",
-  "healthConnectBody": "Read the steps, sleep, heart rate and workouts you allow from {source}. You control access in your device's health settings.",
+  "healthConnectBody": "Read the steps, sleep and workouts you allow from {source}. You control access in your device's health settings.",
   "@healthConnectBody": {
     "placeholders": {
       "source": {

@@ -9010,7 +9010,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Leia os passos, sono, frequência cardíaca e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
+    return 'Leia os passos, sono e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
   }
 
   @override
@@ -26362,7 +26362,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String healthConnectBody(String source) {
-    return 'Leia os passos, sono, frequência cardíaca e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
+    return 'Leia os passos, sono e treinos que você permitir de $source. Você controla o acesso nas configurações de saúde do dispositivo.';
   }
 
   @override

@@ -9055,7 +9055,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return 'Lire les pas, le sommeil, la fréquence cardiaque et les entraînements autorisés depuis $source. Vous gérez les accès dans les réglages de santé de l’appareil.';
+    return 'Lire les pas, le sommeil et les entraînements autorisés depuis $source. Vous gérez les accès dans les réglages de santé de l’appareil.';
   }
 
   @override

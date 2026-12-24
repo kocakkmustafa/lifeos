@@ -12,7 +12,7 @@
     "NSMicrophoneUsageDescription": { "why": "Voice journal, started by the user.", "file": "lib/features/z_raporu/domain/services/voice_recording_service.dart", "text": "Permission.microphone.request" },
     "NSPhotoLibraryUsageDescription": { "why": "Picking a meal photo.", "file": "lib/features/brain/integrations/image_picker_photo_capture_service.dart", "text": "ImageSource.gallery" },
     "NSSpeechRecognitionUsageDescription": { "why": "Voice journal to text with the system recogniser.", "file": "lib/features/z_raporu/domain/services/voice_recording_service.dart", "text": "SpeechToText()" },
-    "NSHealthShareUsageDescription": { "why": "Reading health summaries.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['STEPS'])" },
+    "NSHealthShareUsageDescription": { "why": "Reading steps, sleep and workouts, and period days only when the person updates the cycle.", "file": "lib/features/health/integrations/health_sync_provider.dart", "text": "const healthSyncTypes = [" },
     "NSHealthUpdateUsageDescription": { "why": "Required by store ingestion because the health framework contains writing APIs; the text says that nothing is written.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "health_pkg.Health()" }
   },
   "android_permissions": {
@@ -23,12 +23,9 @@
     "android.permission.READ_EXTERNAL_STORAGE": { "why": "Picking a photo on old Android versions (up to API 32).", "file": "lib/features/brain/integrations/image_picker_photo_capture_service.dart", "text": "ImageSource.gallery" },
     "android.permission.POST_NOTIFICATIONS": { "why": "Reminders set by the user.", "file": "lib/core/services/routine_notification_service.dart", "text": "AwesomeNotifications()" },
     "com.android.vending.BILLING": { "why": "Store subscription.", "file": "lib/core/services/subscription_service.dart", "text": "InAppPurchase.instance" },
-    "android.permission.health.READ_STEPS": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['STEPS'])" },
-    "android.permission.health.READ_HEART_RATE": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['HEART_RATE'])" },
-    "android.permission.health.READ_SLEEP": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "'SLEEP_SESSION'" },
-    "android.permission.health.READ_EXERCISE": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "'EXERCISE_SESSION'" },
-    "android.permission.health.READ_WEIGHT": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['WEIGHT'])" },
-    "android.permission.health.READ_OXYGEN_SATURATION": { "why": "Health summary.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['BLOOD_OXYGEN'])" },
+    "android.permission.health.READ_STEPS": { "why": "Steps of today on the health card, step routines and the day story.", "file": "lib/features/health/integrations/health_sync_provider.dart", "text": "HealthDataType.steps," },
+    "android.permission.health.READ_SLEEP": { "why": "Sleep routines and the night in the day story.", "file": "lib/features/health/integrations/health_sync_provider.dart", "text": "HealthDataType.sleepAnalysis," },
+    "android.permission.health.READ_EXERCISE": { "why": "Workout routines and workouts in the day story.", "file": "lib/features/health/integrations/health_sync_provider.dart", "text": "HealthDataType.workout," },
     "android.permission.health.READ_MENSTRUATION": { "why": "Cycle update, asked for separately when the user starts it.", "file": "lib/features/health/integrations/health_platform_service_impl.dart", "text": "_resolveFirst(['MENSTRUATION_FLOW'])" }
   },
   "collected_types": {

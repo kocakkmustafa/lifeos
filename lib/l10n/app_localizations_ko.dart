@@ -8738,7 +8738,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String healthConnectBody(String source) {
-    return '$source에서 허용한 걸음 수, 수면, 심박수 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
+    return '$source에서 허용한 걸음 수, 수면 및 운동 데이터를 읽습니다. 기기의 건강 설정에서 접근을 관리할 수 있습니다.';
   }
 
   @override
