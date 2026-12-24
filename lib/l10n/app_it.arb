@@ -7147,5 +7147,14 @@
   "assistantSaveSettingTitle": "Siri può salvare",
   "assistantSaveSettingSub": "Quello che dici a Siri va nella casella della chat. Niente viene salvato senza il tuo sì.",
   "assistantMemorySettingTitle": "Siri può interrogare la tua memoria",
-  "assistantMemorySettingSub": "Apre l'app con la tua domanda. Le risposte arrivano solo dai tuoi dati, con le fonti, e mai a telefono bloccato."
+  "assistantMemorySettingSub": "Apre l'app con la tua domanda. Le risposte arrivano solo dai tuoi dati, con le fonti, e mai a telefono bloccato.",
+  "periodAiAsk": "Lascia che l'IA scelga i punti salienti",
+  "periodAiLabel": "Scelto dall'IA · ogni numero calcolato dai tuoi record",
+  "periodAiNothing": "Qui non c'è nulla da mostrare con la sua prova.",
+  "periodAiCount": "{label}, numero di record: {value}",
+  "periodAiSum": "{label}: {value} in totale",
+  "periodAiAverage": "{label}: {value} in media",
+  "periodAiMin": "{label}: minimo {value}",
+  "periodAiMax": "{label}: massimo {value}",
+  "periodAiSources": "Fonti: {count, plural, =1{1 record} other{{count} record}}"
 }

@@ -7015,5 +7015,14 @@
   "assistantSaveSettingTitle": "Siri kaydedebilir",
   "assistantSaveSettingSub": "Siri'ye söylediklerin sohbet kutusuna gelir. Senin onayın olmadan hiçbir şey kaydedilmez.",
   "assistantMemorySettingTitle": "Siri hafızana sorabilir",
-  "assistantMemorySettingSub": "Uygulamayı sorunla açar. Yanıt yalnız kendi kayıtlarından, kaynaklarıyla gelir; telefon kilitliyken hiç gelmez."
+  "assistantMemorySettingSub": "Uygulamayı sorunla açar. Yanıt yalnız kendi kayıtlarından, kaynaklarıyla gelir; telefon kilitliyken hiç gelmez.",
+  "periodAiAsk": "Öne çıkanları yapay zekâ seçsin",
+  "periodAiLabel": "Yapay zekâ seçti · her sayı kayıtlarından hesaplandı",
+  "periodAiNothing": "Burada kanıtıyla gösterilebilecek bir şey yok.",
+  "periodAiCount": "{label}, kayıt sayısı: {value}",
+  "periodAiSum": "{label}: toplam {value}",
+  "periodAiAverage": "{label}: ortalama {value}",
+  "periodAiMin": "{label}: en düşük {value}",
+  "periodAiMax": "{label}: en yüksek {value}",
+  "periodAiSources": "Kaynaklar: {count, plural, =1{1 kayıt} other{{count} kayıt}}"
 }

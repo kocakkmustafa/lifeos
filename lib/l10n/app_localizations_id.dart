@@ -17522,4 +17522,51 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get assistantMemorySettingSub =>
       'Membuka aplikasi dengan pertanyaanmu. Jawaban hanya dari catatanmu sendiri, dengan sumbernya, dan tidak pernah saat ponsel terkunci.';
+
+  @override
+  String get periodAiAsk => 'Biarkan AI memilih sorotan';
+
+  @override
+  String get periodAiLabel =>
+      'Dipilih AI · setiap angka dihitung dari catatanmu';
+
+  @override
+  String get periodAiNothing =>
+      'Tidak ada yang bisa ditampilkan dengan buktinya.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, jumlah catatan: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: total $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: rata-rata $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: terendah $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: tertinggi $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count catatan',
+      one: '1 catatan',
+    );
+    return 'Sumber: $_temp0';
+  }
 }

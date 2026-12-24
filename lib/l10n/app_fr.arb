@@ -7147,5 +7147,14 @@
   "assistantSaveSettingTitle": "Siri peut enregistrer",
   "assistantSaveSettingSub": "Ce que tu dis à Siri va dans le champ du chat. Rien n'est enregistré sans ton accord.",
   "assistantMemorySettingTitle": "Siri peut interroger ta mémoire",
-  "assistantMemorySettingSub": "Ouvre l'app avec ta question. Les réponses viennent seulement de tes propres données, avec leurs sources, et jamais quand le téléphone est verrouillé."
+  "assistantMemorySettingSub": "Ouvre l'app avec ta question. Les réponses viennent seulement de tes propres données, avec leurs sources, et jamais quand le téléphone est verrouillé.",
+  "periodAiAsk": "Laisser l'IA choisir l'essentiel",
+  "periodAiLabel": "Choisi par l'IA · chaque nombre calculé à partir de tes entrées",
+  "periodAiNothing": "Rien ici ne peut être montré avec sa preuve.",
+  "periodAiCount": "{label}, nombre d'entrées : {value}",
+  "periodAiSum": "{label} : {value} au total",
+  "periodAiAverage": "{label} : {value} en moyenne",
+  "periodAiMin": "{label} : minimum {value}",
+  "periodAiMax": "{label} : maximum {value}",
+  "periodAiSources": "Sources : {count, plural, =1{1 entrée} other{{count} entrées}}"
 }

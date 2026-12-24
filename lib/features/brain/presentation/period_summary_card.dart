@@ -18,11 +18,13 @@ import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/features/brain/brain_providers.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
+import 'package:lifeos/features/brain/domain/period_ai_switch.dart';
 import 'package:lifeos/features/brain/domain/period_digest.dart';
 import 'package:lifeos/features/brain/domain/period_summary.dart';
 import 'package:lifeos/features/brain/presentation/brain_insights_screen.dart'
     show brainCrossMetricInsightsProvider;
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
+import 'package:lifeos/features/brain/presentation/period_ai_summary.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
 import 'package:lifeos/shared/design/life_kit.dart';
 import 'package:lifeos/shared/design/tokens.dart' hide LifeDomain;
@@ -163,6 +165,12 @@ class _PeriodSummaryCardState extends ConsumerState<PeriodSummaryCard> {
             const _Loading()
           else if (area != null)
             _SummaryBody(request: (area: area, period: _period)),
+          if (kPeriodAiSummary && area != null)
+            PeriodAiSummary(
+              key: ValueKey('period-ai-${area.name}-${_period.name}'),
+              area: area,
+              period: _period,
+            ),
         ],
       ),
     );

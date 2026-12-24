@@ -17612,4 +17612,50 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get assistantMemorySettingSub =>
       'Öffnet die App mit deiner Frage. Antworten kommen nur aus deinen eigenen Einträgen, mit Quellen, und nie bei gesperrtem Telefon.';
+
+  @override
+  String get periodAiAsk => 'Höhepunkte von KI auswählen lassen';
+
+  @override
+  String get periodAiLabel =>
+      'Von KI ausgewählt · jede Zahl aus deinen Einträgen berechnet';
+
+  @override
+  String get periodAiNothing => 'Hier lässt sich nichts mit Nachweis zeigen.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, Anzahl der Einträge: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: insgesamt $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: im Schnitt $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: niedrigster Wert $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: höchster Wert $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge',
+      one: '1 Eintrag',
+    );
+    return 'Quellen: $_temp0';
+  }
 }

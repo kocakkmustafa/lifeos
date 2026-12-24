@@ -17580,6 +17580,53 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get assistantMemorySettingSub =>
       'Abre o app com a sua pergunta. As respostas vêm só dos seus próprios registros, com as fontes, e nunca com o telefone bloqueado.';
+
+  @override
+  String get periodAiAsk => 'Deixar a IA escolher os destaques';
+
+  @override
+  String get periodAiLabel =>
+      'Escolhido pela IA · cada número calculado a partir dos seus registros';
+
+  @override
+  String get periodAiNothing =>
+      'Não há nada aqui que possa ser mostrado com prova.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, número de registros: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value no total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value em média';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: mínimo $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: máximo $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'Fontes: $_temp0';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -35158,4 +35205,51 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get assistantMemorySettingSub =>
       'Abre o app com a sua pergunta. As respostas vêm só dos seus próprios registros, com as fontes, e nunca com o telefone bloqueado.';
+
+  @override
+  String get periodAiAsk => 'Deixar a IA escolher os destaques';
+
+  @override
+  String get periodAiLabel =>
+      'Escolhido pela IA · cada número calculado a partir dos seus registros';
+
+  @override
+  String get periodAiNothing =>
+      'Não há nada aqui que possa ser mostrado com prova.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, número de registros: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value no total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value em média';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: mínimo $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: máximo $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'Fontes: $_temp0';
+  }
 }
