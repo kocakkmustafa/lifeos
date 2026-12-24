@@ -276,9 +276,12 @@ class StoryHistory {
     // Two values of the kind in the words ("3 litre değil 2 litre", water
     // and sleep in one sentence): which one is meant is not guessed.
     if (items.length != 1) return const {};
+    // A free text field holds the whole sentence it came from: the words of
+    // a correction never replace the record's note.
     return {
       for (final f in items.single.proposal.fields)
-        if (f.value != null && f.span != null) f.key: f.value,
+        if (f.value != null && f.span != null && f.spec is! TextSpec)
+          f.key: f.value,
     };
   }
 
@@ -556,7 +559,10 @@ class StoryHistory {
       case UndoStatus.undone:
       case UndoStatus.duplicate:
         await _forget(owner, journalId);
-        final kind = kinds.byId(record.kindId), p = record.proposal;
+        // An undone deletion has no values in the list: the record as it
+        // stands again names the day whose derived rows come back.
+        final kind = kinds.byId(record.kindId);
+        final p = record.proposal ?? await _current(record);
         if (kind != null && p != null) await _settle(kind, owner, p);
         return HistoryResult(
           r.status == UndoStatus.undone
