@@ -14,7 +14,6 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_switch.dart';
 import 'package:lifeos/domain/story/story_types.dart';
-import 'package:lifeos/domain/write_gate/write_types.dart';
 
 /// A Tuesday evening.
 final now = DateTime(2026, 3, 10, 21);
@@ -51,7 +50,7 @@ class _Port implements RoutineStoryPort {
   Future<Map<String, num>> numbersOn(String ownerRef, String day) async =>
       const {};
   @override
-  Future<WriteResult> writeLog(
+  Future<RoutineWriteAnswer> writeLog(
     KindWriteContext c, {
     required String routineId,
     required String day,
@@ -59,7 +58,7 @@ class _Port implements RoutineStoryPort {
     int? minutes,
   }) => throw UnimplementedError();
   @override
-  Future<WriteResult> createRoutine(
+  Future<RoutineWriteAnswer> createRoutine(
     KindWriteContext c, {
     required String name,
     required RoutineFrequency frequency,

@@ -59,26 +59,18 @@ class GateRoutineStoryPort implements RoutineStoryPort {
         occurredAt: c.occurredAt,
       );
 
-  /// A refused write that met an existing record: the existing one is the
-  /// answer (applied, duplicate), nothing new is written.
-  Future<WriteResult> _existing(
-    WriteResult r,
-    OwnerAtWrite owner,
-    String why,
-  ) async {
-    final hit = _writes.lastRefused;
-    if (r.status != WriteStatus.failed || r.error != why || hit == null) {
-      return r;
-    }
-    return WriteResult(
-      status: WriteStatus.applied,
-      duplicate: true,
-      journalId: await _writes.lastChangeOf(owner.ownerRef, hit),
-    );
-  }
+  /// A refused write that met a saved record of that day or name: the
+  /// answer names that record and carries no journal id of its own (an undo
+  /// of this item must never take back the other write).
+  static RoutineWriteAnswer _answer(RoutineWriteOutcome o, String why) =>
+      o.result.status == WriteStatus.failed &&
+          o.result.error == why &&
+          o.existing != null
+      ? RoutineWriteAnswer(o.result, existing: o.existing)
+      : RoutineWriteAnswer(o.result);
 
   @override
-  Future<WriteResult> writeLog(
+  Future<RoutineWriteAnswer> writeLog(
     KindWriteContext c, {
     required String routineId,
     required String day,
@@ -86,9 +78,10 @@ class GateRoutineStoryPort implements RoutineStoryPort {
     int? minutes,
   }) async {
     final owner = _ownerOf(c.ownerRef);
-    if (owner == null) return _rejected(kRoutineForeignOwner);
+    if (owner == null)
+      return RoutineWriteAnswer(_rejected(kRoutineForeignOwner));
     if (c.op != WriteOp.create || parseStoryDay(day) == null) {
-      return _rejected('asked');
+      return RoutineWriteAnswer(_rejected('asked'));
     }
     final r = await _writes.writeLog(
       _write(c, owner),
@@ -98,11 +91,11 @@ class GateRoutineStoryPort implements RoutineStoryPort {
       minutes: minutes,
       now: _clock().toUtc(),
     );
-    return _existing(r, owner, kRoutineDone);
+    return _answer(r, kRoutineDone);
   }
 
   @override
-  Future<WriteResult> createRoutine(
+  Future<RoutineWriteAnswer> createRoutine(
     KindWriteContext c, {
     required String name,
     required RoutineFrequency frequency,
@@ -111,8 +104,9 @@ class GateRoutineStoryPort implements RoutineStoryPort {
     String? time,
   }) async {
     final owner = _ownerOf(c.ownerRef);
-    if (owner == null) return _rejected(kRoutineForeignOwner);
-    if (c.op != WriteOp.create) return _rejected('asked');
+    if (owner == null)
+      return RoutineWriteAnswer(_rejected(kRoutineForeignOwner));
+    if (c.op != WriteOp.create) return RoutineWriteAnswer(_rejected('asked'));
     final r = await _writes.createRoutine(
       _write(c, owner),
       name: name.trim(),
@@ -124,7 +118,7 @@ class GateRoutineStoryPort implements RoutineStoryPort {
       time: time,
       now: _clock().toUtc(),
     );
-    return _existing(r, owner, kRoutineExists);
+    return _answer(r, kRoutineExists);
   }
 
   @override

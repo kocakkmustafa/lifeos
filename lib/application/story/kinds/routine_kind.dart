@@ -398,7 +398,7 @@ abstract interface class RoutineStoryPort {
   /// (`completed` for done, `skipped` for skipped, [minutes] as its value).
   /// The same day already done (a skip: logged at all) is answered as that
   /// log (applied, duplicate). Rejected 'owner' when the scope differs.
-  Future<WriteResult> writeLog(
+  Future<RoutineWriteAnswer> writeLog(
     KindWriteContext c, {
     required String routineId,
     required String day,
@@ -408,7 +408,7 @@ abstract interface class RoutineStoryPort {
 
   /// ONE journaled new routine. An active routine of that name is answered
   /// as itself (applied, duplicate).
-  Future<WriteResult> createRoutine(
+  Future<RoutineWriteAnswer> createRoutine(
     KindWriteContext c, {
     required String name,
     required RoutineFrequency frequency,
@@ -426,6 +426,15 @@ abstract interface class RoutineStoryPort {
   /// The screens' numbers of [day]: 'done' (distinct routines done, the
   /// day summary's count), 'skipped', 'min' (log values), 'active'.
   Future<Map<String, num>> numbersOn(String ownerRef, String day);
+}
+
+/// The port's answer: the gate's result, and for a day already logged (a
+/// routine of that name already there) the saved record met; then nothing
+/// was written and the item gets no journal id of its own.
+class RoutineWriteAnswer {
+  const RoutineWriteAnswer(this.result, {this.existing});
+  final WriteResult result;
+  final String? existing;
 }
 
 /// The port the app binds when the kind is turned on (release step).
@@ -448,7 +457,7 @@ class RoutineWriter implements KindWriter {
     if (port == null) return const KindWriteResult(StoryWriteStatus.noGate);
     // A replace of a saved log or routine is no part of this kind.
     if (c.op != WriteOp.create) return _asked;
-    final WriteResult r;
+    final RoutineWriteAnswer a;
     if (p is RoutineLogProposal) {
       final id = p.routineId, state = p.logState, day = p.dayValue;
       final mins = _wholeMinutes(p.minutes);
@@ -459,7 +468,7 @@ class RoutineWriter implements KindWriter {
               (mins == null || mins <= 0 || mins > kRoutineMinutesMax))) {
         return _asked;
       }
-      r = await port.writeLog(
+      a = await port.writeLog(
         c,
         routineId: id,
         day: day!,
@@ -479,7 +488,7 @@ class RoutineWriter implements KindWriter {
           (p.time != null && p.timeValue == null)) {
         return _asked;
       }
-      r = await port.createRoutine(
+      a = await port.createRoutine(
         c,
         name: name,
         frequency: freq,
@@ -494,6 +503,13 @@ class RoutineWriter implements KindWriter {
     } else {
       return const KindWriteResult(StoryWriteStatus.rejected, error: 'kind');
     }
+    final existing = a.existing;
+    if (existing != null) {
+      // Already logged (or there): the saved record, with no journal id of
+      // this item's own, so its undo changes nothing.
+      return KindWriteResult(StoryWriteStatus.duplicate, recordId: existing);
+    }
+    final r = a.result;
     if (r.status == WriteStatus.rejected && r.error == kRoutineForeignOwner) {
       return const KindWriteResult(StoryWriteStatus.foreignOwner);
     }

@@ -18,7 +18,6 @@ import 'package:uuid/uuid.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 import 'package:lifeos/data/write_families/families_042.dart';
-import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -29,7 +28,7 @@ String routineIdOf(String storyRecordId) =>
     const Uuid().v5(Namespace.url.value, 'lifeos:routine:$storyRecordId');
 
 /// Error of a refused write: the day is already logged ('done', with
-/// [RoutineStoryWrites.lastRefused] the existing log), the routine is gone
+/// [RoutineWriteOutcome.existing] the existing log), the routine is gone
 /// ('gone') or one of that name exists ('exists').
 const kRoutineDone = 'done';
 const kRoutineGone = 'gone';
@@ -40,6 +39,10 @@ final class _Refused implements Exception {
   final String why;
   final String? existing;
 }
+
+/// The gate's answer and, for a refused write that met a saved record (the
+/// log of that day, the routine of that name), that record's id.
+typedef RoutineWriteOutcome = ({WriteResult result, String? existing});
 
 /// One story write of the routine family.
 class RoutineStoryWrite {
@@ -65,10 +68,6 @@ class RoutineStoryWrites {
   RoutineStoryWrites(this._db);
   final AppDatabase _db;
 
-  /// The record a refused write met (the log of that day, the routine of
-  /// that name); set by the last refused write.
-  String? lastRefused;
-
   /// The owner's active routines, oldest first.
   Future<List<RoutineData>> activeRoutines(OwnerAtWrite owner) =>
       (selectOf(_db, owner, _db.routines)
@@ -84,25 +83,8 @@ class RoutineStoryWrites {
         _db.routineLogs,
       )..where((t) => t.date.equals(day) & t.deletedAt.isNull())).get();
 
-  /// The newest applied journal row of [recordId] of [ownerRef].
-  Future<String?> lastChangeOf(String ownerRef, String recordId) async {
-    final rows =
-        await (_db.select(_db.writeJournals)
-              ..where(
-                (j) =>
-                    j.ownerRef.equals(ownerRef) &
-                    j.recordId.equals(recordId) &
-                    j.undoOf.isNull() &
-                    j.status.equals(JournalStatus.applied.name),
-              )
-              ..orderBy([(j) => OrderingTerm.desc(j.ts)])
-              ..limit(1))
-            .get();
-    return rows.isEmpty ? null : rows.single.journalId;
-  }
-
   /// One log row of [routineId] on [day].
-  Future<WriteResult> writeLog(
+  Future<RoutineWriteOutcome> writeLog(
     RoutineStoryWrite w, {
     required String routineId,
     required String day,
@@ -155,7 +137,7 @@ class RoutineStoryWrites {
 
   /// One new routine. [nameKey] of an active routine of the owner is never
   /// doubled.
-  Future<WriteResult> createRoutine(
+  Future<RoutineWriteOutcome> createRoutine(
     RoutineStoryWrite w, {
     required String name,
     required String nameKey,
@@ -200,14 +182,13 @@ class RoutineStoryWrites {
     );
   }
 
-  Future<WriteResult> _run(
+  Future<RoutineWriteOutcome> _run(
     RoutineStoryWrite w, {
     required String kind,
     required String recordId,
     required Future<void> Function() body,
   }) async {
     _Refused? refused;
-    lastRefused = null;
     final r = await w.gate.run(
       TxWrite(
         kind: kind,
@@ -229,9 +210,11 @@ class RoutineStoryWrites {
     );
     final why = refused;
     if (why != null && !r.ok) {
-      lastRefused = why.existing;
-      return WriteResult(status: WriteStatus.failed, error: why.why);
+      return (
+        result: WriteResult(status: WriteStatus.failed, error: why.why),
+        existing: why.existing,
+      );
     }
-    return r;
+    return (result: r, existing: null);
   }
 }

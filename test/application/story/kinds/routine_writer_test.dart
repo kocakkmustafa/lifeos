@@ -215,10 +215,25 @@ void main() {
     );
     expect(second.state, StripItemState.saved);
     expect(second.note, StripNote.duplicate);
-    expect(second.journalId, first.journalId);
+    // Never the first story's journal row: the second item has none.
+    expect(second.journalId, isNot(first.journalId));
     expect(await logs(), hasLength(1));
     expect(await journal(), hasLength(1));
     expect((await totals())['routine.done'], {'count': 1});
+    // The undo of the second item takes nothing back: story 1's log stays.
+    final undo2 = await commit().undo(second, ownerRefNow: owner());
+    expect(undo2.state, isNot(StripItemState.undone));
+    expect(await logs(), hasLength(1));
+    expect((await totals())['routine.done'], {'count': 1});
+    expect(await journal(), hasLength(1));
+    // The answer names the existing log.
+    final direct = await kind.writer.write(
+      (await item('I did my evening walk', id: 'in-5')).proposal,
+      ctx('story:in-5:x:1'),
+    );
+    expect(direct.status, StoryWriteStatus.duplicate);
+    expect(direct.journalId, isNull);
+    expect(direct.recordId, (await logs()).single.id);
     // A day logged by the screen without a journal row: still one row.
     await db.delete(db.routineLogs).go();
     await db.delete(db.writeJournals).go();
@@ -528,7 +543,10 @@ void main() {
         day: today,
         state: RoutineLogState.done,
       );
-      expect((r.status, r.error), (WriteStatus.failed, kRoutineGone));
+      expect(
+        (r.result.status, r.result.error, r.existing),
+        (WriteStatus.failed, kRoutineGone, null),
+      );
       expect(await journal(), isEmpty);
     });
   });
@@ -557,7 +575,7 @@ void main() {
         routineId: 'routine-yoga',
         day: today,
         state: RoutineLogState.done,
-      )).error,
+      )).result.error,
       'asked',
     );
     expect(
@@ -565,7 +583,7 @@ void main() {
         replace,
         name: 'x',
         frequency: RoutineFrequency.daily,
-      )).error,
+      )).result.error,
       'asked',
     );
     final asked = it.proposal.withField('minutes', const Quantity(0, 'min'));
