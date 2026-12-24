@@ -11,7 +11,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import 'package:lifeos/domain/ai/amount_like_text.dart';
-import 'package:lifeos/domain/insights/daily_observation.dart';
 import 'package:lifeos/domain/insights/insight_confidence.dart';
 import 'package:lifeos/core/error/app_failure_from.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -21,6 +20,7 @@ import 'package:lifeos/features/brain/brain_service.dart';
 import 'package:lifeos/features/brain/data/hidden_insights_store.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/insight_service.dart';
+import 'package:lifeos/features/brain/domain/insight_series_source.dart';
 import 'package:lifeos/features/brain/domain/memory_derivation.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/brain/presentation/insight_text.dart';
@@ -101,14 +101,6 @@ class BrainInsightsView {
   );
 }
 
-String _dayKey(DateTime d) {
-  // Daily capture uses the device's local calendar day. Drift returns UTC
-  // instants; convert only at this daily grouping boundary, not in storage.
-  // This follows the current device timezone, without recording a travel zone.
-  final local = d.toLocal();
-  return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')}';
-}
-
 /// `/brain/insights` çapraz-alan örüntüleri. Sabit [kTrackedMetricKinds] +
 /// beyinde GERÇEKTEN bulunan tüm `measurement` kind'leri DİNAMİK keşfedilir →
 /// elle girilen rutin/mood/cycle verisi de korele edilir. Saf
@@ -122,12 +114,6 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
   final kinds = <String>{...kTrackedMetricKinds};
   final labels = <String, String>{};
   final domains = <String, LifeDomain>{};
-  // E18 (#503 ortak kuralı, insight_service `_dailySeries` ile aynı):
-  // bahsedilmedi (value de absent de yok) ATLANIR ve önceki günlük kaydı
-  // ezmez; açık "olmadı" (`absent: true`) 0 olarak girer. Gün içinde son
-  // kayıt kazanır.
-  final obsByKindDay = <String, Map<String, DailyObservation>>{};
-
   final kindAreas = <String, Set<LifeDomain>>{};
   final routineKinds = <String>{};
   for (final c in cells) {
@@ -140,25 +126,25 @@ final brainCrossMetricInsightsProvider = FutureProvider<BrainInsightsView>((
     kinds.add(c.kind);
     if (c.label != c.kind) labels[c.kind] = c.label;
     domains[c.kind] = c.domain;
-    final o = DailyObservation.fromData(c.data);
-    if (o is NotMentionedDay) continue;
-    (obsByKindDay[c.kind] ??= <String, DailyObservation>{})[_dayKey(
-          c.occurredAt,
-        )] =
-        o;
   }
 
+  // L2-098: the small charts and the engine read the same daily series from
+  // the one reader (E18: not mentioned is left out, "did not happen" is 0,
+  // the last record of a day wins); each kind is read once.
+  final source = defaultInsightSeriesSource(repo);
   final byKindDay = <String, Map<String, double>>{
-    for (final e in obsByKindDay.entries) e.key: observedSeries(e.value),
+    for (final kind in kinds) kind: await source.dailySeries(kind),
   };
   final series = <String, List<double>>{};
   byKindDay.forEach((kind, dayMap) {
+    if (dayMap.isEmpty) return;
     final days = dayMap.keys.toList()..sort();
     series[kind] = [for (final d in days) dayMap[d]!];
   });
 
   final scan = await BrainInsightService(
     repo,
+    series: FixedInsightSeriesSource(byKindDay),
   ).scanV2(kinds.toList(), domains: domains);
   // Hafıza türetmesi ekranı bekletmez; hata/yavaşlık içgörüyü etkilemez.
   unawaited(_syncMentorMemory(ref, scan.insights, domains));
@@ -204,21 +190,25 @@ Future<void> _syncMentorMemory(
   try {
     // Sağlayıcı değil doğrudan okuma: tercih okunamazsa hata catch'te kalır,
     // sağlayıcı hatası olarak bölgeye sızmaz.
-    final enabled = MemoryCategoryPreferences.enabledIn(
-      await SharedPreferences.getInstance(),
-    );
-    final derived = deriveInsightFacts(
+    final prefs = await SharedPreferences.getInstance();
+    // L2-096: all learning off = nothing new and nothing derived before is
+    // changed; a category not answered yet adds nothing and keeps what it
+    // stored. The memory screen still shows and erases what is stored.
+    final plan = planInsightFacts(
       insights,
       domains: domains,
-      enabledSensitive: enabled,
+      learning: MemoryLearningPreference.isOn(prefs),
+      enabledSensitive: MemoryCategoryPreferences.enabledIn(prefs),
+      unanswered: MemoryCategoryPreferences.unansweredIn(prefs),
       now: DateTime.now(),
     );
+    if (plan == null) return;
     final svc = ref.read(memoryFactsServiceProvider);
     final before = {
       for (final f in svc.all())
         if (f.isDerived) f.id,
     };
-    final changed = await svc.syncDerived(derived);
+    final changed = await svc.syncDerived(plan.derived, hold: plan.hold);
     // YENİ-61c: silmelerin 30 günlük süresi eşitleme sonunda da işler (günde
     // en çok bir kez; açılıştaki çağrı zaten koştuysa bu atlanır).
     unawaited(svc.purgeIfDue().then((_) {}, onError: (Object _) {}));
@@ -660,7 +650,7 @@ class _InsightsSection extends StatelessWidget {
     if (all.isEmpty) {
       // Bearable pattern: eşiği görünür yap ("ne loglarsam ne görürüm") +
       // boş ekrandan tek dokunuşla aksiyona (şablon kütüphanesi) çıkış ver.
-      // Eşik gerçek: InsightService pearson minN=5 ortak gün ister.
+      // Eşik gerçek: scanV2 en az kMinConfidenceDays (14) ortak gün ister.
       final empty = EmptyState(
         icon: Icons.insights_outlined,
         message: AppLocalizations.of(context)!.brainInsightsEmpty,

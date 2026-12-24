@@ -30,6 +30,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 /// Bir ilişkinin gösterilebilmesi için en az eşleşen gün (E7).
 const int kMinConfidenceDays = 14;
@@ -141,7 +142,33 @@ int? dayNumber(String key) {
 }
 
 /// Bağlı değerlere ortalama sıra verir (1 tabanlı).
+///
+/// L2-222: one sorted copy and one pass over groups of equal values (was: two
+/// binary searches per value). A group at sorted places start..end gets
+/// (start + end + 2) / 2, the same number the searches gave; equal means
+/// `==`, so -0.0 and 0.0 tie as before.
 List<double> averageRanks(List<double> values) {
+  // NaN equals nothing, so it has no group; the scan never passes one (it
+  // drops non-finite values), other callers keep the old searching rule.
+  if (values.any((v) => v.isNaN)) return _averageRanksBySearch(values);
+  final n = values.length;
+  final sorted = Float64List.fromList(values)..sort();
+  final rankOf = <double, double>{};
+  var start = 0;
+  while (start < n) {
+    var end = start;
+    final v = sorted[start];
+    while (end + 1 < n && sorted[end + 1] == v) {
+      end++;
+    }
+    rankOf[v] = (start + end + 2) / 2.0;
+    start = end + 1;
+  }
+  return [for (final v in values) rankOf[v]!];
+}
+
+/// The earlier rule: two binary searches per value in a sorted copy.
+List<double> _averageRanksBySearch(List<double> values) {
   final sorted = [...values]..sort();
   int bound(double v, bool inclusive) {
     var lo = 0;
@@ -327,24 +354,58 @@ List<double> benjaminiHochberg(List<double> pValues) {
   return q;
 }
 
+/// L2-222: a daily series with its day keys read once (`YYYY-MM-DD` →
+/// [dayNumber]); keys that are not a valid day are left out. A scan reads
+/// every series in many tests, so the keys are not parsed again per test.
+class DaySeries {
+  DaySeries._(this.days, this.values, this.keys, this._byDay);
+
+  factory DaySeries.of(Map<String, double> series) {
+    final entries = <(int, double, String)>[];
+    series.forEach((k, v) {
+      final d = dayNumber(k);
+      if (d != null) entries.add((d, v, k));
+    });
+    entries.sort((a, b) => a.$1.compareTo(b.$1));
+    return DaySeries._(
+      [for (final e in entries) e.$1],
+      [for (final e in entries) e.$2],
+      [for (final e in entries) e.$3],
+      {for (final e in entries) e.$1: e.$2},
+    );
+  }
+
+  /// Day numbers, ascending.
+  final List<int> days;
+
+  /// Values in the order of [days] (also non-finite ones, as recorded).
+  final List<double> values;
+
+  /// The original day keys in the order of [days].
+  final List<String> keys;
+
+  final Map<int, double> _byDay;
+
+  /// The value of day number [day], or null without a record.
+  double? at(int day) => _byDay[day];
+}
+
 /// x(gün d) ↔ y(gün d + [lag]) testi. q ve düzey [applyFdr] ile dolar.
-LagTestResult assessLag(Map<String, double> x, Map<String, double> y, int lag) {
-  final yByDay = <int, double>{};
-  y.forEach((k, v) {
-    final d = dayNumber(k);
-    if (d != null && v.isFinite) yByDay[d] = v;
-  });
-  final xDays = <(int, double)>[];
-  x.forEach((k, v) {
-    final d = dayNumber(k);
-    if (d != null && v.isFinite) xDays.add((d, v));
-  });
-  xDays.sort((a, b) => a.$1.compareTo(b.$1));
+LagTestResult assessLag(
+  Map<String, double> x,
+  Map<String, double> y,
+  int lag,
+) => assessLagDays(DaySeries.of(x), DaySeries.of(y), lag);
+
+/// [assessLag] on series whose day keys are already read ([DaySeries]).
+LagTestResult assessLagDays(DaySeries x, DaySeries y, int lag) {
   final xs = <double>[];
   final ys = <double>[];
-  for (final (d, xv) in xDays) {
-    final yv = yByDay[d + lag];
-    if (yv == null) continue;
+  for (var i = 0; i < x.days.length; i++) {
+    final xv = x.values[i];
+    if (!xv.isFinite) continue;
+    final yv = y.at(x.days[i] + lag);
+    if (yv == null || !yv.isFinite) continue;
     xs.add(xv);
     ys.add(yv);
   }

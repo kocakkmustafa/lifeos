@@ -220,6 +220,8 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // L2-063: kaydın geldiği cümle (kişinin kendi sözleri).
+    'story_origins',
     'lastHealthSyncTime',
     'reviewActiveDays',
     'reviewLastPromptAt',
@@ -228,6 +230,11 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     'providerCredentialAccountBinding',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    'source_status',
+    // L2-066: kapatılan öneri balonları (kişinin seçimi).
+    'story_bubbles_closed',
+    // L2-161: içe aktarma geri alma planları (kişinin kararı).
+    'import_undo',
     'e2eAuthUser',
     // Eski sürümlerin `schemaVersion` takma adı: bugün hiçbir kod yazmaz, yalnız
     // silme yolu (`_appMetaKeysSurvivingWipe`) varsa kopyalar. Bekçi taraması
@@ -257,6 +264,9 @@ class HiveBoxTransferValidator implements TransferHiveValidator {
     // eşitleme yedek kaydı): belirsiz → dolu, davranış DEĞİŞMEDİ (listede
     // olmayan her anahtar zaten dolu sayılır).
     'syncQuotaBlockedAtEpochMs',
+    // L2-223: the server stopped sync for a while; the same kind of wait as
+    // the quota block, for this account only.
+    'syncServicePausedAtEpochMs',
     'todayFocusAreas',
     'syncResurrectionHeld',
     'syncResyncBackup',

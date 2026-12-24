@@ -77,10 +77,55 @@ void main() {
     if (_dir.existsSync()) _dir.deleteSync(recursive: true);
   });
 
+  test('L2-039: owner_ref and undo_of survive every later state update, also '
+      'one that names no owner or another owner', () async {
+    JournalEntry entry(
+      JournalStatus st,
+      String owner, {
+      String? undoOf,
+      String id = 'j-own',
+    }) => JournalEntry(
+      journalId: id,
+      ts: kNow,
+      source: WriteSource.ui,
+      origin: WriteOrigin.confirmed,
+      kind: 'movement',
+      op: WriteOp.update,
+      recordId: kRecId,
+      occurredAt: kNow,
+      status: st,
+      stepCount: 1,
+      schemaVersion: 1,
+      inverseEnc: Uint8List.fromList([1, 2, 3]),
+      ownerRef: owner,
+      undoOf: undoOf,
+    );
+    final db = _open();
+    addTearDown(db.close);
+    final store = DriftWriteJournalStore(db);
+    await store.putJournal(
+      entry(JournalStatus.intent, 'acct:a', undoOf: 'j-first'),
+    );
+    await store.putJournal(entry(JournalStatus.compensating, ''));
+    expect((await store.getJournal('j-own'))!.ownerRef, 'acct:a');
+    await store.putJournal(entry(JournalStatus.rolledBack, 'acct:b'));
+    final kept = (await store.getJournal('j-own'))!;
+    expect(kept.status, JournalStatus.rolledBack);
+    expect(kept.ownerRef, 'acct:a');
+    expect(kept.undoOf, 'j-first');
+
+    // A row written before the owner column (owner '') takes the first
+    // owner that names one, and keeps it.
+    await store.putJournal(entry(JournalStatus.intent, '', id: 'j-old'));
+    await store.putJournal(entry(JournalStatus.applied, 'acct:a', id: 'j-old'));
+    await store.putJournal(entry(JournalStatus.applied, 'acct:b', id: 'j-old'));
+    expect((await store.getJournal('j-old'))!.ownerRef, 'acct:a');
+  });
+
   test('schema is v25 and the journal tables start empty', () async {
     final db = _open();
     addTearDown(db.close);
-    expect(db.schemaVersion, 26);
+    expect(db.schemaVersion, 28);
     for (final t in ['write_journals', 'write_journal_steps']) {
       final n = await db
           .customSelect('SELECT COUNT(*) AS n FROM $t')
@@ -428,7 +473,7 @@ void main() {
         expect(n.read<int>('n'), 0, reason: t);
       }
       final v = await second.customSelect('PRAGMA user_version').getSingle();
-      expect(v.data.values.single, 26);
+      expect(v.data.values.single, 28);
       expect(await _digest(second), before);
       final idx = await second
           .customSelect(

@@ -279,6 +279,15 @@ final class SecureProviderCredentialStore {
         accountBinding) {
       throw const ProviderCredentialUnavailable('stagedBindingMismatch');
     }
+    final before = await _storage.read(_binding(provider));
+    if (before != null && before != accountBinding) {
+      // L2-121: the marker still names the other owner's key. It goes first,
+      // so that a stop in between never puts that key under this binding.
+      await _storage.delete(_active(provider));
+      if (await _storage.read(_active(provider)) != null) {
+        throw const ProviderSecureStorageUnavailable('activeDeleteReadback');
+      }
+    }
     await _writeReadback(_binding(provider), accountBinding);
     await _writeReadback(
       _verifiedAt(provider),

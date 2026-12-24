@@ -7,6 +7,9 @@ import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/services/streak_preferences.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/education_writes.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 
 /// v2 L-028/L-030/L-040 — çalışma süresinin TEK YAZAR yolu.
 ///
@@ -25,10 +28,15 @@ import 'package:lifeos/data/database/app_database.dart';
 /// Bu servis adı ID'ye çözerek (gerekirse kursu kullanıcının kendi
 /// kelimeleriyle oluşturarak) o sınıfı kapatır.
 class StudyLogService {
-  StudyLogService(this._db, {Uuid? uuid}) : _uuid = uuid ?? const Uuid();
+  StudyLogService(this._db, {Uuid? uuid})
+    : _uuid = uuid ?? const Uuid(),
+      _writes = EducationWrites(_db, uuid: uuid);
 
   final AppDatabase _db;
   final Uuid _uuid;
+
+  /// L2-042: every write goes through the write gate (owner taken once).
+  final EducationWrites _writes;
 
   static String dayKey(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -40,11 +48,15 @@ class StudyLogService {
   Future<String?> resolveCourseId(
     String? courseName, {
     bool createIfMissing = false,
+    OwnerAtWrite? owner,
   }) async {
     final name = courseName?.trim() ?? '';
     if (name.isEmpty) return null;
+    final who = owner ?? OwnerAtWrite.now();
 
-    final courses = await (_db.selectOwn(
+    final courses = await (selectOf(
+      _db,
+      who,
       _db.courses,
     )..where((t) => t.deletedAt.isNull())).get();
     final lower = name.toLowerCase();
@@ -56,18 +68,18 @@ class StudyLogService {
 
     final id = _uuid.v4();
     final now = DateTime.now().toUtc();
-    await _db
-        .into(_db.courses)
-        .insert(
-          CoursesCompanion.insert(
-            id: id,
-            name: name,
-            type: 'self_study',
-            startDate: dayKey(DateTime.now()),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    await _writes.upsertCourse(
+      who,
+      CoursesCompanion.insert(
+        id: id,
+        name: name,
+        type: 'self_study',
+        startDate: dayKey(DateTime.now()),
+        createdAt: now,
+        updatedAt: now,
+      ),
+      op: WriteOp.create,
+    );
     return id;
   }
 
@@ -85,11 +97,13 @@ class StudyLogService {
     bool completed = true,
   }) async {
     if (minutes <= 0) return false;
+    // One owner for the lookup, a course made here and the log.
+    final owner = OwnerAtWrite.now();
 
     var resolved = courseId;
     if (resolved != null) {
       final exists =
-          await (_db.selectOwn(_db.courses)
+          await (selectOf(_db, owner, _db.courses)
                 ..where((t) => t.id.equals(resolved!) & t.deletedAt.isNull())
                 ..limit(1))
               .getSingleOrNull();
@@ -98,24 +112,25 @@ class StudyLogService {
     resolved ??= await resolveCourseId(
       courseName,
       createIfMissing: createCourseIfMissing,
+      owner: owner,
     );
     if (resolved == null) return false;
 
     final now = DateTime.now();
-    await _db
-        .into(_db.studyDailyLogs)
-        .insert(
-          StudyDailyLogsCompanion.insert(
-            id: _uuid.v4(),
-            date: dayKey(date ?? now),
-            courseId: resolved,
-            minutesStudied: minutes,
-            completed: completed,
-            createdAt: now.toUtc(),
-            updatedAt: now.toUtc(),
-          ),
-        );
-    return true;
+    // The course is checked again inside the write (owner taken once): a
+    // course deleted or of another person in between writes nothing.
+    return _writes.insertStudyLog(
+      owner,
+      StudyDailyLogsCompanion.insert(
+        id: _uuid.v4(),
+        date: dayKey(date ?? now),
+        courseId: resolved,
+        minutesStudied: minutes,
+        completed: completed,
+        createdAt: now.toUtc(),
+        updatedAt: now.toUtc(),
+      ),
+    );
   }
 
   /// [start]–[end] (dahil) aralığındaki çalışma logları, eski→yeni.

@@ -173,6 +173,18 @@ class _DelayedCaptureApply extends QuickCaptureApplyService {
     entered.complete();
     return release.future;
   }
+
+  // L2-040: the capture commit writes each capture once per key.
+  @override
+  Future<bool> applyOnce(
+    CapturedEntry e,
+    DateTime date, {
+    required String key,
+    String? currencyCode,
+  }) async {
+    entered.complete();
+    return await release.future > 0;
+  }
 }
 
 void main() {
@@ -649,7 +661,16 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('chat-send')));
         await tester.pumpAndSettle();
-        await tester.runAsync(() => tester.tap(find.text(l10n.chatApprove)));
+        // L2-056: the note is stored before its card comes, a real write.
+        final approve = find.text(l10n.chatApprove);
+        for (var i = 0; i < 300 && approve.evaluate().isEmpty; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
+          await tester.pumpAndSettle();
+        }
+        expect(approve, findsOneWidget);
+        await tester.runAsync(() => tester.tap(approve));
         await drive(tester, () => capture.entered.future);
         await drive(tester, fullDeviceWipeFixture);
         await tester.pumpAndSettle();

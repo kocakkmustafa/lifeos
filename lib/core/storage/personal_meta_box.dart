@@ -43,6 +43,8 @@ class PersonalMetaBox {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // L2-063: the way back from a saved story record to its words.
+    'story_origins',
     // YENİ-10g: sağlayıcı kimlik bilgisi defteri (hangi sağlayıcı reddedildi,
     // kimlik bilgisinin bağlı olduğu hesap bağı).
     'providerCredentialDenied',
@@ -57,6 +59,14 @@ class PersonalMetaBox {
     'reviewPromptCount',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    // L2-151: status rows of the sources per owner (counts, times, access,
+    // the person's choice; never a value of a record).
+    'source_status',
+    // L2-066: bubbles of the story surface the owner closed or used.
+    'story_bubbles_closed',
+    // L2-161: undo plans of import runs (journal ids, kinds, days; never a
+    // value of a record).
+    'import_undo',
   };
 
   /// Keys that belong to an account or the guest; the rest is of the device.
@@ -71,9 +81,14 @@ class PersonalMetaBox {
     'okrMetricLinks',
     'habitLogs',
     'habitStacks',
+    // L2-063: the way back from a saved story record to its words.
+    'story_origins',
     'hydrationGoalMl',
     'hydrationReminderMin',
     'lastHealthSyncTime',
+    'source_status',
+    'story_bubbles_closed',
+    'import_undo',
   };
 
   static final store = OwnedBox<dynamic>(

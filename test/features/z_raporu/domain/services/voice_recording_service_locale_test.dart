@@ -23,6 +23,7 @@ class _Speech extends Fake implements SpeechToText {
   Completer<void>? listenReply;
   final listenEntered = Completer<void>();
   String? finalWordsOnStop;
+  Completer<void>? stopReply;
   Object? localeError;
   Object? listenError;
   Object? cancelError;
@@ -81,6 +82,7 @@ class _Speech extends Fake implements SpeechToText {
   @override
   Future<void> stop() async {
     stopCalls++;
+    if (stopReply != null) await stopReply!.future;
     if (finalWordsOnStop != null) emit(callbacks.length - 1, finalWordsOnStop!);
     listening = false;
   }
@@ -105,6 +107,25 @@ VoiceRecordingService _service(_Speech speech) => VoiceRecordingService(
 );
 
 void main() {
+  test('L2-064: a stop that ends after a cancel and a new start leaves the '
+      'new session open and gives no words', () async {
+    final speech = _Speech()..stopReply = Completer<void>();
+    final service = _service(speech);
+    await service.startListening(localeId: 'en');
+    speech.emit(0, 'old synthetic words');
+    final oldStop = service.stopListening();
+    await service.cancel();
+    expect(
+      await service.startListening(localeId: 'en'),
+      SpeechListenResult.requested,
+    );
+    speech.stopReply!.complete();
+    expect(await oldStop, isEmpty);
+    speech.stopReply = null;
+    speech.emit(1, 'new synthetic words');
+    expect(await service.stopListening(), 'new synthetic words');
+  });
+
   test('permission denial does not initialize the speech SDK', () async {
     final speech = _Speech();
     final service = VoiceRecordingService(

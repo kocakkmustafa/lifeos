@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/guest_memory_move.dart';
+import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/features/settings/memory_facts_screen.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 MemoryFact _fact(String content, {String? id}) => MemoryFact(
   id: id ?? content,
@@ -418,5 +420,71 @@ void main() {
     await _pump(tester, _Service(), aiAvailable: false);
     await tester.pump();
     expect(find.byKey(const ValueKey('ai-daily-limit-note')), findsNothing);
+  });
+
+  // L2-096: memory asks first and has one switch for all learning.
+  group('asks first', () {
+    bool switchOn(WidgetTester t, String key) =>
+        t.widget<SwitchListTile>(find.byKey(ValueKey(key))).value;
+
+    testWidgets('an unanswered category is off and says it waits', (t) async {
+      SharedPreferences.setMockInitialValues({
+        MemoryCategoryPreferences.key('finance'): true,
+      });
+      await _pump(t, _Service());
+      await t.pumpAndSettle();
+      const note =
+          'Not answered yet: nothing is learned from it until you turn it on.';
+      final health = find.byKey(const ValueKey('memory-category-health'));
+      final finance = find.byKey(const ValueKey('memory-category-finance'));
+      await t.scrollUntilVisible(
+        health,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(switchOn(t, 'memory-category-health'), isFalse);
+      expect(switchOn(t, 'memory-category-finance'), isTrue);
+      expect(
+        find.descendant(of: health, matching: find.text(note)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: finance, matching: find.text(note)),
+        findsNothing,
+      );
+      expect(find.text(note), findsNWidgets(2));
+
+      await t.tap(health);
+      await t.pumpAndSettle();
+      expect(switchOn(t, 'memory-category-health'), isTrue);
+      expect(find.text(note), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(MemoryCategoryPreferences.key('health')), isTrue);
+    });
+
+    testWidgets('all learning can be switched off and stays off', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      final service = _Service();
+      await _pump(t, service);
+      await t.pumpAndSettle();
+      final learning = find.byKey(const ValueKey('memory-learning-switch'));
+      await t.scrollUntilVisible(
+        learning,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Learn from my records'), findsOneWidget);
+      expect(switchOn(t, 'memory-learning-switch'), isTrue);
+      await t.tap(learning);
+      await t.pumpAndSettle();
+      expect(switchOn(t, 'memory-learning-switch'), isFalse);
+      final prefs = await SharedPreferences.getInstance();
+      expect(MemoryLearningPreference.isOn(prefs), isFalse);
+      expect(service.deleteCalls, 0, reason: 'stored facts stay');
+      expect(
+        find.textContaining('First fact', skipOffstage: false),
+        findsWidgets,
+      );
+    });
   });
 }

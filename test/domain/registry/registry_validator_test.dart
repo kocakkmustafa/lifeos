@@ -25,7 +25,8 @@ final Map<String, _Mutation> _mutations = {
   'recordedAt eksi': (e, r) => e.copyWith(recordedAt: -1 - r.nextInt(1000)),
   'deletedAt eksi': (e, r) => e.copyWith(deletedAt: -1 - r.nextInt(1000)),
   'bilinmeyen kind': (e, r) => e.copyWith(kind: 'unknown_kind'),
-  'bilinmeyen sürüm': (e, r) => e.copyWith(kindVersion: 2 + r.nextInt(50)),
+  // Sürüm 2 bazı türlerde bilinir (L2-047); 3 ve üstü hiçbirinde yok.
+  'bilinmeyen sürüm': (e, r) => e.copyWith(kindVersion: 3 + r.nextInt(50)),
   'sürüm 0': (e, r) => e.copyWith(kindVersion: 0),
   'revision 0': (e, r) => e.copyWith(revision: -r.nextInt(5)),
   'recordedAt gelecekte': (e, r) =>

@@ -36,6 +36,30 @@ const _ownerAware = {
   // L2-021: yalnız okur; sorgunun kendisi geçerli finans sahibine bağlıdır.
   'lib/features/today/domain/quick_capture_providers.dart':
       't.ownerRef.equals(owner)',
+  // L2-037: pure inventory, opens no store; names the finance boxes only to
+  // hold their values with the owner read from the key and stamp.
+  'lib/domain/migration/legacy_kind_map.dart': 'readQualifiedKeyOwner(',
+  // L2-043: the finance families of the write gate read and restore one
+  // record; each read names the owner, so the gate refuses another's.
+  'lib/data/write_families/families_043.dart': 'kTxOwnerField',
+  // L2-043: the expense of a story; every write and read binds its owner.
+  'lib/data/repositories/write/finance_story_expense_store.dart':
+      't.ownerRef.equals(ownerRef)',
+  // L2-043: the keyed import run; writes and lookups bind the owner.
+  'lib/data/repositories/write/finance_import_run_store.dart':
+      'financeTransactions.ownerRef.equals(ownerRef)',
+  // L2-044: one new money row; the caller names the owner, the row is written
+  // with it and the gate checks it.
+  'lib/data/repositories/write/day_writes.dart': 'ownerRef: Value(ownerRef)',
+  // L2-062: opens no store; asks the port for the subscriptions of one owner.
+  'lib/application/story/kinds/subscription_kind.dart':
+      'Future<List<SubscriptionRecord>> subscriptions(String ownerRef)',
+  // L2-160: only reads; the query itself is bound to the owner.
+  'lib/data/sources/saved_movements.dart': 'WHERE owner_ref = ? AND',
+  // L2-049: opens no store; only names the group of each kind for the PDF,
+  // which reads the full export (one owner's rows, see above).
+  'lib/core/export/records_pdf_kinds.dart':
+      'Every table and box that [FullExportService] writes',
 };
 
 void main() {

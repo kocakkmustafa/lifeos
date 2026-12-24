@@ -40,6 +40,12 @@ const Map<String, (int, String)> _writers = {
     1,
     'geçici, paylaşılan çıktı',
   ),
+  // L2-056: the photo of an unfinished note, in the held folder of the
+  // temporary root (AppTempFiles.chatDraftDir); it goes with its note.
+  'lib/features/chat/chat_page_drafts.dart': (
+    3,
+    'geçici, bekleyen notun fotoğrafı',
+  ),
   // Kullanıcının istediği açık çıktı: yalnız macOS, kendi klasörü.
   'lib/features/export/presentation/export_providers.dart': (1, _macOnly),
   'lib/features/health_logs/health_logs_screen.dart': (1, _macOnly),

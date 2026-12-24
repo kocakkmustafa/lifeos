@@ -20,6 +20,11 @@ import 'package:lifeos/shared/design/atoms.dart';
 import '../../../integration_test/helpers/enter_text_with_focus.dart';
 import '../../helpers/synthetic_ai_gateway.dart';
 
+/// The synthetic transcript: it holds the numbers of [_metrics], so they are
+/// preselected (a value with no source in it needs a tick, L2-061).
+const _day = 'SYNTHETIC DAY. 2 litre su içtim, 8000 adım attım';
+const _edited = 'EDITED SYNTHETIC DAY. 2 litre su içtim, 8000 adım attım';
+
 /// Server-side metrics extraction result for the synthetic transcript.
 const _metrics = {
   'metrics': [
@@ -161,7 +166,7 @@ void main() {
     }
 
     Future<void> preview(WidgetTester tester, AppLocalizations l10n) async {
-      await enterTextWithFocus(tester, find.byType(TextField), 'SYNTHETIC DAY');
+      await enterTextWithFocus(tester, find.byType(TextField), _day);
       // No pumpAndSettle while the gateway request is pending: the progress
       // animation would advance fake time past the client's timeout. The
       // synthetic transport completes on real event-loop turns (waitFor).
@@ -194,14 +199,14 @@ void main() {
         await tester.pumpAndSettle();
         await preview(tester, l10n);
         // Only the reviewed transcript left the device; nothing was saved.
-        expect(f.posts.single['text'], 'SYNTHETIC DAY');
+        expect(f.posts.single['text'], _day);
         expect(await f.repo.cellCount(), 1);
         expect(await f.index.size(), 1);
         expect(find.text('2000 ml'), findsOneWidget);
         await enterTextWithFocus(
           tester,
           find.byType(TextField),
-          'EDITED SYNTHETIC DAY',
+          _edited,
         );
         await tester.pump();
         expect(find.text(l10n.brainZReportConfirmSelected), findsNothing);
@@ -290,7 +295,7 @@ void main() {
         expect(await f.index.size(), 0);
         expect(
           (tester.widget<TextField>(find.byType(TextField))).controller!.text,
-          'SYNTHETIC DAY',
+          _day,
         );
         await f.db.customStatement('DROP TRIGGER fail_steps');
         await tap(tester, l10n.brainZReportConfirmSelected);
@@ -339,7 +344,7 @@ void main() {
         expect(await f.repo.cellCount(), 0);
         expect(await f.index.size(), 0);
         expect(find.text(l10n.brainZReportResultProcessed(2)), findsNothing);
-        expect(find.text('SYNTHETIC DAY'), findsNothing);
+        expect(find.text(_day), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );

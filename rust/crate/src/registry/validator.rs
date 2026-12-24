@@ -5,8 +5,8 @@ use serde_json::{Map, Value};
 
 use super::envelope::{Envelope, EnvelopeFormatError, Violation};
 use super::kinds::{
-    kind_known, lookup_kind, lookup_metric, FieldType, KindSpec, KIND_ASSET, KIND_INFERENCE,
-    KIND_MEASUREMENT, KIND_MOVEMENT, MOVEMENT_DIRECTIONS, VISIBLE_GROUPS,
+    kind_known, lookup_kind, lookup_metric, FieldType, KindSpec, ASSET_CLASSES, KIND_ASSET,
+    KIND_INFERENCE, KIND_MEASUREMENT, KIND_MOVEMENT, MOVEMENT_DIRECTIONS, VISIBLE_GROUPS,
 };
 
 /// Zaman damgası üst sınırı: 9999-12-31T23:59:59.999Z.
@@ -191,7 +191,7 @@ fn check_local_day(e: &Envelope, v: &mut Vec<Violation>) {
 
 fn type_matches(t: FieldType, value: &Value) -> bool {
     match t {
-        FieldType::Str => value.is_string(),
+        FieldType::Str | FieldType::Text => value.is_string(),
         FieldType::Integer => value.is_i64(),
         FieldType::Number => value.is_number(),
         FieldType::Boolean => value.is_boolean(),
@@ -211,7 +211,7 @@ fn content_ok(t: FieldType, value: &Value) -> bool {
         FieldType::Str => value.as_str().is_some_and(|s| !is_blank(s)),
         FieldType::StringList => all_strings(|s| !is_blank(s)),
         FieldType::UuidList => all_strings(is_uuid),
-        FieldType::Integer | FieldType::Number | FieldType::Boolean => true,
+        FieldType::Integer | FieldType::Number | FieldType::Boolean | FieldType::Text => true,
     }
 }
 
@@ -250,6 +250,10 @@ fn check_payload(e: &Envelope, spec: &KindSpec, v: &mut Vec<Violation>) {
     }) {
         return; // tür bazlı kurallar tip güvenli değil
     }
+    if e.kind_version >= 2 {
+        check_version2(e.kind.as_str(), p, v);
+        return;
+    }
     match e.kind.as_str() {
         KIND_MOVEMENT => check_movement(p, v),
         KIND_MEASUREMENT => check_measurement(p, v),
@@ -266,6 +270,51 @@ fn check_payload(e: &Envelope, spec: &KindSpec, v: &mut Vec<Violation>) {
             let c = present(p, "confidence").and_then(Value::as_f64);
             if !c.is_some_and(|c| (0.0..=1.0).contains(&c)) {
                 v.push(Violation::InvalidPayload);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Sürüm 2 (L2-047; Dart `_checkVersion2`): sürüm 1 alanları isteğe bağlıdır;
+/// biri varsa sürüm 1 kuralı onlara aynen uygulanır.
+fn check_version2(kind: &str, p: &Map<String, Value>, v: &mut Vec<Violation>) {
+    match kind {
+        KIND_MOVEMENT => {
+            if let Some(d) = present(p, "direction") {
+                if !d.as_str().is_some_and(|d| MOVEMENT_DIRECTIONS.contains(&d)) {
+                    v.push(Violation::InvalidPayload);
+                }
+            }
+            let amount = present(p, "amountMinor");
+            if amount.is_some() != present(p, "currency").is_some() {
+                v.push(Violation::InvalidMoney);
+            } else if amount.is_some() {
+                check_money(p, v);
+                if amount.and_then(Value::as_i64).is_some_and(|a| a <= 0) {
+                    v.push(Violation::InvalidMoney);
+                }
+            }
+        }
+        KIND_MEASUREMENT => {
+            if ["metric", "unit", "value", "absent"]
+                .iter()
+                .any(|k| present(p, k).is_some())
+            {
+                check_measurement(p, v);
+            }
+        }
+        KIND_ASSET => {
+            let class_ok = present(p, "assetClass")
+                .and_then(Value::as_str)
+                .is_some_and(|c| ASSET_CLASSES.contains(&c));
+            if !class_ok {
+                v.push(Violation::InvalidPayload);
+            }
+            // `currency` tek başına eski bir satırın metnidir; tutar varsa
+            // para kuralı geçerlidir.
+            if present(p, "amountMinor").is_some() {
+                check_money(p, v);
             }
         }
         _ => {}

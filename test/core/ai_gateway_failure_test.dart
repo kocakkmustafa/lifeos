@@ -278,6 +278,16 @@ void main() {
     });
 
     for (final lang in ['tr', 'en']) {
+      test('L2-223: stopped on the server has its own quiet copy ($lang)', () {
+        final loc = lookupAppLocalizations(Locale(lang));
+        const e = AiGatewayException('service_paused');
+        expect(e.toAppFailure(), isNull);
+        expect(aiGatewayFailureText(loc, e), loc.aiGatewayPaused);
+        expect(loc.aiGatewayPaused, isNot(loc.aiGatewayUnavailable));
+      });
+    }
+
+    for (final lang in ['tr', 'en']) {
       test(
         'consent/account codes keep the old copy, never "session" ($lang)',
         () {

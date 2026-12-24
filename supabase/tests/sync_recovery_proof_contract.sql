@@ -91,7 +91,7 @@ $f$;
 -- only where a row is inserted without a proof.
 CREATE FUNCTION _sp_probe.login(p_user uuid, p_recent boolean DEFAULT false) RETURNS void LANGUAGE sql AS $f$
   SELECT set_config('request.jwt.claims',
-    jsonb_build_object('sub', p_user, 'role', 'authenticated',
+    jsonb_build_object('sub', p_user, 'role', 'authenticated', 'session_id', p_user,
       'amr', jsonb_build_array(jsonb_build_object('method', 'password',
         'timestamp', floor(extract(epoch FROM now()))::bigint
                      - CASE WHEN p_recent THEN 300 ELSE 172800 END)))::text, true)
@@ -166,6 +166,7 @@ INSERT INTO auth.users(id) VALUES
   ('92130000-0000-0000-0000-0000000000a1'),
   ('92130000-0000-0000-0000-0000000000a2'),
   ('92130000-0000-0000-0000-0000000000a3');
+INSERT INTO auth.sessions (id, user_id) SELECT u.id, u.id FROM auth.users u ON CONFLICT (id) DO NOTHING;
 -- User C holds one generation written before LIFE-213: no verifier. The guard
 -- (correctly) refuses to create such a row now, so the fixture is written with
 -- triggers bypassed (superuser, rolled back at the end).

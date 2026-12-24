@@ -1,3 +1,6 @@
+import 'package:lifeos/domain/compute/quick_capture_parser.dart'
+    show CaptureType;
+import 'package:lifeos/domain/model_check/model_answer_sources.dart';
 import 'package:lifeos/features/brain/domain/brain_repository.dart';
 import 'package:lifeos/features/brain/domain/cell.dart';
 import 'package:lifeos/features/brain/domain/reconciliation.dart';
@@ -157,6 +160,19 @@ class ZReportPipeline {
         ),
       );
     }
+    // L2-061: a value with no source in the transcript is not preselected;
+    // the person ticks it (a confirmation) or leaves it. A metric that comes
+    // only from an order to the model is rejected.
+    final (unsourced, refused) = _sources(transcript, groups);
+    for (final kind in refused) {
+      cells.removeWhere((c) => c.kind == kind);
+      if (!rejected.contains(kind)) rejected.add(kind);
+    }
+    for (final kind in unsourced) {
+      if (!confirmation.contains(kind) && !refused.contains(kind)) {
+        confirmation.add(kind);
+      }
+    }
     return ZReportResult(
       cells: List.unmodifiable(cells),
       needsConfirmation: List.unmodifiable(confirmation),
@@ -165,6 +181,69 @@ class ZReportPipeline {
           kind: List<Cell>.unmodifiable(prior.where((c) => c.kind == kind)),
       }),
       rejected: List.unmodifiable(rejected),
+    );
+  }
+
+  static const _sourceUnits = {
+    'ml': ValueUnit.ml,
+    'saat': ValueUnit.hours,
+    'dk': ValueUnit.minutes,
+    'adım': ValueUnit.count,
+    'adet': ValueUnit.count,
+    'kcal': ValueUnit.kcal,
+  };
+
+  static const _sourceKinds = {
+    'water': CaptureType.water,
+    'sleep': CaptureType.sleep,
+    'workout': CaptureType.workout,
+    'steps': CaptureType.steps,
+    'caffeine': CaptureType.caffeine,
+  };
+
+  /// (kinds with a value that has no source, kinds that come from orders).
+  /// The day is the one the person chose; it is not checked here.
+  static (Set<String>, Set<String>) _sources(
+    String transcript,
+    Map<String, List<ExtractedMetric>> groups,
+  ) {
+    final kinds = <String>[];
+    final rows = <ModelRow>[];
+    for (final MapEntry(:key, :value) in groups.entries) {
+      for (final m in value) {
+        kinds.add(key);
+        if (m.absent) {
+          // "Did not happen" has no number to find: always ticked by hand.
+          rows.add(
+            ModelRow(
+              checkDay: false,
+              claims: {'absent': _sourceKinds[key] ?? CaptureType.unknown},
+            ),
+          );
+          continue;
+        }
+        final n = _normalize(m);
+        final unit = n == null ? null : _sourceUnits[n.$2];
+        rows.add(
+          n == null || unit == null
+              ? const ModelRow(
+                  checkDay: false,
+                  missing: {'value': SourceField.unit},
+                )
+              : ModelRow(
+                  checkDay: false,
+                  values: [
+                    ModelValue('value', n.$1, unit, kind: _sourceKinds[key]),
+                  ],
+                ),
+        );
+      }
+    }
+    final now = DateTime.now();
+    final v = checkModelRows(transcript, rows, reference: now, now: now);
+    return (
+      {for (final g in v.gaps) kinds[g.row]},
+      {for (final r in v.refused) kinds[r]},
     );
   }
 

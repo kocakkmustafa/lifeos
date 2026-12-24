@@ -66,7 +66,16 @@ void main() {
     'alignment_days',
     'weekly_summaries',
     'monthly_summaries',
+    'records',
+    'legacy_holds',
   ];
+
+  /// Added by schema 27 (L2-038): empty after the upgrade.
+  const newIn27 = ['records', 'record_outbox', 'legacy_holds'];
+
+  /// Where `''` means unclaimed: never adopted, shown or deleted with an
+  /// account (the outbox follows its record).
+  const unclaimed = ['records', 'record_outbox', 'legacy_holds'];
   const childTables = [
     'routine_logs',
     'study_daily_logs',
@@ -74,6 +83,7 @@ void main() {
     'goal_progress_logs',
     'asset_maintenance_records',
     'asset_reminders',
+    'record_outbox',
   ];
 
   /// What the app does on an account change.
@@ -165,7 +175,11 @@ void main() {
             !otherwise.contains(t.actualTableName))
           t.actualTableName,
     ], isEmpty);
-    expect(OwnedRows.roots.keys, unorderedEquals(tables));
+    // Schema 28 (L2-045): progress of the copy per owner, counts only.
+    expect(
+      OwnedRows.roots.keys,
+      unorderedEquals([...tables, 'legacy_copy_runs']),
+    );
     expect(OwnedRows.children.keys, unorderedEquals(childTables));
   });
 
@@ -187,7 +201,11 @@ void main() {
   test('guest rows go to the first account, never to a later one', () async {
     await fill(db, 'old', ref: '');
     for (final table in [...tables, ...childTables]) {
-      expect(await shown(table), ['old-$table'], reason: table);
+      expect(
+        await shown(table),
+        unclaimed.contains(table) ? isEmpty : ['old-$table'],
+        reason: table,
+      );
     }
     await use('acct-a');
     for (final user in ['acct-b', null, 'acct-a']) {
@@ -195,10 +213,19 @@ void main() {
       for (final table in [...tables, ...childTables]) {
         expect(
           await shown(table),
-          user == 'acct-a' ? ['old-$table'] : isEmpty,
+          user == 'acct-a' && !unclaimed.contains(table)
+              ? ['old-$table']
+              : isEmpty,
           reason: '$user $table',
         );
       }
+    }
+    // Unclaimed rows of the new store stay unclaimed.
+    for (final table in ['records', 'legacy_holds']) {
+      final rows = await db
+          .customSelect('SELECT owner_ref FROM "$table"')
+          .get();
+      expect(rows.single.read<String>('owner_ref'), '', reason: table);
     }
   });
 
@@ -397,7 +424,13 @@ void main() {
     expect(await db.customSelect('SELECT 1 FROM life_profiles').get(), isEmpty);
     for (final table in [...tables, ...childTables]) {
       final left = await db.customSelect('SELECT id FROM "$table"').get();
-      expect([for (final r in left) r.read<String>('id')], ['b-$table']);
+      expect(
+        [for (final r in left) r.read<String>('id')],
+        unclaimed.contains(table)
+            ? unorderedEquals(['old-$table', 'b-$table'])
+            : ['b-$table'],
+        reason: table,
+      );
     }
     await Hive.close();
     await expectLater(OwnedRows.deleteOf(db, 'acct-b'), throwsA(anything));
@@ -473,7 +506,10 @@ void main() {
     ]) {
       await use(user);
       final zip = await exported();
+      // The outbox is a local queue; its records are exported from records.
+      expect(zip.containsKey('db/record_outbox.json'), isFalse);
       for (final table in [...tables, ...childTables]) {
+        if (table == 'record_outbox') continue;
         expect(zip['db/$table.json'], contains('$own-$table'), reason: table);
         expect(
           zip['db/$table.json'],
@@ -532,6 +568,7 @@ void main() {
     // Fill through a second connection that does not migrate.
     final plain = raw.sqlite3.open(file.path);
     for (final table in [...tables, ...childTables]) {
+      if (newIn27.contains(table)) continue;
       final parent = OwnedRows.children[table];
       final names = <String>[], values = <Object>[];
       for (final c in plain.select('PRAGMA table_info("$table")')) {
@@ -563,11 +600,19 @@ void main() {
     db = AppDatabase.forTesting(NativeDatabase(file));
     for (final table in tables) {
       final rows = await db.customSelect('SELECT * FROM "$table"').get();
+      if (newIn27.contains(table)) {
+        expect(rows, isEmpty, reason: table);
+        continue;
+      }
       expect(rows.single.data['id'], 'old-$table');
       expect(rows.single.data['owner_ref'], '');
     }
     for (final table in childTables) {
       final rows = await db.customSelect('SELECT * FROM "$table"').get();
+      if (newIn27.contains(table)) {
+        expect(rows, isEmpty, reason: table);
+        continue;
+      }
       expect(rows.single.data['id'], 'old-$table');
     }
     // The day is unique per owner from now on.
@@ -589,8 +634,20 @@ void main() {
         if (f is File &&
             f.path.endsWith('.dart') &&
             !f.path.endsWith('.g.dart') &&
-            direct.hasMatch(f.readAsStringSync()))
+            direct.hasMatch(f.readAsStringSync()) &&
+            !_explicitOwner.contains(f.path.replaceAll(r'\', '/')))
           f.path,
     ], isEmpty);
   });
 }
+
+/// Files that read a table by an owner key they are given, never by the
+/// active account, with the reason.
+const _explicitOwner = {
+  // L2-045: the protected area is read by the owner key the caller names
+  // (forOwner refuses ''), the unclaimed list only on the device.
+  'lib/data/repositories/legacy_copy_store.dart',
+  // L2-092: the search index reads the owner it is asked for; in the app
+  // it answers only for the active owner (activeOwner of the provider).
+  'lib/core/search/search_index.dart',
+};

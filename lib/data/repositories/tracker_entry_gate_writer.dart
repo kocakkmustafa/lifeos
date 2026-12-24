@@ -25,6 +25,8 @@ import 'package:lifeos/data/repositories/tracker_hive_executor.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
+import 'package:lifeos/domain/write_gate/write_commit.dart'
+    show kKeyOfOtherOwner, kKeyOfOtherRecord, kOpenStepOfRecord;
 import 'package:lifeos/domain/write_gate/write_gate.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
@@ -159,6 +161,46 @@ abstract final class TrackerEntryGateWriter {
     void Function()? guardForward,
     void Function()? guardDelete,
     WriteSource source = WriteSource.ui,
+  }) => commitRecordResult(
+    ex,
+    box: box,
+    kind: kind,
+    label: label,
+    scope: scope,
+    id: id,
+    stored: stored,
+    op: op,
+    occurredAt: occurredAt,
+    direct: direct,
+    freshStored: freshStored,
+    guardForward: guardForward,
+    guardDelete: guardDelete,
+    source: source,
+  );
+
+  /// L2-039 (W1): [commitRecord] with the caller's [idempotencyKey] (null: a
+  /// new one) and its result. The same key twice writes once (the second is
+  /// `applied` + `duplicate` with the same `journalId`); the `journalId` of an
+  /// applied write undoes it (`JournaledWriter.undo`). A key of another
+  /// record or owner throws and writes nothing. When the old way wrote
+  /// ([direct]) the result is `applied` without a `journalId`: nothing to
+  /// undo.
+  static Future<WriteResult> commitRecordResult(
+    StoreExecutor ex, {
+    String? idempotencyKey,
+    required String box,
+    required String kind,
+    required String label,
+    required String scope,
+    required String id,
+    required Map<String, dynamic> stored,
+    required WriteOp op,
+    required int? occurredAt,
+    required Future<void> Function() direct,
+    Map<String, dynamic> Function()? freshStored,
+    void Function()? guardForward,
+    void Function()? guardDelete,
+    WriteSource source = WriteSource.ui,
   }) async {
     final target = TrackerHiveExecutor.target(box, scope, id);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -172,7 +214,7 @@ abstract final class TrackerEntryGateWriter {
         source: source,
         origin: WriteOrigin.confirmed,
         occurredAt: occurredAt ?? now,
-        idempotencyKey: _uuid.v4(),
+        idempotencyKey: idempotencyKey ?? _uuid.v4(),
       ),
       WriteContext(nowMs: now),
     );
@@ -220,13 +262,24 @@ abstract final class TrackerEntryGateWriter {
       // çevrilemeyen değer, günlük hatası): kullanıcının kaydı düşmez, eski
       // doğrudan yol yazar. Yalnız tür adı; değer yok.
       debugPrint('${box}_gate: kapı hatası ${e.runtimeType}, doğrudan');
-      return direct();
+      await direct();
+      return _wroteDirect;
     }
     // rejected = kapı hiçbir şey yazmadı (ör. ters bilgi anahtarı yok):
     // eski yol (her zaman yazar) korunur.
     if (result.status == WriteStatus.rejected) {
+      // A key of another record or owner: the old way would write a second
+      // time under the same key.
+      // An open step of the record that could not be resolved: the old way
+      // would be set back by its later rollback.
+      if (result.error == kKeyOfOtherRecord ||
+          result.error == kKeyOfOtherOwner ||
+          result.error == kOpenStepOfRecord) {
+        throw StateError('$label write rejected (${result.error})');
+      }
       debugPrint('${box}_gate: kapı reddetti, doğrudan');
-      return direct();
+      await direct();
+      return _wroteDirect;
     }
     if (!result.ok) {
       // putJournal hiç çağrılmadıysa hiçbir şey yazılmamıştır (ör. ön koşul
@@ -236,11 +289,15 @@ abstract final class TrackerEntryGateWriter {
         debugPrint(
           '${box}_gate: ${result.status.name}, günlükte satır yok, doğrudan',
         );
-        return direct();
+        await direct();
+        return _wroteDirect;
       }
       throw StateError('$label write ${result.status.name}');
     }
+    return result;
   }
+
+  static const _wroteDirect = WriteResult(status: WriteStatus.applied);
 
   /// `HiveService.writeTrackerEntry` bayrak kuralının kapı karşılığı: gelen
   /// localSync* alanları atılır; bekleyen/yerel-yaratım bayrakları argümandan,

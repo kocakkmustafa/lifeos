@@ -575,7 +575,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainInsightsEmpty =>
-      'Henüz örüntü yok. Analiz için aynı günlerde kaydedilmiş en az 5 günlük ortak veri gerekir; örneğin ruh hâli ve uyku. Yeterli veri olsa da örüntü bulunması garanti edilmez.';
+      'Henüz örüntü yok. Analiz için aynı günlerde kaydedilmiş en az 14 günlük ortak veri gerekir; örneğin ruh hâli ve uyku. Yeterli veri olsa da örüntü bulunması garanti edilmez.';
 
   @override
   String get brainInsightsEmptyCta => 'Şablonla başla';
@@ -603,7 +603,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get brainCorrelationFootnote =>
-      'Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 5 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
+      'Örüntüler korelasyondur. Güç ≥ 0.85 güçlü · 0.60–0.85 olası · en az 14 ortak gün. Nedensellik ima etmez — birlikte değişen sinyallerdir.';
 
   @override
   String brainInsightSentencePositive(Object a, Object b) {
@@ -6074,6 +6074,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Senkron bizim tarafta duraklatıldı. Verilerin bu cihazda güvende';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.';
+
+  @override
   String get settingsRowExportTitle => 'Dışa aktar';
 
   @override
@@ -6176,7 +6184,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki tüm veriler (misafir alanı ve diğer hesaplar dahil) silinir ve uygulama ilk kurulumdan başlar. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -6303,6 +6311,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsMemoryCategoryRelationships => 'İlişkiler';
+
+  @override
+  String get settingsMemoryLearning => 'Kayıtlarımdan öğren';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Henüz cevap vermedin: açana kadar buradan bir şey öğrenilmez.';
 
   @override
   String get settingsMemoryReset => 'Hafızayı sıfırla';
@@ -8298,6 +8313,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Oturumunun süresi dolmuş. Yeniden giriş yap.';
 
   @override
+  String get authErrorSessionEnded =>
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.';
+
+  @override
   String get authErrorSessionChanged =>
       'Oturumun değişti. Devam etmek için yeni bir sıfırlama bağlantısı aç.';
 
@@ -8538,7 +8557,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onb2SeedInsightT => 'İlk içgörü hedefi';
 
   @override
-  String get onb2SeedInsightD => '5 günlük veriyle ilk örüntün';
+  String get onb2SeedInsightD => '14 günlük veriyle ilk örüntün';
 
   @override
   String get onb2Ready => 'Hazır';
@@ -12492,7 +12511,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Hesabının ve verilerinin silinmesini talep etme (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil veya web silme adımları). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.';
+      '• Hesabının ve verilerinin silinmesini talep etme (Ayarlar → Hesap → Hesabımı kalıcı olarak sil veya web silme adımları). Yerel sonuç, uzak hesabın silindiğini kanıtlamaz; ayrı tamamlanma onayı beklenmelidir. Silme işlem kayıtları, hizmet hata günlükleri, güvenlik veya audit kayıtları ve mağaza faturalama geçmişi operasyonel ya da yasal gereklilik sürdüğü ölçüde saklanabilir.';
 
   @override
   String get legalPrivacyS5P5 => '• İşlemeye itiraz etme';
@@ -12594,7 +12613,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ayarlar → HESAP İŞLEMLERİ → Hesabımı kalıcı olarak sil).';
+      'Bu koşulları ihlal edersen hesabını askıya alma veya kapatma hakkını saklı tutarız. Sen de istediğin zaman hesabını silebilirsin (Ayarlar → Hesap → Hesabımı kalıcı olarak sil).';
 
   @override
   String get legalTermsS8Heading => '8. Uygulanacak hukuk';
@@ -13436,6 +13455,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get aiGatewayUnavailable =>
       'AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.';
+
+  @override
+  String get aiGatewayPaused =>
+      'AI bizim tarafta bir süreliğine duraklatıldı. Metniniz korundu ve hiçbir şey sayılmadı. Manuel giriş yapabilirsiniz.';
 
   @override
   String get aiGatewayLimit =>
@@ -15023,6 +15046,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fotoğrafı aldım. Görselden kayıt çıkarma henüz bağlı değil; ne olduğunu yazarsan kaydederim.';
 
   @override
+  String get chatPhotoLost =>
+      'Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.';
+
+  @override
   String get chatVoiceStart => 'Sesle yaz';
 
   @override
@@ -16368,4 +16395,696 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rk1Newer =>
       'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
+
+  @override
+  String get syncNeedsPairing =>
+      'Hesabınızda zaten şifreli veri var. Bu telefonda açmak için bu telefonu zaten eşitleme yapan bir telefondan onaylayın ya da kurtarma kodunuzu girin. Hiçbir şey değiştirilmedi ve gönderilmedi.';
+
+  @override
+  String get syncRootConflict =>
+      'Bu telefonda hesabınızdakinden farklı bir anahtar var. Hiçbir şeyin üzerine yazılmasın diye eşitleme durdu. Bu telefondaki verileriniz yerinde kalır.';
+
+  @override
+  String get pairingCompareTitle => 'Yeni bir telefon eklensin mi?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” eşitlenen verilerinizi açmak istiyor. Yalnızca o telefon da aynı kodu gösteriyorsa evet deyin: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Bu istek zaten kullanıldı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Bu isteğin süresi doldu. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Bu istekte bir şey değişti, bu yüzden hiçbir şey paylaşılmadı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedForeign => 'Bu istek başka bir hesaba ait.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Bu telefon eşitlenen verilerinize zaten erişebiliyor.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Kodlar onaylanmadığı için hiçbir şey paylaşılmadı.';
+
+  @override
+  String get aiSourceFieldAmount => 'Tutar';
+
+  @override
+  String get aiSourceFieldCurrency => 'Para birimi';
+
+  @override
+  String get aiSourceFieldUnit => 'Birim';
+
+  @override
+  String get aiSourceFieldType => 'Tür';
+
+  @override
+  String get aiSourceFieldPerson => 'Kişi';
+
+  @override
+  String get aiSourceFieldDay => 'Gün';
+
+  @override
+  String get aiSourceFieldTime => 'Saat';
+
+  @override
+  String aiSourceNotInText(String field) {
+    return '$field: yazdıklarında yok';
+  }
+
+  @override
+  String aiSourceConfirm(String field, String value) {
+    return 'Onayla, $field: $value';
+  }
+
+  @override
+  String get aiSourceRefused =>
+      'Kaydedilmez: bu kısım asistana talimat veriyor';
+
+  @override
+  String get routePlanNotSaved =>
+      'Bu bir plan gibi görünüyor; hiçbir şey kaydedilmedi. Gerçekleştiğinde yeniden yaz.';
+
+  @override
+  String get routeNegationNotSaved =>
+      'Olmadığını söyledin; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get routeChangeAsk =>
+      'Önceki bir kaydı değiştirmek için kaydı aç, orada düzelt ya da sil. Yeni bir şey kaydedilmedi.';
+
+  @override
+  String get routeQuestionOffline =>
+      'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyWorkoutCardio => 'Kardiyo';
+
+  @override
+  String get storyWorkoutStretch => 'Esneme';
+
+  @override
+  String get storyWorkoutStrength => 'Kuvvet';
+
+  @override
+  String get storyWorkoutOther => 'Diğer antrenman';
+
+  @override
+  String get storyMealBreakfast => 'Kahvaltı';
+
+  @override
+  String get storyMealLunch => 'Öğle yemeği';
+
+  @override
+  String get storyMealDinner => 'Akşam yemeği';
+
+  @override
+  String get storyMealSnack => 'Ara öğün';
+
+  @override
+  String get storyBodyWeight => 'Kilo';
+
+  @override
+  String get storyBodyFat => 'Yağ oranı';
+
+  @override
+  String get storyBodyWaist => 'Bel';
+
+  @override
+  String get storyBodyHips => 'Kalça';
+
+  @override
+  String get storyBodyChest => 'Göğüs';
+
+  @override
+  String get storyBodyNeck => 'Boyun';
+
+  @override
+  String get storyVitalsPulse => 'Nabız';
+
+  @override
+  String get storyVitalsRestingPulse => 'Dinlenik nabız';
+
+  @override
+  String get storyVitalsPressure => 'Tansiyon';
+
+  @override
+  String get srcStateNotConnected => 'Bağlı değil';
+
+  @override
+  String get srcStateReading => 'Okunuyor…';
+
+  @override
+  String get srcStateOk => 'Okundu';
+
+  @override
+  String get srcStatePartial => 'Kısmen okundu: bazı türlere izin yok';
+
+  @override
+  String get srcStateRefused => 'Erişim reddedildi';
+
+  @override
+  String get srcStateRevoked => 'Erişim geri alındı';
+
+  @override
+  String get srcStateCancelled => 'İptal edildi';
+
+  @override
+  String get srcStateError => 'Okunamadı';
+
+  @override
+  String get srcStatePaused => 'Duraklatıldı';
+
+  @override
+  String get srcNeverRead => 'Henüz okunmadı';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Son okuma: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Yeni $newCount · Önceden kaydedilen $known · Kontrol edilecek $conflicts · Okunamayan $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Senin geri aldıkların: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Şimdi oku';
+
+  @override
+  String get srcPause => 'Duraklat';
+
+  @override
+  String get srcForget => 'Unut';
+
+  @override
+  String get storyTrackerExists =>
+      'Bu adda bir ölçümün zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyTrackerUnitDiffers =>
+      'Bu addaki ölçümün başka bir birim kullanıyor. Birimi kontrol et.';
+
+  @override
+  String get storyTrackerUnchecked =>
+      'Ölçümlerin şu an okunamadı, bu yüzden bu ölçüm henüz eklenemiyor.';
+
+  @override
+  String get storyTrackerLimit =>
+      'Etkin ölçüm sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
+
+  @override
+  String storyBubbleExample(String text) {
+    return 'Örnek, hiçbir şey kaydedilmez: $text';
+  }
+
+  @override
+  String get storyBubbleClose => 'Öneriyi kapat';
+
+  @override
+  String get stripSave => 'Kaydet';
+
+  @override
+  String get stripDrop => 'Vazgeç';
+
+  @override
+  String get stripFix => 'Düzelt';
+
+  @override
+  String get stripUndo => 'Geri al';
+
+  @override
+  String get stripSaveAgain => 'Yeniden kaydet';
+
+  @override
+  String get stripSaved => 'Kaydedildi';
+
+  @override
+  String get stripSavedWithoutAsking => 'Onay sorulmadan kaydedildi';
+
+  @override
+  String get stripDropped => 'Vazgeçildi, hiçbir şey kaydedilmedi';
+
+  @override
+  String get stripUndone => 'Geri alındı';
+
+  @override
+  String get stripRefused =>
+      'Kaydedilmedi: bu değerler senin söylediğinden değil, talimatlardan geldi.';
+
+  @override
+  String get stripFailed =>
+      'Henüz kaydedilmedi. Yeniden dene; iki kez kaydedilemez.';
+
+  @override
+  String get stripAsked => 'söylenmedi';
+
+  @override
+  String stripCheckField(String field) {
+    return '$field alanını kontrol et';
+  }
+
+  @override
+  String stripOtherReading(int n, int m) {
+    return 'Başka okuma ($n/$m)';
+  }
+
+  @override
+  String stripAlreadySaved(String summary) {
+    return 'Zaten kayıtlı: $summary';
+  }
+
+  @override
+  String get stripKeepExisting => 'Kayıtlı olan kalsın';
+
+  @override
+  String get stripKeepBoth => 'İkisi de kalsın';
+
+  @override
+  String get stripReplace => 'Yerine koy';
+
+  @override
+  String get stripCurrencyUnclear =>
+      'Para birimi belli değil, bu yüzden kaydedilmedi.';
+
+  @override
+  String stripFromSource(String source) {
+    return 'Kaynak: $source';
+  }
+
+  @override
+  String get stripNoteDuplicate =>
+      'Bu zaten bir kez kaydedildi; yeni bir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteForeignOwner =>
+      'Şu an başka bir hesap açık; hiçbir şey değişmedi.';
+
+  @override
+  String get stripNoteNoGate =>
+      'Buradan kaydetme bu telefonda henüz hazır değil; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteInterfered =>
+      'Bu kayıt kaydedildikten sonra değişti; geri alınmadı.';
+
+  @override
+  String get stripNoteExpired => 'Bunu burada geri almak için geç.';
+
+  @override
+  String get stripNoteRejected =>
+      'Bir değer geçerli değil; hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripNoteNotUnderstood =>
+      'Anlaşılmadı; bundan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get stripKindExpense => 'Harcama';
+
+  @override
+  String get stripKindMeasure => 'Ölçüm';
+
+  @override
+  String get stripFieldAmount => 'Tutar';
+
+  @override
+  String get stripFieldDay => 'Gün';
+
+  @override
+  String get stripFieldTime => 'Saat';
+
+  @override
+  String get stripFieldValue => 'Değer';
+
+  @override
+  String get stripFieldNote => 'Not';
+
+  @override
+  String get stripCurrency => 'Para birimi';
+
+  @override
+  String get stripInvalid => 'Bu geçerli bir değer değil.';
+
+  @override
+  String get stripFixCancel => 'İptal';
+
+  @override
+  String get stripFixDone => 'Tamam';
+
+  @override
+  String chatUndone(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Geri alındı: $n kayıt kaldırıldı.',
+      one: 'Geri alındı: 1 kayıt kaldırıldı.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatSendNoteAgain => 'Yeniden gönder';
+
+  @override
+  String chatPendingMaybeSaved(String text) {
+    return 'Bu not kaydedilmiş olabilir (kaydedilirken uygulama kapandı): \"$text\". Kontrol et, sonra yeniden gönder ya da sil.';
+  }
+
+  @override
+  String get stripKeepSeparately => 'Ayrı tut';
+
+  @override
+  String storyFinanceRuleTitle(String pattern, String category) {
+    return 'Kural: $pattern → $category';
+  }
+
+  @override
+  String storyFinanceRulePreview(int matching, int already) {
+    return 'Bu sözcükleri içeren kayıtlı hareket: $matching. Zaten bu kategoride olan: $already.';
+  }
+
+  @override
+  String storyFinanceRuleReview(int count) {
+    return 'Başka kategoride, incelemen için olduğu gibi bırakılan: $count';
+  }
+
+  @override
+  String get storyFinanceRuleNewOnly =>
+      'Bu kategori yalnız yeni hareketlere verilir; kayıtlı olanlar değişmez.';
+
+  @override
+  String get storyFinanceRuleNoPreview =>
+      'Henüz kaydedilmedi: önce bu kuralın önizlemesine bak.';
+
+  @override
+  String get storyFinanceRuleConflict =>
+      'Bu sözcükler zaten başka bir kategoriye gidiyor. Önce tek bir kural bırak.';
+
+  @override
+  String get storyFinanceRuleTooGeneral =>
+      'Bir mağaza ya da nottan bir sözcük yaz; her harekete uyan kural yapılmaz.';
+
+  @override
+  String storyBudgetTitle(String category, String amount) {
+    return 'Bütçe: $category · ayda $amount';
+  }
+
+  @override
+  String get storyBudgetLimitOnly =>
+      'Yalnız sınır kaydedilir; harcaman kendi hareketlerinden sayılır.';
+
+  @override
+  String get storyBudgetMonthOnly =>
+      'Bütçeler aylık tutulur. Aylık tutarı yaz; senin yerine çevrilmez.';
+
+  @override
+  String storyBudgetExists(String category) {
+    return '$category için zaten bir bütçe var. Değiştir ya da koru; ikincisi açılmaz.';
+  }
+
+  @override
+  String storyFinanceGoalTitle(String name, String amount) {
+    return 'Birikim hedefi: $name · $amount';
+  }
+
+  @override
+  String get storyFinanceGoalApart =>
+      'Yaşam hedeflerine değil, para hedeflerine kaydedilir.';
+
+  @override
+  String storyFinanceGoalCurrencyKept(String currency) {
+    return 'Bu hedef $currency olarak tutuluyor. Başka para birimiyle değişiklik yapılmaz, hiçbir şey çevrilmez.';
+  }
+
+  @override
+  String storyFinanceGoalExists(String name) {
+    return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String get storyCategoryExists =>
+      'Bu adda bir kategorin zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorilerin şu an okunamadı, bu yüzden bu kategori henüz eklenemiyor.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Etkin kategori sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Bu adda bir kategorin yok. Plan yalnızca var olan bir kategoriye eklenir.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.';
+
+  @override
+  String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Hesap silme doğrulanmadı';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefondaki kayıtların silinmedi; yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı, kullanıyorsan onları yeniden ekle. Hesabın ve onun sunucumuzdaki verileri de büyük olasılıkla duruyor; bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Biraz sonra yeniden dene. Yine olmazsa destek adresine yaz.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin şimdilik duruyor, ancak uygulama bir sonraki açılışında silinebilir. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
+
+  @override
+  String get ageGateEraseGuestData => 'Bu telefondaki verilerimi sil';
+
+  @override
+  String get guestEraseDialogTitle => 'Bu telefondaki verileri sil';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Giriş yapmadın, bu yüzden silinecek bir hesap yok. Kayıtların yalnızca bu telefonda. Silersen:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Uygulamadaki bu telefonda duran kayıtların ve dış veri servisleri için kendi girdiğin anahtarlar silinir.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Uygulamanın bu telefondaki kendi yedekleri de silinebilir.';
+
+  @override
+  String get guestEraseButton => 'Sil';
+
+  @override
+  String get guestErasedSnack => 'Bu telefondaki kayıtların silindi.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Silme tamamlanmadı. Verilerin bir kısmı silinmiş olabilir. Yeniden dene.';
+
+  @override
+  String get settingsDeleteOtherAccountNow =>
+      'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Abonelik: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Beklenen bir yenileme, ödeme değil: harcama sayılmaz.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name zaten kayıtlı. Tutarını ve gününü değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Ödeme günü söylenmedi; sen verene kadar boş kalır.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kurs';
+
+  @override
+  String get storyStudyTypeBook => 'Kitap';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Bu ad çok uzun. En fazla 80 karakter kullan.';
+
+  @override
+  String get srcErrSignRule =>
+      'Bu ekstrenin çıkan parayı nasıl gösterdiğini seç: eksiyle mi artıyla mı.';
+
+  @override
+  String get srcErrCurrency => 'Bu ekstrenin para birimini seç.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Bu dosya parolayla korunuyor. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Bu dosya ekstre olarak okunamadı. Hiçbir şey değişmedi.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Bu PDF\'te metin yok, taranmış gibi görünüyor. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrTooLarge => 'Bu dosya çok büyük. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrAccount => 'Bu ekstrenin hangi hesaba ait olduğunu seç.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı.';
+
+  @override
+  String get storyTaskStateOpen => 'Yapılacak';
+
+  @override
+  String get storyTaskStateDone => 'Yapıldı';
+
+  @override
+  String get storyTaskDayPast =>
+      'Bu gün, yazdığın günden önce. O günü ya da daha sonraki bir günü seç.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Bu gün, söylediğin haftada değil. O haftadan bir gün seç.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Bu, yalnız açık görevlerinden birini bitiriyorsa kaydedilir.';
+
+  @override
+  String get recordsPdfButton => 'Okunabilir PDF oluştur';
+
+  @override
+  String get recordsPdfHint =>
+      'Ya da tüm kayıtlarını okumak veya yazdırmak için tek bir PDF olarak al: türe ve güne göre gruplu, ücretsiz ve şifresiz.';
+
+  @override
+  String get recordsPdfExportRow =>
+      'Tüm kayıtlarımın okunabilir PDF\'i (ücretsiz)';
+
+  @override
+  String get recordsPdfTitle => 'Kayıtlarım';
+
+  @override
+  String get recordsPdfFileIntro =>
+      'Bu dosya LifeOS\'taki kendi kayıtlarını içerir. Şifreli değildir: güvenli bir yerde sakla.';
+
+  @override
+  String recordsPdfCreatedOn(String date) {
+    return 'Oluşturulma: $date';
+  }
+
+  @override
+  String get recordsPdfContents => 'İçindekiler';
+
+  @override
+  String recordsPdfRecordCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '$count kayıt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recordsPdfGroupProfile => 'Profil';
+
+  @override
+  String get recordsPdfGroupToday => 'Günler, notlar ve özetler';
+
+  @override
+  String get recordsPdfGroupRoutines => 'Rutinler ve alışkanlıklar';
+
+  @override
+  String get recordsPdfGroupGoals => 'Hedefler';
+
+  @override
+  String get recordsPdfGroupHealth => 'Sağlık';
+
+  @override
+  String get recordsPdfGroupNutrition => 'Beslenme';
+
+  @override
+  String get recordsPdfGroupEducation => 'Öğrenme';
+
+  @override
+  String get recordsPdfGroupFinance => 'Para';
+
+  @override
+  String get recordsPdfGroupBelongings => 'Eşyalar ve araçlar';
+
+  @override
+  String get recordsPdfGroupMemory => 'Hafıza';
+
+  @override
+  String get recordsPdfGroupRecords => 'Kayıtlar';
+
+  @override
+  String get recordsPdfGroupSettings => 'Ayarlar';
+
+  @override
+  String get recordsPdfGroupHistory => 'Geçmiş ve saklanan kopyalar';
+
+  @override
+  String get recordsPdfGroupOther => 'Diğer kayıtlar';
+
+  @override
+  String get recordsPdfNoDate => 'Tarih yok';
+
+  @override
+  String get recordsPdfDeleted => 'Silindi';
+
+  @override
+  String get recordsPdfNotInFile => 'bu dosyada yok';
+
+  @override
+  String get recordsPdfBinary => 'dosya içeriği (ZIP dışa aktarımında)';
+
+  @override
+  String get recordsPdfUnreadableValue => 'okunamadı (ZIP dışa aktarımında)';
+
+  @override
+  String get recordsPdfUnmapped =>
+      'Bu türlerin henüz bir yeri yok; kayıtları \"Diğer kayıtlar\" altında:';
+
+  @override
+  String get recordsPdfIncomplete => 'Bu türler okunamadı ve bu dosyada yok:';
+
+  @override
+  String get recordsPdfYes => 'evet';
+
+  @override
+  String get recordsPdfNo => 'hayır';
+
+  @override
+  String get recordsPdfScriptNote =>
+      'Bazı metinler bu PDF\'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.';
 }
