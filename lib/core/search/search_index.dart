@@ -9,6 +9,7 @@ import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/private_data_lifetime.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
 
 /// What a search asks for; the owner and the areas come from the caller's
 /// state, never from the request.
@@ -89,6 +90,15 @@ final class SearchIndexFailure implements Exception {
 abstract interface class SearchRecordSource {
   Future<List<RecordRow>> recordsOf(String owner);
   Future<String> stampOf(String owner);
+}
+
+/// Reads the kept memory facts of one owner from the memory's own store.
+/// Only reads; the facts stay where they are, the index never writes one.
+abstract interface class SearchMemorySource {
+  /// The facts of [owner] as the store holds them now, or none when [owner]
+  /// is not the one the store shows. Kept or not, forgotten or not: which
+  /// may come out is decided by [buildMemoryDocument].
+  List<MemoryFact> factsOf(String owner);
 }
 
 /// [SearchRecordSource] over the record store of the main database.
@@ -183,6 +193,7 @@ class SearchIndex implements PrivateDataResource {
     sql.Database Function()? open,
     String Function()? activeOwner,
     Future<int> Function()? storedAreas,
+    this._memory,
   }) : _open = open ?? sql.sqlite3.openInMemory,
        _activeOwner = activeOwner,
        _storedAreas = storedAreas {
@@ -195,6 +206,7 @@ class SearchIndex implements PrivateDataResource {
   final sql.Database Function() _open;
   final String Function()? _activeOwner;
   final Future<int> Function()? _storedAreas;
+  final SearchMemorySource? _memory;
   var _disposed = false;
 
   sql.Database? _db;
@@ -280,14 +292,33 @@ class SearchIndex implements PrivateDataResource {
         final plan = planSearch(_intent(query, owner, mask));
         final stamp = await _source.stampOf(owner);
         if (stale()) return const <SearchHit>[];
-        final key = [owner, mask, stamp, lifetime].join('\u0000');
+        // Read at every search, with no await after it: a fact forgotten,
+        // corrected or kept since the last search changes the key.
+        final memory = [
+          for (final fact in _memory?.factsOf(owner) ?? const <MemoryFact>[])
+            ?buildMemoryDocument(fact, owner, mask),
+        ];
+        final key = [
+          owner,
+          mask,
+          stamp,
+          lifetime,
+          _memoryStamp(memory),
+        ].join('\u0000');
         if (key != _key || _db == null) {
           drop();
           generation = _generation;
           final records = await _source.recordsOf(owner);
           if (stale()) return const <SearchHit>[];
-          _db = _build(records, owner, mask);
-          _key = key;
+          final now = [
+            for (final fact in _memory?.factsOf(owner) ?? const <MemoryFact>[])
+              ?buildMemoryDocument(fact, owner, mask),
+          ];
+          // The facts changed while the records were read: build from what
+          // is there now, under the key of now.
+          final nowStamp = _memoryStamp(now);
+          _db = _build(records, now, owner, mask);
+          _key = [owner, mask, stamp, lifetime, nowStamp].join('\u0000');
         }
         // No await from here on: nothing can drop the index in between.
         final ref = query.ref;
@@ -406,7 +437,31 @@ class SearchIndex implements PrivateDataResource {
     }
   }
 
-  sql.Database _build(List<RecordRow> records, String owner, int mask) {
+  /// Digest of every field a memory document is built from.
+  static String _memoryStamp(List<SearchDocument> docs) {
+    var hash = 0xcbf29ce484222325;
+    void add(String value) {
+      for (final unit in value.codeUnits) {
+        hash = (hash ^ unit) * 0x100000001b3;
+      }
+      hash = (hash ^ 0x1f) * 0x100000001b3;
+    }
+
+    for (final doc in docs) {
+      add(doc.ref);
+      add('${doc.day}');
+      add(doc.body);
+      doc.entities.forEach(add);
+    }
+    return '${docs.length}|$hash';
+  }
+
+  sql.Database _build(
+    List<RecordRow> records,
+    List<SearchDocument> memory,
+    String owner,
+    int mask,
+  ) {
     final db = _open();
     try {
       // Sorting and temporary tables stay in memory, never in a file.
@@ -423,10 +478,12 @@ class SearchIndex implements PrivateDataResource {
       );
       try {
         db.execute('BEGIN');
-        for (final record in records) {
-          if (record.ownerRef != owner) continue;
-          final doc = buildSearchDocument(record, mask);
-          if (doc == null) continue;
+        final docs = [
+          for (final record in records)
+            if (record.ownerRef == owner) ?buildSearchDocument(record, mask),
+          ...memory,
+        ];
+        for (final doc in docs) {
           insert.executeWith(
             sql.StatementParameters([
               doc.ref,

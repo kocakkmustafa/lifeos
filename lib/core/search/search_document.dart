@@ -6,6 +6,7 @@ import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/domain/ai/memory_fact.dart';
 import 'package:lifeos/domain/registry/kind_registry.dart';
 
 /// The search of the past follows the existing category permission of the
@@ -286,3 +287,39 @@ const List<(String, String)> _entityFields = [
   ('goalId', 'goal'),
   ('routineId', 'routine'),
 ];
+
+/// Prefix of the ref of a memory fact's document; never the id of a record.
+const String kMemoryRefPrefix = 'memory:';
+
+/// The document of a kept memory fact of [owner] for the areas in
+/// [enabledMask], or null when it may not come out: forgotten (deleted,
+/// a rejection marker), offered and not yet kept, no longer carried by the
+/// numbers, empty, a relation derived from a sensitive area (left out at
+/// the start), or while any sensitive area is off: what the person wrote
+/// freely may touch every area, so it comes out only while all are on.
+SearchDocument? buildMemoryDocument(
+  MemoryFact fact,
+  String owner,
+  int enabledMask,
+) {
+  if (owner.isEmpty) return null;
+  if (!fact.inUse || fact.rejectionMarker || fact.evicted) return null;
+  if (fact.isDerived && fact.sensitive != null) return null;
+  if (enabledMask & SearchSensitive.all != SearchSensitive.all) return null;
+  final text = fact.content.trim();
+  if (text.isEmpty) return null;
+  final added = DateTime.tryParse(fact.addedAt)?.toLocal();
+  if (added == null) return null;
+  final category = SearchAreas.bits.containsKey(fact.category)
+      ? fact.category
+      : null;
+  return SearchDocument(
+    ref: '$kMemoryRefPrefix${fact.id}',
+    kind: kKindMemory,
+    owner: owner,
+    day: added.year * 10000 + added.month * 100 + added.day,
+    sensitive: SearchSensitive.all,
+    body: text,
+    entities: [if (category != null) 'area:$category'],
+  );
+}
