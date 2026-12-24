@@ -491,6 +491,17 @@ void main() {
       ((await two.prepare(q, owner)) as RoutineLogProposal).routineId,
       isNull,
     );
+    // Two names stand whole in the words: asked, never one of them.
+    expect(
+      matchRoutine(
+        ['yoga', 'flow'],
+        const [
+          RoutineRecord(id: 'a', name: 'Yoga'),
+          RoutineRecord(id: 'b', name: 'Yoga flow'),
+        ],
+      ),
+      isNull,
+    );
     // Another owner has no routines here.
     expect(
       ((await kind.prepare(
