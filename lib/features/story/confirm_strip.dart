@@ -29,6 +29,7 @@ import 'package:lifeos/domain/sources/source_types.dart';
 import 'package:lifeos/domain/story/story_duplicates.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/features/story/confirm_strip_log.dart';
 
 /// [merge_lib.mergeIncoming]'s shape, given for tests.
 typedef StripMerge =
@@ -74,6 +75,101 @@ class ConfirmStrip extends ChangeNotifier {
     } finally {
       _held--;
     }
+  }
+
+  /// L2-056: every input and answer of the strip, in order, so a cut of the
+  /// app loses no item ([revive]). Kept by the surface through [onKept].
+  final List<Map<String, Object?>> _log = [];
+  bool _reviving = false;
+
+  /// Called after each change of the log (the surface stores [logOf]).
+  void Function()? onKept;
+
+  static const maxLog = 400;
+
+  /// The log of [ownerRef] only (another account never reads it).
+  List<Map<String, Object?>> logOf(String ownerRef) => [
+    for (final e in _log)
+      if (e['w'] == ownerRef) Map<String, Object?>.unmodifiable(e),
+  ];
+
+  void _keep(String event, String ownerRef, Map<String, Object?> data) {
+    if (_reviving || _disposed) return;
+    _log.add({'e': event, 'w': ownerRef, ...data});
+    if (_log.length > maxLog) _log.removeRange(0, _log.length - maxLog);
+    onKept?.call();
+  }
+
+  void _keepItem(String event, StripItem it, [Map<String, Object?>? data]) =>
+      _keep(event, _ownerOf(it), {'id': it.itemId, ...?data});
+
+  /// Builds the strip again from a kept [log] after a restart: each input is
+  /// read again by the same kinds (same item ids, nothing saved without
+  /// asking), then every answer is applied in order. A saved item comes back
+  /// saved with its journal id, never open: it is not offered for a second
+  /// write. The journal readers of [restore] may then correct the states.
+  Future<void> revive(List<Map<String, Object?>> log) async {
+    if (log.isEmpty) return;
+    _reviving = true;
+    try {
+      for (final e in log) {
+        final owner = e['w'];
+        if (owner is! String) continue;
+        final id = e['id'];
+        switch (e['e']) {
+          case 'in':
+            final input = decodeStoryInput(e['i']);
+            if (input == null || input.ownerRef != owner) continue;
+            final items = proposeStory(input, kinds.all, now: input.writtenAt);
+            await withoutAutoSave(() => add(items, ownerRef: owner));
+          case 'saved':
+            final it = id is String ? item(id) : null;
+            final j = e['j'];
+            final a = e['a'];
+            if (it == null || j is! String || a is! int) continue;
+            _replace(
+              it.copyWith(
+                state: StripItemState.saved,
+                journalId: j,
+                attempt: a,
+              ),
+            );
+            if (e['x'] == true) _withoutAsking.add(it.itemId);
+          case 'undone':
+            final it = id is String ? item(id) : null;
+            final a = e['a'];
+            if (it == null || a is! int) continue;
+            _replace(it.copyWith(state: StripItemState.undone, attempt: a));
+          case 'fix':
+            final k = e['k'];
+            if (id is! String || k is! String) continue;
+            final v = decodeFieldValue(e['v']);
+            // A value that cannot be read back is asked, never the old one.
+            fix(id, k, (e['lost'] == true || !v.ok) ? null : v.value);
+          case 'alt':
+            final n = e['n'];
+            if (id is String && n is int) switchAlternative(id, n);
+          case 'split':
+            final n = e['n'];
+            if (id is String && n is int) split(id, n);
+          case 'conflict':
+            final c = ConflictChoice.values
+                .where((x) => x.name == e['c'])
+                .firstOrNull;
+            if (id is String && c != null) setConflict(id, c);
+          case 'drop':
+            if (id is String) drop(id);
+          case 'reopen':
+            if (id is String) reopen(id);
+        }
+      }
+      _log
+        ..clear()
+        ..addAll([for (final e in log) Map<String, Object?>.from(e)]);
+    } finally {
+      _reviving = false;
+    }
+    notifyListeners();
   }
 
   /// [itemId] was saved by the strip without a tap and is still saved.
@@ -144,6 +240,16 @@ class ConfirmStrip extends ChangeNotifier {
     final known = {for (final i in _items) i.itemId};
     final held = _held > 0;
     final writes = _writeEvents;
+    final kept = {
+      for (final e in _log)
+        if (e['e'] == 'in' && e['i'] is Map) (e['i'] as Map)['id'],
+    };
+    for (final i in incoming) {
+      if (_ownerOf(i) != ownerRef || i.source != null) continue;
+      if (kept.add(i.input.inputId)) {
+        _keep('in', ownerRef, {'i': encodeStoryInput(i.input)});
+      }
+    }
     final unmerged = await _addOpen(incoming, ownerRef: ownerRef);
     if (held) return;
     await _saveWithoutAsking(
@@ -358,6 +464,15 @@ class ConfirmStrip extends ChangeNotifier {
         out.note == StripNote.none) {
       _withoutAsking.remove(itemId);
     }
+    if (out.state == StripItemState.saved &&
+        it.state != StripItemState.saved &&
+        out.journalId != null) {
+      _keepItem('saved', out, {
+        'j': out.journalId,
+        'a': out.attempt,
+        if (_withoutAsking.contains(itemId)) 'x': true,
+      });
+    }
     _replace(out);
   }
 
@@ -379,6 +494,9 @@ class ConfirmStrip extends ChangeNotifier {
       _busy.remove(itemId);
       _writeEvents++;
     }
+    if (out.state == StripItemState.undone) {
+      _keepItem('undone', out, {'a': out.attempt});
+    }
     _replace(out);
   }
 
@@ -387,6 +505,7 @@ class ConfirmStrip extends ChangeNotifier {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId)) return;
     if (it.state != StripItemState.open) return;
+    _keepItem('drop', it);
     _replace(commit.drop(it));
   }
 
@@ -396,6 +515,8 @@ class ConfirmStrip extends ChangeNotifier {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId)) return;
     if (it.state != StripItemState.open) return;
+    final v = encodeFieldValue(value);
+    _keepItem('fix', it, {'k': key, 'v': v.value, if (!v.ok) 'lost': true});
     _replace(commit.fix(it, key, value, _clock()));
   }
 
@@ -407,6 +528,7 @@ class ConfirmStrip extends ChangeNotifier {
     if (shown < 0 || shown >= it.alternatives.length || shown == it.shown) {
       return;
     }
+    _keepItem('alt', it, {'n': shown});
     _replace(commit.switchAlternative(it, shown, _clock()));
   }
 
@@ -418,6 +540,7 @@ class ConfirmStrip extends ChangeNotifier {
     if (it == null || _busy.contains(itemId)) return;
     final parts = commit.split(it, index, _clock());
     if (parts == null) return;
+    _keepItem('split', it, {'n': index});
     _items = List.unmodifiable([
       for (final i in _items)
         if (i.itemId == itemId) ...[parts.$1, parts.$2] else i,
@@ -430,6 +553,7 @@ class ConfirmStrip extends ChangeNotifier {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId)) return;
     if (it.state != StripItemState.undone) return;
+    _keepItem('reopen', it);
     _replace(commit.reopen(it));
   }
 
@@ -438,6 +562,7 @@ class ConfirmStrip extends ChangeNotifier {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId)) return;
     if (it.state != StripItemState.open) return;
+    _keepItem('conflict', it, {'c': c.name});
     _replace(it.copyWith(conflict: c));
   }
 
@@ -448,6 +573,20 @@ class ConfirmStrip extends ChangeNotifier {
       for (final i in _items)
         if (i.state == StripItemState.open || _busy.contains(i.itemId)) i,
     ]);
+    // The log keeps only what still has an item on the strip.
+    final ids = {for (final i in _items) i.itemId};
+    final inputs = {
+      for (final i in _items)
+        for (final a in i.alternatives) a.input.inputId,
+    };
+    final before = _log.length;
+    _log.retainWhere((e) {
+      final id = e['id'];
+      if (id is String) return ids.contains(id);
+      final i = e['i'];
+      return i is Map && inputs.contains(i['id']);
+    });
+    if (_log.length != before) onKept?.call();
     notifyListeners();
   }
 
