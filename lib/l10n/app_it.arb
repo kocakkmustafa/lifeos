@@ -2483,6 +2483,7 @@
   "peopleDeleteBody": "La scheda e i suoi collegamenti vengono rimossi. Le tue note restano.",
   "onThisDayTitle": "UN ANNO FA OGGI · {date}",
   "onThisDaySource": "Fonte: i tuoi dati confermati di quel giorno.",
+  "onThisDayShowFeelings": "Mostra come mi sentivo quel giorno",
   "memoryAddedLine": "Aggiunto alla memoria: {sentence}",
   "memoryAddedUndo": "Annulla",
   "settingsMentorSaveButton": "Seleziona uno stile",

@@ -6459,6 +6459,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get onThisDaySource => 'Kaynak: o günkü onaylı kayıtların.';
 
   @override
+  String get onThisDayShowFeelings => 'O gün nasıl hissettiğimi göster';
+
+  @override
   String memoryAddedLine(String sentence) {
     return 'Hafızaya eklendi: $sentence';
   }

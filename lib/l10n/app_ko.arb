@@ -2483,6 +2483,7 @@
   "peopleDeleteBody": "카드와 연결이 삭제돼요. 메모는 그대로 남아요.",
   "onThisDayTitle": "1년 전 오늘 · {date}",
   "onThisDaySource": "출처: 그날 확인한 기록.",
+  "onThisDayShowFeelings": "그날의 기분 보기",
   "memoryAddedLine": "기억에 추가됨: {sentence}",
   "memoryAddedUndo": "실행 취소",
   "settingsMentorSaveButton": "말투 선택",

@@ -3898,6 +3898,7 @@
   "peopleDeleteBody": "Karta i jej powiązania zostaną usunięte. Twoje notatki zostają.",
   "onThisDayTitle": "ROK TEMU DZIŚ · {date}",
   "onThisDaySource": "Źródło: Twoje potwierdzone wpisy z tego dnia.",
+  "onThisDayShowFeelings": "Pokaż moje samopoczucie z tego dnia",
   "memoryAddedLine": "Dodano do pamięci: {sentence}",
   "memoryAddedUndo": "Cofnij",
   "settingsMentorSaveButton": "Wybierz styl",

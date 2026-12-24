@@ -11713,6 +11713,12 @@ abstract class AppLocalizations {
   /// **'Source: your confirmed records from that day.'**
   String get onThisDaySource;
 
+  /// No description provided for @onThisDayShowFeelings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show how I felt that day'**
+  String get onThisDayShowFeelings;
+
   /// No description provided for @memoryAddedLine.
   ///
   /// In en, this message translates to:

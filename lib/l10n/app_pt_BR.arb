@@ -2483,6 +2483,7 @@
   "peopleDeleteBody": "O cartão e seus vínculos são removidos. Suas notas ficam.",
   "onThisDayTitle": "HÁ UM ANO HOJE · {date}",
   "onThisDaySource": "Fonte: seus registros confirmados daquele dia.",
+  "onThisDayShowFeelings": "Mostrar como eu me sentia naquele dia",
   "memoryAddedLine": "Adicionado à memória: {sentence}",
   "memoryAddedUndo": "Desfazer",
   "settingsMentorSaveButton": "Selecione um estilo",

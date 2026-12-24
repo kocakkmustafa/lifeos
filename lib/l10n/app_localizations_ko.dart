@@ -6327,6 +6327,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onThisDaySource => '출처: 그날 확인한 기록.';
 
   @override
+  String get onThisDayShowFeelings => '그날의 기분 보기';
+
+  @override
   String memoryAddedLine(String sentence) {
     return '기억에 추가됨: $sentence';
   }

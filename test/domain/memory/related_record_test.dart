@@ -9,7 +9,7 @@ RelatedRecordCandidate c(
   RelatedRecordKind kind = RelatedRecordKind.entry,
   String? categoryId,
   DateTime? at,
-  bool sensitive = false,
+  RelatedRecordSensitivity sensitivity = const RelatedRecordSensitivity.none(),
   bool archived = false,
   bool deleted = false,
 }) => RelatedRecordCandidate(
@@ -18,7 +18,7 @@ RelatedRecordCandidate c(
   text: text,
   categoryId: categoryId,
   occurredAt: at ?? now.subtract(const Duration(days: 3)),
-  isSensitive: sensitive,
+  sensitivity: sensitivity,
   isArchived: archived,
   isDeleted: deleted,
 );
@@ -478,11 +478,19 @@ void main() {
             c('a', 'kahve'),
             c('b', 'kahve'),
             c('c', 'kahve'),
-            c('s', 'kahve', sensitive: true),
+            c(
+              's',
+              'kahve',
+              sensitivity: const RelatedRecordSensitivity.of({'health'}),
+            ),
             c('r', 'kahve', archived: true),
             c('f', 'kahve', at: now.add(const Duration(days: 1))),
             c('e', 'kahve'),
-            c('s2', 'kahve', sensitive: true),
+            c(
+              's2',
+              'kahve',
+              sensitivity: const RelatedRecordSensitivity.unknown(),
+            ),
             c('x', 'su'),
             c('y', 'çay'),
           ],
@@ -505,7 +513,13 @@ void main() {
     });
 
     test('hassas kategori varsayılan olarak önerilmez', () {
-      final cands = [c('s', 'kahve', sensitive: true)];
+      final cands = [
+        c(
+          's',
+          'kahve',
+          sensitivity: const RelatedRecordSensitivity.of({'health'}),
+        ),
+      ];
       expect(
         suggestRelatedRecords(
           draft: const RelatedRecordDraft(text: 'kahve'),
@@ -520,11 +534,87 @@ void main() {
             draft: const RelatedRecordDraft(text: 'kahve'),
             candidates: cands,
             now: now,
-            params: const RelatedRecordParams(includeSensitive: true),
+            params: const RelatedRecordParams(enabledSensitive: {'health'}),
           ),
         ),
         ['s'],
       );
+    });
+
+    group('L2-097: sensitive categories', () {
+      const draft = RelatedRecordDraft(text: 'kahve');
+      final cands = [
+        c('plain', 'kahve', at: now.subtract(const Duration(days: 1))),
+        c(
+          'health',
+          'kahve',
+          at: now.subtract(const Duration(days: 2)),
+          sensitivity: const RelatedRecordSensitivity.of({'health'}),
+        ),
+        c(
+          'money',
+          'kahve',
+          at: now.subtract(const Duration(days: 3)),
+          sensitivity: const RelatedRecordSensitivity.of({'finance'}),
+        ),
+        c(
+          'both',
+          'kahve',
+          at: now.subtract(const Duration(days: 4)),
+          sensitivity: const RelatedRecordSensitivity.of({'health', 'finance'}),
+        ),
+        c(
+          'unknown',
+          'kahve',
+          at: now.subtract(const Duration(days: 5)),
+          sensitivity: const RelatedRecordSensitivity.unknown(),
+        ),
+      ];
+      List<String> run(Set<String> enabled) => ids(
+        suggestRelatedRecords(
+          draft: draft,
+          candidates: cands,
+          now: now,
+          params: RelatedRecordParams(limit: 10, enabledSensitive: enabled),
+        ),
+      );
+
+      test('nothing turned on: no sensitive and no unknown suggestion', () {
+        expect(run(const {}), ['plain']);
+      });
+
+      test('one category on opens only that category', () {
+        expect(run(const {'health'}), ['plain', 'health']);
+        expect(run(const {'finance'}), ['plain', 'money']);
+      });
+
+      test('a record of two categories needs both', () {
+        expect(run(const {'health', 'finance'}), [
+          'plain',
+          'health',
+          'money',
+          'both',
+        ]);
+      });
+
+      test('a record whose category is not known is never suggested', () {
+        expect(
+          run(const {'health', 'finance', 'relationships'}),
+          isNot(contains('unknown')),
+        );
+      });
+
+      test('known with no category is not sensitive', () {
+        expect(
+          const RelatedRecordSensitivity.of({}).allowedBy(const {}),
+          isTrue,
+        );
+        expect(const RelatedRecordSensitivity.none().allowedBy({}), isTrue);
+        expect(
+          const RelatedRecordSensitivity.unknown().allowedBy({'health'}),
+          isFalse,
+        );
+      });
     });
 
     test('arşivli varsayılan olarak önerilmez; bayrakla önerilir', () {
