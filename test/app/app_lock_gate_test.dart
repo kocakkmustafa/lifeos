@@ -1,4 +1,6 @@
 // F5.1 — uygulama kilidi kapısı sözleşmesi.
+import 'dart:async';
+
 import 'package:flutter/foundation.dart'
     show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
@@ -31,20 +33,38 @@ class _FakeAuth implements AppLockAuthenticator {
   }
 }
 
+/// Sonucu test elle verene kadar bekleyen doğrulayıcı (istem uçuşta).
+class _HeldAuth implements AppLockAuthenticator {
+  int calls = 0;
+  Completer<AppLockOutcome>? _pending;
+
+  void finish(AppLockOutcome outcome) => _pending!.complete(outcome);
+
+  @override
+  Future<bool> canAuthenticate() async => true;
+
+  @override
+  Future<AppLockOutcome> authenticate(String reason) {
+    calls++;
+    return (_pending = Completer<AppLockOutcome>()).future;
+  }
+}
+
 const _secret = 'özel içerik';
 
-Widget _harness(_FakeAuth auth, {DateTime Function()? clock}) => ProviderScope(
-  overrides: [appLockAuthenticatorProvider.overrideWithValue(auth)],
-  child: MaterialApp(
-    locale: const Locale('tr'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: AppLockGate(
-      clock: clock,
-      child: const Scaffold(body: Text(_secret)),
-    ),
-  ),
-);
+Widget _harness(AppLockAuthenticator auth, {DateTime Function()? clock}) =>
+    ProviderScope(
+      overrides: [appLockAuthenticatorProvider.overrideWithValue(auth)],
+      child: MaterialApp(
+        locale: const Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AppLockGate(
+          clock: clock,
+          child: const Scaffold(body: Text(_secret)),
+        ),
+      ),
+    );
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
@@ -319,6 +339,127 @@ void main() {
     expect(find.text('LifeOS kilitli'), findsOneWidget);
     expect(find.text(_secret), findsNothing);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  // L2-027: 30 saniye ön planın İLK kaybında başlar, `inactive` dahil
+  // (Android son uygulamalar listesi `paused` vermeden dönebilir).
+  group('L2-027 inactive süre sayar', () {
+    testWidgets('inactive 30 sn\'den uzun, sonra resumed: kilitler', (
+      tester,
+    ) async {
+      asPlatform(TargetPlatform.android);
+      SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
+      var now = DateTime(2026, 12, 24, 19);
+      final auth = _FakeAuth(
+        outcomes: [AppLockOutcome.success, AppLockOutcome.failed],
+      );
+      await tester.pumpWidget(_harness(auth, clock: () => now));
+      await _settle(tester);
+      expect(auth.calls, 1);
+
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      now = now.add(kAppLockGrace + const Duration(seconds: 10));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+      expect(auth.calls, 2);
+      expect(find.text('LifeOS kilitli'), findsOneWidget);
+      expect(find.text(_secret), findsNothing);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('inactive 30 sn\'den kısa: kilitlemez', (tester) async {
+      asPlatform(TargetPlatform.android);
+      SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
+      var now = DateTime(2026, 12, 24, 19);
+      final auth = _FakeAuth();
+      await tester.pumpWidget(_harness(auth, clock: () => now));
+      await _settle(tester);
+
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      now = now.add(kAppLockGrace - const Duration(seconds: 1));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+      expect(auth.calls, 1);
+      expect(find.text('LifeOS kilitli'), findsNothing);
+      expect(find.text(_secret), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets(
+      'kendi istemimiz sırasında inactive süre saymaz; iptal ikinci istem açmaz',
+      (tester) async {
+        asPlatform(TargetPlatform.iOS);
+        SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
+        var now = DateTime(2026, 12, 24, 19);
+        final auth = _HeldAuth();
+        await tester.pumpWidget(_harness(auth, clock: () => now));
+        await _settle(tester);
+        expect(auth.calls, 1, reason: 'soğuk açılış istemi uçuşta');
+
+        // Face ID / PIN ekranı uygulamayı inactive yapar, kullanıcı uzun
+        // bekler ve iptal eder; sonra resumed gelir.
+        final binding = tester.binding;
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        await tester.pump();
+        now = now.add(kAppLockGrace + const Duration(seconds: 20));
+        auth.finish(AppLockOutcome.failed);
+        await tester.pump();
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await _settle(tester);
+        expect(auth.calls, 1, reason: 'istem döngüsü yok');
+        expect(find.text('LifeOS kilitli'), findsOneWidget);
+
+        // Sonuç resumed'dan SONRA gelse de ikinci istem açılmaz.
+        await tester.tap(find.text('Kilidi aç'));
+        await tester.pump();
+        expect(auth.calls, 2);
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        now = now.add(kAppLockGrace + const Duration(seconds: 5));
+        binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        await tester.pump();
+        auth.finish(AppLockOutcome.failed);
+        await _settle(tester);
+        expect(auth.calls, 2, reason: 'istem döngüsü yok');
+        expect(find.text('LifeOS kilitli'), findsOneWidget);
+        debugDefaultTargetPlatformOverride = null;
+      },
+    );
+
+    testWidgets('inactive sonra paused: süre ilk andan sayılır', (
+      tester,
+    ) async {
+      asPlatform(TargetPlatform.android);
+      SharedPreferences.setMockInitialValues({AppLockPreferences.key: true});
+      var now = DateTime(2026, 12, 24, 19);
+      final auth = _FakeAuth(
+        outcomes: [AppLockOutcome.success, AppLockOutcome.failed],
+      );
+      await tester.pumpWidget(_harness(auth, clock: () => now));
+      await _settle(tester);
+
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      now = now.add(const Duration(seconds: 20));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      now = now.add(const Duration(seconds: 15));
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+      expect(
+        auth.calls,
+        2,
+        reason: '35 sn ilk inactive\'ten, 15 sn paused\'dan',
+      );
+      expect(find.text('LifeOS kilitli'), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
   });
 
   test('tercih kalıcıdır', () async {
