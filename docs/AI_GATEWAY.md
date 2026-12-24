@@ -92,9 +92,12 @@ both budgets is refused by the database and by the function.
   of its Apple or Google sign-in is kept, with a keyed hash of the account as owner
   (`ai_gateway_private.used_trials`, `docs/RECORD_RETENTION.md`). An address change
   adds the new address; the removal of the account drops the owner and starts its
-  12 months. Any other account that matches, living or new, gets
-  `403 entitlement_required` instead of a second trial; the account itself keeps its
-  own, and a purchase works as for anybody.
+  12 months; when every trial request of the account is put back, its rows go. A
+  living account never takes a row of another account, or of a removed one, inside
+  its 12 months. Any other account that matches, living or new, gets
+  `403 entitlement_required` instead of a second trial; an account that holds a row
+  of its own inside its period keeps its trial whatever its keys meet (an honest
+  address change, a newly linked sign-in), and a purchase works as for anybody.
 - **Alarm.** `public.ai_gateway_budget_status()` (service role) returns the
   amounts and the notes. The gateway sends no message itself.
 - **Order.** The migration first, then the function: the older function works with
