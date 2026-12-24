@@ -16587,6 +16587,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return '这些记录的合计：$amount';
   }
+
+  @override
+  String get periodAiAsk => '让 AI 挑选重点';
+
+  @override
+  String get periodAiLabel => '由 AI 挑选 · 每个数字都由你的记录计算';
+
+  @override
+  String get periodAiNothing => '这里没有能附带依据显示的内容。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label，记录数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合计 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '来源：$_temp0';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33171,5 +33216,50 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String searchAnswerTotal(String amount) {
     return '这些记录的合计：$amount';
+  }
+
+  @override
+  String get periodAiAsk => '让 AI 挑选重点';
+
+  @override
+  String get periodAiLabel => '由 AI 挑选 · 每个数字都由你的记录计算';
+
+  @override
+  String get periodAiNothing => '这里没有能附带依据显示的内容。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label，记录数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合计 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条记录',
+      one: '1 条记录',
+    );
+    return '来源：$_temp0';
   }
 }

@@ -16843,4 +16843,49 @@ class AppLocalizationsKo extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return '이 기록의 합계: $amount';
   }
+
+  @override
+  String get periodAiAsk => 'AI가 주요 내용을 고르게 하기';
+
+  @override
+  String get periodAiLabel => 'AI가 선택 · 모든 숫자는 기록에서 계산';
+
+  @override
+  String get periodAiNothing => '근거와 함께 보여 줄 수 있는 내용이 없습니다.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, 기록 수: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: 합계 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: 평균 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: 최저 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: 최고 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '기록 $count개',
+      one: '기록 1개',
+    );
+    return '출처: $_temp0';
+  }
 }

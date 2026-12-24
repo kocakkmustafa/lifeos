@@ -7101,5 +7101,14 @@
   "searchTabRecords": "السجل ({count})",
   "searchRecordGone": "لم يعد بالإمكان عرض هذا السجل.",
   "searchRecordRelated": "سجلات ذات صلة",
-  "searchAnswerTotal": "مجموع هذه السجلات: {amount}"
+  "searchAnswerTotal": "مجموع هذه السجلات: {amount}",
+  "periodAiAsk": "دع الذكاء الاصطناعي يختار الأبرز",
+  "periodAiLabel": "اختاره الذكاء الاصطناعي · كل رقم محسوب من سجلاتك",
+  "periodAiNothing": "لا يوجد هنا ما يمكن عرضه مع دليله.",
+  "periodAiCount": "{label}، عدد السجلات: {value}",
+  "periodAiSum": "{label}: الإجمالي {value}",
+  "periodAiAverage": "{label}: المتوسط {value}",
+  "periodAiMin": "{label}: الأدنى {value}",
+  "periodAiMax": "{label}: الأعلى {value}",
+  "periodAiSources": "المصادر: {count, plural, =1{سجل واحد} other{{count} سجلات}}"
 }

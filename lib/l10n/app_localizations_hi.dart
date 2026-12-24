@@ -17343,4 +17343,49 @@ class AppLocalizationsHi extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return 'इन रिकॉर्ड का कुल: $amount';
   }
+
+  @override
+  String get periodAiAsk => 'AI को मुख्य बातें चुनने दें';
+
+  @override
+  String get periodAiLabel => 'AI ने चुना · हर संख्या आपके रिकॉर्ड से गिनी गई';
+
+  @override
+  String get periodAiNothing => 'यहाँ प्रमाण के साथ दिखाने लायक कुछ नहीं है।';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, रिकॉर्ड की संख्या: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: कुल $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: औसत $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: सबसे कम $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: सबसे ज़्यादा $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रिकॉर्ड',
+      one: '1 रिकॉर्ड',
+    );
+    return 'स्रोत: $_temp0';
+  }
 }

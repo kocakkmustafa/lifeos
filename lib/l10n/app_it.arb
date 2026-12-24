@@ -7101,5 +7101,14 @@
   "searchTabRecords": "Cronologia ({count})",
   "searchRecordGone": "Questo record non può più essere mostrato.",
   "searchRecordRelated": "Record correlati",
-  "searchAnswerTotal": "Totale di questi record: {amount}"
+  "searchAnswerTotal": "Totale di questi record: {amount}",
+  "periodAiAsk": "Lascia che l'IA scelga i punti salienti",
+  "periodAiLabel": "Scelto dall'IA · ogni numero calcolato dai tuoi record",
+  "periodAiNothing": "Qui non c'è nulla da mostrare con la sua prova.",
+  "periodAiCount": "{label}, numero di record: {value}",
+  "periodAiSum": "{label}: {value} in totale",
+  "periodAiAverage": "{label}: {value} in media",
+  "periodAiMin": "{label}: minimo {value}",
+  "periodAiMax": "{label}: massimo {value}",
+  "periodAiSources": "Fonti: {count, plural, =1{1 record} other{{count} record}}"
 }

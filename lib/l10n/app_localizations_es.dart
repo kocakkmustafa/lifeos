@@ -17451,6 +17451,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return 'Total de estos registros: $amount';
   }
+
+  @override
+  String get periodAiAsk => 'Que la IA elija lo destacado';
+
+  @override
+  String get periodAiLabel =>
+      'Elegido por IA · cada número calculado de tus registros';
+
+  @override
+  String get periodAiNothing => 'No hay nada que mostrar con su prueba.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, número de registros: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value en total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value en promedio';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: mínimo $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: máximo $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'Fuentes: $_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34899,5 +34945,51 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String searchAnswerTotal(String amount) {
     return 'Total de estos registros: $amount';
+  }
+
+  @override
+  String get periodAiAsk => 'Que la IA elija lo destacado';
+
+  @override
+  String get periodAiLabel =>
+      'Elegido por IA · cada número calculado de tus registros';
+
+  @override
+  String get periodAiNothing => 'No hay nada que mostrar con su prueba.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, número de registros: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: $value en total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: $value en promedio';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: mínimo $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: máximo $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registros',
+      one: '1 registro',
+    );
+    return 'Fuentes: $_temp0';
   }
 }

@@ -7101,5 +7101,14 @@
   "searchTabRecords": "Histórico ({count})",
   "searchRecordGone": "Este registro não pode mais ser exibido.",
   "searchRecordRelated": "Registros relacionados",
-  "searchAnswerTotal": "Total destes registros: {amount}"
+  "searchAnswerTotal": "Total destes registros: {amount}",
+  "periodAiAsk": "Deixar a IA escolher os destaques",
+  "periodAiLabel": "Escolhido pela IA · cada número calculado a partir dos seus registros",
+  "periodAiNothing": "Não há nada aqui que possa ser mostrado com prova.",
+  "periodAiCount": "{label}, número de registros: {value}",
+  "periodAiSum": "{label}: {value} no total",
+  "periodAiAverage": "{label}: {value} em média",
+  "periodAiMin": "{label}: mínimo {value}",
+  "periodAiMax": "{label}: máximo {value}",
+  "periodAiSources": "Fontes: {count, plural, =1{1 registro} other{{count} registros}}"
 }

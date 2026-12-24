@@ -17240,4 +17240,51 @@ class AppLocalizationsTr extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return 'Bu kayıtların toplamı: $amount';
   }
+
+  @override
+  String get periodAiAsk => 'Öne çıkanları yapay zekâ seçsin';
+
+  @override
+  String get periodAiLabel =>
+      'Yapay zekâ seçti · her sayı kayıtlarından hesaplandı';
+
+  @override
+  String get periodAiNothing =>
+      'Burada kanıtıyla gösterilebilecek bir şey yok.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, kayıt sayısı: $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label: toplam $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label: ortalama $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label: en düşük $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label: en yüksek $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kayıt',
+      one: '1 kayıt',
+    );
+    return 'Kaynaklar: $_temp0';
+  }
 }

@@ -7101,5 +7101,14 @@
   "searchTabRecords": "Verlauf ({count})",
   "searchRecordGone": "Dieser Eintrag kann nicht mehr angezeigt werden.",
   "searchRecordRelated": "Verwandte Einträge",
-  "searchAnswerTotal": "Summe dieser Einträge: {amount}"
+  "searchAnswerTotal": "Summe dieser Einträge: {amount}",
+  "periodAiAsk": "Höhepunkte von KI auswählen lassen",
+  "periodAiLabel": "Von KI ausgewählt · jede Zahl aus deinen Einträgen berechnet",
+  "periodAiNothing": "Hier lässt sich nichts mit Nachweis zeigen.",
+  "periodAiCount": "{label}, Anzahl der Einträge: {value}",
+  "periodAiSum": "{label}: insgesamt {value}",
+  "periodAiAverage": "{label}: im Schnitt {value}",
+  "periodAiMin": "{label}: niedrigster Wert {value}",
+  "periodAiMax": "{label}: höchster Wert {value}",
+  "periodAiSources": "Quellen: {count, plural, =1{1 Eintrag} other{{count} Einträge}}"
 }

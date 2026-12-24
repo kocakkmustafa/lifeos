@@ -17515,4 +17515,50 @@ class AppLocalizationsFr extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return 'Total de ces entrées : $amount';
   }
+
+  @override
+  String get periodAiAsk => 'Laisser l\'IA choisir l\'essentiel';
+
+  @override
+  String get periodAiLabel =>
+      'Choisi par l\'IA · chaque nombre calculé à partir de tes entrées';
+
+  @override
+  String get periodAiNothing => 'Rien ici ne peut être montré avec sa preuve.';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label, nombre d\'entrées : $value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label : $value au total';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label : $value en moyenne';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label : minimum $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label : maximum $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entrées',
+      one: '1 entrée',
+    );
+    return 'Sources : $_temp0';
+  }
 }

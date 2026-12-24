@@ -7101,5 +7101,14 @@
   "searchTabRecords": "履歴（{count}）",
   "searchRecordGone": "この記録はもう表示できません。",
   "searchRecordRelated": "関連する記録",
-  "searchAnswerTotal": "これらの記録の合計：{amount}"
+  "searchAnswerTotal": "これらの記録の合計：{amount}",
+  "periodAiAsk": "AIにハイライトを選ばせる",
+  "periodAiLabel": "AIが選択 · 数値はすべて記録から計算",
+  "periodAiNothing": "根拠とともに示せるものはありません。",
+  "periodAiCount": "{label}、記録数：{value}",
+  "periodAiSum": "{label}：合計 {value}",
+  "periodAiAverage": "{label}：平均 {value}",
+  "periodAiMin": "{label}：最低 {value}",
+  "periodAiMax": "{label}：最高 {value}",
+  "periodAiSources": "出典：{count, plural, =1{1件の記録} other{{count}件の記録}}"
 }

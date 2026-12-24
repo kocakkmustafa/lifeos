@@ -7101,5 +7101,14 @@
   "searchTabRecords": "Historia ({count})",
   "searchRecordGone": "Tego wpisu nie można już wyświetlić.",
   "searchRecordRelated": "Powiązane wpisy",
-  "searchAnswerTotal": "Suma tych wpisów: {amount}"
+  "searchAnswerTotal": "Suma tych wpisów: {amount}",
+  "periodAiAsk": "Niech AI wybierze najważniejsze",
+  "periodAiLabel": "Wybrane przez AI · każda liczba obliczona z Twoich wpisów",
+  "periodAiNothing": "Nie ma tu nic, co da się pokazać z dowodem.",
+  "periodAiCount": "{label}, liczba wpisów: {value}",
+  "periodAiSum": "{label}: łącznie {value}",
+  "periodAiAverage": "{label}: średnio {value}",
+  "periodAiMin": "{label}: najniżej {value}",
+  "periodAiMax": "{label}: najwyżej {value}",
+  "periodAiSources": "Źródła: {count, plural, =1{1 wpis} few{{count} wpisy} many{{count} wpisów} other{{count} wpisu}}"
 }

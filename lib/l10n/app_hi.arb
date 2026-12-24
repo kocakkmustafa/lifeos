@@ -7101,5 +7101,14 @@
   "searchTabRecords": "इतिहास ({count})",
   "searchRecordGone": "यह रिकॉर्ड अब दिखाया नहीं जा सकता।",
   "searchRecordRelated": "संबंधित रिकॉर्ड",
-  "searchAnswerTotal": "इन रिकॉर्ड का कुल: {amount}"
+  "searchAnswerTotal": "इन रिकॉर्ड का कुल: {amount}",
+  "periodAiAsk": "AI को मुख्य बातें चुनने दें",
+  "periodAiLabel": "AI ने चुना · हर संख्या आपके रिकॉर्ड से गिनी गई",
+  "periodAiNothing": "यहाँ प्रमाण के साथ दिखाने लायक कुछ नहीं है।",
+  "periodAiCount": "{label}, रिकॉर्ड की संख्या: {value}",
+  "periodAiSum": "{label}: कुल {value}",
+  "periodAiAverage": "{label}: औसत {value}",
+  "periodAiMin": "{label}: सबसे कम {value}",
+  "periodAiMax": "{label}: सबसे ज़्यादा {value}",
+  "periodAiSources": "स्रोत: {count, plural, =1{1 रिकॉर्ड} other{{count} रिकॉर्ड}}"
 }

@@ -16779,4 +16779,49 @@ class AppLocalizationsJa extends AppLocalizations {
   String searchAnswerTotal(String amount) {
     return 'これらの記録の合計：$amount';
   }
+
+  @override
+  String get periodAiAsk => 'AIにハイライトを選ばせる';
+
+  @override
+  String get periodAiLabel => 'AIが選択 · 数値はすべて記録から計算';
+
+  @override
+  String get periodAiNothing => '根拠とともに示せるものはありません。';
+
+  @override
+  String periodAiCount(String label, String value) {
+    return '$label、記録数：$value';
+  }
+
+  @override
+  String periodAiSum(String label, String value) {
+    return '$label：合計 $value';
+  }
+
+  @override
+  String periodAiAverage(String label, String value) {
+    return '$label：平均 $value';
+  }
+
+  @override
+  String periodAiMin(String label, String value) {
+    return '$label：最低 $value';
+  }
+
+  @override
+  String periodAiMax(String label, String value) {
+    return '$label：最高 $value';
+  }
+
+  @override
+  String periodAiSources(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+      one: '1件の記録',
+    );
+    return '出典：$_temp0';
+  }
 }

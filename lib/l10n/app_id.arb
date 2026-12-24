@@ -7101,5 +7101,14 @@
   "searchTabRecords": "Riwayat ({count})",
   "searchRecordGone": "Catatan ini tidak dapat ditampilkan lagi.",
   "searchRecordRelated": "Catatan terkait",
-  "searchAnswerTotal": "Total catatan ini: {amount}"
+  "searchAnswerTotal": "Total catatan ini: {amount}",
+  "periodAiAsk": "Biarkan AI memilih sorotan",
+  "periodAiLabel": "Dipilih AI · setiap angka dihitung dari catatanmu",
+  "periodAiNothing": "Tidak ada yang bisa ditampilkan dengan buktinya.",
+  "periodAiCount": "{label}, jumlah catatan: {value}",
+  "periodAiSum": "{label}: total {value}",
+  "periodAiAverage": "{label}: rata-rata {value}",
+  "periodAiMin": "{label}: terendah {value}",
+  "periodAiMax": "{label}: tertinggi {value}",
+  "periodAiSources": "Sumber: {count, plural, =1{1 catatan} other{{count} catatan}}"
 }

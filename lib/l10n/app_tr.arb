@@ -6969,5 +6969,14 @@
   "searchTabRecords": "Geçmiş ({count})",
   "searchRecordGone": "Bu kayıt artık gösterilemiyor.",
   "searchRecordRelated": "İlgili kayıtlar",
-  "searchAnswerTotal": "Bu kayıtların toplamı: {amount}"
+  "searchAnswerTotal": "Bu kayıtların toplamı: {amount}",
+  "periodAiAsk": "Öne çıkanları yapay zekâ seçsin",
+  "periodAiLabel": "Yapay zekâ seçti · her sayı kayıtlarından hesaplandı",
+  "periodAiNothing": "Burada kanıtıyla gösterilebilecek bir şey yok.",
+  "periodAiCount": "{label}, kayıt sayısı: {value}",
+  "periodAiSum": "{label}: toplam {value}",
+  "periodAiAverage": "{label}: ortalama {value}",
+  "periodAiMin": "{label}: en düşük {value}",
+  "periodAiMax": "{label}: en yüksek {value}",
+  "periodAiSources": "Kaynaklar: {count, plural, =1{1 kayıt} other{{count} kayıt}}"
 }

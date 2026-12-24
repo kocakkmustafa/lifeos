@@ -7101,5 +7101,14 @@
   "searchTabRecords": "기록 ({count})",
   "searchRecordGone": "이 기록은 더 이상 표시할 수 없습니다.",
   "searchRecordRelated": "관련 기록",
-  "searchAnswerTotal": "이 기록의 합계: {amount}"
+  "searchAnswerTotal": "이 기록의 합계: {amount}",
+  "periodAiAsk": "AI가 주요 내용을 고르게 하기",
+  "periodAiLabel": "AI가 선택 · 모든 숫자는 기록에서 계산",
+  "periodAiNothing": "근거와 함께 보여 줄 수 있는 내용이 없습니다.",
+  "periodAiCount": "{label}, 기록 수: {value}",
+  "periodAiSum": "{label}: 합계 {value}",
+  "periodAiAverage": "{label}: 평균 {value}",
+  "periodAiMin": "{label}: 최저 {value}",
+  "periodAiMax": "{label}: 최고 {value}",
+  "periodAiSources": "출처: {count, plural, =1{기록 1개} other{기록 {count}개}}"
 }
