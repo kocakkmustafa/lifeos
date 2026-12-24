@@ -13938,6 +13938,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'محادثة مؤقتة: لا يحتفظ خادم LifeOS بهذا النص ولا ببصمته. ومن أجل حدّك اليومي للذكاء الاصطناعي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لهذا الطلب.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'تُرسَل أيضًا آخر $count رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.';
   }
@@ -15166,6 +15170,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
+
+  @override
+  String get chatTemporaryStart => 'ابدأ محادثة مؤقتة';
+
+  @override
+  String get chatTemporaryEnd => 'أنهِ المحادثة المؤقتة';
+
+  @override
+  String get chatTemporaryBanner =>
+      'محادثة مؤقتة: عندما تغادرها لا يبقى منها شيء على هذا الهاتف. ما تحفظه بنفسك يبقى، من دون هذه الكلمات.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'كلماتك لا تذهب إلى أحد: تُقرأ على هذا الهاتف فقط.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'تذهب كلماتك إلى الذكاء الاصطناعي عبر الإنترنت فقط عندما توافق على كل رسالة. لا يحتفظ خادم LifeOS بأي نص ولا ببصمته؛ ومن أجل حدّك اليومي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لكل طلب.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'لم يُحفظ: المحادثة المؤقتة لا تحتفظ بشيء لوقت لاحق. قله مرة أخرى في محادثة عادية إذا أردت حفظه.';
 
   @override
   String get chatVoiceStart => 'إملاء صوتي';

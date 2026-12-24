@@ -1110,6 +1110,44 @@ Deno.test("digest is unchanged without history and binds the conversation with i
   assert(digests[1] === await hex(["ask", "Synthetic input", pair]));
 });
 
+Deno.test("a temporary request keeps no fingerprint of its text", async () => {
+  const digests: string[] = [];
+  const ids: string[] = [];
+  for (const text of ["Synthetic input", "Another synthetic input"]) {
+    const f = fixture();
+    f.deps.reserve = async (_c, id, digest) => {
+      ids.push(id);
+      digests.push(digest);
+      return { outcome: "reserved", lease };
+    };
+    await createAiGateway(f.deps)(f.request({ temporary: true, text }));
+  }
+  const hex = async (v: unknown) =>
+    Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(JSON.stringify(v)),
+        ),
+      ),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
+  // Two texts under one id give one digest: it is made of task and id only.
+  assert(digests.length === 2 && digests[0] === digests[1]);
+  assert(digests[0] === await hex(["ask", "temporary", ids[0]]));
+  assert(digests[0] !== await hex(["ask", "Synthetic input"]));
+});
+
+Deno.test("temporary must be a boolean and is advertised", async () => {
+  const f = fixture();
+  const bad = await createAiGateway(f.deps)(f.request({ temporary: "yes" }));
+  assert(bad.status === 400 && f.state.reserves === 0);
+  const meta = await createAiGateway(f.deps)(
+    new Request("https://fixture.invalid/ai-gateway"),
+  );
+  assert((await meta.json()).temporaryRequests === true);
+});
+
 Deno.test("metadata advertises the history bound so old gateways stay single-turn", async () => {
   const f = fixture();
   const res = await createAiGateway(f.deps)(

@@ -49,6 +49,13 @@ class _Drafts {
   String? composerScope;
   bool resuming = false;
 
+  /// L2-057: the page is a temporary chat now: nothing of it is kept.
+  bool temporary = false;
+
+  /// Empties the day questions of the chat (read once at start: the page's
+  /// close may not use ref).
+  void Function()? clearOpenDays;
+
   void forget() {
     scopeOf.clear();
     handling.clear();
@@ -87,6 +94,7 @@ extension _ChatDrafts on _ChatPageState {
 
   void _initDrafts() {
     _drafts.store = ref.read(chatRawDraftStoreProvider);
+    _drafts.clearOpenDays = ref.read(chatOpenDaysProvider.notifier).clear;
     _noteOwnerScope();
     final strip = _strip;
     if (strip != null) {
@@ -115,7 +123,8 @@ extension _ChatDrafts on _ChatPageState {
   /// The field changed: its text is kept a moment later (never a crisis
   /// text, never a change the page made itself).
   void _keepComposer() {
-    if (_drafts.quiet) return;
+    // L2-057: a temporary chat's field is never kept.
+    if (_drafts.quiet || _drafts.temporary) return;
     _drafts.composerTimer?.cancel();
     final scope = _drafts.composerScope = _draftStore.scopeNow;
     _drafts.composerTimer = Timer(const Duration(milliseconds: 300), () {
@@ -164,6 +173,7 @@ extension _ChatDrafts on _ChatPageState {
   /// belong to (inherited from the flow it runs in).
   Map<Object?, Object?> _flowZone(String? draftId) => {
     #chatEpoch: _epoch,
+    #chatTemporary: _drafts.temporary,
     #chatOwner: currentCaptureOwnerRef(),
     #chatDraft: draftId ?? Zone.current[#chatDraft],
   };
@@ -177,7 +187,10 @@ extension _ChatDrafts on _ChatPageState {
 
   /// The field changed: shared draft text and the kept copy follow.
   void _fieldChanged() {
-    ref.read(chatDraftProvider.notifier).set(_ctrl.text);
+    // L2-057: the shared copy keeps the normal chat's text, never this one.
+    if (!_drafts.temporary) {
+      ref.read(chatDraftProvider.notifier).set(_ctrl.text);
+    }
     _keepComposer();
   }
 
@@ -194,6 +207,7 @@ extension _ChatDrafts on _ChatPageState {
   void _closeDrafts() {
     _flushComposer();
     _deletePhotos();
+    if (_drafts.temporary) _leaveTemporary(closing: true);
   }
 
   /// Takes the note's mark and the draft's lock before a card writes.
@@ -228,6 +242,8 @@ extension _ChatDrafts on _ChatPageState {
     _drafts.composerTimer?.cancel();
     final voice = _drafts.voice;
     _drafts.voice = false;
+    // L2-057: a temporary chat's text is worked off, never kept.
+    if (_drafts.temporary) return _handle(text);
     if (looksLikeCrisis(text)) {
       unawaited(_draftStore.setComposer(''));
       return _handle(text);
@@ -339,7 +355,8 @@ extension _ChatDrafts on _ChatPageState {
   /// Works off the drafts of the account of now that a cut left: the text
   /// of the field, the chosen photos, the strip, then each sent text once.
   Future<void> _resumeDrafts() async {
-    if (!mounted || BackupLifecycle.isWiping) return;
+    // L2-057: the normal chat's drafts wait until the temporary chat ends.
+    if (!mounted || BackupLifecycle.isWiping || _drafts.temporary) return;
     if (_drafts.resuming) {
       _drafts.resumeAgain = true;
       return;
@@ -436,12 +453,15 @@ extension _ChatDrafts on _ChatPageState {
   /// becomes a pending note with its mark (send again or delete, never a
   /// write by itself) and the draft goes.
   Future<void> _maybeSaved(RawDraft d, String scope) async {
+    final epoch = _epoch;
     final moved = await ref
         .read(chatPendingNotesProvider.notifier)
         .add(d.text, id: d.id, now: d.at, startedAt: d.startedAt);
     if (!mounted || !moved) return;
     await _draftStore.remove(d.id, scope: scope);
-    if (!mounted || !_toldStarted.add(d.id)) return;
+    // L2-057: a temporary chat begun meanwhile shows no normal note (it
+    // stays a pending note of the normal chat).
+    if (!mounted || epoch != _epoch || !_toldStarted.add(d.id)) return;
     _add(
       _Msg.text(
         _Who.assistant,
@@ -454,12 +474,15 @@ extension _ChatDrafts on _ChatPageState {
 
   Future<void> _resumePhoto(RawDraft d, String scope) async {
     if (_drafts.photos.values.any((x) => x.$1 == d.id)) return;
+    final epoch = _epoch;
     String? path;
     try {
       final f = File('${(await AppTempFiles.chatDraftDir()).path}/${d.file}');
       if (f.existsSync()) path = f.path;
     } catch (_) {}
-    if (!mounted) return;
+    // L2-057: the conversation ended meanwhile (a temporary chat began): the
+    // draft stays kept and is shown when the normal chat is back.
+    if (!mounted || epoch != _epoch) return;
     if (path == null) {
       // The system let it go: said once, the draft goes.
       await _draftStore.remove(d.id, scope: scope);
@@ -500,11 +523,21 @@ extension _ChatDrafts on _ChatPageState {
         BackupLifecycle.isWiping) {
       return AppTempFiles.deleteAfterUse(path);
     }
-    final kept = await _keepPhoto(path, owner);
+    // L2-057: a temporary chat's photo is not kept (no draft, no move).
+    final kept = _drafts.temporary ? path : await _keepPhoto(path, owner);
     if (!mounted ||
         epoch != _epoch ||
         owner != currentCaptureOwnerRef() ||
         BackupLifecycle.isWiping) {
+      // L2-057: kept before a temporary chat began, it stays a draft of the
+      // normal chat and is shown again when that is back.
+      if (mounted &&
+          kept != path &&
+          owner == currentCaptureOwnerRef() &&
+          !BackupLifecycle.isWiping) {
+        _drafts.photos.remove(kept);
+        return;
+      }
       return AppTempFiles.deleteAfterUse(kept);
     }
     _photos.add(kept);

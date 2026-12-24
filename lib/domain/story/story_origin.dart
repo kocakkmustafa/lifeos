@@ -148,13 +148,18 @@ class StoryOriginRef {
 }
 
 /// The reference of the shown proposal of [item]; [entity] when it carries a
-/// confirmed link. A source item has no story: its words are empty.
+/// confirmed link. A source item and a temporary chat's item have no story:
+/// their words are empty.
 StoryOriginRef originRefOf(
   StripItem item, {
   EntityRef? entity,
   String? recordId,
 }) {
-  final text = item.source != null ? '' : item.input.text;
+  // L2-057: a record saved out of a temporary chat stays (the person chose
+  // it), but its origin points to no words.
+  final text = item.source != null || item.input.temporary
+      ? ''
+      : item.input.text;
   final story = text.length > StoryOriginRef.maxStory
       ? text.substring(0, StoryOriginRef.maxStory)
       : text;

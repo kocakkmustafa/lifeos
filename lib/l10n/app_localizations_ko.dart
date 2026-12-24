@@ -13588,6 +13588,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '이 대화의 최근 메시지 $count개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
   }
@@ -14759,6 +14763,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했어요. 아직 필요하면 다시 골라 주세요.';
+
+  @override
+  String get chatTemporaryStart => '임시 채팅 시작';
+
+  @override
+  String get chatTemporaryEnd => '임시 채팅 끝내기';
+
+  @override
+  String get chatTemporaryBanner =>
+      '임시 채팅: 나가면 이 휴대폰에 아무것도 남지 않습니다. 직접 저장한 것은 남지만 이 말은 남지 않습니다.';
+
+  @override
+  String get chatTemporaryToPhone => '내 말은 어디에도 보내지지 않으며 이 휴대폰에서만 읽힙니다.';
+
+  @override
+  String get chatTemporaryToAi =>
+      '내 말은 메시지마다 동의할 때만 온라인 AI로 보내집니다. LifeOS 서버는 텍스트도, 그 지문도 보관하지 않으며 일일 한도를 위해 각 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      '보관되지 않음: 임시 채팅은 나중을 위해 아무것도 남기지 않습니다. 저장하려면 일반 채팅에서 다시 말해 주세요.';
 
   @override
   String get chatVoiceStart => '음성 입력';
