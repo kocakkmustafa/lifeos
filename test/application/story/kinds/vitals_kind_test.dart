@@ -263,6 +263,7 @@ void main() {
   group('not a record', () {
     test('a goal, a limit, a question, a change, a dose, a negation, someone '
         "else's or a past reading gives nothing", () {
+      final read = <String>[];
       for (final (t, l) in const [
         ('tansiyon hedefim 120/80', 'tr'),
         ("tansiyonum 130'un altında olmalı", 'tr'),
@@ -296,9 +297,27 @@ void main() {
         ('took 50 for my heart rate', 'en'),
         ("nabız saati aldım 200'e", 'tr'),
         ('her pulse 80', 'en'),
+        // review round 2
+        ('Komşumu ölçtüm, tansiyonu 150/95.', 'tr'),
+        ('Ahmet ölçtü, nabzı 110', 'tr'),
+        ('nabzı 104', 'tr'),
+        ('Checked my neighbor: bp 150/95', 'en'),
+        ('measured my client, pulse 97', 'en'),
+        ("Tansiyonum 120/80'e inmeli.", 'tr'),
+        ("Nabzım 60'a düşmeli", 'tr'),
+        ("Tansiyonum 120/80'e inecek", 'tr'),
+        ('My bp needs to be 120/80.', 'en'),
+        ('my pulse has to be 60', 'en'),
+        ('my heart rate is supposed to be 70', 'en'),
+        ('My pulse is high so I started metoprolol 50', 'en'),
+        ('Nabzım için Beloc 50 kullanıyorum', 'tr'),
+        ('My new pulse oximeter cost 45', 'en'),
+        ('Heart rate monitor strap was 30', 'en'),
+        ('paid 60 for a blood pressure cuff', 'en'),
       ]) {
-        expect(items(t, lang: l), isEmpty, reason: t);
+        if (items(t, lang: l).isNotEmpty) read.add(t);
       }
+      expect(read, isEmpty);
     });
 
     test('another person of an earlier part reaches a later one; own words '

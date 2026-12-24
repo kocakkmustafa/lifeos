@@ -159,7 +159,9 @@ final _plan = _words(
   'hedef[$_l]*|istiyorum|istiyordum|isterim|inmek|inmeye|inmeliyim|'
   'düşmek|olmak|olsun|olmalı[$_l]*|[$_l]+(?:aca[ğk]|ece[ğk])(?:ım|im|ız|iz)|'
   'plan[$_l]*|wants?|wanted|wanna|goal|target|aim(?:ing)?|hope|hoping|will|'
-  'going to|gonna|should|would like|wish|reach|get to|need to|try(?:ing)? to|'
+  'going to|gonna|should|would like|wish|reach|get to|needs? to|has to|'
+  'ought to|supposed to|try(?:ing)? to|[$_l]+(?:meli|malı)[$_l]*|'
+  '[$_l]+(?:acak|ecek)[$_l]*|'
   'ideal[$_l]*|normal[$_l]*|keşke|keske|lazım|lazim|gerek[$_l]*|indir[$_l]*|'
   'düşür[$_l]*|dusur[$_l]*|olsa[$_l]*|olursa[$_l]*|(?!aksam)[$_l]+(?:sem|sam)|if|'
   'ideally|must|might|shall|have to|umar[$_l]*|inşallah|insallah|olur|'
@@ -200,6 +202,8 @@ final _others = _words(
   'anneannem[$_l]*|babaannem[$_l]*|teyzem[$_l]*|amcam[$_l]*|dayım[$_l]*|'
   'dayim[$_l]*|halam[$_l]*|yeğenim[$_l]*|yegenim[$_l]*|kuzenim[$_l]*|'
   'sevgilim[$_l]*|eniştem[$_l]*|yengem[$_l]*|hasta[$_l]*|biz|bizim|'
+  'komşum[$_l]*|komsum[$_l]*|patronum[$_l]*|müşterim[$_l]*|musterim[$_l]*|'
+  'misafirim[$_l]*|danışanım[$_l]*|danisanim[$_l]*|'
   'sen|senin|siz|sizin|'
   // another one's reading in the genitive: "komşumun tansiyonu"
   '[$_l]+n?[ıiuü]n (?:tansiyonu|nabz[ıi]|kan bas[ıi]nc[ıi]|kalp h[ıi]z[ıi])|'
@@ -209,7 +213,11 @@ final _others = _words(
   '(?:my|our) (?:son|daughter|wife|husband|mother|mom|mum|father|dad|'
   'brother|sister|friend|kids?|child|baby|dog|cat|partner|boyfriend|'
   'girlfriend|grandpa|grandma|grandfather|grandmother|granny|aunt|uncle|'
-  'cousin|niece|nephew|roommate|colleague)',
+  'cousin|niece|nephew|roommate|colleague|neighbou?r|boss|client|customer|'
+  'guest|coworker|co-worker)|'
+  // a person checked who is not the own reading: "checked my neighbor"
+  '(?:checked|measured|took) (?:my|our) '
+  '(?!(?:own|pulse|heart|blood|bp|resting|pressure)(?![$_l]))[$_l]+',
 );
 
 /// Another one by name: "Ali's pulse", "Ayşe'nin tansiyonu", "Ali measured".
@@ -245,7 +253,10 @@ final _notVitals = RegExp(
   '${_words('mg|miligram[$_l]*|mcg|µg|ml|ilaç[$_l]*|ilac[$_l]*|hap[$_l]*|'
   'tablet[$_l]*|doz[$_l]*|dose[$_l]*|dosage|pills?|medication[$_l]*|'
   'aldım|aldim|içtim|ictim|took|takes?|taken|taking|bought|blockers?|'
-  'aleti|ölçer[$_l]*|olcer[$_l]*|cihaz[$_l]*|'
+  'aleti|ölçer[$_l]*|olcer[$_l]*|cihaz[$_l]*|kullan[$_l]*|başla[$_l]*|'
+  'basla[$_l]*|started|starting|start|beta|bloker[$_l]*|için|icin|'
+  'oximeter[$_l]*|oksimetre[$_l]*|strap[$_l]*|costs?|paid|pay|price[$_l]*|'
+  'priced|bucks|fiyat[$_l]*|ödedim|odedim|purchased|satın|satin|'
   'medicine[$_l]*|drugs?|iğne[$_l]*|igne[$_l]*|injection[$_l]*|'
   'ins[üu]lin[$_l]*|units?|ünite[$_l]*|reçete[$_l]*|recete[$_l]*|'
   'prescri[$_l]*|kutu[$_l]*|tl|lira|usd|eur|euro|dollars?|'
@@ -359,7 +370,16 @@ List<_Word> _wordsIn(String s) {
   return out;
 }
 
+/// A measure word of a third person ("tansiyonu", "nabzı"): whose reading it
+/// is the segment does not say, so it gives a value only with own words
+/// ("tansiyonu ölçtüm 120/80").
+final _third = _words(
+  'tansiyonu|nabz[ıi]|kan bas[ıi]nc[ıi]|kalp h[ıi]z[ıi]|kalp at[ıi]ş[ıi]|'
+  'kalp atisi',
+);
+
 bool _blocked(String seg) =>
+    (_third.hasMatch(seg) && !_ownMarker.hasMatch(seg)) ||
     _plan.hasMatch(seg) ||
     _planShort.hasMatch(seg) ||
     _question.hasMatch(seg) ||
