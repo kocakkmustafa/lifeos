@@ -16969,4 +16969,45 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '出典：$_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      '書いてくれてありがとう。LifeOSは緊急時に助けることはできません。このテキストはAIに送信されていません。今すぐ危険な状態なら、地域の緊急番号に電話してください。';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'ここには、あなたの国について確認済みの相談窓口がありません。地域の緊急番号はいつでも助けになります。';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$nameに電話: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return '出典: $host（$dateに確認）';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return '緊急番号: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return '平均: $value · 記録: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return '最低: $low · 最高: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return '合計: $value';
+  }
+
+  @override
+  String get searchHealthNote => 'あなた自身の記録を足し合わせただけです。医学的な評価ではありません。';
 }

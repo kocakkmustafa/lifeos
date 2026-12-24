@@ -7024,5 +7024,14 @@
   "periodAiAverage": "{label}: ortalama {value}",
   "periodAiMin": "{label}: en düşük {value}",
   "periodAiMax": "{label}: en yüksek {value}",
-  "periodAiSources": "Kaynaklar: {count, plural, =1{1 kayıt} other{{count} kayıt}}"
+  "periodAiSources": "Kaynaklar: {count, plural, =1{1 kayıt} other{{count} kayıt}}",
+  "crisisBodyOfficial": "Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.",
+  "crisisNoCheckedLine": "Ülken için burada denetlenmiş bir yardım hattı yok. Bulunduğun yerin acil numarası her zaman yardım eder.",
+  "crisisCallLine": "{name} ara: {number}",
+  "crisisLineSource": "Kaynak: {host}, okunduğu gün {date}",
+  "crisisEmergencyNumber": "Acil numara: {number}",
+  "searchHealthAverage": "Ortalama: {value} · kayıt: {count}",
+  "searchHealthRange": "En düşük: {low} · en yüksek: {high}",
+  "searchHealthTotal": "Toplam: {value}",
+  "searchHealthNote": "Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir."
 }

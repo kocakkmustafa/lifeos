@@ -7156,5 +7156,14 @@
   "periodAiAverage": "{label}：平均 {value}",
   "periodAiMin": "{label}：最低 {value}",
   "periodAiMax": "{label}：最高 {value}",
-  "periodAiSources": "出典：{count, plural, =1{1件の記録} other{{count}件の記録}}"
+  "periodAiSources": "出典：{count, plural, =1{1件の記録} other{{count}件の記録}}",
+  "crisisBodyOfficial": "書いてくれてありがとう。LifeOSは緊急時に助けることはできません。このテキストはAIに送信されていません。今すぐ危険な状態なら、地域の緊急番号に電話してください。",
+  "crisisNoCheckedLine": "ここには、あなたの国について確認済みの相談窓口がありません。地域の緊急番号はいつでも助けになります。",
+  "crisisCallLine": "{name}に電話: {number}",
+  "crisisLineSource": "出典: {host}（{date}に確認）",
+  "crisisEmergencyNumber": "緊急番号: {number}",
+  "searchHealthAverage": "平均: {value} · 記録: {count}",
+  "searchHealthRange": "最低: {low} · 最高: {high}",
+  "searchHealthTotal": "合計: {value}",
+  "searchHealthNote": "あなた自身の記録を足し合わせただけです。医学的な評価ではありません。"
 }

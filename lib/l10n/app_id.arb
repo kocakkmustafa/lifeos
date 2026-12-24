@@ -7156,5 +7156,14 @@
   "periodAiAverage": "{label}: rata-rata {value}",
   "periodAiMin": "{label}: terendah {value}",
   "periodAiMax": "{label}: tertinggi {value}",
-  "periodAiSources": "Sumber: {count, plural, =1{1 catatan} other{{count} catatan}}"
+  "periodAiSources": "Sumber: {count, plural, =1{1 catatan} other{{count} catatan}}",
+  "crisisBodyOfficial": "Terima kasih sudah menulis ini. LifeOS tidak dapat membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat.",
+  "crisisNoCheckedLine": "Di sini kami belum punya layanan bantuan yang sudah diperiksa untuk negaramu. Nomor darurat setempat dapat membantu kapan saja.",
+  "crisisCallLine": "Hubungi {name}: {number}",
+  "crisisLineSource": "Sumber: {host}, dibaca pada {date}",
+  "crisisEmergencyNumber": "Nomor darurat: {number}",
+  "searchHealthAverage": "Rata-rata: {value} · catatan: {count}",
+  "searchHealthRange": "Terendah: {low} · tertinggi: {high}",
+  "searchHealthTotal": "Total: {value}",
+  "searchHealthNote": "Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis."
 }

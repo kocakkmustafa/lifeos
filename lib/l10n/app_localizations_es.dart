@@ -17653,6 +17653,48 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return 'Fuentes: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Gracias por escribir esto. LifeOS no puede ayudar en una emergencia y este texto no se envió a la IA. Si estás en peligro inmediato, llama al número de emergencias local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Aquí no tenemos una línea de ayuda verificada para tu país. El número de emergencias local ayuda en cualquier momento.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Llamar a $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Fuente: $host, leída el $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Número de emergencias: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Promedio: $value · registros: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Mínimo: $low · máximo: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Solo tus propios registros, sumados. Esto no es una evaluación médica.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -35304,4 +35346,46 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
     );
     return 'Fuentes: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Gracias por escribir esto. LifeOS no puede ayudar en una emergencia y este texto no se envió a la IA. Si estás en peligro inmediato, llama al número de emergencias local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Aquí no tenemos una línea de ayuda verificada para tu país. El número de emergencias local ayuda en cualquier momento.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Llamar a $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Fuente: $host, leída el $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Número de emergencias: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Promedio: $value · registros: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Mínimo: $low · máximo: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Solo tus propios registros, sumados. Esto no es una evaluación médica.';
 }

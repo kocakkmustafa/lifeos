@@ -17440,4 +17440,46 @@ class AppLocalizationsTr extends AppLocalizations {
     );
     return 'Kaynaklar: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Bunu yazdığın için teşekkürler. LifeOS acil bir durumda yardım edemez ve bu metin yapay zekâya gönderilmedi. Hemen tehlikedeysen bulunduğun yerin acil numarasını ara.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Ülken için burada denetlenmiş bir yardım hattı yok. Bulunduğun yerin acil numarası her zaman yardım eder.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name ara: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Kaynak: $host, okunduğu gün $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Acil numara: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Ortalama: $value · kayıt: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'En düşük: $low · en yüksek: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Toplam: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Yalnız kendi kayıtların, toplanmış hâli. Bu tıbbi bir değerlendirme değildir.';
 }

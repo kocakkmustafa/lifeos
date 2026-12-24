@@ -7156,5 +7156,14 @@
   "periodAiAverage": "{label}: im Schnitt {value}",
   "periodAiMin": "{label}: niedrigster Wert {value}",
   "periodAiMax": "{label}: höchster Wert {value}",
-  "periodAiSources": "Quellen: {count, plural, =1{1 Eintrag} other{{count} Einträge}}"
+  "periodAiSources": "Quellen: {count, plural, =1{1 Eintrag} other{{count} Einträge}}",
+  "crisisBodyOfficial": "Danke, dass du das geschrieben hast. LifeOS kann in einem Notfall nicht helfen, und dieser Text wurde nicht an die KI gesendet. Wenn du in unmittelbarer Gefahr bist, ruf die örtliche Notrufnummer an.",
+  "crisisNoCheckedLine": "Für dein Land haben wir hier keine geprüfte Hilfe-Hotline. Die örtliche Notrufnummer hilft jederzeit.",
+  "crisisCallLine": "{name} anrufen: {number}",
+  "crisisLineSource": "Quelle: {host}, gelesen am {date}",
+  "crisisEmergencyNumber": "Notrufnummer: {number}",
+  "searchHealthAverage": "Durchschnitt: {value} · Einträge: {count}",
+  "searchHealthRange": "Niedrigster: {low} · höchster: {high}",
+  "searchHealthTotal": "Summe: {value}",
+  "searchHealthNote": "Nur deine eigenen Einträge, zusammengerechnet. Das ist keine medizinische Bewertung."
 }

@@ -9094,5 +9094,83 @@
   "periodAiMax": "{label}: highest {value}",
   "@periodAiMax": {"description": "Period summary AI line: what is counted (label) and the computed number (value); the app fills both.", "placeholders": {"label": {"type": "String"}, "value": {"type": "String"}}},
   "periodAiSources": "Sources: {count, plural, =1{1 record} other{{count} records}}",
-  "@periodAiSources": {"description": "Period summary AI line: number of records the figure is computed from.", "placeholders": {"count": {"type": "int"}}}
+  "@periodAiSources": {"description": "Period summary AI line: number of records the figure is computed from.", "placeholders": {"count": {"type": "int"}}},
+  "crisisBodyOfficial": "Thank you for writing this. LifeOS can't help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.",
+  "@crisisBodyOfficial": {
+    "description": "Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis."
+  },
+  "crisisNoCheckedLine": "We have no checked helpline for your country here. Your local emergency number helps at any time.",
+  "@crisisNoCheckedLine": {
+    "description": "Crisis card: no help line was checked for the device's country (or the country is unknown); no number is shown."
+  },
+  "crisisCallLine": "Call {name}: {number}",
+  "@crisisCallLine": {
+    "description": "Button that dials a help line; name and number as the official page writes them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisLineSource": "Source: {host}, read on {date}",
+  "@crisisLineSource": {
+    "description": "Under a help line: the host of the official page it was read from and the day it was read.",
+    "placeholders": {
+      "host": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "crisisEmergencyNumber": "Emergency number: {number}",
+  "@crisisEmergencyNumber": {
+    "description": "Button that dials the general emergency number shown by an official page.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHealthAverage": "Average: {value} · records: {count}",
+  "@searchHealthAverage": {
+    "description": "Record search: average of the found health records with unit, and how many records (always 2 or more).",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchHealthRange": "Lowest: {low} · highest: {high}",
+  "@searchHealthRange": {
+    "description": "Record search: lowest and highest value of the found health records, each with unit.",
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHealthTotal": "Total: {value}",
+  "@searchHealthTotal": {
+    "description": "Record search: total of the found health records (water, steps, minutes, calories), with unit.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHealthNote": "Only your own records, added up. This is not a medical assessment.",
+  "@searchHealthNote": {
+    "description": "Record search: says the health sums are arithmetic over the person's own records, not a medical assessment."
+  }
 }

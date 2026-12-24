@@ -17569,4 +17569,46 @@ class AppLocalizationsId extends AppLocalizations {
     );
     return 'Sumber: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Terima kasih sudah menulis ini. LifeOS tidak dapat membantu dalam keadaan darurat, dan teks ini tidak dikirim ke AI. Jika kamu dalam bahaya langsung, hubungi nomor darurat setempat.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Di sini kami belum punya layanan bantuan yang sudah diperiksa untuk negaramu. Nomor darurat setempat dapat membantu kapan saja.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Hubungi $name: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Sumber: $host, dibaca pada $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Nomor darurat: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Rata-rata: $value · catatan: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Terendah: $low · tertinggi: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Hanya catatanmu sendiri, dijumlahkan. Ini bukan penilaian medis.';
 }

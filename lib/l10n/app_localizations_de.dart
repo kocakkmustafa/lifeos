@@ -17658,4 +17658,46 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return 'Quellen: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Danke, dass du das geschrieben hast. LifeOS kann in einem Notfall nicht helfen, und dieser Text wurde nicht an die KI gesendet. Wenn du in unmittelbarer Gefahr bist, ruf die örtliche Notrufnummer an.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Für dein Land haben wir hier keine geprüfte Hilfe-Hotline. Die örtliche Notrufnummer hilft jederzeit.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return '$name anrufen: $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Quelle: $host, gelesen am $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Notrufnummer: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Durchschnitt: $value · Einträge: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Niedrigster: $low · höchster: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Summe: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Nur deine eigenen Einträge, zusammengerechnet. Das ist keine medizinische Bewertung.';
 }

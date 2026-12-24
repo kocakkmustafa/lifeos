@@ -17719,4 +17719,46 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return 'Sources : $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Merci d\'avoir écrit ceci. LifeOS ne peut pas aider en cas d\'urgence, et ce texte n\'a pas été envoyé à l\'IA. Si tu es en danger immédiat, appelle le numéro d\'urgence local.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Nous n\'avons ici aucune ligne d\'écoute vérifiée pour ton pays. Le numéro d\'urgence local aide à tout moment.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Appeler $name : $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Source : $host, lue le $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Numéro d\'urgence : $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Moyenne : $value · entrées : $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Minimum : $low · maximum : $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Total : $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Uniquement tes propres entrées, additionnées. Ce n\'est pas une évaluation médicale.';
 }

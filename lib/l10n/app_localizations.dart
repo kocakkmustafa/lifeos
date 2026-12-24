@@ -30560,6 +30560,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sources: {count, plural, =1{1 record} other{{count} records}}'**
   String periodAiSources(int count);
+
+  /// Crisis card body when the checked help lines of the device's country are shown. Cautious, no diagnosis.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for writing this. LifeOS can\'t help in an emergency, and this text was not sent to the AI. If you are in immediate danger, call your local emergency number.'**
+  String get crisisBodyOfficial;
+
+  /// Crisis card: no help line was checked for the device's country (or the country is unknown); no number is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'We have no checked helpline for your country here. Your local emergency number helps at any time.'**
+  String get crisisNoCheckedLine;
+
+  /// Button that dials a help line; name and number as the official page writes them.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}: {number}'**
+  String crisisCallLine(String name, String number);
+
+  /// Under a help line: the host of the official page it was read from and the day it was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {host}, read on {date}'**
+  String crisisLineSource(String host, String date);
+
+  /// Button that dials the general emergency number shown by an official page.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency number: {number}'**
+  String crisisEmergencyNumber(String number);
+
+  /// Record search: average of the found health records with unit, and how many records (always 2 or more).
+  ///
+  /// In en, this message translates to:
+  /// **'Average: {value} · records: {count}'**
+  String searchHealthAverage(String value, int count);
+
+  /// Record search: lowest and highest value of the found health records, each with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest: {low} · highest: {high}'**
+  String searchHealthRange(String low, String high);
+
+  /// Record search: total of the found health records (water, steps, minutes, calories), with unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {value}'**
+  String searchHealthTotal(String value);
+
+  /// Record search: says the health sums are arithmetic over the person's own records, not a medical assessment.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your own records, added up. This is not a medical assessment.'**
+  String get searchHealthNote;
 }
 
 class _AppLocalizationsDelegate

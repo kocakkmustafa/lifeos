@@ -7156,5 +7156,14 @@
   "periodAiAverage": "{label}: المتوسط {value}",
   "periodAiMin": "{label}: الأدنى {value}",
   "periodAiMax": "{label}: الأعلى {value}",
-  "periodAiSources": "المصادر: {count, plural, =1{سجل واحد} other{{count} سجلات}}"
+  "periodAiSources": "المصادر: {count, plural, =1{سجل واحد} other{{count} سجلات}}",
+  "crisisBodyOfficial": "شكرًا لأنك كتبت هذا. لا يستطيع LifeOS المساعدة في حالات الطوارئ، ولم يُرسل هذا النص إلى الذكاء الاصطناعي. إذا كنت في خطر فوري، فاتصل برقم الطوارئ المحلي.",
+  "crisisNoCheckedLine": "ليس لدينا هنا خط مساعدة تم التحقق منه لبلدك. رقم الطوارئ المحلي يساعدك في أي وقت.",
+  "crisisCallLine": "اتصل بـ {name}: {number}",
+  "crisisLineSource": "المصدر: {host}، قُرئ في {date}",
+  "crisisEmergencyNumber": "رقم الطوارئ: {number}",
+  "searchHealthAverage": "المتوسط: {value} · السجلات: {count}",
+  "searchHealthRange": "الأدنى: {low} · الأعلى: {high}",
+  "searchHealthTotal": "المجموع: {value}",
+  "searchHealthNote": "سجلاتك أنت فقط، مجموعةً. هذا ليس تقييمًا طبيًا."
 }

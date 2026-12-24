@@ -17655,4 +17655,46 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return 'Źródła: $_temp0';
   }
+
+  @override
+  String get crisisBodyOfficial =>
+      'Dziękujemy, że to napisałeś. LifeOS nie może pomóc w nagłym wypadku, a ten tekst nie został wysłany do AI. Jeśli grozi ci bezpośrednie niebezpieczeństwo, zadzwoń pod lokalny numer alarmowy.';
+
+  @override
+  String get crisisNoCheckedLine =>
+      'Nie mamy tu sprawdzonego telefonu zaufania dla twojego kraju. Lokalny numer alarmowy pomoże o każdej porze.';
+
+  @override
+  String crisisCallLine(String name, String number) {
+    return 'Zadzwoń: $name, $number';
+  }
+
+  @override
+  String crisisLineSource(String host, String date) {
+    return 'Źródło: $host, odczytano $date';
+  }
+
+  @override
+  String crisisEmergencyNumber(String number) {
+    return 'Numer alarmowy: $number';
+  }
+
+  @override
+  String searchHealthAverage(String value, int count) {
+    return 'Średnia: $value · wpisy: $count';
+  }
+
+  @override
+  String searchHealthRange(String low, String high) {
+    return 'Najniższa: $low · najwyższa: $high';
+  }
+
+  @override
+  String searchHealthTotal(String value) {
+    return 'Suma: $value';
+  }
+
+  @override
+  String get searchHealthNote =>
+      'Tylko twoje własne wpisy, zsumowane. To nie jest ocena medyczna.';
 }

@@ -7156,5 +7156,14 @@
   "periodAiAverage": "{label}：平均 {value}",
   "periodAiMin": "{label}：最低 {value}",
   "periodAiMax": "{label}：最高 {value}",
-  "periodAiSources": "来源：{count, plural, =1{1 条记录} other{{count} 条记录}}"
+  "periodAiSources": "来源：{count, plural, =1{1 条记录} other{{count} 条记录}}",
+  "crisisBodyOfficial": "谢谢你写下这些。LifeOS 无法在紧急情况下提供帮助，这段文字没有发送给 AI。如果你正处于紧急危险中，请拨打当地的紧急电话。",
+  "crisisNoCheckedLine": "这里没有经过核实的你所在国家的求助热线。当地的紧急电话随时可以提供帮助。",
+  "crisisCallLine": "拨打{name}：{number}",
+  "crisisLineSource": "来源：{host}，于{date}查阅",
+  "crisisEmergencyNumber": "紧急电话：{number}",
+  "searchHealthAverage": "平均：{value} · 记录：{count}",
+  "searchHealthRange": "最低：{low} · 最高：{high}",
+  "searchHealthTotal": "合计：{value}",
+  "searchHealthNote": "仅为你自己的记录相加。这不是医学评估。"
 }
