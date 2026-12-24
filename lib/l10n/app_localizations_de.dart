@@ -6240,7 +6240,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und löscht alle Daten auf diesem Gerät, einschließlich Gastbereich und weiterer Konten. Danach startet die App neu mit der Einrichtung. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.';
+      '• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das bestätigt, löscht sie alle Daten auf diesem Gerät, einschließlich des Gastbereichs und anderer Konten, und startet neu mit der Einrichtung. Schlägt das Löschen auf dem Server fehl, wird auf diesem Gerät nichts gelöscht; du siehst, was noch da ist, und kannst es erneut versuchen.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16953,4 +16953,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Kontolöschung nicht bestätigt';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Das Löschen auf unserem Server ist fehlgeschlagen oder konnte nicht bestätigt werden. Auf diesem Telefon wurde nichts gelöscht: Deine Daten sind noch da. Auch dein Konto und seine Daten auf unserem Server sind noch da, außer der Server hatte sie ganz oder teilweise gelöscht, bevor die Verbindung abbrach oder seine Antwort ankam. Entfernt wurden nur Schlüssel, die du selbst für externe Datendienste eingegeben hattest; füge sie wieder hinzu, wenn du sie nutzt. Versuche es erneut, wenn du online bist. Klappt es weiterhin nicht, schreib an den Support.';
 }

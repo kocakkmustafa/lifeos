@@ -3826,7 +3826,7 @@
   "settingsDeleteDialogTitle": "删除账户",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "删除账户后，将发生以下情况：",
-  "settingsDeleteDialogBulletData": "• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。",
+  "settingsDeleteDialogBulletData": "• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果服务器上的删除失败，此设备上不会清除任何内容；你会看到仍保留的内容，并可以重试。",
   "settingsDeleteDialogBulletSubscription": "• 如果有有效订阅，你还必须单独在 App Store / Play 中取消订阅。",
   "settingsDeleteDialogBulletIrreversible": "• 此操作无法撤销。",
   "settingsDeleteConfirmPrompt": "请在下方输入“DELETE”以确认：",
@@ -6969,5 +6969,7 @@
   "storyCategoryLimit": "你的有效类别已达到上限。归档一个即可添加新的。",
   "storyPlanCategoryNotFound": "你没有这个名称的类别。计划只能添加到已有的类别中。",
   "storyPlanUnchecked": "暂时无法读取你的类别和计划，因此还不能添加这个计划。",
-  "storyPlanExists": "你已有这个计划。不会添加新内容。"
+  "storyPlanExists": "你已有这个计划。不会添加新内容。",
+  "settingsDeleteNotDoneTitle": "账户删除未确认",
+  "settingsDeleteNotDoneBody": "我们服务器上的删除失败或无法确认。此手机上没有删除任何内容：你的数据仍在这里。你的账户及其在我们服务器上的数据也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。只有你自己为外部数据服务输入的密钥已被移除；如果你在使用，请重新添加。联网后请重试。如果仍然失败，请联系支持。"
 }

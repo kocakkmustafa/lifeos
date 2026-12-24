@@ -2372,7 +2372,7 @@
   "settingsDeleteDialogTitle": "Eliminar cuenta",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "Si eliminas tu cuenta, ocurre lo siguiente:",
-  "settingsDeleteDialogBulletData": "• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.",
+  "settingsDeleteDialogBulletData": "• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor lo confirma borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación en el servidor falla, no se borra nada de este dispositivo; verás qué sigue ahí y podrás intentarlo de nuevo.",
   "settingsDeleteDialogBulletSubscription": "• Si tienes una suscripción activa, también debes cancelarla por separado en App Store/Play.",
   "settingsDeleteDialogBulletIrreversible": "• Esta acción no se puede deshacer.",
   "settingsDeleteConfirmPrompt": "Para confirmar, escribe “DELETE” abajo:",
@@ -6969,5 +6969,7 @@
   "storyCategoryLimit": "Llegaste al número de categorías activas. Archiva una para agregar otra.",
   "storyPlanCategoryNotFound": "No tienes ninguna categoría con este nombre. Un plan solo se agrega a una categoría que ya tienes.",
   "storyPlanUnchecked": "No se pudieron leer tus categorías y planes ahora, así que este plan aún no se puede agregar.",
-  "storyPlanExists": "Ya tienes este plan. No se agrega nada nuevo."
+  "storyPlanExists": "Ya tienes este plan. No se agrega nada nuevo.",
+  "settingsDeleteNotDoneTitle": "Eliminación de la cuenta no confirmada",
+  "settingsDeleteNotDoneBody": "La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte."
 }

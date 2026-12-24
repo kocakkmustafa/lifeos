@@ -6176,7 +6176,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Çevrimiçi hesabının ve eşzamanlanan kayıtlarının silinmesi istenir; bu cihazdaki tüm veriler (misafir alanı ve diğer hesaplar dahil) silinir ve uygulama ilk kurulumdan başlar. Çevrimiçi silme doğrulanamazsa ayrı bir uyarı gösterilir.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazda hiçbir şey silinmez; neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16744,4 +16744,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Hesap silme doğrulanmadı';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefonda hiçbir şey silinmedi: verilerin burada duruyor. Hesabın ve sunucumuzdaki verileri de duruyor; yalnız bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı; kullanıyorsan yeniden ekle. İnternete bağlıyken yeniden dene. Yine olmazsa destek adresine yaz.';
 }

@@ -6244,7 +6244,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor lo confirma borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación en el servidor falla, no se borra nada de este dispositivo; verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16949,6 +16949,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminación de la cuenta no confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -23191,7 +23199,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app solicita eliminar tu cuenta en línea y los registros sincronizados, y borra todos los datos de este dispositivo, incluido el espacio de invitado y otras cuentas. Después, la app vuelve a empezar desde la configuración inicial. Si no se puede confirmar la eliminación en línea, verás una advertencia aparte.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor lo confirma borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación en el servidor falla, no se borra nada de este dispositivo; verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -33896,4 +33904,12 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get storyPlanExists => 'Ya tienes este plan. No se agrega nada nuevo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminación de la cuenta no confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La eliminación en nuestro servidor falló o no se pudo confirmar. No se borró nada de este teléfono: tus datos siguen aquí. Tu cuenta y sus datos en nuestro servidor también siguen ahí, salvo que el servidor ya los hubiera eliminado total o parcialmente antes de que se cortara la conexión o llegara su respuesta. Solo se quitaron las claves que habías introducido tú para servicios de datos externos; vuelve a añadirlas si las usas. Inténtalo de nuevo cuando tengas conexión. Si sigue fallando, escribe a soporte.';
 }

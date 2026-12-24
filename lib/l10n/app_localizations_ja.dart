@@ -6049,7 +6049,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• オンラインのアカウントと同期済み記録の削除をリクエストし、ゲスト領域や他のアカウントを含む、この端末のすべてのデータを消去します。その後、アプリは初期設定から再開します。オンラインでの削除を確認できない場合は、別途警告が表示されます。';
+      '• アプリはまずサーバーにオンラインアカウントと同期済みの記録の削除を依頼します。サーバーが削除を確認した後でのみ、ゲスト領域や他のアカウントを含むこのデバイスのすべてのデータを消去し、セットアップから再起動します。サーバーでの削除に失敗した場合、このデバイスでは何も消去されません。何が残っているかが表示され、もう一度試せます。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16310,4 +16310,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get storyPlanExists => 'このプランはすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'アカウントの削除を確認できませんでした';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'サーバーでの削除に失敗したか、確認できませんでした。このスマートフォンからは何も消去されていません。データはそのまま残っています。サーバー上のアカウントとそのデータも残っています。ただし、接続が切れる前、または応答が届く前に、サーバーがすでにその全部または一部を削除していた場合は除きます。外部データサービス用にご自身で入力したキーだけが削除されました。使用する場合は再度追加してください。オンラインのときにもう一度お試しください。それでも失敗する場合は、サポートまでご連絡ください。';
 }

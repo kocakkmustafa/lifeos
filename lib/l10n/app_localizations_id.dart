@@ -6214,7 +6214,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikasi meminta penghapusan akun daring dan catatan tersinkron Anda, serta menghapus semua data di perangkat ini, termasuk area tamu dan akun lain. Setelah itu aplikasi dimulai ulang dari penyiapan awal. Jika penghapusan daring tidak dapat dipastikan, Anda akan melihat peringatan terpisah.';
+      '• Aplikasi meminta server kami menghapus akun online dan catatan yang disinkronkan. Hanya setelah server mengonfirmasinya, aplikasi menghapus semua data di perangkat ini, termasuk area tamu dan akun lain, lalu mulai lagi dari penyiapan. Jika penghapusan di server gagal, tidak ada yang dihapus dari perangkat ini; kamu akan melihat apa yang masih ada dan dapat mencoba lagi.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16869,4 +16869,12 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Kamu sudah punya rencana ini. Tidak ada yang baru ditambahkan.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Penghapusan akun belum dikonfirmasi';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Penghapusan di server kami gagal atau tidak dapat dikonfirmasi. Tidak ada yang dihapus dari ponsel ini: datamu masih ada di sini. Akunmu dan datanya di server kami juga masih ada, kecuali server sudah menghapus semuanya atau sebagian sebelum koneksi terputus atau jawabannya tiba. Hanya kunci yang kamu masukkan sendiri untuk layanan data luar yang dihapus; tambahkan lagi jika kamu memakainya. Coba lagi saat kamu online. Jika tetap gagal, tulis ke dukungan.';
 }

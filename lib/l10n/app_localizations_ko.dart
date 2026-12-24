@@ -6056,7 +6056,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱이 온라인 계정과 동기화된 기록의 삭제를 요청하고, 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지웁니다. 이후 앱은 초기 설정부터 다시 시작합니다. 온라인 삭제가 확인되지 않으면 별도의 경고가 표시됩니다.';
+      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 후에만 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지우고 설정부터 다시 시작합니다. 서버에서 삭제에 실패하면 이 기기에서는 아무것도 지워지지 않으며, 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16372,4 +16372,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '계정 삭제가 확인되지 않았습니다';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '서버에서 삭제하지 못했거나 삭제를 확인할 수 없습니다. 이 휴대폰에서는 아무것도 지워지지 않았습니다. 데이터는 그대로 있습니다. 서버의 계정과 데이터도 그대로 있습니다. 단, 연결이 끊기거나 응답이 도착하기 전에 서버가 이미 전부 또는 일부를 삭제한 경우는 예외입니다. 외부 데이터 서비스용으로 직접 입력한 키만 삭제되었습니다. 사용 중이라면 다시 추가하세요. 온라인 상태에서 다시 시도하세요. 계속 실패하면 지원팀에 문의하세요.';
 }

@@ -5993,7 +5993,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果服务器上的删除失败，此设备上不会清除任何内容；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16128,6 +16128,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '账户删除未确认';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '我们服务器上的删除失败或无法确认。此手机上没有删除任何内容：你的数据仍在这里。你的账户及其在我们服务器上的数据也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。只有你自己为外部数据服务输入的密钥已被移除；如果你在使用，请重新添加。联网后请重试。如果仍然失败，请联系支持。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -22119,7 +22126,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 应用将请求删除在线账户和已同步记录，并清除此设备上的所有数据，包括访客区域和其他账户。之后应用将从初始设置重新开始。如果无法确认在线删除，你会看到单独的警告。';
+      '• 应用会先请求我们的服务器删除你的在线账户和已同步的记录。只有在服务器确认后，才会清除此设备上的所有数据（包括访客区域和其他账户），并从设置重新开始。如果服务器上的删除失败，此设备上不会清除任何内容；你会看到仍保留的内容，并可以重试。';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -32254,4 +32261,11 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyPlanExists => '你已有这个计划。不会添加新内容。';
+
+  @override
+  String get settingsDeleteNotDoneTitle => '账户删除未确认';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      '我们服务器上的删除失败或无法确认。此手机上没有删除任何内容：你的数据仍在这里。你的账户及其在我们服务器上的数据也仍然存在，除非在连接中断或回复到达之前，服务器已删除了全部或部分内容。只有你自己为外部数据服务输入的密钥已被移除；如果你在使用，请重新添加。联网后请重试。如果仍然失败，请联系支持。';
 }

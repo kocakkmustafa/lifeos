@@ -2372,7 +2372,7 @@
   "settingsDeleteDialogTitle": "Konto löschen",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "Wenn du dein Konto löschst, geschieht Folgendes:",
-  "settingsDeleteDialogBulletData": "• Die App fordert die Löschung deines Online-Kontos und synchronisierter Aufzeichnungen an und löscht alle Daten auf diesem Gerät, einschließlich Gastbereich und weiterer Konten. Danach startet die App neu mit der Einrichtung. Kann die Online-Löschung nicht bestätigt werden, siehst du eine gesonderte Warnung.",
+  "settingsDeleteDialogBulletData": "• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das bestätigt, löscht sie alle Daten auf diesem Gerät, einschließlich des Gastbereichs und anderer Konten, und startet neu mit der Einrichtung. Schlägt das Löschen auf dem Server fehl, wird auf diesem Gerät nichts gelöscht; du siehst, was noch da ist, und kannst es erneut versuchen.",
   "settingsDeleteDialogBulletSubscription": "• Ein aktives Abonnement musst du zusätzlich separat im App Store/Play kündigen.",
   "settingsDeleteDialogBulletIrreversible": "• Diese Aktion lässt sich nicht rückgängig machen.",
   "settingsDeleteConfirmPrompt": "Gib zur Bestätigung unten „DELETE“ ein:",
@@ -6969,5 +6969,7 @@
   "storyCategoryLimit": "Du hast die Anzahl aktiver Kategorien erreicht. Archiviere eine, um eine weitere hinzuzufügen.",
   "storyPlanCategoryNotFound": "Du hast keine Kategorie mit diesem Namen. Ein Plan wird nur zu einer vorhandenen Kategorie hinzugefügt.",
   "storyPlanUnchecked": "Deine Kategorien und Pläne konnten gerade nicht gelesen werden, daher kann dieser Plan noch nicht hinzugefügt werden.",
-  "storyPlanExists": "Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt."
+  "storyPlanExists": "Diesen Plan hast du bereits. Es wird nichts Neues hinzugefügt.",
+  "settingsDeleteNotDoneTitle": "Kontolöschung nicht bestätigt",
+  "settingsDeleteNotDoneBody": "Das Löschen auf unserem Server ist fehlgeschlagen oder konnte nicht bestätigt werden. Auf diesem Telefon wurde nichts gelöscht: Deine Daten sind noch da. Auch dein Konto und seine Daten auf unserem Server sind noch da, außer der Server hatte sie ganz oder teilweise gelöscht, bevor die Verbindung abbrach oder seine Antwort ankam. Entfernt wurden nur Schlüssel, die du selbst für externe Datendienste eingegeben hattest; füge sie wieder hinzu, wenn du sie nutzt. Versuche es erneut, wenn du online bist. Klappt es weiterhin nicht, schreib an den Support."
 }

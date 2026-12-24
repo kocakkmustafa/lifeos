@@ -6216,7 +6216,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Aplikacja zleca usunięcie Twojego konta online i zsynchronizowanych zapisów oraz usuwa wszystkie dane na tym urządzeniu, w tym obszar gościa i inne konta. Następnie aplikacja startuje od konfiguracji początkowej. Jeśli usunięcia online nie da się potwierdzić, pojawi się osobne ostrzeżenie.';
+      '• Aplikacja prosi nasz serwer o usunięcie Twojego konta online i zsynchronizowanych wpisów. Dopiero gdy serwer to potwierdzi, usuwa wszystkie dane z tego urządzenia, w tym obszar gościa i inne konta, i zaczyna od nowa od konfiguracji. Jeśli usuwanie na serwerze się nie powiedzie, na tym urządzeniu nic nie zostanie usunięte; zobaczysz, co nadal jest, i możesz spróbować ponownie.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16949,4 +16949,11 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Masz już ten plan. Nic nowego nie zostanie dodane.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Usunięcie konta niepotwierdzone';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'Usuwanie na naszym serwerze nie powiodło się lub nie zostało potwierdzone. Na tym telefonie nic nie zostało usunięte: Twoje dane nadal tu są. Twoje konto i jego dane na naszym serwerze też nadal istnieją, chyba że serwer usunął je całkowicie lub częściowo, zanim połączenie zostało zerwane lub dotarła jego odpowiedź. Usunięto tylko klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych; dodaj je ponownie, jeśli z nich korzystasz. Spróbuj ponownie, gdy będziesz online. Jeśli nadal się nie uda, napisz do pomocy technicznej.';
 }

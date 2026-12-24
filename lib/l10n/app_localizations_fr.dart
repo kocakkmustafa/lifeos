@@ -6261,7 +6261,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L’application demande la suppression de votre compte en ligne et des données synchronisées, puis efface toutes les données de cet appareil, y compris l’espace invité et les autres comptes. L’application repart ensuite de la configuration initiale. Si la suppression en ligne ne peut pas être confirmée, un avertissement distinct s’affiche.';
+      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n’est qu’après la confirmation du serveur qu’elle efface toutes les données de cet appareil, y compris l’espace invité et les autres comptes, puis redémarre à la configuration. Si la suppression sur le serveur échoue, rien n’est effacé sur cet appareil ; vous verrez ce qui reste et pourrez réessayer.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17010,4 +17010,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Vous avez déjà ce plan. Rien de nouveau n\'est ajouté.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Suppression du compte non confirmée';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'La suppression sur notre serveur a échoué ou n’a pas pu être confirmée. Rien n’a été effacé sur ce téléphone : vos données sont toujours là. Votre compte et ses données sur notre serveur sont toujours là aussi, sauf si le serveur les avait déjà supprimés en tout ou en partie avant que la connexion ne soit coupée ou que sa réponse n’arrive. Seules les clés que vous aviez saisies vous-même pour des services de données externes ont été retirées ; ajoutez-les à nouveau si vous les utilisez. Réessayez quand vous êtes en ligne. Si cela échoue encore, écrivez au support.';
 }

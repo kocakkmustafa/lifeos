@@ -6259,7 +6259,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L\'app richiede l\'eliminazione dell\'account online e dei dati sincronizzati e cancella tutti i dati su questo dispositivo, compresi l\'area ospite e gli altri account. Poi l\'app riparte dalla configurazione iniziale. Se l\'eliminazione online non può essere confermata, vedrai un avviso separato.';
+      '• L’app chiede al nostro server di eliminare il tuo account online e i record sincronizzati. Solo dopo la conferma del server cancella tutti i dati di questo dispositivo, compresi l’area ospite e gli altri account, e riparte dalla configurazione. Se l’eliminazione sul server non riesce, su questo dispositivo non viene cancellato nulla; vedrai cosa è ancora presente e potrai riprovare.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16971,4 +16971,12 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Hai già questo piano. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get settingsDeleteNotDoneTitle =>
+      'Eliminazione dell’account non confermata';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'L’eliminazione sul nostro server non è riuscita o non è stata confermata. Su questo telefono non è stato cancellato nulla: i tuoi dati sono ancora qui. Anche il tuo account e i suoi dati sul nostro server sono ancora lì, a meno che il server non li avesse già eliminati in tutto o in parte prima che la connessione si interrompesse o arrivasse la sua risposta. Sono state rimosse solo le chiavi che avevi inserito tu per servizi di dati esterni; aggiungile di nuovo se le usi. Riprova quando sei online. Se continua a non riuscire, scrivi all’assistenza.';
 }

@@ -6233,7 +6233,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app solicita a exclusão da sua conta online e dos registros sincronizados, e apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas. Depois, o app recomeça da configuração inicial. Se não for possível confirmar a exclusão online, você verá um aviso separado.';
+      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão no servidor falhar, nada é apagado neste dispositivo; você verá o que continua aqui e poderá tentar de novo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16926,6 +16926,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get storyPlanExists =>
       'Você já tem este plano. Nada novo é adicionado.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Exclusão da conta não confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -23157,7 +23164,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app solicita a exclusão da sua conta online e dos registros sincronizados, e apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas. Depois, o app recomeça da configuração inicial. Se não for possível confirmar a exclusão online, você verá um aviso separado.';
+      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão no servidor falhar, nada é apagado neste dispositivo; você verá o que continua aqui e poderá tentar de novo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -33850,4 +33857,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get storyPlanExists =>
       'Você já tem este plano. Nada novo é adicionado.';
+
+  @override
+  String get settingsDeleteNotDoneTitle => 'Exclusão da conta não confirmada';
+
+  @override
+  String get settingsDeleteNotDoneBody =>
+      'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.';
 }

@@ -3827,7 +3827,7 @@
   "settingsDeleteDialogTitle": "Usuń konto",
   "settingsDeleteConfirmWord": "DELETE",
   "settingsDeleteDialogIntro": "Usunięcie konta spowoduje:",
-  "settingsDeleteDialogBulletData": "• Aplikacja zleca usunięcie Twojego konta online i zsynchronizowanych zapisów oraz usuwa wszystkie dane na tym urządzeniu, w tym obszar gościa i inne konta. Następnie aplikacja startuje od konfiguracji początkowej. Jeśli usunięcia online nie da się potwierdzić, pojawi się osobne ostrzeżenie.",
+  "settingsDeleteDialogBulletData": "• Aplikacja prosi nasz serwer o usunięcie Twojego konta online i zsynchronizowanych wpisów. Dopiero gdy serwer to potwierdzi, usuwa wszystkie dane z tego urządzenia, w tym obszar gościa i inne konta, i zaczyna od nowa od konfiguracji. Jeśli usuwanie na serwerze się nie powiedzie, na tym urządzeniu nic nie zostanie usunięte; zobaczysz, co nadal jest, i możesz spróbować ponownie.",
   "settingsDeleteDialogBulletSubscription": "• Jeśli masz aktywną subskrypcję, musisz ją osobno anulować w App Store/Play.",
   "settingsDeleteDialogBulletIrreversible": "• Tej operacji nie można cofnąć.",
   "settingsDeleteConfirmPrompt": "Aby potwierdzić, wpisz poniżej „DELETE”:",
@@ -6969,5 +6969,7 @@
   "storyCategoryLimit": "Osiągnięto liczbę aktywnych kategorii. Zarchiwizuj jedną, aby dodać kolejną.",
   "storyPlanCategoryNotFound": "Nie masz kategorii o tej nazwie. Plan można dodać tylko do istniejącej kategorii.",
   "storyPlanUnchecked": "Nie udało się teraz odczytać Twoich kategorii i planów, więc tego planu nie można jeszcze dodać.",
-  "storyPlanExists": "Masz już ten plan. Nic nowego nie zostanie dodane."
+  "storyPlanExists": "Masz już ten plan. Nic nowego nie zostanie dodane.",
+  "settingsDeleteNotDoneTitle": "Usunięcie konta niepotwierdzone",
+  "settingsDeleteNotDoneBody": "Usuwanie na naszym serwerze nie powiodło się lub nie zostało potwierdzone. Na tym telefonie nic nie zostało usunięte: Twoje dane nadal tu są. Twoje konto i jego dane na naszym serwerze też nadal istnieją, chyba że serwer usunął je całkowicie lub częściowo, zanim połączenie zostało zerwane lub dotarła jego odpowiedź. Usunięto tylko klucze, które sam(a) wpisałeś(-aś) dla zewnętrznych usług danych; dodaj je ponownie, jeśli z nich korzystasz. Spróbuj ponownie, gdy będziesz online. Jeśli nadal się nie uda, napisz do pomocy technicznej."
 }
