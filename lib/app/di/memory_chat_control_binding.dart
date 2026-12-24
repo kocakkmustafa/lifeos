@@ -8,6 +8,9 @@ import 'package:lifeos/application/memory/memory_chat_control.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/domain/memory/memory_chat_switch.dart';
+import 'package:lifeos/features/settings/memory_chat_turn.dart';
+import 'package:lifeos/features/story/story_surface.dart';
 import 'package:lifeos/features/settings/memory_control_port.dart';
 
 final memoryChatControlProvider = Provider<MemoryChatControl>((ref) {
@@ -32,3 +35,14 @@ final memoryChatControlProvider = Provider<MemoryChatControl>((ref) {
     ),
   );
 });
+
+/// Hands the chat's sent sentences to the memory commands first (one call in
+/// the chat, before a sentence becomes a draft). Bound at start; while the
+/// switch is off nothing is handed over.
+void bindMemoryChatCommands({bool on = kMemoryChatCommands}) {
+  StorySurface.onCommand = on
+      ? MemoryChatTurn(
+          controlOf: memoryControlFromScope(memoryChatControlProvider),
+        ).hook
+      : null;
+}

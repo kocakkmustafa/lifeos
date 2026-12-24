@@ -232,6 +232,15 @@ extension _ChatDrafts on _ChatPageState {
       unawaited(_draftStore.setComposer(''));
       return _handle(text);
     }
+    // L2-096: a memory command is answered here, never kept as a draft.
+    final command = StorySurface.onCommand?.call(text);
+    if (command != null) {
+      unawaited(_draftStore.setComposer(''));
+      _add(_Msg.text(_Who.user, text));
+      return _runFlow(
+        () => command(context, (r) => _add(_Msg.text(_Who.assistant, r))),
+      );
+    }
     final store = _draftStore;
     final scope = store.scopeNow;
     final epoch = _epoch;

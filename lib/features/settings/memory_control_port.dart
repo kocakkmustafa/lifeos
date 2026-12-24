@@ -39,10 +39,12 @@ class MemoryFactsControlPort implements MemoryControlPort {
     }
   }
 
+  /// An offer nobody kept yet (L2-099) is not memory: never shown, forgotten
+  /// or corrected from the chat.
   @override
   Future<List<MemoryFact>> active() async => [
     for (final f in _facts.all())
-      if (!f.deleted) f,
+      if (!f.deleted && !f.pending) f,
   ];
 
   @override
