@@ -3,6 +3,7 @@
 // off nothing is read and no row is written, the app behaves as before.
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive.dart';
+import 'package:lifeos/core/export/export_finance_scope.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/legacy_copy_brain.dart';
@@ -210,7 +211,12 @@ Future<LegacyCopySource?> _boxSource(
 Future<Map<dynamic, dynamic>?> Function(String name)? closedBoxReader;
 
 Future<Map<dynamic, dynamic>?> _readClosedBox(String name) =>
-    FullExportService(databases: const {}, appVersion: '').readBoxReadOnly(
+    FullExportService(
+      databases: const {},
+      appVersion: '',
+      // Only its box reader is used: no record is exported here, so no owner.
+      financeScope: () => const NoFinanceOwnerScope(),
+    ).readBoxReadOnly(
       name,
       (box) async =>
           box == null ? null : {for (final k in box.keys) k: box.get(k)},
