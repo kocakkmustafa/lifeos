@@ -54,7 +54,8 @@ class MonarchAdapter extends BankStatementAdapter {
             for (final h in rows.first.cells)
               h.replaceAll('﻿', '').trim().toLowerCase(),
           ];
-    if (!['date', 'merchant', 'account', 'amount'].every(head.contains)) {
+    const columns = ['date', 'merchant', 'category', 'account', 'amount'];
+    if (!columns.every(head.contains)) {
       return SourceRead(
         sourceId: sourceId,
         readAt: DateTime.now(),

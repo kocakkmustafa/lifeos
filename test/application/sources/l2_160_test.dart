@@ -25,6 +25,7 @@ import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/journaled_transaction.dart';
 import 'package:lifeos/data/repositories/write/finance_import_run_store.dart';
 import 'package:lifeos/data/sources/journal_source_memory.dart';
+import 'package:lifeos/data/sources/saved_movements.dart';
 import 'package:lifeos/data/write_families/registry.dart';
 import 'package:lifeos/domain/compute/import_parsers/bank_statement_parser.dart';
 import 'package:lifeos/domain/sources/source_adapter.dart';
@@ -52,9 +53,14 @@ class _Keys implements SourceRowKeys {
 /// Movements saved by another path (a typed story), per owner and day.
 class _Movements implements ExpenseMovementPort {
   final saved = <(String, String), List<ExistingRecord>>{};
+
+  /// The real reader of the finance store, when a test sets it.
+  Future<List<ExistingRecord>> Function(String, String)? store;
   @override
   Future<List<ExistingRecord>> movementsOn(String ownerRef, String day) async =>
-      saved[(ownerRef, day)] ?? const [];
+      store != null
+      ? store!(ownerRef, day)
+      : saved[(ownerRef, day)] ?? const [];
   @override
   Future<WriteResult> writeMovement(
     KindWriteContext c, {
@@ -142,7 +148,10 @@ void main() {
     store = MemorySourceStatusStore();
     final kinds = StoryKinds.forTest([ExpenseKind(port: movements)]);
     strip = SourceStrip(
-      sources: Sources.forTest([MonarchAdapter(keys: keys)]),
+      sources: Sources.forTest([
+        MonarchAdapter(keys: keys),
+        BankStatementAdapter(sourceId: kBankCsvSourceId, keys: keys),
+      ]),
       kinds: kinds,
       status: store,
       commit: StoryCommit(
@@ -261,6 +270,50 @@ void main() {
         StripItemState.open,
       );
       expect(await _tx(), hasLength(4));
+    });
+
+    test('the real flow: a bank statement written first through its run into '
+        'the finance store; then the Monarch export: its movement of that '
+        'statement is a conflict read from the store, the default writes '
+        'nothing; another owner\'s saved movement is never met', () async {
+      movements.store = SavedMovementsOn(db, currency: (_) async => 'USD').call;
+      final statement = _csv(
+        'Date,Description,Amount\n'
+        '2026-12-02,CORNER MKT 1 NYC,-42.10\n',
+        options: const {
+          BankOption.currency: 'USD',
+          BankOption.sign: 'negative_out',
+          BankOption.account: 'TR-checking',
+        },
+      );
+      final s = await read(statement, id: kBankCsvSourceId);
+      await run.choose(s, statement, ownerRefNow: owner());
+      expect(await _tx(), hasLength(1));
+
+      final f = _csv(_monarch);
+      final b = await read(f);
+      final market = b.items.firstWhere(
+        (i) => prop(i).note.value == 'Corner Market' && !prop(i).income,
+      );
+      expect(market.duplicate, DuplicateVerdict.likely);
+      expect(market.existing!.recordId, (await _tx()).single['id']);
+      final c = await run.choose(b, f, ownerRefNow: owner());
+      expect(
+        c.items.firstWhere((i) => i.itemId == market.itemId).state,
+        StripItemState.open,
+      );
+      expect(
+        (await _tx()).where((t) => t['amount'] == 42.1),
+        hasLength(1),
+        reason: 'the movement is in the store once',
+      );
+
+      ScopeService.setCurrentUserId('synthetic-b');
+      final other = await read(f, as: owner());
+      expect(
+        other.items.where((i) => i.duplicate == DuplicateVerdict.likely),
+        isEmpty,
+      );
     });
 
     test('the export names no currency: the read asks; a row without its '
