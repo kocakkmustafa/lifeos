@@ -310,9 +310,9 @@ SearchDocument? buildMemoryDocument(
   if (text.isEmpty) return null;
   final added = DateTime.tryParse(fact.addedAt)?.toLocal();
   if (added == null) return null;
-  final category = SearchAreas.bits.containsKey(fact.category)
-      ? fact.category
-      : null;
+  final category = SearchAreas.bits[fact.category] == null
+      ? null
+      : fact.category;
   return SearchDocument(
     ref: '$kMemoryRefPrefix${fact.id}',
     kind: kKindMemory,
