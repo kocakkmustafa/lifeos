@@ -133,9 +133,26 @@ void main() {
               HiveService.readSecureSetting('health_connected') == true,
               granted,
             );
+            // A type read and thrown away is a prompt nobody should see:
+            // nothing shows heart rate, weight or blood oxygen, so a
+            // connection never asks for them and never reads them.
+            const unused = [
+              sdk.HealthDataType.HEART_RATE,
+              sdk.HealthDataType.WEIGHT,
+              sdk.HealthDataType.BLOOD_OXYGEN,
+            ];
+            for (final type in unused) {
+              expect(
+                sdkHealth.requests.expand((types) => types),
+                isNot(contains(type)),
+              );
+              expect(
+                sdkHealth.reads.expand((types) => types),
+                isNot(contains(type)),
+              );
+            }
             if (granted) {
               expect(notifier.state.dailyData?.steps, 0);
-              expect(notifier.state.dailyData?.biometrics, isEmpty);
             }
           },
         );
