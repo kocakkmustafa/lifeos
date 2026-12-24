@@ -1,0 +1,257 @@
+// L2-083 — a person told in a story becomes a card of the people screen only
+// through the real start of the write gate (its binding and its executor in
+// the gate's chain): the item asks before anything is stored and is never
+// saved without asking; a retry is no second card; undo takes it away; a
+// name the owner already has is asked (which one, or a new person), never
+// joined by itself; another owner is refused and reads nothing; with
+// relationships not answered or learning off nothing is offered. Invented
+// names and words only.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:lifeos/app/di/write_gate_runtime.dart';
+import 'package:lifeos/application/story/kinds/person_kind.dart';
+import 'package:lifeos/application/story/kinds/person_story_port.dart';
+import 'package:lifeos/application/story/no_confirm.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/repositories/write/person_card_writes.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/features/brain/data/people_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'story_binding_harness.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final h = StoryBindingHarness();
+  late StoryKinds kinds;
+  const a = storyBindingOwnerA;
+  const people = PeopleStore();
+
+  Future<void> start(Map<String, Object> prefs) async {
+    SharedPreferences.setMockInitialValues(prefs);
+    await h.setUp();
+    // The binding reads the answers of memory once they are loaded.
+    await SharedPreferences.getInstance();
+    await Future<void>.delayed(Duration.zero);
+    // The kind without its own port: it uses the bound one.
+    kinds = StoryKinds.forTest([PersonKind()]);
+  }
+
+  tearDown(h.tearDown);
+
+  Future<StripItem> item(String text, {String id = 'in-1'}) =>
+      h.commit(kinds).prepare(h.items(kinds, text, id: id).single, h.now);
+
+  List<String> names([String scope = 'user-a']) => [
+    for (final c in people.list(scope: scope)) c.name,
+  ];
+
+  Future<void> putCard(String id, String name, String said) =>
+      Hive.box<dynamic>('lifeos').put(PeopleStore.keyOf('user-a'), [
+        ...?(Hive.box<dynamic>('lifeos').get(PeopleStore.keyOf('user-a'))
+            as List?),
+        {
+          'id': id,
+          'name': name,
+          'isRole': false,
+          'createdAt': '2026-10-01T00:00:00.000Z',
+          'mentions': [
+            {'date': '2026-10-01', 'snippet': said},
+          ],
+        },
+      ]);
+
+  group('relationships on', () {
+    setUp(() => start({'memory.sensitive.relationships': true}));
+
+    test('start binds the person port; a reset clears it', () {
+      expect(PersonStoryPorts.current, isA<GatePersonStoryPort>());
+      WriteGateRuntime.resetForTest();
+      expect(PersonStoryPorts.current, isNull);
+    });
+
+    test('a new person is one card only on the choose; a retry is no '
+        'second card; undo takes it away', () async {
+      final it = await item("Ayşe'yle kahve içtim");
+      expect(it.proposal.kindId, PersonKind.kindId);
+      expect(it.canChoose, isTrue, reason: '${it.problems}');
+      expect((it.proposal as PersonProposal).cardValue, const NoEntity());
+      // Asked first: shown, nothing stored, never saved without asking.
+      expect(names(), isEmpty);
+      expect(
+        autoSaveStops(
+          it,
+          kind: kinds.byId(PersonKind.kindId),
+          reading: StoryReading.words,
+          itemsOfInput: 1,
+        ),
+        contains(AutoSaveStop.unknownKind),
+      );
+
+      final c = h.commit(kinds);
+      final saved = await c.choose(it, ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      expect(names(), ['Ayşe']);
+      final card = people.list(scope: 'user-a').single;
+      expect(card.mentions.single.snippet, "Ayşe'yle kahve içtim");
+      expect(card.mentions.single.date, '2026-12-24');
+      expect((await h.db.select(h.db.writeJournals).get()).map((r) => r.kind), [
+        kPersonCardKind,
+      ]);
+
+      final again = await c.choose(it, ownerRefNow: a, now: h.now);
+      expect(again.note, StripNote.duplicate);
+      expect(names(), ['Ayşe']);
+
+      final undone = await c.undo(saved, ownerRefNow: a);
+      expect(undone.state, StripItemState.undone);
+      expect(names(), isEmpty);
+    });
+
+    test('a name the owner has is asked, never joined by itself; the picked '
+        'card gets the mention, undo puts it back as it was', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final it = await item("Ayşe'yle yürüdük");
+      final p = it.proposal as PersonProposal;
+      expect(p.cardValue, isNull);
+      expect(it.canChoose, isFalse);
+      final spec = p.card!.spec as EntitySpec;
+      expect(spec.candidates.map((e) => e.id), ['c1']);
+      expect(spec.candidates.single.label, contains('okuldan Ayşe'));
+
+      // Chosen without an answer: nothing is written.
+      final c = h.commit(kinds);
+      final refused = await c.choose(it, ownerRefNow: a, now: h.now);
+      expect(refused.state, isNot(StripItemState.saved));
+      expect(people.list(scope: 'user-a').single.mentions, hasLength(1));
+
+      final picked = c.fix(
+        it,
+        'card',
+        entityOptionOf(spec.candidates.single),
+        h.now,
+      );
+      final saved = await c.choose(picked, ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      final card = people.list(scope: 'user-a').single;
+      expect(card.id, 'c1');
+      expect(card.mentions.map((m) => m.snippet), [
+        'okuldan Ayşe',
+        "Ayşe'yle yürüdük",
+      ]);
+
+      await c.undo(saved, ownerRefNow: a);
+      expect(
+        people.list(scope: 'user-a').single.mentions.map((m) => m.snippet),
+        ['okuldan Ayşe'],
+      );
+    });
+
+    test(
+      'the strip chooses the item as proposed: a name the owner has comes '
+      'back as the question, nothing written; a new name is one card',
+      () async {
+        await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+        final c = h.commit(kinds);
+        // As the strip holds it: not prepared, choosable.
+        final raw = h.items(kinds, "Ayşe'yle yürüdük").single;
+        expect(raw.canChoose, isTrue);
+        final back = await c.choose(raw, ownerRefNow: a, now: h.now);
+        expect(back.state, StripItemState.open);
+        expect(back.note, StripNote.rejected);
+        final spec = (back.proposal as PersonProposal).card!.spec as EntitySpec;
+        expect(spec.candidates.map((e) => e.id), ['c1']);
+        expect(people.list(scope: 'user-a').single.mentions, hasLength(1));
+        expect(await h.db.select(h.db.writeJournals).get(), isEmpty);
+
+        final fresh = h.items(kinds, 'met Anna', id: 'in-2').single;
+        final saved = await c.choose(fresh, ownerRefNow: a, now: h.now);
+        expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+        expect(names(), ['Ayşe', 'Anna']);
+      },
+    );
+
+    test('two cards of one name: both offered; "a new person" makes a third, '
+        'neither of the two changes', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      await putCard('c2', 'Ayşe', 'işten Ayşe');
+      final it = await item("Ayşe'yle buluştum");
+      final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
+      expect(spec.candidates.map((e) => e.id), ['c1', 'c2']);
+      expect(spec.candidates[0].label, isNot(spec.candidates[1].label));
+
+      final c = h.commit(kinds);
+      final saved = await c.choose(
+        c.fix(it, 'card', noEntityOption, h.now),
+        ownerRefNow: a,
+        now: h.now,
+      );
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      final cards = people.list(scope: 'user-a');
+      expect(cards.map((x) => x.name), ['Ayşe', 'Ayşe', 'Ayşe']);
+      expect(cards.map((x) => x.id).toSet(), hasLength(3));
+      expect(cards[0].mentions, hasLength(1));
+      expect(cards[1].mentions, hasLength(1));
+    });
+
+    test('a changed name finds the cards again: a pick for the old name is '
+        'never written to another person', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final c = h.commit(kinds);
+      var it = await item("Ayşe'yle yürüdük");
+      final spec = (it.proposal as PersonProposal).card!.spec as EntitySpec;
+      it = c.fix(it, 'card', entityOptionOf(spec.candidates.single), h.now);
+      it = await c.prepare(c.fix(it, 'name', 'Zeynep', h.now), h.now);
+      expect((it.proposal as PersonProposal).cardValue, const NoEntity());
+      final saved = await c.choose(it, ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+      expect(names(), ['Ayşe', 'Zeynep']);
+      expect(people.list(scope: 'user-a').first.mentions, hasLength(1));
+    });
+
+    test('another signed-in owner: refused, reads nothing of A, cannot undo '
+        'A', () async {
+      await putCard('c1', 'Ayşe', 'okuldan Ayşe');
+      final it = await item('met Anna today');
+      final saved = await h
+          .commit(kinds)
+          .choose(it, ownerRefNow: a, now: h.now);
+      expect(saved.state, StripItemState.saved, reason: '${saved.note}');
+
+      ScopeService.setCurrentUserId('user-b');
+      final port = PersonStoryPorts.current!;
+      expect(await port.cardsNamed(a, 'Ayşe'), isEmpty);
+      expect(await port.cardsNamed('acct:user-b', 'Ayşe'), isEmpty);
+      final other = await h
+          .commit(kinds)
+          .choose(await item('met Anna', id: 'in-2'), ownerRefNow: a);
+      expect(other.state, isNot(StripItemState.saved));
+      expect(names('user-b'), isEmpty);
+      expect(
+        (await JournaledWriters.current!.undo(
+          saved.journalId!,
+          ownerRef: 'acct:user-b',
+        )).status,
+        UndoStatus.foreignOwner,
+      );
+      ScopeService.setCurrentUserId('user-a');
+      expect(names(), ['Ayşe', 'Anna']);
+    });
+  });
+
+  test('relationships not answered: nobody is offered', () async {
+    await start(const {});
+    expect(h.items(kinds, "Ayşe'yle kahve içtim"), isEmpty);
+  });
+
+  test('learning off: nobody is offered', () async {
+    await start(const {
+      'memory.sensitive.relationships': true,
+      'memory.learning': false,
+    });
+    expect(h.items(kinds, "Ayşe'yle kahve içtim"), isEmpty);
+  });
+}

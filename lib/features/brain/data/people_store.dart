@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:hive_ce/hive.dart';
@@ -78,10 +79,14 @@ class PeopleStore {
     );
   }
 
+  /// Test seam (L2-083): the product stores a person only through the write
+  /// gate (the person kind of the story, `PersonCardWrites`), never here.
+  ///
   /// Adds the mention to the person's chosen cards. A suggestion with a name
   /// of an existing card joins that card only when the person picked it
   /// ([into]: suggestion name -> card id); otherwise it gets its own card,
   /// so two people with the same name never become one.
+  @visibleForTesting
   Future<void> link(
     Set<PersonSuggestion> chosen, {
     required DateTime date,

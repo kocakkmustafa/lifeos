@@ -121,7 +121,7 @@ class StripItemCard extends StatelessWidget {
               _FieldRow(
                 field: f,
                 name: fieldName(l, p.kindId, f.key, label),
-                value: _valueText(f, locale),
+                value: _valueText(l, f, locale),
                 open: openFields.contains(f.key),
                 onTap: open && !busy ? () => _fixField(context, f) : null,
               ),
@@ -252,10 +252,18 @@ class StripItemCard extends StatelessWidget {
     return item.proposal.fields.first;
   }
 
-  String? _valueText(SourcedField f, String locale) {
+  String? _valueText(AppLocalizations l, SourcedField f, String locale) {
+    final spec = f.spec;
+    final e = f.value;
+    // L2-083: an entity shows its own label; a person kind's none is a new
+    // person.
+    if (spec is EntitySpec && (e is EntityRef || e is NoEntity)) {
+      return entityOptionWords(l, item.proposal.kindId, spec, optionLabel)!(
+        e is EntityRef ? entityOptionOf(e) : noEntityOption,
+      );
+    }
     final v = showValue(f, locale);
     if (v == null) return null;
-    final spec = f.spec;
     if (spec is ChoiceSpec && f.value is String && optionLabel != null) {
       return optionLabel!(f.value! as String);
     }
@@ -269,7 +277,12 @@ class StripItemCard extends StatelessWidget {
       field: f,
       name: fieldName(l, item.proposal.kindId, f.key, label),
       fallbackCurrency: item.input.profileCurrency,
-      optionLabel: optionLabel,
+      optionLabel: entityOptionWords(
+        l,
+        item.proposal.kindId,
+        f.spec,
+        optionLabel,
+      ),
     );
     if (value == null) return;
     strip.fix(item.itemId, f.key, value);
@@ -349,12 +362,31 @@ class _Line extends StatelessWidget {
   }
 }
 
+/// L2-083: words of the options of an [EntitySpec]: a candidate shows its
+/// own label (two people of one name differ by it); the person kind's
+/// "none" is a new person. Any other spec keeps [fallback].
+String Function(String option)? entityOptionWords(
+  AppLocalizations l,
+  String kindId,
+  FieldSpec spec,
+  String Function(String option)? fallback,
+) {
+  if (spec is! EntitySpec) return fallback;
+  return (o) {
+    final v = spec.valueOf(o);
+    if (v is EntityRef) return v.label;
+    if (v is NoEntity && kindId == 'person') return l.stripPersonNew;
+    return fallback?.call(o) ?? o;
+  };
+}
+
 /// The strip's word for a kind.
 String kindName(AppLocalizations l, String kindId, StripLabel? label) =>
     label?.call(kindId, null) ??
     switch (kindId) {
       'expense' => l.stripKindExpense,
       'measure' => l.stripKindMeasure,
+      'person' => l.stripKindPerson,
       _ => kindId,
     };
 
@@ -366,6 +398,11 @@ String fieldName(
   StripLabel? label,
 ) =>
     label?.call(kindId, key) ??
+    switch ((kindId, key)) {
+      ('person', 'name') => l.stripFieldPersonName,
+      ('person', 'card') => l.stripFieldPersonCard,
+      _ => null,
+    } ??
     switch (key) {
       'amount' => l.stripFieldAmount,
       'day' => l.stripFieldDay,
