@@ -62,12 +62,30 @@ abstract final class AppTempFiles {
   static bool _isScratch(String name, {required bool folder}) =>
       (folder ? _scratchFolder : _scratchFile).hasMatch(name);
 
+  /// L2-056: a photo chosen in the chat is kept here until the chat let it
+  /// go, so a cut of the app does not lose it. Not swept at start (the next
+  /// start shows it once more); account deletion and a full wipe erase it.
+  static const String chatDraftFolder = 'lifeos_sohbet_taslak';
+
+  static bool _isHeld(String name, {required bool folder}) =>
+      folder && name == chatDraftFolder;
+
+  /// The folder of [chatDraftFolder] in the temporary root, made when absent.
+  static Future<Directory> chatDraftDir() async {
+    final dir = Directory(
+      p.join((await getTemporaryDirectory()).path, chatDraftFolder),
+    );
+    await dir.create(recursive: true);
+    return dir;
+  }
+
   /// [relativePath] (geçici köke göre) bu listede mi? Bekçi testi kullanır.
   static bool covers(String relativePath) {
     final parts = p.split(relativePath);
     final folder = parts.length > 1;
     return _isShared(parts.first, folder: folder) ||
-        _isScratch(parts.first, folder: folder);
+        _isScratch(parts.first, folder: folder) ||
+        _isHeld(parts.first, folder: folder);
   }
 
   /// iOS kabının `tmp` klasörü, `<kap>/Library/Caches` yolundan türetilir.
@@ -129,6 +147,11 @@ abstract final class AppTempFiles {
           }
         } else if (scratch && _isScratch(name, folder: folder)) {
           clean &= _delete(entity);
+        } else if (scratch &&
+            eraseBefore != null &&
+            _isHeld(name, folder: folder)) {
+          // An erase that did not finish: kept chat photos go too.
+          clean &= _delete(entity);
         }
       }
     }
@@ -150,7 +173,8 @@ abstract final class AppTempFiles {
         final base = root.resolveSymbolicLinksSync();
         if (!p.isWithin(base, real)) continue;
         final parts = p.split(p.relative(real, from: base));
-        if (_isScratch(parts.first, folder: parts.length > 1)) {
+        if (_isScratch(parts.first, folder: parts.length > 1) ||
+            _isHeld(parts.first, folder: parts.length > 1)) {
           File(real).deleteSync();
         }
         return;
@@ -173,7 +197,9 @@ abstract final class AppTempFiles {
   static Future<void> eraseListed({Directory? cacheDir}) => _erase(
     cacheDir,
     (name, {required folder}) =>
-        _isShared(name, folder: folder) || _isScratch(name, folder: folder),
+        _isShared(name, folder: folder) ||
+        _isScratch(name, folder: folder) ||
+        _isHeld(name, folder: folder),
   );
 
   static Future<void> _erase(
@@ -190,7 +216,8 @@ abstract final class AppTempFiles {
           final folder = entity is Directory;
           if (!selects(name, folder: folder) || _delete(entity)) continue;
           if (_isShared(name, folder: folder) ||
-              _isScratch(name, folder: folder)) {
+              _isScratch(name, folder: folder) ||
+              _isHeld(name, folder: folder)) {
             listedLeft++;
           } else {
             foreignLeft++;

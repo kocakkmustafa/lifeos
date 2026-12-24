@@ -160,6 +160,12 @@ class HiveService {
   static String chatPendingNotesKeyFor(String scope) =>
       '$chatPendingNotesBaseKey::$scope';
 
+  /// L2-056: raw drafts of the chat (sent but not yet worked off, the text
+  /// being written, chosen photos) for one scope (`<base>::<scope>`).
+  static const String chatRawDraftsBaseKey = 'chat_raw_drafts_v1';
+  static String chatRawDraftsKeyFor(String scope) =>
+      '$chatRawDraftsBaseKey::$scope';
+
   static Box<dynamic>? _appHealthLogsBox;
   static Box<dynamic>? _conflictAuditsBox;
 
@@ -2494,7 +2500,11 @@ class HiveService {
       }
       final box = _secureSettingsBox;
       final keys = CaptureEraseIntents.keysOf(box, scope)
-        ..addAll([chatPendingNotesKeyFor(scope), chatPendingNotesBaseKey]);
+        ..addAll([
+          chatPendingNotesKeyFor(scope),
+          chatPendingNotesBaseKey,
+          chatRawDraftsKeyFor(scope),
+        ]);
       var removed = 0;
       for (final key in keys) {
         if (!box.containsKey(key)) continue;
