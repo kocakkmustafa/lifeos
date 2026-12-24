@@ -16630,6 +16630,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get smartQuestionDismiss => 'Non ora';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric oggi';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'Spostare la memoria dell\'area ospite nel tuo account?';
 

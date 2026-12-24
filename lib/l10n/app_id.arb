@@ -6877,6 +6877,7 @@
   "smartQuestionGap": "Hari ini belum ada catatan \"{metric}\", padahal biasanya dicatat hampir setiap hari. Bisa ditambahkan di chat.",
   "smartQuestionAnswer": "Buka chat",
   "smartQuestionDismiss": "Nanti saja",
+  "smartQuestionDraft": "{metric} hari ini",
   "guestMemoryTitle": "Pindahkan memori area tamu ke akun Anda?",
   "guestMemoryWhat": "Saat Anda memakai ponsel ini tanpa masuk, LifeOS membuat memori di area tamu: catatan dari entri Anda, hubungan di antaranya, serta fakta dan wawasan tentang Anda.",
   "guestMemoryCount": "Entri yang dapat dipindahkan: {count}",

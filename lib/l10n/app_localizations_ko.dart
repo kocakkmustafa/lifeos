@@ -16047,6 +16047,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get smartQuestionDismiss => '나중에';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '오늘 $metric';
+  }
+
+  @override
   String get guestMemoryTitle => '게스트 영역의 기억을 내 계정으로 옮길까요?';
 
   @override

@@ -16526,6 +16526,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get smartQuestionDismiss => 'Nanti saja';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric hari ini';
+  }
+
+  @override
   String get guestMemoryTitle => 'Pindahkan memori area tamu ke akun Anda?';
 
   @override

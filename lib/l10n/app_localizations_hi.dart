@@ -16502,6 +16502,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get smartQuestionDismiss => 'अभी नहीं';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return 'आज $metric';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'अतिथि क्षेत्र की याददाश्त अपने खाते में ले जाएँ?';
 

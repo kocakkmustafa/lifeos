@@ -6877,6 +6877,7 @@
   "smartQuestionGap": "Oggi non c'è ancora nessuna registrazione di «{metric}», mentre nella maggior parte dei giorni c'è. In chat si può aggiungere.",
   "smartQuestionAnswer": "Apri la chat",
   "smartQuestionDismiss": "Non ora",
+  "smartQuestionDraft": "{metric} oggi",
   "guestMemoryTitle": "Spostare la memoria dell'area ospite nel tuo account?",
   "guestMemoryWhat": "Mentre usavi questo telefono senza accedere, LifeOS ha creato una memoria nell'area ospite: note ricavate dalle tue voci, i collegamenti tra loro e informazioni e analisi su di te.",
   "guestMemoryCount": "Elementi che si possono spostare: {count}",

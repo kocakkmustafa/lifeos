@@ -6745,6 +6745,7 @@
   "smartQuestionGap": "“{metric}” kaydını çoğu gün tutuyorsun ama bugün henüz yok. İstersen sohbette ekleyebilirsin.",
   "smartQuestionAnswer": "Sohbeti aç",
   "smartQuestionDismiss": "Şimdi değil",
+  "smartQuestionDraft": "{metric} bugün",
   "guestMemoryTitle": "Misafir hafızası hesabına taşınsın mı?",
   "guestMemoryWhat": "Bu telefonu giriş yapmadan kullanırken LifeOS misafir alanında bir hafıza oluşturdu: kayıtlarından çıkan notlar, aralarındaki bağlantılar, seninle ilgili gerçekler ve içgörüler.",
   "guestMemoryCount": "Taşınabilecek kayıt: {count}",

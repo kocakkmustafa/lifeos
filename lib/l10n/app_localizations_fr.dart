@@ -16668,6 +16668,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smartQuestionDismiss => 'Pas maintenant';
 
   @override
+  String smartQuestionDraft(String metric) {
+    return '$metric aujourd’hui';
+  }
+
+  @override
   String get guestMemoryTitle =>
       'Déplacer la mémoire de l’espace invité vers votre compte ?';
 

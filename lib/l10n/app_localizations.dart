@@ -28881,6 +28881,12 @@ abstract class AppLocalizations {
   /// **'Not now'**
   String get smartQuestionDismiss;
 
+  /// Smart question: the line the answer leaves in the chat input, followed by the value the person types. Short, no colon. {metric} is the metric's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{metric} today'**
+  String smartQuestionDraft(String metric);
+
   /// Title of the question after sign-in when the guest area has a memory.
   ///
   /// In en, this message translates to:

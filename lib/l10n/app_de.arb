@@ -6877,6 +6877,7 @@
   "smartQuestionGap": "„{metric}“ wurde heute noch nicht erfasst, an den meisten Tagen aber schon. Im Chat lässt es sich nachtragen.",
   "smartQuestionAnswer": "Chat öffnen",
   "smartQuestionDismiss": "Jetzt nicht",
+  "smartQuestionDraft": "{metric} heute",
   "guestMemoryTitle": "Gast-Gedächtnis in dein Konto verschieben?",
   "guestMemoryWhat": "Während du dieses Telefon ohne Anmeldung genutzt hast, hat LifeOS im Gastbereich ein Gedächtnis aufgebaut: Notizen aus deinen Einträgen, ihre Verbindungen sowie Fakten und Erkenntnisse über dich.",
   "guestMemoryCount": "Einträge, die verschoben werden können: {count}",
