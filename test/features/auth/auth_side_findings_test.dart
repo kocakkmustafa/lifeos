@@ -121,54 +121,44 @@ void main() {
     });
   });
 
-  group('registered e-mail gets a guiding message', () {
-    for (final (language, expected) in [
-      (
-        'en',
-        'An account may already exist for this email. Try signing in or resetting your password.',
-      ),
-      (
-        'tr',
-        'Bu e-postayla zaten bir hesap olabilir. Giriş yapmayı ya da şifreni sıfırlamayı dene.',
-      ),
-    ]) {
+  group('a registered e-mail gets the same answer as a new one (L2-117)', () {
+    for (final language in ['en', 'tr']) {
       testWidgets(
-        '$language: existing-account failure is shown, not the confirm note',
+        '$language: existing account opens the same check-email screen',
         (tester) async {
-          await _mountSignUp(
-            tester,
+          Future<String> answerFor(AuthService auth) async {
+            await _mountSignUp(tester, auth, language, 'Fixture-Password1!');
+            await tester.tap(find.byKey(const Key('auth_submit')));
+            await tester.pumpAndSettle();
+            expect(find.byType(CheckEmailScreen), findsOneWidget);
+            final texts = tester
+                .widgetList<Text>(find.byType(Text))
+                .map((t) => t.data ?? '')
+                .join('|');
+            await tester.pumpWidget(const SizedBox());
+            return texts;
+          }
+
+          final existing = await answerFor(
             _SignUpAuth(
               failure: const AuthFailure(
                 AuthFailureKind.emailAlreadyRegistered,
               ),
             ),
-            language,
-            'Fixture-Password1!',
           );
-          await tester.tap(find.byKey(const Key('auth_submit')));
-          await tester.pumpAndSettle();
-          expect(find.text(expected), findsOneWidget);
-          expect(find.byType(CheckEmailScreen), findsNothing);
+          final fresh = await answerFor(_SignUpAuth());
+          expect(existing, fresh, reason: 'nothing tells the two apart');
+          final loc = lookupAppLocalizations(Locale(language));
+          expect(
+            existing.contains(loc.authErrorEmailAlreadyRegistered),
+            isFalse,
+          );
         },
       );
     }
+  });
 
-    testWidgets(
-      'a genuinely new unconfirmed sign-up still shows the confirm note',
-      (tester) async {
-        final loc = await _mountSignUp(
-          tester,
-          _SignUpAuth(),
-          'en',
-          'Fixture-Password1!',
-        );
-        await tester.tap(find.byKey(const Key('auth_submit')));
-        await tester.pumpAndSettle();
-        expect(find.byType(CheckEmailScreen), findsOneWidget);
-        expect(find.text(loc.authCheckEmailTitle), findsOneWidget);
-      },
-    );
-
+  group('sign-up classification', () {
     test('GoTrue error codes classify as emailAlreadyRegistered', () {
       for (final code in ['user_already_exists', 'email_exists']) {
         expect(
