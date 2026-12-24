@@ -431,6 +431,16 @@ class GateListTests(unittest.TestCase):
             "sql delete quoted": "await db.customUpdate('DELETE FROM \"records\" WHERE id = ?');\n",
             "drift api": "await db.into(db.records).insert(r);\n",
             "drift delete": "await (db.delete(records)..where((r) => x)).go();\n",
+            "no receiver": "class D extends DatabaseAccessor<A> {\n  f() => into(records).insert(r);\n}\n",
+            "no receiver delete": "Future<void> f() => delete(records).go();\n",
+            "table extension": "await db.records.insertOne(r);\n",
+            "table extension upsert": "await db.records.insertOnConflictUpdate(r);\n",
+            "manager": "await db.managers.records.create((o) => o(id: x));\n",
+            "lowercase sql": "await db.customInsert('insert into records (id) values (?)');\n",
+            "adjacent strings": "await db.customStatement('INSERT INTO ' 'records (id) VALUES (?)');\n",
+            "batch": "b.insertAll(records, rows);\n",
+            "table by name": "const roots = {'records': 'owner_ref'};\n"
+                             "f(t) => db.customUpdate('DELETE FROM \"$t\" WHERE owner_ref = ?');\n",
         }
         for name, text in forms.items():
             rc, out, got = self.problems({"data/repositories/x.dart": text})
@@ -445,6 +455,8 @@ class GateListTests(unittest.TestCase):
             "domain/write_gate/exec.dart": self.RECORDS_SQL,
             "data/r.dart": "// INSERT INTO records\nawait db.customSelect('SELECT * FROM records');\n"
                            "final recordsCount = 1; await db.into(db.recordsArchive).insert(r);\n",
+            "features/f/ui.dart": "final a = 'Update records of the day'; final b = 'Delete from records';\n"
+                                  "final json = {'records': []}; await db.customSelect('SELECT * FROM \"$t\"');\n",
         })
         self.assertEqual((rc, got), (0, []), out)
 

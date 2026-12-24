@@ -212,11 +212,21 @@ def gate_counts(text):
 GATE_LIST_FILE = os.path.join("tool", "gate_writers.tsv")
 GATE_LIST_KINDS = ("GATE-HIVE", "GATE-DRIFT", "RECORDS", "UNCOUNTED")
 GATE_LIST_REF_RE = re.compile(r"\b(?:L2-\d{3}|LIFE-[0-9A-Za-z-]+)\b|\bfollow-up\b")
+_SQL_WRITE = r"(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)"
+_SQL_GAP = r"(?:\s|['\"]\s*['\"])+"  # boşluk ya da bitişik dizgelerin ekleri: 'INSERT INTO ' 'records'
 RECORDS_WRITE_RE = re.compile(
-    r"\b(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|REPLACE\s+INTO|UPDATE(?:\s+OR\s+\w+)?|DELETE\s+FROM)\s+[\"`]?records[\"`]?(?!\w)"
-    r"|\.\s*(?:into|update|updateOwn|delete|deleteWhere|insert\w*|replace\w*)\s*\(\s*(?:\w+\s*\.\s*)?records\s*,?\s*[,)]",
-    re.I,
+    # SQL: anahtar sözcükler TÜMÜ büyük ya da TÜMÜ küçük harf ("Update records" gibi arayüz metni sayılmaz)
+    r"\b(?:%(up)s|%(low)s)%(gap)s[\"`]?records[\"`]?(?!\w)"
+    # Drift: alıcılı ya da alıcısız (DAO/veritabanı sınıfı içinde) fiil(records) / fiil(db.records)
+    r"|(?<![\w])(?:into|update|updateOwn|delete|deleteWhere|insert\w*|replace\w*)\s*\(\s*(?:\w+\s*\.\s*)?records\s*,?\s*[,)]"
+    # Drift tablo uzantısı ve yöneticiler: db.records.insertOne(..), db.managers.records.create(..)
+    r"|\brecords\s*\.\s*(?:insert\w*|update|delete\w*|replace\w*)\s*\("
+    r"|\bmanagers\s*\.\s*records\b" % {"up": _SQL_WRITE, "low": _SQL_WRITE.lower().replace(r"\s", r"\s").replace(r"\w", r"\w"),
+                                         "gap": _SQL_GAP}
 )
+# Tablo adı değişkenle verilen SQL yazımı ('DELETE FROM "$table"') ve dosyada `'records'` tablo adı: yazıcı sayılır.
+RECORDS_NAME_RE = re.compile(r"['\"]records['\"]")
+DYNAMIC_SQL_WRITE_RE = re.compile(r"\b%s\s+[\"`]?\$" % _SQL_WRITE)
 
 
 def read_gate_list(root):
@@ -253,8 +263,9 @@ def records_writers(root):
             if not name.endswith(".dart") or is_generated(rel) or rel.startswith("domain/write_gate/"):
                 continue
             with open(os.path.join(lib_dir, rel), encoding="utf-8", errors="replace") as fh:
-                if RECORDS_WRITE_RE.search(COMMENT_RE.sub("", fh.read())):
-                    out.add(rel)
+                text = COMMENT_RE.sub("", fh.read())
+            if RECORDS_WRITE_RE.search(text) or (RECORDS_NAME_RE.search(text) and DYNAMIC_SQL_WRITE_RE.search(text)):
+                out.add(rel)
     return out
 
 
