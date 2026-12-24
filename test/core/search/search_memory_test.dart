@@ -279,7 +279,9 @@ void main() {
       {
         final fact = await memory.add(content: 'Pilav sever');
         final now = DateTime.now();
-        final today = now.year * 10000 + now.month * 100 + now.day;
+        // The day the fact was kept, not of now (midnight in between).
+        final kept = DateTime.parse(fact.addedAt).toLocal();
+        final today = kept.year * 10000 + kept.month * 100 + kept.day;
         Future<List<String>> within(int from, int to) async => [
           for (final hit in await searchRecords(
             index,
