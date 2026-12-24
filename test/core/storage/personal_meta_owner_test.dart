@@ -100,6 +100,7 @@ void main() {
     'hydrationGoalMl': 2000 + id.length,
     'hydrationReminderMin': 60,
     'lastHealthSyncTime': 'time-$id',
+    'story_bubbles_closed': ['bubble-$id'],
   };
 
   List<String> ids() => [for (final r in NotificationService.reminders) r.id];
