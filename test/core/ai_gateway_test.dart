@@ -756,4 +756,46 @@ void main() {
       expect(f.requests, isEmpty);
     });
   });
+
+  // ── L2-057: temporary chat ──────────────────────────────────────────────
+  group('temporary chat', () {
+    test('a gateway that does not take temporary requests gets no text; one '
+        'that does gets the mark, and the disclosure says it', () async {
+      final old = _Fixture();
+      addTearDown(old.close);
+      await expectLater(
+        old.gateway.prepare(
+          AiTextTask.journalExtract,
+          _text,
+          temporary: true,
+          approve: (_) async => true,
+        ),
+        throwsA(_error('unavailable')),
+      );
+      expect(old.posts, 0);
+
+      final f = _Fixture(metadata: {..._metadata, 'temporaryRequests': true});
+      addTearDown(f.close);
+      AiTextDisclosure? shown;
+      final grant = await f.gateway.prepare(
+        AiTextTask.journalExtract,
+        _text,
+        temporary: true,
+        approve: (d) async {
+          shown = d;
+          return true;
+        },
+      );
+      expect(shown!.temporary, isTrue);
+      await f.gateway.execute(grant, AiTextTask.journalExtract, _text);
+      final payload = jsonDecode(f.requests.last.body) as Map<String, dynamic>;
+      expect(payload['temporary'], isTrue);
+
+      // A normal request carries no mark.
+      final normal = await f.approve(task: AiTextTask.journalExtract);
+      await f.gateway.execute(normal, AiTextTask.journalExtract, _text);
+      final plain = jsonDecode(f.requests.last.body) as Map<String, dynamic>;
+      expect(plain.containsKey('temporary'), isFalse);
+    });
+  });
 }

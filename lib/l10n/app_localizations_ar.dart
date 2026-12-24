@@ -6484,6 +6484,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String get memoryFactKept => 'مستفاد من سجلاتك · في الذاكرة، ويمكنك حذفه هنا';
 
   @override
+  String get memoryChatKnowsNothing => 'لم أتعلم عنك شيئًا بعد.';
+
+  @override
+  String get memoryChatKnows => 'هذا ما أعرفه عنك:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'هل أنسى هذا؟ «$fact»';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return 'هل أغيّر «$fact» إلى «$words»؟';
+  }
+
+  @override
+  String get memoryChatChoose => 'هناك عدة أشياء مطابقة. أيها تقصد؟';
+
+  @override
+  String get memoryChatDone => 'تم. يظهر التغيير في شاشة الذاكرة.';
+
+  @override
+  String get memoryChatNotFound =>
+      'لا شيء مما أعرفه يطابق هذه الكلمات. لم يتغير شيء.';
+
+  @override
+  String get memoryChatFailed => 'تعذّر الحفظ. لم يتغير شيء.';
+
+  @override
+  String get memoryChatUnchanged => 'حسنًا، لم يتغير شيء.';
+
+  @override
+  String get memoryChatForget => 'انسَ';
+
+  @override
+  String get memoryChatChange => 'غيّر';
+
+  @override
   String get settingsMentorSaveButton => 'اختيار أسلوب';
 
   @override
@@ -12484,7 +12522,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية (بما فيها البيانات المقروءة من Apple Health / Health Connect)';
+      '• الصحة: سجلات النوم والتمارين والتغذية والأدوية والمؤشرات الحيوية التي تدخلها بنفسك. بإذنك، لا يقرأ LifeOS من Apple Health / Health Connect إلا الخطوات والنوم والتمارين، ولا يقرأ أيام الدورة الشهرية إلا إذا سمحت بذلك على حدة في تتبع الدورة. لا يكتب LifeOS شيئًا في هذه التطبيقات.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -13938,6 +13976,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'محادثة مؤقتة: لا يحتفظ خادم LifeOS بهذا النص ولا ببصمته. ومن أجل حدّك اليومي للذكاء الاصطناعي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لهذا الطلب.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'تُرسَل أيضًا آخر $count رسائل من هذه المحادثة (أسئلتك وردود الذكاء الاصطناعي) كسياق. لا يحتفظ LifeOS بها على خادمه.';
   }
@@ -15166,6 +15208,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
+
+  @override
+  String get chatTemporaryStart => 'ابدأ محادثة مؤقتة';
+
+  @override
+  String get chatTemporaryEnd => 'أنهِ المحادثة المؤقتة';
+
+  @override
+  String get chatTemporaryBanner =>
+      'محادثة مؤقتة: عندما تغادرها لا يبقى منها شيء على هذا الهاتف. ما تحفظه بنفسك يبقى، من دون هذه الكلمات.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'كلماتك لا تذهب إلى أحد: تُقرأ على هذا الهاتف فقط.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'تذهب كلماتك إلى الذكاء الاصطناعي عبر الإنترنت فقط عندما توافق على كل رسالة. لا يحتفظ خادم LifeOS بأي نص ولا ببصمته؛ ومن أجل حدّك اليومي يحتفظ فقط بالحساب والمعرّف وجلسة الدخول والوقت والنوع والخطة وقائمة الأسعار والطول بالرموز والتكلفة وما إذا اكتمل، لكل طلب.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'لم يُحفظ: المحادثة المؤقتة لا تحتفظ بشيء لوقت لاحق. قله مرة أخرى في محادثة عادية إذا أردت حفظه.';
 
   @override
   String get chatVoiceStart => 'إملاء صوتي';

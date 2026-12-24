@@ -6358,6 +6358,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
 
   @override
+  String get memoryChatKnowsNothing => '아직 당신에 대해 배운 것이 없어요.';
+
+  @override
+  String get memoryChatKnows => '당신에 대해 아는 것:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '이것을 잊을까요? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”을(를) “$words”(으)로 바꿀까요?';
+  }
+
+  @override
+  String get memoryChatChoose => '여러 항목이 해당돼요. 어느 것을 말씀하시나요?';
+
+  @override
+  String get memoryChatDone => '완료했어요. 변경 사항은 메모리 화면에 표시돼요.';
+
+  @override
+  String get memoryChatNotFound => '아는 것 중 이 말에 해당하는 것이 없어요. 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatFailed => '저장할 수 없었어요. 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatUnchanged => '알겠어요, 아무것도 바뀌지 않았어요.';
+
+  @override
+  String get memoryChatForget => '잊기';
+
+  @override
+  String get memoryChatChange => '바꾸기';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override
@@ -12181,7 +12218,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• 건강: 수면, 운동, 영양, 복약 및 활력 징후 기록(Apple Health / Health Connect에서 읽은 데이터 포함)';
+      '• 건강: 직접 입력한 수면, 운동, 영양, 복약 및 활력 징후 기록. 허용한 경우 LifeOS는 Apple Health / Health Connect에서 걸음 수, 수면, 운동 데이터만 읽습니다. 월경일 데이터는 주기 기록에서 따로 허용한 경우에만 읽습니다. LifeOS는 이 앱들에 아무것도 쓰지 않습니다.';
 
   @override
   String get legalPrivacyS1P5 => '• 재정: 거래, 예산, 목표 및 구독 기록';
@@ -13588,6 +13625,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      '임시 채팅: LifeOS 서버는 이 텍스트도, 그 지문도 보관하지 않습니다. 일일 AI 한도를 위해 이 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return '이 대화의 최근 메시지 $count개(내 질문과 AI 답변)도 맥락으로 함께 전송됩니다. LifeOS는 이를 서버에 저장하지 않습니다.';
   }
@@ -14759,6 +14800,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get chatPhotoLost => '앱이 닫히기 전에 고른 사진을 보관하지 못했어요. 아직 필요하면 다시 골라 주세요.';
+
+  @override
+  String get chatTemporaryStart => '임시 채팅 시작';
+
+  @override
+  String get chatTemporaryEnd => '임시 채팅 끝내기';
+
+  @override
+  String get chatTemporaryBanner =>
+      '임시 채팅: 나가면 이 휴대폰에 아무것도 남지 않습니다. 직접 저장한 것은 남지만 이 말은 남지 않습니다.';
+
+  @override
+  String get chatTemporaryToPhone => '내 말은 어디에도 보내지지 않으며 이 휴대폰에서만 읽힙니다.';
+
+  @override
+  String get chatTemporaryToAi =>
+      '내 말은 메시지마다 동의할 때만 온라인 AI로 보내집니다. LifeOS 서버는 텍스트도, 그 지문도 보관하지 않으며 일일 한도를 위해 각 요청의 계정, ID, 로그인 세션, 시간, 종류, 요금제, 가격표, 토큰 길이, 비용, 완료 여부만 기록합니다.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      '보관되지 않음: 임시 채팅은 나중을 위해 아무것도 남기지 않습니다. 저장하려면 일반 채팅에서 다시 말해 주세요.';
 
   @override
   String get chatVoiceStart => '음성 입력';

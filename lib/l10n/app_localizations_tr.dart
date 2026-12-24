@@ -6492,6 +6492,45 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'Henüz senin hakkında bir şey öğrenmedim.';
+
+  @override
+  String get memoryChatKnows => 'Senin hakkında bildiklerim:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'Bunu unutayım mı? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact”, “$words” olarak değişsin mi?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Birkaç şey uyuyor. Hangisini kastediyorsun?';
+
+  @override
+  String get memoryChatDone => 'Tamam. Değişiklik hafıza ekranında görünüyor.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Bildiklerimden hiçbiri bu sözlere uymuyor. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatFailed => 'Kaydedilemedi. Hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatUnchanged => 'Peki, hiçbir şey değişmedi.';
+
+  @override
+  String get memoryChatForget => 'Unut';
+
+  @override
+  String get memoryChatChange => 'Değiştir';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override
@@ -12458,7 +12497,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Sağlık: uyku, antrenman, beslenme, ilaç, vital kayıtları (Apple Health/Health Connect\'ten okuduğun veriler dahil)';
+      '• Sağlık: kendin girdiğin uyku, antrenman, beslenme, ilaç ve vital kayıtları. LifeOS, izin verirsen Apple Health / Health Connect\'ten yalnızca adım, uyku ve antrenman verilerini okur; adet günlerini yalnızca döngü takibinde ayrıca izin verirsen okur. LifeOS bu uygulamalara hiçbir şey yazmaz.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -13882,6 +13921,10 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Geçici sohbet: LifeOS sunucusu bu metni de onun parmak izini de tutmaz. Günlük yapay zekâ sınırın için bu isteğin yalnız hesabını, kimliğini, oturumunu, zamanını, türünü, planını, fiyat listesini, token cinsinden uzunluğunu, maliyetini ve bitip bitmediğini tutar.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'Bu sohbetin son $count mesajı (soruların ve AI yanıtları) da bağlam olarak gönderilir. LifeOS bunları sunucusunda saklamaz.';
   }
@@ -15073,6 +15116,28 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.';
+
+  @override
+  String get chatTemporaryStart => 'Geçici sohbet başlat';
+
+  @override
+  String get chatTemporaryEnd => 'Geçici sohbeti bitir';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Geçici sohbet: çıktığında bu telefonda ondan hiçbir şey kalmaz. Kendin kaydettiğin kalır, bu sözler olmadan.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Sözlerin kimseye gitmez: yalnız bu telefonda okunur.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Sözlerin çevrimiçi yapay zekâya yalnız her mesaj için onay verdiğinde gider. LifeOS sunucusu metni de onun parmak izini de tutmaz; günlük sınırın için her isteğin yalnız hesabını, kimliğini, oturumunu, zamanını, türünü, planını, fiyat listesini, token cinsinden uzunluğunu, maliyetini ve bitip bitmediğini tutar.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'Saklanmadı: geçici sohbet sonrası için hiçbir şey tutmaz. Kaydedilmesini istersen normal sohbette yeniden söyle.';
 
   @override
   String get chatVoiceStart => 'Sesle yaz';

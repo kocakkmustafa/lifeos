@@ -6523,6 +6523,45 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपके रिकॉर्ड से सीखा · स्मृति में, आप इसे यहाँ मिटा सकते हैं';
 
   @override
+  String get memoryChatKnowsNothing =>
+      'मैंने अभी तक आपके बारे में कुछ नहीं सीखा है।';
+
+  @override
+  String get memoryChatKnows => 'मैं आपके बारे में यह जानता हूँ:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return 'इसे भूल जाऊँ? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '“$fact” को “$words” में बदलूँ?';
+  }
+
+  @override
+  String get memoryChatChoose => 'कई चीज़ें मेल खाती हैं। आपका मतलब किससे है?';
+
+  @override
+  String get memoryChatDone => 'हो गया। बदलाव मेमोरी स्क्रीन पर दिखता है।';
+
+  @override
+  String get memoryChatNotFound =>
+      'मेरी जानकारी में कुछ भी इन शब्दों से मेल नहीं खाता। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatFailed => 'सहेजा नहीं जा सका। कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatUnchanged => 'ठीक है, कुछ नहीं बदला।';
+
+  @override
+  String get memoryChatForget => 'भूल जाएँ';
+
+  @override
+  String get memoryChatChange => 'बदलें';
+
+  @override
   String get settingsMentorSaveButton => 'शैली चुनें';
 
   @override
@@ -12539,7 +12578,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के रिकॉर्ड (Apple Health / Health Connect से पढ़ा गया डेटा भी)';
+      '• स्वास्थ्य: नींद, व्यायाम, पोषण, दवाओं और जीवन संकेतों के वे रिकॉर्ड जो आप खुद दर्ज करते हैं। आपकी अनुमति से LifeOS, Apple Health / Health Connect से केवल कदम, नींद और व्यायाम का डेटा पढ़ता है; मासिक धर्म के दिन केवल तभी पढ़े जाते हैं जब आप चक्र ट्रैकिंग में अलग से अनुमति दें। LifeOS इन ऐप्स में कुछ नहीं लिखता।';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -13972,6 +14011,10 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'अस्थायी चैट: LifeOS सर्वर न यह टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट। आपकी दैनिक AI सीमा के लिए वह इस अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'इस चैट के पिछले $count संदेश (आपके सवाल और AI के जवाब) भी संदर्भ के रूप में भेजे जाते हैं। LifeOS इन्हें अपने सर्वर पर नहीं रखता।';
   }
@@ -15168,6 +15211,28 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'ऐप बंद होने से पहले चुनी गई एक फ़ोटो रखी नहीं जा सकी। ज़रूरत हो तो उसे फिर से चुनें।';
+
+  @override
+  String get chatTemporaryStart => 'अस्थायी चैट शुरू करें';
+
+  @override
+  String get chatTemporaryEnd => 'अस्थायी चैट खत्म करें';
+
+  @override
+  String get chatTemporaryBanner =>
+      'अस्थायी चैट: इसे छोड़ने पर इस फ़ोन पर इसका कुछ भी नहीं रहता। जो आप खुद सहेजते हैं वह रहता है, इन शब्दों के बिना।';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'आपके शब्द किसी के पास नहीं जाते: वे केवल इसी फ़ोन पर पढ़े जाते हैं।';
+
+  @override
+  String get chatTemporaryToAi =>
+      'आपके शब्द ऑनलाइन AI को तभी जाते हैं जब आप हर संदेश के लिए सहमति देते हैं। LifeOS सर्वर न टेक्स्ट रखता है, न उसका फ़िंगरप्रिंट; आपकी दैनिक सीमा के लिए वह हर अनुरोध का केवल खाता, ID, साइन-इन सत्र, समय, प्रकार, प्लान, मूल्य सूची, टोकन में लंबाई, लागत और यह कि वह पूरा हुआ या नहीं, रखता है।';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'सहेजा नहीं गया: अस्थायी चैट बाद के लिए कुछ नहीं रखती। सहेजना हो तो सामान्य चैट में फिर से कहें।';
 
   @override
   String get chatVoiceStart => 'बोलकर लिखें';

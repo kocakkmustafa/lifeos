@@ -23,7 +23,23 @@ typedef StorySuggestionsBuilder =
 typedef StoryRoutedHook =
     Future<String?> Function(RoutedMessage routed, String text);
 
+/// Runs a command a surface handed over: [say] puts one answer line into the
+/// surface. Asking the person (a yes before a change) is the command's own.
+typedef SurfaceCommandRun =
+    Future<void> Function(BuildContext context, void Function(String) say);
+
+/// A sent sentence a surface hands over before it routes it: null = not a
+/// command (the sentence goes on as before), else the run that answers it.
+/// Reading whether it is one may look at local stores, never the network.
+typedef SurfaceCommandHook =
+    Future<SurfaceCommandRun?> Function(BuildContext context, String text);
+
 abstract final class StorySurface {
+  /// Set once at start (L2-096 memory commands, with their switch); null =
+  /// every sentence goes the old way. One call in the chat, before a sent
+  /// sentence becomes a draft, after the crisis check.
+  static SurfaceCommandHook? onCommand;
+
   /// Set by the strip (L2-054) at start; read only while the story slice is
   /// on (one call in each surface, right after routeMessage).
   static StoryRoutedHook? onRouted;

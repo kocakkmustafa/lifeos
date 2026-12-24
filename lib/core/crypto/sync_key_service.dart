@@ -349,6 +349,22 @@ class SyncKeyService {
     String check,
   ) => _storage.write(key: _confirmedStorageKey(userId, version), value: check);
 
+  /// L2-124: small, non-secret marks of the recovery code of [userId]
+  /// (`written`, `owed`), kept beside the keys. The code is never kept.
+  static Future<String?> readRecoveryMark(String name, String userId) =>
+      _storage.read(key: _recoveryMarkKey(name, userId));
+
+  static Future<void> writeRecoveryMark(
+    String name,
+    String userId,
+    String? value,
+  ) => value == null
+      ? _storage.delete(key: _recoveryMarkKey(name, userId))
+      : _storage.write(key: _recoveryMarkKey(name, userId), value: value);
+
+  static String _recoveryMarkKey(String name, String userId) =>
+      'lifeos_recovery_${name}_$userId';
+
   static Future<bool> hasActiveKey(String userId) async {
     return await _storage.read(key: _activeVersionKey(userId)) != null;
   }

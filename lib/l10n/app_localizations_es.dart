@@ -6564,6 +6564,45 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aprendido de tus registros · en la memoria, puedes borrarlo aquí';
 
   @override
+  String get memoryChatKnowsNothing => 'Todavía no he aprendido nada sobre ti.';
+
+  @override
+  String get memoryChatKnows => 'Esto es lo que sé de ti:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '¿Olvido esto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '¿Cambiar “$fact” por “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Encajan varias cosas. ¿Cuál quieres decir?';
+
+  @override
+  String get memoryChatDone =>
+      'Hecho. El cambio aparece en la pantalla de memoria.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada de lo que sé encaja con estas palabras. No cambió nada.';
+
+  @override
+  String get memoryChatFailed => 'No se pudo guardar. No cambió nada.';
+
+  @override
+  String get memoryChatUnchanged => 'De acuerdo, no cambió nada.';
+
+  @override
+  String get memoryChatForget => 'Olvidar';
+
+  @override
+  String get memoryChatChange => 'Cambiar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -12624,7 +12663,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect';
+      '• Salud: registros de sueño, entrenamiento, alimentación, medicamentos y signos vitales que anotas tú. Con tu permiso, LifeOS lee de Apple Health / Health Connect solo pasos, sueño y entrenamientos; los días de menstruación solo los lee si lo permites por separado en el seguimiento del ciclo. LifeOS no escribe nada en esas apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -14061,6 +14100,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él. Para tu límite diario de IA guarda solo, de esta solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'También se envían como contexto los últimos $count mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda en su servidor.';
   }
@@ -15263,6 +15306,28 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get chatPhotoLost =>
       'No se pudo conservar una foto que elegiste antes de que se cerrara la app. Vuelve a elegirla si aún la necesitas.';
+
+  @override
+  String get chatTemporaryStart => 'Iniciar un chat temporal';
+
+  @override
+  String get chatTemporaryEnd => 'Terminar el chat temporal';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporal: cuando sales, no queda nada de él en este teléfono. Lo que guardas tú queda, sin estas palabras.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Tus palabras no van a nadie: solo se leen en este teléfono.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Tus palabras van a la IA en línea solo cuando lo aceptas para cada mensaje. El servidor de LifeOS no guarda texto ni una huella de él; para tu límite diario guarda solo, de cada solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'No se guardó: un chat temporal no guarda nada para después. Dilo de nuevo en un chat normal si quieres guardarlo.';
 
   @override
   String get chatVoiceStart => 'Dictar';
@@ -23962,6 +24027,45 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Aprendido de tus registros · en la memoria, puedes borrarlo aquí';
 
   @override
+  String get memoryChatKnowsNothing => 'Todavía no he aprendido nada sobre ti.';
+
+  @override
+  String get memoryChatKnows => 'Esto es lo que sé de ti:';
+
+  @override
+  String memoryChatForgetAsk(String fact) {
+    return '¿Olvido esto? “$fact”';
+  }
+
+  @override
+  String memoryChatCorrectAsk(String fact, String words) {
+    return '¿Cambiar “$fact” por “$words”?';
+  }
+
+  @override
+  String get memoryChatChoose => 'Encajan varias cosas. ¿Cuál quieres decir?';
+
+  @override
+  String get memoryChatDone =>
+      'Hecho. El cambio aparece en la pantalla de memoria.';
+
+  @override
+  String get memoryChatNotFound =>
+      'Nada de lo que sé encaja con estas palabras. No cambió nada.';
+
+  @override
+  String get memoryChatFailed => 'No se pudo guardar. No cambió nada.';
+
+  @override
+  String get memoryChatUnchanged => 'De acuerdo, no cambió nada.';
+
+  @override
+  String get memoryChatForget => 'Olvidar';
+
+  @override
+  String get memoryChatChange => 'Cambiar';
+
+  @override
   String get settingsMentorSaveButton => 'Selecciona un estilo';
 
   @override
@@ -30022,7 +30126,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get legalPrivacyS1P4 =>
-      '• Salud: sueño, entrenamiento, alimentación, medicamentos y signos vitales, incluidos datos leídos de Apple Health / Health Connect';
+      '• Salud: registros de sueño, entrenamiento, alimentación, medicamentos y signos vitales que anotas tú. Con tu permiso, LifeOS lee de Apple Health / Health Connect solo pasos, sueño y entrenamientos; los días de menstruación solo los lee si lo permites por separado en el seguimiento del ciclo. LifeOS no escribe nada en esas apps.';
 
   @override
   String get legalPrivacyS1P5 =>
@@ -31459,6 +31563,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
+  String get aiShareTemporaryNote =>
+      'Chat temporal: el servidor de LifeOS no guarda este texto ni una huella de él. Para tu límite diario de IA guarda solo, de esta solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'También se envían como contexto los últimos $count mensajes de este chat (tus preguntas y las respuestas de la IA). LifeOS no los guarda en su servidor.';
   }
@@ -32661,6 +32769,28 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get chatPhotoLost =>
       'No se pudo conservar una foto que elegiste antes de que se cerrara la app. Vuelve a elegirla si aún la necesitas.';
+
+  @override
+  String get chatTemporaryStart => 'Iniciar un chat temporal';
+
+  @override
+  String get chatTemporaryEnd => 'Terminar el chat temporal';
+
+  @override
+  String get chatTemporaryBanner =>
+      'Chat temporal: cuando sales, no queda nada de él en este teléfono. Lo que guardas tú queda, sin estas palabras.';
+
+  @override
+  String get chatTemporaryToPhone =>
+      'Tus palabras no van a nadie: solo se leen en este teléfono.';
+
+  @override
+  String get chatTemporaryToAi =>
+      'Tus palabras van a la IA en línea solo cuando lo aceptas para cada mensaje. El servidor de LifeOS no guarda texto ni una huella de él; para tu límite diario guarda solo, de cada solicitud, la cuenta, el identificador, la sesión, la hora, el tipo, el plan, la lista de precios, la longitud en tokens, el costo y si terminó.';
+
+  @override
+  String get chatTemporaryNotKept =>
+      'No se guardó: un chat temporal no guarda nada para después. Dilo de nuevo en un chat normal si quieres guardarlo.';
 
   @override
   String get chatVoiceStart => 'Dictar';

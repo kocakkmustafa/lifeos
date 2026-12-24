@@ -97,10 +97,15 @@ class AiTextDisclosure {
     this.model,
     this.dailyLimit, {
     this.history = const [],
+    this.temporary = false,
   });
   final AiTextTask task;
   final String text, provider, model;
   final int dailyLimit;
+
+  /// L2-057: the text comes from a temporary chat; the disclosure says what
+  /// the server keeps of such a request (no text, no fingerprint of it).
+  final bool temporary;
 
   /// Earlier turns of this on-device conversation that ride along with the
   /// question (`ask` only). Empty for every other task and for single-turn.
@@ -120,6 +125,7 @@ class AiTextGrant {
     this._epoch,
     this._policy,
     this.history,
+    this.temporary,
   );
   final Object _owner;
   final String id, text, _user, _session, _policy;
@@ -128,6 +134,12 @@ class AiTextGrant {
 
   /// Exactly the window shown in the consent dialog; unmodifiable.
   final List<AiChatTurn> history;
+
+  /// L2-057: sent with `temporary`, so the server keeps no fingerprint of
+  /// the text; its request row keeps only what every request keeps (account,
+  /// request id, sign-in session, time, task, plan, price list, token
+  /// counts, cost, state). `aiShareTemporaryNote` says the same list.
+  final bool temporary;
   Future<Object?>? _result;
 }
 
@@ -265,6 +277,7 @@ class AiGatewayClient {
     String text, {
     required Future<bool> Function(AiTextDisclosure) approve,
     List<AiChatExchange> conversation = const [],
+    bool temporary = false,
   }) async {
     if (conversation.isNotEmpty && task != AiTextTask.ask) {
       throw const AiGatewayException('input_limit');
@@ -282,6 +295,11 @@ class AiGatewayClient {
     _check(owner, revision);
     if (!_validPolicy(raw)) throw const AiGatewayException('unavailable');
     raw as Map<String, dynamic>;
+    // L2-057: a server that cannot take a temporary request would keep a
+    // fingerprint of the text; the text then does not leave the device.
+    if (temporary && raw['temporaryRequests'] != true) {
+      throw const AiGatewayException('unavailable');
+    }
     if (utf8.encode(text).length > (raw['maxInputBytes'] as int)) {
       throw const AiGatewayException('input_limit');
     }
@@ -301,6 +319,7 @@ class AiGatewayClient {
         raw['model'] as String,
         raw['dailyRequests'] as int,
         history: history,
+        temporary: temporary,
       ),
     );
     _check(owner, revision);
@@ -315,6 +334,7 @@ class AiGatewayClient {
       revision,
       raw['policyVersion'] as String,
       history,
+      temporary,
     );
   }
 
@@ -387,6 +407,7 @@ class AiGatewayClient {
           'history': [for (final t in grant.history) t.toWire()],
         'consentVersion': consentVersion,
         'policyVersion': grant._policy,
+        if (grant.temporary) 'temporary': true,
       },
     );
     _check(owner, grant._epoch);
