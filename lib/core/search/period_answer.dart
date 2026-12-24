@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:meta/meta.dart';
+
 import 'package:lifeos/core/search/record_search.dart';
 import 'package:lifeos/core/search/search_document.dart';
 import 'package:lifeos/core/search/search_index.dart';
@@ -22,9 +24,10 @@ import 'package:lifeos/domain/migration/legacy_value_converters.dart'
 /// summed up this way; an area the search cannot tell from the structure
 /// (and so a record of an unknown area) is never given to another one.
 
-/// The most records a summary looks at; a period with more is not summed up
-/// (the list could be cut, and a figure over a part is not said).
-const int kPeriodAnswerMaxRecords = kSearchDefaultLimit;
+/// The most records of one area a summary looks at (a month of many
+/// entries a day); a period with more is not summed up (the list could be
+/// cut, and a figure over a part is not said).
+const int kPeriodAnswerMaxRecords = 1000;
 
 /// The most figures the model may choose from, and the most it may pick.
 const int kPeriodMenuMaxEntries = 24;
@@ -190,10 +193,25 @@ Future<(List<String>, List<OpenedRecord>)?> _openPeriod(
   required String owner,
   required int enabledMask,
   required DateTime now,
+  required int maxRecords,
+  required int plannerRows,
 }) async {
   final bit = SearchAreas.bits[areaKey];
   if (bit == null || enabledMask & bit == 0 || owner.isEmpty) return null;
   if (fromDay > toDay) return null;
+  // The area filter runs after the planner, which gives at most
+  // [plannerRows] rows of the period: when it may have cut them, records of
+  // the area could be missing from what is found.
+  final every = await searchRecords(
+    index,
+    raw: '',
+    now: now,
+    owner: owner,
+    enabledMask: enabledMask,
+    filters: RecordSearchFilters(fromDay: fromDay, toDay: toDay),
+    limit: plannerRows,
+  );
+  if (every.length >= plannerRows) return null;
   final hits = await searchRecords(
     index,
     raw: '',
@@ -203,9 +221,9 @@ Future<(List<String>, List<OpenedRecord>)?> _openPeriod(
     // The area filter keeps only records whose structure names the area:
     // free words that may touch every area do not make a record one of it.
     filters: RecordSearchFilters(areas: bit, fromDay: fromDay, toDay: toDay),
-    limit: kPeriodAnswerMaxRecords,
+    limit: maxRecords,
   );
-  if (hits.length >= kPeriodAnswerMaxRecords) return null;
+  if (hits.length >= maxRecords) return null;
   final refs = [
     for (final hit in hits)
       if (!hit.ref.startsWith(kMemoryRefPrefix) &&
@@ -236,6 +254,8 @@ Future<PeriodMenu?> buildPeriodMenu(
   required String owner,
   required int enabledMask,
   required DateTime now,
+  @visibleForTesting int maxRecords = kPeriodAnswerMaxRecords,
+  @visibleForTesting int plannerRows = kSearchMaxLimit,
 }) async {
   final found = await _openPeriod(
     index,
@@ -245,6 +265,8 @@ Future<PeriodMenu?> buildPeriodMenu(
     owner: owner,
     enabledMask: enabledMask,
     now: now,
+    maxRecords: maxRecords,
+    plannerRows: plannerRows,
   );
   if (found == null) return null;
   final (refs, opened) = found;
@@ -388,6 +410,8 @@ Future<List<PeriodLine>?> provePeriodPicks(
   required int enabledMask,
   required DateTime now,
   required String Function(PeriodMenuEntry entry) template,
+  @visibleForTesting int maxRecords = kPeriodAnswerMaxRecords,
+  @visibleForTesting int plannerRows = kSearchMaxLimit,
 }) async {
   if (owner != menu.owner || enabledMask != menu.enabledMask) return null;
   final found = await _openPeriod(
@@ -398,6 +422,8 @@ Future<List<PeriodLine>?> provePeriodPicks(
     owner: owner,
     enabledMask: enabledMask,
     now: now,
+    maxRecords: maxRecords,
+    plannerRows: plannerRows,
   );
   if (found == null) return null;
   final (refs, opened) = found;

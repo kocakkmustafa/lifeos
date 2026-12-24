@@ -181,10 +181,46 @@ void main() {
     });
 
     test('a list that may be cut is not summed up', () async {
-      for (var i = 0; i < kPeriodAnswerMaxRecords; i++) {
+      for (var i = 0; i < 3; i++) {
         await put('x$i', 'measurement', sleep(5));
       }
-      expect(await menu(), isNull);
+      // Five health records: at a cap of five the list may be cut.
+      Future<PeriodMenu?> capped(int max, int rows) => buildPeriodMenu(
+        index,
+        areaKey: 'health',
+        fromDay: _from,
+        toDay: _to,
+        owner: 'acct:a',
+        enabledMask: _all,
+        now: _now,
+        maxRecords: max,
+        plannerRows: rows,
+      );
+      expect(await capped(6, 100), isNotNull);
+      expect(await capped(5, 100), isNull);
+      // The planner may have cut the rows of every area before the area
+      // filter ran: other records count too.
+      await put('m1', 'movement', spent(100));
+      await put('m2', 'movement', spent(200));
+      expect(await capped(6, 8), isNotNull);
+      expect(await capped(6, 7), isNull);
+    });
+
+    test('a month of many entries a day is summed up', () async {
+      for (var d = 1; d <= 24; d++) {
+        for (var i = 0; i < 3; i++) {
+          await put('w$d-$i', 'measurement', {
+            'metric': 'water',
+            'unit': 'ml',
+            'value': 250,
+          }, day: '2026-12-${d.toString().padLeft(2, '0')}');
+        }
+      }
+      final m = (await menu(from: 20261201))!;
+      final water = m.entries.firstWhere(
+        (e) => e.figure.op == AnswerOp.count && e.names['metric'] == 'water',
+      );
+      expect(water.proved.value, 72);
     });
 
     test('a group with a name the person wrote freely stays out', () async {
