@@ -303,10 +303,11 @@ class StudyKind implements StoryKind, KindDuplicates {
   @override
   Set<MessageRoute> get routes => const {MessageRoute.record};
 
-  /// A generic workout read on the same words is not a second record of the
-  /// same time.
+  /// Nothing is replaced: where the words read as a workout this kind
+  /// proposes nothing ([propose]), so the same time is never two records,
+  /// and a measure of other things in the part (water, sleep) stays.
   @override
-  Set<String> get replaces => const {'measure'};
+  Set<String> get replaces => const {};
 
   @override
   late final KindWriter writer = StudyWriter(_port);
@@ -867,6 +868,13 @@ const _stop = {
   'together', 'lot', 'mucho', 'poco', 'bastante', 'lange', 'viel',
   'fleißig', 'intensiv', 'gut', 'after', 'before', 'until', 'since', 'nach',
   'vor', 'bis', 'seit', 'después', 'despues', 'antes', 'hasta',
+  // Words of when or of what kind, never a name on their own ("read a new
+  // book", "studied last night", "gestern Abend gelernt").
+  'last', 'next', 'new', 'old', 'online', 'whole', 'entire', 'quick',
+  'short', 'little', 'first', 'week', 'weekend', 'abend', 'morgen',
+  'nachmittag', 'vormittag', 'nacht', 'neuen', 'neues', 'neue', 'anoche',
+  'mañana', 'manana', 'tarde', 'noche', 'nuevo', 'nueva', 'yeni', 'eski',
+  'geçen', 'öğleden', 'hafta', 'nouveau', 'nouvelle', 'hier', 'soir',
 };
 
 // Not a done session in these words.
@@ -950,7 +958,12 @@ StudyReading? readStudy(String text) {
       nameSpan = (marker.start, marker.start + dash);
     } else {
       nameSpan =
-          _runBefore(text, toks, toks.indexOf(marker)) ??
+          _runBefore(
+            text,
+            toks,
+            toks.indexOf(marker),
+            turkish: _turkish(_norm(m)),
+          ) ??
           (_turkish(_norm(m))
               ? null
               : _runAfter(text, toks, toks.indexOf(marker)));
@@ -1083,13 +1096,24 @@ bool _isNameWord(String w) {
   return RegExp('[a-z$_letters]').hasMatch(f);
 }
 
-/// Up to four name words right before token [i], no mark between them.
-(int, int)? _runBefore(String text, List<_Tok> toks, int i) {
+/// A Turkish word of place, time or company ("kütüphanede", "okulda",
+/// "arkadaşlarla"): no part of the name of the course after it.
+final _trCase = RegExp(r'^[a-zçğıöşü]+(d|t)(a|e)n?$|^[a-zçğıöşü]+y?l(a|e)$');
+
+/// Up to four name words right before token [i], no mark between them; in a
+/// Turkish sentence a word with a case ending stops them.
+(int, int)? _runBefore(
+  String text,
+  List<_Tok> toks,
+  int i, {
+  bool turkish = false,
+}) {
   var j = i - 1;
   var n = 0;
   while (j >= 0 &&
       n < 4 &&
       _isNameWord(toks[j].text) &&
+      !(turkish && _trCase.hasMatch(_fold(toks[j].text))) &&
       _close(text, toks, j, j + 1)) {
     j--;
     n++;

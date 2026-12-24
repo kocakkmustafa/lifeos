@@ -399,7 +399,58 @@ void main() {
           .map((m) => m.type),
       everyElement(MeasureType.workout),
     );
-    expect(kind.replaces, {'measure'});
+    expect(kind.replaces, isEmpty);
+  });
+
+  test('a measure of other things told with the session stays', () {
+    for (final text in const [
+      'studied Python for 45 minutes and drank 2 glasses of water',
+      'Python kursuna 1 saat çalıştım ve 1 litre su içtim',
+    ]) {
+      final alone = [
+        for (final i in proposeStory(story(text), [MeasureKind()], now: now))
+          (i.proposal as MeasureProposal).type,
+      ];
+      expect(alone, isNotEmpty, reason: text);
+      final both = proposeStory(story(text), [kind, MeasureKind()], now: now);
+      expect(
+        [
+          for (final i in both)
+            if (i.proposal is MeasureProposal)
+              (i.proposal as MeasureProposal).type,
+        ],
+        alone,
+        reason: text,
+      );
+      expect(
+        both.where((i) => i.proposal.kindId == StudyKind.kindId),
+        hasLength(1),
+        reason: text,
+      );
+    }
+  });
+
+  test('a word of when or of what kind is never the name', () {
+    for (final (text, lang) in const [
+      ('read a new book for 30 minutes', 'en'),
+      ('studied last night for 3 hours', 'en'),
+      ('Took an online course for 2 hours', 'en'),
+      ('Bugün kütüphanede ders çalıştım', 'tr'),
+      ('okulda 1 saat ders çalıştım', 'tr'),
+      ('Arkadaşlarla 2 saat ders çalıştım', 'tr'),
+      ('Ich habe gestern Abend 1 Stunde gelernt', 'de'),
+      ('Estudié anoche 2 horas', 'es'),
+    ]) {
+      for (final p in proposeAll(kind, story(text, lang: lang))) {
+        expect(p.courseName, isNull, reason: text);
+      }
+    }
+    // A name after such a word is still the name.
+    final p = proposeAll(
+      kind,
+      story('Bugün kütüphanede Matematik dersine 1 saat çalıştım', lang: 'tr'),
+    ).single;
+    expect((p.courseName, p.wholeMinutes), ('Matematik', 60));
   });
 
   test('the same time from a timer session is the same record', () async {
