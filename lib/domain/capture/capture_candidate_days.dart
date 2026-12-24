@@ -4,8 +4,15 @@ import 'package:lifeos/domain/compute/quick_capture_parser.dart';
 typedef CaptureDayReader = CaptureDay Function(String raw, {bool sleep});
 
 /// Mesajın bir parçası. [record]: günü aranan kayıt; [document]: vadesi olan
-/// belge (vadesi kaydın günü değildir, yalnız geçmiş günü sayılır).
-typedef CaptureDayPart = ({String raw, bool record, bool document, bool sleep});
+/// belge (vadesi kaydın günü değildir, yalnız geçmiş günü sayılır); [ahead]:
+/// randevu ya da garanti, çözülemeyen günü öbür kayıtları açmaz.
+typedef CaptureDayPart = ({
+  String raw,
+  bool record,
+  bool document,
+  bool ahead,
+  bool sleep,
+});
 
 /// Parçaların günü, girişle aynı sırada. Sıra: parçanın kendi günü; ondan önce
 /// tek başına söylenen gün ("dün, 50 lira"); tek kayıttan sonra tek başına
@@ -21,7 +28,7 @@ List<ResolvedDay> resolveCaptureDays(
 }) {
   final elsewhere = parts.any((p) {
     final d = dayOf(p.raw, sleep: p.sleep);
-    return p.document ? d.past : d.elsewhere;
+    return p.document ? d.past && !(p.ahead && d.open) : d.elsewhere;
   });
   // Tek kayıt var ve gün onun ardından tek başına söylendi.
   final last = parts.isEmpty ? null : parts.last;
@@ -60,6 +67,7 @@ List<ResolvedDay> resolveCaptureDays(
 /// [languageCode]: metni ilk okuyan dil; "1.500 EUR" ancak onunla tek okunur.
 bool captureAmountSure(CaptureCandidate c, {String? languageCode}) {
   if (c.provenance.confidence >= CaptureCandidate.reviewThreshold) return true;
+  if (c.provenance.confidence <= CaptureCandidate.contextDoubt) return false;
   var parts = parseQuickCapture(c.raw, languageCode: languageCode);
   // "balık aldım, 420 lira tuttu" tek adaydır: virgül onu yeniden bölmez.
   if (parts.length > 1 &&

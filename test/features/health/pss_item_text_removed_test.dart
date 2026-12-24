@@ -1,4 +1,4 @@
-// Source guard, updated for the founder decision 2026-11-18 ("a seçelim"),
+// Source guard, updated for the decision 2026-11-18 ("a seçelim"),
 // which lifts the 2026-10-21 removal: PSS-10 item/option wording lives ONLY in
 // the tr and en ARBs (and their generated getters); it must not leak into
 // hand-written Dart or the other 15 ARBs, and the display key set stays

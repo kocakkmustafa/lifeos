@@ -1,8 +1,6 @@
-// ignore_for_file: unused_import
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/app/di/education_providers.dart';
 import 'package:lifeos/features/education/domain/entities/education_plan.dart';
-import 'package:lifeos/features/education/presentation/providers/education_providers.dart';
 
 class EducationPlanningService {
   final Ref ref;

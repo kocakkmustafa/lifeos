@@ -471,7 +471,7 @@ class _OnboardingV2State extends ConsumerState<OnboardingV2Screen> {
         ),
         const SizedBox(height: 10),
         Text(
-          // Owner rule 2026-10-23: no AI promise until the provider is live.
+          // Rule 2026-10-23: no AI promise until the provider is live.
           watchAiAvailable(ref) ? l10n.onb2HeroTitle : l10n.onb2HeroTitleNoAi,
           textAlign: TextAlign.center,
           style: LifeType.h1(context),

@@ -64,6 +64,36 @@ void main() {
     });
   }
 
+  // Geçmiş zamanla söylenen hafta günü son geçen o gündür; kart günü
+  // kaydetmeden ÖNCE gösterir ve onaysız hiçbir şey yazılmaz.
+  const gunAdi = [
+    'pazartesi',
+    'salı',
+    'çarşamba',
+    'perşembe',
+    'cuma',
+    'cumartesi',
+    'pazar günü',
+  ];
+  for (final (onek, fark) in [('geçen ', -2), ('', -3), ('geçen ', -7)]) {
+    testWidgets('"$onek<gün> 50 lira harcadım": kart ${-fark} gün önceyi '
+        'gösterir', (t) async {
+      final o = bellekOrtami();
+      final y = KayitliYuzey();
+      await pumpNehir(t, o, gercekDepo: true, yuzey: y);
+      await _yaz(t, '$onek${gunAdi[_gun(fark).weekday - 1]} 50 lira harcadım');
+      expect(
+        t.widget<Text>(find.byKey(const ValueKey('nehir-onay-tarih-1'))).data,
+        nehirTr.dateTitle(_gun(fark)),
+      );
+      expect(y.gunler, isEmpty, reason: 'onaysız yazım yok');
+      expect(await _depo(t, o), isEmpty);
+      await _dokun(t, 'nehir-onayla-1');
+      expect(y.gunler, [_gun(fark)]);
+      expect((await _depo(t, o)).single.date, _gun(fark));
+    });
+  }
+
   testWidgets('seçili gün başka, metin üçüncü bir gün söylüyor: sorulur', (
     t,
   ) async {

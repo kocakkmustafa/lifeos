@@ -35,7 +35,7 @@ export const cleanupSteps = [
   // occurrence, any case, becomes "[deleted-user]"; the redrive `user_id` key
   // becomes JSON null, the same shape YENI-45 writes for a deleted owner).
   // Rows of other users and rows already detached (user_id NULL) are not
-  // touched: older deletions are a separate, founder-gated cleanup.
+  // touched: older deletions are a separate, gated cleanup.
   {
     label: "webhook-ledger-identity",
     table: "webhook_events",
