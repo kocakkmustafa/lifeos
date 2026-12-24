@@ -324,6 +324,11 @@ class MemoryFactsService {
   /// must never call another queued method (it would wait for itself).
   static Future<void> _queueTail = Future<void>.value();
 
+  /// Tests: a widget test's queue lives in its fake clock zone and would never
+  /// run in the next test; each test starts with an empty queue.
+  @visibleForTesting
+  static void resetQueueForTest() => _queueTail = Future<void>.value();
+
   Future<T> _serial<T>(Future<T> Function() action) {
     final result = _queueTail.then((_) => _lifetime.run(action));
     _queueTail = result.then<void>((_) {}, onError: (Object _) {});

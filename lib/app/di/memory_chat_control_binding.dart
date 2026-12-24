@@ -3,11 +3,13 @@
 /// again, so both show the same.
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lifeos/application/memory/memory_chat_control.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
 import 'package:lifeos/core/services/memory_facts_service.dart';
 import 'package:lifeos/core/services/routine_notification_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/domain/memory/memory_chat_switch.dart';
 import 'package:lifeos/features/settings/memory_chat_turn.dart';
 import 'package:lifeos/features/story/story_surface.dart';
@@ -39,10 +41,14 @@ final memoryChatControlProvider = Provider<MemoryChatControl>((ref) {
 /// Hands the chat's sent sentences to the memory commands first (one call in
 /// the chat, before a sentence becomes a draft). Bound at start; while the
 /// switch is off nothing is handed over.
-void bindMemoryChatCommands({bool on = kMemoryChatCommands}) {
+void bindMemoryChatCommands({
+  bool on = kMemoryChatCommands,
+  @visibleForTesting String Function()? ownerNow,
+}) {
   StorySurface.onCommand = on
       ? MemoryChatTurn(
           controlOf: memoryControlFromScope(memoryChatControlProvider),
+          ownerNow: ownerNow ?? ScopeService.currentScope,
         ).hook
       : null;
 }
