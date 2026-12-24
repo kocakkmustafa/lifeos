@@ -48,6 +48,16 @@
       "debug": "any", "smoke": "empty-or-missing", "closed_test": "empty", "store": "empty",
       "why": "The robot check is not offered in this version."
     },
+    "LIFEOS_LEGACY_COPY": {
+      "type": "switch", "read_as": "kLegacyCopyEnabled", "file": "lib/app/di/legacy_copy_runtime.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Copies the old store into the protected area; off in the store build until the double read is proved."
+    },
+    "LIFEOS_LEGACY_HANDOVER": {
+      "type": "switch", "read_as": "kLegacyHandoverEnabled", "file": "lib/app/di/legacy_copy_runtime.dart", "routes": [],
+      "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",
+      "why": "Hands an owner over to the new store after an equal double read; off until the readers of the new store exist."
+    },
     "E2E": {
       "type": "switch", "read_as": "kE2E", "file": "lib/core/config/runtime_flags.dart", "routes": [],
       "debug": "any", "smoke": "off-or-missing", "closed_test": "off", "store": "off",

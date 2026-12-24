@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -115,6 +117,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     bool canPublish() => mounted && revision == _operationRevision;
     final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
     final captchaToken = captchaOn ? _captchaToken : null;
+    // Single-use: the token is spent by this request, so nothing that opens
+    // before the fresh challenge (the reset dialog) can send it again.
+    _captchaToken = null;
+    CheckEmailNext? afterCheckEmail;
     try {
       final authService = ref.read(authServiceProvider);
       AuthUser? result;
@@ -131,7 +137,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         if (authService.currentUser == null ||
             result?.id != authService.currentUser?.id) {
           setState(() => _error = null);
-          await _openCheckEmail(email);
+          afterCheckEmail = await _openCheckEmail(email);
           return;
         }
       } else {
@@ -181,7 +187,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (_mode == AuthMode.signIn &&
           failure.kind == AuthFailureKind.emailUnconfirmed) {
         setState(() => _error = null);
-        await _openCheckEmail(email);
+        afterCheckEmail = await _openCheckEmail(
+          email,
+          CheckEmailOrigin.unconfirmedSignIn,
+        );
+        return;
+      }
+      // L2-117: a sign-up for an address that already has an account gets
+      // the same answer as a new one, so the form never tells a stranger
+      // which addresses are registered. The check-email text says what to
+      // do when one already has an account.
+      if (_mode == AuthMode.signUp &&
+          failure.kind == AuthFailureKind.emailAlreadyRegistered) {
+        setState(() => _error = null);
+        afterCheckEmail = await _openCheckEmail(email);
         return;
       }
       try {
@@ -198,23 +217,50 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         debugPrint('Auth failure: ${failure.kind.name}');
       }
       _showError(
-        authFailureMessage(AppLocalizations.of(context)!, failure.kind),
+        authFailureMessage(
+          AppLocalizations.of(context)!,
+          failure.kind,
+          // A sign-up held back by the mail limit is a mail request too.
+          mailRequest: isMailSendLimit(e),
+        ),
       );
     } finally {
       if (canPublish()) setState(() => _loading = false);
       // Tokens are single-use: every submission needs a fresh challenge.
       if (captchaOn && mounted) _turnstile.reset();
+      // Opened only now: the request is over and the spent token is gone.
+      if (mounted &&
+          canPublish() &&
+          afterCheckEmail == CheckEmailNext.resetPassword) {
+        unawaited(_showForgotPasswordDialog(context));
+      }
     }
   }
 
-  Future<void> _openCheckEmail(String email) async {
-    if (!mounted) return;
+  /// Shows the check-email screen; what the person chose there is returned
+  /// and finished by [_handleAuth] once its request is over.
+  Future<CheckEmailNext?> _openCheckEmail(
+    String email, [
+    CheckEmailOrigin origin = CheckEmailOrigin.signUp,
+  ]) async {
+    if (!mounted) return null;
     // The password must not linger in the form behind (or after) the
     // check-email screen, e.g. when the user goes back to change the address.
     _passwordController.clear();
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => CheckEmailScreen(email: email)),
+    final next = await Navigator.of(context).push<CheckEmailNext>(
+      MaterialPageRoute(
+        builder: (_) => CheckEmailScreen(email: email, origin: origin),
+      ),
     );
+    if (!mounted || next == null) return null;
+    // L2-117: the way on keeps the address; the form is never left behind
+    // in the sign-up tab when the person already has an account.
+    _emailController.text = email;
+    setState(() {
+      _mode = AuthMode.signIn;
+      _error = null;
+    });
+    return next;
   }
 
   void _showError(String text) {
@@ -305,13 +351,26 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _error = null;
     });
     final captchaOn = ref.read(turnstileActiveSiteKeyProvider).isNotEmpty;
+    final captchaToken = captchaOn ? _captchaToken : null;
+    if (captchaOn && captchaToken == null) {
+      // The fresh challenge has not answered yet: nothing is sent.
+      setState(() => _loading = false);
+      _showError(AppLocalizations.of(context)!.authErrorCaptchaFailed);
+      return;
+    }
+    _captchaToken = null;
     try {
-      await ref
-          .read(authServiceProvider)
-          .sendPasswordReset(
-            email: email,
-            captchaToken: captchaOn ? _captchaToken : null,
-          );
+      try {
+        await ref
+            .read(authServiceProvider)
+            .sendPasswordReset(email: email, captchaToken: captchaToken);
+      } catch (e) {
+        // L2-117: "this address has an account" looks exactly like a sent
+        // link.
+        if (classifyAuthFailure(e) != AuthFailureKind.emailAlreadyRegistered) {
+          rethrow;
+        }
+      }
       if (!context.mounted || !canPublish()) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -324,6 +383,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         authFailureMessage(
           AppLocalizations.of(context)!,
           classifyAuthFailure(e),
+          mailRequest: true,
         ),
       );
     } finally {

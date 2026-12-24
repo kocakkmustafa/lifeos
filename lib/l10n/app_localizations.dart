@@ -11081,6 +11081,18 @@ abstract class AppLocalizations {
   /// **'Cloud storage full — sync paused'**
   String get settingsSyncQuotaRowSub;
 
+  /// No description provided for @settingsSyncPausedSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side. Your data is safe on this device'**
+  String get settingsSyncPausedSub;
+
+  /// No description provided for @settingsSyncPausedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is paused on our side for a while. Your data is safe on this device and nothing was lost. It will continue by itself later.'**
+  String get settingsSyncPausedSnack;
+
   /// No description provided for @settingsRowExportTitle.
   ///
   /// In en, this message translates to:
@@ -12778,7 +12790,7 @@ abstract class AppLocalizations {
   /// No description provided for @authResetLinkSent.
   ///
   /// In en, this message translates to:
-  /// **'Reset link sent to {email}'**
+  /// **'If an account uses {email}, a reset link is on its way.'**
   String authResetLinkSent(Object email);
 
   /// No description provided for @categoriesValueWithUnit.
@@ -14980,8 +14992,14 @@ abstract class AppLocalizations {
   /// No description provided for @authErrorRateLimited.
   ///
   /// In en, this message translates to:
-  /// **'Too many attempts. Wait a moment and try again.'**
+  /// **'Too many attempts in a short time. To protect accounts we pause new tries for a few minutes. Check the address and password, then try again; a mail that was asked for may take up to an hour.'**
   String get authErrorRateLimited;
+
+  /// No description provided for @authErrorRateLimitedMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many mails were asked for in a short time. To protect accounts we pause new requests for a while. Check your inbox and spam folder; you can ask for a new mail later, at the latest in an hour.'**
+  String get authErrorRateLimitedMail;
 
   /// No description provided for @authErrorEmailUnconfirmed.
   ///
@@ -15000,6 +15018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Sign in again.'**
   String get authErrorSessionExpired;
+
+  /// No description provided for @authErrorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out. Your records are still on this phone. Sign in to the same account to see them.'**
+  String get authErrorSessionEnded;
 
   /// No description provided for @authErrorSessionChanged.
   ///
@@ -15034,7 +15058,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCheckEmailBody.
   ///
   /// In en, this message translates to:
-  /// **'We sent a confirmation link to {email}. Open it to finish setting up your account.'**
+  /// **'If {email} can be used for a new account, a confirmation link is on its way. Open it to finish setting up your account. Already have an account with this address? Sign in or reset your password.'**
   String authCheckEmailBody(Object email);
 
   /// No description provided for @authCheckEmailResend.
@@ -15052,8 +15076,14 @@ abstract class AppLocalizations {
   /// No description provided for @authCheckEmailResent.
   ///
   /// In en, this message translates to:
-  /// **'Email sent again.'**
+  /// **'If this address can receive a link, it is on its way.'**
   String get authCheckEmailResent;
+
+  /// No description provided for @authCheckEmailUnconfirmedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm {email} first: open the link in the mail we sent. If it did not come or has expired, ask for a new one below.'**
+  String authCheckEmailUnconfirmedBody(Object email);
 
   /// No description provided for @authCheckEmailChange.
   ///
@@ -23995,6 +24025,12 @@ abstract class AppLocalizations {
   /// **'AI is unavailable or your session needs attention. Your text has been kept. You can use manual entry.'**
   String get aiGatewayUnavailable;
 
+  /// No description provided for @aiGatewayPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is paused on our side for a while. Your text has been kept and nothing was counted. You can use manual entry.'**
+  String get aiGatewayPaused;
+
   /// No description provided for @aiGatewayLimit.
   ///
   /// In en, this message translates to:
@@ -28797,6 +28833,66 @@ abstract class AppLocalizations {
   /// **'This code was made by a newer version of LifeOS. Update the app on this phone and try again.'**
   String get rk1Newer;
 
+  /// No description provided for @syncNeedsPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account already has encrypted data. To open it on this phone, approve this phone on a phone that already syncs, or enter your recovery code. Nothing was changed or sent.'**
+  String get syncNeedsPairing;
+
+  /// No description provided for @syncRootConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone holds a different key than your account. Sync has stopped so that nothing is overwritten. Your data on this phone stays.'**
+  String get syncRootConflict;
+
+  /// No description provided for @pairingCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new phone?'**
+  String get pairingCompareTitle;
+
+  /// No description provided for @pairingCompareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'“{device}” asks to open your synced data. Say yes only if that phone shows the same code: {code}'**
+  String pairingCompareBody(Object code, Object device);
+
+  /// No description provided for @pairingRefusedUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already used. Start again on the new phone.'**
+  String get pairingRefusedUsed;
+
+  /// No description provided for @pairingRefusedExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has expired. Start again on the new phone.'**
+  String get pairingRefusedExpired;
+
+  /// No description provided for @pairingRefusedChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in this request has changed, so nothing was shared. Start again on the new phone.'**
+  String get pairingRefusedChanged;
+
+  /// No description provided for @pairingRefusedForeign.
+  ///
+  /// In en, this message translates to:
+  /// **'This request belongs to another account.'**
+  String get pairingRefusedForeign;
+
+  /// No description provided for @pairingRefusedRepeated.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone already has access to your synced data.'**
+  String get pairingRefusedRepeated;
+
+  /// No description provided for @pairingRefusedNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was shared because the codes were not confirmed.'**
+  String get pairingRefusedNotConfirmed;
+
   /// L2-061: name of a field of a model row.
   ///
   /// In en, this message translates to:
@@ -28880,6 +28976,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'I can\'t answer questions while AI is off. Nothing was saved from the question.'**
   String get routeQuestionOffline;
+
+  /// Story confirm strip: choice of workout kind, running, cycling, swimming and similar.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardio'**
+  String get storyWorkoutCardio;
+
+  /// Story confirm strip: choice of workout kind, stretching, yoga, pilates.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretching'**
+  String get storyWorkoutStretch;
+
+  /// Story confirm strip: choice of workout kind, weights and strength training.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength'**
+  String get storyWorkoutStrength;
+
+  /// Story confirm strip: choice of workout kind, any other sport or workout.
+  ///
+  /// In en, this message translates to:
+  /// **'Other workout'**
+  String get storyWorkoutOther;
+
+  /// Story confirm strip: choice of meal, breakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get storyMealBreakfast;
+
+  /// Story confirm strip: choice of meal, lunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get storyMealLunch;
+
+  /// Story confirm strip: choice of meal, dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get storyMealDinner;
+
+  /// Story confirm strip: choice of meal, snack between meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get storyMealSnack;
 
   /// L2-151: source status row above the confirm strip.
   ///
@@ -29390,6 +29534,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already have this plan. Nothing new is added.'**
   String get storyPlanExists;
+
+  /// L2-073: confirm strip item of a subscription from chat: its name, amount (with currency, already formatted) and period (already a word).
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription: {name} · {amount} / {period}'**
+  String storySubscriptionTitle(String name, String amount, String period);
+
+  /// L2-073: the sentence told an expected renewal; it is saved as the subscription's next charge, never as a payment or spending.
+  ///
+  /// In en, this message translates to:
+  /// **'An expected renewal, not a payment: nothing is counted as spent.'**
+  String get storySubscriptionRenewal;
+
+  /// L2-073: a subscription of this name is already saved; the person replaces its amount and day or keeps it. A second one is not made.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already saved. Replace its amount and day or keep it; a second one is not made.'**
+  String storySubscriptionExists(String name);
+
+  /// L2-073: no charge day was said; the day stays empty, it is never guessed.
+  ///
+  /// In en, this message translates to:
+  /// **'No charge day was said; it stays empty until you give one.'**
+  String get storySubscriptionNoDay;
+
+  /// Chat suggestion strip, study session: what was studied is a course, a class or a lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get storyStudyTypeCourse;
+
+  /// Chat suggestion strip, study session: what was studied is a book that was read.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get storyStudyTypeBook;
+
+  /// Chat suggestion strip, study session: the course or book name is longer than 80 characters and must be shortened before saving.
+  ///
+  /// In en, this message translates to:
+  /// **'This name is too long. Use at most 80 characters.'**
+  String get storyStudyNameTooLong;
 
   /// L2-155: why a statement file was not read, under its source status row.
   ///

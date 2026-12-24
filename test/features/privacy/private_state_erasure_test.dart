@@ -173,6 +173,18 @@ class _DelayedCaptureApply extends QuickCaptureApplyService {
     entered.complete();
     return release.future;
   }
+
+  // L2-040: the capture commit writes each capture once per key.
+  @override
+  Future<bool> applyOnce(
+    CapturedEntry e,
+    DateTime date, {
+    required String key,
+    String? currencyCode,
+  }) async {
+    entered.complete();
+    return await release.future > 0;
+  }
 }
 
 void main() {

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:lifeos/config/supabase_config.dart';
 import 'package:lifeos/core/auth/auth_link.dart';
 import 'package:lifeos/core/privacy/start_network_gate.dart';
+import 'package:lifeos/core/services/auth_call_limit.dart';
 import 'package:lifeos/core/services/secure_local_storage.dart';
 
 class SupabaseService {
@@ -89,7 +90,8 @@ class SupabaseService {
         authOptions: authOptions,
         // The stored session is restored locally at once (the consent record
         // belongs to its account); every request waits for the consent read.
-        httpClient: StartGatedHttpClient(),
+        // A sign-in the form gave up on is dropped unread (L2-117).
+        httpClient: AbandonableAuthHttpClient(StartGatedHttpClient()),
       ),
     );
     _initialized = true;

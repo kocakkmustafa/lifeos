@@ -5958,6 +5958,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsSyncQuotaRowSub => '클라우드 저장 공간 가득 참 — 동기화 일시 중지';
 
   @override
+  String get settingsSyncPausedSub =>
+      '동기화가 저희 쪽에서 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있습니다';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '동기화가 저희 쪽에서 잠시 일시 중지되었습니다. 데이터는 이 기기에 안전하게 있으며 아무것도 잃지 않았습니다. 나중에 자동으로 계속됩니다.';
+
+  @override
   String get settingsRowExportTitle => '내보내기';
 
   @override
@@ -6887,7 +6895,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return '$email(으)로 재설정 링크를 보냈습니다';
+    return '$email을(를) 쓰는 계정이 있다면 재설정 링크가 곧 도착해요.';
   }
 
   @override
@@ -8128,7 +8136,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authErrorOffline => '오프라인 상태입니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get authErrorRateLimited => '시도 횟수가 너무 많습니다. 잠시 기다린 후 다시 시도하세요.';
+  String get authErrorRateLimited =>
+      '짧은 시간에 시도가 너무 많았어요. 계정을 보호하기 위해 몇 분 동안 새 시도를 멈춥니다. 주소와 비밀번호를 확인한 뒤 다시 시도하세요. 요청한 메일은 도착까지 최대 1시간이 걸릴 수 있어요.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '짧은 시간에 메일 요청이 너무 많았어요. 계정을 보호하기 위해 잠시 새 요청을 멈춥니다. 받은편지함과 스팸함을 확인하세요. 새 메일은 조금 뒤에, 늦어도 1시간 안에 다시 요청할 수 있어요.';
 
   @override
   String get authErrorEmailUnconfirmed => '로그인하기 전에 이메일을 인증하세요.';
@@ -8139,6 +8152,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => '세션이 만료되었습니다. 다시 로그인하세요.';
+
+  @override
+  String get authErrorSessionEnded =>
+      '로그아웃되었습니다. 기록은 이 휴대폰에 그대로 있습니다. 같은 계정으로 로그인하면 볼 수 있습니다.';
 
   @override
   String get authErrorSessionChanged => '세션이 변경되었습니다. 계속하려면 새 재설정 링크를 여세요.';
@@ -8157,7 +8174,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email(으)로 확인 링크를 보냈어요. 링크를 열어 계정 설정을 마치세요.';
+    return '$email(으)로 새 계정을 만들 수 있다면 확인 링크가 곧 도착해요. 링크를 열어 계정 설정을 마치세요. 이 주소로 이미 계정이 있나요? 로그인하거나 비밀번호를 재설정하세요.';
   }
 
   @override
@@ -8169,7 +8186,12 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => '이메일을 다시 보냈어요.';
+  String get authCheckEmailResent => '이 주소로 링크를 받을 수 있다면 곧 도착해요.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return '먼저 $email을(를) 확인하세요. 보내 드린 메일의 링크를 여세요. 메일이 오지 않았거나 만료되었다면 아래에서 새 링크를 요청하세요.';
+  }
 
   @override
   String get authCheckEmailChange => '다른 주소 사용';
@@ -13142,6 +13164,10 @@ class AppLocalizationsKo extends AppLocalizations {
       'AI를 이용할 수 없거나 세션 확인이 필요합니다. 입력한 텍스트는 유지되었습니다. 수동 입력을 사용할 수 있습니다.';
 
   @override
+  String get aiGatewayPaused =>
+      'AI가 저희 쪽에서 잠시 일시 중지되었습니다. 텍스트는 보관되었고 아무것도 집계되지 않았습니다. 직접 입력을 사용할 수 있습니다.';
+
+  @override
   String get aiGatewayLimit =>
       'AI 사용 한도에 도달했습니다. 입력한 텍스트는 유지되며 수동 입력을 계속 사용할 수 있습니다.';
 
@@ -15997,6 +16023,41 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 코드는 더 새로운 버전의 LifeOS에서 만들어졌어요. 이 휴대전화의 앱을 업데이트하고 다시 시도해 주세요.';
 
   @override
+  String get syncNeedsPairing =>
+      '계정에 이미 암호화된 데이터가 있습니다. 이 휴대폰에서 열려면 이미 동기화 중인 휴대폰에서 이 휴대폰을 승인하거나 복구 코드를 입력하세요. 아무것도 변경되거나 전송되지 않았습니다.';
+
+  @override
+  String get syncRootConflict =>
+      '이 휴대폰에는 계정과 다른 키가 있습니다. 아무것도 덮어쓰지 않도록 동기화를 멈췄습니다. 이 휴대폰의 데이터는 그대로 남아 있습니다.';
+
+  @override
+  String get pairingCompareTitle => '새 휴대폰을 추가할까요?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '‘$device’에서 동기화된 데이터를 열려고 합니다. 그 휴대폰에도 같은 코드가 표시될 때만 허용하세요: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed => '이 요청은 이미 사용되었습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedExpired => '이 요청은 만료되었습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedChanged =>
+      '이 요청의 내용이 바뀌어 아무것도 공유되지 않았습니다. 새 휴대폰에서 다시 시작하세요.';
+
+  @override
+  String get pairingRefusedForeign => '이 요청은 다른 계정의 요청입니다.';
+
+  @override
+  String get pairingRefusedRepeated => '이 휴대폰은 이미 동기화된 데이터에 접근할 수 있습니다.';
+
+  @override
+  String get pairingRefusedNotConfirmed => '코드가 확인되지 않아 아무것도 공유되지 않았습니다.';
+
+  @override
   String get aiSourceFieldAmount => '금액';
 
   @override
@@ -16044,6 +16105,30 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'AI가 꺼져 있을 때는 질문에 답할 수 없어요. 질문에서는 아무것도 저장하지 않았어요.';
+
+  @override
+  String get storyWorkoutCardio => '유산소';
+
+  @override
+  String get storyWorkoutStretch => '스트레칭';
+
+  @override
+  String get storyWorkoutStrength => '근력';
+
+  @override
+  String get storyWorkoutOther => '기타 운동';
+
+  @override
+  String get storyMealBreakfast => '아침';
+
+  @override
+  String get storyMealLunch => '점심';
+
+  @override
+  String get storyMealDinner => '저녁';
+
+  @override
+  String get storyMealSnack => '간식';
 
   @override
   String get srcStateNotConnected => '연결되지 않음';
@@ -16348,6 +16433,31 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get storyPlanExists => '이 계획이 이미 있습니다. 새로 추가되는 것은 없습니다.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return '구독: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal => '예정된 갱신이며 결제가 아닙니다. 지출로 계산하지 않습니다.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name은(는) 이미 저장되어 있습니다. 금액과 날짜를 바꾸거나 그대로 두세요. 두 번째는 만들지 않습니다.';
+  }
+
+  @override
+  String get storySubscriptionNoDay => '결제일을 말하지 않았습니다. 입력할 때까지 비워 둡니다.';
+
+  @override
+  String get storyStudyTypeCourse => '강좌';
+
+  @override
+  String get storyStudyTypeBook => '책';
+
+  @override
+  String get storyStudyNameTooLong => '이름이 너무 깁니다. 80자 이하로 입력하세요.';
 
   @override
   String get srcErrSignRule => '이 명세서가 나가는 돈을 어떻게 표시하는지 선택하세요: 마이너스 또는 플러스.';
