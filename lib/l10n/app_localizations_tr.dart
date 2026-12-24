@@ -6470,6 +6470,28 @@ class AppLocalizationsTr extends AppLocalizations {
   String get memoryAddedUndo => 'Geri al';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return 'Hafızada kalsın mı? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => 'Kalsın';
+
+  @override
+  String get memoryProposalNo => 'Hayır';
+
+  @override
+  String get memoryFactPending => 'Önerildi, sen tutana kadar hafızada değil';
+
+  @override
+  String get memoryFactUnsupported =>
+      'Sayılar bunu artık taşımıyor · kullanılmıyor';
+
+  @override
+  String get memoryFactKept =>
+      'Kayıtlarından öğrenildi · hafızada, buradan silebilirsin';
+
+  @override
   String get settingsMentorSaveButton => 'Bir stil seç';
 
   @override

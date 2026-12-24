@@ -54,7 +54,7 @@ MemoryFact? pickMentorNoticeFact(
           .where(
             (f) =>
                 f.isDerived &&
-                !f.deleted &&
+                f.inUse &&
                 f.sourceRefs.length == 2 &&
                 f.positive != null &&
                 (f.sensitive == null || enabledSensitive.contains(f.sensitive)),

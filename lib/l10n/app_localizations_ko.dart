@@ -6338,6 +6338,26 @@ class AppLocalizationsKo extends AppLocalizations {
   String get memoryAddedUndo => '실행 취소';
 
   @override
+  String memoryProposalLine(String sentence) {
+    return '기억에 남길까요? $sentence';
+  }
+
+  @override
+  String get memoryProposalKeep => '남기기';
+
+  @override
+  String get memoryProposalNo => '아니요';
+
+  @override
+  String get memoryFactPending => '제안됨, 남기기 전까지는 기억에 없음';
+
+  @override
+  String get memoryFactUnsupported => '숫자가 더 이상 뒷받침하지 않음 · 사용 안 함';
+
+  @override
+  String get memoryFactKept => '내 기록에서 학습 · 메모리에 있음, 여기서 지울 수 있음';
+
+  @override
   String get settingsMentorSaveButton => '말투 선택';
 
   @override
