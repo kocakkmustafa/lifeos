@@ -16412,6 +16412,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get storyWorkoutOther => 'Diğer antrenman';
 
   @override
+  String get storyMealBreakfast => 'Kahvaltı';
+
+  @override
+  String get storyMealLunch => 'Öğle yemeği';
+
+  @override
+  String get storyMealDinner => 'Akşam yemeği';
+
+  @override
+  String get storyMealSnack => 'Ara öğün';
+
+  @override
   String get srcStateNotConnected => 'Bağlı değil';
 
   @override

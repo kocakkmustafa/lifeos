@@ -16615,6 +16615,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get storyWorkoutOther => 'Inny trening';
 
   @override
+  String get storyMealBreakfast => 'Śniadanie';
+
+  @override
+  String get storyMealLunch => 'Obiad';
+
+  @override
+  String get storyMealDinner => 'Kolacja';
+
+  @override
+  String get storyMealSnack => 'Przekąska';
+
+  @override
   String get srcStateNotConnected => 'Nie połączono';
 
   @override

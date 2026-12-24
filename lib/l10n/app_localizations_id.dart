@@ -16535,6 +16535,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get storyWorkoutOther => 'Latihan lain';
 
   @override
+  String get storyMealBreakfast => 'Sarapan';
+
+  @override
+  String get storyMealLunch => 'Makan siang';
+
+  @override
+  String get storyMealDinner => 'Makan malam';
+
+  @override
+  String get storyMealSnack => 'Camilan';
+
+  @override
   String get srcStateNotConnected => 'Tidak terhubung';
 
   @override

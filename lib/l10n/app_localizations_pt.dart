@@ -16595,6 +16595,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyWorkoutOther => 'Outro treino';
 
   @override
+  String get storyMealBreakfast => 'Café da manhã';
+
+  @override
+  String get storyMealLunch => 'Almoço';
+
+  @override
+  String get storyMealDinner => 'Jantar';
+
+  @override
+  String get storyMealSnack => 'Lanche';
+
+  @override
   String get srcStateNotConnected => 'Não conectado';
 
   @override
@@ -33505,6 +33517,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get storyWorkoutOther => 'Outro treino';
+
+  @override
+  String get storyMealBreakfast => 'Café da manhã';
+
+  @override
+  String get storyMealLunch => 'Almoço';
+
+  @override
+  String get storyMealDinner => 'Jantar';
+
+  @override
+  String get storyMealSnack => 'Lanche';
 
   @override
   String get srcStateNotConnected => 'Não conectado';

@@ -28905,6 +28905,30 @@ abstract class AppLocalizations {
   /// **'Other workout'**
   String get storyWorkoutOther;
 
+  /// Story confirm strip: choice of meal, breakfast.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakfast'**
+  String get storyMealBreakfast;
+
+  /// Story confirm strip: choice of meal, lunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Lunch'**
+  String get storyMealLunch;
+
+  /// Story confirm strip: choice of meal, dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get storyMealDinner;
+
+  /// Story confirm strip: choice of meal, snack between meals.
+  ///
+  /// In en, this message translates to:
+  /// **'Snack'**
+  String get storyMealSnack;
+
   /// L2-151: source status row above the confirm strip.
   ///
   /// In en, this message translates to:

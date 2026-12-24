@@ -16620,6 +16620,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get storyWorkoutOther => 'Anderes Training';
 
   @override
+  String get storyMealBreakfast => 'Frühstück';
+
+  @override
+  String get storyMealLunch => 'Mittagessen';
+
+  @override
+  String get storyMealDinner => 'Abendessen';
+
+  @override
+  String get storyMealSnack => 'Snack';
+
+  @override
   String get srcStateNotConnected => 'Nicht verbunden';
 
   @override

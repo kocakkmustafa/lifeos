@@ -16058,6 +16058,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get storyWorkoutOther => '기타 운동';
 
   @override
+  String get storyMealBreakfast => '아침';
+
+  @override
+  String get storyMealLunch => '점심';
+
+  @override
+  String get storyMealDinner => '저녁';
+
+  @override
+  String get storyMealSnack => '간식';
+
+  @override
   String get srcStateNotConnected => '연결되지 않음';
 
   @override

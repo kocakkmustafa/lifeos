@@ -16514,6 +16514,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get storyWorkoutOther => 'अन्य वर्कआउट';
 
   @override
+  String get storyMealBreakfast => 'नाश्ता';
+
+  @override
+  String get storyMealLunch => 'दोपहर का खाना';
+
+  @override
+  String get storyMealDinner => 'रात का खाना';
+
+  @override
+  String get storyMealSnack => 'स्नैक';
+
+  @override
   String get srcStateNotConnected => 'जुड़ा नहीं है';
 
   @override

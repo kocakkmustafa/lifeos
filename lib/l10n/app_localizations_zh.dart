@@ -15821,6 +15821,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get storyWorkoutOther => '其他锻炼';
 
   @override
+  String get storyMealBreakfast => '早餐';
+
+  @override
+  String get storyMealLunch => '午餐';
+
+  @override
+  String get storyMealDinner => '晚餐';
+
+  @override
+  String get storyMealSnack => '零食';
+
+  @override
   String get srcStateNotConnected => '未连接';
 
   @override
@@ -31933,6 +31945,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storyWorkoutOther => '其他锻炼';
+
+  @override
+  String get storyMealBreakfast => '早餐';
+
+  @override
+  String get storyMealLunch => '午餐';
+
+  @override
+  String get storyMealDinner => '晚餐';
+
+  @override
+  String get storyMealSnack => '零食';
 
   @override
   String get srcStateNotConnected => '未连接';

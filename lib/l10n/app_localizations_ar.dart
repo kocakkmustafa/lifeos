@@ -16501,6 +16501,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storyWorkoutOther => 'تمرين آخر';
 
   @override
+  String get storyMealBreakfast => 'الفطور';
+
+  @override
+  String get storyMealLunch => 'الغداء';
+
+  @override
+  String get storyMealDinner => 'العشاء';
+
+  @override
+  String get storyMealSnack => 'وجبة خفيفة';
+
+  @override
   String get srcStateNotConnected => 'غير متصل';
 
   @override

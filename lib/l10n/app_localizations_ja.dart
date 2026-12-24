@@ -15999,6 +15999,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get storyWorkoutOther => 'その他の運動';
 
   @override
+  String get storyMealBreakfast => '朝食';
+
+  @override
+  String get storyMealLunch => '昼食';
+
+  @override
+  String get storyMealDinner => '夕食';
+
+  @override
+  String get storyMealSnack => '間食';
+
+  @override
   String get srcStateNotConnected => '未接続';
 
   @override
