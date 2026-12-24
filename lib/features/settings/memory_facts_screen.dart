@@ -100,6 +100,9 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
     } finally {
       await ref.read(memoryFactsProvider.notifier).refresh();
     }
+    if (!mounted) return;
+    // A kept relation may now be the evening note's sentence.
+    ref.read(routineNotificationServiceProvider).rearmMentorNotice().ignore();
   }
 
   Future<void> _delete(String id) async {
@@ -181,7 +184,10 @@ class _MemoryFactsScreenState extends ConsumerState<MemoryFactsScreen> {
             child: Text(
               LifeType.upperOf(
                 context,
-                l10n.settingsMemoryFactsCount(facts.length),
+                // L2-099: an offer is not saved yet.
+                l10n.settingsMemoryFactsCount(
+                  facts.where((f) => !f.pending).length,
+                ),
               ),
               style: LifeType.label(context),
             ),

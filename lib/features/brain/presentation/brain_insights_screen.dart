@@ -194,8 +194,10 @@ Future<void> _syncMentorMemory(
     // L2-096: all learning off = nothing new and nothing derived before is
     // changed; a category not answered yet adds nothing and keeps what it
     // stored. The memory screen still shows and erases what is stored.
+    final svc = ref.read(memoryFactsServiceProvider);
     final plan = planInsightFacts(
       insights,
+      decided: svc.decidedDerivedIds(),
       domains: domains,
       learning: MemoryLearningPreference.isOn(prefs),
       enabledSensitive: MemoryCategoryPreferences.enabledIn(prefs),
@@ -203,7 +205,6 @@ Future<void> _syncMentorMemory(
       now: DateTime.now(),
     );
     if (plan == null) return;
-    final svc = ref.read(memoryFactsServiceProvider);
     final before = {
       for (final f in svc.all())
         if (f.isDerived) f.id,
@@ -600,6 +601,11 @@ class _MemoryAddedLine extends ConsumerWidget {
                   .read(memoryFactsServiceProvider)
                   .approveDerived(fact.id);
               await ref.read(memoryFactsProvider.notifier).refresh();
+              // A kept relation may now be the evening note's sentence.
+              ref
+                  .read(routineNotificationServiceProvider)
+                  .rearmMentorNotice()
+                  .ignore();
             },
             child: Text(l10n.memoryProposalKeep),
           ),

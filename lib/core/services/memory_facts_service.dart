@@ -150,28 +150,43 @@ class MemoryFactsService {
   /// most recently used go first. They stay in the guest area untouched.
   /// Deleted rows move along: a rejected insight stays rejected and a deleted
   /// fact still expires.
-  List<({String from, String to, bool active})> _movable(
+  List<({String from, String to, bool active, bool overOffer})> _movable(
     Box<Map> box,
     String to,
   ) {
     bool active(Map raw) => raw['deleted'] != true;
+    // L2-099: an offer is not memory. It takes no room, its sentence blocks
+    // nothing, and the guest's decision on the same relation (kept, or a no)
+    // replaces the account's open offer.
+    bool offer(Map raw) => active(raw) && raw['pending'] == true;
     final theirs = _rows(box, to).values;
+    final offers = {
+      for (final raw in theirs)
+        if (offer(raw)) raw['id'],
+    };
     final ids = {for (final raw in theirs) raw['id']};
     final sentences = {
       for (final raw in theirs)
-        if (active(raw)) raw['content'],
+        if (active(raw) && !offer(raw)) raw['content'],
     };
-    var room = maxFacts - theirs.where(active).length;
+    var room =
+        maxFacts - theirs.where((raw) => active(raw) && !offer(raw)).length;
     String used(Map raw) => '${raw['lastUsedAt'] ?? raw['addedAt']}';
     final mine = _rows(box, ScopeService.guestScope).entries.toList()
       ..sort((a, b) => used(b.value).compareTo(used(a.value)));
-    final out = <({String from, String to, bool active})>[];
+    final out = <({String from, String to, bool active, bool overOffer})>[];
     for (final MapEntry(:key, value: raw) in mine) {
-      if (!ids.add(raw['id'])) continue;
-      final live = active(raw);
+      final overOffer = offers.contains(raw['id']) && !offer(raw);
+      if (!ids.add(raw['id']) && !overOffer) continue;
+      final live = active(raw) && !offer(raw);
       if (live && (room <= 0 || !sentences.add(raw['content']))) continue;
       if (live) room--;
-      out.add((from: key, to: _key(to, raw['id'] as String), active: live));
+      out.add((
+        from: key,
+        to: _key(to, raw['id'] as String),
+        active: live,
+        overOffer: overOffer,
+      ));
     }
     return out;
   }
@@ -191,6 +206,9 @@ class MemoryFactsService {
       if (ScopeKeyMove.deepEq(there, raw)) await box.delete(key);
     }
     for (final row in _movable(box, job.scope)) {
+      // L2-099: the account's open offer gives way; cut here, the next run
+      // finds the id free and moves the guest's row.
+      if (row.overOffer) await box.delete(row.to);
       if (!await ScopeKeyMove.moveKey(box, row.from, row.to)) {
         throw StateError('Guest memory fact could not be moved');
       }
@@ -207,10 +225,9 @@ class MemoryFactsService {
     final box = _box();
     if (box == null || !box.isOpen) return null;
     final facts = _movable(box, scope).where((row) => row.active).length;
-    final visible = _mine(
-      box,
-      ScopeService.guestScope,
-    ).values.where((raw) => raw['deleted'] != true).length;
+    final visible = _mine(box, ScopeService.guestScope).values
+        .where((raw) => raw['deleted'] != true && raw['pending'] != true)
+        .length;
     return (
       job: GuestMemoryJob.read(box, scope),
       facts: facts,
@@ -593,6 +610,22 @@ class MemoryFactsService {
       if (raw != null) {
         final existing = MemoryFact.fromMap(raw);
         if (existing.deleted) continue; // kullanıcı reddetti
+        // L2-099: the person kept one direction. When the numbers now point
+        // the other way, the kept sentence is not rewritten into a claim
+        // nobody approved: it stays as it was, marked, and is not used.
+        if (!existing.pending &&
+            existing.positive != null &&
+            fact.positive != null &&
+            existing.positive != fact.positive) {
+          if (!existing.unsupported) {
+            await box.put(
+              _rowKey(box, scope, fact.id),
+              existing.copyWith(unsupported: true).toMap(),
+            );
+            changes++;
+          }
+          continue;
+        }
         // L2-099: an offer stays an offer and a kept relation stays kept;
         // a kept one the numbers carry again is in use again (the person's
         // yes stands, it is never turned back into an offer that could
@@ -657,8 +690,24 @@ class MemoryFactsService {
     final f = MemoryFact.fromMap(raw);
     if (!f.isDerived || f.deleted || !f.pending) return false;
     await box.put(_rowKey(box, scope, id), f.copyWith(pending: false).toMap());
+    // Kept, it counts like every other fact under [maxFacts].
+    await _maybeEvict(box, scope, keepId: id);
     return true;
   });
+
+  /// L2-099: ids of every derived row stored here, also rejected ones. The
+  /// derivation lets these through its limit, so new offers never push a
+  /// relation the person already decided on out of the list.
+  Set<String> decidedDerivedIds() {
+    final box = _box();
+    final scope = _scope();
+    if (box == null || !box.isOpen || scope == null) return const {};
+    return {
+      for (final raw in _mine(box, scope).values)
+        if (raw['derivedKey'] != null && raw['pending'] != true)
+          raw['id'] as String,
+    };
+  }
 
   /// Bir kategori kapatılınca o kategorinin türetilmiş olguları hemen ve
   /// kalıcı silinir (kategori kapalıyken yeniden türetilmez).

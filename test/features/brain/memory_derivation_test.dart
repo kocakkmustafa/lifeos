@@ -96,11 +96,13 @@ final _now = DateTime(2026, 10, 31, 22);
 List<MemoryFact> _derive(
   List<CrossMetricInsight> insights, {
   Set<String> enabled = const {'health', 'finance', 'relationships'},
+  Set<String> decided = const {},
 }) => deriveInsightFacts(
   insights,
   domains: _domains,
   enabledSensitive: enabled,
   now: _now,
+  decided: decided,
 );
 
 void main() {
@@ -647,6 +649,56 @@ void main() {
       final own = await svc.add(content: offered);
       expect(own.isDerived, isFalse);
       expect((await svc.topForPrompt()).map((f) => f.id), [own.id]);
+    });
+
+    test('the limit cuts only new offers; a decided relation always passes '
+        'and a kept one is not marked unsupported by it', () async {
+      final many = [for (var i = 0; i < 30; i++) _ins('m$i', 'mood')];
+      final last = derivedFactId(many.last.key);
+      await svc.syncDerived(_derive([many.last]));
+      expect(await svc.approveDerived(last), isTrue);
+      expect(svc.decidedDerivedIds(), {last});
+      final derived = _derive(many, decided: svc.decidedDerivedIds());
+      expect(derived, hasLength(kMaxDerivedFacts + 1));
+      await svc.syncDerived(derived);
+      final kept = svc.all().firstWhere((f) => f.id == last);
+      expect(kept.unsupported, isFalse);
+      expect(kept.inUse, isTrue);
+      expect(svc.all().where((f) => f.pending), hasLength(kMaxDerivedFacts));
+    });
+
+    test(
+      'a kept relation whose direction turns is not rewritten: it stays '
+      'as kept, marked and unused; the old direction back = in use',
+      () async {
+        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+        await svc.approveDerived('derived:sleep__mood');
+        final kept = fact('sleep__mood').content;
+        expect(fact('sleep__mood').positive, isTrue);
+
+        await svc.syncDerived(_derive([_ins('sleep', 'mood', r: -0.9)]));
+        expect(fact('sleep__mood').content, kept);
+        expect(fact('sleep__mood').positive, isTrue);
+        expect(fact('sleep__mood').unsupported, isTrue);
+        expect(await svc.topForPrompt(), isEmpty);
+        expect(
+          await svc.syncDerived(_derive([_ins('sleep', 'mood', r: -0.9)])),
+          0,
+        );
+
+        await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+        expect(fact('sleep__mood').inUse, isTrue);
+      },
+    );
+
+    test('keeping an offer respects the cap like any other fact', () async {
+      for (var i = 0; i < MemoryFactsService.maxFacts; i++) {
+        await svc.add(content: 'own $i');
+      }
+      await svc.syncDerived(_derive([_ins('sleep', 'mood')]));
+      expect(await svc.approveDerived('derived:sleep__mood'), isTrue);
+      expect(svc.all(), hasLength(MemoryFactsService.maxFacts));
+      expect(fact('sleep__mood').inUse, isTrue);
     });
 
     test('offers never push a kept fact out of memory', () async {

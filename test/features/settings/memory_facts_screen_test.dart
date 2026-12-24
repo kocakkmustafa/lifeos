@@ -135,6 +135,8 @@ void main() {
     String meta(String key) => tester
         .widget<Text>(find.byKey(ValueKey('memory-fact-meta-derived:$key')))
         .data!;
+    // The offer is not saved yet: 2 own facts and 2 kept relations.
+    expect(find.text(l10n.settingsMemoryFactsCount(4)), findsOneWidget);
     expect(meta('offered'), l10n.memoryFactPending);
     expect(meta('kept'), l10n.memoryFactKept);
     expect(meta('dropped'), l10n.memoryFactUnsupported);
@@ -152,6 +154,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(service.approved, ['derived:offered']);
+    expect(find.text(l10n.settingsMemoryFactsCount(5)), findsOneWidget);
     expect(meta('offered'), l10n.memoryFactKept);
     expect(
       find.byKey(const ValueKey('memory-fact-keep-derived:offered')),
