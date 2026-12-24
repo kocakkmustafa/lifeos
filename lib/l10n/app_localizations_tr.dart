@@ -6167,7 +6167,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Çevrimiçi silme istenir; bu cihazdaki tüm veriler silinir.';
+      'Çevrimiçi silme istenir; bu hesabın bu cihazdaki verileri silinir.';
 
   @override
   String get settingsAppFooter =>
@@ -6184,7 +6184,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu hesabın bu cihazdaki verilerini ancak sunucu silmeyi doğruladıktan sonra siler; bu telefondaki misafir alanı ve diğer hesaplar kalır. Telefonda başka kimsenin verisi yoksa telefondaki her şey silinir ve uygulama kurulumdan yeniden başlar. Uygulama bunu denetleyemezse yalnız bu hesabın verilerini siler. Eski uygulama sürümlerinden kalan ve hiçbir hesaba ait olmayan dosyalar, telefonu başka biri kullandıkça kalır. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16958,7 +16958,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin şimdilik duruyor, ancak uygulama bir sonraki açılışında silinebilir. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
+      'Silme işlemi doğrulanamadı. Bu telefondaki verilerin duruyor: sunucumuz silmeyi doğrulamadan hiçbir şey silinmez ve bu hesapta oturumun açık kaldığı sürece uygulama bir sonraki açılışında bunu yeniden sorar. Yeniden dene. Dış veri servisleri için kendi girdiğin anahtarlar silinmiş olabilir.';
 
   @override
   String get ageGateEraseGuestData => 'Bu telefondaki verilerimi sil';

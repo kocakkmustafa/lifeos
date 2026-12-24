@@ -6230,7 +6230,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Fordert die Online-Löschung an und löscht alle Daten auf diesem Gerät.';
+      'Fordert die Online-Löschung an und löscht die Daten dieses Kontos auf diesem Gerät.';
 
   @override
   String get settingsAppFooter =>
@@ -6248,7 +6248,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das Löschen bestätigt, löscht sie alle Daten auf diesem Gerät, einschließlich des Gastbereichs und anderer Konten, und startet neu mit der Einrichtung. Schlägt das Löschen fehl oder kann es nicht bestätigt werden, wird kein Eintrag auf diesem Gerät gelöscht (Schlüssel, die du selbst für externe Datendienste eingegeben hast, werden zuerst entfernt); du siehst, was noch da ist, und kannst es erneut versuchen.';
+      '• Die App bittet unseren Server, dein Online-Konto und deine synchronisierten Einträge zu löschen. Erst wenn der Server das Löschen bestätigt, löscht sie die Daten dieses Kontos auf diesem Gerät; der Gastbereich und andere Konten auf diesem Telefon bleiben. Hat sonst niemand Daten auf dem Telefon, wird alles darauf gelöscht und die App startet neu mit der Einrichtung. Kann die App das nicht prüfen, löscht sie nur die Daten dieses Kontos. Dateien aus älteren App-Versionen, die zu keinem Konto gehören, bleiben, solange noch jemand anderes das Telefon nutzt. Schlägt das Löschen fehl oder kann es nicht bestätigt werden, wird kein Eintrag auf diesem Gerät gelöscht (Schlüssel, die du selbst für externe Datendienste eingegeben hast, werden zuerst entfernt); du siehst, was noch da ist, und kannst es erneut versuchen.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17171,7 +17171,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Die Löschung konnte nicht bestätigt werden. Deine Daten auf diesem Telefon sind vorerst noch da, können aber beim nächsten Start der App gelöscht werden. Versuche es erneut. Schlüssel, die du selbst für externe Datendienste eingegeben hast, sind möglicherweise schon entfernt.';
+      'Die Löschung konnte nicht bestätigt werden. Deine Daten auf diesem Telefon bleiben: Nichts wird gelöscht, bevor unser Server das Löschen bestätigt, und die App fragt beim nächsten Start erneut nach, solange du noch mit diesem Konto angemeldet bist. Versuche es erneut. Schlüssel, die du selbst für externe Datendienste eingegeben hast, sind möglicherweise schon entfernt.';
 
   @override
   String get ageGateEraseGuestData => 'Meine Daten auf diesem Telefon löschen';

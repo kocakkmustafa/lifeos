@@ -6234,7 +6234,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita la eliminación en línea y borra todos los datos de este dispositivo.';
+      'Solicita la eliminación en línea y borra los datos de esta cuenta en este dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -6252,7 +6252,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo después de que el servidor confirme la eliminación borra los datos de esta cuenta en este dispositivo; el área de invitado y las demás cuentas de este teléfono se quedan. Si nadie más tiene datos en el teléfono, se borra todo lo que contiene y la app vuelve a empezar desde la configuración. Si la app no puede comprobarlo, borra solo los datos de esta cuenta. Los archivos de versiones anteriores de la app que no pertenecen a ninguna cuenta se quedan mientras otra persona use el teléfono. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17165,7 +17165,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono se quedan: no se borra nada hasta que nuestro servidor confirme la eliminación, y la app vuelve a preguntarlo la próxima vez que se abra, mientras sigas con la sesión iniciada en esta cuenta. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
 
   @override
   String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';
@@ -23678,7 +23678,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita la eliminación en línea y borra todos los datos de este dispositivo.';
+      'Solicita la eliminación en línea y borra los datos de esta cuenta en este dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -23696,7 +23696,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo cuando el servidor confirma la eliminación borra todos los datos de este dispositivo, incluidos el área de invitado y otras cuentas, y vuelve a empezar desde la configuración. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
+      '• La app pide a nuestro servidor que elimine tu cuenta en línea y tus registros sincronizados. Solo después de que el servidor confirme la eliminación borra los datos de esta cuenta en este dispositivo; el área de invitado y las demás cuentas de este teléfono se quedan. Si nadie más tiene datos en el teléfono, se borra todo lo que contiene y la app vuelve a empezar desde la configuración. Si la app no puede comprobarlo, borra solo los datos de esta cuenta. Los archivos de versiones anteriores de la app que no pertenecen a ninguna cuenta se quedan mientras otra persona use el teléfono. Si la eliminación falla o no se puede confirmar, no se borra ningún registro de este dispositivo (las claves que introdujiste tú para servicios de datos externos se quitan primero); verás qué sigue ahí y podrás intentarlo de nuevo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -34609,7 +34609,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'No se pudo confirmar la eliminación. Tus datos en este teléfono siguen aquí por ahora, pero pueden borrarse la próxima vez que se abra la app. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
+      'No se pudo confirmar la eliminación. Tus datos en este teléfono se quedan: no se borra nada hasta que nuestro servidor confirme la eliminación, y la app vuelve a preguntarlo la próxima vez que se abra, mientras sigas con la sesión iniciada en esta cuenta. Inténtalo de nuevo. Es posible que ya se hayan quitado las claves que ingresaste tú para servicios de datos externos.';
 
   @override
   String get ageGateEraseGuestData => 'Borrar mis datos de este teléfono';

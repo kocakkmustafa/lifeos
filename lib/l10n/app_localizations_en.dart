@@ -6175,7 +6175,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Requests online deletion and erases all data on this device.';
+      'Requests online deletion and erases this account\'s data on this device.';
 
   @override
   String get settingsAppFooter =>
@@ -6193,7 +6193,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
+      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase this account\'s data on this device; the guest area and other accounts on this phone stay. If nobody else has data on the phone, everything on it is erased and the app restarts from setup. If the app cannot check this, it erases only this account\'s data. Files from older app versions that belong to no account stay as long as someone else uses the phone. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17010,7 +17010,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.';
+      'The deletion could not be confirmed. Your data on this phone stays: nothing is erased until our server confirms the deletion, and the app asks it again the next time it starts, as long as you are still signed in to this account. Try again. Keys you entered yourself for outside data services may already be removed.';
 
   @override
   String get ageGateEraseGuestData => 'Erase my data on this phone';

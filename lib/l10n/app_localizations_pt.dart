@@ -6223,7 +6223,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita a exclusão online e apaga todos os dados deste dispositivo.';
+      'Solicita a exclusão online e apaga os dados desta conta neste dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -6241,7 +6241,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma a exclusão ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão falhar ou não puder ser confirmada, nenhum registro é apagado neste dispositivo (as chaves que você mesmo inseriu para serviços de dados externos são removidas primeiro); você verá o que continua aqui e poderá tentar de novo.';
+      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois de o servidor confirmar a exclusão ele apaga os dados desta conta neste dispositivo; a área de convidado e as outras contas deste telefone ficam. Se mais ninguém tiver dados no telefone, tudo o que há nele é apagado e o app recomeça pela configuração. Se o app não conseguir verificar isso, apaga só os dados desta conta. Arquivos de versões anteriores do app que não pertencem a nenhuma conta ficam enquanto outra pessoa usar o telefone. Se a exclusão falhar ou não puder ser confirmada, nenhum registro é apagado neste dispositivo (as chaves que você mesmo inseriu para serviços de dados externos são removidas primeiro); você verá o que continua aqui e poderá tentar de novo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -17140,7 +17140,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Não foi possível confirmar a exclusão. Seus dados neste celular ainda estão aqui por enquanto, mas podem ser apagados na próxima vez que o app abrir. Tente novamente. As chaves que você mesmo inseriu para serviços de dados externos podem já ter sido removidas.';
+      'Não foi possível confirmar a exclusão. Seus dados neste telefone ficam: nada é apagado até nosso servidor confirmar a exclusão, e o app pergunta de novo na próxima vez que abrir, enquanto esta conta continuar conectada. Tente novamente. As chaves que você mesmo inseriu para serviços de dados externos podem já ter sido removidas.';
 
   @override
   String get ageGateEraseGuestData => 'Apagar meus dados neste celular';
@@ -23640,7 +23640,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsRowDeleteAccountSub =>
-      'Solicita a exclusão online e apaga todos os dados deste dispositivo.';
+      'Solicita a exclusão online e apaga os dados desta conta neste dispositivo.';
 
   @override
   String get settingsAppFooter =>
@@ -23658,7 +23658,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma a exclusão ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão falhar ou não puder ser confirmada, nenhum registro é apagado neste dispositivo (as chaves que você mesmo inseriu para serviços de dados externos são removidas primeiro); você verá o que continua aqui e poderá tentar de novo.';
+      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois de o servidor confirmar a exclusão ele apaga os dados desta conta neste dispositivo; a área de convidado e as outras contas deste telefone ficam. Se mais ninguém tiver dados no telefone, tudo o que há nele é apagado e o app recomeça pela configuração. Se o app não conseguir verificar isso, apaga só os dados desta conta. Arquivos de versões anteriores do app que não pertencem a nenhuma conta ficam enquanto outra pessoa usar o telefone. Se a exclusão falhar ou não puder ser confirmada, nenhum registro é apagado neste dispositivo (as chaves que você mesmo inseriu para serviços de dados externos são removidas primeiro); você verá o que continua aqui e poderá tentar de novo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -34557,7 +34557,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      'Não foi possível confirmar a exclusão. Seus dados neste celular ainda estão aqui por enquanto, mas podem ser apagados na próxima vez que o app abrir. Tente novamente. As chaves que você mesmo inseriu para serviços de dados externos podem já ter sido removidas.';
+      'Não foi possível confirmar a exclusão. Seus dados neste telefone ficam: nada é apagado até nosso servidor confirmar a exclusão, e o app pergunta de novo na próxima vez que abrir, enquanto esta conta continuar conectada. Tente novamente. As chaves que você mesmo inseriu para serviços de dados externos podem já ter sido removidas.';
 
   @override
   String get ageGateEraseGuestData => 'Apagar meus dados neste celular';

@@ -6048,7 +6048,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsRowDeleteAccountTitle => '내 계정 영구 삭제';
 
   @override
-  String get settingsRowDeleteAccountSub => '온라인 삭제를 요청하고 이 기기의 모든 데이터를 지웁니다.';
+  String get settingsRowDeleteAccountSub =>
+      '온라인 삭제를 요청하고 이 기기에 있는 이 계정의 데이터를 지웁니다.';
 
   @override
   String get settingsAppFooter => 'LifeOS · 오프라인 우선 개인 생활 운영체제.';
@@ -6064,7 +6065,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 후에만 게스트 영역과 다른 계정을 포함해 이 기기의 모든 데이터를 지우고 설정부터 다시 시작합니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
+      '• 앱은 먼저 서버에 온라인 계정과 동기화된 기록의 삭제를 요청합니다. 서버가 삭제를 확인한 뒤에만 이 기기에 있는 이 계정의 데이터를 지웁니다. 이 휴대폰의 게스트 영역과 다른 계정은 남습니다. 휴대폰에 다른 사람의 데이터가 없으면 모든 것이 지워지고 앱이 설정부터 다시 시작합니다. 앱이 이를 확인할 수 없으면 이 계정의 데이터만 지웁니다. 어떤 계정에도 속하지 않는 이전 버전 앱의 파일은 다른 사람이 휴대폰을 사용하는 동안 남습니다. 삭제에 실패하거나 확인할 수 없으면 이 기기의 기록은 아무것도 지워지지 않습니다(외부 데이터 서비스용으로 직접 입력한 키는 먼저 삭제됩니다). 무엇이 남아 있는지 보고 다시 시도할 수 있습니다.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16576,7 +16577,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsDeleteUnconfirmedSnack =>
-      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 아직 남아 있지만, 다음에 앱을 시작할 때 지워질 수 있습니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
+      '삭제를 확인할 수 없습니다. 이 휴대폰의 데이터는 그대로 남습니다. 서버가 삭제를 확인하기 전에는 아무것도 지워지지 않으며, 이 계정에 로그인한 상태라면 앱이 다음에 시작할 때 다시 확인합니다. 다시 시도하세요. 외부 데이터 서비스를 위해 직접 입력한 키는 이미 삭제되었을 수 있습니다.';
 
   @override
   String get ageGateEraseGuestData => '이 휴대폰의 내 데이터 지우기';
