@@ -88,6 +88,12 @@ const Map<String, String> _dynamicBoxes = {
       'loop over registered box names; each is scanned at its declaration',
   'data/repositories/hive_data_executor.dart:name':
       'loop over registered box names; each is scanned at its declaration',
+  'data/write_families/families_044.dart:String':
+      'parameter list of the box opener declaration',
+  'data/write_families/families_044.dart:name':
+      'generic opener; its callers name the box',
+  'data/repositories/write/health_entry_writes.dart:n':
+      'generic opener; its callers name the box',
 };
 
 // Settings keys: preferences, the secure settings box and secure storage.
@@ -226,6 +232,9 @@ const Map<String, int> _unresolvedCounts = {
   'features/finance/data/finance_owner_purge.dart:name': 6,
   'data/repositories/hive_data_executor.dart:n': 2,
   'data/repositories/hive_data_executor.dart:name': 1,
+  'data/write_families/families_044.dart:String': 1,
+  'data/write_families/families_044.dart:name': 3,
+  'data/repositories/write/health_entry_writes.dart:n': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$activeId\'': 2,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$version\'': 1,
   'core/database/encryption_key_manager.dart:\'\$_keyPrefix\$nextId\'': 1,
