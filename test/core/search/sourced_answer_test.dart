@@ -197,6 +197,38 @@ void main() {
       expect(await prove(sumOf(['m1', 'i1'])), isNull);
     });
 
+    test('money without a direction, or two kinds of entry', () async {
+      final noWay = spent(100)..remove('direction');
+      await put('n1', 'movement', noWay);
+      await put('n2', 'movement', noWay);
+      expect(await prove(sumOf(['m1', 'n1'])), isNull);
+      expect(await prove(sumOf(['n1', 'n2'])), isNull);
+      await put('t1', 'movement', {...spent(100), 'txType': 'income'});
+      await put('t2', 'movement', {...spent(100), 'txType': 'expense'});
+      expect(await prove(sumOf(['t1', 't2'])), isNull);
+      expect(await prove(sumOf(['t2'])), isNotNull);
+    });
+
+    test('numbers too large to add exactly', () async {
+      await put('big', 'movement', spent(2000000000000000));
+      expect(await prove(sumOf(['m1', 'big'])), isNull);
+    });
+
+    test('other signs of a number, and slots that are no slots', () async {
+      for (final words in [
+        'Spent ½ of it: {0}',
+        'Spent Ⅻ: {0}',
+        'Spent {0} {99999}',
+      ]) {
+        expect(await prove(sumOf(['m1'], template: words)), isNull);
+      }
+    });
+
+    test('each record gives its own number, in order', () async {
+      final answer = await prove(sumOf(['m2', 'm1']));
+      expect(answer!.figures.single.values, [1250, 4500]);
+    });
+
     test('a field that is missing, not a number or not allowed', () async {
       await put('x1', 'movement', {
         'amountMinor': '4500',
@@ -232,6 +264,21 @@ void main() {
   });
 
   group('the answer of the search', () {
+    test('only over records that still show what the list shows', () async {
+      final opened = (await openAll(['m1']))!;
+      final shown = opened.single.hit;
+      expect(sameAsShown(opened, [shown]), isTrue);
+      final older = SearchHit(
+        ref: 'm1',
+        kind: shown.kind,
+        day: shown.day,
+        areas: shown.areas,
+        body: 'Pazar',
+      );
+      expect(sameAsShown(opened, [older]), isFalse);
+      expect(sameAsShown(opened, const []), isFalse);
+    });
+
     SearchHit hit(String ref) =>
         SearchHit(ref: ref, kind: 'movement', day: 0, areas: 0, body: '');
 

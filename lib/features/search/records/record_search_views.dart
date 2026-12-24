@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/search/sourced_answer.dart';
+import 'package:lifeos/domain/migration/legacy_value_converters.dart'
+    show currencyMinorUnitExponent;
 import 'package:lifeos/domain/registry/kind_registry.dart';
 import 'package:lifeos/features/search/records/record_search_providers.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -214,10 +216,31 @@ class RecordSearchView extends ConsumerWidget {
   }
 }
 
-/// L2-095: the sum of the found records, shown only when it is proved: the
-/// hits below are its sources, one by one, and the number is computed again
-/// from them (see [recordAnswerProvider]). Nothing while it is computed or
-/// when there is no proof.
+/// [minor] units of [currency] as money of [locale], with the digits the
+/// app's own currency table gives; null for a currency it does not know.
+@visibleForTesting
+String? answerMoney(num minor, String currency, String locale) {
+  final digits = currencyMinorUnitExponent(currency);
+  if (digits == null) return null;
+  var scale = 1;
+  for (var i = 0; i < digits; i++) {
+    scale *= 10;
+  }
+  return NumberFormat.currency(
+    locale: locale,
+    name: currency,
+    symbol: NumberFormat.simpleCurrency(
+      locale: locale,
+      name: currency,
+    ).currencySymbol,
+    decimalDigits: digits,
+  ).format(minor / scale);
+}
+
+/// L2-095: the sum of the found records, shown only when it is proved, and
+/// under it each record it is computed from with its own amount, one by one
+/// (see [recordAnswerProvider]). Nothing while it is computed or when there
+/// is no proof.
 class _AnswerTotal extends ConsumerWidget {
   const _AnswerTotal();
 
@@ -228,24 +251,38 @@ class _AnswerTotal extends ConsumerWidget {
         .where((f) => f.op == AnswerOp.sum && f.field == kMoneyField)
         .firstOrNull;
     final currency = sum?.currency;
-    if (sum == null || currency == null) return const SizedBox.shrink();
-    final format = NumberFormat.simpleCurrency(
-      locale: Localizations.localeOf(context).toLanguageTag(),
-      name: currency,
-    );
-    var scale = 1;
-    for (var i = 0; i < format.decimalDigits!; i++) {
-      scale *= 10;
+    if (answer == null || sum == null || currency == null) {
+      return const SizedBox.shrink();
     }
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final total = answerMoney(sum.value, currency, locale);
+    if (total == null) return const SizedBox.shrink();
+    final words = {for (final hit in answer.sources) hit.ref: hit.body};
+    final p = LifePalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: LifeCard(
         key: const ValueKey('record-answer-total'),
-        child: Text(
-          AppLocalizations.of(
-            context,
-          )!.searchAnswerTotal(format.format(sum.value / scale)),
-          style: LifeType.body(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              AppLocalizations.of(context)!.searchAnswerTotal(total),
+              style: LifeType.body(context),
+            ),
+            for (var i = 0; i < sum.refs.length; i++)
+              Padding(
+                key: ValueKey('record-answer-source-${sum.refs[i]}'),
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  '${answerMoney(sum.values[i], currency, locale)} · '
+                  '${words[sum.refs[i]] ?? ''}',
+                  style: LifeType.caption(
+                    context,
+                  ).copyWith(color: p.inkSecondary),
+                ),
+              ),
+          ],
         ),
       ),
     );

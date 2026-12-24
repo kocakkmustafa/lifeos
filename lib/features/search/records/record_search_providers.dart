@@ -160,5 +160,6 @@ final recordAnswerProvider = FutureProvider.autoDispose<ProvedAnswer?>((
   final opened = await ref
       .watch(searchIndexProvider)
       .openAll(draft.refs, owner: owner, enabledMask: mask);
+  if (opened == null || !sameAsShown(opened, hits)) return null;
   return proveSearchAnswer(draft, opened);
 });

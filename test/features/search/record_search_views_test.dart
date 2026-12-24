@@ -178,7 +178,21 @@ void main() {
     expect(find.byKey(const ValueKey('record-hit-m2')), findsOneWidget);
     expect(find.byKey(const ValueKey('record-answer-total')), findsOneWidget);
     expect(textContaining('57,50'), findsOneWidget);
+    // Each source with its own amount.
+    expect(
+      find.byKey(const ValueKey('record-answer-source-m1')),
+      findsOneWidget,
+    );
+    expect(textContaining('45,00'), findsOneWidget);
+    expect(textContaining('12,50'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  test('L2-095: money with the digits of the app\'s currency table', () {
+    expect(answerMoney(1500, 'JPY', 'en'), '¥1,500');
+    expect(answerMoney(1500, 'IQD', 'en'), contains('1.500'));
+    expect(answerMoney(1500, 'AFN', 'en'), contains('15.00'));
+    expect(answerMoney(1500, 'XYZ', 'en'), isNull);
   });
 
   testWidgets('L2-095: two currencies give no total', (tester) async {

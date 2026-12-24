@@ -44,6 +44,7 @@ class ProvedFigure {
     required this.op,
     required this.value,
     required this.refs,
+    this.values = const [],
     this.field,
     this.currency,
     this.unit,
@@ -52,6 +53,10 @@ class ProvedFigure {
   final AnswerOp op;
   final num value;
   final List<String> refs;
+
+  /// The number each record of [refs] gave, in the same order; empty for a
+  /// count.
+  final List<num> values;
   final String? field;
   final String? currency;
   final String? unit;
@@ -91,13 +96,18 @@ const Set<String> kAnswerNumberFields = {
 const List<String> _sameFields = [
   'currency',
   'direction',
+  'txType',
   'metric',
   'unit',
   'metricKind',
 ];
 
-final RegExp _digit = RegExp(r'\p{Nd}', unicode: true);
-final RegExp _slot = RegExp(r'\{(\d+)\}');
+/// Any sign of a number (digits of every script, fractions, numerals).
+final RegExp _digit = RegExp(r'\p{N}', unicode: true);
+final RegExp _slot = RegExp(r'\{(\d{1,3})\}');
+
+/// Larger numbers are not added: a sum of fifty stays exact.
+const num _largest = 1e15;
 
 /// The proof of [draft] over [opened] (each ref of the draft, opened for its
 /// owner and the areas on now, with its payload; a memory fact has none), or
@@ -156,7 +166,7 @@ ProvedFigure? _prove(
     final payload = record.payload;
     if (payload == null) return null;
     final v = payload[field];
-    if (v is! num || !v.isFinite) return null;
+    if (v is! num || !v.isFinite || v.abs() > _largest) return null;
     if (field == kMoneyField && v is! int) return null;
     values.add(v);
   }
@@ -167,7 +177,13 @@ ProvedFigure? _prove(
     if (seen.single case final String s) same[name] = s;
   }
   if (records.map((r) => r.hit.kind).toSet().length != 1) return null;
-  if (field == kMoneyField && same['currency'] == null) return null;
+  // Money is added only with its currency and its direction on every record:
+  // in and out are never put together.
+  if (field == kMoneyField &&
+      (same['currency'] == null ||
+          !records.every((r) => r.payload!['direction'] is String))) {
+    return null;
+  }
   final num value = switch (figure.op) {
     AnswerOp.sum => values.fold<num>(0, (a, b) => a + b),
     AnswerOp.average => values.fold<num>(0, (a, b) => a + b) / values.length,
@@ -179,6 +195,7 @@ ProvedFigure? _prove(
     op: figure.op,
     value: value,
     refs: refs,
+    values: values,
     field: field,
     currency: same['currency'],
     unit: same['unit'],
@@ -204,6 +221,14 @@ AnswerDraft? draftFromHits(List<SearchHit> hits, {required int limit}) {
       AnswerFigure(op: AnswerOp.sum, field: kMoneyField, refs: records),
     ],
   );
+}
+
+/// Whether every opened record shows the same words as the hit the person
+/// sees for it: an answer is never computed over a record that changed
+/// after the list was drawn.
+bool sameAsShown(List<OpenedRecord> opened, List<SearchHit> shown) {
+  final words = {for (final hit in shown) hit.ref: hit.body};
+  return opened.every((o) => words[o.hit.ref] == o.hit.body);
 }
 
 /// Like [proveAnswer] for a draft of [draftFromHits]: the sum goes when the
