@@ -14085,6 +14085,49 @@ class AppLocalizationsPt extends AppLocalizations {
       'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
 
   @override
+  String dataGoesTo(String places) {
+    return 'Para onde vai: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'este telefone';
+
+  @override
+  String get dataPlaceLifeosServer => 'o servidor do LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, o provedor da IA on-line';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'pelo servidor do LifeOS para a IA on-line, só em um texto que você aprova a cada vez';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, o serviço de relatórios de falhas';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'a ferramenta de IA externa que você conecta';
+
+  @override
+  String get aiMadeTag => 'Feito por IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'o serviço de reconhecimento de voz do telefone, que pode processar sua voz on-line';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'o provedor da IA on-line, informado antes de cada envio';
+
+  @override
+  String get mcpConsentNeeded =>
+      'O acesso de IA externa está desativado, então nada foi enviado. Ative-o primeiro em Permissões.';
+
+  @override
   String aiShareHistoryNote(int count) {
     return 'As últimas $count mensagens desta conversa (suas perguntas e as respostas da IA) também são enviadas como contexto. O LifeOS não as guarda no servidor.';
   }
@@ -31604,6 +31647,49 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get aiShareTemporaryNote =>
       'Chat temporário: o servidor do LifeOS não guarda este texto nem uma impressão digital dele. Para o seu limite diário de IA guarda só, desta solicitação, a conta, o identificador, a sessão, o horário, o tipo, o plano, a tabela de preços, o tamanho em tokens, o custo e se ela terminou.';
+
+  @override
+  String dataGoesTo(String places) {
+    return 'Para onde vai: $places.';
+  }
+
+  @override
+  String get dataPlaceThisPhone => 'este telefone';
+
+  @override
+  String get dataPlaceLifeosServer => 'o servidor do LifeOS (Supabase)';
+
+  @override
+  String dataPlaceAiProvider(String provider) {
+    return '$provider, o provedor da IA on-line';
+  }
+
+  @override
+  String get dataPlaceApprovedAiText =>
+      'pelo servidor do LifeOS para a IA on-line, só em um texto que você aprova a cada vez';
+
+  @override
+  String get dataPlaceCrashService =>
+      'Sentry, o serviço de relatórios de falhas';
+
+  @override
+  String get dataPlaceExternalTool =>
+      'a ferramenta de IA externa que você conecta';
+
+  @override
+  String get aiMadeTag => 'Feito por IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'o serviço de reconhecimento de voz do telefone, que pode processar sua voz on-line';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'o provedor da IA on-line, informado antes de cada envio';
+
+  @override
+  String get mcpConsentNeeded =>
+      'O acesso de IA externa está desativado, então nada foi enviado. Ative-o primeiro em Permissões.';
 
   @override
   String aiShareHistoryNote(int count) {

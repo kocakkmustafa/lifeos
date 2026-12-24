@@ -192,6 +192,12 @@ class _ConsentCenterState extends ConsumerState<ConsentCenter> {
               ),
             Text(c.title, style: Theme.of(context).textTheme.titleSmall),
             Text(c.body),
+            if (c.destination.isNotEmpty)
+              Text(
+                c.destination,
+                key: ValueKey('consent-destination-${p.code}'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             Text(
               copy.status(status),
               key: ValueKey('consent-status-${p.code}'),
