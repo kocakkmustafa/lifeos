@@ -83,7 +83,7 @@ create trigger keep_trial_on_use after insert on ai_gateway_private.requests
   for each row when (new.plan = 'trial') execute function ai_gateway_private.keep_trial_on_use();
 
 -- 5. At an address change of a living account whose trial is kept.
-create function ai_gateway_private.keep_trial_on_address() returns trigger
+create or replace function ai_gateway_private.keep_trial_on_address() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   -- The type of the column differs between the platform and the stand-ins, so the trigger has no WHEN.
