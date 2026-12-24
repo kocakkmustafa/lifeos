@@ -17491,4 +17491,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Record correlati';
+
+  @override
+  String get storyHistoryOpen => 'Salvato dalle tue parole';
+
+  @override
+  String get storyHistoryTitle => 'Salvato dalle tue parole';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Non è ancora stato salvato nulla dalle tue parole.';
+
+  @override
+  String get storyHistorySaved => 'Salvato';
+
+  @override
+  String get storyHistoryChanged => 'Corretto';
+
+  @override
+  String get storyHistoryDeleted => 'Eliminato';
+
+  @override
+  String get storyHistoryCorrect => 'Correggi';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Eliminare questo record? Puoi annullare subito dopo.';
+
+  @override
+  String get storyHistoryDone => 'Fatto';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Non è stato possibile modificarlo. Non è stato salvato nulla.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Nel frattempo è stato modificato di nuovo. Non è stato annullato nulla.';
+
+  @override
+  String get storyHistoryAmount => 'Importo';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Oppure scrivi la correzione';
 }

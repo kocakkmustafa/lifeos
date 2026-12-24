@@ -17382,4 +17382,49 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Catatan terkait';
+
+  @override
+  String get storyHistoryOpen => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryTitle => 'Disimpan dari kata-katamu';
+
+  @override
+  String get storyHistoryEmpty => 'Belum ada yang disimpan dari kata-katamu.';
+
+  @override
+  String get storyHistorySaved => 'Disimpan';
+
+  @override
+  String get storyHistoryChanged => 'Dikoreksi';
+
+  @override
+  String get storyHistoryDeleted => 'Dihapus';
+
+  @override
+  String get storyHistoryCorrect => 'Koreksi';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Hapus catatan ini? Kamu bisa membatalkannya tepat setelahnya.';
+
+  @override
+  String get storyHistoryDone => 'Selesai';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Ini tidak dapat diubah. Tidak ada yang disimpan.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Sudah diubah lagi sejak itu. Tidak ada yang dibatalkan.';
+
+  @override
+  String get storyHistoryAmount => 'Jumlah';
+
+  @override
+  String get storyHistoryNote => 'Catatan';
+
+  @override
+  String get storyHistoryWords => 'Atau tulis koreksinya';
 }

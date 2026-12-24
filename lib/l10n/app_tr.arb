@@ -6974,5 +6974,19 @@
   "recordsPdfScriptNote": "Bazı metinler bu PDF'in çizemediği bir yazı sistemi kullanıyor. Okunabilir ZIP dışa aktarımı onları aynen içerir.",
   "searchTabRecords": "Geçmiş ({count})",
   "searchRecordGone": "Bu kayıt artık gösterilemiyor.",
-  "searchRecordRelated": "İlgili kayıtlar"
+  "searchRecordRelated": "İlgili kayıtlar",
+  "storyHistoryOpen": "Sözlerinden kaydedilenler",
+  "storyHistoryTitle": "Sözlerinden kaydedilenler",
+  "storyHistoryEmpty": "Sözlerinden henüz bir şey kaydedilmedi.",
+  "storyHistorySaved": "Kaydedildi",
+  "storyHistoryChanged": "Düzeltildi",
+  "storyHistoryDeleted": "Silindi",
+  "storyHistoryCorrect": "Düzelt",
+  "storyHistoryDeleteAsk": "Bu kayıt silinsin mi? Hemen ardından geri alabilirsin.",
+  "storyHistoryDone": "Tamam",
+  "storyHistoryNotDone": "Bu değiştirilemedi. Hiçbir şey kaydedilmedi.",
+  "storyHistoryUndoLate": "O zamandan beri yeniden değişti. Hiçbir şey geri alınmadı.",
+  "storyHistoryAmount": "Tutar",
+  "storyHistoryNote": "Not",
+  "storyHistoryWords": "Ya da düzeltmeyi yaz"
 }

@@ -16856,4 +16856,46 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '관련 기록';
+
+  @override
+  String get storyHistoryOpen => '내 말에서 저장된 기록';
+
+  @override
+  String get storyHistoryTitle => '내 말에서 저장된 기록';
+
+  @override
+  String get storyHistoryEmpty => '아직 내 말에서 저장된 기록이 없습니다.';
+
+  @override
+  String get storyHistorySaved => '저장됨';
+
+  @override
+  String get storyHistoryChanged => '수정됨';
+
+  @override
+  String get storyHistoryDeleted => '삭제됨';
+
+  @override
+  String get storyHistoryCorrect => '수정';
+
+  @override
+  String get storyHistoryDeleteAsk => '이 기록을 삭제할까요? 바로 실행 취소할 수 있습니다.';
+
+  @override
+  String get storyHistoryDone => '완료';
+
+  @override
+  String get storyHistoryNotDone => '변경할 수 없었습니다. 아무것도 저장되지 않았습니다.';
+
+  @override
+  String get storyHistoryUndoLate => '그 사이 다시 변경되었습니다. 아무것도 되돌리지 않았습니다.';
+
+  @override
+  String get storyHistoryAmount => '금액';
+
+  @override
+  String get storyHistoryNote => '메모';
+
+  @override
+  String get storyHistoryWords => '또는 수정 내용을 쓰세요';
 }

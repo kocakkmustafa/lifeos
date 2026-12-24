@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "部分文字使用了此 PDF 无法显示的文字系统。易读的 ZIP 导出中完整保留了它们。",
   "searchTabRecords": "历史（{count}）",
   "searchRecordGone": "此记录已无法显示。",
-  "searchRecordRelated": "相关记录"
+  "searchRecordRelated": "相关记录",
+  "storyHistoryOpen": "从你的话中保存的记录",
+  "storyHistoryTitle": "从你的话中保存的记录",
+  "storyHistoryEmpty": "还没有从你的话中保存任何内容。",
+  "storyHistorySaved": "已保存",
+  "storyHistoryChanged": "已更正",
+  "storyHistoryDeleted": "已删除",
+  "storyHistoryCorrect": "更正",
+  "storyHistoryDeleteAsk": "删除这条记录？之后可以立即撤销。",
+  "storyHistoryDone": "完成",
+  "storyHistoryNotDone": "无法更改。未保存任何内容。",
+  "storyHistoryUndoLate": "此后它又被更改过。未撤销任何内容。",
+  "storyHistoryAmount": "金额",
+  "storyHistoryNote": "备注",
+  "storyHistoryWords": "或写下更正"
 }

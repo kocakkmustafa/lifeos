@@ -17465,6 +17465,51 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String get storyHistoryOpen => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryTitle => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aún no se ha guardado nada a partir de tus palabras.';
+
+  @override
+  String get storyHistorySaved => 'Guardado';
+
+  @override
+  String get storyHistoryChanged => 'Corregido';
+
+  @override
+  String get storyHistoryDeleted => 'Eliminado';
+
+  @override
+  String get storyHistoryCorrect => 'Corregir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      '¿Eliminar este registro? Puedes deshacerlo justo después.';
+
+  @override
+  String get storyHistoryDone => 'Listo';
+
+  @override
+  String get storyHistoryNotDone => 'No se pudo cambiar. No se guardó nada.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Cambió de nuevo desde entonces. No se deshizo nada.';
+
+  @override
+  String get storyHistoryAmount => 'Importe';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'O escribe la corrección';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -34928,4 +34973,49 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String get storyHistoryOpen => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryTitle => 'Guardado a partir de tus palabras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aún no se ha guardado nada a partir de tus palabras.';
+
+  @override
+  String get storyHistorySaved => 'Guardado';
+
+  @override
+  String get storyHistoryChanged => 'Corregido';
+
+  @override
+  String get storyHistoryDeleted => 'Eliminado';
+
+  @override
+  String get storyHistoryCorrect => 'Corregir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      '¿Eliminar este registro? Puedes deshacerlo justo después.';
+
+  @override
+  String get storyHistoryDone => 'Listo';
+
+  @override
+  String get storyHistoryNotDone => 'No se pudo cambiar. No se guardó nada.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Cambió de nuevo desde entonces. No se deshizo nada.';
+
+  @override
+  String get storyHistoryAmount => 'Importe';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'O escribe la corrección';
 }

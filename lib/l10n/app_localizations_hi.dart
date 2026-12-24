@@ -17356,4 +17356,50 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'संबंधित रिकॉर्ड';
+
+  @override
+  String get storyHistoryOpen => 'आपके शब्दों से सहेजा गया';
+
+  @override
+  String get storyHistoryTitle => 'आपके शब्दों से सहेजा गया';
+
+  @override
+  String get storyHistoryEmpty =>
+      'आपके शब्दों से अभी तक कुछ सहेजा नहीं गया है।';
+
+  @override
+  String get storyHistorySaved => 'सहेजा गया';
+
+  @override
+  String get storyHistoryChanged => 'सुधारा गया';
+
+  @override
+  String get storyHistoryDeleted => 'हटाया गया';
+
+  @override
+  String get storyHistoryCorrect => 'सुधारें';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'यह रिकॉर्ड हटाएँ? आप तुरंत बाद इसे पूर्ववत कर सकते हैं।';
+
+  @override
+  String get storyHistoryDone => 'हो गया';
+
+  @override
+  String get storyHistoryNotDone =>
+      'इसे बदला नहीं जा सका। कुछ भी सहेजा नहीं गया।';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'तब से इसे फिर बदला गया है। कुछ भी वापस नहीं लिया गया।';
+
+  @override
+  String get storyHistoryAmount => 'राशि';
+
+  @override
+  String get storyHistoryNote => 'नोट';
+
+  @override
+  String get storyHistoryWords => 'या सुधार लिखें';
 }

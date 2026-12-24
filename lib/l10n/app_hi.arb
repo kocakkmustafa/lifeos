@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "कुछ पाठ ऐसी लिपि में है जिसे यह PDF नहीं दिखा सकता। पढ़ने योग्य ZIP निर्यात में वह ठीक वैसा ही है।",
   "searchTabRecords": "इतिहास ({count})",
   "searchRecordGone": "यह रिकॉर्ड अब दिखाया नहीं जा सकता।",
-  "searchRecordRelated": "संबंधित रिकॉर्ड"
+  "searchRecordRelated": "संबंधित रिकॉर्ड",
+  "storyHistoryOpen": "आपके शब्दों से सहेजा गया",
+  "storyHistoryTitle": "आपके शब्दों से सहेजा गया",
+  "storyHistoryEmpty": "आपके शब्दों से अभी तक कुछ सहेजा नहीं गया है।",
+  "storyHistorySaved": "सहेजा गया",
+  "storyHistoryChanged": "सुधारा गया",
+  "storyHistoryDeleted": "हटाया गया",
+  "storyHistoryCorrect": "सुधारें",
+  "storyHistoryDeleteAsk": "यह रिकॉर्ड हटाएँ? आप तुरंत बाद इसे पूर्ववत कर सकते हैं।",
+  "storyHistoryDone": "हो गया",
+  "storyHistoryNotDone": "इसे बदला नहीं जा सका। कुछ भी सहेजा नहीं गया।",
+  "storyHistoryUndoLate": "तब से इसे फिर बदला गया है। कुछ भी वापस नहीं लिया गया।",
+  "storyHistoryAmount": "राशि",
+  "storyHistoryNote": "नोट",
+  "storyHistoryWords": "या सुधार लिखें"
 }

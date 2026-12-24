@@ -17438,6 +17438,51 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String get storyHistoryOpen => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryTitle => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Nada foi salvo a partir das suas palavras ainda.';
+
+  @override
+  String get storyHistorySaved => 'Salvo';
+
+  @override
+  String get storyHistoryChanged => 'Corrigido';
+
+  @override
+  String get storyHistoryDeleted => 'Excluído';
+
+  @override
+  String get storyHistoryCorrect => 'Corrigir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Excluir este registro? Você pode desfazer logo depois.';
+
+  @override
+  String get storyHistoryDone => 'Pronto';
+
+  @override
+  String get storyHistoryNotDone => 'Não foi possível alterar. Nada foi salvo.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Ele foi alterado de novo desde então. Nada foi desfeito.';
+
+  @override
+  String get storyHistoryAmount => 'Valor';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Ou escreva a correção';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -34874,4 +34919,49 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get searchRecordRelated => 'Registros relacionados';
+
+  @override
+  String get storyHistoryOpen => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryTitle => 'Salvo a partir das suas palavras';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Nada foi salvo a partir das suas palavras ainda.';
+
+  @override
+  String get storyHistorySaved => 'Salvo';
+
+  @override
+  String get storyHistoryChanged => 'Corrigido';
+
+  @override
+  String get storyHistoryDeleted => 'Excluído';
+
+  @override
+  String get storyHistoryCorrect => 'Corrigir';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Excluir este registro? Você pode desfazer logo depois.';
+
+  @override
+  String get storyHistoryDone => 'Pronto';
+
+  @override
+  String get storyHistoryNotDone => 'Não foi possível alterar. Nada foi salvo.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Ele foi alterado de novo desde então. Nada foi desfeito.';
+
+  @override
+  String get storyHistoryAmount => 'Valor';
+
+  @override
+  String get storyHistoryNote => 'Nota';
+
+  @override
+  String get storyHistoryWords => 'Ou escreva a correção';
 }

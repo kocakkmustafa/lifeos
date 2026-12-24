@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "Część tekstu używa pisma, którego ten PDF nie potrafi narysować. Czytelny eksport ZIP zawiera go dokładnie.",
   "searchTabRecords": "Historia ({count})",
   "searchRecordGone": "Tego wpisu nie można już wyświetlić.",
-  "searchRecordRelated": "Powiązane wpisy"
+  "searchRecordRelated": "Powiązane wpisy",
+  "storyHistoryOpen": "Zapisane z Twoich słów",
+  "storyHistoryTitle": "Zapisane z Twoich słów",
+  "storyHistoryEmpty": "Z Twoich słów nie zapisano jeszcze niczego.",
+  "storyHistorySaved": "Zapisano",
+  "storyHistoryChanged": "Poprawiono",
+  "storyHistoryDeleted": "Usunięto",
+  "storyHistoryCorrect": "Popraw",
+  "storyHistoryDeleteAsk": "Usunąć ten wpis? Możesz to cofnąć zaraz potem.",
+  "storyHistoryDone": "Gotowe",
+  "storyHistoryNotDone": "Nie udało się tego zmienić. Nic nie zapisano.",
+  "storyHistoryUndoLate": "Od tego czasu zmieniono go ponownie. Niczego nie cofnięto.",
+  "storyHistoryAmount": "Kwota",
+  "storyHistoryNote": "Notatka",
+  "storyHistoryWords": "Albo napisz poprawkę"
 }

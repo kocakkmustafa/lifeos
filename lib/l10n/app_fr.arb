@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "Certains textes utilisent une écriture que ce PDF ne peut pas afficher. L'export ZIP lisible les contient à l'identique.",
   "searchTabRecords": "Historique ({count})",
   "searchRecordGone": "Cet enregistrement ne peut plus être affiché.",
-  "searchRecordRelated": "Enregistrements liés"
+  "searchRecordRelated": "Enregistrements liés",
+  "storyHistoryOpen": "Enregistré à partir de vos mots",
+  "storyHistoryTitle": "Enregistré à partir de vos mots",
+  "storyHistoryEmpty": "Rien n’a encore été enregistré à partir de vos mots.",
+  "storyHistorySaved": "Enregistré",
+  "storyHistoryChanged": "Corrigé",
+  "storyHistoryDeleted": "Supprimé",
+  "storyHistoryCorrect": "Corriger",
+  "storyHistoryDeleteAsk": "Supprimer cet enregistrement ? Vous pourrez l’annuler juste après.",
+  "storyHistoryDone": "Fait",
+  "storyHistoryNotDone": "Impossible de modifier. Rien n’a été enregistré.",
+  "storyHistoryUndoLate": "Il a été modifié depuis. Rien n’a été annulé.",
+  "storyHistoryAmount": "Montant",
+  "storyHistoryNote": "Note",
+  "storyHistoryWords": "Ou écrivez la correction"
 }

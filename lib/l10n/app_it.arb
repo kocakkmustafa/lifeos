@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "Alcuni testi usano una scrittura che questo PDF non può disegnare. L'esportazione ZIP leggibile li contiene esattamente.",
   "searchTabRecords": "Cronologia ({count})",
   "searchRecordGone": "Questo record non può più essere mostrato.",
-  "searchRecordRelated": "Record correlati"
+  "searchRecordRelated": "Record correlati",
+  "storyHistoryOpen": "Salvato dalle tue parole",
+  "storyHistoryTitle": "Salvato dalle tue parole",
+  "storyHistoryEmpty": "Non è ancora stato salvato nulla dalle tue parole.",
+  "storyHistorySaved": "Salvato",
+  "storyHistoryChanged": "Corretto",
+  "storyHistoryDeleted": "Eliminato",
+  "storyHistoryCorrect": "Correggi",
+  "storyHistoryDeleteAsk": "Eliminare questo record? Puoi annullare subito dopo.",
+  "storyHistoryDone": "Fatto",
+  "storyHistoryNotDone": "Non è stato possibile modificarlo. Non è stato salvato nulla.",
+  "storyHistoryUndoLate": "Nel frattempo è stato modificato di nuovo. Non è stato annullato nulla.",
+  "storyHistoryAmount": "Importo",
+  "storyHistoryNote": "Nota",
+  "storyHistoryWords": "Oppure scrivi la correzione"
 }

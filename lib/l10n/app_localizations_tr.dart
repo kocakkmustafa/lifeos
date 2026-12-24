@@ -17253,4 +17253,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'İlgili kayıtlar';
+
+  @override
+  String get storyHistoryOpen => 'Sözlerinden kaydedilenler';
+
+  @override
+  String get storyHistoryTitle => 'Sözlerinden kaydedilenler';
+
+  @override
+  String get storyHistoryEmpty => 'Sözlerinden henüz bir şey kaydedilmedi.';
+
+  @override
+  String get storyHistorySaved => 'Kaydedildi';
+
+  @override
+  String get storyHistoryChanged => 'Düzeltildi';
+
+  @override
+  String get storyHistoryDeleted => 'Silindi';
+
+  @override
+  String get storyHistoryCorrect => 'Düzelt';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Bu kayıt silinsin mi? Hemen ardından geri alabilirsin.';
+
+  @override
+  String get storyHistoryDone => 'Tamam';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Bu değiştirilemedi. Hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'O zamandan beri yeniden değişti. Hiçbir şey geri alınmadı.';
+
+  @override
+  String get storyHistoryAmount => 'Tutar';
+
+  @override
+  String get storyHistoryNote => 'Not';
+
+  @override
+  String get storyHistoryWords => 'Ya da düzeltmeyi yaz';
 }
