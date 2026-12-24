@@ -5950,6 +5950,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'クラウド容量がいっぱい — 同期を一時停止中';
 
   @override
+  String get settingsSyncPausedSub => '同期はこちら側で一時停止中です。データはこの端末に安全に保存されています';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      '同期はこちら側でしばらく一時停止しています。データはこの端末に安全に保存されており、何も失われていません。後で自動的に再開します。';
+
+  @override
   String get settingsRowExportTitle => '書き出し';
 
   @override
@@ -6878,7 +6885,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return '$emailにリセット用リンクを送信しました';
+    return '$email を使うアカウントがある場合は、再設定リンクがまもなく届きます。';
   }
 
   @override
@@ -8118,7 +8125,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authErrorOffline => 'オフラインです。接続を確認し、再試行してください。';
 
   @override
-  String get authErrorRateLimited => '試行回数が多すぎます。少し待ってから再試行してください。';
+  String get authErrorRateLimited =>
+      '短時間に試行が多すぎます。アカウントを守るため、新しい試行を数分間止めています。アドレスとパスワードを確認してから、もう一度お試しください。依頼したメールは届くまで最大1時間かかることがあります。';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      '短時間にメールの依頼が多すぎます。アカウントを守るため、新しい依頼をしばらく止めています。受信トレイと迷惑メールフォルダを確認してください。新しいメールは少し後、遅くとも1時間後には依頼できます。';
 
   @override
   String get authErrorEmailUnconfirmed => 'ログインする前にメールアドレスを確認してください。';
@@ -8129,6 +8141,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get authErrorSessionExpired => 'セッションの有効期限が切れました。もう一度ログインしてください。';
+
+  @override
+  String get authErrorSessionEnded =>
+      'ログアウトされました。記録はこのスマートフォンに残っています。同じアカウントでログインすると表示されます。';
 
   @override
   String get authErrorSessionChanged =>
@@ -8148,7 +8164,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email に確認リンクを送りました。リンクを開いてアカウントの設定を完了してください。';
+    return '$email が新しいアカウントに使える場合は、確認リンクが届きます。リンクを開いてアカウントの設定を完了してください。このアドレスのアカウントをすでにお持ちですか？ログインするか、パスワードを再設定してください。';
   }
 
   @override
@@ -8160,7 +8176,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'メールを再送しました。';
+  String get authCheckEmailResent => 'このアドレスでリンクを受け取れる場合は、まもなく届きます。';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'まず $email を確認してください。お送りしたメールのリンクを開きます。届いていないか期限が切れている場合は、下から新しいリンクを依頼してください。';
+  }
 
   @override
   String get authCheckEmailChange => '別のアドレスを使う';
@@ -13099,6 +13120,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'AIを利用できないか、セッションの確認が必要です。テキストは保持されています。手動入力を利用できます。';
 
   @override
+  String get aiGatewayPaused =>
+      'AIはこちら側でしばらく一時停止しています。テキストは保持され、何もカウントされていません。手動入力を使えます。';
+
+  @override
   String get aiGatewayLimit => 'AIの利用上限に達しました。テキストは保持されています。手動入力は引き続き利用できます。';
 
   @override
@@ -15940,6 +15965,41 @@ class AppLocalizationsJa extends AppLocalizations {
       'このコードはより新しいバージョンの LifeOS で作成されました。この端末のアプリを更新して、もう一度お試しください。';
 
   @override
+  String get syncNeedsPairing =>
+      'このアカウントには暗号化されたデータがすでにあります。このスマートフォンで開くには、すでに同期しているスマートフォンでこのスマートフォンを承認するか、復元コードを入力してください。何も変更・送信されていません。';
+
+  @override
+  String get syncRootConflict =>
+      'このスマートフォンはアカウントとは別のキーを持っています。何も上書きされないよう同期を停止しました。このスマートフォンのデータはそのまま残ります。';
+
+  @override
+  String get pairingCompareTitle => '新しいスマートフォンを追加しますか？';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '「$device」が同期データを開こうとしています。そのスマートフォンにも同じコードが表示されている場合だけ許可してください：$code';
+  }
+
+  @override
+  String get pairingRefusedUsed => 'このリクエストはすでに使用されています。新しいスマートフォンでやり直してください。';
+
+  @override
+  String get pairingRefusedExpired => 'このリクエストは期限切れです。新しいスマートフォンでやり直してください。';
+
+  @override
+  String get pairingRefusedChanged =>
+      'このリクエストの内容が変わったため、何も共有されていません。新しいスマートフォンでやり直してください。';
+
+  @override
+  String get pairingRefusedForeign => 'このリクエストは別のアカウントのものです。';
+
+  @override
+  String get pairingRefusedRepeated => 'このスマートフォンはすでに同期データにアクセスできます。';
+
+  @override
+  String get pairingRefusedNotConfirmed => 'コードが確認されなかったため、何も共有されていません。';
+
+  @override
   String get aiSourceFieldAmount => '金額';
 
   @override
@@ -15985,6 +16045,84 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get routeQuestionOffline => 'AIがオフの間は質問に答えられません。質問からは何も保存していません。';
+
+  @override
+  String get storyWorkoutCardio => '有酸素運動';
+
+  @override
+  String get storyWorkoutStretch => 'ストレッチ';
+
+  @override
+  String get storyWorkoutStrength => '筋力トレーニング';
+
+  @override
+  String get storyWorkoutOther => 'その他の運動';
+
+  @override
+  String get storyMealBreakfast => '朝食';
+
+  @override
+  String get storyMealLunch => '昼食';
+
+  @override
+  String get storyMealDinner => '夕食';
+
+  @override
+  String get storyMealSnack => '間食';
+
+  @override
+  String get srcStateNotConnected => '未接続';
+
+  @override
+  String get srcStateReading => '読み込み中…';
+
+  @override
+  String get srcStateOk => '読み込み済み';
+
+  @override
+  String get srcStatePartial => '一部のみ読み込み: 許可されていない種類があります';
+
+  @override
+  String get srcStateRefused => 'アクセスが拒否されました';
+
+  @override
+  String get srcStateRevoked => 'アクセスが取り消されました';
+
+  @override
+  String get srcStateCancelled => 'キャンセルしました';
+
+  @override
+  String get srcStateError => '読み込めませんでした';
+
+  @override
+  String get srcStatePaused => '一時停止中';
+
+  @override
+  String get srcNeverRead => 'まだ読み込んでいません';
+
+  @override
+  String srcLastRead(String time) {
+    return '最終読み込み: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return '新規 $newCount · 保存済み $known · 確認が必要 $conflicts · 読めなかった $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'あなたが取り消した数: $count';
+  }
+
+  @override
+  String get srcReadNow => '今すぐ読み込む';
+
+  @override
+  String get srcPause => '一時停止';
+
+  @override
+  String get srcForget => '忘れる';
 
   @override
   String get storyTrackerExists => 'この名前の測定はすでにあります。新しく追加されるものはありません。';
@@ -16212,4 +16350,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$nameにはすでに貯金目標があります。置き換えるか、そのままにしてください。2つ目は作られません。';
   }
+
+  @override
+  String get storyCategoryExists => 'この名前のカテゴリはすでにあります。新しく追加されるものはありません。';
+
+  @override
+  String get storyCategoryUnchecked => '今はカテゴリを読み込めなかったため、これはまだ追加できません。';
+
+  @override
+  String get storyCategoryLimit =>
+      '有効なカテゴリの数に達しました。別のカテゴリを追加するには、1つをアーカイブしてください。';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'この名前のカテゴリはありません。プランは既存のカテゴリにのみ追加されます。';
+
+  @override
+  String get storyPlanUnchecked => '今はカテゴリとプランを読み込めなかったため、このプランはまだ追加できません。';
+
+  @override
+  String get storyPlanExists => 'このプランはすでにあります。新しく追加されるものはありません。';
 }

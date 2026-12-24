@@ -22,11 +22,15 @@ class KnownTracker {
     required this.title,
     required this.unit,
     this.archived = false,
+    this.yesNo = false,
   });
   final String id;
   final String title;
   final String unit;
   final bool archived;
+
+  /// A yes/no record (the categories screen's category, L2-069).
+  final bool yesNo;
 }
 
 /// The store side of the kind (tracker family, L2-041).

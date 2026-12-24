@@ -6074,6 +6074,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Senkron bizim tarafta duraklatıldı. Verilerin bu cihazda güvende';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.';
+
+  @override
   String get settingsRowExportTitle => 'Dışa aktar';
 
   @override
@@ -7015,7 +7023,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Sıfırlama bağlantısı $email adresine gönderildi';
+    return '$email adresiyle bir hesap varsa sıfırlama bağlantısı yolda.';
   }
 
   @override
@@ -8279,7 +8287,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.';
+      'Kısa sürede çok fazla deneme oldu. Hesapları korumak için yeni denemeleri birkaç dakika durduruyoruz. Adresi ve şifreyi kontrol et, sonra yeniden dene; istenen bir e-postanın gelmesi bir saati bulabilir.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Kısa sürede çok fazla e-posta istendi. Hesapları korumak için yeni istekleri bir süre durduruyoruz. Gelen kutunu ve istenmeyen klasörünü kontrol et; yeni e-postayı biraz sonra, en geç bir saat içinde isteyebilirsin.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8292,6 +8304,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Oturumunun süresi dolmuş. Yeniden giriş yap.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8312,7 +8328,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.';
+    return '$email yeni bir hesap için kullanılabiliyorsa onay bağlantısı yolda. Hesabını tamamlamak için bağlantıyı aç. Bu adresle zaten bir hesabın var mı? Giriş yap ya da şifreni sıfırla.';
   }
 
   @override
@@ -8324,7 +8340,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-posta yeniden gönderildi.';
+  String get authCheckEmailResent =>
+      'Bu adres bağlantı alabiliyorsa bağlantı yolda.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Önce $email adresini onayla: gönderdiğimiz e-postadaki bağlantıyı aç. Gelmediyse ya da süresi dolduysa aşağıdan yenisini iste.';
+  }
 
   @override
   String get authCheckEmailChange => 'Adresi değiştir';
@@ -13428,6 +13450,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.';
 
   @override
+  String get aiGatewayPaused =>
+      'AI bizim tarafta bir süreliğine duraklatıldı. Metniniz korundu ve hiçbir şey sayılmadı. Manuel giriş yapabilirsiniz.';
+
+  @override
   String get aiGatewayLimit =>
       'AI kullanım sınırına ulaşıldı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
 
@@ -16349,6 +16375,45 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
 
   @override
+  String get syncNeedsPairing =>
+      'Hesabınızda zaten şifreli veri var. Bu telefonda açmak için bu telefonu zaten eşitleme yapan bir telefondan onaylayın ya da kurtarma kodunuzu girin. Hiçbir şey değiştirilmedi ve gönderilmedi.';
+
+  @override
+  String get syncRootConflict =>
+      'Bu telefonda hesabınızdakinden farklı bir anahtar var. Hiçbir şeyin üzerine yazılmasın diye eşitleme durdu. Bu telefondaki verileriniz yerinde kalır.';
+
+  @override
+  String get pairingCompareTitle => 'Yeni bir telefon eklensin mi?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” eşitlenen verilerinizi açmak istiyor. Yalnızca o telefon da aynı kodu gösteriyorsa evet deyin: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Bu istek zaten kullanıldı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Bu isteğin süresi doldu. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Bu istekte bir şey değişti, bu yüzden hiçbir şey paylaşılmadı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedForeign => 'Bu istek başka bir hesaba ait.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Bu telefon eşitlenen verilerinize zaten erişebiliyor.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Kodlar onaylanmadığı için hiçbir şey paylaşılmadı.';
+
+  @override
   String get aiSourceFieldAmount => 'Tutar';
 
   @override
@@ -16398,6 +16463,84 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Yapay zekâ kapalıyken soruları yanıtlayamıyorum. Sorudan hiçbir şey kaydedilmedi.';
+
+  @override
+  String get storyWorkoutCardio => 'Kardiyo';
+
+  @override
+  String get storyWorkoutStretch => 'Esneme';
+
+  @override
+  String get storyWorkoutStrength => 'Kuvvet';
+
+  @override
+  String get storyWorkoutOther => 'Diğer antrenman';
+
+  @override
+  String get storyMealBreakfast => 'Kahvaltı';
+
+  @override
+  String get storyMealLunch => 'Öğle yemeği';
+
+  @override
+  String get storyMealDinner => 'Akşam yemeği';
+
+  @override
+  String get storyMealSnack => 'Ara öğün';
+
+  @override
+  String get srcStateNotConnected => 'Bağlı değil';
+
+  @override
+  String get srcStateReading => 'Okunuyor…';
+
+  @override
+  String get srcStateOk => 'Okundu';
+
+  @override
+  String get srcStatePartial => 'Kısmen okundu: bazı türlere izin yok';
+
+  @override
+  String get srcStateRefused => 'Erişim reddedildi';
+
+  @override
+  String get srcStateRevoked => 'Erişim geri alındı';
+
+  @override
+  String get srcStateCancelled => 'İptal edildi';
+
+  @override
+  String get srcStateError => 'Okunamadı';
+
+  @override
+  String get srcStatePaused => 'Duraklatıldı';
+
+  @override
+  String get srcNeverRead => 'Henüz okunmadı';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Son okuma: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Yeni $newCount · Önceden kaydedilen $known · Kontrol edilecek $conflicts · Okunamayan $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Senin geri aldıkların: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Şimdi oku';
+
+  @override
+  String get srcPause => 'Duraklat';
+
+  @override
+  String get srcForget => 'Unut';
 
   @override
   String get storyTrackerExists =>
@@ -16643,4 +16786,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name için zaten bir birikim hedefi var. Değiştir ya da koru; ikincisi oluşturulmaz.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Bu adda bir kategorin zaten var. Yeni bir şey eklenmez.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Kategorilerin şu an okunamadı, bu yüzden bu kategori henüz eklenemiyor.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Etkin kategori sayısının sınırına ulaştın. Yenisini eklemek için birini arşivle.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Bu adda bir kategorin yok. Plan yalnızca var olan bir kategoriye eklenir.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.';
+
+  @override
+  String get storyPlanExists => 'Bu plan zaten var. Yeni bir şey eklenmez.';
 }

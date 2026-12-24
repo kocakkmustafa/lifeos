@@ -168,6 +168,8 @@ void main() {
       'reviewPromptCount',
       'gemmaDownloadConsentV1',
       'debugPremiumOverride',
+      // L2-151: status rows of the sources.
+      'source_status',
       // L2-066: kapatılan öneri balonları.
       'story_bubbles_closed',
     };

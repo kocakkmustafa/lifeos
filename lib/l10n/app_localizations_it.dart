@@ -6152,6 +6152,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cloud pieno: sincronizzazione in pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronizzazione è in pausa da parte nostra. I tuoi dati sono al sicuro su questo dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronizzazione è in pausa da parte nostra per un po\'. I tuoi dati sono al sicuro su questo dispositivo e non è andato perso nulla. Riprenderà da sola più tardi.';
+
+  @override
   String get settingsRowExportTitle => 'Esporta';
 
   @override
@@ -7106,7 +7114,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Link di reimpostazione inviato a $email';
+    return 'Se un account usa $email, un link di reimpostazione è in arrivo.';
   }
 
   @override
@@ -8395,7 +8403,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Troppi tentativi. Attendi un momento e riprova.';
+      'Troppi tentativi in poco tempo. Per proteggere gli account sospendiamo i nuovi tentativi per qualche minuto. Controlla indirizzo e password, poi riprova; un\'email richiesta può impiegare fino a un\'ora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Sono state richieste troppe email in poco tempo. Per proteggere gli account sospendiamo le nuove richieste per un po\'. Controlla la posta in arrivo e lo spam; potrai chiedere una nuova email più tardi, al massimo entro un\'ora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8408,6 +8420,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'La sessione è scaduta. Accedi di nuovo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'La sessione è stata chiusa. I tuoi dati sono ancora su questo telefono. Accedi allo stesso account per vederli.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8429,7 +8445,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Abbiamo inviato un link di conferma a $email. Aprilo per completare la creazione del tuo account.';
+    return 'Se $email può essere usato per un nuovo account, un link di conferma è in arrivo. Aprilo per completare la creazione del tuo account. Hai già un account con questo indirizzo? Accedi o reimposta la password.';
   }
 
   @override
@@ -8441,7 +8457,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Email inviata di nuovo.';
+  String get authCheckEmailResent =>
+      'Se questo indirizzo può ricevere un link, è in arrivo.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Conferma prima $email: apri il link nell\'email che ti abbiamo inviato. Se non è arrivata o è scaduta, chiedine una nuova qui sotto.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usa un altro indirizzo';
@@ -13627,6 +13649,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'L\'IA non è disponibile oppure la sessione richiede attenzione. Il testo è stato conservato. Puoi usare l\'inserimento manuale.';
 
   @override
+  String get aiGatewayPaused =>
+      'L\'IA è in pausa da parte nostra per un po\'. Il tuo testo è stato conservato e non è stato conteggiato nulla. Puoi usare l\'inserimento manuale.';
+
+  @override
   String get aiGatewayLimit =>
       'È stato raggiunto il limite di utilizzo dell\'IA. Il testo è stato conservato. L\'inserimento manuale resta disponibile.';
 
@@ -16576,6 +16602,46 @@ class AppLocalizationsIt extends AppLocalizations {
       'Questo codice è stato creato con una versione più recente di LifeOS. Aggiorni l\'app su questo telefono e riprovi.';
 
   @override
+  String get syncNeedsPairing =>
+      'Il tuo account ha già dati cifrati. Per aprirli su questo telefono, approvalo da un telefono che si sincronizza già oppure inserisci il codice di recupero. Non è stato modificato né inviato nulla.';
+
+  @override
+  String get syncRootConflict =>
+      'Questo telefono ha una chiave diversa da quella del tuo account. La sincronizzazione si è fermata perché nulla venga sovrascritto. I tuoi dati su questo telefono restano.';
+
+  @override
+  String get pairingCompareTitle => 'Aggiungere un nuovo telefono?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” chiede di aprire i tuoi dati sincronizzati. Rispondi sì solo se quel telefono mostra lo stesso codice: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Questa richiesta è già stata usata. Ricomincia sul nuovo telefono.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Questa richiesta è scaduta. Ricomincia sul nuovo telefono.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Qualcosa in questa richiesta è cambiato, quindi non è stato condiviso nulla. Ricomincia sul nuovo telefono.';
+
+  @override
+  String get pairingRefusedForeign =>
+      'Questa richiesta appartiene a un altro account.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Questo telefono ha già accesso ai tuoi dati sincronizzati.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Non è stato condiviso nulla perché i codici non sono stati confermati.';
+
+  @override
   String get aiSourceFieldAmount => 'Importo';
 
   @override
@@ -16625,6 +16691,85 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get routeQuestionOffline =>
       'Non posso rispondere alle domande mentre l\'IA è disattivata. Non è stato salvato nulla della domanda.';
+
+  @override
+  String get storyWorkoutCardio => 'Cardio';
+
+  @override
+  String get storyWorkoutStretch => 'Stretching';
+
+  @override
+  String get storyWorkoutStrength => 'Forza';
+
+  @override
+  String get storyWorkoutOther => 'Altro allenamento';
+
+  @override
+  String get storyMealBreakfast => 'Colazione';
+
+  @override
+  String get storyMealLunch => 'Pranzo';
+
+  @override
+  String get storyMealDinner => 'Cena';
+
+  @override
+  String get storyMealSnack => 'Spuntino';
+
+  @override
+  String get srcStateNotConnected => 'Non collegato';
+
+  @override
+  String get srcStateReading => 'Lettura…';
+
+  @override
+  String get srcStateOk => 'Letto';
+
+  @override
+  String get srcStatePartial =>
+      'Letto in parte: alcuni tipi non sono consentiti';
+
+  @override
+  String get srcStateRefused => 'Accesso rifiutato';
+
+  @override
+  String get srcStateRevoked => 'Accesso revocato';
+
+  @override
+  String get srcStateCancelled => 'Annullato';
+
+  @override
+  String get srcStateError => 'Impossibile leggere';
+
+  @override
+  String get srcStatePaused => 'In pausa';
+
+  @override
+  String get srcNeverRead => 'Non ancora letto';
+
+  @override
+  String srcLastRead(String time) {
+    return 'Ultima lettura: $time';
+  }
+
+  @override
+  String srcCounts(int newCount, int known, int conflicts, int rejects) {
+    return 'Nuovi $newCount · Già salvati $known · Da controllare $conflicts · Non letti $rejects';
+  }
+
+  @override
+  String srcUndone(int count) {
+    return 'Annullati da te: $count';
+  }
+
+  @override
+  String get srcReadNow => 'Leggi ora';
+
+  @override
+  String get srcPause => 'Metti in pausa';
+
+  @override
+  String get srcForget => 'Dimentica';
 
   @override
   String get storyTrackerExists =>
@@ -16868,4 +17013,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String storyFinanceGoalExists(String name) {
     return '$name ha già un obiettivo di risparmio. Sostituiscilo o tienilo; non ne viene creato un secondo.';
   }
+
+  @override
+  String get storyCategoryExists =>
+      'Hai già una categoria con questo nome. Non viene aggiunto nulla di nuovo.';
+
+  @override
+  String get storyCategoryUnchecked =>
+      'Non è stato possibile leggere le tue categorie ora, quindi questa non può ancora essere aggiunta.';
+
+  @override
+  String get storyCategoryLimit =>
+      'Hai raggiunto il numero di categorie attive. Archiviane una per aggiungerne un\'altra.';
+
+  @override
+  String get storyPlanCategoryNotFound =>
+      'Non hai nessuna categoria con questo nome. Un piano viene aggiunto solo a una categoria che hai già.';
+
+  @override
+  String get storyPlanUnchecked =>
+      'Non è stato possibile leggere le tue categorie e i tuoi piani ora, quindi questo piano non può ancora essere aggiunto.';
+
+  @override
+  String get storyPlanExists =>
+      'Hai già questo piano. Non viene aggiunto nulla di nuovo.';
 }

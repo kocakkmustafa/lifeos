@@ -57,6 +57,9 @@ class PersonalMetaBox {
     'reviewPromptCount',
     'gemmaDownloadConsentV1',
     'debugPremiumOverride',
+    // L2-151: status rows of the sources per owner (counts, times, access,
+    // the person's choice; never a value of a record).
+    'source_status',
     // L2-066: bubbles of the story surface the owner closed or used.
     'story_bubbles_closed',
   };
@@ -76,6 +79,7 @@ class PersonalMetaBox {
     'hydrationGoalMl',
     'hydrationReminderMin',
     'lastHealthSyncTime',
+    'source_status',
     'story_bubbles_closed',
   };
 

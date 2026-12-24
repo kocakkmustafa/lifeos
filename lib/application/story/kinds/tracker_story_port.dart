@@ -4,6 +4,7 @@
 /// gate restores it.
 library;
 
+import 'package:lifeos/application/story/kinds/category_kind.dart';
 import 'package:lifeos/application/story/kinds/tracker_kind.dart';
 import 'package:lifeos/core/domain/category_models.dart';
 import 'package:lifeos/core/services/category_providers.dart'
@@ -30,7 +31,7 @@ bool productTrackerLimit(int activeNow) =>
     activeNow < screen.TrackerWriter.freeActiveLimit ||
     const PremiumService().hasAccess(PremiumFeature.unlimitedTrackers);
 
-class GateTrackerStoryPort implements TrackerStoryPort {
+class GateTrackerStoryPort implements TrackerStoryPort, CategoryStoryPort {
   GateTrackerStoryPort({
     required this.allowsOneMore,
     StoreExecutor? Function()? executor,
@@ -77,7 +78,8 @@ class GateTrackerStoryPort implements TrackerStoryPort {
             id: raw['id'] as String,
             title: raw['title']?.toString() ?? '',
             unit: raw['unit']?.toString() ?? '',
-            archived: raw['isArchived'] == true,
+            archived: (raw['isArchived'] ?? raw['isDeleted']) == true,
+            yesNo: raw['valueType'] == TrackerValueType.boolean.name,
           ),
     ];
   }
@@ -91,7 +93,57 @@ class GateTrackerStoryPort implements TrackerStoryPort {
     required String title,
     required String unit,
     double? target,
-  }) async {
+  }) => _write(
+    c,
+    title,
+    (id, now) => Tracker(
+      id: id,
+      title: title.trim(),
+      icon: 'category',
+      colorHex: '#5B8DEF',
+      sortOrder: 0,
+      isArchived: false,
+      targetValue: target,
+      valueType: TrackerValueType.numeric,
+      unit: unit.trim(),
+      deviceId: deviceId,
+      createdAtEpochMs: now,
+      updatedAtEpochMs: now,
+    ),
+  );
+
+  /// L2-069 — a yes/no category, as the categories screen makes one (its
+  /// icon and colour), through the same queue, limit and name check.
+  @override
+  Future<WriteResult> writeCategory(
+    KindWriteContext c, {
+    required String title,
+  }) => _write(
+    c,
+    title,
+    (id, now) => Tracker(
+      id: id,
+      title: title.trim(),
+      icon: categoryIcon,
+      colorHex: '#5B8DEF',
+      sortOrder: 0,
+      isArchived: false,
+      valueType: TrackerValueType.boolean,
+      unit: '',
+      deviceId: deviceId,
+      createdAtEpochMs: now,
+      updatedAtEpochMs: now,
+    ),
+  );
+
+  /// The icon the categories screen gives a new category.
+  static final String categoryIcon = 0xe3af.toString();
+
+  Future<WriteResult> _write(
+    KindWriteContext c,
+    String title,
+    Tracker Function(String id, int now) build,
+  ) async {
     if (_executor() == null) return _refused('noGate');
     WriteResult? answered;
     final WriteResult r;
@@ -125,21 +177,7 @@ class GateTrackerStoryPort implements TrackerStoryPort {
           return _refused('limit');
         }
         lease.checkCurrent();
-        final now = _clock().millisecondsSinceEpoch;
-        final tracker = Tracker(
-          id: id,
-          title: title.trim(),
-          icon: 'category',
-          colorHex: '#5B8DEF',
-          sortOrder: 0,
-          isArchived: false,
-          targetValue: target,
-          valueType: TrackerValueType.numeric,
-          unit: unit.trim(),
-          deviceId: deviceId,
-          createdAtEpochMs: now,
-          updatedAtEpochMs: now,
-        );
+        final tracker = build(id, _clock().millisecondsSinceEpoch);
         return answered = await GateWrites.steps(
           StepsWriteRequest(
             kind: 'tracker',
