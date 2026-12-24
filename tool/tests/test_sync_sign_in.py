@@ -87,6 +87,13 @@ class SignIn(unittest.TestCase):
             raise replay.Failed(out)
         return out
 
+    def server(self, db, text):
+        """A request of a server path (postgres); its refusal as text, so that a test can compare it."""
+        try:
+            return db.sql(text)
+        except replay.Failed as refusal:
+            return f"refused: {refusal}"
+
     def reads_all(self, db, session=NEW, **extra):
         return [self.act(db, f"select count(*) from public.{t}", session, **extra) for t in TABLES]
 
@@ -108,6 +115,11 @@ class SignIn(unittest.TestCase):
 
     def test_ending_other_sign_ins_keeps_the_caller_and_lets_a_later_sign_in_in(self):
         db = self.database()
+        # The stop switch stops it like every other request of a phone.
+        db.sql("select ops_private.service_stop(array['sync'], 'test')")
+        with self.assertRaisesRegex(replay.Failed, "PT423"):
+            self.act(db, "select public.sync_end_other_sign_ins()")
+        db.sql("select ops_private.service_resume(array['sync'], 'test')")
         # An old sign-in may not end the others: it could lock the owner out.
         with self.assertRaisesRegex(replay.Failed, "LS401"):
             self.act(db, "select public.sync_end_other_sign_ins()", OLD)
@@ -129,6 +141,9 @@ class SignIn(unittest.TestCase):
                      "delete from public.sync_access"):
             with self.assertRaisesRegex(replay.Failed, "42501"):
                 self.act(db, text, LATER)
+        # The row goes with the account.
+        self.assertEqual(self.server(db, f"delete from auth.users where id = '{A}';"
+                                         " select count(*) from public.sync_access"), "0")
 
     def test_no_sign_in_a_foreign_one_an_expired_one_and_an_anonymous_account_are_refused(self):
         db = self.database()
@@ -141,6 +156,8 @@ class SignIn(unittest.TestCase):
         db.sql(f"update auth.users set banned_until = now() + interval '1 day' where id = '{A}'")
         self.refused(db, NEW)
         db.sql(f"update auth.users set banned_until = null, is_anonymous = true where id = '{A}'")
+        self.refused(db, NEW)
+        db.sql(f"update auth.users set is_anonymous = false, deleted_at = now() where id = '{A}'")
         self.refused(db, NEW)
 
     def test_a_record_under_an_earlier_root_is_refused_and_old_ones_stay_readable(self):
@@ -159,6 +176,12 @@ class SignIn(unittest.TestCase):
         self.assertEqual(self.act(db, record(A, 2)), "written")
         self.assertEqual(self.act(db, "select string_agg(key_version::text, ',' order by key_version)"
                                       " from public.encrypted_sync_records"), "1,1,2")
+        # A server path is not asked; an old record written again under the current root is let in.
+        self.assertEqual(self.server(db, record(A, 1)), "written")
+        self.act(db, "update public.encrypted_sync_records set key_version = 2, revision = revision + 1,"
+                     " content_hash = 'y' where key_version = 1")
+        self.assertEqual(self.act(db, "select string_agg(key_version::text, ',' order by key_version)"
+                                      " from public.encrypted_sync_records"), "2,2,2,2")
         # An account without a claim keeps writing the records of a key from before claims.
         self.assertEqual(self.act(db, record(B, 7), OTHER, B), "written")
 
@@ -167,7 +190,7 @@ class SignIn(unittest.TestCase):
         holder = subprocess.Popen(
             [str(db.tools / "psql"), "-X", "-q", "-h", str(db.dir), "-U", "postgres", "-d", "postgres"],
             env=db.env, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, text=True)
-        self.addCleanup(lambda: (holder.kill(), holder.communicate()))
+        self.addCleanup(lambda: (holder.kill(), holder.wait()))
         # A new root of the account is under way: it holds the claim lock and has written its claim.
         db.sql("alter table public.sync_root_claims drop constraint sync_root_claims_key_version_check")
         holder.stdin.write("begin; set session_replication_role = replica;"
@@ -180,7 +203,7 @@ class SignIn(unittest.TestCase):
                 break
             db.sql("select pg_sleep(0.05)")
         writer = self.session(db, record(A, 1), {"sub": A, "session_id": NEW})
-        self.addCleanup(lambda: (writer.kill(), writer.communicate()))
+        self.addCleanup(lambda: (writer.kill(), writer.wait()))
         for _ in range(600):
             if int(db.sql("select count(*) from pg_stat_activity where wait_event_type = 'Lock'")):
                 break
@@ -204,7 +227,19 @@ class SignIn(unittest.TestCase):
             self.act(db, record(A, 5))
 
 
+ANON = "test_no_sign_in_a_foreign_one_an_expired_one_and_an_anonymous_account_are_refused"
+ENDED = "test_an_ended_sign_in_is_refused_at_once_while_the_other_one_works"
+ENDING = "test_ending_other_sign_ins_keeps_the_caller_and_lets_a_later_sign_in_in"
+ROOT = "test_a_record_under_an_earlier_root_is_refused_and_old_ones_stay_readable"
 MUTATIONS = [
+    ("     and u.deleted_at is null\n", "", ANON),
+    ("  perform public.sync_open();\n", "", ENDING),
+    ("  user_id uuid primary key references auth.users(id) on delete cascade,",
+     "  user_id uuid primary key references auth.users(id),", ENDING),
+    ("  if current_user <> 'authenticated' then", "  if false then", ROOT),
+    # The policy of each table aimed at another role, so that it no longer applies to a phone.
+    *((f"create policy sync_sign_in on public.{t} as restrictive for all to authenticated",
+       f"create policy sync_sign_in on public.{t} as restrictive for all to service_role", ENDED) for t in TABLES),
     ("     and s.user_id = v_user\n", "", "test_no_sign_in_a_foreign_one_an_expired_one_and_an_anonymous_account_are_refused"),
     ("     and (s.not_after is null or s.not_after > pg_catalog.now())\n", "",
      "test_no_sign_in_a_foreign_one_an_expired_one_and_an_anonymous_account_are_refused"),

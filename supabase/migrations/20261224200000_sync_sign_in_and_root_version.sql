@@ -1,44 +1,35 @@
--- L2-124: the server refuses an ended sign-in, an anonymous account and a
--- record under an earlier root key, for the tables of the encrypted sync.
---
--- Until now these tables asked only "whose row is this". A phone that was
--- signed out, or whose sign-in was ended from another phone, kept its access
--- until its token ran out (up to an hour), and a phone that still held an
--- earlier root key could keep writing records under it. Both are refused here
--- by the server, not only by the app:
+-- L2-124: rules of sign-in and root version for the tables of the encrypted
+-- sync, kept by the server for every request of a phone:
 --
 --  * public.sync_sign_in_ok(): true only for a sign-in the auth service still
 --    has (its session row exists, belongs to this account, is not past its
---    end), of an account that is neither anonymous nor banned, and that was not
---    ended by sync_end_other_sign_ins(). Anything else raises LS401: the app
---    asks the person to sign in again. It raises instead of hiding rows, so
---    that an app never reads "nothing there" and takes it for deleted data.
---    Every table of the encrypted sync carries it as a restrictive policy for
---    every command. It refuses as soon as a row would be read or written: a
---    read that meets no row of the account answers nothing, as before.
+--    end), of an account that is neither anonymous, banned nor deleted, and
+--    that was not ended by sync_end_other_sign_ins(). Anything else raises
+--    LS401 (the app keeps it as its code 'auth'). It raises instead of hiding
+--    rows, so that an app never takes a refused read for deleted data. Every
+--    table of the encrypted sync carries it as a restrictive policy for every
+--    command. It refuses as soon as a row would be read or written: a read
+--    that meets no row of the account answers nothing.
 --  * public.sync_end_other_sign_ins(): the account ends every sign-in older
 --    than now for the encrypted sync, except the one that asks. Only a sign-in
 --    made in the last ten minutes may do it (the same ten minutes as the step-up
---    of the recovery wrappers), so a sign-in somebody took long ago cannot lock
---    the owner out. A person who signs in again afterwards is let in: the
---    password is the auth service's boundary; data written later is protected
---    by a new root key, not by this rule.
+--    of the recovery wrappers). A sign-in made afterwards is let in. It obeys
+--    the stop switch like every other request of a phone.
 --  * public.sync_access: the one row per account that this writes (the time
 --    and the kept sign-in). Clients read their own row and never write it.
 --  * Once the account has a root claim, a record written by a client must carry
 --    the current root version (the highest key_version of its claims); any
---    other version is refused with LR004. Older records stay readable to their
---    owner. An account without a claim is not asked: its records come from a
+--    other version is refused with LR004 (the app's code 'root_outdated').
+--    Older records stay readable and can be written again under the current
+--    version. An account without a claim is not asked: its records come from a
 --    phone that held its key before claims existed, and the first claim of such
 --    a key is checked by the claim itself (20261223234500). The check holds the
 --    claim lock shared, so a new root and a write of the old one cannot pass
 --    each other.
 --
 -- Server paths (the service role, the functions of the erasure) are not asked:
--- the rules are about what a phone may do.
--- Device ids stay labels chosen by the phone and are no boundary here; a
--- device is removed on the server by ending its sign-in (by the auth service,
--- or with sync_end_other_sign_ins).
+-- the rules are about what a phone may do. A device is removed on the server by
+-- ending its sign-in (by the auth service, or with sync_end_other_sign_ins).
 -- Way back: supabase/rollbacks/20261224200000_sync_sign_in_and_root_version.sql.
 
 create table public.sync_access (
@@ -105,6 +96,7 @@ declare
   v_session uuid;
   v_from timestamptz;
 begin
+  perform public.sync_open();
   perform public.sync_sign_in_ok();
   v_session := (auth.jwt() ->> 'session_id')::uuid;
   if not exists (select 1 from auth.sessions s
