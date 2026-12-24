@@ -36,6 +36,7 @@ import 'package:lifeos/domain/memory/memory_chat_switch.dart';
 import 'package:lifeos/domain/memory/memory_command.dart';
 import 'package:lifeos/domain/quick_intent/quick_intent_switch.dart';
 import 'package:lifeos/features/search/presentation/assistant_question.dart';
+import 'package:lifeos/features/search/presentation/search_providers.dart';
 import 'package:lifeos/features/today/domain/quick_intent.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 
@@ -112,18 +113,22 @@ void Function() bindAssistantIntents(
     return decide(intent, call.arguments).name;
   });
 
+  // A question handed over, and the search it started, go with an account
+  // change or an erasure.
+  void dropQuestions() {
+    gate.forget();
+    container.read(assistantQuestionProvider.notifier).drop();
+    container.read(searchQueryProvider.notifier).setQuery('');
+  }
+
   var revision = BackupLifecycle.revision;
   void ownerChanged() {
     if (revision == BackupLifecycle.revision) return;
     revision = BackupLifecycle.revision;
-    gate.forget();
-    container.read(assistantQuestionProvider.notifier).drop();
+    dropQuestions();
   }
 
-  void erased() {
-    gate.forget();
-    container.read(assistantQuestionProvider.notifier).drop();
-  }
+  void erased() => dropQuestions();
 
   BackupLifecycle.changes.addListener(ownerChanged);
   BackupLifecycle.erasureChanges.addListener(erased);

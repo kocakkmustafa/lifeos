@@ -423,6 +423,9 @@ private final class AssistantIntentBridge: NSObject, FlutterPlugin {
 
   private func deliver(_ args: [String: Any], since: Date) {
     guard Date().timeIntervalSince(since) < Self.lifetime else { return }
+    var args = args
+    // Read at every try: a phone locked meanwhile is locked.
+    args["unlocked"] = UIApplication.shared.isProtectedDataAvailable
     channel.invokeMethod("intent", arguments: args) { [weak self] answer in
       guard !(answer is String) else { return }
       DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
@@ -431,6 +434,7 @@ private final class AssistantIntentBridge: NSObject, FlutterPlugin {
     }
   }
 
+  @MainActor
   static func hand(text: String, kind: String) {
     let owner = UserDefaults(suiteName: groupId)?.string(forKey: "owner") ?? ""
     let args: [String: Any] = [

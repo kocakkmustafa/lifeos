@@ -46,6 +46,18 @@ void main() {
     await wipe;
   });
 
+  test('a question that waited a minute is not taken', () {
+    var t = DateTime(2026, 1, 1, 9);
+    AssistantQuestion.now = () => t;
+    addTearDown(() => AssistantQuestion.now = DateTime.now);
+    q().hand('coffee');
+    t = t.add(kAssistantQuestionLife);
+    expect(q().take(), isNull);
+    q().hand('tea');
+    t = t.add(const Duration(seconds: 59));
+    expect(q().take(), 'tea');
+  });
+
   test('the newest replaces an earlier one; drop clears', () {
     q().hand('coffee');
     q().hand('tea');

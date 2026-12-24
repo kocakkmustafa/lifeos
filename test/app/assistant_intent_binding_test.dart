@@ -16,6 +16,7 @@ import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/data/assistant/assistant_permission_store.dart';
 import 'package:lifeos/features/search/presentation/assistant_question.dart';
+import 'package:lifeos/features/search/presentation/search_providers.dart';
 import 'package:lifeos/features/today/domain/quick_intent.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
 
@@ -216,8 +217,11 @@ void main() {
     await allow(AssistantPermission.memory);
     await fromSiri(ask('siri-0022', 'coffee'));
     expect(query(), 'coffee');
+    c.read(searchQueryProvider.notifier).setQuery('coffee');
     ScopeService.setCurrentUserId('user-b');
     expect(query(), isNull);
+    // The search the question started goes too.
+    expect(c.read(searchQueryProvider), '');
     ScopeService.setCurrentUserId('user-a');
     await fromSiri(ask('siri-0023', 'tea'));
     expect(query(), 'tea');
@@ -359,6 +363,12 @@ void main() {
     // No Dart answer: the same intent again, for a minute at most.
     expect(app, contains('guard !(answer is String) else { return }'));
     expect(app, contains('self?.deliver(args, since: since)'));
+    expect(
+      app,
+      contains(
+        'args["unlocked"] = UIApplication.shared.isProtectedDataAvailable',
+      ),
+    );
     expect(app, contains('private static let lifetime: TimeInterval = 60'));
     expect(app, contains('name: "lifeos.assistant"'));
     expect(kAssistantChannel.name, 'lifeos.assistant');
