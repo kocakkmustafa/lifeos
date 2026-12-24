@@ -44,7 +44,8 @@ void Function() bindWatchIntents(
 
   channel.setMethodCallHandler((call) async {
     if (call.method != 'intent') return null;
-    if (BackupLifecycle.isWiping) return QuickIntentResult.refused.name;
+    // Erasing: no answer, the watch retries the same id afterwards.
+    if (BackupLifecycle.isWiping) return null;
     final intent = QuickIntent.fromMessage(call.arguments);
     if (intent == null) return QuickIntentResult.invalid.name;
     final inbox = container.read(sharedCaptureInboxProvider.notifier);

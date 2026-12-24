@@ -348,6 +348,11 @@ private final class WatchIntentBridge: NSObject, FlutterPlugin, WCSessionDelegat
     DispatchQueue.main.async { self.push(session) }
   }
 
+  /// The watch app installed or paired later: it gets the tag now.
+  func sessionWatchStateDidChange(_ session: WCSession) {
+    DispatchQueue.main.async { self.push(session) }
+  }
+
   func sessionDidBecomeInactive(_ session: WCSession) {}
 
   func sessionDidDeactivate(_ session: WCSession) {

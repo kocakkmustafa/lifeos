@@ -24,8 +24,12 @@ const kQuickIntentWindow = Duration(minutes: 10);
 /// Ids kept at most (the oldest go first).
 const kQuickIntentMaxIds = 256;
 
-/// The answer to a sender; the same id always gets the same answer while it
-/// is kept.
+/// The answer to a sender. [accepted] and [duplicate] both mean delivered
+/// (the first delivery, then every retry of the same id inside
+/// [kQuickIntentWindow]); [refused] and [invalid] are final. No answer at all
+/// (the app is busy erasing, or Dart is not bound: the phone side says
+/// `later`) means retry with the same id. A sender retries at most for
+/// [kQuickIntentWindow], so one tap never makes two drafts.
 enum QuickIntentResult {
   /// Put into the text box; the chat opens.
   accepted,
@@ -35,9 +39,6 @@ enum QuickIntentResult {
 
   /// Made for another owner, or carries no owner tag.
   refused,
-
-  /// The release switch is off.
-  off,
 
   /// No usable id or words.
   invalid,

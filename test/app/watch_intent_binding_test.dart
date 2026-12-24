@@ -1,6 +1,7 @@
 // L2-165 — a quick intent from a paired watch: one result per id after any
 // number of retries, the words go into the chat's text box only, another
 // owner is refused; bound at start by main.dart, off by its switch.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -11,6 +12,7 @@ import 'package:lifeos/app/watch_intent_binding.dart';
 import 'package:lifeos/core/services/home_widget_service.dart'
     show widgetOwnerTag;
 import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/quick_intent/quick_intent_switch.dart';
 import 'package:lifeos/features/today/domain/quick_intent.dart';
 import 'package:lifeos/features/today/domain/shared_capture_inbox.dart';
@@ -159,6 +161,44 @@ void main() {
         msg('tap-0001', 'water', owner: widgetOwnerTag('user-b')),
       ),
       'accepted',
+    );
+  });
+
+  test('while erasing there is no answer; afterwards the same id is '
+      'delivered again (the draft went with the erasure)', () async {
+    bind();
+    expect(await fromWatch(msg('tap-0001', 'water')), 'accepted');
+    final gate = Completer<void>();
+    final wipe = BackupLifecycle.wipe(() => gate.future);
+    expect(BackupLifecycle.isWiping, isTrue);
+    expect(await fromWatch(msg('tap-0001', 'water')), isNull);
+    gate.complete();
+    await wipe;
+    expect(box(), isEmpty);
+    expect(await fromWatch(msg('tap-0001', 'water')), 'accepted');
+    expect(box(), ['water']);
+  });
+
+  test('back to the first owner: a retry of a tap whose draft went with '
+      'the change is delivered again', () async {
+    bind();
+    expect(await fromWatch(msg('tap-0001', 'water')), 'accepted');
+    ScopeService.setCurrentUserId('user-b');
+    ScopeService.setCurrentUserId('user-a');
+    expect(box(), isEmpty);
+    expect(await fromWatch(msg('tap-0001', 'water')), 'accepted');
+    expect(box(), ['water']);
+  });
+
+  test('the phone side pushes the tag when the watch app comes later', () {
+    final app = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    final bridge = app.substring(app.indexOf('class WatchIntentBridge'));
+    final change = bridge.substring(
+      bridge.indexOf('func sessionWatchStateDidChange(_ session: WCSession)'),
+    );
+    expect(
+      change.substring(0, change.indexOf('\n  }\n')),
+      contains('DispatchQueue.main.async { self.push(session) }'),
     );
   });
 
