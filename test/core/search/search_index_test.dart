@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/core/search/search_fold.dart';
 import 'package:lifeos/core/search/search_index.dart';
 import 'package:lifeos/core/search/search_plan.dart';
 import 'package:lifeos/core/services/scope_service.dart';
@@ -71,7 +72,7 @@ Future<void> seed() async {
     'currency': 'TRY',
     'direction': 'out',
     'category': 'Eczane',
-    'note': 'Işıl için ilaç',
+    'note': 'Işıkgöl için ilaç',
   });
   await put('pressure', 'measurement', {
     'metric': 'tansiyon',
@@ -79,13 +80,13 @@ Future<void> seed() async {
     'value': 120,
   });
   await put('physics', 'event', {'title': 'Fizik dersi', 'courseId': 'c1'});
-  await put('visit', 'event', {'title': 'Işıl ile kahve'});
+  await put('visit', 'event', {'title': 'Işıkgöl ile kahve'});
 }
 
-/// Records whose word appears in no document of [index] right now.
+/// [word], in any spelling, appears in no document of [index] right now.
 void expectNoWord(String word) {
   for (final body in index.debugBodies()) {
-    expect(body.toLowerCase(), isNot(contains(word)));
+    expect(searchFold(body), isNot(contains(searchFold(word))));
   }
 }
 
@@ -98,7 +99,7 @@ void main() {
   });
 
   tearDown(() async {
-    index.drop();
+    index.dispose();
     await db.close();
   });
 
@@ -111,8 +112,8 @@ void main() {
       expect(await find('kahve'), ['visit']);
     });
 
-    test('Işıl is found with ışıl, ISIL and isil', () async {
-      for (final q in ['ışıl', 'IŞIL', 'isil', 'ISIL', 'Işıl']) {
+    test('Işıkgöl is found with ışıkgöl, ISIKGOL and isikgol', () async {
+      for (final q in ['ışıkgöl', 'IŞIKGÖL', 'isikgol', 'ISIKGOL', 'Işıkgöl']) {
         expect((await find(q))..sort(), ['pharmacy', 'visit'], reason: q);
       }
       expect(await find('ış', mode: SearchTextMode.prefix), hasLength(2));
@@ -125,11 +126,11 @@ void main() {
       expect(index.debugDocumentCount, 2);
       expectNoWord('eczane');
       expectNoWord('ilaç');
-      expectNoWord('ışıl');
+      expectNoWord('ışıkgöl');
       expect(await find('tansiyon', areas: _f), isEmpty);
-      expect(index.debugDocumentCount, 2);
+      expect(index.debugDocumentCount, 1);
       expectNoWord('tansiyon');
-      expectNoWord('ışıl');
+      expectNoWord('ışıkgöl');
       expect(await find('fizik', areas: _f), ['physics']);
     });
 
@@ -137,14 +138,24 @@ void main() {
         'sensitive area', () async {
       expect(await find('eczane', areas: 0), isEmpty);
       expect(await find('tansiyon', areas: 0), isEmpty);
-      expect(await find('ışıl', areas: 0), isEmpty);
+      expect(await find('ışıkgöl', areas: 0), isEmpty);
       expect(await find('fizik', areas: 0), ['physics']);
       expect(index.debugBodies(), ['Fizik dersi']);
     });
 
     test('free text and unclear records need every area', () async {
       expect(await find('ilaç', areas: _f), isEmpty);
-      expect(await find('eczane', areas: _f), ['pharmacy']);
+      // The category is a name the person typed: free text too.
+      expect(await find('eczane', areas: _f), isEmpty);
+      expect(await find('try', areas: _f), isEmpty);
+      // A movement with only chosen values and numbers is finance alone.
+      await put('salary', 'movement', {
+        'amount': 1200,
+        'currency': 'EUR',
+        'direction': 'in',
+      });
+      expect(await find('eur 1200', areas: _f), ['salary']);
+      expectNoWord('eczane');
       expect(await find('kahve', areas: _h | _f), isEmpty);
       expectNoWord('ilaç');
       expectNoWord('kahve');
@@ -171,7 +182,7 @@ void main() {
         DatabaseSearchRecordSource(db),
         open: () => held = sql.sqlite3.openInMemory(),
       );
-      addTearDown(guarded.drop);
+      addTearDown(guarded.dispose);
       final query = const SearchQuery(text: 'fizik');
       expect(await guarded.search(query, owner: _a, enabledMask: _h), [
         'physics',
@@ -226,9 +237,16 @@ void main() {
       expect(await find('eski', owner: _b), isEmpty);
     });
 
-    test('an empty owner is refused before anything is read', () {
-      expect(
-        () => find('fizik', owner: ''),
+    test('an empty owner is refused before anything is read', () async {
+      // An error of the plan comes in the Future, never as a throw.
+      final result = find('fizik', owner: '');
+      await expectLater(result, throwsA(isA<SearchPlanException>()));
+      await expectLater(
+        index.search(
+          const SearchQuery(text: '"'),
+          owner: _a,
+          enabledMask: _all,
+        ),
         throwsA(isA<SearchPlanException>()),
       );
     });
@@ -241,10 +259,18 @@ void main() {
         final revision = BackupLifecycle.revision;
         // The scope change is what raises the revision; an empty wipe raises
         // it the same way and drains like a switch.
-        await BackupLifecycle.wipe(() async {});
+        addTearDown(() => ScopeService.setCurrentUserId(null));
+        ScopeService.setCurrentUserId('someone-else');
         expect(BackupLifecycle.revision, greaterThan(revision));
+        // Dropped at once, not only at the next search.
+        expect(index.debugKey, isNull);
+        expect(index.debugDocumentCount, 0);
         expect(await find('eczane', owner: _b), isEmpty);
         expect(index.debugBodies(), ['Fizik sınavı']);
+        // The same owner after a switch is read again, not taken from before.
+        ScopeService.setCurrentUserId(null);
+        expect(index.debugKey, isNull);
+        expect(await find('eczane'), ['pharmacy']);
       },
     );
   });
@@ -277,6 +303,42 @@ void main() {
       expect(await find('fizik'), ['physics']);
       await (db.delete(db.records)..where((r) => r.id.equals('physics'))).go();
       expect(await find('fizik'), isEmpty);
+    });
+
+    test('a payload changed in place with the same revision and time is '
+        'seen', () async {
+      expect(await find('fizik'), ['physics']);
+      await db.customStatement(
+        "UPDATE records SET payload = ? WHERE id = 'physics'",
+        [
+          jsonEncode({'title': 'Kimya dersi', 'courseId': 'c1'}),
+        ],
+      );
+      expect(await find('fizik'), isEmpty);
+      expect(await find('kimya'), ['physics']);
+    });
+
+    test('a hard delete plus an insert of an older row is seen', () async {
+      expect(await find('fizik'), ['physics']);
+      await (db.delete(db.records)..where((r) => r.id.equals('physics'))).go();
+      await put('older', 'event', {
+        'title': 'Tarih dersi',
+        'courseId': 'c2',
+      }, recordedAt: 0);
+      expect(await find('fizik'), isEmpty);
+      expect(await find('tarih'), ['older']);
+    });
+
+    test('every write drift reports on the records raises the stamp', () async {
+      final source = DatabaseSearchRecordSource(db);
+      addTearDown(source.close);
+      final before = await source.stampOf(_a);
+      await db.customUpdate(
+        'UPDATE records SET recorded_at = recorded_at WHERE 0',
+        updates: {db.records},
+      );
+      await pumpEventQueue();
+      expect(await source.stampOf(_a), isNot(before));
     });
   });
 
@@ -330,7 +392,7 @@ void main() {
     test('a search that started before a drop returns nothing', () async {
       final source = _SlowSource(DatabaseSearchRecordSource(db));
       final slow = SearchIndex(source);
-      addTearDown(slow.drop);
+      addTearDown(slow.dispose);
       final pending = slow.search(
         const SearchQuery(text: 'eczane'),
         owner: _a,
@@ -346,20 +408,68 @@ void main() {
     test(
       'a failed build leaves no index behind and the next search works',
       () async {
-        final broken = SearchIndex(_ThrowingSource());
-        expect(
-          broken.search(
-            const SearchQuery(text: 'x'),
-            owner: _a,
-            enabledMask: _all,
-          ),
-          throwsA(isA<StateError>()),
+        final broken = SearchIndex(_ThrowingOnceSource(db));
+        addTearDown(broken.dispose);
+        Future<List<String>> look() => broken.search(
+          const SearchQuery(text: 'eczane'),
+          owner: _a,
+          enabledMask: _all,
         );
-        await pumpEventQueue();
+        await expectLater(look(), throwsA(isA<StateError>()));
         expect(broken.debugKey, isNull);
-        expect(await find('eczane'), ['pharmacy']);
+        expect(broken.debugDocumentCount, 0);
+        expect(await look(), ['pharmacy']);
       },
     );
+
+    for (final slowStamp in [true, false]) {
+      final step = slowStamp ? 'the stamp' : 'the records';
+      test(
+        'an account switch while $step is read: nothing comes out',
+        () async {
+          final source = _SlowSource(
+            DatabaseSearchRecordSource(db),
+            slowStamp: slowStamp,
+          );
+          final slow = SearchIndex(source);
+          addTearDown(slow.dispose);
+          addTearDown(() => ScopeService.setCurrentUserId(null));
+          final pending = slow.search(
+            const SearchQuery(text: 'eczane'),
+            owner: _a,
+            enabledMask: _all,
+          );
+          await source.reading.future;
+          ScopeService.setCurrentUserId('someone-else');
+          source.release.complete();
+          expect(await pending, isEmpty);
+          expect(slow.debugDocumentCount, 0);
+          expect(slow.debugKey, isNull);
+        },
+      );
+
+      test('a wipe while $step is read: nothing comes out', () async {
+        final source = _SlowSource(
+          DatabaseSearchRecordSource(db),
+          slowStamp: slowStamp,
+        );
+        final slow = SearchIndex(source);
+        addTearDown(slow.dispose);
+        final pending = slow.search(
+          const SearchQuery(text: 'eczane'),
+          owner: _a,
+          enabledMask: _all,
+        );
+        await source.reading.future;
+        final gate = Completer<void>();
+        final wipe = BackupLifecycle.wipe(() => gate.future);
+        source.release.complete();
+        expect(await pending, isEmpty);
+        expect(slow.debugDocumentCount, 0);
+        gate.complete();
+        await wipe;
+      });
+    }
 
     test(
       'a drop while the stamp is read: that search returns nothing',
@@ -369,7 +479,7 @@ void main() {
           slowStamp: true,
         );
         final slow = SearchIndex(source);
-        addTearDown(slow.drop);
+        addTearDown(slow.dispose);
         final pending = slow.search(
           const SearchQuery(text: 'eczane'),
           owner: _a,
@@ -388,7 +498,7 @@ void main() {
       () async {
         final source = _CountingSource(db);
         final counted = SearchIndex(source);
-        addTearDown(counted.drop);
+        addTearDown(counted.dispose);
         Future<List<String>> look() => counted.search(
           const SearchQuery(text: 'fizik'),
           owner: _a,
@@ -418,7 +528,7 @@ void main() {
     }, owner: _b);
     final source = _CountingSource(db);
     final leaky = SearchIndex(source);
-    addTearDown(leaky.drop);
+    addTearDown(leaky.dispose);
     expect(
       await leaky.search(
         const SearchQuery(text: 'fizik'),
@@ -474,11 +584,19 @@ class _CountingSource implements SearchRecordSource {
       DatabaseSearchRecordSource(_db).stampOf(owner);
 }
 
-class _ThrowingSource implements SearchRecordSource {
-  @override
-  Future<List<RecordRow>> recordsOf(String owner) =>
-      Future.error(StateError('read failed'));
+/// Fails the first read of the records, then reads them.
+class _ThrowingOnceSource implements SearchRecordSource {
+  _ThrowingOnceSource(AppDatabase db) : _inner = DatabaseSearchRecordSource(db);
+  final DatabaseSearchRecordSource _inner;
+  var _failed = false;
 
   @override
-  Future<String> stampOf(String owner) async => 's';
+  Future<List<RecordRow>> recordsOf(String owner) {
+    if (_failed) return _inner.recordsOf(owner);
+    _failed = true;
+    return Future.error(StateError('read failed'));
+  }
+
+  @override
+  Future<String> stampOf(String owner) => _inner.stampOf(owner);
 }

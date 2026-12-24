@@ -81,6 +81,15 @@ void main() {
     }
   });
 
+  test('vowel signs, harakat and alphabetic symbols stay inside a token, as '
+      'in Rust (is_alphanumeric)', () {
+    expect(searchTokens('हिंदी'), ['हिंदी']);
+    expect(searchTokens('كَتَبَ'), ['كَتَبَ']);
+    expect(searchTokens('กัน'), ['กัน']);
+    expect(searchTokens('Ⓐb'), ['ⓐb']);
+    expect(searchTokens('a-b'), ['a', 'b']);
+  });
+
   test('plans', () {
     for (final c in _list(v, 'plans')) {
       final plan = planSearch(_intent(c['intent']! as Map<String, Object?>));

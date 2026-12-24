@@ -24,7 +24,7 @@ abstract final class SearchAreas {
     var mask = 0;
     for (final category in MemoryCategoryPreferences.categories) {
       if (prefs.getBool(MemoryCategoryPreferences.key(category)) == true) {
-        mask |= bits[category] ?? SearchSensitive.all;
+        mask |= bits[category] ?? 0;
       }
     }
     return mask;
@@ -67,21 +67,28 @@ const Set<String> kSearchProseFields = {
   'measurableTarget',
 };
 
-/// Short labels and chosen values.
-const List<String> kSearchLabelFields = [
+/// Names the person typed (a title, a name, a category of their own, the
+/// make and model of a vehicle). Free text like the prose: it may touch any
+/// area, so it enters a document that then carries every bit, except for an
+/// education record, whose title is its course.
+const List<String> kSearchFreeLabelFields = [
   'title',
   'name',
+  'category',
+  'make',
+  'model',
+];
+
+/// Chosen values from a closed set.
+const List<String> kSearchLabelFields = [
   'metric',
   'unit',
-  'category',
   'currency',
   'direction',
   'txType',
   'assetType',
   'assetClass',
   'physicalKind',
-  'make',
-  'model',
   'fuelType',
   'maintenanceType',
   'status',
@@ -138,7 +145,12 @@ const Set<String> kSearchSkippedKinds = {kKindCaptureInput, kKindInference};
 
 /// Area of a record from its structure. `null` = unclear: nothing in its
 /// fields says which area its words belong to, so its words count as
-/// sensitive in every area.
+/// sensitive in every area. `0` = education, the only area outside the
+/// sensitive ones.
+///
+/// Relationships have no structural marker of their own (only `relatedIds`):
+/// a record about a person is caught by "unclear = every area" and by its
+/// free text, which needs every area.
 int? _structuralArea(String kind, Map<String, Object?> p) {
   bool has(Set<String> keys) => keys.any((k) => p[k] != null);
   String? module() =>
@@ -152,17 +164,22 @@ int? _structuralArea(String kind, Map<String, Object?> p) {
       if (has(_eventMoney)) return SearchSensitive.finance;
       return p['courseId'] != null ? 0 : null;
     case kKindIntent:
-      if (has(_intentMoney)) return SearchSensitive.finance;
-      return switch (module()) {
+      // A health plan with a cost touches health and finance.
+      final money = has(_intentMoney) ? SearchSensitive.finance : 0;
+      final area = switch (module()) {
         'health' => SearchSensitive.health,
         'finance' => SearchSensitive.finance,
         'education' => 0,
         _ => null,
       };
+      if (area == null) return money == 0 ? null : money;
+      return area | money;
     default:
       return null;
   }
 }
+
+final RegExp _localDay = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
 String _number(Object v) {
   if (v is num && v == v.roundToDouble() && v.abs() < 1e15) {
@@ -178,8 +195,8 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   if (record.deleted || record.ownerRef.isEmpty) return null;
   if (kSearchSkippedKinds.contains(record.kind)) return null;
   if (lookupKind(record.kind, record.kindVersion) == null) return null;
-  final day = int.tryParse(record.localDay.replaceAll('-', ''));
-  if (day == null || record.localDay.length != 10) return null;
+  if (!_localDay.hasMatch(record.localDay)) return null;
+  final day = int.parse(record.localDay.replaceAll('-', ''));
   final Map<String, Object?> payload;
   try {
     final decoded = jsonDecode(record.payload);
@@ -194,7 +211,12 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   final relations = related is List && related.isNotEmpty
       ? SearchSensitive.relationships
       : 0;
+  final names = <String>[
+    for (final f in kSearchFreeLabelFields)
+      if (payload[f] case final String s when s.trim().isNotEmpty) s.trim(),
+  ];
   final words = <String>[
+    ...names,
     for (final f in kSearchLabelFields)
       if (payload[f] case final String s when s.trim().isNotEmpty) s.trim(),
     for (final f in kSearchNumberFields)
@@ -202,6 +224,7 @@ SearchDocument? buildSearchDocument(RecordRow record, int enabledMask) {
   ];
   var mask = (structural ?? 0) | relations;
   if (structural == null && words.isNotEmpty) mask = SearchSensitive.all;
+  if (structural != 0 && names.isNotEmpty) mask = SearchSensitive.all;
 
   final allOn = enabledMask & SearchSensitive.all == SearchSensitive.all;
   if (allOn) {

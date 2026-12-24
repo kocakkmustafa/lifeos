@@ -50,9 +50,10 @@ String searchFold(String input) {
 /// what this is called with.
 String _lowerOne(String c) => c.toLowerCase();
 
-final RegExp _separator = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
+final RegExp _separator = RegExp(r'[^\p{Alphabetic}\p{N}]+', unicode: true);
 
-/// Folded text split into tokens: everything that is not a letter or a digit
+/// Folded text split into tokens: everything that is not alphabetic or numeric
+/// (what Rust's `is_alphanumeric` keeps, so also vowel signs and marks)
 /// separates, so FTS5 syntax characters never reach a query.
 List<String> searchTokens(String input) => searchFold(
   input,

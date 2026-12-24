@@ -80,7 +80,6 @@ void main() {
       'amountMinor': 4500,
       'currency': 'TRY',
       'direction': 'out',
-      'category': 'Eczane',
     });
     final measurement = record('measurement', {
       'metric': 'tansiyon',
@@ -102,12 +101,12 @@ void main() {
     });
 
     test('an asset and money fields of an event or a plan are finance', () {
-      final asset = record('asset', {
-        'assetClass': 'physical',
-        'name': 'Araba',
+      final asset = record('asset', {'assetClass': 'physical'});
+      final service = record('event', {
+        'assetId': 'a1',
+        'maintenanceType': 'oil',
       });
-      final service = record('event', {'title': 'Servis', 'assetId': 'a1'});
-      final budget = record('intent', {'title': 'Market', 'monthlyLimit': 900});
+      final budget = record('intent', {'monthlyLimit': 900, 'currency': 'TRY'});
       for (final r in [asset, service, budget]) {
         expect(buildSearchDocument(r, _f)!.sensitive, _f, reason: r.kind);
         expect(buildSearchDocument(r, _h | _r), isNull, reason: r.kind);
@@ -115,9 +114,63 @@ void main() {
     });
 
     test('a plan of the health module is health', () {
-      final plan = record('intent', {'title': 'Su iç', 'moduleType': 'health'});
+      final plan = record('intent', {
+        'moduleType': 'health',
+        'frequency': 'daily',
+      });
       expect(buildSearchDocument(plan, _h)!.sensitive, _h);
       expect(buildSearchDocument(plan, _f | _r), isNull);
+    });
+
+    test('a health plan with a cost is health and finance', () {
+      final plan = record('intent', {
+        'moduleType': 'health',
+        'frequency': 'monthly',
+        'targetAmount': 500,
+      });
+      expect(buildSearchDocument(plan, _h | _f)!.sensitive, _h | _f);
+      expect(buildSearchDocument(plan, _h), isNull);
+      expect(buildSearchDocument(plan, _f), isNull);
+      final unclear = record('intent', {'targetAmount': 500});
+      expect(buildSearchDocument(unclear, _f)!.sensitive, _f);
+    });
+
+    test('names the person typed (title, name, category, make, model) need '
+        'every area, except the title of a study record', () {
+      final typed = [
+        record('movement', {
+          'amountMinor': 4500,
+          'currency': 'TRY',
+          'category': 'Eczane',
+        }),
+        record('asset', {'assetClass': 'physical', 'name': 'Araba'}),
+        record('asset', {'assetClass': 'physical', 'make': 'Marka'}),
+        record('asset', {'assetClass': 'physical', 'model': 'Model'}),
+        record('event', {'title': 'Servis', 'assetId': 'a1'}),
+        record('intent', {'title': 'Su iç', 'moduleType': 'health'}),
+        record('measurement', {'metric': 'kilo', 'name': 'Sabah', 'value': 7}),
+      ];
+      for (final r in typed) {
+        expect(buildSearchDocument(r, _h | _f), isNull, reason: r.payload);
+        expect(
+          buildSearchDocument(r, _all)!.sensitive,
+          _all,
+          reason: r.payload,
+        );
+      }
+      final course = record('intent', {
+        'title': 'Fizik',
+        'moduleType': 'education',
+      });
+      expect(buildSearchDocument(course, 0)!.body, 'Fizik');
+      // A study record with money is finance, and its title then free text.
+      final fee = record('event', {
+        'title': 'Kurs ücreti',
+        'courseId': 'c1',
+        'amount': 300,
+      });
+      expect(buildSearchDocument(fee, _f), isNull);
+      expect(buildSearchDocument(fee, _all)!.sensitive, _all);
     });
 
     test('a study record is in no sensitive area', () {
@@ -212,10 +265,18 @@ void main() {
         buildSearchDocument(record('event', {}, rawPayload: '[1]'), _all),
         isNull,
       );
-      expect(
-        buildSearchDocument(record('event', fields, day: '20261220'), _all),
-        isNull,
-      );
+      for (final day in [
+        '20261220',
+        '+026-12-20',
+        '2026-12-2x',
+        '٢٠٢٦-12-20',
+      ]) {
+        expect(
+          buildSearchDocument(record('event', fields, day: day), _all),
+          isNull,
+          reason: day,
+        );
+      }
     });
 
     test('the document carries the record id, owner and day', () {

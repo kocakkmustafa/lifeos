@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart' as sql;
 
 import 'package:lifeos/core/search/search_document.dart';
@@ -36,30 +37,63 @@ abstract interface class SearchRecordSource {
 }
 
 /// [SearchRecordSource] over the record store of the main database.
+///
+/// Its stamp is a change counter (raised by every write drift reports on the
+/// record table) plus a digest of the owner's rows themselves: a payload that
+/// is changed in place with the same revision, or a hard delete followed by
+/// an insert of an older row, still changes the stamp.
 class DatabaseSearchRecordSource implements SearchRecordSource {
-  DatabaseSearchRecordSource(this._db);
+  DatabaseSearchRecordSource(this._db) {
+    _updates = _db
+        .tableUpdates(TableUpdateQuery.onTable(_db.records))
+        .listen((_) => _changes++);
+  }
   final AppDatabase _db;
+  late final StreamSubscription<Set<TableUpdate>> _updates;
+  int _changes = 0;
+
+  /// Stops listening to the record table.
+  Future<void> close() => _updates.cancel();
 
   @override
   Future<List<RecordRow>> recordsOf(String owner) => (_db.select(
     _db.records,
   )..where((r) => r.ownerRef.equals(owner) & r.deleted.equals(false))).get();
 
-  /// Count, revisions, deletions and the newest write of the owner's rows:
-  /// a write through the gate raises the revision, a hard delete the count.
   @override
   Future<String> stampOf(String owner) async {
-    final row = await _db
+    final changes = _changes;
+    final rows = await _db
         .customSelect(
-          'SELECT COUNT(*) AS n, COALESCE(SUM(revision), 0) AS r, '
-          'COALESCE(SUM(deleted), 0) AS d, '
-          'COALESCE(MAX(recorded_at), 0) AS t '
-          'FROM records WHERE owner_ref = ?',
+          'SELECT id, revision, deleted, kind, kind_version, local_day, '
+          'payload FROM records WHERE owner_ref = ? ORDER BY id',
           variables: [Variable.withString(owner)],
           readsFrom: {_db.records},
         )
-        .getSingle();
-    return '${row.data['n']}|${row.data['r']}|${row.data['d']}|${row.data['t']}';
+        .get();
+    // FNV-1a, 64 bit, over every field a document is built from.
+    var hash = 0xcbf29ce484222325;
+    void add(String value) {
+      for (final unit in value.codeUnits) {
+        hash = (hash ^ unit) * 0x100000001b3;
+      }
+      hash = (hash ^ 0x1f) * 0x100000001b3;
+    }
+
+    for (final row in rows) {
+      for (final column in const [
+        'id',
+        'revision',
+        'deleted',
+        'kind',
+        'kind_version',
+        'local_day',
+        'payload',
+      ]) {
+        add('${row.data[column]}');
+      }
+    }
+    return '$changes|${rows.length}|$hash';
   }
 }
 
@@ -80,7 +114,11 @@ class DatabaseSearchRecordSource implements SearchRecordSource {
 /// writes no log.
 class SearchIndex implements PrivateDataResource {
   SearchIndex(this._source, {sql.Database Function()? open})
-    : _open = open ?? sql.sqlite3.openInMemory;
+    : _open = open ?? sql.sqlite3.openInMemory {
+    // An account switch or a wipe drops the index at once, not only at the
+    // next search.
+    BackupLifecycle.changes.addListener(drop);
+  }
 
   final SearchRecordSource _source;
   final sql.Database Function() _open;
@@ -92,14 +130,17 @@ class SearchIndex implements PrivateDataResource {
 
   /// Owner, areas, record stamp and data lifetime the index was built for;
   /// null while there is none. For tests.
+  @visibleForTesting
   String? get debugKey => _key;
 
   /// Number of documents held now. For tests; never shown.
+  @visibleForTesting
   int get debugDocumentCount =>
       _db?.select('SELECT COUNT(*) AS n FROM search_docs').first['n'] as int? ??
       0;
 
   /// Words of every document held now. For tests; never shown.
+  @visibleForTesting
   List<String> debugBodies() => [
     for (final r
         in _db?.select('SELECT body FROM search_docs ORDER BY id') ??
@@ -108,13 +149,13 @@ class SearchIndex implements PrivateDataResource {
   ];
 
   /// Record ids of [owner] that match [query], for the areas in
-  /// [enabledMask]. Throws [SearchPlanException] for an empty or invalid
-  /// query.
+  /// [enabledMask]. Completes with a [SearchPlanException] for an empty or
+  /// invalid query.
   Future<List<String>> search(
     SearchQuery query, {
     required String owner,
     required int enabledMask,
-  }) {
+  }) async {
     if (owner.isEmpty) {
       throw const SearchPlanException(SearchPlanError.emptyOwner);
     }
@@ -132,26 +173,28 @@ class SearchIndex implements PrivateDataResource {
       ),
     );
     return _serial(() async {
-      var generation = _generation;
       if (BackupLifecycle.isWiping) {
         drop();
         return const <String>[];
       }
+      // Raised by every account switch (also A -> B -> A) and wipe.
+      final lifetime = BackupLifecycle.revision;
+      var generation = _generation;
+      // After every await: a drop, a wipe or another account in between
+      // makes this search one of the past.
+      bool stale() =>
+          generation != _generation ||
+          BackupLifecycle.isWiping ||
+          BackupLifecycle.revision != lifetime;
+
       final stamp = await _source.stampOf(owner);
-      final key = [
-        owner,
-        mask,
-        stamp,
-        // Raised by every account switch (also A -> B -> A) and wipe.
-        BackupLifecycle.revision,
-      ].join('\u0000');
-      // Dropped while the stamp was read: this search belongs to the past.
-      if (generation != _generation) return const <String>[];
+      if (stale()) return const <String>[];
+      final key = [owner, mask, stamp, lifetime].join('\u0000');
       if (key != _key || _db == null) {
         drop();
         generation = _generation;
         final records = await _source.recordsOf(owner);
-        if (generation != _generation) return const <String>[];
+        if (stale()) return const <String>[];
         _db = _build(records, owner, mask);
         _key = key;
       }
@@ -168,6 +211,8 @@ class SearchIndex implements PrivateDataResource {
   sql.Database _build(List<RecordRow> records, String owner, int mask) {
     final db = _open();
     try {
+      // Sorting and temporary tables stay in memory, never in a file.
+      db.execute('PRAGMA temp_store=MEMORY');
       for (final statement in kSearchSchemaStatements) {
         db.execute(statement);
       }
@@ -210,6 +255,12 @@ class SearchIndex implements PrivateDataResource {
     final db = _db;
     _db = null;
     db?.close();
+  }
+
+  /// Drops the index and stops listening; the provider calls it.
+  void dispose() {
+    BackupLifecycle.changes.removeListener(drop);
+    drop();
   }
 
   Future<T> _serial<T>(Future<T> Function() action) {
