@@ -1,4 +1,4 @@
--- L2-006: an older form of four tables and one view, with synthetic rows.
+-- L2-006: an older form of four tables and one view, with synthetic rows and extra rules.
 --
 -- 20260101 and 20260102 create these objects only where they do not exist yet,
 -- so a database that already had them keeps its own columns, constraints and
@@ -84,6 +84,41 @@ CREATE VIEW public.v_tracker_daily_agg AS
          sum(CASE WHEN value_bool IS TRUE THEN 1 ELSE 0 END) AS true_count
     FROM public.tracker_entries
    GROUP BY tracker_id, user_id, entry_date;
+
+-- Rules beside the ones of the migrations: four policies per table with the same condition as
+-- their *_own policies, and triggers that set updated_at on every change.
+CREATE OR REPLACE FUNCTION public.set_updated_at()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+CREATE TRIGGER trg_trackers_updated BEFORE UPDATE ON public.trackers
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+CREATE TRIGGER trg_entries_updated BEFORE UPDATE ON public.tracker_entries
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+CREATE TRIGGER trg_entries_updated_at BEFORE UPDATE ON public.user_entries
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+CREATE TRIGGER trg_categories_updated_at BEFORE UPDATE ON public.user_categories
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+DO $$
+DECLARE
+  t record;
+BEGIN
+  FOR t IN SELECT * FROM (VALUES ('tracker_entries', 'entries'), ('user_entries', 'entries'),
+                                 ('user_categories', 'categories')) v(tab, prefix) LOOP
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR SELECT TO authenticated USING (auth.uid() = user_id)',
+                   t.prefix || '_select_own', t.tab);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id)',
+                   t.prefix || '_insert_own', t.tab);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR UPDATE TO authenticated USING (auth.uid() = user_id)'
+                   ' WITH CHECK (auth.uid() = user_id)', t.prefix || '_update_own', t.tab);
+    EXECUTE format('CREATE POLICY %I ON public.%I FOR DELETE TO authenticated USING (auth.uid() = user_id)',
+                   t.prefix || '_delete_own', t.tab);
+  END LOOP;
+END
+$$;
 
 INSERT INTO auth.users (id, email) VALUES
   ('a0000000-0000-4000-8000-000000000001', 'older-a@example.test'),
