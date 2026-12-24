@@ -691,13 +691,18 @@ List<FieldProblem> assetProblems(AssetProposal p, DateTime today) {
 
 /// The thing [p]'s words name among [things]: (the field, the candidates).
 SourcedField thingFieldOf(AssetProposal p, List<AssetThing> things) {
+  // The strip shows the person's own names of the things, never their ids
+  // (an option and the saved value both find the name).
+  Map<String, String> names(List<AssetThing> c) => {
+    for (final t in c) ...{assetOptionOf(t.id): t.name, t.id: t.name},
+  };
   SourcedField asked(List<AssetThing> c) => SourcedField(
     key: 'thing',
-    spec: ChoiceSpec([for (final t in c) assetOptionOf(t.id)]),
+    spec: ChoiceSpec([for (final t in c) assetOptionOf(t.id)], names: names(c)),
   );
   SourcedField one(AssetThing t, SourceSpan s) => SourcedField(
     key: 'thing',
-    spec: ChoiceSpec([assetOptionOf(t.id)]),
+    spec: ChoiceSpec([assetOptionOf(t.id)], names: names([t])),
     value: t.id,
     span: s,
   );

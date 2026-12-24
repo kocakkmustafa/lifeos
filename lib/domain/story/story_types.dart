@@ -174,8 +174,13 @@ final class TextSpec extends FieldSpec {
 
 /// Value: one of [options] (l10n keys).
 final class ChoiceSpec extends FieldSpec {
-  const ChoiceSpec(this.options);
+  const ChoiceSpec(this.options, {this.names = const {}});
   final List<String> options;
+
+  /// The names the person gave the things some options stand for (an option
+  /// or the value it saves -> their own name); the strip shows these, never
+  /// the option or the id itself.
+  final Map<String, String> names;
 }
 
 /// A thing a record is about: a person, an account, a place, or one of the
