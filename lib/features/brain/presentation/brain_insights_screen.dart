@@ -204,21 +204,25 @@ Future<void> _syncMentorMemory(
   try {
     // Sağlayıcı değil doğrudan okuma: tercih okunamazsa hata catch'te kalır,
     // sağlayıcı hatası olarak bölgeye sızmaz.
-    final enabled = MemoryCategoryPreferences.enabledIn(
-      await SharedPreferences.getInstance(),
-    );
-    final derived = deriveInsightFacts(
+    final prefs = await SharedPreferences.getInstance();
+    // L2-096: all learning off = nothing new and nothing derived before is
+    // changed; a category not answered yet adds nothing and keeps what it
+    // stored. The memory screen still shows and erases what is stored.
+    final plan = planInsightFacts(
       insights,
       domains: domains,
-      enabledSensitive: enabled,
+      learning: MemoryLearningPreference.isOn(prefs),
+      enabledSensitive: MemoryCategoryPreferences.enabledIn(prefs),
+      unanswered: MemoryCategoryPreferences.unansweredIn(prefs),
       now: DateTime.now(),
     );
+    if (plan == null) return;
     final svc = ref.read(memoryFactsServiceProvider);
     final before = {
       for (final f in svc.all())
         if (f.isDerived) f.id,
     };
-    final changed = await svc.syncDerived(derived);
+    final changed = await svc.syncDerived(plan.derived, held: plan.held);
     // YENİ-61c: silmelerin 30 günlük süresi eşitleme sonunda da işler (günde
     // en çok bir kez; açılıştaki çağrı zaten koştuysa bu atlanır).
     unawaited(svc.purgeIfDue().then((_) {}, onError: (Object _) {}));

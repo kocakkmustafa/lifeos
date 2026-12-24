@@ -87,3 +87,61 @@ List<MemoryFact> deriveInsightFacts(
 }
 
 String derivedFactId(String key) => 'derived:$key';
+
+/// L2-096: ids of derived facts whose insight touches a category the person
+/// has not answered yet. Such a fact is not made new, and one stored before
+/// is kept as it is (not removed, not rewritten) until the person answers.
+/// An insight that also touches a category the person switched off is not
+/// held: the off switch removes it.
+Set<String> heldInsightFactIds(
+  List<CrossMetricInsight> insights, {
+  required Map<String, LifeDomain> domains,
+  required Set<String> unanswered,
+  required Set<String> enabledSensitive,
+}) {
+  final out = <String>{};
+  if (unanswered.isEmpty) return out;
+  for (final ins in insights) {
+    final cats = {
+      sensitiveOfDomain(domains[ins.metricA]),
+      sensitiveOfDomain(domains[ins.metricB]),
+    }.whereType<String>();
+    if (cats.any(unanswered.contains) &&
+        cats.every(
+          (c) => unanswered.contains(c) || enabledSensitive.contains(c),
+        )) {
+      out.add(derivedFactId(ins.key));
+    }
+  }
+  return out;
+}
+
+/// L2-096: what one sync of the derived facts may do under the person's
+/// answers. Null = all learning is off: nothing is derived and nothing
+/// derived before is changed. Otherwise [derived] holds only facts of
+/// answered-yes categories and [held] the stored facts that wait for an
+/// answer (kept as they are).
+({List<MemoryFact> derived, Set<String> held})? planInsightFacts(
+  List<CrossMetricInsight> insights, {
+  required Map<String, LifeDomain> domains,
+  required bool learning,
+  required Set<String> enabledSensitive,
+  required Set<String> unanswered,
+  required DateTime now,
+}) {
+  if (!learning) return null;
+  return (
+    derived: deriveInsightFacts(
+      insights,
+      domains: domains,
+      enabledSensitive: enabledSensitive,
+      now: now,
+    ),
+    held: heldInsightFactIds(
+      insights,
+      domains: domains,
+      unanswered: unanswered,
+      enabledSensitive: enabledSensitive,
+    ),
+  );
+}

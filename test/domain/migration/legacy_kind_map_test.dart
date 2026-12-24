@@ -246,7 +246,7 @@ const Map<String, int> _unresolvedCounts = {
   'core/storage/private_preferences_erasure.dart:key': 1,
   'core/storage/gratitude_journal_store.dart:key': 6,
   'core/integrity/failure_journal.dart:key': 8,
-  'core/services/memory_category_preferences.dart:key': 2,
+  'core/services/memory_category_preferences.dart:key': 3,
   'core/services/provider_credential_store.dart:key': 3,
   'features/settings/domain/mcp_connect_service.dart:_key': 3,
   'core/privacy/consent_store.dart:key': 2,

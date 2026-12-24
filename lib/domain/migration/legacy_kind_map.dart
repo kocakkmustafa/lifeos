@@ -1342,6 +1342,11 @@ const List<LegacyKindEntry> kLegacyKindMap = [
   LegacyKindEntry.exempt(_s, 'mcp.key.<tokenId>', _secret),
   LegacyKindEntry.protect(
     _s,
+    'memory.learning',
+    'the person\'s choice to let memory learn; $_deviceHeld',
+  ),
+  LegacyKindEntry.protect(
+    _s,
     'memory.sensitive.<category>',
     'the person\'s choice to share sensitive memory; $_deviceHeld',
   ),

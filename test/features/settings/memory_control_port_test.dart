@@ -1,6 +1,6 @@
 // L2-096 — the chat's memory control reaches the same stores as the memory
 // screen: forget is the screen's delete, a category off removes its derived
-// facts, the learning switch that does not exist changes nothing.
+// facts, all learning off is the memory screen's switch and removes nothing.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifeos/application/memory/memory_chat_control.dart';
 import 'package:lifeos/core/services/memory_category_preferences.dart';
@@ -81,9 +81,19 @@ void main() {
     expect(svc.calls, ['remove health'], reason: 'on removes nothing');
   });
 
-  test('all learning: not offered, nothing changes', () async {
+  test('all learning off is the screen switch and removes nothing', () async {
+    final prefs = await SharedPreferences.getInstance();
+    expect(MemoryLearningPreference.isOn(prefs), isTrue);
     final r = await c.handle(const SwitchMemory(on: false));
+    expect(r.kind, MemoryReplyKind.done);
+    expect(MemoryLearningPreference.isOn(prefs), isFalse);
+    expect(svc.calls, isEmpty, reason: 'stored facts stay');
+    await c.handle(const SwitchMemory(on: true));
+    expect(MemoryLearningPreference.isOn(prefs), isTrue);
+  });
+
+  test('an unknown category is refused', () async {
+    final r = await c.handle(const SwitchMemory(on: true, category: 'music'));
     expect(r.kind, MemoryReplyKind.failed);
-    expect(svc.calls, isEmpty);
   });
 }
