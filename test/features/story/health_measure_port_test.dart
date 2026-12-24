@@ -37,6 +37,8 @@ import 'package:lifeos/domain/write_gate/recovery.dart';
 import 'package:lifeos/domain/write_gate/store_executor.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/story/health_measure_port.dart';
+import 'package:lifeos/features/today/data/models/daily_entry.dart';
+import 'package:lifeos/features/today/data/repositories/daily_entry_repository.dart';
 
 import '../../domain/write_gate/write_gate_test_support.dart';
 
@@ -202,6 +204,75 @@ void main() {
     expect((await totals())['water.day'], isNull);
     expect((await totals('2026-03-10'))['sleep.night'], {'h': 7});
     expect(box.length, 1);
+
+    // The open item of before the save chosen again (same key): undone,
+    // nothing written; a new choice takes a new key and writes once.
+    final stale = await commit().choose(water, ownerRefNow: owner(), now: now);
+    expect(stale.state, isNot(StripItemState.saved));
+    expect(box.length, 1);
+    final reopened = await commit().choose(
+      commit().reopen(undone),
+      ownerRefNow: owner(),
+      now: now,
+    );
+    expect(reopened.state, StripItemState.saved, reason: '${reopened.note}');
+    expect((await totals())['water.day'], {'ml': 2000});
+    expect(box.length, 2);
+  });
+
+  test('a later hand entry of sleep wins the tile over an earlier story; a '
+      'story confirmed later wins over an earlier hand entry', () async {
+    var clock = DateTime(2026, 3, 10, 9);
+    measure = MeasureKind(
+      port: HealthMeasurePort(
+        HealthEntryWrites(executor: () => cut),
+        null,
+        () => clock,
+      ),
+    );
+    kinds = StoryKinds.forTest([measure]);
+    final repo = DailyEntryRepository();
+    await repo.ensureBoxOpen();
+    Future<void> byHand(double min, DateTime at) => repo.addEntry(
+      DailyEntry(
+        date: DateTime(2026, 3, 10),
+        trackerType: TrackerTypes.sleepTstMin,
+        value: min,
+        unit: 'dk',
+        createdAt: at,
+      ),
+    );
+    final first = item(
+      proposeStory(story('dün gece 7 saat uyudum'), kinds.all, now: now),
+      MeasureType.sleep,
+    );
+    expect(
+      (await commit().choose(first, ownerRefNow: owner(), now: now)).state,
+      StripItemState.saved,
+    );
+    await byHand(360, DateTime(2026, 3, 10, 10));
+    expect((await totals('2026-03-10'))['sleep.night'], {'h': 6});
+    clock = DateTime(2026, 3, 10, 21);
+    final later = item(
+      proposeStory(
+        StoryInput(
+          inputId: 'story-2',
+          text: 'dün gece 8 saat uyudum',
+          ownerRef: owner(),
+          writtenAt: now,
+          appLanguage: 'tr',
+          profileCurrency: 'TRY',
+        ),
+        kinds.all,
+        now: now,
+      ),
+      MeasureType.sleep,
+    );
+    expect(
+      (await commit().choose(later, ownerRefNow: owner(), now: now)).state,
+      StripItemState.saved,
+    );
+    expect((await totals('2026-03-10'))['sleep.night'], {'h': 8});
   });
 
   test('a cut after the step leaves nothing after Recovery; the tiles read '
@@ -217,19 +288,23 @@ void main() {
     } on SimulatedCrash {
       r = null;
     }
-    expect(r?.state, isNot(StripItemState.saved));
+    expect(r, isNull, reason: 'the cut ends the write');
+    // Before Recovery the entry stands and its journal row is open.
+    expect(Hive.box<Map>(HealthEntryStore.boxName).length, 1);
+    expect(await exec.journalByStatus(JournalStatus.intent), hasLength(1));
     await Recovery.run(exec, (_) async => null);
     expect(await totals(), isEmpty);
     expect(Hive.box<Map>(HealthEntryStore.boxName).isEmpty, isTrue);
     final applied = await exec.journalByStatus(JournalStatus.applied);
     expect(applied, isEmpty);
-    // Chosen again after the cut with the same key: not shown as saved,
-    // nothing stored; a new choice takes a new key and writes once.
+    // Chosen again after the cut, the spent key answers failed and nothing
+    // is stored; the failed item is chosen again with a new key and writes
+    // once.
     final again = await commit().choose(water, ownerRefNow: owner(), now: now);
-    expect(again.state, isNot(StripItemState.saved));
+    expect(again.note, StripNote.failed);
     expect(Hive.box<Map>(HealthEntryStore.boxName).isEmpty, isTrue);
     final reopened = await commit().choose(
-      commit().reopen(again),
+      again,
       ownerRefNow: owner(),
       now: now,
     );
@@ -262,11 +337,63 @@ void main() {
     );
     expect(r.note, StripNote.foreignOwner);
     expect(await totals(), isEmpty, reason: 'B reads nothing of A');
+    // B writes its own water; A's total is still not read while B is in.
+    final b = proposeStory(
+      StoryInput(
+        inputId: 'story-b',
+        text: 'dün 1 litre su içtim',
+        ownerRef: owner(),
+        writtenAt: now,
+        appLanguage: 'tr',
+        profileCurrency: 'TRY',
+      ),
+      kinds.all,
+      now: now,
+    );
+    expect(
+      (await commit().choose(
+        item(b, MeasureType.water),
+        ownerRefNow: owner(),
+        now: now,
+      )).state,
+      StripItemState.saved,
+    );
+    expect((await totals())['water.day'], {'ml': 1000});
     expect(
       await HealthMeasurePort().total(a, yesterday, MeasureType.water),
       isEmpty,
       reason: 'A is not the signed-in account',
     );
+    // The port itself refuses a write for A while B is signed in.
+    final port = HealthMeasurePort(HealthEntryWrites(executor: () => cut));
+    final refused = await port.writeEntry(
+      KindWriteContext(
+        ownerRef: a,
+        key: 'k-a-late',
+        recordId: 'r-a-late',
+        source: WriteSource.ui,
+        occurredAt: now,
+        gate: gate,
+      ),
+      type: MeasureType.water,
+      value: const Quantity(300, 'ml'),
+      day: yesterday,
+    );
+    expect(refused.error, kMeasureForeignOwner);
+    expect(kMeasureForeignOwner, kHealthEntryForeignOwner);
+    expect(Hive.box<Map>(HealthEntryStore.boxName).length, 2);
+    final w = await MeasureWriter(port).write(
+      (item(again, MeasureType.water).proposal as MeasureProposal),
+      KindWriteContext(
+        ownerRef: a,
+        key: 'k-a-late-2',
+        recordId: 'r-a-late-2',
+        source: WriteSource.ui,
+        occurredAt: now,
+        gate: gate,
+      ),
+    );
+    expect(w.status, StoryWriteStatus.foreignOwner);
     ScopeService.setCurrentUserId('synthetic-a');
     expect((await totals())['water.day'], {'ml': 2000});
   });
@@ -297,6 +424,33 @@ void main() {
         );
         expect(r.status, WriteStatus.rejected, reason: t.name);
       }
+      final update = await port.writeEntry(
+        KindWriteContext(
+          ownerRef: owner(),
+          key: 'k-upd',
+          recordId: 'r-upd',
+          source: WriteSource.ui,
+          occurredAt: now,
+          gate: gate,
+          op: WriteOp.update,
+          replaces: 'r-old',
+        ),
+        type: MeasureType.water,
+        value: const Quantity(200, 'ml'),
+        day: yesterday,
+      );
+      expect(update.error, 'not offered');
+      final noGate = HealthMeasurePort(HealthEntryWrites(executor: () => null));
+      expect(kMeasureNoGate, kHealthEntryNoGate);
+      final ng = await MeasureWriter(noGate).write(
+        item(
+              proposeStory(story('dün 200 ml su içtim'), kinds.all, now: now),
+              MeasureType.water,
+            ).proposal
+            as MeasureProposal,
+        c,
+      );
+      expect(ng.status, StoryWriteStatus.noGate);
       final wrongUnit = await port.writeEntry(
         c,
         type: MeasureType.water,

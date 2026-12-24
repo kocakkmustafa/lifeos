@@ -17,12 +17,21 @@ import 'package:lifeos/features/today/data/repositories/daily_entry_repository.d
 import 'package:lifeos/features/today/domain/services/today_compute_service.dart';
 
 class HealthMeasurePort implements MeasureEntryPort {
-  HealthMeasurePort([HealthEntryWrites? writes, DailyEntryRepository? repo])
-    : _writes = writes ?? HealthEntryWrites(),
-      _repo = repo ?? DailyEntryRepository();
+  HealthMeasurePort([
+    HealthEntryWrites? writes,
+    DailyEntryRepository? repo,
+    DateTime Function()? clock,
+  ]) : _writes = writes ?? HealthEntryWrites(),
+       _repo = repo ?? DailyEntryRepository(),
+       _clock = clock ?? DateTime.now;
 
   final HealthEntryWrites _writes;
   final DailyEntryRepository _repo;
+
+  /// The time of the confirmation: the entry's creation time, as the other
+  /// paths keep it, so the sleep tile's "newest entry" is the last one the
+  /// person gave.
+  final DateTime Function() _clock;
 
   /// The store row and unit of a measure; null when this family has no row
   /// for it yet (nothing is written, the strip shows it as not saved).
@@ -77,7 +86,7 @@ class HealthMeasurePort implements MeasureEntryPort {
           value: value.value * row.factor,
           unit: row.unit,
           source: 'story',
-          createdAt: c.occurredAt,
+          createdAt: _clock(),
         ).toJson(),
       ),
     );
@@ -98,6 +107,10 @@ class HealthMeasurePort implements MeasureEntryPort {
       return const {};
     }
     await _repo.ensureBoxOpen();
+    // Read again after the await: the repository reads the signed-in scope.
+    if (ownerRefForScope(ScopeService.currentScope()) != ownerRef) {
+      return const {};
+    }
     final entries = _repo.listEntriesByDate(d);
     switch (t) {
       case MeasureType.water:
