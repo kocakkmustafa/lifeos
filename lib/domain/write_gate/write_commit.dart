@@ -15,6 +15,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
+import 'package:lifeos/domain/write_gate/item_list_undo.dart';
 import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart'
     show UndoResult, UndoStatus;
@@ -46,6 +47,8 @@ List<Map<String, Object?>> decodeInverse(Uint8List bytes) {
       if (p != null) m['prior'] = Map<String, Object?>.from(p as Map);
       final w = m['written'];
       if (w != null) m['written'] = Map<String, Object?>.from(w as Map);
+      final items = m['items'];
+      if (items != null) items as String;
       out.add(m);
     }
     return out;
@@ -133,6 +136,80 @@ Future<List<Map<String, Object?>>> _openInverse(
 
 enum _TargetState { prior, written, interfered }
 
+/// L2-156 ([ItemListUndo]): the items of [field] in [m], by id.
+Map<Object?, Object?> _itemsById(Map<String, Object?>? m, String field) {
+  final list = m?[field];
+  return {
+    if (list is List)
+      for (final x in list)
+        if (x is Map && x['id'] != null) x['id']: x,
+  };
+}
+
+/// The ids a write changed (added, changed or taken out) in [field], each
+/// with its state in [current].
+Map<Object?, _TargetState> _itemStates(
+  Map<String, Object?> e,
+  Map<String, Object?>? current,
+) {
+  final field = e['items']! as String;
+  final p = _itemsById(e['prior'] as Map<String, Object?>?, field);
+  final w = _itemsById(e['written'] as Map<String, Object?>?, field);
+  final c = _itemsById(current, field);
+  return {
+    for (final id in {...p.keys, ...w.keys})
+      if (!_deepEq(p[id], w[id]))
+        id: _deepEq(c[id], p[id])
+            ? _TargetState.prior
+            : _deepEq(c[id], w[id])
+            ? _TargetState.written
+            : _TargetState.interfered,
+  };
+}
+
+/// One state for an item-wise entry: interfered if one item is, prior if
+/// every item is back, else written.
+_TargetState _itemsState(Map<String, Object?> e, Map<String, Object?>? now) {
+  final states = _itemStates(e, now).values;
+  if (states.contains(_TargetState.interfered)) return _TargetState.interfered;
+  if (states.every((s) => s == _TargetState.prior)) return _TargetState.prior;
+  return _TargetState.written;
+}
+
+/// What an item-wise entry puts back: the list as it is now with each item
+/// the write changed (and that still stands as written) set back to its
+/// prior value in place (taken out if it had none; put back at the end if
+/// the write had taken it out). Null: the record had no value before and
+/// no item is left (deleted).
+Map<String, Object?>? _revertItems(
+  Map<String, Object?> e,
+  Map<String, Object?>? current,
+) {
+  final field = e['items']! as String;
+  final p = _itemsById(e['prior'] as Map<String, Object?>?, field);
+  final ids = {
+    for (final s in _itemStates(e, current).entries)
+      if (s.value == _TargetState.written) s.key,
+  };
+  final out = <Object?>[];
+  final placed = <Object?>{};
+  final list = current?[field];
+  for (final x in list is List ? list : const []) {
+    final id = x is Map ? x['id'] : null;
+    if (id == null || !ids.contains(id)) {
+      out.add(x);
+    } else if (p[id] != null) {
+      out.add(p[id]);
+      placed.add(id);
+    }
+  }
+  for (final id in ids) {
+    if (!placed.contains(id) && p[id] != null) out.add(p[id]);
+  }
+  if (e['prior'] == null && out.isEmpty) return null;
+  return {...?current, field: out};
+}
+
 /// Girdiyi sınıflar (yalnız `written` alanı olan girdiler; yoksa eski satır:
 /// koşulsuz `written` sayılır). `prior` önce denenir (adım uygulanmamış ya da
 /// zaten geri alınmış).
@@ -145,6 +222,7 @@ Future<_TargetState> _classify(StoreExecutor ex, Map<String, Object?> e) async {
   } on Exception {
     throw const StoreReadFailure();
   }
+  if (e['items'] is String) return _itemsState(e, current);
   if (_sameState(current, e['prior'] as Map<String, Object?>?)) {
     return _TargetState.prior;
   }
@@ -199,7 +277,9 @@ Future<void> rollbackFromInverse(StoreExecutor ex, JournalEntry j) async {
     if (states[i] == _TargetState.prior) continue;
     final store = StoreKind.values.byName(entries[i]['store']! as String);
     final target = entries[i]['target']! as String;
-    final prior = entries[i]['prior'] as Map<String, Object?>?;
+    final prior = entries[i]['items'] is String
+        ? _revertItems(entries[i], await ex.read(store, target))
+        : entries[i]['prior'] as Map<String, Object?>?;
     if (prior == null) {
       await ex.delete(store, target);
     } else {
@@ -667,6 +747,7 @@ Future<WriteResult> _commitLocked(
   }
   // Intent yazılmadan önceki okuma hatası: hiçbir şey yazılmamıştır.
   final prior = <Map<String, Object?>>[];
+  final items = ItemListUndo.fieldOf(plan.journal.kind);
   try {
     if (checkPrecondition) {
       final conflict = await _preconditionConflict(plan, ex);
@@ -679,6 +760,7 @@ Future<WriteResult> _commitLocked(
         'target': s.target,
         'prior': await ex.read(s.store, s.target),
         'written': s.op == WriteOp.delete ? null : s.payload,
+        'items': ?items,
       });
     }
   } on Exception {
@@ -802,8 +884,23 @@ Future<UndoResult> undoPlanned(
     for (var i = entries.length - 1; i >= 0; i--) {
       if (states[i] != _TargetState.written) continue;
       final e = entries[i];
-      final prior = e['prior'] as Map<String, Object?>?;
-      final written = e['written'] as Map<String, Object?>?;
+      final Map<String, Object?>? prior;
+      final Map<String, Object?>? written;
+      if (e['items'] is String) {
+        // Item by item, into the list as it is now (read under the locks).
+        final store = StoreKind.values.byName(e['store']! as String);
+        final Map<String, Object?>? now;
+        try {
+          now = await ex.read(store, e['target']! as String);
+        } on Object {
+          return const UndoResult(UndoStatus.failed);
+        }
+        prior = _revertItems(e, now);
+        written = now;
+      } else {
+        prior = e['prior'] as Map<String, Object?>?;
+        written = e['written'] as Map<String, Object?>?;
+      }
       steps.add(
         WriteStep(
           stepNo: steps.length,

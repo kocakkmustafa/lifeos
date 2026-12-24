@@ -10,7 +10,10 @@ import 'package:lifeos/core/security/encrypted_box_opener.dart';
 import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
+import 'package:lifeos/app/di/habit_check_port_binding.dart';
+import 'package:lifeos/app/di/journal_entry_port_binding.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
+import 'package:lifeos/app/di/mood_entry_port_binding.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/aes_gcm_inverse_cipher.dart';
 import 'package:lifeos/data/repositories/drift_write_journal_store.dart';
@@ -39,7 +42,11 @@ import 'package:lifeos/features/story/story_strip_assembly.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart';
 import 'package:lifeos/application/story/kinds/measure_kind.dart';
 import 'package:lifeos/application/story/kinds/routine_kind.dart';
+import 'package:lifeos/application/story/kinds/habit_check_kind.dart';
+import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
 import 'package:lifeos/application/story/story_origin_store.dart';
+import 'package:lifeos/domain/write_gate/item_list_undo.dart';
+import 'package:lifeos/features/brain/data/brain_store.dart';
 import 'package:lifeos/domain/write_gate/inverse_cipher.dart';
 import 'package:lifeos/features/brain/data/people_store.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
@@ -89,6 +96,13 @@ class WriteGateRuntime {
     StoryHistoryIndexes.current = null;
     unbindStoryHistory();
     TaskStoryPorts.current = null;
+    MoodEntryPorts.current = null;
+    HabitCheckPorts.current = null;
+    JournalEntryPorts.current = null;
+    ItemListUndo.reset();
+    // The open brain store is bound by the brain's own opening (before the
+    // gate in the app): only a test clears it.
+    BrainStore.bound = null;
   }
 
   /// Üretim bileşimi: Hive veri yürütücüsü (şifreli kutu açıcı) + Drift günlüğü
@@ -156,11 +170,19 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   MeasureEntryPorts.current = null;
   RoutineStoryPorts.current = null;
   TaskStoryPorts.current = null;
+  // L2-156: the source ports of the old instance (bound again below).
+  MoodEntryPorts.current = null;
+  HabitCheckPorts.current = null;
+  JournalEntryPorts.current = null;
+  ItemListUndo.reset();
   // YENİ-66b: kapı commit'i hesap değişimi bariyerini tutar. DB'ye bağlı
   // değildir (süreç içi sayaç); kurulum düşse de bağlı kalır.
   WriteGateBarrier.hold = AccountSwitchBarrier.hold;
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
   bindStoryHistory(db); // L2-080: history readers over this database
+  bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
+  bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
+  bindJournalEntryPort(); // L2-156: a source's journal entry
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
