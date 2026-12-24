@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/domain/capture/capture_candidate.dart';
 import 'package:lifeos/domain/capture/capture_candidate_parser.dart';
@@ -50,24 +54,61 @@ class MoodReplaceNeeded implements Exception {
   final int to;
 }
 
-/// LIFE-P0-03 — onaylı adayları yazar: önce kalıcı aday deposu (yazım anında
-/// `checkDuplicate`, ADR-0001 4b), sonra — yalnız ölçüm/finans türlerinde —
-/// kullanıcının zaten gördüğü yüzeylere ([QuickCaptureApplyService]).
+/// LIFE-P0-03 — onaylı adayları yazar: kullanıcının zaten gördüğü yüzeyler
+/// ([QuickCaptureApplyService], yalnız ölçüm/finans türleri) ve kalıcı aday
+/// deposu (yazım anında `checkDuplicate`, ADR-0001 4b).
 ///
-/// Sıra bilinçlidir: aday satırı önce yazılır; aşağı akış yazımı başarısız
-/// olursa o satır geri alınır, böylece "satır var ama bakiye yok" ya da
-/// yeniden denemede çift etki oluşmaz. Fatura/randevu/garanti/dekont
-/// adayları yalnız depoya yazılır: onay bir finans kaydı DEĞİLDİR (kesin finans
-/// yazımı ayrı, açık bir adımdır; ADR-0002).
+/// L2-040 — no step is taken back. Every capture gets one stable key
+/// ([captureKey]: owner + the source's reference, or owner + the draft);
+/// the row carries it as its source reference, so the store's unique
+/// `(owner, source, source_ref)` holds the same capture once, and the old
+/// surfaces (the store that counts) are written once per key. Order: checks
+/// that need no write (value, duplicate, twin), then the old surfaces, then
+/// the row. A cut anywhere is finished by the next commit of the same draft;
+/// the same draft confirmed twice gives one result. Fatura/randevu/garanti/
+/// dekont adayları yalnız depoya yazılır: onay bir finans kaydı DEĞİLDİR
+/// (kesin finans yazımı ayrı, açık bir adımdır; ADR-0002).
 class CaptureCommitService {
   const CaptureCommitService({
     required this._store,
     required this._legacy,
     this._pastMood,
+    this._currentOwner,
   });
 
   final CaptureCandidateStore _store;
   final QuickCaptureApplyService _legacy;
+
+  /// The owner the session writes for now. The caller resolved [commit]'s
+  /// `ownerRef` earlier (before a tap's awaits); a different one now means
+  /// the account changed in between, and nothing is written.
+  final String Function()? _currentOwner;
+
+  /// Commits of one owner's capture key run one after another, so two
+  /// concurrent commits of the same draft see each other's result.
+  static final _running = <String, Future<void>>{};
+
+  /// [body] learns whether another commit of [id] ran before it.
+  static Future<T> _oneAtATime<T>(
+    String id,
+    Future<T> Function(bool waited) body,
+  ) async {
+    var waited = false;
+    while (true) {
+      final before = _running[id];
+      if (before == null) break;
+      waited = true;
+      await before;
+    }
+    final done = body(waited);
+    final mark = done.then<void>((_) {}, onError: (Object _) {});
+    _running[id] = mark;
+    try {
+      return await done;
+    } finally {
+      if (identical(_running[id], mark)) _running.remove(id);
+    }
+  }
 
   /// GEÇMİŞ bir günün kayıtlı ruh hâli; yoksa ya da gün bugünse null.
   final Future<int?> Function(DateTime day)? _pastMood;
@@ -83,7 +124,9 @@ class CaptureCommitService {
     String? currencyCode,
     Set<int> allowTwinAt = const {},
     bool replaceMood = false,
+    List<String?>? draftIds,
   }) async {
+    assert(draftIds == null || draftIds.length == candidates.length);
     final revision = BackupLifecycle.revision;
     void checkOwner() {
       if (BackupLifecycle.isWiping || revision != BackupLifecycle.revision) {
@@ -92,6 +135,12 @@ class CaptureCommitService {
     }
 
     checkOwner();
+    // Synchronously with the revision above: the owner the caller named is
+    // still the session's, or the account changed since the tap.
+    final current = _currentOwner;
+    if (current != null && current() != ownerRef) {
+      throw const BackupOperationCancelled();
+    }
     // Tüm partiyi herhangi bir yazımdan ÖNCE doğrula: uyuşmayan tek satır
     // başka bir satırın yazılıp taslağın silinmesine yol açmasın.
     for (final c in candidates) {
@@ -117,50 +166,187 @@ class CaptureCommitService {
     );
     final ids = List<String?>.filled(candidates.length, null);
     var written = 0;
+    // Rows the duplicate and twin checks compare with; a row written in this
+    // batch joins them (a second equal scan of one batch is held as a twin).
+    final known = await _store.confirmedFor(ownerRef);
+    checkOwner();
     for (var i = 0; i < candidates.length; i++) {
-      final c = candidates[i];
-      if (!c.canPersist) continue;
-      checkOwner();
-      final result = await _store.write(
-        c,
+      final source = candidates[i];
+      if (!source.canPersist) continue;
+      final c = withCaptureKey(
+        source,
         ownerRef: ownerRef,
-        // Belge türleri ve fiş taraması (kaynak başvurusu yok): aynı fişin ikinci
-        // taraması bakiyeyi iki kez etkilemesin, kullanıcıya sorulur.
-        checkTwin:
-            c.kind.isDocument || c.provenance.source == CaptureSource.photoOcr,
-        allowTwin: allowTwinAt.contains(i),
+        occurrence: _occurrence(candidates, i),
+        draftId: draftIds?[i],
       );
+      final legacy = legacyEntryOf(c);
+      if (legacy != null &&
+          !QuickCaptureApplyService.accepts(legacy, currencyCode)) {
+        // The surface would refuse the value: nothing is written anywhere.
+        outcomes[i] = CandidateWriteOutcome.notPersistable;
+        continue;
+      }
+      // Documents and receipt scans (no source reference): a second scan of
+      // the same receipt must not count twice; the person is asked.
+      final checkTwin =
+          source.kind.isDocument ||
+          source.provenance.source == CaptureSource.photoOcr;
+      switch (checkDuplicate(c, known)) {
+        case DuplicateVerdict.identicalSource:
+          outcomes[i] = CandidateWriteOutcome.duplicateSource;
+          continue;
+        case DuplicateVerdict.possibleTwin:
+          if (checkTwin && !allowTwinAt.contains(i)) {
+            outcomes[i] = CandidateWriteOutcome.possibleTwin;
+            continue;
+          }
+        case DuplicateVerdict.none:
+          break;
+      }
       checkOwner();
+      final ref = c.provenance.effectiveRef!;
+      final result = await _oneAtATime(jsonEncode([ownerRef, ref]), (
+        waited,
+      ) async {
+        // A commit of the same key that ran meanwhile: its row stands.
+        if (waited &&
+            checkDuplicate(c, await _store.confirmedFor(ownerRef)) ==
+                DuplicateVerdict.identicalSource) {
+          return null;
+        }
+        checkOwner();
+        if (legacy != null) {
+          final stands = await _legacy.applyOnce(
+            legacy,
+            c.date ?? day,
+            key: surfaceKey(ownerRef, ref),
+            currencyCode: currencyCode,
+          );
+          checkOwner();
+          // Refused by the surface (its entry was cancelled or erased
+          // since): no record stands, so no row either.
+          if (!stands) {
+            return const CandidateWriteResult(
+              CandidateWriteOutcome.notPersistable,
+            );
+          }
+        }
+        // The checks above already ran; the store's unique source reference
+        // still holds a concurrent second commit of the same key to one row.
+        return _store.write(c, ownerRef: ownerRef, checkTwin: false);
+      });
+      checkOwner();
+      if (result == null) {
+        outcomes[i] = CandidateWriteOutcome.duplicateSource;
+        continue;
+      }
       outcomes[i] = result.outcome;
       if (!result.written) continue;
       ids[i] = result.id;
-
-      final legacy = legacyEntryOf(c);
-      if (legacy == null) {
-        written++;
-        continue;
-      }
-      try {
-        final n = await _legacy.apply(
-          [legacy],
-          c.date ?? day,
-          currencyCode: currencyCode,
-        );
-        if (n == 0) {
-          // Mevcut yüzey reddetti (geçersiz değer): kalıcı satır da kalmaz.
-          await _store.remove(result.id!, ownerRef: ownerRef);
-          outcomes[i] = CandidateWriteOutcome.notPersistable;
-          ids[i] = null;
-        } else {
-          written++;
-        }
-      } on Object {
-        await _store.remove(result.id!, ownerRef: ownerRef);
-        rethrow;
-      }
+      known.add(c);
+      written++;
     }
     return CaptureCommitResult(outcomes: outcomes, written: written, ids: ids);
   }
+
+  /// How many earlier candidates of [all] are the same capture as [i] (same
+  /// draft, same words): two equal lines of one message stay two records.
+  static int _occurrence(List<CaptureCandidate> all, int i) {
+    final key = _draftParts(all[i]);
+    var n = 0;
+    for (var j = 0; j < i; j++) {
+      if (_sameList(_draftParts(all[j]), key)) n++;
+    }
+    return n;
+  }
+
+  static bool _sameList(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
+/// Prefix of the source reference a capture without its own reference gets.
+const captureKeyPrefix = 'capture:';
+
+/// L2-040 — the stable key of one capture of [ownerRef]. With a source
+/// reference (a file digest, a calendar event) the key is that reference, so
+/// the same source of the same owner is one capture whatever the draft.
+/// Without one it is derived from the owner and the draft: source, the
+/// draft's creation second (the draft store keeps seconds), kind, words,
+/// value, and the draft's own stable id [draftId] when the caller keeps one
+/// (a Nehir draft is committed alone, so two equal lines of one message
+/// differ only by it), else [occurrence] (how many equal lines came before
+/// in the batch). The same draft confirmed again gives the same key; two
+/// drafts never do.
+String captureKey(
+  CaptureCandidate c, {
+  required String ownerRef,
+  int occurrence = 0,
+  String? draftId,
+}) {
+  final ref = c.provenance.effectiveRef;
+  if (ref != null) return ref;
+  final parts = [
+    ownerRef,
+    ..._draftParts(c),
+    if (draftId != null) 'draft:$draftId' else '$occurrence',
+  ];
+  final digest = sha256.convert(utf8.encode(jsonEncode(parts))).toString();
+  return '$captureKeyPrefix${digest.substring(0, 40)}';
+}
+
+List<String> _draftParts(CaptureCandidate c) => [
+  c.provenance.source.wireName,
+  '${c.provenance.createdAt.toUtc().millisecondsSinceEpoch ~/ 1000}',
+  c.kind.name,
+  c.raw,
+  c.fingerprint,
+];
+
+/// L2-040 — the key the old surfaces get for the capture [key] of
+/// [ownerRef]: ids derived from it are owner-bound (a finance entry id is
+/// one key of a box all owners share) and safe as store keys.
+String surfaceKey(String ownerRef, String key) {
+  final digest = sha256.convert(utf8.encode(jsonEncode([ownerRef, key])));
+  return 'cap-${digest.toString().substring(0, 40)}';
+}
+
+/// [c] with its [captureKey] as the source reference (unchanged when it has
+/// its own reference).
+CaptureCandidate withCaptureKey(
+  CaptureCandidate c, {
+  required String ownerRef,
+  int occurrence = 0,
+  String? draftId,
+}) {
+  if (c.provenance.effectiveRef != null) return c;
+  final p = c.provenance;
+  return CaptureCandidate(
+    kind: c.kind,
+    raw: c.raw,
+    amount: c.amount,
+    unit: c.unit,
+    date: c.date,
+    status: c.status,
+    provenance: SourceProvenance(
+      source: p.source,
+      createdAt: p.createdAt,
+      confidence: p.confidence,
+      sourceRef: captureKey(
+        c,
+        ownerRef: ownerRef,
+        occurrence: occurrence,
+        draftId: draftId,
+      ),
+      userConfirmed: p.userConfirmed,
+      confirmedAt: p.confirmedAt,
+      editHistory: p.editHistory,
+    ),
+  );
 }
 
 /// Mevcut hızlı-kayıt yüzeyine yönlendirilen türler; belge türleri null.

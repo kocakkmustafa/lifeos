@@ -6137,6 +6137,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -7094,7 +7102,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Se envió un enlace de restablecimiento a $email';
+    return 'Si una cuenta usa $email, te llegará un enlace de restablecimiento.';
   }
 
   @override
@@ -8384,7 +8392,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+      'Demasiados intentos en poco tiempo. Para proteger las cuentas pausamos los nuevos intentos unos minutos. Revisa la dirección y la contraseña y vuelve a intentarlo; un correo solicitado puede tardar hasta una hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Se pidieron demasiados correos en poco tiempo. Para proteger las cuentas pausamos las nuevas solicitudes un rato. Revisa tu bandeja de entrada y la carpeta de spam; podrás pedir un correo nuevo más tarde, como mucho en una hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8397,6 +8409,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8418,7 +8434,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+    return 'Si $email puede usarse para una cuenta nueva, te llegará un enlace de confirmación. Ábrelo para terminar de configurar tu cuenta. ¿Ya tienes una cuenta con esta dirección? Inicia sesión o restablece tu contraseña.';
   }
 
   @override
@@ -8430,7 +8446,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'Correo reenviado.';
+  String get authCheckEmailResent =>
+      'Si esta dirección puede recibir un enlace, ya va en camino.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primero confirma $email: abre el enlace del correo que te enviamos. Si no llegó o ya caducó, pide uno nuevo abajo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
@@ -13604,6 +13626,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La IA no está disponible o tu sesión necesita atención. Tu texto se conservó. Puedes usar el registro manual.';
 
   @override
+  String get aiGatewayPaused =>
+      'La IA está en pausa por nuestra parte durante un tiempo. Tu texto se conservó y no se contó nada. Puedes usar la entrada manual.';
+
+  @override
   String get aiGatewayLimit =>
       'Se alcanzó el límite de uso de IA. Tu texto se conservó. El registro manual sigue disponible.';
 
@@ -16554,6 +16580,45 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 
   @override
+  String get syncNeedsPairing =>
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.';
+
+  @override
+  String get syncRootConflict =>
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se detuvo para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+
+  @override
+  String get pairingCompareTitle => '¿Agregar un teléfono nuevo?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” quiere abrir tus datos sincronizados. Di que sí solo si ese teléfono muestra el mismo código: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Esta solicitud ya se usó. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Esta solicitud venció. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Algo cambió en esta solicitud, así que no se compartió nada. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Este teléfono ya tiene acceso a tus datos sincronizados.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'No se compartió nada porque no se confirmaron los códigos.';
+
+  @override
   String get aiSourceFieldAmount => 'Monto';
 
   @override
@@ -16961,6 +17026,65 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settingsDeleteOtherAccountNow =>
       'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Suscripción: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Una renovación prevista, no un pago: no se cuenta como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ya está guardada. Reemplaza su importe y su día o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No se dijo el día de cobro; queda vacío hasta que lo indiques.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nombre es demasiado largo. Usa como máximo 80 caracteres.';
+
+  @override
+  String get srcErrSignRule =>
+      'Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.';
+
+  @override
+  String get srcErrCurrency => 'Elige la moneda de este extracto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este archivo está protegido con contraseña. No se leyó nada.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este archivo no se pudo leer como extracto. No cambió nada.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF no tiene texto, parece un escaneo. No se leyó nada.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Este archivo es demasiado grande. No se leyó nada.';
+
+  @override
+  String get srcErrAccount =>
+      'Elige la cuenta a la que pertenece este extracto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -23096,6 +23220,14 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get settingsSyncQuotaRowSub => 'Nube llena: sincronización en pausa';
 
   @override
+  String get settingsSyncPausedSub =>
+      'La sincronización está en pausa por nuestra parte. Tus datos están seguros en este dispositivo';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'La sincronización está en pausa por nuestra parte durante un tiempo. Tus datos están seguros en este dispositivo y no se perdió nada. Continuará sola más tarde.';
+
+  @override
   String get settingsRowExportTitle => 'Exportar';
 
   @override
@@ -24053,7 +24185,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Se envió un enlace de restablecimiento a $email';
+    return 'Si una cuenta usa $email, te llegará un enlace de restablecimiento.';
   }
 
   @override
@@ -25343,7 +25475,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get authErrorRateLimited =>
-      'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+      'Demasiados intentos en poco tiempo. Para proteger las cuentas pausamos los nuevos intentos unos minutos. Revisa la dirección y la contraseña y vuelve a intentarlo; un correo solicitado puede tardar hasta una hora.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Se pidieron demasiados correos en poco tiempo. Para proteger las cuentas pausamos las nuevas solicitudes un rato. Revisa tu bandeja de entrada y la carpeta de spam; podrás pedir un correo nuevo más tarde, como mucho en una hora.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -25356,6 +25492,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get authErrorSessionExpired =>
       'Tu sesión venció. Inicia sesión de nuevo.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Se cerró tu sesión. Tus registros siguen en este teléfono. Inicia sesión en la misma cuenta para verlos.';
 
   @override
   String get authErrorSessionChanged =>
@@ -25377,7 +25517,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'Enviamos un enlace de confirmación a $email. Ábrelo para terminar de configurar tu cuenta.';
+    return 'Si $email puede usarse para una cuenta nueva, te llegará un enlace de confirmación. Ábrelo para terminar de configurar tu cuenta. ¿Ya tienes una cuenta con esta dirección? Inicia sesión o restablece tu contraseña.';
   }
 
   @override
@@ -25389,7 +25529,13 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
-  String get authCheckEmailResent => 'Correo reenviado.';
+  String get authCheckEmailResent =>
+      'Si esta dirección puede recibir un enlace, ya va en camino.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Primero confirma $email: abre el enlace del correo que te enviamos. Si no llegó o ya caducó, pide uno nuevo abajo.';
+  }
 
   @override
   String get authCheckEmailChange => 'Usar otra dirección';
@@ -30563,6 +30709,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'La IA no está disponible o tu sesión necesita atención. Tu texto se conservó. Puedes usar el registro manual.';
 
   @override
+  String get aiGatewayPaused =>
+      'La IA está en pausa por nuestra parte durante un tiempo. Tu texto se conservó y no se contó nada. Puedes usar la entrada manual.';
+
+  @override
   String get aiGatewayLimit =>
       'Se alcanzó el límite de uso de IA. Tu texto se conservó. El registro manual sigue disponible.';
 
@@ -33513,6 +33663,45 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'Este código se creó con una versión más reciente de LifeOS. Actualice la app en este teléfono e inténtelo de nuevo.';
 
   @override
+  String get syncNeedsPairing =>
+      'Tu cuenta ya tiene datos cifrados. Para abrirlos en este teléfono, apruébalo desde un teléfono que ya se sincroniza o ingresa tu código de recuperación. No se cambió ni se envió nada.';
+
+  @override
+  String get syncRootConflict =>
+      'Este teléfono tiene una clave distinta de la de tu cuenta. La sincronización se detuvo para que no se sobrescriba nada. Tus datos en este teléfono se conservan.';
+
+  @override
+  String get pairingCompareTitle => '¿Agregar un teléfono nuevo?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” quiere abrir tus datos sincronizados. Di que sí solo si ese teléfono muestra el mismo código: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Esta solicitud ya se usó. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Esta solicitud venció. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Algo cambió en esta solicitud, así que no se compartió nada. Empieza de nuevo en el teléfono nuevo.';
+
+  @override
+  String get pairingRefusedForeign => 'Esta solicitud pertenece a otra cuenta.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Este teléfono ya tiene acceso a tus datos sincronizados.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'No se compartió nada porque no se confirmaron los códigos.';
+
+  @override
   String get aiSourceFieldAmount => 'Monto';
 
   @override
@@ -33920,4 +34109,63 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get settingsDeleteOtherAccountNow =>
       'Ahora hay otra cuenta con la sesión iniciada, así que la eliminación no continuó.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Suscripción: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Una renovación prevista, no un pago: no se cuenta como gasto.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name ya está guardada. Reemplaza su importe y su día o consérvala; no se crea una segunda.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'No se dijo el día de cobro; queda vacío hasta que lo indiques.';
+
+  @override
+  String get storyStudyTypeCourse => 'Curso';
+
+  @override
+  String get storyStudyTypeBook => 'Libro';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Este nombre es demasiado largo. Usa como máximo 80 caracteres.';
+
+  @override
+  String get srcErrSignRule =>
+      'Elige cómo muestra este extracto el dinero que sale: con un menos o con un más.';
+
+  @override
+  String get srcErrCurrency => 'Elige la moneda de este extracto.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Este archivo está protegido con contraseña. No se leyó nada.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Este archivo no se pudo leer como extracto. No cambió nada.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Este PDF no tiene texto, parece un escaneo. No se leyó nada.';
+
+  @override
+  String get srcErrTooLarge =>
+      'Este archivo es demasiado grande. No se leyó nada.';
+
+  @override
+  String get srcErrAccount =>
+      'Elige la cuenta a la que pertenece este extracto.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.';
 }

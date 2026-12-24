@@ -2,7 +2,9 @@ import {
   authAgeSeconds,
   bearerToken,
   MAX_AUTH_AGE_SECONDS,
+  MAX_CLOCK_SKEW_SECONDS,
   sessionFor,
+  SIGN_IN_METHODS,
 } from "./auth_age.ts";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -61,6 +63,75 @@ Deno.test("a timestamp in the future (clock skew) counts as fresh (age 0)", () =
     amr: [{ method: "password", timestamp: NOW_S + 120 }],
   });
   assert(authAgeSeconds(jwt, NOW_MS) === 0, "0");
+});
+
+Deno.test("L2-121: only a real sign-in counts, not a refresh, a second factor or an address change", () => {
+  for (
+    const method of [
+      "token_refresh",
+      "anonymous",
+      "totp",
+      "mfa/phone",
+      "mfa/webauthn",
+      "email_change",
+      "invite",
+      "Password",
+      "",
+      null,
+      7,
+      undefined,
+    ]
+  ) {
+    const alone = jwtWith({ amr: [{ method, timestamp: NOW_S - 5 }] });
+    assert(authAgeSeconds(alone, NOW_MS) === null, `alone: ${method}`);
+    const beside = jwtWith({
+      amr: [
+        { method: "password", timestamp: NOW_S - 4000 },
+        { method, timestamp: NOW_S - 5 },
+      ],
+    });
+    assert(authAgeSeconds(beside, NOW_MS) === 4000, `beside: ${method}`);
+  }
+  for (const method of SIGN_IN_METHODS) {
+    const jwt = jwtWith({ amr: [{ method, timestamp: NOW_S - 5 }] });
+    assert(authAgeSeconds(jwt, NOW_MS) === 5, `counts: ${method}`);
+  }
+});
+
+Deno.test("L2-121: the recovery guard in the database uses the same methods and limits", async () => {
+  // The newest migration that defines the guard is the one in force.
+  const dir = "supabase/migrations";
+  const defines = "function public.sync_recovery_wrappers_guard()\nreturns";
+  let newest = "";
+  let guard = "";
+  for await (const { name } of Deno.readDir(dir)) {
+    if (!name.endsWith(".sql") || name < newest) continue;
+    const sql = await Deno.readTextFile(dir + "/" + name);
+    if (!sql.includes(defines)) continue;
+    newest = name;
+    guard = sql.slice(sql.indexOf(defines));
+  }
+  const list = /->> 'method'\) in \(([^)]*)\)/.exec(guard);
+  assert(list !== null, "method list found in " + newest);
+  const methods = [...list[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert(methods.join() === SIGN_IN_METHODS.join(), methods.join());
+  assert(guard.includes(`> ${MAX_AUTH_AGE_SECONDS} then`), "same limit");
+  assert(
+    guard.includes(`::numeric + ${MAX_CLOCK_SKEW_SECONDS}\n`),
+    "same skew",
+  );
+});
+
+Deno.test("L2-121: a sign-in more than 300 s ahead of the server's clock does not count", () => {
+  const at = (timestamp: number) =>
+    authAgeSeconds(
+      jwtWith({ amr: [{ method: "password", timestamp }] }),
+      NOW_MS,
+    );
+  assert(at(NOW_S + 300) === 0, "300 s ahead");
+  assert(at(NOW_S + 301) === null, "301 s ahead");
+  // Milliseconds in place of seconds must not make a token fresh for ever.
+  assert(at(NOW_MS) === null, "milliseconds");
 });
 
 Deno.test("missing, empty or unreadable amr → null (fail closed)", () => {
@@ -148,7 +219,7 @@ Deno.test("sessionFor: age from the header's JWT, anonymous flag from the user r
     NOW_MS,
   );
   assert(linked.isAnonymous === false, "claim does not exempt");
-  assert(linked.authAgeSeconds === 601, "still aged");
+  assert(linked.authAgeSeconds === null, "and is no sign-in either");
 });
 
 Deno.test("sessionFor: a malformed header gives an unreadable age (fail closed)", () => {

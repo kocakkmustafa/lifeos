@@ -6074,6 +6074,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsSyncQuotaRowSub => 'Bulut alanı dolu — senkron durduruldu';
 
   @override
+  String get settingsSyncPausedSub =>
+      'Senkron bizim tarafta duraklatıldı. Verilerin bu cihazda güvende';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'Senkron bizim tarafta bir süreliğine duraklatıldı. Verilerin bu cihazda güvende, hiçbir şey kaybolmadı. Daha sonra kendiliğinden sürecek.';
+
+  @override
   String get settingsRowExportTitle => 'Dışa aktar';
 
   @override
@@ -7015,7 +7023,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'Sıfırlama bağlantısı $email adresine gönderildi';
+    return '$email adresiyle bir hesap varsa sıfırlama bağlantısı yolda.';
   }
 
   @override
@@ -8279,7 +8287,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.';
+      'Kısa sürede çok fazla deneme oldu. Hesapları korumak için yeni denemeleri birkaç dakika durduruyoruz. Adresi ve şifreyi kontrol et, sonra yeniden dene; istenen bir e-postanın gelmesi bir saati bulabilir.';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'Kısa sürede çok fazla e-posta istendi. Hesapları korumak için yeni istekleri bir süre durduruyoruz. Gelen kutunu ve istenmeyen klasörünü kontrol et; yeni e-postayı biraz sonra, en geç bir saat içinde isteyebilirsin.';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8292,6 +8304,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'Oturumunun süresi dolmuş. Yeniden giriş yap.';
+
+  @override
+  String get authErrorSessionEnded =>
+      'Oturumun kapandı. Kayıtların bu telefonda duruyor. Görmek için aynı hesapla giriş yap.';
 
   @override
   String get authErrorSessionChanged =>
@@ -8312,7 +8328,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return '$email adresine bir onay bağlantısı gönderdik. Hesabını tamamlamak için bağlantıyı aç.';
+    return '$email yeni bir hesap için kullanılabiliyorsa onay bağlantısı yolda. Hesabını tamamlamak için bağlantıyı aç. Bu adresle zaten bir hesabın var mı? Giriş yap ya da şifreni sıfırla.';
   }
 
   @override
@@ -8324,7 +8340,13 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'E-posta yeniden gönderildi.';
+  String get authCheckEmailResent =>
+      'Bu adres bağlantı alabiliyorsa bağlantı yolda.';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'Önce $email adresini onayla: gönderdiğimiz e-postadaki bağlantıyı aç. Gelmediyse ya da süresi dolduysa aşağıdan yenisini iste.';
+  }
 
   @override
   String get authCheckEmailChange => 'Adresi değiştir';
@@ -13428,6 +13450,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'AI kullanılamıyor veya oturumunuzun kontrol edilmesi gerekiyor. Metniniz korundu. Manuel giriş yapabilirsiniz.';
 
   @override
+  String get aiGatewayPaused =>
+      'AI bizim tarafta bir süreliğine duraklatıldı. Metniniz korundu ve hiçbir şey sayılmadı. Manuel giriş yapabilirsiniz.';
+
+  @override
   String get aiGatewayLimit =>
       'AI kullanım sınırına ulaşıldı. Metniniz korundu. Manuel giriş yapabilirsiniz.';
 
@@ -16349,6 +16375,45 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu kod LifeOS\'un daha yeni bir sürümünde oluşturulmuş. Bu telefondaki uygulamayı güncelleyip yeniden deneyin.';
 
   @override
+  String get syncNeedsPairing =>
+      'Hesabınızda zaten şifreli veri var. Bu telefonda açmak için bu telefonu zaten eşitleme yapan bir telefondan onaylayın ya da kurtarma kodunuzu girin. Hiçbir şey değiştirilmedi ve gönderilmedi.';
+
+  @override
+  String get syncRootConflict =>
+      'Bu telefonda hesabınızdakinden farklı bir anahtar var. Hiçbir şeyin üzerine yazılmasın diye eşitleme durdu. Bu telefondaki verileriniz yerinde kalır.';
+
+  @override
+  String get pairingCompareTitle => 'Yeni bir telefon eklensin mi?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” eşitlenen verilerinizi açmak istiyor. Yalnızca o telefon da aynı kodu gösteriyorsa evet deyin: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'Bu istek zaten kullanıldı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedExpired =>
+      'Bu isteğin süresi doldu. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedChanged =>
+      'Bu istekte bir şey değişti, bu yüzden hiçbir şey paylaşılmadı. Yeni telefonda baştan başlayın.';
+
+  @override
+  String get pairingRefusedForeign => 'Bu istek başka bir hesaba ait.';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'Bu telefon eşitlenen verilerinize zaten erişebiliyor.';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'Kodlar onaylanmadığı için hiçbir şey paylaşılmadı.';
+
+  @override
   String get aiSourceFieldAmount => 'Tutar';
 
   @override
@@ -16755,4 +16820,61 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get settingsDeleteOtherAccountNow =>
       'Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi.';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'Abonelik: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'Beklenen bir yenileme, ödeme değil: harcama sayılmaz.';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name zaten kayıtlı. Tutarını ve gününü değiştir ya da koru; ikincisi oluşturulmaz.';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'Ödeme günü söylenmedi; sen verene kadar boş kalır.';
+
+  @override
+  String get storyStudyTypeCourse => 'Kurs';
+
+  @override
+  String get storyStudyTypeBook => 'Kitap';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'Bu ad çok uzun. En fazla 80 karakter kullan.';
+
+  @override
+  String get srcErrSignRule =>
+      'Bu ekstrenin çıkan parayı nasıl gösterdiğini seç: eksiyle mi artıyla mı.';
+
+  @override
+  String get srcErrCurrency => 'Bu ekstrenin para birimini seç.';
+
+  @override
+  String get srcErrEncrypted =>
+      'Bu dosya parolayla korunuyor. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrNotStatement =>
+      'Bu dosya ekstre olarak okunamadı. Hiçbir şey değişmedi.';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'Bu PDF\'te metin yok, taranmış gibi görünüyor. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrTooLarge => 'Bu dosya çok büyük. Hiçbir şey okunmadı.';
+
+  @override
+  String get srcErrAccount => 'Bu ekstrenin hangi hesaba ait olduğunu seç.';
+
+  @override
+  String get srcErrDateOrder =>
+      'Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı.';
 }

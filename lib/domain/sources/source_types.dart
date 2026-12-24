@@ -162,6 +162,7 @@ class SourceStatus {
     this.errorCode,
     this.choice,
     this.kept = const {},
+    this.runs = const {},
   });
 
   final SourceId sourceId;
@@ -172,6 +173,29 @@ class SourceStatus {
   /// both with the owner's own key. Never a value in the clear. The same
   /// value is not offered again; another value is asked again.
   final Map<String, String> kept;
+
+  /// Import runs of a file source: journal id of the run -> marks of the
+  /// keyed row ids it wrote (`runRowMark`). Never a value. A row of a run
+  /// the person undid stays known and is counted as undone, also after the
+  /// run's rows are gone (requests/L2-151.md section 10 point 2).
+  final Map<String, List<String>> runs;
+
+  /// This row with [runs] instead of its own.
+  SourceStatus withRuns(Map<String, List<String>> runs) => SourceStatus(
+    sourceId: sourceId,
+    state: state,
+    lastReadAt: lastReadAt,
+    access: access,
+    newCount: newCount,
+    knownCount: knownCount,
+    undoneCount: undoneCount,
+    conflictCount: conflictCount,
+    rejectCount: rejectCount,
+    errorCode: errorCode,
+    choice: choice,
+    kept: kept,
+    runs: runs,
+  );
 
   /// Time of the last read that finished (not cancelled, no error).
   final DateTime? lastReadAt;
@@ -200,6 +224,31 @@ SourceState stateOf(SourceRead read) {
   if (granted == 0) return SourceState.refused;
   if (granted < values.length) return SourceState.partial;
   return SourceState.ok;
+}
+
+/// [read] with a type that is refused now but was granted (or revoked)
+/// at the last finished read shown as revoked: the person took the access
+/// back between two reads. Its records are never offered either way.
+SourceRead withRevoked(SourceRead read, SourceStatus? before) {
+  final was = before?.access ?? const <String, TypeAccess>{};
+  if (!read.access.values.contains(TypeAccess.refused)) return read;
+  return SourceRead(
+    sourceId: read.sourceId,
+    readAt: read.readAt,
+    records: read.records,
+    rejects: read.rejects,
+    cancelled: read.cancelled,
+    error: read.error,
+    access: {
+      for (final e in read.access.entries)
+        e.key:
+            e.value == TypeAccess.refused &&
+                (was[e.key] == TypeAccess.granted ||
+                    was[e.key] == TypeAccess.revoked)
+            ? TypeAccess.revoked
+            : e.value,
+    },
+  );
 }
 
 /// The status after [read]. [known], [conflicts] come from the doubles rules
@@ -236,6 +285,7 @@ SourceStatus statusAfter(
     errorCode: read.error,
     choice: before?.choice,
     kept: before?.kept ?? const {},
+    runs: before?.runs ?? const {},
   );
 }
 

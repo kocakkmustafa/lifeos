@@ -41,6 +41,10 @@ void main() {
   int? failOnPage;
   late bool failWithTimeout;
   late DateTime timestamp;
+  late List<Map<String, dynamic>> claims;
+  late List<Map<String, dynamic>> wrappers;
+  var loseClaimAnswer = false;
+  var offline = false;
 
   Future<void> authAs(String id) async {
     String encode(Object value) =>
@@ -162,6 +166,10 @@ void main() {
     requests = [];
     remoteRows = [];
     pageReads = 0;
+    claims = [];
+    wrappers = [];
+    loseClaimAnswer = false;
+    offline = false;
     failOnPage = null;
     failWithTimeout = false;
     client = SupabaseClient(
@@ -170,7 +178,43 @@ void main() {
       authOptions: const AuthClientOptions(autoRefreshToken: false),
       httpClient: MockClient((request) async {
         requests.add(request);
+        if (offline) throw const SocketException('fixture offline');
         final table = request.url.pathSegments.last;
+        // L2-123: the one root claim of the account and the recovery
+        // wrappers, as migration 20261223234500 keeps them.
+        if (table == 'sync_root_claims') {
+          if (request.method == 'GET') return reply(request, claims);
+          final row = jsonDecode(request.body) as Map<String, dynamic>;
+          if (claims.isNotEmpty) {
+            return http.Response(
+              '{"code":"23505","message":"duplicate"}',
+              409,
+              headers: {'content-type': 'application/json'},
+              request: request,
+            );
+          }
+          if (row['origin'] == 'new' &&
+              (remoteRows.isNotEmpty || wrappers.isNotEmpty)) {
+            return http.Response(
+              '{"code":"LR001","message":"refused"}',
+              400,
+              headers: {'content-type': 'application/json'},
+              request: request,
+            );
+          }
+          claims.add(row);
+          if (loseClaimAnswer) {
+            // The claim is stored, its answer is lost and the app ends
+            // before it hears more (no network for the retry either).
+            loseClaimAnswer = false;
+            offline = true;
+            throw TimeoutException('fixture lost answer');
+          }
+          return reply(request, null);
+        }
+        if (table == 'sync_recovery_wrappers') {
+          return reply(request, wrappers);
+        }
         if (request.method != 'GET') {
           return reply(request, request.method == 'PATCH' ? [] : []);
         }
@@ -213,7 +257,7 @@ void main() {
   void expectProtected(
     Map<String, String> before,
     Map<String, String> after, {
-    String code = kSyncErrCrypto,
+    String code = kSyncErrNeedsPairing,
   }) {
     expect(after, before, reason: 'anahtar deposu değişmemeli');
     expect(keyMarkersPresent(after), isFalse);
@@ -357,6 +401,145 @@ void main() {
     await SyncService.syncNow();
     expectProtected(before, await storeSnapshot(), code: kSyncErrTimeout);
   });
+
+  // L2-123: the server's own word on the root key of the account.
+  String heldKeyName() => 'lifeos_sync_key_v1_$_user';
+  String markerName() => 'lifeos_sync_key_active_version_$_user';
+
+  test(
+    'L2-123 R1 key kept without its marker, server empty: never replaced',
+    () async {
+      final bytes = List<int>.generate(32, (i) => (i * 5 + 9) % 256);
+      useKeyStore({heldKeyName(): base64Encode(bytes)});
+      await seedLocalTracker();
+      await SyncService.syncNow();
+      final after = await storeSnapshot();
+      expect(after[heldKeyName()], base64Encode(bytes), reason: 'same key');
+      expect(after[markerName()], '1', reason: 'its marker comes back');
+      expect(claims, hasLength(1));
+      expect(claims.single['origin'], 'kept');
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+
+  test(
+    'L2-123 R2 only a recovery wrapper on the server: no new root',
+    () async {
+      await seedLocalTracker();
+      wrappers = [
+        {'id': 'w1'},
+      ];
+      final before = await storeSnapshot();
+      await SyncService.syncNow();
+      expectProtected(before, await storeSnapshot());
+      expect(claims, isEmpty);
+    },
+  );
+
+  test(
+    'L2-123 R3 another device claimed the root, server otherwise empty',
+    () async {
+      await seedLocalTracker();
+      claims = [
+        {
+          'user_id': _user,
+          'key_version': 1,
+          'key_check_b64': 'other-device-check-other-device-check-0000',
+          'origin': 'new',
+        },
+      ];
+      final before = await storeSnapshot();
+      await SyncService.syncNow();
+      expectProtected(before, await storeSnapshot());
+      expect(claims, hasLength(1));
+    },
+  );
+
+  test(
+    'L2-123 R4 the answer to the claim is lost: the next start keeps that key',
+    () async {
+      await seedLocalTracker();
+      loseClaimAnswer = true;
+      await SyncService.syncNow();
+      var store = await storeSnapshot();
+      expect(store.containsKey(markerName()), isFalse, reason: 'not active');
+      expect(store.containsKey(heldKeyName()), isFalse);
+      final pending = store['lifeos_sync_key_pending_v1_$_user'];
+      expect(pending, isNotNull, reason: 'kept for the next start');
+      expect(
+        requests.where(
+          (r) =>
+              r.method != 'GET' &&
+              r.url.pathSegments.last != 'sync_root_claims',
+        ),
+        isEmpty,
+        reason: 'nothing encrypted with a key the server has not accepted',
+      );
+      expect(HiveService.readScopedMeta()['syncStatus'], 'error');
+
+      offline = false;
+      await SyncService.syncNow();
+      store = await storeSnapshot();
+      expect(
+        store[heldKeyName()],
+        pending,
+        reason: 'the claimed key, no other',
+      );
+      expect(store[markerName()], '1');
+      expect(store.containsKey('lifeos_sync_key_pending_v1_$_user'), isFalse);
+      expect(claims, hasLength(1));
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+
+  test(
+    'L2-123 R5 signed out and in again: the same key, no second claim',
+    () async {
+      await seedLocalTracker();
+      await SyncService.syncNow();
+      final first = await storeSnapshot();
+      expect(first[markerName()], '1');
+      expect(claims, hasLength(1));
+
+      await client.auth.signOut();
+      ScopeService.setCurrentUserId(null);
+      await authAs(_user);
+      ScopeService.setCurrentUserId(_user);
+      requests.clear();
+      await SyncService.syncNow();
+      final second = await storeSnapshot();
+      expect(second[heldKeyName()], first[heldKeyName()]);
+      expect(claims, hasLength(1));
+      expect(
+        requests.where((r) => r.url.pathSegments.last == 'sync_root_claims'),
+        isEmpty,
+        reason: 'a confirmed key needs no new answer of the server',
+      );
+      expect(HiveService.readScopedMeta()['syncStatus'], 'success');
+    },
+  );
+
+  test(
+    'L2-123 R6 signed in again on a device whose keys were removed: pairing',
+    () async {
+      await seedLocalTracker();
+      await SyncService.syncNow();
+      expect(claims, hasLength(1));
+      // The keys are gone (account data erased on this device); the server
+      // still holds the claim and the records.
+      useKeyStore(const {});
+      final before = await storeSnapshot();
+      requests.clear();
+      await SyncService.syncNow();
+      expect(await storeSnapshot(), before, reason: 'no key made');
+      expect(remoteWrites(), isEmpty);
+      expect(claims, hasLength(1));
+      expect(
+        HiveService.readScopedMeta()['lastSyncError'],
+        kSyncErrNeedsPairing,
+      );
+    },
+  );
 
   test('T6 idempotent: ardışık iki deneme aynı sonuç, depo değişmez', () async {
     await seedLocalTracker();

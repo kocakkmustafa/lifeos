@@ -38,6 +38,7 @@ String _dartShape(PayloadFieldType t) => switch (t) {
   PayloadFieldType.boolean => 'boolean',
   PayloadFieldType.stringList => 'array<string>',
   PayloadFieldType.uuidList => 'array<uuid>',
+  PayloadFieldType.text => 'rawString',
 };
 
 /// Şemadaki her `oneOf` girdisi: (kind, kindVersion) → tanım.
@@ -75,7 +76,13 @@ void main() {
         for (final v in e.value.keys) (e.key, v),
     };
     expect(kinds.keys.toSet(), dart);
-    expect(dart.length, 8);
+    // 8 kinds; version 2 (L2-047) for movement, measurement, event, intent
+    // and asset. Version 1 of every kind stays.
+    expect(kKindRegistry.length, 8);
+    expect(dart.length, 13);
+    for (final k in kKindRegistry.keys) {
+      expect(dart, contains((k, 1)), reason: k);
+    }
   });
 
   test('LIFE-133a: görünür alan/grup Dart tablosu = şema = ortak vektör', () {

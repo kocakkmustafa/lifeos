@@ -621,7 +621,10 @@ class AccountDeletionService {
       ]) {
         final rows = await db
             .customSelect(
-              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?) LIMIT 1',
+              // '*' is the cursor row of the copy's progress (L2-045),
+              // never a person.
+              'SELECT 1 FROM "$table" WHERE owner_ref NOT IN (?, ?, \'*\') '
+              'LIMIT 1',
               variables: [
                 Variable.withString(plan.financeOwnerRef),
                 Variable.withString(FinanceOwnerRefs.unclaimed),

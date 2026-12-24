@@ -6104,6 +6104,14 @@ class AppLocalizationsHi extends AppLocalizations {
       'क्लाउड स्टोरेज भरा है — सिंक रुका हुआ है';
 
   @override
+  String get settingsSyncPausedSub =>
+      'सिंक हमारी ओर से रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है';
+
+  @override
+  String get settingsSyncPausedSnack =>
+      'सिंक हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका डेटा इस डिवाइस पर सुरक्षित है और कुछ भी नहीं खोया। बाद में यह अपने आप फिर चलेगा।';
+
+  @override
   String get settingsRowExportTitle => 'एक्सपोर्ट करें';
 
   @override
@@ -7054,7 +7062,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String authResetLinkSent(Object email) {
-    return 'रीसेट लिंक $email पर भेज दिया गया';
+    return 'अगर कोई खाता $email का इस्तेमाल करता है, तो रीसेट लिंक आ रहा है।';
   }
 
   @override
@@ -8330,7 +8338,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get authErrorRateLimited =>
-      'बहुत ज़्यादा कोशिशें हुई हैं। थोड़ा रुककर फिर कोशिश करें।';
+      'कम समय में बहुत ज़्यादा कोशिशें हुईं। खातों की सुरक्षा के लिए हम नई कोशिशें कुछ मिनट रोकते हैं। पता और पासवर्ड जाँचें, फिर दोबारा कोशिश करें; मांगा गया ईमेल आने में एक घंटे तक लग सकता है।';
+
+  @override
+  String get authErrorRateLimitedMail =>
+      'कम समय में बहुत ज़्यादा ईमेल मांगे गए। खातों की सुरक्षा के लिए हम नए अनुरोध कुछ देर रोकते हैं। इनबॉक्स और स्पैम फ़ोल्डर देखें; नया ईमेल आप थोड़ी देर बाद, ज़्यादा से ज़्यादा एक घंटे में मांग सकते हैं।';
 
   @override
   String get authErrorEmailUnconfirmed =>
@@ -8343,6 +8355,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get authErrorSessionExpired =>
       'आपका सत्र समाप्त हो गया है। फिर साइन इन करें।';
+
+  @override
+  String get authErrorSessionEnded =>
+      'आपको साइन आउट कर दिया गया है। आपके रिकॉर्ड अब भी इस फ़ोन पर हैं। उन्हें देखने के लिए उसी खाते में साइन इन करें।';
 
   @override
   String get authErrorSessionChanged =>
@@ -8364,7 +8380,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String authCheckEmailBody(Object email) {
-    return 'हमने $email पर पुष्टि लिंक भेजा है। खाता सेट करना पूरा करने के लिए उसे खोलें।';
+    return 'अगर $email से नया खाता बन सकता है, तो पुष्टि लिंक आ रहा है। खाता सेट करना पूरा करने के लिए उसे खोलें। क्या इस पते से आपका खाता पहले से है? साइन इन करें या पासवर्ड रीसेट करें।';
   }
 
   @override
@@ -8376,7 +8392,13 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get authCheckEmailResent => 'ईमेल दोबारा भेजा गया।';
+  String get authCheckEmailResent =>
+      'अगर यह पता लिंक पा सकता है, तो लिंक आ रहा है।';
+
+  @override
+  String authCheckEmailUnconfirmedBody(Object email) {
+    return 'पहले $email की पुष्टि करें: हमारे भेजे ईमेल का लिंक खोलें। अगर ईमेल नहीं आया या उसकी समय-सीमा खत्म हो गई, तो नीचे से नया लिंक मांगें।';
+  }
 
   @override
   String get authCheckEmailChange => 'दूसरा पता इस्तेमाल करें';
@@ -13516,6 +13538,10 @@ class AppLocalizationsHi extends AppLocalizations {
       'AI उपलब्ध नहीं है या आपके सत्र पर ध्यान देने की ज़रूरत है। आपका लिखा हुआ रखा गया है। आप खुद प्रविष्टि कर सकते हैं।';
 
   @override
+  String get aiGatewayPaused =>
+      'AI हमारी ओर से कुछ समय के लिए रुका हुआ है। आपका टेक्स्ट रखा गया है और कुछ भी गिना नहीं गया। आप मैन्युअल एंट्री का उपयोग कर सकते हैं।';
+
+  @override
   String get aiGatewayLimit =>
       'AI इस्तेमाल की सीमा पूरी हो गई। आपका लिखा हुआ रखा गया है। खुद प्रविष्टि करना उपलब्ध है।';
 
@@ -16451,6 +16477,45 @@ class AppLocalizationsHi extends AppLocalizations {
       'यह कोड LifeOS के नए संस्करण से बनाया गया है। इस फ़ोन पर ऐप अपडेट करें और फिर से कोशिश करें।';
 
   @override
+  String get syncNeedsPairing =>
+      'आपके खाते में पहले से एन्क्रिप्ट किया हुआ डेटा है। इसे इस फ़ोन पर खोलने के लिए, इस फ़ोन को किसी ऐसे फ़ोन से मंज़ूरी दें जो पहले से सिंक करता है, या अपना रिकवरी कोड डालें। कुछ भी बदला या भेजा नहीं गया।';
+
+  @override
+  String get syncRootConflict =>
+      'इस फ़ोन में आपके खाते से अलग कुंजी है। सिंक रोक दिया गया है ताकि कुछ भी ओवरराइट न हो। इस फ़ोन पर आपका डेटा बना रहता है।';
+
+  @override
+  String get pairingCompareTitle => 'नया फ़ोन जोड़ें?';
+
+  @override
+  String pairingCompareBody(Object code, Object device) {
+    return '“$device” आपका सिंक किया हुआ डेटा खोलना चाहता है। हाँ तभी कहें जब वह फ़ोन भी यही कोड दिखाए: $code';
+  }
+
+  @override
+  String get pairingRefusedUsed =>
+      'यह अनुरोध पहले ही इस्तेमाल हो चुका है। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedExpired =>
+      'इस अनुरोध की समय-सीमा खत्म हो गई है। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedChanged =>
+      'इस अनुरोध में कुछ बदल गया है, इसलिए कुछ भी साझा नहीं किया गया। नए फ़ोन पर फिर से शुरू करें।';
+
+  @override
+  String get pairingRefusedForeign => 'यह अनुरोध किसी दूसरे खाते का है।';
+
+  @override
+  String get pairingRefusedRepeated =>
+      'इस फ़ोन के पास पहले से आपके सिंक किए हुए डेटा की पहुँच है।';
+
+  @override
+  String get pairingRefusedNotConfirmed =>
+      'कोड की पुष्टि नहीं हुई, इसलिए कुछ भी साझा नहीं किया गया।';
+
+  @override
   String get aiSourceFieldAmount => 'राशि';
 
   @override
@@ -16856,4 +16921,61 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get settingsDeleteOtherAccountNow =>
       'अब किसी दूसरे खाते से साइन इन है, इसलिए हटाना जारी नहीं रहा।';
+
+  @override
+  String storySubscriptionTitle(String name, String amount, String period) {
+    return 'सदस्यता: $name · $amount / $period';
+  }
+
+  @override
+  String get storySubscriptionRenewal =>
+      'अपेक्षित नवीनीकरण, भुगतान नहीं: इसे खर्च नहीं गिना जाता।';
+
+  @override
+  String storySubscriptionExists(String name) {
+    return '$name पहले से सहेजी गई है। राशि और दिन बदलें या इसे रखें; दूसरी नहीं बनाई जाती।';
+  }
+
+  @override
+  String get storySubscriptionNoDay =>
+      'शुल्क का दिन नहीं बताया गया; जब तक आप न दें, यह खाली रहेगा।';
+
+  @override
+  String get storyStudyTypeCourse => 'कोर्स';
+
+  @override
+  String get storyStudyTypeBook => 'किताब';
+
+  @override
+  String get storyStudyNameTooLong =>
+      'यह नाम बहुत लंबा है। अधिकतम 80 अक्षर रखें।';
+
+  @override
+  String get srcErrSignRule =>
+      'चुनें कि यह स्टेटमेंट बाहर जाने वाला पैसा कैसे दिखाता है: माइनस से या प्लस से।';
+
+  @override
+  String get srcErrCurrency => 'इस स्टेटमेंट की मुद्रा चुनें।';
+
+  @override
+  String get srcErrEncrypted =>
+      'यह फ़ाइल पासवर्ड से सुरक्षित है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrNotStatement =>
+      'यह फ़ाइल स्टेटमेंट के रूप में नहीं पढ़ी जा सकी। कुछ नहीं बदला।';
+
+  @override
+  String get srcErrNoTextPdf =>
+      'इस PDF में कोई टेक्स्ट नहीं है, यह स्कैन जैसी लगती है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrTooLarge => 'यह फ़ाइल बहुत बड़ी है। कुछ भी नहीं पढ़ा गया।';
+
+  @override
+  String get srcErrAccount => 'चुनें कि यह स्टेटमेंट किस खाते का है।';
+
+  @override
+  String get srcErrDateOrder =>
+      'चुनें कि इस स्टेटमेंट की तारीखें कैसे लिखी हैं: पहले दिन या पहले महीना।';
 }

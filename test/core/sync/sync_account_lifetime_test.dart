@@ -22,6 +22,7 @@ import 'package:lifeos/core/crypto/sync_key_service.dart';
 import 'package:lifeos/core/sync/encrypted_sync_repository.dart';
 import 'package:lifeos/core/sync/resync_backup_restore.dart';
 import 'package:lifeos/core/sync/sync_offline_guard.dart';
+import 'package:lifeos/core/sync/sync_root_gate.dart';
 import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/storage/erased_record_copies.dart';
 import 'package:lifeos/core/storage/hive_service.dart';
@@ -36,6 +37,11 @@ import 'package:lifeos/domain/write_gate/journal_entry.dart';
 import '../../domain/write_gate/write_gate_test_support.dart';
 
 import '../../support/encrypted_sync_server.dart';
+
+/// L2-123: the check value the server confirmed for this key, kept on the
+/// device, so that a device that already synced does not claim its key again.
+Future<String> _confirmedCheck(List<int> bytes) =>
+    syncRootKeyCheck(SecretKey(bytes), userId: 'user-a', keyVersion: 1);
 
 void main() {
   // Senkron motoru testleri: yayında kapalı olan bulut senkronu burada açık.
@@ -160,6 +166,10 @@ void main() {
         rows = [];
       } else if (table == 'encrypted_sync_records') {
         // LIFE-096: eşitleme yalnız şifreli yolla koşar; sunucuda şifreli satır yok.
+        rows = [];
+      } else if (table == 'sync_root_claims' ||
+          table == 'sync_recovery_wrappers') {
+        // L2-123: no root claim and no wrapper of the account yet.
         rows = [];
       } else {
         throw StateError('Unexpected fixture request: ${request.url.path}');
@@ -380,6 +390,7 @@ void main() {
           'lifeos_device_id': 'fixture-device',
           'lifeos_sync_key_active_version_user-a': '1',
           'lifeos_sync_key_v1_user-a': base64Encode(bytes),
+          'lifeos_sync_key_confirmed_v1_user-a': await _confirmedCheck(bytes),
         });
         SyncKeyService.setStorage(const FlutterSecureStorage());
         final older = timestamp.subtract(const Duration(days: 1));
@@ -639,6 +650,14 @@ void main() {
     test(
       '$table unchanged account applies real response and records success',
       () async {
+        // L2-123: a device whose key the server already confirmed.
+        final bytes = List<int>.generate(32, (i) => (i * 7 + 1) % 256);
+        await SyncKeyService.activate('user-a', 1, SecretKey(bytes));
+        await SyncKeyService.writeConfirmedCheck(
+          'user-a',
+          1,
+          await _confirmedCheck(bytes),
+        );
         heldTable = table;
         release.complete();
         await SyncService.syncNow();
