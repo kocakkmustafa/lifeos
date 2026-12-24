@@ -226,9 +226,7 @@ void main() {
         ('burned 300 calories and ate a salad', 'en'),
         ('koşuda 300 kalori yaktım sonra salata yedim', 'tr'),
       ]) {
-        for (final m in meals(t, lang: l)) {
-          expect(m.kcalValue, isNull, reason: t);
-        }
+        expect(only(t, lang: l).kcalValue, isNull, reason: t);
       }
     });
 
@@ -359,6 +357,103 @@ void main() {
       for (final (t, meal, kcal, grams) in en) {
         check(t, 'en', meal, kcal, grams);
       }
+    });
+  });
+
+  group('what is no meal of the person, or not its value', () {
+    test('a past day before the foods is the meal\'s day, foods kept', () {
+      for (final (t, meal) in const [
+        ('Dün tavuk ve pilav yedim', null),
+        ('Dün akşam yemeğinde balık ve pilav yedim', MealTime.dinner),
+      ]) {
+        final m = only(t);
+        expect(m.dayValue, yesterday, reason: t);
+        for (final f in ['tavuk', 'balık']) {
+          if (t.contains(f)) expect(m.foodsValue, contains(f), reason: t);
+        }
+        expect(m.mealValue, meal, reason: t);
+      }
+    });
+
+    test('calories burned or spent before the meal are never eaten', () {
+      for (final (t, l) in const [
+        ('300 kalori yakıp salata yedim', 'tr'),
+        ('Koşu 250 kcal sonra tost yedim', 'tr'),
+        ('500 kalori harcadıktan sonra salata yedim', 'tr'),
+        ('After a 400 calorie workout I ate pasta', 'en'),
+      ]) {
+        expect(only(t, lang: l).kcalValue, isNull, reason: t);
+      }
+    });
+
+    test('no meal, or someone else\'s, before the person\'s meal is none', () {
+      for (final (t, l, meal, not) in const [
+        (
+          'Kahvaltı yok, öğle yemeğinde tavuk yedim',
+          'tr',
+          MealTime.lunch,
+          'yok',
+        ),
+        (
+          'No breakfast, ate a burger for lunch',
+          'en',
+          MealTime.lunch,
+          'breakfast',
+        ),
+        (
+          'Oğlum kahvaltıda pizza, ben öğle yemeğinde salata yedim',
+          'tr',
+          MealTime.lunch,
+          'pizza',
+        ),
+      ]) {
+        final m = only(t, lang: l);
+        expect(m.mealValue, meal, reason: t);
+        expect(m.foodsValue, isNot(contains(not)), reason: t);
+      }
+    });
+
+    test('someone else ate, or the person did not', () {
+      for (final (t, l) in const [
+        ('The kids ate pizza', 'en'),
+        ('Ali ate a sandwich', 'en'),
+        ('you ate my fries', 'en'),
+        ('I have not eaten breakfast', 'en'),
+        ('I never ate lunch', 'en'),
+        ('I should have eaten breakfast', 'en'),
+        ("I wish I'd eaten salad", 'en'),
+        ('have i had lunch', 'en'),
+        ('kahvaltı yaptım mı', 'tr'),
+        ('tavuk yedim mi', 'tr'),
+      ]) {
+        expect(meals(t, lang: l), isEmpty, reason: t);
+      }
+    });
+
+    test('grams of a nutrient are no portion', () {
+      for (final (t, l) in const [
+        ('I ate a chicken salad with 40 g protein', 'en'),
+        ('30 gram karbonhidrat ile makarna yedim', 'tr'),
+      ]) {
+        expect(only(t, lang: l).gramsValue, isNull, reason: t);
+      }
+    });
+
+    test('foods before another eating time are the first meal\'s', () {
+      final two = meals('Kahvaltıda yumurta, öğlen tavuk yedim');
+      expect(two, hasLength(2));
+      expect(two.first.mealValue, MealTime.breakfast);
+      expect(two.first.foodsValue, isNot(contains('tavuk')));
+      expect(two.last.mealValue, isNull);
+      expect(two.last.foodsValue, isNot(contains('yumurta')));
+      final m = meals(
+        'Kahvaltıda yumurta, peynir ve öğle yemeğinde tavuk yedim',
+      );
+      expect(m, hasLength(2));
+      expect(m.first.mealValue, MealTime.breakfast);
+      expect(m.first.foodsValue, contains('peynir'));
+      expect(m.last.mealValue, MealTime.lunch);
+      expect(m.last.foodsValue, isNot(contains('peynir')));
     });
   });
 

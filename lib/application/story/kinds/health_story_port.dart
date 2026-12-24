@@ -38,6 +38,10 @@ class HealthDayEntry {
 /// owner's; the story shows it as another owner's item.
 const kHealthForeignOwner = 'owner';
 
+/// Meta key of an entry written without a value (the family stores 0 and
+/// reads it back as none); the same name as the family's.
+const kHealthValueAbsent = 'valueAbsent';
+
 /// The error of a write refused because the health family has no bound
 /// gate: nothing was written, and the story keeps today's path.
 const kHealthNoGate = 'no_gate';

@@ -70,6 +70,11 @@ void main() {
       'meal': null,
       'foods': 'tavuk ve pilav yedim',
       'grams': null,
+      'valueAbsent': true,
+      'itemId': null,
+      'protein': null,
+      'carbs': null,
+      'fat': null,
     });
     expect(await kcal(a), isEmpty);
 
@@ -135,6 +140,11 @@ void main() {
       'meal': 'lunch',
       'foods': 'öğle yemeğinde tavuk pilav yedim',
       'grams': null,
+      'valueAbsent': true,
+      'itemId': null,
+      'protein': null,
+      'carbs': null,
+      'fat': null,
     });
   });
 
@@ -263,6 +273,63 @@ void main() {
     },
   );
 
+  test('a replace over a saved meal without a value, or an older diet entry, '
+      'keeps no absent mark, plan item or macros of it', () async {
+    final w = HealthHarness(
+      (port) => [kind = MealKind(port: _AbsentMarkPort(port))],
+    );
+    addTearDown(w.close);
+    final adapter = _AbsentMarkPort(w.port);
+    final seeded = await adapter.writeDayEntry(
+      KindWriteContext(
+        ownerRef: a,
+        key: 'seed',
+        recordId: 'diet:1',
+        source: WriteSource.ui,
+        occurredAt: now,
+        gate: w.gate,
+      ),
+      const HealthDayEntry(
+        type: MealKind.entryType,
+        value: null,
+        unit: MealKind.kcalUnit,
+        day: day,
+        meta: {
+          'meal': 'lunch',
+          'foods': 'tost',
+          'itemId': 'plan-1',
+          'protein': 20,
+          'carbs': 30,
+          'fat': 10,
+        },
+      ),
+    );
+    expect(seeded.status, WriteStatus.applied);
+    final again = (await mergeIncoming(
+      const [],
+      proposeStory(
+        story('öğle yemeğinde tost yedim 500 kalori', a, 'in-2'),
+        w.kinds.all,
+        now: now,
+      ),
+      kinds: w.kinds,
+      ownerRef: a,
+      now: now,
+    )).single;
+    expect(again.existing, isNotNull);
+    final replaced = await w.commit().choose(
+      again.copyWith(conflict: ConflictChoice.replace),
+      ownerRefNow: a,
+      now: now,
+    );
+    expect(replaced.state, StripItemState.saved);
+    final read = (await adapter.dayEntries(a, day)).single;
+    expect(read.value, 500, reason: 'an absent mark of the old entry is gone');
+    for (final k in ['itemId', 'protein', 'carbs', 'fat']) {
+      expect(read.meta[k], isNull, reason: k);
+    }
+  });
+
   test('the family without a gate is noGate, never a refusal', () async {
     final ctx = KindWriteContext(
       ownerRef: a,
@@ -283,6 +350,40 @@ void main() {
     final w = await WorkoutWriter(_NoGatePort()).write(workout, ctx);
     expect(w.status, StoryWriteStatus.noGate);
   });
+}
+
+/// Stores like the family's port: no value is 0 with an absent mark (only
+/// set, never cleared by itself), read back as none; an update's meta is
+/// merged into the saved one.
+class _AbsentMarkPort implements HealthStoryPort {
+  _AbsentMarkPort(this.inner);
+  final HealthStoryPort inner;
+  @override
+  Future<WriteResult> writeDayEntry(KindWriteContext c, HealthDayEntry e) =>
+      inner.writeDayEntry(
+        c,
+        HealthDayEntry(
+          type: e.type,
+          value: e.value ?? 0,
+          unit: e.unit,
+          day: e.day,
+          recordId: e.recordId,
+          meta: {...e.meta, if (e.value == null) kHealthValueAbsent: true},
+        ),
+      );
+  @override
+  Future<List<HealthDayEntry>> dayEntries(String ownerRef, String day) async =>
+      [
+        for (final e in await inner.dayEntries(ownerRef, day))
+          HealthDayEntry(
+            type: e.type,
+            value: e.meta[kHealthValueAbsent] == true ? null : e.value,
+            unit: e.unit,
+            day: e.day,
+            recordId: e.recordId,
+            meta: e.meta,
+          ),
+      ];
 }
 
 class _NoGatePort implements HealthStoryPort {

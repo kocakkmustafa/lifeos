@@ -86,22 +86,82 @@ final _hadMeal = RegExp(
 final _notNow = _words(
   'yiyeceğim|yiyecegim|yiyeceğiz|yemeyi|yemek istiyorum|yemedim|yemedik|'
   'yemeyeceğim|yer misin|yedin mi|yedi mi|will eat|going to eat|'
-  "didn't eat|did not eat|haven't eaten|skipped|"
+  "didn't eat|did not eat|haven't eaten|haven't had|have not eaten|"
+  "has not eaten|hadn't eaten|had not eaten|didn't have|did not have|"
+  'never ate|never had|ate nothing|had nothing|skipped|should have|'
+  "wish i|i'd eaten|have i|did i|did we|"
+  'yedim mi|yedik mi|yaptım mı|yaptık mı|yemedim mi|'
   // Someone else ate: a subject that is not the person.
   '(?:he|she|they|my [$_l]+|his [$_l]+|her [$_l]+|our [$_l]+) '
   '(?:ate|had|has eaten|snacked)',
 );
 
 /// Calories burned, not eaten: no calorie of the meal is read beside them.
-final _burned = _words('yak(?:tım|tık|tı|tıktan|arak)|burn(?:ed|t|ing)?');
+final _burned = _words(
+  'yak(?:tım|tık|tı|tıktan|arak|ıp|tıkdan)|harca[$_l]*|'
+  'burn(?:ed|t|ing|s)?|spent',
+);
 
 /// Words that belong to other kinds; such a segment adds no food words.
 final _otherKinds = _words(
   'su|suyu|water|litre[$_l]*|liter[$_l]*|kahve[$_l]*|coffees?|'
   'adım[$_l]*|steps?|uyu[$_l]*|slept|sleep|'
   'koş[$_l]*|yürü[$_l]*|ran|run|walked|dakika[$_l]*|dk|minutes?|saat[$_l]*|'
-  'hours?|tl|lira|usd|eur|euro|dollars?',
+  'hours?|tl|lira|usd|eur|euro|dollars?|'
+  'workouts?|exercis[$_l]*|training|gym|egzersiz[$_l]*|antrenman[$_l]*|'
+  'spor[$_l]*',
 );
+
+/// Someone else's words before the person's own meal ("Oğlum kahvaltıda
+/// pizza, ben ..."): never the person's food.
+final _others = _words(
+  'oğlum|oğlumuz|kızım|kızımız|eşim|annem|babam|kardeşim|arkadaşım|'
+  'arkadaşlarım|çocuğum|çocuklar[$_l]*|ben değil',
+);
+
+/// An English eating verb whose subject is not the person ("Ali ate", "the
+/// kids ate", "you ate"): only I or we (or no subject) eat for the person.
+final _enEat = RegExp(
+  "([a-z']+)[\\s]+(?:ate|had|snacked|eaten)(?![a-z])",
+  caseSensitive: false,
+);
+const _ownSubject = {
+  'i',
+  'we',
+  "i've",
+  "we've",
+  'have',
+  'also',
+  'just',
+  'then',
+  'and',
+  'so',
+  'finally',
+  'already',
+  'today',
+  'yesterday',
+  'tonight',
+  'only',
+  'first',
+  'later',
+  'quickly',
+  'actually',
+  'never',
+};
+bool _otherSubject(String seg) {
+  for (final m in _enEat.allMatches(seg)) {
+    if (!_ownSubject.contains(m.group(1)!.toLowerCase())) return true;
+  }
+  return false;
+}
+
+/// A time of the day that names no meal but is another eating time.
+final _dayTime = _words(
+  'öğlen|ogle|öğleyin|akşam|aksam|sabah|gece|noon|evening|morning|night',
+);
+
+/// Words that say no meal ("kahvaltı yok", "no breakfast").
+final _none = _words('yok|değil|hiç|no|not|none|never|nothing|without');
 final _money = RegExp(r'(?:₺|\$|€|£)\s*\d|\d\s*(?:₺|\$|€|£)');
 
 /// A verb of its own ends a run of food words ("30 dk koştum ve tavuk
@@ -118,7 +178,10 @@ final _kcal = RegExp(
   caseSensitive: false,
 );
 final _grams = RegExp(
-  '(?<![\\d.,])($_num)\\s*(?:gram[$_l]*|gr|g)(?![$_l])',
+  '(?<![\\d.,])($_num)\\s*(?:gram[$_l]*|gr|g)(?![$_l])'
+  // Grams of a nutrient are no portion ("40 g protein").
+  '(?!\\s*(?:of\\s+)?(?:protein|karbonhidrat|carb|yağ|fat|şeker|sugar|lif|'
+  'fib))',
   caseSensitive: false,
 );
 
@@ -336,7 +399,19 @@ class MealWriter implements KindWriter {
         day: day,
         // Every key the meal owns is sent, also unsaid (null): a replace
         // never keeps an old meal or grams the new words did not say.
-        meta: {'meal': p.mealValue?.name, 'foods': foods, 'grams': g?.value},
+        // The family merges an update's meta into the saved one: that the
+        // value is absent is said both ways, and the keys an older diet entry
+        // may hold (plan item, macros) are cleared, never kept from it.
+        meta: {
+          'meal': p.mealValue?.name,
+          'foods': foods,
+          'grams': g?.value,
+          kHealthValueAbsent: k == null,
+          'itemId': null,
+          'protein': null,
+          'carbs': null,
+          'fat': null,
+        },
       ),
     );
     return healthResultOf(r, c.recordId);
@@ -423,7 +498,8 @@ class MealKind implements StoryKind, KindDuplicates {
       var (seg, at) = segs[i];
       final eats =
           (_ate.hasMatch(seg) || _hadMeal.hasMatch(seg)) &&
-          !_notNow.hasMatch(seg);
+          !_notNow.hasMatch(seg) &&
+          !(part.language == 'en' && _otherSubject(seg));
       if (eats) {
         (seg, at) = _ownWords(seg, at);
         if (at < 0) {
@@ -449,16 +525,21 @@ class MealKind implements StoryKind, KindDuplicates {
           }
           // "kahvaltıda yumurta ve öğle yemeğinde tavuk yedim": a run that
           // names another meal than the eating words is that meal.
+          // The words between them belong to the first named meal
+          // ("kahvaltıda yumurta, peynir ve öğle yemeğinde tavuk": peynir is
+          // breakfast); eating words that name no meal but another time of
+          // the day ("kahvaltıda yumurta, öğlen tavuk yedim") are their own.
           final own = _mealsIn(seg);
           var cut = -1;
-          if (own.isNotEmpty) {
-            for (var h = head.length - 1; h >= 0; h--) {
-              final named = _mealsIn(head[h].$1);
-              if (named.isNotEmpty && !named.containsAll(own)) {
-                cut = h;
-                break;
-              }
+          for (var h = head.length - 1; h >= 0; h--) {
+            final named = _mealsIn(head[h].$1);
+            if (named.isEmpty) continue;
+            if (own.isNotEmpty
+                ? !named.containsAll(own)
+                : _dayTime.hasMatch(seg)) {
+              cut = head.length - 1;
             }
+            break;
           }
           if (cut >= 0) {
             out.add(_proposal(head.sublist(0, cut + 1), part, ctx));
@@ -505,6 +586,13 @@ class MealKind implements StoryKind, KindDuplicates {
     caseSensitive: false,
   );
 
+  /// A past day at the head of the meal's first words ("Dün tavuk ve pilav
+  /// yedim") is the meal's day, not another doing.
+  static final _pastDayHead = RegExp(
+    '^\\s*(?:dün|dun|bugün|bugun|yesterday|today)(?![$_l])',
+    caseSensitive: false,
+  );
+
   /// Day words start another doing or a plan ("yarın spor salonu").
   static final _dayWords = _words(
     'yarın|yarin|bugün|bugun|dün|dun|tomorrow|today|yesterday|tonight',
@@ -533,14 +621,15 @@ class MealKind implements StoryKind, KindDuplicates {
     while (from < eat.start && seg[from] == ' ') {
       from++;
     }
-    // Keep a number with its unit (calories, grams) that the meal says.
-    final kept = seg.substring(0, from);
-    if (_kcal.hasMatch(kept) || _grams.hasMatch(kept)) from = 0;
+    // A number before another doing is that doing's ("300 kalori yakıp
+    // salata yedim"), never the meal's: nothing before [from] is kept.
     return (seg.substring(from, to), at + from);
   }
 
   static bool _foodLike(String s) =>
-      !_dayWords.hasMatch(s) &&
+      !_dayWords.hasMatch(s.replaceFirst(_pastDayHead, '')) &&
+      !_none.hasMatch(s) &&
+      !_others.hasMatch(s) &&
       !_verb.hasMatch(s) &&
       !_otherKinds.hasMatch(s) &&
       !_money.hasMatch(s) &&
