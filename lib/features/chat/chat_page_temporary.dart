@@ -14,6 +14,26 @@ extension _ChatTemporary on _ChatPageState {
   /// The flow now runs in a temporary chat (taken when the flow began).
   bool get _flowTemporary => Zone.current[#chatTemporary] == true;
 
+  /// A record saved from a temporary chat keeps none of the person's words:
+  /// the candidate row's text, its twin fingerprint, its source key and a
+  /// finance entry's note are all made from `raw`, so it is written empty.
+  /// The undo looks the record up by the same empty text.
+  List<CaptureCandidate> _wordless(List<CaptureCandidate> list) =>
+      !_flowTemporary
+      ? list
+      : [
+          for (final x in list)
+            CaptureCandidate(
+              kind: x.kind,
+              raw: '',
+              provenance: x.provenance,
+              amount: x.amount,
+              unit: x.unit,
+              date: x.date,
+              status: x.status,
+            ),
+        ];
+
   /// The conversation on screen ends: open cards can no longer write and
   /// flows still running drop their answers; the conversation, a half
   /// PSS-10, a waiting edit and this session's write log go (an account

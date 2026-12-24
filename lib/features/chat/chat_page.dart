@@ -1091,10 +1091,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       throw CaptureCurrencyChanged();
     }
     final commit = ref.read(captureCommitProvider);
-    // Onay kartına basıldı: aday açıkça onaylanır (canPersist şartı); eksik
-    // alan varsa confirm() fırlatır, hiçbir şey yazılmaz.
+    // Onaylanan aday (eksik alanda confirm() fırlatır, hiçbir şey yazılmaz).
     final at = DateTime.now();
-    final approved = [for (final x in list) x.canPersist ? x : x.confirm(at)];
+    final approved = _wordless([
+      for (final x in list) x.canPersist ? x : x.confirm(at),
+    ]);
     c.applyStarted = true;
     final r = await commit.commit(
       approved,
@@ -1110,9 +1111,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       if (mounted && !_flowStale) {
         final before = _writes.length;
         final tracked = _trackCommitted(approved, r, c.day, owner);
-        // L2-054: the card's visible undo erases exactly these records; only
-        // when every record the card wrote is among them (else no undo: it
-        // would leave a record and say all were taken back).
+        // L2-054: the card's undo erases exactly these records, only when they
+        // are all it wrote (else it would leave one and say all went back).
         final mine = _writes.sublist(before);
         final written = r.outcomes
             .where((o) => o == CandidateWriteOutcome.written)

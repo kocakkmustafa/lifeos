@@ -15,6 +15,8 @@ import 'package:http/testing.dart';
 import 'package:lifeos/app/di/ai_gateway_providers.dart';
 import 'package:lifeos/app/di/today_providers.dart';
 import 'package:lifeos/core/services/ai_gateway.dart';
+import 'package:lifeos/domain/capture/capture_candidate.dart';
+import 'package:lifeos/domain/capture/capture_candidate_store.dart';
 import 'package:lifeos/features/brain/integrations/capture_services.dart';
 import 'package:lifeos/features/chat/chat_draft.dart';
 import 'package:lifeos/features/chat/chat_page.dart';
@@ -25,6 +27,8 @@ import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
 import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
 import 'package:lifeos/features/today/domain/ai_parse_service.dart';
 import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/capture_commit_service.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart';
 import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
 import 'package:lifeos/features/z_raporu/domain/services/voice_recording_service.dart';
 import 'package:lifeos/l10n/app_localizations.dart';
@@ -75,6 +79,28 @@ class _Apply implements AiEntryApplyService {
   }) async {
     applied++;
     return 1;
+  }
+}
+
+/// Keeps what the chat hands over to be written; every candidate written.
+class _Commit extends Fake implements CaptureCommitService {
+  final seen = <CaptureCandidate>[];
+  @override
+  Future<CaptureCommitResult> commit(
+    List<CaptureCandidate> candidates, {
+    required DateTime day,
+    required String ownerRef,
+    String? currencyCode,
+    Set<int> allowTwinAt = const {},
+    bool replaceMood = false,
+    List<String?>? draftIds,
+  }) async {
+    seen.addAll(candidates);
+    return CaptureCommitResult(
+      outcomes: [for (final _ in candidates) CandidateWriteOutcome.written],
+      written: candidates.length,
+      ids: [for (final _ in candidates) 'row-${seen.length}'],
+    );
   }
 }
 
@@ -218,6 +244,34 @@ void main() {
     expect(find.byKey(const ValueKey('chat-temporary-banner')), findsNothing);
     expect(d.writes, 0);
     expect(d.values, isEmpty);
+  });
+
+  testWidgets('R2: a record saved from a temporary chat with AI off keeps '
+      'none of the words (row text, twin fingerprint, source key, note); '
+      'the normal chat keeps them', (t) async {
+    final d = _Device();
+    final commit = _Commit();
+    await _pump(
+      t,
+      d,
+      ai: false,
+      extra: [captureCommitProvider.overrideWithValue(commit)],
+    );
+    await _temporary(t);
+    await _send(t, '500 ml su içtim');
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    final saved = commit.seen.single;
+    expect(saved.kind, CandidateKind.water);
+    expect(saved.amount, 500);
+    expect(saved.raw, isEmpty, reason: 'the words are not written');
+    expect(saved.fingerprint, isNot(contains('su')));
+    expect(d.writes, 0);
+    await _temporary(t);
+    await _send(t, '400 ml su içtim');
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(commit.seen.last.raw, isNotEmpty, reason: 'normal chat unchanged');
   });
 
   testWidgets('R1: sent drafts of the normal chat are not lost '
