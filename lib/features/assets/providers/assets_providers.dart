@@ -6,6 +6,9 @@ import 'package:lifeos/app/di/owned_records_provider.dart';
 import 'package:lifeos/data/database/owned_rows.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/asset_writes.dart';
+import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart' show WriteOp;
 import 'package:lifeos/domain/compute/asset_reminders.dart';
 
 /// Varlıklar modülü (v2 L5) — fiziksel varlık envanteri, bakım/gider
@@ -15,9 +18,13 @@ import 'package:lifeos/domain/compute/asset_reminders.dart';
 /// güncellerken `createdAt`'i EZMEZ (v2 L4 `advanceSubscription` dersi):
 /// insertOrReplace'ten önce mevcut satır çekilir.
 class AssetsRepository {
-  AssetsRepository(this._db);
+  AssetsRepository(this._db) : _writes = AssetWrites(_db);
 
   final AppDatabase _db;
+
+  /// L2-042: every write goes through the write gate (owner taken once).
+  /// An id of another person is never overwritten ([NotOwnedRecord]).
+  final AssetWrites _writes;
   final _uuid = const Uuid();
 
   static String _iso(DateTime d) =>
@@ -32,9 +39,9 @@ class AssetsRepository {
   }
 
   Future<PhysicalAssetData?> getAsset(String id) {
-    return (_db.selectOwn(_db.physicalAssets)
-          ..where((t) => t.id.equals(id) & t.deletedAt.isNull()))
-        .getSingleOrNull();
+    return (_db.selectOwn(
+      _db.physicalAssets,
+    )..where((t) => t.id.equals(id) & t.deletedAt.isNull())).getSingleOrNull();
   }
 
   /// Var olan bir kaydı günceller (id verilirse) ya da yeni oluşturur.
@@ -57,56 +64,51 @@ class AssetsRepository {
   }) async {
     final now = DateTime.now().toUtc();
     final resolvedId = id ?? _uuid.v4();
-    // createdAt'i ezmemek için mevcut satırı önce çek.
-    final existing = id == null
-        ? null
-        : await (_db.selectOwn(_db.physicalAssets)
-              ..where((t) => t.id.equals(id)))
-            .getSingleOrNull();
-    await _db.into(_db.physicalAssets).insert(
-          PhysicalAssetsCompanion.insert(
-            id: resolvedId,
-            name: name,
-            kind: Value(kind),
-            purchaseDate: Value(purchaseDate),
-            purchaseCost: Value(purchaseCost),
-            currency: Value(currency),
-            warrantyUntil: Value(warrantyUntil),
-            insuranceRenewal: Value(insuranceRenewal),
-            serialNo: Value(serialNo),
-            make: Value(make),
-            model: Value(model),
-            modelYear: Value(modelYear),
-            mileageKm: Value(mileageKm),
-            fuelType: Value(fuelType),
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
+    // createdAt'i ezmemek için mevcut satır yazımın içinde okunur.
+    await _writes.upsertAsset(
+      OwnerAtWrite.now(),
+      PhysicalAssetsCompanion.insert(
+        id: resolvedId,
+        name: name,
+        kind: Value(kind),
+        purchaseDate: Value(purchaseDate),
+        purchaseCost: Value(purchaseCost),
+        currency: Value(currency),
+        warrantyUntil: Value(warrantyUntil),
+        insuranceRenewal: Value(insuranceRenewal),
+        serialNo: Value(serialNo),
+        make: Value(make),
+        model: Value(model),
+        modelYear: Value(modelYear),
+        mileageKm: Value(mileageKm),
+        fuelType: Value(fuelType),
+        createdAt: now,
+        updatedAt: now,
+      ),
+      op: id == null ? WriteOp.create : WriteOp.update,
+    );
     return resolvedId;
   }
 
   /// Varlığı ve ona bağlı tüm bakım kayıtları + hatırlatmaları kaskad
   /// soft-delete eder (T15 silme-senkron zemini).
   Future<void> softDeleteAsset(String id) async {
-    final now = DateTime.now().toUtc();
-    await (_db.updateOwn(_db.physicalAssets)..where((t) => t.id.equals(id)))
-        .write(PhysicalAssetsCompanion(deletedAt: Value(now)));
-    await (_db.updateOwn(_db.assetMaintenanceRecords)
-          ..where((t) => t.assetId.equals(id)))
-        .write(AssetMaintenanceRecordsCompanion(deletedAt: Value(now)));
-    await (_db.updateOwn(_db.assetReminders)
-          ..where((t) => t.assetId.equals(id)))
-        .write(AssetRemindersCompanion(deletedAt: Value(now)));
+    await _writes.softDeleteAsset(
+      OwnerAtWrite.now(),
+      id,
+      DateTime.now().toUtc(),
+    );
   }
 
   Future<void> updateMileage(String id, double km) async {
-    await (_db.updateOwn(_db.physicalAssets)..where((t) => t.id.equals(id)))
-        .write(PhysicalAssetsCompanion(
-      mileageKm: Value(km),
-      updatedAt: Value(DateTime.now().toUtc()),
-    ));
+    await _writes.updateAsset(
+      OwnerAtWrite.now(),
+      id,
+      PhysicalAssetsCompanion(
+        mileageKm: Value(km),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
   }
 
   // ── Maintenance records ──────────────────────────────────
@@ -114,7 +116,7 @@ class AssetsRepository {
     return (_db.selectOwn(_db.assetMaintenanceRecords)
           ..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull())
           ..orderBy([
-            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc)
+            (t) => OrderingTerm(expression: t.date, mode: OrderingMode.desc),
           ]))
         .get();
   }
@@ -132,51 +134,57 @@ class AssetsRepository {
   }) async {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
-    await _db.into(_db.assetMaintenanceRecords).insert(
-          AssetMaintenanceRecordsCompanion.insert(
-            id: id,
-            assetId: assetId,
-            type: type,
-            amount: Value(amount),
-            date: _iso(date),
-            odometerKm: Value(odometerKm),
-            energyKwh: Value(energyKwh),
-            note: Value(note),
-            financeTxId: Value(financeTxId),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
+    final written = await _writes.insertRecord(
+      OwnerAtWrite.now(),
+      AssetMaintenanceRecordsCompanion.insert(
+        id: id,
+        assetId: assetId,
+        type: type,
+        amount: Value(amount),
+        date: _iso(date),
+        odometerKm: Value(odometerKm),
+        energyKwh: Value(energyKwh),
+        note: Value(note),
+        financeTxId: Value(financeTxId),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+    // The asset is not one of the person using the app: nothing written.
+    if (!written) throw const NotOwnedRecord();
     return id;
   }
 
   /// Kaydı soft-delete eder; köprü temizliği için silinen satırın
   /// `financeTxId`'sini döndürür (null olabilir).
   Future<String?> softDeleteRecord(String id) async {
-    final existing = await (_db.selectOwn(_db.assetMaintenanceRecords)
-          ..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
-    await (_db.updateOwn(_db.assetMaintenanceRecords)
-          ..where((t) => t.id.equals(id)))
-        .write(AssetMaintenanceRecordsCompanion(
-            deletedAt: Value(DateTime.now().toUtc())));
-    return existing?.financeTxId;
+    final before = await _writes.updateRecord(
+      OwnerAtWrite.now(),
+      id,
+      AssetMaintenanceRecordsCompanion(
+        deletedAt: Value(DateTime.now().toUtc()),
+      ),
+      op: WriteOp.delete,
+    );
+    return before?.financeTxId;
   }
 
   Future<void> setRecordFinanceTx(String recordId, String? txId) async {
-    await (_db.updateOwn(_db.assetMaintenanceRecords)
-          ..where((t) => t.id.equals(recordId)))
-        .write(AssetMaintenanceRecordsCompanion(
-      financeTxId: Value(txId),
-      updatedAt: Value(DateTime.now().toUtc()),
-    ));
+    await _writes.updateRecord(
+      OwnerAtWrite.now(),
+      recordId,
+      AssetMaintenanceRecordsCompanion(
+        financeTxId: Value(txId),
+        updatedAt: Value(DateTime.now().toUtc()),
+      ),
+    );
   }
 
   // ── Reminders ────────────────────────────────────────────
   Future<List<AssetReminderData>> getReminders(String assetId) {
-    return (_db.selectOwn(_db.assetReminders)
-          ..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull()))
-        .get();
+    return (_db.selectOwn(
+      _db.assetReminders,
+    )..where((t) => t.assetId.equals(assetId) & t.deletedAt.isNull())).get();
   }
 
   Future<String> upsertReminder({
@@ -189,31 +197,30 @@ class AssetsRepository {
   }) async {
     final now = DateTime.now().toUtc();
     final resolvedId = id ?? _uuid.v4();
-    final existing = id == null
-        ? null
-        : await (_db.selectOwn(_db.assetReminders)
-              ..where((t) => t.id.equals(id)))
-            .getSingleOrNull();
-    await _db.into(_db.assetReminders).insert(
-          AssetRemindersCompanion.insert(
-            id: resolvedId,
-            assetId: assetId,
-            kind: Value(kind),
-            title: Value(title),
-            dueDate: Value(dueDate),
-            dueMileageKm: Value(dueMileageKm),
-            createdAt: existing?.createdAt ?? now,
-            updatedAt: now,
-          ),
-          mode: InsertMode.insertOrReplace,
-        );
+    await _writes.upsertReminder(
+      OwnerAtWrite.now(),
+      AssetRemindersCompanion.insert(
+        id: resolvedId,
+        assetId: assetId,
+        kind: Value(kind),
+        title: Value(title),
+        dueDate: Value(dueDate),
+        dueMileageKm: Value(dueMileageKm),
+        createdAt: now,
+        updatedAt: now,
+      ),
+      op: id == null ? WriteOp.create : WriteOp.update,
+    );
     return resolvedId;
   }
 
   Future<void> softDeleteReminder(String id) async {
-    await (_db.updateOwn(_db.assetReminders)..where((t) => t.id.equals(id)))
-        .write(AssetRemindersCompanion(
-            deletedAt: Value(DateTime.now().toUtc())));
+    await _writes.updateReminder(
+      OwnerAtWrite.now(),
+      id,
+      AssetRemindersCompanion(deletedAt: Value(DateTime.now().toUtc())),
+      op: WriteOp.delete,
+    );
   }
 
   /// v2 L5 WP2 — varlığın yakıt tipine göre önerilen bakım şablonlarından
@@ -224,13 +231,17 @@ class AssetsRepository {
   /// şablon için tarih ve/veya km vadesi üretilir; ikisi de üretilemiyorsa
   /// (km şablonu var ama varlığın km'si bilinmiyorsa) o şablon atlanır —
   /// uydurma vade yok.
-  Future<void> applyMaintenanceTemplates(String assetId, {DateTime? now}) async {
+  Future<void> applyMaintenanceTemplates(
+    String assetId, {
+    DateTime? now,
+  }) async {
     final effectiveNow = now ?? DateTime.now();
     final asset = await getAsset(assetId);
     if (asset == null) return;
 
-    final existingKinds =
-        (await getReminders(assetId)).map((r) => r.kind).toSet();
+    final existingKinds = (await getReminders(
+      assetId,
+    )).map((r) => r.kind).toSet();
 
     for (final tpl in maintenanceTemplatesFor(fuelType: asset.fuelType)) {
       if (existingKinds.contains(tpl.kind)) continue;
@@ -265,8 +276,9 @@ class AssetsRepository {
   }
 
   Future<List<AssetReminderData>> getAllActiveReminders() {
-    return (_db.selectOwn(_db.assetReminders)..where((t) => t.deletedAt.isNull()))
-        .get();
+    return (_db.selectOwn(
+      _db.assetReminders,
+    )..where((t) => t.deletedAt.isNull())).get();
   }
 
   /// Aktif hatırlatmaların `dueDate`'i + tüm varlıkların `insuranceRenewal`
@@ -305,8 +317,9 @@ final assetsRepositoryProvider = Provider<AssetsRepository>((ref) {
   return AssetsRepository(ref.watch(appDatabaseProvider));
 });
 
-final assetsListProvider =
-    FutureProvider.autoDispose<List<PhysicalAssetData>>((ref) {
+final assetsListProvider = FutureProvider.autoDispose<List<PhysicalAssetData>>((
+  ref,
+) {
   return ref.watch(assetsRepositoryProvider).getAssets();
 });
 
@@ -326,48 +339,57 @@ class AssetDetailView {
 
 final assetDetailProvider = FutureProvider.autoDispose
     .family<AssetDetailView?, String>((ref, assetId) async {
-  final repo = ref.watch(assetsRepositoryProvider);
-  final asset = await repo.getAsset(assetId);
-  if (asset == null) return null;
-  final records = await repo.getRecords(assetId);
-  final reminders = await repo.getReminders(assetId);
-  return AssetDetailView(asset: asset, records: records, reminders: reminders);
-});
+      final repo = ref.watch(assetsRepositoryProvider);
+      final asset = await repo.getAsset(assetId);
+      if (asset == null) return null;
+      final records = await repo.getRecords(assetId);
+      final reminders = await repo.getReminders(assetId);
+      return AssetDetailView(
+        asset: asset,
+        records: records,
+        reminders: reminders,
+      );
+    });
 
 /// v2 L5 — tüm varlıklar için hesaplanmış hatırlatma/vade listesi. Ham
 /// ISO string→DateTime çevrimi burada yapılır; SAF motor
 /// (`computeAssetDue`) yalnız [DateTime] görür.
-final assetDueItemsProvider =
-    FutureProvider.autoDispose<List<AssetDueItem>>((ref) async {
+final assetDueItemsProvider = FutureProvider.autoDispose<List<AssetDueItem>>((
+  ref,
+) async {
   final repo = ref.watch(assetsRepositoryProvider);
   final assets = await repo.getAssets();
   final reminders = await repo.getAllActiveReminders();
 
   final snapshots = assets
-      .map((a) => AssetSnapshot(
-            id: a.id,
-            name: a.name,
-            kind: a.kind,
-            fuelType: a.fuelType,
-            mileageKm: a.mileageKm,
-            warrantyUntil: a.warrantyUntil != null
-                ? DateTime.tryParse(a.warrantyUntil!)
-                : null,
-            insuranceRenewal: a.insuranceRenewal != null
-                ? DateTime.tryParse(a.insuranceRenewal!)
-                : null,
-          ))
+      .map(
+        (a) => AssetSnapshot(
+          id: a.id,
+          name: a.name,
+          kind: a.kind,
+          fuelType: a.fuelType,
+          mileageKm: a.mileageKm,
+          warrantyUntil: a.warrantyUntil != null
+              ? DateTime.tryParse(a.warrantyUntil!)
+              : null,
+          insuranceRenewal: a.insuranceRenewal != null
+              ? DateTime.tryParse(a.insuranceRenewal!)
+              : null,
+        ),
+      )
       .toList();
 
   final reminderInputs = reminders
-      .map((r) => AssetReminderInput(
-            id: r.id,
-            assetId: r.assetId,
-            kind: r.kind,
-            title: r.title,
-            dueDate: r.dueDate != null ? DateTime.tryParse(r.dueDate!) : null,
-            dueMileageKm: r.dueMileageKm,
-          ))
+      .map(
+        (r) => AssetReminderInput(
+          id: r.id,
+          assetId: r.assetId,
+          kind: r.kind,
+          title: r.title,
+          dueDate: r.dueDate != null ? DateTime.tryParse(r.dueDate!) : null,
+          dueMileageKm: r.dueMileageKm,
+        ),
+      )
       .toList();
 
   return computeAssetDue(
