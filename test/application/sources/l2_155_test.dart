@@ -1,0 +1,600 @@
+// L2-155 — bank statements (CSV, PDF) in the strip: read only, counts with
+// reasons, refunds and signs, re-import without doubles, one run per file
+// through the real journal and the finance import run store, undo as one,
+// owners apart, broken files change nothing. Samples are made up.
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show Variable;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/sources/adapters/adapters_155.dart';
+import 'package:lifeos/application/sources/bank_statement_adapter.dart';
+import 'package:lifeos/application/sources/bank_statement_run.dart';
+import 'package:lifeos/application/sources/source_status_store.dart';
+import 'package:lifeos/application/sources/source_strip.dart';
+import 'package:lifeos/application/sources/sources.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/story_commit.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/core/services/account_switch_barrier.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/journaled_transaction.dart';
+import 'package:lifeos/data/repositories/write/finance_import_run_store.dart';
+import 'package:lifeos/data/sources/journal_source_memory.dart';
+import 'package:lifeos/data/write_families/registry.dart';
+import 'package:lifeos/domain/compute/import_parsers/bank_statement_parser.dart';
+import 'package:lifeos/domain/repositories/write/finance_write_repository.dart';
+import 'package:lifeos/domain/sources/source_adapter.dart';
+import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/domain/sources/source_duplicates.dart'
+    show DuplicateVerdict;
+import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_totals.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journaled_write.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
+import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
+
+class _Keys implements SourceRowKeys {
+  final asked = <String>[];
+  @override
+  Future<List<int>> keyFor(String ownerRef) async {
+    asked.add(ownerRef);
+    return List<int>.generate(32, (i) => ownerRef.codeUnits.last + i);
+  }
+}
+
+/// Movements saved by another path (a typed story), per owner and day.
+class _Movements implements ExpenseMovementPort {
+  final saved = <(String, String), List<ExistingRecord>>{};
+  @override
+  Future<List<ExistingRecord>> movementsOn(String ownerRef, String day) async =>
+      saved[(ownerRef, day)] ?? const [];
+  @override
+  Future<WriteResult> writeMovement(
+    KindWriteContext c, {
+    required Money amount,
+    required String day,
+    required bool income,
+    required String note,
+  }) async => throw UnimplementedError('a statement writes through its run');
+  @override
+  Future<void> settle(String ownerRef, String day) async {}
+  @override
+  Future<Map<String, num>> spend(
+    String ownerRef,
+    String day,
+    TotalPeriod p,
+  ) async => const {};
+}
+
+class _Pdf implements StatementTextPort {
+  String? rows;
+  String? fails;
+  @override
+  Future<String> pdfRows(Uint8List bytes) async {
+    if (fails != null) throw StatementTextFailure(fails!);
+    return rows!;
+  }
+}
+
+const _options = {BankOption.sign: 'negative_out', BankOption.currency: 'TRY'};
+
+/// An account statement: five movements (two equal coffees), five rows that
+/// are no movement, each with its own reason.
+const _statement =
+    'Tarih;Açıklama;Tutar;Bakiye\n'
+    '01.12.2026;MARKET;-125,50;874,50\n'
+    '02.12.2026;MAAS;15.000,00;15.874,50\n'
+    '02.12.2026;KAHVE;-45,00;15.829,50\n'
+    '02.12.2026;KAHVE;-45,00;15.784,50\n'
+    '03.12.2026;IADE MARKET;25,50;15.810,00\n'
+    '04.12.2026;BOZUK;abc;0\n'
+    '31.11.2026;TARIH;-1,00;0\n'
+    '05.12.2026;SIFIR;0,00;0\n'
+    '06.12.2026;BELIRSIZ;-1.500;0\n'
+    '20.12.2026;SONRA;-10,00;0\n';
+
+SourceFile _csv(String text, {Map<String, String> options = _options}) =>
+    SourceFile(
+      name: 'statement.csv',
+      bytes: Uint8List.fromList(utf8.encode(text)),
+      options: options,
+    );
+
+late AppDatabase db;
+
+Future<List<Map<String, Object?>>> _tx() async => [
+  for (final r
+      in await db
+          .customSelect(
+            'SELECT id, owner_ref, type, amount, note, date FROM '
+            'finance_transactions WHERE deleted_at IS NULL ORDER BY date, id',
+          )
+          .get())
+    r.data,
+];
+
+Future<List<WriteJournalRow>> _journal() => db.select(db.writeJournals).get();
+
+void main() {
+  late DriftJournaledWriter gate;
+  late FinanceImportRunStore runs;
+  late _Keys keys;
+  late _Movements movements;
+  late _Pdf pdf;
+  late MemorySourceStatusStore store;
+  late SourceStrip strip;
+  late BankStatementRun run;
+  void Function(TxStep)? cut;
+  var profile = 'TRY';
+
+  String owner() => FinanceOwner.capture().ref;
+
+  setUp(() {
+    AccountSwitchBarrier.debugReset();
+    ScopeService.setCurrentUserId('synthetic-a');
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    cut = null;
+    profile = 'TRY';
+    gate = DriftJournaledWriter(
+      db,
+      families: writeFamilies(db),
+      cutAt: (s) => cut?.call(s),
+    );
+    JournaledWriters.current = gate;
+    runs = FinanceImportRunStore(db, () {
+      final o = FinanceOwner.capture();
+      return (ref: o.ref, check: o.check);
+    });
+    keys = _Keys();
+    movements = _Movements();
+    pdf = _Pdf();
+    store = MemorySourceStatusStore();
+    final kinds = StoryKinds.forTest([ExpenseKind(port: movements)]);
+    strip = SourceStrip(
+      sources: Sources.forTest([
+        BankStatementAdapter(sourceId: kBankCsvSourceId, keys: keys),
+        BankStatementAdapter(sourceId: kBankPdfSourceId, keys: keys, pdf: pdf),
+      ]),
+      kinds: kinds,
+      status: store,
+      commit: StoryCommit(
+        kinds: kinds,
+        gate: () => gate,
+        activeOwner: owner,
+        isUndone: (j) async =>
+            (await db
+                    .customSelect(
+                      'SELECT 1 FROM write_journals WHERE journal_id = ?',
+                      variables: [Variable.withString('j-undo-$j')],
+                    )
+                    .get())
+                .isNotEmpty,
+      ),
+      memory: RunHeldSourceMemory(JournalSourceMemory(db), runs),
+      keys: keys,
+    );
+    run = BankStatementRun(
+      writer: runs,
+      keys: keys,
+      profileCurrency: (_) async => profile,
+      clock: () => DateTime.utc(2026, 12, 20, 9),
+    );
+  });
+  tearDown(() async {
+    JournaledWriters.current = null;
+    ScopeService.setCurrentUserId(null);
+    await db.close();
+  });
+
+  SourceReadRequest req(SourceFile f, {String? as}) => SourceReadRequest(
+    ownerRef: as ?? owner(),
+    types: const {kBankMovement},
+    from: DateTime(2026, 12, 1),
+    to: DateTime(2026, 12, 19),
+    file: f,
+  );
+
+  Future<SourceBatch> read(
+    SourceFile f, {
+    String id = kBankCsvSourceId,
+    String? as,
+    SourceCancel? cancel,
+  }) => strip.read(id, req(f, as: as), cancel ?? SourceCancelFlag());
+
+  ExpenseProposal prop(StripItem i) => i.proposal as ExpenseProposal;
+
+  group('read: counts, reasons, direction', () {
+    test('new + known + conflicts + rejects = what the file gave; every '
+        'reject has its reason; nothing is written by a read', () async {
+      final b = await read(_csv(_statement));
+      expect(b.items, hasLength(5), reason: 'two equal coffees stay two');
+      expect(b.known, 0);
+      expect(
+        {for (final r in b.rejects) r.line: r.reason},
+        {
+          7: BankRowReject.badNumber,
+          8: BankRowReject.badDate,
+          9: BankRowReject.zeroAmount,
+          10: BankRowReject.ambiguousNumber,
+          11: kRejectOutsidePeriod,
+        },
+      );
+      final s = b.status;
+      expect(s.newCount + s.knownCount + s.conflictCount + s.rejectCount, 10);
+      expect([s.newCount, s.rejectCount], [5, 5]);
+      expect(s.state, SourceState.ok);
+      expect(await _tx(), isEmpty);
+      expect(await _journal(), isEmpty);
+    });
+
+    test('direction: salary and refund are money in, the rest out; amounts '
+        'in minor units of the currency; the line is shown', () async {
+      final b = await read(_csv(_statement));
+      expect(
+        [
+          for (final i in b.items)
+            (
+              prop(i).note.value,
+              prop(i).money!.minor,
+              prop(i).money!.currency,
+              prop(i).income,
+              i.source!.line,
+            ),
+        ],
+        [
+          ('MARKET', 12550, 'TRY', false, 2),
+          ('MAAS', 1500000, 'TRY', true, 3),
+          ('KAHVE', 4500, 'TRY', false, 4),
+          ('KAHVE', 4500, 'TRY', false, 5),
+          ('IADE MARKET', 2550, 'TRY', true, 6),
+        ],
+      );
+      expect({for (final i in b.items) i.source!.sourceId}, {kBankCsvSourceId});
+      expect(b.items[2].itemId, isNot(b.items[3].itemId));
+    });
+
+    test(
+      'a card statement with the card rule: a minus is a refund (in)',
+      () async {
+        final b = await read(
+          _csv(
+            'date,description,amount\n'
+            '2026-12-01,SHOP,125.50\n'
+            '2026-12-02,SHOP RETURN,-25.50\n',
+            options: const {
+              BankOption.sign: 'positive_out',
+              BankOption.currency: 'EUR',
+            },
+          ),
+        );
+        expect([for (final i in b.items) prop(i).income], [false, true]);
+      },
+    );
+
+    test('without the sign rule or the currency the read asks and changes '
+        'nothing', () async {
+      final noSign = await read(
+        _csv(_statement, options: const {BankOption.currency: 'TRY'}),
+      );
+      expect(noSign.items, isEmpty);
+      expect(noSign.status.state, SourceState.error);
+      expect(noSign.status.errorCode, BankReadError.signRuleNeeded);
+      final noCurrency = await read(
+        _csv(_statement, options: const {BankOption.sign: 'negative_out'}),
+      );
+      expect(noCurrency.status.errorCode, BankReadError.currencyNeeded);
+      expect(await _tx(), isEmpty);
+    });
+
+    test('cancel gives no item and leaves the status cancelled', () async {
+      final c = SourceCancelFlag()..cancelled = true;
+      final b = await read(_csv(_statement), cancel: c);
+      expect(b.items, isEmpty);
+      expect(b.status.state, SourceState.cancelled);
+    });
+  });
+
+  group('broken files change nothing and say why', () {
+    test(
+      'a PDF given as CSV, bytes that are no text, the wrong columns',
+      () async {
+        final asPdf = SourceFile(
+          name: 'x.csv',
+          bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 ...')),
+          options: _options,
+        );
+        expect((await read(asPdf)).status.errorCode, BankFileError.notText);
+        final binary = SourceFile(
+          name: 'x.csv',
+          bytes: Uint8List.fromList([0xff, 0xfe, 0x00, 0x41]),
+          options: _options,
+        );
+        expect((await read(binary)).status.errorCode, BankFileError.notText);
+        final wrong = await read(_csv('name,value\nx,1\n'));
+        expect(wrong.status.errorCode, BankReadError.wrongFormat);
+        expect(wrong.items, isEmpty);
+        expect(await _tx(), isEmpty);
+      },
+    );
+
+    test(
+      'an encrypted or unreadable PDF, and a file that is not a PDF',
+      () async {
+        final f = SourceFile(
+          name: 'x.pdf',
+          bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 encrypted')),
+          options: _options,
+        );
+        pdf.fails = BankFileError.encrypted;
+        final enc = await read(f, id: kBankPdfSourceId);
+        expect(enc.status.state, SourceState.error);
+        expect(enc.status.errorCode, BankFileError.encrypted);
+        pdf.fails = BankFileError.unreadable;
+        expect(
+          (await read(f, id: kBankPdfSourceId)).status.errorCode,
+          BankFileError.unreadable,
+        );
+        final notPdf = await read(_csv(_statement), id: kBankPdfSourceId);
+        expect(notPdf.status.errorCode, BankFileError.notPdf);
+        expect(await _tx(), isEmpty);
+      },
+    );
+
+    test(
+      'an earlier good read keeps its time when a broken file comes',
+      () async {
+        final good = await read(_csv(_statement));
+        final broken = await read(_csv('name,value\nx,1\n'));
+        expect(
+          broken.status.lastReadAt!.isAtSameMomentAs(good.status.lastReadAt!),
+          isTrue,
+        );
+        expect(
+          broken.status.newCount,
+          0,
+          reason: 'no counts of an unfinished read',
+        );
+        expect(broken.status.errorCode, BankReadError.wrongFormat);
+      },
+    );
+
+    test('a PDF statement: its text rows read like a CSV', () async {
+      pdf.rows = PdfStatementCandidates.fromText(
+        'HESAP OZETI\n'
+        '01.12.2026 MARKET ALISVERIS -125,50 874,50\n'
+        'Sayfa 1\n'
+        '03.12.2026 IADE 25,50 900,00\n',
+      ).csv;
+      final f = SourceFile(
+        name: 'x.pdf',
+        bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 sample')),
+        options: _options,
+      );
+      final b = await read(f, id: kBankPdfSourceId);
+      expect(
+        [for (final i in b.items) (prop(i).money!.minor, prop(i).income)],
+        [(12550, false), (2550, true)],
+      );
+    });
+  });
+
+  group('one run per file, re-import without doubles', () {
+    test(
+      'choose writes the movements as ONE journal row with signs kept; a '
+      'second read knows every row; the same file again writes nothing',
+      () async {
+        final f = _csv(_statement);
+        final b = await read(f);
+        final c = await run.choose(b, f, ownerRefNow: owner());
+        expect({for (final i in c.items) i.state}, {StripItemState.saved});
+        expect({for (final i in c.items) i.journalId}, hasLength(1));
+        final j = await _journal();
+        expect(j.single.kind, FinanceImportRuns.kind);
+        expect(j.single.source, 'import');
+        expect(
+          [for (final t in await _tx()) (t['type'], t['amount'], t['note'])],
+          [
+            ('expense', 125.5, 'MARKET'),
+            ('income', 15000.0, 'MAAS'),
+            ('expense', 45.0, 'KAHVE'),
+            ('expense', 45.0, 'KAHVE'),
+            ('income', 25.5, 'IADE MARKET'),
+          ],
+        );
+        expect({for (final t in await _tx()) t['owner_ref']}, {owner()});
+
+        final again = await read(f);
+        expect(again.items, isEmpty);
+        expect(again.known, 5);
+        expect([again.status.newCount, again.status.knownCount], [0, 5]);
+        final none = await run.choose(again, f, ownerRefNow: owner());
+        expect(none.items, isEmpty);
+        expect(await _tx(), hasLength(5));
+        expect(await _journal(), hasLength(1));
+      },
+    );
+
+    test('the same batch chosen twice: the second answers duplicate, never a '
+        'second movement', () async {
+      final f = _csv(_statement);
+      final b = await read(f);
+      await run.choose(b, f, ownerRefNow: owner());
+      final twice = await run.choose(b, f, ownerRefNow: owner());
+      expect({for (final i in twice.items) i.note}, {StripNote.duplicate});
+      expect(await _tx(), hasLength(5));
+    });
+
+    test('a newer statement with old rows writes only the new rows', () async {
+      final f = _csv(_statement);
+      await run.choose(await read(f), f, ownerRefNow: owner());
+      final newer = _csv(
+        'Tarih;Açıklama;Tutar;Bakiye\n'
+        '02.12.2026;MAAS;15.000,00;15.874,50\n'
+        '03.12.2026;IADE MARKET;25,50;15.810,00\n'
+        '07.12.2026;ECZANE;-80,00;15.730,00\n',
+      );
+      final b = await read(newer);
+      expect([b.known, b.items.length], [2, 1]);
+      final c = await run.choose(b, newer, ownerRefNow: owner());
+      expect(c.items.single.state, StripItemState.saved);
+      expect(await _tx(), hasLength(6));
+      expect(await _journal(), hasLength(2));
+    });
+
+    test('a cut inside the run writes nothing; choosing again writes every '
+        'row once', () async {
+      final f = _csv(_statement);
+      final b = await read(f);
+      cut = (s) {
+        if (s == TxStep.afterApply) throw StateError('cut');
+      };
+      await expectLater(
+        run.choose(b, f, ownerRefNow: owner()),
+        throwsA(anything),
+      );
+      expect(await _tx(), isEmpty);
+      cut = null;
+      final c = await run.choose(b, f, ownerRefNow: owner());
+      expect({for (final i in c.items) i.state}, {StripItemState.saved});
+      expect(await _tx(), hasLength(5));
+    });
+
+    test('undo of the run takes back every movement as one; the next read '
+        'offers them again', () async {
+      final f = _csv(_statement);
+      final c = await run.choose(await read(f), f, ownerRefNow: owner());
+      final u = await strip.undoAll(c, ownerRefNow: owner());
+      expect({for (final i in u.items) i.state}, {StripItemState.undone});
+      expect(await _tx(), isEmpty);
+      final again = await read(f);
+      expect(again.items, hasLength(5));
+    });
+
+    test(
+      'a row in another currency than the profile is never written',
+      () async {
+        profile = 'EUR';
+        final f = _csv(_statement);
+        final c = await run.choose(await read(f), f, ownerRefNow: owner());
+        expect({for (final i in c.items) i.state}, {StripItemState.refused});
+        expect(await _tx(), isEmpty);
+        expect(await _journal(), isEmpty);
+      },
+    );
+  });
+
+  group('doubles with a typed movement', () {
+    test('the same movement typed before is one conflict; keep existing '
+        '(default) writes nothing, keep both writes it', () async {
+      movements.saved[(owner(), '2026-12-01')] = [
+        const ExistingRecord(
+          recordId: 'typed-1',
+          kindId: ExpenseKind.kindId,
+          summary: 'expense 12550 TRY 2026-12-01',
+        ),
+      ];
+      final f = _csv(_statement);
+      final b = await read(f);
+      final market = b.items.firstWhere((i) => prop(i).note.value == 'MARKET');
+      expect(market.duplicate, DuplicateVerdict.likely);
+      expect(b.status.conflictCount, 1);
+      final c = await run.choose(b, f, ownerRefNow: owner());
+      expect(
+        c.items.firstWhere((i) => i.itemId == market.itemId).state,
+        StripItemState.open,
+      );
+      expect(await _tx(), hasLength(4));
+
+      final both = await read(f);
+      final m = both.items.single;
+      final chosen = both.withItems([
+        m.copyWith(conflict: ConflictChoice.keepBoth),
+      ]);
+      final c2 = await run.choose(chosen, f, ownerRefNow: owner());
+      expect(c2.items.single.state, StripItemState.saved);
+      expect(await _tx(), hasLength(5));
+    });
+
+    test('two equal rows and one typed movement: one conflict and one new '
+        '(one saved movement answers one row)', () async {
+      movements.saved[(owner(), '2026-12-02')] = [
+        const ExistingRecord(
+          recordId: 'typed-coffee',
+          kindId: ExpenseKind.kindId,
+          summary: 'expense 4500 TRY 2026-12-02',
+        ),
+      ];
+      final b = await read(_csv(_statement));
+      final coffees = [
+        for (final i in b.items)
+          if (prop(i).note.value == 'KAHVE') i.duplicate,
+      ];
+      expect(
+        coffees,
+        unorderedEquals([DuplicateVerdict.likely, DuplicateVerdict.none]),
+      );
+    });
+  });
+
+  group('owners', () {
+    test('another owner at choose writes nothing; each owner has its own '
+        'keyed ids and status row', () async {
+      final f = _csv(_statement);
+      final b = await read(f);
+      final foreign = await run.choose(b, f, ownerRefNow: 'acct:other');
+      expect({for (final i in foreign.items) i.note}, {StripNote.foreignOwner});
+      expect(await _tx(), isEmpty);
+
+      final other = await read(f, as: 'acct:other');
+      expect(keys.asked, contains('acct:other'));
+      expect(
+        other.items
+            .map((i) => i.itemId)
+            .toSet()
+            .intersection(b.items.map((i) => i.itemId).toSet()),
+        isEmpty,
+        reason: 'row ids are keyed per owner',
+      );
+      expect(await store.get('acct:other', kBankCsvSourceId), isNotNull);
+      expect((await store.get(owner(), kBankCsvSourceId))!.newCount, 5);
+    });
+
+    test('the run key and row ids are keyed: no amount, day or word of a '
+        'row stands in them', () async {
+      final f = _csv(_statement);
+      final b = await read(f);
+      await run.choose(b, f, ownerRefNow: owner());
+      final j = (await _journal()).single;
+      for (final s in [
+        j.recordId,
+        j.journalId,
+        ...[for (final t in await _tx()) t['id'] as String],
+      ]) {
+        expect(s, isNot(contains('MARKET')));
+        expect(s, isNot(contains('12550')));
+        expect(s, isNot(contains('2026-12')));
+      }
+      expect(
+        statementBatchId(f.bytes, await keys.keyFor('acct:x')),
+        isNot(statementBatchId(f.bytes, await keys.keyFor('acct:y'))),
+      );
+    });
+  });
+
+  test('off: the list file holds both adapters with release off; the live '
+      'registry gives none while the switch is off', () {
+    expect(
+      [for (final a in adapters155) a.sourceId],
+      [kBankCsvSourceId, kBankPdfSourceId],
+    );
+    expect(adapters155.every((a) => a.release == KindRelease.off), isTrue);
+    expect(Sources.live().byId(kBankCsvSourceId), isNull);
+  });
+}
