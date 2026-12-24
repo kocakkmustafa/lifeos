@@ -12545,7 +12545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Request deletion of your account and data (Settings → ACCOUNT ACTIONS → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
+      '• Request deletion of your account and data (Settings → Account → Permanently delete my account or the web deletion steps). A local result does not prove remote deletion; wait for a separate confirmation. Deletion receipts, service-error logs, security or audit records, and store billing history may be retained where operationally or legally required.';
 
   @override
   String get legalPrivacyS5P5 => '• Object to processing';
@@ -12645,7 +12645,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → ACCOUNT ACTIONS → Permanently delete my account).';
+      'If you violate these terms, we reserve the right to suspend or close your account. You may also delete your account anytime (Settings → Account → Permanently delete my account).';
 
   @override
   String get legalTermsS8Heading => '8. Governing law';
@@ -16868,6 +16868,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsDeleteNotDoneBody =>
       'Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'The deletion could not be confirmed. Your data on this phone is still here for now, but it may be erased when the app next starts. Try again. Keys you entered yourself for outside data services may already be removed.';
+
+  @override
+  String get ageGateEraseGuestData => 'Erase my data on this phone';
+
+  @override
+  String get guestEraseDialogTitle => 'Erase data on this phone';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'You are not signed in, so there is no account to delete. Your records are only on this phone. If you erase them:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Your records in the app on this phone are erased, and so are keys you entered yourself for outside data services.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• The app\'s own backups on this phone may be erased too.';
+
+  @override
+  String get guestEraseButton => 'Erase';
+
+  @override
+  String get guestErasedSnack => 'Your records on this phone were erased.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'Erasing did not finish. Part of the data may already be gone. Try again.';
 
   @override
   String get settingsDeleteOtherAccountNow =>

@@ -6241,7 +6241,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão no servidor falhar, nada é apagado neste dispositivo; você verá o que continua aqui e poderá tentar de novo.';
+      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma a exclusão ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão falhar ou não puder ser confirmada, nenhum registro é apagado neste dispositivo (as chaves que você mesmo inseriu para serviços de dados externos são removidas primeiro); você verá o que continua aqui e poderá tentar de novo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -12650,7 +12650,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Solicitar a exclusão da sua conta e dos dados (Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente ou as etapas de exclusão na web). Um resultado local não comprova a exclusão remota; aguarde uma confirmação separada. Comprovantes de exclusão, logs de erros do serviço, registros de segurança ou auditoria e histórico de cobrança das lojas podem ser mantidos quando exigido por razões operacionais ou legais.';
+      '• Solicitar a exclusão da sua conta e dos dados (Configurações → Conta → Excluir minha conta permanentemente ou as etapas de exclusão na web). Um resultado local não comprova a exclusão remota; aguarde uma confirmação separada. Comprovantes de exclusão, logs de erros do serviço, registros de segurança ou auditoria e histórico de cobrança das lojas podem ser mantidos quando exigido por razões operacionais ou legais.';
 
   @override
   String get legalPrivacyS5P5 => '• Opor-se ao tratamento';
@@ -12751,7 +12751,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'Se você violar estes termos, reservamo-nos o direito de suspender ou encerrar sua conta. Você também pode excluir sua conta quando quiser (Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente).';
+      'Se você violar estes termos, reservamo-nos o direito de suspender ou encerrar sua conta. Você também pode excluir sua conta quando quiser (Configurações → Conta → Excluir minha conta permanentemente).';
 
   @override
   String get legalTermsS8Heading => '8. Lei aplicável';
@@ -16997,7 +16997,39 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.';
+      'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Seus registros neste telefone não foram apagados; só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos, então adicione-as de novo se as usar. Sua conta e os dados dela no nosso servidor muito provavelmente também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Tente de novo mais tarde. Se continuar falhando, escreva para o suporte.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Não foi possível confirmar a exclusão. Seus dados neste celular ainda estão aqui por enquanto, mas podem ser apagados na próxima vez que o app abrir. Tente novamente. As chaves que você mesmo inseriu para serviços de dados externos podem já ter sido removidas.';
+
+  @override
+  String get ageGateEraseGuestData => 'Apagar meus dados neste celular';
+
+  @override
+  String get guestEraseDialogTitle => 'Apagar dados neste celular';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Você não entrou em uma conta, então não há conta para excluir. Seus registros estão só neste celular. Se você apagá-los:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Seus registros no app neste celular são apagados, assim como as chaves que você mesmo inseriu para serviços de dados externos.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Os backups do próprio app neste celular também podem ser apagados.';
+
+  @override
+  String get guestEraseButton => 'Apagar';
+
+  @override
+  String get guestErasedSnack => 'Seus registros neste celular foram apagados.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'A exclusão não terminou. Parte dos dados pode já ter sido apagada. Tente novamente.';
 
   @override
   String get settingsDeleteOtherAccountNow =>
@@ -23298,7 +23330,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão no servidor falhar, nada é apagado neste dispositivo; você verá o que continua aqui e poderá tentar de novo.';
+      '• O app pede ao nosso servidor que exclua sua conta online e seus registros sincronizados. Só depois que o servidor confirma a exclusão ele apaga todos os dados deste dispositivo, incluindo a área de convidado e outras contas, e recomeça pela configuração. Se a exclusão falhar ou não puder ser confirmada, nenhum registro é apagado neste dispositivo (as chaves que você mesmo inseriu para serviços de dados externos são removidas primeiro); você verá o que continua aqui e poderá tentar de novo.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -29707,7 +29739,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Solicitar a exclusão da sua conta e dos dados (Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente ou as etapas de exclusão na web). Um resultado local não comprova a exclusão remota; aguarde uma confirmação separada. Comprovantes de exclusão, logs de erros do serviço, registros de segurança ou auditoria e histórico de cobrança das lojas podem ser mantidos quando exigido por razões operacionais ou legais.';
+      '• Solicitar a exclusão da sua conta e dos dados (Configurações → Conta → Excluir minha conta permanentemente ou as etapas de exclusão na web). Um resultado local não comprova a exclusão remota; aguarde uma confirmação separada. Comprovantes de exclusão, logs de erros do serviço, registros de segurança ou auditoria e histórico de cobrança das lojas podem ser mantidos quando exigido por razões operacionais ou legais.';
 
   @override
   String get legalPrivacyS5P5 => '• Opor-se ao tratamento';
@@ -29808,7 +29840,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get legalTermsS7P1 =>
-      'Se você violar estes termos, reservamo-nos o direito de suspender ou encerrar sua conta. Você também pode excluir sua conta quando quiser (Configurações → AÇÕES DA CONTA → Excluir minha conta permanentemente).';
+      'Se você violar estes termos, reservamo-nos o direito de suspender ou encerrar sua conta. Você também pode excluir sua conta quando quiser (Configurações → Conta → Excluir minha conta permanentemente).';
 
   @override
   String get legalTermsS8Heading => '8. Lei aplicável';
@@ -34054,7 +34086,39 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Nada foi apagado neste telefone: seus dados continuam aqui. Sua conta e os dados dela no nosso servidor também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos; adicione-as de novo se as usar. Tente de novo quando estiver online. Se continuar falhando, escreva para o suporte.';
+      'A exclusão no nosso servidor falhou ou não pôde ser confirmada. Seus registros neste telefone não foram apagados; só foram removidas as chaves que você mesmo tinha inserido para serviços de dados externos, então adicione-as de novo se as usar. Sua conta e os dados dela no nosso servidor muito provavelmente também continuam lá, a menos que o servidor já os tenha excluído total ou parcialmente antes de a conexão cair ou de a resposta chegar. Tente de novo mais tarde. Se continuar falhando, escreva para o suporte.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'Não foi possível confirmar a exclusão. Seus dados neste celular ainda estão aqui por enquanto, mas podem ser apagados na próxima vez que o app abrir. Tente novamente. As chaves que você mesmo inseriu para serviços de dados externos podem já ter sido removidas.';
+
+  @override
+  String get ageGateEraseGuestData => 'Apagar meus dados neste celular';
+
+  @override
+  String get guestEraseDialogTitle => 'Apagar dados neste celular';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Você não entrou em uma conta, então não há conta para excluir. Seus registros estão só neste celular. Se você apagá-los:';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Seus registros no app neste celular são apagados, assim como as chaves que você mesmo inseriu para serviços de dados externos.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Os backups do próprio app neste celular também podem ser apagados.';
+
+  @override
+  String get guestEraseButton => 'Apagar';
+
+  @override
+  String get guestErasedSnack => 'Seus registros neste celular foram apagados.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'A exclusão não terminou. Parte dos dados pode já ter sido apagada. Tente novamente.';
 
   @override
   String get settingsDeleteOtherAccountNow =>

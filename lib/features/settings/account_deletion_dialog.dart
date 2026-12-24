@@ -22,112 +22,19 @@ Future<void> showAccountDeletion(
   final l10n = AppLocalizations.of(context)!;
   // The account the person sees while typing the confirmation word.
   final confirmedFor = ref.read(authServiceProvider).currentUser?.id;
-  final confirmWord = l10n.settingsDeleteConfirmWord;
-  final confirmCtrl = TextEditingController();
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: LifePalette.of(context).bgPrimary,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      title: Row(
-        children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: LifePalette.of(context).danger,
-            size: 22,
-          ),
-          const SizedBox(width: 8),
-          Text(l10n.settingsDeleteDialogTitle, style: LifeType.h2(ctx)),
-        ],
-      ),
-      content: StatefulBuilder(
-        builder: (ctx, setState) {
-          final canDelete =
-              confirmCtrl.text.trim().toUpperCase() ==
-              confirmWord.toUpperCase();
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.settingsDeleteDialogIntro,
-                style: LifeType.body(ctx).copyWith(fontSize: 14),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.settingsDeleteDialogBulletData,
-                style: LifeType.caption(ctx).copyWith(fontSize: 12),
-              ),
-              Text(
-                l10n.settingsDeleteDialogBulletSubscription,
-                style: LifeType.caption(ctx).copyWith(fontSize: 12),
-              ),
-              Text(
-                l10n.settingsDeleteDialogBulletIrreversible,
-                style: LifeType.caption(
-                  ctx,
-                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.settingsDeleteConfirmPrompt,
-                style: LifeType.caption(ctx).copyWith(fontSize: 12),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: confirmCtrl,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: confirmWord,
-                  filled: true,
-                  fillColor: LifePalette.of(context).bgInset,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                onChanged: (_) => setState(() {}),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: Text(
-                      l10n.settingsCancelButton,
-                      style: LifeType.body(
-                        ctx,
-                      ).copyWith(color: LifePalette.of(context).inkTertiary),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: canDelete
-                          ? LifePalette.of(context).danger
-                          : LifePalette.of(context).line,
-                      foregroundColor: LifePalette.of(context).bgPrimary,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    onPressed: canDelete
-                        ? () => Navigator.pop(ctx, true)
-                        : null,
-                    child: Text(l10n.settingsDeleteAccountButton),
-                  ),
-                ],
-              ),
-            ],
-          );
-        },
-      ),
-    ),
+  final confirmed = await _confirmErasure(
+    context,
+    title: l10n.settingsDeleteDialogTitle,
+    intro: l10n.settingsDeleteDialogIntro,
+    bullets: [
+      l10n.settingsDeleteDialogBulletData,
+      l10n.settingsDeleteDialogBulletSubscription,
+    ],
+    warning: l10n.settingsDeleteDialogBulletIrreversible,
+    button: l10n.settingsDeleteAccountButton,
   );
-
-  if (confirmed != true) return;
+  if (!context.mounted) return;
+  if (!confirmed) return;
   void showMessage(String text) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -188,6 +95,11 @@ Future<void> showAccountDeletion(
         // already be gone). Say so, and offer a new attempt.
         if (!await _showDeletionNotDone(context)) return;
         if (!context.mounted) return;
+      case AccountDeletionFlowOutcome.unconfirmed:
+        // The app does not know whether the account is gone: never say it
+        // was not deleted.
+        showMessage(l10n.settingsDeleteUnconfirmedSnack);
+        return;
       case AccountDeletionFlowOutcome.failed:
         // Not a typed remote failure: claim nothing about what remains.
         showMessage(l10n.settingsAccountDeleteFailedSnack(l10n.genericError));
@@ -302,4 +214,150 @@ Future<bool> _reauthenticateForDeletion(
   final open = openSignIn;
   if (open != null) return open(context);
   return await context.push<bool>('/auth') == true;
+}
+
+/// The typed-word confirmation shared by every erasing action on this
+/// screen family (same word, same layout). True only when the person typed
+/// the word and pressed [button].
+Future<bool> _confirmErasure(
+  BuildContext context, {
+  required String title,
+  required String intro,
+  required List<String> bullets,
+  required String warning,
+  required String button,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final confirmWord = l10n.settingsDeleteConfirmWord;
+  final confirmCtrl = TextEditingController();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: LifePalette.of(context).bgPrimary,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      title: Row(
+        children: [
+          Icon(
+            Icons.warning_amber_rounded,
+            color: LifePalette.of(context).danger,
+            size: 22,
+          ),
+          const SizedBox(width: 8),
+          Flexible(child: Text(title, style: LifeType.h2(ctx))),
+        ],
+      ),
+      content: StatefulBuilder(
+        builder: (ctx, setState) {
+          final canDelete =
+              confirmCtrl.text.trim().toUpperCase() ==
+              confirmWord.toUpperCase();
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(intro, style: LifeType.body(ctx).copyWith(fontSize: 14)),
+              const SizedBox(height: 8),
+              for (final line in bullets)
+                Text(line, style: LifeType.caption(ctx).copyWith(fontSize: 12)),
+              Text(
+                warning,
+                style: LifeType.caption(
+                  ctx,
+                ).copyWith(fontSize: 12, color: LifePalette.of(context).danger),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.settingsDeleteConfirmPrompt,
+                style: LifeType.caption(ctx).copyWith(fontSize: 12),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: confirmCtrl,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(
+                  hintText: confirmWord,
+                  filled: true,
+                  fillColor: LifePalette.of(context).bgInset,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(
+                      l10n.settingsCancelButton,
+                      style: LifeType.body(
+                        ctx,
+                      ).copyWith(color: LifePalette.of(context).inkTertiary),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: canDelete
+                          ? LifePalette.of(context).danger
+                          : LifePalette.of(context).line,
+                      foregroundColor: LifePalette.of(context).bgPrimary,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: canDelete
+                        ? () => Navigator.pop(ctx, true)
+                        : null,
+                    child: Text(button),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  return confirmed == true;
+}
+
+/// Erasing for a person without an account (the guest area), offered on the
+/// age lock where account deletion has nothing to delete. Same typed-word
+/// confirmation as account deletion; nothing is erased before it. Uses the
+/// tested local-only path ([AccountDeletionService.wipeLocalDevice] for the
+/// guest area); it may also erase the app's own backups (when no other
+/// owner's data is found on this phone), so the text says "may".
+Future<void> showGuestDataErasure(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context)!;
+  final confirmed = await _confirmErasure(
+    context,
+    title: l10n.guestEraseDialogTitle,
+    intro: l10n.guestEraseDialogIntro,
+    bullets: [
+      l10n.guestEraseDialogBulletRecords,
+      l10n.guestEraseDialogBulletBackups,
+    ],
+    warning: l10n.settingsDeleteDialogBulletIrreversible,
+    button: l10n.guestEraseButton,
+  );
+  if (!confirmed || !context.mounted) return;
+  String message;
+  try {
+    await ref.read(accountDeletionServiceProvider).wipeLocalDevice();
+    message = l10n.guestErasedSnack;
+  } catch (_) {
+    // A refusal can also come after the person's own keys were removed:
+    // never promise that nothing was erased.
+    message = l10n.guestEraseFailedSnack;
+  }
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Semantics(liveRegion: true, child: Text(message))),
+  );
 }

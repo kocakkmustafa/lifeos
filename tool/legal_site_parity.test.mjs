@@ -40,7 +40,7 @@ for (const [kind, file] of [['Privacy', 'index.html'], ['Terms', 'terms.html']])
       const html = pages[file];
       const id = documentId(kind.toLowerCase(), tag);
       const body = region(html, 'article', id, tag);
-      const entries = [...body.matchAll(/<(h1|h2|p|time)\b[^>]*data-legal-key="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)]
+      const entries = [...body.matchAll(/<(h1|h2|p|time)\b[^>]*data-legal-id="([^"]+)"[^>]*>([\s\S]*?)<\/\1>/g)]
         .map(match => [match[2], visibleText(match[3])]);
       const expected = Object.keys(arbs[tag]).filter(key => key.startsWith(`legal${kind}`)).sort();
       assert.deepEqual(entries.map(([key]) => key).sort(), expected, 'all mapped legal fields visible exactly once');
@@ -62,7 +62,7 @@ for (const {tag, dir} of LOCALES) {
     assert.deepEqual(entries.map(([id]) => id).sort(), [...DELETION_IDS].sort());
     for (const [id, text] of entries) assert.equal(text, visibleText(inputs.copies[tag].deletion[id]), `${tag}:${id}`);
     const arrow = tag === 'ar' ? ' ← ' : ' → ';
-    const path = ['settingsTopBarTitle', 'settingsSectionAccountActions', 'settingsRowDeleteAccountTitle']
+    const path = ['settingsTopBarTitle', 'settingsGroupAccount', 'settingsRowDeleteAccountTitle']
       .map(key => arbs[tag][key]).join(arrow);
     assert.equal(entries.find(([id]) => id === 'inapp-path')[1], path);
     assert.ok(html.includes(`<section id="${tag}" lang="${tag}" dir="${dir}"`));
@@ -175,7 +175,7 @@ const createFixture = () => {
   for (const {tag, arb} of LOCALES) {
     // A narrow legal/route fixture; no full product checkout or full UI copy.
     const relevant = Object.fromEntries(Object.entries(arbs[tag]).filter(([key]) => key.startsWith('legal')
-      || ['settingsTopBarTitle', 'settingsSectionAccountActions', 'settingsRowDeleteAccountTitle'].includes(key)));
+      || ['settingsTopBarTitle', 'settingsGroupAccount', 'settingsRowDeleteAccountTitle'].includes(key)));
     write(`lib/l10n/app_${arb}.arb`, JSON.stringify(relevant));
     write(`docs/legal/copy/${tag}.json`, JSON.stringify(inputs.copies[tag]));
   }
@@ -222,4 +222,25 @@ test('invalid copy fails before any output file is written', () => {
 
 test('all3 generated pages are deterministic when their own output is used as templates', () => {
   assert.deepEqual(buildPages({...inputs, templates: pages}), pages);
+});
+
+test('a deletion the app cannot confirm reads the same on the page, in the draft and in the app', () => {
+  // The app does not know then whether the account is gone: the page and the
+  // draft quote the app's own message in every language, never "not deleted".
+  for (const {tag} of LOCALES) {
+    const message = arbs[tag].settingsDeleteUnconfirmedSnack;
+    assert.ok(message, `${tag}: app message`);
+    assert.ok(inputs.copies[tag].deletion['remote-result'].includes(message), `${tag}: deletion page`);
+    const draft = JSON.parse(read(`docs/legal-drafts/privacy/${tag}.json`));
+    assert.ok(draft.privacy['delete-failed'].includes(message), `${tag}: privacy draft`);
+  }
+  assert.ok(visibleText(pages['delete-account.html']).includes(arbs.en.settingsDeleteUnconfirmedSnack));
+});
+
+test('the deletion page and the draft say what stays after a deletion that used the free trial', () => {
+  for (const {tag} of LOCALES) {
+    const draft = JSON.parse(read(`docs/legal-drafts/privacy/${tag}.json`)).privacy;
+    assert.match(draft['delete-trial'], /12/, `${tag}: draft`);
+    assert.ok(inputs.copies[tag].deletion.retention.includes(draft['delete-trial']), `${tag}: deletion page`);
+  }
 });

@@ -22,6 +22,24 @@ class _ScriptedDeletion extends Fake implements AccountDeletionService {
 
   final List<Object> results;
   int calls = 0;
+  int localWipes = 0;
+  Object? localWipeFailure;
+
+  @override
+  Future<LocalWipeReceipt> wipeLocalDevice({
+    String? userId,
+    Directory? documentsDir,
+  }) async {
+    expect(userId, isNull, reason: 'only the guest area');
+    localWipes++;
+    if (localWipeFailure case final failure?) throw failure;
+    return const LocalWipeReceipt(
+      databaseFilesDeleted: 0,
+      secureKeysCleared: false,
+      providerCredentials: [],
+      ownerRecordsDeleted: 2,
+    );
+  }
 
   @override
   Future<AccountDeletionReceipt> deleteAccountAndWipe({
@@ -236,16 +254,115 @@ void main() {
     expect(find.text(l10n.settingsDeleteOtherAccountNow), findsOneWidget);
   });
 
-  testWidgets('a marker that stays shows the general message, not the '
-      'screen that says the phone was not erased', (t) async {
+  testWidgets('a marker that stays says the deletion is not confirmed, never '
+      'that the phone was not erased or that nothing was deleted', (t) async {
     final service = _ScriptedDeletion([const AccountWipeMarkerStuck()]);
     final (_, l10n) = await pumpLocked(t, service);
     await confirmDeletion(t, l10n);
     expect(service.calls, 1);
     expect(find.byKey(const Key('accountDeletionNotDone')), findsNothing);
+    expect(find.text(l10n.settingsDeleteUnconfirmedSnack), findsOneWidget);
     expect(
       find.text(l10n.settingsAccountDeleteFailedSnack(l10n.genericError)),
-      findsOneWidget,
+      findsNothing,
     );
+  });
+
+  group('a person without an account on the lock', () {
+    Future<AppLocalizations> pumpGuest(
+      WidgetTester t,
+      _ScriptedDeletion service,
+    ) async {
+      final (_, l10n) = await pumpLocked(
+        t,
+        service,
+        auth: SafetyTraceAuth([], userId: null),
+      );
+      return l10n;
+    }
+
+    Future<Finder> openErase(WidgetTester t) async {
+      await t.tap(find.byKey(const Key('ageGateEraseGuestData')));
+      await t.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      expect(dialog, findsOneWidget);
+      return dialog;
+    }
+
+    Finder eraseButton(Finder dialog, AppLocalizations l10n) => find.descendant(
+      of: dialog,
+      matching: find.widgetWithText(ElevatedButton, l10n.guestEraseButton),
+    );
+
+    Future<void> typeWordAndErase(
+      WidgetTester t,
+      Finder dialog,
+      AppLocalizations l10n,
+    ) async {
+      await t.enterText(
+        find.descendant(of: dialog, matching: find.byType(TextField)),
+        l10n.settingsDeleteConfirmWord,
+      );
+      await t.pump();
+      await t.tap(eraseButton(dialog, l10n));
+      await t.pumpAndSettle();
+    }
+
+    testWidgets('is offered to erase this phone, not an account that '
+        'cannot be verified', (t) async {
+      final service = _ScriptedDeletion([]);
+      final l10n = await pumpGuest(t, service);
+      expect(find.byKey(const Key('ageGateDeleteAccount')), findsNothing);
+      expect(find.byKey(const Key('ageGateEraseGuestData')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('ageGateLocked')),
+          matching: find.byType(InkWell),
+        ),
+        findsNWidgets(2),
+      );
+      final dialog = await openErase(t);
+      expect(find.text(l10n.guestEraseDialogIntro), findsOneWidget);
+      expect(find.text(l10n.guestEraseDialogBulletBackups), findsOneWidget);
+      expect(
+        find.text(l10n.settingsAccountOwnerDeletionUnavailable),
+        findsNothing,
+      );
+      // Nothing before the typed word.
+      expect(
+        t.widget<ElevatedButton>(eraseButton(dialog, l10n)).onPressed,
+        isNull,
+      );
+      await t.tap(find.text(l10n.settingsCancelButton));
+      await t.pumpAndSettle();
+      expect(service.localWipes, 0);
+      expect(service.calls, 0);
+    });
+
+    testWidgets('erases only after the typed word, once', (t) async {
+      final service = _ScriptedDeletion([]);
+      final l10n = await pumpGuest(t, service);
+      final dialog = await openErase(t);
+      await typeWordAndErase(t, dialog, l10n);
+      expect(service.localWipes, 1);
+      expect(service.calls, 0, reason: 'no account deletion request');
+      expect(find.text(l10n.guestErasedSnack), findsOneWidget);
+      expect(find.byKey(const Key('ageGateLocked')), findsOneWidget);
+    });
+
+    testWidgets('a failed erase never says nothing was erased', (t) async {
+      final service = _ScriptedDeletion([])
+        ..localWipeFailure = const AccountOwnerPurgeUnavailable();
+      final l10n = await pumpGuest(t, service);
+      final dialog = await openErase(t);
+      await typeWordAndErase(t, dialog, l10n);
+      expect(service.localWipes, 1);
+      expect(find.text(l10n.guestEraseFailedSnack), findsOneWidget);
+      expect(find.text(l10n.guestErasedSnack), findsNothing);
+      expect(
+        find.text(l10n.settingsAccountOwnerDeletionUnavailable),
+        findsNothing,
+      );
+    });
   });
 }

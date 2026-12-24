@@ -251,10 +251,11 @@ void main() {
       AccountDeletionFlowOutcome.failed,
     );
     // A marker that stays may wipe the device at the next start: never the
-    // screen that says nothing was erased.
+    // screen that says nothing was erased, nor the generic "could not
+    // delete" (the account may be gone).
     expect(
       await run(const AccountWipeMarkerStuck()),
-      AccountDeletionFlowOutcome.failed,
+      AccountDeletionFlowOutcome.unconfirmed,
     );
     expect(
       await run(

@@ -6269,7 +6269,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n’est qu’après la confirmation du serveur qu’elle efface toutes les données de cet appareil, y compris l’espace invité et les autres comptes, puis redémarre à la configuration. Si la suppression sur le serveur échoue, rien n’est effacé sur cet appareil ; vous verrez ce qui reste et pourrez réessayer.';
+      '• L’app demande à notre serveur de supprimer votre compte en ligne et vos données synchronisées. Ce n’est qu’après la confirmation de la suppression par le serveur qu’elle efface toutes les données de cet appareil, y compris l’espace invité et les autres comptes, puis redémarre à la configuration. Si la suppression échoue ou ne peut pas être confirmée, aucune donnée n’est effacée sur cet appareil (les clés que vous avez saisies vous-même pour des services de données externes sont retirées d’abord) ; vous verrez ce qui reste et pourrez réessayer.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -12710,7 +12710,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalPrivacyS5P4 =>
-      '• Demander la suppression de votre compte et de vos données (Réglages → ACTIONS DU COMPTE → Supprimer définitivement mon compte, ou les étapes de suppression sur le Web). Un résultat local ne prouve pas la suppression à distance ; attendez une confirmation distincte. Les reçus de suppression, journaux d’erreurs de service, données de sécurité ou d’audit et historiques de facturation des boutiques peuvent être conservés si le fonctionnement du service ou la loi l’exigent.';
+      '• Demander la suppression de votre compte et de vos données (Réglages → Compte → Supprimer définitivement mon compte, ou les étapes de suppression sur le Web). Un résultat local ne prouve pas la suppression à distance ; attendez une confirmation distincte. Les reçus de suppression, journaux d’erreurs de service, données de sécurité ou d’audit et historiques de facturation des boutiques peuvent être conservés si le fonctionnement du service ou la loi l’exigent.';
 
   @override
   String get legalPrivacyS5P5 => '• Vous opposer au traitement';
@@ -12812,7 +12812,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get legalTermsS7P1 =>
-      'En cas de violation de ces conditions, nous nous réservons le droit de suspendre ou de fermer votre compte. Vous pouvez aussi le supprimer à tout moment (Réglages → ACTIONS DU COMPTE → Supprimer définitivement mon compte).';
+      'En cas de violation de ces conditions, nous nous réservons le droit de suspendre ou de fermer votre compte. Vous pouvez aussi le supprimer à tout moment (Réglages → Compte → Supprimer définitivement mon compte).';
 
   @override
   String get legalTermsS8Heading => '8. Droit applicable';
@@ -17083,7 +17083,40 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'La suppression sur notre serveur a échoué ou n’a pas pu être confirmée. Rien n’a été effacé sur ce téléphone : vos données sont toujours là. Votre compte et ses données sur notre serveur sont toujours là aussi, sauf si le serveur les avait déjà supprimés en tout ou en partie avant que la connexion ne soit coupée ou que sa réponse n’arrive. Seules les clés que vous aviez saisies vous-même pour des services de données externes ont été retirées ; ajoutez-les à nouveau si vous les utilisez. Réessayez quand vous êtes en ligne. Si cela échoue encore, écrivez au support.';
+      'La suppression sur notre serveur a échoué ou n’a pas pu être confirmée. Vos données sur ce téléphone n’ont pas été effacées ; seules les clés que vous aviez saisies vous-même pour des services de données externes ont été retirées, ajoutez-les à nouveau si vous les utilisez. Votre compte et ses données sur notre serveur sont très probablement toujours là aussi, sauf si le serveur les avait déjà supprimés en tout ou en partie avant que la connexion ne soit coupée ou que sa réponse n’arrive. Réessayez plus tard. Si cela échoue encore, écrivez au support.';
+
+  @override
+  String get settingsDeleteUnconfirmedSnack =>
+      'La suppression n\'a pas pu être confirmée. Tes données sur ce téléphone sont encore là pour le moment, mais elles peuvent être effacées au prochain démarrage de l\'app. Réessaie. Les clés que tu as saisies toi-même pour des services de données externes ont peut-être déjà été supprimées.';
+
+  @override
+  String get ageGateEraseGuestData => 'Effacer mes données sur ce téléphone';
+
+  @override
+  String get guestEraseDialogTitle => 'Effacer les données de ce téléphone';
+
+  @override
+  String get guestEraseDialogIntro =>
+      'Tu n\'es pas connecté, il n\'y a donc aucun compte à supprimer. Tes données ne sont que sur ce téléphone. Si tu les effaces :';
+
+  @override
+  String get guestEraseDialogBulletRecords =>
+      '• Tes données dans l\'app sur ce téléphone sont effacées, ainsi que les clés que tu as saisies toi-même pour des services de données externes.';
+
+  @override
+  String get guestEraseDialogBulletBackups =>
+      '• Les sauvegardes propres à l\'app sur ce téléphone peuvent aussi être effacées.';
+
+  @override
+  String get guestEraseButton => 'Effacer';
+
+  @override
+  String get guestErasedSnack =>
+      'Tes données sur ce téléphone ont été effacées.';
+
+  @override
+  String get guestEraseFailedSnack =>
+      'L\'effacement n\'est pas allé au bout. Une partie des données a peut-être déjà disparu. Réessaie.';
 
   @override
   String get settingsDeleteOtherAccountNow =>

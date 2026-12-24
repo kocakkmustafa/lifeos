@@ -32,6 +32,7 @@ enum _UiResult {
   productionReject,
   unexpectedError,
   remoteFailure,
+  markerStuck,
   confirmedReceipt,
 }
 
@@ -53,6 +54,9 @@ class _InjectedLegacyResult extends Fake implements AccountDeletionService {
     }
     if (result == _UiResult.remoteFailure) {
       throw const AccountRemoteDeletionFailed();
+    }
+    if (result == _UiResult.markerStuck) {
+      throw const AccountWipeMarkerStuck();
     }
     return const AccountDeletionReceipt(
       idempotencyKey: 'synthetic-confirmed-receipt',
@@ -283,9 +287,14 @@ void main() {
         return;
       }
       final failure = find.text(
-        result == _UiResult.productionReject
-            ? l10n.settingsAccountOwnerDeletionUnavailable
-            : l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+        switch (result) {
+          _UiResult.productionReject =>
+            l10n.settingsAccountOwnerDeletionUnavailable,
+          // The app does not know whether the account is gone: it says what
+          // is known, never "could not delete".
+          _UiResult.markerStuck => l10n.settingsDeleteUnconfirmedSnack,
+          _ => l10n.settingsAccountDeleteFailedSnack(l10n.genericError),
+        },
       );
       for (
         var frame = 0;
@@ -296,6 +305,13 @@ void main() {
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(failure, findsOneWidget);
+      if (result == _UiResult.markerStuck) {
+        expect(
+          find.text(l10n.settingsAccountDeleteFailedSnack(l10n.genericError)),
+          findsNothing,
+        );
+        expect(find.text(l10n.settingsDeleteNotDoneBody), findsNothing);
+      }
       if (result != _UiResult.productionReject) {
         expect(
           find.text(l10n.settingsAccountOwnerDeletionUnavailable),

@@ -39,6 +39,6 @@ Sentences that start with `[OPEN] ` are choices that are not decided yet. Before
 
 Check on publishing day, against the version being released:
 
-1. Every period in the text is applied that day by the server or by the provider setting it names.
-2. Sync and online AI: `sync-off` and `ai-off` still describe the version; if a feature is offered, its line goes and the rest of its section stays.
+1. Every period in the text is applied that day by the server or by the provider setting it names: `ai-period`, `consent-assistants`, `delete-stays`, `delete-trial`, `crash-period` and `support-period`.
+2. Sync, online AI and outside assistants: `sync-off`, `ai-off` and `assistants-off` still describe the version; if a feature is offered, its line goes and the rest of its section stays. The same holds for `others-public`.
 3. The four consents, the screen names and the paths still match the app.

@@ -13,6 +13,11 @@ enum AccountDeletionFlowOutcome {
   /// person's own provider keys may already be removed.
   remoteFailed,
 
+  /// The deletion stopped and its recovery marker could not be withdrawn:
+  /// whether the account is gone is not known; the records are still on this
+  /// device, but the next start may finish erasing them.
+  unconfirmed,
+
   /// Any other failure: nothing is promised about what remains.
   failed,
 
@@ -89,6 +94,8 @@ Future<AccountDeletionFlowOutcome> runAccountDeletionFlow({
       return AccountDeletionFlowOutcome.ownerUnavailable;
     } on AccountRemoteDeletionFailed {
       return AccountDeletionFlowOutcome.remoteFailed;
+    } on AccountWipeMarkerStuck {
+      return AccountDeletionFlowOutcome.unconfirmed;
     } on AccountReauthenticationRequired {
       if (!canReauthenticate) return AccountDeletionFlowOutcome.failed;
       if (reauthenticated) {
