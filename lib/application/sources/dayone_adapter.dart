@@ -8,9 +8,9 @@
 /// and text only, so the same entry read again is known whatever zone data
 /// the phone has, and two equal entries stay two. The zone data is read
 /// only while a read runs and only for the zones the file names
-/// ([DayOnePorts.zones]). Attachments are counted, never read. No kind
-/// writes a journal entry yet: every record is counted `no_target_yet`,
-/// never written. Read only; a broken, wrong or empty file changes nothing
+/// ([DayOnePorts.zones]). Attachments are counted, never read. An entry
+/// with words is offered as one journal entry of its day (L2-156); one
+/// without words is counted `no_target_yet`, never written. Read only; a broken, wrong or empty file changes nothing
 /// and says why.
 library;
 
@@ -20,6 +20,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:lifeos/application/sources/bank_statement_adapter.dart'
     show BankStatementPorts;
+import 'package:lifeos/application/story/kinds/journal_entry_kind.dart';
 import 'package:lifeos/application/sources/file_adapters.dart'
     show FileReadError, FileRowReject;
 import 'package:lifeos/domain/compute/import_parsers/dayone_parser.dart';
@@ -187,9 +188,25 @@ class DayOneAdapter implements SourceAdapter {
     );
   }
 
-  /// No kind writes a journal entry yet.
+  /// An entry with words is one journal entry of its day (L2-156).
   @override
-  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) => null;
+  Proposal? toProposal(SourceRecord rec, List<StoryKind> kinds) {
+    final text = rec.text ?? '';
+    if (rec.type != kDayOneJournalEntry ||
+        text.trim().isEmpty ||
+        !kinds.any((k) => k.id == JournalEntryKind.kindId)) {
+      return null;
+    }
+    final time = rec.fields['time'];
+    final tags = rec.fields['tags'];
+    return JournalEntryProposal(
+      ref: rec.ref,
+      day: rec.day,
+      text: text,
+      time: time is String ? time : null,
+      tags: tags is String && tags.isNotEmpty ? tags.split(', ') : const [],
+    );
+  }
 
   @override
   String rejectReason(SourceRecord rec) => FileRowReject.noTarget;

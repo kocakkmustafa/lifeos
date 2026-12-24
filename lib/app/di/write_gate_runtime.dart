@@ -11,6 +11,7 @@ import 'package:lifeos/core/services/account_switch_barrier.dart';
 import 'package:lifeos/core/storage/record_erasure_hook.dart';
 import 'package:lifeos/core/storage/record_write_lock.dart';
 import 'package:lifeos/app/di/habit_check_port_binding.dart';
+import 'package:lifeos/app/di/journal_entry_port_binding.dart';
 import 'package:lifeos/app/di/memory_chat_control_binding.dart';
 import 'package:lifeos/app/di/mood_entry_port_binding.dart';
 import 'package:lifeos/data/database/app_database.dart';
@@ -132,6 +133,7 @@ Future<WriteGateStartupResult?> startWriteGateRuntime(
   bindMemoryChatCommands(); // L2-096: memory commands of the chat
   bindMoodEntryPort(); // L2-156: a source's mood is the day's mood
   bindHabitCheckPort(db); // L2-156: a source's habit check, a routine log
+  bindJournalEntryPort(); // L2-156: a source's journal entry
   try {
     // Bağlama başarıdan ÖNCE kalıcı olmaz: forDatabase fırlatırsa sonraki
     // çağrı yeniden dener.
