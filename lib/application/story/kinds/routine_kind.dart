@@ -483,7 +483,11 @@ class RoutineWriter implements KindWriter {
         c,
         name: name,
         frequency: freq,
-        days: freq == RoutineFrequency.daily ? const [] : p.dayList,
+        days: switch (freq) {
+          RoutineFrequency.daily => const [],
+          RoutineFrequency.weekdays => const [1, 2, 3, 4, 5],
+          RoutineFrequency.days => p.dayList,
+        },
         minutes: mins,
         time: p.timeValue,
       );
@@ -791,6 +795,12 @@ class RoutineKind implements StoryKind, KindDuplicates, KindPrepare {
     final port = _port ?? RoutineStoryPorts.current;
     if (port == null) return p.matched(null, null);
     final all = await port.routines(ownerRef);
+    // Run again (at choose): the routine the person saw stays while it is
+    // still one of the owner's; gone, it is asked (never another one).
+    final shown = p.routineId;
+    if (shown != null) {
+      return all.any((r) => r.id == shown) ? p : p.matched(null, null);
+    }
     if (p.namedByHand) {
       final key = routineNameKey(p.routineName ?? '');
       final hits = [

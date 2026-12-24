@@ -16,7 +16,12 @@ import 'package:lifeos/domain/story/story_kind.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 
 export 'package:lifeos/data/repositories/write/routine_story_writes.dart'
-    show routineIdOf, routineLogIdOf;
+    show
+        kRoutineDone,
+        kRoutineExists,
+        kRoutineGone,
+        routineIdOf,
+        routineLogIdOf;
 
 class GateRoutineStoryPort implements RoutineStoryPort {
   GateRoutineStoryPort(
