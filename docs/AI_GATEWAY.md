@@ -406,6 +406,12 @@ local-model (Gemma) files/adapters and user data remain intact; production start
 or download the retired local inference route. Direct Gemini/automatic weekly
 summary routes stay retired. Platform speech retains its existing OS behavior.
 
+## Provider change and the way back (L2-115)
+
+Changed or broken provider answers, the way back of the policy row and of the
+function (also for 1.6.1 and 2.0), and the calculated cost of both billing
+adapters: `docs/AI_PROVIDER_CHANGE.md`.
+
 ## Eight-case real-provider acceptance plan — NOT authorized or executed
 
 `deno run tool/plan_ai_acceptance.ts` prints the complete synthetic requests and
