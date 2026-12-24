@@ -9,6 +9,7 @@ import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/domain/story/story_pipeline.dart';
 import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/features/story/confirm_strip.dart';
+import 'package:lifeos/features/story/confirm_strip_hook.dart';
 import 'package:lifeos/features/story/confirm_strip_log.dart';
 
 import 'confirm_strip_test.dart' show Gate, Port, now, story;
@@ -163,5 +164,11 @@ void main() {
     expect((m.value! as Money).minor, 25000);
     expect(encodeFieldValue(2.5).ok, isFalse);
     expect(decodeFieldValue({r'$': 'z'}).ok, isFalse);
+  });
+
+  test('a draft worked off again keeps its input id, so its items keep '
+      'their ids', () {
+    final i = typedStoryInput('x', 'acct:a', appLanguage: 'tr', inputId: 'd1');
+    expect(i.inputId, 'd1');
   });
 }

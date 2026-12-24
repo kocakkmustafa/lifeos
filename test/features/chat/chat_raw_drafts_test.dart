@@ -74,9 +74,15 @@ class _Apply implements AiEntryApplyService {
 class _Device {
   final values = <String, Object?>{};
   String scope = 'guest';
+  void Function()? duringWrite;
   late final drafts = ChatRawDraftStore(
     read: (k) => values[k],
-    write: (k, v) async => v == null ? values.remove(k) : values[k] = v,
+    write: (k, v) async {
+      final w = duringWrite;
+      duringWrite = null;
+      w?.call();
+      v == null ? values.remove(k) : values[k] = v;
+    },
     scope: () => scope,
   );
   late final notes = ChatPendingStore(
@@ -250,6 +256,22 @@ void main() {
     await _cut(t);
     await _pump(t, d, parse: parse, apply: apply);
     expect(parse.texts, isEmpty);
+  });
+
+  testWidgets('an account switch while the draft is stored: the text stays '
+      'with its account and is not worked off in the new one', (t) async {
+    final d = _Device();
+    final parse = _Parse();
+    await _pump(t, d, parse: parse);
+    await t.enterText(find.byType(TextField), '500 ml su içtim');
+    await t.pump(const Duration(milliseconds: 400));
+    d.duringWrite = () => d.scope = 'acct-b';
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pumpAndSettle();
+    expect(parse.texts, isEmpty);
+    expect(find.text('Onayla'), findsNothing);
+    d.scope = 'guest';
+    expect(d.state.drafts.single.text, '500 ml su içtim');
   });
 
   testWidgets('drafts of another account stay where they are', (t) async {

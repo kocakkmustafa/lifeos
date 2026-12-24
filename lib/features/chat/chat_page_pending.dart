@@ -30,6 +30,9 @@ extension _ChatPending on _ChatPageState {
         inputOf: (t, o) => typedStoryInput(
           t,
           o,
+          // L2-056: the raw draft's id, so a draft worked off again after a
+          // cut gives the same item ids (never a second item of one input).
+          inputId: Zone.current[#chatDraft] as String?,
           appLanguage: Localizations.localeOf(context).languageCode,
           profileCurrency: ref.read(currencyCodeProvider).asData?.value,
         ),

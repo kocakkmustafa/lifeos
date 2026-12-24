@@ -124,6 +124,7 @@ extension _ChatDrafts on _ChatPageState {
     }
     final store = _draftStore;
     final scope = store.scopeNow;
+    final epoch = _epoch;
     final d = RawDraft(
       id: const Uuid().v4(),
       origin: voice ? RawDraftOrigin.voice : RawDraftOrigin.typed,
@@ -137,6 +138,14 @@ extension _ChatDrafts on _ChatPageState {
       scope: scope,
     );
     if (!mounted) return;
+    // The account changed while the draft was stored: it stays with the
+    // account it was given in and is worked off there, never here.
+    if (epoch != _epoch ||
+        BackupLifecycle.isWiping ||
+        d.ownerRef != currentCaptureOwnerRef() ||
+        scope != store.scopeNow) {
+      return;
+    }
     if (!ok) return _handle(text);
     _drafts.scopeOf[d.id] = scope;
     _drafts.handling.add(d.id);
