@@ -1,0 +1,358 @@
+// L2-056 — raw drafts: a sent text, the text being written (also dictated)
+// and a chosen photo survive a cut and are worked off once, in the account
+// they were given in; a draft a card of which began to write is never
+// worked off again by itself.
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/app/di/ai_gateway_providers.dart';
+import 'package:lifeos/app/di/today_providers.dart';
+import 'package:lifeos/core/storage/app_temp_files.dart';
+import 'package:lifeos/core/storage/hive_service.dart';
+import 'package:lifeos/features/chat/chat_page.dart';
+import 'package:lifeos/features/chat/chat_pending_store.dart';
+import 'package:lifeos/features/chat/chat_raw_drafts.dart';
+import 'package:lifeos/features/finance/providers/finance_planning_providers.dart';
+import 'package:lifeos/features/today/domain/ai_answer_sources.dart';
+import 'package:lifeos/features/today/domain/ai_entry_apply_service.dart';
+import 'package:lifeos/features/today/domain/ai_parse_service.dart';
+import 'package:lifeos/features/today/domain/ai_providers.dart';
+import 'package:lifeos/features/today/domain/models/ai_entry_models.dart';
+import 'package:lifeos/l10n/app_localizations.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+class _Parse implements AiParseService {
+  final texts = <String>[];
+  @override
+  bool get requiresSharing => false;
+  @override
+  void checkApproved(AiInput input, grant) {}
+  @override
+  Future<AiParseResult> parseApproved(AiInput input, grant) =>
+      throw UnimplementedError();
+  @override
+  Future<AiParseResult> parse(AiInput input) async {
+    texts.add(input.rawText);
+    final c = input.createdAt;
+    final day =
+        '${c.year}-${'${c.month}'.padLeft(2, '0')}-${'${c.day}'.padLeft(2, '0')}';
+    return AiParseResult(
+      confidence: .9,
+      actions: [
+        AiAction(
+          type: 'health_log',
+          date: day,
+          data: {'type': 'health_log', 'water_ml': 500},
+        ),
+      ],
+    );
+  }
+}
+
+class _Apply implements AiEntryApplyService {
+  _Apply({this.onApply});
+  void Function()? onApply;
+  int applied = 0;
+  @override
+  Future<int> apply(
+    AiParseResult result, {
+    required AiAnswerSource source,
+    void Function()? checkCurrent,
+  }) async {
+    onApply?.call();
+    applied++;
+    return 1;
+  }
+}
+
+/// One device: both stores in memory, read by key; [scope] is the account
+/// of now.
+class _Device {
+  final values = <String, Object?>{};
+  String scope = 'guest';
+  late final drafts = ChatRawDraftStore(
+    read: (k) => values[k],
+    write: (k, v) async => v == null ? values.remove(k) : values[k] = v,
+    scope: () => scope,
+  );
+  late final notes = ChatPendingStore(
+    read: (k) => values[k],
+    write: (k, v) async => v == null ? values.remove(k) : values[k] = v,
+    scope: () => scope,
+  );
+  RawDraftState get state => drafts.load();
+}
+
+class _Paths extends Fake
+    with MockPlatformInterfaceMixin
+    implements PathProviderPlatform {
+  _Paths(this.dir);
+  final Directory dir;
+  @override
+  Future<String?> getTemporaryPath() async => dir.path;
+}
+
+Future<void> _pump(
+  WidgetTester t,
+  _Device d, {
+  _Parse? parse,
+  _Apply? apply,
+}) async {
+  final container = ProviderContainer(
+    overrides: [
+      aiAvailableProvider.overrideWith((ref) async => true),
+      chatPendingStoreProvider.overrideWithValue(d.notes),
+      chatRawDraftStoreProvider.overrideWithValue(d.drafts),
+      currencySymbolProvider.overrideWith((ref) async => '₺'),
+      aiParseServiceProvider.overrideWithValue(parse ?? _Parse()),
+      aiEntryApplyServiceProvider.overrideWithValue(apply ?? _Apply()),
+    ],
+  );
+  addTearDown(container.dispose);
+  await t.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        locale: Locale('tr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ChatPage(),
+      ),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+/// The app is cut: the page goes without a word to the store.
+Future<void> _cut(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await t.pumpAndSettle();
+}
+
+RawDraft _sent(String id, {String owner = 'guest', DateTime? started}) =>
+    RawDraft(
+      id: id,
+      origin: RawDraftOrigin.typed,
+      ownerRef: owner,
+      at: DateTime(2026, 11, 18, 9),
+      text: '500 ml su içtim',
+      startedAt: started,
+    );
+
+void main() {
+  group('store', () {
+    test('a mark is refused twice unless again; another scope is apart; an '
+        'unreadable mark counts as set', () async {
+      final d = _Device();
+      expect(await d.drafts.add(_sent('a')), isTrue);
+      expect(await d.drafts.markStarted('a'), isTrue);
+      expect(await d.drafts.markStarted('a'), isFalse);
+      expect(await d.drafts.markStarted('a', again: true), isTrue);
+      expect(await d.drafts.markStarted('gone'), isFalse);
+      d.scope = 'acct-b';
+      expect(d.state.drafts, isEmpty);
+      d.scope = 'guest';
+      final raw = d.state.drafts.single.toJson()..['s'] = 'x';
+      expect(RawDraft.fromJson(raw)!.startedAt, isNotNull);
+      expect(await d.drafts.markStarted('a', on: false), isTrue);
+      expect(d.state.drafts.single.startedAt, isNull);
+      expect(await d.drafts.remove('a'), isTrue);
+      expect(d.values, isEmpty, reason: 'an empty state leaves no key');
+    });
+
+    test('a write that does not read back is reported', () async {
+      final drafts = ChatRawDraftStore(
+        read: (_) => null,
+        write: (_, _) async {},
+        scope: () => 'guest',
+      );
+      expect(await drafts.add(_sent('a')), isFalse);
+    });
+
+    test('two changes at once both stay', () async {
+      final d = _Device();
+      await Future.wait([d.drafts.add(_sent('a')), d.drafts.add(_sent('b'))]);
+      expect(d.state.drafts.map((x) => x.id), ['a', 'b']);
+      expect(d.values.keys.single, HiveService.chatRawDraftsKeyFor('guest'));
+    });
+  });
+
+  testWidgets('a sent text is kept before it is worked off and goes when its '
+      'card wrote', (t) async {
+    final d = _Device();
+    RawDraftState? atParse;
+    final parse = _Parse();
+    final apply = _Apply(onApply: () => atParse = d.state);
+    await _pump(t, d, parse: parse, apply: apply);
+    await t.enterText(find.byType(TextField), '500 ml su içtim');
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pumpAndSettle();
+    expect(parse.texts, ['500 ml su içtim']);
+    expect(d.state.drafts.single.origin, RawDraftOrigin.typed);
+    expect(d.state.composer, '');
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
+    expect(
+      atParse!.drafts.single.startedAt,
+      isNotNull,
+      reason: 'marked BEFORE the write',
+    );
+    expect(d.state.drafts, isEmpty);
+  });
+
+  testWidgets('a text cut before its card was approved is worked off once '
+      'after the start; nothing is written before approve', (t) async {
+    final d = _Device();
+    await d.drafts.add(_sent('a'));
+    final parse = _Parse();
+    final apply = _Apply();
+    await _pump(t, d, parse: parse, apply: apply);
+    expect(parse.texts, ['500 ml su içtim']);
+    expect(find.text('Onayla'), findsOneWidget);
+    expect(apply.applied, 0);
+    expect(d.state.drafts, hasLength(1), reason: 'kept until its card');
+    // Cut again before approve: worked off once more, still nothing written.
+    await _cut(t);
+    await _pump(t, d, parse: parse, apply: apply);
+    expect(parse.texts, hasLength(2));
+    expect(find.text('Onayla'), findsOneWidget);
+    await t.tap(find.text('Onayla'));
+    await t.pumpAndSettle();
+    expect(apply.applied, 1);
+    expect(d.state.drafts, isEmpty);
+    await _cut(t);
+    await _pump(t, d, parse: parse, apply: apply);
+    expect(parse.texts, hasLength(2), reason: 'never a third time');
+    expect(apply.applied, 1);
+  });
+
+  testWidgets('a draft whose card began to write before the cut is not '
+      'worked off again: it may already be saved', (t) async {
+    final d = _Device();
+    await d.drafts.add(_sent('a', started: DateTime(2026, 11, 18, 9, 1)));
+    final parse = _Parse();
+    final apply = _Apply();
+    await _pump(t, d, parse: parse, apply: apply);
+    expect(parse.texts, isEmpty);
+    expect(apply.applied, 0);
+    expect(find.text('Onayla'), findsNothing);
+    expect(find.textContaining('kaydedilmiş olabilir'), findsOneWidget);
+    expect(d.state.drafts, isEmpty);
+    final note = d.notes.load().single;
+    expect(note.id, 'a');
+    expect(note.startedAt, isNotNull);
+    // A second start says it no more than the pending note does.
+    await _cut(t);
+    await _pump(t, d, parse: parse, apply: apply);
+    expect(parse.texts, isEmpty);
+  });
+
+  testWidgets('drafts of another account stay where they are', (t) async {
+    final d = _Device();
+    d.scope = 'acct-b';
+    await d.drafts.add(_sent('b', owner: 'acct:acct-b'));
+    await d.drafts.setComposer('B yazıyordu');
+    d.scope = 'guest';
+    // A row of another owner under this scope is not worked off either.
+    await d.drafts.add(_sent('x', owner: 'acct:other'));
+    final parse = _Parse();
+    await _pump(t, d, parse: parse);
+    expect(parse.texts, isEmpty);
+    expect(find.text('B yazıyordu'), findsNothing);
+    expect(d.state.drafts.single.id, 'x');
+    d.scope = 'acct-b';
+    expect(d.state.drafts.single.id, 'b');
+  });
+
+  testWidgets('the text being written comes back after a cut; dictated words '
+      'are sent as voice', (t) async {
+    final d = _Device();
+    await d.drafts.setComposer('dün 2 litre', voice: true);
+    final parse = _Parse();
+    await _pump(t, d, parse: parse);
+    expect(find.text('dün 2 litre'), findsOneWidget);
+    expect(parse.texts, isEmpty, reason: 'a text not sent is not worked off');
+    await t.enterText(find.byType(TextField), 'dün 2 litre su');
+    await t.pump(const Duration(milliseconds: 400));
+    expect(d.state.composer, 'dün 2 litre su');
+    await t.testTextInput.receiveAction(TextInputAction.send);
+    await t.pump();
+    expect(d.state.drafts.single.origin, RawDraftOrigin.voice);
+    await t.pumpAndSettle();
+  });
+
+  testWidgets('a crisis text is never kept', (t) async {
+    final d = _Device();
+    await _pump(t, d);
+    await t.enterText(find.byType(TextField), 'kendimi öldürmek istiyorum');
+    await t.pump(const Duration(milliseconds: 400));
+    expect(d.state.composer, '');
+    expect(d.values, isEmpty);
+  });
+
+  group('photo', () {
+    late Directory tmp;
+    late PathProviderPlatform before;
+    setUp(() {
+      tmp = Directory.systemTemp.createTempSync('l2056');
+      before = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _Paths(tmp);
+    });
+    tearDown(() {
+      PathProviderPlatform.instance = before;
+      tmp.deleteSync(recursive: true);
+    });
+
+    RawDraft photo(String file) => RawDraft(
+      id: 'p',
+      origin: RawDraftOrigin.photo,
+      ownerRef: 'guest',
+      at: DateTime(2026, 11, 18),
+      file: file,
+    );
+
+    testWidgets('a chosen photo kept before the cut is shown once again; '
+        'closing the chat lets it go', (t) async {
+      final d = _Device();
+      late File f;
+      await t.runAsync(() async {
+        final dir = await AppTempFiles.chatDraftDir();
+        f = File('${dir.path}/p.jpg')..writeAsBytesSync([1, 2, 3]);
+      });
+      await d.drafts.add(photo('p.jpg'));
+      await _pump(t, d);
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await t.pumpAndSettle();
+      expect(find.textContaining('Fotoğrafı aldım'), findsOneWidget);
+      expect(d.state.drafts, hasLength(1));
+      await t.pumpWidget(const SizedBox());
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await t.pumpAndSettle();
+      expect(d.state.drafts, isEmpty);
+      expect(f.existsSync(), isFalse);
+    });
+
+    testWidgets('a kept photo the system let go is said once and the draft '
+        'goes', (t) async {
+      final d = _Device();
+      await t.runAsync(AppTempFiles.chatDraftDir);
+      await d.drafts.add(photo('gone.jpg'));
+      await _pump(t, d);
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
+      await t.pumpAndSettle();
+      expect(d.state.drafts, isEmpty);
+      expect(find.textContaining('saklanamadı'), findsOneWidget);
+    });
+  });
+}
