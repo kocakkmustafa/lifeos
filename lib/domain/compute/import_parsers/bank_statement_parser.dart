@@ -32,7 +32,7 @@ class BankStatementOptions {
     this.sign,
     this.currency,
     this.decimal = BankDecimal.auto,
-    this.monthFirst = false,
+    this.monthFirst,
   });
 
   final BankSignRule? sign;
@@ -41,8 +41,10 @@ class BankStatementOptions {
   final String? currency;
   final BankDecimal decimal;
 
-  /// `03/04/2026` is March 4 (else April 3, day first).
-  final bool monthFirst;
+  /// `03/04/2026` is March 4 (true) or April 3 (false); null = not chosen:
+  /// the file decides when a day above 12 shows the order, else the read
+  /// asks. A dotted date (`03.04.2026`) is always day first.
+  final bool? monthFirst;
 }
 
 enum BankDecimal { auto, dot, comma }
@@ -53,11 +55,14 @@ abstract final class BankReadError {
   static const signRuleNeeded = 'sign_rule_needed';
   static const currencyNeeded = 'currency_needed';
   static const empty = 'empty_file';
+  static const dateOrderNeeded = 'date_order_needed';
+  static const directionUnknown = 'direction_unknown';
 }
 
 /// Reasons of one row that is not taken.
 abstract final class BankRowReject {
   static const tooFewColumns = 'too_few_columns';
+  static const tooManyColumns = 'too_many_columns';
   static const badDate = 'bad_date';
   static const badNumber = 'bad_number';
   static const ambiguousNumber = 'ambiguous_number';
@@ -143,17 +148,29 @@ BankStatementParse parseBankStatement(
     return const BankStatementParse(error: BankReadError.signRuleNeeded);
   }
 
+  final monthFirst = options.monthFirst ?? _dateOrder(lines.skip(1), cols.date);
+  if (monthFirst == null) {
+    return const BankStatementParse(error: BankReadError.dateOrderNeeded);
+  }
   final rows = <BankRow>[];
   final rejects = <BankRowRejected>[];
   var needsCurrency = false;
+  var anyNegative = false;
   for (final r in lines.skip(1)) {
-    final c = r.cells;
+    var c = r.cells;
     if (c.every((x) => x.trim().isEmpty)) continue;
+    while (c.length > header.cells.length && c.last.trim().isEmpty) {
+      c = c.sublist(0, c.length - 1);
+    }
+    if (c.length > header.cells.length) {
+      rejects.add(BankRowRejected(r.line, BankRowReject.tooManyColumns));
+      continue;
+    }
     if (c.length <= cols.last) {
       rejects.add(BankRowRejected(r.line, BankRowReject.tooFewColumns));
       continue;
     }
-    final day = _day(c[cols.date], monthFirst: options.monthFirst);
+    final day = _day(c[cols.date], monthFirst: monthFirst);
     if (day == null) {
       rejects.add(
         BankRowRejected(r.line, BankRowReject.badDate, detail: c[cols.date]),
@@ -230,6 +247,7 @@ BankStatementParse parseBankStatement(
         refund = t.$2;
       } else {
         final negative = amount.negative;
+        if (negative) anyNegative = true;
         income = switch (options.sign!) {
           BankSignRule.negativeIsOut => !negative,
           BankSignRule.positiveIsOut => negative,
@@ -277,7 +295,9 @@ BankStatementParse parseBankStatement(
         minor: minor,
         currency: currency,
         income: income,
-        note: cols.note == null ? '' : c[cols.note!].trim(),
+        note: cols.note == null || cols.note! >= c.length
+            ? ''
+            : c[cols.note!].trim(),
         refund: refund,
         cells: {
           for (var i = 0; i < header.cells.length && i < c.length; i++)
@@ -288,6 +308,14 @@ BankStatementParse parseBankStatement(
   }
   if (needsCurrency) {
     return const BankStatementParse(error: BankReadError.currencyNeeded);
+  }
+  // An account rule over a column without a single minus says nothing about
+  // the direction (a PDF row lost its sign, or the file has none): ask.
+  if (signed &&
+      options.sign == BankSignRule.negativeIsOut &&
+      rows.isNotEmpty &&
+      !anyNegative) {
+    return const BankStatementParse(error: BankReadError.directionUnknown);
   }
   return BankStatementParse(rows: rows, rejects: rejects);
 }
@@ -349,7 +377,17 @@ const _amountWords = [
 ];
 const _debitWords = ['debit', 'borc', 'withdrawal', 'soll', 'cikan'];
 const _creditWords = ['credit', 'alacak', 'deposit', 'haben', 'giren'];
-const _typeWords = ['type', 'tur', 'tip', 'd/c', 'dc', 'b/a'];
+const _typeWords = [
+  'type',
+  'tur',
+  'tip',
+  'd/c',
+  'dc',
+  'b/a',
+  'debit/credit',
+  'credit/debit',
+  'borc/alacak',
+];
 const _noteWords = [
   'description',
   'aciklama',
@@ -470,6 +508,27 @@ _Columns? _columns(List<String> header) {
 final _ymd = RegExp(r'^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$');
 final _dmy = RegExp(r'^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$');
 
+final _slashed = RegExp(r'^(\d{1,2})[-/](\d{1,2})[-/](\d{4})');
+
+/// Order of slashed dates as the file shows it: true month first, false day
+/// first, null when no row tells and one is ambiguous (or rows disagree).
+bool? _dateOrder(Iterable<_Line> rows, int col) {
+  var dayFirst = false, monthFirst = false, ambiguous = false;
+  for (final r in rows) {
+    if (col >= r.cells.length) continue;
+    final m = _slashed.firstMatch(r.cells[col].trim());
+    if (m == null) continue;
+    final a = int.parse(m.group(1)!);
+    final b = int.parse(m.group(2)!);
+    if (a > 12) dayFirst = true;
+    if (b > 12) monthFirst = true;
+    if (a <= 12 && b <= 12 && a != b) ambiguous = true;
+  }
+  if (dayFirst && monthFirst) return null;
+  if (dayFirst != monthFirst) return monthFirst;
+  return ambiguous ? null : false;
+}
+
 String? _day(String raw, {required bool monthFirst}) {
   final s = raw.trim().split(RegExp(r'[ T]')).first;
   int y, m, d;
@@ -482,7 +541,8 @@ String? _day(String raw, {required bool monthFirst}) {
     final a = int.parse(x!.group(1)!);
     final b = int.parse(x.group(2)!);
     y = int.parse(x.group(3)!);
-    (d, m) = monthFirst ? (b, a) : (a, b);
+    final dotted = s.contains('.');
+    (d, m) = monthFirst && !dotted ? (b, a) : (a, b);
   } else {
     return null;
   }

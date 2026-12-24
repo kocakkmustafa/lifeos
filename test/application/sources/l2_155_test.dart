@@ -39,7 +39,6 @@ import 'package:lifeos/domain/story/story_types.dart';
 import 'package:lifeos/domain/write_gate/journaled_write.dart';
 import 'package:lifeos/domain/write_gate/write_types.dart';
 import 'package:lifeos/features/finance/domain/finance_owner_scope.dart';
-import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 
 class _Reader implements PdfPageTextReader {
@@ -93,7 +92,7 @@ class _Pdf implements StatementTextPort {
   String? rows;
   String? fails;
   @override
-  Future<String> pdfRows(Uint8List bytes) async {
+  Future<String> pdfText(Uint8List bytes) async {
     if (fails != null) throw StatementTextFailure(fails!);
     return rows!;
   }
@@ -382,12 +381,14 @@ void main() {
     );
 
     test('a PDF statement: its text rows read like a CSV', () async {
-      pdf.rows = PdfStatementCandidates.fromText(
-        'HESAP OZETI\n'
-        '01.12.2026 MARKET ALISVERIS -125,50 874,50\n'
-        'Sayfa 1\n'
-        '03.12.2026 IADE 25,50 900,00\n',
-      ).csv;
+      pdf.rows =
+          'HESAP OZETI\n'
+          '01.12.2026 MARKET ALISVERIS -125,50 874,50\n'
+          'Sayfa 1\n'
+          '03.12.2026 IADE 25,50 900,00\n'
+          '04.12.2026 AMAZON -25,00 USD 812,50 TL\n'
+          '05.12.2026 KITAP -30,00 USD\n'
+          '06.12.2026 OKUNMAZ SATIR\n';
       final f = SourceFile(
         name: 'x.pdf',
         bytes: Uint8List.fromList(utf8.encode('%PDF-1.7 sample')),
@@ -396,7 +397,12 @@ void main() {
       final b = await read(f, id: kBankPdfSourceId);
       expect(
         [for (final i in b.items) (prop(i).money!.minor, prop(i).income)],
-        [(12550, false), (2550, true)],
+        [(12550, false), (2550, true), (3000, false)],
+      );
+      expect(prop(b.items[2]).money!.currency, 'USD');
+      expect(
+        {for (final r in b.rejects) r.line: r.reason},
+        {5: kRejectTwoCurrencies, 7: kRejectUnreadableLine},
       );
     });
   });
@@ -568,8 +574,11 @@ void main() {
       expect({for (final i in foreign.items) i.note}, {StripNote.foreignOwner});
       expect(await _tx(), isEmpty);
 
-      final other = await read(f, as: 'acct:other');
-      expect(keys.asked, contains('acct:other'));
+      ScopeService.setCurrentUserId('synthetic-b');
+      final other = await read(f, as: owner());
+      expect(other.status.state, SourceState.ok);
+      expect(other.items, hasLength(5));
+      expect(keys.asked.toSet(), hasLength(2));
       expect(
         other.items
             .map((i) => i.itemId)
@@ -578,7 +587,10 @@ void main() {
         isEmpty,
         reason: 'row ids are keyed per owner',
       );
-      expect(await store.get('acct:other', kBankCsvSourceId), isNotNull);
+      final b2 = owner();
+      ScopeService.setCurrentUserId('synthetic-a');
+      expect(b2, isNot(owner()));
+      expect((await store.get(b2, kBankCsvSourceId))!.newCount, 5);
       expect((await store.get(owner(), kBankCsvSourceId))!.newCount, 5);
     });
 
@@ -617,15 +629,14 @@ void main() {
           _Reader(pages: ['01.12.2026 MARKET -125,50 874,50']),
         ),
       );
-      final rows = await port.pdfRows(Uint8List.fromList([1, 2, 3]));
-      expect(rows, startsWith(PdfStatementCandidates.header));
-      expect(rows, contains('MARKET'));
+      final text = await port.pdfText(Uint8List.fromList([1, 2, 3]));
+      expect(text, contains('01.12.2026 MARKET -125,50'));
       final codes = <String>[];
       for (final f in PdfExtractFailure.values) {
         try {
           await PdfStatementTextPort(
             PdfTextExtractionService(_Reader(fails: f)),
-          ).pdfRows(Uint8List.fromList([1]));
+          ).pdfText(Uint8List.fromList([1]));
         } on StatementTextFailure catch (e) {
           codes.add(e.code);
         }

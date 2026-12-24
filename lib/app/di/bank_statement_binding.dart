@@ -13,7 +13,6 @@ import 'package:lifeos/data/sources/secure_source_row_keys.dart';
 import 'package:lifeos/domain/sources/source_types.dart' show SourceRowKeys;
 import 'package:lifeos/features/import/domain/import_file_guard.dart';
 import 'package:lifeos/features/import/domain/pdf_graphics_text_reader.dart';
-import 'package:lifeos/features/import/domain/pdf_statement_candidates.dart';
 import 'package:lifeos/features/import/domain/pdf_text_extraction.dart';
 
 /// The PDF rows of a statement through the old path's text service.
@@ -22,10 +21,9 @@ class PdfStatementTextPort implements StatementTextPort {
   final PdfTextExtractionService _service;
 
   @override
-  Future<String> pdfRows(Uint8List bytes) async {
+  Future<String> pdfText(Uint8List bytes) async {
     try {
-      final r = await _service.extract(bytes);
-      return PdfStatementCandidates.fromText(r.text).csv;
+      return (await _service.extract(bytes)).text;
     } on ImportFileRejected {
       throw const StatementTextFailure(BankFileError.tooLarge);
     } on PdfTextExtractionFailure catch (e) {

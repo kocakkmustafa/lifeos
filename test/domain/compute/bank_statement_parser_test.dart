@@ -10,7 +10,7 @@ BankStatementParse _p(
   BankSignRule? sign = BankSignRule.negativeIsOut,
   String? currency = 'TRY',
   BankDecimal decimal = BankDecimal.auto,
-  bool monthFirst = false,
+  bool? monthFirst,
 }) => parseBankStatement(
   text,
   BankStatementOptions(
@@ -202,7 +202,7 @@ void main() {
   });
 
   group('dates and rows', () {
-    test('day first by default, month first when chosen; impossible days are '
+    test('day first or month first as chosen; impossible days are '
         'rejects with the cell', () {
       const csv =
           'date,amount\n'
@@ -210,7 +210,7 @@ void main() {
           '2026/12/05 14:30,-1.00\n'
           '30.02.2026,-1.00\n'
           '12.2026,-1.00\n';
-      final p = _p(csv);
+      final p = _p(csv, monthFirst: false);
       expect([for (final r in p.rows) r.day], ['2026-04-03', '2026-12-05']);
       expect(
         [for (final r in p.rejects) r.reason],
@@ -250,6 +250,52 @@ void main() {
       );
       expect(p.rows.single.note, 'MARKET');
       expect(p.rows.single.cells['extra'], '874.50');
+    });
+  });
+
+  group('review round 1', () {
+    test('slashed dates: the file shows the order, else the read asks', () {
+      expect(
+        _p('date,amount\n03/04/2026,-1.00\n').error,
+        BankReadError.dateOrderNeeded,
+      );
+      final us = _p('date,amount\n03/04/2026,-1.00\n12/25/2026,-1.00\n');
+      expect([for (final r in us.rows) r.day], ['2026-03-04', '2026-12-25']);
+      final eu = _p('date,amount\n03/04/2026,-1.00\n25/12/2026,-1.00\n');
+      expect(eu.rows.first.day, '2026-04-03');
+      expect(
+        _p('date,amount\n13/04/2026,-1.00\n04/13/2026,-1.00\n').error,
+        BankReadError.dateOrderNeeded,
+      );
+      expect(
+        _p('date,amount\n03.04.2026,-1.00\n', monthFirst: true).rows.single.day,
+        '2026-04-03',
+        reason: 'a dotted date is day first',
+      );
+    });
+
+    test('the account rule over a column without any minus asks again', () {
+      final p = _p('date,amount\n2026-12-01,125.50\n2026-12-02,15000.00\n');
+      expect(p.error, BankReadError.directionUnknown);
+      final card = _p(
+        'date,amount\n2026-12-01,125.50\n',
+        sign: BankSignRule.positiveIsOut,
+      );
+      expect(card.rows.single.income, isFalse);
+    });
+
+    test('a short row without its last description is read; a row with more '
+        'cells than the header is a reject, never shifted', () {
+      final p = _p(
+        'Date;Amount;Description\n'
+        '2026-12-01;-12,50\n'
+        '2026-12-02;-1,00;x;\n',
+      );
+      expect(p.rows.first.note, '');
+      expect(p.rows, hasLength(2));
+      final shifted = _p('date,memo,amount\n2026-12-01,SHOP,12,50\n');
+      expect(shifted.rows, isEmpty);
+      expect(shifted.rejects.single.reason, BankRowReject.tooManyColumns);
     });
   });
 }

@@ -59,11 +59,75 @@ class StatementTextFailure implements Exception {
   final String code;
 }
 
-/// The text rows of a PDF statement (`date,description,amount,extra`, the
-/// CSV of `PdfStatementCandidates`); throws [StatementTextFailure]. The app
-/// binds it in `lib/app/di/bank_statement_binding.dart`.
+/// The text of a PDF statement, line by line; throws
+/// [StatementTextFailure]. The app binds it in
+/// `lib/app/di/bank_statement_binding.dart`.
 abstract interface class StatementTextPort {
-  Future<String> pdfRows(Uint8List bytes);
+  Future<String> pdfText(Uint8List bytes);
+}
+
+/// Reasons of a PDF line that has a day but is no movement.
+const kRejectUnreadableLine = 'unreadable_line';
+const kRejectTwoCurrencies = 'two_currencies';
+
+const _pdfAmount = r"[-+(]?(?:\d{1,3}(?:[.,' ]\d{3})+|\d+)[.,]\d{2}\)?-?";
+const _pdfCurrency = r'(?:TL|TRY|USD|EUR|GBP|CHF|JPY|₺|\$|€|£)';
+final _pdfDate = RegExp(
+  r'^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[./]\d{1,2}[./]\d{4})\s+(.*)$',
+);
+final _pdfTail = RegExp(
+  '^(.*?)\\s+($_pdfAmount)(?:\\s?($_pdfCurrency))?'
+  '(?:\\s+($_pdfAmount)(?:\\s?($_pdfCurrency))?)?\\s*\$',
+  caseSensitive: false,
+);
+
+/// The lines of a PDF statement as CSV rows
+/// (`date,description,amount,currency,extra`) with the currency beside each
+/// amount kept; a line with a day that is no movement is a reject with its
+/// line, a line without a day (a heading, a page number) is no row.
+({String csv, List<SourceReject> rejects}) statementRowsFromText(String text) {
+  final out = StringBuffer('date,description,amount,currency,extra\n');
+  final rejects = <SourceReject>[];
+  final lines = text.replaceAll('\u2212', '-').split(RegExp(r'\r?\n'));
+  String q(String v) =>
+      v.contains(RegExp('[",\n]')) ? '"${v.replaceAll('"', '""')}"' : v;
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i].trim().replaceAll(RegExp(r'[ \t]+'), ' ');
+    final d = _pdfDate.firstMatch(line);
+    if (d == null) continue;
+    final t = _pdfTail.firstMatch(d.group(2)!);
+    if (t == null) {
+      rejects.add(SourceReject(i + 1, kRejectUnreadableLine));
+      continue;
+    }
+    final c1 = t.group(3);
+    final c2 = t.group(5);
+    if (c1 != null && c2 != null && _sameCurrency(c1, c2) == false) {
+      rejects.add(SourceReject(i + 1, kRejectTwoCurrencies));
+      continue;
+    }
+    out.writeln(
+      [
+        d.group(1)!,
+        t.group(1)!.trim(),
+        t.group(2)!,
+        c1 ?? '',
+        t.group(4) ?? '',
+      ].map(q).join(','),
+    );
+  }
+  return (csv: out.toString(), rejects: rejects);
+}
+
+bool _sameCurrency(String a, String b) {
+  String n(String c) => switch (c.toUpperCase()) {
+    'TL' || '₺' => 'TRY',
+    r'$' => 'USD',
+    '€' => 'EUR',
+    '£' => 'GBP',
+    final x => x,
+  };
+  return n(a) == n(b);
 }
 
 /// The ports a statement read needs, bound by the app where the strip opens.
@@ -116,12 +180,15 @@ class BankStatementAdapter implements SourceAdapter {
     if (file == null) return failed(BankFileError.noFile);
 
     String text;
+    var lineRejects = const <SourceReject>[];
     if (_isPdf) {
       if (!_looksLikePdf(file.bytes)) return failed(BankFileError.notPdf);
       final port = pdf ?? BankStatementPorts.pdf;
       if (port == null) return failed(BankFileError.pdfUnavailable);
       try {
-        text = await port.pdfRows(file.bytes);
+        final rows = statementRowsFromText(await port.pdfText(file.bytes));
+        text = rows.csv;
+        lineRejects = rows.rejects;
       } on StatementTextFailure catch (e) {
         return failed(e.code);
       }
@@ -155,6 +222,7 @@ class BankStatementAdapter implements SourceAdapter {
     final to = _dayOf(r.to);
     final records = <SourceRecord>[];
     final rejects = [
+      ...lineRejects,
       for (final x in parse.rejects)
         SourceReject(x.line, x.reason, detail: x.detail),
     ];
@@ -264,7 +332,11 @@ BankStatementOptions optionsOf(Map<String, String> o) => BankStatementOptions(
     'comma' => BankDecimal.comma,
     _ => BankDecimal.auto,
   },
-  monthFirst: o[BankOption.monthFirst] == 'true',
+  monthFirst: switch (o[BankOption.monthFirst]) {
+    'true' => true,
+    'false' => false,
+    _ => null,
+  },
 );
 
 /// Keyed id of one statement file for [ownerRef]'s key: the batch id of its

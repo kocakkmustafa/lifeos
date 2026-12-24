@@ -45,7 +45,8 @@ class SourceStatusView extends StatelessWidget {
 String? sourceErrorText(AppLocalizations l, SourceStatus s) {
   if (s.state != SourceState.error) return null;
   return switch (s.errorCode) {
-    BankReadError.signRuleNeeded => l.srcErrSignRule,
+    BankReadError.signRuleNeeded ||
+    BankReadError.directionUnknown => l.srcErrSignRule,
     BankReadError.currencyNeeded => l.srcErrCurrency,
     BankFileError.encrypted => l.srcErrEncrypted,
     BankFileError.noTextInPdf => l.srcErrNoTextPdf,
