@@ -6757,6 +6757,7 @@
   "stripUndo": "Geri al",
   "stripSaveAgain": "Yeniden kaydet",
   "stripSaved": "Kaydedildi",
+  "stripSavedWithoutAsking": "Onay sorulmadan kaydedildi",
   "stripDropped": "Vazgeçildi, hiçbir şey kaydedilmedi",
   "stripUndone": "Geri alındı",
   "stripRefused": "Kaydedilmedi: bu değerler senin söylediğinden değil, talimatlardan geldi.",

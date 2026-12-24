@@ -16647,6 +16647,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get stripSaved => 'Guardado';
 
   @override
+  String get stripSavedWithoutAsking => 'Guardado sin preguntar';
+
+  @override
   String get stripDropped => 'Descartado, no se guardó nada';
 
   @override
@@ -33487,6 +33490,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get stripSaved => 'Guardado';
+
+  @override
+  String get stripSavedWithoutAsking => 'Guardado sin preguntar';
 
   @override
   String get stripDropped => 'Descartado, no se guardó nada';

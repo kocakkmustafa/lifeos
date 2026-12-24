@@ -28953,6 +28953,12 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get stripSaved;
 
+  /// Confirm strip: state line of an item the strip saved by itself because the confirm switch is off; the undo button stays.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved without asking'**
+  String get stripSavedWithoutAsking;
+
   /// Confirm strip: state line of a dropped item.
   ///
   /// In en, this message translates to:

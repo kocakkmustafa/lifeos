@@ -16025,6 +16025,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stripSaved => '保存しました';
 
   @override
+  String get stripSavedWithoutAsking => '確認せずに保存しました';
+
+  @override
   String get stripDropped => '破棄しました。何も保存していません';
 
   @override

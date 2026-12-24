@@ -6889,6 +6889,7 @@
   "stripUndo": "撤销",
   "stripSaveAgain": "再次保存",
   "stripSaved": "已保存",
+  "stripSavedWithoutAsking": "已保存，未询问",
   "stripDropped": "已放弃，未保存任何内容",
   "stripUndone": "已撤销",
   "stripRefused": "未保存：这些数值来自指令，而不是你说的话。",

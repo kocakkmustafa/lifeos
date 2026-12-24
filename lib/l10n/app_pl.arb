@@ -6889,6 +6889,7 @@
   "stripUndo": "Cofnij",
   "stripSaveAgain": "Zapisz ponownie",
   "stripSaved": "Zapisano",
+  "stripSavedWithoutAsking": "Zapisano bez pytania",
   "stripDropped": "Odrzucono, nic nie zapisano",
   "stripUndone": "Cofnięto",
   "stripRefused": "Nie zapisano: te wartości pochodzą z poleceń, nie z tego, co powiedziałeś.",

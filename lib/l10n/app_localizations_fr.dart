@@ -16706,6 +16706,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stripSaved => 'Enregistré';
 
   @override
+  String get stripSavedWithoutAsking => 'Enregistré sans demander';
+
+  @override
   String get stripDropped => 'Écarté, rien n\'a été enregistré';
 
   @override

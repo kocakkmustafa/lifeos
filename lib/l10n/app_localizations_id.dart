@@ -16565,6 +16565,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get stripSaved => 'Tersimpan';
 
   @override
+  String get stripSavedWithoutAsking => 'Disimpan tanpa bertanya';
+
+  @override
   String get stripDropped => 'Dibuang, tidak ada yang disimpan';
 
   @override

@@ -16544,6 +16544,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get stripSaved => 'सहेजा गया';
 
   @override
+  String get stripSavedWithoutAsking => 'बिना पूछे सहेजा गया';
+
+  @override
   String get stripDropped => 'छोड़ा गया, कुछ नहीं सहेजा गया';
 
   @override

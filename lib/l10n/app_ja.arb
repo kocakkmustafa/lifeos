@@ -6889,6 +6889,7 @@
   "stripUndo": "元に戻す",
   "stripSaveAgain": "もう一度保存",
   "stripSaved": "保存しました",
+  "stripSavedWithoutAsking": "確認せずに保存しました",
   "stripDropped": "破棄しました。何も保存していません",
   "stripUndone": "元に戻しました",
   "stripRefused": "保存していません：これらの値はあなたの言葉ではなく指示から来ています。",

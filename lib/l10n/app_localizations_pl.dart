@@ -16645,6 +16645,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get stripSaved => 'Zapisano';
 
   @override
+  String get stripSavedWithoutAsking => 'Zapisano bez pytania';
+
+  @override
   String get stripDropped => 'Odrzucono, nic nie zapisano';
 
   @override

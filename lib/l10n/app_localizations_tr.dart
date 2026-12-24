@@ -16442,6 +16442,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stripSaved => 'Kaydedildi';
 
   @override
+  String get stripSavedWithoutAsking => 'Onay sorulmadan kaydedildi';
+
+  @override
   String get stripDropped => 'Vazgeçildi, hiçbir şey kaydedilmedi';
 
   @override

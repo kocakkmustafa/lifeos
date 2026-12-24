@@ -15847,6 +15847,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stripSaved => '已保存';
 
   @override
+  String get stripSavedWithoutAsking => '已保存，未询问';
+
+  @override
   String get stripDropped => '已放弃，未保存任何内容';
 
   @override
@@ -31872,6 +31875,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get stripSaved => '已保存';
+
+  @override
+  String get stripSavedWithoutAsking => '已保存，未询问';
 
   @override
   String get stripDropped => '已放弃，未保存任何内容';

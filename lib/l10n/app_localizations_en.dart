@@ -16494,6 +16494,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stripSaved => 'Saved';
 
   @override
+  String get stripSavedWithoutAsking => 'Saved without asking';
+
+  @override
   String get stripDropped => 'Dropped, nothing saved';
 
   @override

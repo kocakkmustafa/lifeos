@@ -16650,6 +16650,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stripSaved => 'Gespeichert';
 
   @override
+  String get stripSavedWithoutAsking => 'Ohne Nachfrage gespeichert';
+
+  @override
   String get stripDropped => 'Verworfen, nichts gespeichert';
 
   @override

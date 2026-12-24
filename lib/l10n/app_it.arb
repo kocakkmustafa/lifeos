@@ -6889,6 +6889,7 @@
   "stripUndo": "Annulla",
   "stripSaveAgain": "Salva di nuovo",
   "stripSaved": "Salvato",
+  "stripSavedWithoutAsking": "Salvato senza chiedere",
   "stripDropped": "Scartato, nulla salvato",
   "stripUndone": "Annullato",
   "stripRefused": "Non salvato: questi valori vengono da istruzioni, non da ciò che hai detto.",

@@ -16531,6 +16531,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stripSaved => 'تم الحفظ';
 
   @override
+  String get stripSavedWithoutAsking => 'تم الحفظ دون سؤال';
+
+  @override
   String get stripDropped => 'تم التجاهل، لم يُحفظ شيء';
 
   @override

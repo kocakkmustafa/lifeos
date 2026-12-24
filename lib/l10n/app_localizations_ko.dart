@@ -16084,6 +16084,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stripSaved => '저장됨';
 
   @override
+  String get stripSavedWithoutAsking => '묻지 않고 저장됨';
+
+  @override
   String get stripDropped => '버림, 아무것도 저장하지 않음';
 
   @override
