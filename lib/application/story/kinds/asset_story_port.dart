@@ -11,6 +11,7 @@ import 'package:drift/drift.dart';
 import 'package:lifeos/application/story/kinds/asset_kind.dart';
 import 'package:lifeos/core/services/scope_service.dart';
 import 'package:lifeos/data/database/app_database.dart';
+import 'package:lifeos/data/repositories/write/asset_story_writes.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
 
 /// Another owner than the active one.
@@ -23,10 +24,12 @@ class GateAssetStoryPort implements AssetStoryPort {
     this._db, {
     String Function()? scope,
     DateTime Function()? clock,
-  }) : _scope = scope ?? ScopeService.currentScope,
+  }) : _writes = AssetStoryWrites(_db),
+       _scope = scope ?? ScopeService.currentScope,
        _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
+  final AssetStoryWrites _writes;
   final String Function() _scope;
   final DateTime Function() _clock;
 
@@ -75,19 +78,6 @@ class GateAssetStoryPort implements AssetStoryPort {
     ];
   }
 
-  Future<PhysicalAssetData> _own(OwnerAtWrite o, String id) async {
-    final t =
-        await (selectOf(_db, o, _db.physicalAssets)..where(
-              (t) =>
-                  t.id.equals(id) &
-                  t.deletedAt.isNull() &
-                  o.owns(_db.physicalAssets),
-            ))
-            .getSingleOrNull();
-    if (t == null) throw const AssetChanged();
-    return t;
-  }
-
   @override
   Future<void> createThing(
     String ownerRef,
@@ -96,81 +86,33 @@ class GateAssetStoryPort implements AssetStoryPort {
     required String kind,
     String? purchaseDate,
     String? warrantyUntil,
-  }) async {
-    final o = _ownerOf(ownerRef);
-    final now = _clock().toUtc();
-    await _db
-        .into(_db.physicalAssets)
-        .insert(
-          PhysicalAssetsCompanion.insert(
-            id: id,
-            ownerRef: Value(o.rowOwner),
-            name: name,
-            kind: Value(kind),
-            purchaseDate: Value(purchaseDate),
-            warrantyUntil: Value(warrantyUntil),
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-  }
+  }) => _writes.createThing(
+    _ownerOf(ownerRef),
+    id,
+    name: name,
+    kind: kind,
+    now: _clock().toUtc(),
+    purchaseDate: purchaseDate,
+    warrantyUntil: warrantyUntil,
+  );
 
   @override
-  Future<void> setWarranty(String ownerRef, String assetId, String day) async {
-    final o = _ownerOf(ownerRef);
-    await _own(o, assetId);
-    final n =
-        await (updateOf(_db, o, _db.physicalAssets)
-              ..where((t) => t.id.equals(assetId) & o.owns(_db.physicalAssets)))
-            .write(
-              PhysicalAssetsCompanion(
-                warrantyUntil: Value(day),
-                updatedAt: Value(_clock().toUtc()),
-              ),
-            );
-    if (n != 1) throw const AssetChanged();
-  }
+  Future<void> setWarranty(String ownerRef, String assetId, String day) =>
+      _writes.setWarranty(_ownerOf(ownerRef), assetId, day, _clock().toUtc());
 
   @override
   Future<void> putReminder(
     String ownerRef,
     AssetDue row, {
     required bool create,
-  }) async {
-    final o = _ownerOf(ownerRef);
-    await _own(o, row.assetId);
-    final now = _clock().toUtc();
-    if (create) {
-      await _db
-          .into(_db.assetReminders)
-          .insert(
-            AssetRemindersCompanion.insert(
-              id: row.id,
-              assetId: row.assetId,
-              kind: Value(row.kind),
-              dueDate: Value(row.dueDate),
-              dueMileageKm: Value(row.dueKm),
-              createdAt: now,
-              updatedAt: now,
-            ),
-          );
-      return;
-    }
-    final n =
-        await (updateOf(_db, o, _db.assetReminders)..where(
-              (t) =>
-                  t.id.equals(row.id) &
-                  t.assetId.equals(row.assetId) &
-                  t.deletedAt.isNull() &
-                  o.owns(_db.assetReminders),
-            ))
-            .write(
-              AssetRemindersCompanion(
-                dueDate: Value(row.dueDate),
-                dueMileageKm: Value(row.dueKm),
-                updatedAt: Value(now),
-              ),
-            );
-    if (n != 1) throw const AssetChanged();
-  }
+  }) => _writes.putReminder(
+    _ownerOf(ownerRef),
+    id: row.id,
+    assetId: row.assetId,
+    kind: row.kind,
+    now: _clock().toUtc(),
+    create: create,
+    dueDate: row.dueDate,
+    dueKm: row.dueKm,
+  );
 }
