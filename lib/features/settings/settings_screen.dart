@@ -432,8 +432,9 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               l10n.settingsCancelButton,
-              style: LifeType.body(ctx)
-                  .copyWith(color: LifePalette.of(context).inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
@@ -500,8 +501,9 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(
               l10n.settingsCancelButton,
-              style: LifeType.body(ctx)
-                  .copyWith(color: LifePalette.of(context).inkTertiary),
+              style: LifeType.body(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkTertiary),
             ),
           ),
           ElevatedButton(
@@ -880,8 +882,9 @@ Future<void> _showDoctorReportSheet(BuildContext context, WidgetRef ref) async {
             const SizedBox(height: 10),
             Text(
               l10n.doctorReportNote,
-              style: LifeType.caption(ctx)
-                  .copyWith(color: LifePalette.of(context).inkSecondary),
+              style: LifeType.caption(
+                ctx,
+              ).copyWith(color: LifePalette.of(context).inkSecondary),
             ),
             const SizedBox(height: 16),
             SizedBox(

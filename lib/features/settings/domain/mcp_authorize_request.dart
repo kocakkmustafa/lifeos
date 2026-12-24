@@ -44,7 +44,7 @@ class McpAuthorizeRequest {
     final query = <String, String>{
       ...redirectUri.queryParameters,
       ...params,
-      if (state != null) 'state': state!,
+      'state': ?state,
     };
     return redirectUri.replace(queryParameters: query);
   }

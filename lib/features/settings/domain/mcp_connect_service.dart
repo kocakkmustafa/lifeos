@@ -207,9 +207,8 @@ class McpConnectService {
     required this.accountId,
     this.store = const McpTokenStore(),
     DateTime Function()? clock,
-    Random? random,
-  }) : _clock = clock ?? DateTime.now,
-       _random = random;
+    this.random,
+  }) : _clock = clock ?? DateTime.now;
 
   /// R4 etkin mi (LIFE-155). Kapalıyken [approve] ve [refreshAll] sunucuya
   /// HİÇ gitmez; [revoke] / [revokeAll] her zaman çalışır (geri çekme yolu).
@@ -221,7 +220,9 @@ class McpConnectService {
   final McpKeyVault vault;
   final McpTokenStore store;
   final DateTime Function() _clock;
-  final Random? _random;
+
+  /// Only for tests; the secure source otherwise.
+  final Random? random;
 
   /// One answer per request ([McpAuthorizeRequest.key]): a second tap or a
   /// retry after a lost answer gets the first one, and no second grant.
@@ -265,11 +266,14 @@ class McpConnectService {
     );
     _answered[request.key] = answer;
     // A refused or failed attempt may be tried again.
-    answer.then<void>((_) {}, onError: (Object _) {
-      if (identical(_answered[request.key], answer)) {
-        _answered.remove(request.key);
-      }
-    });
+    answer.then<void>(
+      (_) {},
+      onError: (Object _) {
+        if (identical(_answered[request.key], answer)) {
+          _answered.remove(request.key);
+        }
+      },
+    );
     return answer;
   }
 
@@ -292,8 +296,8 @@ class McpConnectService {
       throw ArgumentError('empty scope or unsupported period');
     }
     final now = _clock();
-    final secret = McpTokenSecret.generate(_random);
-    final code = McpCodeGrant.newCode(_random);
+    final secret = McpTokenSecret.generate(random);
+    final code = McpCodeGrant.newCode(random);
     final record = McpTokenRecord(
       tokenId: secret.tokenId,
       label: clientName,
