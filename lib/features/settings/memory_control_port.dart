@@ -16,10 +16,19 @@ class MemoryFactsControlPort implements MemoryControlPort {
   MemoryFactsControlPort(
     this._facts, {
     Future<SharedPreferences> Function()? prefs,
+    this.onChanged,
   }) : _prefs = prefs ?? SharedPreferences.getInstance;
 
   final MemoryFactsService _facts;
   final Future<SharedPreferences> Function() _prefs;
+
+  /// Called after every write, so the memory screen shows the change.
+  final Future<void> Function()? onChanged;
+
+  Future<T> _changed<T>(T result) async {
+    await onChanged?.call();
+    return result;
+  }
 
   @override
   Future<List<MemoryFact>> active() async => [
@@ -28,24 +37,28 @@ class MemoryFactsControlPort implements MemoryControlPort {
   ];
 
   @override
-  Future<bool> forget(String id) => _facts.delete(id);
+  Future<bool> forget(String id) async => _changed(await _facts.delete(id));
 
   @override
-  Future<bool> edit(String id, String content) => _facts.edit(id, content);
+  Future<bool> edit(String id, String content) async =>
+      _changed(await _facts.edit(id, content));
 
   @override
-  Future<MemoryFact> addOwn(String content, {String? category}) =>
-      _facts.add(content: content, category: category);
+  Future<MemoryFact> addOwn(String content, {String? category}) async =>
+      _changed(await _facts.add(content: content, category: category));
 
   @override
   Future<void> setCategory(String category, bool on) async {
     await MemoryCategoryPreferences.write(await _prefs(), category, on);
     if (!on) await _facts.removeDerivedWithSensitive(category);
+    await onChanged?.call();
   }
 
   /// All learning off: memory derives nothing new and leaves what it
   /// derived before as it is (see [MemoryLearningPreference]).
   @override
-  Future<void> setLearning(bool on) async =>
-      MemoryLearningPreference.write(await _prefs(), on);
+  Future<void> setLearning(bool on) async {
+    await MemoryLearningPreference.write(await _prefs(), on);
+    await onChanged?.call();
+  }
 }
