@@ -46,6 +46,10 @@ Cell: found / expected, `+n` = proposals of that kind that were not expected, `�
 | task | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | routine | typed | 0/2 +2 | 1/2 +1 | · | · | · | · | · | · | · | · | · | · | · | · |
 | routine | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| life_plan | typed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| life_plan | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| life_plan_progress | typed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| life_plan_progress | mixed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
 | habit_check | any | no route from words: comes only from imports, not measured here ||||||||||||||
 | journal_entry | any | no route from words: comes only from imports, not measured here ||||||||||||||
 | (nothing to propose) | typed | · | · | · | · | · | · | · | · | · | · | · | · | · | · |

@@ -1,0 +1,51 @@
+/// L2-065 — binds the reading of a picked photo's text.
+///
+/// Switch on: the phone's own reader (iPhone reads on the device, Android
+/// says it is not available). Switch off: the reader that reads nothing, and
+/// the journal entry screen offers no entry.
+library;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:lifeos/features/brain/integrations/capture_services.dart';
+import 'package:lifeos/features/image_text/domain/image_text_reader.dart';
+import 'package:lifeos/features/image_text/domain/image_text_session.dart';
+import 'package:lifeos/features/image_text/domain/image_text_switch.dart';
+import 'package:lifeos/features/image_text/integrations/platform_image_text_reader.dart';
+import 'package:lifeos/features/today/domain/quick_capture_providers.dart'
+    show currentCaptureOwnerRef;
+
+/// The reader for a switch state and a platform (the provider passes the
+/// release switch and the running platform).
+ImageTextReader imageTextReaderFor({
+  required bool on,
+  TargetPlatform? platform,
+}) => on
+    ? PlatformImageTextReader(platform: platform)
+    : const NoImageTextReader();
+
+final imageTextReaderProvider = Provider<ImageTextReader>(
+  (ref) => imageTextReaderFor(on: kImageTextReading),
+);
+
+/// True when the journal entry screen shows the entry (switch on). The
+/// entry stays on Android too: the screen then says that this phone does
+/// not read text, before any photo is asked for.
+final imageTextEntryProvider = Provider<bool>(
+  (ref) => ref.watch(imageTextReaderProvider) is! NoImageTextReader,
+);
+
+/// Makes the reading of one open screen. The screen owns it and lets its
+/// photo go when it closes ([ImageTextSession.close]).
+final imageTextSessionFactoryProvider = Provider<ImageTextSession Function()>(
+  (ref) => () {
+    final photos = ref.read(photoCaptureServiceProvider);
+    return ImageTextSession(
+      photos: ({required gallery}) =>
+          gallery ? photos.pickFromGallery() : photos.takePhoto(),
+      reader: ref.read(imageTextReaderProvider),
+      owner: currentCaptureOwnerRef,
+    );
+  },
+);

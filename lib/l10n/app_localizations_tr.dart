@@ -17492,4 +17492,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Bu numaralar telefonda ayarlı ülke içindir ($country). Başka bir yerdeysen oradaki acil numarayı ara.';
   }
+
+  @override
+  String get imageTextEntry => 'Fotoğraftan metin oku';
+
+  @override
+  String get imageTextTitle => 'Fotoğraftaki metin';
+
+  @override
+  String get imageTextIntro =>
+      'Fotoğraf bu telefonda okunur. Hiçbir yere gönderilmez ve bu ekrandan çıkınca silinir. Metni kendin gönderene kadar hiçbir şey kaydedilmez.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Bu telefon fotoğraftaki metni henüz okuyamıyor. Metni yazarak girebilirsin.';
+
+  @override
+  String get imageTextFromGallery => 'Fotoğraf seç';
+
+  @override
+  String get imageTextFromCamera => 'Fotoğraf çek';
+
+  @override
+  String get imageTextCropHint =>
+      'Yalnız bir bölümü okumak için fotoğrafın üzerinde sürükle.';
+
+  @override
+  String get imageTextReadPart => 'Bu bölümü oku';
+
+  @override
+  String get imageTextWholePhoto => 'Tüm fotoğraf';
+
+  @override
+  String get imageTextNothingFound =>
+      'Burada metin bulunamadı. Başka bir bölümü ya da başka bir fotoğrafı dene.';
+
+  @override
+  String get imageTextFailed => 'Bu fotoğraf okunamadı. Başka bir tane dene.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'İşaretli satırlara bak: okuma hataları en çok sayılarda olur. Her satırı düzeltebilirsin.';
+
+  @override
+  String get imageTextUse => 'Bu metni kullan';
 }

@@ -17582,4 +17582,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'هذه الأرقام للبلد المضبوط على هذا الهاتف ($country). إذا كنت في مكان آخر، فاتصل برقم الطوارئ المحلي هناك.';
   }
+
+  @override
+  String get imageTextEntry => 'قراءة النص من صورة';
+
+  @override
+  String get imageTextTitle => 'النص من صورة';
+
+  @override
+  String get imageTextIntro =>
+      'تُقرأ الصورة على هذا الهاتف. لا تُرسل إلى أي مكان وتُحذف عند مغادرة هذه الشاشة. لا يُحفظ شيء حتى ترسل النص بنفسك.';
+
+  @override
+  String get imageTextUnavailable =>
+      'لا يستطيع هذا الهاتف قراءة النص من صورة بعد. يمكنك كتابة النص بدلًا من ذلك.';
+
+  @override
+  String get imageTextFromGallery => 'اختيار صورة';
+
+  @override
+  String get imageTextFromCamera => 'التقاط صورة';
+
+  @override
+  String get imageTextCropHint => 'اسحب فوق الصورة لقراءة جزء واحد فقط.';
+
+  @override
+  String get imageTextReadPart => 'قراءة هذا الجزء';
+
+  @override
+  String get imageTextWholePhoto => 'الصورة كاملة';
+
+  @override
+  String get imageTextNothingFound =>
+      'لم يُعثر على نص هنا. جرّب جزءًا آخر أو صورة أخرى.';
+
+  @override
+  String get imageTextFailed => 'تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'راجع الأسطر المعلَّمة: أخطاء القراءة تكون غالبًا في الأرقام. يمكنك تصحيح كل سطر.';
+
+  @override
+  String get imageTextUse => 'استخدام هذا النص';
 }

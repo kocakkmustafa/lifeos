@@ -17707,4 +17707,49 @@ class AppLocalizationsPl extends AppLocalizations {
   String crisisLinesCountry(String country) {
     return 'Te numery dotyczą kraju ustawionego w tym telefonie ($country). Jeśli jesteś gdzie indziej, zadzwoń pod tamtejszy numer alarmowy.';
   }
+
+  @override
+  String get imageTextEntry => 'Odczytaj tekst ze zdjęcia';
+
+  @override
+  String get imageTextTitle => 'Tekst ze zdjęcia';
+
+  @override
+  String get imageTextIntro =>
+      'Zdjęcie jest odczytywane na tym telefonie. Nie jest nigdzie wysyłane i zostaje usunięte, gdy opuścisz ten ekran. Nic nie jest zapisywane, dopóki sam nie wyślesz tekstu.';
+
+  @override
+  String get imageTextUnavailable =>
+      'Ten telefon nie potrafi jeszcze odczytać tekstu ze zdjęcia. Możesz wpisać tekst ręcznie.';
+
+  @override
+  String get imageTextFromGallery => 'Wybierz zdjęcie';
+
+  @override
+  String get imageTextFromCamera => 'Zrób zdjęcie';
+
+  @override
+  String get imageTextCropHint =>
+      'Przeciągnij po zdjęciu, aby odczytać tylko jego część.';
+
+  @override
+  String get imageTextReadPart => 'Odczytaj tę część';
+
+  @override
+  String get imageTextWholePhoto => 'Całe zdjęcie';
+
+  @override
+  String get imageTextNothingFound =>
+      'Nie znaleziono tu tekstu. Spróbuj innej części lub innego zdjęcia.';
+
+  @override
+  String get imageTextFailed =>
+      'Nie udało się odczytać tego zdjęcia. Spróbuj innego.';
+
+  @override
+  String get imageTextCheckFigures =>
+      'Sprawdź zaznaczone wiersze: błędy odczytu są najczęściej w liczbach. Możesz poprawić każdy wiersz.';
+
+  @override
+  String get imageTextUse => 'Użyj tego tekstu';
 }
