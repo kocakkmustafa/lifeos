@@ -4,9 +4,8 @@
 library;
 
 import 'package:drift/drift.dart';
-import 'package:hive_ce/hive.dart';
 
-import 'package:lifeos/core/security/encrypted_box_opener.dart';
+import 'package:lifeos/core/storage/health_entry_store.dart';
 import 'package:lifeos/data/database/app_database.dart';
 import 'package:lifeos/data/repositories/write/brain_rows.dart';
 import 'package:lifeos/data/repositories/write/owned_gate_write.dart';
@@ -161,9 +160,5 @@ StoreExecutor wrapExecutor044(
   HealthBoxOpener? openHealthBox,
 }) => HealthEntryHiveExecutor(
   others: BrainRowsExecutor(others: others),
-  openBox: openHealthBox ?? _openMapBox,
+  openBox: openHealthBox ?? HealthEntryStore.open,
 );
-
-Future<Box<Map>> _openMapBox(String name) => Hive.isBoxOpen(name)
-    ? Future.value(Hive.box<Map>(name))
-    : EncryptedBoxOpener.open<Map>(name);
