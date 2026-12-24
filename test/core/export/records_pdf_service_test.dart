@@ -147,7 +147,7 @@ void main() {
     );
     final logs = c.kinds.firstWhere((k) => k.kind == 'study_daily_logs');
     expect(_fields(logs.entries[0])['Course id'], '→ Courses #2');
-    expect(_fields(logs.entries[1])['Course id'], '→ not in this file');
+    expect(_fields(logs.entries[1])['Course id'], '77 (→ not in this file)');
   });
 
   test('deleted records stay and are marked; file content is named', () {
@@ -236,7 +236,7 @@ void main() {
       _zip(
         tables: {
           'courses': [
-            {'id': 1, 'title': '日本語', 'active': false, 'parent_id': 'zz'},
+            {'id': 1, 'title': '日本語', 'active': false, 'parent_id': 42},
           ],
         },
       ),
@@ -244,7 +244,7 @@ void main() {
     );
     final f = _fields(c.kinds.single.entries.single);
     expect(f['Active'], 'hayır');
-    expect(f['Parent id'], '→ bu dosyada yok');
+    expect(f['Parent id'], '42 (→ bu dosyada yok)');
     expect(c.allText.every(RecordsPdfService.drawable), isFalse);
     expect(RecordsPdfService.drawable('Çağrı Ölçü Жизнь €'), isTrue);
 

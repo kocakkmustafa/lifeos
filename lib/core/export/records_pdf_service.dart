@@ -200,6 +200,11 @@ class RecordsPdfService {
     'payload_hash',
     'deleted',
     'is_deleted',
+    'dedupe_key',
+    'import_key',
+    'cache_key',
+    'sync_key',
+    'client_key',
   };
 
   static final _snakeBoundary = RegExp(r'([a-z0-9])([A-Z])');
@@ -220,7 +225,12 @@ class RecordsPdfService {
   static bool isHidden(String field) {
     final s = snake(field);
     if (hiddenFields.contains(s)) return true;
-    if (s.endsWith('_hash') || s.endsWith('_checksum')) return true;
+    if (s.endsWith('_hash') ||
+        s.endsWith('_checksum') ||
+        s.endsWith('_ref') ||
+        s.endsWith('_uuid')) {
+      return true;
+    }
     return ExportValueCodec().isSensitiveKey(field);
   }
 
@@ -241,12 +251,46 @@ class RecordsPdfService {
 
   static final _isoDay = RegExp(r'^\d{4}-\d{2}-\d{2}');
 
+  static final _idLike = RegExp(
+    r'^(\d+|[0-9a-fA-F]{8}-[0-9a-fA-F-]{27,}|(?=.*\d)[A-Za-z0-9_\-:.]{16,})$',
+  );
+
+  /// A value that looks like a machine id (a number, a uuid, a long token
+  /// without spaces), never shown as it is.
+  static bool idLike(Object? v) =>
+      v is int || (v is String && _idLike.hasMatch(v));
+
+  static final _uuid = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'
+    r'[0-9a-fA-F]{12}$',
+  );
+
+  /// A uuid: a machine id with no meaning to the person.
+  static bool uuidLike(String v) => _uuid.hasMatch(v);
+
+  /// A box key without its account prefix (`<scope>::name` -> `name`).
+  static String plainKey(Object? key) {
+    final k = '${key ?? ''}';
+    final i = k.lastIndexOf('::');
+    return i < 0 ? k : k.substring(i + 2);
+  }
+
+  /// The day of a date value in the person's zone: a plain `YYYY-MM-DD`
+  /// stays as it is; a moment (ISO with time, epoch) is turned local.
+  static String? dayOfValue(Object? v) {
+    if (v is String && _isoDay.hasMatch(v) && !v.contains('T')) {
+      return v.substring(0, 10);
+    }
+    final t = _time(v);
+    return t == null ? null : DateFormat('yyyy-MM-dd').format(t.toLocal());
+  }
+
   /// A date from a value: ISO text or epoch milliseconds or seconds.
   static DateTime? _time(Object? v) {
     if (v is String && _isoDay.hasMatch(v)) {
       return DateTime.tryParse(v) ?? DateTime.tryParse(v.substring(0, 10));
     }
-    if (v is int) {
+    if (v is int && v.abs() < 8640000000000000) {
       if (v > 100000000000) {
         return DateTime.fromMillisecondsSinceEpoch(v, isUtc: true);
       }
@@ -260,12 +304,12 @@ class RecordsPdfService {
   static String? _dayOf(Map<String, Object?> row) {
     final bySnake = {for (final e in row.entries) snake(e.key): e.value};
     for (final f in _dayFields) {
-      final v = bySnake[f];
-      if (v is String && _isoDay.hasMatch(v)) return v.substring(0, 10);
-      final t = _time(v);
-      if (t != null) return DateFormat('yyyy-MM-dd').format(t.toLocal());
+      final day = dayOfValue(bySnake[f]);
+      if (day != null) return day;
     }
-    return null;
+    // A box keyed by day (`2026-12-21` or `<scope>::2026-12-21`).
+    final key = plainKey(row[r'$key']);
+    return _isoDay.hasMatch(key) && key.length == 10 ? key : null;
   }
 
   static bool _isDeleted(Map<String, Object?> row) {
@@ -298,10 +342,18 @@ class RecordsPdfService {
     }
     final files = (manifest['files'] as List?) ?? const [];
     final rowsByKind = <String, List<Map<String, Object?>>>{};
+    final missing = <String>[];
     for (final f in files) {
       final path = (f as Map)['path'] as String;
-      final kind = path.split('/').last.replaceAll('.json', '');
-      final list = (json(path) as List?) ?? const [];
+      var kind = path.split('/').last.replaceAll('.json', '');
+      // A table and a box of one name never overwrite each other; the
+      // second has no group, so it is named as unmapped.
+      if (rowsByKind.containsKey(kind)) kind = '$kind (${f['type']})';
+      final list = json(path);
+      if (list is! List) {
+        missing.add(kind);
+        continue;
+      }
       rowsByKind[kind] = [
         for (final item in list)
           if (f['type'] == 'hive_box')
@@ -341,8 +393,8 @@ class RecordsPdfService {
     for (final k in kinds) {
       final m = refs[k] = <String, int>{};
       for (final (i, r) in sorted[k]!.indexed) {
-        final id = r['id'] ?? r[r'$key'];
-        if (id != null) m.putIfAbsent('$id', () => i + 1);
+        final id = r['id'] ?? RecordsPdfService.plainKey(r[r'$key']);
+        if ('$id'.isNotEmpty) m.putIfAbsent('$id', () => i + 1);
       }
     }
     final ctx = _Ctx(words, refs);
@@ -356,7 +408,7 @@ class RecordsPdfService {
                 number: i + 1,
                 day: _dayOf(r),
                 deleted: _isDeleted(r),
-                fields: ctx.fields(r),
+                fields: ctx.fields(r, k),
               ),
           ]),
       ],
@@ -367,19 +419,22 @@ class RecordsPdfService {
       unreadable: [
         for (final e in (manifest['errors'] as List?) ?? const [])
           '${(e as Map)['name']}',
+        ...missing,
       ],
       exportedAt: DateTime.tryParse('${manifest['exported_at']}'),
     );
   }
 
-  /// A box item: a map value keeps its fields (the key is bookkeeping and
-  /// only kept as a reference target); any other value is one field named
-  /// by its key.
+  /// A box item: a map value keeps its fields (the key is bookkeeping, kept
+  /// as a reference target and as the day of a day-keyed box); any other
+  /// value, file content included, is one field named by its key.
   static Map<String, Object?> _boxRow(Object? key, Object? value) {
-    if (value is Map) {
+    if (value is Map &&
+        !value.containsKey(r'$blob_base64') &&
+        !value.containsKey(r'$unserializable')) {
       return {r'$key': key, ...Map<String, Object?>.from(value)};
     }
-    return {r'$key': key, '$key': value};
+    return {r'$key': key, r'$value': value};
   }
 
   /// Code points the embedded font draws: Latin, Greek, Cyrillic and common
@@ -505,18 +560,18 @@ class RecordsPdfService {
               ),
             ),
           );
-          // One widget per field, so a long record breaks across pages.
+          // One direct RichText per field with `span` overflow: MultiPage
+          // breaks it across pages (anything else fails the whole PDF on a
+          // value taller than a page).
           for (final f in e.fields) {
             widgets.add(
-              pw.Padding(
-                padding: const pw.EdgeInsets.only(left: 10),
-                child: pw.RichText(
-                  text: pw.TextSpan(
-                    children: [
-                      pw.TextSpan(text: '${f.$1}: ', style: soft),
-                      pw.TextSpan(text: f.$2, style: body),
-                    ],
-                  ),
+              pw.RichText(
+                overflow: pw.TextOverflow.span,
+                text: pw.TextSpan(
+                  children: [
+                    pw.TextSpan(text: '    ${f.$1}: ', style: soft),
+                    pw.TextSpan(text: f.$2, style: body),
+                  ],
                 ),
               ),
             );
@@ -547,18 +602,33 @@ class _Ctx {
   final RecordsPdfLabels words;
   final Map<String, Map<String, int>> refs;
 
-  List<(String, String)> fields(Map<String, Object?> row) => [
-    for (final e in row.entries)
-      if (e.key != r'$key' &&
-          !RecordsPdfService.isHidden(e.key) &&
-          e.value != null)
-        (RecordsPdfService.humanize(e.key), value(e.key, e.value)),
-  ];
+  List<(String, String)> fields(Map<String, Object?> row, String kind) {
+    final out = <(String, String)>[];
+    for (final e in row.entries) {
+      if (e.key == r'$key') continue;
+      if (e.key == r'$value') {
+        final key = RecordsPdfService.plainKey(row[r'$key']);
+        // A secret-named key never comes out, nor its value.
+        if (ExportValueCodec().isSensitiveKey(key)) continue;
+        final label = key.isEmpty || RecordsPdfService.idLike(key)
+            ? RecordsPdfService.humanize(kind)
+            : RecordsPdfService.humanize(key);
+        out.add((label, e.value == null ? '—' : value(key, e.value, kind)));
+        continue;
+      }
+      if (e.value == null || RecordsPdfService.isHidden(e.key)) continue;
+      final text = value(e.key, e.value, kind);
+      // A map whose fields are all bookkeeping leaves nothing to show.
+      if (text.isEmpty && e.value is! String) continue;
+      out.add((RecordsPdfService.humanize(e.key), text));
+    }
+    return out;
+  }
 
   /// The kinds a relation field can point at: `course_id` -> `courses`,
   /// `parent_cell_id` -> `cells`; when none fits, every kind (an id that
   /// is found in exactly one kind is still a clear reference).
-  Iterable<String> _targets(String field) {
+  Iterable<String> _targets(String field, String kind) {
     final base = RecordsPdfService.snake(
       field,
     ).replaceAll(RegExp(r'_ids?$'), '');
@@ -571,23 +641,55 @@ class _Ctx {
       }
       return false;
     });
-    return fit.isEmpty ? refs.keys : fit;
+    return fit.isEmpty && refs.containsKey(kind) ? [kind] : fit;
   }
 
-  String _ref(String field, Object? id) {
+  /// A reference to the entry of [id]. A long id may be found in any kind,
+  /// a short one (a number) only in a kind the field name fits. An id found
+  /// nowhere is "not in this file"; a value that is no id is shown as is.
+  String _ref(String field, Object? id, String kind) {
+    if (id is Map || id is List) return value('', id, kind);
+    var kinds = _targets(field, kind);
     final hits = [
-      for (final k in _targets(field))
+      for (final k in kinds)
         if (refs[k]!['$id'] case final n?)
           '${RecordsPdfService.humanize(k)} #$n',
     ];
-    return '→ ${hits.length == 1 ? hits.single : words.notInExport}';
+    if (hits.isEmpty && id is String && id.length >= 16) {
+      kinds = refs.keys;
+      for (final k in kinds) {
+        if (refs[k]![id] case final n?) {
+          hits.add('${RecordsPdfService.humanize(k)} #$n');
+        }
+      }
+    }
+    // Found in more than one kind: every place is named.
+    if (hits.isNotEmpty) return '→ ${hits.join(' / ')}';
+    // Not found: a uuid is a pure machine id and is not printed; any other
+    // value (a number, an account number, a name) stays readable.
+    if (id is String && RecordsPdfService.uuidLike(id)) {
+      return '→ ${words.notInExport}';
+    }
+    // A value that is no id at all (a name, a phrase) is just text.
+    if (!RecordsPdfService.idLike(id)) return '$id';
+    return '$id (→ ${words.notInExport})';
   }
 
-  String value(String field, Object? v) {
+  String value(String field, Object? v, [String kind = '']) {
     final s = RecordsPdfService.snake(field);
     if (s.endsWith('_id') || s.endsWith('_ids')) {
-      if (v is List) return v.map((x) => _ref(field, x)).join(', ');
-      if (v is String || v is int) return _ref(field, v);
+      var list = v;
+      if (v is String && v.trimLeft().startsWith('[')) {
+        try {
+          list = jsonDecode(v);
+        } on FormatException {
+          list = v;
+        }
+      }
+      if (list is List) {
+        return list.map((x) => _ref(field, x, kind)).join(', ');
+      }
+      if (v is String || v is int) return _ref(field, v, kind);
     }
     if (v is bool) return v ? words.yes : words.no;
     if (v is int) {
@@ -600,11 +702,14 @@ class _Ctx {
       return '$v';
     }
     if (v is String) {
-      // Fields stored as JSON text (for example a record's payload).
-      final t = v.trimLeft();
-      if (t.startsWith('{') || t.startsWith('[')) {
+      // Only an object with fields is read as such (a record's payload);
+      // a note like "[2024]" or "{}" stays the text it is.
+      if (v.trimLeft().startsWith('{')) {
         try {
-          return value(field, jsonDecode(v));
+          final decoded = jsonDecode(v);
+          if (decoded is Map && decoded.isNotEmpty) {
+            return value(field, decoded, kind);
+          }
         } on FormatException {
           return v;
         }
@@ -618,10 +723,10 @@ class _Ctx {
         for (final e in v.entries)
           if (!RecordsPdfService.isHidden('${e.key}') && e.value != null)
             '${RecordsPdfService.humanize('${e.key}')}: '
-                '${value('${e.key}', e.value)}',
+                '${value('${e.key}', e.value, kind)}',
       ].join('; ');
     }
-    if (v is List) return v.map((x) => value('', x)).join(', ');
+    if (v is List) return v.map((x) => value('', x, kind)).join(', ');
     return '$v';
   }
 }

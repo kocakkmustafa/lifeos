@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifeos/core/export/records_pdf_service.dart';
 import 'package:lifeos/core/services/premium_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/features/export/export_screen.dart';
 import 'package:lifeos/features/export/full_export_actions.dart';
 import 'package:lifeos/features/export/presentation/full_export_screen.dart';
@@ -77,6 +79,26 @@ void main() {
     await expectLater(
       actions.createPdf(labels: RecordsPdfLabels.english),
       throwsA(anything),
+    );
+    expect(await outputExists(), isFalse);
+  });
+
+  test('an account switch while the PDF is drawn cancels it and leaves no '
+      'file', () async {
+    ScopeService.setCurrentUserId('user-A');
+    addTearDown(() => ScopeService.setCurrentUserId(null));
+    final actions = RealFullExportActions(
+      buildZip: (_) async => _zip(),
+      buildPdf: (_) async {
+        ScopeService.setCurrentUserId('user-B');
+        return Uint8List.fromList(ascii.encode('%PDF-1.4'));
+      },
+      tempDir: () async => tmp,
+      shareFile: (_, _) async => fail('nothing may be shared'),
+    );
+    await expectLater(
+      actions.createPdf(labels: RecordsPdfLabels.english),
+      throwsA(isA<BackupOperationCancelled>()),
     );
     expect(await outputExists(), isFalse);
   });

@@ -10,6 +10,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:lifeos/core/database/database_provider.dart';
 import 'package:lifeos/core/export/full_export_service.dart';
 import 'package:lifeos/core/export/records_pdf_service.dart';
+import 'package:lifeos/core/services/scope_service.dart';
+import 'package:lifeos/core/storage/backup_lifecycle.dart';
 import 'package:lifeos/core/transfer/transfer_runtime.dart';
 import 'package:lifeos/features/brain/data/brain_export_filter.dart';
 import 'package:lifeos/features/brain/brain_persistence.dart';
@@ -73,12 +75,20 @@ class RealFullExportActions implements FullExportActions {
   @override
   Future<File> createPdf({required RecordsPdfLabels labels}) =>
       _write('lifeos-kayitlar', 'pdf', () async {
+        // The export checks the account at its end; drawing takes longer,
+        // so the account is checked again before the file is handed over.
+        final scope = ScopeService.currentScope();
         final custom = buildPdf;
-        if (custom != null) return custom(labels);
-        return const RecordsPdfService().build(
-          await buildZip(''),
-          labels: labels,
-        );
+        final bytes = custom != null
+            ? await custom(labels)
+            : await const RecordsPdfService().build(
+                await buildZip(''),
+                labels: labels,
+              );
+        if (ScopeService.currentScope() != scope) {
+          throw const BackupOperationCancelled();
+        }
+        return bytes;
       });
 
   Future<File> _write(
