@@ -48,8 +48,9 @@ class VarlikBRow extends StatelessWidget {
             ? Text(
                 value!,
                 textAlign: TextAlign.end,
-                style: LifeType.numInline(context)
-                    .copyWith(fontWeight: FontWeight.w600),
+                style: LifeType.numInline(
+                  context,
+                ).copyWith(fontWeight: FontWeight.w600),
               )
             : (onTap != null
                   ? Icon(
@@ -114,5 +115,5 @@ class VarlikBNote extends StatelessWidget {
 /// Sayı biçimi: tam sayıda binlik ayracı, değilse en çok 2 ondalık.
 String varlikBNumber(num v) {
   if (v == v.roundToDouble()) return lifeGrouped(v.toInt());
-  return v.toStringAsFixed(2).replaceAll('.', ',');
+  return lifeDecimal(v, twoDigits: true);
 }

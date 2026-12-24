@@ -209,7 +209,8 @@ void main() {
 
     expect(find.textContaining('7 h'), findsOneWidget);
     expect(find.textContaining('45 min'), findsOneWidget);
-    expect(find.text('Steps · 8000'), findsOneWidget);
+    // English thousands mark at the moment of showing (L2-027 forms).
+    expect(find.text('Steps · 8,000'), findsOneWidget);
     expect(find.textContaining('120 ml'), findsOneWidget);
     expect(find.textContaining(' saat'), findsNothing);
     expect(find.textContaining(' dk'), findsNothing);
