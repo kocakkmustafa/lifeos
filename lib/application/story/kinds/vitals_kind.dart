@@ -144,7 +144,8 @@ final _metricWords = <(VitalsMetric, RegExp)>[
     VitalsMetric.pressure,
     _words(
       '(?:büyük |buyuk |küçük |kucuk )?tansiyon(?:um|u|umu|uma|umun|unu)?|'
-      'kan bas[ıi]nc[ıi](?:m|m[ıi])?|blood pressure|bp',
+      'kan bas[ıi]nc[ıi](?:m|m[ıi])?|blood pressure|bp|'
+      '(?:sistolik|diastolik|systolic|diastolic)(?: (?:bp|pressure|basınç))?',
     ),
   ),
 ];
@@ -263,7 +264,7 @@ const _unitAlt =
 /// "120'ye 80", "12'ye 8", "120 over 80", "120 80"; a unit after them.
 final _pair = RegExp(
   '(?<![\\d.,/$_l])(\\d{1,3})\\s*'
-  '(?:/|\\\\|-|[\'’]\\s*y?[ea](?![$_l])\\s*|\\s+(?:over|üzerine)\\s+|\\s+)'
+  '(?:[/\\\\-]\\s*|[\'’]\\s*y?[ea](?![$_l])\\s*|\\s+(?:over|üzerine)\\s+|\\s+)'
   '(\\d{1,3})(?![\\d.,/])(?:\\s*($_unitAlt))?',
   caseSensitive: false,
 );
@@ -412,13 +413,22 @@ int _gap(int ws, int we, int s, int e) => s >= we
 List<_Read> _readingsIn(String s) {
   final words = _wordsIn(s);
   if (words.isEmpty) return const [];
-  _Word nearest(int start, int end) => words.reduce(
-    (a, b) =>
-        _gap(b.word.start, b.word.end, start, end) <
-            _gap(a.word.start, a.word.end, start, end)
-        ? b
-        : a,
-  );
+  // The numbers of a measure named twice ("systolic 131 diastolic 84") go
+  // to its first word: one measure of a segment is one reading.
+  final firstOf = <VitalsMetric, _Word>{};
+  for (final w in words) {
+    firstOf.putIfAbsent(w.metric, () => w);
+  }
+  _Word nearest(int start, int end) =>
+      firstOf[words
+          .reduce(
+            (a, b) =>
+                _gap(b.word.start, b.word.end, start, end) <
+                    _gap(a.word.start, a.word.end, start, end)
+                ? b
+                : a,
+          )
+          .metric]!;
   final pairs = _pairsIn(s);
   final pairsOf = <_Word, List<_Pair>>{};
   for (final p in pairs) {
@@ -552,8 +562,12 @@ class VitalsProposal extends Proposal {
   final String? dayPhrase;
   final String storyText;
 
-  VitalsMetric? get metricValue =>
-      pressure ? VitalsMetric.pressure : VitalsMetric.ofOption(metric.value);
+  VitalsMetric? get metricValue {
+    if (pressure) return VitalsMetric.pressure;
+    final m = VitalsMetric.ofOption(metric.value);
+    return m == null || m.isPressure ? null : m;
+  }
+
   Quantity? get quantity => value.value as Quantity?;
   Quantity? get upperValue => upper.value as Quantity?;
   Quantity? get lowerValue => lower.value as Quantity?;
@@ -862,6 +876,30 @@ class VitalsKind implements StoryKind, KindDuplicates {
     );
   }
 
+  /// The lower number written right after a '/' or a '-' ("120/80"): the
+  /// shared check never counts such a number (a date, a fraction, a range),
+  /// so this kind checks it against its own words ([_writtenAsSaid]).
+  static bool _afterSign(VitalsProposal v) {
+    final at = v.lower.span?.start;
+    if (at == null || v.lower.conversion == SourceConversion.confirmed) {
+      return false;
+    }
+    final before = v.storyText.substring(0, at.clamp(0, v.storyText.length));
+    return RegExp(r'[/\\-]\s*$').hasMatch(before);
+  }
+
+  /// A number read from the words is exactly the number its words say.
+  static bool _writtenAsSaid(SourcedField f, String text) {
+    final q = f.value;
+    final span = f.span;
+    if (q is! Quantity || span == null) return true;
+    if (f.conversion == SourceConversion.confirmed) return true;
+    if (span.start < 0 || span.end > text.length) return false;
+    final m = RegExp(r'^\d+(?:[.,]\d+)?').firstMatch(span.of(text));
+    final n = m == null ? null : double.tryParse(m[0]!.replaceAll(',', '.'));
+    return n != null && (n - q.value).abs() < 1e-9;
+  }
+
   /// The model check has no unit for bpm or mmHg: the numbers are checked as
   /// written (as counts), the unit by the validator.
   @override
@@ -875,7 +913,7 @@ class VitalsKind implements StoryKind, KindDuplicates {
           ModelValue('value', q.value, ValueUnit.count),
         if (v.pressure && up != null)
           ModelValue('upper', up.value, ValueUnit.count),
-        if (v.pressure && low != null)
+        if (v.pressure && low != null && !_afterSign(v))
           ModelValue('lower', low.value, ValueUnit.count),
       ],
       names: {if (words != null && words.isNotEmpty) 'metric': words},
@@ -921,6 +959,10 @@ class VitalsKind implements StoryKind, KindDuplicates {
       if (!v.pressure) ...number('value', v.quantity, 'bpm', _pulseRange),
       if (v.pressure) ...number('upper', up, 'mmHg', _upperRange),
       if (v.pressure) ...number('lower', low, 'mmHg', _lowerRange),
+      if (v.pressure && !_writtenAsSaid(v.lower, v.storyText))
+        const FieldProblem('lower', 'source'),
+      if (v.pressure && !_writtenAsSaid(v.upper, v.storyText))
+        const FieldProblem('upper', 'source'),
       // The first said number is the upper one: a pair the other way round is
       // asked, never swapped.
       if (v.pressure &&
