@@ -77,9 +77,12 @@ void main() {
         store.put('acct:a', 'j-1', ref('85 TL')),
         store.put('acct:a', 'j-2', ref('12 TL')),
       ]);
-      final raw = meta.byScope['a']![storyOriginsKey] as Map;
-      expect((raw['refs'] as Map).keys, {'j-1', 'j-2'});
-      expect((raw['stories'] as Map).keys, {'in-85 TL', 'in-12 TL'});
+      expect((meta.byScope['a']![storyOriginsKey] as Map).keys, {
+        's:in-85 TL',
+        's:in-12 TL',
+        'r:j-1',
+        'r:j-2',
+      });
       final w = meta.writes;
       await store.put('acct:a', 'j-1', ref('85 TL'));
       await store.forget('acct:a', 'j-9');
@@ -104,21 +107,22 @@ void main() {
   test('a broken entry or a foreign value is no entry', () async {
     meta.byScope['a'] = {
       storyOriginsKey: {
-        'stories': {'in-5 TL': 'dün 5 TL', 'in9': 3},
-        'refs': {
-          'j-1': 'x',
-          'j-2': ref('5 TL').toJson()..remove('story'),
-          'j-3': {...ref('5 TL').toJson()..remove('story'), 'input': 'in9'},
-          'j-4': {...ref('5 TL').toJson()..remove('story'), 'input': 'in7'},
-        },
+        's:in-5 TL': 'dün 5 TL',
+        's:in9': 3,
+        'r:j-1': 'x',
+        'r:j-2': ref('5 TL').toJson()..remove('story'),
+        'r:j-3': {...ref('5 TL').toJson()..remove('story'), 'input': 'in9'},
+        'r:j-4': {...ref('5 TL').toJson()..remove('story'), 'input': 'in7'},
+        'j-5': ref('5 TL').toJson(),
       },
     };
     expect(await store.of('acct:a', 'j-1'), isNull);
     expect(await store.of('acct:a', 'j-2'), isNotNull);
     expect(await store.of('acct:a', 'j-3'), isNull);
     expect(await store.of('acct:a', 'j-4'), isNull);
+    expect(await store.of('acct:a', 'j-5'), isNull);
     meta.byScope['a'] = {
-      storyOriginsKey: {'stories': 'x', 'refs': 'y'},
+      storyOriginsKey: {'s:x': 1, 'r:j-2': 'y'},
     };
     expect(await store.of('acct:a', 'j-2'), isNull);
     meta.byScope['a'] = {storyOriginsKey: 'not a map'};
@@ -143,9 +147,7 @@ void main() {
       await store.forgetRecord('acct:a', 'expense:none');
       expect(meta.writes, w);
       await store.forget('acct:a', 'j-2');
-      final raw = meta.byScope['a']![storyOriginsKey] as Map;
-      expect(raw['refs'], isEmpty);
-      expect(raw['stories'], isEmpty);
+      expect(meta.byScope['a']![storyOriginsKey], isEmpty);
     },
   );
 
@@ -176,13 +178,47 @@ void main() {
     await store.put('acct:a', 'j-1', part(4, 9));
     await store.put('acct:a', 'j-2', part(17, 22));
     final raw = meta.byScope['a']![storyOriginsKey] as Map;
-    expect(raw['stories'], {'in1': story});
-    expect(
-      (raw['refs'] as Map).values.any((r) => (r as Map).containsKey('story')),
-      isFalse,
-    );
+    expect(raw['s:in1'], story);
+    expect(raw.keys.where((k) => '$k'.startsWith('s:')), hasLength(1));
+    expect(raw.values.any((r) => r is Map && r.containsKey('story')), isFalse);
     expect((await store.of('acct:a', 'j-2'))!.words, '12 TL');
     await store.forget('acct:a', 'j-1');
     expect((await store.of('acct:a', 'j-2'))!.story, story);
+  });
+
+  test('a guest claimed by an account: a join of both values keeps every '
+      'entry of both', () async {
+    await store.put('guest', 'j-1', ref('85 TL'));
+    await store.put('acct:a', 'j-2', ref('12 TL'));
+    // The box joins two owners' values key by key (OwnedJoin.values).
+    meta.byScope['a'] = {
+      storyOriginsKey: {
+        ...meta.byScope['guest']![storyOriginsKey] as Map,
+        ...meta.byScope['a']![storyOriginsKey] as Map,
+      },
+    };
+    expect((await store.of('acct:a', 'j-1'))!.words, '85 TL');
+    expect((await store.of('acct:a', 'j-2'))!.words, '12 TL');
+  });
+
+  test('a record without words never empties the story of its input', () async {
+    await store.put('acct:a', 'j-1', ref('85 TL'));
+    const source = StoryOriginRef(
+      inputId: 'in-85 TL',
+      itemId: 'src:health:1',
+      kindId: 'measure',
+      origin: RecordOrigin.fromSource,
+      story: '',
+      start: 0,
+      end: 0,
+    );
+    await store.put('acct:a', 'j-2', source);
+    expect((await store.of('acct:a', 'j-1'))!.words, '85 TL');
+    expect((await store.of('acct:a', 'j-2'))!.words, '');
+    final w = meta.writes;
+    await store.put('acct:a', 'j-2', source);
+    expect(meta.writes, w);
+    await store.put('acct:b', 'j-3', source);
+    expect((await store.of('acct:b', 'j-3'))!.story, '');
   });
 }
