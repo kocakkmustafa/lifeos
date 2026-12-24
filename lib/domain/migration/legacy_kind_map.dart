@@ -1428,6 +1428,18 @@ const List<LegacyKindEntry> _kLegacyMapTail = [
     _secret,
   ),
   LegacyKindEntry.exempt(_s, 'lifeos_sync_key_v<n>_<account>', _secret),
+  // L2-123: a received root key kept until the server confirmed it, and the
+  // confirmed check value of the account's root key.
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_pending_v<n>_<account>',
+    _secret,
+  ),
+  LegacyKindEntry.exempt(
+    _s,
+    'lifeos_sync_key_confirmed_v<n>_<account>',
+    _secret,
+  ),
 ];
 
 /// Entry for (store, name); null when there is none.
