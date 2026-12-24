@@ -17662,7 +17662,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get imageTextIntro =>
-      'La foto se lee en este teléfono. No se envía a ningún sitio y se borra cuando sales de esta pantalla. No se guarda nada hasta que envíes tú el texto.';
+      'La foto se lee en este teléfono. No se envía a ningún lado y se borra cuando sales de esta pantalla. No se guarda nada hasta que tú envíes el texto.';
 
   @override
   String get imageTextUnavailable =>
@@ -17672,7 +17672,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageTextFromGallery => 'Elegir una foto';
 
   @override
-  String get imageTextFromCamera => 'Hacer una foto';
+  String get imageTextFromCamera => 'Tomar una foto';
 
   @override
   String get imageTextCropHint =>
@@ -17682,15 +17682,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageTextReadPart => 'Leer esta parte';
 
   @override
-  String get imageTextWholePhoto => 'Foto entera';
+  String get imageTextWholePhoto => 'Foto completa';
 
   @override
   String get imageTextNothingFound =>
-      'No se ha encontrado texto aquí. Prueba otra parte u otra foto.';
+      'No se encontró texto aquí. Prueba otra parte u otra foto.';
 
   @override
-  String get imageTextFailed =>
-      'No se ha podido leer esta foto. Prueba con otra.';
+  String get imageTextFailed => 'No se pudo leer esta foto. Prueba con otra.';
 
   @override
   String get imageTextCheckFigures =>

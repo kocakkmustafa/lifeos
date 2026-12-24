@@ -17636,11 +17636,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get imageTextIntro =>
-      'A foto é lida neste telemóvel. Não é enviada para lado nenhum e é apagada quando sais deste ecrã. Nada é guardado até seres tu a enviar o texto.';
+      'A foto é lida neste celular. Ela não é enviada para lugar nenhum e é apagada quando você sai desta tela. Nada é salvo até você mesmo enviar o texto.';
 
   @override
   String get imageTextUnavailable =>
-      'Este telemóvel ainda não consegue ler o texto de uma foto. Podes escrever o texto.';
+      'Este celular ainda não consegue ler o texto de uma foto. Você pode digitar o texto.';
 
   @override
   String get imageTextFromGallery => 'Escolher uma foto';
@@ -17649,7 +17649,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get imageTextFromCamera => 'Tirar uma foto';
 
   @override
-  String get imageTextCropHint => 'Arrasta sobre a foto para ler só uma parte.';
+  String get imageTextCropHint => 'Arraste sobre a foto para ler só uma parte.';
 
   @override
   String get imageTextReadPart => 'Ler esta parte';
@@ -17659,15 +17659,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get imageTextNothingFound =>
-      'Não foi encontrado texto aqui. Experimenta outra parte ou outra foto.';
+      'Nenhum texto encontrado aqui. Tente outra parte ou outra foto.';
 
   @override
-  String get imageTextFailed =>
-      'Não foi possível ler esta foto. Experimenta outra.';
+  String get imageTextFailed => 'Não foi possível ler esta foto. Tente outra.';
 
   @override
   String get imageTextCheckFigures =>
-      'Verifica as linhas marcadas: os erros de leitura estão quase sempre nos números. Podes corrigir cada linha.';
+      'Confira as linhas marcadas: os erros de leitura costumam estar nos números. Você pode corrigir cada linha.';
 
   @override
   String get imageTextUse => 'Usar este texto';
