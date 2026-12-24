@@ -8,12 +8,18 @@
 /// error and the same input sent again give one write: the item id holds the
 /// input id, the write key the item id); an item of another owner is never
 /// shown, chosen or undone.
+///
+/// L2-055: with [ConfirmStrip.askFirst] answering false (the confirm switch
+/// is off) a new item that passes [autoSaveStops] is saved right after it
+/// came, with the same key a tap would use, marked as saved without asking
+/// and with its visible undo; every other item waits for a tap.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:lifeos/application/story/kinds/expense_kind.dart'
     show currencyDigits;
+import 'package:lifeos/application/story/no_confirm.dart';
 import 'package:lifeos/application/story/story_commit.dart';
 import 'package:lifeos/application/story/story_kinds.dart';
 import 'package:lifeos/application/story/story_merge.dart' as merge_lib;
@@ -39,10 +45,22 @@ class ConfirmStrip extends ChangeNotifier {
     required this.kinds,
     StripMerge? merge,
     DateTime Function()? clock,
+    this.askFirst,
   }) : _merge = merge ?? merge_lib.mergeIncoming,
        _clock = clock ?? DateTime.now;
 
   final StoryCommit commit;
+
+  /// The confirm switch of [ownerRef]: true = ask before every write. Null,
+  /// an error or anything but an answer of false: ask.
+  final Future<bool> Function(String ownerRef)? askFirst;
+
+  final Set<String> _withoutAsking = {};
+
+  /// [itemId] was saved by the strip without a tap and is still saved.
+  bool savedWithoutAsking(String itemId) =>
+      _withoutAsking.contains(itemId) &&
+      item(itemId)?.state == StripItemState.saved;
   final StoryKinds kinds;
   final StripMerge _merge;
   final DateTime Function() _clock;
@@ -97,7 +115,66 @@ class ConfirmStrip extends ChangeNotifier {
   /// input processed again after a restart or a retry) is not added again;
   /// the rest are merged with the open items of [ownerRef] (same thing from
   /// two inputs: one item; same as a saved record: a conflict item).
-  Future<void> add(List<StripItem> incoming, {required String ownerRef}) async {
+  /// [reading]: how the items were read; only [StoryReading.words] may be
+  /// saved without asking.
+  Future<void> add(
+    List<StripItem> incoming, {
+    required String ownerRef,
+    StoryReading reading = StoryReading.unknown,
+  }) async {
+    final known = {for (final i in _items) i.itemId};
+    await _addOpen(incoming, ownerRef: ownerRef);
+    await _saveWithoutAsking(
+      [
+        for (final i in incoming)
+          if (!known.contains(i.itemId) && _ownerOf(i) == ownerRef) i,
+      ],
+      ownerRef: ownerRef,
+      reading: reading,
+    );
+  }
+
+  /// The new items of one add that the rule lets through are saved, one
+  /// after the other, each exactly as a tap would save it.
+  Future<void> _saveWithoutAsking(
+    List<StripItem> fresh, {
+    required String ownerRef,
+    required StoryReading reading,
+  }) async {
+    final ask = askFirst;
+    if (fresh.isEmpty || ask == null || reading != StoryReading.words) return;
+    bool asking;
+    try {
+      asking = await ask(ownerRef) != false;
+    } on Object {
+      asking = true;
+    }
+    if (asking || _disposed) return;
+    final perInput = <String, int>{};
+    for (final i in fresh) {
+      perInput.update(i.input.inputId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    for (final f in fresh) {
+      if (_disposed) return;
+      // Read again: a merge may have joined it with another item, or the
+      // person may have acted on it meanwhile.
+      final it = item(f.itemId);
+      if (it == null || _busy.contains(it.itemId)) continue;
+      final stops = autoSaveStops(
+        it,
+        kind: kinds.byId(it.proposal.kindId),
+        reading: reading,
+        itemsOfInput: perInput[f.input.inputId] ?? 0,
+      );
+      if (stops.isNotEmpty) continue;
+      await _choose(it.itemId, ownerRefNow: ownerRef, withoutAsking: true);
+    }
+  }
+
+  Future<void> _addOpen(
+    List<StripItem> incoming, {
+    required String ownerRef,
+  }) async {
     for (var attempt = 0; ; attempt++) {
       final known = {for (final i in _items) i.itemId};
       final fresh = [
@@ -179,7 +256,14 @@ class ConfirmStrip extends ChangeNotifier {
   /// Saves [itemId]: exactly one write. Ignored while it runs, when the item
   /// cannot be chosen, or when it belongs to another owner than
   /// [ownerRefNow] (then nothing is written and the item says so).
-  Future<void> choose(String itemId, {required String ownerRefNow}) async {
+  Future<void> choose(String itemId, {required String ownerRefNow}) =>
+      _choose(itemId, ownerRefNow: ownerRefNow, withoutAsking: false);
+
+  Future<void> _choose(
+    String itemId, {
+    required String ownerRefNow,
+    required bool withoutAsking,
+  }) async {
     final it = item(itemId);
     if (it == null || _busy.contains(itemId) || !it.canChoose) return;
     _busy.add(itemId);
@@ -193,7 +277,12 @@ class ConfirmStrip extends ChangeNotifier {
               ownerRefNow: ownerRefNow,
               now: _clock(),
             )
-          : await commit.choose(it, ownerRefNow: ownerRefNow, now: _clock());
+          : await commit.choose(
+              it,
+              ownerRefNow: ownerRefNow,
+              now: _clock(),
+              withoutAsking: withoutAsking,
+            );
     } on Object {
       // Not known whether it was written: the item stays open with the SAME
       // key, so a second tap finds the first write (duplicate), never a
@@ -201,6 +290,17 @@ class ConfirmStrip extends ChangeNotifier {
       out = it.copyWith(note: StripNote.failed);
     } finally {
       _busy.remove(itemId);
+    }
+    // Only a write of this call is marked; a tap's write never is, and a
+    // duplicate answer keeps what the first write was.
+    if (withoutAsking &&
+        out.state == StripItemState.saved &&
+        out.note == StripNote.none) {
+      _withoutAsking.add(itemId);
+    } else if (!withoutAsking &&
+        out.state == StripItemState.saved &&
+        out.note == StripNote.none) {
+      _withoutAsking.remove(itemId);
     }
     _replace(out);
   }

@@ -29,9 +29,6 @@ enum AutoSaveStop {
   /// and opened again, or a write that failed before (a retry is a tap).
   notFresh,
 
-  /// The item cannot be chosen at all (example, check or validator says no).
-  notChoosable,
-
   /// A field is asked, a gap of the check is open, or the validator found a
   /// problem: an unclear amount or day.
   openField,
@@ -148,7 +145,6 @@ Set<AutoSaveStop> autoSaveStops(
       item.journalId != null) {
     stops.add(AutoSaveStop.notFresh);
   }
-  if (!item.canChoose) stops.add(AutoSaveStop.notChoosable);
   final p = item.proposal;
   final entry = kAutoSaveKinds[p.kindId];
   final allowed = entry == null

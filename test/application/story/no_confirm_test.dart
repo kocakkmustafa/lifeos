@@ -1,0 +1,361 @@
+// L2-055 — the closed rule of the no-confirm mode: one test per risk, each
+// asserting its own reason, so each turns red without its check.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifeos/application/story/kinds/expense_kind.dart';
+import 'package:lifeos/application/story/kinds/measure_kind.dart';
+import 'package:lifeos/application/story/no_confirm.dart';
+import 'package:lifeos/application/story/story_kinds.dart';
+import 'package:lifeos/domain/model_check/model_answer_sources.dart';
+import 'package:lifeos/domain/sources/source_duplicates.dart';
+import 'package:lifeos/domain/sources/source_types.dart';
+import 'package:lifeos/domain/story/story_duplicates.dart';
+import 'package:lifeos/domain/story/story_kind.dart';
+import 'package:lifeos/domain/story/story_pipeline.dart';
+import 'package:lifeos/domain/story/story_types.dart';
+import 'package:lifeos/domain/write_gate/journal_entry.dart';
+import 'package:lifeos/domain/write_gate/write_types.dart';
+
+final now = DateTime(2026, 3, 10, 21);
+
+StoryInput story(
+  String text, {
+  StoryOrigin origin = StoryOrigin.typed,
+  bool? dayFirst = true,
+}) => StoryInput(
+  inputId: 'in1',
+  text: text,
+  ownerRef: 'acct:a',
+  writtenAt: now,
+  appLanguage: 'tr',
+  profileCurrency: 'TRY',
+  origin: origin,
+  dayFirst: dayFirst,
+);
+
+final kinds = StoryKinds.forTest([ExpenseKind(), MeasureKind()]);
+
+StripItem one(String text, {StoryOrigin origin = StoryOrigin.typed}) =>
+    proposeStory(story(text, origin: origin), kinds.all, now: now).single;
+
+Set<AutoSaveStop> stopsOf(
+  StripItem i, {
+  StoryReading reading = StoryReading.words,
+  int count = 1,
+  StoryKind? kind,
+  bool noKind = false,
+}) => autoSaveStops(
+  i,
+  kind: noKind ? null : (kind ?? kinds.byId(i.proposal.kindId)),
+  reading: reading,
+  itemsOfInput: count,
+);
+
+/// [i] with another item origin or source (not in copyWith).
+StripItem rebuilt(
+  StripItem i, {
+  StoryOrigin? origin,
+  SourceRecordRef? source,
+  List<StripAlternative>? alternatives,
+}) => StripItem(
+  itemId: i.itemId,
+  alternatives: alternatives ?? i.alternatives,
+  verdict: i.verdict,
+  problems: i.problems,
+  origin: origin ?? i.origin,
+  source: source ?? i.source,
+);
+
+/// A kind that is the measure kind in every way but its version.
+class NewVersion implements StoryKind {
+  NewVersion(this.inner);
+  final StoryKind inner;
+  @override
+  int get version => inner.version + 1;
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+  @override
+  String get id => inner.id;
+}
+
+/// An expense proposal with one field the list does not hold.
+class Wider extends Proposal {
+  Wider(this.inner);
+  final Proposal inner;
+  @override
+  String get kindId => inner.kindId;
+  @override
+  int get partIndex => inner.partIndex;
+  @override
+  SourceSpan get span => inner.span;
+  @override
+  List<SourcedField> get fields => [
+    ...inner.fields,
+    SourcedField(
+      key: 'payee',
+      spec: const TextSpec(),
+      value: 'x',
+      span: inner.span,
+    ),
+  ];
+  @override
+  Proposal withField(String key, Object? value) => this;
+  @override
+  Map<String, Object?> toJson() => const {};
+}
+
+void main() {
+  test('the listed cases pass: a stated water of yesterday, a spend in TL '
+      'today', () {
+    expect(stopsOf(one('dün 2 litre su içtim')), isEmpty);
+    expect(stopsOf(one('kahveye 250 TL harcadım')), isEmpty);
+  });
+
+  group('every risk stops on its own rule', () {
+    test('saved, failed before, opened again after an undo', () {
+      final i = one('dün 2 litre su içtim');
+      expect(
+        stopsOf(i.copyWith(state: StripItemState.saved)),
+        contains(AutoSaveStop.notFresh),
+      );
+      expect(stopsOf(i.copyWith(attempt: 2)), {AutoSaveStop.notFresh});
+      expect(stopsOf(i.copyWith(note: StripNote.failed)), {
+        AutoSaveStop.notFresh,
+      });
+      expect(stopsOf(i.copyWith(journalId: 'j-x')), {AutoSaveStop.notFresh});
+    });
+
+    test('an unclear amount is asked', () {
+      expect(stopsOf(one('dün kahve aldım')), contains(AutoSaveStop.openField));
+    });
+
+    test('an unclear day is asked', () {
+      final i = proposeStory(
+        story('03/04 2 litre su içtim', dayFirst: null),
+        kinds.all,
+        now: now,
+      ).single;
+      expect(stopsOf(i), contains(AutoSaveStop.openField));
+    });
+
+    test('a problem of the validator stops', () {
+      final i = one(
+        'dün 2 litre su içtim',
+      ).copyWith(problems: const [FieldProblem('value', 'range')]);
+      expect(stopsOf(i), {AutoSaveStop.openField});
+    });
+
+    test('an open gap of the check stops, even when not blocked', () {
+      final i = one('dün 2 litre su içtim').copyWith(
+        verdict: const SourceVerdict(
+          gaps: [SourceGap(0, SourceField.day, 'day')],
+          refused: {},
+          conversions: {},
+        ),
+      );
+      expect(stopsOf(i), {AutoSaveStop.openField});
+    });
+
+    test('a currency the words do not give stops', () {
+      final i = one('kahveye 250 TL harcadım').copyWith(
+        verdict: const SourceVerdict(
+          gaps: [SourceGap(0, SourceField.currency, 'currency', blocked: true)],
+          refused: {},
+          conversions: {},
+        ),
+      );
+      expect(stopsOf(i), contains(AutoSaveStop.currencyBlocked));
+    });
+
+    test('two readings of the same words stop', () {
+      final i = one('dün 2 litre su içtim');
+      expect(stopsOf(rebuilt(i, alternatives: [i.current, i.current])), {
+        AutoSaveStop.alternatives,
+      });
+    });
+
+    test('a write over a saved record or a likely twin stops', () {
+      final i = one('dün 2 litre su içtim');
+      const existing = ExistingRecord(
+        recordId: 'r1',
+        kindId: 'measure',
+        summary: '2 l',
+      );
+      expect(
+        stopsOf(
+          i.copyWith(
+            duplicate: DuplicateVerdict.likely,
+            existing: existing,
+            conflict: ConflictChoice.replace,
+          ),
+        ),
+        {AutoSaveStop.conflict},
+      );
+      expect(stopsOf(i.copyWith(duplicate: DuplicateVerdict.known)), {
+        AutoSaveStop.conflict,
+      });
+    });
+
+    test('an item of an automatic source is always a candidate', () {
+      final i = rebuilt(
+        one('dün 2 litre su içtim'),
+        source: SourceRecordRef(
+          sourceId: 'health',
+          externalId: 'e1',
+          readAt: now,
+        ),
+      );
+      expect(stopsOf(i), {AutoSaveStop.source});
+    });
+
+    test('a model reading, an unknown reading, voice, paste, example stop', () {
+      final i = one('dün 2 litre su içtim');
+      expect(stopsOf(i, reading: StoryReading.model), {AutoSaveStop.notStated});
+      expect(stopsOf(i, reading: StoryReading.unknown), {
+        AutoSaveStop.notStated,
+      });
+      expect(stopsOf(one('dün 2 litre su içtim', origin: StoryOrigin.voice)), {
+        AutoSaveStop.notStated,
+      });
+      expect(stopsOf(rebuilt(i, origin: StoryOrigin.pasted)), {
+        AutoSaveStop.notStated,
+      });
+      expect(
+        stopsOf(rebuilt(i, origin: StoryOrigin.example)),
+        contains(AutoSaveStop.notStated),
+      );
+    });
+
+    test('a kind, version or reading not on the list stops', () {
+      final i = one('dün 2 litre su içtim');
+      expect(stopsOf(i, noKind: true), {AutoSaveStop.unknownKind});
+      expect(stopsOf(i, kind: NewVersion(kinds.byId('measure')!)), {
+        AutoSaveStop.unknownKind,
+      });
+      expect(
+        stopsOf(i, kind: kinds.byId('expense')),
+        contains(AutoSaveStop.unknownKind),
+      );
+      final ei = one('kahveye 250 TL harcadım');
+      final e = ei.proposal as ExpenseProposal;
+      final income = ExpenseProposal(
+        partIndex: e.partIndex,
+        span: e.span,
+        income: true,
+        amount: e.amount,
+        day: e.day,
+        note: e.note,
+        writtenAt: now,
+      );
+      expect(
+        stopsOf(
+          rebuilt(ei, alternatives: [StripAlternative(income, ei.input)]),
+        ),
+        {AutoSaveStop.unknownKind},
+      );
+      final mood = MeasureProposal(
+        partIndex: 0,
+        span: const SourceSpan(0, 3),
+        type: MeasureType.mood,
+        value: const SourcedField(
+          key: 'value',
+          spec: QuantitySpec(['score']),
+          value: Quantity(3, 'score'),
+          span: SourceSpan(0, 1),
+        ),
+        day: (i.proposal as MeasureProposal).day,
+        writtenAt: now,
+      );
+      expect(
+        stopsOf(rebuilt(i, alternatives: [StripAlternative(mood, i.input)])),
+        {AutoSaveStop.unknownKind},
+      );
+    });
+
+    test('a field not on the list stops', () {
+      final i = one('kahveye 250 TL harcadım');
+      final wide = rebuilt(
+        i,
+        alternatives: [StripAlternative(Wider(i.proposal), i.input)],
+      );
+      expect(stopsOf(wide), contains(AutoSaveStop.unknownField));
+    });
+
+    test('a value not in the words stops: a fix, the profile currency, a '
+        'day no word names', () {
+      final i = one('dün 2 litre su içtim');
+      final fixed = i.proposal.withField('value', const Quantity(3000, 'ml'));
+      expect(
+        stopsOf(rebuilt(i, alternatives: [StripAlternative(fixed, i.input)])),
+        contains(AutoSaveStop.notInWords),
+      );
+      final p = i.proposal as MeasureProposal;
+      final silentDay = MeasureProposal(
+        partIndex: p.partIndex,
+        span: p.span,
+        type: p.type,
+        value: p.value,
+        day: const SourcedField(
+          key: 'day',
+          spec: DaySpec(),
+          value: '2026-03-07',
+          conversion: SourceConversion.dayWords,
+        ),
+        writtenAt: now,
+      );
+      expect(
+        stopsOf(
+          rebuilt(i, alternatives: [StripAlternative(silentDay, i.input)]),
+        ),
+        {AutoSaveStop.notInWords},
+      );
+      final e = one('kahveye 250 TL harcadım').proposal as ExpenseProposal;
+      final profile = ExpenseProposal(
+        partIndex: e.partIndex,
+        span: e.span,
+        income: false,
+        amount: e.amount.copyWith(conversion: SourceConversion.profileCurrency),
+        day: e.day,
+        note: e.note,
+        writtenAt: now,
+      );
+      final ei = one('kahveye 250 TL harcadım');
+      expect(
+        stopsOf(
+          rebuilt(ei, alternatives: [StripAlternative(profile, ei.input)]),
+        ),
+        {AutoSaveStop.notInWords},
+      );
+    });
+
+    test('more than three records of one input is a bulk input', () {
+      final i = one('dün 2 litre su içtim');
+      expect(stopsOf(i, count: kAutoSaveMostPerInput), isEmpty);
+      expect(stopsOf(i, count: kAutoSaveMostPerInput + 1), {AutoSaveStop.bulk});
+      expect(stopsOf(i, count: 0), {AutoSaveStop.bulk});
+    });
+  });
+
+  test('the history knows a write saved without asking', () {
+    JournalEntry entry(WriteOrigin o, {String? undoOf}) => JournalEntry(
+      journalId: 'j-1',
+      ts: 0,
+      source: WriteSource.chat,
+      origin: o,
+      kind: 'health_entry',
+      op: WriteOp.create,
+      recordId: 'r',
+      occurredAt: 0,
+      status: JournalStatus.applied,
+      stepCount: 1,
+      schemaVersion: 1,
+      inverseEnc: JournalEntry.emptyInverse,
+      undoOf: undoOf,
+    );
+    expect(savedWithoutAsking(entry(WriteOrigin.unconfirmed)), isTrue);
+    expect(savedWithoutAsking(entry(WriteOrigin.confirmed)), isFalse);
+    expect(
+      savedWithoutAsking(entry(WriteOrigin.unconfirmed, undoOf: 'j-0')),
+      isFalse,
+    );
+  });
+}

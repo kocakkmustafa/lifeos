@@ -94,7 +94,10 @@ class StripItemCard extends StatelessWidget {
     final open = item.state == StripItemState.open;
     final openFields = openFieldsOf(item);
     final p = item.proposal;
-    final state = _stateText(l, item);
+    // L2-055: a write the strip made without a tap says so while it stands.
+    final state = strip.savedWithoutAsking(item.itemId)
+        ? l.stripSavedWithoutAsking
+        : _stateText(l, item);
     final note = _noteText(l, item.note);
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
