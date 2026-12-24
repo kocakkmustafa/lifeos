@@ -912,5 +912,26 @@ void main() {
       );
       expect(one('mañana ver a Juan', lang: 'es')?.titleValue, 'ver a Juan');
     });
+
+    test('R2-5 a word that is a noun and a verb is an order only on the plan '
+        'route or after a list mark', () {
+      for (final text in [
+        'Order arrived today',
+        'Study group was cancelled today',
+        'Read two chapters today',
+        'Mail came today',
+        'Book club was fun today',
+      ]) {
+        expect(one(text, lang: 'en'), isNull, reason: text);
+      }
+      for (final (text, title) in [
+        ('read two chapters tomorrow', 'read two chapters'),
+        ('order the cake tomorrow', 'order the cake'),
+        ('todo: read two chapters', 'read two chapters'),
+        ('call mom today', 'call mom'),
+      ]) {
+        expect(one(text, lang: 'en')?.titleValue, title, reason: text);
+      }
+    });
   });
 }

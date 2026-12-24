@@ -97,6 +97,13 @@ const _orderVerbs = {
   'invoice', 'contact', 'confirm', 'arrange',
 };
 
+/// English orders that are as often a noun or a past form ("Order
+/// arrived", "Read two chapters"); folded.
+const _nounVerbs = {
+  'order', 'mail', 'post', 'book', 'study', 'change', 'water', 'read', //
+  'file', 'text',
+};
+
 /// First-person completions; folded.
 const _doneVerbs = {
   // Turkish
@@ -633,7 +640,7 @@ TaskReading? readTask(
     );
   }
   if (_past(low, language)) return null;
-  final open = _open(low, day.spans, language);
+  final open = _open(low, day.spans, language, route);
   if (open == null) return null;
   // A day word of the record reader outside the forward words: asked.
   final unread = phrase.any(
@@ -720,7 +727,12 @@ _Sign? _done(String low, String language) {
 }
 
 /// The person's own to-do: a list mark, a modal of the person, or an order.
-_Sign? _open(String low, List<(int, int)> days, String language) {
+_Sign? _open(
+  String low,
+  List<(int, int)> days,
+  String language,
+  MessageRoute route,
+) {
   final mark = _openMark.firstMatch(low);
   if (mark != null) {
     return (at: (mark.start, mark.end), cut: [(mark.start, mark.end)]);
@@ -765,7 +777,11 @@ _Sign? _open(String low, List<(int, int)> days, String language) {
     (w) => !_skipFirst.contains(w.$3),
     orElse: () => words.first,
   );
-  if (_orderVerbs.contains(f) && language != 'tr') {
+  // "Order arrived", "Read two chapters today": a word that is also a
+  // noun or a past form is an order only on the plan route.
+  if (_orderVerbs.contains(f) &&
+      language != 'tr' &&
+      (route == MessageRoute.plan || !_nounVerbs.contains(f))) {
     return (at: (a, e), cut: const []);
   }
   if (language == 'de') {
