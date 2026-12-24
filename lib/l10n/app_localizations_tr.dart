@@ -6176,7 +6176,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazda hiçbir şey silinmez; neyin durduğunu görür ve yeniden deneyebilirsin.';
+      '• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16750,7 +16750,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefonda hiçbir şey silinmedi: verilerin burada duruyor. Hesabın ve sunucumuzdaki verileri de duruyor; yalnız bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı; kullanıyorsan yeniden ekle. İnternete bağlıyken yeniden dene. Yine olmazsa destek adresine yaz.';
+      'Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefondaki kayıtların silinmedi; yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı, kullanıyorsan onları yeniden ekle. Hesabın ve onun sunucumuzdaki verileri de büyük olasılıkla duruyor; bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Biraz sonra yeniden dene. Yine olmazsa destek adresine yaz.';
 
   @override
   String get settingsDeleteOtherAccountNow =>

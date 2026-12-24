@@ -6185,7 +6185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteDialogBulletData =>
-      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, nothing on this device is erased; you will see what is still there and can try again.';
+      '• The app requests deletion of your online account and synced records on our server. Only after the server confirms the deletion does it erase all data on this device, including the guest area and other accounts, and restart from setup. If the deletion fails or cannot be confirmed, no record on this device is erased (keys you entered yourself for outside data services are removed first); you will see what is still there and can try again.';
 
   @override
   String get settingsDeleteDialogBulletSubscription =>
@@ -16801,7 +16801,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteNotDoneBody =>
-      'Deletion on our server failed or could not be confirmed. Nothing on this phone was erased: your data is still here. Your account and its data on our server are still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Only keys you had entered yourself for outside data services were removed; add them again if you use them. Try again when you are online. If it keeps failing, write to support.';
+      'Deletion on our server failed or could not be confirmed. Your records on this phone were not erased; only keys you had entered yourself for outside data services were removed, so add them again if you use them. Your account and its data on our server are most likely still there too, unless the server had already deleted all or part of them before the connection dropped or its answer arrived. Try again later. If it keeps failing, write to support.';
 
   @override
   String get settingsDeleteOtherAccountNow =>

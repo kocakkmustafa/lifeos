@@ -2367,7 +2367,7 @@
   "settingsDeleteDialogTitle": "Hesabı sil",
   "settingsDeleteConfirmWord": "SİL",
   "settingsDeleteDialogIntro": "Hesabını silersen şunlar olur:",
-  "settingsDeleteDialogBulletData": "• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazda hiçbir şey silinmez; neyin durduğunu görür ve yeniden deneyebilirsin.",
+  "settingsDeleteDialogBulletData": "• Sunucumuzda çevrimiçi hesabının ve eşitlenen kayıtlarının silinmesi istenir. Uygulama bu cihazdaki tüm verileri (misafir alanı ve diğer hesaplar dahil) ancak sunucu silmeyi doğruladıktan sonra siler ve kurulumdan yeniden başlar. Silme başarısız olur ya da doğrulanamazsa bu cihazdaki kayıtların silinmez (dış veri servisleri için kendin girdiğin anahtarlar önce kaldırılır); neyin durduğunu görür ve yeniden deneyebilirsin.",
   "settingsDeleteDialogBulletSubscription": "• Aktif aboneliğin VARSA App Store/Play'den ayrıca iptal etmen gerekir.",
   "settingsDeleteDialogBulletIrreversible": "• Bu işlem geri alınamaz.",
   "settingsDeleteConfirmPrompt": "Onaylamak için aşağıya \"SİL\" yaz:",
@@ -6839,6 +6839,6 @@
   "storyPlanUnchecked": "Kategorilerin ve planların şu an okunamadı, bu yüzden bu plan henüz eklenemiyor.",
   "storyPlanExists": "Bu plan zaten var. Yeni bir şey eklenmez.",
   "settingsDeleteNotDoneTitle": "Hesap silme doğrulanmadı",
-  "settingsDeleteNotDoneBody": "Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefonda hiçbir şey silinmedi: verilerin burada duruyor. Hesabın ve sunucumuzdaki verileri de duruyor; yalnız bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı; kullanıyorsan yeniden ekle. İnternete bağlıyken yeniden dene. Yine olmazsa destek adresine yaz.",
+  "settingsDeleteNotDoneBody": "Sunucumuzdaki silme başarısız oldu ya da doğrulanamadı. Bu telefondaki kayıtların silinmedi; yalnız dış veri servisleri için kendin girdiğin anahtarlar kaldırıldı, kullanıyorsan onları yeniden ekle. Hesabın ve onun sunucumuzdaki verileri de büyük olasılıkla duruyor; bağlantı kopmadan ya da yanıt gelmeden önce sunucu onları tamamen ya da kısmen sildiyse gitmiş olabilirler. Biraz sonra yeniden dene. Yine olmazsa destek adresine yaz.",
   "settingsDeleteOtherAccountNow": "Artık başka bir hesapla oturum açık; bu yüzden silme devam etmedi."
 }
