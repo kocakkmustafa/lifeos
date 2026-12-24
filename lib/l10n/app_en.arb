@@ -6901,7 +6901,7 @@
       }
     }
   },
-  "dataPlaceApprovedAiText": "the online AI, only in a text you approve each time",
+  "dataPlaceApprovedAiText": "through the LifeOS server to the online AI, only in a text you approve each time",
   "@dataPlaceApprovedAiText": {
     "description": "L2-177: place: the online AI, only inside a text approved each time."
   },
@@ -6916,6 +6916,18 @@
   "aiMadeTag": "Made by AI",
   "@aiMadeTag": {
     "description": "L2-177: visible mark on every answer made by the online AI."
+  },
+  "dataPlaceSpeechService": "the phone's speech service (Apple or Google), which may process your voice online",
+  "@dataPlaceSpeechService": {
+    "description": "L2-177: place: the phone's own speech recognition; it may work online."
+  },
+  "dataPlaceAiProviderUnnamed": "the online AI provider, named before each sending",
+  "@dataPlaceAiProviderUnnamed": {
+    "description": "L2-177: place: the online AI provider when no name is known yet (consent card)."
+  },
+  "mcpConsentNeeded": "External AI access is off, so nothing was sent. Turn it on in Permissions first.",
+  "@mcpConsentNeeded": {
+    "description": "L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions."
   },
   "aiShareHistoryNote": "The last {count} messages of this chat (your questions and the AI replies) are also sent as context. LifeOS does not store them on its server.",
   "aiAnswerConversationOnly": "Based only on this chat. Your saved records were not shared.",

@@ -24816,7 +24816,7 @@ abstract class AppLocalizations {
   /// L2-177: place: the online AI, only inside a text approved each time.
   ///
   /// In en, this message translates to:
-  /// **'the online AI, only in a text you approve each time'**
+  /// **'through the LifeOS server to the online AI, only in a text you approve each time'**
   String get dataPlaceApprovedAiText;
 
   /// L2-177: place: the crash report service.
@@ -24836,6 +24836,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made by AI'**
   String get aiMadeTag;
+
+  /// L2-177: place: the phone's own speech recognition; it may work online.
+  ///
+  /// In en, this message translates to:
+  /// **'the phone\'s speech service (Apple or Google), which may process your voice online'**
+  String get dataPlaceSpeechService;
+
+  /// L2-177: place: the online AI provider when no name is known yet (consent card).
+  ///
+  /// In en, this message translates to:
+  /// **'the online AI provider, named before each sending'**
+  String get dataPlaceAiProviderUnnamed;
+
+  /// L2-177: MCP connect: external access consent is missing; nothing was sent; points to Permissions.
+  ///
+  /// In en, this message translates to:
+  /// **'External AI access is off, so nothing was sent. Turn it on in Permissions first.'**
+  String get mcpConsentNeeded;
 
   /// No description provided for @aiShareHistoryNote.
   ///

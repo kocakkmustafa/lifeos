@@ -14121,7 +14121,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'die Online-KI, nur in einem Text, den du jedes Mal freigibst';
+      'über den LifeOS-Server an die Online-KI, nur in einem Text, den du jedes Mal freigibst';
 
   @override
   String get dataPlaceCrashService => 'Sentry, der Absturzbericht-Dienst';
@@ -14132,6 +14132,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'Von KI erstellt';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'der Sprachdienst des Telefons (Apple oder Google), der deine Stimme online verarbeiten kann';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'der Anbieter der Online-KI, vor jedem Senden genannt';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Der externe KI-Zugriff ist aus, daher wurde nichts gesendet. Schalte ihn zuerst unter Berechtigungen ein.';
 
   @override
   String aiShareHistoryNote(int count) {

@@ -13942,7 +13942,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'çevrimiçi yapay zekâ, yalnız her seferinde onayladığın bir metinde';
+      'LifeOS sunucusu üzerinden çevrimiçi yapay zekâya, yalnız her seferinde onayladığın bir metinde';
 
   @override
   String get dataPlaceCrashService => 'Sentry, çökme raporu hizmeti';
@@ -13952,6 +13952,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'Yapay zekâ yaptı';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'telefonun konuşma hizmeti (Apple ya da Google); sesini çevrimiçi işleyebilir';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'çevrimiçi yapay zekâ sağlayıcısı; her gönderimden önce adı söylenir';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Dış yapay zekâ erişimi kapalı, hiçbir şey gönderilmedi. Önce İzinler\'den aç.';
 
   @override
   String aiShareHistoryNote(int count) {

@@ -13645,7 +13645,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get dataPlaceApprovedAiText => '온라인 AI, 매번 승인한 텍스트에서만';
+  String get dataPlaceApprovedAiText => 'LifeOS 서버를 거쳐 온라인 AI로, 매번 승인한 텍스트에서만';
 
   @override
   String get dataPlaceCrashService => '충돌 보고 서비스 Sentry';
@@ -13655,6 +13655,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'AI가 만듦';
+
+  @override
+  String get dataPlaceSpeechService =>
+      '휴대폰의 음성 서비스(Apple 또는 Google), 음성을 온라인으로 처리할 수 있음';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => '온라인 AI 제공업체, 보낼 때마다 미리 알려 줌';
+
+  @override
+  String get mcpConsentNeeded =>
+      '외부 AI 접근이 꺼져 있어 아무것도 보내지 않았습니다. 먼저 권한에서 켜 주세요.';
 
   @override
   String aiShareHistoryNote(int count) {

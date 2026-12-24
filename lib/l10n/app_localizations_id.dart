@@ -14052,7 +14052,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'AI online, hanya dalam teks yang kamu setujui setiap kali';
+      'melalui server LifeOS ke AI online, hanya dalam teks yang kamu setujui setiap kali';
 
   @override
   String get dataPlaceCrashService => 'Sentry, layanan laporan error';
@@ -14062,6 +14062,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'Dibuat oleh AI';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'layanan suara ponsel (Apple atau Google), yang bisa memproses suaramu secara online';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'penyedia AI online, disebutkan sebelum setiap pengiriman';
+
+  @override
+  String get mcpConsentNeeded =>
+      'Akses AI eksternal mati, jadi tidak ada yang dikirim. Nyalakan dulu di Izin.';
 
   @override
   String aiShareHistoryNote(int count) {

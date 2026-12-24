@@ -13989,7 +13989,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'the online AI, only in a text you approve each time';
+      'through the LifeOS server to the online AI, only in a text you approve each time';
 
   @override
   String get dataPlaceCrashService => 'Sentry, the crash report service';
@@ -13999,6 +13999,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'Made by AI';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'the phone\'s speech service (Apple or Google), which may process your voice online';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'the online AI provider, named before each sending';
+
+  @override
+  String get mcpConsentNeeded =>
+      'External AI access is off, so nothing was sent. Turn it on in Permissions first.';
 
   @override
   String aiShareHistoryNote(int count) {

@@ -14121,7 +14121,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'la IA en línea, solo en un texto que apruebas cada vez';
+      'a través del servidor de LifeOS a la IA en línea, solo en un texto que apruebas cada vez';
 
   @override
   String get dataPlaceCrashService =>
@@ -14133,6 +14133,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'Hecho por IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'el servicio de voz del teléfono (Apple o Google), que puede procesar tu voz en línea';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'el proveedor de la IA en línea, nombrado antes de cada envío';
+
+  @override
+  String get mcpConsentNeeded =>
+      'El acceso de IA externa está desactivado, así que no se envió nada. Actívalo primero en Permisos.';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -31666,7 +31678,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'la IA en línea, solo en un texto que apruebas cada vez';
+      'a través del servidor de LifeOS a la IA en línea, solo en un texto que apruebas cada vez';
 
   @override
   String get dataPlaceCrashService =>
@@ -31678,6 +31690,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get aiMadeTag => 'Hecho por IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'el servicio de voz del teléfono (Apple o Google), que puede procesar tu voz en línea';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'el proveedor de la IA en línea, nombrado antes de cada envío';
+
+  @override
+  String get mcpConsentNeeded =>
+      'El acceso de IA externa está desactivado, así que no se envió nada. Actívalo primero en Permisos.';
 
   @override
   String aiShareHistoryNote(int count) {

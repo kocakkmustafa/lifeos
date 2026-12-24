@@ -14146,7 +14146,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'l\'IA online, solo in un testo che approvi ogni volta';
+      'tramite il server di LifeOS all\'IA online, solo in un testo che approvi ogni volta';
 
   @override
   String get dataPlaceCrashService =>
@@ -14157,6 +14157,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'Creato dall\'IA';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'il servizio vocale del telefono (Apple o Google), che può elaborare la tua voce online';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'il fornitore dell\'IA online, indicato prima di ogni invio';
+
+  @override
+  String get mcpConsentNeeded =>
+      'L\'accesso IA esterno è disattivato, quindi non è stato inviato nulla. Attivalo prima in Autorizzazioni.';
 
   @override
   String aiShareHistoryNote(int count) {

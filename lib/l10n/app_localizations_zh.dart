@@ -13458,7 +13458,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dataPlaceApprovedAiText => '在线 AI，仅限你每次批准的文字';
+  String get dataPlaceApprovedAiText => '经 LifeOS 服务器发往在线 AI，仅限你每次批准的文字';
 
   @override
   String get dataPlaceCrashService => '崩溃报告服务 Sentry';
@@ -13468,6 +13468,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiMadeTag => '由 AI 生成';
+
+  @override
+  String get dataPlaceSpeechService => '手机的语音服务（Apple 或 Google），可能在线处理你的语音';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => '在线 AI 提供方，每次发送前会告知名称';
+
+  @override
+  String get mcpConsentNeeded => '外部 AI 访问已关闭，因此没有发送任何内容。请先在“权限”中开启。';
 
   @override
   String aiShareHistoryNote(int count) {
@@ -30132,7 +30141,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get dataPlaceApprovedAiText => '在线 AI，仅限你每次批准的文字';
+  String get dataPlaceApprovedAiText => '经 LifeOS 服务器发往在线 AI，仅限你每次批准的文字';
 
   @override
   String get dataPlaceCrashService => '崩溃报告服务 Sentry';
@@ -30142,6 +30151,15 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get aiMadeTag => '由 AI 生成';
+
+  @override
+  String get dataPlaceSpeechService => '手机的语音服务（Apple 或 Google），可能在线处理你的语音';
+
+  @override
+  String get dataPlaceAiProviderUnnamed => '在线 AI 提供方，每次发送前会告知名称';
+
+  @override
+  String get mcpConsentNeeded => '外部 AI 访问已关闭，因此没有发送任何内容。请先在“权限”中开启。';
 
   @override
   String aiShareHistoryNote(int count) {

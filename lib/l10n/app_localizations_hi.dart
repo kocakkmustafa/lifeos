@@ -14032,7 +14032,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'ऑनलाइन AI, केवल उस टेक्स्ट में जिसे आप हर बार स्वीकृत करते हैं';
+      'LifeOS सर्वर से होकर ऑनलाइन AI तक, केवल उस टेक्स्ट में जिसे आप हर बार स्वीकृत करते हैं';
 
   @override
   String get dataPlaceCrashService => 'Sentry, क्रैश रिपोर्ट सेवा';
@@ -14042,6 +14042,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'AI द्वारा बनाया गया';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'फ़ोन की स्पीच सेवा (Apple या Google), जो आपकी आवाज़ को ऑनलाइन प्रोसेस कर सकती है';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'ऑनलाइन AI प्रदाता, हर भेजने से पहले नाम बताया जाता है';
+
+  @override
+  String get mcpConsentNeeded =>
+      'बाहरी AI एक्सेस बंद है, इसलिए कुछ नहीं भेजा गया। पहले अनुमतियों में इसे चालू करें।';
 
   @override
   String aiShareHistoryNote(int count) {

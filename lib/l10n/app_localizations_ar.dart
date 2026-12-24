@@ -13997,7 +13997,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataPlaceApprovedAiText =>
-      'الذكاء الاصطناعي عبر الإنترنت، فقط في نص توافق عليه في كل مرة';
+      'عبر خادم LifeOS إلى الذكاء الاصطناعي عبر الإنترنت، فقط في نص توافق عليه في كل مرة';
 
   @override
   String get dataPlaceCrashService => 'Sentry، خدمة تقارير الأعطال';
@@ -14008,6 +14008,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aiMadeTag => 'من صنع الذكاء الاصطناعي';
+
+  @override
+  String get dataPlaceSpeechService =>
+      'خدمة الكلام في الهاتف (Apple أو Google)، وقد تعالج صوتك عبر الإنترنت';
+
+  @override
+  String get dataPlaceAiProviderUnnamed =>
+      'مزوّد الذكاء الاصطناعي عبر الإنترنت، ويُذكر اسمه قبل كل إرسال';
+
+  @override
+  String get mcpConsentNeeded =>
+      'الوصول الخارجي للذكاء الاصطناعي متوقف، لذلك لم يُرسل شيء. شغّله أولًا من الأذونات.';
 
   @override
   String aiShareHistoryNote(int count) {
