@@ -11,18 +11,21 @@ CREATE TABLE auth.users (
   id uuid PRIMARY KEY,
   email text,
   is_anonymous boolean NOT NULL DEFAULT false,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  deleted_at timestamptz,
+  banned_until timestamptz
 );
 CREATE TABLE auth.sessions (
   id uuid PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  not_after timestamptz
 );
 CREATE TABLE auth.identities (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   provider_id text NOT NULL,
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  identity_data jsonb NOT NULL DEFAULT '{}'::jsonb,
+  identity_data jsonb NOT NULL,
   provider text NOT NULL,
   created_at timestamptz DEFAULT now(),
   UNIQUE (provider_id, provider)

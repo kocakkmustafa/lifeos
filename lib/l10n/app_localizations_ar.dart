@@ -6308,6 +6308,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'العلاقات';
 
   @override
+  String get settingsMemoryLearning => 'التعلّم من سجلاتي';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'لم تُجب بعد: لا يُتعلَّم منها شيء حتى تشغّلها.';
+
+  @override
   String get settingsMemoryReset => 'إعادة ضبط الذاكرة';
 
   @override
@@ -15134,6 +15141,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'استلمتُ صورتك. قراءة السجلات من الصور غير متاحة بعد؛ اكتب ما تُظهره وسأسجّله.';
 
   @override
+  String get chatPhotoLost =>
+      'تعذّر الاحتفاظ بصورة اخترتها قبل إغلاق التطبيق. اخترها مرة أخرى إن كنت لا تزال تحتاجها.';
+
+  @override
   String get chatVoiceStart => 'إملاء صوتي';
 
   @override
@@ -17013,4 +17024,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'اختر كيف كُتبت تواريخ هذا الكشف: اليوم أولاً أم الشهر أولاً.';
+
+  @override
+  String get storyTaskStateOpen => 'للقيام به';
+
+  @override
+  String get storyTaskStateDone => 'تم';
+
+  @override
+  String get storyTaskDayPast =>
+      'هذا اليوم قبل اليوم الذي كتبته فيه. اختر ذلك اليوم أو يومًا بعده.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'هذا اليوم ليس في الأسبوع الذي ذكرته. اختر يومًا من ذلك الأسبوع.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'لا يُحفظ هذا إلا إذا أنهى إحدى مهامك المفتوحة.';
 }

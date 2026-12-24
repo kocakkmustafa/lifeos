@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Lo que la memoria puede aprender",
   "settingsMemoryCategoriesSub": "Se aprende de tus registros confirmados. Al desactivar una categoría se borra lo aprendido de ella.",
   "settingsMemoryCategoryRelationships": "Relaciones",
+  "settingsMemoryLearning": "Aprender de mis registros",
+  "settingsMemoryCategoryUnanswered": "Aún sin responder: no se aprende nada de aquí hasta que lo actives.",
   "settingsMemoryReset": "Restablecer memoria",
   "settingsMemoryResetConfirm": "¿Olvidar todo lo guardado? Los patrones aprendidos no volverán por sí solos.",
   "settingsMemoryDerivedMeta": "Aprendido de tus registros · se borra si se borran esos registros",
@@ -6418,6 +6420,7 @@
   "chatReceipt": "Recibo",
   "chatGallery": "Galería",
   "chatPhotoReceived": "Recibí tu foto. Leer registros desde imágenes aún no está conectado; dime qué muestra y lo registro.",
+  "chatPhotoLost": "No se pudo conservar una foto que elegiste antes de que se cerrara la app. Vuelve a elegirla si aún la necesitas.",
   "chatVoiceStart": "Dictar",
   "chatVoiceStop": "Dejar de escuchar",
   "chatSend": "Enviar",
@@ -7018,5 +7021,10 @@
   "srcErrNoTextPdf": "Este PDF no tiene texto, parece un escaneo. No se leyó nada.",
   "srcErrTooLarge": "Este archivo es demasiado grande. No se leyó nada.",
   "srcErrAccount": "Elige la cuenta a la que pertenece este extracto.",
-  "srcErrDateOrder": "Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes."
+  "srcErrDateOrder": "Elige cómo están escritas las fechas de este extracto: primero el día o primero el mes.",
+  "storyTaskStateOpen": "Por hacer",
+  "storyTaskStateDone": "Hecho",
+  "storyTaskDayPast": "Este día es anterior al día en que lo escribiste. Elige ese día o uno posterior.",
+  "storyTaskDayWeek": "Este día no está en la semana que indicaste. Elige un día de esa semana.",
+  "storyTaskCloseOnly": "Solo se guarda si completa una de tus tareas pendientes."
 }

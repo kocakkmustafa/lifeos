@@ -6177,6 +6177,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => '人間関係';
 
   @override
+  String get settingsMemoryLearning => '記録から学ぶ';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'まだ回答していません。オンにするまで、ここからは何も学びません。';
+
+  @override
   String get settingsMemoryReset => '記憶をリセット';
 
   @override
@@ -14678,6 +14685,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真を受け取りました。画像からの記録の読み取りはまだ接続されていません。内容を書いてくれれば記録します。';
 
   @override
+  String get chatPhotoLost => 'アプリが閉じる前に選んだ写真を保持できませんでした。必要ならもう一度選んでください。';
+
+  @override
   String get chatVoiceStart => '音声入力';
 
   @override
@@ -16480,4 +16490,19 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get srcErrDateOrder => 'この明細の日付の書き方を選んでください：日が先か月が先か。';
+
+  @override
+  String get storyTaskStateOpen => 'やること';
+
+  @override
+  String get storyTaskStateDone => '完了';
+
+  @override
+  String get storyTaskDayPast => 'この日は書いた日より前です。その日かそれ以降の日を選んでください。';
+
+  @override
+  String get storyTaskDayWeek => 'この日は指定した週に含まれていません。その週の日を選んでください。';
+
+  @override
+  String get storyTaskCloseOnly => '未完了のタスクのどれかを完了する場合にのみ保存されます。';
 }

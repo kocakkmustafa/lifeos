@@ -11489,6 +11489,18 @@ abstract class AppLocalizations {
   /// **'Relationships'**
   String get settingsMemoryCategoryRelationships;
 
+  /// Switch on the memory screen: off means memory learns nothing new from records; stored facts stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn from my records'**
+  String get settingsMemoryLearning;
+
+  /// Under a sensitive memory category the person has not answered yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not answered yet: nothing is learned from it until you turn it on.'**
+  String get settingsMemoryCategoryUnanswered;
+
   /// No description provided for @settingsMemoryReset.
   ///
   /// In en, this message translates to:
@@ -26619,6 +26631,12 @@ abstract class AppLocalizations {
   /// **'Got your photo. Reading records from images is not connected yet; tell me what it shows and I will record it.'**
   String get chatPhotoReceived;
 
+  /// Chat: a photo chosen before the app was cut is no longer there (L2-056).
+  ///
+  /// In en, this message translates to:
+  /// **'A photo you chose before the app closed could not be kept. Choose it again if you still need it.'**
+  String get chatPhotoLost;
+
   /// No description provided for @chatVoiceStart.
   ///
   /// In en, this message translates to:
@@ -29732,6 +29750,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose how the dates of this statement are written: day first or month first.'**
   String get srcErrDateOrder;
+
+  /// Chat suggestion strip, task: the task is still to be done (open).
+  ///
+  /// In en, this message translates to:
+  /// **'To do'**
+  String get storyTaskStateOpen;
+
+  /// Chat suggestion strip, task: the task is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get storyTaskStateDone;
+
+  /// Chat suggestion strip, task: the due day of a task to do lies before the day the message was written; the person picks that day or a later one.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is before the day you wrote it. Choose that day or a later one.'**
+  String get storyTaskDayPast;
+
+  /// Chat suggestion strip, task: the chosen day is not in the week the message named; the person picks a day of that week.
+  ///
+  /// In en, this message translates to:
+  /// **'This day is not in the week you named. Choose a day of that week.'**
+  String get storyTaskDayWeek;
+
+  /// Chat suggestion strip, task: a done sentence with a general verb (like "I did", "I got") is saved only as the close of a matching open task; none matches, so nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'This is saved only when it finishes one of your open tasks.'**
+  String get storyTaskCloseOnly;
 }
 
 class _AppLocalizationsDelegate

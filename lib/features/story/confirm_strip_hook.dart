@@ -51,8 +51,9 @@ StoryInput typedStoryInput(
   required String? appLanguage,
   String? profileCurrency,
   DateTime? now,
+  String? inputId,
 }) => StoryInput(
-  inputId: const Uuid().v4(),
+  inputId: inputId ?? const Uuid().v4(),
   text: text.trim(),
   ownerRef: ownerRef,
   writtenAt: now ?? DateTime.now(),

@@ -131,15 +131,25 @@ class ChatPendingNotes extends Notifier<List<ChatPendingNote>> {
   List<ChatPendingNote> _stored() => ref.read(chatPendingStoreProvider).load();
 
   /// true: depoya yazıldı ve geri okundu.
-  Future<bool> add(String text, {DateTime? now}) async {
+  /// L2-056: [id] and [startedAt] move a raw draft that may already be
+  /// saved in with its mark; a note with that id already stored is kept as
+  /// it is (true).
+  Future<bool> add(
+    String text, {
+    DateTime? now,
+    String? id,
+    DateTime? startedAt,
+  }) async {
     final at = now ?? DateTime.now();
     final cur = _stored();
+    if (id != null && cur.any((n) => n.id == id)) return true;
     final next = [
       ...cur,
       ChatPendingNote(
-        id: '${at.microsecondsSinceEpoch}-${cur.length}',
+        id: id ?? '${at.microsecondsSinceEpoch}-${cur.length}',
         text: text,
         createdAt: at,
+        startedAt: startedAt,
       ),
     ];
     final capped = next.length > ChatPendingStore.maxNotes

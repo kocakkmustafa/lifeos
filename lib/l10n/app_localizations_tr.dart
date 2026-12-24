@@ -6313,6 +6313,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'İlişkiler';
 
   @override
+  String get settingsMemoryLearning => 'Kayıtlarımdan öğren';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Henüz cevap vermedin: açana kadar buradan bir şey öğrenilmez.';
+
+  @override
   String get settingsMemoryReset => 'Hafızayı sıfırla';
 
   @override
@@ -15039,6 +15046,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Fotoğrafı aldım. Görselden kayıt çıkarma henüz bağlı değil; ne olduğunu yazarsan kaydederim.';
 
   @override
+  String get chatPhotoLost =>
+      'Uygulama kapanmadan önce seçtiğin bir fotoğraf saklanamadı. Hâlâ gerekiyorsa yeniden seç.';
+
+  @override
   String get chatVoiceStart => 'Sesle yaz';
 
   @override
@@ -16927,4 +16938,22 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Bu ekstrede tarihlerin nasıl yazıldığını seç: önce gün mü önce ay mı.';
+
+  @override
+  String get storyTaskStateOpen => 'Yapılacak';
+
+  @override
+  String get storyTaskStateDone => 'Yapıldı';
+
+  @override
+  String get storyTaskDayPast =>
+      'Bu gün, yazdığın günden önce. O günü ya da daha sonraki bir günü seç.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Bu gün, söylediğin haftada değil. O haftadan bir gün seç.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Bu, yalnız açık görevlerinden birini bitiriyorsa kaydedilir.';
 }

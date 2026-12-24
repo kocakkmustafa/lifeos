@@ -2448,6 +2448,8 @@
   "settingsMemoryCategoriesTitle": "Was das Gedächtnis lernen darf",
   "settingsMemoryCategoriesSub": "Aus deinen bestätigten Einträgen gelernt. Schaltest du eine Kategorie aus, wird das daraus Gelernte gelöscht.",
   "settingsMemoryCategoryRelationships": "Beziehungen",
+  "settingsMemoryLearning": "Aus meinen Einträgen lernen",
+  "settingsMemoryCategoryUnanswered": "Noch nicht beantwortet: Bis du es einschaltest, wird daraus nichts gelernt.",
   "settingsMemoryReset": "Gedächtnis zurücksetzen",
   "settingsMemoryResetConfirm": "Alles im Gedächtnis vergessen? Gelernte Muster kommen nicht von selbst zurück.",
   "settingsMemoryDerivedMeta": "Aus deinen Einträgen gelernt · wird gelöscht, wenn diese Einträge gelöscht werden",
@@ -6418,6 +6420,7 @@
   "chatReceipt": "Beleg",
   "chatGallery": "Galerie",
   "chatPhotoReceived": "Foto erhalten. Einträge aus Bildern zu lesen ist noch nicht angebunden; schreib mir, was darauf zu sehen ist, dann speichere ich es.",
+  "chatPhotoLost": "Ein Foto, das du vor dem Schließen der App gewählt hast, konnte nicht behalten werden. Wähle es erneut, wenn du es noch brauchst.",
   "chatVoiceStart": "Diktieren",
   "chatVoiceStop": "Zuhören beenden",
   "chatSend": "Senden",
@@ -7018,5 +7021,10 @@
   "srcErrNoTextPdf": "Dieses PDF enthält keinen Text, es sieht wie ein Scan aus. Nichts wurde gelesen.",
   "srcErrTooLarge": "Diese Datei ist zu groß. Nichts wurde gelesen.",
   "srcErrAccount": "Wähle das Konto, zu dem dieser Auszug gehört.",
-  "srcErrDateOrder": "Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst."
+  "srcErrDateOrder": "Wähle, wie die Daten dieses Auszugs geschrieben sind: Tag zuerst oder Monat zuerst.",
+  "storyTaskStateOpen": "Zu erledigen",
+  "storyTaskStateDone": "Erledigt",
+  "storyTaskDayPast": "Dieser Tag liegt vor dem Tag, an dem du es geschrieben hast. Wähle diesen Tag oder einen späteren.",
+  "storyTaskDayWeek": "Dieser Tag liegt nicht in der genannten Woche. Wähle einen Tag dieser Woche.",
+  "storyTaskCloseOnly": "Das wird nur gespeichert, wenn es eine deiner offenen Aufgaben erledigt."
 }

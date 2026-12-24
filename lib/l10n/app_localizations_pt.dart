@@ -6369,6 +6369,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relacionamentos';
 
   @override
+  String get settingsMemoryLearning => 'Aprender com meus registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Ainda sem resposta: nada é aprendido daqui até você ativar.';
+
+  @override
   String get settingsMemoryReset => 'Redefinir memória';
 
   @override
@@ -15208,6 +15215,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Recebi sua foto. A leitura de registros a partir de imagens ainda não está conectada; diga o que ela mostra e eu registro.';
 
   @override
+  String get chatPhotoLost =>
+      'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
+
+  @override
   String get chatVoiceStart => 'Ditar';
 
   @override
@@ -17109,6 +17120,24 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
+
+  @override
+  String get storyTaskStateOpen => 'A fazer';
+
+  @override
+  String get storyTaskStateDone => 'Feito';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este dia é anterior ao dia em que você escreveu. Escolha esse dia ou um posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este dia não está na semana indicada. Escolha um dia dessa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Só é salvo se concluir uma das suas tarefas em aberto.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -23476,6 +23505,13 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get settingsMemoryCategoryRelationships => 'Relacionamentos';
 
   @override
+  String get settingsMemoryLearning => 'Aprender com meus registros';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Ainda sem resposta: nada é aprendido daqui até você ativar.';
+
+  @override
   String get settingsMemoryReset => 'Redefinir memória';
 
   @override
@@ -32315,6 +32351,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Recebi sua foto. A leitura de registros a partir de imagens ainda não está conectada; diga o que ela mostra e eu registro.';
 
   @override
+  String get chatPhotoLost =>
+      'Não foi possível guardar uma foto que você escolheu antes de o app fechar. Escolha de novo se ainda precisar.';
+
+  @override
   String get chatVoiceStart => 'Ditar';
 
   @override
@@ -34216,4 +34256,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get srcErrDateOrder =>
       'Escolha como as datas deste extrato estão escritas: primeiro o dia ou primeiro o mês.';
+
+  @override
+  String get storyTaskStateOpen => 'A fazer';
+
+  @override
+  String get storyTaskStateDone => 'Feito';
+
+  @override
+  String get storyTaskDayPast =>
+      'Este dia é anterior ao dia em que você escreveu. Escolha esse dia ou um posterior.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Este dia não está na semana indicada. Escolha um dia dessa semana.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Só é salvo se concluir uma das suas tarefas em aberto.';
 }

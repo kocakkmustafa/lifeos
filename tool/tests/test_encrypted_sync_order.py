@@ -56,10 +56,11 @@ class Order(unittest.TestCase):
         self.addCleanup(db.__exit__)
         db.migrate(until=until)
         db.sql(f"insert into auth.users (id) values ('{A}'), ('{B}')")
+        db.sql(f"insert into auth.sessions (id, user_id) values (\'{A}\', \'{A}\'), (\'{B}\', \'{B}\')")
         return db
 
     def session(self, db, text, owner=A):
-        claims = json.dumps({"sub": owner, "role": "authenticated"}, separators=(",", ":"))
+        claims = json.dumps({"sub": owner, "role": "authenticated", "session_id": owner}, separators=(",", ":"))
         return subprocess.Popen(
             [str(db.tools / "psql"), "-X", "-q", "-At", "-h", str(db.dir), "-U", "postgres", "-d", "postgres",
              "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-c", text],

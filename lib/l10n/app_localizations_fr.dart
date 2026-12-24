@@ -6399,6 +6399,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsMemoryCategoryRelationships => 'Relations';
 
   @override
+  String get settingsMemoryLearning => 'Apprendre de mes entrées';
+
+  @override
+  String get settingsMemoryCategoryUnanswered =>
+      'Pas encore répondu : rien n\'en est appris tant que vous ne l\'activez pas.';
+
+  @override
   String get settingsMemoryReset => 'Réinitialiser la mémoire';
 
   @override
@@ -15282,6 +15289,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'J’ai reçu ta photo. La lecture d’enregistrements à partir d’images n’est pas encore connectée ; dis-moi ce qu’elle montre et je l’enregistre.';
 
   @override
+  String get chatPhotoLost =>
+      'Une photo choisie avant la fermeture de l\'app n\'a pas pu être gardée. Choisis-la à nouveau si tu en as encore besoin.';
+
+  @override
   String get chatVoiceStart => 'Dicter';
 
   @override
@@ -17197,4 +17208,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get srcErrDateOrder =>
       'Choisis comment les dates de ce relevé sont écrites : le jour d\'abord ou le mois d\'abord.';
+
+  @override
+  String get storyTaskStateOpen => 'À faire';
+
+  @override
+  String get storyTaskStateDone => 'Fait';
+
+  @override
+  String get storyTaskDayPast =>
+      'Ce jour est antérieur au jour où tu l\'as écrit. Choisis ce jour ou un jour suivant.';
+
+  @override
+  String get storyTaskDayWeek =>
+      'Ce jour n\'est pas dans la semaine indiquée. Choisis un jour de cette semaine.';
+
+  @override
+  String get storyTaskCloseOnly =>
+      'Ceci n\'est enregistré que s\'il termine une de tes tâches ouvertes.';
 }
