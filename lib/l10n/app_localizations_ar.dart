@@ -17344,4 +17344,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'سجلات ذات صلة';
+
+  @override
+  String get storyHistoryOpen => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryTitle => 'محفوظ من كلماتك';
+
+  @override
+  String get storyHistoryEmpty => 'لم يُحفظ شيء من كلماتك بعد.';
+
+  @override
+  String get storyHistorySaved => 'محفوظ';
+
+  @override
+  String get storyHistoryChanged => 'مُصحَّح';
+
+  @override
+  String get storyHistoryDeleted => 'محذوف';
+
+  @override
+  String get storyHistoryCorrect => 'تصحيح';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'هل تريد حذف هذا السجل؟ يمكنك التراجع مباشرة بعد ذلك.';
+
+  @override
+  String get storyHistoryDone => 'تم';
+
+  @override
+  String get storyHistoryNotDone => 'تعذّر التغيير. لم يُحفظ شيء.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.';
+
+  @override
+  String get storyHistoryAmount => 'المبلغ';
+
+  @override
+  String get storyHistoryNote => 'ملاحظة';
+
+  @override
+  String get storyHistoryWords => 'أو اكتب التصحيح';
 }

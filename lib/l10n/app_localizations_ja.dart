@@ -16792,4 +16792,46 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '関連する記録';
+
+  @override
+  String get storyHistoryOpen => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryTitle => 'あなたの言葉から保存したもの';
+
+  @override
+  String get storyHistoryEmpty => 'あなたの言葉から保存したものはまだありません。';
+
+  @override
+  String get storyHistorySaved => '保存済み';
+
+  @override
+  String get storyHistoryChanged => '修正済み';
+
+  @override
+  String get storyHistoryDeleted => '削除済み';
+
+  @override
+  String get storyHistoryCorrect => '修正';
+
+  @override
+  String get storyHistoryDeleteAsk => 'この記録を削除しますか？直後なら元に戻せます。';
+
+  @override
+  String get storyHistoryDone => '完了';
+
+  @override
+  String get storyHistoryNotDone => '変更できませんでした。何も保存されていません。';
+
+  @override
+  String get storyHistoryUndoLate => 'その後また変更されています。何も元に戻していません。';
+
+  @override
+  String get storyHistoryAmount => '金額';
+
+  @override
+  String get storyHistoryNote => 'メモ';
+
+  @override
+  String get storyHistoryWords => 'または修正内容を書く';
 }

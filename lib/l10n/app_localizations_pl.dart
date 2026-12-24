@@ -17467,4 +17467,49 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Powiązane wpisy';
+
+  @override
+  String get storyHistoryOpen => 'Zapisane z Twoich słów';
+
+  @override
+  String get storyHistoryTitle => 'Zapisane z Twoich słów';
+
+  @override
+  String get storyHistoryEmpty => 'Z Twoich słów nie zapisano jeszcze niczego.';
+
+  @override
+  String get storyHistorySaved => 'Zapisano';
+
+  @override
+  String get storyHistoryChanged => 'Poprawiono';
+
+  @override
+  String get storyHistoryDeleted => 'Usunięto';
+
+  @override
+  String get storyHistoryCorrect => 'Popraw';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Usunąć ten wpis? Możesz to cofnąć zaraz potem.';
+
+  @override
+  String get storyHistoryDone => 'Gotowe';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Nie udało się tego zmienić. Nic nie zapisano.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Od tego czasu zmieniono go ponownie. Niczego nie cofnięto.';
+
+  @override
+  String get storyHistoryAmount => 'Kwota';
+
+  @override
+  String get storyHistoryNote => 'Notatka';
+
+  @override
+  String get storyHistoryWords => 'Albo napisz poprawkę';
 }

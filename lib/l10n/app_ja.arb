@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "一部のテキストはこのPDFで描画できない文字を使っています。読みやすいZIPエクスポートにはそのまま入っています。",
   "searchTabRecords": "履歴（{count}）",
   "searchRecordGone": "この記録はもう表示できません。",
-  "searchRecordRelated": "関連する記録"
+  "searchRecordRelated": "関連する記録",
+  "storyHistoryOpen": "あなたの言葉から保存したもの",
+  "storyHistoryTitle": "あなたの言葉から保存したもの",
+  "storyHistoryEmpty": "あなたの言葉から保存したものはまだありません。",
+  "storyHistorySaved": "保存済み",
+  "storyHistoryChanged": "修正済み",
+  "storyHistoryDeleted": "削除済み",
+  "storyHistoryCorrect": "修正",
+  "storyHistoryDeleteAsk": "この記録を削除しますか？直後なら元に戻せます。",
+  "storyHistoryDone": "完了",
+  "storyHistoryNotDone": "変更できませんでした。何も保存されていません。",
+  "storyHistoryUndoLate": "その後また変更されています。何も元に戻していません。",
+  "storyHistoryAmount": "金額",
+  "storyHistoryNote": "メモ",
+  "storyHistoryWords": "または修正内容を書く"
 }

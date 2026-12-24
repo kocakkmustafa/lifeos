@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "Manche Texte nutzen eine Schrift, die dieses PDF nicht darstellen kann. Der lesbare ZIP-Export enthält sie genau.",
   "searchTabRecords": "Verlauf ({count})",
   "searchRecordGone": "Dieser Eintrag kann nicht mehr angezeigt werden.",
-  "searchRecordRelated": "Verwandte Einträge"
+  "searchRecordRelated": "Verwandte Einträge",
+  "storyHistoryOpen": "Aus deinen Worten gespeichert",
+  "storyHistoryTitle": "Aus deinen Worten gespeichert",
+  "storyHistoryEmpty": "Aus deinen Worten wurde noch nichts gespeichert.",
+  "storyHistorySaved": "Gespeichert",
+  "storyHistoryChanged": "Korrigiert",
+  "storyHistoryDeleted": "Gelöscht",
+  "storyHistoryCorrect": "Korrigieren",
+  "storyHistoryDeleteAsk": "Diesen Eintrag löschen? Du kannst es gleich danach rückgängig machen.",
+  "storyHistoryDone": "Erledigt",
+  "storyHistoryNotDone": "Das ließ sich nicht ändern. Nichts wurde gespeichert.",
+  "storyHistoryUndoLate": "Es wurde seitdem erneut geändert. Nichts wurde zurückgenommen.",
+  "storyHistoryAmount": "Betrag",
+  "storyHistoryNote": "Notiz",
+  "storyHistoryWords": "Oder schreib die Korrektur"
 }

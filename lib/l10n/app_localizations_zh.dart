@@ -16600,6 +16600,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String get storyHistoryOpen => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryTitle => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryEmpty => '还没有从你的话中保存任何内容。';
+
+  @override
+  String get storyHistorySaved => '已保存';
+
+  @override
+  String get storyHistoryChanged => '已更正';
+
+  @override
+  String get storyHistoryDeleted => '已删除';
+
+  @override
+  String get storyHistoryCorrect => '更正';
+
+  @override
+  String get storyHistoryDeleteAsk => '删除这条记录？之后可以立即撤销。';
+
+  @override
+  String get storyHistoryDone => '完成';
+
+  @override
+  String get storyHistoryNotDone => '无法更改。未保存任何内容。';
+
+  @override
+  String get storyHistoryUndoLate => '此后它又被更改过。未撤销任何内容。';
+
+  @override
+  String get storyHistoryAmount => '金额';
+
+  @override
+  String get storyHistoryNote => '备注';
+
+  @override
+  String get storyHistoryWords => '或写下更正';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -33198,4 +33240,46 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get searchRecordRelated => '相关记录';
+
+  @override
+  String get storyHistoryOpen => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryTitle => '从你的话中保存的记录';
+
+  @override
+  String get storyHistoryEmpty => '还没有从你的话中保存任何内容。';
+
+  @override
+  String get storyHistorySaved => '已保存';
+
+  @override
+  String get storyHistoryChanged => '已更正';
+
+  @override
+  String get storyHistoryDeleted => '已删除';
+
+  @override
+  String get storyHistoryCorrect => '更正';
+
+  @override
+  String get storyHistoryDeleteAsk => '删除这条记录？之后可以立即撤销。';
+
+  @override
+  String get storyHistoryDone => '完成';
+
+  @override
+  String get storyHistoryNotDone => '无法更改。未保存任何内容。';
+
+  @override
+  String get storyHistoryUndoLate => '此后它又被更改过。未撤销任何内容。';
+
+  @override
+  String get storyHistoryAmount => '金额';
+
+  @override
+  String get storyHistoryNote => '备注';
+
+  @override
+  String get storyHistoryWords => '或写下更正';
 }

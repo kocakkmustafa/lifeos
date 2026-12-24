@@ -239,7 +239,10 @@ class StoryHistory {
           state: state,
           at: last.$3.ts,
           proposal: now,
-          ops: reader?.ops ?? const {},
+          // A kind that is not live offers no change, even with a reader.
+          ops: kinds.byId(first.$2.kindId) == null
+              ? const {}
+              : reader?.ops ?? const {},
         ),
       );
     }

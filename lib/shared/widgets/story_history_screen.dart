@@ -147,7 +147,8 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
   }
 
   Future<void> _undo(String journalId) async {
-    if (_busy) return;
+    // The snack bar can outlive the screen: no undo from a closed screen.
+    if (_busy || !mounted) return;
     setState(() => _busy = true);
     HistoryResult r = const HistoryResult(HistoryStatus.notOffered);
     try {
@@ -261,6 +262,7 @@ class _StoryHistoryScreenState extends State<StoryHistoryScreen> {
                     busy: _busy,
                     onCorrect: () => _correct(r),
                     onDelete: () => _delete(r),
+                    onUndo: () => _undo(r.journalId),
                   ),
                 ),
             ],
@@ -303,12 +305,14 @@ class _RecordCard extends StatelessWidget {
     required this.busy,
     required this.onCorrect,
     required this.onDelete,
+    required this.onUndo,
   });
 
   final HistoryRecord record;
   final bool busy;
   final VoidCallback onCorrect;
   final VoidCallback onDelete;
+  final VoidCallback onUndo;
 
   @override
   Widget build(BuildContext context) {
@@ -352,6 +356,14 @@ class _RecordCard extends StatelessWidget {
                   ),
               ],
             ),
+          // The newest change stays undoable here after the snack bar is gone
+          // (also a deletion, whose record has no screen of its own then).
+          if (record.state != HistoryState.saved)
+            TextButton(
+              key: Key('story_history_undo_${record.recordId}'),
+              onPressed: busy ? null : onUndo,
+              child: Text(s.stripUndo),
+            ),
         ],
       ),
     );
@@ -389,6 +401,14 @@ class _CorrectDialogState extends State<_CorrectDialog> {
         },
       ),
   };
+  late final Map<String, String> _initial;
+
+  @override
+  void initState() {
+    super.initState();
+    _initial = {for (final e in _c.entries) e.key: e.value.text};
+  }
+
   final _words = TextEditingController();
   bool _bad = false;
 
@@ -409,7 +429,10 @@ class _CorrectDialogState extends State<_CorrectDialog> {
     }
     final out = <String, Object?>{};
     for (final f in _fields) {
-      final text = _c[f.key]!.text.trim();
+      final raw = _c[f.key]!.text;
+      // An untouched field is not sent: the form changes what was changed.
+      if (raw == _initial[f.key]) continue;
+      final text = raw.trim();
       if (f.value case final Money m) {
         final n = double.tryParse(text.replaceAll(',', '.'));
         final minor = n == null ? null : toMinor(n, m.currency);
@@ -421,6 +444,10 @@ class _CorrectDialogState extends State<_CorrectDialog> {
       } else {
         out[f.key] = text;
       }
+    }
+    if (out.isEmpty) {
+      Navigator.of(context).pop();
+      return;
     }
     Navigator.of(context).pop(_Correction(out, ''));
   }

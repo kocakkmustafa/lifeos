@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "Parte do texto usa uma escrita que este PDF não consegue desenhar. A exportação ZIP legível a contém exatamente.",
   "searchTabRecords": "Histórico ({count})",
   "searchRecordGone": "Este registro não pode mais ser exibido.",
-  "searchRecordRelated": "Registros relacionados"
+  "searchRecordRelated": "Registros relacionados",
+  "storyHistoryOpen": "Salvo a partir das suas palavras",
+  "storyHistoryTitle": "Salvo a partir das suas palavras",
+  "storyHistoryEmpty": "Nada foi salvo a partir das suas palavras ainda.",
+  "storyHistorySaved": "Salvo",
+  "storyHistoryChanged": "Corrigido",
+  "storyHistoryDeleted": "Excluído",
+  "storyHistoryCorrect": "Corrigir",
+  "storyHistoryDeleteAsk": "Excluir este registro? Você pode desfazer logo depois.",
+  "storyHistoryDone": "Pronto",
+  "storyHistoryNotDone": "Não foi possível alterar. Nada foi salvo.",
+  "storyHistoryUndoLate": "Ele foi alterado de novo desde então. Nada foi desfeito.",
+  "storyHistoryAmount": "Valor",
+  "storyHistoryNote": "Nota",
+  "storyHistoryWords": "Ou escreva a correção"
 }

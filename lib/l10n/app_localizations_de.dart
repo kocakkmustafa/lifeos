@@ -17470,4 +17470,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get searchRecordRelated => 'Verwandte Einträge';
+
+  @override
+  String get storyHistoryOpen => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryTitle => 'Aus deinen Worten gespeichert';
+
+  @override
+  String get storyHistoryEmpty =>
+      'Aus deinen Worten wurde noch nichts gespeichert.';
+
+  @override
+  String get storyHistorySaved => 'Gespeichert';
+
+  @override
+  String get storyHistoryChanged => 'Korrigiert';
+
+  @override
+  String get storyHistoryDeleted => 'Gelöscht';
+
+  @override
+  String get storyHistoryCorrect => 'Korrigieren';
+
+  @override
+  String get storyHistoryDeleteAsk =>
+      'Diesen Eintrag löschen? Du kannst es gleich danach rückgängig machen.';
+
+  @override
+  String get storyHistoryDone => 'Erledigt';
+
+  @override
+  String get storyHistoryNotDone =>
+      'Das ließ sich nicht ändern. Nichts wurde gespeichert.';
+
+  @override
+  String get storyHistoryUndoLate =>
+      'Es wurde seitdem erneut geändert. Nichts wurde zurückgenommen.';
+
+  @override
+  String get storyHistoryAmount => 'Betrag';
+
+  @override
+  String get storyHistoryNote => 'Notiz';
+
+  @override
+  String get storyHistoryWords => 'Oder schreib die Korrektur';
 }

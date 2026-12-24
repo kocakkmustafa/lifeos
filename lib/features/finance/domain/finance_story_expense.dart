@@ -189,8 +189,6 @@ final class FinanceStoryExpense {
           (row.amount != t.amount || (row.note ?? '') != t.note)) {
         await _repo.deleteEntryAs(t.id, owner);
         owner.check();
-        await _brain.remove(date, t.id);
-        owner.check();
         shown.remove(t.id);
       }
       if (!shown.contains(t.id)) {
@@ -208,6 +206,11 @@ final class FinanceStoryExpense {
         );
         owner.check();
       }
+      // The brain cell keeps the first amount of an id: its contribution is
+      // taken back and added again from the movement as it stands, so a
+      // correction (or its undo) settled elsewhere is never left behind.
+      await _brain.remove(date, t.id);
+      owner.check();
       await _brain.add(t.amount, date, t.id);
       owner.check();
     }

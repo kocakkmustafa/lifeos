@@ -7106,5 +7106,19 @@
   "recordsPdfScriptNote": "بعض النصوص تستخدم كتابة لا يستطيع ملف PDF هذا رسمها. تصدير ZIP سهل القراءة يحتويها كما هي.",
   "searchTabRecords": "السجل ({count})",
   "searchRecordGone": "لم يعد بالإمكان عرض هذا السجل.",
-  "searchRecordRelated": "سجلات ذات صلة"
+  "searchRecordRelated": "سجلات ذات صلة",
+  "storyHistoryOpen": "محفوظ من كلماتك",
+  "storyHistoryTitle": "محفوظ من كلماتك",
+  "storyHistoryEmpty": "لم يُحفظ شيء من كلماتك بعد.",
+  "storyHistorySaved": "محفوظ",
+  "storyHistoryChanged": "مُصحَّح",
+  "storyHistoryDeleted": "محذوف",
+  "storyHistoryCorrect": "تصحيح",
+  "storyHistoryDeleteAsk": "هل تريد حذف هذا السجل؟ يمكنك التراجع مباشرة بعد ذلك.",
+  "storyHistoryDone": "تم",
+  "storyHistoryNotDone": "تعذّر التغيير. لم يُحفظ شيء.",
+  "storyHistoryUndoLate": "تغيّر مرة أخرى منذ ذلك الحين. لم يُتراجع عن شيء.",
+  "storyHistoryAmount": "المبلغ",
+  "storyHistoryNote": "ملاحظة",
+  "storyHistoryWords": "أو اكتب التصحيح"
 }
